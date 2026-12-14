@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: be0d105e2b6321b0
+// source-sha256: c2f447634b7744aa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -29,6 +29,11 @@ const MH_SMALL_ART = Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg': 'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg': 'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg': 'images/small-art/story-bg/bq_whisper_cave.jpg',
+  'images/story-bg/bq2_map_harbor.jpg': 'images/small-art/story-bg/bq2_map_harbor.jpg',
+  'images/story-bg/bq2_spot_breakwater.jpg': 'images/small-art/story-bg/bq2_spot_breakwater.jpg',
+  'images/story-bg/bq2_spot_pier_back.jpg': 'images/small-art/story-bg/bq2_spot_pier_back.jpg',
+  'images/story-bg/bq2_spot_night_reef.jpg': 'images/small-art/story-bg/bq2_spot_night_reef.jpg',
+  'images/story-bg/bq2_spot_undersea_cave.jpg': 'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
@@ -1425,3 +1430,44 @@ const chooseAutoAllyJoin = ({
     slotIdx
   };
 };
+const MEM_HELD = (() => {
+  const items = new Map();
+  const add = (name, bytesOf) => {
+    if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf);
+  };
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) {
+      for (const x of v) sum += canvasBytes(x, depth + 1);
+      return sum;
+    }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) {
+      let b = 0;
+      try {
+        b = Number(f()) || 0;
+      } catch (e) {
+        b = 0;
+      }
+      out.push({
+        name,
+        mb: Math.round(b / 104857.6) / 10
+      });
+    }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({
+    add,
+    canvasBytes,
+    list,
+    totalMB
+  });
+})();

@@ -242,6 +242,30 @@ const screenOf = () => {
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.waitForTimeout(4000);
   await sample('HOME', true);
+  // --raid-idle … レイドのイベントの画面(足あとの RAID_JACK)に何もせず --mins 分いる(2026-12-14・落ちた記録の最多)。
+  //   入口はデバッグのレイドの入口(tools/run/repeat-memory-measure.js の openDebugRaid と同じ道)。1分ごとに GC のあとも測る
+  if (args.includes('--raid-idle')) {
+    curLabel = 'イベントへ';
+    await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
+    await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor({ timeout: 20000 });
+    await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
+    await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
+    await page.locator('footer button[aria-label=""]').dispatchEvent('click');
+    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
+    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+    await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
+    await page.locator('[data-raid-fight-tier]').first().waitFor({ timeout: 20000 });
+    curLabel = 'イベント';
+    await sample('イベント(最初)', true);
+    const until = Date.now() + MINS * 60000;
+    while (Date.now() < until) { await page.waitForTimeout(60000); await sample('イベント(1分ごと)', true); }
+    clearInterval(ticker);
+    const held = await page.evaluate(() => { try { return typeof MEM_HELD === 'object' ? MEM_HELD.list() : null; } catch (e) { return null; } }).catch(() => null);
+    if (held) console.log('持ち物(MEM_HELD): ' + held.map((x) => `${x.name} ${x.mb}MB`).join('・'));
+    console.log(`イベントの画面に ${MINS} 分・ページのエラー ${errors.length}`);
+    if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ device: DEVICE, dev: DEV, mins: MINS, cpu: CPU, root: ROOT, mode: 'raid-idle', held, errors, rows }));
+    await browser.close(); server.close(); return;
+  }
   curLabel = '入口';
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
   await waitSel('[data-rhythm-mode-hub]', 40000); await closeOverlays();

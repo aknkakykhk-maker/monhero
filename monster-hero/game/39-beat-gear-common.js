@@ -1,3 +1,420 @@
+const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
+const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
+const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
+const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+const BEAT_GEAR_OLD_KEYS = Object.freeze({
+  dGear: 'mh_rhythm_dungeon_gear_v1',
+  dLoadout: 'mh_rhythm_dungeon_loadout_v1',
+  dCodex: 'mh_rhythm_dungeon_collection_v1',
+  dRun: 'mh_rhythm_dungeon_run_v1',
+  qGear: 'mh_beat_quest_gear_v1',
+  qLoadout: 'mh_beat_quest_loadout_v1',
+  qCodex: 'mh_beat_quest_gear_book_v1',
+  qMats: 'mh_beat_quest_mats_v1'
+});
+const beatGearCommonOn = () => typeof beatQuestOpen === 'function' && beatQuestOpen() === true;
+const BEAT_GEAR_SLOTS = Object.freeze([Object.freeze({
+  id: 'weapon',
+  name: '武器',
+  battle: true,
+  play: false
+}), Object.freeze({
+  id: 'arm',
+  name: '腕',
+  battle: true,
+  play: true
+}), Object.freeze({
+  id: 'chest',
+  name: '胸',
+  battle: true,
+  play: true
+}), Object.freeze({
+  id: 'charm',
+  name: 'お守り',
+  battle: true,
+  play: true
+}), Object.freeze({
+  id: 'inst',
+  name: '楽器',
+  battle: true,
+  play: false
+})]);
+const BEAT_GEAR_SLOT_IDS = Object.freeze(BEAT_GEAR_SLOTS.map(s => s.id));
+const BEAT_GEAR_PLAY_SLOTS = Object.freeze(['arm', 'chest', 'charm']);
+const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({
+  gamble_ring: 'arm',
+  mu_horn: 'charm',
+  cursed_mask: 'chest',
+  heavy_shield: 'chest',
+  stone_pendant: 'chest'
+});
+const BEAT_GEAR_RARITIES = Object.freeze([Object.freeze({
+  id: 'N',
+  name: 'ふつう',
+  color: '#e2e8f0'
+}), Object.freeze({
+  id: 'U',
+  name: 'レア',
+  color: '#60a5fa'
+}), Object.freeze({
+  id: 'R',
+  name: 'エピック',
+  color: '#c084fc'
+}), Object.freeze({
+  id: 'L',
+  name: '伝説',
+  color: '#fb923c'
+})]);
+const BEAT_GEAR_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_GEAR_RARITIES.map(r => [r.id, r])));
+const BEAT_GEAR_RARITY_IDX = Object.freeze({
+  N: 0,
+  U: 1,
+  R: 2,
+  L: 3
+});
+const BEAT_GEAR_BAG_MAX = 120;
+const BEAT_GEAR_PLUS_MAX = 10;
+const BEAT_GEAR_MAT_MAX = 9999999;
+const BEAT_GEAR_UID_RE = /^[\w-]{1,40}$/;
+const beatGearBaseOf = it => {
+  if (!it) return null;
+  if (it.from === 'dungeon') return typeof RHYTHM_DUNGEON_GEAR_BY_ID !== 'undefined' ? RHYTHM_DUNGEON_GEAR_BY_ID[it.base] || null : null;
+  if (it.from === 'quest') return typeof BEAT_QUEST_GEAR_BY_ID !== 'undefined' ? BEAT_QUEST_GEAR_BY_ID[it.base] || null : null;
+  return null;
+};
+const beatGearSlotOf = it => {
+  const b = beatGearBaseOf(it);
+  if (!b) return null;
+  if (it.from === 'quest') return BEAT_GEAR_QUEST_SLOT_MOVE[b.id] || b.slot;
+  return b.slot;
+};
+const BEAT_GEAR_BATTLE_FACE = Object.freeze({
+  arm: Object.freeze({
+    fx: 'atk',
+    label: '攻撃',
+    v: Object.freeze([4, 6, 8, 10])
+  }),
+  chest: Object.freeze({
+    fx: 'hp',
+    label: '体力',
+    v: Object.freeze([6, 8, 10, 14])
+  }),
+  charm: Object.freeze({
+    fx: 'guardUp',
+    label: '守り',
+    v: Object.freeze([3, 4, 6, 8])
+  })
+});
+const BEAT_GEAR_PLAY_FACE = Object.freeze({
+  arm: Object.freeze({
+    fx: 'score',
+    v: Object.freeze([1, 1, 2, 3]),
+    label: v => `点数 +${v}%`
+  }),
+  chest: Object.freeze({
+    fx: 'life',
+    v: Object.freeze([30, 45, 60, 80]),
+    label: v => `最大ライフ +${v}`
+  }),
+  charm: Object.freeze({
+    fx: 'heal',
+    v: Object.freeze([10, 15, 20, 30]),
+    label: v => `階ごとに回復 +${v}`
+  })
+});
+const beatGearPlayPlusMul = plus => 1 + 0.05 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
+const beatGearBattlePlusMul = plus => 1 + 0.08 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
+const BEAT_GEAR_PLAY_SCALE = Object.freeze(['life', 'drop', 'claw', 'marvHeal', 'chainHeal']);
+const beatGearBattleFx = it => {
+  const b = beatGearBaseOf(it);
+  if (!b) return {};
+  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it) : {};
+  const face = BEAT_GEAR_BATTLE_FACE[beatGearSlotOf(it)];
+  if (!face) return {};
+  const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
+  return {
+    [face.fx]: Math.round(v / 100 * beatGearBattlePlusMul(it.plus) * 1000) / 1000
+  };
+};
+const beatGearPlayFx = it => {
+  const b = beatGearBaseOf(it);
+  if (!b) return {};
+  const out = {};
+  if (it.from === 'dungeon') {
+    const up = beatGearPlayPlusMul(it.plus);
+    for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (BEAT_GEAR_PLAY_SCALE.includes(k) ? Math.round(v * up) : v);
+    const AF = typeof RHYTHM_DUNGEON_AFFIX_BY_K !== 'undefined' ? RHYTHM_DUNGEON_AFFIX_BY_K : {};
+    for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && AF[a.k] && Number.isFinite(Number(a.v))) out[a.k] = (out[a.k] || 0) + Number(a.v);
+    return out;
+  }
+  const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)];
+  if (!face) return out;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  return out;
+};
+const BEAT_GEAR_PLAY_CAP = Object.freeze({
+  life: 390,
+  heal: 90,
+  score: 9,
+  boss: 60
+});
+const BEAT_GEAR_PLAY_KEYS = Object.freeze(['life', 'heal', 'score', 'boss', 'curse', 'drop', 'shield', 'coverHalf', 'heavyImmune', 'claw', 'marvHeal', 'zanBoss', 'reflect', 'crown', 'extraDoor', 'chainHeal']);
+const beatGearPlayStats = items => {
+  const out = Object.fromEntries(BEAT_GEAR_PLAY_KEYS.map(k => [k, 0]));
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!BEAT_GEAR_PLAY_SLOTS.includes(beatGearSlotOf(it))) continue;
+    for (const [k, v] of Object.entries(beatGearPlayFx(it))) if (k in out && Number.isFinite(v)) out[k] += v;
+  }
+  for (const [k, cap] of Object.entries(BEAT_GEAR_PLAY_CAP)) out[k] = Math.min(cap, out[k]);
+  return out;
+};
+const beatGearNormalizeItem = raw => {
+  if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
+  const it = {
+    uid: raw.uid,
+    base: raw.base,
+    from: raw.from
+  };
+  const b = beatGearBaseOf(it);
+  if (!b) return null;
+  const plus = Number.isFinite(Number(raw.plus)) ? Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(raw.plus)))) : 0;
+  const lock = raw.lock === true ? {
+    lock: true
+  } : {};
+  const fresh = raw.isNew === true ? {
+    isNew: true
+  } : {};
+  if (it.from === 'dungeon') {
+    const one = typeof rhythmDungeonNormalizeItem === 'function' ? rhythmDungeonNormalizeItem({
+      ...raw,
+      plus: 0
+    }) : null;
+    if (!one) return null;
+    return {
+      uid: one.uid,
+      base: one.base,
+      from: 'dungeon',
+      rarity: one.rarity,
+      ...(plus ? {
+        plus
+      } : {}),
+      affixes: one.affixes,
+      ...(one.floor ? {
+        floor: one.floor
+      } : {}),
+      ...lock,
+      ...fresh
+    };
+  }
+  const q = typeof beatQuestNormalizeGear === 'function' ? beatQuestNormalizeGear({
+    items: [{
+      ...raw
+    }]
+  }).items[0] : null;
+  if (!q) return null;
+  const {
+    lock: _l,
+    ...rest
+  } = q;
+  return {
+    ...rest,
+    from: 'quest',
+    ...lock,
+    ...fresh
+  };
+};
+const beatGearMatNum = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_GEAR_MAT_MAX, Math.floor(Number(v)))) : 0;
+const beatGearNormalize = raw => {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const seen = new Set(),
+    items = [];
+  for (const x of Array.isArray(src.items) ? src.items : []) {
+    const n = beatGearNormalizeItem(x);
+    if (n && !seen.has(n.uid)) {
+      seen.add(n.uid);
+      items.push(n);
+      if (items.length >= BEAT_GEAR_BAG_MAX) break;
+    }
+  }
+  const m = src.mats && typeof src.mats === 'object' ? src.mats : {};
+  return {
+    v: 1,
+    items,
+    mats: {
+      shard: beatGearMatNum(m.shard),
+      stone: beatGearMatNum(m.stone),
+      soul: beatGearMatNum(m.soul),
+      keeper: beatGearMatNum(m.keeper)
+    }
+  };
+};
+const beatGearNormalizeLoadout = (raw, gear) => {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const byUid = new Map((gear && Array.isArray(gear.items) ? gear.items : []).map(it => [it.uid, it]));
+  const fits = (uid, slot) => {
+    const it = byUid.get(uid);
+    return !!it && beatGearSlotOf(it) === slot;
+  };
+  const dungeon = {};
+  const d = src.dungeon && typeof src.dungeon === 'object' ? src.dungeon : {};
+  for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof d[s] === 'string' && fits(d[s], s)) dungeon[s] = d[s];
+  const quest = {},
+    used = new Set();
+  const q = src.quest && typeof src.quest === 'object' && !Array.isArray(src.quest) ? src.quest : {};
+  for (const [k, v] of Object.entries(q)) {
+    const keyOk = typeof beatQuestKeyOk === 'function' ? beatQuestKeyOk(k) : typeof k === 'string' && k.length <= 80;
+    if (!keyOk || !v || typeof v !== 'object') continue;
+    const slots = {};
+    for (const s of BEAT_GEAR_SLOT_IDS) if (typeof v[s] === 'string' && !used.has(v[s]) && fits(v[s], s)) {
+      slots[s] = v[s];
+      used.add(v[s]);
+    }
+    if (Object.keys(slots).length) quest[k] = slots;
+  }
+  return {
+    dungeon,
+    quest
+  };
+};
+const beatGearCodexKey = it => it && (it.from === 'dungeon' || it.from === 'quest') ? `${it.from === 'dungeon' ? 'd' : 'q'}:${it.base}` : '';
+const beatGearNormalizeCodex = (raw, gear = null) => {
+  const seen = {};
+  const src = raw && typeof raw === 'object' && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen) ? raw.seen : {};
+  for (const [k, v] of Object.entries(src)) {
+    const m = /^([dq]):([A-Za-z0-9_]{1,40})$/.exec(k);
+    const n = Number(v);
+    if (!m || !Number.isFinite(n) || n < 1) continue;
+    seen[k] = Math.min(99999, Math.floor(n));
+    if (Object.keys(seen).length >= 800) break;
+  }
+  for (const it of gear && Array.isArray(gear.items) ? gear.items : []) {
+    const k = beatGearCodexKey(it);
+    if (k && !seen[k]) seen[k] = 1;
+  }
+  return {
+    seen
+  };
+};
+const beatGearMigrateValues = old => {
+  const o = old && typeof old === 'object' ? old : {};
+  const dG = typeof rhythmDungeonNormalizeGear === 'function' ? rhythmDungeonNormalizeGear(o.dGear) : {
+    items: [],
+    shards: 0
+  };
+  const dL = typeof rhythmDungeonNormalizeLoadout === 'function' ? rhythmDungeonNormalizeLoadout(o.dLoadout, dG) : {};
+  const qG = typeof beatQuestNormalizeGear === 'function' ? beatQuestNormalizeGear(o.qGear) : {
+    items: []
+  };
+  const qL = typeof beatQuestNormalizeLoadout === 'function' ? beatQuestNormalizeLoadout(o.qLoadout, qG) : {};
+  const qM = typeof beatQuestNormalizeMats === 'function' ? beatQuestNormalizeMats(o.qMats) : {
+    shard: 0,
+    stone: 0,
+    soul: 0,
+    keeper: 0
+  };
+  const items = [],
+    taken = new Set();
+  for (const it of dG.items) {
+    const {
+      plus,
+      ...rest
+    } = it;
+    items.push({
+      ...rest,
+      from: 'dungeon',
+      ...(plus ? {
+        plus: Math.min(BEAT_GEAR_PLUS_MAX, plus * 2)
+      } : {})
+    });
+    taken.add(it.uid);
+  }
+  const rename = {};
+  for (const it of qG.items) {
+    let uid = it.uid;
+    if (taken.has(uid)) {
+      uid = `${uid.slice(0, 39)}q`;
+      let n = 0;
+      while (taken.has(uid)) uid = `${it.uid.slice(0, 36)}q${(n++).toString(36)}`.slice(0, 40);
+      rename[it.uid] = uid;
+    }
+    taken.add(uid);
+    items.push({
+      ...it,
+      uid,
+      from: 'quest'
+    });
+  }
+  const gear = beatGearNormalize({
+    items,
+    mats: {
+      shard: dG.shards + qM.shard,
+      stone: qM.stone,
+      soul: qM.soul,
+      keeper: qM.keeper
+    }
+  });
+  const quest = {};
+  for (const [k, v] of Object.entries(qL)) {
+    const slots = {};
+    for (const s of ['weapon', 'charm', 'deco', 'inst']) {
+      const u = v[s];
+      if (!u) continue;
+      const uid = rename[u] || u;
+      const it = gear.items.find(x => x.uid === uid);
+      const to = it && beatGearSlotOf(it);
+      if (to && !slots[to]) slots[to] = uid;
+    }
+    if (Object.keys(slots).length) quest[k] = slots;
+  }
+  const loadout = beatGearNormalizeLoadout({
+    dungeon: {
+      ...dL
+    },
+    quest
+  }, gear);
+  const seen = {};
+  const dC = typeof rhythmDungeonNormalizeCodex === 'function' ? rhythmDungeonNormalizeCodex(o.dCodex, dG) : {
+    seen: {}
+  };
+  const qC = typeof beatQuestNormalizeCodex === 'function' ? beatQuestNormalizeCodex(o.qCodex) : {
+    got: {}
+  };
+  for (const [k, n] of Object.entries(dC.seen || {})) seen[`d:${k}`] = n;
+  for (const [k, n] of Object.entries(qC.got || {})) if (typeof BEAT_QUEST_GEAR_BY_ID === 'undefined' || BEAT_QUEST_GEAR_BY_ID[k]) seen[`q:${k}`] = n;
+  const codex = beatGearNormalizeCodex({
+    seen
+  }, gear);
+  return {
+    gear,
+    loadout,
+    codex
+  };
+};
+const beatGearMigrate = async (io, now = Date.now()) => {
+  try {
+    const mark = await io.get(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+    if (mark && typeof mark === 'object' && mark.v === 1) return 'done';
+    const K = BEAT_GEAR_OLD_KEYS;
+    const run = await io.get(K.dRun, null);
+    if (run && typeof run === 'object' && !run.ended && run.v2) return 'later';
+    const old = {};
+    for (const [name, key] of Object.entries(K)) if (name !== 'dRun') old[name] = await io.get(key, null);
+    const next = beatGearMigrateValues(old);
+    for (const [k, v] of [[BEAT_GEAR_COMMON_KEY, next.gear], [BEAT_GEAR_COMMON_LOADOUT_KEY, next.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, next.codex]]) {
+      if ((await io.set(k, v)) === false) return 'fail';
+    }
+    const t = Number.isFinite(Number(now)) ? Number(now) : 0;
+    if ((await io.set(BEAT_GEAR_COMMON_MIGRATED_KEY, {
+      v: 1,
+      at: t,
+      d: next.gear.items.filter(x => x.from === 'dungeon').length,
+      q: next.gear.items.filter(x => x.from === 'quest').length
+    })) === false) return 'fail';
+    return 'copied';
+  } catch (_) {
+    return 'fail';
+  }
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -4636,1299 +5053,3 @@ const PickerCheckMark = () => React.createElement("span", {
 }, React.createElement(Check, {
   size: 12
 }));
-const PLAYER_RANK_KINDS = Object.freeze({
-  beat: {
-    label: 'ビートランク',
-    icon: '🎵',
-    pill: 'bg-cyan-700 text-cyan-50',
-    accent: 'text-cyan-200',
-    bar: 'from-cyan-400 to-fuchsia-300',
-    border: 'border-cyan-300/50',
-    panel: 'bg-slate-900/85'
-  },
-  card: {
-    label: 'カードランク',
-    icon: '🃏',
-    pill: 'bg-amber-700 text-amber-50',
-    accent: 'text-amber-200',
-    bar: 'from-emerald-400 to-amber-300',
-    border: 'border-amber-300/50',
-    panel: 'bg-slate-900/85'
-  }
-});
-const playerRankKind = kind => PLAYER_RANK_KINDS[kind] || PLAYER_RANK_KINDS.beat;
-const playerRankTier = rank => {
-  const r = Math.max(1, Math.floor(Number(rank) || 1));
-  if (r >= 50) return {
-    t: 5,
-    name: 'レインボー'
-  };
-  if (r >= 30) return {
-    t: 4,
-    name: 'アメジスト'
-  };
-  if (r >= 20) return {
-    t: 3,
-    name: 'ゴールド'
-  };
-  if (r >= 10) return {
-    t: 2,
-    name: 'シルバー'
-  };
-  return {
-    t: 1,
-    name: 'ブロンズ'
-  };
-};
-const PLAYER_RANK_BADGE_CSS = `
-.mh-prb{display:inline-flex;align-items:center;gap:6px}
-.mh-prb-shield{position:relative;width:52px;height:58px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px var(--prb-glow))}
-.mh-prb-shield::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%);background:var(--prb-rim)}
-.mh-prb-shield::after{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%);background:var(--prb-face)}
-.mh-prb-gloss{position:absolute;inset:3px 3px 50% 3px;z-index:2;clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05))}
-.mh-prb-num{position:absolute;inset:-2.7% 0 2.7% 0;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:5px var(--prb-ink);paint-order:stroke fill;letter-spacing:-.04em;line-height:1}
-.mh-prb-num.mh-prb-w3{font-size:20px}
-/* 2026-10-30 社長「数字の位置がセンターずれ」: 字の上下の余白(字体ごとに違う)を切り落として数字そのものを真ん中に置き、
-   盾は下が長く尖っていて見た目の重心が箱の真ん中より上(約47%)なので、数字の箱(.mh-prb-num)を盾の高さの2.7%だけ上へずらす。
-   字間を詰めた分(最後の字のうしろも詰まる)は右に足して打ち消す */
-.mh-prb-digits{display:inline-block;text-box:trim-both cap alphabetic;padding-right:.04em}
-.mh-prb-tag{display:flex;flex-direction:column;line-height:1.05}
-.mh-prb-kind{white-space:nowrap;font-size:10px;font-weight:900;color:var(--prb-label);letter-spacing:.08em}
-.mh-prb-name{white-space:nowrap;font-size:14px;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--prb-ink);paint-order:stroke fill}
-.mh-prb.mh-prb-s .mh-prb-shield{width:32px;height:36px}.mh-prb.mh-prb-s .mh-prb-shield::after{inset:2px}
-.mh-prb.mh-prb-s .mh-prb-num{font-size:16px;-webkit-text-stroke:3.5px var(--prb-ink)}.mh-prb.mh-prb-s .mh-prb-num.mh-prb-w3{font-size:12px}
-.mh-prb.mh-prb-s .mh-prb-name{font-size:12px}.mh-prb.mh-prb-s .mh-prb-kind{display:none}
-.mh-prb.mh-prb-xs{gap:4px}.mh-prb.mh-prb-xs .mh-prb-shield{width:18px;height:20px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 5px var(--prb-glow))}.mh-prb.mh-prb-xs .mh-prb-shield::after{inset:1.5px}
-.mh-prb.mh-prb-xs .mh-prb-num{font-size:10px;-webkit-text-stroke:2.5px var(--prb-ink)}.mh-prb.mh-prb-xs .mh-prb-num.mh-prb-w3{font-size:8px}
-.mh-prb.mh-prb-xs .mh-prb-name{font-size:10px;-webkit-text-stroke:2.5px var(--prb-ink)}.mh-prb.mh-prb-xs .mh-prb-kind{display:none}
-.mh-prb-t1{--prb-rim:linear-gradient(160deg,#fde2c4,#9a4b1c 55%,#5a250b);--prb-face:linear-gradient(160deg,#e08a4a,#8a3f12);--prb-ink:#3b1406;--prb-glow:rgba(234,138,74,.55);--prb-label:#fbbf8a}
-.mh-prb-t2{--prb-rim:linear-gradient(160deg,#ffffff,#94a3b8 55%,#475569);--prb-face:linear-gradient(160deg,#cbd5e1,#64748b);--prb-ink:#1e293b;--prb-glow:rgba(203,213,225,.6);--prb-label:#e2e8f0}
-.mh-prb-t3{--prb-rim:linear-gradient(160deg,#fff7c2,#f59e0b 55%,#92400e);--prb-face:linear-gradient(160deg,#fcd34d,#d97706);--prb-ink:#5b2a03;--prb-glow:rgba(251,191,36,.7);--prb-label:#fde68a}
-.mh-prb-t4{--prb-rim:linear-gradient(160deg,#f5d0fe,#a21caf 55%,#4a044e);--prb-face:linear-gradient(160deg,#c084fc,#6d28d9);--prb-ink:#2e1065;--prb-glow:rgba(192,132,252,.75);--prb-label:#f0abfc}
-.mh-prb-t5{--prb-rim:conic-gradient(from 0deg,#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#f43f5e);--prb-face:linear-gradient(160deg,#1e1b4b,#0f172a);--prb-ink:#000;--prb-glow:rgba(255,255,255,.8);--prb-label:#fff}
-`;
-const ensurePlayerRankBadgeCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-badge-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-badge-css';
-    el.textContent = PLAYER_RANK_BADGE_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-function PlayerRankBadge({
-  kind = 'beat',
-  rank = 1,
-  size = 'lg',
-  showName = true
-}) {
-  ensurePlayerRankBadgeCss();
-  const k = playerRankKind(kind);
-  const r = Math.max(1, Math.floor(Number(rank) || 1));
-  const tier = playerRankTier(r);
-  const text = r.toLocaleString();
-  return React.createElement("span", {
-    "data-player-rank-badge": kind,
-    "data-player-rank-tier": tier.t,
-    "aria-label": `${k.label} ${r}`,
-    className: `mh-prb mh-prb-t${tier.t}${size === 'sm' ? ' mh-prb-s' : size === 'xs' ? ' mh-prb-xs' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-shield",
-    "aria-hidden": "true"
-  }, React.createElement("span", {
-    className: "mh-prb-gloss"
-  }), React.createElement("b", {
-    "data-player-rank-value": true,
-    className: `mh-prb-num${text.length >= 3 ? ' mh-prb-w3' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-digits"
-  }, text))), showName && React.createElement("span", {
-    className: "mh-prb-tag",
-    "aria-hidden": "true"
-  }, React.createElement("span", {
-    className: "mh-prb-kind"
-  }, tier.name), React.createElement("span", {
-    className: "mh-prb-name"
-  }, k.label)));
-}
-function PlayerRankGauge({
-  kind = 'beat',
-  info,
-  note = ''
-}) {
-  const k = playerRankKind(kind);
-  const into = Math.max(0, Number(info && info.into) || 0),
-    need = Math.max(1, Number(info && info.need) || 1);
-  return React.createElement("div", {
-    "data-player-rank-gauge": kind
-  }, React.createElement("div", {
-    className: "h-2 overflow-hidden rounded-full bg-slate-700",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": need,
-    "aria-valuenow": into
-  }, React.createElement("i", {
-    className: `block h-full rounded-full bg-gradient-to-r ${k.bar}`,
-    style: {
-      width: `${Math.min(100, Math.round(into / need * 100))}%`
-    }
-  })), React.createElement("div", {
-    className: "mt-0.5 flex justify-between gap-2 text-[10px] font-bold text-slate-300"
-  }, React.createElement("span", {
-    className: "tabular-nums"
-  }, `${into.toLocaleString()} / ${need.toLocaleString()}`), React.createElement("span", {
-    className: "min-w-0 text-right",
-    style: JA_WRAP_STYLE
-  }, jaWrap(note || `次まで ${(need - into).toLocaleString()}`))));
-}
-function PlayerRankPanel({
-  kind = 'beat',
-  xp = 0,
-  note = '',
-  sub = ''
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  return React.createElement("section", {
-    "data-player-rank-panel": kind,
-    className: `rounded-2xl border px-3 py-2 ${k.border} ${k.panel}`
-  }, React.createElement("div", {
-    className: "flex items-center gap-2"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "lg"
-  }), React.createElement("small", {
-    className: "ml-auto shrink-0 text-[11px] font-black text-slate-200 tabular-nums"
-  }, `次まで ${(info.need - info.into).toLocaleString()}`)), React.createElement("div", {
-    className: "mt-1.5"
-  }, React.createElement(PlayerRankGauge, {
-    kind: kind,
-    info: info,
-    note: note || ' '
-  })), sub && React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-snug text-slate-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap(sub)));
-}
-function PlayerRankStrip({
-  kind = 'beat',
-  xp = 0,
-  size = 'sm'
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  return React.createElement("div", {
-    "data-player-rank-strip": kind,
-    className: "flex min-w-0 items-center gap-1.5"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: size
-  }), React.createElement("div", {
-    className: "h-1.5 min-w-[40px] flex-1 overflow-hidden rounded-full bg-slate-700/80",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": info.need,
-    "aria-valuenow": info.into
-  }, React.createElement("i", {
-    className: `block h-full rounded-full bg-gradient-to-r ${k.bar}`,
-    style: {
-      width: `${Math.min(100, Math.round(info.into / info.need * 100))}%`
-    }
-  })), React.createElement("small", {
-    className: "shrink-0 whitespace-nowrap text-[9px] font-black text-slate-300 tabular-nums"
-  }, `次のランクまで あと${(info.need - info.into).toLocaleString()}`));
-}
-const PLAYER_RANK_REWARDS_STEP = 30;
-function PlayerRankRewards({
-  kind = 'beat',
-  rank = 1,
-  rewardsOf,
-  cls = ''
-}) {
-  const k = playerRankKind(kind);
-  const cur = Math.max(1, Math.floor(Number(rank) || 1));
-  const [last, setLast] = React.useState(Math.max(50, cur + 50));
-  const boxRef = React.useRef(null),
-    curRef = React.useRef(null);
-  React.useEffect(() => {
-    const box = boxRef.current,
-      row = curRef.current;
-    if (box && row) box.scrollTop = Math.max(0, row.offsetTop - 4);
-  }, []);
-  const onScroll = e => {
-    const b = e.currentTarget;
-    if (b.scrollTop + b.clientHeight >= b.scrollHeight - 80) setLast(n => n + PLAYER_RANK_REWARDS_STEP);
-  };
-  const rows = [];
-  for (let r = 2; r <= last; r++) rows.push(r);
-  return React.createElement("div", {
-    ref: boxRef,
-    "data-player-rank-rewards": kind,
-    onScroll: onScroll,
-    className: `relative max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`
-  }, React.createElement("ul", {
-    className: "space-y-1"
-  }, rows.map(r => {
-    const got = r <= cur,
-      next = r === cur + 1,
-      items = (typeof rewardsOf === 'function' ? rewardsOf(r, got) : []) || [];
-    return React.createElement("li", {
-      key: r,
-      ref: r === Math.max(2, cur) ? curRef : null,
-      "data-player-rank-reward-row": r,
-      "data-got": got ? 'true' : 'false',
-      className: `flex items-start gap-2 rounded-lg border px-2 py-1.5 ${next ? `${k.border} bg-white/10` : r % 5 === 0 ? 'border-pink-300/40 bg-pink-500/10' : 'border-white/5 bg-slate-900/60'} ${got ? 'opacity-55' : ''}`
-    }, React.createElement("div", {
-      className: "w-[52px] shrink-0 leading-tight"
-    }, React.createElement("b", {
-      className: `block text-[12px] font-black tabular-nums ${k.accent}`
-    }, `ランク${r}`), got && React.createElement("small", {
-      className: "block text-[9px] font-black text-emerald-300"
-    }, "✓ もらった"), next && React.createElement("small", {
-      className: "block text-[9px] font-black text-amber-200"
-    }, "▶ 次")), React.createElement("ul", {
-      className: "min-w-0 flex-1 space-y-0.5 text-[11px] font-bold leading-snug text-slate-100"
-    }, items.map((g, i) => React.createElement("li", {
-      key: i,
-      className: "flex items-start gap-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "shrink-0"
-    }, cardIconNode(g.icon, 12)), React.createElement("span", {
-      className: "min-w-0",
-      style: JA_WRAP_STYLE
-    }, jaWrap(String(g.text || '')), g.bonus && React.createElement("small", {
-      className: "ml-1 whitespace-nowrap rounded bg-pink-500/30 px-1 text-[9px] font-black text-pink-100"
-    }, "5ランクごとのおまけ"))))));
-  })), React.createElement("button", {
-    type: "button",
-    "data-player-rank-rewards-more": true,
-    onClick: () => setLast(n => n + PLAYER_RANK_REWARDS_STEP),
-    className: "mt-1.5 min-h-[40px] w-full rounded-lg border border-white/15 bg-slate-800/80 text-[12px] font-black text-slate-200"
-  }, `ランク${last + 1}から先も見る`));
-}
-function PlayerRankDetail({
-  kind = 'beat',
-  xp = 0,
-  rewardsOf,
-  how = '',
-  onClose = null
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  const close = () => {
-    if (typeof Audio_ !== 'undefined' && Audio_.fgSe) Audio_.fgSe.tap();
-    if (onClose) onClose();
-  };
-  return React.createElement("div", {
-    "data-player-rank-detail": kind,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": k.label,
-    className: "fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-3",
-    onClick: close
-  }, React.createElement("div", {
-    className: `flex max-h-[calc(var(--mh-vh)-24px)] w-full max-w-[380px] flex-col rounded-2xl border-2 bg-gradient-to-b from-violet-950 to-slate-950 p-3 text-white ${k.border}`,
-    onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
-    className: "flex shrink-0 justify-center [@media(max-height:480px)]:hidden"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "lg"
-  })), React.createElement("div", {
-    className: "hidden shrink-0 justify-center [@media(max-height:480px)]:flex"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "sm"
-  })), React.createElement("div", {
-    className: "mt-2 shrink-0"
-  }, React.createElement(PlayerRankGauge, {
-    kind: kind,
-    info: info,
-    note: `次のランクまで あと${(info.need - info.into).toLocaleString()}`
-  })), React.createElement("b", {
-    className: `mt-2 block text-[13px] font-black ${k.accent}`
-  }, "ランクごとのごほうび"), React.createElement("p", {
-    className: "mb-1 text-[10px] font-bold text-slate-300 [@media(max-height:480px)]:hidden",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランクが上がると、そのランクの物をもらえます。下へ送ると先のランクも見られます。')), React.createElement(PlayerRankRewards, {
-    kind: kind,
-    rank: info.rank,
-    rewardsOf: rewardsOf,
-    cls: "min-h-[96px] shrink"
-  }), how && React.createElement("p", {
-    className: "mt-2 shrink-0 text-[11px] font-bold leading-relaxed text-slate-300 [@media(max-height:480px)]:hidden",
-    style: JA_WRAP_STYLE
-  }, jaWrap(how)), React.createElement("button", {
-    type: "button",
-    "data-player-rank-detail-close": true,
-    onClick: close,
-    className: "mh-button mt-2 min-h-[44px] w-full shrink-0 rounded-xl text-[14px] font-black"
-  }, "閉じる")));
-}
-function PlayerRankUp({
-  kind = 'beat',
-  from = 1,
-  to = 1,
-  gains = []
-}) {
-  if (!(to > from)) return null;
-  return React.createElement("div", {
-    "data-player-rank-up": kind,
-    className: "rounded-2xl border-2 border-fuchsia-300 bg-gradient-to-b from-violet-700/80 to-indigo-950/90 px-3 py-2 text-center"
-  }, React.createElement("small", {
-    className: "block text-[10px] font-black tracking-[.2em] text-fuchsia-100"
-  }, "RANK UP!"), React.createElement("div", {
-    className: "mt-0.5 flex items-center justify-center gap-2"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: from,
-    size: "sm",
-    showName: false
-  }), React.createElement("span", {
-    "aria-hidden": "true",
-    className: "font-black text-fuchsia-200"
-  }, "→"), React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: to,
-    size: "lg"
-  })), gains.length > 0 && React.createElement("ul", {
-    "data-player-rank-up-gains": true,
-    className: "mt-1.5 flex flex-wrap justify-center gap-1.5"
-  }, gains.map((g, i) => React.createElement("li", {
-    key: i,
-    className: "rounded-lg border border-fuchsia-200/40 bg-slate-950/70 px-2 py-0.5 text-[11px] font-black text-amber-100"
-  }, g.icon && React.createElement("span", {
-    "aria-hidden": "true"
-  }, cardIconNode(g.icon, 14), " "), React.createElement("span", {
-    style: JA_WRAP_STYLE
-  }, jaWrap(String(g.text || '')))))));
-}
-const PLAYER_RANK_XP_BAR_CSS = `
-.mh-prxb{--prxb-a:#22d3ee;--prxb-b:#f0abfc;--prxb-glow:rgba(103,232,249,.9);position:relative;cursor:pointer;user-select:none}
-.mh-prxb.gold{--prxb-a:#f59e0b;--prxb-b:#fde68a;--prxb-glow:rgba(253,224,71,.95)}
-.mh-prxb-fx{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
-.mh-prxb::after{content:"";position:absolute;inset:-6px;border-radius:16px;background:#fff;opacity:0;pointer-events:none;z-index:7}
-.mh-prxb.flash::after{animation:mhPrxbCardFlash .45s ease-out}
-.mh-prxb-add{display:inline-block;font-size:22px;font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:4px rgba(30,10,60,.9);paint-order:stroke fill;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--prxb-glow)}
-.mh-prxb-add.bump{animation:mhPrxbBump .22s cubic-bezier(.2,1.8,.4,1),mhPrxbTint .22s ease-out}
-.mh-prxb-add.final{animation:mhPrxbFinal .6s cubic-bezier(.2,1.8,.4,1)}
-.mh-prxb-chip{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#e2e8f0;opacity:0;transform:translateY(6px) scale(.8);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1)}
-.mh-prxb-chip.on{opacity:1;transform:none}
-.mh-prxb-chip b{color:#fde68a}
-.mh-prxb-track{position:relative}
-.mh-prxb-track.shake{animation:mhPrxbShake .28s ease-in-out}
-.mh-prxb-bar{position:relative;height:16px;border-radius:999px;background:#1f2937;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
-.mh-prxb-bar.full{animation:mhPrxbFull .55s ease-out}
-.mh-prxb-bar.switch{animation:mhPrxbSwitch .35s ease-out}
-.mh-prxb-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,var(--prxb-a),var(--prxb-b));box-shadow:0 0 12px var(--prxb-glow);transition:width .34s cubic-bezier(.3,.8,.4,1)}
-.mh-prxb-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 60%);background-size:220% 100%;animation:mhPrxbSheen 1.1s linear infinite}
-.mh-prxb-fill::before{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent);border-radius:999px}
-.mh-prxb.instant .mh-prxb-fill,.mh-prxb.instant .mh-prxb-tip{transition:none}
-.mh-prxb-tip{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--prxb-glow) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:3;transition:left .34s cubic-bezier(.3,.8,.4,1)}
-.mh-prxb-tip.on{opacity:1;animation:mhPrxbTwinkle .25s ease-in-out infinite alternate}
-.mh-prxb-up{position:absolute;right:0;top:-18px;font-size:24px;font-weight:900;line-height:1;background:linear-gradient(90deg,#f43f5e,#f59e0b,#fde047,#84cc16,#06b6d4,#8b5cf6,#f43f5e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(124,45,18,.9);text-shadow:none;filter:drop-shadow(0 0 8px rgba(253,224,71,.9));pointer-events:none;z-index:8;animation:mhPrxbUpPop .5s cubic-bezier(.2,1.8,.4,1) both,mhPrxbUpPulse 1s ease-in-out .5s infinite,mhPrxbRainbow 1.2s linear infinite}
-.mh-prxb-spark,.mh-prxb-mote{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px var(--prxb-glow);pointer-events:none;z-index:4}
-.mh-prxb-spark{width:5px;height:5px;animation:mhPrxbSpark .55s ease-out forwards}
-.mh-prxb-mote{width:4px;height:4px;animation:mhPrxbMote .9s ease-out forwards}
-.mh-prxb-boom{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px var(--prxb-glow);pointer-events:none;z-index:5;animation:mhPrxbBoom .4s ease-out forwards}
-.mh-prxb-ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid var(--prxb-glow);pointer-events:none;z-index:4;animation:mhPrxbRing .6s ease-out forwards}
-.mh-prxb-burst,.mh-prxb-rad{position:absolute;border-radius:2px;pointer-events:none;z-index:7}
-.mh-prxb-burst{width:7px;height:7px;animation:mhPrxbBurst .8s ease-out forwards}
-.mh-prxb-rad{width:8px;height:8px;animation:mhPrxbBurst .9s cubic-bezier(.2,.7,.4,1) forwards}
-.mh-prxb-star{position:absolute;z-index:8;color:#fff;font-size:18px;line-height:1;text-shadow:0 0 10px var(--prxb-glow),0 0 18px #fff;pointer-events:none;animation:mhPrxbStar .9s ease-out forwards}
-.mh-prxb-fly{position:absolute;z-index:8;font-size:18px;font-weight:900;color:#fde68a;-webkit-text-stroke:3px rgba(30,10,60,.9);paint-order:stroke fill;text-shadow:0 0 10px var(--prxb-glow);pointer-events:none;animation:mhPrxbFly .5s cubic-bezier(.3,.7,.4,1) forwards}
-.mh-prxb-newrank{position:absolute;left:50%;top:-6px;z-index:8;font-size:30px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:5px rgba(30,10,60,.95);paint-order:stroke fill;text-shadow:0 0 18px var(--prxb-glow);pointer-events:none;animation:mhPrxbNewRank .9s cubic-bezier(.2,1.8,.4,1) forwards}
-@keyframes mhPrxbCardFlash{0%{opacity:.85}100%{opacity:0}}
-@keyframes mhPrxbBump{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
-@keyframes mhPrxbTint{0%{color:#fff}40%{color:#fde047}100%{color:#fff}}
-@keyframes mhPrxbFinal{0%{transform:scale(1)}35%{transform:scale(1.7);color:#fde047;text-shadow:0 0 24px var(--prxb-glow),0 0 40px #fff}100%{transform:scale(1)}}
-@keyframes mhPrxbShake{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,0)}80%{transform:translate(2px,0)}}
-@keyframes mhPrxbFull{0%{box-shadow:0 0 0 rgba(255,255,255,0)}30%{box-shadow:0 0 26px 8px var(--prxb-glow);background:#fff;border-color:#fff}100%{box-shadow:0 0 0 rgba(255,255,255,0)}}
-@keyframes mhPrxbSwitch{0%{background:#fff}100%{background:#1f2937}}
-@keyframes mhPrxbSheen{from{background-position:120% 0}to{background-position:-120% 0}}
-@keyframes mhPrxbTwinkle{from{transform:scale(.8)}to{transform:scale(1.3)}}
-@keyframes mhPrxbUpPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
-@keyframes mhPrxbUpPulse{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.12) rotate(-6deg)}}
-@keyframes mhPrxbRainbow{from{background-position:0 0}to{background-position:200% 0}}
-@keyframes mhPrxbSpark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-@keyframes mhPrxbMote{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
-@keyframes mhPrxbBoom{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
-@keyframes mhPrxbRing{from{transform:scale(.3);opacity:1}to{transform:scale(4.5,2.2);opacity:0}}
-@keyframes mhPrxbBurst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes mhPrxbStar{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.4) rotate(90deg);opacity:1}100%{transform:scale(.4) rotate(180deg);opacity:0}}
-@keyframes mhPrxbFly{0%{transform:translate(0,0) scale(.6);opacity:0}25%{transform:translate(calc(var(--dx)*.2),-26px) scale(1.25);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
-@keyframes mhPrxbNewRank{0%{transform:translate(-50%,10px) scale(.2);opacity:0}35%{transform:translate(-50%,-14px) scale(1.5);opacity:1}75%{transform:translate(-50%,-10px) scale(1.1);opacity:1}100%{transform:translate(-50%,-22px) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.mh-prxb *{animation-duration:.01s!important;transition:none!important}.mh-prxb.flash::after{animation:none}}
-`;
-const ensurePlayerRankXpBarCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-xp-bar-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-xp-bar-css';
-    el.textContent = PLAYER_RANK_XP_BAR_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-const PLAYER_RANK_XP_COLORS = ['#fde047', '#f0abfc', '#22d3ee', '#fff', '#a3e635'];
-const PLAYER_RANK_XP_TICK_GAP_MS = 90;
-const playerRankXpTickDue = (run, now) => {
-  if (!run || !Number.isFinite(now)) return false;
-  if (Number.isFinite(run.lastTickAt) && now - run.lastTickAt < PLAYER_RANK_XP_TICK_GAP_MS) return false;
-  run.lastTickAt = now;
-  return true;
-};
-const playerRankXpFinalSe = (rankUp, hasFullFx) => !(rankUp && hasFullFx);
-function PlayerRankXpBar({
-  kind = 'beat',
-  award,
-  onFull = null,
-  onDone = null,
-  onStart = null,
-  hold = false
-}) {
-  ensurePlayerRankXpBarCss();
-  const k = playerRankKind(kind);
-  const add = Math.max(0, Math.floor(Number(award && award.add) || 0));
-  const toXp = playerRankSafeXp(award && award.xp);
-  const fromXp = Math.max(0, toXp - add);
-  const parts = React.useMemo(() => {
-    const list = (Array.isArray(award && award.parts) ? award.parts : []).filter(p => p && Number(p.xp) > 0).map(p => ({
-      label: String(p.label || ''),
-      xp: Math.floor(Number(p.xp))
-    }));
-    const sum = list.reduce((a, p) => a + p.xp, 0);
-    if (sum < add) list.push({
-      label: '経験値',
-      xp: add - sum
-    });
-    return list;
-  }, [add]);
-  const startInfo = playerRankInfo(fromXp),
-    endInfo = playerRankInfo(toXp);
-  const rankUp = endInfo.rank > startInfo.rank;
-  const [view, setView] = React.useState({
-    rank: startInfo.rank,
-    into: startInfo.into,
-    shown: 0,
-    chips: 0,
-    up: false,
-    instant: true,
-    tip: false,
-    done: false
-  });
-  const rootRef = React.useRef(null),
-    trackRef = React.useRef(null),
-    fxRef = React.useRef(null),
-    addRef = React.useRef(null),
-    chipRefs = React.useRef([]);
-  const runRef = React.useRef({
-    timers: [],
-    fullSent: false,
-    doneSent: false,
-    running: true
-  });
-  const [seen, setSeen] = React.useState(false);
-  React.useEffect(() => {
-    if (seen) return undefined;
-    const el = rootRef.current;
-    if (!el || typeof IntersectionObserver !== 'function') {
-      setSeen(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) setSeen(true);
-    }, {
-      threshold: 0.6
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [seen]);
-  const se = name => {
-    try {
-      const bank = typeof Audio_ !== 'undefined' ? Audio_.fgSe || Audio_.se : null;
-      if (bank && typeof bank[name] === 'function') bank[name]();
-    } catch (_) {}
-  };
-  const later = (fn, ms) => {
-    const id = setTimeout(fn, ms);
-    runRef.current.timers.push(id);
-    return id;
-  };
-  const spawn = (host, cls, style, ms) => {
-    if (!host) return;
-    const e = document.createElement('i');
-    e.className = cls;
-    Object.entries(style).forEach(([kk, v]) => e.style.setProperty(kk, v));
-    host.appendChild(e);
-    setTimeout(() => e.remove(), ms);
-    return e;
-  };
-  const pct = (rank, into) => Math.min(100, into / playerRankNeed(rank) * 100);
-  const tipX = () => {
-    const tr = trackRef.current;
-    if (!tr) return 0;
-    const fill = tr.querySelector('.mh-prxb-fill');
-    return fill ? fill.getBoundingClientRect().right - tr.getBoundingClientRect().left : 0;
-  };
-  const sparks = n => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    const x = tipX();
-    for (let i = 0; i < n; i++) spawn(tr, 'mh-prxb-spark', {
-      left: `${x - 2}px`,
-      top: '6px',
-      '--x': `${-10 - Math.random() * 30}px`,
-      '--y': `${Math.random() * 28 - 14}px`
-    }, 600);
-  };
-  const motes = () => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    const w = Math.max(20, tipX());
-    for (let i = 0; i < 3; i++) spawn(tr, 'mh-prxb-mote', {
-      left: `${Math.random() * w}px`,
-      top: `${3 + Math.random() * 10}px`,
-      '--x': `${Math.random() * 30 - 15}px`,
-      '--y': `${-14 - Math.random() * 26}px`
-    }, 950);
-  };
-  const boom = () => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    spawn(tr, 'mh-prxb-boom', {
-      left: `${tipX()}px`,
-      top: '8px'
-    }, 420);
-    sparks(12);
-    tr.classList.remove('shake');
-    void tr.offsetWidth;
-    tr.classList.add('shake');
-  };
-  const flyIn = (i, amount) => {
-    const root = rootRef.current,
-      fx = fxRef.current,
-      chip = chipRefs.current[i],
-      tr = trackRef.current;
-    if (!root || !fx || !chip || !tr) return;
-    const cr = root.getBoundingClientRect(),
-      hr = chip.getBoundingClientRect(),
-      trr = tr.getBoundingClientRect();
-    const e = spawn(fx, 'mh-prxb-fly', {
-      left: `${hr.left - cr.left + hr.width / 2 - 14}px`,
-      top: `${hr.top - cr.top - 4}px`,
-      '--dx': `${trr.left - cr.left + tipX() - (hr.left - cr.left + hr.width / 2)}px`,
-      '--dy': `${trr.top - hr.top + 6}px`
-    }, 560);
-    if (e) e.textContent = `+${amount}`;
-  };
-  const fullBurst = () => {
-    const root = rootRef.current,
-      fx = fxRef.current,
-      tr = trackRef.current;
-    if (!root || !fx || !tr) return;
-    const bar = tr.querySelector('.mh-prxb-bar');
-    if (bar) {
-      bar.classList.remove('full');
-      void bar.offsetWidth;
-      bar.classList.add('full');
-    }
-    root.classList.remove('flash');
-    void root.offsetWidth;
-    root.classList.add('flash');
-    spawn(tr, 'mh-prxb-ring', {}, 650);
-    const w = tr.clientWidth;
-    for (let i = 0; i < 26; i++) {
-      const a = Math.random() * Math.PI * 2,
-        d = 30 + Math.random() * 60;
-      spawn(tr, 'mh-prxb-burst', {
-        left: `${Math.random() * w}px`,
-        top: '6px',
-        background: PLAYER_RANK_XP_COLORS[i % 5],
-        '--x': `${Math.cos(a) * d}px`,
-        '--y': `${Math.sin(a) * d - 20}px`,
-        '--r': `${Math.random() * 540}deg`
-      }, 850);
-    }
-    const cr = root.getBoundingClientRect(),
-      trr = tr.getBoundingClientRect(),
-      ox = cr.width / 2,
-      oy = trr.top - cr.top + 8;
-    for (let i = 0; i < 40; i++) {
-      const a = Math.random() * Math.PI * 2,
-        d = 60 + Math.random() * Math.max(cr.width, cr.height) * 0.6;
-      spawn(fx, 'mh-prxb-rad', {
-        left: `${ox}px`,
-        top: `${oy}px`,
-        background: PLAYER_RANK_XP_COLORS[i % 5],
-        '--x': `${Math.cos(a) * d}px`,
-        '--y': `${Math.sin(a) * d}px`,
-        '--r': `${Math.random() * 720}deg`
-      }, 950);
-    }
-    for (let j = 0; j < 7; j++) later(() => {
-      const st = spawn(fx, 'mh-prxb-star', {
-        left: `${Math.random() * Math.max(0, cr.width - 20)}px`,
-        top: `${Math.random() * Math.max(0, cr.height - 20)}px`
-      }, 950);
-      if (st) st.textContent = '✦';
-    }, j * 70);
-  };
-  const newRankPop = rank => {
-    const e = spawn(trackRef.current, 'mh-prxb-newrank', {}, 950);
-    if (e) e.textContent = String(rank);
-  };
-  const bumpAdd = cls => {
-    const a = addRef.current;
-    if (!a) return;
-    a.classList.remove('bump', 'final');
-    void a.offsetWidth;
-    a.classList.add(cls);
-  };
-  const sendFull = () => {
-    if (rankUp && !runRef.current.fullSent) {
-      runRef.current.fullSent = true;
-      if (onFull) onFull();
-    }
-  };
-  const sendDone = () => {
-    if (!runRef.current.doneSent) {
-      runRef.current.doneSent = true;
-      if (onDone) onDone();
-    }
-  };
-  const finish = () => {
-    runRef.current.running = false;
-    runRef.current.timers.forEach(clearTimeout);
-    runRef.current.timers = [];
-    setView({
-      rank: endInfo.rank,
-      into: endInfo.into,
-      shown: add,
-      chips: parts.length,
-      up: rankUp,
-      instant: true,
-      tip: false,
-      done: true
-    });
-    sendFull();
-    sendDone();
-  };
-  React.useEffect(() => {
-    if (!seen || hold || !(add > 0) || !runRef.current.running) return undefined;
-    const run = runRef.current;
-    if (onStart) onStart();
-    const moteTimer = setInterval(() => {
-      if (!run.running) {
-        clearInterval(moteTimer);
-        return;
-      }
-      motes();
-    }, 90);
-    later(() => setView(v => ({
-      ...v,
-      instant: false
-    })), 40);
-    let t = 250,
-      cum = 0,
-      crossed = false;
-    parts.forEach((p, i) => {
-      const before = cum;
-      cum += p.xp;
-      const crossesHere = !crossed && fromXp + cum >= fromXp - startInfo.into + playerRankNeed(startInfo.rank);
-      later(() => setView(v => ({
-        ...v,
-        chips: i + 1
-      })), t);
-      later(() => flyIn(i, p.xp), t + 80);
-      later(() => {
-        const t0 = performance.now();
-        let last = -1;
-        const step = now => {
-          if (!run.running) return;
-          const kk = Math.min(1, (now - t0) / 320),
-            val = Math.round(before + p.xp * kk);
-          if (val !== last) {
-            last = val;
-            setView(v => ({
-              ...v,
-              shown: val
-            }));
-            bumpAdd('bump');
-            if (playerRankXpTickDue(run, now)) se('xpTick');
-          }
-          if (kk < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-        boom();
-        if (crossesHere) {
-          setView(v => ({
-            ...v,
-            tip: true,
-            into: playerRankNeed(startInfo.rank)
-          }));
-          later(() => {
-            fullBurst();
-            se('levelUp');
-            setView(v => ({
-              ...v,
-              up: true
-            }));
-            sendFull();
-          }, 340);
-          later(() => {
-            const mid = playerRankInfo(fromXp + cum);
-            setView(v => ({
-              ...v,
-              rank: mid.rank,
-              into: 0,
-              instant: true
-            }));
-            const bar = trackRef.current && trackRef.current.querySelector('.mh-prxb-bar');
-            if (bar) {
-              bar.classList.remove('switch');
-              void bar.offsetWidth;
-              bar.classList.add('switch');
-            }
-            newRankPop(mid.rank);
-            later(() => {
-              setView(v => ({
-                ...v,
-                instant: false,
-                into: mid.into
-              }));
-              sparks(6);
-            }, 60);
-          }, 820);
-        } else {
-          const mid = playerRankInfo(fromXp + cum);
-          setView(v => ({
-            ...v,
-            tip: true,
-            rank: mid.rank,
-            into: mid.into
-          }));
-          sparks(6);
-        }
-        later(() => setView(v => ({
-          ...v,
-          tip: false
-        })), crossesHere ? 1000 : 420);
-      }, t + 320);
-      if (crossesHere) crossed = true;
-      t += crossesHere ? 1150 : 480;
-    });
-    later(() => {
-      bumpAdd('final');
-      sparks(10);
-      if (playerRankXpFinalSe(rankUp, !!onFull)) se('trainingReward');
-    }, t + 150);
-    later(() => {
-      run.running = false;
-      setView(v => ({
-        ...v,
-        done: true
-      }));
-      sendDone();
-    }, t + 250);
-    return () => {
-      run.running = false;
-      clearInterval(moteTimer);
-      run.timers.forEach(clearTimeout);
-    };
-  }, [seen, hold]);
-  const need = playerRankNeed(view.rank);
-  const w = `${pct(view.rank, view.into)}%`;
-  return React.createElement("div", {
-    ref: rootRef,
-    "data-player-rank-xp-bar": kind,
-    "data-player-rank-xp-bar-done": view.done ? 'true' : 'false',
-    className: `mh-prxb${kind === 'card' ? ' gold' : ''}${view.instant ? ' instant' : ''}`,
-    role: "button",
-    tabIndex: 0,
-    "aria-label": view.done ? `${k.label} 経験値 +${add}` : '押すと最後まで飛ばす',
-    onClick: () => {
-      if (!view.done) finish();
-    },
-    onKeyDown: e => {
-      if ((e.key === 'Enter' || e.key === ' ') && !view.done) {
-        e.preventDefault();
-        finish();
-      }
-    }
-  }, React.createElement("div", {
-    className: "flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
-  }, React.createElement("span", {
-    className: `self-center rounded-full px-2 py-0.5 text-[10px] font-black ${k.pill}`
-  }, React.createElement("span", {
-    "aria-hidden": "true"
-  }, cardIconNode(k.icon, 12), " "), k.label), React.createElement("b", {
-    ref: addRef,
-    "data-player-rank-gain-add": true,
-    className: "mh-prxb-add"
-  }, `経験値 +${view.shown.toLocaleString()}`), React.createElement("span", {
-    className: "text-[12px] font-black text-white tabular-nums"
-  }, view.up ? `(ランク${startInfo.rank}→${endInfo.rank})` : `(ランク${view.rank})`)), parts.length > 1 && React.createElement("div", {
-    "data-player-rank-gain-parts": true,
-    className: "mb-3 mt-1.5 flex flex-wrap gap-1.5"
-  }, parts.map((p, i) => React.createElement("span", {
-    key: i,
-    ref: el => {
-      chipRefs.current[i] = el;
-    },
-    className: `mh-prxb-chip${i < view.chips ? ' on' : ''}`
-  }, p.label, " ", React.createElement("b", null, `+${p.xp}`)))), React.createElement("div", {
-    ref: trackRef,
-    className: "mh-prxb-track"
-  }, React.createElement("div", {
-    className: "mh-prxb-bar",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": need,
-    "aria-valuenow": view.into
-  }, React.createElement("i", {
-    className: "mh-prxb-fill",
-    style: {
-      width: w
-    }
-  })), React.createElement("i", {
-    className: `mh-prxb-tip${view.tip ? ' on' : ''}`,
-    style: {
-      left: w
-    }
-  }), view.up && React.createElement("span", {
-    className: "mh-prxb-up",
-    "aria-hidden": "true"
-  }, "RANK UP!")), React.createElement("div", {
-    "data-player-rank-xp-left": true,
-    className: "mt-1 text-right text-[10px] font-bold text-slate-300 tabular-nums"
-  }, `次のランクまで あと ${(need - view.into).toLocaleString()}`), React.createElement("div", {
-    ref: fxRef,
-    className: "mh-prxb-fx",
-    "aria-hidden": "true"
-  }));
-}
-function PlayerRankGain({
-  kind = 'beat',
-  award,
-  next = '',
-  onFull = null,
-  onDone = null,
-  onStart = null,
-  hold = false
-}) {
-  const [done, setDone] = React.useState(false);
-  if (!award || !(award.add > 0)) return null;
-  const k = playerRankKind(kind);
-  const up = award.to > award.from;
-  return React.createElement("section", {
-    "data-player-rank-gain": kind,
-    className: `relative my-3 space-y-1.5 rounded-2xl border p-3 pt-4 text-left ${k.border} ${k.panel}`
-  }, React.createElement(PlayerRankXpBar, {
-    kind: kind,
-    award: award,
-    hold: hold,
-    onFull: onFull,
-    onStart: onStart,
-    onDone: () => {
-      setDone(true);
-      if (onDone) onDone();
-    }
-  }), next && React.createElement("p", {
-    "data-player-rank-gain-next": true,
-    className: "text-[10px] font-bold text-slate-300"
-  }, "次は ", String(next).split('・').map((part, i) => React.createElement("span", {
-    key: i,
-    className: "inline-block whitespace-nowrap"
-  }, `${i ? '・' : ''}${part}`))), up && done && React.createElement(PlayerRankUp, {
-    kind: kind,
-    from: award.from,
-    to: award.to,
-    gains: award.gains || []
-  }));
-}
-function PlayerRankRow({
-  kind = 'beat',
-  place = null,
-  icon = null,
-  name = '',
-  rank = 1,
-  xp = 0,
-  mine = false
-}) {
-  const k = playerRankKind(kind);
-  return React.createElement("li", {
-    "data-player-rank-row": kind,
-    "data-player-rank-mine": mine ? 'true' : undefined,
-    className: `flex items-center gap-2 rounded-xl border px-2 py-1.5 ${mine ? `border-2 ${k.border} bg-cyan-950/50` : 'border-white/10 bg-slate-900/80'}`
-  }, React.createElement("b", {
-    className: `w-9 shrink-0 text-center text-sm font-black tabular-nums ${place === 1 ? 'text-amber-300' : 'text-slate-200'}`
-  }, place ? place.toLocaleString() : '—'), icon, React.createElement("span", {
-    className: "min-w-0 flex-1 truncate text-xs font-black text-white"
-  }, name, mine ? '(あなた)' : ''), React.createElement("span", {
-    className: "flex shrink-0 flex-col items-end gap-0.5"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: rank,
-    size: "sm",
-    showName: false
-  }), React.createElement("small", {
-    className: "block text-[9px] font-bold text-slate-400 tabular-nums"
-  }, `経験値 ${playerRankSafeXp(xp).toLocaleString()}`)));
-}
-function PlayerRankBoard({
-  kind = 'beat',
-  fetchTop,
-  fetchMine,
-  renderIcon = null,
-  selfBreederId = '',
-  selfXp = 0,
-  reloadKey = 0
-}) {
-  const [board, setBoard] = React.useState({
-    status: 'loading',
-    top: [],
-    mine: null
-  });
-  React.useEffect(() => {
-    let alive = true;
-    setBoard(b => ({
-      ...b,
-      status: b.top.length ? 'ready' : 'loading'
-    }));
-    (async () => {
-      try {
-        const [top, mine] = await Promise.all([fetchTop ? fetchTop() : null, fetchMine ? fetchMine().catch(() => null) : null]);
-        if (!alive) return;
-        if (top === null) {
-          setBoard({
-            status: 'closed',
-            top: [],
-            mine: null
-          });
-          return;
-        }
-        setBoard({
-          status: 'ready',
-          top,
-          mine
-        });
-      } catch (_) {
-        if (alive) setBoard(b => ({
-          ...b,
-          status: b.top.length ? 'ready' : 'error'
-        }));
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [reloadKey]);
-  const label = playerRankKind(kind).label;
-  const iconOf = e => renderIcon ? renderIcon({
-    icon: e.icon,
-    profileFrame: e.profileFrame,
-    userName: e.name,
-    breederId: e.breederId
-  }) : null;
-  if (board.status === 'loading') return React.createElement("p", {
-    "data-player-rank-board": "loading",
-    className: "px-3 py-6 text-center text-xs font-black text-slate-400"
-  }, "読み込んでいます…");
-  if (board.status === 'closed') return React.createElement("p", {
-    "data-player-rank-board": "closed",
-    className: "px-3 py-6 text-center text-xs font-black text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`${label}のランキングは準備中です。`));
-  if (board.status === 'error') return React.createElement("p", {
-    "data-player-rank-board": "error",
-    className: "px-3 py-6 text-center text-xs font-black text-rose-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランキングを読み込めませんでした。電波のよいところで「更新」を押してください。'));
-  const selfId = selfBreederId || board.mine && board.mine.breederId || '';
-  const inTop = !!selfId && board.top.some(e => e.breederId === selfId);
-  return React.createElement("div", {
-    "data-player-rank-board": kind,
-    className: "space-y-2 px-3 py-2"
-  }, React.createElement("p", {
-    className: "text-[10px] font-bold text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランクの高い順。同じランクなら、経験値の合計が多い順です(上位100人とあなた)。')), board.top.length === 0 ? React.createElement("p", {
-    className: "py-4 text-center text-xs font-black text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`まだだれも載っていません。${kind === 'card' ? 'MFバトルカードで対戦する' : '曲を遊ぶ'}と、ここに載ります。`)) : React.createElement("ol", {
-    className: "space-y-1.5"
-  }, board.top.map((e, i) => React.createElement(PlayerRankRow, {
-    key: e.breederId || i,
-    kind: kind,
-    place: i + 1,
-    icon: iconOf(e),
-    name: e.name,
-    rank: e.rank,
-    xp: e.xp,
-    mine: !!selfId && e.breederId === selfId
-  }))), !inTop && (board.mine ? React.createElement("ol", {
-    className: "border-t border-white/10 pt-2"
-  }, React.createElement(PlayerRankRow, {
-    kind: kind,
-    place: board.mine.place,
-    icon: iconOf(board.mine),
-    name: board.mine.name,
-    rank: board.mine.rank,
-    xp: board.mine.xp,
-    mine: true
-  })) : selfXp > 0 && React.createElement("p", {
-    className: "border-t border-white/10 pt-2 text-center text-[10px] font-bold text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`あなたの記録は、次に${kind === 'card' ? 'ランクが上がった' : '曲を遊んだ'}ときに載ります。`))));
-}
-const PLAYER_RANK_UP_FX_CSS = `
-.mh-prfx{position:fixed;inset:0;z-index:95000;container-type:size;background:radial-gradient(circle at 50% 38%,rgba(64,24,120,.92),rgba(8,4,20,.94) 70%);cursor:pointer;user-select:none;overflow:hidden}
-.mh-prfx-stage{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:max(16px,var(--mh-sa-top,0px)) 16px max(16px,var(--mh-sa-bottom,0px));overflow-y:auto}
-.mh-prfx-head{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
-.mh-prfx-side{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,560px)}
-.mh-prfx-big .mh-prb-shield{width:96px;height:107px}
-.mh-prfx-big .mh-prb-shield::after{inset:5px}
-.mh-prfx-big .mh-prb-num{font-size:46px;-webkit-text-stroke:8px var(--prb-ink)}
-.mh-prfx-big .mh-prb-num.mh-prb-w3{font-size:34px}
-.mh-prfx-title{font-weight:900;font-size:32px;line-height:1.1;color:#fff;-webkit-text-stroke:6px #4c1d95;paint-order:stroke fill;letter-spacing:.04em}
-.mh-prfx-kind{font-weight:900;font-size:15px;line-height:1.2;color:#fff;-webkit-text-stroke:3px #1e293b;paint-order:stroke fill}
-.mh-prfx-slot{position:relative;width:96px;height:107px}
-.mh-prfx-half{position:absolute;inset:0}
-.mh-prfx-half.l{clip-path:polygon(0 0,52% 0,44% 100%,0 100%)}
-.mh-prfx-half.r{clip-path:polygon(52% 0,100% 0,100% 100%,44% 100%)}
-.mh-prfx-new{position:absolute;inset:0}
-.mh-prfx-ring{position:absolute;left:50%;top:53px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid rgba(255,255,255,.9);opacity:0;pointer-events:none}
-.mh-prfx-conf{position:absolute;left:50%;top:53px;width:8px;height:12px;border-radius:2px;opacity:0;pointer-events:none}
-.mh-prfx-rays{position:absolute;left:50%;top:38%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--prfx-ray) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
-.mh-prfx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.mh-prfx-band{align-self:stretch;text-align:center;padding:8px 0;font-weight:900;font-size:20px;line-height:1.2;color:#fff;-webkit-text-stroke:4px rgba(0,0,0,.6);paint-order:stroke fill;opacity:0;background:linear-gradient(90deg,transparent,var(--prfx-band),transparent)}
-/* 2列にするのは、1つの札に字が入りきる幅(220px)が取れるときだけ(2026-10-30 カード部の検査「390幅でセッション券が札の外」) */
-.mh-prfx-gains{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.mh-prfx-gain{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border-radius:14px;background:rgba(15,10,35,.88);border:1px solid rgba(253,224,71,.45);opacity:0}
-.mh-prfx-gain.bonus{border-color:#f0abfc;box-shadow:0 0 18px rgba(240,171,252,.45)}
-.mh-prfx-gain b{display:block;font-size:18px;font-weight:900;line-height:1.2;color:#fef08a;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
-.mh-prfx-gain small{display:block;font-size:10px;font-weight:700;color:#cbd5e1}
-.mh-prfx-gain .ico{flex:none;font-size:24px}
-.mh-prfx-hint{flex:none;text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
-/* 横向きで背が低い(画面を回した形も含む。演出の枠の形で見る): 左に盾、右に帯ともらった物 */
-@container (orientation:landscape) and (max-height:520px){
-  .mh-prfx-stage{flex-direction:row;gap:20px;padding:max(12px,var(--mh-sa-top,0px)) max(16px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(16px,var(--mh-sa-left,0px))}
-  .mh-prfx-side{flex:1 1 0;min-width:0;max-width:560px}
-  .mh-prfx-title{font-size:26px}
-  .mh-prfx-gains{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .mh-prfx-gain{padding:6px 10px}
-  .mh-prfx-gain b{font-size:16px}
-  .mh-prfx-band{font-size:17px;padding:6px 0}
-}
-/* さらに背が低いときは盾と題を小さく */
-@container (max-height:340px){
-  .mh-prfx-head{gap:4px}
-  .mh-prfx-slot{transform:scale(.8);margin:-10px 0}
-  .mh-prfx-title{font-size:22px}
-  .mh-prfx-gain small{display:none}
-}
-.mh-prfx.play .mh-prfx-half .mh-prb{animation:mhPrfxShake .5s ease-in-out}
-.mh-prfx.play .mh-prfx-half.l{animation:mhPrfxSplitL .45s ease-in .5s forwards}
-.mh-prfx.play .mh-prfx-half.r{animation:mhPrfxSplitR .45s ease-in .5s forwards}
-.mh-prfx.play .mh-prfx-new{animation:mhPrfxPop .5s cubic-bezier(.2,1.6,.4,1) .75s both}
-.mh-prfx.play .mh-prfx-ring{animation:mhPrfxRing .7s ease-out .75s both}
-.mh-prfx.play .mh-prfx-title{animation:mhPrfxDrop .45s cubic-bezier(.2,1.4,.4,1) .9s both}
-.mh-prfx.play .mh-prfx-kind{animation:mhPrfxFade .3s ease-out 1.1s both}
-.mh-prfx.play .mh-prfx-conf{animation:mhPrfxConf 1.2s ease-out var(--d) both}
-.mh-prfx.play .mh-prfx-flash{animation:mhPrfxFlash .5s ease-out .7s both}
-.mh-prfx.play .mh-prfx-rays{animation:mhPrfxRays 2.4s ease-out .75s both}
-.mh-prfx.play .mh-prfx-band{animation:mhPrfxBand .5s ease-out 1.3s both}
-.mh-prfx.play .mh-prfx-gain{animation:mhPrfxFly .45s cubic-bezier(.2,1.3,.4,1) var(--d) both}
-.mh-prfx.done *{animation:none!important}
-.mh-prfx.done .mh-prfx-half,.mh-prfx.done .mh-prfx-conf,.mh-prfx.done .mh-prfx-ring,.mh-prfx.done .mh-prfx-flash{display:none}
-.mh-prfx.done .mh-prfx-new,.mh-prfx.done .mh-prfx-title,.mh-prfx.done .mh-prfx-kind,.mh-prfx.done .mh-prfx-gain,.mh-prfx.done .mh-prfx-band{opacity:1;transform:none}
-.mh-prfx.done .mh-prfx-rays{opacity:.9}
-@keyframes mhPrfxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-@keyframes mhPrfxSplitL{to{transform:translate(-60px,40px) rotate(-25deg);opacity:0}}
-@keyframes mhPrfxSplitR{to{transform:translate(60px,40px) rotate(25deg);opacity:0}}
-@keyframes mhPrfxPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes mhPrfxRing{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
-@keyframes mhPrfxDrop{from{transform:translateY(-30px) scale(1.4);opacity:0}to{transform:none;opacity:1}}
-@keyframes mhPrfxFade{from{opacity:0}to{opacity:1}}
-@keyframes mhPrfxConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes mhPrfxFlash{0%{opacity:.9}100%{opacity:0}}
-@keyframes mhPrfxRays{0%{opacity:0;transform:rotate(0) scale(.6)}30%{opacity:1}100%{opacity:.9;transform:rotate(60deg) scale(1)}}
-@keyframes mhPrfxBand{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
-@keyframes mhPrfxFly{from{opacity:0;transform:translateX(80px) scale(.8)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mh-prfx.play *{animation-duration:.01s!important;animation-delay:0s!important}}
-`;
-const ensurePlayerRankUpFxCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-up-fx-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-up-fx-css';
-    el.textContent = PLAYER_RANK_UP_FX_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-const PLAYER_RANK_UP_TIER_FX = Object.freeze({
-  1: {
-    ray: 'rgba(234,138,74,.3)',
-    band: 'rgba(154,75,28,.85)'
-  },
-  2: {
-    ray: 'rgba(226,232,240,.3)',
-    band: 'rgba(100,116,139,.85)'
-  },
-  3: {
-    ray: 'rgba(253,224,71,.32)',
-    band: 'rgba(217,119,6,.85)'
-  },
-  4: {
-    ray: 'rgba(192,132,252,.34)',
-    band: 'rgba(109,40,217,.85)'
-  },
-  5: {
-    ray: 'rgba(255,255,255,.3)',
-    band: 'rgba(79,70,229,.85)'
-  }
-});
-const PLAYER_RANK_UP_CONFETTI = ['#fde047', '#f0abfc', '#22d3ee', '#f472b6', '#a3e635', '#fff'];
-function PlayerRankUpFx({
-  kind = 'beat',
-  from = 1,
-  to = 1,
-  gains = [],
-  onClose = null
-}) {
-  ensurePlayerRankBadgeCss();
-  ensurePlayerRankUpFxCss();
-  const [stage, setStage] = React.useState('play');
-  const tierFrom = playerRankTier(from),
-    tierTo = playerRankTier(to);
-  const tierUp = tierTo.t !== tierFrom.t;
-  const fx = PLAYER_RANK_UP_TIER_FX[tierTo.t] || PLAYER_RANK_UP_TIER_FX[1];
-  const confetti = React.useMemo(() => Array.from({
-    length: tierUp ? 48 : 18
-  }, (_, i) => {
-    const a = Math.random() * Math.PI * 2,
-      d = 60 + Math.random() * 130;
-    return {
-      x: `${Math.cos(a) * d}px`,
-      y: `${Math.sin(a) * d + 120}px`,
-      r: `${Math.random() * 720 - 360}deg`,
-      d: `${0.75 + Math.random() * 0.3}s`,
-      c: PLAYER_RANK_UP_CONFETTI[i % PLAYER_RANK_UP_CONFETTI.length]
-    };
-  }), []);
-  const list = Array.isArray(gains) ? gains : [];
-  const gainStart = tierUp ? 1.8 : 1.3;
-  React.useEffect(() => {
-    const se = name => {
-      try {
-        const bank = typeof Audio_ !== 'undefined' ? Audio_.fgSe || Audio_.se : null;
-        if (bank && typeof bank[name] === 'function') bank[name]();
-      } catch (_) {}
-    };
-    const timers = [setTimeout(() => se('crit'), 500), setTimeout(() => se(tierUp ? 'rankFanfareGrand' : 'rankFanfare'), 750), ...list.map((_, i) => setTimeout(() => se('trainingReward'), (gainStart + i * 0.35) * 1000 + 150)), setTimeout(() => setStage(s => s === 'play' ? 'done' : s), (gainStart + list.length * 0.35 + 0.6) * 1000)];
-    return () => timers.forEach(clearTimeout);
-  }, []);
-  const next = () => {
-    if (stage === 'play') setStage('done');else if (onClose) onClose();
-  };
-  const k = playerRankKind(kind);
-  const shield = (rank, cls = '') => React.createElement("span", {
-    className: `mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`
-  }, React.createElement("span", {
-    className: "mh-prb-shield"
-  }, React.createElement("span", {
-    className: "mh-prb-gloss"
-  }), React.createElement("b", {
-    className: `mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-digits"
-  }, rank))));
-  return React.createElement("div", {
-    "data-player-rank-up-fx": kind,
-    "data-player-rank-up-fx-stage": stage,
-    className: `mh-prfx ${stage}`,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": `${k.label}が${to}に上がりました`,
-    tabIndex: 0,
-    onClick: next,
-    onKeyDown: e => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-        e.preventDefault();
-        next();
-      }
-    },
-    style: {
-      '--prfx-ray': fx.ray,
-      '--prfx-band': fx.band
-    }
-  }, tierUp && React.createElement("div", {
-    className: "mh-prfx-rays",
-    "aria-hidden": "true"
-  }), React.createElement("div", {
-    className: "mh-prfx-stage"
-  }, React.createElement("div", {
-    className: "mh-prfx-head"
-  }, React.createElement("div", {
-    className: "mh-prfx-ring",
-    "aria-hidden": "true"
-  }), React.createElement("div", {
-    className: "mh-prfx-slot"
-  }, React.createElement("div", {
-    className: "mh-prfx-half l",
-    "aria-hidden": "true"
-  }, shield(from)), React.createElement("div", {
-    className: "mh-prfx-half r",
-    "aria-hidden": "true"
-  }, shield(from)), React.createElement("div", {
-    className: "mh-prfx-new"
-  }, shield(to))), React.createElement("div", {
-    className: "mh-prfx-title"
-  }, "RANK UP!"), React.createElement("div", {
-    className: "mh-prfx-kind"
-  }, k.label), confetti.map((c, i) => React.createElement("span", {
-    key: i,
-    className: "mh-prfx-conf",
-    "aria-hidden": "true",
-    style: {
-      '--x': c.x,
-      '--y': c.y,
-      '--r': c.r,
-      '--d': c.d,
-      background: c.c
-    }
-  }))), React.createElement("div", {
-    className: "mh-prfx-side"
-  }, tierUp && React.createElement("div", {
-    className: "mh-prfx-band"
-  }, `${tierTo.name}に昇格!`), list.length > 0 && React.createElement("ul", {
-    className: "mh-prfx-gains",
-    "aria-label": "もらった物"
-  }, list.map((g, i) => React.createElement("li", {
-    key: i,
-    className: `mh-prfx-gain${g.bonus ? ' bonus' : ''}`,
-    style: {
-      '--d': `${gainStart + i * 0.35}s`
-    }
-  }, g.icon && React.createElement("span", {
-    className: "ico",
-    "aria-hidden": "true"
-  }, cardIconNode(g.icon, 16)), React.createElement("span", {
-    className: "min-w-0"
-  }, React.createElement("b", null, String(g.text || '')), g.note && React.createElement("small", {
-    style: JA_WRAP_STYLE
-  }, jaWrap(String(g.note))))))), React.createElement("div", {
-    className: "mh-prfx-hint"
-  }, stage === 'play' ? '押すと先へ' : '押すと閉じる'))), tierUp && React.createElement("div", {
-    className: "mh-prfx-flash",
-    "aria-hidden": "true"
-  }));
-}

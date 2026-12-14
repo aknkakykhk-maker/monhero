@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8d0d0b544e1f9130
+// generated-sha256: dea808cfb1c8205c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109,6 +109,12 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
+  // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13)
+  'images/story-bg/bq2_map_harbor.jpg':'images/small-art/story-bg/bq2_map_harbor.jpg',
+  'images/story-bg/bq2_spot_breakwater.jpg':'images/small-art/story-bg/bq2_spot_breakwater.jpg',
+  'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
+  'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
+  'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
@@ -1508,6 +1514,32 @@ const chooseAutoAllyJoin = ({ pool, activeMons, heroId, setting, slots }, rng = 
   const slotIdx = preferred ?? emptySlots[Math.floor(rng() * emptySlots.length)];
   return { mon, slotIdx };
 };
+
+// ==================== 手放せる持ち物の数え(落ちる件・第2段 A「数えるだけ」・2026-12-14) ====================
+// 画面に出ていないのに JS が握っている物(解いた音・握る絵・演奏の字や光の取り置きの canvas など)を、名前と「いまのバイト数」の関数で登録する。
+// いまは数えるだけ(手放さない・遊びは変えない)。落ちたときの足あと(24-crash-watch.jsx)に合計 h<MB> を足し、場面ごとの予算を決める材料にする。
+// 案: docs/progress/crash-routes-2026-12-13/stage2/PLAN.md
+const MEM_HELD = (() => {
+  const items = new Map(); // 名前 → () => バイト
+  const add = (name, bytesOf) => { if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf); };
+  // canvas(と OffscreenCanvas)の画素×4。配列・入れ物は1段だけ中を見る(取り置きの { halo, frames } や { canvas } の形)
+  const canvasBytes = (v, depth = 0) => {
+    if (!v || typeof v !== 'object') return 0;
+    if (typeof v.width === 'number' && typeof v.height === 'number' && typeof v.getContext === 'function') return v.width * v.height * 4;
+    if (depth > 1) return 0;
+    let sum = 0;
+    if (Array.isArray(v)) { for (const x of v) sum += canvasBytes(x, depth + 1); return sum; }
+    for (const k of Object.keys(v)) sum += canvasBytes(v[k], depth + 1);
+    return sum;
+  };
+  const list = () => {
+    const out = [];
+    for (const [name, f] of items) { let b = 0; try { b = Number(f()) || 0; } catch (e) { b = 0; } out.push({ name, mb: Math.round(b / 104857.6) / 10 }); }
+    return out;
+  };
+  const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
+  return Object.freeze({ add, canvasBytes, list, totalMB });
+})();
 
 // ---- part: 11-masu-progression.jsx ----
 // そのレベルから次レベルに必要なXP(基準値)。指数を上げるほど高レベルが急に重くなる。
@@ -8117,6 +8149,15 @@ const Audio_ = (() => {
       return Math.round(b / 1048576);
     } catch (e) { return null; }
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。曲・効果音・そのほかの解いた音と、区切って鳴らす曲の mp3 の中身
+  try {
+    const sumOf = (keys) => keys.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
+    MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
+    MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
+    MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
+  } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
     let toneState = 'none';
@@ -16292,6 +16333,8 @@ const imageKeepAlive = (() => {
     } catch (e) { return; }
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。握っている絵の元の大きさ×4(解いた絵の目安)
+  try { MEM_HELD.add('握る絵', () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; }); } catch (e) {}
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
   const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
@@ -21708,9 +21751,13 @@ const crashTrailSample = () => {
   // 展開した音の推定 MB(14-audio.jsx が持つ AudioBuffer の合計・試聴の分も)と、自動ダウンロードが取っている最中か
   try { const a = typeof Audio_ !== 'undefined' && Audio_.heldAudioMB ? Audio_.heldAudioMB() : null; if (Number.isFinite(a)) out.a = a; } catch (e) {}
   try { if (typeof ASSET_CACHE !== 'undefined' && (ASSET_CACHE.autoBusy || ASSET_CACHE.job)) out.dl = true; } catch (e) {}
+  // 手放せる持ち物の合計 MB(10-core.jsx の MEM_HELD・解いた音・握る絵・演奏の取り置きの canvas など。画面に出ていない分も入る・第2段 A)
+  try { if (typeof MEM_HELD !== 'undefined') out.h = MEM_HELD.totalMB(); } catch (e) {}
   return out;
 };
 const CRASH_TRAIL_CHARS = 1500;
+// 本体より先に読まれる data/rhythm-mode.js が置いた「あとで登録してほしい持ち物」を MEM_HELD へ(数えるだけ・第2段 A)
+try { if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f] of window.__mhMemHeldLate) MEM_HELD.add(name, f); } catch (e) {}
 const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
@@ -21718,7 +21765,7 @@ const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.dl ? ' dl' : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -29356,6 +29403,8 @@ const RHYTHM_STAGE_HUD=(()=>{
   //   演奏が終わって BAKE_IDLE_MS のあいだ次の演奏が来なければ手放す(曲えらびや HOME で持ち続けない)
   const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
   const bakeCache=new Map();let bakeIdleTimer=0;
+  // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。取り置きの canvas の画素×4
+  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;});}catch(e){}
   const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
   const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
   const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};
@@ -45732,6 +45781,8 @@ const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
+// 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
+const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
@@ -46179,6 +46230,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   BqBandMember: 'light_player',
   BqConductor: 'hopes_and_dreams',
   BqScore: 'almagest',
+  // 第2章の章のボス(2026-12-13・今ある絵 zilla・歌もの)
+  Zilla: 'sad_song',
 });
 const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
 const beatQuestMinionSongOf = (sp) => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
@@ -46222,6 +46275,14 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     Object.freeze({ id: 'bq-drum-03', name: '祭りばやし', kind: 'wise', dist: [2], power: 22, rank: 3, habit: 'sure' }),
     Object.freeze({ id: 'bq-drum-04', name: '大太鼓の一打', kind: 'pow', dist: [0], power: 36, rank: 4, habit: 'heavy' }),
     Object.freeze({ id: 'bq-drum-05', name: '百雷の乱れ打ち', kind: 'pow', dist: [1], power: 52, rank: 5, habit: 'crit' }),
+  ]),
+  // 第2章の章のボス グジラ(2026-12-13・敵だけ。数字はほかの敵と同じ並び)
+  Zilla: Object.freeze([
+    Object.freeze({ id: 'bq-zilla-01', name: 'しおふき', kind: 'pow', dist: [1], power: 12, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-zilla-02', name: 'ひれビンタ', kind: 'pow', dist: [0], power: 17, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-zilla-03', name: '大波のうねり', kind: 'wise', dist: [2], power: 23, rank: 3, habit: 'sure' }),
+    Object.freeze({ id: 'bq-zilla-04', name: '深海のうた', kind: 'wise', dist: [3], power: 34, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-zilla-05', name: 'グジラダイブ', kind: 'pow', dist: [0], power: 52, rank: 5, habit: 'heavy' }),
   ]),
   BqHarp: Object.freeze([
     Object.freeze({ id: 'bq-harp-01', name: 'しずくの調べ', kind: 'wise', dist: [3], power: 12, rank: 1, habit: 'sure' }),
@@ -46295,6 +46356,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqNoise: Object.freeze({ id: 'BqNoise', name: '音を食べる影', imgUrl: typeof BQ_NOISE_IMG === 'string' ? BQ_NOISE_IMG : 'images/monsters/bq-noise.png', baseGuts: 160 }),
   BqBandMember: Object.freeze({ id: 'BqBandMember', name: '黒い楽団の団員', imgUrl: typeof BQ_BLACKBAND_MEMBER_IMG === 'string' ? BQ_BLACKBAND_MEMBER_IMG : 'images/monsters/bq-blackband-member.png', baseGuts: 130 }),
   BqConductor: Object.freeze({ id: 'BqConductor', name: '黒い楽団の指揮者', imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png', baseGuts: 125 }),
+  // 第2章の章のボス グジラ(2026-12-13)。絵は今ある MF_ZILLA_IMG(カードバトルと同じ全身・新しい絵は作らない)。味方には選べない
+  Zilla: Object.freeze({ id: 'Zilla', name: 'グジラ', imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png', faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png', baseGuts: 100 }),
   BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
@@ -46309,6 +46372,7 @@ const BEAT_QUEST_FOE_USE = Object.freeze({
   BqBandMember: '第10・11章の手下',
   BqConductor: '第10章の中ボス',
   BqScore: '深層の番人(10階ごと)',
+  Zilla: '第2章の章のボス(第10話の山場)',
 });
 const BEAT_QUEST_MIMIC_SP = 'BqMimic';
 const BEAT_QUEST_RARE_MINION = Object.freeze({ sp: 'BqNoise', rate: 0.1 }); // 手下の1割が音を食べる影
@@ -47679,12 +47743,15 @@ const BeatQuestScene = ({ b, onDone }) => {
   );
 };
 
+// 遊び方の案内(最初のノーツ)を演奏の部品に載せる。戦いは店から読む(80-screen-rhythm-quest.jsx の BeatQuestPlayCoach)
+const BeatQuestPlayCoachHost = () => { const st = useBeatQuestStore(); return <BeatQuestPlayCoach b={st && st.battle} />; };
 // 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
+    {!foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? <BeatQuestPlayCoachHost /> : null}
     <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
       {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
       <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
@@ -49512,6 +49579,256 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       {detailNode}
     </div>
   );
+};
+
+// ---- part: 39-beat-gear-common.jsx ----
+// ==================== 共通の装備(ビートクエストにまとめる ①・台帳 r1213-001 追記34・38) ====================
+// 案: docs/progress/beat-quest-design-2026-12-11/MERGE-DUNGEON-PLAN.md(§1 枠・§2 2つの顔・§3 上限・§4 写し)
+// ダンジョン(公開中)とビートクエスト(公開の印の中)の装備を1つの持ち物にまとめる。ここは計算と写しだけ(画面を持たない)。
+// **今の保存キーは消さない・書き換えない**。新しいキーへ一度だけ写し、写し終えた印があれば二度と写さない。
+//   古いキー: mh_rhythm_dungeon_gear_v1・_loadout_v1・_collection_v1 / mh_beat_quest_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1(読むだけ)
+//   新しいキー: mh_gear_common_v1(持ち物と素材)・mh_gear_common_loadout_v1(付け方)・mh_gear_common_book_v1(図鑑)・mh_gear_common_migrated_v1(写し終えた印)
+// 使い始めるのは、まとめた形を出すとき(公開の印 BEAT_QUEST_RELEASE か見る印)。それまで公開中のダンジョンは今のキーのまま動く。
+
+const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
+const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
+const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
+const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+// 写す元(名前は本体の定数と同じ。並びの順で先に読まれても困らないよう、ここでも字で持つ。検査が本体の定数と同じかを見張る)
+const BEAT_GEAR_OLD_KEYS = Object.freeze({
+  dGear: 'mh_rhythm_dungeon_gear_v1', dLoadout: 'mh_rhythm_dungeon_loadout_v1', dCodex: 'mh_rhythm_dungeon_collection_v1', dRun: 'mh_rhythm_dungeon_run_v1',
+  qGear: 'mh_beat_quest_gear_v1', qLoadout: 'mh_beat_quest_loadout_v1', qCodex: 'mh_beat_quest_gear_book_v1', qMats: 'mh_beat_quest_mats_v1',
+});
+
+// まとめた形を使うか(公開の印・見る印)。beatQuestOpen は 80-screen-rhythm-quest.jsx(画面の部品)にある
+const beatGearCommonOn = () => typeof beatQuestOpen === 'function' && beatQuestOpen() === true;
+
+// ── 枠(§1): 共通の5枠。戦い(物語・今週のボス)は5枠すべて、演奏(ダンジョン・無限回廊)は腕・胸・お守りの3枠 ──
+const BEAT_GEAR_SLOTS = Object.freeze([
+  Object.freeze({ id: 'weapon', name: '武器', battle: true, play: false }),
+  Object.freeze({ id: 'arm', name: '腕', battle: true, play: true }),
+  Object.freeze({ id: 'chest', name: '胸', battle: true, play: true }),
+  Object.freeze({ id: 'charm', name: 'お守り', battle: true, play: true }),
+  Object.freeze({ id: 'inst', name: '楽器', battle: true, play: false }),
+]);
+const BEAT_GEAR_SLOT_IDS = Object.freeze(BEAT_GEAR_SLOTS.map((s) => s.id));
+const BEAT_GEAR_PLAY_SLOTS = Object.freeze(['arm', 'chest', 'charm']);
+// ビートクエストの土台の行き先(今の4枠の「飾り」を腕・胸・お守りへ分ける・盾と胸飾りは胸へ)。書いていない物は今の枠のまま
+const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({ gamble_ring: 'arm', mu_horn: 'charm', cursed_mask: 'chest', heavy_shield: 'chest', stone_pendant: 'chest' });
+// レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
+const BEAT_GEAR_RARITIES = Object.freeze([
+  Object.freeze({ id: 'N', name: 'ふつう', color: '#e2e8f0' }), Object.freeze({ id: 'U', name: 'レア', color: '#60a5fa' }),
+  Object.freeze({ id: 'R', name: 'エピック', color: '#c084fc' }), Object.freeze({ id: 'L', name: '伝説', color: '#fb923c' }),
+]);
+const BEAT_GEAR_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_GEAR_RARITIES.map((r) => [r.id, r])));
+const BEAT_GEAR_RARITY_IDX = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
+
+const BEAT_GEAR_BAG_MAX = 120;        // 60 + 60(今の両方の持ち物がそのまま入る)
+const BEAT_GEAR_PLUS_MAX = 10;        // 鍛える上限を +10 にそろえる(ダンジョンの +p は +2p として読む・Q3)
+const BEAT_GEAR_MAT_MAX = 9999999;
+const BEAT_GEAR_UID_RE = /^[\w-]{1,40}$/;
+
+// 土台を引く(どちらの表か)
+const beatGearBaseOf = (it) => {
+  if (!it) return null;
+  if (it.from === 'dungeon') return typeof RHYTHM_DUNGEON_GEAR_BY_ID !== 'undefined' ? RHYTHM_DUNGEON_GEAR_BY_ID[it.base] || null : null;
+  if (it.from === 'quest') return typeof BEAT_QUEST_GEAR_BY_ID !== 'undefined' ? BEAT_QUEST_GEAR_BY_ID[it.base] || null : null;
+  return null;
+};
+// 1品の枠(共通の5枠)
+const beatGearSlotOf = (it) => {
+  const b = beatGearBaseOf(it); if (!b) return null;
+  if (it.from === 'quest') return BEAT_GEAR_QUEST_SLOT_MOVE[b.id] || b.slot;
+  return b.slot; // ダンジョンは腕・胸・お守りのまま
+};
+
+// ── 2つの顔(§2) ──
+// ダンジョンで生まれた物に足す「戦いの顔」(%)。枠 × レア度 [ふつう, レア, エピック, 伝説]
+const BEAT_GEAR_BATTLE_FACE = Object.freeze({
+  arm: Object.freeze({ fx: 'atk', label: '攻撃', v: Object.freeze([4, 6, 8, 10]) }),
+  chest: Object.freeze({ fx: 'hp', label: '体力', v: Object.freeze([6, 8, 10, 14]) }),
+  charm: Object.freeze({ fx: 'guardUp', label: '守り', v: Object.freeze([3, 4, 6, 8]) }),
+});
+// ビートクエストで生まれた物に足す「演奏の顔」。武器と楽器は演奏の顔を持たない
+const BEAT_GEAR_PLAY_FACE = Object.freeze({
+  arm: Object.freeze({ fx: 'score', v: Object.freeze([1, 1, 2, 3]), label: (v) => `点数 +${v}%` }),
+  chest: Object.freeze({ fx: 'life', v: Object.freeze([30, 45, 60, 80]), label: (v) => `最大ライフ +${v}` }),
+  charm: Object.freeze({ fx: 'heal', v: Object.freeze([10, 15, 20, 30]), label: (v) => `階ごとに回復 +${v}` }),
+});
+// 演奏の顔の鍛え: 1段 +5%(+10 で +50% = 今のダンジョンの +5 × 10% と同じ)
+const beatGearPlayPlusMul = (plus) => 1 + 0.05 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
+// 戦いの顔の鍛え: 今のビートクエストと同じ1段 +8%
+const beatGearBattlePlusMul = (plus) => 1 + 0.08 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
+const BEAT_GEAR_PLAY_SCALE = Object.freeze(['life', 'drop', 'claw', 'marvHeal', 'chainHeal']); // ダンジョンの決まった効果で鍛えて伸びる物(今の rhythmDungeonGearStats と同じ)
+
+// 1品の戦いの顔(ビートクエストの効き目の形 { atk, hp, guardUp, ... })。武器・楽器を含む
+const beatGearBattleFx = (it) => {
+  const b = beatGearBaseOf(it); if (!b) return {};
+  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it) : {};
+  const face = BEAT_GEAR_BATTLE_FACE[beatGearSlotOf(it)]; if (!face) return {};
+  const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
+  return { [face.fx]: Math.round((v / 100) * beatGearBattlePlusMul(it.plus) * 1000) / 1000 };
+};
+// 1品の演奏の顔(ダンジョンの効き目の形 { life, heal, score, ... })。武器・楽器は空
+const beatGearPlayFx = (it) => {
+  const b = beatGearBaseOf(it); if (!b) return {};
+  const out = {};
+  if (it.from === 'dungeon') {
+    const up = beatGearPlayPlusMul(it.plus);
+    for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (BEAT_GEAR_PLAY_SCALE.includes(k) ? Math.round(v * up) : v);
+    const AF = typeof RHYTHM_DUNGEON_AFFIX_BY_K !== 'undefined' ? RHYTHM_DUNGEON_AFFIX_BY_K : {};
+    for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && AF[a.k] && Number.isFinite(Number(a.v))) out[a.k] = (out[a.k] || 0) + Number(a.v);
+    return out;
+  }
+  const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)]; if (!face) return out;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  return out;
+};
+// 演奏の顔の合計の上限(§3・Q4): 今の3枠で届く最大(腕・胸・お守りの伝説 +5・刻印2つ)を超えない。
+//   最大ライフ 390(もち肌の腕輪 +5 で 150 + 刻印 80 × 3)・回復 90・点数 9%・ボスの減り 60%(今も本体に上限)
+const BEAT_GEAR_PLAY_CAP = Object.freeze({ life: 390, heal: 90, score: 9, boss: 60 });
+const BEAT_GEAR_PLAY_KEYS = Object.freeze(['life', 'heal', 'score', 'boss', 'curse', 'drop', 'shield', 'coverHalf', 'heavyImmune', 'claw', 'marvHeal', 'zanBoss', 'reflect', 'crown', 'extraDoor', 'chainHeal']);
+// 付けた物(演奏の3枠)の効き目の合計。形は rhythmDungeonGearStats と同じ
+const beatGearPlayStats = (items) => {
+  const out = Object.fromEntries(BEAT_GEAR_PLAY_KEYS.map((k) => [k, 0]));
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!BEAT_GEAR_PLAY_SLOTS.includes(beatGearSlotOf(it))) continue;
+    for (const [k, v] of Object.entries(beatGearPlayFx(it))) if (k in out && Number.isFinite(v)) out[k] += v;
+  }
+  for (const [k, cap] of Object.entries(BEAT_GEAR_PLAY_CAP)) out[k] = Math.min(cap, out[k]);
+  return out;
+};
+
+// ── 持ち物の形(§4) ──
+// 1品: { uid, base, from:'dungeon'|'quest', rarity, plus(0〜10)?, affixes?(ダンジョン), insc?/star?/lb?(ビートクエスト), floor?, lock?, isNew? }
+const beatGearNormalizeItem = (raw) => {
+  if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
+  const it = { uid: raw.uid, base: raw.base, from: raw.from };
+  const b = beatGearBaseOf(it); if (!b) return null;
+  const plus = Number.isFinite(Number(raw.plus)) ? Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(raw.plus)))) : 0;
+  const lock = raw.lock === true ? { lock: true } : {};
+  const fresh = raw.isNew === true ? { isNew: true } : {};
+  if (it.from === 'dungeon') {
+    const one = typeof rhythmDungeonNormalizeItem === 'function' ? rhythmDungeonNormalizeItem({ ...raw, plus: 0 }) : null; if (!one) return null;
+    return { uid: one.uid, base: one.base, from: 'dungeon', rarity: one.rarity, ...(plus ? { plus } : {}), affixes: one.affixes, ...(one.floor ? { floor: one.floor } : {}), ...lock, ...fresh };
+  }
+  const q = typeof beatQuestNormalizeGear === 'function' ? beatQuestNormalizeGear({ items: [{ ...raw }] }).items[0] : null; if (!q) return null;
+  const { lock: _l, ...rest } = q;
+  return { ...rest, from: 'quest', ...lock, ...fresh };
+};
+const beatGearMatNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_GEAR_MAT_MAX, Math.floor(Number(v)))) : 0);
+// 持ち物と素材: { v:1, items, mats:{ shard(音のかけら), stone, soul, keeper } }
+const beatGearNormalize = (raw) => {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const seen = new Set(), items = [];
+  for (const x of Array.isArray(src.items) ? src.items : []) { const n = beatGearNormalizeItem(x); if (n && !seen.has(n.uid)) { seen.add(n.uid); items.push(n); if (items.length >= BEAT_GEAR_BAG_MAX) break; } }
+  const m = src.mats && typeof src.mats === 'object' ? src.mats : {};
+  return { v: 1, items, mats: { shard: beatGearMatNum(m.shard), stone: beatGearMatNum(m.stone), soul: beatGearMatNum(m.soul), keeper: beatGearMatNum(m.keeper) } };
+};
+// 付け方: { dungeon:{ arm?, chest?, charm? }, quest:{ [隊員の鍵]:{ weapon?, arm?, chest?, charm?, inst? } } }
+//   持っていない物・枠の合わない物は外す。演奏は3枠だけ。戦いは同じ物を2体に付けない(演奏と戦いの両方に同じ物は付けてよい)
+const beatGearNormalizeLoadout = (raw, gear) => {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const byUid = new Map((gear && Array.isArray(gear.items) ? gear.items : []).map((it) => [it.uid, it]));
+  const fits = (uid, slot) => { const it = byUid.get(uid); return !!it && beatGearSlotOf(it) === slot; };
+  const dungeon = {};
+  const d = src.dungeon && typeof src.dungeon === 'object' ? src.dungeon : {};
+  for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof d[s] === 'string' && fits(d[s], s)) dungeon[s] = d[s];
+  const quest = {}, used = new Set();
+  const q = src.quest && typeof src.quest === 'object' && !Array.isArray(src.quest) ? src.quest : {};
+  for (const [k, v] of Object.entries(q)) {
+    const keyOk = typeof beatQuestKeyOk === 'function' ? beatQuestKeyOk(k) : (typeof k === 'string' && k.length <= 80);
+    if (!keyOk || !v || typeof v !== 'object') continue;
+    const slots = {};
+    for (const s of BEAT_GEAR_SLOT_IDS) if (typeof v[s] === 'string' && !used.has(v[s]) && fits(v[s], s)) { slots[s] = v[s]; used.add(v[s]); }
+    if (Object.keys(slots).length) quest[k] = slots;
+  }
+  return { dungeon, quest };
+};
+// 図鑑: { seen: { 'd:土台' | 'q:土台': 拾った数 } }(2つの表の id がぶつからないよう頭に印)。今の持ち物にある物は拾ったことにする
+const beatGearCodexKey = (it) => (it && (it.from === 'dungeon' || it.from === 'quest') ? `${it.from === 'dungeon' ? 'd' : 'q'}:${it.base}` : '');
+const beatGearNormalizeCodex = (raw, gear = null) => {
+  const seen = {};
+  const src = raw && typeof raw === 'object' && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen) ? raw.seen : {};
+  for (const [k, v] of Object.entries(src)) {
+    const m = /^([dq]):([A-Za-z0-9_]{1,40})$/.exec(k); const n = Number(v);
+    if (!m || !Number.isFinite(n) || n < 1) continue;
+    seen[k] = Math.min(99999, Math.floor(n));
+    if (Object.keys(seen).length >= 800) break;
+  }
+  for (const it of gear && Array.isArray(gear.items) ? gear.items : []) { const k = beatGearCodexKey(it); if (k && !seen[k]) seen[k] = 1; }
+  return { seen };
+};
+
+// ── 一度だけの写し(§4)。古い値 → 新しい3つの値(純粋な計算・保存には触れない) ──
+// old: { dGear, dLoadout, dCodex, qGear, qLoadout, qCodex, qMats }(どれも保存から読んだそのままの値・無ければ null)
+//   uid は変えない。ダンジョンとビートクエストでぶつかった時だけ、ビートクエスト側の uid の後ろに q を足す(付け方も同じに直す)
+//   ダンジョンの plus(0〜5)は 2倍にして入れる(演奏の顔の強さは変わらない)。持ち物はダンジョン → ビートクエストの順
+const beatGearMigrateValues = (old) => {
+  const o = old && typeof old === 'object' ? old : {};
+  const dG = typeof rhythmDungeonNormalizeGear === 'function' ? rhythmDungeonNormalizeGear(o.dGear) : { items: [], shards: 0 };
+  const dL = typeof rhythmDungeonNormalizeLoadout === 'function' ? rhythmDungeonNormalizeLoadout(o.dLoadout, dG) : {};
+  const qG = typeof beatQuestNormalizeGear === 'function' ? beatQuestNormalizeGear(o.qGear) : { items: [] };
+  const qL = typeof beatQuestNormalizeLoadout === 'function' ? beatQuestNormalizeLoadout(o.qLoadout, qG) : {};
+  const qM = typeof beatQuestNormalizeMats === 'function' ? beatQuestNormalizeMats(o.qMats) : { shard: 0, stone: 0, soul: 0, keeper: 0 };
+  const items = [], taken = new Set();
+  for (const it of dG.items) {
+    const { plus, ...rest } = it;
+    items.push({ ...rest, from: 'dungeon', ...(plus ? { plus: Math.min(BEAT_GEAR_PLUS_MAX, plus * 2) } : {}) });
+    taken.add(it.uid);
+  }
+  const rename = {};
+  for (const it of qG.items) {
+    let uid = it.uid;
+    if (taken.has(uid)) { uid = `${uid.slice(0, 39)}q`; let n = 0; while (taken.has(uid)) uid = `${it.uid.slice(0, 36)}q${(n++).toString(36)}`.slice(0, 40); rename[it.uid] = uid; }
+    taken.add(uid);
+    items.push({ ...it, uid, from: 'quest' });
+  }
+  const gear = beatGearNormalize({ items, mats: { shard: dG.shards + qM.shard, stone: qM.stone, soul: qM.soul, keeper: qM.keeper } });
+  // ビートクエストの付け方: 今の4枠 → 共通の5枠(行き先がぶつかったら先の枠の物を残す・外れた物は持ち物に残る)
+  const quest = {};
+  for (const [k, v] of Object.entries(qL)) {
+    const slots = {};
+    for (const s of ['weapon', 'charm', 'deco', 'inst']) {
+      const u = v[s]; if (!u) continue;
+      const uid = rename[u] || u; const it = gear.items.find((x) => x.uid === uid); const to = it && beatGearSlotOf(it);
+      if (to && !slots[to]) slots[to] = uid;
+    }
+    if (Object.keys(slots).length) quest[k] = slots;
+  }
+  const loadout = beatGearNormalizeLoadout({ dungeon: { ...dL }, quest }, gear);
+  // 図鑑: ダンジョンの seen とビートクエストの got を足し合わせる
+  const seen = {};
+  const dC = typeof rhythmDungeonNormalizeCodex === 'function' ? rhythmDungeonNormalizeCodex(o.dCodex, dG) : { seen: {} };
+  const qC = typeof beatQuestNormalizeCodex === 'function' ? beatQuestNormalizeCodex(o.qCodex) : { got: {} };
+  for (const [k, n] of Object.entries(dC.seen || {})) seen[`d:${k}`] = n;
+  for (const [k, n] of Object.entries(qC.got || {})) if (typeof BEAT_QUEST_GEAR_BY_ID === 'undefined' || BEAT_QUEST_GEAR_BY_ID[k]) seen[`q:${k}`] = n;
+  const codex = beatGearNormalizeCodex({ seen }, gear);
+  return { gear, loadout, codex };
+};
+
+// 写しを走らせる。io … { get(k, 既定値), set(k, v) → 書けたら true }(本体は storeGet・storeSet)。now … 印に残す時刻
+//   戻り値: 'done'(もう写してある)・'copied'(いま写した)・'later'(潜りの途中なので後で)・'fail'(読めない・書けない。印を置かないので次にやり直す)
+//   写しは新しい3つのキーを全部書けた時だけ印を置く。古いキーには何も書かない
+const beatGearMigrate = async (io, now = Date.now()) => {
+  try {
+    const mark = await io.get(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+    if (mark && typeof mark === 'object' && mark.v === 1) return 'done';
+    const K = BEAT_GEAR_OLD_KEYS;
+    const run = await io.get(K.dRun, null);
+    if (run && typeof run === 'object' && !run.ended && run.v2) return 'later'; // 潜りの途中(持ち込んだ物が run の中にある)は終わってから
+    const old = {};
+    for (const [name, key] of Object.entries(K)) if (name !== 'dRun') old[name] = await io.get(key, null);
+    const next = beatGearMigrateValues(old);
+    for (const [k, v] of [[BEAT_GEAR_COMMON_KEY, next.gear], [BEAT_GEAR_COMMON_LOADOUT_KEY, next.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, next.codex]]) {
+      if ((await io.set(k, v)) === false) return 'fail';
+    }
+    const t = Number.isFinite(Number(now)) ? Number(now) : 0;
+    if ((await io.set(BEAT_GEAR_COMMON_MIGRATED_KEY, { v: 1, at: t, d: next.gear.items.filter((x) => x.from === 'dungeon').length, q: next.gear.items.filter((x) => x.from === 'quest').length })) === false) return 'fail';
+    return 'copied';
+  } catch (_) {
+    return 'fail';
+  }
 };
 
 // ---- part: 39-multi-stamp.jsx ----
@@ -78258,6 +78575,8 @@ const beatQuestSaveReplay = async (io) => {
   return true;
 };
 
+// 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
+const BEAT_QUEST_OPEN_AT = { v: '' };
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
   let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null };
@@ -78523,6 +78842,7 @@ const beatQuestTurnAfter = () => {
 // 台本は data/assistants.js の BEAT_QUEST_STORY_CH1(台本の正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md)。
 // 今週のボスの遠征・今週の最大ダメージ・ランキングには触れない(物語の遠征は別に数える)。
 // 進み具合は新しいキー mh_beat_quest_story_v1 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
+//   話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20 = 第2章の第1〜10話。2026-12-13 第2章を足したとき。キーも形も変えず番号を足すだけ)
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v1';
 const beatQuestStoryNormalize = (raw) => {
   const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
@@ -78541,9 +78861,42 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
   9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
   10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+  // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
+  11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
+  12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),
+  13: Object.freeze({ sp: 'Tiger', name: '帆綱の力持ち' }),
+  14: Object.freeze({ sp: 'Oboro', name: 'しおりさらい' }),
+  15: Object.freeze({ sp: 'MelWhip', name: '網目の踊り手' }),
+  16: Object.freeze({ sp: 'Snegurochka', name: '綱鳴りの番人' }),
+  17: Object.freeze({ sp: 'BqHarp', name: '窓辺の弦守り' }),
+  18: Object.freeze({ sp: 'Yaobikuni', name: '引き波の門番' }),
+  19: Object.freeze({ sp: 'BqBandMember', name: '封じ糸の団員' }),
+  20: Object.freeze({ sp: 'Zilla', name: 'グジラ' }),
 });
-const beatQuestStoryChapter = () => (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1) || null;
-const beatQuestStoryEpisode = (no) => { const ch = beatQuestStoryChapter(); return (ch && ch.episodes.find((e) => e.no === no)) || null; };
+// 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
+const beatQuestStoryChapterList = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
+const beatQuestStoryAt = (no) => {
+  let base = 0;
+  for (const ch of beatQuestStoryChapterList()) {
+    const ep = ch.episodes.find((e) => e.no === no - base);
+    if (ep) return { ch, ep, base };
+    base += ch.episodes.length;
+  }
+  return null;
+};
+// 章の番号(1〜)の章と、その章の前までの話の数
+const beatQuestStoryChapterAt = (chNo) => { let base = 0; for (const ch of beatQuestStoryChapterList()) { if (ch.chapter === chNo) return { ch, base }; base += ch.episodes.length; } return null; };
+// いま進めている章(まだクリアしていない開いた話がある章。全部クリアなら最後の章)
+const beatQuestStoryCurrentChapter = (p) => {
+  const list = beatQuestStoryChapterList(); let base = 0;
+  for (const ch of list) { if (p && ch.episodes.some((e) => beatQuestStoryOpenNo(p, base + e.no) && !p.cleared.includes(base + e.no))) return ch.chapter; base += ch.episodes.length; }
+  return list.length ? list[list.length - 1].chapter : 1;
+};
+// 第1章は前のまま(地図・クエストの札が章を選ぶまで使う)
+const beatQuestStoryChapter = () => { const a = beatQuestStoryChapterAt(1); return a ? a.ch : null; };
+const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a ? a.ep : null; };
+// お話の id(遊びの途中で流す台本・回想)。第1章は前と同じ bq_ch1_ep<番号>。第2章からは章の中の話の番号で bq_ch2_ep1 …
+const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
 const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
@@ -78555,12 +78908,13 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch1_ep(\d+)_(start|end)$/.exec(String(id || ''));
-  const ch = beatQuestStoryChapter(); if (!m || !ch) return null;
-  const no = Number(m[1]), ep = beatQuestStoryEpisode(no); if (!ep) return null;
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end)$/.exec(String(id || ''));
+  const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
+  const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
+  m.splice(1, 1); // 下は [全体, 話, 場面] の並びで読む
   // 行の並びと場面の曲は data/assistants.js の beatQuestStoryLines(回想と同じ並び・r1213-005 で曲を付けた)
   const script = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2]) : [];
-  return { id, title: `ビートクエスト 第1章 第${no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: `bq_ch1_ep${no}` } : {}) };
+  return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
 // お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
@@ -78611,7 +78965,7 @@ const beatQuestStoryBegin = async (no, tier) => {
   if (!p) return false;
   if (p.started.includes(no)) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
-  beatQuestPlayStory(`bq_ch1_ep${no}_start`, () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); });
+  beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); });
   return true;
 };
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
@@ -78619,7 +78973,7 @@ const beatQuestStoryBegin = async (no, tier) => {
 const beatQuestStoryFinish = (no, won, play = true) => {
   if (!won) return;
   // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
-  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(`bq_ch1_ep${no}_end`, null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
 };
 // いま横の低い画面に見えているか(端末を横にした・横向きボタンで器を回した の両方。モンヒロビートの向きと同じ値を読む)。
 //   器を回したときは CSS の landscape が当たらないので、画面の根に .mhbq-wide / .mhbh-wide を付けて横の形にする(アストラ #9792 の考えを main へ移した)
@@ -78655,6 +79009,13 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c1_windmill', name: '風車の丘', lord: '丘の主', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
     Object.freeze({ id: 'c1_wheat', name: '麦畑の迷路', lord: '迷路の主', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
     Object.freeze({ id: 'c1_cave', name: 'ささやきの洞くつ', lord: '洞くつの主', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+  ]),
+  // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵はチャッピー作の港町の絵(原本 tools/art-sources/beat-quest-ch2/received/)の小さい版
+  2: Object.freeze([
+    Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/bq2_spot_breakwater.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
+    Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
+    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -78696,7 +79057,14 @@ const BEAT_QUEST_MAP_CH1 = Object.freeze([
   Object.freeze({ train: 'c1_gate', x: 82, y: 91, wx: 7, wy: 20 }), Object.freeze({ train: 'c1_windmill', x: 84, y: 55, wx: 37, wy: 86 }),
   Object.freeze({ train: 'c1_wheat', x: 12, y: 38, wx: 51, wy: 14 }), Object.freeze({ train: 'c1_cave', x: 86, y: 21, wx: 70, wy: 88 }),
 ]);
-const beatQuestMapPath = (wide) => BEAT_QUEST_MAP_CH1.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
+// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵はチャッピー作の港町の地図(bq2_map_harbor)
+const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map((n) => Object.freeze(n.ep ? { ...n, ep: n.ep + 10 } : { ...n, train: { c1_gate: 'c2_breakwater', c1_windmill: 'c2_pier', c1_wheat: 'c2_reef', c1_cave: 'c2_undersea' }[n.train] })));
+const BEAT_QUEST_MAPS = Object.freeze({
+  1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, nodes: BEAT_QUEST_MAP_CH1 }),
+  2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
+});
+const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
 // 地図の画面(クエストの画面の中で開く)。tier … クエストの画面で選んでいる段
 const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const [p, setP] = React.useState(null);
@@ -78710,34 +79078,47 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [tick]);
   const wide = useBeatQuestWide();
-  const ch = beatQuestStoryChapter();
-  const spots = BEAT_QUEST_TRAIN_SPOTS[1] || [];
-  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)
-  const firstSel = () => { const eps = ch ? ch.episodes : []; const n = p ? (eps.find((e) => beatQuestStoryOpenNo(p, e.no) && !p.cleared.includes(e.no)) || eps[eps.length - 1]) : null; return n ? { ep: n.no } : null; };
-  const cur = sel || firstSel();
-  const done = p ? p.cleared.length : 0;
+  // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
+  const [chPick, setChPick] = React.useState(null);
+  const chNo = chPick || beatQuestStoryCurrentChapter(p);
+  const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
+  const ch = at ? at.ch : null, base = at ? at.base : 0;
+  const chList = beatQuestStoryChapterList();
+  const map = beatQuestMapOf(ch ? ch.chapter : 1);
+  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
+  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1]) : null; return n ? { ep: n } : null; };
+  const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
+  const cur = (inCh(sel) && sel) || firstSel();
+  const done = p && ch ? ch.episodes.filter((e) => p.cleared.includes(base + e.no)).length : 0;
   const lvTop = Math.max(...party.members.map((m) => beatQuestLevelOf(m.exp, m.aw).lv));
   if (!ch) return null;
-  const ep = cur && cur.ep ? ch.episodes.find((e) => e.no === cur.ep) : null;
+  const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
+  const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const go = () => {
-    if (ep) void beatQuestStoryBegin(ep.no, tier).then((ok) => { if (!ok) setFail(true); });
+    if (ep) void beatQuestStoryBegin(epNo, tier).then((ok) => { if (!ok) setFail(true); });
     else if (spot) void beatQuestTrainBegin(spot, tier);
   };
-  const epOpen = ep && p ? beatQuestStoryOpenNo(p, ep.no) : false;
+  const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
-  const foe = ep ? BEAT_QUEST_STORY_FOES[ep.no] : null;
+  const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
     <div data-beat-quest-map data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-area" data-beat-quest-map-area>
-        <img className="bg" src={typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC} alt="" draggable={false} />
-        <svg className="road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(false)} /></svg>
-        <svg className="road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(true)} /></svg>
+        <img className="bg" src={typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic} alt="" draggable={false} />
+        <svg className="road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(false, map.nodes)} /></svg>
+        <svg className="road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(true, map.nodes)} /></svg>
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
-        {BEAT_QUEST_MAP_CH1.map((n) => {
+        {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
+        {chList.length > 1 ? (
+          <span className="chs" data-beat-quest-map-chapters>
+            {chList.map((c) => <button key={c.chapter} type="button" data-beat-quest-map-ch={c.chapter} aria-pressed={c.chapter === ch.chapter} onClick={() => { setChPick(c.chapter); setSel(null); }}>第{c.chapter}章</button>)}
+          </span>
+        ) : null}
+        {map.nodes.map((n) => {
           const pos = { '--x': `${n.x}%`, '--y': `${n.y}%`, '--wx': `${n.wx}%`, '--wy': `${n.wy}%` };
           if (n.ep) {
             const open = p ? beatQuestStoryOpenNo(p, n.ep) : false, clear = !!(p && p.cleared.includes(n.ep));
@@ -78745,7 +79126,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             return (
               <button key={`e${n.ep}`} type="button" data-beat-quest-story-ep={n.ep} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on}
                 className={`node ep${clear ? ' done' : open ? ' open' : ' lock'}`} style={pos} onClick={() => setSel({ ep: n.ep })}>
-                <b>{n.ep}</b>
+                <b>{n.ep - base}</b>
               </button>
             );
           }
@@ -78769,19 +79150,19 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
           <div className="row">
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
-              <small>第{ep.no}話{p && p.cleared.includes(ep.no) ? '・クリア' : ''}</small>
+              <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(ep.no)}</> : `第${ep.no - 1}話をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
             </div>
           </div>
-          <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(ep.no) ? 'もう一度遊ぶ ▶' : '出発 ▶'}</PlateButton>
+          <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶' : '出発 ▶'}</PlateButton>
         </>) : spot ? (<>
           <div className="row" data-beat-quest-train-card>
             <img className="face spot" src={typeof mhSmallArt === 'function' ? mhSmallArt(spot.pic) : spot.pic} alt="" draggable={false} />
             <div className="txt">
               <small>修行の場・何度でも</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? lvNote(spot.lv) : `第${spot.after}話をクリアすると開く`}</span>
+              <span>{spotOpen ? lvNote(spot.lv) : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
           </div>
           <div className="foes" data-beat-quest-train-foes>
@@ -78800,6 +79181,10 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mhbq-map-area .road polyline{fill:none;stroke:#f5e6b8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7;vector-effect:non-scaling-stroke;opacity:.85}
 .mhbq-map-area .road.wide{display:none}
+.mhbq-map-area .chs{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
+.mhbq-map-area .chs button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #3b3566;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;color:#cbd5e1;box-shadow:0 2px 0 #0b0620}
+.mhbq-map-area .chs button[aria-pressed="true"]{border-color:#f5c542;background:#3b2a0a;color:#fde047}
+.mhbq-map-area .chs button:active{transform:translateY(2px);box-shadow:none}
 .mhbq-map-area .prog{position:absolute;left:8px;top:8px;padding:0 8px;border-radius:8px;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;line-height:24px;color:#fde047;font-variant-numeric:tabular-nums}
 .mhbq-map-area .node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#fff}
 .mhbq-map-area .node.ep b{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:2px solid #f5c542;background:#3b2a0a;font-size:16px;font-weight:900;box-shadow:0 3px 0 #1a1204}
@@ -79147,11 +79532,14 @@ const BEAT_HUB_CSS = `
 .mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}
 .mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
+.mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
-@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}}
+@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
 .mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}
+.mhbh-title .logo{display:block;width:168px;max-width:100%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:active{transform:translateY(1px)}
 .mhbh-title b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}
 .mhbh-title small{display:inline-block;margin-top:4px;padding:0 8px;border-radius:8px;background:rgba(8,10,30,.82);font-size:11px;font-weight:700;line-height:20px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
 .mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:50%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}
@@ -79176,6 +79564,16 @@ const BEAT_HUB_CSS = `
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
 .mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}
 .mhbh-go .in{display:inline-flex;align-items:center;gap:12px}
+.mhbh-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
+.mhbh-main .mhbh-go.mhg-plate{min-height:56px}
+.mhbh-bosstile{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:4px 8px 4px 4px;border-radius:12px;border:2px solid #f87171;background:linear-gradient(160deg,#3b0d18,#1c0d14);color:#fff;text-align:left;box-shadow:0 3px 0 #450a0a}
+.mhbh-bosstile:active{transform:translateY(2px);box-shadow:0 1px 0 #450a0a}
+.mhbh-bosstile img{flex:0 0 auto;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a121c}
+.mhbh-bosstile span{display:flex;flex-direction:column;min-width:0}
+.mhbh-bosstile small{font-size:10px;font-weight:900;line-height:1.3;color:#fca5a5}
+.mhbh-bosstile b{font-size:14px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbh-bosstile em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0}
+.mhbh-go-t{display:flex;flex-direction:column;align-items:center;min-width:0}.mhbh-go-t b{font-size:18px;font-weight:900;line-height:1.25;white-space:nowrap}.mhbh-go-t small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;opacity:.85}
 .mhbh-go .wv{flex:0 0 auto;width:54px;height:22px;fill:currentColor;opacity:.45}
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
@@ -79187,10 +79585,10 @@ const BEAT_HUB_CSS = `
 .mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
-@media (max-width:359px){.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
+@media (max-width:359px){.mhbh-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mhbh-bosstile{gap:4px;padding-right:6px}.mhbh-bosstile img{width:34px;height:34px}.mhbh-bosstile small{white-space:nowrap}.mhbh-title .logo{width:116px}.mhbh-pic .lb{padding:4px 6px}.mhbh-pic b{font-size:11px}.mhbh-pic small{font-size:10px}.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
 @media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */
-.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:64px}
+.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pics{min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:100%;min-height:64px}
 `;
 
 // イコライザー(棒が上下する)と、波形(止まった棒)。どちらも飾りで、読み上げない
@@ -79226,9 +79624,9 @@ const RhythmBeatHubTile = ({ onHub }) => {
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
       <style>{BEAT_HUB_CSS}</style>
       <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-      <span className="mons" aria-hidden="true">{[beatQuestStandSrc('Mocchi'), BEAT_HUB_PANDORA, BEAT_HUB_JACK].map((src, i) => <img key={i} src={src} alt="" draggable={false} />)}</span>
+      <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <img key={i} src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />)}</span>
       <span className="frame" aria-hidden="true" />
-      <span className="txt"><b>ビートダンジョン</b><small><span className="new">NEW</span>ノーツで戦う</small></span>
+      <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small><span className="new">NEW</span>ノーツで戦う</small></span>
     </button>
   );
 };
@@ -79291,7 +79689,7 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
     <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
       <BeatQuestMemberArt m={pick} color={e.color} />
       <b>{pick.name || beatQuestMonName(pick.sp)}</b>
-      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={14} /></small>
+      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={18} /></small>
       <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
     </button>
   );
@@ -79349,20 +79747,28 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
   const [pickSlot, setPickSlot] = React.useState(null);
+  // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
+  const [story, setStory] = React.useState(null);
+  React.useEffect(() => { let alive = true; void beatQuestStoryLoad().then((v) => { if (alive) setStory(v); }); return () => { alive = false; }; }, []);
+  // いま進めている章の、まだクリアしていない開いた話(通し番号・第1章を終えたら第2章。2026-12-13 第2章)
+  const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
+  const nowNo = story && chAt ? (chAt.ch.episodes.map((x) => chAt.base + x.no).find((no) => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null) : null;
+  const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
+  // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
+  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; onQuest(); };
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
-      <ScreenHead title="ビートダンジョン" onBack={onBack} backLabel="モード選びへ" right={beatQuestTurnButton()} />
+      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}</style>
       <div className="mhbh overflow-y-auto">
-        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(曲のジャケット・曲名・弱点) */}
+        {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(押すと今週のボスへ) */}
         <div data-rhythm-hub-stage className="mhbh-stage">
           <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-          <img className="mhbh-guest l" src={BEAT_HUB_JACK} alt="" draggable={false} /><img className="mhbh-guest r" src={BEAT_HUB_PANDORA} alt="" draggable={false} />
-          <div className="mhbh-title"><b>ビートクエスト</b><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
-          <div data-rhythm-hub-boss className="mhbh-boss">
+          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
+          <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
-          </div>
+          </button>
           <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
               const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
@@ -79370,13 +79776,20 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={14} /></small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
           </div>
         </div>
-        <PlateButton data-rhythm-hub-quest className="mhbh-go" onClick={onQuest}><span className="in"><BeatWave />ビートクエスト ▶<BeatWave /></span></PlateButton>
+        {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
+        <div className="mhbh-main">
+          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶</b>{nowEp ? <small>第{nowEp.no}話 {nowEp.title}</small> : null}</span></PlateButton>
+          <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
+            <img src={boss.img} alt="" draggable={false} />
+            <span><small>今週のボス</small><b>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
+          </button>
+        </div>
         <PlaceRow cols={2}>
           <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" onClick={() => setPickSlot(0)} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub="3体を選ぶ" />
           <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
@@ -79384,7 +79797,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         <div className="mhbh-pics">
           <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
             <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>ダンジョン</b><small>{left === null ? '' : `あと ${left}回`}</small></span>
+            <span className="lb"><b>ビートアタック</b><small>{left === null ? '' : `あと${left}回`}</small></span>
           </button>
           <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
             <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
@@ -79456,7 +79869,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const won = b.over === 'win' || (kind === 'boss' && b.over === 'time');
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? (kind === 'story' ? `第${run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? '遠征終了' : '時間切れ') : '遠征失敗';
+  const title = won ? (kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? '遠征終了' : '時間切れ') : '遠征失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
@@ -79464,13 +79877,13 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const close = (after) => {
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(`bq_ch1_ep${story}_end`, null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null); if (after) after(); });
   };
   const fromMap = kind !== 'boss';
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       <div className="mhbq-body overflow-y-auto">
-        <div className="band" data-beat-quest-result-title><b>{title}</b><small>{sub}</small></div>
+        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="col l">
         <div className="stage" aria-hidden="true">
           {st.party.members.map((m, i) => (
@@ -79520,6 +79933,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
+/* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
+.mhbq-result .band b .no{display:inline-block;margin:0 .12em;font-size:1.15em;font-variant-numeric:tabular-nums;line-height:1}
 .mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
 .mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
 .mhbq-result.lose .stage{background:#140f2a}
@@ -79640,7 +80055,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep3-techs', who: 'takt', t: '戦いに持っていく技を選べます', sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]', when: (c) => !c.noGear },
   { id: 'gear', who: 'takt', t: '拾った物は装備で付けられます', sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
-  { id: 'element', who: 'takt', t: '得意な属性だと、ダメージが上がります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) },
+  { id: 'element', who: 'takt', t: '属性の相性で、ダメージが変わります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2)) },
   { id: 'train', who: 'mua', t: 'ここでLv上げできるっぽい！', sel: '[data-beat-quest-train][data-open]', when: () => true },
   { id: 'weekly', who: 'takt', t: '週替わりの強い相手です。ダメージで順位が付きます', sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
 ]);
@@ -79656,6 +80071,50 @@ const beatQuestTutorialTarget = (sel) => {
     return r;
   }
   return null;
+};
+// 演奏中の「最初のノーツ」の案内(ep1-notes)。演奏の間は画面がふつうの演奏の部品に替わり、下の BeatQuestCoach は外れるので、演奏の部品の手前(BeatQuestPlayFront)から出す。
+//   第1話でまだ見ていないときだけ動く。指す物は演奏の場所を1回だけ測る。見張りは DOM を探さず、叩いた数(BEAT_QUEST_TURN_LIVE.n)だけを見る(演奏の重さを増やさない)。
+//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す。ただし「🔄 横」で絵を回しているときは回した器の中へ出し、
+//   位置も器の中の座標で測る(body のままだと吹き出しだけ回らず横倒しになる・tools/ui/rotation-height-check.js ③・56-quick-guide.jsx と同じ作り)
+const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
+const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
+const BeatQuestPlayCoach = ({ b }) => {
+  const [r, setR] = React.useState(null);
+  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+  React.useEffect(() => {
+    if (ep !== 1) return undefined;
+    const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
+    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
+    if (!step || !L) return undefined;
+    let alive = true, shown = false, iv = 0, t0 = 0;
+    const done = () => (!L.playing || L.n > 0);
+    const end = () => { clearInterval(iv); clearTimeout(t0); if (shown) { shown = false; void beatQuestTutorialMark(step.id); } if (alive) setR(null); };
+    void beatQuestTutorialLoad().then((tut) => {
+      if (!alive || !tut || tut.seen.includes(step.id)) return;
+      // レーンがせり上がる動き(0.45秒)が終わってから測る
+      t0 = setTimeout(() => {
+        if (!alive || done()) return;
+        const area = document.querySelector(step.sel); const rr = area ? beatQuestCoachRectOf(area) : null;
+        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
+        shown = true; setR({ left: rr.left, top: rr.top, width: rr.width, height: rr.height, bottom: rr.bottom });
+        iv = setInterval(() => { if (done()) end(); }, 150);
+      }, 500);
+    });
+    return () => { alive = false; end(); };
+  }, [ep]);
+  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
+  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
+  // 吹き出しはレーンの上の方(ノーツが出てくる所)に。判定線と手元はふさがない
+  return ReactDOM.createPortal(
+    <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
+      <style>{BEAT_QUEST_COACH_CSS}</style>
+      <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, boxShadow: '0 0 16px rgba(253,224,71,.7)' }} />
+      <div className="mhbq-coach-bubble below" style={{ left, width: bw, top: r.top + Math.min(96, r.height * 0.18) }}>
+        <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
+      </div>
+    </div>, beatQuestCoachHost());
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
 //   表の前の物から順に、条件に合って目印が出ている最初の1つを出す。条件が外れた・目印が消えた・指した物を押したら「見た」にする
@@ -79752,7 +80211,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [techOpen, setTechOpen] = React.useState(false);
   const [gearOpen, setGearOpen] = React.useState(false);
   const [rankOpen, setRankOpen] = React.useState(false);
-  const [mapOpen, setMapOpen] = React.useState(false);
+  const [mapOpen, setMapOpen] = React.useState(() => { const at = BEAT_QUEST_OPEN_AT.v; BEAT_QUEST_OPEN_AT.v = ''; return at === 'map'; });
   const [showLast, setShowLast] = React.useState(true);
   const [story, setStory] = React.useState(null); // 物語の進み具合(地図の札に出す)
   React.useEffect(() => {
@@ -79780,12 +80239,15 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
   if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={() => setMapOpen(false)} />;
-  const ch = beatQuestStoryChapter();
-  const trainOpen = story ? (BEAT_QUEST_TRAIN_SPOTS[1] || []).filter((x) => beatQuestTrainOpen(story, x)).length : 0;
+  // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
+  const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
+  const ch = chAt ? chAt.ch : null;
+  const chDone = story && ch ? ch.episodes.filter((e) => story.cleared.includes(chAt.base + e.no)).length : 0;
+  const trainOpen = story && ch ? (BEAT_QUEST_TRAIN_SPOTS[ch.chapter] || []).filter((x) => beatQuestTrainOpen(story, x)).length : 0;
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ダンジョンへ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="ビートクエストの入口へ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (
           <div data-beat-quest-result className="mhbq-res">
@@ -79803,7 +80265,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         <div data-beat-quest-boss className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
           <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
-            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></span> : null}</div>
+            {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={18} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
             <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
             <li><b>全員同じボス</b><small>ダメージで順位</small></li>
@@ -79818,7 +80280,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
-                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={14} /></small>
+                <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={s.el} size={18} /></small>
                 <BeatQuestStatRow s={s} />
                 <span className="bar"><i style={{ width: `${lv.need ? Math.round((lv.into / lv.need) * 100) : 100}%` }} /></span>
               </button>
@@ -79847,9 +80309,9 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         {/* 物語の地図(話と修行の場)。絵の札を押すと地図の画面 */}
         {ch ? (
           <button type="button" data-beat-quest-story-open className="mhbq-story-band" onClick={() => setMapOpen(true)}>
-            <img src={typeof mhSmallArt === 'function' ? mhSmallArt(BEAT_QUEST_MAP_PIC) : BEAT_QUEST_MAP_PIC} alt="" draggable={false} />
+            <img src={typeof mhSmallArt === 'function' ? mhSmallArt(beatQuestMapOf(ch.chapter).pic) : beatQuestMapOf(ch.chapter).pic} alt="" draggable={false} />
             <span className="txt"><small>物語 第{ch.chapter}章</small><b>{ch.title}</b></span>
-            <span className="num"><b>{story ? story.cleared.length : 0}/{ch.episodes.length}話</b><small>修行の場 {trainOpen}</small></span>
+            <span className="num"><b>{chDone}/{ch.episodes.length}話</b><small>修行の場 {trainOpen}</small></span>
           </button>
         ) : null}
         <div className="mhbq-two">
@@ -189907,6 +190369,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 画面の真ん中に出る文字(場面の説明・幕開けの題字・終わりの札)も、台詞と同じく言葉と文の切れ目で折る(2026-11-05 社長「真ん中の文字の改行が中途半端なとこがあった」)。
         //   w … 文字の欄の幅(px)・fs … 字の大きさ(px)。かたまりで折れないときは jaWrap の切れ目で、行の長さをそろえて折る
         const storyCenterCap=(w,fs)=>Math.max(4,Math.floor(w/fs-0.2));
+        // 場面の文(帯・fxText)の {name} はプレイヤーの名前にする(地の文なので、助手ごとの呼び方にはしない)。
+        //   2026-12-13 社長(ビートクエスト第2章 第7話「{name}の布団の上を」が記号のまま出ていた)。名前が無いときは「あなた」
+        const storyFxText=(t)=>typeof t==='string'&&t.includes('{name}')?t.split('{name}').join((typeof breederName==='string'&&breederName.trim())||'あなた'):t;
         const storyCenter=(text,w,fs)=>{const t=String(text??'');const cap=storyCenterCap(w,fs);const ch=typeof storyChunkLines==='function'?storyChunkLines(t,cap,3):null;return <span style={ch?{...bubbleWrapStyle(),textWrap:'wrap'}:bubbleWrapStyle()}>{storyLineNodes(t,cap)}</span>;};
         // 字間を広げた題字(「終 わ り」「鍵 の 向 こ う 側 へ」)。最後の字の後ろには字間を付けず、左右の中心をそろえる
         //   (2026-11-22 点検 #7059 回想の締め「終わり」が左へ 8px ずれて見えた・r1119-080。前は左に字間ぶんの余白を足して合わせていた)
@@ -190099,7 +190564,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{storyCenter(line.fxText,storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。

@@ -545,6 +545,13 @@ const RHYTHM_STAGE_HUD = (() => {
     BAKE_IDLE_MS = 90000;
   const bakeCache = new Map();
   let bakeIdleTimer = 0;
+  try {
+    MEM_HELD.add('演奏の字の取り置き', () => {
+      let n = 0;
+      for (const v of bakeCache.values()) n += MEM_HELD.canvasBytes(v);
+      return n;
+    });
+  } catch (e) {}
   const bakeGet = key => {
     const v = bakeCache.get(key);
     if (!v) return null;
