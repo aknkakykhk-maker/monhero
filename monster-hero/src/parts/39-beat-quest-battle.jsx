@@ -898,7 +898,7 @@ const BeatQuestPlayBack = ({ quest }) => {
       <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
       <div className="bqv-faint">
-        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ダンジョンへ" compact /></div>
+        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>
         <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
       </div>
       <i className="bqv-dim" />
@@ -1307,7 +1307,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   );
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ダンジョンへ" compact /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact /></div>
       <BeatQuestBattleView b={b} pred={pred} panel={panel} />
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}

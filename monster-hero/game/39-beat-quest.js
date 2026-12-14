@@ -5501,7 +5501,7 @@ const BeatQuestPlayBack = ({
   }, React.createElement(ScreenHead, {
     title: "ビートクエスト",
     onBack: () => {},
-    backLabel: "ダンジョンへ",
+    backLabel: "ビートクエストへ",
     compact: true
   })), React.createElement(BeatQuestBattleView, {
     b: b,
@@ -6270,7 +6270,7 @@ const BeatQuestBattle = ({
   }, React.createElement(ScreenHead, {
     title: "ビートクエスト",
     onBack: back,
-    backLabel: "ダンジョンへ",
+    backLabel: "ビートクエストへ",
     compact: true
   })), React.createElement(BeatQuestBattleView, {
     b: b,
