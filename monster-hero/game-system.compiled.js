@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5f862d2a750b8254
+// source-sha256: ab70514325c754df
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82891,14 +82891,23 @@ const BeatQuestTechInfo = ({
 };
 const BeatQuestTechSheet = ({
   party,
+  equip = null,
   onClose
 }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map(t => t.id);
-  const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const {
+    wpn,
+    subs
+  } = equip && typeof beatQuestMemberEquipFx === 'function' ? beatQuestMemberEquipFx(equip, key, m.sp) : {
+    wpn: null,
+    subs: []
+  };
+  const extra = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(subs || []).map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], extra).map(t => t.id);
+  const all = [...beatQuestLearnedTechs(m.sp, lv, extra)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find(t => t.id === focusId) || all.find(t => on.includes(t.id)) || all[0];
   const full = on.length >= BEAT_QUEST_TECH_MAX;
@@ -142255,6 +142264,7 @@ const BeatQuestScreenMain = ({
     onClose: () => setPickSlot(null)
   }) : null, techOpen && typeof BeatQuestTechSheet === 'function' ? React.createElement(BeatQuestTechSheet, {
     party: party,
+    equip: beatQuestEquipOf(st),
     onClose: () => setTechOpen(false)
   }) : null, rankOpen && typeof BeatQuestRankSheet === 'function' ? React.createElement(BeatQuestRankSheet, {
     st: st,

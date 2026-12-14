@@ -1903,7 +1903,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
       </div>
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>今週のボスへ ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
-      {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
+      {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} equip={beatQuestEquipOf(st)} onClose={() => setTechOpen(false)} /> : null}
       {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
     </div>
   );

@@ -3635,6 +3635,7 @@ const BeatQuestScreenMain = ({
     onClose: () => setPickSlot(null)
   }) : null, techOpen && typeof BeatQuestTechSheet === 'function' ? React.createElement(BeatQuestTechSheet, {
     party: party,
+    equip: beatQuestEquipOf(st),
     onClose: () => setTechOpen(false)
   }) : null, rankOpen && typeof BeatQuestRankSheet === 'function' ? React.createElement(BeatQuestRankSheet, {
     st: st,

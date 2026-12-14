@@ -1227,13 +1227,17 @@ const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
     </div>
   );
 };
-const BeatQuestTechSheet = ({ party, onClose }) => {
+// equip … 戦いと同じ装備(beatQuestEquipOf)。持たせた武器のわざ(メイン・サブ)も候補に入れ、戦いと同じ候補にする
+//   (同じ名前の自身のわざは武器の方にまとまる・r1213-001 追記41。窓と戦いでわざの見え方を食い違わせない)
+const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
-  const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const { wpn, subs } = equip && typeof beatQuestMemberEquipFx === 'function' ? beatQuestMemberEquipFx(equip, key, m.sp) : { wpn: null, subs: [] };
+  const extra = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(subs || []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], extra).map((t) => t.id);
+  const all = [...beatQuestLearnedTechs(m.sp, lv, extra)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
   const full = on.length >= BEAT_QUEST_TECH_MAX;
