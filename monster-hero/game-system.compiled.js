@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f26d66bd3a3e8c52
+// source-sha256: 6f3e644070b13c2b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -87873,15 +87873,18 @@ const beatQuestWeaponDropOf = id => {
   };
 };
 const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
+const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
 const beatQuestWeaponDropRoll = ({
   foe,
-  won
+  won,
+  weekFirst = false
 }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
   if (D.rate < 1 && rnd() >= D.rate) return '';
+  const first = !!weekFirst && foe.kind === 'boss';
   const form = beatQuestWeaponRollForm(rnd, D.forms),
-    rarity = beatQuestWeaponRollRarity(rnd, D.min);
+    rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
   return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
 };
@@ -139591,10 +139594,12 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
     seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0,
     equip: beatQuestEquipOf(s)
   });
+  const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = {
     ...battle.run,
     cond: beatQuestRankCond(tier, boss, now)
   };
+  if (battle.run && weekFirst) battle.run.weekFirst = true;
   return {
     battle,
     last: null

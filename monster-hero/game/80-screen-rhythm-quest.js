@@ -303,10 +303,12 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
     seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0,
     equip: beatQuestEquipOf(s)
   });
+  const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = {
     ...battle.run,
     cond: beatQuestRankCond(tier, boss, now)
   };
+  if (battle.run && weekFirst) battle.run.weekFirst = true;
   return {
     battle,
     last: null

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 52824e2e41641423
+// generated-sha256: a93a240e7d01a062
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -51278,11 +51278,14 @@ const beatQuestWeaponDropOf = (id) => {
 };
 const beatQuestIsWeaponDrop = (id) => !!beatQuestWeaponDropOf(id);
 // 倒した敵(foe.kind・foe.sp)から落ちる1本を決める。落ちなければ ''
-const beatQuestWeaponDropRoll = ({ foe, won }, rnd = Math.random) => {
+// weekFirst … 今週のボスを、その週に初めて倒した時(設計 §4「週の初めて倒した時にエピック以上が確定」)。レア度の下限をエピック(R)に上げる
+const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
+const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
   if (D.rate < 1 && rnd() >= D.rate) return '';
-  const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, D.min);
+  const first = !!weekFirst && foe.kind === 'boss';
+  const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
   return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
 };
@@ -80402,7 +80405,10 @@ const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({ party: s.party, boss, tier, seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
+  // 今週の記録(mh_beat_quest_best_v1 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
+  const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = { ...battle.run, cond: beatQuestRankCond(tier, boss, now) };
+  if (battle.run && weekFirst) battle.run.weekFirst = true;
   return { battle, last: null };
 });
 // 「ためる」(技を使わずガッツを戻す。譜面は無い)。技と同じく、決着(精算・遠征の終わり・物語・ランキング)の道を通す
