@@ -267,5 +267,21 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('同じ名前: 自身と武器の両方を保存していても1つにする', both.length === 1 && both[0] === wt.id);
 }
 
+// 修行マップで子を選ぶ(窓口の判断 12/14 案A): 狙う子が手下・エリートで出た時は落ちる割合 ×1.5・主はもとから必ず
+{
+  const R = rng(777), N = 6000, c = { minion: 0, elite: 0, mAim: 0, eAim: 0, other: 0 };
+  for (let i = 0; i < N; i++) {
+    if (Z.beatQuestWeaponDropRoll({ foe: { kind: 'minion', sp: 'Pixie' }, won: true }, R)) c.minion++;
+    if (Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Pixie' }, won: true }, R)) c.elite++;
+    if (Z.beatQuestWeaponDropRoll({ foe: { kind: 'minion', sp: 'Pixie' }, won: true, aim: 'Pixie' }, R)) c.mAim++;
+    if (Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Pixie' }, won: true, aim: 'Pixie' }, R)) c.eAim++;
+    if (Z.beatQuestWeaponDropRoll({ foe: { kind: 'minion', sp: 'Ham' }, won: true, aim: 'Pixie' }, R)) c.other++;
+  }
+  ok('狙う子: 手下は約3割・エリートは約7.5割(ほかの子は今の2割のまま)', Math.abs(c.mAim / N - 0.3) < 0.03 && Math.abs(c.eAim / N - 0.75) < 0.03 && Math.abs(c.other / N - 0.2) < 0.03, JSON.stringify(c));
+  const scr = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
+  ok('狙う子: 修行の場の3つの顔から選び、主がその子になる・保存しない(戦いの状態の run.aim だけ)',
+    /const beatQuestTrainAimOf = \(spot, aim\) => \(spot && typeof aim === 'string' && spot\.foes\.includes\(aim\)/.test(scr) && /train: spot\.id, aim: lord \}/.test(scr) && /data-beat-quest-train-aim=\{sp\}/.test(scr) && !/storeSet\([^)]*aim/.test(scr));
+}
+
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

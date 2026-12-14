@@ -257,10 +257,13 @@ const beatQuestIsWeaponDrop = (id) => !!beatQuestWeaponDropOf(id);
 // 倒した敵(foe.kind・foe.sp)から落ちる1本を決める。落ちなければ ''
 // weekFirst … 今週のボスを、その週に初めて倒した時(設計 §4「週の初めて倒した時にエピック以上が確定」)。レア度の下限をエピック(R)に上げる
 const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
-const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false }, rnd = Math.random) => {
+// aim … 修行の場で選んだ「狙う子」(窓口の判断 12/14 案A)。その子が手下・エリートで出た時は落ちる割合 ×1.5(主はもとから必ず落ちる)
+const BEAT_QUEST_WEAPON_AIM_MUL = 1.5;
+const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false, aim = '' }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
-  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const rate = aim && foe.sp === aim ? Math.min(1, D.rate * BEAT_QUEST_WEAPON_AIM_MUL) : D.rate;
+  if (rate < 1 && rnd() >= rate) return '';
   const first = !!weekFirst && foe.kind === 'boss';
   const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';

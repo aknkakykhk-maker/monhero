@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 867713492d14b501
+// source-sha256: b76291ec6905f366
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80354,7 +80354,8 @@ const beatQuestRunSettle = st => {
     const wd = beatQuestWeaponDropRoll({
       foe: st.foe,
       won: st.over === 'win',
-      weekFirst: !!st.run.weekFirst
+      weekFirst: !!st.run.weekFirst,
+      aim: typeof st.run.aim === 'string' ? st.run.aim : ''
     }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
@@ -87863,14 +87864,17 @@ const beatQuestWeaponDropOf = id => {
 };
 const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
 const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
+const BEAT_QUEST_WEAPON_AIM_MUL = 1.5;
 const beatQuestWeaponDropRoll = ({
   foe,
   won,
-  weekFirst = false
+  weekFirst = false,
+  aim = ''
 }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
-  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const rate = aim && foe.sp === aim ? Math.min(1, D.rate * BEAT_QUEST_WEAPON_AIM_MUL) : D.rate;
+  if (rate < 1 && rnd() >= rate) return '';
   const first = !!weekFirst && foe.kind === 'boss';
   const form = beatQuestWeaponRollForm(rnd, D.forms),
     rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
@@ -140446,10 +140450,12 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
 });
 const beatQuestTrainSpot = id => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(x => x.id === id) || null;
 const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.after));
-const beatQuestTrainPlan = (spot, seed) => {
+const beatQuestTrainAimOf = (spot, aim) => spot && typeof aim === 'string' && spot.foes.includes(aim) ? aim : spot ? spot.foes[spot.foes.length - 1] : '';
+const beatQuestTrainPlan = (spot, seed, aim = '') => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
-  const lordSp = spot.foes[spot.foes.length - 1];
+  const lordSp = beatQuestTrainAimOf(spot, aim);
+  const picked = lordSp !== spot.foes[spot.foes.length - 1];
   const lord = {
     kind: 'boss',
     id: `bq_train_${spot.id}`,
@@ -140460,7 +140466,7 @@ const beatQuestTrainPlan = (spot, seed) => {
     atk: Math.round(k * 100) / 100,
     speed: beatQuestSpeedOf(lordSp, spot.lv)
   };
-  const pool = spot.foes.slice(0, -1);
+  const pool = picked ? spot.foes.slice() : spot.foes.slice(0, -1);
   const mk = kind => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
     const r = BEAT_QUEST_RUN_KINDS[kind];
@@ -140478,9 +140484,10 @@ const beatQuestTrainPlan = (spot, seed) => {
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
-const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
+const beatQuestTrainBegin = (spot, tier, aim = '') => BEAT_QUEST_STORE.update(s => {
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const foes = beatQuestTrainPlan(spot, seed);
+  const lord = beatQuestTrainAimOf(spot, aim);
+  const foes = beatQuestTrainPlan(spot, seed, lord);
   const battle = beatQuestTurnStart({
     party: s.party,
     boss: foes[0],
@@ -140495,7 +140502,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
     ended: false,
     gained: 0,
     seed,
-    train: spot.id
+    train: spot.id,
+    aim: lord
   };
   return {
     battle,
@@ -140621,6 +140629,7 @@ const BeatQuestMapScreen = ({
   const [fail, setFail] = React.useState(false);
   const [tick, setTick] = React.useState(0);
   const [sel, setSel] = React.useState(null);
+  const [aimPick, setAim] = React.useState('');
   React.useEffect(() => {
     let alive = true;
     const load = () => {
@@ -140660,10 +140669,11 @@ const BeatQuestMapScreen = ({
   const epNo = cur && cur.ep ? cur.ep : 0;
   const ep = epNo ? ch.episodes.find(e => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
+  const aim = beatQuestTrainAimOf(spot, aimPick);
   const go = () => {
     if (ep) void beatQuestStoryBegin(epNo, tier).then(ok => {
       if (!ok) setFail(true);
-    });else if (spot) void beatQuestTrainBegin(spot, tier);
+    });else if (spot) void beatQuestTrainBegin(spot, tier, aim);
   };
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
@@ -140759,9 +140769,12 @@ const BeatQuestMapScreen = ({
       "aria-pressed": on,
       className: `node tr${open ? ' open' : ' lock'}`,
       style: pos,
-      onClick: () => setSel({
-        train: n.train
-      })
+      onClick: () => {
+        setSel({
+          train: n.train
+        });
+        setAim('');
+      }
     }, React.createElement("img", {
       src: typeof mhSmallArt === 'function' ? mhSmallArt(sp.pic) : sp.pic,
       alt: "",
@@ -140809,14 +140822,19 @@ const BeatQuestMapScreen = ({
   }).no}話をクリアすると開く`))), React.createElement("div", {
     className: "foes",
     "data-beat-quest-train-foes": true
-  }, spot.foes.map((sp, i) => React.createElement("span", {
+  }, spot.foes.map(sp => React.createElement("button", {
     key: sp,
-    className: i === spot.foes.length - 1 ? 'lord' : ''
+    type: "button",
+    "data-beat-quest-train-aim": sp,
+    "aria-pressed": sp === aim,
+    className: sp === aim ? 'lord' : '',
+    "aria-label": `${beatQuestMonName(sp)}を主にする`,
+    onClick: () => setAim(sp)
   }, React.createElement("img", {
     src: beatQuestFaceSrc(sp),
     alt: "",
     draggable: false
-  }), React.createElement("small", null, i === spot.foes.length - 1 ? '主' : '手下'))), React.createElement("em", {
+  }), React.createElement("small", null, sp === aim ? '主' : '手下'))), React.createElement("em", {
     className: "gain"
   }, beatQuestNoGear() ? '経験値' : '経験値・装備')), React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
@@ -140857,7 +140875,11 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .txt span{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .mhbq-map-card .lv{font-style:normal;white-space:nowrap}.mhbq-map-card .lv.low{color:#f87171}
 .mhbq-map-card .foes{display:flex;align-items:center;gap:8px}
-.mhbq-map-card .foes span{display:flex;flex-direction:column;align-items:center}
+.mhbq-map-card .foes span,.mhbq-map-card .foes button{display:flex;flex-direction:column;align-items:center}
+.mhbq-map-card .foes button{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit}
+.mhbq-map-card .foes button:active img{transform:translateY(2px)}
+.mhbq-map-card .foes button[aria-pressed="true"] img{border:2px solid #fde047}
+.mhbq-map-card .foes button[aria-pressed="true"] small{color:#fde047}
 .mhbq-map-card .foes img{width:36px;height:36px;border-radius:999px;border:1px solid #3b3566;background:#0f0b22;object-fit:contain}
 .mhbq-map-card .foes .lord img{border:2px solid #f87171}
 .mhbq-map-card .foes small{font-size:10px;font-weight:700;color:#94a3b8;line-height:1.3}

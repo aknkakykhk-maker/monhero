@@ -600,12 +600,15 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
 const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.after));
 // 3戦の敵(主は話の山場と同じ式で、同じ Lv の山場の 85%)
-const beatQuestTrainPlan = (spot, seed) => {
+// aim … 狙う子(修行の場の3つの顔から選ぶ・窓口の判断 12/14 案A)。主がその子になり、手下はその場の3体から出る(狙う子も手下で出る)。無ければ今の主・今の手下
+const beatQuestTrainAimOf = (spot, aim) => (spot && typeof aim === 'string' && spot.foes.includes(aim) ? aim : spot ? spot.foes[spot.foes.length - 1] : '');
+const beatQuestTrainPlan = (spot, seed, aim = '') => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
-  const lordSp = spot.foes[spot.foes.length - 1];
+  const lordSp = beatQuestTrainAimOf(spot, aim);
+  const picked = lordSp !== spot.foes[spot.foes.length - 1];
   const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(lordSp, spot.lv) };
-  const pool = spot.foes.slice(0, -1);
+  const pool = picked ? spot.foes.slice() : spot.foes.slice(0, -1);
   const mk = (kind) => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
     const r = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
@@ -614,11 +617,13 @@ const beatQuestTrainPlan = (spot, seed) => {
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
 // 修行に出る(beatQuestRunStart と同じ形で、顔ぶれだけ修行の場の物)
-const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestTrainBegin = (spot, tier, aim = '') => BEAT_QUEST_STORE.update((s) => {
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const foes = beatQuestTrainPlan(spot, seed);
+  const lord = beatQuestTrainAimOf(spot, aim);
+  const foes = beatQuestTrainPlan(spot, seed, lord);
   const battle = beatQuestTurnStart({ party: s.party, boss: foes[0], tier, equip: beatQuestEquipOf(s) });
-  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id };
+  // run.aim … 狙う子(落とし物の割合に使う・戦いの状態だけで保存しない)
+  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, aim: lord };
   return { battle, last: null };
 });
 
@@ -650,6 +655,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const [fail, setFail] = React.useState(false); // 進み具合を読めなかった(書かずにやり直しを出す)
   const [tick, setTick] = React.useState(0);
   const [sel, setSel] = React.useState(null); // { ep } か { train }
+  const [aimPick, setAim] = React.useState(''); // 修行の場の狙う子(保存しない)
   React.useEffect(() => {
     let alive = true;
     const load = () => { void beatQuestStoryLoad().then((v) => { if (!alive) return; setFail(!v); setP(v); }); };
@@ -674,9 +680,11 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
+  // 狙う子(修行の場の3つの顔から1体・初めは今の主・保存しない)。ほかの修行の場へ移ったら今の主に戻る
+  const aim = beatQuestTrainAimOf(spot, aimPick);
   const go = () => {
     if (ep) void beatQuestStoryBegin(epNo, tier).then((ok) => { if (!ok) setFail(true); });
-    else if (spot) void beatQuestTrainBegin(spot, tier);
+    else if (spot) void beatQuestTrainBegin(spot, tier, aim);
   };
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
@@ -713,7 +721,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
           const open = beatQuestTrainOpen(p, sp), on = !!(cur && cur.train === n.train);
           return (
             <button key={n.train} type="button" data-beat-quest-train={n.train} data-open={open ? '1' : undefined} aria-pressed={on}
-              className={`node tr${open ? ' open' : ' lock'}`} style={pos} onClick={() => setSel({ train: n.train })}>
+              className={`node tr${open ? ' open' : ' lock'}`} style={pos} onClick={() => { setSel({ train: n.train }); setAim(''); }}>
               <img src={typeof mhSmallArt === 'function' ? mhSmallArt(sp.pic) : sp.pic} alt="" draggable={false} /><small>修行</small>
             </button>
           );
@@ -745,7 +753,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             </div>
           </div>
           <div className="foes" data-beat-quest-train-foes>
-            {spot.foes.map((sp, i) => <span key={sp} className={i === spot.foes.length - 1 ? 'lord' : ''}><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><small>{i === spot.foes.length - 1 ? '主' : '手下'}</small></span>)}
+            {spot.foes.map((sp) => <button key={sp} type="button" data-beat-quest-train-aim={sp} aria-pressed={sp === aim} className={sp === aim ? 'lord' : ''} aria-label={`${beatQuestMonName(sp)}を主にする`} onClick={() => setAim(sp)}><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><small>{sp === aim ? '主' : '手下'}</small></button>)}
             <em className="gain">{beatQuestNoGear() ? '経験値' : '経験値・装備'}</em>
           </div>
           <PlateButton data-beat-quest-map-go disabled={!spotOpen} onClick={go}>修行に出る ▶</PlateButton>
@@ -787,7 +795,11 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .txt span{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .mhbq-map-card .lv{font-style:normal;white-space:nowrap}.mhbq-map-card .lv.low{color:#f87171}
 .mhbq-map-card .foes{display:flex;align-items:center;gap:8px}
-.mhbq-map-card .foes span{display:flex;flex-direction:column;align-items:center}
+.mhbq-map-card .foes span,.mhbq-map-card .foes button{display:flex;flex-direction:column;align-items:center}
+.mhbq-map-card .foes button{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit}
+.mhbq-map-card .foes button:active img{transform:translateY(2px)}
+.mhbq-map-card .foes button[aria-pressed="true"] img{border:2px solid #fde047}
+.mhbq-map-card .foes button[aria-pressed="true"] small{color:#fde047}
 .mhbq-map-card .foes img{width:36px;height:36px;border-radius:999px;border:1px solid #3b3566;background:#0f0b22;object-fit:contain}
 .mhbq-map-card .foes .lord img{border:2px solid #f87171}
 .mhbq-map-card .foes small{font-size:10px;font-weight:700;color:#94a3b8;line-height:1.3}

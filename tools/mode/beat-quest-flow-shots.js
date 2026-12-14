@@ -152,6 +152,9 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     // 修行の場 → 負け
     await page.evaluate(async () => { document.querySelector('[data-beat-quest-train="c1_windmill"]').click(); await new Promise((r) => setTimeout(r, 100)); });
     await step('train', { name: '⑫ 修行マップ(風車の丘)', bgm: /emerald_rush/ }, '[data-beat-quest-train-card]');
+    // 修行マップで子を選ぶ(窓口の判断 12/14 案A): 手下のモッチーを狙う子にする → 主がモッチーになる
+    await page.evaluate(() => document.querySelector('[data-beat-quest-train-aim="Mocchi"]').click());
+    await step('train-aim', { name: '⑫b 修行マップ(狙う子をモッチーに)', bgm: /emerald_rush/ }, '[data-beat-quest-train-aim="Mocchi"][aria-pressed="true"]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-map-go]').click());
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
     await step('train-minion', { name: '⑬ 修行の手下戦', bgm: /senjou_no_shippuu/ }, '[data-beat-quest-battle]');

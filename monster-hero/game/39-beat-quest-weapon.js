@@ -625,14 +625,17 @@ const beatQuestWeaponDropOf = id => {
 };
 const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
 const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
+const BEAT_QUEST_WEAPON_AIM_MUL = 1.5;
 const beatQuestWeaponDropRoll = ({
   foe,
   won,
-  weekFirst = false
+  weekFirst = false,
+  aim = ''
 }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
-  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const rate = aim && foe.sp === aim ? Math.min(1, D.rate * BEAT_QUEST_WEAPON_AIM_MUL) : D.rate;
+  if (rate < 1 && rnd() >= rate) return '';
   const first = !!weekFirst && foe.kind === 'boss';
   const form = beatQuestWeaponRollForm(rnd, D.forms),
     rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
