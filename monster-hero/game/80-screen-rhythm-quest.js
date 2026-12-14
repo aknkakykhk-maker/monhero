@@ -838,35 +838,51 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   3: Object.freeze({
     sp: 'Plant',
-    name: '村はずれの手下'
+    name: '村はずれの手下',
+    hp: 1330,
+    atk: 0.77
   }),
   4: Object.freeze({
     sp: 'Pixie',
-    name: 'ピクシー'
+    name: 'ピクシー',
+    hp: 1950,
+    atk: 0.85
   }),
   5: Object.freeze({
     sp: 'Suezo',
-    name: '迷路の主スエゾー'
+    name: '迷路の主スエゾー',
+    hp: 1970,
+    atk: 0.92
   }),
   6: Object.freeze({
     sp: 'Spooky',
-    name: '記録帳どろぼう'
+    name: '記録帳どろぼう',
+    hp: 1430,
+    atk: 1.0
   }),
   7: Object.freeze({
     sp: 'BqDrum',
-    name: '太鼓の付喪神'
+    name: '太鼓の付喪神',
+    hp: 1410,
+    atk: 1.07
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
-    name: '下っぱ隊長'
+    name: '下っぱ隊長',
+    hp: 1640,
+    atk: 1.15
   }),
   9: Object.freeze({
     sp: 'Tiger',
-    name: '村1番の力自慢'
+    name: '村1番の力自慢',
+    hp: 1290,
+    atk: 1.22
   }),
   10: Object.freeze({
     sp: 'Golem',
-    name: 'ゴーレム'
+    name: 'ゴーレム',
+    hp: 1080,
+    atk: 1.3
   }),
   11: Object.freeze({
     sp: 'Undine',
@@ -959,6 +975,17 @@ const beatQuestStoryBossOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
   if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return {
+    kind: 'boss',
+    id: `bq_story_${no}`,
+    sp: f.sp,
+    name: f.name,
+    songId: beatQuestMinionSongOf(f.sp),
+    hp: f.hp,
+    atk: f.atk,
+    lv: no,
+    speed: beatQuestSpeedOf(f.sp, no)
+  };
   return {
     kind: 'boss',
     id: `bq_story_${no}`,
