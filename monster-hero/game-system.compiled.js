@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2fbdb743d857e976
+// source-sha256: faddf1a836c0d371
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78053,8 +78053,17 @@ const BEAT_QUEST_GUTS_REGEN = 5;
 const BEAT_QUEST_GUTS_REST = 45;
 const BEAT_QUEST_BOSS_ROUNDS = 4;
 const BEAT_QUEST_REST_ID = '__rest';
+const BEAT_QUEST_TECH_COST = Object.freeze({
+  min: 6,
+  mul: 1.0,
+  cap: 95,
+  mastery: 0.1
+});
 const beatQuestTechCost = t => {
-  const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5));
+  const C = BEAT_QUEST_TECH_COST;
+  let g = Math.max(C.min, Math.round((Number(t && t.guts) || 20) * C.mul));
+  for (const e of t ? beatQuestTechEffects(t) : []) g += e.w * (1 + C.mastery * e.mastery) * e.mul;
+  g = Math.min(C.cap, Math.round(g));
   return t && t.habit === 'eco' ? Math.round(g / 2) : g;
 };
 const beatQuestTechStars = t => t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));

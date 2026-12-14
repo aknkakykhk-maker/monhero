@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 85891787314adfdf
+// generated-sha256: f3622e3f99f79c12
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46558,8 +46558,17 @@ const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
 const BEAT_QUEST_BOSS_ROUNDS = 4; // ボス戦のラウンド数(社長の決め・バランス)
 // (敵の技の倍率 BEAT_QUEST_FOE_HURT ×1.6 は 12/14 案A の式・敵のステータスに置き換えた。釣り合いは BEAT_QUEST_FORMULA.foeK)
 const BEAT_QUEST_REST_ID = '__rest';
-// 使うガッツ = 技表の guts × 1.5(省エネは半分)。大技(guts 40 以上)は続けて撃てない
-const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5)); return t && t.habit === 'eco' ? Math.round(g / 2) : g; };
+// 使うガッツは威力と追加の効果を合わせた強さで決める(社長 12/14「効果も含めてバランス取ったほうがいい」・台帳 r1213-001 追記45・46 Q7・下書き GUTS.md)。
+//   威力の分 max(6, 技表の guts × 1.0) + 効果の分 Σ(効果の重み × (1 + 0.1 × 熟練) × レア度の倍率)。省エネは全部を半分・上限 95(満タンからなら必ず撃てる)。
+//   威力の分の倍率は下書きの ×1.2 から ×1.0 へ直した(第10話の山場を成績50%で遊ぶと勝つ割合が 13% → 53%・窓口の判断 12/14 案A・r1213-001 追記48)
+const BEAT_QUEST_TECH_COST = Object.freeze({ min: 6, mul: 1.0, cap: 95, mastery: 0.1 });
+const beatQuestTechCost = (t) => {
+  const C = BEAT_QUEST_TECH_COST;
+  let g = Math.max(C.min, Math.round((Number(t && t.guts) || 20) * C.mul));
+  for (const e of t ? beatQuestTechEffects(t) : []) g += e.w * (1 + C.mastery * e.mastery) * e.mul;
+  g = Math.min(C.cap, Math.round(g));
+  return t && t.habit === 'eco' ? Math.round(g / 2) : g;
+};
 // 譜面の重さ(★1〜3)。威力と rank から
 //   専用武器の技は、武器の段から決めた★(t.stars)をそのまま使う
 const beatQuestTechStars = (t) => (t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4))));
