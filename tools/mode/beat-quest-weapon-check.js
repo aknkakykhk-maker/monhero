@@ -18,7 +18,8 @@ vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally
 this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_WEAPON_EXTRAS, HERO_ATK_NAMES, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY,
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
-  beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost };`, ctx);
+  beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
+  beatQuestTurnStart, beatQuestTurnApply, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -102,6 +103,27 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   const wield = Z.beatQuestNormalizeWield({ Pixie: 'abc', Golem: 'x3', Mocchi: 'abc', 'm:1': 'zzz', Ham: 3 }, n, (k) => (k.startsWith('m:') ? null : k));
   ok('持たせ方: 持ち物に無い・その子が持てない・2体で同じ1本は読まない', same(wield, { Pixie: 'abc', Golem: 'x3' }), JSON.stringify(wield));
   ok('持っている武器を引く', Z.beatQuestWieldOf(wield, n, 'Pixie', 'Pixie').uid === 'abc' && Z.beatQuestWieldOf(wield, n, 'Pixie', 'Golem') === null && Z.beatQuestWieldOf(wield, n, 'Ham', 'Ham') === null); }
+
+// 7. 戦い(段2): 持たせた専用武器の技を選べる・技はレベルで覚えない
+{ const w = mk('bow', 'R', 'Mocchi', 'wb1');
+  const weapons = Z.beatQuestNormalizeWeapons({ items: [w] }), wield = { Mocchi: 'wb1' };
+  const party = { members: [{ sp: 'Mocchi', name: 'モッチー' }, { sp: 'Pixie' }, { sp: 'Golem' }], techs: { Mocchi: ['wq:wb1:n', 'wq:wb1:x', 'sk-0414'] } };
+  const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
+  const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield } });
+  const m = st.members[0];
+  ok('持たせた武器の技を付けられる(自分の大技も Lv に関係なく付く)', same(m.techs, ['wq:wb1:n', 'wq:wb1:x', 'sk-0414']), m.techs.join());
+  ok('武器の技を隊員から引ける・ほかの子からは引けない', Z.beatQuestTechById('Mocchi', 'wq:wb1:n', m) && Z.beatQuestTechById('Mocchi', 'wq:wb1:n', st.members[1]) === null && Z.beatQuestTechById('Mocchi', 'wq:wb1:n') === null);
+  ok('武器の攻撃が効く(持っていない子より強い)', m.atk > Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {} } }).members[0].atk);
+  ok('武器の★は段から(技の★の関数がそのまま使う)', Z.beatQuestTechStars(m.wt['wq:wb1:n']) === m.wt['wq:wb1:n'].stars);
+  ok('戦いの状態は JSON にしても同じ(保存しない状態でも壊れない)', same(JSON.parse(JSON.stringify(st)), st));
+  let s2 = st; while (s2.queue.length && s2.queue[0].who !== 'ally') s2 = Z.beatQuestTurnApply(s2, 0.9, null);
+  if (s2.queue[0] && s2.queue[0].i === 0) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.97, full: true }, 'wq:wb1:n'); const l = s3.log[s3.log.length - 1];
+    ok('武器の技で攻撃でき、記録に技の id・成績・フルコンボが残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:wb1:n' && l.v > 0 && l.rate === 97 && l.full === true, JSON.stringify(l)); }
+  const st2 = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield: {} } });
+  ok('武器を外すと武器の技は外れる(残りは今の付け方)', same(st2.members[0].techs, ['sk-0414']));
+  const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
+  ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
+  ok('自分で選べば Lv.1 でも大技を付けられる', Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id)[0] === big.id); }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
