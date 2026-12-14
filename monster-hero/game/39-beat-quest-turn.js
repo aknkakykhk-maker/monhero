@@ -2025,7 +2025,8 @@ const beatQuestWeaponTechsMerged = (sp, wt) => {
     const o = own.find(x => x.name === t.name);
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
-      power: o.power
+      power: o.power,
+      guts: o.guts
     } : t;
   });
 };
