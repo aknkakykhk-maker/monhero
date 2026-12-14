@@ -536,7 +536,7 @@ const beatQuestTurnDone = async (result, quest) => {
   await BEAT_QUEST_STORE.update(s => {
     if (!s.battle || s.battle.over) return null;
     const now = beatQuestTurnNow(s.battle);
-    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId) : null;
+    const tech = now && now.who === 'ally' && quest.techId ? beatQuestTechById(s.battle.members[now.i].sp, quest.techId, s.battle.members[now.i]) : null;
     const mem = now && now.who === 'ally' ? s.battle.members[now.i] : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
     const nb = beatQuestTurnApply(s.battle, perf, quest.techId || null);
