@@ -995,6 +995,12 @@ const beatQuestGrowStats = (b, lv) => {
   return { ...out, hp: beatQuestHpOfLife(out.life), atk: Math.max(out.pow, out.wise), def: out.tough };
 };
 const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+// 覚醒の段の上乗せ(案A・段ごとに全部の能力 +5%)。ライフ・ちから・かしこさ・丈夫さ・素早さにかけ、体力・攻撃・防御を作り直す。段0 はそのまま
+const beatQuestAwakeStats = (s, aw) => {
+  const k = typeof beatQuestAwakeMul === 'function' ? beatQuestAwakeMul(aw) : 1; if (!s || k === 1) return s;
+  const out = { life: Math.round(s.life * k), pow: Math.round(s.pow * k), wise: Math.round(s.wise * k), tough: Math.round(s.tough * k), spd: Math.round(s.spd * k) };
+  return { ...s, ...out, hp: beatQuestHpOfLife(out.life), atk: Math.max(out.pow, out.wise), def: out.tough };
+};
 // 装備をかける(攻撃の数字 → ちから・かしこさ / 体力 → 体力 / 守り(guardUp)→ 防御 = 丈夫さ。重い盾なども防御の数への上乗せ・r1214-001)
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const am = beatQuestGearAtkMul(fx), dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
