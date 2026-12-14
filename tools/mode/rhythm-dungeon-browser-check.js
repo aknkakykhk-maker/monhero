@@ -81,6 +81,10 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   }
   // 2) 見る印あり: 通して遊ぶ
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+  // 2026-12-14 04:00(JST)にダンジョンの違う遊び(v2)が始まり、新しい潜りは分かれ道の形になった。この検査は前からの潜り
+  //   (「B2 へ潜る」の地図・強化を選ぶ)の流れを見るので、ページの時計を v2 の始まりより前に置く(時計は止めず、そこから進む)。
+  //   v2 の流れは rhythm-dungeon-v2-browser-check.js が見る。見る項目は減らさない
+  await ctx.clock.setSystemTime(new Date('2026-12-13T12:00:00Z'));
   await ctx.addInitScript(seed(true));
   // 週間ランキング(Supabase)は見本の答えに差し替える(本物の表には行かない)。送った中身を控える
   const puts = [];

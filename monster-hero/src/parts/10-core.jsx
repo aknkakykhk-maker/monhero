@@ -102,6 +102,12 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
   'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
   'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
+  // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13)
+  'images/story-bg/bq2_map_harbor.jpg':'images/small-art/story-bg/bq2_map_harbor.jpg',
+  'images/story-bg/bq2_spot_breakwater.jpg':'images/small-art/story-bg/bq2_spot_breakwater.jpg',
+  'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
+  'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
+  'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
@@ -1506,9 +1512,20 @@ const chooseAutoAllyJoin = ({ pool, activeMons, heroId, setting, slots }, rng = 
 // 画面に出ていないのに JS が握っている物(解いた音・握る絵・演奏の字や光の取り置きの canvas など)を、名前と「いまのバイト数」の関数で登録する。
 // いまは数えるだけ(手放さない・遊びは変えない)。落ちたときの足あと(24-crash-watch.jsx)に合計 h<MB> を足し、場面ごとの予算を決める材料にする。
 // 案: docs/progress/crash-routes-2026-12-13/stage2/PLAN.md
+// (2026-12-14 社長の判断「握る絵に大きさの上限・場面を出たら手放す」「演奏の光の絵と字の取り置きは HOME に戻ったら手放す」)
+//   登録のときに opts.release(手放す関数)と opts.on(この画面に入ったら手放す。'*' はどの画面でも)を渡せる。
+//   画面が替わると 24-crash-watch.jsx が enter(画面) を呼ぶ。手放した物は、次に要るときにまた作る・読む
 const MEM_HELD = (() => {
-  const items = new Map(); // 名前 → () => バイト
-  const add = (name, bytesOf) => { if (name && typeof bytesOf === 'function') items.set(String(name), bytesOf); };
+  const items = new Map(); // 名前 → { bytesOf: () => バイト, release, on }
+  const add = (name, bytesOf, opts) => {
+    if (!name || typeof bytesOf !== 'function') return;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    items.set(String(name), { bytesOf, release: typeof o.release === 'function' ? o.release : null, on: typeof o.on === 'string' ? o.on : '' });
+  };
+  const enter = (screen) => {
+    const s = String(screen || '');
+    for (const it of items.values()) { if (it.release && it.on && (it.on === '*' || it.on === s)) { try { it.release(s); } catch (e) { /* 手放せなくても遊べる */ } } }
+  };
   // canvas(と OffscreenCanvas)の画素×4。配列・入れ物は1段だけ中を見る(取り置きの { halo, frames } や { canvas } の形)
   const canvasBytes = (v, depth = 0) => {
     if (!v || typeof v !== 'object') return 0;
@@ -1521,9 +1538,9 @@ const MEM_HELD = (() => {
   };
   const list = () => {
     const out = [];
-    for (const [name, f] of items) { let b = 0; try { b = Number(f()) || 0; } catch (e) { b = 0; } out.push({ name, mb: Math.round(b / 104857.6) / 10 }); }
+    for (const [name, it] of items) { let b = 0; try { b = Number(it.bytesOf()) || 0; } catch (e) { b = 0; } out.push({ name, mb: Math.round(b / 104857.6) / 10 }); }
     return out;
   };
   const totalMB = () => Math.round(list().reduce((s, x) => s + x.mb, 0));
-  return Object.freeze({ add, canvasBytes, list, totalMB });
+  return Object.freeze({ add, enter, canvasBytes, list, totalMB });
 })();

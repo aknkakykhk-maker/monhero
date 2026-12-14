@@ -550,6 +550,12 @@ const RHYTHM_STAGE_HUD = (() => {
       let n = 0;
       for (const v of bakeCache.values()) n += MEM_HELD.canvasBytes(v);
       return n;
+    }, {
+      on: 'HOME',
+      release: () => {
+        bakeHold();
+        bakeCache.clear();
+      }
     });
   } catch (e) {}
   const bakeGet = key => {

@@ -63,6 +63,17 @@ const STORY_BG_BQ_WHEAT_MAZE = "images/story-bg/bq_wheat_maze.jpg?v=22787612c3a0
 const STORY_BG_BQ_WHISPER_CAVE = "images/story-bg/bq_whisper_cave.jpg?v=1cbc24193051"; // ささやきの洞くつ
 const STORY_BG_BQ_WATCHTOWER = "images/story-bg/bq_watchtower.jpg?v=cda61e868914"; // 岩の原と見張り塔
 const STORY_BG_BQ_GREAT_ROCK = "images/story-bg/bq_great_rock.jpg?v=73b81bcf3fbe"; // 草原の大岩
+// ビートクエスト第2章「港町ミナトーン」の背景(2026-12-13 チャッピー作。原本 tools/art-sources/beat-quest-ch2/received/<名前>.png・1080×1080 の JPEG にそろえただけ)
+const STORY_BG_BQ2_FOG_BRIDGE = "images/story-bg/bq2_bg_fog_bridge.jpg?v=cf602cc60c76";
+const STORY_BG_BQ2_LIGHTHOUSE_DAY = "images/story-bg/bq2_bg_lighthouse_day.jpg?v=de6e48f0bd70";
+const STORY_BG_BQ2_LIGHTHOUSE_NIGHT = "images/story-bg/bq2_bg_lighthouse_night.jpg?v=395a8f32ce5f";
+const STORY_BG_BQ2_HARBOR_INN = "images/story-bg/bq2_bg_harbor_inn.jpg?v=108866efd6f5";
+const STORY_BG_BQ2_PIER = "images/story-bg/bq2_bg_pier.jpg?v=9ab4cc055947";
+const STORY_BG_BQ2_LIBRARY = "images/story-bg/bq2_bg_library.jpg?v=5219c03958c6";
+const STORY_BG_BQ2_INN_ROOM_NIGHT = "images/story-bg/bq2_bg_inn_room_night.jpg?v=04cff4906f58";
+const STORY_BG_BQ2_BREAKWATER_DAWN = "images/story-bg/bq2_bg_breakwater_dawn.jpg?v=ea04676ee491";
+const STORY_BG_BQ2_UNDERSEA_PASSAGE = "images/story-bg/bq2_bg_undersea_passage.jpg?v=c2ac3dc06bc8";
+const STORY_BG_BQ2_UNDERSEA_HALL = "images/story-bg/bq2_bg_undersea_hall.jpg?v=04c5b2adcd9e";
 const STORY_SCENE_IMAGES = Object.freeze({
   monsuc_gate: STORY_BG_MONSUC_GATE,
   // ビートクエスト第1章(台本の bg は bq_<名前>)
@@ -98,18 +109,17 @@ const STORY_SCENE_IMAGES = Object.freeze({
   dark_void: STORY_BG_DARK_VOID,
   flower3_finale_live: STORY_STILL_FLOWER3_FINALE_LIVE,
   flower3_finale_live_tate: STORY_STILL_FLOWER3_FINALE_LIVE_TATE,
-  // ビートクエスト第2章「港町ミナトーン」の場面(2026-12-13)。チャッピーに頼んだ絵(tools/art-sources/beat-quest-ch2/received/<右のファイル>)が届くまで、今ある背景の仮置き。
-  //   届いたら、この名前の指す先だけを新しい絵の定数へ替える(台本・data/assistants.js は替えなくてよい)
-  bq2_fog_bridge: STORY_BG_BQ_GREAT_ROCK, // 仮 → bq2_bg_fog_bridge.png(岩の橋の霧)
-  bq2_lighthouse_day: STORY_BG_BQ_WATCHTOWER, // 仮 → bq2_bg_lighthouse_day.png(灯台(昼))
-  bq2_lighthouse_night: STORY_BG_BQ_WATCHTOWER, // 仮 → bq2_bg_lighthouse_night.png(灯台(夜))
-  bq2_harbor_inn: STORY_BG_MONHERO_TOWN, // 仮 → bq2_bg_harbor_inn.png(宿の前の港町)
-  bq2_pier: STORY_BG_MONHERO_TOWN, // 仮 → bq2_bg_pier.png(桟橋)
-  bq2_library: STORY_BG_BQ_TOWN_SHOP, // 仮 → bq2_bg_library.png(港の図書館)
-  bq2_inn_room_night: STORY_BG_BQ_INN_ROOM, // 仮 → bq2_bg_inn_room_night.png(宿の夜の部屋)
-  bq2_breakwater_dawn: STORY_BG_MONHERO_PLAZA_EVENING, // 仮 → bq2_bg_breakwater_dawn.png(防波堤の明け方)
-  bq2_undersea_passage: STORY_BG_BQ_WHISPER_CAVE, // 仮 → bq2_bg_undersea_passage.png(海底通路)
-  bq2_undersea_hall: STORY_BG_DARK_VOID, // 仮 → bq2_bg_undersea_hall.png(海底の広間)
+  // ビートクエスト第2章「港町ミナトーン」の場面(2026-12-13 チャッピー作・台本の <…・仮> の名前は data/assistants.js の BEAT_QUEST_STORY_BG がここへ引く)
+  bq2_fog_bridge: STORY_BG_BQ2_FOG_BRIDGE,
+  bq2_lighthouse_day: STORY_BG_BQ2_LIGHTHOUSE_DAY,
+  bq2_lighthouse_night: STORY_BG_BQ2_LIGHTHOUSE_NIGHT,
+  bq2_harbor_inn: STORY_BG_BQ2_HARBOR_INN,
+  bq2_pier: STORY_BG_BQ2_PIER,
+  bq2_library: STORY_BG_BQ2_LIBRARY,
+  bq2_inn_room_night: STORY_BG_BQ2_INN_ROOM_NIGHT,
+  bq2_breakwater_dawn: STORY_BG_BQ2_BREAKWATER_DAWN,
+  bq2_undersea_passage: STORY_BG_BQ2_UNDERSEA_PASSAGE,
+  bq2_undersea_hall: STORY_BG_BQ2_UNDERSEA_HALL,
 });
 // スネグーラチカの高解像度の立ち絵。顔アイコン(make-face-icons.js)の元絵で、覚醒のほうはマーケットのアイコン商品で使う。
 // 本体の絵(images-ally.js の SNEGUROCHKA_IMG)とは別ファイルなので、ここで持つ

@@ -271,7 +271,8 @@ const RHYTHM_STAGE_HUD=(()=>{
   const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
   const bakeCache=new Map();let bakeIdleTimer=0;
   // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。取り置きの canvas の画素×4
-  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;});}catch(e){}
+  // HOME に戻ったら手放す(2026-12-14 社長の判断・落ちる件の第2段。前は演奏が終わって BAKE_IDLE_MS 待ってからだった)
+  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;},{on:'HOME',release:()=>{bakeHold();bakeCache.clear();}});}catch(e){}
   const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
   const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
   const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};

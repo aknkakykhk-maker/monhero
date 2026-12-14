@@ -1019,7 +1019,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '防波堤の主',
     after: 11,
     lv: 13,
-    pic: 'images/story-bg/monhero_plaza_evening.jpg',
+    pic: 'images/story-bg/bq2_spot_breakwater.jpg',
     foes: Object.freeze(['Undine', 'Oboro', 'Ark'])
   }), Object.freeze({
     id: 'c2_pier',
@@ -1027,7 +1027,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '桟橋の主',
     after: 14,
     lv: 15,
-    pic: 'images/story-bg/forest_morning.jpg',
+    pic: 'images/story-bg/bq2_spot_pier_back.jpg',
     foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip'])
   }), Object.freeze({
     id: 'c2_reef',
@@ -1035,7 +1035,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '岩場の主',
     after: 15,
     lv: 17,
-    pic: 'images/story-bg/monhero_night.jpg',
+    pic: 'images/story-bg/bq2_spot_night_reef.jpg',
     foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger'])
   }), Object.freeze({
     id: 'c2_undersea',
@@ -1043,7 +1043,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: 'ほら穴の主',
     after: 17,
     lv: 19,
-    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    pic: 'images/story-bg/bq2_spot_undersea_cave.jpg',
     foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni'])
   })])
 });
@@ -1209,7 +1209,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH1
   }),
   2: Object.freeze({
-    pic: 'images/story-bg/monhero_night.jpg',
+    pic: 'images/story-bg/bq2_map_harbor.jpg',
     nodes: BEAT_QUEST_MAP_CH2
   })
 });
@@ -2390,8 +2390,8 @@ const RhythmBeatHubScreen = ({
       alive = false;
     };
   }, []);
-  const ch = beatQuestStoryChapter();
-  const nowNo = story && ch ? ch.episodes.map(x => x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
+  const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
+  const nowNo = story && chAt ? chAt.ch.episodes.map(x => chAt.base + x.no).find(no => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null : null;
   const nowEp = nowNo ? beatQuestStoryEpisode(nowNo) : null;
   const go = at => {
     BEAT_QUEST_OPEN_AT.v = at;
