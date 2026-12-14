@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 63d12fb4069de5bf
+// generated-sha256: 0ad31fd74c8c7e9a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46582,7 +46582,7 @@ const BEAT_QUEST_NEW_TECHS = Object.freeze({
   Eiki: [['花鎮めの舞', 'buff', '桜の舞で味方の力をそろえる']],
   KenshiMocchi: [['もち心の構え', 'guard', '剣を立てて身を固める']],
   Golem: [['苔むす休息', 'heal', '岩に苔が生えるほどじっと休んで体力を戻す']],
-  Zan: [['影走りの息つぎ', 'guts', '影に隠れて息を整える']],
+  Zan: [['影走りの息継ぎ', 'guts', '影に隠れて息を整える']],
   Mocchi: [['もちもち応援', 'buff', 'もちもちの声で味方を励ます']],
   Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']],
 });
@@ -48848,6 +48848,17 @@ const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); 
 // ── 戦いの下の大きいボタン(社長 12/14 案B「紋章つきの板」) ──
 // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
 // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
+// 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
+const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`);
+// 防ぐ番の別の行動(敵の記録の1つ前)の文
+const beatQuestPreLogText = (log) => {
+  const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
+  if (p && p.k === 'idle') return `何もしない → 全員の体力 +${p.v}・ガッツ +${p.g}`;
+  if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
+  return '';
+};
+// 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
+const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員の体力 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';

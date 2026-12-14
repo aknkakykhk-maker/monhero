@@ -1,3 +1,921 @@
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPON_BAG_MAX = 120;
+const BEAT_QUEST_WEAPON_STAGE_MAX = 9;
+const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5;
+const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
+  id: 'sword',
+  name: '剣',
+  n: 1,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '切り返し',
+    habit: 'sure',
+    role: 'sure'
+  })
+}), Object.freeze({
+  id: 'dagger',
+  name: '短剣',
+  n: 2,
+  u: 1,
+  freq: 'common',
+  f: Object.freeze({
+    name: '二段突き',
+    habit: 'eco',
+    role: 'eco'
+  })
+}), Object.freeze({
+  id: 'stick',
+  name: 'ばち',
+  n: 1,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '連打',
+    habit: 'eco',
+    role: 'tap'
+  })
+}), Object.freeze({
+  id: 'bell',
+  name: '鈴',
+  n: 2,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '鈴の音',
+    habit: 'eco',
+    role: 'guts'
+  })
+}), Object.freeze({
+  id: 'staff',
+  name: '杖',
+  n: 3,
+  u: 2,
+  freq: 'common',
+  f: Object.freeze({
+    name: '癒しの光',
+    habit: 'sure',
+    role: 'heal'
+  })
+}), Object.freeze({
+  id: 'bow',
+  name: '弓',
+  n: 3,
+  u: 3,
+  freq: 'common',
+  f: Object.freeze({
+    name: '狙い撃ち',
+    habit: 'sure',
+    role: 'outer'
+  })
+}), Object.freeze({
+  id: 'gauntlet',
+  name: '手甲',
+  n: 4,
+  u: 3,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '連撃',
+    habit: 'crit',
+    role: 'streak'
+  })
+}), Object.freeze({
+  id: 'spear',
+  name: '槍',
+  n: 4,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '突進',
+    habit: 'crit',
+    role: 'first'
+  })
+}), Object.freeze({
+  id: 'flute',
+  name: '笛',
+  n: 5,
+  u: 4,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '調べ',
+    habit: 'sure',
+    role: 'hold'
+  })
+}), Object.freeze({
+  id: 'axe',
+  name: '斧',
+  n: 5,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '叩き割り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'fan',
+  name: '扇',
+  n: 6,
+  u: 5,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '風払い',
+    habit: 'sure',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'whip',
+  name: '鞭',
+  n: 6,
+  u: 6,
+  freq: 'normal',
+  f: Object.freeze({
+    name: '絡め取り',
+    habit: 'drain',
+    role: 'stall'
+  })
+}), Object.freeze({
+  id: 'baton',
+  name: 'タクト',
+  n: 7,
+  u: 6,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '指揮',
+    habit: 'sure',
+    role: 'cheer'
+  })
+}), Object.freeze({
+  id: 'claw',
+  name: '爪',
+  n: 7,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '引き裂き',
+    habit: 'crit',
+    role: 'crit'
+  })
+}), Object.freeze({
+  id: 'hammer',
+  name: '大槌',
+  n: 8,
+  u: 7,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '地鳴り',
+    habit: 'heavy',
+    role: 'all'
+  })
+}), Object.freeze({
+  id: 'katana',
+  name: '刀',
+  n: 8,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '居合',
+    habit: 'crit',
+    role: 'flick'
+  })
+}), Object.freeze({
+  id: 'chakram',
+  name: '投げ輪',
+  n: 9,
+  u: 8,
+  freq: 'rare',
+  f: Object.freeze({
+    name: '返し刃',
+    habit: 'heavy',
+    role: 'twice'
+  })
+}), Object.freeze({
+  id: 'greatsword',
+  name: '大剣',
+  n: 9,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '断ち切り',
+    habit: 'heavy',
+    role: 'heavy'
+  })
+}), Object.freeze({
+  id: 'tome',
+  name: '魔導書',
+  n: 7,
+  u: 9,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '詠唱',
+    habit: 'heavy',
+    role: 'element'
+  })
+}), Object.freeze({
+  id: 'scythe',
+  name: '鎌',
+  n: 9,
+  u: 7,
+  freq: 'vrare',
+  f: Object.freeze({
+    name: '刈り取り',
+    habit: 'drain',
+    role: 'drain'
+  })
+})]);
+const BEAT_QUEST_WEAPON_FORM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map(f => [f.id, f])));
+const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({
+  common: 10,
+  normal: 5,
+  rare: 2,
+  vrare: 1
+});
+const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([Object.freeze({
+  id: 'el',
+  name: '属性の一撃',
+  habit: 'heavy',
+  role: 'element'
+}), Object.freeze({
+  id: 'all',
+  name: '総攻撃',
+  habit: 'sure',
+  role: 'all'
+}), Object.freeze({
+  id: 'guts',
+  name: '気合いの拍',
+  habit: 'eco',
+  role: 'guts'
+}), Object.freeze({
+  id: 'guard',
+  name: '守りの構え',
+  habit: 'sure',
+  role: 'guard'
+})]);
+const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map(x => [x.id, x])));
+const BEAT_QUEST_WEAPON_RARITY = Object.freeze({
+  N: Object.freeze({
+    atk: 0.06,
+    slots: Object.freeze(['n', 'u']),
+    off: -2,
+    cap: 0,
+    add: 2,
+    insc: Object.freeze([0, 1]),
+    w: 55
+  }),
+  U: Object.freeze({
+    atk: 0.10,
+    slots: Object.freeze(['n', 'u', 'f']),
+    off: -1,
+    cap: 1,
+    add: 1,
+    insc: Object.freeze([1, 2]),
+    w: 30
+  }),
+  R: Object.freeze({
+    atk: 0.14,
+    slots: Object.freeze(['n', 'u', 'f', 'x']),
+    off: 0,
+    cap: 2,
+    add: 0,
+    insc: Object.freeze([2, 3]),
+    w: 12
+  }),
+  L: Object.freeze({
+    atk: 0.18,
+    slots: Object.freeze(['n', 'u', 'f', 'x', 'L']),
+    off: 0,
+    cap: 3,
+    add: 0,
+    insc: Object.freeze([3, 3]),
+    w: 3
+  })
+});
+const BEAT_QUEST_WEAPON_SLOTS = Object.freeze(['n', 'u', 'f', 'x', 'L']);
+const BEAT_QUEST_WEAPON_SLOT_NAME = Object.freeze({
+  n: '通常',
+  u: '固有',
+  f: '形の技',
+  x: '添えの技',
+  L: '伝説の技'
+});
+const beatQuestWeaponDanOf = (flow, stage) => {
+  const s = Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(stage)) || 1));
+  return flow === 'u' || flow === 'L' ? s <= 3 ? 3 : s <= 6 ? 4 : 5 : Math.min(5, Math.ceil(s / 2));
+};
+const BEAT_QUEST_WEAPON_DAN_POWER = Object.freeze([0, 8, 14, 24, 36, 53]);
+const BEAT_QUEST_WEAPON_DAN_GUTS = Object.freeze([0, 14, 20, 26, 34, 44]);
+const beatQuestWeaponFirstStageOf = (flow, dan) => {
+  for (let s = 1; s <= BEAT_QUEST_WEAPON_STAGE_MAX; s++) if (beatQuestWeaponDanOf(flow, s) === dan) return s;
+  return 1;
+};
+const beatQuestWeaponPowerOf = (flow, stage) => {
+  const dan = beatQuestWeaponDanOf(flow, stage);
+  const up = Math.max(0, Math.floor(Number(stage) || 1) - beatQuestWeaponFirstStageOf(flow, dan));
+  return Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * (1 + 0.1 * up));
+};
+const beatQuestWeaponStarsOf = dan => dan <= 1 ? 1 : dan <= 3 ? 2 : 3;
+const beatQuestWeaponNamesOf = sp => {
+  const n = typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES && Array.isArray(HERO_ATK_NAMES[sp]) ? HERO_ATK_NAMES[sp] : null;
+  const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  const u = m && m.unique && Array.isArray(m.unique.names) ? m.unique.names : null;
+  return n && n.length >= 9 && u && u.length >= 9 ? {
+    n,
+    u
+  } : null;
+};
+const beatQuestWeaponSpecies = () => typeof HERO_ATK_NAMES === 'object' && HERO_ATK_NAMES ? Object.keys(HERO_ATK_NAMES).filter(sp => !!beatQuestWeaponNamesOf(sp)) : [];
+const beatQuestWeaponMonName = sp => {
+  const m = typeof beatQuestMonOf === 'function' ? beatQuestMonOf(sp) : typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
+  return m && m.name || sp;
+};
+const beatQuestWeaponName = w => {
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  return f ? `${beatQuestWeaponMonName(w.sp)}の${f.name}` : '';
+};
+const beatQuestWeaponClampStage = s => Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(s)) || 1));
+const beatQuestWeaponStartStage = (form, rarity, slot) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form],
+    R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!f || !R) return 1;
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.off);
+};
+const beatQuestWeaponCapStage = (w, slot) => {
+  if (slot === 'f' || slot === 'x') return BEAT_QUEST_WEAPON_ROLE_LV_MAX;
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form],
+    R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!f || !R) return 1;
+  const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1));
+  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1 + R.cap + star);
+  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.cap + star);
+};
+const beatQuestMasteryGain = (rate, full = false) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const g = r < 0.6 ? 0 : r < 0.8 ? 1 : r < 0.9 ? 2 : r < 0.95 ? 3 : 4;
+  return g + (g > 0 && full === true ? 1 : 0);
+};
+const beatQuestMasteryNeed = stage => 20 * Math.max(1, Math.floor(Number(stage)) || 1);
+const beatQuestWeaponAddMastery = (w0, slot, gain) => {
+  const g = Math.max(0, Math.floor(Number(gain)) || 0);
+  if (!w0 || !Array.isArray(w0.techs) || !g) return {
+    weapon: w0,
+    up: null
+  };
+  const w = {
+    ...w0,
+    techs: w0.techs.map(t => ({
+      ...t
+    }))
+  };
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return {
+    weapon: w0,
+    up: null
+  };
+  const role = slot === 'f' || slot === 'x';
+  const cap = beatQuestWeaponCapStage(w, slot);
+  let lv = role ? t.lv || 0 : t.stage,
+    m = (t.mastery || 0) + g;
+  const from = lv;
+  while (lv < cap && m >= beatQuestMasteryNeed(role ? lv + 1 : lv)) {
+    m -= beatQuestMasteryNeed(role ? lv + 1 : lv);
+    lv += 1;
+  }
+  if (lv >= cap) m = 0;
+  if (role) t.lv = lv;else {
+    if (!Number.isFinite(t.pick) || t.pick >= t.stage) t.pick = lv;
+    t.stage = lv;
+  }
+  t.mastery = m;
+  return {
+    weapon: w,
+    up: lv > from ? {
+      slot,
+      from,
+      to: lv
+    } : null
+  };
+};
+const beatQuestWeaponPick = (w0, slot, stage) => {
+  if (!w0 || !Array.isArray(w0.techs) || slot === 'f' || slot === 'x') return w0;
+  const t0 = w0.techs.find(x => x.slot === slot);
+  if (!t0) return w0;
+  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot);
+  const s = Math.max(lo, Math.min(t0.stage, Math.floor(Number(stage)) || t0.stage));
+  return {
+    ...w0,
+    techs: w0.techs.map(t => t.slot === slot ? {
+      ...t,
+      pick: s
+    } : t)
+  };
+};
+const BEAT_QUEST_WEAPON_TECH_RE = /^wq:([\w-]{1,40}):(n|u|f|x|L)$/;
+const beatQuestWeaponTechId = (uid, slot) => `wq:${uid}:${slot}`;
+const BEAT_QUEST_WEAPON_NAME_PRE = Object.freeze(['超炎', '超蒼炎', '超', '大', 'メガ', 'ギガ', 'テラ', 'コズミック', 'コズミッグ', 'ビッグ', 'ダブル', 'トリプル', 'ドリル']);
+const beatQuestWeaponStem = n => {
+  for (const p of BEAT_QUEST_WEAPON_NAME_PRE) if (n.startsWith(p) && n.length > p.length + 1) return n.slice(p.length);
+  return n;
+};
+const BEAT_QUEST_WEAPON_RANKS = {};
+const beatQuestWeaponRankOf = (sp, flow, stage) => {
+  const s = beatQuestWeaponClampStage(stage);
+  const names = beatQuestWeaponNamesOf(sp);
+  if (!names) return beatQuestWeaponDanOf(flow, s);
+  if (!BEAT_QUEST_WEAPON_RANKS[sp]) {
+    const rows = [...names.n.slice(0, 9).map((n, i) => ['n', i + 1, n]), ...names.u.slice(0, 9).map((n, i) => ['u', i + 1, n])];
+    const rk = rows.map(([f2, s2]) => beatQuestWeaponDanOf(f2, s2)),
+      fam = {};
+    rows.forEach(([,, n], i) => {
+      const k = beatQuestWeaponStem(n);
+      (fam[k] = fam[k] || []).push(i);
+    });
+    for (let loop = 0, moved = true; moved && loop < 20; loop++) {
+      moved = false;
+      for (const list of Object.values(fam)) for (let j = 1; j < list.length; j++) {
+        const a = list[j - 1],
+          b = list[j];
+        if (rk[b] <= rk[a] && rk[a] < 5) {
+          rk[b] = rk[a] + 1;
+          moved = true;
+        }
+      }
+      for (const o of [0, 9]) for (let i = o + 1; i < o + 9; i++) if (rk[i] < rk[i - 1]) {
+        rk[i] = rk[i - 1];
+        moved = true;
+      }
+    }
+    BEAT_QUEST_WEAPON_RANKS[sp] = rk;
+  }
+  return BEAT_QUEST_WEAPON_RANKS[sp][(flow === 'n' ? 0 : 9) + s - 1];
+};
+const beatQuestWeaponTechOf = (w, slot) => {
+  if (!w || !Array.isArray(w.techs)) return null;
+  const t = w.techs.find(x => x.slot === slot);
+  if (!t) return null;
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  const names = beatQuestWeaponNamesOf(w.sp);
+  if (!f || !names) return null;
+  const id = beatQuestWeaponTechId(w.uid, slot);
+  if (slot === 'n' || slot === 'u' || slot === 'L') {
+    const flow = slot === 'n' ? 'n' : 'u';
+    const s = beatQuestWeaponClampStage(Number.isFinite(t.pick) ? t.pick : t.stage);
+    const dan = beatQuestWeaponRankOf(w.sp, flow, s),
+      dan0 = beatQuestWeaponDanOf(flow, s);
+    return {
+      id,
+      name: (flow === 'n' ? names.n : names.u)[s - 1],
+      kind: flow === 'n' ? 'pow' : 'wise',
+      dist: [1],
+      power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0],
+      rank: dan,
+      habit: flow === 'n' ? f.f.habit : 'crit',
+      dan,
+      stars: beatQuestWeaponStarsOf(dan),
+      slot,
+      stage: s,
+      from: 'weapon'
+    };
+  }
+  const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
+  const base = nt ? {
+    name: nt[0],
+    habit: f.f.habit,
+    role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role
+  } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
+  if (!base) return null;
+  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
+  const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
+  return {
+    id,
+    name: base.name,
+    kind: base.role === 'all' ? 'wise' : 'pow',
+    dist: base.role === 'all' ? [3] : [1],
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+    rank: dan,
+    habit: base.habit,
+    role: base.role,
+    dan,
+    stars: beatQuestWeaponStarsOf(dan),
+    slot,
+    lv,
+    from: 'weapon'
+  };
+};
+const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
+const beatQuestWeaponFx = w => {
+  const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!R) return {};
+  const F = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE : {
+    stepUp: 0.08,
+    starUp: 0.3,
+    plusMax: 10
+  };
+  const plus = Math.max(0, Math.min(F.plusMax, Math.floor(Number(w.plus)) || 0)),
+    star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  return {
+    atk: Math.round(R.atk * (1 + F.stepUp * plus) * (1 + F.starUp * (star - 1)) * 1000) / 1000
+  };
+};
+const beatQuestWeaponPickW = (list, rnd) => {
+  const sum = list.reduce((n, x) => n + x.w, 0);
+  let r = rnd() * sum;
+  for (const x of list) {
+    r -= x.w;
+    if (r < 0) return x.v;
+  }
+  return list[list.length - 1].v;
+};
+const beatQuestWeaponRollForm = (rnd = Math.random, freqs = null) => beatQuestWeaponPickW(BEAT_QUEST_WEAPON_FORMS.filter(f => !freqs || freqs.includes(f.freq)).map(f => ({
+  v: f.id,
+  w: BEAT_QUEST_WEAPON_FREQ_W[f.freq]
+})), rnd);
+const beatQuestWeaponRollRarity = (rnd = Math.random, min = 'N') => {
+  const lo = ['N', 'U', 'R', 'L'].indexOf(min);
+  return beatQuestWeaponPickW(['N', 'U', 'R', 'L'].filter((_, i) => i >= Math.max(0, lo)).map(id => ({
+    v: id,
+    w: BEAT_QUEST_WEAPON_RARITY[id].w
+  })), rnd);
+};
+const beatQuestWeaponMake = ({
+  uid,
+  sp,
+  form,
+  rarity
+}, rnd = Math.random) => {
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity];
+  if (!R || !BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  const techs = R.slots.map(slot => {
+    if (slot === 'f') return {
+      slot,
+      lv: 0,
+      mastery: 0
+    };
+    if (slot === 'x') return {
+      slot,
+      id: BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id,
+      lv: 0,
+      mastery: 0
+    };
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    return {
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    };
+  });
+  return {
+    uid: String(uid),
+    sp,
+    form,
+    rarity,
+    plus: 0,
+    star: 1,
+    insc: [],
+    lock: false,
+    isNew: true,
+    techs
+  };
+};
+const BEAT_QUEST_WEAPON_DROP = Object.freeze({
+  minion: Object.freeze({
+    rate: 0.2,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  elite: Object.freeze({
+    rate: 0.5,
+    forms: Object.freeze(['common', 'normal']),
+    min: 'N'
+  }),
+  mimic: Object.freeze({
+    rate: 0.5,
+    forms: null,
+    min: 'U'
+  }),
+  boss: Object.freeze({
+    rate: 1,
+    forms: null,
+    min: 'U'
+  })
+});
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const beatQuestWeaponDropOf = id => {
+  const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null;
+  if (!m) return null;
+  const [, sp, form, rarity, x] = m;
+  if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
+  return {
+    sp,
+    form,
+    rarity,
+    x: x || ''
+  };
+};
+const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
+const beatQuestWeaponDropRoll = ({
+  foe,
+  won
+}, rnd = Math.random) => {
+  const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
+  if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
+  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const form = beatQuestWeaponRollForm(rnd, D.forms),
+    rarity = beatQuestWeaponRollRarity(rnd, D.min);
+  const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+};
+const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
+  const d = beatQuestWeaponDropOf(id);
+  if (!d) return null;
+  const w = beatQuestWeaponMake({
+    uid,
+    sp: d.sp,
+    form: d.form,
+    rarity: d.rarity
+  }, () => 0);
+  if (!w) return null;
+  return d.x ? {
+    ...w,
+    techs: w.techs.map(t => t.slot === 'x' ? {
+      ...t,
+      id: d.x
+    } : t)
+  } : w;
+};
+const beatQuestWeaponNum = (v, lo, hi, d) => Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d;
+const beatQuestNormalizeWeapon = raw => {
+  if (!raw || typeof raw !== 'object') return null;
+  const uid = typeof raw.uid === 'string' && /^[\w-]{1,40}$/.test(raw.uid) ? raw.uid : null;
+  const sp = typeof raw.sp === 'string' && beatQuestWeaponNamesOf(raw.sp) ? raw.sp : null;
+  const form = typeof raw.form === 'string' && BEAT_QUEST_WEAPON_FORM_BY_ID[raw.form] ? raw.form : null;
+  const rarity = typeof raw.rarity === 'string' && BEAT_QUEST_WEAPON_RARITY[raw.rarity] ? raw.rarity : null;
+  if (!uid || !sp || !form || !rarity) return null;
+  const w = {
+    uid,
+    sp,
+    form,
+    rarity,
+    plus: beatQuestWeaponNum(raw.plus, 0, 10, 0),
+    star: beatQuestWeaponNum(raw.star, 1, 3, 1),
+    insc: Array.isArray(raw.insc) ? typeof beatQuestNormalizeInsc === 'function' ? beatQuestNormalizeInsc(raw.insc) : [] : [],
+    lock: raw.lock === true,
+    isNew: raw.isNew === true,
+    techs: []
+  };
+  const R = BEAT_QUEST_WEAPON_RARITY[rarity],
+    seen = new Set();
+  const allowed = new Set([...R.slots, ...(R.add >= 1 ? ['x'] : []), ...(R.add >= 2 ? ['f'] : [])]);
+  for (const t of Array.isArray(raw.techs) ? raw.techs : []) {
+    if (!t || typeof t !== 'object' || !allowed.has(t.slot) || seen.has(t.slot)) continue;
+    if (t.slot === 'x' && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]) continue;
+    seen.add(t.slot);
+    if (t.slot === 'f' || t.slot === 'x') {
+      const lv = beatQuestWeaponNum(t.lv, 0, BEAT_QUEST_WEAPON_ROLE_LV_MAX, 0);
+      w.techs.push({
+        slot: t.slot,
+        ...(t.slot === 'x' ? {
+          id: t.id
+        } : {}),
+        lv,
+        mastery: lv >= BEAT_QUEST_WEAPON_ROLE_LV_MAX ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+      });
+      continue;
+    }
+    const lo = beatQuestWeaponStartStage(form, rarity, t.slot),
+      cap = beatQuestWeaponCapStage(w, t.slot);
+    const stage = Math.max(lo, Math.min(cap, beatQuestWeaponNum(t.stage, 1, 9, lo)));
+    const pick = Math.max(lo, Math.min(stage, beatQuestWeaponNum(t.pick, 1, 9, stage)));
+    w.techs.push({
+      slot: t.slot,
+      stage,
+      pick,
+      mastery: stage >= cap ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0)
+    });
+  }
+  for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') {
+    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    w.techs.push({
+      slot,
+      stage: s,
+      pick: s,
+      mastery: 0
+    });
+  }
+  w.techs.sort((a, b) => BEAT_QUEST_WEAPON_SLOTS.indexOf(a.slot) - BEAT_QUEST_WEAPON_SLOTS.indexOf(b.slot));
+  return w;
+};
+const BEAT_QUEST_PLAIN_WEAPON = Object.freeze({
+  start: 1,
+  cap: 3
+});
+const beatQuestNormalizePlainMastery = raw => {
+  const stage = beatQuestWeaponNum(raw && raw.stage, BEAT_QUEST_PLAIN_WEAPON.start, BEAT_QUEST_PLAIN_WEAPON.cap, BEAT_QUEST_PLAIN_WEAPON.start);
+  return {
+    stage,
+    pick: Math.max(1, Math.min(stage, beatQuestWeaponNum(raw && raw.pick, 1, 9, stage))),
+    mastery: stage >= BEAT_QUEST_PLAIN_WEAPON.cap ? 0 : beatQuestWeaponNum(raw && raw.mastery, 0, 9999, 0)
+  };
+};
+const beatQuestNormalizeWeapons = raw => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const items = [],
+    seen = new Set();
+  for (const x of Array.isArray(src.items) ? src.items : []) {
+    const w = beatQuestNormalizeWeapon(x);
+    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) {
+      seen.add(w.uid);
+      items.push(w);
+    }
+  }
+  const scores = {};
+  if (src.scores && typeof src.scores === 'object') for (const [k, v] of Object.entries(src.scores)) if ((BEAT_QUEST_WEAPON_FORM_BY_ID[k] || BEAT_QUEST_WEAPON_EXTRA_BY_ID[k]) && beatQuestWeaponNum(v, 0, 9999, 0) > 0) scores[k] = beatQuestWeaponNum(v, 0, 9999, 0);
+  const plain = {};
+  if (src.plain && typeof src.plain === 'object') for (const [k, v] of Object.entries(src.plain)) if (/^[\w-]{1,40}$/.test(k) && v && typeof v === 'object') plain[k] = beatQuestNormalizePlainMastery(v);
+  return {
+    v: 1,
+    items,
+    scores,
+    plain
+  };
+};
+const beatQuestNormalizeWield = (raw, weapons, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  for (const [k, uid] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || typeof uid !== 'string') continue;
+    const w = byUid.get(uid);
+    if (!w) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    if (sp && sp !== w.sp) continue;
+    out[k] = uid;
+  }
+  const used = new Set();
+  for (const k of Object.keys(out)) {
+    if (used.has(out[k])) delete out[k];else used.add(out[k]);
+  }
+  return out;
+};
+const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
+  const uid = wield && typeof wield === 'object' ? wield[memberKey] : null;
+  if (!uid) return null;
+  const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
+  return w && (!sp || w.sp === sp) ? w : null;
+};
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+const BEAT_QUEST_SUB = Object.freeze({
+  max: 3,
+  stat: 0.3,
+  slots: Object.freeze(['n', 'u'])
+});
+const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  const used = new Set(Object.values(wield && typeof wield === 'object' ? wield : {}).filter(u => typeof u === 'string'));
+  for (const [k, list] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || !Array.isArray(list)) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    const main = wield && typeof wield[k] === 'string' ? byUid.get(wield[k]) : null;
+    const mine = [];
+    for (const x of list) {
+      if (mine.length >= BEAT_QUEST_SUB.max || !x || typeof x !== 'object' || typeof x.u !== 'string') continue;
+      const w = byUid.get(x.u);
+      if (!w || used.has(w.uid)) continue;
+      if (sp && sp !== w.sp || main && main.sp !== w.sp) continue;
+      used.add(w.uid);
+      mine.push({
+        u: w.uid,
+        s: BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+      });
+    }
+    if (mine.length) out[k] = mine;
+  }
+  return out;
+};
+const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+  const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  return list.slice(0, BEAT_QUEST_SUB.max).map(x => ({
+    w: x && byUid.get(x.u),
+    s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+  })).filter(x => x.w && (!sp || x.w.sp === sp));
+};
+const beatQuestSubTech = (w, s) => {
+  const t = beatQuestWeaponTechOf(w, s);
+  return t ? {
+    ...t,
+    sub: true
+  } : null;
+};
+const beatQuestSubSumKey = k => typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : k === 'atk' || k === 'hp' || k === 'guardUp';
+const beatQuestSubFx = subs => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v) && beatQuestSubSumKey(k)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
+};
+const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party, readOk = true) => {
+  const weapons = beatQuestNormalizeWeapons(wRaw);
+  const members = party && Array.isArray(party.members) ? party.members : [];
+  const spOf = k => {
+    const m = members.find(x => beatQuestMemberKey(x) === k);
+    return m ? m.sp : null;
+  };
+  const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
+  const got = new Set(weapons.items.map(w => w.uid));
+  const wkeep = wRaw && Array.isArray(wRaw.items) ? wRaw.items.filter(x => x && typeof x === 'object' && !(typeof x.uid === 'string' && got.has(x.uid))).slice(0, BEAT_QUEST_WEAPON_BAG_MAX) : [];
+  const shape = v => v === null || v === undefined || typeof v === 'object' && !Array.isArray(v);
+  const wok = readOk === true && shape(wRaw) && shape(wieldRaw) && shape(subRaw) && !(wRaw && wRaw.items !== undefined && !Array.isArray(wRaw.items));
+  return {
+    weapons,
+    wield,
+    wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf),
+    wkeep,
+    wok
+  };
+};
+const beatQuestWeaponsForSave = (weapons, wkeep) => ({
+  ...weapons,
+  items: [...(weapons && weapons.items || []), ...(Array.isArray(wkeep) ? wkeep : [])]
+});
+const beatQuestWieldApply = (wield, sub, key, uid) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => k !== key && u !== uid));
+  if (uid) nw[key] = uid;
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) {
+    const l = (list || []).filter(x => x && x.u !== uid);
+    if (l.length) ns[k] = l;
+  }
+  return {
+    wield: nw,
+    sub: ns
+  };
+};
+const beatQuestSubApply = (wield, sub, key, i, uid, s) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => !(uid && u === uid && k !== key)));
+  if (uid && nw[key] === uid) return null;
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) {
+    const l = (list || []).filter(x => x && !(uid && x.u === uid && !(k === key)));
+    if (l.length) ns[k] = l;
+  }
+  const mine = [...(ns[key] || [])];
+  const idx = Math.max(0, Math.min(BEAT_QUEST_SUB.max - 1, Math.floor(Number(i)) || 0));
+  const flow = BEAT_QUEST_SUB.slots.includes(s) ? s : 'n';
+  const j = uid ? mine.findIndex(x => x.u === uid) : -1;
+  if (j >= 0) mine[j] = {
+    u: uid,
+    s: flow
+  };else if (uid) {
+    if (idx < mine.length) mine[idx] = {
+      u: uid,
+      s: flow
+    };else mine.push({
+      u: uid,
+      s: flow
+    });
+  } else mine.splice(idx, 1);
+  if (mine.length) ns[key] = mine.slice(0, BEAT_QUEST_SUB.max);else delete ns[key];
+  return {
+    wield: nw,
+    sub: ns
+  };
+};
+const beatQuestWeaponsAddFromLog = (weapons, logs) => {
+  let items = weapons && weapons.items || [];
+  const ups = [];
+  for (const x of Array.isArray(logs) ? logs : []) {
+    if (!x || x.k !== 'ally' && x.k !== 'heal' || typeof x.id !== 'string') continue;
+    const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id);
+    if (!mm) continue;
+    const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true);
+    if (!gain) continue;
+    const i = items.findIndex(w => w.uid === mm[1]);
+    if (i < 0) continue;
+    const r = beatQuestWeaponAddMastery(items[i], mm[2], gain);
+    if (r.weapon !== items[i]) {
+      items = items.map((w, j) => j === i ? r.weapon : w);
+      if (r.up) ups.push({
+        uid: mm[1],
+        ...r.up
+      });
+    }
+  }
+  return {
+    weapons: items === (weapons && weapons.items || []) ? weapons : {
+      ...weapons,
+      items
+    },
+    ups
+  };
+};
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
 const MULTI_STAMP_SEND_GAP_MS = 2000;
@@ -4391,1544 +5309,4 @@ function CloudLinkAssistantTip({
       ...(typeof bubbleWrapStyle === 'function' ? bubbleWrapStyle() : {})
     }
   }, typeof bubbleWrap === 'function' ? bubbleWrap(line) : line)));
-}
-const ATSUTOOL_URL = 'atsutool/index.html';
-const atsutoolSrc = () => {
-  try {
-    return `${ATSUTOOL_URL}?v=${encodeURIComponent(String(typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''))}`;
-  } catch (_) {
-    return ATSUTOOL_URL;
-  }
-};
-const atsutoolHoldSound = on => {
-  try {
-    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setToolHold === 'function') Audio_.setToolHold(on);
-  } catch (_) {}
-};
-function AtsutoolOverlay({
-  onClose
-}) {
-  useEffect(() => {
-    atsutoolHoldSound(true);
-    const html = document.documentElement;
-    const body = document.body;
-    const prev = {
-      html: html.style.overflow,
-      body: body.style.overflow
-    };
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    const onKey = e => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      html.style.overflow = prev.html;
-      body.style.overflow = prev.body;
-      atsutoolHoldSound(false);
-    };
-  }, []);
-  const stop = e => e.stopPropagation();
-  const node = React.createElement("div", {
-    "data-atsutool-overlay": true,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": "あつ～る",
-    onPointerDown: stop,
-    onClick: stop,
-    style: {
-      position: 'fixed',
-      inset: 0,
-      zIndex: 2147483000,
-      display: 'flex',
-      flexDirection: 'column',
-      background: '#0b1224'
-    }
-  }, React.createElement("div", {
-    style: {
-      flex: '0 0 auto',
-      paddingTop: 'env(safe-area-inset-top)',
-      paddingLeft: 'env(safe-area-inset-left)',
-      paddingRight: 'env(safe-area-inset-right)',
-      background: '#15213a',
-      borderBottom: '1px solid #354660'
-    }
-  }, React.createElement("div", {
-    style: {
-      height: 44,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      padding: '0 8px 0 16px'
-    }
-  }, React.createElement("b", {
-    style: {
-      flex: '1 1 auto',
-      minWidth: 0,
-      fontSize: 16,
-      fontWeight: 900,
-      color: '#edf2fa',
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), React.createElement("button", {
-    type: "button",
-    "data-atsutool-close": true,
-    onClick: onClose,
-    style: {
-      flex: '0 0 auto',
-      minHeight: 44,
-      minWidth: 72,
-      padding: '0 12px',
-      borderRadius: 12,
-      border: '1px solid #55618a',
-      background: '#2a3350',
-      color: '#eef2ff',
-      fontSize: 13,
-      fontWeight: 900
-    }
-  }, "閉じる"))), React.createElement("iframe", {
-    "data-atsutool-frame": true,
-    title: "あつ～る",
-    src: atsutoolSrc(),
-    style: {
-      flex: '1 1 auto',
-      width: '100%',
-      minHeight: 0,
-      border: 0,
-      background: '#ffffff'
-    }
-  }));
-  const target = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : null;
-  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
-}
-function AtsutoolEntry() {
-  const [open, setOpen] = useState(false);
-  const stop = e => e.stopPropagation();
-  return React.createElement(React.Fragment, null, React.createElement("button", {
-    type: "button",
-    "data-atsutool-entry": true,
-    "aria-label": "あつ～るを開く",
-    onPointerDown: stop,
-    onClick: e => {
-      e.stopPropagation();
-      setOpen(true);
-    },
-    style: {
-      position: 'absolute',
-      zIndex: 40,
-      right: 'calc(8px + env(safe-area-inset-right))',
-      bottom: 'calc(8px + env(safe-area-inset-bottom))',
-      minWidth: 44,
-      minHeight: 44,
-      padding: '0 10px',
-      borderRadius: 12,
-      border: '1px solid rgba(255,255,255,0.16)',
-      background: 'rgba(11,18,36,0.38)',
-      color: 'rgba(237,242,250,0.6)',
-      fontSize: 11,
-      fontWeight: 700,
-      whiteSpace: 'nowrap'
-    }
-  }, "あつ～る"), open && React.createElement(AtsutoolOverlay, {
-    onClose: () => setOpen(false)
-  }));
-}
-const PickerSheet = ({
-  title,
-  note = '',
-  preview = null,
-  search = '',
-  onSearch = null,
-  searchPlaceholder = '名前で探す',
-  chips = null,
-  chip = null,
-  onChip = null,
-  footerExtra = null,
-  onClose,
-  accent = 'border-indigo-500',
-  dataPicker = '',
-  children
-}) => React.createElement("div", _extends({}, dataPicker ? {
-  'data-picker-sheet': dataPicker
-} : {}, {
-  className: "fixed inset-0 flex items-end justify-center",
-  role: "dialog",
-  "aria-modal": "true",
-  "aria-label": title,
-  onClick: onClose,
-  style: {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.92)',
-    zIndex: 90000
-  }
-}), React.createElement("div", {
-  onClick: event => event.stopPropagation(),
-  className: `flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`,
-  style: {
-    maxHeight: '94%',
-    paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
-  }
-}, React.createElement("div", {
-  className: "shrink-0 px-4 pb-2 pt-4"
-}, React.createElement("h3", {
-  className: "text-center text-lg font-black text-white"
-}, title), note ? React.createElement("p", {
-  className: "mt-0.5 text-center text-[10px] font-bold leading-tight text-slate-400"
-}, note) : null, preview ? React.createElement("div", {
-  "data-picker-preview": true,
-  className: "mt-3 flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2"
-}, preview) : null, onSearch ? React.createElement("input", {
-  type: "search",
-  value: search,
-  onChange: event => onSearch(event.target.value.slice(0, 20)),
-  "data-picker-search": true,
-  placeholder: searchPlaceholder,
-  "aria-label": searchPlaceholder,
-  autoComplete: "off",
-  spellCheck: false,
-  className: "mt-3 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-[13px] font-bold text-white placeholder:text-slate-500"
-}) : null, Array.isArray(chips) && chips.length > 0 ? React.createElement("div", {
-  role: "tablist",
-  className: "mt-2 flex gap-1.5 overflow-x-auto pb-0.5 mh-scroll"
-}, chips.map(c => {
-  const on = c.id === chip;
-  return React.createElement("button", {
-    key: c.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": on,
-    "data-picker-chip": c.id,
-    onClick: () => onChip && onChip(c.id),
-    className: `min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-black active:scale-95 ${on ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-300'}`
-  }, c.label, typeof c.count === 'number' ? React.createElement("span", {
-    className: `ml-1 text-[10px] ${on ? 'text-slate-800' : 'text-slate-500'}`
-  }, c.count) : null);
-})) : null), React.createElement("div", {
-  className: "min-h-0 flex-1 overflow-y-auto px-4 pb-2 mh-scroll",
-  "data-picker-body": true
-}, children), footerExtra ? React.createElement("div", {
-  className: "shrink-0 px-4 pt-1"
-}, footerExtra) : null, React.createElement("div", {
-  className: "shrink-0 px-4 pt-2"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "min-h-[48px] w-full rounded-xl bg-slate-800 py-3 text-xs font-bold text-slate-300 active:scale-[.98]"
-}, "閉じる"))));
-const PickerGroupLabel = ({
-  children,
-  count = null
-}) => React.createElement("div", {
-  className: "col-span-full flex items-baseline gap-2 px-0.5 pt-2 first:pt-0"
-}, React.createElement("h4", {
-  className: "text-[11px] font-black tracking-wider text-amber-300"
-}, children), typeof count === 'number' ? React.createElement("span", {
-  className: "text-[10px] font-bold text-slate-500"
-}, count) : null, React.createElement("span", {
-  className: "h-px flex-1 bg-white/10",
-  "aria-hidden": "true"
-}));
-const PickerCheckMark = () => React.createElement("span", {
-  "aria-hidden": "true",
-  className: "absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow"
-}, React.createElement(Check, {
-  size: 12
-}));
-const PLAYER_RANK_KINDS = Object.freeze({
-  beat: {
-    label: 'ビートランク',
-    icon: '🎵',
-    pill: 'bg-cyan-700 text-cyan-50',
-    accent: 'text-cyan-200',
-    bar: 'from-cyan-400 to-fuchsia-300',
-    border: 'border-cyan-300/50',
-    panel: 'bg-slate-900/85'
-  },
-  card: {
-    label: 'カードランク',
-    icon: '🃏',
-    pill: 'bg-amber-700 text-amber-50',
-    accent: 'text-amber-200',
-    bar: 'from-emerald-400 to-amber-300',
-    border: 'border-amber-300/50',
-    panel: 'bg-slate-900/85'
-  }
-});
-const playerRankKind = kind => PLAYER_RANK_KINDS[kind] || PLAYER_RANK_KINDS.beat;
-const playerRankTier = rank => {
-  const r = Math.max(1, Math.floor(Number(rank) || 1));
-  if (r >= 50) return {
-    t: 5,
-    name: 'レインボー'
-  };
-  if (r >= 30) return {
-    t: 4,
-    name: 'アメジスト'
-  };
-  if (r >= 20) return {
-    t: 3,
-    name: 'ゴールド'
-  };
-  if (r >= 10) return {
-    t: 2,
-    name: 'シルバー'
-  };
-  return {
-    t: 1,
-    name: 'ブロンズ'
-  };
-};
-const PLAYER_RANK_BADGE_CSS = `
-.mh-prb{display:inline-flex;align-items:center;gap:6px}
-.mh-prb-shield{position:relative;width:52px;height:58px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px var(--prb-glow))}
-.mh-prb-shield::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%);background:var(--prb-rim)}
-.mh-prb-shield::after{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%);background:var(--prb-face)}
-.mh-prb-gloss{position:absolute;inset:3px 3px 50% 3px;z-index:2;clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05))}
-.mh-prb-num{position:absolute;inset:-2.7% 0 2.7% 0;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:5px var(--prb-ink);paint-order:stroke fill;letter-spacing:-.04em;line-height:1}
-.mh-prb-num.mh-prb-w3{font-size:20px}
-/* 2026-10-30 社長「数字の位置がセンターずれ」: 字の上下の余白(字体ごとに違う)を切り落として数字そのものを真ん中に置き、
-   盾は下が長く尖っていて見た目の重心が箱の真ん中より上(約47%)なので、数字の箱(.mh-prb-num)を盾の高さの2.7%だけ上へずらす。
-   字間を詰めた分(最後の字のうしろも詰まる)は右に足して打ち消す */
-.mh-prb-digits{display:inline-block;text-box:trim-both cap alphabetic;padding-right:.04em}
-.mh-prb-tag{display:flex;flex-direction:column;line-height:1.05}
-.mh-prb-kind{white-space:nowrap;font-size:10px;font-weight:900;color:var(--prb-label);letter-spacing:.08em}
-.mh-prb-name{white-space:nowrap;font-size:14px;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--prb-ink);paint-order:stroke fill}
-.mh-prb.mh-prb-s .mh-prb-shield{width:32px;height:36px}.mh-prb.mh-prb-s .mh-prb-shield::after{inset:2px}
-.mh-prb.mh-prb-s .mh-prb-num{font-size:16px;-webkit-text-stroke:3.5px var(--prb-ink)}.mh-prb.mh-prb-s .mh-prb-num.mh-prb-w3{font-size:12px}
-.mh-prb.mh-prb-s .mh-prb-name{font-size:12px}.mh-prb.mh-prb-s .mh-prb-kind{display:none}
-.mh-prb.mh-prb-xs{gap:4px}.mh-prb.mh-prb-xs .mh-prb-shield{width:18px;height:20px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 5px var(--prb-glow))}.mh-prb.mh-prb-xs .mh-prb-shield::after{inset:1.5px}
-.mh-prb.mh-prb-xs .mh-prb-num{font-size:10px;-webkit-text-stroke:2.5px var(--prb-ink)}.mh-prb.mh-prb-xs .mh-prb-num.mh-prb-w3{font-size:8px}
-.mh-prb.mh-prb-xs .mh-prb-name{font-size:10px;-webkit-text-stroke:2.5px var(--prb-ink)}.mh-prb.mh-prb-xs .mh-prb-kind{display:none}
-.mh-prb-t1{--prb-rim:linear-gradient(160deg,#fde2c4,#9a4b1c 55%,#5a250b);--prb-face:linear-gradient(160deg,#e08a4a,#8a3f12);--prb-ink:#3b1406;--prb-glow:rgba(234,138,74,.55);--prb-label:#fbbf8a}
-.mh-prb-t2{--prb-rim:linear-gradient(160deg,#ffffff,#94a3b8 55%,#475569);--prb-face:linear-gradient(160deg,#cbd5e1,#64748b);--prb-ink:#1e293b;--prb-glow:rgba(203,213,225,.6);--prb-label:#e2e8f0}
-.mh-prb-t3{--prb-rim:linear-gradient(160deg,#fff7c2,#f59e0b 55%,#92400e);--prb-face:linear-gradient(160deg,#fcd34d,#d97706);--prb-ink:#5b2a03;--prb-glow:rgba(251,191,36,.7);--prb-label:#fde68a}
-.mh-prb-t4{--prb-rim:linear-gradient(160deg,#f5d0fe,#a21caf 55%,#4a044e);--prb-face:linear-gradient(160deg,#c084fc,#6d28d9);--prb-ink:#2e1065;--prb-glow:rgba(192,132,252,.75);--prb-label:#f0abfc}
-.mh-prb-t5{--prb-rim:conic-gradient(from 0deg,#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#f43f5e);--prb-face:linear-gradient(160deg,#1e1b4b,#0f172a);--prb-ink:#000;--prb-glow:rgba(255,255,255,.8);--prb-label:#fff}
-`;
-const ensurePlayerRankBadgeCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-badge-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-badge-css';
-    el.textContent = PLAYER_RANK_BADGE_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-function PlayerRankBadge({
-  kind = 'beat',
-  rank = 1,
-  size = 'lg',
-  showName = true
-}) {
-  ensurePlayerRankBadgeCss();
-  const k = playerRankKind(kind);
-  const r = Math.max(1, Math.floor(Number(rank) || 1));
-  const tier = playerRankTier(r);
-  const text = r.toLocaleString();
-  return React.createElement("span", {
-    "data-player-rank-badge": kind,
-    "data-player-rank-tier": tier.t,
-    "aria-label": `${k.label} ${r}`,
-    className: `mh-prb mh-prb-t${tier.t}${size === 'sm' ? ' mh-prb-s' : size === 'xs' ? ' mh-prb-xs' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-shield",
-    "aria-hidden": "true"
-  }, React.createElement("span", {
-    className: "mh-prb-gloss"
-  }), React.createElement("b", {
-    "data-player-rank-value": true,
-    className: `mh-prb-num${text.length >= 3 ? ' mh-prb-w3' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-digits"
-  }, text))), showName && React.createElement("span", {
-    className: "mh-prb-tag",
-    "aria-hidden": "true"
-  }, React.createElement("span", {
-    className: "mh-prb-kind"
-  }, tier.name), React.createElement("span", {
-    className: "mh-prb-name"
-  }, k.label)));
-}
-function PlayerRankGauge({
-  kind = 'beat',
-  info,
-  note = ''
-}) {
-  const k = playerRankKind(kind);
-  const into = Math.max(0, Number(info && info.into) || 0),
-    need = Math.max(1, Number(info && info.need) || 1);
-  return React.createElement("div", {
-    "data-player-rank-gauge": kind
-  }, React.createElement("div", {
-    className: "h-2 overflow-hidden rounded-full bg-slate-700",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": need,
-    "aria-valuenow": into
-  }, React.createElement("i", {
-    className: `block h-full rounded-full bg-gradient-to-r ${k.bar}`,
-    style: {
-      width: `${Math.min(100, Math.round(into / need * 100))}%`
-    }
-  })), React.createElement("div", {
-    className: "mt-0.5 flex justify-between gap-2 text-[10px] font-bold text-slate-300"
-  }, React.createElement("span", {
-    className: "tabular-nums"
-  }, `${into.toLocaleString()} / ${need.toLocaleString()}`), React.createElement("span", {
-    className: "min-w-0 text-right",
-    style: JA_WRAP_STYLE
-  }, jaWrap(note || `次まで ${(need - into).toLocaleString()}`))));
-}
-function PlayerRankPanel({
-  kind = 'beat',
-  xp = 0,
-  note = '',
-  sub = ''
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  return React.createElement("section", {
-    "data-player-rank-panel": kind,
-    className: `rounded-2xl border px-3 py-2 ${k.border} ${k.panel}`
-  }, React.createElement("div", {
-    className: "flex items-center gap-2"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "lg"
-  }), React.createElement("small", {
-    className: "ml-auto shrink-0 text-[11px] font-black text-slate-200 tabular-nums"
-  }, `次まで ${(info.need - info.into).toLocaleString()}`)), React.createElement("div", {
-    className: "mt-1.5"
-  }, React.createElement(PlayerRankGauge, {
-    kind: kind,
-    info: info,
-    note: note || ' '
-  })), sub && React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-snug text-slate-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap(sub)));
-}
-function PlayerRankStrip({
-  kind = 'beat',
-  xp = 0,
-  size = 'sm'
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  return React.createElement("div", {
-    "data-player-rank-strip": kind,
-    className: "flex min-w-0 items-center gap-1.5"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: size
-  }), React.createElement("div", {
-    className: "h-1.5 min-w-[40px] flex-1 overflow-hidden rounded-full bg-slate-700/80",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": info.need,
-    "aria-valuenow": info.into
-  }, React.createElement("i", {
-    className: `block h-full rounded-full bg-gradient-to-r ${k.bar}`,
-    style: {
-      width: `${Math.min(100, Math.round(info.into / info.need * 100))}%`
-    }
-  })), React.createElement("small", {
-    className: "shrink-0 whitespace-nowrap text-[9px] font-black text-slate-300 tabular-nums"
-  }, `次のランクまで あと${(info.need - info.into).toLocaleString()}`));
-}
-const PLAYER_RANK_REWARDS_STEP = 30;
-function PlayerRankRewards({
-  kind = 'beat',
-  rank = 1,
-  rewardsOf,
-  cls = ''
-}) {
-  const k = playerRankKind(kind);
-  const cur = Math.max(1, Math.floor(Number(rank) || 1));
-  const [last, setLast] = React.useState(Math.max(50, cur + 50));
-  const boxRef = React.useRef(null),
-    curRef = React.useRef(null);
-  React.useEffect(() => {
-    const box = boxRef.current,
-      row = curRef.current;
-    if (box && row) box.scrollTop = Math.max(0, row.offsetTop - 4);
-  }, []);
-  const onScroll = e => {
-    const b = e.currentTarget;
-    if (b.scrollTop + b.clientHeight >= b.scrollHeight - 80) setLast(n => n + PLAYER_RANK_REWARDS_STEP);
-  };
-  const rows = [];
-  for (let r = 2; r <= last; r++) rows.push(r);
-  return React.createElement("div", {
-    ref: boxRef,
-    "data-player-rank-rewards": kind,
-    onScroll: onScroll,
-    className: `relative max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`
-  }, React.createElement("ul", {
-    className: "space-y-1"
-  }, rows.map(r => {
-    const got = r <= cur,
-      next = r === cur + 1,
-      items = (typeof rewardsOf === 'function' ? rewardsOf(r, got) : []) || [];
-    return React.createElement("li", {
-      key: r,
-      ref: r === Math.max(2, cur) ? curRef : null,
-      "data-player-rank-reward-row": r,
-      "data-got": got ? 'true' : 'false',
-      className: `flex items-start gap-2 rounded-lg border px-2 py-1.5 ${next ? `${k.border} bg-white/10` : r % 5 === 0 ? 'border-pink-300/40 bg-pink-500/10' : 'border-white/5 bg-slate-900/60'} ${got ? 'opacity-55' : ''}`
-    }, React.createElement("div", {
-      className: "w-[52px] shrink-0 leading-tight"
-    }, React.createElement("b", {
-      className: `block text-[12px] font-black tabular-nums ${k.accent}`
-    }, `ランク${r}`), got && React.createElement("small", {
-      className: "block text-[9px] font-black text-emerald-300"
-    }, "✓ もらった"), next && React.createElement("small", {
-      className: "block text-[9px] font-black text-amber-200"
-    }, "▶ 次")), React.createElement("ul", {
-      className: "min-w-0 flex-1 space-y-0.5 text-[11px] font-bold leading-snug text-slate-100"
-    }, items.map((g, i) => React.createElement("li", {
-      key: i,
-      className: "flex items-start gap-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "shrink-0"
-    }, cardIconNode(g.icon, 12)), React.createElement("span", {
-      className: "min-w-0",
-      style: JA_WRAP_STYLE
-    }, jaWrap(String(g.text || '')), g.bonus && React.createElement("small", {
-      className: "ml-1 whitespace-nowrap rounded bg-pink-500/30 px-1 text-[9px] font-black text-pink-100"
-    }, "5ランクごとのおまけ"))))));
-  })), React.createElement("button", {
-    type: "button",
-    "data-player-rank-rewards-more": true,
-    onClick: () => setLast(n => n + PLAYER_RANK_REWARDS_STEP),
-    className: "mt-1.5 min-h-[40px] w-full rounded-lg border border-white/15 bg-slate-800/80 text-[12px] font-black text-slate-200"
-  }, `ランク${last + 1}から先も見る`));
-}
-function PlayerRankDetail({
-  kind = 'beat',
-  xp = 0,
-  rewardsOf,
-  how = '',
-  onClose = null
-}) {
-  const k = playerRankKind(kind);
-  const info = playerRankInfo(xp);
-  const close = () => {
-    if (typeof Audio_ !== 'undefined' && Audio_.fgSe) Audio_.fgSe.tap();
-    if (onClose) onClose();
-  };
-  return React.createElement("div", {
-    "data-player-rank-detail": kind,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": k.label,
-    className: "fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-3",
-    onClick: close
-  }, React.createElement("div", {
-    className: `flex max-h-[calc(var(--mh-vh)-24px)] w-full max-w-[380px] flex-col rounded-2xl border-2 bg-gradient-to-b from-violet-950 to-slate-950 p-3 text-white ${k.border}`,
-    onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
-    className: "flex shrink-0 justify-center [@media(max-height:480px)]:hidden"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "lg"
-  })), React.createElement("div", {
-    className: "hidden shrink-0 justify-center [@media(max-height:480px)]:flex"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: info.rank,
-    size: "sm"
-  })), React.createElement("div", {
-    className: "mt-2 shrink-0"
-  }, React.createElement(PlayerRankGauge, {
-    kind: kind,
-    info: info,
-    note: `次のランクまで あと${(info.need - info.into).toLocaleString()}`
-  })), React.createElement("b", {
-    className: `mt-2 block text-[13px] font-black ${k.accent}`
-  }, "ランクごとのごほうび"), React.createElement("p", {
-    className: "mb-1 text-[10px] font-bold text-slate-300 [@media(max-height:480px)]:hidden",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランクが上がると、そのランクの物をもらえます。下へ送ると先のランクも見られます。')), React.createElement(PlayerRankRewards, {
-    kind: kind,
-    rank: info.rank,
-    rewardsOf: rewardsOf,
-    cls: "min-h-[96px] shrink"
-  }), how && React.createElement("p", {
-    className: "mt-2 shrink-0 text-[11px] font-bold leading-relaxed text-slate-300 [@media(max-height:480px)]:hidden",
-    style: JA_WRAP_STYLE
-  }, jaWrap(how)), React.createElement("button", {
-    type: "button",
-    "data-player-rank-detail-close": true,
-    onClick: close,
-    className: "mh-button mt-2 min-h-[44px] w-full shrink-0 rounded-xl text-[14px] font-black"
-  }, "閉じる")));
-}
-function PlayerRankUp({
-  kind = 'beat',
-  from = 1,
-  to = 1,
-  gains = []
-}) {
-  if (!(to > from)) return null;
-  return React.createElement("div", {
-    "data-player-rank-up": kind,
-    className: "rounded-2xl border-2 border-fuchsia-300 bg-gradient-to-b from-violet-700/80 to-indigo-950/90 px-3 py-2 text-center"
-  }, React.createElement("small", {
-    className: "block text-[10px] font-black tracking-[.2em] text-fuchsia-100"
-  }, "RANK UP!"), React.createElement("div", {
-    className: "mt-0.5 flex items-center justify-center gap-2"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: from,
-    size: "sm",
-    showName: false
-  }), React.createElement("span", {
-    "aria-hidden": "true",
-    className: "font-black text-fuchsia-200"
-  }, "→"), React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: to,
-    size: "lg"
-  })), gains.length > 0 && React.createElement("ul", {
-    "data-player-rank-up-gains": true,
-    className: "mt-1.5 flex flex-wrap justify-center gap-1.5"
-  }, gains.map((g, i) => React.createElement("li", {
-    key: i,
-    className: "rounded-lg border border-fuchsia-200/40 bg-slate-950/70 px-2 py-0.5 text-[11px] font-black text-amber-100"
-  }, g.icon && React.createElement("span", {
-    "aria-hidden": "true"
-  }, cardIconNode(g.icon, 14), " "), React.createElement("span", {
-    style: JA_WRAP_STYLE
-  }, jaWrap(String(g.text || '')))))));
-}
-const PLAYER_RANK_XP_BAR_CSS = `
-.mh-prxb{--prxb-a:#22d3ee;--prxb-b:#f0abfc;--prxb-glow:rgba(103,232,249,.9);position:relative;cursor:pointer;user-select:none}
-.mh-prxb.gold{--prxb-a:#f59e0b;--prxb-b:#fde68a;--prxb-glow:rgba(253,224,71,.95)}
-.mh-prxb-fx{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
-.mh-prxb::after{content:"";position:absolute;inset:-6px;border-radius:16px;background:#fff;opacity:0;pointer-events:none;z-index:7}
-.mh-prxb.flash::after{animation:mhPrxbCardFlash .45s ease-out}
-.mh-prxb-add{display:inline-block;font-size:22px;font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:4px rgba(30,10,60,.9);paint-order:stroke fill;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--prxb-glow)}
-.mh-prxb-add.bump{animation:mhPrxbBump .22s cubic-bezier(.2,1.8,.4,1),mhPrxbTint .22s ease-out}
-.mh-prxb-add.final{animation:mhPrxbFinal .6s cubic-bezier(.2,1.8,.4,1)}
-.mh-prxb-chip{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#e2e8f0;opacity:0;transform:translateY(6px) scale(.8);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1)}
-.mh-prxb-chip.on{opacity:1;transform:none}
-.mh-prxb-chip b{color:#fde68a}
-.mh-prxb-track{position:relative}
-.mh-prxb-track.shake{animation:mhPrxbShake .28s ease-in-out}
-.mh-prxb-bar{position:relative;height:16px;border-radius:999px;background:#1f2937;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
-.mh-prxb-bar.full{animation:mhPrxbFull .55s ease-out}
-.mh-prxb-bar.switch{animation:mhPrxbSwitch .35s ease-out}
-.mh-prxb-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,var(--prxb-a),var(--prxb-b));box-shadow:0 0 12px var(--prxb-glow);transition:width .34s cubic-bezier(.3,.8,.4,1)}
-.mh-prxb-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 60%);background-size:220% 100%;animation:mhPrxbSheen 1.1s linear infinite}
-.mh-prxb-fill::before{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent);border-radius:999px}
-.mh-prxb.instant .mh-prxb-fill,.mh-prxb.instant .mh-prxb-tip{transition:none}
-.mh-prxb-tip{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--prxb-glow) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:3;transition:left .34s cubic-bezier(.3,.8,.4,1)}
-.mh-prxb-tip.on{opacity:1;animation:mhPrxbTwinkle .25s ease-in-out infinite alternate}
-.mh-prxb-up{position:absolute;right:0;top:-18px;font-size:24px;font-weight:900;line-height:1;background:linear-gradient(90deg,#f43f5e,#f59e0b,#fde047,#84cc16,#06b6d4,#8b5cf6,#f43f5e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(124,45,18,.9);text-shadow:none;filter:drop-shadow(0 0 8px rgba(253,224,71,.9));pointer-events:none;z-index:8;animation:mhPrxbUpPop .5s cubic-bezier(.2,1.8,.4,1) both,mhPrxbUpPulse 1s ease-in-out .5s infinite,mhPrxbRainbow 1.2s linear infinite}
-.mh-prxb-spark,.mh-prxb-mote{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px var(--prxb-glow);pointer-events:none;z-index:4}
-.mh-prxb-spark{width:5px;height:5px;animation:mhPrxbSpark .55s ease-out forwards}
-.mh-prxb-mote{width:4px;height:4px;animation:mhPrxbMote .9s ease-out forwards}
-.mh-prxb-boom{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px var(--prxb-glow);pointer-events:none;z-index:5;animation:mhPrxbBoom .4s ease-out forwards}
-.mh-prxb-ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid var(--prxb-glow);pointer-events:none;z-index:4;animation:mhPrxbRing .6s ease-out forwards}
-.mh-prxb-burst,.mh-prxb-rad{position:absolute;border-radius:2px;pointer-events:none;z-index:7}
-.mh-prxb-burst{width:7px;height:7px;animation:mhPrxbBurst .8s ease-out forwards}
-.mh-prxb-rad{width:8px;height:8px;animation:mhPrxbBurst .9s cubic-bezier(.2,.7,.4,1) forwards}
-.mh-prxb-star{position:absolute;z-index:8;color:#fff;font-size:18px;line-height:1;text-shadow:0 0 10px var(--prxb-glow),0 0 18px #fff;pointer-events:none;animation:mhPrxbStar .9s ease-out forwards}
-.mh-prxb-fly{position:absolute;z-index:8;font-size:18px;font-weight:900;color:#fde68a;-webkit-text-stroke:3px rgba(30,10,60,.9);paint-order:stroke fill;text-shadow:0 0 10px var(--prxb-glow);pointer-events:none;animation:mhPrxbFly .5s cubic-bezier(.3,.7,.4,1) forwards}
-.mh-prxb-newrank{position:absolute;left:50%;top:-6px;z-index:8;font-size:30px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:5px rgba(30,10,60,.95);paint-order:stroke fill;text-shadow:0 0 18px var(--prxb-glow);pointer-events:none;animation:mhPrxbNewRank .9s cubic-bezier(.2,1.8,.4,1) forwards}
-@keyframes mhPrxbCardFlash{0%{opacity:.85}100%{opacity:0}}
-@keyframes mhPrxbBump{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
-@keyframes mhPrxbTint{0%{color:#fff}40%{color:#fde047}100%{color:#fff}}
-@keyframes mhPrxbFinal{0%{transform:scale(1)}35%{transform:scale(1.7);color:#fde047;text-shadow:0 0 24px var(--prxb-glow),0 0 40px #fff}100%{transform:scale(1)}}
-@keyframes mhPrxbShake{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,0)}80%{transform:translate(2px,0)}}
-@keyframes mhPrxbFull{0%{box-shadow:0 0 0 rgba(255,255,255,0)}30%{box-shadow:0 0 26px 8px var(--prxb-glow);background:#fff;border-color:#fff}100%{box-shadow:0 0 0 rgba(255,255,255,0)}}
-@keyframes mhPrxbSwitch{0%{background:#fff}100%{background:#1f2937}}
-@keyframes mhPrxbSheen{from{background-position:120% 0}to{background-position:-120% 0}}
-@keyframes mhPrxbTwinkle{from{transform:scale(.8)}to{transform:scale(1.3)}}
-@keyframes mhPrxbUpPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
-@keyframes mhPrxbUpPulse{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.12) rotate(-6deg)}}
-@keyframes mhPrxbRainbow{from{background-position:0 0}to{background-position:200% 0}}
-@keyframes mhPrxbSpark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-@keyframes mhPrxbMote{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
-@keyframes mhPrxbBoom{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
-@keyframes mhPrxbRing{from{transform:scale(.3);opacity:1}to{transform:scale(4.5,2.2);opacity:0}}
-@keyframes mhPrxbBurst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes mhPrxbStar{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.4) rotate(90deg);opacity:1}100%{transform:scale(.4) rotate(180deg);opacity:0}}
-@keyframes mhPrxbFly{0%{transform:translate(0,0) scale(.6);opacity:0}25%{transform:translate(calc(var(--dx)*.2),-26px) scale(1.25);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
-@keyframes mhPrxbNewRank{0%{transform:translate(-50%,10px) scale(.2);opacity:0}35%{transform:translate(-50%,-14px) scale(1.5);opacity:1}75%{transform:translate(-50%,-10px) scale(1.1);opacity:1}100%{transform:translate(-50%,-22px) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.mh-prxb *{animation-duration:.01s!important;transition:none!important}.mh-prxb.flash::after{animation:none}}
-`;
-const ensurePlayerRankXpBarCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-xp-bar-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-xp-bar-css';
-    el.textContent = PLAYER_RANK_XP_BAR_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-const PLAYER_RANK_XP_COLORS = ['#fde047', '#f0abfc', '#22d3ee', '#fff', '#a3e635'];
-const PLAYER_RANK_XP_TICK_GAP_MS = 90;
-const playerRankXpTickDue = (run, now) => {
-  if (!run || !Number.isFinite(now)) return false;
-  if (Number.isFinite(run.lastTickAt) && now - run.lastTickAt < PLAYER_RANK_XP_TICK_GAP_MS) return false;
-  run.lastTickAt = now;
-  return true;
-};
-const playerRankXpFinalSe = (rankUp, hasFullFx) => !(rankUp && hasFullFx);
-function PlayerRankXpBar({
-  kind = 'beat',
-  award,
-  onFull = null,
-  onDone = null,
-  onStart = null,
-  hold = false
-}) {
-  ensurePlayerRankXpBarCss();
-  const k = playerRankKind(kind);
-  const add = Math.max(0, Math.floor(Number(award && award.add) || 0));
-  const toXp = playerRankSafeXp(award && award.xp);
-  const fromXp = Math.max(0, toXp - add);
-  const parts = React.useMemo(() => {
-    const list = (Array.isArray(award && award.parts) ? award.parts : []).filter(p => p && Number(p.xp) > 0).map(p => ({
-      label: String(p.label || ''),
-      xp: Math.floor(Number(p.xp))
-    }));
-    const sum = list.reduce((a, p) => a + p.xp, 0);
-    if (sum < add) list.push({
-      label: '経験値',
-      xp: add - sum
-    });
-    return list;
-  }, [add]);
-  const startInfo = playerRankInfo(fromXp),
-    endInfo = playerRankInfo(toXp);
-  const rankUp = endInfo.rank > startInfo.rank;
-  const [view, setView] = React.useState({
-    rank: startInfo.rank,
-    into: startInfo.into,
-    shown: 0,
-    chips: 0,
-    up: false,
-    instant: true,
-    tip: false,
-    done: false
-  });
-  const rootRef = React.useRef(null),
-    trackRef = React.useRef(null),
-    fxRef = React.useRef(null),
-    addRef = React.useRef(null),
-    chipRefs = React.useRef([]);
-  const runRef = React.useRef({
-    timers: [],
-    fullSent: false,
-    doneSent: false,
-    running: true
-  });
-  const [seen, setSeen] = React.useState(false);
-  React.useEffect(() => {
-    if (seen) return undefined;
-    const el = rootRef.current;
-    if (!el || typeof IntersectionObserver !== 'function') {
-      setSeen(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) setSeen(true);
-    }, {
-      threshold: 0.6
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [seen]);
-  const se = name => {
-    try {
-      const bank = typeof Audio_ !== 'undefined' ? Audio_.fgSe || Audio_.se : null;
-      if (bank && typeof bank[name] === 'function') bank[name]();
-    } catch (_) {}
-  };
-  const later = (fn, ms) => {
-    const id = setTimeout(fn, ms);
-    runRef.current.timers.push(id);
-    return id;
-  };
-  const spawn = (host, cls, style, ms) => {
-    if (!host) return;
-    const e = document.createElement('i');
-    e.className = cls;
-    Object.entries(style).forEach(([kk, v]) => e.style.setProperty(kk, v));
-    host.appendChild(e);
-    setTimeout(() => e.remove(), ms);
-    return e;
-  };
-  const pct = (rank, into) => Math.min(100, into / playerRankNeed(rank) * 100);
-  const tipX = () => {
-    const tr = trackRef.current;
-    if (!tr) return 0;
-    const fill = tr.querySelector('.mh-prxb-fill');
-    return fill ? fill.getBoundingClientRect().right - tr.getBoundingClientRect().left : 0;
-  };
-  const sparks = n => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    const x = tipX();
-    for (let i = 0; i < n; i++) spawn(tr, 'mh-prxb-spark', {
-      left: `${x - 2}px`,
-      top: '6px',
-      '--x': `${-10 - Math.random() * 30}px`,
-      '--y': `${Math.random() * 28 - 14}px`
-    }, 600);
-  };
-  const motes = () => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    const w = Math.max(20, tipX());
-    for (let i = 0; i < 3; i++) spawn(tr, 'mh-prxb-mote', {
-      left: `${Math.random() * w}px`,
-      top: `${3 + Math.random() * 10}px`,
-      '--x': `${Math.random() * 30 - 15}px`,
-      '--y': `${-14 - Math.random() * 26}px`
-    }, 950);
-  };
-  const boom = () => {
-    const tr = trackRef.current;
-    if (!tr) return;
-    spawn(tr, 'mh-prxb-boom', {
-      left: `${tipX()}px`,
-      top: '8px'
-    }, 420);
-    sparks(12);
-    tr.classList.remove('shake');
-    void tr.offsetWidth;
-    tr.classList.add('shake');
-  };
-  const flyIn = (i, amount) => {
-    const root = rootRef.current,
-      fx = fxRef.current,
-      chip = chipRefs.current[i],
-      tr = trackRef.current;
-    if (!root || !fx || !chip || !tr) return;
-    const cr = root.getBoundingClientRect(),
-      hr = chip.getBoundingClientRect(),
-      trr = tr.getBoundingClientRect();
-    const e = spawn(fx, 'mh-prxb-fly', {
-      left: `${hr.left - cr.left + hr.width / 2 - 14}px`,
-      top: `${hr.top - cr.top - 4}px`,
-      '--dx': `${trr.left - cr.left + tipX() - (hr.left - cr.left + hr.width / 2)}px`,
-      '--dy': `${trr.top - hr.top + 6}px`
-    }, 560);
-    if (e) e.textContent = `+${amount}`;
-  };
-  const fullBurst = () => {
-    const root = rootRef.current,
-      fx = fxRef.current,
-      tr = trackRef.current;
-    if (!root || !fx || !tr) return;
-    const bar = tr.querySelector('.mh-prxb-bar');
-    if (bar) {
-      bar.classList.remove('full');
-      void bar.offsetWidth;
-      bar.classList.add('full');
-    }
-    root.classList.remove('flash');
-    void root.offsetWidth;
-    root.classList.add('flash');
-    spawn(tr, 'mh-prxb-ring', {}, 650);
-    const w = tr.clientWidth;
-    for (let i = 0; i < 26; i++) {
-      const a = Math.random() * Math.PI * 2,
-        d = 30 + Math.random() * 60;
-      spawn(tr, 'mh-prxb-burst', {
-        left: `${Math.random() * w}px`,
-        top: '6px',
-        background: PLAYER_RANK_XP_COLORS[i % 5],
-        '--x': `${Math.cos(a) * d}px`,
-        '--y': `${Math.sin(a) * d - 20}px`,
-        '--r': `${Math.random() * 540}deg`
-      }, 850);
-    }
-    const cr = root.getBoundingClientRect(),
-      trr = tr.getBoundingClientRect(),
-      ox = cr.width / 2,
-      oy = trr.top - cr.top + 8;
-    for (let i = 0; i < 40; i++) {
-      const a = Math.random() * Math.PI * 2,
-        d = 60 + Math.random() * Math.max(cr.width, cr.height) * 0.6;
-      spawn(fx, 'mh-prxb-rad', {
-        left: `${ox}px`,
-        top: `${oy}px`,
-        background: PLAYER_RANK_XP_COLORS[i % 5],
-        '--x': `${Math.cos(a) * d}px`,
-        '--y': `${Math.sin(a) * d}px`,
-        '--r': `${Math.random() * 720}deg`
-      }, 950);
-    }
-    for (let j = 0; j < 7; j++) later(() => {
-      const st = spawn(fx, 'mh-prxb-star', {
-        left: `${Math.random() * Math.max(0, cr.width - 20)}px`,
-        top: `${Math.random() * Math.max(0, cr.height - 20)}px`
-      }, 950);
-      if (st) st.textContent = '✦';
-    }, j * 70);
-  };
-  const newRankPop = rank => {
-    const e = spawn(trackRef.current, 'mh-prxb-newrank', {}, 950);
-    if (e) e.textContent = String(rank);
-  };
-  const bumpAdd = cls => {
-    const a = addRef.current;
-    if (!a) return;
-    a.classList.remove('bump', 'final');
-    void a.offsetWidth;
-    a.classList.add(cls);
-  };
-  const sendFull = () => {
-    if (rankUp && !runRef.current.fullSent) {
-      runRef.current.fullSent = true;
-      if (onFull) onFull();
-    }
-  };
-  const sendDone = () => {
-    if (!runRef.current.doneSent) {
-      runRef.current.doneSent = true;
-      if (onDone) onDone();
-    }
-  };
-  const finish = () => {
-    runRef.current.running = false;
-    runRef.current.timers.forEach(clearTimeout);
-    runRef.current.timers = [];
-    setView({
-      rank: endInfo.rank,
-      into: endInfo.into,
-      shown: add,
-      chips: parts.length,
-      up: rankUp,
-      instant: true,
-      tip: false,
-      done: true
-    });
-    sendFull();
-    sendDone();
-  };
-  React.useEffect(() => {
-    if (!seen || hold || !(add > 0) || !runRef.current.running) return undefined;
-    const run = runRef.current;
-    if (onStart) onStart();
-    const moteTimer = setInterval(() => {
-      if (!run.running) {
-        clearInterval(moteTimer);
-        return;
-      }
-      motes();
-    }, 90);
-    later(() => setView(v => ({
-      ...v,
-      instant: false
-    })), 40);
-    let t = 250,
-      cum = 0,
-      crossed = false;
-    parts.forEach((p, i) => {
-      const before = cum;
-      cum += p.xp;
-      const crossesHere = !crossed && fromXp + cum >= fromXp - startInfo.into + playerRankNeed(startInfo.rank);
-      later(() => setView(v => ({
-        ...v,
-        chips: i + 1
-      })), t);
-      later(() => flyIn(i, p.xp), t + 80);
-      later(() => {
-        const t0 = performance.now();
-        let last = -1;
-        const step = now => {
-          if (!run.running) return;
-          const kk = Math.min(1, (now - t0) / 320),
-            val = Math.round(before + p.xp * kk);
-          if (val !== last) {
-            last = val;
-            setView(v => ({
-              ...v,
-              shown: val
-            }));
-            bumpAdd('bump');
-            if (playerRankXpTickDue(run, now)) se('xpTick');
-          }
-          if (kk < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-        boom();
-        if (crossesHere) {
-          setView(v => ({
-            ...v,
-            tip: true,
-            into: playerRankNeed(startInfo.rank)
-          }));
-          later(() => {
-            fullBurst();
-            se('levelUp');
-            setView(v => ({
-              ...v,
-              up: true
-            }));
-            sendFull();
-          }, 340);
-          later(() => {
-            const mid = playerRankInfo(fromXp + cum);
-            setView(v => ({
-              ...v,
-              rank: mid.rank,
-              into: 0,
-              instant: true
-            }));
-            const bar = trackRef.current && trackRef.current.querySelector('.mh-prxb-bar');
-            if (bar) {
-              bar.classList.remove('switch');
-              void bar.offsetWidth;
-              bar.classList.add('switch');
-            }
-            newRankPop(mid.rank);
-            later(() => {
-              setView(v => ({
-                ...v,
-                instant: false,
-                into: mid.into
-              }));
-              sparks(6);
-            }, 60);
-          }, 820);
-        } else {
-          const mid = playerRankInfo(fromXp + cum);
-          setView(v => ({
-            ...v,
-            tip: true,
-            rank: mid.rank,
-            into: mid.into
-          }));
-          sparks(6);
-        }
-        later(() => setView(v => ({
-          ...v,
-          tip: false
-        })), crossesHere ? 1000 : 420);
-      }, t + 320);
-      if (crossesHere) crossed = true;
-      t += crossesHere ? 1150 : 480;
-    });
-    later(() => {
-      bumpAdd('final');
-      sparks(10);
-      if (playerRankXpFinalSe(rankUp, !!onFull)) se('trainingReward');
-    }, t + 150);
-    later(() => {
-      run.running = false;
-      setView(v => ({
-        ...v,
-        done: true
-      }));
-      sendDone();
-    }, t + 250);
-    return () => {
-      run.running = false;
-      clearInterval(moteTimer);
-      run.timers.forEach(clearTimeout);
-    };
-  }, [seen, hold]);
-  const need = playerRankNeed(view.rank);
-  const w = `${pct(view.rank, view.into)}%`;
-  return React.createElement("div", {
-    ref: rootRef,
-    "data-player-rank-xp-bar": kind,
-    "data-player-rank-xp-bar-done": view.done ? 'true' : 'false',
-    className: `mh-prxb${kind === 'card' ? ' gold' : ''}${view.instant ? ' instant' : ''}`,
-    role: "button",
-    tabIndex: 0,
-    "aria-label": view.done ? `${k.label} 経験値 +${add}` : '押すと最後まで飛ばす',
-    onClick: () => {
-      if (!view.done) finish();
-    },
-    onKeyDown: e => {
-      if ((e.key === 'Enter' || e.key === ' ') && !view.done) {
-        e.preventDefault();
-        finish();
-      }
-    }
-  }, React.createElement("div", {
-    className: "flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
-  }, React.createElement("span", {
-    className: `self-center rounded-full px-2 py-0.5 text-[10px] font-black ${k.pill}`
-  }, React.createElement("span", {
-    "aria-hidden": "true"
-  }, cardIconNode(k.icon, 12), " "), k.label), React.createElement("b", {
-    ref: addRef,
-    "data-player-rank-gain-add": true,
-    className: "mh-prxb-add"
-  }, `経験値 +${view.shown.toLocaleString()}`), React.createElement("span", {
-    className: "text-[12px] font-black text-white tabular-nums"
-  }, view.up ? `(ランク${startInfo.rank}→${endInfo.rank})` : `(ランク${view.rank})`)), parts.length > 1 && React.createElement("div", {
-    "data-player-rank-gain-parts": true,
-    className: "mb-3 mt-1.5 flex flex-wrap gap-1.5"
-  }, parts.map((p, i) => React.createElement("span", {
-    key: i,
-    ref: el => {
-      chipRefs.current[i] = el;
-    },
-    className: `mh-prxb-chip${i < view.chips ? ' on' : ''}`
-  }, p.label, " ", React.createElement("b", null, `+${p.xp}`)))), React.createElement("div", {
-    ref: trackRef,
-    className: "mh-prxb-track"
-  }, React.createElement("div", {
-    className: "mh-prxb-bar",
-    role: "progressbar",
-    "aria-label": "次のランクまで",
-    "aria-valuemin": 0,
-    "aria-valuemax": need,
-    "aria-valuenow": view.into
-  }, React.createElement("i", {
-    className: "mh-prxb-fill",
-    style: {
-      width: w
-    }
-  })), React.createElement("i", {
-    className: `mh-prxb-tip${view.tip ? ' on' : ''}`,
-    style: {
-      left: w
-    }
-  }), view.up && React.createElement("span", {
-    className: "mh-prxb-up",
-    "aria-hidden": "true"
-  }, "RANK UP!")), React.createElement("div", {
-    "data-player-rank-xp-left": true,
-    className: "mt-1 text-right text-[10px] font-bold text-slate-300 tabular-nums"
-  }, `次のランクまで あと ${(need - view.into).toLocaleString()}`), React.createElement("div", {
-    ref: fxRef,
-    className: "mh-prxb-fx",
-    "aria-hidden": "true"
-  }));
-}
-function PlayerRankGain({
-  kind = 'beat',
-  award,
-  next = '',
-  onFull = null,
-  onDone = null,
-  onStart = null,
-  hold = false
-}) {
-  const [done, setDone] = React.useState(false);
-  if (!award || !(award.add > 0)) return null;
-  const k = playerRankKind(kind);
-  const up = award.to > award.from;
-  return React.createElement("section", {
-    "data-player-rank-gain": kind,
-    className: `relative my-3 space-y-1.5 rounded-2xl border p-3 pt-4 text-left ${k.border} ${k.panel}`
-  }, React.createElement(PlayerRankXpBar, {
-    kind: kind,
-    award: award,
-    hold: hold,
-    onFull: onFull,
-    onStart: onStart,
-    onDone: () => {
-      setDone(true);
-      if (onDone) onDone();
-    }
-  }), next && React.createElement("p", {
-    "data-player-rank-gain-next": true,
-    className: "text-[10px] font-bold text-slate-300"
-  }, "次は ", String(next).split('・').map((part, i) => React.createElement("span", {
-    key: i,
-    className: "inline-block whitespace-nowrap"
-  }, `${i ? '・' : ''}${part}`))), up && done && React.createElement(PlayerRankUp, {
-    kind: kind,
-    from: award.from,
-    to: award.to,
-    gains: award.gains || []
-  }));
-}
-function PlayerRankRow({
-  kind = 'beat',
-  place = null,
-  icon = null,
-  name = '',
-  rank = 1,
-  xp = 0,
-  mine = false
-}) {
-  const k = playerRankKind(kind);
-  return React.createElement("li", {
-    "data-player-rank-row": kind,
-    "data-player-rank-mine": mine ? 'true' : undefined,
-    className: `flex items-center gap-2 rounded-xl border px-2 py-1.5 ${mine ? `border-2 ${k.border} bg-cyan-950/50` : 'border-white/10 bg-slate-900/80'}`
-  }, React.createElement("b", {
-    className: `w-9 shrink-0 text-center text-sm font-black tabular-nums ${place === 1 ? 'text-amber-300' : 'text-slate-200'}`
-  }, place ? place.toLocaleString() : '—'), icon, React.createElement("span", {
-    className: "min-w-0 flex-1 truncate text-xs font-black text-white"
-  }, name, mine ? '(あなた)' : ''), React.createElement("span", {
-    className: "flex shrink-0 flex-col items-end gap-0.5"
-  }, React.createElement(PlayerRankBadge, {
-    kind: kind,
-    rank: rank,
-    size: "sm",
-    showName: false
-  }), React.createElement("small", {
-    className: "block text-[9px] font-bold text-slate-400 tabular-nums"
-  }, `経験値 ${playerRankSafeXp(xp).toLocaleString()}`)));
-}
-function PlayerRankBoard({
-  kind = 'beat',
-  fetchTop,
-  fetchMine,
-  renderIcon = null,
-  selfBreederId = '',
-  selfXp = 0,
-  reloadKey = 0
-}) {
-  const [board, setBoard] = React.useState({
-    status: 'loading',
-    top: [],
-    mine: null
-  });
-  React.useEffect(() => {
-    let alive = true;
-    setBoard(b => ({
-      ...b,
-      status: b.top.length ? 'ready' : 'loading'
-    }));
-    (async () => {
-      try {
-        const [top, mine] = await Promise.all([fetchTop ? fetchTop() : null, fetchMine ? fetchMine().catch(() => null) : null]);
-        if (!alive) return;
-        if (top === null) {
-          setBoard({
-            status: 'closed',
-            top: [],
-            mine: null
-          });
-          return;
-        }
-        setBoard({
-          status: 'ready',
-          top,
-          mine
-        });
-      } catch (_) {
-        if (alive) setBoard(b => ({
-          ...b,
-          status: b.top.length ? 'ready' : 'error'
-        }));
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [reloadKey]);
-  const label = playerRankKind(kind).label;
-  const iconOf = e => renderIcon ? renderIcon({
-    icon: e.icon,
-    profileFrame: e.profileFrame,
-    userName: e.name,
-    breederId: e.breederId
-  }) : null;
-  if (board.status === 'loading') return React.createElement("p", {
-    "data-player-rank-board": "loading",
-    className: "px-3 py-6 text-center text-xs font-black text-slate-400"
-  }, "読み込んでいます…");
-  if (board.status === 'closed') return React.createElement("p", {
-    "data-player-rank-board": "closed",
-    className: "px-3 py-6 text-center text-xs font-black text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`${label}のランキングは準備中です。`));
-  if (board.status === 'error') return React.createElement("p", {
-    "data-player-rank-board": "error",
-    className: "px-3 py-6 text-center text-xs font-black text-rose-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランキングを読み込めませんでした。電波のよいところで「更新」を押してください。'));
-  const selfId = selfBreederId || board.mine && board.mine.breederId || '';
-  const inTop = !!selfId && board.top.some(e => e.breederId === selfId);
-  return React.createElement("div", {
-    "data-player-rank-board": kind,
-    className: "space-y-2 px-3 py-2"
-  }, React.createElement("p", {
-    className: "text-[10px] font-bold text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ランクの高い順。同じランクなら、経験値の合計が多い順です(上位100人とあなた)。')), board.top.length === 0 ? React.createElement("p", {
-    className: "py-4 text-center text-xs font-black text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`まだだれも載っていません。${kind === 'card' ? 'MFバトルカードで対戦する' : '曲を遊ぶ'}と、ここに載ります。`)) : React.createElement("ol", {
-    className: "space-y-1.5"
-  }, board.top.map((e, i) => React.createElement(PlayerRankRow, {
-    key: e.breederId || i,
-    kind: kind,
-    place: i + 1,
-    icon: iconOf(e),
-    name: e.name,
-    rank: e.rank,
-    xp: e.xp,
-    mine: !!selfId && e.breederId === selfId
-  }))), !inTop && (board.mine ? React.createElement("ol", {
-    className: "border-t border-white/10 pt-2"
-  }, React.createElement(PlayerRankRow, {
-    kind: kind,
-    place: board.mine.place,
-    icon: iconOf(board.mine),
-    name: board.mine.name,
-    rank: board.mine.rank,
-    xp: board.mine.xp,
-    mine: true
-  })) : selfXp > 0 && React.createElement("p", {
-    className: "border-t border-white/10 pt-2 text-center text-[10px] font-bold text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`あなたの記録は、次に${kind === 'card' ? 'ランクが上がった' : '曲を遊んだ'}ときに載ります。`))));
-}
-const PLAYER_RANK_UP_FX_CSS = `
-.mh-prfx{position:fixed;inset:0;z-index:95000;container-type:size;background:radial-gradient(circle at 50% 38%,rgba(64,24,120,.92),rgba(8,4,20,.94) 70%);cursor:pointer;user-select:none;overflow:hidden}
-.mh-prfx-stage{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:max(16px,var(--mh-sa-top,0px)) 16px max(16px,var(--mh-sa-bottom,0px));overflow-y:auto}
-.mh-prfx-head{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
-.mh-prfx-side{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,560px)}
-.mh-prfx-big .mh-prb-shield{width:96px;height:107px}
-.mh-prfx-big .mh-prb-shield::after{inset:5px}
-.mh-prfx-big .mh-prb-num{font-size:46px;-webkit-text-stroke:8px var(--prb-ink)}
-.mh-prfx-big .mh-prb-num.mh-prb-w3{font-size:34px}
-.mh-prfx-title{font-weight:900;font-size:32px;line-height:1.1;color:#fff;-webkit-text-stroke:6px #4c1d95;paint-order:stroke fill;letter-spacing:.04em}
-.mh-prfx-kind{font-weight:900;font-size:15px;line-height:1.2;color:#fff;-webkit-text-stroke:3px #1e293b;paint-order:stroke fill}
-.mh-prfx-slot{position:relative;width:96px;height:107px}
-.mh-prfx-half{position:absolute;inset:0}
-.mh-prfx-half.l{clip-path:polygon(0 0,52% 0,44% 100%,0 100%)}
-.mh-prfx-half.r{clip-path:polygon(52% 0,100% 0,100% 100%,44% 100%)}
-.mh-prfx-new{position:absolute;inset:0}
-.mh-prfx-ring{position:absolute;left:50%;top:53px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid rgba(255,255,255,.9);opacity:0;pointer-events:none}
-.mh-prfx-conf{position:absolute;left:50%;top:53px;width:8px;height:12px;border-radius:2px;opacity:0;pointer-events:none}
-.mh-prfx-rays{position:absolute;left:50%;top:38%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--prfx-ray) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
-.mh-prfx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.mh-prfx-band{align-self:stretch;text-align:center;padding:8px 0;font-weight:900;font-size:20px;line-height:1.2;color:#fff;-webkit-text-stroke:4px rgba(0,0,0,.6);paint-order:stroke fill;opacity:0;background:linear-gradient(90deg,transparent,var(--prfx-band),transparent)}
-/* 2列にするのは、1つの札に字が入りきる幅(220px)が取れるときだけ(2026-10-30 カード部の検査「390幅でセッション券が札の外」) */
-.mh-prfx-gains{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.mh-prfx-gain{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border-radius:14px;background:rgba(15,10,35,.88);border:1px solid rgba(253,224,71,.45);opacity:0}
-.mh-prfx-gain.bonus{border-color:#f0abfc;box-shadow:0 0 18px rgba(240,171,252,.45)}
-.mh-prfx-gain b{display:block;font-size:18px;font-weight:900;line-height:1.2;color:#fef08a;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
-.mh-prfx-gain small{display:block;font-size:10px;font-weight:700;color:#cbd5e1}
-.mh-prfx-gain .ico{flex:none;font-size:24px}
-.mh-prfx-hint{flex:none;text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
-/* 横向きで背が低い(画面を回した形も含む。演出の枠の形で見る): 左に盾、右に帯ともらった物 */
-@container (orientation:landscape) and (max-height:520px){
-  .mh-prfx-stage{flex-direction:row;gap:20px;padding:max(12px,var(--mh-sa-top,0px)) max(16px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(16px,var(--mh-sa-left,0px))}
-  .mh-prfx-side{flex:1 1 0;min-width:0;max-width:560px}
-  .mh-prfx-title{font-size:26px}
-  .mh-prfx-gains{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .mh-prfx-gain{padding:6px 10px}
-  .mh-prfx-gain b{font-size:16px}
-  .mh-prfx-band{font-size:17px;padding:6px 0}
-}
-/* さらに背が低いときは盾と題を小さく */
-@container (max-height:340px){
-  .mh-prfx-head{gap:4px}
-  .mh-prfx-slot{transform:scale(.8);margin:-10px 0}
-  .mh-prfx-title{font-size:22px}
-  .mh-prfx-gain small{display:none}
-}
-.mh-prfx.play .mh-prfx-half .mh-prb{animation:mhPrfxShake .5s ease-in-out}
-.mh-prfx.play .mh-prfx-half.l{animation:mhPrfxSplitL .45s ease-in .5s forwards}
-.mh-prfx.play .mh-prfx-half.r{animation:mhPrfxSplitR .45s ease-in .5s forwards}
-.mh-prfx.play .mh-prfx-new{animation:mhPrfxPop .5s cubic-bezier(.2,1.6,.4,1) .75s both}
-.mh-prfx.play .mh-prfx-ring{animation:mhPrfxRing .7s ease-out .75s both}
-.mh-prfx.play .mh-prfx-title{animation:mhPrfxDrop .45s cubic-bezier(.2,1.4,.4,1) .9s both}
-.mh-prfx.play .mh-prfx-kind{animation:mhPrfxFade .3s ease-out 1.1s both}
-.mh-prfx.play .mh-prfx-conf{animation:mhPrfxConf 1.2s ease-out var(--d) both}
-.mh-prfx.play .mh-prfx-flash{animation:mhPrfxFlash .5s ease-out .7s both}
-.mh-prfx.play .mh-prfx-rays{animation:mhPrfxRays 2.4s ease-out .75s both}
-.mh-prfx.play .mh-prfx-band{animation:mhPrfxBand .5s ease-out 1.3s both}
-.mh-prfx.play .mh-prfx-gain{animation:mhPrfxFly .45s cubic-bezier(.2,1.3,.4,1) var(--d) both}
-.mh-prfx.done *{animation:none!important}
-.mh-prfx.done .mh-prfx-half,.mh-prfx.done .mh-prfx-conf,.mh-prfx.done .mh-prfx-ring,.mh-prfx.done .mh-prfx-flash{display:none}
-.mh-prfx.done .mh-prfx-new,.mh-prfx.done .mh-prfx-title,.mh-prfx.done .mh-prfx-kind,.mh-prfx.done .mh-prfx-gain,.mh-prfx.done .mh-prfx-band{opacity:1;transform:none}
-.mh-prfx.done .mh-prfx-rays{opacity:.9}
-@keyframes mhPrfxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-@keyframes mhPrfxSplitL{to{transform:translate(-60px,40px) rotate(-25deg);opacity:0}}
-@keyframes mhPrfxSplitR{to{transform:translate(60px,40px) rotate(25deg);opacity:0}}
-@keyframes mhPrfxPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes mhPrfxRing{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
-@keyframes mhPrfxDrop{from{transform:translateY(-30px) scale(1.4);opacity:0}to{transform:none;opacity:1}}
-@keyframes mhPrfxFade{from{opacity:0}to{opacity:1}}
-@keyframes mhPrfxConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes mhPrfxFlash{0%{opacity:.9}100%{opacity:0}}
-@keyframes mhPrfxRays{0%{opacity:0;transform:rotate(0) scale(.6)}30%{opacity:1}100%{opacity:.9;transform:rotate(60deg) scale(1)}}
-@keyframes mhPrfxBand{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
-@keyframes mhPrfxFly{from{opacity:0;transform:translateX(80px) scale(.8)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mh-prfx.play *{animation-duration:.01s!important;animation-delay:0s!important}}
-`;
-const ensurePlayerRankUpFxCss = () => {
-  try {
-    if (typeof document === 'undefined' || document.getElementById('mh-player-rank-up-fx-css')) return;
-    const el = document.createElement('style');
-    el.id = 'mh-player-rank-up-fx-css';
-    el.textContent = PLAYER_RANK_UP_FX_CSS;
-    document.head.appendChild(el);
-  } catch (_) {}
-};
-const PLAYER_RANK_UP_TIER_FX = Object.freeze({
-  1: {
-    ray: 'rgba(234,138,74,.3)',
-    band: 'rgba(154,75,28,.85)'
-  },
-  2: {
-    ray: 'rgba(226,232,240,.3)',
-    band: 'rgba(100,116,139,.85)'
-  },
-  3: {
-    ray: 'rgba(253,224,71,.32)',
-    band: 'rgba(217,119,6,.85)'
-  },
-  4: {
-    ray: 'rgba(192,132,252,.34)',
-    band: 'rgba(109,40,217,.85)'
-  },
-  5: {
-    ray: 'rgba(255,255,255,.3)',
-    band: 'rgba(79,70,229,.85)'
-  }
-});
-const PLAYER_RANK_UP_CONFETTI = ['#fde047', '#f0abfc', '#22d3ee', '#f472b6', '#a3e635', '#fff'];
-function PlayerRankUpFx({
-  kind = 'beat',
-  from = 1,
-  to = 1,
-  gains = [],
-  onClose = null
-}) {
-  ensurePlayerRankBadgeCss();
-  ensurePlayerRankUpFxCss();
-  const [stage, setStage] = React.useState('play');
-  const tierFrom = playerRankTier(from),
-    tierTo = playerRankTier(to);
-  const tierUp = tierTo.t !== tierFrom.t;
-  const fx = PLAYER_RANK_UP_TIER_FX[tierTo.t] || PLAYER_RANK_UP_TIER_FX[1];
-  const confetti = React.useMemo(() => Array.from({
-    length: tierUp ? 48 : 18
-  }, (_, i) => {
-    const a = Math.random() * Math.PI * 2,
-      d = 60 + Math.random() * 130;
-    return {
-      x: `${Math.cos(a) * d}px`,
-      y: `${Math.sin(a) * d + 120}px`,
-      r: `${Math.random() * 720 - 360}deg`,
-      d: `${0.75 + Math.random() * 0.3}s`,
-      c: PLAYER_RANK_UP_CONFETTI[i % PLAYER_RANK_UP_CONFETTI.length]
-    };
-  }), []);
-  const list = Array.isArray(gains) ? gains : [];
-  const gainStart = tierUp ? 1.8 : 1.3;
-  React.useEffect(() => {
-    const se = name => {
-      try {
-        const bank = typeof Audio_ !== 'undefined' ? Audio_.fgSe || Audio_.se : null;
-        if (bank && typeof bank[name] === 'function') bank[name]();
-      } catch (_) {}
-    };
-    const timers = [setTimeout(() => se('crit'), 500), setTimeout(() => se(tierUp ? 'rankFanfareGrand' : 'rankFanfare'), 750), ...list.map((_, i) => setTimeout(() => se('trainingReward'), (gainStart + i * 0.35) * 1000 + 150)), setTimeout(() => setStage(s => s === 'play' ? 'done' : s), (gainStart + list.length * 0.35 + 0.6) * 1000)];
-    return () => timers.forEach(clearTimeout);
-  }, []);
-  const next = () => {
-    if (stage === 'play') setStage('done');else if (onClose) onClose();
-  };
-  const k = playerRankKind(kind);
-  const shield = (rank, cls = '') => React.createElement("span", {
-    className: `mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`
-  }, React.createElement("span", {
-    className: "mh-prb-shield"
-  }, React.createElement("span", {
-    className: "mh-prb-gloss"
-  }), React.createElement("b", {
-    className: `mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`
-  }, React.createElement("span", {
-    className: "mh-prb-digits"
-  }, rank))));
-  return React.createElement("div", {
-    "data-player-rank-up-fx": kind,
-    "data-player-rank-up-fx-stage": stage,
-    className: `mh-prfx ${stage}`,
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": `${k.label}が${to}に上がりました`,
-    tabIndex: 0,
-    onClick: next,
-    onKeyDown: e => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-        e.preventDefault();
-        next();
-      }
-    },
-    style: {
-      '--prfx-ray': fx.ray,
-      '--prfx-band': fx.band
-    }
-  }, tierUp && React.createElement("div", {
-    className: "mh-prfx-rays",
-    "aria-hidden": "true"
-  }), React.createElement("div", {
-    className: "mh-prfx-stage"
-  }, React.createElement("div", {
-    className: "mh-prfx-head"
-  }, React.createElement("div", {
-    className: "mh-prfx-ring",
-    "aria-hidden": "true"
-  }), React.createElement("div", {
-    className: "mh-prfx-slot"
-  }, React.createElement("div", {
-    className: "mh-prfx-half l",
-    "aria-hidden": "true"
-  }, shield(from)), React.createElement("div", {
-    className: "mh-prfx-half r",
-    "aria-hidden": "true"
-  }, shield(from)), React.createElement("div", {
-    className: "mh-prfx-new"
-  }, shield(to))), React.createElement("div", {
-    className: "mh-prfx-title"
-  }, "RANK UP!"), React.createElement("div", {
-    className: "mh-prfx-kind"
-  }, k.label), confetti.map((c, i) => React.createElement("span", {
-    key: i,
-    className: "mh-prfx-conf",
-    "aria-hidden": "true",
-    style: {
-      '--x': c.x,
-      '--y': c.y,
-      '--r': c.r,
-      '--d': c.d,
-      background: c.c
-    }
-  }))), React.createElement("div", {
-    className: "mh-prfx-side"
-  }, tierUp && React.createElement("div", {
-    className: "mh-prfx-band"
-  }, `${tierTo.name}に昇格!`), list.length > 0 && React.createElement("ul", {
-    className: "mh-prfx-gains",
-    "aria-label": "もらった物"
-  }, list.map((g, i) => React.createElement("li", {
-    key: i,
-    className: `mh-prfx-gain${g.bonus ? ' bonus' : ''}`,
-    style: {
-      '--d': `${gainStart + i * 0.35}s`
-    }
-  }, g.icon && React.createElement("span", {
-    className: "ico",
-    "aria-hidden": "true"
-  }, cardIconNode(g.icon, 16)), React.createElement("span", {
-    className: "min-w-0"
-  }, React.createElement("b", null, String(g.text || '')), g.note && React.createElement("small", {
-    style: JA_WRAP_STYLE
-  }, jaWrap(String(g.note))))))), React.createElement("div", {
-    className: "mh-prfx-hint"
-  }, stage === 'play' ? '押すと先へ' : '押すと閉じる'))), tierUp && React.createElement("div", {
-    className: "mh-prfx-flash",
-    "aria-hidden": "true"
-  }));
 }

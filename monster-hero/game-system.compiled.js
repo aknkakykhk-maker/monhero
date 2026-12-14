@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ea414da3dc8fc50e
+// source-sha256: 24777fd27719e39c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78132,7 +78132,7 @@ const BEAT_QUEST_NEW_TECHS = Object.freeze({
   Eiki: [['花鎮めの舞', 'buff', '桜の舞で味方の力をそろえる']],
   KenshiMocchi: [['もち心の構え', 'guard', '剣を立てて身を固める']],
   Golem: [['苔むす休息', 'heal', '岩に苔が生えるほどじっと休んで体力を戻す']],
-  Zan: [['影走りの息つぎ', 'guts', '影に隠れて息を整える']],
+  Zan: [['影走りの息継ぎ', 'guts', '影に隠れて息を整える']],
   Mocchi: [['もちもち応援', 'buff', 'もちもちの声で味方を励ます']],
   Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']]
 });
@@ -82568,6 +82568,19 @@ const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
+const beatQuestSupportLogText = l => l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`;
+const beatQuestPreLogText = log => {
+  const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
+  if (p && p.k === 'idle') return `何もしない → 全員の体力 +${p.v}・ガッツ +${p.g}`;
+  if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
+  return '';
+};
+const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({
+  heal: '全員の体力 最大+30%',
+  guts: '全員のガッツ 最大+40',
+  cheer: '全員の次の攻撃 最大+30%',
+  guard: '次に受ける攻撃の防御 最大×2'
+});
 const BEAT_QUEST_ACT_TONE = Object.freeze({
   atk: 'atk',
   heal: 'heal',
