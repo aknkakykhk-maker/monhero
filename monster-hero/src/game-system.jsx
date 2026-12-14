@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a6ab7382251debce
+// generated-sha256: cd1bad5e432cafb4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81549,6 +81549,13 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'element', who: 'takt', t: '属性の相性で、ダメージが変わります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2)) },
   { id: 'train', who: 'mua', t: 'ここでLv上げできるっぽい！', sel: '[data-beat-quest-train][data-open]', when: () => true },
   { id: 'weekly', who: 'takt', t: '週替わりの強い相手です。ダメージで順位が付きます', sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
+  // 装備の仕組み(LEVEL-AND-TECH-PLAN.md §16-11・社長 12/14「装備とかその辺の仕組みが変わるなら、チュートリアルを足さないとね」)。初めての場面ごとに1行
+  { id: 'wpn-drop', who: 'mua', t: '武器だ！持たせると、その武器の技が使えるよ', sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear },
+  { id: 'gear-slots', who: 'takt', t: '武器は技を、ほかの枠は付けているだけで効く力をくれます', sel: '[data-beat-quest-gear="loadout"] [data-beat-quest-gear-slots]', when: (c) => !c.noGear },
+  { id: 'gear-sub', who: 'takt', t: 'サブ武器の技も、1本につき1つ戦いで使えます', sel: '[data-beat-quest-gear-subs]', when: (c) => !c.noGear && c.seen.includes('gear-slots') },
+  { id: 'tech-wpn', who: 'mua', t: '武器の技からも選べるよ。強い技ほど譜面が難しい！', sel: '[data-beat-quest-tech-sheet] .mhqb-tech:has(em.wp)', when: (c) => !c.noGear },
+  { id: 'wpn-up', who: 'takt', t: '熟練で武器の技が進化しました。前の段も選べます', sel: '[data-beat-quest-gear-wield]', when: (c) => !c.noGear && c.wup },
+  { id: 'forge', who: 'takt', t: '強化で数字が上がり、限界突破で刻印の枠が増えます', sel: '[data-beat-quest-gear-forge-tabs]', when: (c) => !c.noGear },
 ]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅあ' });
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
@@ -81559,7 +81566,8 @@ const beatQuestTutorialTarget = (sel) => {
     // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
-    return r;
+    // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
+    return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom, right: r.right, dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
 };
@@ -81629,7 +81637,7 @@ const BeatQuestCoach = () => {
       const s = stRef.current, b = s.battle, run = b && b.run;
       const live = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
       const c = { b: b && !(run && run.ended) ? b : null, ep: run && !run.ended ? Number(run.story) || 0 : 0, resultStory: run && run.ended ? Number(run.story) || 0 : 0,
-        story, live, noGear: beatQuestNoGear(), seen: tut.seen };
+        story, live, noGear: beatQuestNoGear(), seen: tut.seen, wup: !!(s.wup && s.wup.n > 0) };
       // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
       if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
       // 演奏中は「最初のノーツ」の案内だけを調べる(画面を探す処理を演奏に重ねない)。ほかの案内が出ていたら見たことにして消す
@@ -81664,14 +81672,17 @@ const BeatQuestCoach = () => {
   const below = r.top < vh * 0.45; // 指す物が上の方なら吹き出しは下に
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
-  return (
-    <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
+  const node = (
+    <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
+      {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
       <div className={`mhbq-coach-bubble${below ? ' below' : ''}`} style={{ left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) }}>
         <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
       </div>
     </div>
   );
+  // 窓の中を指すときは、窓と同じ出し先へ後から出す(同じ重なりの段で後に足した物が手前になる)
+  return r.dlg && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-ring{position:fixed;border-radius:14px;border:3px solid #fde047;box-shadow:0 0 0 9999px rgba(5,3,16,.45),0 0 16px rgba(253,224,71,.7);animation:mhbqCoachPulse 1.2s ease-in-out infinite}
