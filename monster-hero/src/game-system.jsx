@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 37668ff206e83847
+// generated-sha256: 874afb0f6aa21c19
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46613,6 +46613,131 @@ const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', he
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
 const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
 
+// ── わざの追加の効果(社長 12/14「技にもっと効果つけたいね」・台帳 r1213-001 追記43・46。下書き docs/progress/beat-quest-tech-effects-2026-12-14/) ──
+//   ここは表と数字の計算だけ(戦いに効かせるのは次の段)。下書きの道具 tools/mode/beat-quest-tech-effect-draft.js と検査 beat-quest-tech-effect-check.js はこの表を読む(二重に持たない)。
+//   v … [熟練0, 熟練5] / turns … 続くラウンド(0 はその場だけ)/ side … foe 敵にかかる・ally 味方全員・self 自分 / w … 使うガッツの重み(追記45・GUTS.md)
+const BEAT_QUEST_TECH_FX = Object.freeze({
+  atkDown: Object.freeze({ name: '攻撃ダウン', s: '攻↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の与えるダメージが減る' }),
+  defDown: Object.freeze({ name: '防御ダウン', s: '防↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の受けるダメージが増える' }),
+  burn: Object.freeze({ name: '火傷', s: '火傷', side: 'foe', v: [8, 15], u: '%', turns: 3, w: 7, text: 'ラウンドの終わりに、当てたダメージの一部を敵に与える' }),
+  para: Object.freeze({ name: '麻痺', s: '麻痺', side: 'foe', v: [10, 20], u: '%', turns: 1, w: 6, text: '敵の番が最後に回り、攻撃も弱まる' }),
+  slow: Object.freeze({ name: '鈍足', s: '鈍足', side: 'foe', v: [10, 30], u: '', turns: 2, w: 4, text: '敵の素早さが下がる' }),
+  pierce: Object.freeze({ name: '防御無視', s: '貫通', side: 'self', v: [20, 40], u: '%', turns: 0, w: 5, text: '敵の防御の一部を無視する' }),
+  multi: Object.freeze({ name: '連撃', s: '連撃', side: 'self', v: [10, 20], u: '%', turns: 0, w: 6, text: '2回に分けて当たり、合計が増える' }),
+  crit: Object.freeze({ name: '会心アップ', s: '会心', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: '会心になりやすい' }),
+  drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与えたダメージの一部で体力が戻る' }),
+  first: Object.freeze({ name: '先制', s: '先制', side: 'self', v: [10, 30], u: '', turns: 2, w: 3, text: '素早さが上がり、先に動ける' }),
+  atkUp: Object.freeze({ name: '攻撃アップ', s: '攻↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 8, text: '味方全員の与えるダメージが増える' }),
+  defUp: Object.freeze({ name: '防御アップ', s: '防↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 7, text: '味方全員の受けるダメージが減る' }),
+  guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツが戻る' }),
+  regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員の体力が戻る' }),
+  taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
+  stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われにくくなる' }),
+});
+// 1つ目 = 名前から(上から見て最初に当たった物)。[正規表現, 効果, 理由]
+const BEAT_QUEST_FX_NAME_RULES = Object.freeze([
+  [/桜吹雪|さくら吹雪|花吹雪|火の粉吹雪|キンプン|花粉/, 'atkDown', '舞う物で目をくらませる'],
+  [/歌う|ララバイ|子守|ノクターン|眠|夢くい/, 'para', '眠らせて動きを止める'],
+  [/炎|火|フレア|ブレイズ|煉獄|熱視線|聖火|クリムゾン|緋|バーン/, 'burn', '火で焼く'],
+  [/サンダー|雷|ライトニング|プラズマ|スタナー|ビート/, 'para', '雷で痺れさせる'],
+  [/アイス|氷|冷気|ブリザード|コフィン|ホワイト|雪|クリスタル|フリーズ/, 'slow', '冷たさで動きを鈍らせる'],
+  [/ヒール|癒|祈|慈悲|奇跡|ミツ|フルーツ|ケーキ|苺|クッキー|キャンディ|グリーンライト|コスモ/, 'regen', '元気が戻る'],
+  [/守|ガード|ウォール|ドーム|シールド|盾|ヴェール|合掌|フォーム|ファーム|構え/, 'defUp', '身を固めて守る'],
+  [/陽炎|ミラージュ|^影|シャドウ|イリュージョン|テレポート|瞬間移動|神域移動|霞|ミスト/, 'stealth', '姿を消す・紛れる'],
+  [/ゆうわく|求愛|ぴろぴろ|ベロ|メロメロ|ダイスキ|なげキッス/, 'taunt', '敵の気を引きつける'],
+  [/キス|キッス|くちづけ|捕食|食う|かみつき|吸|ブラッド|ヴェノム|ぺろ|なめ/, 'drain', '吸い取る・食べる'],
+  [/魂|気合|ガッツ|なめろう|スリーセブン|フォーチュン|コイン|ハミング|運命/, 'guts', '気持ちが上がる'],
+  [/歌|ソング|メロディ|ライブ|ワルツ|ベル|鐘|ファンファーレ|パレード|アンコール|タクト|音符|ハーモニー|誓い|目醒め|ブースト|パワー|ステッキ|ツリー|クリスマス|シャワー/, 'atkUp', '味方を盛り上げる'],
+  [/叫|おんぱ|おんば|咆哮|サケビ|びっくり|ドクロ|威嚇|ボイス|おなら|放屁|屁|花粉|キンプン|ツバ|タン|おとしもの|暗けい|フラフラ|オーロラハック|裁き|断罪|真理/, 'atkDown', 'ひるませて弱らせる'],
+  [/連|ダブル|トリプル|ツイン|デュアル|2連|3連|乱れ|マシンガン|ワンツー|ワン・ツー|コンビネーション|グリンネーション|千|六華|乱舞|ストリーム|チェイン|ロール|5|双|ダンス|ラッシュ|∞/, 'multi', '何度も当たる'],
+  [/突進|たいあたり|体当たり|瞬|ソニック|石火|リープ|ドライブ|空中|飛び|翔|ジャンプ/, 'first', '素早く飛び込む'],
+  [/刺|針|ドリル|貫|穿|アロー|ショット|バレット|レイ|ビーム|光線|突き|ナイフ|荊/, 'pierce', '守りを貫く'],
+  [/斬|刃|閃|爪|クロウ|牙|ブレード|ソード|エッジ|居合|ひっかき|スラント|クロス|ストライク|裂/, 'crit', '鋭い一撃'],
+  [/岩|隕石|メテオ|落とし|落下|プレス|たおれこみ|大玉|転がし|地震|ハンマー|ボム|爆|バスター|砲|破壊|ノヴァ|バン|ビッグ|噴|揺らせ|水爆|スタンプ/, 'defDown', '重さで守りを崩す'],
+]);
+// 2つ目 = 種類・型から(重なったら FALLBACK の順に次へ)
+const BEAT_QUEST_FX_BY_KIND = Object.freeze({ heal: 'regen', buff: 'atkUp', debuff: 'atkDown', guard: 'taunt', guts: 'first' });
+const BEAT_QUEST_FX_BY_HABIT = Object.freeze({ sure: 'pierce', crit: 'crit', heavy: 'defDown', drain: 'atkDown', eco: 'guts' });
+const BEAT_QUEST_FX_FALLBACK = Object.freeze({ atk: Object.freeze(['defDown', 'crit', 'atkDown', 'pierce', 'guts', 'first', 'drain']), sup: Object.freeze(['defUp', 'guts', 'regen', 'atkUp', 'first', 'stealth', 'atkDown']) });
+// 3つ目 = モンスターの個性 [効果, 理由, 重なった時の効果, 理由]
+const BEAT_QUEST_FX_SPECIES = Object.freeze({
+  Mocchi: ['atkUp', 'みんなを元気づけるもち', 'guts', 'もちもちの粘り'], Golem: ['taunt', '大きな体で仲間をかばう', 'defUp', '岩の体'], Ham: ['multi', '拳法の連続技', 'first', '身軽な拳法家'],
+  Pixie: ['para', '雷の妖精', 'pierce', '光線で貫く'], Mia: ['atkUp', '歌で盛り上げるアイドル', 'regen', '歌で癒す'], Pandora: ['drain', '天使と悪魔の両方の力を吸う', 'defDown', '光と闇で崩す'],
+  Suezo: ['taunt', '大きな目で敵の気を引く', 'stealth', 'テレポートで消える'], Tiger: ['first', '素早い狼', 'crit', '鋭い牙'], Monol: ['defUp', '固い板の体', 'taunt', '大きな板で引きつける'],
+  Oboro: ['drain', '食べて力にする花', 'atkDown', '花粉で弱らせる'], Plant: ['regen', '植物の生命力', 'drain', '根で吸い上げる'], Zan: ['stealth', '影に消える', 'crit', '影からの一撃'],
+  Eiki: ['multi', '舞うように斬る剣士', 'crit', '桜の一閃'], Mitarashi: ['burn', '焼いた炎のもち', 'atkUp', 'みんなを元気づけるもち'], KenshiMocchi: ['crit', '剣の腕前', 'multi', '連続の剣技'],
+  Ark: ['regen', '聖なる祈り', 'defUp', '聖なる守り'], Iblis: ['atkDown', '闇の力で弱らせる', 'drain', '闇が力を吸う'], Snegurochka: ['slow', '雪の娘', 'defUp', '氷の守り'],
+  Undine: ['defUp', '水の守り', 'regen', '水の癒し'], Yaobikuni: ['regen', '不老の人魚', 'drain', '命を分けてもらう'], Yggdrasil: ['regen', '世界樹の命', 'guts', '大樹の力'],
+  MelWhip: ['guts', '甘い物で元気', 'regen', 'お菓子で元気が戻る'], Melody: ['atkUp', 'メロディで盛り上げる', 'regen', 'やさしい調べ'], Kuromy: ['atkDown', '悪夢で弱らせる', 'para', '悪夢で動けなくする'],
+  Illumine: ['pierce', '武器の達人', 'crit', '鋭い技'], Dreamy: ['para', '子守歌で眠らせる', 'regen', '甘い夢'], Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
+  Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'], Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'], Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+});
+const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
+// 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
+const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'pierce', drain: 'drain', guard: 'defUp' });
+const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'guts', 'cheer', 'guard', 'hold']);
+// 新しく作ったわざ(BEAT_QUEST_NEW_TECHS)は種類から1つ目
+const BEAT_QUEST_FX_BY_SORT = Object.freeze({ buff: 'atkUp', guard: 'defUp', heal: 'regen', guts: 'guts', debuff: 'atkDown' });
+// レア度ごとの数と数字の倍率(Q1: ふつう1・レア2・エピック2 ×1.25・伝説3 ×1.25)。自身のわざは1つ・×1・熟練0で固定(Q2)
+const BEAT_QUEST_FX_RARITY = Object.freeze({ N: Object.freeze({ n: 1, mul: 1 }), U: Object.freeze({ n: 2, mul: 1 }), R: Object.freeze({ n: 2, mul: 1.25 }), L: Object.freeze({ n: 3, mul: 1.25 }) });
+const BEAT_QUEST_FX_SELF = Object.freeze({ n: 1, mul: 1 });
+const BEAT_QUEST_FX_SORT_NAME = Object.freeze({ atk: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', guard: '守り', guts: 'ガッツ' });
+const beatQuestFxNameRule = (n) => { for (const [re, fx, why] of BEAT_QUEST_FX_NAME_RULES) if (re.test(String(n || ''))) return [fx, why]; return null; };
+const beatQuestFxSpecies = (sp) => BEAT_QUEST_FX_SPECIES[sp] || BEAT_QUEST_FX_SPECIES_NONE;
+// 名前のわざ(自身のわざ・武器の流れのわざ)の3つ。[効果, 決め方, 理由]。同じ名前はどの子でも1つ目・2つ目が同じ・3つ目は子の個性
+const beatQuestFxOfNamed = (sp, name, habit) => {
+  const k = BEAT_QUEST_TECH_KINDS[name], kind = k ? k[0] : 'atk', out = [];
+  const fb = BEAT_QUEST_FX_FALLBACK[kind === 'atk' || kind === 'debuff' ? 'atk' : 'sup'];
+  const has = (f) => out.some((x) => x[0] === f);
+  const push = (fx, how, why) => { if (!has(fx)) { out.push([fx, how, why]); return; } out.push([fb.find((x) => !has(x)), `${how}が重なり→次`, '']); };
+  const nr = beatQuestFxNameRule(name);
+  const hn = `型「${BEAT_QUEST_HABIT_NAME[habit] || '—'}」`;
+  const second = kind !== 'atk' ? [BEAT_QUEST_FX_BY_KIND[kind], `種類「${BEAT_QUEST_FX_SORT_NAME[kind]}」`, k[1]] : [BEAT_QUEST_FX_BY_HABIT[habit] || 'defDown', hn, ''];
+  if (nr) { push(nr[0], '名前', nr[1]); push(second[0], second[1], second[2]); } else {
+    push(second[0], second[1], second[2]);
+    push(kind !== 'atk' && BEAT_QUEST_FX_BY_HABIT[habit] ? BEAT_QUEST_FX_BY_HABIT[habit] : fb[0], kind !== 'atk' ? hn : '型の次', '');
+  }
+  const S = beatQuestFxSpecies(sp);
+  if (!has(S[0])) out.push([S[0], '個性', S[1]]); else push(S[2], '個性', S[3]);
+  return out;
+};
+// 役目のわざ(形のわざ・添えのわざ・新しく作ったわざ)の3つ。sort … 'sup'(支える)か 'atk'
+const beatQuestFxOfRole = (sp, first, habit, sort) => {
+  const out = [first], fb = BEAT_QUEST_FX_FALLBACK[sort === 'atk' ? 'atk' : 'sup'];
+  const add = (f) => { out.push(out.includes(f) ? fb.find((x) => !out.includes(x)) : f); };
+  add(sort === 'sup' ? BEAT_QUEST_FX_FALLBACK.sup.find((x) => !out.includes(x)) : BEAT_QUEST_FX_BY_HABIT[habit] || 'defDown');
+  const S = beatQuestFxSpecies(sp); add(out.includes(S[0]) ? S[2] : S[0]);
+  return out;
+};
+// わざ1つの効果の id の並び(3つ・付く数で切るのは beatQuestTechEffects)。sp … そのわざを使う子(武器のわざは武器の血統)
+const beatQuestTechFxIds = (t, sp = null) => {
+  if (!t || typeof t.name !== 'string') return [];
+  const s = (t && t.sp) || sp;
+  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === t.name) : null;
+  if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
+  // 役目で引くのは武器の形のわざ・添えのわざ(枠 f・x)だけ(技表のわざの role は light など別の意味)
+  if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
+  return beatQuestFxOfNamed(s, t.name, t.habit).map((x) => x[0]);
+};
+// 効果の数字(熟練0〜5 の間をまっすぐ × レア度の倍率・小数1桁)
+const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
+  const F = BEAT_QUEST_TECH_FX[id]; if (!F) return 0;
+  const m = Math.max(0, Math.min(5, Number(mastery) || 0));
+  return Math.round((F.v[0] + ((F.v[1] - F.v[0]) * m) / 5) * (Number(mul) || 1) * 10) / 10;
+};
+// わざ1つに付く効果。自身のわざは1つ(熟練0・×1)・武器のわざはレア度の数(t.rarity)。mastery … 熟練 0〜5(武器のわざだけ効く)
+//   返す形: [{ id, name, s, side, turns, u, text, w, v(今の数字), mastery }]
+const beatQuestTechEffects = (t, opt = {}) => {
+  if (!t) return [];
+  const weapon = t.from === 'weapon';
+  const R = weapon ? BEAT_QUEST_FX_RARITY[t.rarity] || BEAT_QUEST_FX_RARITY.N : BEAT_QUEST_FX_SELF;
+  const m = weapon ? Math.max(0, Math.min(5, Math.floor(Number(opt && opt.mastery != null ? opt.mastery : t.fxMastery)) || 0)) : 0;
+  return beatQuestTechFxIds(t, opt && opt.sp).slice(0, R.n).filter((id) => BEAT_QUEST_TECH_FX[id]).map((id) => {
+    const F = BEAT_QUEST_TECH_FX[id];
+    return { id, name: F.name, s: F.s, side: F.side, turns: F.turns, u: F.u, text: F.text, w: F.w, v: beatQuestFxValue(id, m, R.mul), mastery: m, mul: R.mul };
+  });
+};
+
 // ── 決まった乱数(同じ種からはいつも同じ並び) ──
 const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -50904,7 +51029,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
     //   (上げた所でいきなり強くならない。ピクシーの固有の流れは段2からランク5になるが、威力は段2の物)
     const dan = beatQuestWeaponRankOf(w.sp, flow, s), dan0 = beatQuestWeaponDanOf(flow, s);
     return { id, name: (flow === 'n' ? names.n : names.u)[s - 1], kind: flow === 'n' ? 'pow' : 'wise', dist: [1], power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
-      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0], rank: dan, habit: flow === 'n' ? f.f.habit : 'crit', dan, stars: beatQuestWeaponStarsOf(dan), slot, stage: s, from: 'weapon' };
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0], rank: dan, habit: flow === 'n' ? f.f.habit : 'crit', dan, stars: beatQuestWeaponStarsOf(dan), slot, stage: s, from: 'weapon', sp: w.sp, rarity: w.rarity };
   }
   // 形の技・添えの技: 段は形の通常の流れの段の譜面。威力は熟練の段ごとに +5%
   // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS・社長 12/14)がある子は、形のわざがそのわざになる(役目は種類から)
@@ -50913,7 +51038,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
   return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
-    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon' };
+    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity };
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
