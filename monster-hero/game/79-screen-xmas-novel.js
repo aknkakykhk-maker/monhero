@@ -1226,7 +1226,16 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
-const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
+const XMAS_NOVEL_SMALL_ART_IOS = (() => {
+  try {
+    if (typeof navigator === 'undefined') return false;
+    const ua = String(navigator.userAgent || '');
+    return /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1;
+  } catch (e) {
+    return false;
+  }
+})();
+const xmasNovelLiteSrc = src => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX || XMAS_NOVEL_SMALL_ART_IOS) && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
