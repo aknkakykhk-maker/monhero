@@ -500,7 +500,7 @@ const beatQuestNormalizeParty = raw => {
   const techs = {};
   if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
     if (!beatQuestKeyOk(k)) continue;
-    const list = Array.isArray(x) ? [...new Set(x.filter(y => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    const list = Array.isArray(x) ? [...new Set(x.filter(y => typeof y === 'string' && y.length > 0 && (y.length <= 24 || typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
   return {

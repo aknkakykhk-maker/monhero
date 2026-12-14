@@ -317,11 +317,56 @@ const beatQuestSubFx = (subs) => {
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
 };
-// 専用武器の状態 { weapons, wield, wsub }(段2後半の画面で見せる・読むだけ・BEAT_QUEST_STORE が読む)。隊員の鍵から種族を引けない子は種族を確かめない
-const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party) => {
+// 専用武器の状態 { weapons, wield, wsub, wkeep, wok }(BEAT_QUEST_STORE が読む・段3から書く)。隊員の鍵から種族を引けない子は種族を確かめない
+//   wkeep … 保存にあるが今は読めない武器(先の版で増えた種族など)。書くときは後ろへそのまま戻す(消さない)
+//   wok … 3つのキーがどれも「無い」か「物の形」で読めたか。false のときは書かない(読めない時に既定値で上書きしない・ミハリ 12/14)
+const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party, readOk = true) => {
   const weapons = beatQuestNormalizeWeapons(wRaw);
   const members = party && Array.isArray(party.members) ? party.members : [];
   const spOf = (k) => { const m = members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
   const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
-  return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf) };
+  const got = new Set(weapons.items.map((w) => w.uid));
+  const wkeep = wRaw && Array.isArray(wRaw.items) ? wRaw.items.filter((x) => x && typeof x === 'object' && !(typeof x.uid === 'string' && got.has(x.uid))).slice(0, BEAT_QUEST_WEAPON_BAG_MAX) : [];
+  const shape = (v) => v === null || v === undefined || (typeof v === 'object' && !Array.isArray(v));
+  const wok = readOk === true && shape(wRaw) && shape(wieldRaw) && shape(subRaw) && !(wRaw && wRaw.items !== undefined && !Array.isArray(wRaw.items));
+  return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf), wkeep, wok };
+};
+// 保存に書く武器の形(読めなかった物を後ろへ戻す)
+const beatQuestWeaponsForSave = (weapons, wkeep) => ({ ...weapons, items: [...((weapons && weapons.items) || []), ...(Array.isArray(wkeep) ? wkeep : [])] });
+// 持たせる(メイン)。uid が null なら外す。同じ1本をほかの子のメイン・サブから外す
+const beatQuestWieldApply = (wield, sub, key, uid) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => k !== key && u !== uid));
+  if (uid) nw[key] = uid;
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) { const l = (list || []).filter((x) => x && x.u !== uid); if (l.length) ns[k] = l; }
+  return { wield: nw, sub: ns };
+};
+// サブの i 本目を替える(uid が null なら外す)。s … 'n' | 'u'(①か②)。ほかの子のメイン・サブからは外す
+const beatQuestSubApply = (wield, sub, key, i, uid, s) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => !(uid && u === uid && k !== key)));
+  if (uid && nw[key] === uid) return null; // メインと同じ1本はサブにしない
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) { const l = (list || []).filter((x) => x && !(uid && x.u === uid && !(k === key))); if (l.length) ns[k] = l; }
+  const mine = [...(ns[key] || [])];
+  const idx = Math.max(0, Math.min(BEAT_QUEST_SUB.max - 1, Math.floor(Number(i)) || 0));
+  const flow = BEAT_QUEST_SUB.slots.includes(s) ? s : 'n';
+  const j = uid ? mine.findIndex((x) => x.u === uid) : -1;
+  if (j >= 0) mine[j] = { u: uid, s: flow }; // もう持っている1本は、その場所のまま(①②の切り替え)
+  else if (uid) { if (idx < mine.length) mine[idx] = { u: uid, s: flow }; else mine.push({ u: uid, s: flow }); } else mine.splice(idx, 1);
+  if (mine.length) ns[key] = mine.slice(0, BEAT_QUEST_SUB.max); else delete ns[key];
+  return { wield: nw, sub: ns };
+};
+// 戦いの記録(新しく足された分)から熟練を足す。返すのは新しい武器の持ち物と、段が上がった技 [{ uid, slot, from, to }]
+//   記録の id が wq:<uid>:<枠> の味方の手だけ。成績は rate(%)・フルコンボは full
+const beatQuestWeaponsAddFromLog = (weapons, logs) => {
+  let items = (weapons && weapons.items) || []; const ups = [];
+  for (const x of Array.isArray(logs) ? logs : []) {
+    if (!x || x.k !== 'ally' || typeof x.id !== 'string') continue;
+    const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id); if (!mm) continue;
+    const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true); if (!gain) continue;
+    const i = items.findIndex((w) => w.uid === mm[1]); if (i < 0) continue;
+    const r = beatQuestWeaponAddMastery(items[i], mm[2], gain);
+    if (r.weapon !== items[i]) { items = items.map((w, j) => (j === i ? r.weapon : w)); if (r.up) ups.push({ uid: mm[1], ...r.up }); }
+  }
+  return { weapons: items === ((weapons && weapons.items) || []) ? weapons : { ...weapons, items }, ups };
 };
