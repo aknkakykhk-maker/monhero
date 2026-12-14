@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 94ff5be9cf0485eb
+// source-sha256: 286085b665b32b27
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78047,6 +78047,117 @@ const beatQuestTechCost = t => {
   return t && t.habit === 'eco' ? Math.round(g / 2) : g;
 };
 const beatQuestTechStars = t => t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+const BEAT_QUEST_TECH_KINDS = Object.freeze({
+  桜吹雪: ['debuff', '花びらで目をくらませる'],
+  枝垂れ桜: ['heal', '桜の下でひと休み'],
+  火の粉吹雪: ['debuff', '火の粉で目をくらませる'],
+  合掌: ['guard', '手を合わせて身を固める'],
+  おなら: ['debuff', 'においで敵がひるむ'],
+  大放屁: ['debuff', 'もっと強いにおいで弱らせる'],
+  フラフラダンス: ['debuff', '踊って敵をふらつかせる'],
+  ヒールレイド: ['heal', '名前のとおり癒しの光'],
+  なげキッス: ['debuff', 'キスで敵の気をそらす'],
+  ディープキッス: ['debuff', '深いキスで敵を骨抜きに'],
+  ハミング: ['guts', '鼻歌で気持ちを上げる'],
+  ヒールソング: ['heal', '癒しの歌'],
+  アンコールキッス: ['buff', 'アンコールで味方をもう一度盛り上げる'],
+  エクリプスキッス: ['debuff', '闇のキスで弱らせる'],
+  デュアルキッス: ['debuff', '2つのキスで敵を惑わせる'],
+  セイクリッドレイ: ['heal', '聖なる光で癒す'],
+  ダイスキライライ: ['debuff', '好き嫌いで敵を混乱させる'],
+  ツバはき: ['debuff', 'ツバで動きをにぶらせる'],
+  なめる: ['debuff', 'なめて敵をひるませる'],
+  テレポート: ['guard', '消えて攻撃をかわす'],
+  歌う: ['debuff', '歌で眠らせる'],
+  超歌う: ['debuff', 'もっと強い歌で眠らせる'],
+  冷気弾: ['debuff', '冷気で動きを止める'],
+  ライジングブースト: ['buff', '力を高める'],
+  サケビ声: ['debuff', '叫び声でひるませる'],
+  超おんぱ: ['debuff', '音波で弱らせる'],
+  ファームアルファ: ['guard', '固い形に変わる'],
+  フォームガンマ: ['guard', '固い形に変わる'],
+  花粉: ['debuff', '花粉でくしゃみ'],
+  キンプン: ['debuff', '金粉で目をくらませる'],
+  雑草魂: ['guts', '踏まれても立ち上がる気合い'],
+  クリスマスツリー: ['buff', '飾りの光で味方を励ます'],
+  ミラージュシフト: ['guard', '分身でかわす'],
+  終わりなき祈りよ響け: ['heal', '祈りで癒す'],
+  白き誓い切なる願い: ['buff', '誓いで味方を強くする'],
+  神光よ汚れを祓え: ['heal', '汚れを祓って癒す'],
+  祈れ輪廻の環よ: ['heal', '祈りで癒す'],
+  聖夜の鐘を鳴響け: ['buff', '鐘で味方を奮い立たせる'],
+  今こそ真なる目醒め: ['buff', '目醒めて力を引き出す'],
+  聖光よ奇跡を灯せ: ['heal', '奇跡の光で癒す'],
+  天の慈悲を示されよ: ['heal', '慈悲で癒す'],
+  我が瞳の真理を見よ: ['debuff', '瞳で敵を見すくめる'],
+  ブラッドミスト: ['debuff', '霧で弱らせる'],
+  ジングルベル: ['buff', '鈴の音で味方を励ます'],
+  プレゼントキッス: ['heal', '贈り物のキスで癒す'],
+  アクアキッス: ['heal', '水のキスで癒す'],
+  アクアドーム: ['guard', '水の壁で守る'],
+  メリークリスマス: ['buff', 'お祝いで味方を盛り上げる'],
+  グリーンライト: ['heal', '緑の光で癒す'],
+  ぴろぴろ舌: ['debuff', '舌でからかってひるませる'],
+  コスモフルーツ: ['heal', '果物で元気を取り戻す'],
+  オーロラハック: ['debuff', 'オーロラで敵を惑わせる'],
+  ライスシャワー: ['buff', 'お祝いで味方を盛り上げる'],
+  メニーウィング: ['buff', '羽で味方を軽くする'],
+  メロディタクトライト: ['buff', 'タクトの光で味方をそろえる'],
+  ドリームパワー: ['buff', '夢の力で強くする'],
+  メロメロハート: ['debuff', 'ハートで敵を骨抜きに'],
+  ピアノワルツ: ['heal', 'やさしいワルツで癒す'],
+  メロディタクト: ['buff', '指揮で味方をそろえる'],
+  スウィートパレード: ['buff', 'パレードで盛り上げる'],
+  キャンディレイン: ['heal', 'あめの雨で元気に'],
+  ダークパワー: ['buff', '闇の力で強くする'],
+  夢くいウィング: ['debuff', '夢を食べて弱らせる'],
+  ノクターン: ['debuff', '夜の曲で眠らせる'],
+  ムーンライトヴェール: ['guard', '月の光の幕で守る'],
+  ルミナスオーロラ: ['heal', '光のオーロラで癒す'],
+  ララバイノクターン: ['debuff', '子守歌で眠らせる'],
+  スウィートドリーム: ['heal', '甘い夢で癒す'],
+  ドリーミィパレード: ['buff', 'パレードで盛り上げる'],
+  ゆうわく: ['debuff', '誘惑で敵の気をそらす'],
+  なめろう: ['guts', '好物を食べて元気'],
+  陽炎: ['guard', 'かげろうで身を隠す'],
+  求愛: ['debuff', '求愛で敵の気をそらす'],
+  織姫のくちづけ: ['heal', 'くちづけで癒す'],
+  びっくり: ['debuff', '驚かせてひるませる'],
+  グランドイリュージョン: ['debuff', '大きな幻で惑わせる'],
+  すてきステッキ: ['buff', '魔法のステッキで味方を強くする'],
+  スリーセブン: ['guts', '大当たりで元気'],
+  Woフォーチュン: ['heal', '幸運で癒す']
+});
+const BEAT_QUEST_NEW_TECHS = Object.freeze({
+  Eiki: [['花鎮めの舞', 'buff', '桜の舞で味方の力をそろえる']],
+  KenshiMocchi: [['もち心の構え', 'guard', '剣を立てて身を固める']],
+  Golem: [['苔むす休息', 'heal', '岩に苔が生えるほどじっと休んで体力を戻す']],
+  Zan: [['影走りの息継ぎ', 'guts', '影に隠れて息を整える']],
+  Mocchi: [['もちもち応援', 'buff', 'もちもちの声で味方を励ます']],
+  Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']]
+});
+const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({
+  heal: 'heal',
+  guts: 'guts',
+  cheer: 'buff',
+  guard: 'guard',
+  drain: 'debuff',
+  stall: 'debuff'
+});
+const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({
+  heal: 'heal',
+  guts: 'guts',
+  buff: 'cheer',
+  guard: 'guard',
+  debuff: 'drain'
+});
+const beatQuestTechSort = t => {
+  if (!t) return 'atk';
+  if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
+  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  return k && k[0] || 'atk';
+};
+const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
 const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
   crit: '会心',
@@ -78215,15 +78326,10 @@ const BEAT_QUEST_KIND_CELLS = Object.freeze({
     alt8: 1
   })
 });
-const BEAT_QUEST_KIND_OF_ROLE = Object.freeze({
-  heal: 'heal',
-  cheer: 'buff',
-  drain: 'debuff',
-  stall: 'debuff',
-  guard: 'guard',
-  guts: 'guts'
-});
-const beatQuestChartKindOf = tech => tech && BEAT_QUEST_KIND_OF_ROLE[tech.role] || '';
+const beatQuestChartKindOf = tech => {
+  const k = tech ? beatQuestTechSort(tech) : 'atk';
+  return k === 'atk' ? '' : k;
+};
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
@@ -78753,10 +78859,22 @@ const BEAT_QUEST_TECH_CURVE = Object.freeze({
     k: 1.2
   }),
   3: Object.freeze({
+    b: 0.12,
+    lo: 0.42,
+    hi: 0.955,
+    k: 1.5
+  }),
+  4: Object.freeze({
     b: 0.05,
     lo: 0.50,
     hi: 0.97,
     k: 1.8
+  }),
+  5: Object.freeze({
+    b: 0.03,
+    lo: 0.55,
+    hi: 0.98,
+    k: 2.1
   })
 });
 const BEAT_QUEST_GUARD_CURVE = Object.freeze({
@@ -78771,9 +78889,19 @@ const BEAT_QUEST_GUARD_CURVE = Object.freeze({
     k: 1.0
   }),
   3: Object.freeze({
+    lo: 0.185,
+    hi: 0.98,
+    k: 1.12
+  }),
+  4: Object.freeze({
     lo: 0.20,
     hi: 1.00,
     k: 1.24
+  }),
+  5: Object.freeze({
+    lo: 0.22,
+    hi: 1.00,
+    k: 1.35
   })
 });
 const beatQuestCurveEff = (rate, c) => {
@@ -78781,7 +78909,7 @@ const beatQuestCurveEff = (rate, c) => {
   const x = Math.max(0, Math.min(1, (r - c.lo) / (c.hi - c.lo)));
   return Math.round(Math.pow(x, c.k) * 1000) / 1000;
 };
-const beatQuestStarsOf = t => t ? beatQuestTechStars(t) : 1;
+const beatQuestStarsOf = t => t ? beatQuestTechRank(t) : 1;
 const beatQuestTechMul = (rate, stars) => {
   const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1];
   return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c);
@@ -79238,13 +79366,12 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   cheer: 0.3,
   guard: 1
 });
-const BEAT_QUEST_SUPPORT_ROLE = Object.freeze({
+const beatQuestSupportOf = t => t && {
   heal: 'heal',
   guts: 'guts',
-  cheer: 'cheer',
+  buff: 'cheer',
   guard: 'guard'
-});
-const beatQuestSupportOf = t => t && BEAT_QUEST_SUPPORT_ROLE[t.role] || '';
+}[beatQuestTechSort(t)] || '';
 const BEAT_QUEST_IDLE = Object.freeze({
   hp: 0.1,
   guts: 0.1
@@ -79377,7 +79504,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
-      const drain = !!(t && t.habit === 'drain' && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1);
+      const drain = !!(t && (t.habit === 'drain' || beatQuestTechSort(t) === 'debuff') && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1);
       if (drain) st.foe.drained = true;
       st.log.push({
         k: 'ally',
@@ -80562,6 +80689,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+@media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
 .mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
@@ -82404,7 +82532,7 @@ const BeatQuestGearCard = ({
 };
 const beatQuestWeaponDropTech = (w, slot) => {
   const t = beatQuestWeaponTechOf(w, slot);
-  return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ${'★'.repeat(t.stars)}` : '—';
+  return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—';
 };
 const BeatQuestWeaponDropCard = ({
   id,
@@ -82441,14 +82569,6 @@ const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
-const BEAT_QUEST_ACT_TONE = Object.freeze({
-  heal: 'heal',
-  cheer: 'buff',
-  guts: 'buff',
-  guard: 'buff',
-  drain: 'debuff',
-  stall: 'debuff'
-});
 const beatQuestSupportLogText = l => l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`;
 const beatQuestPreLogText = log => {
   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
@@ -82462,7 +82582,15 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({
   cheer: '全員の次の攻撃 最大+30%',
   guard: '次に受ける攻撃の防御 最大×2'
 });
-const beatQuestActTone = t => t && (BEAT_QUEST_ACT_TONE[t.role] || (t.habit === 'drain' ? 'debuff' : '')) || 'atk';
+const BEAT_QUEST_ACT_TONE = Object.freeze({
+  atk: 'atk',
+  heal: 'heal',
+  buff: 'buff',
+  guts: 'buff',
+  guard: 'buff',
+  debuff: 'debuff'
+});
+const beatQuestActTone = t => BEAT_QUEST_ACT_TONE[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
 const BQB_INK = {
   stroke: '#1b0f05',
   strokeWidth: 1.6,
@@ -82722,7 +82850,7 @@ const beatQuestHabitText = habit => ({
   eco: '使うガッツが半分'
 })[habit] || '';
 const beatQuestGutsText = () => `使うと減り、ターンごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
-const BEAT_QUEST_STARS_TEXT = Object.freeze(['', '技の譜面がやさしめ', '技の譜面がふつう', '技の譜面が1番難しい']);
+const BEAT_QUEST_RANK_TEXT = Object.freeze(['', 'うまく叩けなくても強い', 'うまく叩けなくても強め', '成績で強さが変わる', 'うまく叩くほど強い', 'うまく叩かないと弱い']);
 const BeatQuestTechInfo = ({
   t,
   lv,
@@ -82731,18 +82859,19 @@ const BeatQuestTechInfo = ({
   onToggle
 }) => {
   const sel = on.includes(t.id),
-    stars = beatQuestTechStars(t);
+    stars = beatQuestTechStars(t),
+    rank = beatQuestTechRank(t);
   const label = sel ? on.length > 1 ? '外す' : '最後の1つ' : full ? '外してから付ける' : '付ける';
   return React.createElement("div", {
     "data-beat-quest-tech-info": true,
     className: "info"
   }, React.createElement("p", {
     className: "nm"
-  }, React.createElement("b", null, t.name), React.createElement("i", null, '★'.repeat(stars))), React.createElement("dl", null, React.createElement("dt", null, "威力"), React.createElement("dd", null, React.createElement("b", {
+  }, React.createElement("b", null, t.name), React.createElement("i", null, "ランク", rank)), React.createElement("dl", null, React.createElement("dt", null, "威力"), React.createElement("dd", null, React.createElement("b", {
     className: "num"
   }, t.power)), React.createElement("dt", null, "型"), React.createElement("dd", null, React.createElement("b", null, BEAT_QUEST_HABIT_NAME[t.habit] || '—'), beatQuestHabitText(t.habit)), React.createElement("dt", null, "ガッツ"), React.createElement("dd", null, React.createElement("b", {
     className: "num"
-  }, beatQuestTechCost(t)), beatQuestGutsText()), React.createElement("dt", null, '★'.repeat(stars)), React.createElement("dd", null, BEAT_QUEST_STARS_TEXT[stars] || '')), React.createElement(PlateButton, {
+  }, beatQuestTechCost(t)), beatQuestGutsText()), React.createElement("dt", null, "ランク", rank), React.createElement("dd", null, BEAT_QUEST_RANK_TEXT[rank] || '')), React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-tech-toggle": true,
     disabled: sel && on.length <= 1 || !sel && full,
@@ -82809,7 +82938,9 @@ const BeatQuestTechSheet = ({
       className: `mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`,
       "aria-pressed": sel,
       onClick: () => setFocusId(t.id)
-    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, '★'.repeat(beatQuestTechStars(t))), React.createElement(React.Fragment, null, "威力 ", t.power, "・", BEAT_QUEST_HABIT_NAME[t.habit] || '')));
+    }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
+      className: "hb"
+    }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''))));
   }))));
 };
 const BeatQuestBattle = ({
@@ -83002,7 +83133,7 @@ const BeatQuestBattle = ({
     "aria-pressed": pick === k,
     disabled: !canUse(mem, t),
     onClick: () => setPick(k)
-  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", null, "威力 ", t.power, React.createElement("span", {
+  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, `ランク${beatQuestTechRank(t)}`)), React.createElement("small", null, "威力 ", t.power, React.createElement("span", {
     className: "hb"
   }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''), "・", React.createElement("em", null, "ガッツ ", beatQuestTechCost(t)), React.createElement("span", {
     className: "fl"
@@ -83057,7 +83188,7 @@ const BeatQuestBattle = ({
     className: "bqv-tech",
     "aria-pressed": gPick === `${i}:${t.id}`,
     onClick: () => setGPick(`${i}:${t.id}`)
-  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, '★'.repeat(beatQuestTechStars(t)))), React.createElement("small", null, nameOf(b.members[i]), "・", React.createElement("em", null, "ガッツ ", beatQuestTechCost(t))), React.createElement("small", {
+  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, `ランク${beatQuestTechRank(t)}`)), React.createElement("small", null, nameOf(b.members[i]), "・", React.createElement("em", null, "ガッツ ", beatQuestTechCost(t))), React.createElement("small", {
     className: "ds"
   }, BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''))), React.createElement("button", {
     type: "button",
@@ -86858,6 +86989,43 @@ const beatQuestWeaponPick = (w0, slot, stage) => {
 };
 const BEAT_QUEST_WEAPON_TECH_RE = /^wq:([\w-]{1,40}):(n|u|f|x|L)$/;
 const beatQuestWeaponTechId = (uid, slot) => `wq:${uid}:${slot}`;
+const BEAT_QUEST_WEAPON_NAME_PRE = Object.freeze(['超炎', '超蒼炎', '超', '大', 'メガ', 'ギガ', 'テラ', 'コズミック', 'コズミッグ', 'ビッグ', 'ダブル', 'トリプル', 'ドリル']);
+const beatQuestWeaponStem = n => {
+  for (const p of BEAT_QUEST_WEAPON_NAME_PRE) if (n.startsWith(p) && n.length > p.length + 1) return n.slice(p.length);
+  return n;
+};
+const BEAT_QUEST_WEAPON_RANKS = {};
+const beatQuestWeaponRankOf = (sp, flow, stage) => {
+  const s = beatQuestWeaponClampStage(stage);
+  const names = beatQuestWeaponNamesOf(sp);
+  if (!names) return beatQuestWeaponDanOf(flow, s);
+  if (!BEAT_QUEST_WEAPON_RANKS[sp]) {
+    const rows = [...names.n.slice(0, 9).map((n, i) => ['n', i + 1, n]), ...names.u.slice(0, 9).map((n, i) => ['u', i + 1, n])];
+    const rk = rows.map(([f2, s2]) => beatQuestWeaponDanOf(f2, s2)),
+      fam = {};
+    rows.forEach(([,, n], i) => {
+      const k = beatQuestWeaponStem(n);
+      (fam[k] = fam[k] || []).push(i);
+    });
+    for (let loop = 0, moved = true; moved && loop < 20; loop++) {
+      moved = false;
+      for (const list of Object.values(fam)) for (let j = 1; j < list.length; j++) {
+        const a = list[j - 1],
+          b = list[j];
+        if (rk[b] <= rk[a] && rk[a] < 5) {
+          rk[b] = rk[a] + 1;
+          moved = true;
+        }
+      }
+      for (const o of [0, 9]) for (let i = o + 1; i < o + 9; i++) if (rk[i] < rk[i - 1]) {
+        rk[i] = rk[i - 1];
+        moved = true;
+      }
+    }
+    BEAT_QUEST_WEAPON_RANKS[sp] = rk;
+  }
+  return BEAT_QUEST_WEAPON_RANKS[sp][(flow === 'n' ? 0 : 9) + s - 1];
+};
 const beatQuestWeaponTechOf = (w, slot) => {
   if (!w || !Array.isArray(w.techs)) return null;
   const t = w.techs.find(x => x.slot === slot);
@@ -86869,14 +87037,15 @@ const beatQuestWeaponTechOf = (w, slot) => {
   if (slot === 'n' || slot === 'u' || slot === 'L') {
     const flow = slot === 'n' ? 'n' : 'u';
     const s = beatQuestWeaponClampStage(Number.isFinite(t.pick) ? t.pick : t.stage);
-    const dan = beatQuestWeaponDanOf(flow, s);
+    const dan = beatQuestWeaponRankOf(w.sp, flow, s),
+      dan0 = beatQuestWeaponDanOf(flow, s);
     return {
       id,
       name: (flow === 'n' ? names.n : names.u)[s - 1],
       kind: flow === 'n' ? 'pow' : 'wise',
       dist: [1],
       power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
-      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0],
       rank: dan,
       habit: flow === 'n' ? f.f.habit : 'crit',
       dan,
@@ -86886,7 +87055,12 @@ const beatQuestWeaponTechOf = (w, slot) => {
       from: 'weapon'
     };
   }
-  const base = slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
+  const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
+  const base = nt ? {
+    name: nt[0],
+    habit: f.f.habit,
+    role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role
+  } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
   if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
