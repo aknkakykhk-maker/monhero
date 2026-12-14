@@ -210,6 +210,55 @@ const beatGearPassiveOf = it => {
     text: `${b.gain}${b.cost ? `・${b.cost}` : ''}`
   };
 };
+const beatGearQuestLoadoutOf = c => {
+  const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map(it => [it.uid, it]));
+  const out = {};
+  for (const [k, v] of Object.entries(c && c.loadout && c.loadout.quest || {})) {
+    const slots = Object.fromEntries(Object.entries(v || {}).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest'));
+    if (Object.keys(slots).length) out[k] = slots;
+  }
+  return out;
+};
+const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
+  const lo = {};
+  for (const [k, v] of Object.entries(beatGearQuestLoadoutOf(c))) {
+    const slots = Object.fromEntries(Object.entries(v).filter(([s, u]) => !(uid && u === uid) && !(k === memberKey && s === slot)));
+    if (Object.keys(slots).length) lo[k] = slots;
+  }
+  if (uid) lo[memberKey] = {
+    ...(lo[memberKey] || {}),
+    [slot]: uid
+  };
+  return lo;
+};
+const beatGearQuestAuto5 = (c, memberKey) => {
+  const lo = beatGearQuestLoadoutOf(c);
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
+  const byUid = new Map(items.map(it => [it.uid, it]));
+  const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
+  const score = it => typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
+  const mine = {
+    ...(lo[memberKey] || {})
+  };
+  for (const s of BEAT_GEAR_SLOT_IDS) {
+    const cur = byUid.get(mine[s]);
+    let best = cur || null,
+      bs = cur ? score(cur) : -1;
+    for (const it of items) {
+      if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue;
+      const sc = score(it);
+      if (sc > bs) {
+        best = it;
+        bs = sc;
+      }
+    }
+    if (best) mine[s] = best.uid;
+  }
+  return {
+    ...lo,
+    [memberKey]: mine
+  };
+};
 const beatGearPlayFx = it => {
   const b = beatGearBaseOf(it);
   if (!b) return {};
@@ -1381,6 +1430,20 @@ const beatQuestSubFx = subs => {
   for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
+};
+const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party) => {
+  const weapons = beatQuestNormalizeWeapons(wRaw);
+  const members = party && Array.isArray(party.members) ? party.members : [];
+  const spOf = k => {
+    const m = members.find(x => beatQuestMemberKey(x) === k);
+    return m ? m.sp : null;
+  };
+  const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
+  return {
+    weapons,
+    wield,
+    wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf)
+  };
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
