@@ -14,14 +14,21 @@ const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
 vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
+  + '\n;globalThis.__q = { beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
 const Q = ctx.__q;
 const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
 const party = (lv) => ({ members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp, exp: expFor(lv) })), bank: {} });
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-// 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ式)
-const storyBoss = (no) => { const k = 0.45 + 0.055 * (no - 1); return { kind: 'boss', id: `bq_story_${no}`, sp: 'Ham', name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf('Ham'), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: Q.beatQuestSpeedOf('Ham', no) }; };
+// 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ作り)。行の種族・hp・atk は本体の BEAT_QUEST_STORY_FOES から読む(写さない)
+const STORY_FOES = (() => {
+  const src = rd('monster-hero/src/parts/80-screen-rhythm-quest.jsx'); const out = {};
+  const body = src.slice(src.indexOf('const BEAT_QUEST_STORY_FOES'), src.indexOf('});', src.indexOf('const BEAT_QUEST_STORY_FOES')));
+  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null };
+  return out;
+})();
+const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) }; };
 const IDLE = process.argv.includes('--idle');
+let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)
 const runOnce = (boss, lv, mean, tier, seed) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
   let st = Q.beatQuestRunStart({ party: p, boss, tier, seed });
@@ -34,7 +41,7 @@ const runOnce = (boss, lv, mean, tier, seed) => {
     if (now.who === 'ally') {
       const m = st.members[now.i];
       const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
-      st = Q.beatQuestTurnApply(st, { rate, crit: false }, ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
+      st = Q.beatQuestTurnApply(st, { rate, crit: false }, SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
     } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
     else st = Q.beatQuestTurnApply(st, rate, null);
   }
@@ -49,6 +56,22 @@ const BEFORE = {
   '第5話の山場(HARD・Lv5)': [[10.3, 12.9, 26.6], 94],
   '第10話の山場(HARD・Lv10)': [[11.6, 15.2, 29.8], 83],
 };
+// --story … 第1章の話ごとの山場の手ごたえ(体験版 GAPS #4・窓口の判断 12/15)。遠征(手下 → 2戦目 → 山場)を各60回・HARD。
+//   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を Lv4・成績60% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
+if (process.argv.includes('--story')) {
+  const wr = (no, lv, mean, smart) => { SMART = smart; let w = 0; for (let i = 0; i < 60; i++) if (runOnce(storyBoss(no), lv, mean, 2, no * 1000 + i + lv * 7).win) w++; return Math.round((w / 60) * 100); };
+  console.log('| 話 | 推奨Lv・50% | 推奨Lv・60% | 推奨Lv・80% | 推奨Lv−3・60% | Lv4・60% | 推奨Lv・50%(強いわざ) |');
+  console.log('| --- | --- | --- | --- | --- | --- | --- |');
+  let bad = 0;
+  for (let no = 1; no <= 10; no++) {
+    const low = Math.max(1, no - 3), r = [wr(no, no, 0.5, true), wr(no, no, 0.6, true), wr(no, no, 0.8, true), wr(no, low, 0.6, true), wr(no, 4, 0.6, true), wr(no, no, 0.5, false)];
+    console.log(`| 第${no}話 | ${r[0]}% | ${r[1]}% | ${r[2]}% | ${r[3]}%(Lv${low}) | ${r[4]}% | ${r[5]}% |`);
+    if (no === 10 && (r[0] < 45 || r[0] > 60 || r[4] > 10)) bad++;
+    if (no >= 3 && r[1] < 85) bad++;
+  }
+  console.log(bad ? `NG ${bad}件(目安から外れた)` : 'OK 目安の幅');
+  process.exit(bad ? 1 : 0);
+}
 const CHECK = process.argv.includes('--check');
 let ng = 0;
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);

@@ -432,17 +432,20 @@ const beatQuestStoryNormalize = (raw) => {
   return { v: 1, started: nums(o.started), cleared: nums(o.cleared) };
 };
 // 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
+//   第1章の第3話〜第10話は hp・atk を行に持つ(体験版 GAPS #4・窓口の判断 12/15): 推奨Lv・成績50% で勝つ割合が約半分・成績60% でほぼ勝てる体力にし、
+//   攻撃は式の約1.38倍(推奨Lvより大きく低い Lv では倒れる)。山場は4ラウンドの勝負なので、体力は推奨Lvで4ラウンドに与えるダメージから話ごとに決めた
+//   (種族の丈夫さで与えるダメージが大きく違うため、1本の式にしない)。第1話・第2話は遊び方を教える話なので式のまま。数え方 tools/mode/beat-quest-run-length.js --story
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
   2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下' }),
-  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー' }),
-  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー' }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう' }),
-  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神' }),
-  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長' }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢' }),
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム' }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1330, atk: 0.77 }),
+  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 1950, atk: 0.85 }),
+  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 1970, atk: 0.92 }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 1430, atk: 1.0 }),
+  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1410, atk: 1.07 }),
+  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1640, atk: 1.15 }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 1290, atk: 1.22 }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 1080, atk: 1.3 }),
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
   12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),
@@ -482,6 +485,8 @@ const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); retur
 const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
+  // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) };
   return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
