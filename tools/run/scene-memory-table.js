@@ -7,9 +7,9 @@
 //        [--quest-secs 240] [--json <出力>]
 //   node tools/run/scene-memory-table.js --md <出力.md> <測りの.json> [<測りの.json> …]   … 測った JSON から表を書き出す(人は書かない)
 //
-// 物差しは docs/progress/crash-routes-2026-12-13/quest/quest-route-measure.js の sample と同じ(道具は書き換えず、文字のまま読み込む):
+// 物差しは tools/mode/beat-quest-route-measure.js(元 docs/…/quest/quest-route-measure.js) の sample と同じ(道具は書き換えず、文字のまま読み込む):
 //   tools/run/repeat-memory-measure.js の infra(描画のプロセスの置き場: 絵 cc/image_memory・層 cc/tile_memory・buffer 区画)と
-//   pageCounters(生きている AudioBuffer・JS が握る new Image)、quest-route-measure.js の totals(プロセスごとの private footprint)。
+//   pageCounters(生きている AudioBuffer・JS が握る new Image)、beat-quest-route-measure.js の totals(プロセスごとの private footprint)。
 //   主に見る数は「GC のあとの描画−buf」(buf には Playwright の通信の記録が入るので引く)。
 //   持ち物は本体の MEM_HELD.list()(10-core.jsx・第2段 A で登録した手放せる物の内訳)。
 // 名乗り: android = 707x739@2.63・Android 10 の Chrome 158(社長の端末)/ iphone = 390x844@3・iOS 17 の Safari
@@ -142,7 +142,7 @@ const { quietBootSeed } = require(path.join(REPO, 'tools', 'boot', 'quiet-boot-s
 const src = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 const cut = (text, head, tail) => { const a = text.indexOf(head); if (a < 0) throw new Error(`見つからない: ${head}`); const b = text.indexOf(tail, a); return text.slice(a, b + tail.length); };
 const RMM = src('tools/run/repeat-memory-measure.js');
-const QRM = src('docs/progress/crash-routes-2026-12-13/quest/quest-route-measure.js');
+const QRM = src('tools/mode/beat-quest-route-measure.js');
 const pageCounters = new Function(`${cut(RMM, 'const pageCounters = () => {', '\n};')}; return pageCounters;`)();
 const infra = new Function('ALL_ALLOC', 'IMG_KEYS', 'IMG_LIST', `${cut(RMM, 'const infra = async (browser) => {', '\n  return out;\n};')}; return infra;`)(false, false, false);
 const totals = new Function(`${cut(QRM, 'const totals = async (browser) => {', '\n};')}; return totals;`)();
