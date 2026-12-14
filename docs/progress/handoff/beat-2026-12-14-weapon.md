@@ -1,15 +1,16 @@
 # 引き継ぎメモ: ビート部 専用武器と5枠(2026-12-14・テンポくん session_0113GBaCx4FfH3k4M628kyoo)
 
 読む順: CLAUDE.md → docs/depts/beat.md → `node tools/ctx.js decisions beat`(r1213-001 追記1〜4・34・38)→ 前のメモ `beat-2026-12-14-gear-screen.md` → このメモ。
-設計: `docs/progress/beat-quest-design-2026-12-11/LEVEL-AND-TECH-PLAN.md`。**社長 12/14 の追加を入れた案のまとめ 2版は §16**(付けているだけで効く力・サブ武器の案 A〜C・参考の装備の仕組み・血統=本編の5タイプ・わざの種別・Q1〜Q14 の推奨)。**社長が §16 を選ぶまで段2(5枠・サブ武器)は作らない**。段1(#9940・マージ済み)は §16 で形が変わる所を段2で直す
+設計: `docs/progress/beat-quest-design-2026-12-11/LEVEL-AND-TECH-PLAN.md`。**社長 12/14 の追加を入れた案のまとめ 2版は §16**(付けているだけで効く力・サブ武器の案 A〜C・参考の装備の仕組み・血統=本編の5タイプ・わざの種別・Q1〜Q14 の推奨)。§16-8〜16-11 に攻めと防ぎの式・敵のステータス・味方の防御・遊び方の案内。**社長が §16 を選ぶまで段2(5枠・サブ武器)は作らない**。段1(#9940・マージ済み)は §16 で形が変わる所を段2で直す
 
 ## 段の分け方(窓口へ報告済み)
 | 段 | 中身 | PR | 状態 |
 | --- | --- | --- | --- |
 | ① | 専用武器のデータと計算 `39-beat-quest-weapon.jsx`・検査 `tools/mode/beat-quest-weapon-check.js`・新しいキー `mh_beat_quest_weapons_v1`・`mh_beat_quest_wield_v1`(正規化だけ) | #9940 | マージ済み(ミハリ OK) |
-| ②前半 | 武器の技を戦いで選べる(隊員 `m.wt`・`beatQuestTechById(sp,id,m)`)・技はレベルで覚えない(自動で付くのは今の強さのまま)・記録に `full` | #9942(#9940 の上) | 窓口がミハリへ回した・技セットの窓の鍵が外れた(止め絵が要るなら撮る) |
+| ②前半 | 武器の技を戦いで選べる(隊員 `m.wt`・`beatQuestTechById(sp,id,m)`)・技はレベルで覚えない(自動で付くのは今の強さのまま)・記録に `full` | #9948(#9942 を載せ直した) | マージ済み(ミハリ OK)・技セットの窓の鍵が外れた(止め絵が要るなら撮る) |
 | ②後半 | 戦いの付け方を5枠に(#9929 のマージ後・`BEAT_GEAR_SLOTS`・`beatGearBattleFx`・ダンジョン生まれの物も)| まだ | #9929 待ち |
 | ③ | 熟練の進化と保存(戦いの記録 `id=wq:uid:枠`・`rate`・`full` → `beatQuestMasteryGain` → `beatQuestWeaponAddMastery`)・技セットの窓に武器の技と段を選ぶ・持たせる窓 | まだ | 保存 → ミハリ |
+| ⑤ | 遊び方の案内を足す(§16-11・初めて武器を拾う・装備の画面・技セット・進化・強化と限界突破の場面) | まだ | 止め絵 → 社長OK |
 | ④ | 落ちる場所(第1章 6種×よく出る6形・山場の初回確定・今週のボスはエピック以上 `beatQuestWeaponRollRarity(rnd,'R')`)・武器の絵(図形の SVG・20の形) | まだ | 止め絵 → 社長OK・ミハリ |
 
 ## はまった所
@@ -17,3 +18,4 @@
 - Mocchi の技表は17(18ではない)
 - `boot/quiet-boot-seed-coverage-check.js` は main でも NG(beat-quest-route-measure.js・別件)
 - 段3 の読み書きは #9917 と同じ注意(読めない時は既定値で上書きしない)でミハリへ(ミハリ 12/14)
+- 段3: 付けた技を覚える `beatQuestNormalizeParty` の techs は id を24字までしか残さない(39-beat-quest.jsx)。武器の技の id は `wq:<uid>:<枠>` なので、武器の uid は19字以内で作るか上限を広げる(ミハリ 12/14)
