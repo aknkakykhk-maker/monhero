@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1421387373799906
+// source-sha256: 08620af5a614534e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79491,6 +79491,35 @@ const beatQuestPerfOf = (result, habit) => {
     full
   };
 };
+const beatQuestElOf = sp => {
+  const s = typeof beatQuestSpeciesOf === 'function' ? beatQuestSpeciesOf(sp) : null;
+  return s && s.el ? s.el : '';
+};
+const BEAT_QUEST_EL_GOOD = Object.freeze({
+  water: 'fire',
+  fire: 'wind',
+  wind: 'earth',
+  earth: 'water',
+  light: 'dark',
+  dark: 'light'
+});
+const BEAT_QUEST_EL_MUL = Object.freeze({
+  good: 1.3,
+  bad: 0.8,
+  takeGood: 1.15,
+  takeBad: 0.9
+});
+const beatQuestElVs = (a, d) => !a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '';
+const beatQuestElWeak = d => Object.keys(BEAT_QUEST_EL_GOOD).filter(a => BEAT_QUEST_EL_GOOD[a] === d);
+const beatQuestElAtkMul = (a, d) => {
+  const v = beatQuestElVs(a, d);
+  return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1;
+};
+const beatQuestElTakeMul = (a, d) => {
+  const v = beatQuestElVs(a, d);
+  return v === 'good' ? BEAT_QUEST_EL_MUL.takeGood : v === 'bad' ? BEAT_QUEST_EL_MUL.takeBad : 1;
+};
+const beatQuestTechElOf = (t, el) => !t || !el ? '' : t.from === 'weapon' && (t.slot === 'f' || t.slot === 'x') && t.role !== 'element' ? '' : el;
 const BEAT_QUEST_FORMULA = Object.freeze({
   atkBase: 20,
   atkStat: 0.6,
@@ -79796,6 +79825,7 @@ const beatQuestTurnStart = ({
     return {
       sp: m.sp,
       name: m.name || '',
+      el: st0.el || beatQuestElOf(m.sp),
       ...(m.from ? {
         from: m.from
       } : {}),
@@ -79835,6 +79865,7 @@ const beatQuestTurnStart = ({
     sp: boss.sp,
     name: boss.name,
     kind,
+    el: beatQuestElOf(boss.sp),
     lv: fs.lv,
     hpMax: fs.hpMax,
     hp: 0,
@@ -80060,7 +80091,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     } else {
       const kind = beatQuestKindOf(t),
         a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
-      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer);
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp));
+      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -80141,7 +80173,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     st.wall = 0;
     const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
     const lesson = beatQuestLessonOf(st);
-    const hurtOn = m => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk);
+    const hurtOn = m => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1,
       hurt = 0;
     if (target === 'all') {
@@ -82002,16 +82034,6 @@ const BeatQuestTurnFx = ({
   }, quest.label)));
 };
 const beatQuestElTable = () => typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {};
-const beatQuestElOf = sp => {
-  const s = typeof beatQuestSpeciesOf === 'function' ? beatQuestSpeciesOf(sp) : null;
-  return s && s.el ? s.el : '';
-};
-const BEAT_QUEST_EL_GOOD = Object.freeze({
-  light: 'dark',
-  dark: 'light'
-});
-const beatQuestElVs = (a, d) => !a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '';
-const beatQuestElWeak = d => Object.keys(BEAT_QUEST_EL_GOOD).filter(a => BEAT_QUEST_EL_GOOD[a] === d);
 const BeatQuestElementIcon = ({
   el,
   size = 16,
@@ -141774,7 +141796,7 @@ const RhythmBeatHubScreen = ({
     name: tboss.name,
     songId: tboss.songId,
     img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
-    weak: ''
+    weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || ''
   } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
@@ -142796,7 +142818,7 @@ const BeatQuestScreenMain = ({
     name: tboss.name,
     songId: tboss.songId,
     img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
-    weak: ''
+    weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || ''
   };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');

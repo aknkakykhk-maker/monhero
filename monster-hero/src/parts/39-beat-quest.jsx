@@ -20,7 +20,7 @@ const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
 // このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍
-//   光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし。相性の表は 39-beat-quest-battle.jsx の BEAT_QUEST_EL_GOOD(4属性の輪は専用武器の設計と一緒に決める)。
+//   光と闇はおたがいに得意。4属性と光・闇のあいだは相性なし。相性の表は 39-beat-quest-turn.jsx の BEAT_QUEST_EL_GOOD(4属性は回る輪 水 → 火 → 風 → 土 → 水・§13-1)。
 //   印は BEAT_QUEST_EL_MARK(下)の形
 const BEAT_QUEST_ELEMENTS = Object.freeze({
   fire: Object.freeze({ id: 'fire', label: '火', color: '#f87171' }),
