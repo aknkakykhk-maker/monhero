@@ -6,6 +6,8 @@
 //   ④ 保存値が壊れていても(JSON でない・形が違う)画面は落ちず、知らせも出ない
 //   ⑤ 既存のキーを書き換えない(このしくみが書くのは mh_crash_watch_v1・mh_crash_log_v1 だけ)
 //   ⑨ タブ破棄のあとの読み直し(document.wasDiscarded)は、記録を捨てずに足あとの頭へ discarded の印を付けて残し、知らせは出さない
+//   ⑩ 途切れ方を見分ける心拍(2026-12-14): 前に出ている間は2秒ごとに hb(最後のコマ・操作・遅れ・長い仕事・見えていたか・回線)を書く。
+//      落ちた記録の足あとの最後に end …、裏の作業(Worker)が見た固まっていた秒 wk<秒> が付く
 //   node tools/battle/crash-watch-check.js   最後の行に OK/NG
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -111,7 +113,8 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
         ok(rows[0] && Object.keys(rows[0]).sort().join(',') === KEYS, `⑦ 送るのは決めた項目だけ(名前・セーブデータを入れない)(${rows[0] && Object.keys(rows[0]).sort().join(',')})`);
         ok(rows[0] && rows[0].screen === 'RHYTHM_PLAY' && rows[0].song === 'melo_saudade' && rows[0].mem_mb === 179 && rows[0].played_sec === 23 * 60 && rows[0].build === '2026-12-10 08:47',
           `⑦ 画面・曲・メモリ・遊んでいた時間・落ちた版が入る(${JSON.stringify(rows[0] || {}).slice(0, 160)})`);
-        ok(rows[0] && rows[0].trail === TRAIL, `⑦ 落ちる直前の足あとも送る(${rows[0] && String(rows[0].trail).slice(0, 60)})`);
+        // 足あとの最後に、途切れ方の印(end …・心拍の値が無い古い記録は ? のまま)と Worker の印(wk)が付く(2026-12-14)
+        ok(rows[0] && String(rows[0].trail).startsWith(TRAIL + ';end f? i? g? lt?/? v? n?') && /;end [^;]*;wk/.test(String(rows[0].trail)), `⑦ 落ちる直前の足あとも送る(${rows[0] && String(rows[0].trail).slice(-60)})`);
         ok(log.length === 1 && log[0].sent === true, '⑦ 送れたら記録に sent を付ける(二度と送らない)');
         await toHome(); await page.waitForTimeout(9000);
         ok(bodies.length === 1, `⑦ 読み込み直しても送り直さない(${bodies.length}回)`);
@@ -154,6 +157,27 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       ok(await page.locator('[data-crash-notice]').count() === 0, '⑨ タブ破棄のあとの読み直しでは「落ちた」と知らせない');
       ok(log.length === 1 && log[0].seen === true && /^discarded;707x739@2\.63;30 RAID_JACK/.test(log[0].trail), `⑨ 記録は捨てずに残し、足あとの頭に discarded の印(${log[0] && String(log[0].trail).slice(0, 50)})`);
       ok(!errors.length, '⑨ 実行時エラーなし');
+      await ctx.close();
+    }
+    // ⑩ 途切れ方を見分ける心拍(2026-12-14 社長「重くなったのが原因と決まっているのか」)
+    {
+      const beat = now - 60000;
+      const hb = { f: beat - 9000, i: beat - 30000, g: 4100, lt: 3800, ln: 3, v: 'v', n: '4g' };
+      const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'HOME', mode: '', since: now - 600000, beat, mem: 60, trail: '707x739@2.63;30 HOME m60 n500 i20 c0', hb });
+      // 前回の Worker の値(主の処理の最後の心拍のあと 20 秒動き続けた=固まっていた)を、ゲームより先に IndexedDB へ置く
+      await page.addInitScript(([b]) => { if (sessionStorage.getItem('__hbSeeded')) return; sessionStorage.setItem('__hbSeeded', '1'); const r = indexedDB.open('mh_crash_hb_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('hb'); r.onsuccess = () => { r.result.transaction('hb', 'readwrite').objectStore('hb').put({ w: b + 20000, m: b }, 'k'); }; }, [beat]);
+      await toHome();
+      await page.waitForTimeout(1500);
+      const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'));
+      const tr = log[0] ? String(log[0].trail) : '';
+      ok(/;end f9 i30 g4100 lt3800\/3 vv n4g;wk20 wb20$/.test(tr), `⑩ 足あとの最後に途切れ方の印と固まっていた秒が付く(${tr.slice(-60)})`);
+      await page.waitForTimeout(4500);
+      const w = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_crash_watch_v1') || 'null'));
+      ok(w && w.hb && Number.isFinite(w.hb.f) && w.hb.f > 0 && Date.now() - w.beat < 4000 && ['v', 'h'].includes(w.hb.v), `⑩ 前に出ている間は2秒ごとに心拍(hb)を書く(${JSON.stringify(w && w.hb)})`);
+      const db = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('mh_crash_hb_v1', 1); r.onsuccess = () => { const q = r.result.transaction('hb').objectStore('hb').get('k'); q.onsuccess = () => res(q.result || null); }; r.onerror = () => res(null); }));
+      ok(db && Date.now() - db.w < 6000 && Date.now() - db.m < 6000, `⑩ 今回の Worker が主の処理の心拍を書いている(${JSON.stringify(db)})`);
+      ok(await page.evaluate(() => localStorage.getItem('mh_crash_check_marker')) === 'keep', '⑩ ほかのキーは書き換えない');
+      ok(!errors.length, `⑩ 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
       await ctx.close();
     }
     // ④

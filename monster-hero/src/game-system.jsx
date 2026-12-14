@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 627e7bae4992edd2
+// generated-sha256: 7bd08ae3034de1e4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21771,6 +21771,78 @@ const CRASH_TRAIL_CHARS = 1500;
 try { if (typeof window !== 'undefined' && Array.isArray(window.__mhMemHeldLate)) for (const [name, f, opts] of window.__mhMemHeldLate) MEM_HELD.add(name, f, opts); } catch (e) {}
 const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CHARS) : '');
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
+// ==== 途切れ方を見分ける心拍(2026-12-14 社長「重くなったのが原因と決まっているのか」→ 決めつけず、途切れ方を見分ける記録から) ====
+// 前に出ている間、主の処理が CRASH_HB_MS ごとに時刻を書く(save の beat)。あわせて、最後のコマ描画・最後の操作・長い仕事の最大・
+//   タイマーの遅れの最大(直近30秒)・見えていたか・回線を持つ。落ちたあと次の起動で、足あとの最後に「end …」を1つ足す。
+// 固まり(主の処理が止まったまま終わった)と突然消えた(プロセスごと落とされた)を分けるため、小さな裏の作業(Worker)が主の処理の
+//   心拍を受け取り、自分の時刻と一緒に IndexedDB(mh_crash_hb_v1)へ書く。主の処理が固まっても Worker は動き続けるので、
+//   次の起動で「Worker の最後の時刻 − 主の処理の最後の心拍」= 固まっていた秒数(wk)が分かる。プロセスごと落ちれば両方同時に止まる(wk0)。
+// 書くのは時刻と数だけ。ゲームの数字・セーブデータ・ランキングには触れない。遊び・見た目は変えない
+const CRASH_HB_MS = 2000;
+const CRASH_HB_WORKER_MS = 3000;
+const CRASH_HB_WINDOW_MS = 30000;
+const CRASH_HB_DB = 'mh_crash_hb_v1';
+const CRASH_HB = (() => {
+  const st = { input: 0, frame: 0, prevTick: 0, gaps: [], longs: [], worker: null };
+  const now = () => Date.now();
+  const recent = (arr) => { const t = now() - CRASH_HB_WINDOW_MS; while (arr.length && arr[0][0] < t) arr.shift(); return arr; };
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const onInput = () => { st.input = now(); };
+    try { for (const k of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(k, onInput, { capture: true, passive: true }); } catch (e) {}
+    try { if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).includes('longtask')) new PerformanceObserver((l) => { for (const e of l.getEntries()) { st.longs.push([now(), Math.round(e.duration)]); if (st.longs.length > 60) st.longs.shift(); } }).observe({ type: 'longtask' }); } catch (e) {}
+  }
+  const net = () => { try { const n = typeof navigator !== 'undefined' ? navigator : null; if (!n) return ''; if (n.onLine === false) return 'off'; const c = n.connection; return (c && typeof c.effectiveType === 'string' ? c.effectiveType : 'on').slice(0, 8); } catch (e) { return ''; } };
+  // 心拍のたびに呼ぶ: タイマーの遅れを測り、次のコマが描かれたら時刻を残す(描画が止まっていると frame が古いまま)。Worker へ時刻を渡す
+  const tick = () => {
+    const t = now();
+    if (st.prevTick) st.gaps.push([t, Math.max(0, t - st.prevTick - CRASH_HB_MS)]);
+    if (st.gaps.length > 30) st.gaps.shift();
+    st.prevTick = t;
+    try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { st.frame = now(); }); } catch (e) {}
+    try { if (st.worker) st.worker.postMessage(t); } catch (e) {}
+  };
+  // save に足す小さな値(時刻はそのまま・ほかは数)
+  const snap = () => {
+    const g = recent(st.gaps).reduce((m, x) => Math.max(m, x[1]), 0);
+    const ls = recent(st.longs);
+    return { f: st.frame, i: st.input, g, lt: ls.reduce((m, x) => Math.max(m, x[1]), 0), ln: ls.length, v: typeof document !== 'undefined' ? String(document.visibilityState || '').slice(0, 1) : '', n: net() };
+  };
+  // 前回の心拍の値から、足あとの最後に足す1つを作る(秒は心拍の時刻 beat から数える。値が無ければ ?)
+  const endText = (hb, beat) => {
+    const h = hb && typeof hb === 'object' ? hb : {};
+    const ago = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 && Number.isFinite(beat) ? Math.max(0, Math.round((beat - Number(x)) / 1000)) : '?');
+    const num = (x) => (Number.isFinite(Number(x)) ? Math.round(Number(x)) : '?');
+    return `end f${ago(h.f)} i${ago(h.i)} g${num(h.g)} lt${num(h.lt)}/${num(h.ln)} v${typeof h.v === 'string' && h.v ? h.v.slice(0, 1) : '?'} n${typeof h.n === 'string' && h.n ? h.n.slice(0, 8) : '?'}`;
+  };
+  // IndexedDB の1件を読む・Worker を立てる(読み終えてから立てる。先に立てると前回の値を上書きしてしまう)
+  const readWorker = () => new Promise((resolve) => {
+    try {
+      const idb = typeof window !== 'undefined' ? window.indexedDB : null;
+      if (!idb) { resolve(null); return; }
+      const r = idb.open(CRASH_HB_DB, 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore('hb'); } catch (e) {} };
+      r.onerror = () => resolve(null);
+      r.onsuccess = () => { try { const db = r.result; const q = db.transaction('hb', 'readonly').objectStore('hb').get('k'); q.onsuccess = () => { resolve(q.result || null); db.close(); }; q.onerror = () => { resolve(null); db.close(); }; } catch (e) { resolve(null); } };
+    } catch (e) { resolve(null); }
+  });
+  const WORKER_SRC = `let m=0,db=null;const r=indexedDB.open(${JSON.stringify(CRASH_HB_DB)},1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('hb')}catch(e){}};r.onsuccess=()=>{db=r.result};onmessage=(e)=>{m=e.data};setInterval(()=>{if(!db||!m)return;try{db.transaction('hb','readwrite').objectStore('hb').put({w:Date.now(),m:m},'k')}catch(e){}},${CRASH_HB_WORKER_MS});`;
+  const startWorker = () => {
+    try {
+      const W = typeof window !== 'undefined' ? window.Worker : null;
+      if (st.worker || typeof W !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || !window.indexedDB) return;
+      const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+      st.worker = new W(url);
+      st.worker.onerror = () => { try { st.worker.terminate(); } catch (e) {} st.worker = null; };
+    } catch (e) { st.worker = null; }
+  };
+  return { tick, snap, endText, readWorker, startWorker };
+})();
+// 足あとの最後に1つ足す(頭の画面の大きさは残し、長すぎれば頭のすぐ後ろの古い行から外す)
+const crashTrailAppend = (trail, text) => {
+  const parts = String(trail || '').split(';');
+  while (parts.length > 1 && (parts.join(';') + ';' + text).length > CRASH_TRAIL_CHARS) parts.splice(1, 1);
+  return (parts.join(';') + ';' + text).slice(0, CRASH_TRAIL_CHARS);
+};
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
 const CRASH_WATCH = (() => {
   const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [], over: '', overTab: '' };
@@ -21780,6 +21852,7 @@ const CRASH_WATCH = (() => {
   const recScreen = () => (state.over && state.screen === 'HOME' ? state.over : state.screen);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
   const stepNow = () => { const x = crashTrailSample(); const sc = recScreen(); step(`${sec()} ${(sc + (state.over && sc === state.over && state.overTab ? ':' + state.overTab : '') + (state.mode ? '/' + state.mode : '')).slice(0, 36) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
+  let crashAt = null; // この起動で記録に足した落ちた記録の時刻(あとで Worker の値を足す)
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -21793,7 +21866,8 @@ const CRASH_WATCH = (() => {
         playedSec: Number.isFinite(since) ? Math.max(0, Math.round((beat - since) / 1000)) : 0,
         mem: Number.isFinite(Number(prev.mem)) ? Number(prev.mem) : null, device: crashWatchDevice(), seen: discarded,
         song: typeof prev.song === 'string' ? prev.song : '', gb: crashWatchDeviceGb(), heap: crashWatchHeapLimit(), ver: typeof prev.ver === 'string' ? prev.ver : '', sent: false,
-        trail: crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail) });
+        trail: crashTrailAppend(crashTrailText(discarded ? `discarded;${typeof prev.trail === 'string' ? prev.trail : ''}` : prev.trail), CRASH_HB.endText(prev.hb, beat)) });
+      crashAt = beat;
       crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(log));
     }
   } catch (e) {}
@@ -21804,7 +21878,7 @@ const CRASH_WATCH = (() => {
     return [head, ...state.trail].join(';');
   };
   const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: recScreen(), mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
-    trail: trailText() });
+    trail: trailText(), hb: CRASH_HB.snap() });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
   save();
@@ -21820,6 +21894,21 @@ const CRASH_WATCH = (() => {
     const beat = setInterval(() => { if (!state.open) return; state.mem = crashWatchMem(); stepNow(); save(); }, CRASH_WATCH_BEAT_MS);
     // 検査の中(node)では、この繰り返しがプロセスを抜けさせないので unref する(10-core.jsx と同じ扱い)
     if (beat && typeof beat.unref === 'function') beat.unref();
+    // 心拍(CRASH_HB_MS ごと・前に出ている間だけ書く)。書くのは save の1回だけ(足あとの行は増やさない)
+    const hb = setInterval(() => { CRASH_HB.tick(); if (state.open) save(); }, CRASH_HB_MS);
+    if (hb && typeof hb.unref === 'function') hb.unref();
+    // 前回の Worker の値を読んでから、今回の Worker を立てる。落ちた記録があれば、足あとの最後に wk<固まっていた秒>(Worker が前回のものでなければ wk?)を足す
+    CRASH_HB.readWorker().then((w) => {
+      try {
+        if (crashAt != null) {
+          const wv = w && Number(w.w), mv = w && Number(w.m);
+          const ok = Number.isFinite(wv) && Number.isFinite(mv) && wv >= crashAt - 10000 && wv - crashAt < CRASH_WATCH_STALE_MS;
+          const text = ok ? `wk${Math.max(0, Math.round((wv - mv) / 1000))} wb${Math.round((wv - crashAt) / 1000)}` : 'wk?';
+          crashWatchWrite(CRASH_LOG_KEY, crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).map((e) => (e.at === crashAt && !e.sent ? { ...e, trail: crashTrailAppend(e.trail, text) } : e)));
+        }
+      } catch (e) {}
+      CRASH_HB.startWorker();
+    });
   }
   return {
     // いまの画面を書く(App が画面の変わるたびに呼ぶ)
