@@ -2495,7 +2495,7 @@ const RhythmBeatHubScreen = ({
     name: tboss.name,
     songId: tboss.songId,
     img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
-    weak: ''
+    weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || ''
   } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
@@ -3459,7 +3459,7 @@ const BeatQuestScreenMain = ({
     name: tboss.name,
     songId: tboss.songId,
     img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '',
-    weak: ''
+    weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || ''
   };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
