@@ -105,6 +105,16 @@ const MEASURE = () => {
     const five = await page.evaluate(() => ({ slots: [...document.querySelectorAll('[data-beat-quest-gear-slots] figure figcaption')].map((x) => x.textContent).join(','), subs: document.querySelectorAll('[data-beat-quest-gear-sub]').length, wield: !!document.querySelector('[data-beat-quest-gear-wield="w1"]'), pv: [...document.querySelectorAll('[data-beat-quest-gear-passive]')].map((x) => x.textContent).filter(Boolean).join(',') }));
     console.log(`  枠: ${five.slots} / サブの札 ${five.subs} / 専用武器 ${five.wield} / 力 ${five.pv}`);
     if (!/^武器,(サブ1,サブ2,サブ3,)?腕,胸,お守り,楽器/.test(five.slots.replace(/,サブ1,サブ2,サブ3/, '')) || five.subs !== 3 || !five.wield) { bad += 1; console.log('  NG 5枠・サブ・専用武器の出方が違う'); }
+    // 段3: サブ3に斧(w4)を持たせる → サブ1を②へ → 武器の枠で持たせる窓。保存のキーへ書けたかを見る
+    await click('[data-beat-quest-gear-sub="2"]'); await page.waitForSelector('[data-beat-quest-gear-pick="sub2"]'); await shot('06-pick-sub');
+    await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-weapon="w4"]'); await page.waitForTimeout(500); await shot('07-pick-sub-after');
+    await click('[data-beat-quest-gear-sub="0"]'); await page.waitForSelector('[data-beat-quest-gear-sub-flow]');
+    await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-sub-flow] button')].find((b) => /^②/.test(b.innerText.trim())).click()); await page.waitForTimeout(500); await shot('08-sub-flow');
+    await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('09-pick-wield');
+    const saved = await page.evaluate(() => ({ sub: localStorage.getItem('mh_beat_quest_wield_sub_v1'), wield: localStorage.getItem('mh_beat_quest_wield_v1') }));
+    console.log(`  保存: サブ ${saved.sub} / メイン ${saved.wield}`);
+    if (saved.sub !== JSON.stringify({ Mocchi: [{ u: 'w2', s: 'u' }, { u: 'w3', s: 'u' }, { u: 'w4', s: 'n' }] }) || saved.wield !== JSON.stringify({ Mocchi: 'w1' })) { bad += 1; console.log('  NG サブ・メインの保存が違う'); }
+    await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     // ピクシー(ばち・癒しの花・ムーの角笛・メトロノーム)を見る → 胸の枠に重い盾を付ける(4枠ではお守りで癒しの花とぶつかっていた)
     await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForTimeout(300); await shot('02-pixie');
     await click('[data-beat-quest-gear-slot="chest"]'); await page.waitForSelector('[data-beat-quest-gear-pick="chest"]'); await shot('03-pick-chest');
