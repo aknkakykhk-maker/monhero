@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 901a8fa5bbe552c3
+// generated-sha256: f0a821ddaa433c40
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47145,6 +47145,17 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
   if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
   return { fx, wpn, subs };
 };
+// 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
+//   (窓と戦いで候補がずれないように・#9983 の残り)
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestMemberWeaponTechs = (equip, key, sp) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp); return beatQuestWeaponTechsFor(wpn, subs); };
+// 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
+const beatQuestTechSaveId = (sp, extra, t) => {
+  if (!t || t.from !== 'weapon') return t && t.id;
+  if (beatQuestExtraTechs(extra).filter((x) => x.name === t.name).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find((x) => x.name === t.name);
+  return o ? o.id : t.id;
+};
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
 const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null }) => {
   const members = party.members.map((m, i) => {
@@ -47153,7 +47164,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     const st = Number.isFinite(st0.pow) ? st0 : { ...st0, ...beatQuestStatsAt(m.sp, st0.lv || 1) };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp);
-    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+    const wt = beatQuestWeaponTechsFor(wpn, subs);
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk, hpMax = sx.hp;
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -47851,6 +47862,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech{display:flex;flex-direction:column;gap:2px;min-height:0}
 .mhqb-tsheet.tech .mhqb-tech b{display:block;height:2.6em;line-height:1.3;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;overflow:hidden}
 .mhqb-tsheet.tech .mhqb-tech small i{font-style:normal;color:#cbd5e1;margin-right:4px}
+.mhqb-tsheet.tech .mhqb-tech small em.wp{font-style:normal;font-weight:900;font-size:10px;color:#1e1a36;background:#fbbf24;border-radius:4px;padding:0 4px;margin-right:4px}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
@@ -49007,19 +49019,23 @@ const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
     </div>
   );
 };
-const BeatQuestTechSheet = ({ party, onClose }) => {
+// equip … 戦いに渡すのと同じ装備(80 の beatQuestEquipOf)。持っている武器のわざも、戦いと同じ候補・同じ付け方で見せる
+const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const [slot, setSlot] = React.useState(0);
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key]).map((t) => t.id);
-  const all = [...beatQuestTechsOf(m.sp)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp) : [];
+  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt).map((t) => t.id);
+  const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
+  const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
   const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
-    if (on.includes(t.id)) { if (on.length > 1) void beatQuestSetTechs(key, on.filter((x) => x !== t.id)); return; }
-    if (!full) void beatQuestSetTechs(key, [...on, t.id]);
+    if (on.includes(t.id)) { if (on.length > 1) void save(on.filter((x) => x !== t.id)); return; }
+    if (!full) void save([...on, t.id]);
   };
   return (
     <ModalSheet title="技セット" onClose={onClose}>
@@ -49040,7 +49056,7 @@ const BeatQuestTechSheet = ({ party, onClose }) => {
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}</b>
-                <small><i>{`ランク${beatQuestTechRank(t)}`}</i><>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
+                <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.from === 'weapon' ? <em className="wp">武器</em> : null}<>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
               </button>
             );
           })}
@@ -81797,7 +81813,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
       </div>
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>今週のボスへ ▶</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
-      {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} onClose={() => setTechOpen(false)} /> : null}
+      {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} equip={beatQuestEquipOf(st)} onClose={() => setTechOpen(false)} /> : null}
       {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
     </div>
   );

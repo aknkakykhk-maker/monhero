@@ -2018,6 +2018,20 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
     subs
   };
 };
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestMemberWeaponTechs = (equip, key, sp) => {
+  const {
+    wpn,
+    subs
+  } = beatQuestMemberEquipFx(equip, key, sp);
+  return beatQuestWeaponTechsFor(wpn, subs);
+};
+const beatQuestTechSaveId = (sp, extra, t) => {
+  if (!t || t.from !== 'weapon') return t && t.id;
+  if (beatQuestExtraTechs(extra).filter(x => x.name === t.name).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => x.name === t.name);
+  return o ? o.id : t.id;
+};
 const beatQuestTurnStart = ({
   party,
   boss,
@@ -2040,7 +2054,7 @@ const beatQuestTurnStart = ({
       wpn,
       subs
     } = beatQuestMemberEquipFx(equip, key, m.sp);
-    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+    const wt = beatQuestWeaponTechsFor(wpn, subs);
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk,
       hpMax = sx.hp;
