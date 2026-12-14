@@ -134,6 +134,15 @@ const MEASURE = () => {
     if (!/"chest":"gs7"/.test(lo) || !/"charm":"gs9"/.test(lo)) { bad += 1; console.log('  NG 胸とお守りが両方残っていない'); }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await shot('05-inventory5');
+    // 持ち物の「武器」タブに武器(血統の専用)が並ぶ(GAPS 7)。押すとその子の武器の枠へ
+    await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+    const wt = await page.evaluate(() => ({ n: document.querySelectorAll('[data-beat-quest-gear-inv-weapon]').length, tab: ([...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim())) || {}).innerText || '' }));
+    console.log(`  持ち物の武器タブ: ${wt.n} 本(タブ ${wt.tab.replace(/\s+/g, '')})`);
+    if (wt.n !== 4 || !/4/.test(wt.tab)) { bad += 1; console.log('  NG 持ち物の武器タブに武器4本が出ない'); }
+    await shot('05b-inventory-weapons');
+    await click('[data-beat-quest-gear-inv-weapon]'); await page.waitForTimeout(500);
+    if (!(await page.locator('[data-beat-quest-gear-wield-list]').count())) { bad += 1; console.log('  NG 武器を押してもその子の武器の枠が開かない'); }
+    await shot('05c-inventory-weapon-to-slot');
     await page.close();
   }
   await browser.close(); server.close();
