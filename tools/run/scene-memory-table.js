@@ -5,6 +5,9 @@
 //
 //   node tools/run/scene-memory-table.js --device android|iphone [--secs 60] [--cpu 4] [--scenes home,life,select,play,jiken,event,quest]
 //        [--quest-secs 240] [--json <出力>]
+//   場面は既定の7つのほかに、masuLife(落ちた記録 id 31 の道順: マスモン一覧→強化→HOME→贈り物→HOME→助手ライフ・区切りごとに測る)
+//   と lifeTabs(助手ライフの下のアイコンを1つずつ)。--masu <体数>・--masu-dyed <割合> で masuLife のマスモンの種を変える(2026-12-14)
+//   --img-list: 区切りごとに新しく解いた絵を1枚ずつの MB で出す / --patch <json>: 測るブラウザの中だけで本体の文字を差し替えて比べる(本体のファイルは変えない)
 //   node tools/run/scene-memory-table.js --md <出力.md> <測りの.json> [<測りの.json> …]   … 測った JSON から表を書き出す(人は書かない)
 //
 // 物差しは tools/mode/beat-quest-route-measure.js(元 docs/…/quest/quest-route-measure.js) の sample と同じ(道具は書き換えず、文字のまま読み込む):
@@ -22,7 +25,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 
 // ── 表を書き出す(測りの JSON から) ──
-const SCENE_NAMES = { home: 'HOME に居る', life: '助手ライフ', select: 'モンヒロビートの曲えらび', play: 'モンヒロビートの演奏', jiken: '事件簿', event: 'イベントの画面(RAID_JACK)', quest: 'ビートクエストの戦い', questResult: 'ビートクエストの結果' };
+const SCENE_NAMES = { home: 'HOME に居る', life: '助手ライフ', select: 'モンヒロビートの曲えらび', play: 'モンヒロビートの演奏', jiken: '事件簿', event: 'イベントの画面(RAID_JACK)', quest: 'ビートクエストの戦い', questResult: 'ビートクエストの結果', masuLife: 'マスモン一覧→強化→HOME→贈り物→HOME→助手ライフ', lifeTabs: '助手ライフのタブごと' };
 const writeMd = (outPath, files) => {
   const runs = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
   const L = [];
@@ -144,7 +147,7 @@ const cut = (text, head, tail) => { const a = text.indexOf(head); if (a < 0) thr
 const RMM = src('tools/run/repeat-memory-measure.js');
 const QRM = src('tools/mode/beat-quest-route-measure.js');
 const pageCounters = new Function(`${cut(RMM, 'const pageCounters = () => {', '\n};')}; return pageCounters;`)();
-const infra = new Function('ALL_ALLOC', 'IMG_KEYS', 'IMG_LIST', `${cut(RMM, 'const infra = async (browser) => {', '\n  return out;\n};')}; return infra;`)(false, false, false);
+const infra = new Function('ALL_ALLOC', 'IMG_KEYS', 'IMG_LIST', `${cut(RMM, 'const infra = async (browser) => {', '\n  return out;\n};')}; return infra;`)(false, false, args.includes('--img-list'));
 const totals = new Function(`${cut(QRM, 'const totals = async (browser) => {', '\n};')}; return totals;`)();
 // ビートクエストの技の短い譜面を本物の時間で叩く手(quest-route-measure.js と同じく、演奏の画面が外れたら rAF を止める写しにする)
 const TS = src('tools/mode/beat-quest-turn-shots.js');
@@ -168,6 +171,48 @@ const serve = () => new Promise((resolve) => {
 const INIT = cut(QRM, 'const INIT = () => {', '\n};');
 const init = new Function(`${INIT}; return INIT;`)();
 
+// masuLife の種: マスモンを多く持つ人(落ちた記録 id 31 の一覧は部品 1555・<img> 282)を、測るブラウザの中だけで作る。既にあれば足さない
+const MASU_SEED_N = Number(opt('--masu', '300'));
+const MASU_SEED_BASES = ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Mia', 'Pandora', 'Monol', 'Oboro', 'Plant', 'Zan', 'Eiki', 'KenshiMocchi', 'Mitarashi', 'Ark', 'Iblis', 'Snegurochka', 'Undine', 'Yaobikuni', 'Yggdrasil', 'MelWhip', 'Melody', 'Kuromy'];
+// --masu-dyed <割合>: その割合のマスモンを染めた子にする(色の組は助手のマスモンと同じ書き方。組み合わせは子ごとに変える)
+const MASU_SEED_DYED = Number(opt('--masu-dyed', '0'));
+const masuSeed = ([n, bases, dyed]) => { try { if (localStorage.getItem('mh_masu_mons')) return; const cs = ['red', 'blue', 'pink', 'green', 'orange', 'black', 'sky', 'magenta', 'white']; const a = []; for (let i = 0; i < n; i++) { const m = { id: `m${i + 1}`, baseId: bases[i % bases.length], name: `マスモン${i + 1}`, bondXp: 5000, createdAt: i + 1 }; if (i < n * dyed) m.colors = [`${cs[i % 9]}@80`, `${cs[(i + 3) % 9]}@60`, null]; a.push(m); } localStorage.setItem('mh_masu_mons', JSON.stringify(a)); } catch (e) {} };
+// 助手ライフの中の絵(<img> と style の url())を、元の大きさ×4(解いた絵の目安)の大きい順に。出している大きさ(CSS 画素×倍率)も並べて、出す大きさより大きい絵を見つける
+const LIFE_ASSETS = async () => {
+  const host = document.querySelector('[data-assistant-life-screen]') || document.body;
+  const dpr = window.devicePixelRatio || 1; const map = new Map();
+  const put = (url, el) => { if (!url || url.startsWith('data:')) return; const r = el.getBoundingClientRect(); const o = map.get(url) || { url, n: 0, showW: 0, showH: 0 }; o.n += 1; o.showW = Math.max(o.showW, Math.round(r.width * dpr)); o.showH = Math.max(o.showH, Math.round(r.height * dpr)); map.set(url, o); };
+  host.querySelectorAll('img').forEach((im) => put(im.currentSrc || im.src, im));
+  host.querySelectorAll('*').forEach((el) => { const bg = getComputedStyle(el).backgroundImage; if (!bg || bg === 'none') return; for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) put(new URL(m[1], document.baseURI).href, el); });
+  const out = [];
+  for (const o of map.values()) {
+    const im = new Image(); im.src = o.url; try { await im.decode(); } catch (e) {}
+    out.push({ file: decodeURIComponent(o.url.replace(/^.*\/monster-hero\//, '')), w: im.naturalWidth, h: im.naturalHeight, mb: Math.round(im.naturalWidth * im.naturalHeight * 4 / 104857.6) / 10, n: o.n, showW: o.showW, showH: o.showH });
+  }
+  out.sort((a, b) => b.mb - a.mb);
+  // 助手ライフを開いてから読み込んだ絵(画面から外れた物も。window.__mhLifeT0 は開く前に道具が置く)
+  const t0 = Number(window.__mhLifeT0) || 0; const seen = new Set(); const loaded = [];
+  for (const e of performance.getEntriesByType('resource')) {
+    if (e.startTime < t0 || seen.has(e.name) || !/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(e.name)) continue; seen.add(e.name);
+    const im = new Image(); im.src = e.name; try { await im.decode(); } catch (x) {}
+    loaded.push({ file: decodeURIComponent(e.name.replace(/^.*\/monster-hero\//, '')), w: im.naturalWidth, h: im.naturalHeight, mb: Math.round(im.naturalWidth * im.naturalHeight * 4 / 104857.6) / 10, kb: Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) });
+  }
+  loaded.sort((a, b) => b.mb - a.mb);
+  const groups = {}; for (const x of loaded) { const g = x.file.replace(/\/[^/]*$/, ''); groups[g] = groups[g] || { n: 0, mb: 0 }; groups[g].n += 1; groups[g].mb = Math.round((groups[g].mb + x.mb) * 10) / 10; }
+  return { total: Math.round(out.reduce((t, x) => t + x.mb, 0)), count: out.length, top: out.slice(0, 15),
+    loadedTotal: Math.round(loaded.reduce((t, x) => t + x.mb, 0)), loadedCount: loaded.length, loadedGroups: groups, loadedTop: loaded.slice(0, 25) };
+};
+
+// 画面に出ている絵(<img> と style の url())の元の大きさ×4。解き直さない(decode を呼ぶと測りの絵の置き場が増える)
+const SHOWN_ASSETS = async () => {
+  const host = document.querySelector('[data-assistant-life-screen]') || document.body; const map = new Map();
+  host.querySelectorAll('img').forEach((im) => { const u = im.currentSrc || im.src; if (u && !u.startsWith('data:')) map.set(u, { w: im.naturalWidth, h: im.naturalHeight }); });
+  const bgs = []; host.querySelectorAll('*').forEach((el) => { const bg = getComputedStyle(el).backgroundImage; if (!bg || bg === 'none') return; for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) { const u = new URL(m[1], document.baseURI).href; if (!map.has(u) && !u.startsWith('data:')) bgs.push(u); } });
+  for (const u of [...new Set(bgs)]) { const im = new Image(); await new Promise((r) => { im.onload = im.onerror = r; im.src = u; setTimeout(r, 3000); }); map.set(u, { w: im.naturalWidth, h: im.naturalHeight }); }
+  const out = [...map].map(([u, x]) => ({ file: decodeURIComponent(u.replace(/^.*\/monster-hero\//, '').replace(/\?.*$/, '')), mb: Math.round(x.w * x.h * 4 / 104857.6) / 10, w: x.w, h: x.h })).sort((a, b) => b.mb - a.mb);
+  return { total: Math.round(out.reduce((t, x) => t + x.mb, 0)), n: out.length, top: out.slice(0, 8) };
+};
+
 // 1つの場面を、新しいブラウザで測る
 const measureScene = async (key, server) => {
   const out = { key, ticks: [] };
@@ -179,8 +224,12 @@ const measureScene = async (key, server) => {
   await page.addInitScript(init);
   await page.addInitScript(quietBootSeed());
   await page.addInitScript(pageCounters);
+  if (key === 'masuLife') await page.addInitScript(masuSeed, [MASU_SEED_N, MASU_SEED_BASES, MASU_SEED_DYED]);
   if (NO_FX) await page.addInitScript(() => { window.__MH_NO_FX = true; });
   if (FX) await page.addInitScript(FX_INIT);
+  // --patch <json>: 測るブラウザの中だけで本体の文字を差し替える([[元, 先], …])。どの処理が絵の置き場を増やすかを切り分ける用(本体のファイルは変えない)
+  const PATCH = opt('--patch', '') ? JSON.parse(fs.readFileSync(opt('--patch', ''), 'utf8')) : null;
+  if (PATCH && key !== 'quest') await page.route(/\/(game\/[^/?]+|game-system\.compiled)\.js(\?|$)/, async (route) => { const res = await route.fetch(); let body = await res.text(); for (const [a, b] of PATCH) if (body.includes(a)) { body = body.split(a).join(b); console.log(`   差し替えた: ${route.request().url().replace(/^.*\/monster-hero\//, '').replace(/\?.*$/, '')} ${a.slice(0, 50)}`); } await route.fulfill({ response: res, body }); });
   if (key === 'quest') await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -205,7 +254,7 @@ const measureScene = async (key, server) => {
       }).catch(() => ({}));
       const inf = await infra(browser).catch(() => ({}));
       const tot = await totals(browser).catch(() => ({}));
-      return { t: sec(), ...p, img: inf.img, tile: inf.tile, buf: inf.buf, rend: tot.rend, rendNoBuf: tot.rend != null && inf.buf != null ? tot.rend - inf.buf : null, gpuP: tot.gpuP, all: tot.all, nodes: m.Nodes };
+      return { t: sec(), ...p, imgIds: inf.imgIds, img: inf.img, tile: inf.tile, buf: inf.buf, rend: tot.rend, rendNoBuf: tot.rend != null && inf.buf != null ? tot.rend - inf.buf : null, gpuP: tot.gpuP, all: tot.all, nodes: m.Nodes };
     } finally { busy = false; }
   };
   const peak = {};
@@ -248,12 +297,59 @@ const measureScene = async (key, server) => {
       await dwell(SECS * 1000);
     } else if (key === 'life') {
       // 助手ライフ: 中の札(部屋・地図・場所)を順に押す(repeat-memory-measure.js --flow life と同じ)
+      await page.evaluate(() => { window.__mhLifeT0 = performance.now(); }).catch(() => {});
       await clickSel('[data-home-fac="life"]');
       if (!(await waitSel('[data-assistant-life-screen]', 15000))) throw new Error('助手ライフが開かない');
       await dwell(SECS * 1000, async (k) => {
         await page.evaluate((i) => { const host = document.querySelector('[data-assistant-life-screen]'); if (!host) return; const bs = [...host.querySelectorAll('[data-assistant-life-room-act],[data-assistant-life-map-act],[data-assistant-life-map-place],[data-assistant-life-land],[role="tab"]')].filter((b) => b.offsetParent && !b.disabled); if (bs.length) bs[i % bs.length].click(); }, k).catch(() => {});
         await page.waitForTimeout(2000);
       });
+    } else if (key === 'masuLife') {
+      // 落ちた記録 id 31 の足あとの順: M/B管理 → マスモン一覧 → 強化 → HOME → 贈り物 → HOME → 助手ライフ。区切りごとに GC のあとで測る(out.steps)
+      out.steps = [];
+      const stepAt = async (name) => { const r = await sample(true); if (r) out.steps.push({ name, ...r }); };
+      await clickSel('[data-home-fac="management"]'); await page.waitForTimeout(2500); await closeAll();
+      if (!(await clickText('マスモン一覧'))) throw new Error('マスモン一覧の入口が無い');
+      await page.waitForTimeout(6000);
+      // 一覧を下まで流して絵を読ませる
+      for (let k = 0; k < 12; k++) { await page.evaluate(() => { const els = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(e).overflowY)); (els.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.scrollingElement).scrollBy(0, 900); }).catch(() => {}); await page.waitForTimeout(700); }
+      await stepAt('マスモン一覧');
+      await page.evaluate(() => { const b = [...document.querySelectorAll('[data-mh-screen] button')].find((x) => x.offsetParent && /マスモン\d/.test(x.innerText || '')); if (b) b.click(); }).catch(() => {});
+      await page.waitForTimeout(2500);
+      if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('button[aria-label$="を強化"]')].find((x) => x.offsetParent); if (!b) return false; b.click(); return true; }).catch(() => false))) out.stepError = '強化の入口が無い';
+      await page.waitForTimeout(5000); await stepAt('強化');
+      await goHome(); await page.waitForTimeout(4000); await stepAt('HOME');
+      if (await clickText('ギフト|プレゼント|贈り物')) { await page.waitForTimeout(3000); await goHome(); await page.waitForTimeout(3000); await stepAt('贈り物→HOME'); }
+      await page.evaluate(() => { window.__mhLifeT0 = performance.now(); }).catch(() => {});
+      await clickSel('[data-home-fac="life"]');
+      if (!(await waitSel('[data-assistant-life-screen]', 15000))) throw new Error('助手ライフが開かない');
+      await page.waitForTimeout(4000); await stepAt('助手ライフを開いた直後');
+      await dwell(SECS * 1000, async (k) => {
+        await page.evaluate((i) => { const host = document.querySelector('[data-assistant-life-screen]'); if (!host) return; const bs = [...host.querySelectorAll('[data-assistant-life-room-act],[data-assistant-life-map-act],[data-assistant-life-map-place],[data-assistant-life-land],[role="tab"]')].filter((b) => b.offsetParent && !b.disabled); if (bs.length) bs[i % bs.length].click(); }, k).catch(() => {});
+        await page.waitForTimeout(2000);
+      });
+    } else if (key === 'lifeTabs') {
+      // 助手ライフを開き、下のアイコン(data-assistant-life-icon)を1つずつ押して、そのたびに GC のあとで測る(out.steps)。戻るのは家
+      out.steps = [];
+      await clickSel('[data-home-fac="life"]');
+      if (!(await waitSel('[data-assistant-life-screen]', 15000))) throw new Error('助手ライフが開かない');
+      await page.waitForTimeout(5000);
+      let prevIds = (out.before && out.before.imgIds) || {};
+      const stepAt = async (name) => {
+        const r = await sample(true); const a = await page.evaluate(`(${SHOWN_ASSETS})()`).catch(() => null); if (!r) return;
+        // --img-list: 前の区切りから新しく解かれた絵(1枚ずつの MB・大きい順)と、消えた絵の合計
+        if (r.imgIds) { const ids = r.imgIds; const fresh = Object.entries(ids).filter(([id]) => !prevIds[id]).map(([, e]) => Math.round(e.b / 104857.6) / 10).sort((x, y) => y - x); const gone = Object.entries(prevIds).filter(([id]) => !ids[id]).reduce((t, [, e]) => t + e.b, 0); r.fresh = { n: fresh.length, mb: Math.round(fresh.reduce((t, x) => t + x, 0)), top: fresh.slice(0, 20), goneMB: Math.round(gone / 1048576) }; prevIds = ids; delete r.imgIds; }
+        out.steps.push({ name, ...r, shown: a });
+      };
+      await stepAt('開いた(家)');
+      const icons = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-icon]')].map((b) => b.getAttribute('data-assistant-life-icon'))).catch(() => []);
+      for (const k of [...new Set(icons)]) {
+        await clickSel(`[data-assistant-life-icon="${k}"]`); await page.waitForTimeout(5000);
+        // 地図は場所の札を順に押す(場所ごとの背景を読ませる)
+        if (k === 'where') { for (let i = 0; i < 8; i++) { await page.evaluate((j) => { const bs = [...document.querySelectorAll('[data-assistant-life-map-place]')].filter((b) => b.offsetParent); if (bs[j]) bs[j].click(); }, i).catch(() => {}); await page.waitForTimeout(1500); } }
+        await stepAt(k);
+      }
+      await clickSel('[data-assistant-life-icon="house"]'); await page.waitForTimeout(4000); await stepAt('家へ戻した');
     } else if (key === 'select' || key === 'play') {
       await clickSel('[data-home-fac="rhythm"]');
       if (!(await waitSel('[data-rhythm-mode-select]', 40000))) throw new Error('モンヒロビートが開かない');
@@ -357,6 +453,8 @@ const measureScene = async (key, server) => {
     await stopTicks();
     if (FX) out.fx = await page.evaluate(`(${FX_SURVEY})()`).catch((e) => ({ error: String(e.message).slice(0, 100) }));
     out.inside = key === 'quest' && out.battle ? out.battle : await sample(true);
+    // 助手ライフの絵の一覧は、測ったあとで(中で絵を解くので、先に呼ぶと絵の置き場が増えて見える)
+    if ((key === 'life' || key === 'masuLife') && !crashed) out.lifeAssets = await page.evaluate(`(${LIFE_ASSETS})()`).catch((e) => ({ error: String(e.message).slice(0, 100) }));
     out.peak = { ...peak };
     // 演奏は「やめる」で曲えらびへ抜けてから HOME へ(goHome の押し方では演奏の画面から出られなかった・2026-12-14 に気づいた)
     if (key === 'play') { for (let k = 0; k < 5; k++) { await clickSel('[data-rhythm-pause]'); if (await waitSel('[data-rhythm-pause-menu]', 1500)) break; } await clickSel('[data-rhythm-pause-exit]'); await page.waitForTimeout(2500); await closeAll(); }
@@ -377,6 +475,8 @@ const measureScene = async (key, server) => {
     const r = await measureScene(key, server);
     const f = (x) => (x ? `描画−buf ${x.rendNoBuf} 全体 ${x.all} JS ${x.js} 部品 ${x.nodes} 絵 ${x.img} 層 ${x.tile} 音 ${x.abMB} 持ち物 ${x.heldMB}` : '-');
     console.log(`   入る前 ${f(r.before)}\n   場面   ${f(r.inside)}\n   山     ${JSON.stringify(r.peak)}\n   戻った ${f(r.after)}${r.turns != null ? `\n   番 ${r.turns}` : ''}${r.error ? `\n   止まった: ${r.error}` : ''}${r.crashed ? `\n   ★落ちた ${r.crashed}` : ''}`);
+    if (r.steps) for (const st of r.steps) console.log(`   ${st.name}: 描画−buf ${st.rendNoBuf} 絵 ${st.img} 部品 ${st.nodes} <img> ${st.imgN} 握る ${st.imLive} 持ち物 ${st.heldMB}${st.fresh ? ` 新しく解いた ${st.fresh.n}枚 ${st.fresh.mb}MB [${st.fresh.top.join(',')}] 消えた ${st.fresh.goneMB}MB` : ''}${st.shown ? ` 出ている絵 ${st.shown.total}MB ${st.shown.n}枚 ${st.shown.top.map((x) => `${x.file} ${x.mb}`).join(' / ')}` : ` ${JSON.stringify(st.held || [])}`}`);
+    if (r.lifeAssets) console.log(`   助手ライフの絵: ${JSON.stringify(r.lifeAssets)}`);
     run.scenes.push(r);
     // ビートクエストは「戦い」(最後の番から戻った所)と「結果」の画面を別の行にする
     if (key === 'quest' && r.result) run.scenes.push({ key: 'questResult', before: r.before, inside: r.result, peak: r.peak, after: r.after });
