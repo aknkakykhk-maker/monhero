@@ -85,6 +85,50 @@ const beatGearBattleFx = (it) => {
   const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
   return { [face.fx]: Math.round((v / 100) * beatGearBattlePlusMul(it.plus) * 1000) / 1000 };
 };
+// 隊員1体の、共通の5枠の戦いの効き目(段2後半)。c … 共通の持ち物と付け方(beatGearNormalize と付け方の形)。
+//   noWeapon … 専用武器を持っているとき(武器の枠の物は効かない)。重ねると足す物は BEAT_QUEST_FX_SUM_KEYS、ほかは付けた物の値。
+//   組(セット)はビートクエスト生まれの物の土台で数える(今の beatQuestGearFx と同じ数字)
+const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
+  const fx = {};
+  const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
+  const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map((it) => [it.uid, it]));
+  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp'];
+  const add = (k, v) => { fx[k] = sum.includes(k) ? (fx[k] || 0) + v : v; };
+  const sets = {};
+  for (const id of BEAT_GEAR_SLOT_IDS) {
+    if (id === 'weapon' && noWeapon) continue;
+    const it = byUid.get(slots[id]); if (!it || beatGearSlotOf(it) !== id) continue;
+    for (const [k, v] of Object.entries(beatGearBattleFx(it))) add(k, v);
+    const b = it.from === 'quest' && typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+    if (b && b.set) (sets[b.set] = sets[b.set] || new Set()).add(b.id);
+  }
+  if (typeof BEAT_QUEST_SET_BY_ID === 'object') for (const [sid, got] of Object.entries(sets)) {
+    const d = BEAT_QUEST_SET_BY_ID[sid]; if (!d) continue;
+    if (got.size >= 2) for (const [k, v] of Object.entries(d.two)) add(k, v);
+    if (got.size >= 3) for (const [k, v] of Object.entries(d.three)) add(k, v);
+  }
+  return fx;
+};
+// ── 付けているだけで効く力(社長 12/14・LEVEL-AND-TECH-PLAN.md §16-2)。武器以外の4枠の、今の得と引き換えの効果をこの力として読み替える ──
+// 効き目は今の装備の効き目(beatQuestItemFx)のまま。ここは名前と説明だけ(土台の id・保存は変えない)。力のレベル(素材で上げる)は段3から
+const BEAT_GEAR_PASSIVES = Object.freeze([
+  Object.freeze({ id: 'streak', fx: 'streak', name: '連撃' }),
+  Object.freeze({ id: 'gamble', fx: 'gamble', name: '賭け' }),
+  Object.freeze({ id: 'guard', fx: 'guardUp', name: '守り' }),
+  Object.freeze({ id: 'curse', fx: 'drop', name: '呪い' }),
+  Object.freeze({ id: 'heal', fx: 'healer', name: '癒し' }),
+  Object.freeze({ id: 'guts', fx: 'gutsUp', name: 'ガッツ' }),
+  Object.freeze({ id: 'count', fx: 'outer', name: '成績の数え方' }),
+  Object.freeze({ id: 'count', fx: 'hold', name: '成績の数え方' }),
+  Object.freeze({ id: 'count', fx: 'flick', name: '成績の数え方' }),
+]);
+// 1品の付けているだけで効く力 { id, name, text } か null(数字だけの物・武器・ダンジョン生まれの物)
+const beatGearPassiveOf = (it) => {
+  if (!it || it.from !== 'quest' || beatGearSlotOf(it) === 'weapon') return null;
+  const b = typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null; if (!b || !b.fx) return null;
+  const p = BEAT_GEAR_PASSIVES.find((x) => Number.isFinite(b.fx[x.fx]) && b.fx[x.fx] > 0); if (!p) return null;
+  return { id: p.id, name: p.name, text: `${b.gain}${b.cost ? `・${b.cost}` : ''}` };
+};
 // 1品の演奏の顔(ダンジョンの効き目の形 { life, heal, score, ... })。武器・楽器は空
 const beatGearPlayFx = (it) => {
   const b = beatGearBaseOf(it); if (!b) return {};

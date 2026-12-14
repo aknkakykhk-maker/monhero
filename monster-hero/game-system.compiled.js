@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: baed2173d917a750
+// source-sha256: af362cd9d27ca704
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78602,14 +78602,18 @@ const beatQuestTurnStart = ({
         weapon: ''
       }
     } : equip && equip.loadout;
-    const fx = equip ? {
+    const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+      ...beatGearCommonFx(equip.common, key, !!wpn)
+    } : equip ? {
       ...beatQuestGearFx(lo, equip.gear, key)
     } : {};
     if (wpn) {
       const wf = beatQuestWeaponFx(wpn);
       if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
     }
-    const wt = wpn ? beatQuestWeaponTechs(wpn) : [];
+    const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -78634,7 +78638,12 @@ const beatQuestTurnStart = ({
       speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
       ...(wpn ? {
-        wuid: wpn.uid,
+        wuid: wpn.uid
+      } : {}),
+      ...(subs.length ? {
+        subs: subs.map(x => x.w.uid)
+      } : {}),
+      ...(wt.length ? {
         wt: Object.fromEntries(wt.map(t => [t.id, t]))
       } : {})
     };
@@ -79729,12 +79738,13 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
     max: x.bases.length
   }));
 };
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = loadout && loadout[memberKey] || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
   const fx = {};
   const add = (k, v) => {
-    fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp'].includes(k) ? (fx[k] || 0) + v : v;
+    fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v;
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]);
@@ -84666,6 +84676,80 @@ const beatGearBattleFx = it => {
     [face.fx]: Math.round(v / 100 * beatGearBattlePlusMul(it.plus) * 1000) / 1000
   };
 };
+const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
+  const fx = {};
+  const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
+  const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map(it => [it.uid, it]));
+  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp'];
+  const add = (k, v) => {
+    fx[k] = sum.includes(k) ? (fx[k] || 0) + v : v;
+  };
+  const sets = {};
+  for (const id of BEAT_GEAR_SLOT_IDS) {
+    if (id === 'weapon' && noWeapon) continue;
+    const it = byUid.get(slots[id]);
+    if (!it || beatGearSlotOf(it) !== id) continue;
+    for (const [k, v] of Object.entries(beatGearBattleFx(it))) add(k, v);
+    const b = it.from === 'quest' && typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+    if (b && b.set) (sets[b.set] = sets[b.set] || new Set()).add(b.id);
+  }
+  if (typeof BEAT_QUEST_SET_BY_ID === 'object') for (const [sid, got] of Object.entries(sets)) {
+    const d = BEAT_QUEST_SET_BY_ID[sid];
+    if (!d) continue;
+    if (got.size >= 2) for (const [k, v] of Object.entries(d.two)) add(k, v);
+    if (got.size >= 3) for (const [k, v] of Object.entries(d.three)) add(k, v);
+  }
+  return fx;
+};
+const BEAT_GEAR_PASSIVES = Object.freeze([Object.freeze({
+  id: 'streak',
+  fx: 'streak',
+  name: '連撃'
+}), Object.freeze({
+  id: 'gamble',
+  fx: 'gamble',
+  name: '賭け'
+}), Object.freeze({
+  id: 'guard',
+  fx: 'guardUp',
+  name: '守り'
+}), Object.freeze({
+  id: 'curse',
+  fx: 'drop',
+  name: '呪い'
+}), Object.freeze({
+  id: 'heal',
+  fx: 'healer',
+  name: '癒し'
+}), Object.freeze({
+  id: 'guts',
+  fx: 'gutsUp',
+  name: 'ガッツ'
+}), Object.freeze({
+  id: 'count',
+  fx: 'outer',
+  name: '成績の数え方'
+}), Object.freeze({
+  id: 'count',
+  fx: 'hold',
+  name: '成績の数え方'
+}), Object.freeze({
+  id: 'count',
+  fx: 'flick',
+  name: '成績の数え方'
+})]);
+const beatGearPassiveOf = it => {
+  if (!it || it.from !== 'quest' || beatGearSlotOf(it) === 'weapon') return null;
+  const b = typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+  if (!b || !b.fx) return null;
+  const p = BEAT_GEAR_PASSIVES.find(x => Number.isFinite(b.fx[x.fx]) && b.fx[x.fx] > 0);
+  if (!p) return null;
+  return {
+    id: p.id,
+    name: p.name,
+    text: `${b.gain}${b.cost ? `・${b.cost}` : ''}`
+  };
+};
 const beatGearPlayFx = it => {
   const b = beatGearBaseOf(it);
   if (!b) return {};
@@ -85785,6 +85869,58 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
   if (!uid) return null;
   const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
   return w && (!sp || w.sp === sp) ? w : null;
+};
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+const BEAT_QUEST_SUB = Object.freeze({
+  max: 3,
+  stat: 0.3,
+  slots: Object.freeze(['n', 'u'])
+});
+const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  const used = new Set(Object.values(wield && typeof wield === 'object' ? wield : {}).filter(u => typeof u === 'string'));
+  for (const [k, list] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || !Array.isArray(list)) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    const main = wield && typeof wield[k] === 'string' ? byUid.get(wield[k]) : null;
+    const mine = [];
+    for (const x of list) {
+      if (mine.length >= BEAT_QUEST_SUB.max || !x || typeof x !== 'object' || typeof x.u !== 'string') continue;
+      const w = byUid.get(x.u);
+      if (!w || used.has(w.uid)) continue;
+      if (sp && sp !== w.sp || main && main.sp !== w.sp) continue;
+      used.add(w.uid);
+      mine.push({
+        u: w.uid,
+        s: BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+      });
+    }
+    if (mine.length) out[k] = mine;
+  }
+  return out;
+};
+const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+  const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  return list.slice(0, BEAT_QUEST_SUB.max).map(x => ({
+    w: x && byUid.get(x.u),
+    s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+  })).filter(x => x.w && (!sp || x.w.sp === sp));
+};
+const beatQuestSubTech = (w, s) => {
+  const t = beatQuestWeaponTechOf(w, s);
+  return t ? {
+    ...t,
+    sub: true
+  } : null;
+};
+const beatQuestSubFx = subs => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
@@ -137153,14 +137289,21 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   4: 'MASTER',
   5: 'HELL'
 });
-const beatQuestEquipOf = s => beatQuestNoGear() ? {
-  gear: {
-    items: []
-  },
-  loadout: {}
-} : {
-  gear: s.gear,
-  loadout: s.loadout
+const beatQuestEquipOf = s => {
+  if (beatQuestNoGear()) return {
+    gear: {
+      items: []
+    },
+    loadout: {}
+  };
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  return {
+    gear: s.gear,
+    loadout: s.loadout,
+    ...(c && c.gear && c.loadout ? {
+      common: c
+    } : {})
+  };
 };
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const now = Date.now();
