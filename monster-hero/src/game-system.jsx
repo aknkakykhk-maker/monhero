@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0b22464ec9e4a8c9
+// generated-sha256: 85891787314adfdf
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46803,6 +46803,55 @@ const beatQuestFoeFxRoundEnd = (st) => {
   beatQuestFoeWeakSync(st);
 };
 
+// ── 追加の効果を戦いに効かせる(その3: 自分・味方にかかる物) ──
+//   その場(そのわざの1回): 防御無視・連撃・会心アップ・吸収・ガッツ回復・挑発・隠れ身 /
+//   数ラウンド(m.buffs・ラウンドの終わりに1つ減る): 先制(自分)・攻撃アップ・防御アップ・自然回復(生きている味方全員)。
+//   かかり方は敵にかかる物と同じ(成績60%以上・90%以上で1つ長い・同じ物は重ならない・良い物は3つまで)。ボスで半分にはしない(味方にかかる物なので)
+//   ダメージが増える物(攻撃アップ・連撃・防御無視)は、装備の攻撃と同じ足し算で装備の上限の内側(beatQuestGearAtkMul)
+const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'atkUp', 'defUp', 'regen']);
+const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95; // 会心の型でないわざに「会心アップ」が付いたときの、会心になる MARVELOUS の割合の始まり
+// そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
+const beatQuestSelfFxOf = (st, i, t, p) => {
+  const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), out = {};
+  if (!t || raw < BEAT_QUEST_FX_RULE.at) return out;
+  const m = st.members[i];
+  for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) if (e.side !== 'foe') out[e.id] = e.v;
+  return out;
+};
+// 防御無視の上乗せ(敵の防御を v% 無視したときのダメージの増え分。足し算に入れる)
+const beatQuestPierceAdd = (foe, kind, v) => (v > 0 ? Math.max(0, beatQuestDefFrac(foe, kind, 1 - Math.min(100, v) / 100) / Math.max(1e-6, beatQuestDefFrac(foe, kind)) - 1) : 0);
+// 会心になるか(型の会心 p.crit か、会心アップで線が下がった所を MARVELOUS の割合が超えたか)
+const beatQuestCritHit = (t, p, critV) => {
+  if (p && p.crit) return true;
+  if (!(critV > 0)) return false;
+  const line = (t && t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) - critV / 100;
+  return Number(p && p.marv) >= line;
+};
+// その場の後の物と、数ラウンドの物をかける(dmg … 当てたダメージ・吸収の元)。返すのはかけた効果の id
+const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
+  const ids = Object.keys(sf); if (!ids.length) return [];
+  const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = raw >= BEAT_QUEST_FX_RULE.longAt ? 1 : 0;
+  if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
+  if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(sf.guts));
+  if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
+  if (sf.stealth > 0) beatQuestHateAdd(st, i, -sf.stealth);
+  for (const id of BEAT_QUEST_FX_BY_ROUND) {
+    if (!(sf[id] > 0)) continue;
+    const F = BEAT_QUEST_TECH_FX[id], b = { id, name: F.s, turns: F.turns + long, bad: false, v: sf[id] };
+    if (id === 'first') { if (m.hp > 0) beatQuestBuffPut(m, { ...b }); } else st.members.forEach((x) => { if (x.hp > 0) beatQuestBuffPut(x, { ...b }); });
+  }
+  return ids;
+};
+// ラウンドの終わり: 自然回復(最大の v%)を戻し、数ラウンドの物を1つ減らす(新しいラウンドの順を作った後なので、先制は次のラウンドに効いてから減る)
+const beatQuestAllyFxRoundEnd = (st) => {
+  st.members.forEach((m) => {
+    if (!Array.isArray(m.buffs) || !m.buffs.length) return;
+    const rg = beatQuestFxNum(m, 'regen');
+    if (rg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(m.hpMax * rg / 100)));
+    m.buffs = m.buffs.map((x) => (BEAT_QUEST_FX_BY_ROUND.includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
+  });
+};
+
 // ── 決まった乱数(同じ種からはいつも同じ並び) ──
 const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -47380,7 +47429,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
 const beatQuestTurnOrder = (st) => {
   // 敵の鈍足(素早さ −数字)・麻痺(番が最後)はボスには効かない(番の順を崩さない・DRAFT.md ①)
   const boss = beatQuestFoeIsBoss(st.foe), slow = boss ? 0 : beatQuestFxNum(st.foe, 'slow'), para = !boss && !!beatQuestFxOn(st.foe, 'para');
-  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: m.speed, up: m.hp > 0 })), { who: 'foe', i: 0, speed: para ? -Infinity : (Number(st.foe.speed) || 0) - slow, up: st.foe.hp > 0 }];
+  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: (Number(m.speed) || 0) + beatQuestFxNum(m, 'first'), up: m.hp > 0 })), { who: 'foe', i: 0, speed: para ? -Infinity : (Number(st.foe.speed) || 0) - slow, up: st.foe.hp > 0 }];
   return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
 };
 // m … 戦いの隊員(専用武器の技 m.wt を引くため・無ければその子自身の技だけ)
@@ -47465,15 +47514,19 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
-    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + beatQuestFxNum(st.foe, 'defDown') / 100;
+    // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。会心アップは会心の線を下げる
+    const sf = t && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
+    const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(st.foe, beatQuestKindOf(t), num(sf.pierce));
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? BEAT_QUEST_FORMULA.crit : 1);
+    const critHit = beatQuestCritHit(t, p, num(sf.crit));
+    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit ? BEAT_QUEST_FORMULA.crit : 1);
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) { // 支援・回復のわざ: 当てずに効き目だけ
       beatQuestSupportApply(st, now.i, t, p);
-      const fxs = beatQuestFoeFxApply(st, now.i, t, p, 0); if (fxs.length) st.log[st.log.length - 1].fx = fxs;
+      const fxs = [...beatQuestFoeFxApply(st, now.i, t, p, 0), ...beatQuestSelfFxApply(st, now.i, t, p, beatQuestSelfFxOf(st, now.i, t, p), 0)]; if (fxs.length) st.log[st.log.length - 1].fx = fxs;
     } else if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0, room = 0;
       st.members.forEach((x) => { if (x.hp > 0) { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
@@ -47487,9 +47540,10 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
       // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
-      const fxs = beatQuestFoeFxApply(st, now.i, t, p, dmg);
-      const drain = fxs.includes('atkDown') || fxs.includes('para');
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
+      const foeFx = beatQuestFoeFxApply(st, now.i, t, p, dmg);
+      const fxs = [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
+      const drain = foeFx.includes('atkDown') || foeFx.includes('para');
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
   } else {
@@ -47513,13 +47567,13 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
-        const fxs = beatQuestFoeFxApply(st, act.i, at, p, 0); if (fxs.length) st.log[st.log.length - 1].fx = fxs;
+        const fxs = [...beatQuestFoeFxApply(st, act.i, at, p, 0), ...beatQuestSelfFxApply(st, act.i, at, p, beatQuestSelfFxOf(st, act.i, at, p), 0)]; if (fxs.length) st.log[st.log.length - 1].fx = fxs;
       }
     }
     const wall = Number(st.wall) > 1 ? Number(st.wall) : 1; st.wall = 0; // 守りの構えは次に受ける1回で使い切る
     const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
     const lesson = beatQuestLessonOf(st);
-    const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 + foeHurt) * lesson.foeAtk);
+    const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk);
     let aim = -1, hurt = 0;
     // 全体の技: 1体ぶんの 1/3 ずつ(記録の v は3体ぶんの合計の形のまま・今までと同じ読み方)
     if (target === 'all') { const each = []; st.members.forEach((m) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); m.hp = Math.max(lesson.hpFloor, m.hp - e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
@@ -47544,7 +47598,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
-      beatQuestFoeFxRoundEnd(st);
+      beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
       st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }
