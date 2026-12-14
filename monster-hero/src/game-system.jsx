@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ae7b571e12462ef8
+// generated-sha256: d1c72da8a3339d01
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47679,7 +47679,7 @@ const beatQuestRunSettle = (st) => {
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
   //   試しの鍵の端末は体験版でも出す(beatQuestNoGear・80-screen-rhythm-quest.jsx・総点検 #1)
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra, tier: st.tier }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
-  // 倒した敵の専用武器(段4)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
+  // 勝った戦いの武器(段4・血統は全部の子からランダム・社長 12/14)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
     // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
     const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
@@ -51252,8 +51252,10 @@ const beatQuestWeaponMake = ({ uid, sp, form, rarity }, rnd = Math.random) => {
   return { uid: String(uid), sp, form, rarity, plus: 0, star: 1, insc: [], lock: false, isNew: true, techs };
 };
 
-// ── 倒した敵から落ちる専用武器(段4・設計 §4「この武器が出たからこの子を使ってみたい」) ──
-// 倒した敵の種族の専用武器が、落とし物の候補の1つ(いちばん後ろ)に入る。負けた時・専用武器の無い種族(音を食べる影など)からは落ちない。
+// ── 戦いに勝つと落ちる武器(段4・設計 §4「この武器が出たからこの子を使ってみたい」) ──
+// 武器が落とし物の候補の1つ(いちばん後ろ)に入る。血統は武器を持てる全部の子からランダム(社長 12/14「武器は血統別完全ランダムがいい。
+//   この武器を手に入れたからこいつやってみたいになるだろうし」→ 全部ランダム)。倒した敵の子の武器、という結び付きはやめた。負けた時は落ちない。
+//   落ちる割合とレア度・形は敵の種類(手下・エリート・ミミック・ボス)の表のまま
 //   rate … 落ちる割合(ボスは確定)/ forms … 出る形の出やすさ(手下・エリートは「よく出る・ふつう」の形だけ・ボスは全部)/ min … いちばん低いレア度
 const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   minion: Object.freeze({ rate: 0.2, forms: Object.freeze(['common', 'normal']), min: 'N' }),
@@ -51272,17 +51274,19 @@ const beatQuestWeaponDropOf = (id) => {
   return { sp, form, rarity, x: x || '' };
 };
 const beatQuestIsWeaponDrop = (id) => !!beatQuestWeaponDropOf(id);
-// 倒した敵(foe.kind・foe.sp)から落ちる1本を決める。落ちなければ ''
+// 倒した敵(foe.kind)の種類で割合とレア度を決め、血統は全部の子からランダムに1本。落ちなければ ''
 // weekFirst … 今週のボスを、その週に初めて倒した時(設計 §4「週の初めて倒した時にエピック以上が確定」)。レア度の下限をエピック(R)に上げる
 const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
 const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
-  if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
+  const sps = beatQuestWeaponSpecies();
+  if (!won || !D || !sps.length) return '';
   if (D.rate < 1 && rnd() >= D.rate) return '';
+  const sp = sps[Math.floor(rnd() * sps.length) % sps.length];
   const first = !!weekFirst && foe.kind === 'boss';
   const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
-  return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+  return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
 };
 // 候補の印から1本を作る(札に出した技と同じ物ができる)。uid が無ければ見せるだけの1本
 const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
