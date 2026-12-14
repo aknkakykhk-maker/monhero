@@ -839,50 +839,50 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   3: Object.freeze({
     sp: 'Plant',
     name: '村はずれの手下',
-    hp: 1330,
-    atk: 0.77
+    hp: 1395,
+    atk: 0.9
   }),
   4: Object.freeze({
     sp: 'Pixie',
     name: 'ピクシー',
-    hp: 1950,
-    atk: 0.85
+    hp: 2090,
+    atk: 0.98
   }),
   5: Object.freeze({
     sp: 'Suezo',
     name: '迷路の主スエゾー',
-    hp: 1970,
-    atk: 0.92
+    hp: 2020,
+    atk: 1.07
   }),
   6: Object.freeze({
     sp: 'Spooky',
     name: '記録帳どろぼう',
-    hp: 1430,
-    atk: 1.0
+    hp: 1440,
+    atk: 1.16
   }),
   7: Object.freeze({
     sp: 'BqDrum',
     name: '太鼓の付喪神',
-    hp: 1410,
-    atk: 1.07
+    hp: 1560,
+    atk: 1.25
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
     name: '下っぱ隊長',
-    hp: 1640,
-    atk: 1.15
+    hp: 1700,
+    atk: 1.34
   }),
   9: Object.freeze({
     sp: 'Tiger',
     name: '村1番の力自慢',
-    hp: 1290,
-    atk: 1.22
+    hp: 1210,
+    atk: 1.42
   }),
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
     hp: 1080,
-    atk: 1.3
+    atk: 1.51
   }),
   11: Object.freeze({
     sp: 'Undine',
@@ -984,7 +984,11 @@ const beatQuestStoryBossOf = no => {
     hp: f.hp,
     atk: f.atk,
     lv: no,
-    speed: beatQuestSpeedOf(f.sp, no)
+    speed: beatQuestSpeedOf(f.sp, no),
+    crowd: {
+      hp: Math.round(1250 * k),
+      atk: Math.round(k * 100) / 100
+    }
   };
   return {
     kind: 'boss',

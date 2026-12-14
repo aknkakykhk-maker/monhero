@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f8a3cacca18cbf99
+// source-sha256: eb561c425e0d1fd1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80308,14 +80308,15 @@ const beatQuestRunPlan = ({
     const k = BEAT_QUEST_RUN_KINDS[kind];
     const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
+    const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return {
       kind,
       id: `${kind}-${sp}`,
       sp,
       name: m && m.name || sp,
       songId,
-      hp: Math.round(boss.hp * k.hp),
-      atk: Math.round(boss.atk * k.atk * 100) / 100,
+      hp: Math.round(c.hp * k.hp),
+      atk: Math.round(c.atk * k.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, 1) + k.speed
     };
   };
@@ -140133,50 +140134,50 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   3: Object.freeze({
     sp: 'Plant',
     name: '村はずれの手下',
-    hp: 1330,
-    atk: 0.77
+    hp: 1395,
+    atk: 0.9
   }),
   4: Object.freeze({
     sp: 'Pixie',
     name: 'ピクシー',
-    hp: 1950,
-    atk: 0.85
+    hp: 2090,
+    atk: 0.98
   }),
   5: Object.freeze({
     sp: 'Suezo',
     name: '迷路の主スエゾー',
-    hp: 1970,
-    atk: 0.92
+    hp: 2020,
+    atk: 1.07
   }),
   6: Object.freeze({
     sp: 'Spooky',
     name: '記録帳どろぼう',
-    hp: 1430,
-    atk: 1.0
+    hp: 1440,
+    atk: 1.16
   }),
   7: Object.freeze({
     sp: 'BqDrum',
     name: '太鼓の付喪神',
-    hp: 1410,
-    atk: 1.07
+    hp: 1560,
+    atk: 1.25
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
     name: '下っぱ隊長',
-    hp: 1640,
-    atk: 1.15
+    hp: 1700,
+    atk: 1.34
   }),
   9: Object.freeze({
     sp: 'Tiger',
     name: '村1番の力自慢',
-    hp: 1290,
-    atk: 1.22
+    hp: 1210,
+    atk: 1.42
   }),
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
     hp: 1080,
-    atk: 1.3
+    atk: 1.51
   }),
   11: Object.freeze({
     sp: 'Undine',
@@ -140278,7 +140279,11 @@ const beatQuestStoryBossOf = no => {
     hp: f.hp,
     atk: f.atk,
     lv: no,
-    speed: beatQuestSpeedOf(f.sp, no)
+    speed: beatQuestSpeedOf(f.sp, no),
+    crowd: {
+      hp: Math.round(1250 * k),
+      atk: Math.round(k * 100) / 100
+    }
   };
   return {
     kind: 'boss',

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: eb819b20599939d7
+// generated-sha256: 6de2a3b8d867cb70
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47664,7 +47664,9 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
     const songId = beatQuestMinionSongOf(sp);
-    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(boss.hp * k.hp), atk: Math.round(boss.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
+    // 手下・2戦目の強さの元(boss.crowd があればそれ)。物語の山場だけを強くした話(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf)で、手下まで硬くして遠征が長くならないように
+    const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
 };
@@ -80669,19 +80671,19 @@ const beatQuestStoryNormalize = (raw) => {
 };
 // 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
 //   第1章の第3話〜第10話は hp・atk を行に持つ(体験版 GAPS #4・窓口の判断 12/15): 推奨Lv・成績50% で勝つ割合が約半分・成績60% でほぼ勝てる体力にし、
-//   攻撃は式の約1.38倍(推奨Lvより大きく低い Lv では倒れる)。山場は4ラウンドの勝負なので、体力は推奨Lvで4ラウンドに与えるダメージから話ごとに決めた
+//   攻撃は式の約1.6倍(推奨Lvより大きく低い Lv では倒れやすい)。山場は4ラウンドの勝負なので、体力は推奨Lvで4ラウンドに与えるダメージから話ごとに決めた
 //   (種族の丈夫さで与えるダメージが大きく違うため、1本の式にしない)。第1話・第2話は遊び方を教える話なので式のまま。数え方 tools/mode/beat-quest-run-length.js --story
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
   2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1330, atk: 0.77 }),
-  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 1950, atk: 0.85 }),
-  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 1970, atk: 0.92 }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 1430, atk: 1.0 }),
-  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1410, atk: 1.07 }),
-  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1640, atk: 1.15 }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 1290, atk: 1.22 }),
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 1080, atk: 1.3 }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1395, atk: 0.9 }),
+  4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 2090, atk: 0.98 }),
+  5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 2020, atk: 1.07 }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 1440, atk: 1.16 }),
+  7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1560, atk: 1.25 }),
+  8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1700, atk: 1.34 }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 1210, atk: 1.42 }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 1080, atk: 1.51 }),
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
   12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),
@@ -80722,7 +80724,8 @@ const beatQuestStoryBossOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
-  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) };
+  //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
   return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
