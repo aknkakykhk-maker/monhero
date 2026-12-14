@@ -16,6 +16,7 @@ const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split(
 const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
 const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
 const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
+const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 const SHEET = args.includes('--sheet'), MASU = args.includes('--masu'), GEAR = args.includes('--gear'); // --gear … 見本の装備を置き、装備の窓を撮る // --masu … 撮るブラウザに育てたマスモン2体を置き、選ぶ窓で連れてくる // クエストの画面と技の付け替えの窓も撮る
 const RUN = args.includes('--run'), TURNS = Number(argOf('--turns', RUN ? 80 : 4)), VIDEO = args.includes('--video');
@@ -217,6 +218,23 @@ const HANDS = ([from, notesIn]) => {
         await page.waitForTimeout(500);
         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
         await shot(page, 'drop-full-after', 0);
+      }
+      if (!state && DROPWPN) { // 倒した敵の専用武器が候補に入った落とし物の画面(段4)。戦いの途中と、クエストの最後(結果の画面)
+        await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
+        const drop = ['twin_bell', 'gamble_ring', 'w:Pixie:bow:R:guard'];
+        await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, drop: d, dropTaken: '' } } })); }, drop);
+        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await shot(page, 'drop-weapon', 0);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-drop-weapon]').click());
+        await page.waitForTimeout(500);
+        console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・武器: ${await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().weapons.items.map((w) => [w.sp, w.form, w.rarity, w.insc.length])))}`);
+        await shot(page, 'drop-weapon-after', 0);
+        await page.evaluate(() => { window.__bqKeep = JSON.parse(JSON.stringify(BEAT_QUEST_STORE.get().battle)); });
+        await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const last = b.run.foes.length - 1; return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, step: last, settled: last, ended: true, drop: ['mu_horn', 'w:Ghost:sword:U'], dropTaken: '' } } })); }, drop);
+        await page.waitForTimeout(1500);
+        await shot(page, 'drop-weapon-result', 0);
+        await page.evaluate(() => BEAT_QUEST_STORE.update(() => ({ battle: { ...window.__bqKeep, over: null, run: { ...window.__bqKeep.run, drop: [], dropTaken: '' } } })));
+        await page.waitForTimeout(800);
       }
       if (!state && FOE) { // 1戦目の敵を決める(手下戦の曲を確かめる)
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
