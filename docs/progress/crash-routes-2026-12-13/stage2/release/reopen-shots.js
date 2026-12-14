@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
   const ctx = await browser.newContext(DEV);
   const page = await ctx.newPage();
   // 測るブラウザの準備は scene-memory-table.js と同じ(quest-route-measure.js の INIT を文字のまま読み込む)
-  const QRM = fs.readFileSync(path.join(REPO, 'docs/progress/crash-routes-2026-12-13/quest/quest-route-measure.js'), 'utf8');
+  const QRM = fs.readFileSync(path.join(REPO, 'tools/mode/beat-quest-route-measure.js'), 'utf8');
   const a = QRM.indexOf('const INIT = () => {'); const INIT = new Function(`${QRM.slice(a, QRM.indexOf('\n};', a) + 3)}; return INIT;`)();
   await page.addInitScript(INIT);
   await page.addInitScript(quietBootSeed());
