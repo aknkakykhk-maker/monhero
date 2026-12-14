@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ef27b12466e1deb3
+// source-sha256: 919507627520932b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -87680,7 +87680,8 @@ const beatQuestWeaponTechOf = (w, slot) => {
       stage: s,
       from: 'weapon',
       sp: w.sp,
-      rarity: w.rarity
+      rarity: w.rarity,
+      fxMastery: Math.max(0, Math.min(5, s - beatQuestWeaponStartStage(w.form, w.rarity, slot)))
     };
   }
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
@@ -87708,7 +87709,8 @@ const beatQuestWeaponTechOf = (w, slot) => {
     lv,
     from: 'weapon',
     sp: w.sp,
-    rarity: w.rarity
+    rarity: w.rarity,
+    fxMastery: lv
   };
 };
 const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
