@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e62a00c54bc62926
+// source-sha256: 229a94997af59839
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -141778,6 +141778,42 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   t: '週替わりの強い相手です。ダメージで順位が付きます',
   sel: '[data-beat-quest-start]',
   when: c => c.story && c.story.cleared.includes(10)
+}, {
+  id: 'wpn-drop',
+  who: 'mua',
+  t: '武器だ！持たせると、その武器の技が使えるよ',
+  sel: '[data-beat-quest-drop-weapon]',
+  when: c => !c.noGear
+}, {
+  id: 'gear-slots',
+  who: 'takt',
+  t: '武器は技を、ほかの枠は付けているだけで効く力をくれます',
+  sel: '[data-beat-quest-gear="loadout"] [data-beat-quest-gear-slots]',
+  when: c => !c.noGear
+}, {
+  id: 'gear-sub',
+  who: 'takt',
+  t: 'サブ武器の技も、1本につき1つ戦いで使えます',
+  sel: '[data-beat-quest-gear-subs]',
+  when: c => !c.noGear && c.seen.includes('gear-slots')
+}, {
+  id: 'tech-wpn',
+  who: 'mua',
+  t: '武器の技からも選べるよ。強い技ほど譜面が難しい！',
+  sel: '[data-beat-quest-tech-sheet] .mhqb-tech:has(em.wp)',
+  when: c => !c.noGear
+}, {
+  id: 'wpn-up',
+  who: 'takt',
+  t: '熟練で武器の技が進化しました。前の段も選べます',
+  sel: '[data-beat-quest-gear-wield]',
+  when: c => !c.noGear && c.wup
+}, {
+  id: 'forge',
+  who: 'takt',
+  t: '強化で数字が上がり、限界突破で刻印の枠が増えます',
+  sel: '[data-beat-quest-gear-forge-tabs]',
+  when: c => !c.noGear
 }]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
   takt: 'タクト',
@@ -141792,7 +141828,15 @@ const beatQuestTutorialTarget = sel => {
       y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
     const top = document.elementFromPoint(x, y);
     if (top && !el.contains(top) && !top.contains(el)) continue;
-    return r;
+    return {
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
+      bottom: r.bottom,
+      right: r.right,
+      dlg: !!el.closest('[role="dialog"]')
+    };
   }
   return null;
 };
@@ -141920,7 +141964,8 @@ const BeatQuestCoach = () => {
         story,
         live,
         noGear: beatQuestNoGear(),
-        seen: tut.seen
+        seen: tut.seen,
+        wup: !!(s.wup && s.wup.n > 0)
       };
       if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every(x => tut.seen.includes(x.id))) {
         clearInterval(id);
@@ -142001,16 +142046,16 @@ const BeatQuestCoach = () => {
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
-  return React.createElement("div", {
+  const node = React.createElement("div", {
     "data-beat-quest-coach": step.id,
     "aria-live": "polite",
     style: {
       position: 'fixed',
       inset: 0,
-      zIndex: 80,
+      zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80,
       pointerEvents: 'none'
     }
-  }, React.createElement("div", {
+  }, r.dlg ? React.createElement("style", null, BEAT_QUEST_COACH_CSS) : null, React.createElement("div", {
     className: "mhbq-coach-ring",
     style: {
       left: r.left - pad,
@@ -142030,6 +142075,7 @@ const BeatQuestCoach = () => {
       })
     }
   }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t)));
+  return r.dlg && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-ring{position:fixed;border-radius:14px;border:3px solid #fde047;box-shadow:0 0 0 9999px rgba(5,3,16,.45),0 0 16px rgba(253,224,71,.7);animation:mhbqCoachPulse 1.2s ease-in-out infinite}
