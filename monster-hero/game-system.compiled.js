@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: eb561c425e0d1fd1
+// source-sha256: ecc0413f398ed560
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -83399,6 +83399,7 @@ const BeatQuestGearSheet = ({
     onClick: () => setDiscard(!discard)
   }, discard ? '捨てるのをやめる' : '捨てる物を選ぶ')));
 };
+const BEAT_QUEST_RANK_NO_DEPTH = true;
 const BeatQuestRankSheet = ({
   st,
   onClose
@@ -83424,8 +83425,9 @@ const BeatQuestRankSheet = ({
   }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
     "data-beat-quest-rank": true,
     className: "mhqb-tsheet"
-  }, React.createElement("div", {
-    className: "who two"
+  }, BEAT_QUEST_RANK_NO_DEPTH ? null : React.createElement("div", {
+    className: "who two",
+    "data-beat-quest-rank-tabs": true
   }, React.createElement("button", {
     type: "button",
     "aria-pressed": tab === 'boss',

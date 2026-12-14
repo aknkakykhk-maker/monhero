@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6de2a3b8d867cb70
+// generated-sha256: c9fb062374770bdf
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49240,6 +49240,8 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
 };
 
 // ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階。上位50 ──
+// 体験版(台帳 r1215-001 GAPS 11): 深層は第12章の後の遊びでまだ入れないので、「深層」のタブを出さない。深層を入れるときに偽にする
+const BEAT_QUEST_RANK_NO_DEPTH = true;
 const BeatQuestRankSheet = ({ st, onClose }) => {
   const [tab, setTab] = React.useState('boss');
   const [rows, setRows] = React.useState(undefined); // undefined … 読み中 / null … 読めない
@@ -49255,10 +49257,12 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
     <ModalSheet title="ランキング" onClose={onClose}>
       <style>{BEAT_QUEST_BATTLE_CSS}</style>
       <div data-beat-quest-rank className="mhqb-tsheet">
-        <div className="who two">
-          <button type="button" aria-pressed={tab === 'boss'} onClick={() => setTab('boss')}><b>今週のボス</b></button>
-          <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>深層</b></button>
-        </div>
+        {BEAT_QUEST_RANK_NO_DEPTH ? null : (
+          <div className="who two" data-beat-quest-rank-tabs>
+            <button type="button" aria-pressed={tab === 'boss'} onClick={() => setTab('boss')}><b>今週のボス</b></button>
+            <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>深層</b></button>
+          </div>
+        )}
         <div className="rank-h">
           <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
           <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
