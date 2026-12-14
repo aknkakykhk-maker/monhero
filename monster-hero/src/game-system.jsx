@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f5e77aa86151ac2e
+// generated-sha256: 627e7bae4992edd2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -21773,10 +21773,13 @@ const crashTrailText = (v) => (typeof v === 'string' ? v.slice(0, CRASH_TRAIL_CH
 const crashWatchBuild = () => { try { return typeof window !== 'undefined' && typeof window.__mhBuildDate === 'string' ? window.__mhBuildDate.slice(0, 20) : ''; } catch (e) { return ''; } };
 // 起動したときに1回だけ: 前回の「開いている」が残っていれば記録に足す。そのあと今回の分を書き始める
 const CRASH_WATCH = (() => {
-  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [] };
+  const state = { screen: '', mode: '', since: Date.now(), open: true, mem: null, song: '', ver: crashWatchBuild(), trail: [], over: '', overTab: '' };
   const sec = () => Math.round((Date.now() - state.since) / 1000);
+  // 記録に書く画面の名前。HOME の上に開く器(助手ライフ)を開いている間は、その名前にする(2026-12-14 crash_reports id 31: 助手ライフで落ちても HOME と記録されていた)。
+  //   App の画面(state.screen)は変えない(画面を出たときの MEM_HELD.enter は今まで通り App の画面で動く)
+  const recScreen = () => (state.over && state.screen === 'HOME' ? state.over : state.screen);
   const step = (text) => { state.trail.push(text); if (state.trail.length > CRASH_TRAIL_MAX) state.trail.splice(0, state.trail.length - CRASH_TRAIL_MAX); };
-  const stepNow = () => { const x = crashTrailSample(); step(`${sec()} ${(state.screen + (state.mode ? '/' + state.mode : '')).slice(0, 28) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
+  const stepNow = () => { const x = crashTrailSample(); const sc = recScreen(); step(`${sec()} ${(sc + (state.over && sc === state.over && state.overTab ? ':' + state.overTab : '') + (state.mode ? '/' + state.mode : '')).slice(0, 36) || '-'} m${state.mem == null ? '?' : state.mem} n${x.n == null ? '?' : x.n} i${x.i == null ? '?' : x.i} c${x.c == null ? '?' : x.c}${x.layer ? ' ' + x.layer : ''}${x.g == null ? '' : ' g' + x.g}${x.a == null ? '' : ' a' + x.a}${x.h == null ? '' : ' h' + x.h}${x.dl ? ' dl' : ''}`); };
   try {
     const prev = crashWatchRead(CRASH_WATCH_KEY, null);
     const beat = prev && Number(prev.beat);
@@ -21800,7 +21803,7 @@ const CRASH_WATCH = (() => {
     while (state.trail.length && (head + ';' + state.trail.join(';')).length > CRASH_TRAIL_CHARS) state.trail.shift();
     return [head, ...state.trail].join(';');
   };
-  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: state.screen, mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
+  const save = () => crashWatchWrite(CRASH_WATCH_KEY, { v: 1, open: state.open, screen: recScreen(), mode: state.mode, since: state.since, beat: Date.now(), mem: state.mem, song: state.song, ver: state.ver,
     trail: trailText() });
   const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
   state.open = visible();
@@ -21830,6 +21833,15 @@ const CRASH_WATCH = (() => {
       // 場面を出たら、登録した持ち物のうち次の場面で使わない物を手放す(10-core.jsx の MEM_HELD.enter)。
       //   新しい画面の部品が並んでから(画面に出ている絵を残すため)少し待って呼ぶ
       if (screenChanged && typeof setTimeout === 'function' && typeof MEM_HELD !== 'undefined') { const t = setTimeout(() => { if (state.screen === s) MEM_HELD.enter(s); }, 1500); if (t && typeof t.unref === 'function') t.unref(); }
+    },
+    // HOME の上に開く器を開いた・中のタブを替えた・閉じた(name が空で閉じた)。開いた瞬間に足あとを1つ書く(15秒ごとの書き込みを待つと、開いてすぐ落ちたときに残らない)
+    over: (name, tab) => {
+      const n = String(name || '').slice(0, 20), t = String(tab || '').slice(0, 12);
+      if (n === state.over && t === state.overTab) return;
+      state.over = n; state.overTab = n ? t : '';
+      state.mem = crashWatchMem();
+      stepNow();
+      if (state.open) save();
     },
     // モンヒロビートの曲を鳴らし始めた(14-audio.jsx の startRhythmTrack が呼ぶ。試聴も含む)
     song: (id) => {
@@ -21879,6 +21891,7 @@ const crashWatchScreenLabel = (screen, mode) => {
   if (/^CARD_/.test(screen)) return 'MFバトルカード';
   if (/^RAID/.test(screen) || /XMAS/.test(screen)) return 'イベントの画面';
   if (/SUCCESS|MONSUC/.test(screen)) return 'モンヒロサクセス';
+  if (screen === 'ASSISTANT_LIFE') return '助手ライフ';
   if (screen === 'HOME') return 'HOME';
   return 'ゲームの画面';
 };
@@ -106203,6 +106216,9 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   // フレンドの家との行き来(部屋の札・5つ目のアイコン)が変わったら描き直す(56-assistant-life-friend.jsx。部品はいつもある)
   if (typeof useAssistantLifeFriendState === 'function') useAssistantLifeFriendState();
   const [tab, setTab] = React.useState('house');
+  // 落ちたときの記録に「助手ライフ」と残す(24-crash-watch.jsx の CRASH_WATCH.over。HOME の上に開くので、画面の名前は HOME のままだった)
+  React.useEffect(() => () => { try { if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over(''); } catch (e) {} }, []);
+  React.useEffect(() => { try { if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('ASSISTANT_LIFE', tab); } catch (e) {} }, [tab]);
   // 新UIが既定(2026-11-11)。保存 mh_assistant_life_ui_v2 が false の人だけ前の画面。保存は消さない・ここでは書かない
   const [uiV2, setUiV2] = React.useState(() => assistantLifeUiV2Of(assistantLifeUiV2Last));
   const [giftItemsOpen, setGiftItemsOpen] = React.useState(false); // 贈るシートの中の「道具の一覧」を開いているか(ふだんは畳む)

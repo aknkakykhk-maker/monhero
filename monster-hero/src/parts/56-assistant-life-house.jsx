@@ -1305,6 +1305,9 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   // フレンドの家との行き来(部屋の札・5つ目のアイコン)が変わったら描き直す(56-assistant-life-friend.jsx。部品はいつもある)
   if (typeof useAssistantLifeFriendState === 'function') useAssistantLifeFriendState();
   const [tab, setTab] = React.useState('house');
+  // 落ちたときの記録に「助手ライフ」と残す(24-crash-watch.jsx の CRASH_WATCH.over。HOME の上に開くので、画面の名前は HOME のままだった)
+  React.useEffect(() => () => { try { if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over(''); } catch (e) {} }, []);
+  React.useEffect(() => { try { if (typeof CRASH_WATCH === 'object' && CRASH_WATCH.over) CRASH_WATCH.over('ASSISTANT_LIFE', tab); } catch (e) {} }, [tab]);
   // 新UIが既定(2026-11-11)。保存 mh_assistant_life_ui_v2 が false の人だけ前の画面。保存は消さない・ここでは書かない
   const [uiV2, setUiV2] = React.useState(() => assistantLifeUiV2Of(assistantLifeUiV2Last));
   const [giftItemsOpen, setGiftItemsOpen] = React.useState(false); // 贈るシートの中の「道具の一覧」を開いているか(ふだんは畳む)
