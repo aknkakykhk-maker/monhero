@@ -180,7 +180,7 @@ const MEASURE = () => {
     // 覚醒: モッチーを Lv 上限・素材あり、タイガーをいちばん上の段にして撮る(撮るブラウザの中だけ)
     await back(); await page.waitForSelector('[data-beat-quest-gear="loadout"]');
     await page.evaluate(() => BEAT_QUEST_STORE.update((s) => {
-      let need = 0; for (let lv = 1; lv < BEAT_QUEST_AWAKE.caps[0]; lv++) need += beatQuestExpToNext(lv);
+      let need = 0; for (let lv = 1; lv < BEAT_QUEST_AWAKE.need[0]; lv++) need += beatQuestExpToNext(lv);
       const exp = { Mocchi: need + 5000, Tiger: 9e6 };
       const members = s.party.members.map((m) => ({ ...m, exp: exp[m.sp] != null ? exp[m.sp] : m.exp }));
       return { party: beatQuestNormalizeParty({ ...s.party, members, bank: { ...s.party.bank, ...exp }, awake: { Tiger: BEAT_QUEST_AWAKE_MAX } }), mats: beatQuestNormalizeMats({ ...s.mats, soul: 4, keeper: 1 }) };

@@ -290,7 +290,7 @@ const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
-// 覚醒(素材を払って Lv の上限を上げる)。awake … 画面が結果を1回だけ見せるための通し番号
+// 覚醒(素材を払って全部の能力を上げる・案A)。awake … 画面が結果を1回だけ見せるための通し番号
 const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestAwaken(s.party, s.mats, key); if (!r) return null;
   return { party: r.party, mats: beatQuestNormalizeMats(r.mats), awake: { key, aw: r.aw, n: ((s.awake && s.awake.n) || 0) + 1 } };

@@ -2395,6 +2395,24 @@ const beatQuestGrowStats = (b, lv) => {
   };
 };
 const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+const beatQuestAwakeStats = (s, aw) => {
+  const k = typeof beatQuestAwakeMul === 'function' ? beatQuestAwakeMul(aw) : 1;
+  if (!s || k === 1) return s;
+  const out = {
+    life: Math.round(s.life * k),
+    pow: Math.round(s.pow * k),
+    wise: Math.round(s.wise * k),
+    tough: Math.round(s.tough * k),
+    spd: Math.round(s.spd * k)
+  };
+  return {
+    ...s,
+    ...out,
+    hp: beatQuestHpOfLife(out.life),
+    atk: Math.max(out.pow, out.wise),
+    def: out.tough
+  };
+};
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const am = beatQuestGearAtkMul(fx),
     dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
