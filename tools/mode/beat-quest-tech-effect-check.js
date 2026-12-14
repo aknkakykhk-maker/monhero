@@ -15,7 +15,7 @@ const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
 vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
 this.Z = { BEAT_QUEST_TECH_FX, BEAT_QUEST_FX_SPECIES, BEAT_QUEST_FX_RARITY, BEAT_QUEST_NEW_TECHS, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_EXTRAS, ASSISTANT_MASMON_TECHS, HERO_ATK_NAMES, ALL_PLAYER_MONSTERS,
-  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestTurnStart, beatQuestTurnApply, beatQuestTurnOrder, BEAT_QUEST_TURN_BOSSES, beatQuestFoeWeak, beatQuestTechCost, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestTechsOf };`, ctx);
+  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestTurnStart, beatQuestTurnApply, beatQuestTurnOrder, BEAT_QUEST_TURN_BOSSES, beatQuestFoeWeak, beatQuestTechCost, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestWeaponTechOf, beatQuestWeaponStartStage, beatQuestWeaponAddMastery, beatQuestSubTech, beatQuestTechsOf };`, ctx);
 const Z = ctx.Z, FX = Z.BEAT_QUEST_TECH_FX;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
@@ -236,6 +236,28 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
   ok('上限は95(満タンからなら必ず撃てる)', Z.beatQuestTechCost(W({ guts: 200, fxMastery: 5 })) === 95);
   ok('省エネは全部を半分', Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Z.beatQuestTechCost(W({ habit: 'eco', id: 'x' , fxMastery: 0 })) ) && Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Math.min(95, Math.round(Math.max(6, Math.round(34 * 1.0)) + Z.beatQuestTechEffects(W({ habit: 'eco' })).reduce((n, e) => n + e.w * 1.25, 0))) / 2));
   ok('効果の多い伝説は ふつうより重い', Z.beatQuestTechCost(W()) > Z.beatQuestTechCost(W({ rarity: 'N' })));
+}
+
+// 8. 熟練(その6・追記47 案A): 流れのわざは「選んでいる段 − 始まりの段」・形のわざ/添えのわざは lv。保存の形はそのまま
+{
+  const w0 = Z.beatQuestWeaponMake({ uid: 'm1', sp: 'Mocchi', form: 'bow', rarity: 'L' }, () => 0.2);
+  const s0 = Z.beatQuestWeaponStartStage('bow', 'L', 'n');
+  ok('作ったばかりの武器は熟練0', Z.beatQuestWeaponTechs(w0).every((t) => t.fxMastery === 0));
+  const at = (stage, pick) => ({ ...w0, techs: w0.techs.map((t) => (t.slot === 'n' ? { ...t, stage, pick } : t.slot === 'f' ? { ...t, lv: 3 } : t)) });
+  ok('流れのわざ: 選んでいる段 − 始まりの段(段+2 → 熟練2)', Z.beatQuestWeaponTechOf(at(s0 + 2, s0 + 2), 'n').fxMastery === 2);
+  ok('前の段を選ぶと熟練もその段の分', Z.beatQuestWeaponTechOf(at(s0 + 2, s0 + 1), 'n').fxMastery === 1);
+  ok('熟練は5まで', Z.beatQuestWeaponTechOf(at(9, 9), 'n').fxMastery <= 5);
+  ok('形のわざは熟練の段 lv(3)', Z.beatQuestWeaponTechOf(at(s0, s0), 'f').fxMastery === 3);
+  const t2 = Z.beatQuestWeaponTechOf(at(s0 + 2, s0 + 2), 'n');
+  ok('効果の数字は熟練2の値(伝説 ×1.25)', Z.beatQuestTechEffects(t2).every((e) => e.mastery === 2 && e.v === Z.beatQuestFxValue(e.id, 2, 1.25)));
+  ok('サブ武器のわざも同じ熟練', Z.beatQuestSubTech(at(s0 + 2, s0 + 2), 'n').fxMastery === 2);
+  const up = Z.beatQuestWeaponAddMastery(w0, 'n', 999).weapon;
+  ok('上手に叩いて進化すると熟練も上がる(保存する techs の形は変わらない)', Z.beatQuestWeaponTechOf(up, 'n').fxMastery >= 1 && Object.keys(up.techs.find((t) => t.slot === 'n')).sort().join() === Object.keys(w0.techs.find((t) => t.slot === 'n')).sort().join());
+  const sw = Z.beatQuestWeaponMake({ uid: 'm2', sp: 'Mocchi', form: 'sword', rarity: 'N' }, () => 0.2);
+  // 使うガッツ(beatQuestTechCost)は種族なしで効果を数え、戦いは sp: m.sp で引く。自身のわざはどちらも同じ並び(種族で決まるのは3つ目だけ・ミハリ 12/14)
+  { const bad = []; for (const sp of Object.keys(Z.ASSISTANT_MASMON_TECHS.species).concat(['Jack'])) for (const t of Z.beatQuestTechsOf(sp)) if (Z.beatQuestTechEffects(t).map((e) => e.id).join() !== Z.beatQuestTechEffects(t, { sp }).map((e) => e.id).join()) bad.push(`${sp}:${t.name}`);
+    ok('自身のわざは 種族なし と 種族あり で効果が同じ(使うガッツと戦いがずれない)', !bad.length, bad.slice(0, 3).join(' / ')); }
+  ok('上限の段が始まりと同じ武器(ふつうの剣)は熟練0のまま', Z.beatQuestWeaponTechOf(Z.beatQuestWeaponAddMastery(sw, 'n', 999).weapon, 'n').fxMastery === 0);
 }
 
 console.log(ng ? `NG ${ng} 件` : 'わざの追加の効果: すべて OK');
