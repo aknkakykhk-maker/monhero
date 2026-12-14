@@ -167,10 +167,20 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('⑨ 消す前はビートクエストのキーがある', reset.before.includes('mh_beat_quest_starter_v1') && reset.before.includes('mh_beat_quest_party_v1') && reset.before.includes('mh_beat_quest_story_v1'), reset.before.join(' '));
     check('⑨ ビートクエストだけのキーは全部消える', reset.ok && reset.left.length === 0, reset.left.join(' '));
     check('⑨ 共通の装備・ランキングの控え・見る印・ダンジョンのキーは残る', reset.kept.length === reset.keepN, reset.kept.join(' '));
-    // デバッグの設定の札(止め絵)
+    // デバッグの設定の札(止め絵)。上に残った窓は閉じてから、いちばん手前に描く。
+    //   確かめの窓(window.confirm)はブラウザが出す物で撮れないので、同じ文を出す見本の窓で撮る(押しても消さない)
     if (SHOT_DIR) {
-      const html = await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dbgshot'; d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0f172a;padding:16px;overflow:auto'; document.body.appendChild(d); ReactDOM.createRoot(d).render(React.createElement(BeatQuestResetDebug)); return true; });
-      await page.waitForTimeout(500); if (html) await shot(page, '7-debug');
+      await page.evaluate(() => { document.querySelectorAll('[data-beat-quest-pick]').forEach((x) => { const d = x.closest('[role="dialog"]') || x.parentElement; if (d) d.style.display = 'none'; }); });
+      await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dbgshot'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0f172a;padding:16px;overflow:auto'; document.body.appendChild(d); ReactDOM.createRoot(d).render(React.createElement(BeatQuestResetDebug)); });
+      await page.waitForTimeout(500); await shot(page, '7-debug');
+      await page.evaluate(() => {
+        window.confirm = (msg) => { const w = document.createElement('div'); w.id = 'dbgconfirm'; w.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px';
+          w.innerHTML = '<div style="background:#fff;color:#111;border-radius:14px;max-width:320px;width:100%;font-size:14px;line-height:1.55;overflow:hidden"><p style="margin:0;padding:18px 16px 14px"></p><div style="display:flex;border-top:1px solid #ddd"><span style="flex:1;text-align:center;padding:11px;color:#2563eb">キャンセル</span><span style="flex:1;text-align:center;padding:11px;color:#2563eb;font-weight:700;border-left:1px solid #ddd">OK</span></div></div>';
+          w.querySelector('p').textContent = msg; document.body.appendChild(w); return false; };
+        document.querySelector('[data-debug-beat-quest-reset-go]').click();
+      });
+      await page.waitForTimeout(400); await shot(page, '7-debug-confirm');
+      check('⑨ 確かめの窓で「キャンセル」なら消さない', await page.evaluate(() => !document.querySelector('[data-debug-beat-quest-reset-go]').disabled));
     }
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
