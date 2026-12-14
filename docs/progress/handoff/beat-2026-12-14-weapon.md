@@ -19,3 +19,14 @@
 - `boot/quiet-boot-seed-coverage-check.js` は main でも NG(beat-quest-route-measure.js・別件)
 - 段3 の読み書きは #9917 と同じ注意(読めない時は既定値で上書きしない)でミハリへ(ミハリ 12/14)
 - 段3: 付けた技を覚える `beatQuestNormalizeParty` の techs は id を24字までしか残さない(39-beat-quest.jsx)。武器の技の id は `wq:<uid>:<枠>` なので、武器の uid は19字以内で作るか上限を広げる(ミハリ 12/14)
+
+## 2回目の会話(テンポくん session_0113GBaCaUjRNrPhZe6yixqJ・12/14 午前)で進めた所
+- 社長の答え: サブ武器は案A・Q1〜Q14 は推奨・§16 のまとめはそのまま(#9950)。**攻めと防ぎの式はモンサクバトルの式に合わせる**(§16-8 の自作の式は不採用・#9951)。持ち込み方の案(攻撃の値 × 攻める補正・防御の値 × 防ぐ補正 0.3〜3.0・命中と間合いは使わない)を窓口へ出して**社長の答え待ち**。§16-9・16-10 はその答えのあとに、モンサクバトルの並び(ライフ・ちから・かしこさ・丈夫さ + 速さ)で書き直す
+- 「傷」と書かない。報告・資料・ゲームの文は「ダメージ」「受けるダメージ」(台帳)
+- **段2後半の計算 = #9952**(base は #9929 の枝 `claude/beat-gear-one-screen-1213`・ミハリ待ち): `beatGearCommonFx`(共通の5枠で戦いの効き目)・サブ武器 `BEAT_QUEST_SUB`・`beatQuestNormalizeWieldSub`・`beatQuestSubOf`・`beatQuestSubTech`・`beatQuestSubAtk`(新しいキー `mh_beat_quest_wield_sub_v1` は正規化だけ)・`beatGearPassiveOf`(付けているだけで効く力の名前)。戦いへは `beatQuestEquipOf` が `common`(BEAT_GEAR_COMMON.get())を添える
+- #9929 がマージされたら #9952 の base を main に替える(古い base のままマージしない)
+
+## 次にやる事
+1. 段2後半の画面: 装備の画面を5枠に(今の見え方 `beatGearQuestView` は4枠の形のまま)・武器の枠の右にサブの小さな札3つ(縦は横一列・横は左の列の下)・サブのわざを ①か② で選ぶ・付けているだけの力の名前を札に。止め絵(縦390・横844)→ 窓口 → 社長OK
+2. 段3: 熟練の保存(技セットの id が24字まで → `wq:uid:枠` が長いと外れる。ミハリの注意)・wield と wield_sub の読み書き
+3. 式とステータス(社長の答えのあと)→ 段4 → 案内(§16-12 の並び)
