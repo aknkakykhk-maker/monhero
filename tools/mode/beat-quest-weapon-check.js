@@ -203,7 +203,14 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   }
   ok('段4: 手下は約2割・エリートは約5割・ボスは必ず落ちる', Math.abs(cnt.minion / N - 0.2) < 0.03 && Math.abs(cnt.elite / N - 0.5) < 0.03 && cnt.boss === N, JSON.stringify(cnt));
   ok('段4: ボスからはアンコモン以上だけ', !rar.N && rar.U > 0 && rar.R > 0, JSON.stringify(rar));
-  ok('段4: 負けた時・専用武器の無い種族からは落ちない', !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: false }, R) && !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'BqNoise' }, won: true }, R));
+  ok('段4: 負けた時は落ちない・専用武器の無い種族(音を食べる影)を倒しても落ちる(血統はランダム)', !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: false }, R) && !!Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'BqNoise' }, won: true }, R));
+  // 社長 12/14「武器は血統別完全ランダムがいい」: どの敵からでも、血統は武器を持てる全部の子からほぼ同じ割合で出る(倒した敵の子に寄らない)
+  {
+    const SPS = Z.beatQuestWeaponSpecies(), cnt = {}; let same = 0; const M = 9000;
+    for (let i = 0; i < M; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: true }, R); const d = Z.beatQuestWeaponDropOf(id); cnt[d.sp] = (cnt[d.sp] || 0) + 1; if (d.sp === 'Pixie') same++; }
+    const vals = SPS.map((sp) => cnt[sp] || 0), avg = M / SPS.length;
+    ok('血統は全部の子からランダム(全部の子が出る・どの子も平均の ±30% の内・倒したピクシーに寄らない)', SPS.length >= 30 && vals.every((v) => Math.abs(v - avg) < avg * 0.3) && Math.abs(same - avg) < avg * 0.3, `${SPS.length}種・最少${Math.min(...vals)}・最多${Math.max(...vals)}・ピクシー${same}`);
+  }
   // 今週のボスを週に初めて倒した時(設計 §4): ボスの武器はエピック以上が確定。ボス以外・2回目からは今のまま
   const wf = {}; let wfAll = true; for (let i = 0; i < 2000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: true, weekFirst: true }, R); if (!id) { wfAll = false; continue; } const d = Z.beatQuestWeaponDropOf(id); wf[d.rarity] = (wf[d.rarity] || 0) + 1; }
   ok('週の初回: 今週のボスの武器は必ず落ち、エピック以上だけ(伝説も出る)', wfAll && !wf.N && !wf.U && wf.R > 0 && wf.L > 0, JSON.stringify(wf));
