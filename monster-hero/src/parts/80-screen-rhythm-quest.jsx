@@ -1317,9 +1317,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
   const left = st && typeof rhythmDungeonLeft === 'function' && typeof RHYTHM_DUNGEON_TIER_IDS !== 'undefined' ? RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(st.daily, id), 0) : null;
   const e = st && st.best ? st.best.endless : null; const depth = e && e.week === week ? e.weekDepth : 0;
-  // 今週のボスはターン制のボス(ビートクエストの画面と同じ物)。弱点はまだ無いので、あるときだけ出す
+  // 今週のボスはターン制のボス(ビートクエストの画面と同じ物)。弱点は相性の表から出す(ボスの属性に得意を取れる属性・§13-4)
   const tboss = typeof beatQuestTurnWeeklyBoss === 'function' ? beatQuestTurnWeeklyBoss() : null;
-  const boss = tboss ? { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' } : beatQuestWeeklyBoss();
+  const boss = tboss ? { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore();
@@ -1796,7 +1796,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const st = useBeatQuestStore();
   // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
   const tboss = beatQuestTurnWeeklyBoss();
-  const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: '' };
+  const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
   const [pickSlot, setPickSlot] = React.useState(null);

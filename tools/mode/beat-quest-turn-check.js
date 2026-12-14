@@ -579,5 +579,32 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('防ぐ番に使えるわざは支援・回復だけ(今の技表の技は出ない)', Q.beatQuestGuardActs(st).length === 0);
 }
 
+// 属性の相性(設計 LEVEL-AND-TECH-PLAN.md §13-1・社長 12/13): 4属性の輪(水 → 火 → 風 → 土 → 水)+ 光と闇はお互いに得意。得意 ×1.3・苦手 ×0.8・受ける側は弱め(×1.15・×0.9)
+{
+  const E = (n) => vm.runInContext(n, ctx);
+  const EL = ['fire', 'water', 'wind', 'earth', 'light', 'dark'];
+  const want = { 'water>fire': 1.3, 'fire>wind': 1.3, 'wind>earth': 1.3, 'earth>water': 1.3, 'light>dark': 1.3, 'dark>light': 1.3, 'fire>water': 0.8, 'wind>fire': 0.8, 'earth>wind': 0.8, 'water>earth': 0.8 };
+  const atk = E('beatQuestElAtkMul'), take = E('beatQuestElTakeMul');
+  const bad = []; for (const a of EL) for (const d of EL) { const w = want[`${a}>${d}`] || 1; if (atk(a, d) !== w) bad.push(`${a}>${d}`); }
+  ok('相性の表: 6×6 の全部の組が設計の表どおり(向かいどうしと 4属性⇔光・闇は ×1.0)', bad.length === 0, bad.join(' '));
+  ok('相性: 受ける側は弱め(得意な相手から ×1.15・苦手な相手から ×0.9・光の子が闇の敵から ×1.15)', take('water', 'fire') === 1.15 && take('fire', 'water') === 0.9 && take('dark', 'light') === 1.15 && take('fire', 'earth') === 1);
+  ok('相性: 属性が無い所は ×1.0', atk('', 'fire') === 1 && atk('fire', '') === 1 && take('', '') === 1);
+  const weak = E('beatQuestElWeak');
+  ok('今週のボスの弱点は表から1つ出る(火 → 水・闇 → 光)', EL.every((d) => weak(d).length === 1) && weak('fire')[0] === 'water' && weak('dark')[0] === 'light');
+  const tel = E('beatQuestTechElOf');
+  ok('わざの属性: 自身・流れのわざはその子の属性・形と添えは属性なし(詠唱と属性の一撃だけその子の属性)',
+    tel({ id: 'a' }, 'fire') === 'fire' && tel({ from: 'weapon', slot: 'n' }, 'fire') === 'fire' && tel({ from: 'weapon', slot: 'f', role: 'sure' }, 'fire') === '' && tel({ from: 'weapon', slot: 'x', role: 'element' }, 'fire') === 'fire' && tel({ from: 'weapon', slot: 'f', role: 'element' }, 'water') === 'water');
+  // 戦いに効く: 同じ番を、敵の属性だけ替えて当てる(得意 ×1.3・苦手 ×0.8・1回だけ掛かる)
+  const s0 = Q.beatQuestTurnStart({ party, boss, tier: 2 }); s0.members.forEach((m) => { m.el = 'water'; });
+  const ai = s0.members.findIndex(() => true); s0.queue = [{ who: 'ally', i: ai }];
+  const hit = (el) => { const s = JSON.parse(JSON.stringify(s0)); s.foe.el = el; const r = Q.beatQuestTurnApply(s, 1, s.members[ai].techs[0]); return r.log[r.log.length - 1].v; };
+  const vn = hit('light'), vg = hit('fire'), vb = hit('earth');
+  ok('攻める番: 水の子が火の敵に ×1.3・土の敵に ×0.8(相性なしと比べて)', Math.abs(vg / vn - 1.3) < 0.02 && Math.abs(vb / vn - 0.8) < 0.02, `${vb} / ${vn} / ${vg}`);
+  const f0 = JSON.parse(JSON.stringify(s0)); f0.queue = [{ who: 'foe' }];
+  const hurt = (el) => { const s = JSON.parse(JSON.stringify(f0)); s.foe.el = el; const r = Q.beatQuestTurnApply(s, 0, null); return r.log[r.log.length - 1].v; };
+  const hn = hurt('light'), hg = hurt('earth'), hb = hurt('fire');
+  ok('防ぐ番: 土の敵から水の子へ ×1.15・火の敵から ×0.9(相性なしと比べて)', Math.abs(hg / hn - 1.15) < 0.03 && Math.abs(hb / hn - 0.9) < 0.03, `${hb} / ${hn} / ${hg}`);
+}
+
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
