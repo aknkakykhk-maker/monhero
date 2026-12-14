@@ -40,16 +40,24 @@ const nearWhite = (d, i) => d[i + 3] >= 250 && Math.min(d[i], d[i + 1], d[i + 2]
   && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) <= 22;
 
 const worstEnclosedWhite = (file) => {
-  const img = new Image();
-  // node-canvas は WebP を読めないので、WebP は Python(PIL)で PNG に直して渡す(2026-11-28 r1126-095)
-  img.src = /\.webp$/i.test(file)
-    ? require('child_process').execFileSync('python3', ['-c', 'import sys,io;from PIL import Image;b=io.BytesIO();Image.open(sys.argv[1]).save(b,"PNG",compress_level=1);sys.stdout.buffer.write(b.getvalue())', file], { maxBuffer: 512 * 1024 * 1024 })
-    : fs.readFileSync(file);
-  const w = img.width, h = img.height;
-  const cv = createCanvas(w, h);
-  const ctx = cv.getContext('2d');
-  ctx.drawImage(img, 0, 0);
-  const d = ctx.getImageData(0, 0, w, h).data;
+  // node-canvas は WebP を読めないので、WebP は sharp で RGBA の画素を読む(tools/assistant/sharp-raw.js)。
+  //   前は Python(PIL)で PNG に直して渡していた(2026-11-28 r1126-095)が、CI の機械に PIL が無く止まっていた(2026-12-14。
+  //   ふちの検査 life-fullbody-edge-check.js が 2026-12-08 r1207-012 で sharp へ替えたのと同じ口)
+  let w, h, d;
+  if (/\.webp$/i.test(file)) {
+    const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'sharp-raw.js'), 'read', file], { maxBuffer: 512 * 1024 * 1024 });
+    const nl = out.indexOf(10);
+    [w, h] = out.toString('ascii', 0, nl).split(' ').map(Number);
+    d = out.subarray(nl + 1);
+  } else {
+    const img = new Image();
+    img.src = fs.readFileSync(file);
+    w = img.width; h = img.height;
+    const cv = createCanvas(w, h);
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    d = ctx.getImageData(0, 0, w, h).data;
+  }
   // 透明に近い所(アルファ128未満)から3画素以内か。2026-11-12 ふちを半透明でなめらかにしたので、半透明の帯の分だけ広く見る(前は40未満から2画素)
   const near = new Uint8Array(w * h);
   for (let p = 0; p < w * h; p++) if (d[p * 4 + 3] < 128) near[p] = 1;
