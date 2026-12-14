@@ -641,14 +641,18 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     // 専用武器(r1213-001 追記3): 持たせていれば、今の装備の武器の枠の代わりに効く(攻撃 + 武器の技)。持っていなければ今の武器の枠のまま
     const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, m.sp) : null;
     const lo = wpn && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
-    const fx = equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
+    // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
+    const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
     if (wpn) { const wf = beatQuestWeaponFx(wpn); if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk; }
-    const wt = wpn ? beatQuestWeaponTechs(wpn) : [];
+    // サブ武器(社長 12/14 案A・直し): 1本につき選んだわざ1つ(威力はメインと同じ)と、その武器の数字の 30% の上乗せ
+    const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter((x) => !wpn || x.w.uid !== wpn.uid) : [];
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))), hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
     return { sp: m.sp, name: m.name || '', ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map((t) => t.id),
-      ...(wpn ? { wuid: wpn.uid, wt: Object.fromEntries(wt.map((t) => [t.id, t])) } : {}) };
+      ...(wpn ? { wuid: wpn.uid } : {}), ...(subs.length ? { subs: subs.map((x) => x.w.uid) } : {}), ...(wt.length ? { wt: Object.fromEntries(wt.map((t) => [t.id, t])) } : {}) };
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
@@ -1107,12 +1111,14 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
   for (const sl of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(slots[sl.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
+// 効き目のうち、重ねると足す物(ほかは付けた物の値)。共通の5枠(39-beat-gear-common.jsx の beatGearCommonFx)も同じ決まりで数える
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 // 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = (loadout && loadout[memberKey]) || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const fx = {};
-  const add = (k, v) => { fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp'].includes(k) ? (fx[k] || 0) + v : v; };
+  const add = (k, v) => { fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v; };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
     for (const [k, v] of Object.entries(beatQuestItemFx(it))) add(k, v);

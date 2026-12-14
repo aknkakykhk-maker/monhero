@@ -19,7 +19,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
-  beatQuestTurnStart, beatQuestTurnApply, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX };`, ctx);
+  beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -124,6 +124,28 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
   ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
   ok('自分で選べば Lv.1 でも大技を付けられる', Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id)[0] === big.id); }
+
+// 8. サブ武器(社長 12/14 案A)
+{ const ws = [mk('sword', 'R', 'Mocchi', 'm1'), mk('bow', 'U', 'Mocchi', 's1'), mk('axe', 'N', 'Mocchi', 's2'), mk('spear', 'N', 'Mocchi', 's3'), mk('fan', 'N', 'Mocchi', 's4'), mk('staff', 'N', 'Pixie', 'p1')];
+  const weapons = Z.beatQuestNormalizeWeapons({ items: ws }), wield = { Mocchi: 'm1' };
+  ok('サブの新しいキーは別の名前', Z.BEAT_QUEST_WIELD_SUB_KEY === 'mh_beat_quest_wield_sub_v1' && Z.BEAT_QUEST_WIELD_SUB_KEY !== Z.BEAT_QUEST_WIELD_KEY);
+  ok('サブは3本・数字はその武器の 30%', Z.BEAT_QUEST_SUB.max === 3 && Z.BEAT_QUEST_SUB.stat === 0.3 && !('power' in Z.BEAT_QUEST_SUB));
+  const sub = Z.beatQuestNormalizeWieldSub({ Mocchi: [{ u: 'm1', s: 'n' }, { u: 's1', s: 'u' }, { u: 'p1' }, { u: 'nai' }, { u: 's2', s: 'zz' }, { u: 's3' }, { u: 's4' }], Pixie: [{ u: 's1' }], bad: 'x' }, weapons, wield, (k) => k);
+  ok('サブの正規化: メインと同じ・ほかの種族・持ち物に無い物を落とし、3本まで・わざの枠は n か u', same(sub, { Mocchi: [{ u: 's1', s: 'u' }, { u: 's2', s: 'n' }, { u: 's3', s: 'n' }] }), JSON.stringify(sub));
+  ok('壊れた値は空', same(Z.beatQuestNormalizeWieldSub(null, weapons), {}) && same(Z.beatQuestNormalizeWieldSub([1], weapons), {}));
+  const t = Z.beatQuestSubTech(weapons.items[1], 'u'), t0 = Z.beatQuestWeaponTechOf(weapons.items[1], 'u');
+  ok('サブのわざは威力・段・ガッツともメインと同じ(社長 12/14 の直し)', t.power === t0.power && t.dan === t0.dan && t.guts === t0.guts && t.sub === true);
+  const party = { members: [{ sp: 'Mocchi' }, { sp: 'Pixie' }, { sp: 'Golem' }], techs: { Mocchi: ['wq:m1:n', 'wq:s1:u', 'wq:s2:n'] } };
+  const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
+  const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }), m = st.members[0];
+  ok('メインのわざとサブのわざを一緒に付けられる', same(m.techs, ['wq:m1:n', 'wq:s1:u', 'wq:s2:n']), m.techs.join());
+  ok('選べるわざ = メインの枠 + サブ1本につき1つ', Object.keys(m.wt).length === Z.beatQuestWeaponTechs(weapons.items[0]).length + 3 && same(m.subs, ['s1', 's2', 's3']));
+  const noSub = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield } }).members[0];
+  const sf = Z.beatQuestSubFx(Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi')), whole = [1, 2, 3].reduce((n, i) => n + Z.beatQuestWeaponFx(weapons.items[i]).atk, 0);
+  ok('サブの数字はその武器の 30% だけ効く', Math.abs(sf.atk - Math.round(whole * 0.3 * 1000) / 1000) < 1e-9 && m.atk > noSub.atk, `${noSub.atk} → ${m.atk}`);
+  let s2 = st; while (s2.queue.length && !(s2.queue[0].who === 'ally' && s2.queue[0].i === 0)) s2 = Z.beatQuestTurnApply(s2, 0.9, s2.queue[0].who === 'ally' ? s2.members[s2.queue[0].i].techs[0] : null);
+  if (s2.queue[0]) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.95 }, 'wq:s1:u'); const l = s3.log[s3.log.length - 1];
+    ok('サブのわざで攻撃でき、記録にわざの id が残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:s1:u' && l.v > 0, JSON.stringify(l)); } }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

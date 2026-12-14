@@ -7565,7 +7565,9 @@ function RhythmMultiScreenBody({
       onClick: () => joinFromInvite(invite)
     }, "参加する")))), React.createElement("div", {
       className: `grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`
-    }, React.createElement("button", {
+    }, ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
+      onHub: ms.onHub
+    }) : null, React.createElement("button", {
       "data-rhythm-mode-solo": true,
       type: "button",
       onClick: ms.onSolo,
@@ -7631,9 +7633,7 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
-      onHub: ms.onHub
-    }) : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
       onDungeon: ms.onDungeon,
       onEndless: ms.onEndless
     }), ms.multi && React.createElement("button", {

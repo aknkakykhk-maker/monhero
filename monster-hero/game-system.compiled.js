@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ce5012540fafc5a1
+// source-sha256: 069efe64daf7c633
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78617,14 +78617,18 @@ const beatQuestTurnStart = ({
         weapon: ''
       }
     } : equip && equip.loadout;
-    const fx = equip ? {
+    const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+      ...beatGearCommonFx(equip.common, key, !!wpn)
+    } : equip ? {
       ...beatQuestGearFx(lo, equip.gear, key)
     } : {};
     if (wpn) {
       const wf = beatQuestWeaponFx(wpn);
       if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
     }
-    const wt = wpn ? beatQuestWeaponTechs(wpn) : [];
+    const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, m.sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
+    if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
     const atk = Math.max(1, Math.round(st.atk * beatQuestGearAtkMul(fx))),
       hpMax = Math.max(1, Math.round(st.hp * (1 + (fx.hp || 0))));
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
@@ -78649,7 +78653,12 @@ const beatQuestTurnStart = ({
       speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
       ...(wpn ? {
-        wuid: wpn.uid,
+        wuid: wpn.uid
+      } : {}),
+      ...(subs.length ? {
+        subs: subs.map(x => x.w.uid)
+      } : {}),
+      ...(wt.length ? {
         wt: Object.fromEntries(wt.map(t => [t.id, t]))
       } : {})
     };
@@ -79744,12 +79753,13 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
     max: x.bases.length
   }));
 };
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = loadout && loadout[memberKey] || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
   const fx = {};
   const add = (k, v) => {
-    fx[k] = ['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp'].includes(k) ? (fx[k] || 0) + v : v;
+    fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v;
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]);
@@ -81769,7 +81779,7 @@ const BeatQuestGearSheet = ({
     });
   })) : React.createElement("p", {
     className: "cnt"
-  }, React.createElement("small", null, "この枠の装備はまだ無い。遠征の落とし物で手に入る")), React.createElement("p", {
+  }, React.createElement("small", null, "この枠の装備はまだ無い。クエストの落とし物で手に入る")), React.createElement("p", {
     className: "cnt"
   }, "持ち物 ", st.gear.items.length, " / ", BEAT_QUEST_GEAR_MAX, React.createElement("small", null, discard ? '押すと捨てる(付けている物は捨てない)' : '')), React.createElement(PlateButton, {
     thin: true,
@@ -82084,7 +82094,7 @@ const BeatQuestBattle = ({
     }
   }, "次の戦いへ ▶")) : b.over ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
-  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : '遠征成功'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
+  }, b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
   }, run && run.dropTaken && BEAT_QUEST_GEAR_BY_ID[run.dropTaken] ? `${BEAT_QUEST_GEAR_BY_ID[run.dropTaken].name}を手に入れた・` : '', run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`, "経験値 +", st.last ? st.last.exp : 0, st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''), React.createElement(PlateButton, {
     "data-beat-quest-close": true,
@@ -84359,7 +84369,7 @@ const BeatQuestGearScreen = ({
       }
     }))) : React.createElement("p", {
       className: "mhqg-none"
-    }, fCount ? '当てはまる装備が無い' : 'まだ無い。遠征の落とし物で手に入る')), salv ? React.createElement("div", {
+    }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る')), salv ? React.createElement("div", {
       className: "mhqg-ft two",
       "data-beat-quest-gear-salv-ft": true
     }, React.createElement("span", {
@@ -84529,7 +84539,7 @@ const BeatQuestGearScreen = ({
     onClick: () => equip(it.uid)
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "この枠の装備はまだ無い。遠征の落とし物で手に入る")) : React.createElement("div", {
+  }, "この枠の装備はまだ無い。クエストの落とし物で手に入る")) : React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-gear-auto": true,
@@ -84679,6 +84689,80 @@ const beatGearBattleFx = it => {
   const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
   return {
     [face.fx]: Math.round(v / 100 * beatGearBattlePlusMul(it.plus) * 1000) / 1000
+  };
+};
+const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
+  const fx = {};
+  const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
+  const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map(it => [it.uid, it]));
+  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp'];
+  const add = (k, v) => {
+    fx[k] = sum.includes(k) ? (fx[k] || 0) + v : v;
+  };
+  const sets = {};
+  for (const id of BEAT_GEAR_SLOT_IDS) {
+    if (id === 'weapon' && noWeapon) continue;
+    const it = byUid.get(slots[id]);
+    if (!it || beatGearSlotOf(it) !== id) continue;
+    for (const [k, v] of Object.entries(beatGearBattleFx(it))) add(k, v);
+    const b = it.from === 'quest' && typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+    if (b && b.set) (sets[b.set] = sets[b.set] || new Set()).add(b.id);
+  }
+  if (typeof BEAT_QUEST_SET_BY_ID === 'object') for (const [sid, got] of Object.entries(sets)) {
+    const d = BEAT_QUEST_SET_BY_ID[sid];
+    if (!d) continue;
+    if (got.size >= 2) for (const [k, v] of Object.entries(d.two)) add(k, v);
+    if (got.size >= 3) for (const [k, v] of Object.entries(d.three)) add(k, v);
+  }
+  return fx;
+};
+const BEAT_GEAR_PASSIVES = Object.freeze([Object.freeze({
+  id: 'streak',
+  fx: 'streak',
+  name: '連撃'
+}), Object.freeze({
+  id: 'gamble',
+  fx: 'gamble',
+  name: '賭け'
+}), Object.freeze({
+  id: 'guard',
+  fx: 'guardUp',
+  name: '守り'
+}), Object.freeze({
+  id: 'curse',
+  fx: 'drop',
+  name: '呪い'
+}), Object.freeze({
+  id: 'heal',
+  fx: 'healer',
+  name: '癒し'
+}), Object.freeze({
+  id: 'guts',
+  fx: 'gutsUp',
+  name: 'ガッツ'
+}), Object.freeze({
+  id: 'count',
+  fx: 'outer',
+  name: '成績の数え方'
+}), Object.freeze({
+  id: 'count',
+  fx: 'hold',
+  name: '成績の数え方'
+}), Object.freeze({
+  id: 'count',
+  fx: 'flick',
+  name: '成績の数え方'
+})]);
+const beatGearPassiveOf = it => {
+  if (!it || it.from !== 'quest' || beatGearSlotOf(it) === 'weapon') return null;
+  const b = typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+  if (!b || !b.fx) return null;
+  const p = BEAT_GEAR_PASSIVES.find(x => Number.isFinite(b.fx[x.fx]) && b.fx[x.fx] > 0);
+  if (!p) return null;
+  return {
+    id: p.id,
+    name: p.name,
+    text: `${b.gain}${b.cost ? `・${b.cost}` : ''}`
   };
 };
 const beatGearPlayFx = it => {
@@ -84959,6 +85043,187 @@ const beatGearMigrate = async (io, now = Date.now()) => {
   } catch (_) {
     return 'fail';
   }
+};
+const beatGearViewUids = view => new Set((view && view.gear && Array.isArray(view.gear.items) ? view.gear.items : []).map(it => it.uid));
+const beatGearOwnItems = (c, from) => c.gear.items.filter(it => it.from === from);
+const beatGearQuestView = c => {
+  const gear = beatQuestNormalizeGear({
+    items: beatGearOwnItems(c, 'quest').map(({
+      from: _f,
+      isNew: _n,
+      ...rest
+    }) => rest)
+  });
+  const raw = {};
+  for (const [k, v] of Object.entries(c.loadout.quest)) {
+    const slots = {};
+    for (const uid of Object.values(v)) {
+      const it = gear.items.find(x => x.uid === uid);
+      const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+      if (b && !slots[b.slot]) slots[b.slot] = uid;
+    }
+    raw[k] = slots;
+  }
+  const got = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('q:')) got[k.slice(2)] = n;
+  return {
+    gear,
+    loadout: beatQuestNormalizeLoadout(raw, gear),
+    codex: beatQuestNormalizeCodex({
+      got
+    }),
+    mats: beatQuestNormalizeMats(c.mats)
+  };
+};
+const beatGearQuestApply = (c, before, patch) => {
+  let items = c.gear.items;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before);
+    const old = new Map(items.map(it => [it.uid, it]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
+      ...it,
+      from: 'quest',
+      ...(old.get(it.uid) && old.get(it.uid).isNew ? {
+        isNew: true
+      } : {})
+    }));
+    const nextUids = new Set(next.map(it => it.uid));
+    items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+  }
+  let mats = c.mats;
+  if ('mats' in patch) {
+    const b = before && before.mats ? before.mats : {};
+    const p = patch.mats || {};
+    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+  }
+  const gear = beatGearNormalize({
+    items,
+    mats
+  });
+  let quest = c.loadout.quest;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? patch.loadout || {} : before ? before.loadout : {};
+    const byUid = new Map(gear.items.map(it => [it.uid, it]));
+    quest = {};
+    for (const [k, v] of Object.entries(c.loadout.quest)) {
+      const keep = Object.fromEntries(Object.entries(v).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'dungeon'));
+      if (Object.keys(keep).length) quest[k] = keep;
+    }
+    for (const [k, v] of Object.entries(lo && typeof lo === 'object' ? lo : {})) {
+      const slots = {
+        ...(quest[k] || {})
+      };
+      for (const u of Object.values(v || {})) {
+        const it = byUid.get(u);
+        const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null;
+        if (to) slots[to] = u;
+      }
+      if (Object.keys(slots).length) quest[k] = slots;
+    }
+  }
+  const loadout = beatGearNormalizeLoadout({
+    dungeon: c.loadout.dungeon,
+    quest
+  }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('q:')));
+    for (const [k, n] of Object.entries(patch.codex && patch.codex.got || {})) seen[`q:${k}`] = n;
+    codex = {
+      seen
+    };
+  }
+  return {
+    gear,
+    loadout,
+    codex: beatGearNormalizeCodex(codex, gear)
+  };
+};
+const beatGearDungeonView = c => {
+  const gear = rhythmDungeonNormalizeGear({
+    items: beatGearOwnItems(c, 'dungeon').map(({
+      from: _f,
+      plus,
+      ...rest
+    }) => ({
+      ...rest,
+      plus: Math.floor((plus || 0) / 2)
+    })),
+    shards: c.mats.shard
+  });
+  const seen = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('d:')) seen[k.slice(2)] = n;
+  return {
+    gear,
+    loadout: rhythmDungeonNormalizeLoadout(c.loadout.dungeon, gear),
+    codex: rhythmDungeonNormalizeCodex({
+      seen
+    }, gear)
+  };
+};
+const beatGearDungeonApply = (c, before, patch) => {
+  let items = c.gear.items;
+  let mats = c.mats;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before);
+    const old = new Map(items.map(it => [it.uid, it]));
+    const bPlus = new Map((before && before.gear ? before.gear.items : []).map(it => [it.uid, it.plus || 0]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => {
+      const o = old.get(it.uid);
+      const p = Math.max(0, Math.floor(Number(it.plus) || 0));
+      const plus = o && o.from === 'dungeon' && bPlus.has(it.uid) && bPlus.get(it.uid) === p ? o.plus || 0 : Math.min(BEAT_GEAR_PLUS_MAX, p * 2);
+      const {
+        plus: _p,
+        isNew,
+        ...rest
+      } = it;
+      return {
+        ...rest,
+        from: 'dungeon',
+        ...(plus ? {
+          plus
+        } : {}),
+        ...(isNew === true ? {
+          isNew: true
+        } : {})
+      };
+    });
+    const nextUids = new Set(next.map(it => it.uid));
+    items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'dungeon' && shown.has(it.uid))), ...next];
+    const bs = before && before.gear ? Number(before.gear.shards) || 0 : 0;
+    mats = {
+      ...mats,
+      shard: beatGearMatNum((mats.shard || 0) + ((Number(patch.gear && patch.gear.shards) || 0) - bs))
+    };
+  }
+  const gear = beatGearNormalize({
+    items,
+    mats
+  });
+  let dungeon = c.loadout.dungeon;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? patch.loadout || {} : before ? before.loadout : {};
+    const byUid = new Map(gear.items.map(it => [it.uid, it]));
+    dungeon = Object.fromEntries(Object.entries(c.loadout.dungeon).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest'));
+    for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof lo[s] === 'string' && byUid.get(lo[s]) && byUid.get(lo[s]).from === 'dungeon') dungeon[s] = lo[s];
+  }
+  const loadout = beatGearNormalizeLoadout({
+    dungeon,
+    quest: c.loadout.quest
+  }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('d:')));
+    for (const [k, n] of Object.entries(patch.codex && patch.codex.seen || {})) seen[`d:${k}`] = n;
+    codex = {
+      seen
+    };
+  }
+  return {
+    gear,
+    loadout,
+    codex: beatGearNormalizeCodex(codex, gear)
+  };
 };
 const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
 const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
@@ -85619,6 +85884,58 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
   if (!uid) return null;
   const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
   return w && (!sp || w.sp === sp) ? w : null;
+};
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+const BEAT_QUEST_SUB = Object.freeze({
+  max: 3,
+  stat: 0.3,
+  slots: Object.freeze(['n', 'u'])
+});
+const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  const used = new Set(Object.values(wield && typeof wield === 'object' ? wield : {}).filter(u => typeof u === 'string'));
+  for (const [k, list] of Object.entries(raw)) {
+    if (typeof k !== 'string' || !k || k.length > 70 || !Array.isArray(list)) continue;
+    const sp = typeof spOf === 'function' ? spOf(k) : null;
+    const main = wield && typeof wield[k] === 'string' ? byUid.get(wield[k]) : null;
+    const mine = [];
+    for (const x of list) {
+      if (mine.length >= BEAT_QUEST_SUB.max || !x || typeof x !== 'object' || typeof x.u !== 'string') continue;
+      const w = byUid.get(x.u);
+      if (!w || used.has(w.uid)) continue;
+      if (sp && sp !== w.sp || main && main.sp !== w.sp) continue;
+      used.add(w.uid);
+      mine.push({
+        u: w.uid,
+        s: BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+      });
+    }
+    if (mine.length) out[k] = mine;
+  }
+  return out;
+};
+const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+  const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
+  const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
+  return list.slice(0, BEAT_QUEST_SUB.max).map(x => ({
+    w: x && byUid.get(x.u),
+    s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
+  })).filter(x => x.w && (!sp || x.w.sp === sp));
+};
+const beatQuestSubTech = (w, s) => {
+  const t = beatQuestWeaponTechOf(w, s);
+  return t ? {
+    ...t,
+    sub: true
+  } : null;
+};
+const beatQuestSubFx = subs => {
+  const out = {};
+  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
+  return out;
 };
 const MULTI_STAMP_KEY = 'mh_multi_stamps_v1';
 const MULTI_STAMP_PREFS_KEY = 'mh_multi_stamp_prefs_v1';
@@ -130769,7 +131086,9 @@ function RhythmMultiScreenBody({
       onClick: () => joinFromInvite(invite)
     }, "参加する")))), React.createElement("div", {
       className: `grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`
-    }, React.createElement("button", {
+    }, ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
+      onHub: ms.onHub
+    }) : null, React.createElement("button", {
       "data-rhythm-mode-solo": true,
       type: "button",
       onClick: ms.onSolo,
@@ -130835,9 +131154,7 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
-      onHub: ms.onHub
-    }) : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
       onDungeon: ms.onDungeon,
       onEndless: ms.onEndless
     }), ms.multi && React.createElement("button", {
@@ -134455,6 +134772,113 @@ const RhythmDungeonModeTiles = ({
     className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-teal-100 portrait:text-[9px]"
   }, depth > 0 ? `今週の最深 B${depth}` : 'どこまでも潜る')));
 };
+const BEAT_GEAR_NONE = Object.freeze({
+  none: true
+});
+const beatGearStrictGet = async (key, def) => {
+  const v = await storeGet(key, BEAT_GEAR_NONE);
+  if (v !== BEAT_GEAR_NONE) return v;
+  if (typeof window === 'undefined') throw new Error('no window');
+  if (!window.localStorage) {
+    if (window.storage) return def;
+    throw new Error('no storage');
+  }
+  window.localStorage.getItem(key);
+  return def;
+};
+const beatGearStrictIo = Object.freeze({
+  get: beatGearStrictGet,
+  set: async (k, v) => (await storeSet(k, v)) !== false
+});
+const BEAT_GEAR_COMMON = (() => {
+  let c = null;
+  let chain = Promise.resolve();
+  const listeners = new Set();
+  const readCommon = async () => {
+    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const gear = beatGearNormalize(g);
+    return {
+      gear: {
+        items: gear.items
+      },
+      mats: gear.mats,
+      loadout: beatGearNormalizeLoadout(l, gear),
+      codex: beatGearNormalizeCodex(k, gear)
+    };
+  };
+  const api = {
+    ready() {
+      const p = chain.then(async () => {
+        const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
+        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
+        const r = await beatGearMigrate(beatGearStrictIo);
+        if (r !== 'done' && r !== 'copied') return null;
+        c = await readCommon();
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    get: () => c,
+    apply(fn) {
+      const p = chain.then(async () => {
+        if (!c) return null;
+        const cur = await readCommon();
+        const n = fn(cur);
+        if (!n) return null;
+        const writes = [[BEAT_GEAR_COMMON_KEY, {
+          v: 1,
+          items: n.gear.items,
+          mats: n.gear.mats
+        }, {
+          v: 1,
+          items: cur.gear.items,
+          mats: cur.mats
+        }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const done = [];
+        for (const w of writes) {
+          if (await beatGearStrictIo.set(w[0], w[1])) {
+            done.push(w);
+            continue;
+          }
+          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
+          return null;
+        }
+        c = {
+          gear: {
+            items: n.gear.items
+          },
+          mats: n.gear.mats,
+          loadout: n.loadout,
+          codex: n.codex
+        };
+        listeners.forEach(fn2 => {
+          try {
+            fn2(c);
+          } catch (_) {}
+        });
+        return c;
+      }).catch(() => null);
+      chain = p.then(() => {}, () => {});
+      return p;
+    },
+    restore(prev) {
+      return prev ? api.apply(() => ({
+        gear: {
+          items: prev.gear.items,
+          mats: prev.mats
+        },
+        loadout: prev.loadout,
+        codex: prev.codex
+      })) : Promise.resolve(null);
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }
+  };
+  return api;
+})();
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
@@ -134476,8 +134900,28 @@ const RHYTHM_DUNGEON_STORE = (() => {
     } catch (_) {}
   });
   const today = () => typeof rhythmBuddyDayKey === 'function' ? rhythmBuddyDayKey(Date.now()) : '';
+  let common = null;
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
+    if (!common || !loaded) return;
+    common = beatGearDungeonView(c);
+    state = {
+      ...state,
+      ...common
+    };
+    emit();
+  });
   const readAll = async () => {
     const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    common = gc ? beatGearDungeonView(gc) : null;
+    if (common) return {
+      best: rhythmDungeonNormalizeBest(best),
+      run: rhythmDungeonNormalizeRun(run, today()),
+      titles: rhythmDungeonNormalizeTitles(titles),
+      daily: rhythmDungeonNormalizeDaily(daily, today()),
+      last: state.last,
+      ...common
+    };
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
@@ -134523,13 +134967,40 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
-        if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
-        if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
-        if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        let viewNow = null;
+        if (common && ('gear' in patch || 'loadout' in patch || 'codex' in patch)) {
+          const gcBefore = common;
+          const gcPatch = Object.fromEntries(['gear', 'loadout', 'codex'].filter(f => f in patch).map(f => [f, patch[f]]));
+          const c = await BEAT_GEAR_COMMON.apply(cur => beatGearDungeonApply(cur, gcBefore, gcPatch));
+          if (c) viewNow = beatGearDungeonView(c);else viewNow = {
+            gear: state.gear,
+            loadout: state.loadout,
+            codex: state.codex
+          };
+        } else {
+          if ('gear' in patch) await storeSet(RHYTHM_DUNGEON_GEAR_KEY, patch.gear);
+          if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
+          if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
+        }
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
-        state = next;
+        state = viewNow ? {
+          ...next,
+          ...viewNow
+        } : next;
+        if (viewNow && viewNow !== null && BEAT_GEAR_COMMON.get()) common = beatGearDungeonView(BEAT_GEAR_COMMON.get());
         out = patch;
         emit();
+        if (!common && runVal === null && typeof beatGearCommonOn === 'function' && beatGearCommonOn()) {
+          const gc = await BEAT_GEAR_COMMON.ready();
+          if (gc) {
+            common = beatGearDungeonView(gc);
+            state = {
+              ...state,
+              ...common
+            };
+            emit();
+          }
+        }
         if (patch.last && patch.last.course === 'endless' && !patch.last.assisted && !patch.last.preview && !patch.last.crossed && submitter) {
           const snap = state;
           Promise.resolve().then(() => submitter(snap)).catch(() => {});
@@ -136704,11 +137175,40 @@ const BEAT_QUEST_STORE = (() => {
     get: (k, d) => storeGet(k, d),
     set: (k, v) => storeSet(k, v)
   };
+  let common = null;
+  const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
+  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe(c => {
+    if (!common || !loaded) return;
+    const v = beatGearQuestView(c);
+    common = v;
+    state = {
+      ...state,
+      ...v
+    };
+    emit();
+  });
   const readAll = async () => {
     await beatQuestSaveReplay(io);
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
+    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    if (gc) {
+      const v = beatGearQuestView(gc);
+      common = v;
+      return {
+        party: beatQuestNormalizeParty(party),
+        best: beatQuestNormalizeBest(best),
+        rank: beatQuestNormalizeRank(rankRaw),
+        ...v,
+        ui: beatQuestNormalizeUi(uiRaw),
+        weekly: weeklyRaw,
+        forge: state.forge,
+        last: state.last,
+        battle: state.battle
+      };
+    }
+    common = null;
     const gear = beatQuestNormalizeGear(gearRaw);
     return {
       party: beatQuestNormalizeParty(party),
@@ -136748,8 +137248,20 @@ const BEAT_QUEST_STORE = (() => {
         }
         const patch = fn(state);
         if (!patch) return false;
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch).map(([f, k]) => [k, patch[f], state[f]]);
+        const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter(f => f in patch).map(f => [f, patch[f]])) : null;
+        const gcBefore = common;
+        let gcPrev = null;
+        if (gcPatch && Object.keys(gcPatch).length) {
+          gcPrev = BEAT_GEAR_COMMON.get();
+          const c = await BEAT_GEAR_COMMON.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!c) {
+            emit();
+            return false;
+          }
+        }
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
         if (!(await beatQuestSaveKeys(writes, io))) {
+          if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev);
           emit();
           return false;
         }
@@ -136757,6 +137269,14 @@ const BEAT_QUEST_STORE = (() => {
           ...state,
           ...patch
         };
+        if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) {
+          const v = beatGearQuestView(BEAT_GEAR_COMMON.get());
+          common = v;
+          state = {
+            ...state,
+            ...v
+          };
+        }
         emit();
         return true;
       }).catch(() => false);
@@ -136784,14 +137304,21 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   4: 'MASTER',
   5: 'HELL'
 });
-const beatQuestEquipOf = s => beatQuestNoGear() ? {
-  gear: {
-    items: []
-  },
-  loadout: {}
-} : {
-  gear: s.gear,
-  loadout: s.loadout
+const beatQuestEquipOf = s => {
+  if (beatQuestNoGear()) return {
+    gear: {
+      items: []
+    },
+    loadout: {}
+  };
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  return {
+    gear: s.gear,
+    loadout: s.loadout,
+    ...(c && c.gear && c.loadout ? {
+      common: c
+    } : {})
+  };
 };
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const now = Date.now();
@@ -139188,7 +139715,7 @@ const BeatQuestRunResult = ({
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
+  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? 'クエスト終了' : '時間切れ' : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
