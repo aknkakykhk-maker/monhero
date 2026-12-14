@@ -246,3 +246,104 @@ const beatGearMigrate = async (io, now = Date.now()) => {
     return 'fail';
   }
 };
+
+// ── 見え方(共通の持ち物 → 今の2つの画面の形)と、書き戻し(今の形の書き換え → 共通の持ち物) ──
+// 今の画面・遊びの計算は今の形のまま動かし、保存だけを共通のキーへ向ける(古いキーには書かない)。
+// 書き戻しは「見せた物」との差で行う: 見せていない物(相手の遊びで生まれた物・上限で見せきれなかった物)は触らない
+const beatGearViewUids = (view) => new Set((view && view.gear && Array.isArray(view.gear.items) ? view.gear.items : []).map((it) => it.uid));
+const beatGearOwnItems = (c, from) => c.gear.items.filter((it) => it.from === from);
+// ビートクエストの見え方: { gear:{items}, loadout:{隊員:{weapon,charm,deco,inst}}, codex:{got}, mats }
+const beatGearQuestView = (c) => {
+  const gear = beatQuestNormalizeGear({ items: beatGearOwnItems(c, 'quest').map(({ from: _f, isNew: _n, ...rest }) => rest) });
+  const raw = {};
+  for (const [k, v] of Object.entries(c.loadout.quest)) {
+    const slots = {};
+    for (const uid of Object.values(v)) { const it = gear.items.find((x) => x.uid === uid); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && !slots[b.slot]) slots[b.slot] = uid; }
+    raw[k] = slots;
+  }
+  const got = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('q:')) got[k.slice(2)] = n;
+  return { gear, loadout: beatQuestNormalizeLoadout(raw, gear), codex: beatQuestNormalizeCodex({ got }), mats: beatQuestNormalizeMats(c.mats) };
+};
+// patch … BEAT_QUEST_STORE の書き換え(gear・loadout・codex・mats のうち入っている物)・before … その書き換えの元にした見え方
+const beatGearQuestApply = (c, before, patch) => {
+  let items = c.gear.items;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const nextUids = new Set(next.map((it) => it.uid));
+    // 相手の遊びの物と、見せていない物はそのまま。見せた物は書き換え後の並びで置き換える(消えた物は消す)
+    items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+  }
+  let mats = c.mats;
+  if ('mats' in patch) {
+    // 素材は差で足す(ダンジョンの側が同じ時にかけらを増やしても消さない)
+    const b = before && before.mats ? before.mats : {}; const p = patch.mats || {};
+    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+  }
+  const gear = beatGearNormalize({ items, mats });
+  let quest = c.loadout.quest;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? (patch.loadout || {}) : (before ? before.loadout : {});
+    const byUid = new Map(gear.items.map((it) => [it.uid, it]));
+    quest = {};
+    for (const [k, v] of Object.entries(c.loadout.quest)) { // ダンジョン生まれの物の付け方は残す(戦いで使えるのは次の段)
+      const keep = Object.fromEntries(Object.entries(v).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'dungeon'));
+      if (Object.keys(keep).length) quest[k] = keep;
+    }
+    for (const [k, v] of Object.entries(lo && typeof lo === 'object' ? lo : {})) {
+      const slots = { ...(quest[k] || {}) };
+      for (const u of Object.values(v || {})) { const it = byUid.get(u); const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null; if (to) slots[to] = u; }
+      if (Object.keys(slots).length) quest[k] = slots;
+    }
+  }
+  const loadout = beatGearNormalizeLoadout({ dungeon: c.loadout.dungeon, quest }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('q:')));
+    for (const [k, n] of Object.entries((patch.codex && patch.codex.got) || {})) seen[`q:${k}`] = n;
+    codex = { seen };
+  }
+  return { gear, loadout, codex: beatGearNormalizeCodex(codex, gear) };
+};
+// ダンジョンの見え方: { gear:{items, shards}, loadout:{arm,chest,charm}, codex:{seen} }。鍛えは共通の +0〜10 を今の +0〜5 で見せる
+const beatGearDungeonView = (c) => {
+  const gear = rhythmDungeonNormalizeGear({ items: beatGearOwnItems(c, 'dungeon').map(({ from: _f, plus, ...rest }) => ({ ...rest, plus: Math.floor((plus || 0) / 2) })), shards: c.mats.shard });
+  const seen = {};
+  for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('d:')) seen[k.slice(2)] = n;
+  return { gear, loadout: rhythmDungeonNormalizeLoadout(c.loadout.dungeon, gear), codex: rhythmDungeonNormalizeCodex({ seen }, gear) };
+};
+const beatGearDungeonApply = (c, before, patch) => {
+  let items = c.gear.items; let mats = c.mats;
+  if ('gear' in patch) {
+    const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
+    const bPlus = new Map((before && before.gear ? before.gear.items : []).map((it) => [it.uid, it.plus || 0]));
+    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => {
+      const o = old.get(it.uid); const p = Math.max(0, Math.floor(Number(it.plus) || 0));
+      // 鍛えが変わっていなければ共通の値のまま(奇数の +を落とさない)・変わったら 2倍で入れる
+      const plus = o && o.from === 'dungeon' && bPlus.has(it.uid) && bPlus.get(it.uid) === p ? (o.plus || 0) : Math.min(BEAT_GEAR_PLUS_MAX, p * 2);
+      const { plus: _p, isNew, ...rest } = it; // 新着の印はダンジョンの画面が付け外しする(見た物は外れる)
+      return { ...rest, from: 'dungeon', ...(plus ? { plus } : {}), ...(isNew === true ? { isNew: true } : {}) };
+    });
+    const nextUids = new Set(next.map((it) => it.uid));
+    items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'dungeon' && shown.has(it.uid))), ...next];
+    const bs = before && before.gear ? Number(before.gear.shards) || 0 : 0;
+    mats = { ...mats, shard: beatGearMatNum((mats.shard || 0) + ((Number(patch.gear && patch.gear.shards) || 0) - bs)) };
+  }
+  const gear = beatGearNormalize({ items, mats });
+  let dungeon = c.loadout.dungeon;
+  if ('loadout' in patch || 'gear' in patch) {
+    const lo = 'loadout' in patch ? (patch.loadout || {}) : (before ? before.loadout : {});
+    const byUid = new Map(gear.items.map((it) => [it.uid, it]));
+    dungeon = Object.fromEntries(Object.entries(c.loadout.dungeon).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'quest')); // ビートクエスト生まれの物は残す
+    for (const s of BEAT_GEAR_PLAY_SLOTS) if (typeof lo[s] === 'string' && byUid.get(lo[s]) && byUid.get(lo[s]).from === 'dungeon') dungeon[s] = lo[s];
+  }
+  const loadout = beatGearNormalizeLoadout({ dungeon, quest: c.loadout.quest }, gear);
+  let codex = c.codex;
+  if ('codex' in patch) {
+    const seen = Object.fromEntries(Object.entries(c.codex.seen).filter(([k]) => !k.startsWith('d:')));
+    for (const [k, n] of Object.entries((patch.codex && patch.codex.seen) || {})) seen[`d:${k}`] = n;
+    codex = { seen };
+  }
+  return { gear, loadout, codex: beatGearNormalizeCodex(codex, gear) };
+};
