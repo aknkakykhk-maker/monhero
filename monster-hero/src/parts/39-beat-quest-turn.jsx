@@ -261,6 +261,53 @@ const beatQuestTechCost = (t) => { const g = Math.max(8, Math.round((Number(t &&
 // 譜面の重さ(★1〜3)。威力と rank から
 //   専用武器の技は、武器の段から決めた★(t.stars)をそのまま使う
 const beatQuestTechStars = (t) => (t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4))));
+// ── わざの種類(社長 12/14「わざごとに管理」・台帳「わざの種類はわざごと」。下書き docs/progress/beat-quest-tech-kind-2026-12-14/DRAFT.md) ──
+// 種類: atk 攻撃 / heal 回復 / buff 強化 / debuff 弱体 / guard 守り / guts ガッツ。名前 → [種類, 理由の一言]。書いていないわざは攻撃。
+//   武器の18のわざ(通常の流れ・固有の流れ)も技表のわざも、名前で引く(同じ名前のわざは同じ種類)。わざを足すときはここに1行足す。
+//   ボタンの色と紋章・専用の譜面の型・効き目(支援・回復は当てない)はこの種類から決まる。タイプでは縛らない(武器の持ち替えでどの子も役を変えられる)
+const BEAT_QUEST_TECH_KINDS = Object.freeze({
+  桜吹雪: ['debuff', '花びらで目をくらませる'], 枝垂れ桜: ['heal', '桜の下でひと休み'], 火の粉吹雪: ['debuff', '火の粉で目をくらませる'],
+  合掌: ['guard', '手を合わせて身を固める'],
+  おなら: ['debuff', 'においで敵がひるむ'], 大放屁: ['debuff', 'もっと強いにおいで弱らせる'], フラフラダンス: ['debuff', '踊って敵をふらつかせる'],
+  ヒールレイド: ['heal', '名前のとおり癒しの光'], なげキッス: ['debuff', 'キスで敵の気をそらす'], ディープキッス: ['debuff', '深いキスで敵を骨抜きに'],
+  ハミング: ['guts', '鼻歌で気持ちを上げる'], ヒールソング: ['heal', '癒しの歌'], アンコールキッス: ['buff', 'アンコールで味方をもう一度盛り上げる'],
+  エクリプスキッス: ['debuff', '闇のキスで弱らせる'], デュアルキッス: ['debuff', '2つのキスで敵を惑わせる'], セイクリッドレイ: ['heal', '聖なる光で癒す'], ダイスキライライ: ['debuff', '好き嫌いで敵を混乱させる'],
+  ツバはき: ['debuff', 'ツバで動きをにぶらせる'], なめる: ['debuff', 'なめて敵をひるませる'], テレポート: ['guard', '消えて攻撃をかわす'], 歌う: ['debuff', '歌で眠らせる'], 超歌う: ['debuff', 'もっと強い歌で眠らせる'],
+  冷気弾: ['debuff', '冷気で動きを止める'], ライジングブースト: ['buff', '力を高める'],
+  サケビ声: ['debuff', '叫び声でひるませる'], 超おんぱ: ['debuff', '音波で弱らせる'], ファームアルファ: ['guard', '固い形に変わる'], フォームガンマ: ['guard', '固い形に変わる'],
+  花粉: ['debuff', '花粉でくしゃみ'], キンプン: ['debuff', '金粉で目をくらませる'], 雑草魂: ['guts', '踏まれても立ち上がる気合い'], クリスマスツリー: ['buff', '飾りの光で味方を励ます'],
+  ミラージュシフト: ['guard', '分身でかわす'],
+  終わりなき祈りよ響け: ['heal', '祈りで癒す'], 白き誓い切なる願い: ['buff', '誓いで味方を強くする'], 神光よ汚れを祓え: ['heal', '汚れを祓って癒す'], 祈れ輪廻の環よ: ['heal', '祈りで癒す'],
+  聖夜の鐘を鳴響け: ['buff', '鐘で味方を奮い立たせる'], 今こそ真なる目醒め: ['buff', '目醒めて力を引き出す'], 聖光よ奇跡を灯せ: ['heal', '奇跡の光で癒す'], 天の慈悲を示されよ: ['heal', '慈悲で癒す'], 我が瞳の真理を見よ: ['debuff', '瞳で敵を見すくめる'],
+  ブラッドミスト: ['debuff', '霧で弱らせる'], ジングルベル: ['buff', '鈴の音で味方を励ます'], プレゼントキッス: ['heal', '贈り物のキスで癒す'], アクアキッス: ['heal', '水のキスで癒す'], アクアドーム: ['guard', '水の壁で守る'], メリークリスマス: ['buff', 'お祝いで味方を盛り上げる'],
+  グリーンライト: ['heal', '緑の光で癒す'], ぴろぴろ舌: ['debuff', '舌でからかってひるませる'], コスモフルーツ: ['heal', '果物で元気を取り戻す'], オーロラハック: ['debuff', 'オーロラで敵を惑わせる'], ライスシャワー: ['buff', 'お祝いで味方を盛り上げる'], メニーウィング: ['buff', '羽で味方を軽くする'],
+  メロディタクトライト: ['buff', 'タクトの光で味方をそろえる'], ドリームパワー: ['buff', '夢の力で強くする'], メロメロハート: ['debuff', 'ハートで敵を骨抜きに'], ピアノワルツ: ['heal', 'やさしいワルツで癒す'], メロディタクト: ['buff', '指揮で味方をそろえる'], スウィートパレード: ['buff', 'パレードで盛り上げる'], キャンディレイン: ['heal', 'あめの雨で元気に'],
+  ダークパワー: ['buff', '闇の力で強くする'], 夢くいウィング: ['debuff', '夢を食べて弱らせる'],
+  ノクターン: ['debuff', '夜の曲で眠らせる'], ムーンライトヴェール: ['guard', '月の光の幕で守る'], ルミナスオーロラ: ['heal', '光のオーロラで癒す'],
+  ララバイノクターン: ['debuff', '子守歌で眠らせる'], スウィートドリーム: ['heal', '甘い夢で癒す'], ドリーミィパレード: ['buff', 'パレードで盛り上げる'],
+  ゆうわく: ['debuff', '誘惑で敵の気をそらす'], なめろう: ['guts', '好物を食べて元気'], 陽炎: ['guard', 'かげろうで身を隠す'], 求愛: ['debuff', '求愛で敵の気をそらす'], 織姫のくちづけ: ['heal', 'くちづけで癒す'],
+  びっくり: ['debuff', '驚かせてひるませる'], グランドイリュージョン: ['debuff', '大きな幻で惑わせる'], すてきステッキ: ['buff', '魔法のステッキで味方を強くする'], スリーセブン: ['guts', '大当たりで元気'], Woフォーチュン: ['heal', '幸運で癒す'],
+});
+// 新しく作ったわざ(社長 12/14 下書きどおり)。その子の武器の「形のわざ」(レア以上の枠)として付く。[名前, 種類, 一言]
+const BEAT_QUEST_NEW_TECHS = Object.freeze({
+  Eiki: [['花鎮めの舞', 'buff', '桜の舞で味方の力をそろえる']],
+  KenshiMocchi: [['もち心の構え', 'guard', '剣を立てて身を固める']],
+  Golem: [['苔むす休息', 'heal', '岩に苔が生えるほどじっと休んで体力を戻す']],
+  Zan: [['影走りの息つぎ', 'guts', '影に隠れて息を整える']],
+  Mocchi: [['もちもち応援', 'buff', 'もちもちの声で味方を励ます']],
+  Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']],
+});
+// 武器の形のわざ・添えのわざは役目(role)で決まっている(heal / guts / cheer = 強化 / guard / drain・stall = 弱体)
+const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({ heal: 'heal', guts: 'guts', cheer: 'buff', guard: 'guard', drain: 'debuff', stall: 'debuff' });
+const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard', debuff: 'drain' });
+const beatQuestTechSort = (t) => {
+  if (!t) return 'atk';
+  if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
+  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  return (k && k[0]) || 'atk';
+};
+// わざのランク(社長 12/14・案R1)。技表のわざは技表のランク(モンヒロサクセスと同じ 1〜5)・武器のわざは段から(家族で上がる所は上げた値が t.rank に入る)
+const beatQuestTechRank = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
 // 型の呼び名
 const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
@@ -343,8 +390,7 @@ const BEAT_QUEST_KIND_CELLS = Object.freeze({
   guard: Object.freeze({ chord4: 6, chord8: 2, alt8: 1 }),
   guts: Object.freeze({ trill: 6, alt16: 2, alt8: 1 }),
 });
-const BEAT_QUEST_KIND_OF_ROLE = Object.freeze({ heal: 'heal', cheer: 'buff', drain: 'debuff', stall: 'debuff', guard: 'guard', guts: 'guts' });
-const beatQuestChartKindOf = (tech) => (tech && BEAT_QUEST_KIND_OF_ROLE[tech.role]) || '';
+const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech) : 'atk'; return k === 'atk' ? '' : k; }; // 種類の表から(攻撃は型のまま)
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
   // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
@@ -580,23 +626,30 @@ const beatQuestSaeOf = (p) => {
 // 技の強さで成功率の差(社長 12/13「強い技はけっこううまくいかないと弱くなる」・案B・台帳 r1213-001):
 //   攻める番の倍率 = 土台 b + (1.5 − b) × 効き目。効き目 = ((成績 − lo) ÷ (hi − lo)) の k 乗(0〜1)。★1 は今のまま(beatQuestEffOf と同じ)。
 //   満点(×1.5)と冴えの上乗せはどの★も同じなので、上手い人のいちばん上は変わらない。強い技ほど、成績が低いと弱い技より出なくなる
+// ランク1〜5(社長 12/14・案R1)。技表のランク4・5 は前はどちらも ★3 だったので、ランク4 を前の ★3 と同じ曲線にし、
+//   ランク5 はそれより少しきつくした(クエストの長さを前の ±15% に収める・tools/mode/beat-quest-run-length.js)。ランク1・3 は前の ★1・★2、2 はその間
 const BEAT_QUEST_TECH_CURVE = Object.freeze({
   1: Object.freeze({ b: 0.5, lo: 0.15, hi: 0.90, k: 0.8 }),
   2: Object.freeze({ b: 0.25, lo: 0.30, hi: 0.94, k: 1.2 }),
-  3: Object.freeze({ b: 0.05, lo: 0.50, hi: 0.97, k: 1.8 }),
+  3: Object.freeze({ b: 0.12, lo: 0.42, hi: 0.955, k: 1.5 }),
+  4: Object.freeze({ b: 0.05, lo: 0.50, hi: 0.97, k: 1.8 }),
+  5: Object.freeze({ b: 0.03, lo: 0.55, hi: 0.98, k: 2.1 }),
 });
 // 防ぐ番(社長 12/13「少しだけ変える」→「もう少しきつく」): 敵の技の★が高いほど防ぐのが難しい(成績80%で受けるダメージ ★1 11%・★2 20%・★3 30%・満点は0%)。効き目は防ぐ番の補正(beatQuestGuardMul)に入る。★1 は今のまま
 const BEAT_QUEST_GUARD_CURVE = Object.freeze({
   1: Object.freeze({ lo: 0.15, hi: 0.90, k: 0.8 }),
   2: Object.freeze({ lo: 0.17, hi: 0.96, k: 1.0 }),
-  3: Object.freeze({ lo: 0.20, hi: 1.00, k: 1.24 }),
+  3: Object.freeze({ lo: 0.185, hi: 0.98, k: 1.12 }),
+  4: Object.freeze({ lo: 0.20, hi: 1.00, k: 1.24 }),
+  5: Object.freeze({ lo: 0.22, hi: 1.00, k: 1.35 }),
 });
 const beatQuestCurveEff = (rate, c) => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
   const x = Math.max(0, Math.min(1, (r - c.lo) / (c.hi - c.lo)));
   return Math.round(Math.pow(x, c.k) * 1000) / 1000;
 };
-const beatQuestStarsOf = (t) => (t ? beatQuestTechStars(t) : 1);
+// 成績の曲線の段 = わざのランク1〜5(社長 12/14 案R1。前は ★1〜3)
+const beatQuestStarsOf = (t) => (t ? beatQuestTechRank(t) : 1);
 // 攻める番の倍率(冴えは入れない)。stars … 技の★(1〜3・それ以外は1)
 const beatQuestTechMul = (rate, stars) => { const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1]; return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c); };
 // 防ぐ番の効き目(敵の技の★)
@@ -851,8 +904,7 @@ const beatQuestLessonOf = (st) => {
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
 //   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
 const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1 });
-const BEAT_QUEST_SUPPORT_ROLE = Object.freeze({ heal: 'heal', guts: 'guts', cheer: 'cheer', guard: 'guard' });
-const beatQuestSupportOf = (t) => (t && BEAT_QUEST_SUPPORT_ROLE[t.role]) || '';
+const beatQuestSupportOf = (t) => (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
 // 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 倒れた子も入れて全員の体力とガッツを最大の10%ずつ戻す。敵の攻撃は防御なし(×0.3)で受ける
 const BEAT_QUEST_IDLE = Object.freeze({ hp: 0.1, guts: 0.1 });
 // 支援・回復のわざを1つ使う(st を書き換える)。記録は k: 'heal'(sup に種類)で残す(熟練もたまる)
@@ -927,7 +979,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
-      const drain = !!(t && t.habit === 'drain' && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1); // ★1 で効き目 0.6 と同じ所
+      const drain = !!(t && (t.habit === 'drain' || beatQuestTechSort(t) === 'debuff') && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1); // ★1 で効き目 0.6 と同じ所
       if (drain) st.foe.drained = true;
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));

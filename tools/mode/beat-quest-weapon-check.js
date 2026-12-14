@@ -21,7 +21,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
-  BEAT_QUEST_WEAPON_DROP, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
+  BEAT_QUEST_WEAPON_DROP, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -194,6 +194,33 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('段4: 印の形(w:種族:形:レア度[:添え])を読む・壊れた印は読まない', Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:all') && !Z.beatQuestIsWeaponDrop('w:Pixie:nai:R') && !Z.beatQuestIsWeaponDrop('w:Nobody:sword:N') && !Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:zzz') && !Z.beatQuestIsWeaponDrop('wood_sword'));
   const w = Z.beatQuestWeaponFromDrop('w:Pixie:bow:R:guard', 'u1');
   ok('段4: 印から作った1本は正規化を通り、添えの技が札と同じ', !!w && !!Z.beatQuestNormalizeWeapon(w) && w.techs.find((t) => t.slot === 'x').id === 'guard' && w.uid === 'u1', JSON.stringify(w && w.techs));
+}
+
+// わざのランク1〜5(社長 12/14 案R1)と種類の表(わざごと)
+{
+  const SPs = Z.beatQuestWeaponSpecies(); let bad = [], typo = [];
+  const allNames = new Set();
+  for (const sp of SPs) {
+    const nm = Z.beatQuestWeaponNamesOf(sp); const rows = [...nm.n.slice(0, 9).map((n, i) => ['n', i + 1, n]), ...nm.u.slice(0, 9).map((n, i) => ['u', i + 1, n])];
+    rows.forEach(([, , n]) => allNames.add(n));
+    const fam = {}; rows.forEach(([f, st, n]) => { (fam[Z.beatQuestWeaponStem(n)] = fam[Z.beatQuestWeaponStem(n)] || []).push(Z.beatQuestWeaponRankOf(sp, f, st)); });
+    for (const [k, list] of Object.entries(fam)) for (let j = 1; j < list.length; j++) if (list[j] <= list[j - 1] && list[j - 1] < 5) bad.push(`${sp}:${k}`);
+    const flowUp = ['n', 'u'].every((f) => { let prev = 0; for (let st = 1; st <= 9; st++) { const r = Z.beatQuestWeaponRankOf(sp, f, st); if (r < prev) return false; prev = r; } return true; });
+    if (!flowUp) bad.push(`${sp}:流れ`);
+  }
+  ok('ランク: 名前の家族(レイ→メガレイ→ギガレイ など)は段の順に必ず上がる(5で止まる所を除く)・同じ流れで下がらない', bad.length === 0, bad.slice(0, 5).join(' '));
+  ok('ランク: ピクシーのサンダー(通常3)より ギガサンダー(固有3)が上・ギガレイはメガレイより上', Z.beatQuestWeaponRankOf('Pixie', 'u', 3) > Z.beatQuestWeaponRankOf('Pixie', 'n', 3) && Z.beatQuestWeaponRankOf('Pixie', 'u', 2) > Z.beatQuestWeaponRankOf('Pixie', 'n', 7));
+  for (const n of Object.keys(Z.BEAT_QUEST_TECH_KINDS)) if (!allNames.has(n)) typo.push(n);
+  ok('種類の表の名前は、どれかの子の武器のわざの名前(打ち間違いが無い)', typo.length === 0, typo.join(' '));
+  ok('種類の表の種類は 回復・強化・弱体・守り・ガッツ のどれか', Object.values(Z.BEAT_QUEST_TECH_KINDS).every(([k, why]) => ['heal', 'buff', 'debuff', 'guard', 'guts'].includes(k) && typeof why === 'string' && why));
+  const atkMin = Math.min(...SPs.map((sp) => { const nm = Z.beatQuestWeaponNamesOf(sp); return [...nm.n.slice(0, 9), ...nm.u.slice(0, 9)].filter((n) => !Z.BEAT_QUEST_TECH_KINDS[n]).length; }));
+  ok('どの子にも攻撃のわざが何本か残る(9本以上・社長 12/14)', atkMin >= 9, atkMin);
+  const eiki = Z.beatQuestWeaponMake({ uid: 'e1', sp: 'Eiki', form: 'sword', rarity: 'U' }, () => 0), ft = Z.beatQuestWeaponTechOf(eiki, 'f');
+  ok('新しく作ったわざは、その子の武器の形のわざとして付く(エイキの剣 → 花鎮めの舞・強化)', !!ft && ft.name === '花鎮めの舞' && Z.beatQuestTechSort(ft) === 'buff' && Z.beatQuestSupportOf(ft) === 'cheer');
+  const px = Z.beatQuestWeaponMake({ uid: 'p1', sp: 'Pixie', form: 'sword', rarity: 'U' }, () => 0), pf = Z.beatQuestWeaponTechOf(px, 'f');
+  ok('新しく作ったわざの無い子は今の形のわざのまま(ピクシーの剣 → 切り返し)', !!pf && pf.name === '切り返し');
+  ok('種類: 名前で引く(ヒールレイド=回復・おなら=弱体・モッチ砲=攻撃)', Z.beatQuestTechSort({ name: 'ヒールレイド' }) === 'heal' && Z.beatQuestTechSort({ name: 'おなら' }) === 'debuff' && Z.beatQuestTechSort({ name: 'モッチ砲' }) === 'atk');
+  ok('ランク: 技表のわざは技表のランク(モンヒロサクセスと同じ)', Z.beatQuestTechRank({ rank: 4 }) === 4 && Z.beatQuestTechRank({}) === 1 && Z.beatQuestTechRank({ rank: 9 }) === 5);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');

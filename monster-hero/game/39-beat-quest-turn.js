@@ -1,0 +1,3421 @@
+const BEAT_QUEST_SONG_GRID = Object.freeze({
+  sheriruth: Object.freeze({
+    bpm: 184.99,
+    zeroMs: 711.6,
+    endMs: 127000
+  }),
+  humanoid: Object.freeze({
+    bpm: 159.005,
+    zeroMs: 1267.2,
+    endMs: 95000
+  }),
+  evans: Object.freeze({
+    bpm: 184.975,
+    zeroMs: 2135,
+    endMs: 104000
+  }),
+  sweet_trap: Object.freeze({
+    bpm: 170,
+    zeroMs: 2072.6,
+    endMs: 254000
+  }),
+  midnight_studio: Object.freeze({
+    bpm: 147.969,
+    zeroMs: 1490,
+    endMs: 213000
+  }),
+  nothing_without_you: Object.freeze({
+    bpm: 194.005,
+    zeroMs: 83.1,
+    endMs: 186000
+  }),
+  thunderbolt: Object.freeze({
+    bpm: 188.004,
+    zeroMs: 280,
+    endMs: 120000
+  }),
+  eiki_boss_remix: Object.freeze({
+    bpm: 154.164,
+    zeroMs: 992.5,
+    endMs: 214000
+  }),
+  haruka: Object.freeze({
+    bpm: 199.96,
+    zeroMs: 104,
+    endMs: 94000
+  }),
+  rising_hope: Object.freeze({
+    bpm: 190,
+    zeroMs: 551.7,
+    endMs: 86000
+  }),
+  coconatsu: Object.freeze({
+    bpm: 174.94,
+    zeroMs: 3492,
+    endMs: 95000
+  }),
+  neji_wa_ippon: Object.freeze({
+    bpm: 148.701,
+    zeroMs: 1477.5,
+    endMs: 139000
+  }),
+  dr_wily_stage_1: Object.freeze({
+    bpm: 179.989,
+    zeroMs: 2377.8,
+    endMs: 162000
+  }),
+  battle_5: Object.freeze({
+    bpm: 170.001,
+    zeroMs: 423.9,
+    endMs: 248000
+  }),
+  light_player: Object.freeze({
+    bpm: 187.995,
+    zeroMs: 1116.6,
+    endMs: 265000
+  }),
+  hopes_and_dreams: Object.freeze({
+    bpm: 170.68,
+    zeroMs: 2057.8,
+    endMs: 179000
+  }),
+  sad_song: Object.freeze({
+    bpm: 172.009,
+    zeroMs: 99.5,
+    endMs: 215000
+  }),
+  zenbu_hissatsuwaza: Object.freeze({
+    bpm: 193.367,
+    zeroMs: 1236.1,
+    endMs: 114000
+  }),
+  dullahan_clockwork: Object.freeze({
+    bpm: 152.002,
+    zeroMs: 99.8,
+    endMs: 288000
+  }),
+  three_y_three_s: Object.freeze({
+    bpm: 190.981,
+    zeroMs: 1010.4,
+    endMs: 121000
+  }),
+  '4u_hitasura': Object.freeze({
+    bpm: 144.993,
+    zeroMs: 1442.8,
+    endMs: 116000
+  }),
+  rpg: Object.freeze({
+    bpm: 174.998,
+    zeroMs: 575.6,
+    endMs: 241000
+  }),
+  almagest: Object.freeze({
+    bpm: 178.028,
+    zeroMs: 18.6,
+    endMs: 96000
+  }),
+  bq_pro2: Object.freeze({
+    bpm: 173.86,
+    zeroMs: 1230,
+    endMs: 163000,
+    bgm: 'original_pro_battle_02',
+    name: 'プロ戦闘BGM 2'
+  }),
+  bq_battle: Object.freeze({
+    bpm: 152.99,
+    zeroMs: 625,
+    endMs: 58000,
+    bgm: 'original_battle',
+    name: 'バトルテーマ'
+  })
+});
+const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
+  Ark: 'almagest',
+  Dreamy: 'midnight_studio',
+  Eiki: 'eiki_boss_remix',
+  Ghost: 'dullahan_clockwork',
+  Golem: 'neji_wa_ippon',
+  Ham: 'coconatsu',
+  Iblis: 'nothing_without_you',
+  Illumine: 'light_player',
+  KenshiMocchi: 'zenbu_hissatsuwaza',
+  Kuromy: 'sweet_trap',
+  Kyubi: 'three_y_three_s',
+  MelWhip: 'hopes_and_dreams',
+  Melody: 'haruka',
+  Mia: 'rpg',
+  Mitarashi: 'rising_hope',
+  Mocchi: 'bq_battle',
+  Monol: 'dr_wily_stage_1',
+  Oboro: 'sad_song',
+  Orihime: 'haruka',
+  Pandora: 'battle_5',
+  Pixie: '4u_hitasura',
+  Plant: 'bq_pro2',
+  Snegurochka: 'coconatsu',
+  Spooky: 'dullahan_clockwork',
+  Suezo: 'rpg',
+  Tiger: 'thunderbolt',
+  Undine: 'rising_hope',
+  Yaobikuni: 'sad_song',
+  Yggdrasil: 'neji_wa_ippon',
+  Zan: 'zenbu_hissatsuwaza',
+  BqDrum: 'thunderbolt',
+  BqHarp: 'haruka',
+  BqTrumpet: 'rising_hope',
+  BqOrgan: 'dr_wily_stage_1',
+  BqMimic: 'battle_5',
+  BqNoise: 'sweet_trap',
+  BqBandMember: 'light_player',
+  BqConductor: 'hopes_and_dreams',
+  BqScore: 'almagest',
+  Zilla: 'sad_song'
+});
+const BEAT_QUEST_MINION_SONGS = Object.freeze([...new Set(Object.values(BEAT_QUEST_MINION_SONG_BY_SP))]);
+const beatQuestMinionSongOf = sp => BEAT_QUEST_MINION_SONG_BY_SP[sp] || BEAT_QUEST_MINION_SONGS[beatQuestHash(String(sp)) % BEAT_QUEST_MINION_SONGS.length];
+const BEAT_QUEST_TURN_BOSSES = Object.freeze([Object.freeze({
+  id: 'kyubi',
+  sp: 'Kyubi',
+  name: 'キュービ',
+  songId: 'sheriruth',
+  hp: 1200,
+  atk: 1.0,
+  speed: 62
+}), Object.freeze({
+  id: 'pandora',
+  sp: 'Pandora',
+  name: 'パンドラ',
+  songId: 'humanoid',
+  hp: 1300,
+  atk: 1.05,
+  speed: 58
+}), Object.freeze({
+  id: 'undine',
+  sp: 'Undine',
+  name: 'ウンディーネ',
+  songId: 'evans',
+  hp: 1250,
+  atk: 0.95,
+  speed: 66
+})]);
+const beatQuestTurnWeeklyBoss = (week = typeof beatQuestWeekKey === 'function' ? beatQuestWeekKey() : '') => {
+  let h = 0;
+  for (const c of String(week)) h = h * 31 + c.charCodeAt(0) >>> 0;
+  return BEAT_QUEST_TURN_BOSSES[h % BEAT_QUEST_TURN_BOSSES.length];
+};
+const BEAT_QUEST_TURN_LEN_MS = 6000;
+const BEAT_QUEST_TURN_LEAD_BEATS = 2;
+const BEAT_QUEST_TECH_MAX = 4;
+const beatQuestTechTable = () => typeof ASSISTANT_MASMON_TECHS === 'object' && ASSISTANT_MASMON_TECHS && ASSISTANT_MASMON_TECHS.species || {};
+const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
+  Jack: Object.freeze([Object.freeze({
+    id: 'bq-jack-01',
+    name: 'かぼちゃビート',
+    kind: 'pow',
+    dist: [0],
+    power: 11,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-jack-02',
+    name: 'ドラムロール',
+    kind: 'pow',
+    dist: [1],
+    power: 15,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-jack-03',
+    name: 'おばけのワルツ',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-jack-04',
+    name: '真夜中のベース',
+    kind: 'wise',
+    dist: [3],
+    power: 18,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-jack-05',
+    name: 'ランタンシャウト',
+    kind: 'pow',
+    dist: [1],
+    power: 26,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-jack-06',
+    name: 'パンプキングルーヴ',
+    kind: 'pow',
+    dist: [0],
+    power: 34,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-jack-07',
+    name: 'ジャックフィナーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  Pandora: Object.freeze([Object.freeze({
+    id: 'bq-pandora-m1',
+    name: '天使のアリア',
+    kind: 'wise',
+    dist: [3],
+    power: 14,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-pandora-m2',
+    name: '悪魔のシャウト',
+    kind: 'pow',
+    dist: [1],
+    power: 20,
+    rank: 2,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-pandora-m3',
+    name: '聖と魔のハーモニー',
+    kind: 'wise',
+    dist: [2],
+    power: 22,
+    rank: 3,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-pandora-m4',
+    name: '堕天のデュエット',
+    kind: 'wise',
+    dist: [3],
+    power: 40,
+    rank: 4,
+    habit: 'crit'
+  })]),
+  BqDrum: Object.freeze([Object.freeze({
+    id: 'bq-drum-01',
+    name: 'どんどこ連打',
+    kind: 'pow',
+    dist: [0],
+    power: 12,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-drum-02',
+    name: 'ばちさばき',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-drum-03',
+    name: '祭りばやし',
+    kind: 'wise',
+    dist: [2],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-drum-04',
+    name: '大太鼓の一打',
+    kind: 'pow',
+    dist: [0],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-drum-05',
+    name: '百雷の乱れ打ち',
+    kind: 'pow',
+    dist: [1],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  Zilla: Object.freeze([Object.freeze({
+    id: 'bq-zilla-01',
+    name: 'しおふき',
+    kind: 'pow',
+    dist: [1],
+    power: 12,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-zilla-02',
+    name: 'ひれビンタ',
+    kind: 'pow',
+    dist: [0],
+    power: 17,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-zilla-03',
+    name: '大波のうねり',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-zilla-04',
+    name: '深海のうた',
+    kind: 'wise',
+    dist: [3],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-zilla-05',
+    name: 'グジラダイブ',
+    kind: 'pow',
+    dist: [0],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqHarp: Object.freeze([Object.freeze({
+    id: 'bq-harp-01',
+    name: 'しずくの調べ',
+    kind: 'wise',
+    dist: [3],
+    power: 12,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-harp-02',
+    name: '弦のさざなみ',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-harp-03',
+    name: '水晶のアルペジオ',
+    kind: 'wise',
+    dist: [3],
+    power: 24,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-harp-04',
+    name: '竪琴の子守歌',
+    kind: 'wise',
+    dist: [2],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-harp-05',
+    name: '天の川グリッサンド',
+    kind: 'wise',
+    dist: [3],
+    power: 50,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqTrumpet: Object.freeze([Object.freeze({
+    id: 'bq-trumpet-01',
+    name: 'ぷっぷラッパ',
+    kind: 'pow',
+    dist: [1],
+    power: 13,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-trumpet-02',
+    name: '羽ばたきトリル',
+    kind: 'wise',
+    dist: [2],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-trumpet-03',
+    name: '黄金ファンファーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 24,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-trumpet-04',
+    name: '突撃ラッパ',
+    kind: 'pow',
+    dist: [1],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-trumpet-05',
+    name: '天のファンファーレ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqOrgan: Object.freeze([Object.freeze({
+    id: 'bq-organ-01',
+    name: '歯車のうなり',
+    kind: 'pow',
+    dist: [0],
+    power: 14,
+    rank: 1,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-02',
+    name: '低音ペダル',
+    kind: 'pow',
+    dist: [1],
+    power: 18,
+    rank: 2,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-03',
+    name: 'パイプの咆哮',
+    kind: 'wise',
+    dist: [2],
+    power: 24,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-organ-04',
+    name: '鍵盤プレス',
+    kind: 'pow',
+    dist: [0],
+    power: 38,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-organ-05',
+    name: '轟音トッカータ',
+    kind: 'wise',
+    dist: [3],
+    power: 54,
+    rank: 5,
+    habit: 'drain'
+  })]),
+  BqMimic: Object.freeze([Object.freeze({
+    id: 'bq-mimic-01',
+    name: 'かみつき',
+    kind: 'pow',
+    dist: [0],
+    power: 13,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-mimic-02',
+    name: 'べろべろ舌',
+    kind: 'pow',
+    dist: [1],
+    power: 17,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-mimic-03',
+    name: '金貨の雨',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    rank: 3,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-mimic-04',
+    name: '大口ばくり',
+    kind: 'pow',
+    dist: [0],
+    power: 37,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-mimic-05',
+    name: '宝の山なだれ',
+    kind: 'wise',
+    dist: [2],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqNoise: Object.freeze([Object.freeze({
+    id: 'bq-noise-01',
+    name: 'ひそひそノイズ',
+    kind: 'wise',
+    dist: [2],
+    power: 11,
+    rank: 1,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-02',
+    name: '音かじり',
+    kind: 'pow',
+    dist: [0],
+    power: 15,
+    rank: 2,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-03',
+    name: '静寂の霧',
+    kind: 'wise',
+    dist: [3],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-noise-04',
+    name: '音符のみこみ',
+    kind: 'pow',
+    dist: [1],
+    power: 34,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-noise-05',
+    name: '無音の闇',
+    kind: 'wise',
+    dist: [3],
+    power: 50,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqBandMember: Object.freeze([Object.freeze({
+    id: 'bq-band-01',
+    name: '不協和音',
+    kind: 'wise',
+    dist: [2],
+    power: 12,
+    rank: 1,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-band-02',
+    name: '黒弓の一閃',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-band-03',
+    name: '仮面のカノン',
+    kind: 'wise',
+    dist: [3],
+    power: 23,
+    rank: 3,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-band-04',
+    name: '闇のカプリース',
+    kind: 'wise',
+    dist: [2],
+    power: 36,
+    rank: 4,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-band-05',
+    name: '葬送のソナタ',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'heavy'
+  })]),
+  BqConductor: Object.freeze([Object.freeze({
+    id: 'bq-conductor-01',
+    name: '指揮棒の一振り',
+    kind: 'pow',
+    dist: [1],
+    power: 13,
+    rank: 1,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-conductor-02',
+    name: '黒い拍子',
+    kind: 'wise',
+    dist: [2],
+    power: 17,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-conductor-03',
+    name: 'マントの旋風',
+    kind: 'pow',
+    dist: [0],
+    power: 24,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-conductor-04',
+    name: '沈黙の指揮',
+    kind: 'wise',
+    dist: [3],
+    power: 38,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-conductor-05',
+    name: '黒の交響曲',
+    kind: 'wise',
+    dist: [3],
+    power: 55,
+    rank: 5,
+    habit: 'crit'
+  })]),
+  BqScore: Object.freeze([Object.freeze({
+    id: 'bq-score-01',
+    name: '五線のしばり',
+    kind: 'wise',
+    dist: [2],
+    power: 12,
+    rank: 1,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-score-02',
+    name: '紙吹雪',
+    kind: 'pow',
+    dist: [1],
+    power: 16,
+    rank: 2,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-score-03',
+    name: '休符の罠',
+    kind: 'wise',
+    dist: [3],
+    power: 22,
+    rank: 3,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-score-04',
+    name: '楽譜の嵐',
+    kind: 'wise',
+    dist: [2],
+    power: 36,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-score-05',
+    name: '終止線',
+    kind: 'wise',
+    dist: [3],
+    power: 52,
+    rank: 5,
+    habit: 'crit'
+  })])
+});
+const beatQuestTechsOf = sp => {
+  const list = beatQuestTechTable()[sp];
+  return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
+};
+const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Jack: Object.freeze({
+    id: 'Jack',
+    name: 'ジャック',
+    imgUrl: 'images/enemies/jack.png',
+    faceIconUrl: 'images/raid/jack-icon.png',
+    baseGuts: 130
+  }),
+  BqDrum: Object.freeze({
+    id: 'BqDrum',
+    name: '太鼓の付喪神',
+    imgUrl: typeof BQ_TSUKUMO_DRUM_IMG === 'string' ? BQ_TSUKUMO_DRUM_IMG : 'images/monsters/bq-tsukumo-drum.png',
+    baseGuts: 140
+  }),
+  BqHarp: Object.freeze({
+    id: 'BqHarp',
+    name: 'ハープの付喪神',
+    imgUrl: typeof BQ_TSUKUMO_HARP_IMG === 'string' ? BQ_TSUKUMO_HARP_IMG : 'images/monsters/bq-tsukumo-harp.png',
+    baseGuts: 125
+  }),
+  BqTrumpet: Object.freeze({
+    id: 'BqTrumpet',
+    name: 'ラッパの付喪神',
+    imgUrl: typeof BQ_TSUKUMO_TRUMPET_IMG === 'string' ? BQ_TSUKUMO_TRUMPET_IMG : 'images/monsters/bq-tsukumo-trumpet.png',
+    baseGuts: 150
+  }),
+  BqOrgan: Object.freeze({
+    id: 'BqOrgan',
+    name: 'オルガンの怪物',
+    imgUrl: typeof BQ_ORGAN_IMG === 'string' ? BQ_ORGAN_IMG : 'images/monsters/bq-organ.png',
+    baseGuts: 95
+  }),
+  BqMimic: Object.freeze({
+    id: 'BqMimic',
+    name: 'ミミック',
+    imgUrl: typeof BQ_MIMIC_IMG === 'string' ? BQ_MIMIC_IMG : 'images/monsters/bq-mimic.png',
+    baseGuts: 120
+  }),
+  BqNoise: Object.freeze({
+    id: 'BqNoise',
+    name: '音を食べる影',
+    imgUrl: typeof BQ_NOISE_IMG === 'string' ? BQ_NOISE_IMG : 'images/monsters/bq-noise.png',
+    baseGuts: 160
+  }),
+  BqBandMember: Object.freeze({
+    id: 'BqBandMember',
+    name: '黒い楽団の団員',
+    imgUrl: typeof BQ_BLACKBAND_MEMBER_IMG === 'string' ? BQ_BLACKBAND_MEMBER_IMG : 'images/monsters/bq-blackband-member.png',
+    baseGuts: 130
+  }),
+  BqConductor: Object.freeze({
+    id: 'BqConductor',
+    name: '黒い楽団の指揮者',
+    imgUrl: typeof BQ_BLACKBAND_CONDUCTOR_IMG === 'string' ? BQ_BLACKBAND_CONDUCTOR_IMG : 'images/monsters/bq-blackband-conductor.png',
+    baseGuts: 125
+  }),
+  Zilla: Object.freeze({
+    id: 'Zilla',
+    name: 'グジラ',
+    imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png',
+    faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png',
+    baseGuts: 100
+  }),
+  BqScore: Object.freeze({
+    id: 'BqScore',
+    name: '楽譜の化身',
+    imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
+    baseGuts: 110
+  })
+});
+const BEAT_QUEST_FOE_USE = Object.freeze({
+  BqDrum: '第1章の中ボス・第11章(闇)',
+  BqHarp: '第2章の中ボス・第11章',
+  BqTrumpet: '第7章の中ボス・第11章',
+  BqOrgan: '第8章の中ボス・第11章',
+  BqMimic: '全章のミミック戦・第3章の中ボス(大)',
+  BqNoise: '全章のまれな手下・第9章の手下',
+  BqBandMember: '第10・11章の手下',
+  BqConductor: '第10章の中ボス',
+  BqScore: '深層の番人(10階ごと)',
+  Zilla: '第2章の章のボス(第10話の山場)'
+});
+const BEAT_QUEST_MIMIC_SP = 'BqMimic';
+const BEAT_QUEST_RARE_MINION = Object.freeze({
+  sp: 'BqNoise',
+  rate: 0.1
+});
+const beatQuestMonOf = sp => typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[sp] || BEAT_QUEST_EXTRA_MONS[sp] || null;
+const BEAT_QUEST_RANK_LV = Object.freeze({
+  1: 1,
+  2: 5,
+  3: 12,
+  4: 22,
+  5: 35
+});
+const beatQuestLearnedTechs = (sp, lv, extra = null) => [...beatQuestTechsOf(sp), ...(Array.isArray(extra) ? extra.filter(Boolean) : [])];
+const beatQuestAutoTechs = (sp, lv, extra = null) => {
+  const fits = t => t.from === 'weapon' || (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99);
+  const list = beatQuestLearnedTechs(sp, lv, extra).filter(fits).sort((a, b) => b.power - a.power);
+  const out = [];
+  const habits = new Set();
+  for (const t of list) {
+    if (out.length >= BEAT_QUEST_TECH_MAX) break;
+    if (!habits.has(t.habit)) {
+      out.push(t);
+      habits.add(t.habit);
+    }
+  }
+  for (const t of list) {
+    if (out.length >= BEAT_QUEST_TECH_MAX) break;
+    if (!out.includes(t)) out.push(t);
+  }
+  return out;
+};
+const beatQuestLoadout = (sp, lv, saved, extra = null) => {
+  const learned = beatQuestLearnedTechs(sp, lv, extra);
+  const picked = Array.isArray(saved) ? saved.map(id => learned.find(t => t.id === id)).filter(Boolean).slice(0, BEAT_QUEST_TECH_MAX) : [];
+  return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
+};
+const BEAT_QUEST_GUTS_MAX = 100;
+const BEAT_QUEST_GUTS_REGEN = 20;
+const BEAT_QUEST_GUTS_REST = 45;
+const BEAT_QUEST_BOSS_ROUNDS = 4;
+const BEAT_QUEST_REST_ID = '__rest';
+const beatQuestTechCost = t => {
+  const g = Math.max(8, Math.round((Number(t && t.guts) || 20) * 1.5));
+  return t && t.habit === 'eco' ? Math.round(g / 2) : g;
+};
+const beatQuestTechStars = t => t && Number.isFinite(t.stars) ? Math.max(1, Math.min(3, Math.round(t.stars))) : Math.max(1, Math.min(3, Math.round(((Number(t.power) || 10) / 15 + (Number(t.rank) || 1) / 2) / 1.4)));
+const BEAT_QUEST_TECH_KINDS = Object.freeze({
+  桜吹雪: ['debuff', '花びらで目をくらませる'],
+  枝垂れ桜: ['heal', '桜の下でひと休み'],
+  火の粉吹雪: ['debuff', '火の粉で目をくらませる'],
+  合掌: ['guard', '手を合わせて身を固める'],
+  おなら: ['debuff', 'においで敵がひるむ'],
+  大放屁: ['debuff', 'もっと強いにおいで弱らせる'],
+  フラフラダンス: ['debuff', '踊って敵をふらつかせる'],
+  ヒールレイド: ['heal', '名前のとおり癒しの光'],
+  なげキッス: ['debuff', 'キスで敵の気をそらす'],
+  ディープキッス: ['debuff', '深いキスで敵を骨抜きに'],
+  ハミング: ['guts', '鼻歌で気持ちを上げる'],
+  ヒールソング: ['heal', '癒しの歌'],
+  アンコールキッス: ['buff', 'アンコールで味方をもう一度盛り上げる'],
+  エクリプスキッス: ['debuff', '闇のキスで弱らせる'],
+  デュアルキッス: ['debuff', '2つのキスで敵を惑わせる'],
+  セイクリッドレイ: ['heal', '聖なる光で癒す'],
+  ダイスキライライ: ['debuff', '好き嫌いで敵を混乱させる'],
+  ツバはき: ['debuff', 'ツバで動きをにぶらせる'],
+  なめる: ['debuff', 'なめて敵をひるませる'],
+  テレポート: ['guard', '消えて攻撃をかわす'],
+  歌う: ['debuff', '歌で眠らせる'],
+  超歌う: ['debuff', 'もっと強い歌で眠らせる'],
+  冷気弾: ['debuff', '冷気で動きを止める'],
+  ライジングブースト: ['buff', '力を高める'],
+  サケビ声: ['debuff', '叫び声でひるませる'],
+  超おんぱ: ['debuff', '音波で弱らせる'],
+  ファームアルファ: ['guard', '固い形に変わる'],
+  フォームガンマ: ['guard', '固い形に変わる'],
+  花粉: ['debuff', '花粉でくしゃみ'],
+  キンプン: ['debuff', '金粉で目をくらませる'],
+  雑草魂: ['guts', '踏まれても立ち上がる気合い'],
+  クリスマスツリー: ['buff', '飾りの光で味方を励ます'],
+  ミラージュシフト: ['guard', '分身でかわす'],
+  終わりなき祈りよ響け: ['heal', '祈りで癒す'],
+  白き誓い切なる願い: ['buff', '誓いで味方を強くする'],
+  神光よ汚れを祓え: ['heal', '汚れを祓って癒す'],
+  祈れ輪廻の環よ: ['heal', '祈りで癒す'],
+  聖夜の鐘を鳴響け: ['buff', '鐘で味方を奮い立たせる'],
+  今こそ真なる目醒め: ['buff', '目醒めて力を引き出す'],
+  聖光よ奇跡を灯せ: ['heal', '奇跡の光で癒す'],
+  天の慈悲を示されよ: ['heal', '慈悲で癒す'],
+  我が瞳の真理を見よ: ['debuff', '瞳で敵を見すくめる'],
+  ブラッドミスト: ['debuff', '霧で弱らせる'],
+  ジングルベル: ['buff', '鈴の音で味方を励ます'],
+  プレゼントキッス: ['heal', '贈り物のキスで癒す'],
+  アクアキッス: ['heal', '水のキスで癒す'],
+  アクアドーム: ['guard', '水の壁で守る'],
+  メリークリスマス: ['buff', 'お祝いで味方を盛り上げる'],
+  グリーンライト: ['heal', '緑の光で癒す'],
+  ぴろぴろ舌: ['debuff', '舌でからかってひるませる'],
+  コスモフルーツ: ['heal', '果物で元気を取り戻す'],
+  オーロラハック: ['debuff', 'オーロラで敵を惑わせる'],
+  ライスシャワー: ['buff', 'お祝いで味方を盛り上げる'],
+  メニーウィング: ['buff', '羽で味方を軽くする'],
+  メロディタクトライト: ['buff', 'タクトの光で味方をそろえる'],
+  ドリームパワー: ['buff', '夢の力で強くする'],
+  メロメロハート: ['debuff', 'ハートで敵を骨抜きに'],
+  ピアノワルツ: ['heal', 'やさしいワルツで癒す'],
+  メロディタクト: ['buff', '指揮で味方をそろえる'],
+  スウィートパレード: ['buff', 'パレードで盛り上げる'],
+  キャンディレイン: ['heal', 'あめの雨で元気に'],
+  ダークパワー: ['buff', '闇の力で強くする'],
+  夢くいウィング: ['debuff', '夢を食べて弱らせる'],
+  ノクターン: ['debuff', '夜の曲で眠らせる'],
+  ムーンライトヴェール: ['guard', '月の光の幕で守る'],
+  ルミナスオーロラ: ['heal', '光のオーロラで癒す'],
+  ララバイノクターン: ['debuff', '子守歌で眠らせる'],
+  スウィートドリーム: ['heal', '甘い夢で癒す'],
+  ドリーミィパレード: ['buff', 'パレードで盛り上げる'],
+  ゆうわく: ['debuff', '誘惑で敵の気をそらす'],
+  なめろう: ['guts', '好物を食べて元気'],
+  陽炎: ['guard', 'かげろうで身を隠す'],
+  求愛: ['debuff', '求愛で敵の気をそらす'],
+  織姫のくちづけ: ['heal', 'くちづけで癒す'],
+  びっくり: ['debuff', '驚かせてひるませる'],
+  グランドイリュージョン: ['debuff', '大きな幻で惑わせる'],
+  すてきステッキ: ['buff', '魔法のステッキで味方を強くする'],
+  スリーセブン: ['guts', '大当たりで元気'],
+  Woフォーチュン: ['heal', '幸運で癒す']
+});
+const BEAT_QUEST_NEW_TECHS = Object.freeze({
+  Eiki: [['花鎮めの舞', 'buff', '桜の舞で味方の力をそろえる']],
+  KenshiMocchi: [['もち心の構え', 'guard', '剣を立てて身を固める']],
+  Golem: [['苔むす休息', 'heal', '岩に苔が生えるほどじっと休んで体力を戻す']],
+  Zan: [['影走りの息つぎ', 'guts', '影に隠れて息を整える']],
+  Mocchi: [['もちもち応援', 'buff', 'もちもちの声で味方を励ます']],
+  Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']]
+});
+const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({
+  heal: 'heal',
+  guts: 'guts',
+  cheer: 'buff',
+  guard: 'guard',
+  drain: 'debuff',
+  stall: 'debuff'
+});
+const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({
+  heal: 'heal',
+  guts: 'guts',
+  buff: 'cheer',
+  guard: 'guard',
+  debuff: 'drain'
+});
+const beatQuestTechSort = t => {
+  if (!t) return 'atk';
+  if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
+  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  return k && k[0] || 'atk';
+};
+const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
+const BEAT_QUEST_HABIT_NAME = Object.freeze({
+  sure: '精密',
+  crit: '会心',
+  heavy: '重撃',
+  drain: '弱体',
+  eco: '省エネ'
+});
+const beatQuestTechTarget = t => t && (t.kind === 'wise' || Array.isArray(t.dist) && t.dist.includes(3)) ? 'all' : 'one';
+const beatQuestHash = s => {
+  let h = 2166136261;
+  for (const c of String(s)) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+const beatQuestRng = seed => {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 0x6D2B79F5 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+};
+const beatQuestTechSection = (tech, songId) => {
+  const g = BEAT_QUEST_SONG_GRID[songId];
+  if (!g) return null;
+  const beatMs = 60000 / g.bpm,
+    barMs = beatMs * 4;
+  const firstBar = Math.ceil((8000 - g.zeroMs) / barMs),
+    lastBar = Math.floor((g.endMs - BEAT_QUEST_TURN_LEN_MS - 2000 - g.zeroMs) / barMs);
+  const count = Math.max(1, Math.floor((lastBar - firstBar) / 2));
+  const k = beatQuestHash(`${tech.id}|${songId}`) % count;
+  const startMs = g.zeroMs + (firstBar + k * 2) * barMs;
+  const bars = Math.max(2, Math.round(BEAT_QUEST_TURN_LEN_MS / barMs));
+  return {
+    startMs,
+    endMs: startMs + bars * barMs,
+    beatMs,
+    bars
+  };
+};
+const BEAT_QUEST_TIER_SHAPE = Object.freeze({
+  1: Object.freeze({
+    light: 0.42,
+    up16: 0,
+    air: 0,
+    accent: 0.4
+  }),
+  2: Object.freeze({
+    light: 0.28,
+    up16: 0.1,
+    air: 0.08,
+    accent: 0.6
+  }),
+  3: Object.freeze({
+    light: 0.15,
+    up16: 0.22,
+    air: 0.14,
+    accent: 0.8
+  }),
+  4: Object.freeze({
+    light: 0.06,
+    up16: 0.36,
+    air: 0.22,
+    accent: 0.95
+  }),
+  5: Object.freeze({
+    light: 0.04,
+    up16: 0.4,
+    air: 0.26,
+    accent: 1
+  })
+});
+const BEAT_QUEST_TIER_POWER = Object.freeze({
+  hp: Object.freeze([0, 0.7, 1, 1.35, 1.7, 2.1]),
+  atk: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
+  exp: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
+  rare: Object.freeze([0, 0.8, 1, 1.3, 1.7, 2.2]),
+  legend: Object.freeze([0, 1, 1, 1, 1.5, 2]),
+  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.25])
+});
+const BEAT_QUEST_TIER_MAX = 5;
+const beatQuestTierOf = tier => Math.max(1, Math.min(BEAT_QUEST_TIER_MAX, Math.round(Number(tier)) || 2));
+const beatQuestTechDan = (t, tier = 2, foe = false) => {
+  const tt = Math.max(1, Math.min(5, Math.round(Number(tier)) || 2));
+  if (t && Number.isFinite(t.dan)) return Math.max(1, Math.min(5, t.dan + (tt - 3) * 0.5));
+  const big = foe && (Number(t && t.rank) || 1) >= 4;
+  return Math.max(1, Math.min(5, tt + (beatQuestTechStars(t || {}) - 2) + (big ? 1 : 0)));
+};
+const beatQuestShapeAt = D => {
+  const x = Math.max(1, Math.min(5, Number(D) || 3)),
+    lo = Math.min(4, Math.floor(x)),
+    hi = lo + 1,
+    u = Math.max(0, Math.min(1, x - lo));
+  const a = BEAT_QUEST_TIER_SHAPE[lo],
+    b = BEAT_QUEST_TIER_SHAPE[hi],
+    out = {};
+  for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * u;
+  return out;
+};
+const beatQuestFoeLen = t => (Number(t && t.rank) || 1) >= 4 ? 1 : [1, 0.6, 0.8, 1][beatQuestTechStars(t || {})] || 1;
+const BEAT_QUEST_HABIT_CELLS = Object.freeze({
+  eco: Object.freeze({
+    alt16: 4,
+    alt8: 3,
+    chord8: 2,
+    tri: 2,
+    off: 1
+  }),
+  sure: Object.freeze({
+    off: 4,
+    trill: 4,
+    gallop: 3,
+    alt8: 2,
+    chord8: 1
+  }),
+  crit: Object.freeze({
+    tri: 4,
+    flick: 4,
+    alt16: 2,
+    chord8: 2,
+    gallop: 1
+  }),
+  heavy: Object.freeze({
+    hold: 5,
+    chord8: 4,
+    alt8: 1,
+    alt16: 2,
+    flick: 1
+  }),
+  drain: Object.freeze({
+    slide: 4,
+    zig: 4,
+    flick: 2,
+    alt8: 1,
+    off: 1
+  })
+});
+const BEAT_QUEST_KIND_CELLS = Object.freeze({
+  heal: Object.freeze({
+    calm: 8,
+    gallop: 1,
+    alt8: 1
+  }),
+  buff: Object.freeze({
+    stair: 6,
+    alt8: 1,
+    chord8: 1
+  }),
+  debuff: Object.freeze({
+    flick: 6,
+    slide: 1,
+    alt8: 1
+  }),
+  guard: Object.freeze({
+    chord4: 6,
+    chord8: 2,
+    alt8: 1
+  }),
+  guts: Object.freeze({
+    trill: 6,
+    alt16: 2,
+    alt8: 1
+  })
+});
+const beatQuestChartKindOf = tech => {
+  const k = tech ? beatQuestTechSort(tech) : 'atk';
+  return k === 'atk' ? '' : k;
+};
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+  const sec = beatQuestTechSection(tech, songId);
+  if (!sec) return null;
+  const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
+  const T = foe ? beatQuestTierOf(D) : beatQuestTierOf(tier);
+  const rnd = beatQuestRng(beatQuestHash(`${tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
+  const b = sec.beatMs,
+    t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b,
+    tEnd = sec.endMs - b;
+  const stars = beatQuestTechStars(tech),
+    big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
+  const shape = foe ? beatQuestShapeAt(D) : BEAT_QUEST_TIER_SHAPE[T];
+  const airP = T === 1 ? 0 : T >= 3 || big || foe ? shape.air : 0;
+  const notes = [];
+  const side = l => l < 3 ? 0 : 1;
+  const last = [-1e9, -1e9],
+    busy = [-1e9, -1e9],
+    lastSky = [false, false],
+    lastLane = [1, 4];
+  const lanePick = (s, near = false) => {
+    const lo = s === 0 ? 0 : 3;
+    let l = lo + Math.floor(rnd() * 3);
+    if (!near && l === lastLane[s] && rnd() < 0.7) l = lo + (l - lo + 1 + Math.floor(rnd() * 2)) % 3;
+    return l;
+  };
+  const hit = (t, s, o = {}) => {
+    t = Math.round(t);
+    const type = o.type || 'TAP';
+    const endT = o.endT ? Math.round(Math.min(tEnd, o.endT)) : 0;
+    if (t < t0 - 1 || t > tEnd) return false;
+    if (busy[s] > t - 40 || t - last[s] < 95) return false;
+    const sky = !!o.sky;
+    if (sky !== lastSky[s] && t - Math.max(last[s], busy[s]) < 160) return false;
+    if ((type === 'HOLD' || type === 'SLIDE') && endT - t < b * 0.75) return false;
+    const lane = Number.isFinite(o.lane) ? o.lane : lanePick(s);
+    const n = {
+      type,
+      timeMs: t,
+      lane,
+      subLane: lane * 2,
+      subLaneWidth: 2
+    };
+    if (type === 'HOLD') n.endTimeMs = endT;
+    if (type === 'SLIDE') {
+      const to = o.to;
+      Object.assign(n, {
+        endTimeMs: endT,
+        endLane: to,
+        slidePoints: [{
+          timeMs: t,
+          lane,
+          subLaneWidth: 2
+        }, ...(o.mid ? [{
+          timeMs: Math.round((t + endT) / 2),
+          lane: o.mid,
+          subLaneWidth: 2
+        }] : []), {
+          timeMs: endT,
+          lane: to,
+          subLaneWidth: 2
+        }]
+      });
+      delete n.subLane;
+    }
+    if (type === 'FLICK' && o.dir) {
+      n.flickDir = o.dir;
+      n.subLane = s === 0 ? 1 + Math.floor(rnd() * 3) : 6 + Math.floor(rnd() * 3);
+      n.subLaneWidth = 3;
+      n.lane = Math.floor((n.subLane + 1) / 2);
+    }
+    if (sky) n.skyHeight = 1;
+    notes.push(n);
+    last[s] = t;
+    lastSky[s] = sky;
+    lastLane[s] = type === 'SLIDE' ? o.to : lane;
+    if (endT) busy[s] = endT;
+    return true;
+  };
+  const other = s => 1 - s;
+  const cells = {
+    alt8: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t + b / 2, other(s), {
+        sky
+      });
+    },
+    alt16: (t, s, sky) => {
+      for (let k = 0; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    chord8: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t, other(s), {
+        sky
+      });
+      hit(t + b / 2, s, {
+        sky
+      });
+    },
+    tri: (t, s, sky) => {
+      for (let k = 0; k < 3; k++) hit(t + k * b / 3, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    off: (t, s, sky) => {
+      hit(t + b / 4, other(s), {
+        sky
+      });
+      hit(t + b / 2, s, {
+        sky
+      });
+      hit(t + 3 * b / 4, other(s), {
+        sky
+      });
+    },
+    gallop: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t + 3 * b / 4, other(s), {
+        sky
+      });
+    },
+    trill: (t, s, sky) => {
+      const a = s === 0 ? 2 : 3,
+        z = s === 0 ? 3 : 2;
+      for (let k = 0; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        lane: k % 2 ? z : a,
+        sky
+      });
+    },
+    zig: (t, s, sky) => {
+      const seq = s === 0 ? [0, 3, 1, 4] : [5, 2, 4, 1];
+      for (let k = 0; k < 4; k++) {
+        const l = seq[k];
+        hit(t + k * b / 4, side(l), {
+          lane: l,
+          sky
+        });
+      }
+    },
+    flick: (t, s, sky) => {
+      const dir = s === 0 ? 'left' : 'right';
+      hit(t, s, {
+        type: 'FLICK',
+        dir,
+        sky
+      });
+      if (T >= 2 && rnd() < 0.4 + 0.2 * T) hit(t, other(s), {
+        type: 'FLICK',
+        dir: dir === 'left' ? 'right' : 'left',
+        sky
+      });else hit(t + b / 2, other(s), {
+        sky
+      });
+      if (T >= 3) hit(t + 3 * b / 4, s, {
+        sky
+      });
+      if (T >= 5) hit(t + b / 4, other(s), {
+        sky
+      });
+    },
+    hold: (t, s) => {
+      const hl = T >= 3 ? 2 : 1 + Math.floor(rnd() * 2);
+      const ok = hit(t, s, {
+        type: 'HOLD',
+        endT: t + hl * b
+      });
+      const step = T >= 4 ? b / 4 : b / 2;
+      for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
+      if (ok && T >= 2) hit(t + hl * b + b / 2, s, {});
+      return hl;
+    },
+    chord16: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t, other(s), {
+        sky
+      });
+      for (let k = 1; k < 4; k++) hit(t + k * b / 4, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    six: (t, s, sky) => {
+      if (b < 380) {
+        cells.chord16(t, s, sky);
+        return;
+      }
+      for (let k = 0; k < 6; k++) hit(t + k * b / 6, k % 2 ? other(s) : s, {
+        sky
+      });
+    },
+    stair: (t, s, sky) => {
+      const n = T >= 3 ? 6 : 4,
+        seq = s === 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
+      for (let k = 0; k < n; k++) {
+        const l = seq[k];
+        hit(t + k * b / 2, side(l), {
+          lane: l,
+          sky
+        });
+      }
+      return Math.ceil(n / 2);
+    },
+    calm: (t, s) => {
+      const ok = hit(t, s, {
+        type: 'HOLD',
+        endT: t + 2 * b
+      });
+      if (T >= 3) hit(t + b, other(s), {});
+      if (ok) hit(t + 2 * b + b / 2, other(s), {});
+      return 3;
+    },
+    chord4: (t, s, sky) => {
+      hit(t, s, {
+        sky
+      });
+      hit(t, other(s), {
+        sky
+      });
+      hit(t + b / 2, s, {
+        sky
+      });
+      hit(t + b / 2, other(s), {
+        sky
+      });
+    },
+    slide: (t, s) => {
+      const lo = s === 0 ? 0 : 3,
+        from = s === 0 ? lo : lo + 2,
+        to = s === 0 ? lo + 2 : lo;
+      const len = T === 1 ? 1 : 2;
+      hit(t, s, {
+        type: 'SLIDE',
+        lane: from,
+        to,
+        mid: T >= 3 ? from : undefined,
+        endT: t + len * b
+      });
+      for (let x = t + b / 2; x < t + len * b + 1; x += T >= 4 ? b / 4 : b / 2) hit(x, other(s), {});
+      return len;
+    }
+  };
+  const weights = !foe && BEAT_QUEST_KIND_CELLS[beatQuestChartKindOf(tech)] || BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
+  const pick = () => {
+    const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
+    if (T >= 4) list.push(['chord16', T >= 5 ? 3 : 2]);
+    if (T >= 5) list.push(['six', 2]);
+    let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
+    for (const [k, w] of list) {
+      r -= w;
+      if (r < 0) return k;
+    }
+    return list[0][0];
+  };
+  let s = rnd() < 0.5 ? 0 : 1;
+  const beats = Math.floor((tEnd - t0) / b + 1e-6);
+  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six', 'chord4']);
+  const airMax = [0, 0, 3, 5, 4, 5][T];
+  let prevDense = false,
+    airBeats = 0;
+  for (let k = 0; k <= beats;) {
+    const t = t0 + k * b;
+    const accent = k % 4 === 0 && k > 0 && rnd() < shape.accent;
+    if (rnd() < shape.light) {
+      hit(t, s);
+      s = other(s);
+      k += 1;
+      prevDense = false;
+      continue;
+    }
+    let c = pick();
+    if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
+    if (c === 'alt16' && b < 335 && T < 4 && rnd() < 0.35) c = 'tri';
+    if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
+    prevDense = DENSE.has(c);
+    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || T >= 5 && c === 'chord16') && c !== 'hold' && c !== 'calm' && c !== 'slide' && rnd() < airP * 1.6;
+    if (sky) airBeats++;
+    if (accent && c !== 'hold' && c !== 'calm' && c !== 'slide') {
+      hit(t, other(s), {
+        sky
+      });
+    }
+    const used = cells[c](t, s, sky);
+    s = other(s);
+    k += Number.isFinite(used) ? used + (c === 'hold' && T < 2 ? 1 : 0) : 1;
+  }
+  if (foe) {
+    const t = t0 + beats * b;
+    hit(t, 0, {});
+    hit(t, 1, {});
+  }
+  notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  const out = notes;
+  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
+    const lane = k % 2 === 0 ? 1 : 4,
+      sd = side(lane);
+    if (out.some(o => Math.abs(o.timeMs - t) < 150 || (o.type === 'HOLD' || o.type === 'SLIDE') && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40)) continue;
+    out.push({
+      type: 'TAP',
+      timeMs: Math.round(t),
+      lane,
+      subLane: lane * 2,
+      subLaneWidth: 2
+    });
+    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
+  }
+  const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
+  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
+  return {
+    notes: Object.freeze(out.map(n => Object.freeze(n))),
+    totalNotes: out.length,
+    durationMs: Math.round(sec.endMs),
+    laneCount: 6,
+    level,
+    section: sec,
+    fx
+  };
+};
+const beatQuestTechFx = (tech, sec, T, foe, stars) => {
+  const b = sec.beatMs,
+    base = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b;
+  const at = k => Math.round(base + k * b);
+  const span = Math.floor((sec.endMs - b - base) / b);
+  const score = T - 1 + (stars - 1) + ((Number(tech.rank) || 1) >= 4 ? 1 : 0) + (foe ? 1 : 0);
+  const fx = [];
+  const theme = (k, strong) => {
+    if (k + 4 > span) return;
+    const h = tech.habit;
+    if (h === 'sure') {
+      fx.push({
+        at: at(k),
+        kind: 'ease',
+        from: 1,
+        to: strong ? 1.6 : 1.4,
+        len: Math.round(2 * b)
+      }, {
+        at: at(k + 3),
+        kind: 'ease',
+        from: strong ? 1.6 : 1.4,
+        to: 1,
+        len: Math.round(b)
+      });
+    } else if (h === 'eco') {
+      fx.push({
+        at: at(k),
+        kind: 'speed',
+        to: 1.45
+      }, {
+        at: at(k + 1),
+        kind: 'speed',
+        to: 0.7
+      }, {
+        at: at(k + 2),
+        kind: 'speed',
+        to: strong ? 1.55 : 1.3
+      }, {
+        at: at(k + 3),
+        kind: 'speed',
+        to: 1
+      });
+    } else if (h === 'drain') {
+      fx.push({
+        at: at(k),
+        kind: 'back',
+        len: Math.round(3 * b),
+        amount: strong ? 0.12 : 0.08
+      });
+    } else if (h === 'heavy') {
+      fx.push(strong ? {
+        at: at(k),
+        kind: 'stop',
+        len: Math.round(b)
+      } : {
+        at: at(k),
+        kind: 'ease',
+        from: 1,
+        to: 0.6,
+        len: Math.round(b)
+      });
+      if (!strong) fx.push({
+        at: at(k + 2),
+        kind: 'ease',
+        from: 0.6,
+        to: 1,
+        len: Math.round(b)
+      });
+    } else {
+      fx.push({
+        at: at(k),
+        kind: 'stop',
+        len: Math.round(1.75 * b),
+        hold: true
+      }, {
+        at: Math.round(base + (k + 1.75) * b),
+        kind: 'rush',
+        len: Math.round(0.9 * b)
+      });
+    }
+  };
+  const wild = k => {
+    if (k + 4 > span) return;
+    fx.push({
+      at: at(k),
+      kind: 'backHold',
+      len: Math.round(b),
+      amount: 0.25,
+      hold: true
+    }, {
+      at: at(k + 1),
+      kind: 'stop',
+      len: Math.round(b),
+      hold: true
+    }, {
+      at: at(k + 2),
+      kind: 'rush',
+      len: Math.round(0.9 * b)
+    });
+  };
+  if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);else if (score <= 3) {
+    theme(2, false);
+    theme(Math.max(8, span - 6), score === 3);
+  } else {
+    theme(2, true);
+    if (foe || score >= 5) wild(Math.max(8, span - 6));else theme(Math.max(8, span - 6), true);
+  }
+  return Object.freeze(fx.filter(f => f.at >= sec.startMs && f.at < sec.endMs - b).map(f => Object.freeze(f)));
+};
+const beatQuestWithFx = chart => {
+  if (!chart || !Array.isArray(chart.fx) || !chart.fx.length || typeof rhythmScrollFxChart !== 'function') return chart;
+  return rhythmScrollFxChart(chart, chart.fx);
+};
+const beatQuestShortChart = (chart, frac = 0.6) => {
+  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * frac;
+  const notes = chart.notes.filter(n => (Number(n.endTimeMs) || n.timeMs) <= cut);
+  const fx = Array.isArray(chart.fx) ? chart.fx.filter(f => f.at < cut - chart.section.beatMs * 3) : [];
+  return {
+    ...chart,
+    notes: Object.freeze(notes),
+    totalNotes: notes.length,
+    durationMs: Math.round(cut),
+    section: {
+      ...chart.section,
+      endMs: cut
+    },
+    fx: Object.freeze(fx)
+  };
+};
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
+  const g = BEAT_QUEST_SONG_GRID[boss.songId];
+  const song = rs || (g && g.bgm ? {
+    bgmTrackId: g.bgm,
+    artwork: ''
+  } : null);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
+  const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
+  if (!song || !chart) return null;
+  return {
+    song: Object.freeze({
+      songId: `beat_quest_${boss.songId}`,
+      displayName: tech.name,
+      bgmTrackId: song.bgmTrackId,
+      artwork: song.artwork,
+      chunkAudio: true,
+      playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map(n => Number(n.endTimeMs) || n.timeMs)) + 260),
+      difficulties: Object.freeze({
+        [diffId]: Object.freeze(chart)
+      })
+    }),
+    atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
+    chart
+  };
+};
+const BEAT_QUEST_RATE_W = Object.freeze({
+  MARVELOUS: 1,
+  EXCELLENT: 0.95,
+  GREAT: 0.7,
+  GOOD: 0.4,
+  BAD: 0,
+  MISS: 0
+});
+const beatQuestRateOf = result => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  let n = 0,
+    w = 0;
+  for (const [k, v] of Object.entries(BEAT_QUEST_RATE_W)) {
+    const c = Math.max(0, Number(j[k]) || 0);
+    n += c;
+    w += c * v;
+  }
+  return n > 0 ? w / n : 0;
+};
+const BEAT_QUEST_CRIT_MARV = 0.55;
+const beatQuestEffOf = rate => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const x = Math.max(0, Math.min(1, (r - 0.15) / 0.75));
+  return Math.round(Math.pow(x, 0.8) * 1000) / 1000;
+};
+const BEAT_QUEST_SAE = Object.freeze({
+  marv: 0.25,
+  just: 0.15
+});
+const beatQuestSaeOf = p => {
+  const marv = p && Number.isFinite(p.marv) ? Math.max(0, Math.min(1, p.marv)) : 0;
+  const just = p && Number.isFinite(p.just) ? Math.max(0, Math.min(marv, p.just)) : 0;
+  return BEAT_QUEST_SAE.marv * marv + BEAT_QUEST_SAE.just * just;
+};
+const BEAT_QUEST_TECH_CURVE = Object.freeze({
+  1: Object.freeze({
+    b: 0.5,
+    lo: 0.15,
+    hi: 0.90,
+    k: 0.8
+  }),
+  2: Object.freeze({
+    b: 0.25,
+    lo: 0.30,
+    hi: 0.94,
+    k: 1.2
+  }),
+  3: Object.freeze({
+    b: 0.12,
+    lo: 0.42,
+    hi: 0.955,
+    k: 1.5
+  }),
+  4: Object.freeze({
+    b: 0.05,
+    lo: 0.50,
+    hi: 0.97,
+    k: 1.8
+  }),
+  5: Object.freeze({
+    b: 0.03,
+    lo: 0.55,
+    hi: 0.98,
+    k: 2.1
+  })
+});
+const BEAT_QUEST_GUARD_CURVE = Object.freeze({
+  1: Object.freeze({
+    lo: 0.15,
+    hi: 0.90,
+    k: 0.8
+  }),
+  2: Object.freeze({
+    lo: 0.17,
+    hi: 0.96,
+    k: 1.0
+  }),
+  3: Object.freeze({
+    lo: 0.185,
+    hi: 0.98,
+    k: 1.12
+  }),
+  4: Object.freeze({
+    lo: 0.20,
+    hi: 1.00,
+    k: 1.24
+  }),
+  5: Object.freeze({
+    lo: 0.22,
+    hi: 1.00,
+    k: 1.35
+  })
+});
+const beatQuestCurveEff = (rate, c) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const x = Math.max(0, Math.min(1, (r - c.lo) / (c.hi - c.lo)));
+  return Math.round(Math.pow(x, c.k) * 1000) / 1000;
+};
+const beatQuestStarsOf = t => t ? beatQuestTechRank(t) : 1;
+const beatQuestTechMul = (rate, stars) => {
+  const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1];
+  return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c);
+};
+const beatQuestGuardEff = (rate, stars) => beatQuestCurveEff(rate, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+const beatQuestPickTechFor = (m, rate) => {
+  if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
+  const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+  let best = null,
+    bv = -1;
+  for (const id of m.techs) {
+    const t = beatQuestTechById(m.sp, id, m);
+    if (!t || beatQuestTechCost(t) > g) continue;
+    const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t));
+    if (v > bv) {
+      bv = v;
+      best = id;
+    }
+  }
+  return best || BEAT_QUEST_REST_ID;
+};
+const BEAT_QUEST_RATE_W_SURE = Object.freeze({
+  ...BEAT_QUEST_RATE_W,
+  GREAT: 0.85,
+  GOOD: 0.55
+});
+const beatQuestPerfOf = (result, habit) => {
+  const j = result && result.judgments && typeof result.judgments === 'object' ? result.judgments : {};
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  let n = 0,
+    w = 0;
+  for (const [k, v] of Object.entries(W)) {
+    const c = Math.max(0, Number(j[k]) || 0);
+    n += c;
+    w += c * v;
+  }
+  const marv = Math.max(0, Number(j.MARVELOUS) || 0);
+  const jc = {};
+  for (const k of Object.keys(BEAT_QUEST_RATE_W)) {
+    const c = Math.max(0, Math.floor(Number(j[k]) || 0));
+    if (c) jc[k] = c;
+  }
+  const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
+  const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
+  return {
+    rate: n > 0 ? w / n : 0,
+    crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
+    jc,
+    marv: n > 0 ? Math.min(1, marv / n) : 0,
+    just: n > 0 ? Math.min(1, just / n) : 0,
+    full
+  };
+};
+const BEAT_QUEST_FORMULA = Object.freeze({
+  atkBase: 20,
+  atkStat: 0.6,
+  dmgAll: 1.3,
+  defRef: 300,
+  defTough: 0.9,
+  defSame: 0.45,
+  hpBase: 100,
+  hpLife: 1.5,
+  crit: 1.5,
+  guardLo: 0.3,
+  guardSpan: 2.7,
+  allyK: 1.2,
+  foeK: 1.6
+});
+const BEAT_QUEST_STAT_BASE = Object.freeze({
+  main: 20,
+  low: 0.6,
+  swing: 0.8,
+  life: 3,
+  tough: 2,
+  type: Object.freeze({
+    tank: 1.3,
+    shadow: 0.85
+  }),
+  fallback: Object.freeze({
+    atk: 15,
+    hp: 105,
+    spd: 52
+  })
+});
+const beatQuestTypeOf = sp => typeof monsterTypeOf === 'function' ? monsterTypeOf(sp) : {
+  main: 'attacker',
+  sub: null
+};
+const beatQuestBaseStats = sp => {
+  const B = BEAT_QUEST_STAT_BASE;
+  const s = typeof beatQuestSpeciesOf === 'function' && beatQuestSpeciesOf(sp) || B.fallback;
+  const techs = beatQuestTechsOf(sp);
+  const share = techs.length ? techs.filter(t => t.kind === 'pow').length / techs.length : 0.5;
+  const main = (Number(s.atk) || B.fallback.atk) * B.main,
+    hp = Number(s.hp) || B.fallback.hp;
+  return {
+    life: Math.round(hp * B.life),
+    pow: Math.round(main * Math.min(1, B.low + B.swing * share)),
+    wise: Math.round(main * Math.min(1, B.low + B.swing * (1 - share))),
+    tough: Math.round(hp * B.tough * (B.type[beatQuestTypeOf(sp).main] || 1)),
+    spd: Number.isFinite(s.spd) ? s.spd : B.fallback.spd
+  };
+};
+const beatQuestHpOfLife = life => Math.round(BEAT_QUEST_FORMULA.hpBase + Math.max(0, Number(life) || 0) * BEAT_QUEST_FORMULA.hpLife);
+const beatQuestGrowStats = (b, lv) => {
+  const g = v => Math.round(v * (1 + 0.04 * (Math.max(1, Number(lv) || 1) - 1)));
+  const out = {
+    life: g(b.life),
+    pow: g(b.pow),
+    wise: g(b.wise),
+    tough: g(b.tough),
+    spd: Math.round(b.spd + (Math.max(1, Number(lv) || 1) - 1))
+  };
+  return {
+    ...out,
+    hp: beatQuestHpOfLife(out.life),
+    atk: Math.max(out.pow, out.wise),
+    def: out.tough
+  };
+};
+const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+const beatQuestStatsWithFx = (s, fx = {}) => {
+  const am = beatQuestGearAtkMul(fx),
+    dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
+  const pow = Math.max(1, Math.round(s.pow * am)),
+    wise = Math.max(1, Math.round(s.wise * am)),
+    tough = Math.max(1, Math.round(s.tough * dm));
+  return {
+    ...s,
+    pow,
+    wise,
+    tough,
+    hp: Math.max(1, Math.round(s.hp * (1 + (fx && fx.hp || 0)))),
+    atk: Math.max(pow, wise),
+    def: tough
+  };
+};
+const beatQuestKindOf = t => t && t.kind === 'wise' ? 'wise' : 'pow';
+const beatQuestAtkValue = a => {
+  const F = BEAT_QUEST_FORMULA;
+  return (F.atkBase + Math.max(0, Number(a) || 0) * F.atkStat) * F.dmgAll;
+};
+const beatQuestDefFrac = (u, kind, guard = 1) => {
+  const F = BEAT_QUEST_FORMULA;
+  const d = ((Number(u && u.tough) || 0) * F.defTough + (Number(u && u[kind]) || 0) * F.defSame) * Math.max(0, Number(guard) || 0);
+  return F.defRef / (F.defRef + d);
+};
+const beatQuestGuardMul = eff => BEAT_QUEST_FORMULA.guardLo + BEAT_QUEST_FORMULA.guardSpan * Math.max(0, Math.min(1, Number(eff) || 0));
+const beatQuestFoeLvOf = boss => Number.isFinite(boss && boss.lv) ? Math.max(1, Math.round(boss.lv)) : Math.max(1, Math.round(1 + ((Number(boss && boss.atk) || 1) - 0.45) / 0.055));
+const beatQuestFoeStats = (boss, tier) => {
+  const b = beatQuestBaseStats(boss.sp),
+    lv = beatQuestFoeLvOf(boss),
+    ti = beatQuestTierOf(tier);
+  const am = (Number(boss.atk) || 1) * BEAT_QUEST_TIER_POWER.atk[ti];
+  const pow = Math.max(1, Math.round(b.pow * am)),
+    wise = Math.max(1, Math.round(b.wise * am));
+  const tough = Math.max(1, Math.round(b.tough * (1 + 0.02 * (lv - 1))));
+  return {
+    lv,
+    pow,
+    wise,
+    tough,
+    atk: Math.max(pow, wise),
+    def: tough,
+    hpMax: Math.max(1, Math.round((Number(boss.hp) || 1) * BEAT_QUEST_TIER_POWER.hp[ti]))
+  };
+};
+const beatQuestHateTable = () => typeof TACTICS_HATE === 'object' && TACTICS_HATE ? TACTICS_HATE : {
+  decay: 0.7,
+  cap: 100,
+  action: {
+    atk: 2,
+    unique: 4,
+    dmgShare: 15,
+    heal: 30,
+    buff: 5,
+    debuff: 8,
+    taunt: 40
+  },
+  cardFlames: [15, 40]
+};
+const beatQuestHateStart = sp => typeof tacticsHateStartOf === 'function' ? tacticsHateStartOf(sp) : 0;
+const beatQuestHateProfile = sp => typeof tacticsHateProfile === 'function' ? tacticsHateProfile(sp) : {
+  mult: 1,
+  add: {},
+  always: 0
+};
+const beatQuestHateKind = (t, log) => {
+  if (!log || log.k === 'rest') return null;
+  if (log.k === 'heal') return 'heal';
+  if (log.drain) return 'debuff';
+  if (t && t.role === 'heal') return 'heal';
+  return t && beatQuestTechStars(t) >= 3 ? 'unique' : 'atk';
+};
+const beatQuestHateGain = (sp, kind, heal = 0) => {
+  if (!kind) return 0;
+  const H = beatQuestHateTable(),
+    p = beatQuestHateProfile(sp);
+  const base = kind === 'heal' ? (Number(H.action.heal) || 0) * Math.max(0, Math.min(1, Number(heal) || 0)) : Number(H.action[kind]) || 0;
+  return (Number(p.mult) || 1) * (base + (Number(p.add && p.add[kind]) || 0) + (Number(p.always) || 0));
+};
+const beatQuestHateFlames = (sp, t) => {
+  const H = beatQuestHateTable();
+  if (!t) return 0;
+  const kind = t.role === 'heal' ? 'heal' : beatQuestTechStars(t) >= 3 ? 'unique' : 'atk';
+  const v = beatQuestHateGain(sp, kind, kind === 'heal' ? 1 : 0) + (kind === 'heal' ? 0 : (Number(beatQuestHateProfile(sp).mult) || 1) * (Number(H.action.dmgShare) || 0) * (Number(H.cardDmgShareGuess) || 0.5));
+  if (typeof tacticsHateGainLevel === 'function') return tacticsHateGainLevel(v);
+  return v > 0 ? 1 + (H.cardFlames || [15, 40]).filter(x => v >= x).length : 0;
+};
+const beatQuestHateLevel = h => {
+  const v = Number(h) || 0;
+  return v >= 60 ? 3 : v >= 40 ? 2 : v >= 20 ? 1 : 0;
+};
+const beatQuestHateAdd = (st, i, v) => {
+  const H = beatQuestHateTable();
+  if (!Array.isArray(st.hate)) st.hate = st.members.map(() => 0);
+  st.hate[i] = Math.max(0, Math.min(H.cap, Math.round(((Number(st.hate[i]) || 0) + v) * 10) / 10));
+};
+const beatQuestHateRoundEnd = st => {
+  const H = beatQuestHateTable();
+  if (!Array.isArray(st.hate)) return;
+  const rd = Array.isArray(st.rd) ? st.rd : [],
+    sum = rd.reduce((n, v) => n + (Number(v) || 0), 0);
+  st.hate = st.members.map((m, i) => m.hp > 0 ? Math.max(0, Math.min(H.cap, Math.round(((Number(st.hate[i]) || 0) * H.decay + (Number(beatQuestHateProfile(m.sp).mult) || 1) * (Number(H.action.dmgShare) || 0) * (sum > 0 ? (Number(rd[i]) || 0) / sum : 0)) * 10) / 10)) : 0);
+  st.rd = st.members.map(() => 0);
+};
+const beatQuestAimWeights = st => {
+  const bias = typeof TACTICS_TARGET_LOW_HP_BIAS === 'number' ? TACTICS_TARGET_LOW_HP_BIAS : 2;
+  const hm = i => typeof tacticsHateWeightMult === 'function' && Array.isArray(st.hate) ? tacticsHateWeightMult(st.hate, i) : 1;
+  return st.members.map((m, i) => m.hp > 0 ? (1 + bias * (1 - Math.max(0, Math.min(1, m.hp / Math.max(1, m.hpMax))))) * hm(i) : 0);
+};
+const beatQuestSpeedOf = (sp, lv) => {
+  const m = beatQuestMonOf(sp);
+  const base = m ? Number(m.baseGuts) || 120 : 120;
+  return Math.round(30 + base / 5 + (Number(lv) || 1));
+};
+const BEAT_QUEST_GEAR_CAP = Object.freeze({
+  atk: 1.4,
+  atkGuarded: 1.0,
+  guardDiv: 1.5,
+  defUp: 1.0,
+  streakStep: 0.2,
+  streakMax: 3,
+  gambleAt: 0.95,
+  gambleUp: 0.6,
+  gambleDown: 0.5
+});
+const beatQuestGuardDiv = guardUp => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
+const beatQuestGearDmgCap = fx => {
+  const C = BEAT_QUEST_GEAR_CAP;
+  return C.atk - (C.atk - C.atkGuarded) * ((beatQuestGuardDiv(fx && fx.guardUp) - 1) / (C.guardDiv - 1));
+};
+const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
+const BEAT_QUEST_EXP = Object.freeze({
+  runBase: 38,
+  rateRef: 0.8,
+  rateMin: 0.6,
+  rateMax: 1,
+  weight: Object.freeze({
+    minion: 1,
+    elite: 2,
+    mimic: 3,
+    boss: 10
+  })
+});
+const beatQuestFightExp = (st, kinds) => {
+  if (!st || st.over !== 'win') return 0;
+  const W = BEAT_QUEST_EXP.weight,
+    w = k => W[k] || W.boss;
+  const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
+  const sum = list.reduce((n, k) => n + w(k), 0);
+  const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
+  const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
+  const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
+  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+};
+const beatQuestMemberEquipFx = (equip, key, sp) => {
+  const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, sp) : null;
+  const lo = wpn && equip.loadout && equip.loadout[key] ? {
+    ...equip.loadout,
+    [key]: {
+      ...equip.loadout[key],
+      weapon: ''
+    }
+  } : equip && equip.loadout;
+  const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+    ...beatGearCommonFx(equip.common, key, !!wpn)
+  } : equip ? {
+    ...beatQuestGearFx(lo, equip.gear, key)
+  } : {};
+  if (wpn) {
+    const wf = beatQuestWeaponFx(wpn);
+    if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
+  }
+  const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
+  if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+  return {
+    fx,
+    wpn,
+    subs
+  };
+};
+const beatQuestTurnStart = ({
+  party,
+  boss,
+  tier = 2,
+  carry = null,
+  equip = null
+}) => {
+  const members = party.members.map((m, i) => {
+    const st0 = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : {
+      sp: m.sp,
+      lv: 1
+    };
+    const st = Number.isFinite(st0.pow) ? st0 : {
+      ...st0,
+      ...beatQuestStatsAt(m.sp, st0.lv || 1)
+    };
+    const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
+    const {
+      fx,
+      wpn,
+      subs
+    } = beatQuestMemberEquipFx(equip, key, m.sp);
+    const wt = [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...subs.map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+    const sx = beatQuestStatsWithFx(st, fx);
+    const atk = sx.atk,
+      hpMax = sx.hp;
+    const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
+    const saved = party.techs && party.techs[key];
+    return {
+      sp: m.sp,
+      name: m.name || '',
+      ...(m.from ? {
+        from: m.from
+      } : {}),
+      ...(m.colors ? {
+        colors: m.colors
+      } : {}),
+      ...(Object.keys(fx).length ? {
+        fx
+      } : {}),
+      lv: st.lv,
+      atk,
+      def: sx.def,
+      pow: sx.pow,
+      wise: sx.wise,
+      tough: sx.tough,
+      hpMax,
+      hp: c,
+      guts: BEAT_QUEST_GUTS_MAX,
+      speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
+      techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
+      ...(wpn ? {
+        wuid: wpn.uid
+      } : {}),
+      ...(subs.length ? {
+        subs: subs.map(x => x.w.uid)
+      } : {}),
+      ...(wt.length ? {
+        wt: Object.fromEntries(wt.map(t => [t.id, t]))
+      } : {})
+    };
+  });
+  const kind = boss.kind || 'boss';
+  const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
+  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
+  const fs = beatQuestFoeStats(boss, tier);
+  const foe = {
+    sp: boss.sp,
+    name: boss.name,
+    kind,
+    lv: fs.lv,
+    hpMax: fs.hpMax,
+    hp: 0,
+    speed: boss.speed,
+    techs: foeTechs,
+    atk: fs.atk,
+    def: fs.def,
+    pow: fs.pow,
+    wise: fs.wise,
+    tough: fs.tough
+  };
+  foe.hp = foe.hpMax;
+  const hate = members.map(m => m.hp > 0 ? beatQuestHateStart(m.sp) : 0);
+  const st = {
+    v: 1,
+    bossId: boss.id,
+    songId: boss.songId,
+    tier,
+    members,
+    foe,
+    round: 1,
+    queue: [],
+    log: [],
+    dealt: 0,
+    over: null,
+    hate,
+    rd: members.map(() => 0)
+  };
+  st.queue = beatQuestTurnOrder(st);
+  return st;
+};
+const beatQuestTurnOrder = st => {
+  const list = [...st.members.map((m, i) => ({
+    who: 'ally',
+    i,
+    speed: m.speed,
+    up: m.hp > 0
+  })), {
+    who: 'foe',
+    i: 0,
+    speed: st.foe.speed,
+    up: st.foe.hp > 0
+  }];
+  return list.filter(x => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({
+    who,
+    i
+  }) => ({
+    who,
+    i
+  }));
+};
+const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
+const beatQuestFoeTechNow = st => {
+  const ids = st.foe.techs;
+  if (!ids.length) return null;
+  const k = beatQuestHash(`${st.bossId}|${st.round}`) % ids.length;
+  return beatQuestTechById(st.foe.sp, ids[k]);
+};
+const beatQuestFoeAim = st => {
+  const w = beatQuestAimWeights(st),
+    sum = w.reduce((n, v) => n + v, 0);
+  if (!(sum > 0)) return Math.max(0, st.members.findIndex(m => m.hp > 0));
+  let r = beatQuestHash(`${st.bossId}|${st.round}|aim`) % 10000 / 10000 * sum;
+  for (let i = 0; i < w.length; i++) {
+    if (w[i] <= 0) continue;
+    r -= w[i];
+    if (r < 0) return i;
+  }
+  return w.findIndex(v => v > 0);
+};
+const beatQuestLessonOf = st => {
+  const no = st && st.run ? Number(st.run.story) || 0 : 0;
+  return {
+    hpFloor: no === 1 ? 1 : 0,
+    foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1
+  };
+};
+const BEAT_QUEST_SUPPORT = Object.freeze({
+  heal: 0.3,
+  guts: 40,
+  cheer: 0.3,
+  guard: 1
+});
+const beatQuestSupportOf = t => t && {
+  heal: 'heal',
+  guts: 'guts',
+  buff: 'cheer',
+  guard: 'guard'
+}[beatQuestTechSort(t)] || '';
+const BEAT_QUEST_IDLE = Object.freeze({
+  hp: 0.1,
+  guts: 0.1
+});
+const beatQuestSupportApply = (st, i, t, p) => {
+  const m = st.members[i],
+    sup = beatQuestSupportOf(t),
+    S = BEAT_QUEST_SUPPORT;
+  const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
+  const eff = Math.max(0, Math.min(1, beatQuestTechMul(p && p.rate, beatQuestStarsOf(t)) / 1.5));
+  const up = st.members.filter(x => x.hp > 0);
+  let v = 0,
+    heal = 0;
+  if (sup === 'heal') {
+    let room = 0;
+    up.forEach(x => {
+      room += x.hpMax;
+      const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.heal * eff));
+      x.hp += h;
+      v += h;
+    });
+    heal = room > 0 ? v / room * 3 : 0;
+  } else if (sup === 'guts') {
+    v = Math.round(S.guts * eff);
+    up.forEach(x => {
+      if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + v);
+    });
+  } else if (sup === 'cheer') {
+    v = Math.round(S.cheer * eff * 100);
+    up.forEach(x => {
+      x.cheer = Math.max(Number(x.cheer) || 1, 1 + S.cheer * eff);
+    });
+  } else if (sup === 'guard') {
+    v = Math.round(S.guard * eff * 100);
+    st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff);
+  }
+  st.log.push({
+    k: 'heal',
+    sup,
+    i,
+    tech: t.name,
+    id: t.id,
+    rate: Math.round(raw * 100),
+    v,
+    ...(p && p.full === true ? {
+      full: true
+    } : {})
+  });
+  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' ? 'heal' : 'buff', heal));
+};
+const beatQuestGuardActs = st => {
+  const out = [];
+  (st && Array.isArray(st.members) ? st.members : []).forEach((m, i) => {
+    if (!(m.hp > 0) || !Array.isArray(m.techs)) return;
+    for (const id of m.techs) {
+      const t = beatQuestTechById(m.sp, id, m);
+      if (t && beatQuestSupportOf(t) && (!Number.isFinite(m.guts) || m.guts >= beatQuestTechCost(t))) out.push({
+        i,
+        t
+      });
+    }
+  });
+  return out;
+};
+const beatQuestTurnApply = (st0, perf, techId, act = null) => {
+  const st = JSON.parse(JSON.stringify(st0));
+  const now = beatQuestTurnNow(st);
+  if (!now) return st;
+  const p = perf && typeof perf === 'object' ? perf : {
+    rate: perf,
+    crit: false
+  };
+  const r = beatQuestEffOf(p.rate);
+  const raw = Math.max(0, Math.min(1, Number(p.rate) || 0));
+  if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
+    const m = st.members[now.i];
+    const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+    m.guts = Math.min(BEAT_QUEST_GUTS_MAX, g0 + BEAT_QUEST_GUTS_REST);
+    st.log.push({
+      k: 'rest',
+      i: now.i,
+      v: m.guts - g0
+    });
+  } else if (now.who === 'ally') {
+    const m = st.members[now.i];
+    const t = beatQuestTechById(m.sp, techId, m);
+    const fx = m.fx || {};
+    if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
+    const GC = BEAT_QUEST_GEAR_CAP;
+    const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
+    m.lastTech = t ? t.id : '';
+    m.streak = streak;
+    const ringRate = Number.isFinite(p.base) ? Math.max(0, Math.min(1, p.base)) : raw;
+    const gambleHit = !!fx.gamble && ringRate >= GC.gambleAt;
+    const num = v => Number.isFinite(v) ? Math.max(0, v) : 0;
+    const SC = BEAT_QUEST_SET_CHAIN;
+    const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
+    if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0);
+    const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
+    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? BEAT_QUEST_FORMULA.crit : 1);
+    const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
+    if (cheer > 1) m.cheer = 0;
+    if (t && beatQuestSupportOf(t)) {
+      beatQuestSupportApply(st, now.i, t, p);
+    } else if (fx.healer) {
+      let healed = 0,
+        room = 0;
+      st.members.forEach(x => {
+        if (x.hp > 0) {
+          room += x.hpMax;
+          const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r))));
+          x.hp += h;
+          healed += h;
+        }
+      });
+      st.log.push({
+        k: 'heal',
+        i: now.i,
+        tech: t ? t.name : '',
+        rate: Math.round(raw * 100),
+        v: healed
+      });
+      beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, 'heal', room > 0 ? healed / room * 3 : 0));
+    } else {
+      const kind = beatQuestKindOf(t),
+        a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
+      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer);
+      st.foe.hp = Math.max(0, st.foe.hp - dmg);
+      st.dealt += dmg;
+      if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
+      st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
+      const drain = !!(t && (t.habit === 'drain' || beatQuestTechSort(t) === 'debuff') && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1);
+      if (drain) st.foe.drained = true;
+      st.log.push({
+        k: 'ally',
+        i: now.i,
+        tech: t ? t.name : '',
+        id: t ? t.id : '',
+        habit: t ? t.habit : '',
+        rate: Math.round(raw * 100),
+        v: dmg,
+        ...(p.jc ? {
+          jc: p.jc
+        } : {}),
+        ...(p.crit ? {
+          crit: true
+        } : {}),
+        ...(drain ? {
+          drain: true
+        } : {}),
+        ...(streak ? {
+          streak
+        } : {}),
+        ...(p.full === true ? {
+          full: true
+        } : {})
+      });
+      beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
+    }
+  } else {
+    const t = beatQuestFoeTechNow(st);
+    const target = beatQuestTechTarget(t);
+    const drained = !!st.foe.drained;
+    st.foe.drained = false;
+    const up = st.members.filter(x => x.hp > 0);
+    const foeHurt = up.reduce((n, x) => n + (x.fx && x.fx.foeHurt || 0), 0);
+    const kind = beatQuestKindOf(t),
+      fa = Number.isFinite(st.foe[kind]) ? st.foe[kind] : st.foe.atk;
+    let pre = '';
+    if (act && act.idle) {
+      const I = BEAT_QUEST_IDLE;
+      let hp = 0;
+      st.members.forEach(x => {
+        const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp));
+        x.hp += h;
+        hp += h;
+        if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts));
+      });
+      st.log.push({
+        k: 'idle',
+        v: hp,
+        g: Math.round(BEAT_QUEST_GUTS_MAX * I.guts)
+      });
+      pre = 'idle';
+    } else if (act && Number.isInteger(act.i) && st.members[act.i] && st.members[act.i].hp > 0) {
+      const am = st.members[act.i],
+        at = beatQuestTechById(am.sp, act.techId, am);
+      if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
+        if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
+        beatQuestSupportApply(st, act.i, at, p);
+        pre = 'sup';
+      }
+    }
+    const wall = Number(st.wall) > 1 ? Number(st.wall) : 1;
+    st.wall = 0;
+    const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
+    const lesson = beatQuestLessonOf(st);
+    const hurtOn = m => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * (drained ? 0.75 : 1) * (1 + foeHurt) * lesson.foeAtk);
+    let aim = -1,
+      hurt = 0;
+    if (target === 'all') {
+      const each = [];
+      st.members.forEach(m => {
+        if (m.hp > 0) {
+          const e = Math.round(hurtOn(m) / 3);
+          each.push(e);
+          m.hp = Math.max(lesson.hpFloor, m.hp - e);
+        }
+      });
+      hurt = each.length ? Math.round(each.reduce((n, v) => n + v, 0) / each.length * 3) : 0;
+    }
+    if (target !== 'all') {
+      aim = beatQuestFoeAim(st);
+      hurt = hurtOn(st.members[aim]);
+      st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt);
+    }
+    st.log.push({
+      k: 'foe',
+      tech: t ? t.name : '',
+      target,
+      aim,
+      rate: pre ? 0 : Math.round(r * 100),
+      v: hurt,
+      ...(p.jc && !pre ? {
+        jc: p.jc
+      } : {}),
+      ...(drained ? {
+        drained: true
+      } : {}),
+      ...(pre ? {
+        pre
+      } : {}),
+      ...(wall > 1 ? {
+        wall: true
+      } : {})
+    });
+  }
+  st.queue.shift();
+  const bossFight = (st.foe.kind || 'boss') === 'boss';
+  const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some(x => x.id === st.bossId);
+  if (st.foe.hp <= 0 && !st.killed) st.killed = true;
+  if (st.foe.hp <= 0 && !overkill) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+    st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
+    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
+      beatQuestHateRoundEnd(st);
+      st.round += 1;
+      st.queue = beatQuestTurnOrder(st);
+      st.members.forEach(m => {
+        if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * (m.fx && m.fx.gutsUp || 1)));
+      });
+    }
+  }
+  return st;
+};
+const BEAT_QUEST_RUN_KINDS = Object.freeze({
+  minion: Object.freeze({
+    label: '手下',
+    hp: 0.48,
+    atk: 0.8,
+    speed: 0,
+    exp: 30
+  }),
+  elite: Object.freeze({
+    label: 'エリート',
+    hp: 0.75,
+    atk: 1.1,
+    speed: 6,
+    exp: 60
+  }),
+  mimic: Object.freeze({
+    label: 'ミミック',
+    hp: 0.58,
+    atk: 0.95,
+    speed: 10,
+    exp: 100
+  }),
+  boss: Object.freeze({
+    label: 'ボス',
+    hp: 1,
+    atk: 1,
+    speed: 0,
+    exp: 60
+  })
+});
+const BEAT_QUEST_RUN_HEAL = 0.25;
+const beatQuestRunSecondKind = r => r < 0.2 ? 'mimic' : r < 0.5 ? 'elite' : 'minion';
+const beatQuestRunPlan = ({
+  party,
+  boss,
+  seed = 1
+}) => {
+  const rnd = beatQuestRng(seed);
+  const mine = new Set(party.members.map(m => m.sp));
+  const table = Object.keys(beatQuestTechTable());
+  let pool = table.filter(sp => sp !== boss.sp && !mine.has(sp) && beatQuestMonOf(sp) && beatQuestTechsOf(sp).length >= 3);
+  if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp && !mine.has(sp));
+  if (pool.length < 2) pool = table.filter(sp => sp !== boss.sp);
+  const pickSp = () => pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp;
+  const mk = kind => {
+    if (kind === 'boss') return {
+      kind,
+      id: boss.id,
+      sp: boss.sp,
+      name: boss.name,
+      songId: boss.songId,
+      hp: boss.hp,
+      atk: boss.atk,
+      speed: boss.speed
+    };
+    const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
+    const k = BEAT_QUEST_RUN_KINDS[kind];
+    const m = beatQuestMonOf(sp);
+    const songId = beatQuestMinionSongOf(sp);
+    return {
+      kind,
+      id: `${kind}-${sp}`,
+      sp,
+      name: m && m.name || sp,
+      songId,
+      hp: Math.round(boss.hp * k.hp),
+      atk: Math.round(boss.atk * k.atk * 100) / 100,
+      speed: beatQuestSpeedOf(sp, 1) + k.speed
+    };
+  };
+  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+};
+const beatQuestRunStart = ({
+  party,
+  boss,
+  tier = 2,
+  seed = 1,
+  equip = null
+}) => {
+  const foes = beatQuestRunPlan({
+    party,
+    boss,
+    seed
+  });
+  const battle = beatQuestTurnStart({
+    party,
+    boss: foes[0],
+    tier,
+    equip
+  });
+  battle.run = {
+    step: 0,
+    foes,
+    exp: 0,
+    bossDealt: 0,
+    ended: false,
+    gained: 0,
+    seed: seed >>> 0
+  };
+  return battle;
+};
+const beatQuestRunSettle = st => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+  const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
+  const last = st.run.step >= st.run.foes.length - 1;
+  const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
+  const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({
+    won: st.over === 'win',
+    mimic: st.over === 'win' && st.foe.kind === 'mimic',
+    extra,
+    tier: st.tier
+  }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
+  if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
+    const wd = beatQuestWeaponDropRoll({
+      foe: st.foe,
+      won: st.over === 'win'
+    }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    if (wd) drop[drop.length - 1] = wd;
+  }
+  const run = {
+    ...st.run,
+    exp: st.run.exp + gained,
+    gained,
+    bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0),
+    ended: st.over === 'lose' || last,
+    settled: st.run.step,
+    drop,
+    dropTaken: ''
+  };
+  return {
+    ...st,
+    run
+  };
+};
+const beatQuestRunNext = (st, party, equip = null) => {
+  const run = st && st.run;
+  if (!run || st.over !== 'win' || run.ended) return st;
+  const carry = st.members.map(m => ({
+    hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL))
+  }));
+  const next = beatQuestTurnStart({
+    party,
+    boss: run.foes[run.step + 1],
+    tier: st.tier,
+    carry,
+    equip
+  });
+  next.run = {
+    ...run,
+    step: run.step + 1,
+    gained: 0,
+    drop: [],
+    dropTaken: ''
+  };
+  return next;
+};
+const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
+const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
+const BEAT_QUEST_GEAR_MAX = 60;
+const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
+const beatQuestNormalizeCodex = raw => {
+  const got = {};
+  if (raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got)) for (const [k, v] of Object.entries(raw.got)) {
+    if (!/^[a-z0-9_]{1,40}$/.test(k) || !Number.isFinite(v) || v < 1) continue;
+    got[k] = Math.min(9999, Math.floor(v));
+    if (Object.keys(got).length >= 600) break;
+  }
+  return {
+    got
+  };
+};
+const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys(codex && codex.got || {}), ...(gear && gear.items || []).map(it => it.base)]);
+const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
+const beatQuestNormalizeUi = raw => {
+  const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
+  const seen = raw && Array.isArray(raw.seen) ? [...new Set(raw.seen.filter(u => typeof u === 'string' && /^[\w-]{1,40}$/.test(u)))].slice(-400) : [];
+  return {
+    sort,
+    seen
+  };
+};
+const BEAT_QUEST_GEAR_SLOTS = Object.freeze([Object.freeze({
+  id: 'weapon',
+  name: '武器'
+}), Object.freeze({
+  id: 'charm',
+  name: 'お守り'
+}), Object.freeze({
+  id: 'deco',
+  name: '飾り'
+}), Object.freeze({
+  id: 'inst',
+  name: '楽器'
+})]);
+const BEAT_QUEST_RARITIES = Object.freeze([Object.freeze({
+  id: 'N',
+  name: 'ふつう',
+  weight: 55,
+  color: '#e2e8f0'
+}), Object.freeze({
+  id: 'U',
+  name: 'レア',
+  weight: 30,
+  color: '#60a5fa'
+}), Object.freeze({
+  id: 'R',
+  name: 'エピック',
+  weight: 12,
+  color: '#c084fc'
+}), Object.freeze({
+  id: 'L',
+  name: '伝説',
+  weight: 3,
+  color: '#fb923c'
+})]);
+const BEAT_QUEST_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_RARITIES.map(r => [r.id, r])));
+const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
+  id: 'plain_sword',
+  slot: 'weapon',
+  rarity: 'N',
+  name: '木の剣',
+  fx: {
+    atk: 0.08
+  },
+  gain: '攻撃 +8%',
+  cost: ''
+}), Object.freeze({
+  id: 'plain_charm',
+  slot: 'charm',
+  rarity: 'N',
+  name: '草のお守り',
+  fx: {
+    hp: 0.1
+  },
+  gain: '体力 +10%',
+  cost: ''
+}), Object.freeze({
+  id: 'twin_bell',
+  slot: 'inst',
+  rarity: 'U',
+  name: '二刀の鈴',
+  fx: {
+    outer: 1
+  },
+  gain: '外側のレーンの成績を2倍に数える',
+  cost: '内側のレーンは0に数える'
+}), Object.freeze({
+  id: 'combo_gauntlet',
+  slot: 'weapon',
+  rarity: 'U',
+  name: '連打の手甲',
+  fx: {
+    streak: 1
+  },
+  gain: '同じ技を続けると威力 +20%ずつ',
+  cost: '別の技で戻る'
+}), Object.freeze({
+  id: 'hold_staff',
+  slot: 'inst',
+  rarity: 'U',
+  name: '長押しの杖',
+  fx: {
+    hold: 1
+  },
+  gain: '長押しの成績を2倍に数える',
+  cost: 'タップは半分に数える'
+}), Object.freeze({
+  id: 'flick_wing',
+  slot: 'inst',
+  rarity: 'U',
+  name: 'フリックの羽',
+  fx: {
+    flick: 1
+  },
+  gain: 'フリックの成績を2倍に数える',
+  cost: 'ほかは 0.8倍に数える'
+}), Object.freeze({
+  id: 'heavy_shield',
+  slot: 'charm',
+  rarity: 'R',
+  name: '重い盾',
+  fx: {
+    guardUp: 0.4,
+    atk: -0.2
+  },
+  gain: '防御 +40%',
+  cost: '攻撃 −20%'
+}), Object.freeze({
+  id: 'gamble_ring',
+  slot: 'deco',
+  rarity: 'R',
+  name: '賭けの指輪',
+  fx: {
+    gamble: 1
+  },
+  gain: '成績95%以上でダメージ +60%',
+  cost: '未満は半分'
+}), Object.freeze({
+  id: 'heal_flower',
+  slot: 'charm',
+  rarity: 'R',
+  name: '癒しの花',
+  fx: {
+    healer: 1
+  },
+  gain: '技で全員の体力が戻る',
+  cost: '攻撃できない'
+}), Object.freeze({
+  id: 'mu_horn',
+  slot: 'deco',
+  rarity: 'L',
+  name: 'ムーの角笛',
+  fx: {
+    gutsUp: 1.5,
+    foeHurt: 0.2
+  },
+  gain: 'ガッツの戻り 1.5倍',
+  cost: '敵の技のダメージ +20%'
+}), Object.freeze({
+  id: 'cursed_mask',
+  slot: 'deco',
+  rarity: 'L',
+  name: '呪いの仮面',
+  fx: {
+    drop: 1,
+    foeHurt: 0.3
+  },
+  gain: '落とし物の候補が1つ増える',
+  cost: '敵の技のダメージ +30%(呪い)'
+}), Object.freeze({
+  id: 'drum_stick',
+  slot: 'weapon',
+  rarity: 'U',
+  name: '太鼓のばち',
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: '',
+  set: 'perc'
+}), Object.freeze({
+  id: 'stone_pendant',
+  slot: 'charm',
+  rarity: 'U',
+  name: '石の胸飾り',
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: '',
+  set: 'perc'
+}), Object.freeze({
+  id: 'metronome',
+  slot: 'inst',
+  rarity: 'U',
+  name: 'メトロノーム',
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: '',
+  set: 'perc'
+})]);
+const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_GEAR_BASES.map(b => [b.id, b])));
+const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
+  id: 'atk',
+  name: '攻撃',
+  max: 25,
+  fx: 'atk',
+  live: true
+}), Object.freeze({
+  id: 'hp',
+  name: '体力',
+  max: 30,
+  fx: 'hp',
+  live: true
+}), Object.freeze({
+  id: 'guard',
+  name: '防御',
+  max: 15,
+  fx: 'guardUp',
+  live: true
+}), Object.freeze({
+  id: 'hold',
+  name: '長押し',
+  max: 35,
+  fx: 'holdUp',
+  live: true
+}), Object.freeze({
+  id: 'flick',
+  name: 'フリック',
+  max: 35,
+  fx: 'flickUp',
+  live: true
+}), Object.freeze({
+  id: 'outer',
+  name: '外側レーン',
+  max: 30,
+  fx: 'outerUp',
+  live: true
+}), Object.freeze({
+  id: 'tech',
+  name: '技の威力',
+  max: 30,
+  fx: '',
+  live: false
+}), Object.freeze({
+  id: 'marv',
+  name: 'MARVELOUS',
+  max: 40,
+  fx: 'marvUp',
+  live: true
+}), Object.freeze({
+  id: 'great',
+  name: 'GREAT 救い',
+  max: 30,
+  fx: 'greatUp',
+  live: true
+}), Object.freeze({
+  id: 'full',
+  name: 'フルコンボ',
+  max: 50,
+  fx: 'fullUp',
+  live: true
+})]);
+const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map(x => [x.id, x])));
+const BEAT_QUEST_INSC_RULE = Object.freeze({
+  N: Object.freeze({
+    n: [0, 1],
+    lo: 0.3,
+    hi: 0.6
+  }),
+  U: Object.freeze({
+    n: [1, 2],
+    lo: 0.4,
+    hi: 0.75
+  }),
+  R: Object.freeze({
+    n: [2, 3],
+    lo: 0.55,
+    hi: 0.9
+  }),
+  L: Object.freeze({
+    n: [3, 3],
+    lo: 0.7,
+    hi: 1
+  })
+});
+const BEAT_QUEST_INSC_SLOTS = 3;
+const beatQuestNormalizeInsc = (raw, lb = false) => {
+  const out = [],
+    seen = new Set();
+  if (Array.isArray(raw)) for (const x of raw) {
+    const d = x && BEAT_QUEST_INSC_BY_ID[x.id];
+    if (!d || seen.has(d.id) || !Number.isFinite(x.v) || x.v < 1) continue;
+    seen.add(d.id);
+    out.push({
+      id: d.id,
+      v: Math.min(d.max, Math.floor(x.v))
+    });
+    if (out.length >= BEAT_QUEST_INSC_SLOTS + (lb ? 1 : 0)) break;
+  }
+  return out;
+};
+const beatQuestRollInsc = (rarity, rnd = Math.random) => {
+  const rule = BEAT_QUEST_INSC_RULE[rarity] || BEAT_QUEST_INSC_RULE.N;
+  const n = rule.n[0] + Math.floor(rnd() * (rule.n[1] - rule.n[0] + 1)) % (rule.n[1] - rule.n[0] + 1);
+  const pool = BEAT_QUEST_INSCS.filter(x => x.live),
+    out = [];
+  for (let i = 0; i < n && pool.length; i++) {
+    const d = pool.splice(Math.floor(rnd() * pool.length) % pool.length, 1)[0];
+    out.push({
+      id: d.id,
+      v: Math.max(1, Math.round(d.max * (rule.lo + rnd() * (rule.hi - rule.lo))))
+    });
+  }
+  return out;
+};
+const BEAT_QUEST_FORGE = Object.freeze({
+  plusMax: 10,
+  stepUp: 0.08,
+  cost: Object.freeze([2, 4, 6, 8, 10, 12, 14, 16, 18, 20]),
+  rate: Object.freeze([1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4]),
+  salvage: Object.freeze({
+    N: 2,
+    U: 4,
+    R: 8,
+    L: 15
+  }),
+  starMax: 3,
+  starUp: 0.3,
+  inscStarUp: 0.1,
+  evolve: Object.freeze([Object.freeze({
+    stone: 2,
+    shard: 40
+  }), Object.freeze({
+    stone: 4,
+    shard: 80
+  })]),
+  fuseNeed: 3,
+  fuseUp: Object.freeze({
+    N: 'U',
+    U: 'R'
+  }),
+  rerollMul: 3
+});
+const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
+const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
+const beatQuestNormalizeMats = raw => ({
+  shard: beatQuestMatNum(raw && raw.shard),
+  stone: beatQuestMatNum(raw && raw.stone),
+  soul: beatQuestMatNum(raw && raw.soul),
+  keeper: beatQuestMatNum(raw && raw.keeper)
+});
+const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({
+  soul: 3,
+  keeper: 1,
+  keeperDepth: 20
+});
+const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const beatQuestNormalizeWeekly = (raw, week) => {
+  const fresh = {
+    v: 1,
+    week,
+    soul: 0,
+    keeper: 0
+  };
+  if (raw === null || raw === undefined) return fresh;
+  const okNum = n => Number.isFinite(n) && n >= 0;
+  if (typeof raw !== 'object' || Array.isArray(raw) || typeof raw.week !== 'string' || !okNum(raw.soul) || !okNum(raw.keeper)) return {
+    v: 1,
+    week,
+    soul: BEAT_QUEST_AWAKE_WEEKLY.soul,
+    keeper: BEAT_QUEST_AWAKE_WEEKLY.keeper,
+    broken: true
+  };
+  if (raw.week !== week) return fresh;
+  return {
+    v: 1,
+    week,
+    soul: Math.min(BEAT_QUEST_AWAKE_WEEKLY.soul, Math.floor(raw.soul)),
+    keeper: Math.min(BEAT_QUEST_AWAKE_WEEKLY.keeper, Math.floor(raw.keeper))
+  };
+};
+const beatQuestAwakeGrant = (mats, weeklyRaw, week, kind) => {
+  const w = beatQuestNormalizeWeekly(weeklyRaw, week),
+    cap = BEAT_QUEST_AWAKE_WEEKLY[kind];
+  if (!cap) return null;
+  if (w.broken) return {
+    got: false,
+    weekly: {
+      v: 1,
+      week,
+      soul: w.soul,
+      keeper: w.keeper
+    }
+  };
+  if (w[kind] >= cap) return null;
+  const m = beatQuestNormalizeMats(mats);
+  return {
+    got: true,
+    mats: {
+      ...m,
+      [kind]: beatQuestMatNum(m[kind] + 1)
+    },
+    weekly: {
+      v: 1,
+      week,
+      soul: w.soul,
+      keeper: w.keeper,
+      [kind]: w[kind] + 1
+    }
+  };
+};
+const beatQuestEndlessKeeperOk = last => {
+  if (!last || last.course !== 'endless' || last.assisted || last.preview || last.crossed) return false;
+  const depth = Number(last.v2 ? last.played : last.cleared);
+  return Number.isFinite(depth) && depth >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth;
+};
+const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
+const beatQuestPlusMul = plus => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
+const beatQuestItemFx = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return {};
+  const pm = beatQuestPlusMul(it.plus),
+    stars = Math.max(0, (it.star || 1) - 1),
+    mul = pm * (1 + BEAT_QUEST_FORGE.starUp * stars),
+    inscMul = pm * (1 + BEAT_QUEST_FORGE.inscStarUp * stars),
+    fx = {};
+  for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
+  for (const x of Array.isArray(it.insc) ? it.insc : []) {
+    const d = BEAT_QUEST_INSC_BY_ID[x.id];
+    if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + x.v / 100 * inscMul) * 1000) / 1000;
+  }
+  return fx;
+};
+const beatQuestCanEnhance = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return !!b && (BEAT_QUEST_PLUS_KEYS.some(k => b.fx[k] > 0) || Array.isArray(it.insc) && it.insc.some(x => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx));
+};
+const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
+  const it = gear.items.find(x => x.uid === uid);
+  if (!it || !beatQuestCanEnhance(it)) return null;
+  const plus = it.plus || 0;
+  if (plus >= BEAT_QUEST_FORGE.plusMax) return null;
+  const cost = BEAT_QUEST_FORGE.cost[plus];
+  if (mats.shard < cost) return null;
+  const ok = rnd() < BEAT_QUEST_FORGE.rate[plus];
+  return {
+    gear: ok ? {
+      items: gear.items.map(x => x.uid === uid ? {
+        ...x,
+        plus: plus + 1
+      } : x)
+    } : gear,
+    mats: {
+      ...mats,
+      shard: mats.shard - cost
+    },
+    result: ok ? 'ok' : 'fail'
+  };
+};
+const beatQuestSalvageGain = it => it ? BEAT_QUEST_FORGE.salvage[it.rarity] || 0 : 0;
+const beatQuestSalvage = (gear, loadout, mats, uids) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v))),
+    want = new Set(uids);
+  const gone = gear.items.filter(it => want.has(it.uid) && !it.lock && !worn.has(it.uid));
+  if (!gone.length) return null;
+  const goneSet = new Set(gone.map(it => it.uid)),
+    gained = gone.reduce((a, it) => a + beatQuestSalvageGain(it), 0);
+  return {
+    gear: {
+      items: gear.items.filter(it => !goneSet.has(it.uid))
+    },
+    mats: beatQuestNormalizeMats({
+      ...mats,
+      shard: mats.shard + gained
+    }),
+    gained,
+    count: gone.length
+  };
+};
+const beatQuestItemName = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return b ? `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${b.name}` : '';
+};
+const beatQuestEvolveCost = it => it ? BEAT_QUEST_FORGE.evolve[(it.star || 1) - 1] || null : null;
+const beatQuestEvolve = (gear, mats, uid) => {
+  const it = gear.items.find(x => x.uid === uid),
+    cost = beatQuestEvolveCost(it);
+  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < BEAT_QUEST_FORGE.plusMax || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  return {
+    gear: {
+      items: gear.items.map(x => {
+        if (x.uid !== uid) return x;
+        const {
+          plus,
+          ...rest
+        } = x;
+        return {
+          ...rest,
+          star: (x.star || 1) + 1
+        };
+      })
+    },
+    mats: {
+      ...mats,
+      stone: mats.stone - cost.stone,
+      shard: mats.shard - cost.shard
+    }
+  };
+};
+const beatQuestLimitFodder = (gear, loadout, uid) => {
+  const it = gear.items.find(x => x.uid === uid);
+  if (!it || it.lb) return null;
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  const pool = gear.items.filter(x => x.uid !== uid && x.base === it.base && !x.lock && !worn.has(x.uid) && !x.lb);
+  pool.sort((a, c) => (a.star || 1) - (c.star || 1) || (a.plus || 0) - (c.plus || 0));
+  return pool[0] || null;
+};
+const beatQuestLimitBreak = (gear, loadout, uid) => {
+  const f = beatQuestLimitFodder(gear, loadout, uid);
+  if (!f) return null;
+  return {
+    gear: {
+      items: gear.items.filter(x => x.uid !== f.uid).map(x => x.uid === uid ? {
+        ...x,
+        lb: true
+      } : x)
+    },
+    used: f.uid
+  };
+};
+const beatQuestFuseSlots = rarity => {
+  const up = BEAT_QUEST_FORGE.fuseUp[rarity];
+  return up ? BEAT_QUEST_GEAR_SLOTS.filter(s => BEAT_QUEST_GEAR_BASES.some(b => b.rarity === up && b.slot === s.id)).map(s => s.id) : [];
+};
+const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  const ids = [...new Set(uids)],
+    src = ids.map(u => gear.items.find(x => x.uid === u));
+  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid)) || !src.every(x => x.rarity === src[0].rarity)) return null;
+  const up = BEAT_QUEST_FORGE.fuseUp[src[0].rarity],
+    pool = BEAT_QUEST_GEAR_BASES.filter(b => b.rarity === up && b.slot === slot);
+  if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some(x => x.uid === newUid)) return null;
+  const base = pool[Math.floor(rnd() * pool.length) % pool.length],
+    gone = new Set(ids);
+  return {
+    gear: {
+      items: [...gear.items.filter(x => !gone.has(x.uid)), {
+        uid: newUid,
+        base: base.id,
+        rarity: base.rarity,
+        insc: beatQuestRollInsc(base.rarity, rnd)
+      }]
+    },
+    base: base.id,
+    uid: newUid
+  };
+};
+const beatQuestInscSlots = it => BEAT_QUEST_INSC_SLOTS + (it && it.lb ? 1 : 0);
+const beatQuestRerollCost = it => it ? (BEAT_QUEST_FORGE.salvage[it.rarity] || 0) * BEAT_QUEST_FORGE.rerollMul : 0;
+const beatQuestInheritDonors = (gear, loadout, toUid) => {
+  const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
+  return gear.items.filter(x => x.uid !== toUid && !x.lock && !worn.has(x.uid) && Array.isArray(x.insc) && x.insc.length);
+};
+const beatQuestInherit = (gear, loadout, mats, fromUid, inscId, toUid) => {
+  const to = gear.items.find(x => x.uid === toUid),
+    from = beatQuestInheritDonors(gear, loadout, toUid).find(x => x.uid === fromUid);
+  const x = from && from.insc.find(y => y.id === inscId),
+    have = to && to.insc || [];
+  if (!to || !x || have.some(y => y.id === inscId) || have.length >= beatQuestInscSlots(to)) return null;
+  const cost = beatQuestRerollCost(from);
+  if (mats.shard < cost) return null;
+  return {
+    gear: {
+      items: gear.items.filter(y => y.uid !== fromUid).map(y => y.uid === toUid ? {
+        ...y,
+        insc: [...have, {
+          id: x.id,
+          v: x.v
+        }]
+      } : y)
+    },
+    mats: {
+      ...mats,
+      shard: mats.shard - cost
+    }
+  };
+};
+const beatQuestReroll = (gear, mats, uid, inscId, rnd = Math.random) => {
+  const it = gear.items.find(x => x.uid === uid),
+    have = it && it.insc || [],
+    at = have.findIndex(y => y.id === inscId);
+  const cost = beatQuestRerollCost(it);
+  if (!it || at < 0 || mats.shard < cost) return null;
+  const pool = BEAT_QUEST_INSCS.filter(d => d.live && !have.some(y => y.id === d.id));
+  if (!pool.length) return null;
+  const d = pool[Math.floor(rnd() * pool.length) % pool.length],
+    rule = BEAT_QUEST_INSC_RULE[it.rarity] || BEAT_QUEST_INSC_RULE.N;
+  const next = {
+    id: d.id,
+    v: Math.max(1, Math.round(d.max * (rule.lo + rnd() * (rule.hi - rule.lo))))
+  };
+  return {
+    gear: {
+      items: gear.items.map(y => y.uid === uid ? {
+        ...y,
+        insc: have.map((z, i) => i === at ? next : z)
+      } : y)
+    },
+    mats: {
+      ...mats,
+      shard: mats.shard - cost
+    },
+    made: next
+  };
+};
+const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
+const beatQuestNormalizeGear = raw => {
+  const list = raw && Array.isArray(raw.items) ? raw.items : [];
+  const seen = new Set();
+  const items = [];
+  for (const it of list) {
+    if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
+    const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+    if (!b) continue;
+    const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    const insc = beatQuestNormalizeInsc(it.insc, it.lb === true);
+    const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
+    seen.add(it.uid);
+    items.push({
+      uid: it.uid,
+      base: b.id,
+      rarity: b.rarity,
+      ...(it.lock === true ? {
+        lock: true
+      } : {}),
+      ...(plus ? {
+        plus
+      } : {}),
+      ...(star > 1 ? {
+        star
+      } : {}),
+      ...(it.lb === true ? {
+        lb: true
+      } : {}),
+      ...(insc.length ? {
+        insc
+      } : {})
+    });
+    if (items.length >= BEAT_QUEST_GEAR_MAX) break;
+  }
+  return {
+    items
+  };
+};
+const beatQuestNormalizeLoadout = (raw, gear) => {
+  const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
+  const used = new Set();
+  const out = {};
+  if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) {
+    const keyOk = typeof beatQuestKeyOk === 'function' ? beatQuestKeyOk(k) : typeof k === 'string';
+    if (!keyOk || !v || typeof v !== 'object') continue;
+    const slots = {};
+    for (const s of BEAT_QUEST_GEAR_SLOTS) {
+      const it = byUid.get(v[s.id]);
+      if (it && !used.has(it.uid) && BEAT_QUEST_GEAR_BY_ID[it.base].slot === s.id) {
+        slots[s.id] = it.uid;
+        used.add(it.uid);
+      }
+    }
+    for (const s of BEAT_QUEST_GEAR_SLOTS) {
+      const it = byUid.get(v[s.id]);
+      const to = it && BEAT_QUEST_GEAR_BY_ID[it.base].slot;
+      if (it && !used.has(it.uid) && to !== s.id && !slots[to]) {
+        slots[to] = it.uid;
+        used.add(it.uid);
+      }
+    }
+    if (Object.keys(slots).length) out[k] = slots;
+  }
+  return out;
+};
+const BEAT_QUEST_SETS = Object.freeze([Object.freeze({
+  id: 'perc',
+  name: '打楽器の組',
+  bases: Object.freeze(['drum_stick', 'stone_pendant', 'metronome']),
+  two: Object.freeze({
+    tapUp: 0.1
+  }),
+  three: Object.freeze({
+    chain: 1
+  }),
+  twoText: 'タップの成績 +10%',
+  threeText: '3回続けて成績90%以上で次の技 ×1.5',
+  twoShort: 'タップ +10%',
+  threeShort: '連続で ×1.5'
+})]);
+const BEAT_QUEST_SET_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_SETS.map(x => [x.id, x])));
+const BEAT_QUEST_SET_CHAIN = Object.freeze({
+  at: 0.9,
+  need: 3,
+  up: 0.5
+});
+const beatQuestSetsOn = (loadout, gear, memberKey) => {
+  const slots = loadout && loadout[memberKey] || {};
+  const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
+  const got = {};
+  for (const sl of BEAT_QUEST_GEAR_SLOTS) {
+    const it = byUid.get(slots[sl.id]);
+    const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+    if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id);
+  }
+  return BEAT_QUEST_SETS.filter(x => got[x.id]).map(x => ({
+    id: x.id,
+    name: x.name,
+    n: got[x.id].size,
+    max: x.bases.length
+  }));
+};
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
+const beatQuestGearFx = (loadout, gear, memberKey) => {
+  const slots = loadout && loadout[memberKey] || {};
+  const byUid = new Map((gear && gear.items ? gear.items : []).map(it => [it.uid, it]));
+  const fx = {};
+  const add = (k, v) => {
+    fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v;
+  };
+  for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    const it = byUid.get(slots[s.id]);
+    const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+    if (!b) continue;
+    for (const [k, v] of Object.entries(beatQuestItemFx(it))) add(k, v);
+  }
+  for (const on of beatQuestSetsOn(loadout, gear, memberKey)) {
+    const d = BEAT_QUEST_SET_BY_ID[on.id];
+    if (on.n >= 2) for (const [k, v] of Object.entries(d.two)) add(k, v);
+    if (on.n >= 3) for (const [k, v] of Object.entries(d.three)) add(k, v);
+  }
+  return fx;
+};
+const BEAT_QUEST_RARITY_RANK = Object.freeze({
+  N: 0,
+  U: 1,
+  R: 2,
+  L: 3
+});
+const beatQuestGearScore = base => base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1;
+const beatQuestItemScore = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return -1;
+  const fx = beatQuestItemFx(it),
+    n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
+  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
+};
+const beatQuestAutoEquip = (loadout, gear, memberKey) => {
+  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  const byUid = new Map(items.map(it => [it.uid, it]));
+  const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
+  const mine = {
+    ...(loadout && loadout[memberKey] || {})
+  };
+  for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    const scoreOf = beatQuestItemScore;
+    const cur = byUid.get(mine[s.id]);
+    let best = cur || null,
+      bestScore = cur ? scoreOf(cur) : -1;
+    for (const it of items) {
+      const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+      if (!b || b.slot !== s.id || others.has(it.uid)) continue;
+      const sc = scoreOf(it);
+      if (sc > bestScore) {
+        best = it;
+        bestScore = sc;
+      }
+    }
+    if (best) mine[s.id] = best.uid;
+  }
+  return beatQuestNormalizeLoadout({
+    ...(loadout || {}),
+    [memberKey]: mine
+  }, gear);
+};
+const beatQuestGearPerf = (perf, fx, notes, habit) => {
+  if (!fx || !Array.isArray(notes) || !notes.length || !(fx.outer || fx.hold || fx.flick || fx.holdUp || fx.flickUp || fx.outerUp || fx.greatUp || fx.tapUp)) return perf;
+  const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
+  const gp = Number.isFinite(fx.greatUp) ? Math.max(0, Math.min(1, fx.greatUp)) : 0;
+  let sum = 0;
+  for (const n of notes) {
+    let v = n.j === 'GREAT' && gp > 0 ? W.GREAT + gp * (W.EXCELLENT - W.GREAT) : W[n.j] || 0;
+    if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? 2 : n.lane === 2 || n.lane === 3 ? 0 : 1;
+    if (fx.hold) v *= n.type === 'HOLD' ? 2 : n.type === 'TAP' ? 0.5 : 1;
+    if (fx.flick) v *= n.type === 'FLICK' ? 2 : 0.8;
+    if (fx.holdUp && n.type === 'HOLD') v *= 1 + fx.holdUp;
+    if (fx.flickUp && n.type === 'FLICK') v *= 1 + fx.flickUp;
+    if (fx.outerUp && (n.lane === 0 || n.lane === 5)) v *= 1 + fx.outerUp;
+    if (fx.tapUp && n.type === 'TAP') v *= 1 + fx.tapUp;
+    sum += v;
+  }
+  return {
+    ...perf,
+    rate: Math.max(0, Math.min(1.5, sum / notes.length)),
+    base: perf && Number.isFinite(perf.rate) ? perf.rate : 0
+  };
+};
+const beatQuestDropChoices = ({
+  won = true,
+  mimic = false,
+  extra = 0,
+  tier = 2
+} = {}, rnd = Math.random) => {
+  const n = 3 + Math.max(0, Math.min(2, Math.floor(Number(extra) || 0)));
+  const T = beatQuestTierOf(tier);
+  const boost = (mimic ? 3 : won ? 1.8 : 1) * BEAT_QUEST_TIER_POWER.rare[T];
+  const weights = BEAT_QUEST_RARITIES.map(r => r.id === 'N' ? r.weight : r.weight * boost * (r.id === 'L' ? BEAT_QUEST_TIER_POWER.legend[T] : 1));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let x = rnd() * total,
+      rid = 'N';
+    for (let k = 0; k < weights.length; k++) {
+      if (x < weights[k]) {
+        rid = BEAT_QUEST_RARITIES[k].id;
+        break;
+      }
+      x -= weights[k];
+    }
+    const pool = BEAT_QUEST_GEAR_BASES.filter(b => b.rarity === rid && !out.includes(b.id));
+    const pick = pool.length ? pool[Math.floor(rnd() * pool.length) % pool.length] : BEAT_QUEST_GEAR_BASES.find(b => !out.includes(b.id));
+    if (pick) out.push(pick.id);
+  }
+  return out;
+};

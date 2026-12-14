@@ -154,6 +154,30 @@ const beatQuestWeaponPick = (w0, slot, stage) => {
 //   id は「武器の uid:枠」。同じ子が別の武器に持ち替えても、技の id がぶつからない
 const BEAT_QUEST_WEAPON_TECH_RE = /^wq:([\w-]{1,40}):(n|u|f|x|L)$/;
 const beatQuestWeaponTechId = (uid, slot) => `wq:${uid}:${slot}`;
+// わざのランク(社長 12/14・案R1)。段から(通常の流れ 1・2→1 … 9→5・固有の流れ 1〜3→3 / 4〜6→4 / 7〜9→5)。
+//   名前の家族(頭の 大・超・メガ・ギガ・テラ などを外した語が同じわざ)は、段の順(通常 1〜9 → 固有 1〜9)に必ず上がるように、上がらない所だけ1つ上げる(5まで)。
+//   上げた後も、同じ流れの中で後ろの段は前の段より下げない。
+//   下書きの道具 tools/mode/beat-quest-tech-kind-draft.js と同じ決め方(beat-quest-weapon-check.js が突き合わせる)
+const BEAT_QUEST_WEAPON_NAME_PRE = Object.freeze(['超炎', '超蒼炎', '超', '大', 'メガ', 'ギガ', 'テラ', 'コズミック', 'コズミッグ', 'ビッグ', 'ダブル', 'トリプル', 'ドリル']);
+const beatQuestWeaponStem = (n) => { for (const p of BEAT_QUEST_WEAPON_NAME_PRE) if (n.startsWith(p) && n.length > p.length + 1) return n.slice(p.length); return n; };
+const BEAT_QUEST_WEAPON_RANKS = {}; // 種族 → [通常 1〜9, 固有 1〜9] のランク(使う時に作ってためる)
+const beatQuestWeaponRankOf = (sp, flow, stage) => {
+  const s = beatQuestWeaponClampStage(stage);
+  const names = beatQuestWeaponNamesOf(sp); if (!names) return beatQuestWeaponDanOf(flow, s);
+  if (!BEAT_QUEST_WEAPON_RANKS[sp]) {
+    const rows = [...names.n.slice(0, 9).map((n, i) => ['n', i + 1, n]), ...names.u.slice(0, 9).map((n, i) => ['u', i + 1, n])];
+    const rk = rows.map(([f2, s2]) => beatQuestWeaponDanOf(f2, s2)), fam = {};
+    rows.forEach(([, , n], i) => { const k = beatQuestWeaponStem(n); (fam[k] = fam[k] || []).push(i); });
+    // 家族で上げる → 同じ流れで後ろの段が下がらないようにそろえる、を変わらなくなるまで
+    for (let loop = 0, moved = true; moved && loop < 20; loop++) {
+      moved = false;
+      for (const list of Object.values(fam)) for (let j = 1; j < list.length; j++) { const a = list[j - 1], b = list[j]; if (rk[b] <= rk[a] && rk[a] < 5) { rk[b] = rk[a] + 1; moved = true; } }
+      for (const o of [0, 9]) for (let i = o + 1; i < o + 9; i++) if (rk[i] < rk[i - 1]) { rk[i] = rk[i - 1]; moved = true; }
+    }
+    BEAT_QUEST_WEAPON_RANKS[sp] = rk;
+  }
+  return BEAT_QUEST_WEAPON_RANKS[sp][(flow === 'n' ? 0 : 9) + s - 1];
+};
 const beatQuestWeaponTechOf = (w, slot) => {
   if (!w || !Array.isArray(w.techs)) return null;
   const t = w.techs.find((x) => x.slot === slot); if (!t) return null;
@@ -162,12 +186,16 @@ const beatQuestWeaponTechOf = (w, slot) => {
   if (slot === 'n' || slot === 'u' || slot === 'L') {
     const flow = slot === 'n' ? 'n' : 'u';
     const s = beatQuestWeaponClampStage(Number.isFinite(t.pick) ? t.pick : t.stage);
-    const dan = beatQuestWeaponDanOf(flow, s);
+    // ランク(名前の家族で上げた所はその値)は、見せ方・成績の曲線・譜面の難しさ(dan)に使う。威力とガッツは段のまま
+    //   (上げた所でいきなり強くならない。ピクシーの固有の流れは段2からランク5になるが、威力は段2の物)
+    const dan = beatQuestWeaponRankOf(w.sp, flow, s), dan0 = beatQuestWeaponDanOf(flow, s);
     return { id, name: (flow === 'n' ? names.n : names.u)[s - 1], kind: flow === 'n' ? 'pow' : 'wise', dist: [1], power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
-      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: flow === 'n' ? f.f.habit : 'crit', dan, stars: beatQuestWeaponStarsOf(dan), slot, stage: s, from: 'weapon' };
+      guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0], rank: dan, habit: flow === 'n' ? f.f.habit : 'crit', dan, stars: beatQuestWeaponStarsOf(dan), slot, stage: s, from: 'weapon' };
   }
   // 形の技・添えの技: 段は形の通常の流れの段の譜面。威力は熟練の段ごとに +5%
-  const base = slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
+  // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS・社長 12/14)がある子は、形のわざがそのわざになる(役目は種類から)
+  const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
+  const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
   return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
