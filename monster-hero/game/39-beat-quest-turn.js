@@ -844,7 +844,7 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
 };
 const BEAT_QUEST_GUTS_MAX = 100;
-const BEAT_QUEST_GUTS_REGEN = 20;
+const BEAT_QUEST_GUTS_REGEN = 5;
 const BEAT_QUEST_GUTS_REST = 45;
 const BEAT_QUEST_BOSS_ROUNDS = 4;
 const BEAT_QUEST_REST_ID = '__rest';
