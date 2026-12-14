@@ -315,3 +315,11 @@ const beatQuestSubFx = (subs) => {
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
 };
+// 専用武器の状態 { weapons, wield, wsub }(段2後半の画面で見せる・読むだけ・BEAT_QUEST_STORE が読む)。隊員の鍵から種族を引けない子は種族を確かめない
+const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party) => {
+  const weapons = beatQuestNormalizeWeapons(wRaw);
+  const members = party && Array.isArray(party.members) ? party.members : [];
+  const spOf = (k) => { const m = members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
+  const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
+  return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf) };
+};

@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// ビートクエストの装備の画面の5枠(武器・腕・胸・お守り・楽器)とサブ武器の札を、見る印の端末で開いて止め絵に撮る(段2後半の画面)。
+//   node tools/mode/beat-quest-gear5-shots.js --out <フォルダ> [--sizes 390x844,844x390]
+// 見本: 今の装備(古いキー → 共通のキーへ写る)+ 専用武器3本(モッチーにメイン1本・サブ2本)。付け替え(5枠)が共通のキーへ入るかも確かめる
+// 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)。画面の中の崩れ(はみ出す字・小さい字)も数える
+'use strict';
+const path = require('path'), http = require('http'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(argOf('--out', path.join(ROOT, 'docs', 'progress', 'beat-quest-weapon-2026-12-14', 'gear5')));
+const SIZES = String(argOf('--sizes', '390x844,844x390')).split(',').map((s) => s.split('x').map(Number));
+const PORT = 8200 + Math.floor(Math.random() * 500);
+fs.mkdirSync(OUT, { recursive: true });
+const INIT = () => {
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_intro_done', true); put('mh_onboarded', true);
+  put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+  put('mh_assistant_selected_v1', 'mua'); put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true);
+  put('mh_rhythm_tutorial_seen_v1', true); put('mh_rhythm_play_defaults_restored_v1', true); put('mh_rhythm_six_lane_seen_v1', true); put('mh_rhythm_look_intro_seen_v1', true);
+  put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
+  put('mh_rhythm_dungeon_intro_seen_v1', true);
+  localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+};
+// 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
+const SEED = () => {
+  const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'combo_gauntlet', 'hold_staff', 'flick_wing', 'heavy_shield', 'gamble_ring', 'heal_flower', 'mu_horn', 'cursed_mask', 'plain_sword', 'plain_charm', 'plain_sword', 'flick_wing', 'gamble_ring', 'plain_charm', 'heavy_shield', 'drum_stick', 'stone_pendant', 'metronome'];
+  // 刻印つきの見本(項目の無い物は、刻印を足す前に拾った装備として読まれる)
+  const INSC = { 2: [{ id: 'hold', v: 18 }], 3: [{ id: 'atk', v: 12 }, { id: 'flick', v: 20 }], 6: [{ id: 'guard', v: 9 }, { id: 'hp', v: 21 }], 7: [{ id: 'atk', v: 16 }, { id: 'outer', v: 22 }], 9: [{ id: 'atk', v: 22 }, { id: 'hold', v: 30 }, { id: 'hp', v: 25 }], 10: [{ id: 'flick', v: 31 }, { id: 'guard', v: 13 }, { id: 'outer', v: 24 }], 12: [{ id: 'hp', v: 14 }], 17: [{ id: 'guard', v: 12 }, { id: 'atk', v: 15 }] };
+  localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: ids.map((base, i) => ({ uid: `gs${i + 1}`, base, ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}), ...(INSC[i] ? { insc: INSC[i] } : {}) })) }));
+  localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { weapon: 'gs19', charm: 'gs9', deco: 'gs10', inst: 'gs21' } }));
+  localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
+  localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128, stone: 5 }));
+  // 専用武器(段1の形)。モッチー: メイン w1(剣・エピック)・サブ w2(①)・w3(②)。w4 はまだ持たせていない
+  localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items: [
+    { uid: 'w1', sp: 'Mocchi', form: 'sword', rarity: 'R', plus: 2 }, { uid: 'w2', sp: 'Mocchi', form: 'bell', rarity: 'U' },
+    { uid: 'w3', sp: 'Mocchi', form: 'staff', rarity: 'L', star: 2 }, { uid: 'w4', sp: 'Mocchi', form: 'axe', rarity: 'N' }] }));
+  localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({ Mocchi: 'w1' }));
+  localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({ Mocchi: [{ u: 'w2', s: 'n' }, { u: 'w3', s: 'u' }] }));
+  localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
+};
+const MEASURE = () => {
+  const out = [];
+  const root = document.querySelector('[role="dialog"]') || document.querySelector('[data-beat-quest-gear]');
+  if (!root) return ['装備の画面が無い'];
+  root.querySelectorAll('*').forEach((el) => {
+    if (el.closest('svg')) return;
+    const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()); if (!own) return;
+    const cs = getComputedStyle(el), fs2 = parseFloat(cs.fontSize), t = el.textContent.trim().slice(0, 14);
+    if (fs2 < 10) out.push(`小さい字 ${fs2}px: ${t}`);
+    if (el.scrollWidth > el.clientWidth + 1 && cs.display !== 'inline' && !el.closest('.mhg-chip,.mhg-seg')) out.push(`はみ出し: ${t}`);
+    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid')))) out.push(`画面の外: ${t}`);
+  });
+  root.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); const pad = b.classList.contains('mhg-chip') ? 12 : 0; if (r.width && (r.height + pad < 44 || r.width < 44)) out.push(`押す所が小さい ${Math.round(r.width)}×${Math.round(r.height)}: ${(b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 10)}`); });
+  return [...new Set(out)];
+};
+(async () => {
+  const server = http.createServer((req, res) => {
+    const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
+    // 体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)が真の main でも装備の画面を撮れるよう、配る JS の中だけ偽にする(ファイルは書き換えない)
+    if (path.extname(f) === '.js') { const src = fs.readFileSync(f, 'utf8'); res.writeHead(200, { 'Content-Type': t }); res.end(src.includes('const BEAT_QUEST_TRIAL_NO_GEAR = true;') ? src.replace('const BEAT_QUEST_TRIAL_NO_GEAR = true;', 'const BEAT_QUEST_TRIAL_NO_GEAR = false;') : src); return; }
+    res.writeHead(200, { 'Content-Type': t }); fs.createReadStream(f).pipe(res);
+  }).listen(PORT);
+  const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const errors = []; let bad = 0;
+  for (const [W, H] of SIZES) { const empty = false;
+    const tag = `${W}x${H}`;
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
+    await page.route(/supabase\.co/, (r) => r.abort());
+    await page.addInitScript(INIT); await page.addInitScript(SEED);
+    const closeOverlays = async () => {
+      for (let i = 0; i < 24; i++) {
+        const closed = await page.evaluate(() => {
+          const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]');
+          const b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim()));
+          if (b) { b.click(); return true; }
+          return false;
+        });
+        if (!closed) break; await page.waitForTimeout(400);
+      }
+    };
+    const shot = async (name) => {
+      await page.waitForTimeout(500);
+      const file = `${name}${empty ? '-empty' : ''}-${tag}.png`; await page.screenshot({ path: path.join(OUT, file) });
+      const ng = await page.evaluate(MEASURE); bad += ng.length;
+      console.log(`  ${file}${ng.length ? '  NG ' + ng.slice(0, 6).join(' / ') : '  OK'}`);
+    };
+    const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
+    await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
+    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
+    await closeOverlays();
+    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+    await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await closeOverlays();
+    await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
+    await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
+    await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    await shot('01-loadout5');
+    const five = await page.evaluate(() => ({ slots: [...document.querySelectorAll('[data-beat-quest-gear-slots] figure figcaption')].map((x) => x.textContent).join(','), subs: document.querySelectorAll('[data-beat-quest-gear-sub]').length, wield: !!document.querySelector('[data-beat-quest-gear-wield="w1"]'), pv: [...document.querySelectorAll('[data-beat-quest-gear-passive]')].map((x) => x.textContent).filter(Boolean).join(',') }));
+    console.log(`  枠: ${five.slots} / サブの札 ${five.subs} / 専用武器 ${five.wield} / 力 ${five.pv}`);
+    if (!/^武器,(サブ1,サブ2,サブ3,)?腕,胸,お守り,楽器/.test(five.slots.replace(/,サブ1,サブ2,サブ3/, '')) || five.subs !== 3 || !five.wield) { bad += 1; console.log('  NG 5枠・サブ・専用武器の出方が違う'); }
+    // ピクシー(ばち・癒しの花・ムーの角笛・メトロノーム)を見る → 胸の枠に重い盾を付ける(4枠ではお守りで癒しの花とぶつかっていた)
+    await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForTimeout(300); await shot('02-pixie');
+    await click('[data-beat-quest-gear-slot="chest"]'); await page.waitForSelector('[data-beat-quest-gear-pick="chest"]'); await shot('03-pick-chest');
+    await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-item="heavy_shield"]'); await page.waitForTimeout(600); await shot('04-pick-chest-after');
+    const lo = await page.evaluate(() => JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Pixie));
+    console.log(`  共通の付け方(ピクシー): ${lo}`);
+    if (!/"chest":"gs7"/.test(lo) || !/"charm":"gs9"/.test(lo)) { bad += 1; console.log('  NG 胸とお守りが両方残っていない'); }
+    await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
+    await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await shot('05-inventory5');
+    await page.close();
+  }
+  await browser.close(); server.close();
+  if (errors.length) { console.log('NG 画面のエラー:\n  ' + [...new Set(errors)].slice(0, 5).join('\n  ')); process.exit(1); }
+  console.log(bad ? `NG 崩れ ${bad} 件` : 'OK 崩れ 0 件');
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
