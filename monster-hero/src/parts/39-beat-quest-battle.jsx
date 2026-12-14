@@ -79,6 +79,11 @@ const BEAT_QUEST_BATTLE_CSS = `
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
+.mhqb-fxs{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;min-height:16px}
+.mhqb-fxc{display:inline-block;flex:none;font-style:normal;font-size:10px;font-weight:900;line-height:16px;padding:0 4px;border-radius:4px;white-space:nowrap;background:#6ee7b7;color:#064e3b}
+.mhqb-fxc.foe{background:#c4b5fd;color:#2e1065}
+.mhqb-tsheet .info dd .mhqb-fxc{margin-right:6px;vertical-align:1px}
+.mhqb-tsheet .info dd b.dots{letter-spacing:1px;color:#fde047}
 .mhqb-tsheet.tech{min-height:min(640px,calc(var(--mh-vh) - 190px))}
 .mhqb-tsheet .info{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid #3b3566;background:#141a36}
 .mhqb-tsheet .info .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -485,6 +490,8 @@ const BEAT_QUEST_FLAME_D = 'M12 2.5c.6 3.6 3.2 5.2 4.6 7.6 1.9 3.2.6 9.4-4.6 9.4
 const BeatQuestFlames = ({ n, size = 10 }) => (n > 0 ? <i className="bqv-flames" aria-hidden="true">{Array.from({ length: Math.min(3, n) }, (_, k) => <svg key={k} viewBox="0 0 24 24" width={size} height={size}><path d={BEAT_QUEST_FLAME_D} fill="#f97316" stroke="#7c2d12" strokeWidth="1.2" /></svg>)}</i> : null);
 // 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)
 const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 20} />;
+// 戦いの記録に、かけた追加の効果の名前を足す(「・攻撃ダウン・火傷」)
+const beatQuestFxLogText = (last) => (last && Array.isArray(last.fx) && last.fx.length ? `・${last.fx.map((id) => (BEAT_QUEST_TECH_FX[id] || {}).name).filter(Boolean).join('・')}` : '');
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
@@ -889,10 +896,10 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
           {showLog && last ? (
             <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
               {last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})`
-                : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}`
-                : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${last.drain ? '・敵を弱らせた' : ''}${last.streak ? `・連打 ${last.streak}` : ''}`
+                : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}${beatQuestFxLogText(last)}${last.burn ? `・火傷 ${last.burn}` : ''}`
+                : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${beatQuestFxLogText(last)}${last.streak ? `・連打 ${last.streak}` : ''}${last.burn ? `・火傷 ${last.burn}` : ''}`
                   : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた`
-                  : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた`}
+                  : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた${last.burn ? `・火傷 ${last.burn}` : ''}`}
             </p>
           ) : null}
         </div>
@@ -1210,14 +1217,19 @@ const beatQuestHabitText = (habit) => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
   crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが${BEAT_QUEST_FORMULA.crit}倍`,
   heavy: 'ダメージが1.2倍',
-  drain: '成績が60%以上なら、次の敵の技が弱まる',
+  drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分',
 })[habit] || '';
 const beatQuestGutsText = () => `使うと減り、ターンごとに${BEAT_QUEST_GUTS_REGEN}戻る`;
 // ランクの説明(社長 12/14 案R1。ランクが高いわざほど、うまく叩かないと弱くなる)
 const BEAT_QUEST_RANK_TEXT = Object.freeze(['', 'うまく叩けなくても強い', 'うまく叩けなくても強め', '成績で強さが変わる', 'うまく叩くほど強い', 'うまく叩かないと弱い']);
-const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
+// 追加の効果(社長 12/14・案A): 札に効果の短い字(敵にかかる物 = 紫・味方と自分 = 緑)。詳しい欄は「ガッツ」の下に効果の行・その下に熟練の点
+const beatQuestFxRarityName = (t) => ({ N: 'ふつう', U: 'レア', R: 'エピック', L: '伝説' })[t && t.rarity] || 'ふつう';
+const beatQuestFxNumText = (e) => `${Number.isInteger(e.v) ? e.v : e.v.toFixed(1)}${e.u}`;
+const BeatQuestFxChips = ({ fx }) => <span className="mhqb-fxs">{fx.map((e) => <i key={e.id} className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i>)}</span>;
+const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
   const sel = on.includes(t.id), stars = beatQuestTechStars(t), rank = beatQuestTechRank(t); // 技はレベルで覚えない(r1213-001 追記1・2)
+  const fx = beatQuestTechEffects(t, { sp });
   const label = sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
   return (
     <div data-beat-quest-tech-info className="info">
@@ -1226,6 +1238,10 @@ const BeatQuestTechInfo = ({ t, lv, on, full, onToggle }) => {
         <dt>威力</dt><dd><b className="num">{t.power}</b></dd>
         <dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd>
         <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b>{beatQuestGutsText()}</dd>
+        {fx.map((e, k) => (
+          <React.Fragment key={e.id}><dt>{k === 0 ? `効果${t.from === 'weapon' ? `(${beatQuestFxRarityName(t)})` : ''}` : ''}</dt><dd><i className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i><b className="num">{beatQuestFxNumText(e)}</b>{e.turns ? `${e.turns}ラウンド・` : ''}{e.text}</dd></React.Fragment>
+        ))}
+        <dt>熟練</dt><dd>{t.from === 'weapon' ? <><b className="dots">{'●'.repeat(fx.length ? fx[0].mastery : 0)}{'○'.repeat(5 - (fx.length ? fx[0].mastery : 0))}</b>うまく叩くと効果が強くなる</> : <><b>—</b>武器のわざだけ強くなる</>}</dd>
         <dt>ランク{rank}</dt><dd>{BEAT_QUEST_RANK_TEXT[rank] || ''}</dd>
       </dl>
       <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
@@ -1261,7 +1277,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             </button>
           ))}
         </div>
-        {focus ? <BeatQuestTechInfo t={focus} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
+        {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
         <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
@@ -1270,6 +1286,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}</b>
                 <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>威力 {t.power}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
+                <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: m.sp })} />
               </button>
             );
           })}
