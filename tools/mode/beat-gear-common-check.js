@@ -16,7 +16,7 @@ this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_C
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
   rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, rhythmDungeonNormalizeGear,
-  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply };`, ctx);
+  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply, beatGearCommonFx, beatGearPassiveOf, beatQuestGearFx, beatQuestTurnStart };`, ctx);
 const Z = ctx.Z, K = Z.BEAT_GEAR_OLD_KEYS;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -188,6 +188,25 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     const r3 = await mkStore(clone(OLD), true).ready();
     ok('写し終えた端末は印が無くても共通のキーを読む・写していない端末は印が無ければ今のまま(写さない)・印があれば写す', !!r1 && r1.gear.items.length === g.items.length && r2 === null && !(Z.BEAT_GEAR_COMMON_MIGRATED_KEY in fresh) && !!r3);
   }
+
+  // 段2後半: 戦いは共通の5枠で数える・付けているだけで効く力の名前
+  { const items = [{ uid: 'q_w', base: 'plain_sword', from: 'quest', rarity: 'N' }, { uid: 'q_ring', base: 'gamble_ring', from: 'quest', rarity: 'R' },
+      { uid: 'q_shield', base: 'heavy_shield', from: 'quest', rarity: 'R' }, { uid: 'd_band', base: 'mochi_band', from: 'dungeon', rarity: 'N', affixes: [], plus: 0 },
+      { uid: 'q_flower', base: 'heal_flower', from: 'quest', rarity: 'R' }, { uid: 'q_wing', base: 'flick_wing', from: 'quest', rarity: 'U' }];
+    const slotOf = (u) => Z.beatGearSlotOf(items.find((x) => x.uid === u));
+    const c = { gear: { items }, loadout: { dungeon: {}, quest: { Mocchi: { weapon: 'q_w', arm: 'q_ring', chest: 'q_shield', charm: 'q_flower', inst: 'q_wing' }, Pixie: { arm: 'd_band' } } } };
+    ok('賭けの指輪は腕・重い盾は胸へ', slotOf('q_ring') === 'arm' && slotOf('q_shield') === 'chest');
+    const fx = Z.beatGearCommonFx(c, 'Mocchi');
+    ok('5枠すべてが効く(武器の攻撃・腕の賭け・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.gamble === 1 && fx.guardUp === 0.15 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
+    ok('専用武器を持つと武器の枠は効かない', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - -0.2) < 1e-9);
+    const fd = Z.beatGearCommonFx(c, 'Pixie');
+    ok('ダンジョン生まれの物は戦いの顔で効く', fd.atk > 0 && JSON.stringify(fd) === JSON.stringify(Z.beatGearBattleFx(items[3])), JSON.stringify(fd));
+    ok('付けていない子は何も効かない・壊れた値でも落ちない', JSON.stringify(Z.beatGearCommonFx(c, 'Golem')) === '{}' && JSON.stringify(Z.beatGearCommonFx(null, 'x')) === '{}');
+    const st = Z.beatQuestTurnStart({ party: { members: [{ sp: 'Mocchi' }, { sp: 'Pixie' }, { sp: 'Golem' }] }, boss: { id: 'x', sp: 'Golem', name: 'g', hp: 100, atk: 1, speed: 1, kind: 'minion' }, tier: 2, equip: { gear: { items: [] }, loadout: {}, common: c } });
+    ok('戦いの始まりが共通の5枠を読む', st.members[0].fx && st.members[0].fx.gamble === 1 && st.members[1].fx && st.members[1].fx.atk > 0);
+    const pn = (u) => { const r = Z.beatGearPassiveOf(items.find((x) => x.uid === u)); return r ? r.name : null; };
+    ok('付けているだけで効く力: 賭け・守り・癒し・成績の数え方。武器とダンジョン生まれは無し', pn('q_ring') === '賭け' && pn('q_shield') === '守り' && pn('q_flower') === '癒し' && pn('q_wing') === '成績の数え方' && pn('q_w') === null && pn('d_band') === null);
+    ok('力の説明は今の得と引き換えの字', /95%/.test(Z.beatGearPassiveOf(items[1]).text) && /半分/.test(Z.beatGearPassiveOf(items[1]).text)); }
 
   console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
   process.exit(ng ? 1 : 0);

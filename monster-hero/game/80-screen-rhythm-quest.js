@@ -113,7 +113,8 @@ const BEAT_QUEST_STORE = (() => {
     weekly: null,
     forge: null,
     last: null,
-    battle: null
+    battle: null,
+    ...beatQuestWeaponState(null, null, null, null)
   };
   let loaded = false;
   let chain = Promise.resolve();
@@ -144,6 +145,8 @@ const BEAT_QUEST_STORE = (() => {
     const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null), storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null), storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map(k => storeGet(k, null).catch(() => null)));
+    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party));
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) {
       const v = beatGearQuestView(gc);
@@ -157,7 +160,8 @@ const BEAT_QUEST_STORE = (() => {
         weekly: weeklyRaw,
         forge: state.forge,
         last: state.last,
-        battle: state.battle
+        battle: state.battle,
+        ...wst
       };
     }
     common = null;
@@ -174,7 +178,8 @@ const BEAT_QUEST_STORE = (() => {
       weekly: weeklyRaw,
       forge: state.forge,
       last: state.last,
-      battle: state.battle
+      battle: state.battle,
+      ...wst
     };
   };
   return {
@@ -256,14 +261,24 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({
   4: 'MASTER',
   5: 'HELL'
 });
-const beatQuestEquipOf = s => beatQuestNoGear() ? {
-  gear: {
-    items: []
-  },
-  loadout: {}
-} : {
-  gear: s.gear,
-  loadout: s.loadout
+const beatQuestEquipOf = s => {
+  if (beatQuestNoGear()) return {
+    gear: {
+      items: []
+    },
+    loadout: {}
+  };
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  return {
+    gear: s.gear,
+    loadout: s.loadout,
+    weapons: s.weapons,
+    wield: s.wield,
+    sub: s.wsub,
+    ...(c && c.gear && c.loadout ? {
+      common: c
+    } : {})
+  };
 };
 const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
   const now = Date.now();
@@ -383,6 +398,20 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update(s => {
   };
   return {
     loadout: beatQuestNormalizeLoadout(raw, s.gear)
+  };
+});
+const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  if (!c) return null;
+  return {
+    loadout: beatGearQuestEquip5(c, key, slot, uid)
+  };
+});
+const beatQuestEquipAuto5 = key => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  if (!c) return null;
+  return {
+    loadout: beatGearQuestAuto5(c, key)
   };
 });
 const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
@@ -2660,7 +2689,7 @@ const BeatQuestRunResult = ({
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? '遠征終了' : '時間切れ' : '遠征失敗';
+  const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? 'クエスト終了' : '時間切れ' : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];

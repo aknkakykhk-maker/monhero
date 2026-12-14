@@ -78,7 +78,7 @@ const beatQuestSaveReplay = async (io) => {
 const BEAT_QUEST_OPEN_AT = { v: '' };
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 const BEAT_QUEST_STORE = (() => {
-  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null };
+  let state = { party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -101,12 +101,15 @@ const BEAT_QUEST_STORE = (() => {
       // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
       storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
+    // 専用武器・持ち方・サブ武器(読むだけ。書くのは段3)。読めなければ空のまま(書き戻さない)
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map((k) => storeGet(k, null).catch(() => null)));
+    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party));
     // まとめた形(公開の印・見る印)のときは、装備・付け方・図鑑・素材を共通のキーから読む(古いキーは読むだけで書かない・39-beat-gear-common.jsx)
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
     common = null;
     const gear = beatQuestNormalizeGear(gearRaw);
-    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle };
+    return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst };
   };
   return {
     get: () => state,
@@ -154,7 +157,12 @@ const useBeatQuestStore = () => {
 // ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
 const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' });
 // 戦いに渡す装備。体験版(BEAT_QUEST_TRIAL_NO_GEAR)は空にして渡す(保存した持ち物・付け方はそのまま残す・r1212-002 点検係の指摘)
-const beatQuestEquipOf = (s) => (beatQuestNoGear() ? { gear: { items: [] }, loadout: {} } : { gear: s.gear, loadout: s.loadout });
+//   まとめた形(共通の装備キー)のときは common に共通の持ち物と付け方を添え、戦いは5枠で数える(段2後半・39-beat-gear-common.jsx の beatGearCommonFx)
+const beatQuestEquipOf = (s) => {
+  if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
+  return { gear: s.gear, loadout: s.loadout, weapons: s.weapons, wield: s.wield, sub: s.wsub, ...(c && c.gear && c.loadout ? { common: c } : {}) };
+};
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
 // 段・今週のボス・週は、始めたこの時に固定する(run.cond。終わったときに引き直さない・月曜4時をまたいでも始めた週で照合する)
 const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
@@ -218,6 +226,15 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   for (const [k, v] of Object.entries(s.loadout)) raw[k] = Object.fromEntries(Object.entries(v).filter(([sl, u]) => !(uid && u === uid) && !(k === key && sl === slot)));
   if (uid) raw[key] = { ...(raw[key] || {}), [slot]: uid };
   return { loadout: beatQuestNormalizeLoadout(raw, s.gear) };
+});
+// 5枠で付ける・外す(まとめた形のときの装備の画面)。共通の付け方から全員分を組み直して渡す(4枠の見え方で畳まれた物を落とさない)
+const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; if (!c) return null;
+  return { loadout: beatGearQuestEquip5(c, key, slot, uid) };
+});
+const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update(() => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; if (!c) return null;
+  return { loadout: beatGearQuestAuto5(c, key) };
 });
 // 鍛える(1回)。結果は forge(保存しない・画面の演出用)に置く: { uid, result: 'ok'|'fail', n: 通し番号 }
 const beatQuestEnhanceGear = (uid) => BEAT_QUEST_STORE.update((s) => {
@@ -1386,7 +1403,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const won = b.over === 'win' || (kind === 'boss' && b.over === 'time');
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
-  const title = won ? (kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? '遠征終了' : '時間切れ') : '遠征失敗';
+  // 地図から出てボスを倒して戻るまでの1回は、画面では「クエスト」と呼ぶ(2026-12-14 社長・docs/rules/TERMS.md。コードの名前の run・遠征は変えない)
+  const title = won ? (kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? 'クエスト終了' : '時間切れ') : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
