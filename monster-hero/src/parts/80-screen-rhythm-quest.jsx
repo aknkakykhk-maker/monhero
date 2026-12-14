@@ -1217,17 +1217,18 @@ const useBeatQuestMasu = (open) => {
 // 隊員の絵の枠。どの子も同じ形の顔(本編の顔アイコンと同じ切り取り)。育てたマスモンから連れてきた子は染めた色のまま(2026-12-13)
 const BeatQuestMemberArt = ({ m, color }) => <span className="mhbq-art" style={{ borderColor: color }}><BeatQuestFace m={m} size={44} /></span>;
 // 選ぶ窓の1枚(どの札も 絵・名前・Lv と属性 の3行)
-// 隊員の強さの1行(攻撃・体力・すばやさ)。編成の札(入口まとめ・ビートクエストの画面・選ぶ窓)はどれもこの順・この形で出す(ui-rules §8)
-const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', width: '100%', maxWidth: 120, textAlign: 'center', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
+// 隊員の強さの1行(攻撃・防御・体力・素早さ・12/14 案A)。編成の札(入口まとめ・ビートクエストの画面・選ぶ窓)はどれもこの順・この形で出す(ui-rules §8)
+const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', columnGap: 4, rowGap: 1, width: '100%', maxWidth: 120, textAlign: 'center', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
 const BEAT_QUEST_STAT_KEY_STYLE = Object.freeze({ display: 'block', fontStyle: 'normal', fontSize: 10, fontWeight: 700, lineHeight: 1.2, color: '#94a3b8' });
 const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({ display: 'block', fontSize: 11, fontStyle: 'normal', fontWeight: 900, lineHeight: 1.3, color: '#e2e8f0' });
-const beatQuestStatsAtLv = (spId, lv) => { const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi; return { atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), spd: beatQuestSpeedAt(sp.spd, lv) }; };
-// 字の幅を取らないよう、項目名(10px)の下に数字(11px)を置く3列。Lv.50 の3けたでも 320 幅の札に収まる
+const beatQuestStatsAtLv = (spId, lv) => { const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi; return beatQuestStatsAt(sp.id, lv); };
+// 字の幅を取らないよう、項目名(10px)の下に数字(11px)を置く 2列×2段(攻撃・防御 / 体力・素早さ)。体力が4けたでも 320 幅の札に収まる
 const BeatQuestStatRow = ({ s }) => (
   <span data-beat-quest-stats style={BEAT_QUEST_STAT_ROW_STYLE}>
     <span><i style={BEAT_QUEST_STAT_KEY_STYLE}>攻撃</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.atk}</em></span>
+    <span data-beat-quest-def><i style={BEAT_QUEST_STAT_KEY_STYLE}>防御</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.def}</em></span>
     <span><i style={BEAT_QUEST_STAT_KEY_STYLE}>体力</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.hp}</em></span>
-    <span data-beat-quest-spd><i style={BEAT_QUEST_STAT_KEY_STYLE}>速さ</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.spd}</em></span>
+    <span data-beat-quest-spd><i style={BEAT_QUEST_STAT_KEY_STYLE}>素早さ</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.spd}</em></span>
   </span>
 );
 const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
