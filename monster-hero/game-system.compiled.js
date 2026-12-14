@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e5b1f3e39e48ef1c
+// source-sha256: f15b26858abffed6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79224,12 +79224,22 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
   };
 };
 const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestWeaponTechsMerged = (sp, wt) => {
+  const own = beatQuestTechsOf(sp);
+  return wt.map(t => {
+    const o = own.find(x => x.name === t.name);
+    return o && Number(o.power) > Number(t.power) ? {
+      ...t,
+      power: o.power
+    } : t;
+  });
+};
 const beatQuestMemberWeaponTechs = (equip, key, sp) => {
   const {
     wpn,
     subs
   } = beatQuestMemberEquipFx(equip, key, sp);
-  return beatQuestWeaponTechsFor(wpn, subs);
+  return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs));
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
@@ -79259,7 +79269,7 @@ const beatQuestTurnStart = ({
       wpn,
       subs
     } = beatQuestMemberEquipFx(equip, key, m.sp);
-    const wt = beatQuestWeaponTechsFor(wpn, subs);
+    const wt = beatQuestWeaponTechsMerged(m.sp, beatQuestWeaponTechsFor(wpn, subs));
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk,
       hpMax = sx.hp;

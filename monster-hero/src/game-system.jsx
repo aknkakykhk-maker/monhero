@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6b406eed6435d6fa
+// generated-sha256: 7dfb8c4a232186f7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47148,7 +47148,9 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
 // 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
 //   (窓と戦いで候補がずれないように・#9983 の残り)
 const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
-const beatQuestMemberWeaponTechs = (equip, key, sp) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp); return beatQuestWeaponTechsFor(wpn, subs); };
+// 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。ガッツ・ランク・譜面(stars)は武器版のまま
+const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power } : t; }); };
+const beatQuestMemberWeaponTechs = (equip, key, sp) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
 // 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
@@ -47164,7 +47166,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     const st = Number.isFinite(st0.pow) ? st0 : { ...st0, ...beatQuestStatsAt(m.sp, st0.lv || 1) };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
     const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp);
-    const wt = beatQuestWeaponTechsFor(wpn, subs);
+    const wt = beatQuestWeaponTechsMerged(m.sp, beatQuestWeaponTechsFor(wpn, subs));
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk, hpMax = sx.hp;
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
