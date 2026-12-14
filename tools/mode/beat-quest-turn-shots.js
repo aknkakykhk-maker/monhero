@@ -20,6 +20,7 @@ const SHEETW = args.includes('--sheet-weapon');
 // --sheet-weapons … --sheet の技セットの窓を、武器なし / メイン武器だけ / サブ武器あり の3枚で撮る(撮るブラウザの中だけで1体目に武器を持たせる・#9985 から)
 const SHEETWS = args.includes('--sheet-weapons'); // --sheet と一緒に: 撮るブラウザの中だけで1体目に武器を持たせ、技セットの窓に武器のわざが出るのを撮る
 const GACTS = args.includes('--guard-acts'); // 防ぐ番の行動(支援・回復のわざ・何もしない・社長 12/14)を撮る: 撮るブラウザの中だけで、杖(回復)と鈴(ガッツ)のわざを2体に持たせる
+const TRYIN = args.includes('--try-in'); // --drop-weapon と一緒に: 結果の画面で初めての武器を拾い「パーティに入れてみる」→ 入れ替える窓 → 入れ替えた後の装備の画面を撮る(窓口の判断 12/14 案A)
 const DROPWPN = args.includes('--drop-weapon'); // 倒した敵の専用武器が候補に入った落とし物の画面(段4)を撮り、受け取る
 const FOE = argOf('--foe', ''); // 1戦目の敵の種族(例 Eiki)。手下戦の曲を撮るとき
 // --mock <file.js> … 「選ぶ/予告」の止め絵を撮る直前に、その JS をページで走らせる(ボタンの見た目の案を並べるため。ゲームの中身は変えない)
@@ -271,6 +272,32 @@ const HANDS = ([from, notesIn]) => {
         await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const last = b.run.foes.length - 1; return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, step: last, settled: last, ended: true, drop: ['mu_horn', 'w:Ghost:sword:U'], dropTaken: '' } } })); }, drop);
         await page.waitForTimeout(1500);
         await shot(page, 'drop-weapon-result', 0);
+        if (TRYIN) {
+          await page.evaluate(() => document.querySelector('[data-beat-quest-result-drop^="w:Ghost"]').click());
+          await page.waitForSelector('[data-beat-quest-tryin]', { timeout: 15000 });
+          await page.waitForTimeout(1500);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-tryin]').scrollIntoView({ block: 'center' }));
+          await page.waitForTimeout(300);
+          await shot(page, 'tryin-button', 0);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-tryin]').click());
+          await page.waitForSelector('[data-beat-quest-tryin-sheet]', { timeout: 15000 });
+          await shot(page, 'tryin-sheet', 0, true);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-tryin-slot="0"]').click());
+          await page.waitForSelector('[data-beat-quest-result-joined]', { timeout: 15000 });
+          console.log(`  入れ替えた後: 隊 ${await page.evaluate(() => BEAT_QUEST_STORE.get().party.members.map((m) => m.sp).join(','))}・持たせた武器 ${await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().wield))}`);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-result-joined]').scrollIntoView({ block: 'center' }));
+          await page.waitForTimeout(300);
+          await shot(page, 'tryin-joined', 0);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-close]').click());
+          await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
+          await page.waitForTimeout(600);
+          await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
+          await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+          await page.waitForTimeout(600);
+          await shot(page, 'tryin-gear', 0, true);
+          console.log('  入れ替えた後の装備まで撮った(ここで止める)');
+          return null;
+        }
         await page.evaluate(() => BEAT_QUEST_STORE.update(() => ({ battle: { ...window.__bqKeep, over: null, run: { ...window.__bqKeep.run, drop: [], dropTaken: '' } } })));
         await page.waitForTimeout(800);
       }
@@ -292,6 +319,7 @@ const HANDS = ([from, notesIn]) => {
     let stepAt = -1, tib = 0; // いまの戦い(遠征の何戦目)と、その戦いで何番目か
     for (let k = 0; k < TURNS; k++) {
       const page = await openBattle(battle);
+      if (!page) break; // --try-in は入れ替えた後の装備まで撮って止める
       if (k === 0) await shot(page, 'battle-0', 2.0);
       if (await page.evaluate(() => !!document.querySelector('[data-beat-quest-over]'))) { await page.close(); break; }
       const step = battle && battle.run ? battle.run.step : 0;

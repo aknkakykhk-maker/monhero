@@ -267,5 +267,16 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('同じ名前: 自身と武器の両方を保存していても1つにする', both.length === 1 && both[0] === wt.id);
 }
 
+// パーティに入れてみる(窓口の判断 12/14 案A・80-screen-rhythm-quest.jsx)
+{
+  const scr = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
+  const items = { items: [{ uid: 'g1', sp: 'Ghost', form: 'sword', rarity: 'U', techs: [] }, { uid: 'm1', sp: 'Mocchi', form: 'sword', rarity: 'N', techs: [] }] };
+  const keep = Z.beatQuestNormalizeWield({ Mocchi: 'm1', Ghost: 'g1' }, Z.beatQuestNormalizeWeapons ? { items: items.items.map((w) => Z.beatQuestNormalizeWeapon(w) || w) } : items, (k) => (k === 'Ghost' ? 'Ghost' : null));
+  ok('パーティに入れてみる: 外れた子(隊にいない子)の持たせた武器は正規化で消えない', keep.Mocchi === 'm1' && keep.Ghost === 'g1', JSON.stringify(keep));
+  ok('パーティに入れてみる: 初めて拾った時だけ run.tryIn に入れる(拾う前にその子の武器が1本も無い)・戦いの状態だけ(保存しない)', /const fresh = !items\.some\(\(x\) => x && x\.sp === w\.sp\)/.test(scr) && /tryIn/.test(scr) && !/storeSet\([^)]*tryIn/.test(scr));
+  ok('パーティに入れてみる: 入れ替えは隊員を選ぶ窓と同じ関数(経験値は bank に残す)・持たせるのは今の持たせ方(beatQuestWieldApply → 正規化)', /const beatQuestTryInParty = [\s\S]{0,400}beatQuestPartySwap\(s, slot, \{ sp \}\)[\s\S]{0,400}beatQuestWieldPatch\(\{ \.\.\.s, party \}, beatQuestWieldApply\(/.test(scr) && /const beatQuestSetMember = \(slot, pick\) => BEAT_QUEST_STORE\.update\(\(s\) => \(\{ party: beatQuestPartySwap\(s, slot, pick\) \}\)\)/.test(scr));
+  ok('パーティに入れてみる: もう隊にいる子・武器の持ち物が読めない端末では武器を持たせない', /s\.party\.members\.some\(\(m\) => m\.sp === sp\)\) return null/.test(scr) && /const has = s\.wok &&/.test(scr));
+}
+
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
