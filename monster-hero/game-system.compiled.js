@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 965a4129653cff1b
+// source-sha256: 9cb82b8c8c31821d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -212315,7 +212315,16 @@ const xmasNovelRowWho = (row, scene) => {
   const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
   return alt || id;
 };
-const xmasNovelLiteSrc = src => typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
+const XMAS_NOVEL_SMALL_ART_IOS = (() => {
+  try {
+    if (typeof navigator === 'undefined') return false;
+    const ua = String(navigator.userAgent || '');
+    return /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1;
+  } catch (e) {
+    return false;
+  }
+})();
+const xmasNovelLiteSrc = src => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX || XMAS_NOVEL_SMALL_ART_IOS) && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src;
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;

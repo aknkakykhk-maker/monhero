@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 73cf6d0c45b6adba
+// generated-sha256: ea2a3a8df0f46958
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -93599,8 +93599,12 @@ const xmasNovelRowWho = (row, scene) => {
   return alt || id;
 };
 // Android の軽い表示(r1210-002 追記5): 立ち絵・ドラの顔は、出す大きさに合わせた小さい版(images/small-art/・tools/image/make-small-art.js)を使う。
-//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。Android 以外は元の絵のまま
-const xmasNovelLiteSrc = (src) => (typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
+//   原寸の立ち絵は1枚ほどくと 13MB あり、読み進めるとほどいた絵がたまって Android の描画が落ちていた。
+// ★iPhone・iPad でも小さい版を使う(2026-12-14 社長 OK・台帳 r1210-002 追記12)。iPhone は元の絵のままで、事件簿を80秒読むと
+//   絵の置き場が 297MB(小さい版なら 148MB)まで増えた(docs/progress/crash-routes-2026-12-13/stage2/novel-images/README.md)。
+//   ほかの軽い表示(mh-lite-fx の CSS)は Android だけのまま。パソコンは元の絵のまま
+const XMAS_NOVEL_SMALL_ART_IOS = (() => { try { if (typeof navigator === 'undefined') return false; const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } })();
+const xmasNovelLiteSrc = (src) => (((typeof MH_LITE_FX !== 'undefined' && MH_LITE_FX) || XMAS_NOVEL_SMALL_ART_IOS) && typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
