@@ -30,7 +30,7 @@ const LONG_PX = Math.round(Math.max(DEV.viewport.width, DEV.viewport.height) * D
 // 物差しは scene-memory-table.js と同じ(repeat-memory-measure.js の infra・quest-route-measure.js の totals と INIT を文字のまま読み込む)
 const src = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 const cut = (text, head, tail) => { const a = text.indexOf(head); if (a < 0) throw new Error(`見つからない: ${head}`); const b = text.indexOf(tail, a); return text.slice(a, b + tail.length); };
-const RMM = src('tools/run/repeat-memory-measure.js'), QRM = src('docs/progress/crash-routes-2026-12-13/quest/quest-route-measure.js');
+const RMM = src('tools/run/repeat-memory-measure.js'), QRM = src('tools/mode/beat-quest-route-measure.js');
 const infra = new Function('ALL_ALLOC', 'IMG_KEYS', 'IMG_LIST', `${cut(RMM, 'const infra = async (browser) => {', '\n  return out;\n};')}; return infra;`)(false, false, false);
 const totals = new Function(`${cut(QRM, 'const totals = async (browser) => {', '\n};')}; return totals;`)();
 const INIT = new Function(`${cut(QRM, 'const INIT = () => {', '\n};')}; return INIT;`)();
