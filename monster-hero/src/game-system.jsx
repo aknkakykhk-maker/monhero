@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9248ac90116d62ff
+// generated-sha256: 9c0e79fd41a7be2d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47148,8 +47148,8 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
 // 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
 //   (窓と戦いで候補がずれないように・#9983 の残り)
 const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
-// 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。ガッツ・ランク・譜面(stars)は武器版のまま
-const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power } : t; }); };
+// 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
+const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
 const beatQuestMemberWeaponTechs = (equip, key, sp) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
 // 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
 const beatQuestTechSaveId = (sp, extra, t) => {

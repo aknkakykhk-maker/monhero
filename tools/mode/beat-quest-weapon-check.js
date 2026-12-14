@@ -134,7 +134,9 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   { const raw = Z.beatQuestWeaponTechOf(w, 'u'), own = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === raw.name), bt = m.wt['wq:wb1:u'], sw = sheetWt.find((t) => t.id === 'wq:wb1:u');
     ok('まとめたわざ: 戦いの威力は武器版と自身版の高い方', bt.power === Math.max(raw.power, own.power) && own.power > raw.power, `${raw.name} 武器${raw.power}・自身${own.power}→${bt.power}`);
     ok('まとめたわざ: 技セットの窓の威力も戦いと同じ', sw.power === bt.power);
-    ok('まとめたわざ: ガッツ・ランク・譜面は武器版のまま', bt.guts === raw.guts && bt.rank === raw.rank && bt.stars === raw.stars && bt.dan === raw.dan);
+    ok('まとめたわざ: 自身版の威力を使うときはガッツも自身版(威力とガッツは組)', bt.guts === own.guts && Z.beatQuestTechCost(bt) === Z.beatQuestTechCost({ ...own, habit: bt.habit }), `ガッツ ${raw.guts}→${bt.guts}`);
+    ok('まとめたわざ: ランク・譜面は武器版のまま', bt.rank === raw.rank && bt.stars === raw.stars && bt.dan === raw.dan);
+    ok('まとめたわざ: 窓のガッツも戦いと同じ', sw.guts === bt.guts);
     const rf = Z.beatQuestWeaponTechOf(w, 'f');
     ok('まとめていない武器のわざの威力は変わらない', m.wt['wq:wb1:f'].power === rf.power); }
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
