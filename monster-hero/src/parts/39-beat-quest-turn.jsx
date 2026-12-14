@@ -449,6 +449,69 @@ const beatQuestTechEffects = (t, opt = {}) => {
   });
 };
 
+// ── 追加の効果を戦いに効かせる(その2: 敵にかかる物 = 攻撃ダウン・防御ダウン・火傷・麻痺・鈍足) ──
+//   かかり方(DRAFT.md ①): そのわざの成績が 60% 以上で必ずかかる・90% 以上なら1ラウンド長い・同じ効果は重ならない(強い数字・長い方)・
+//   悪い物は1体に3つまで(4つ目は一番古い物と入れ替わる)・ボス(章の山場も)は数字が半分で1ラウンド短く(最短1)、麻痺・鈍足で番の順は変えない。
+//   続く長さ: 攻撃ダウン・麻痺は敵の番ごとに1つ減る(「敵の次の○回の技」)/ 防御ダウン・鈍足・火傷はラウンドの終わりに1つ減る。
+//   戦いの途中の状態なので保存しない(st.foe.buffs = [{ id, name, turns, bad, v, base? }]・印は beatQuestMarksOf がそのまま出す)
+const BEAT_QUEST_FX_RULE = Object.freeze({ at: 0.6, longAt: 0.9, max: 3, bossMul: 0.5, bossCut: 1 });
+const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
+const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
+const beatQuestFxOn = (who, id) => (who && Array.isArray(who.buffs) ? who.buffs.find((x) => x && x.id === id && x.turns > 0) || null : null);
+const beatQuestFxNum = (who, id) => { const x = beatQuestFxOn(who, id); return x ? Math.max(0, Number(x.v) || 0) : 0; };
+// 1つかける(同じ効果は強い数字・長い方。悪い物・良い物はそれぞれ max まで)
+const beatQuestBuffPut = (who, b) => {
+  const list = (Array.isArray(who.buffs) ? who.buffs : []).filter((x) => x && x.turns > 0);
+  const same = list.find((x) => x.id === b.id);
+  if (same) { same.v = Math.max(Number(same.v) || 0, b.v); same.turns = Math.max(same.turns, b.turns); if (b.base != null) same.base = Math.max(Number(same.base) || 0, b.base); }
+  else {
+    const kin = list.filter((x) => !!x.bad === !!b.bad);
+    if (kin.length >= BEAT_QUEST_FX_RULE.max) list.splice(list.indexOf(kin[0]), 1);
+    list.push(b);
+  }
+  who.buffs = list;
+};
+// 敵の弱り(攻撃ダウン・麻痺が残っている)。画面の「弱った」・敵の技の譜面の短さに使う(前の弱体の型 st.foe.drained と同じ読み方)
+const beatQuestFoeWeak = (foe) => !!(beatQuestFxOn(foe, 'atkDown') || beatQuestFxOn(foe, 'para'));
+const beatQuestFoeWeakSync = (st) => { st.foe.drained = beatQuestFoeWeak(st.foe); };
+// わざ1つの敵にかかる効果をかける。dmg … そのわざで当てたダメージ(火傷の元)。返すのはかけた効果の id
+const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
+  const R = BEAT_QUEST_FX_RULE, raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
+  if (!t || raw < R.at || !(st.foe.hp > 0)) return [];
+  const m = st.members[i], boss = beatQuestFoeIsBoss(st.foe), out = [];
+  for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) {
+    if (e.side !== 'foe') continue;
+    let turns = e.turns + (raw >= R.longAt ? 1 : 0), v = e.v;
+    if (boss) { v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
+    beatQuestBuffPut(st.foe, { id: e.id, name: e.s, turns, bad: true, v, ...(e.id === 'burn' ? { base: Math.max(0, Math.round(Number(dmg) || 0)) } : {}) });
+    out.push(e.id);
+  }
+  // 麻痺: この番より後に敵の番が残っていれば、敵の番を最後へ回す(ボスは順を変えない)
+  if (out.includes('para') && !boss) { const k = st.queue.findIndex((q, j) => j > 0 && q.who === 'foe'); if (k > 0) st.queue.push(...st.queue.splice(k, 1)); }
+  beatQuestFoeWeakSync(st);
+  return out;
+};
+// 敵の番が終わったら、攻撃ダウン・麻痺を1つ減らす
+const beatQuestFoeFxAfterTurn = (st) => {
+  if (!Array.isArray(st.foe.buffs)) return;
+  st.foe.buffs = st.foe.buffs.map((x) => (BEAT_QUEST_FX_BY_FOE_TURN.includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
+  beatQuestFoeWeakSync(st);
+};
+// ラウンドの終わり: 火傷のダメージ(当てたダメージ × 数字%)を与えて1つ減らす。返すのは与えたダメージ
+const beatQuestFoeBurnTick = (st) => {
+  const b = beatQuestFxOn(st.foe, 'burn'); if (!b || !(st.foe.hp > 0)) return 0;
+  const v = Math.min(st.foe.hp, Math.max(1, Math.round((Number(b.base) || 0) * (Number(b.v) || 0) / 100)));
+  st.foe.hp = Math.max(0, st.foe.hp - v); st.dealt += v;
+  b.turns -= 1; st.foe.buffs = st.foe.buffs.filter((x) => x.turns > 0);
+  return v;
+};
+// 新しいラウンドの順を作った後: 防御ダウン・鈍足を1つ減らす(鈍足は次のラウンドの順に効いてから減る)
+const beatQuestFoeFxRoundEnd = (st) => {
+  if (!Array.isArray(st.foe.buffs)) return;
+  st.foe.buffs = st.foe.buffs.map((x) => (['defDown', 'slow'].includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
+  beatQuestFoeWeakSync(st);
+};
+
 // ── 決まった乱数(同じ種からはいつも同じ並び) ──
 const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -1024,7 +1087,9 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
 };
 // 素早さ順(同じなら味方が先)。倒れた子は飛ばす
 const beatQuestTurnOrder = (st) => {
-  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: m.speed, up: m.hp > 0 })), { who: 'foe', i: 0, speed: st.foe.speed, up: st.foe.hp > 0 }];
+  // 敵の鈍足(素早さ −数字)・麻痺(番が最後)はボスには効かない(番の順を崩さない・DRAFT.md ①)
+  const boss = beatQuestFoeIsBoss(st.foe), slow = boss ? 0 : beatQuestFxNum(st.foe, 'slow'), para = !boss && !!beatQuestFxOn(st.foe, 'para');
+  const list = [...st.members.map((m, i) => ({ who: 'ally', i, speed: m.speed, up: m.hp > 0 })), { who: 'foe', i: 0, speed: para ? -Infinity : (Number(st.foe.speed) || 0) - slow, up: st.foe.hp > 0 }];
   return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
 };
 // m … 戦いの隊員(専用武器の技 m.wt を引くため・無ければその子自身の技だけ)
@@ -1108,7 +1173,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const SC = BEAT_QUEST_SET_CHAIN;
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
-    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0);
+    // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
+    const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + beatQuestFxNum(st.foe, 'defDown') / 100;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (p.crit ? BEAT_QUEST_FORMULA.crit : 1);
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
@@ -1116,6 +1182,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) { // 支援・回復のわざ: 当てずに効き目だけ
       beatQuestSupportApply(st, now.i, t, p);
+      const fxs = beatQuestFoeFxApply(st, now.i, t, p, 0); if (fxs.length) st.log[st.log.length - 1].fx = fxs;
     } else if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0, room = 0;
       st.members.forEach((x) => { if (x.hp > 0) { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
@@ -1128,14 +1195,17 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
-      const drain = !!(t && (t.habit === 'drain' || beatQuestTechSort(t) === 'debuff') && beatQuestTechMul(p.rate, beatQuestStarsOf(t)) >= 1.1); // ★1 で効き目 0.6 と同じ所
-      if (drain) st.foe.drained = true;
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
+      // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
+      const fxs = beatQuestFoeFxApply(st, now.i, t, p, dmg);
+      const drain = fxs.includes('atkDown') || fxs.includes('para');
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(p.crit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
-    const drained = !!st.foe.drained; st.foe.drained = false;
+    // 攻撃ダウン・麻痺(追加の効果)で敵の技が弱まる。前の弱体の型(×0.75)の代わり。この番が終わると1つ減る
+    const weakMul = (1 - Math.min(90, beatQuestFxNum(st.foe, 'atkDown')) / 100) * (1 - Math.min(90, beatQuestFxNum(st.foe, 'para')) / 100);
+    const drained = weakMul < 1;
     // モンサクバトルの式(案A): 敵の攻撃の値 × 受ける子の受ける割合(丈夫さ・同じ種類の能力に 防ぐ番の補正 0.3〜3.0)× 威力 ÷ 20
     //   重い盾などの「守り」は丈夫さ(防御)に入っている(beatQuestStatsWithFx)。ムーの角笛と呪いの仮面は受けるダメージが増える。倒れた子の装備は効かない
     const up = st.members.filter((x) => x.hp > 0);
@@ -1152,17 +1222,19 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
+        const fxs = beatQuestFoeFxApply(st, act.i, at, p, 0); if (fxs.length) st.log[st.log.length - 1].fx = fxs;
       }
     }
     const wall = Number(st.wall) > 1 ? Number(st.wall) : 1; st.wall = 0; // 守りの構えは次に受ける1回で使い切る
     const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
     const lesson = beatQuestLessonOf(st);
-    const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * (drained ? 0.75 : 1) * (1 + foeHurt) * lesson.foeAtk);
+    const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 + foeHurt) * lesson.foeAtk);
     let aim = -1, hurt = 0;
     // 全体の技: 1体ぶんの 1/3 ずつ(記録の v は3体ぶんの合計の形のまま・今までと同じ読み方)
     if (target === 'all') { const each = []; st.members.forEach((m) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); m.hp = Math.max(lesson.hpFloor, m.hp - e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtOn(st.members[aim]); st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt); }
     st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}) });
+    beatQuestFoeFxAfterTurn(st);
   }
   st.queue.shift();
   // ボス戦は4ラウンドの勝負(社長の決め・バランス): 体力が0になったら撃破の印を付け、4ラウンド目の終わりまで追い打ちで数え続ける
@@ -1170,6 +1242,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   //   追い打ちで数えるのは今週のボス(ランキングの物差し)だけ。物語の山場・修行の場の主は、体力が0になったらすぐ決着(2026-12-13 総点検 AUDIT.md #2・#3)
   const bossFight = (st.foe.kind || 'boss') === 'boss';
   const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
+  // ラウンドの終わり(全員が動いた): 火傷のダメージ。最後の記録に burn として足す(画面は最後の記録を読む)
+  if (!st.queue.length && st.foe.hp > 0) { const bv = beatQuestFoeBurnTick(st); if (bv && st.log.length) st.log[st.log.length - 1].burn = bv; }
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
   if (st.foe.hp <= 0 && !overkill) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
@@ -1179,6 +1253,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
+      beatQuestFoeFxRoundEnd(st);
       st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }

@@ -15,7 +15,7 @@ const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
 vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
 this.Z = { BEAT_QUEST_TECH_FX, BEAT_QUEST_FX_SPECIES, BEAT_QUEST_FX_RARITY, BEAT_QUEST_NEW_TECHS, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_EXTRAS, ASSISTANT_MASMON_TECHS, HERO_ATK_NAMES, ALL_PLAYER_MONSTERS,
-  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestTechsOf };`, ctx);
+  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestTurnStart, beatQuestTurnApply, beatQuestTurnOrder, BEAT_QUEST_TURN_BOSSES, beatQuestFoeWeak, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestTechsOf };`, ctx);
 const Z = ctx.Z, FX = Z.BEAT_QUEST_TECH_FX;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
@@ -78,6 +78,73 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
   const selfBad = [];
   for (const sp of SP) for (const t of Z.beatQuestTechsOf(sp)) { const e = Z.beatQuestTechEffects(t, { sp }); if (e.length !== 1 || !FX[e[0].id]) selfBad.push(`${sp}/${t.name}`); }
   ok('自身のわざは全部効果が1つ', !selfBad.length, selfBad.slice(0, 5).join(' / '));
+}
+
+// 5. 戦いに効かせる(その2: 敵にかかる物)。わざは武器の伝説(効果3つ)を作って隊員に持たせる
+{
+  const party = { members: [{ sp: 'Mocchi', name: 'a' }, { sp: 'Tiger', name: 'b' }, { sp: 'Pixie', name: 'c' }] };
+  const boss0 = Z.BEAT_QUEST_TURN_BOSSES[0];
+  const W = (name, extra = {}) => ({ id: 'wq:t1:n', name, kind: 'pow', dist: [1], power: 30, guts: 20, rank: 3, habit: 'sure', dan: 3, stars: 2, slot: 'n', stage: 5, from: 'weapon', sp: 'Kyubi', rarity: 'L', ...extra });
+  // 隊員0 の番から始める戦い。kind … 'minion' か 'boss'
+  const fight = (t, kind = 'minion') => {
+    const st = Z.beatQuestTurnStart({ party, boss: { ...boss0, kind }, tier: 2 });
+    st.members[0].techs = [t.id]; st.members[0].wt = { [t.id]: t }; st.members[0].sp = 'Kyubi';
+    st.queue = [{ who: 'ally', i: 0 }, { who: 'ally', i: 1 }, { who: 'foe', i: 0 }, { who: 'ally', i: 2 }];
+    return st;
+  };
+  const fx = (st, id) => (st.foe.buffs || []).find((x) => x.id === id);
+  const fire = W('狐火', { habit: 'heavy' }); // 火傷・防御ダウン(型「重撃」)・隠れ身(伝説)
+  ok('使うわざの効果(狐火 伝説): 火傷・防御ダウン・…', same(Z.beatQuestTechEffects(fire).map((x) => x.id).slice(0, 2), ['burn', 'defDown']), Z.beatQuestTechEffects(fire).map((x) => x.id).join());
+  const lo = Z.beatQuestTurnApply(fight(fire), { rate: 0.59 }, fire.id);
+  ok('成績 60% 未満ではかからない', !(lo.foe.buffs || []).length);
+  const mid = Z.beatQuestTurnApply(fight(fire), { rate: 0.7 }, fire.id), hi = Z.beatQuestTurnApply(fight(fire), { rate: 0.95 }, fire.id);
+  ok('成績 60% 以上でかかる・90% 以上は1ラウンド長い(火傷 3 → 4)', fx(mid, 'burn') && fx(mid, 'burn').turns === 3 && fx(hi, 'burn').turns === 4 && fx(hi, 'defDown').turns === 3);
+  ok('数字は伝説の ×1.25(火傷 8 → 10・防御ダウン 10 → 12.5)', fx(hi, 'burn').v === 10 && fx(hi, 'defDown').v === 12.5);
+  ok('記録に かけた効果 が残る', same(hi.log.slice(-1)[0].fx, ['burn', 'defDown']));
+  const bs = Z.beatQuestTurnApply(fight(fire, 'boss'), { rate: 0.95 }, fire.id);
+  ok('ボスは数字が半分・1ラウンド短い(火傷 5・3ラウンド)', fx(bs, 'burn').v === 5 && fx(bs, 'burn').turns === 3);
+  // 同じ効果は重ならない(強い数字・長い方)
+  const st2 = fight(fire); st2.foe.buffs = [{ id: 'burn', name: '火傷', turns: 1, bad: true, v: 20, base: 5 }];
+  const re = Z.beatQuestTurnApply(st2, { rate: 0.95 }, fire.id);
+  ok('同じ効果は重ならない(強い数字・長い方を残す)', re.foe.buffs.filter((x) => x.id === 'burn').length === 1 && fx(re, 'burn').v === 20 && fx(re, 'burn').turns === 4);
+  const st3 = fight(fire); st3.foe.buffs = [{ id: 'slow', name: '鈍足', turns: 2, bad: true, v: 10 }, { id: 'para', name: '麻痺', turns: 1, bad: true, v: 10 }, { id: 'atkDown', name: '攻↓', turns: 2, bad: true, v: 10 }];
+  const full = Z.beatQuestTurnApply(st3, { rate: 0.95 }, fire.id);
+  ok('悪い物は3つまで(4つ目は一番古い物と入れ替わる)', full.foe.buffs.filter((x) => x.bad).length === 3 && !fx(full, 'slow') && !fx(full, 'para') && fx(full, 'burn') && fx(full, 'defDown'));
+  // 防御ダウン: 次の攻撃のダメージが増える(装備の上限の内側)
+  const plain = W('ふつうの一撃', { id: 'wq:t2:n' });
+  const a0 = fight(plain); const d0 = Z.beatQuestTurnApply(a0, { rate: 1 }, plain.id).dealt;
+  const a1 = fight(plain); a1.foe.buffs = [{ id: 'defDown', name: '防↓', turns: 2, bad: true, v: 20 }]; const d1 = Z.beatQuestTurnApply(a1, { rate: 1 }, plain.id).dealt;
+  ok('防御ダウン 20% で与えるダメージ ×1.2', Math.abs(d1 / d0 - 1.2) < 0.03, `${d0} → ${d1}`);
+  const a2 = fight(plain); a2.foe.buffs = [{ id: 'defDown', name: '防↓', turns: 2, bad: true, v: 500 }]; a2.members[0].fx = { atk: 1.3 };
+  const a3 = fight(plain); a3.members[0].fx = { atk: 1.3 };
+  const d2 = Z.beatQuestTurnApply(a2, { rate: 1 }, plain.id).dealt, d3 = Z.beatQuestTurnApply(a3, { rate: 1 }, plain.id).dealt;
+  ok('防御ダウンは装備の攻撃と同じ足し算で上限(×2.4 まで)の内側', d2 / d3 <= 2.4 / 2.3 + 0.02, `${d3} → ${d2}`);
+  // 火傷: ラウンドの終わりに 当てたダメージ × 数字% が入る
+  let b = Z.beatQuestTurnApply(fight(fire), { rate: 0.95 }, fire.id); const base = fx(b, 'burn').base;
+  const hp0 = b.foe.hp; let g = 0; while (b.round === 1 && !b.over && g++ < 10) b = Z.beatQuestTurnApply(b, 0.5, b.queue[0].who === 'ally' ? b.members[b.queue[0].i].techs[0] : null);
+  const burnLog = b.log.find((x) => x.burn);
+  ok('火傷はラウンドの終わりに 当てたダメージ × 10%(伝説)・1つ減る', burnLog && burnLog.burn === Math.max(1, Math.round(base * 0.1)) && fx(b, 'burn').turns === 3, `${burnLog && burnLog.burn} / ${base}`);
+  ok('防御ダウンはラウンドの終わりに1つ減る(3 → 2)', fx(b, 'defDown') && fx(b, 'defDown').turns === 2);
+  // 攻撃ダウン・麻痺: 敵の技が弱まり、敵の番ごとに1つ減る。麻痺は敵の番が最後に回る(ボスは順を変えない)
+  const zap = W('ギガサンダー', { id: 'wq:t3:n', sp: 'Pixie' });
+  ok('ギガサンダーの1つ目は麻痺', Z.beatQuestTechEffects(zap)[0].id === 'para');
+  const p1 = Z.beatQuestTurnApply(fight(zap), { rate: 0.95 }, zap.id);
+  ok('麻痺: 敵の番がこのラウンドの最後に回る', p1.queue[p1.queue.length - 1].who === 'foe' && p1.queue[0].who === 'ally' && Z.beatQuestFoeWeak(p1.foe) && p1.foe.drained === true);
+  const pb = Z.beatQuestTurnApply(fight(zap, 'boss'), { rate: 0.95 }, zap.id);
+  ok('麻痺: ボスは番の順を変えない(攻撃が弱まる分だけ)', pb.queue[1].who === 'foe' && !!fx(pb, 'para'));
+  const toFoe = (s0) => { let s = s0, k = 0; while (s.queue[0] && s.queue[0].who !== 'foe' && k++ < 10) s = Z.beatQuestTurnApply(s, 0.5, s.members[s.queue[0].i].techs[0]); return s; };
+  const f1 = toFoe(p1), f0 = JSON.parse(JSON.stringify(f1)); f0.foe.buffs = []; f0.foe.drained = false;
+  const h1 = Z.beatQuestTurnApply(f1, 0.5, null), h0 = Z.beatQuestTurnApply(f0, 0.5, null);
+  ok('麻痺した敵の技はダメージが小さく(−数字%)、敵の番のあと1つ減る(成績90%以上で 2 → 1)', h1.log.slice(-1)[0].v < h0.log.slice(-1)[0].v && h1.log.slice(-1)[0].drained && fx(f1, 'para').turns === 2 && fx(h1, 'para').turns === 1);
+  const h2 = Z.beatQuestTurnApply(toFoe(Z.beatQuestTurnApply(fight(zap), { rate: 0.7 }, zap.id)), 0.5, null);
+  ok('成績90%未満の麻痺は敵の番1回で消える', !fx(h2, 'para') && !Z.beatQuestFoeWeak(h2.foe) && !h2.foe.drained);
+  // 鈍足: 次のラウンドの順で敵が遅くなる(ボスは変えない)
+  const sl = fight(plain); sl.foe.speed = 999; sl.foe.buffs = [{ id: 'slow', name: '鈍足', turns: 2, bad: true, v: 2000 }];
+  ok('鈍足: 敵の素早さが下がって番が後ろになる・ボスには効かない', Z.beatQuestTurnOrder(sl).slice(-1)[0].who === 'foe' && Z.beatQuestTurnOrder({ ...sl, foe: { ...sl.foe, kind: 'boss' } })[0].who === 'foe');
+  // 支援・回復のわざでも敵にかかる効果はかかる(当てないので火傷の元は0)
+  const sup = W('ヒールソング', { id: 'wq:t4:n', sp: 'Mia' });
+  const sh = Z.beatQuestTurnApply(fight(sup), { rate: 0.95 }, sup.id);
+  ok('支援・回復のわざは当てない(ダメージ0)まま効果だけ', sh.dealt === 0 && sh.log.slice(-1)[0].k === 'heal');
 }
 
 console.log(ng ? `NG ${ng} 件` : 'わざの追加の効果: すべて OK');

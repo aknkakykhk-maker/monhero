@@ -488,8 +488,8 @@ const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
-  if (foe) { if (m.drained) out.push({ t: '弱体 1T', k: 'down' }); }
-  else {
+  // 敵の弱り(前の弱体の型)は追加の効果の「攻↓」「麻痺」として m.buffs から出る(二重に出さない)
+  if (!foe) {
     const fx = m.fx || {};
     if (m.streak > 0) out.push({ t: `連打 ×${m.streak}`, k: 'up' });
     if (fx.chain) out.push({ t: `組 ${Math.min(m.chain || 0, BEAT_QUEST_SET_CHAIN.need)}/${BEAT_QUEST_SET_CHAIN.need}`, k: 'up' });

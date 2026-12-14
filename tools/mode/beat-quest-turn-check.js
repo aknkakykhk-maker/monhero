@@ -189,13 +189,14 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const drainT = all.find((x) => x.habit === 'drain');
   const bd = JSON.parse(JSON.stringify(b)); bd.members[now.i].techs = [drainT.id]; bd.members[now.i].sp = Object.keys(ctx.T.species).find((sp) => ctx.T.species[sp].some((x) => x.id === drainT.id));
   const dr = Q.beatQuestTurnApply(bd, 0.9, drainT.id);
-  ok('削り: 当てると敵が弱る(次の敵の技は短く・弱い)', dr.foe.drained === true);
+  ok('弱体の型(攻撃ダウンの付くわざ): 当てると敵が弱る(次の敵の技は短く・弱い)', dr.foe.drained === true);
   const ch = Q.beatQuestTechChart(drainT, 'sheriruth', 2, true), sh = Q.beatQuestShortChart(ch);
   ok('削られた敵の技の譜面は短い(頭の6割)', sh.notes.length < ch.notes.length && sh.notes.length > 0 && sh.notes.every((n) => (n.endTimeMs || n.timeMs) <= sh.section.endMs));
   let f = dr; let g = 0; while (Q.beatQuestTurnNow(f) && Q.beatQuestTurnNow(f).who !== 'foe' && g++ < 10) f = Q.beatQuestTurnApply(f, 1, f.members[Q.beatQuestTurnNow(f).i].techs[0]);
-  const fNot = JSON.parse(JSON.stringify(f)); fNot.foe.drained = false;
+  const fNot = JSON.parse(JSON.stringify(f)); fNot.foe.drained = false; fNot.foe.buffs = []; // 弱りは追加の効果「攻撃ダウン」(st.foe.buffs)に移した(r1214-048)
   const hurtD = Q.beatQuestTurnApply(f, 0, null).log.slice(-1)[0], hurtN = Q.beatQuestTurnApply(fNot, 0, null).log.slice(-1)[0];
-  ok('弱った敵の技は傷が小さく、弱りは1回で消える', hurtD.v < hurtN.v && hurtD.drained && !Q.beatQuestTurnApply(f, 0, null).foe.drained);
+  { const after = Q.beatQuestTurnApply(f, 0, null), ad = (after.foe.buffs || []).find((x) => x.id === 'atkDown');
+    ok('弱った敵の技はダメージが小さく、攻撃ダウンは敵の番ごとに1つ減る', hurtD.v < hurtN.v && hurtD.drained && (!ad || ad.turns < (f.foe.buffs || []).find((x) => x.id === 'atkDown').turns)); }
   const r1 = Q.beatQuestTurnStart({ party, boss, tier: 2 }); const spent = JSON.parse(JSON.stringify(r1)); spent.members.forEach((x) => { x.guts = 0; });
   let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
   ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
