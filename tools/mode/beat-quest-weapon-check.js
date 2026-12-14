@@ -204,6 +204,17 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('段4: 手下は約2割・エリートは約5割・ボスは必ず落ちる', Math.abs(cnt.minion / N - 0.2) < 0.03 && Math.abs(cnt.elite / N - 0.5) < 0.03 && cnt.boss === N, JSON.stringify(cnt));
   ok('段4: ボスからはアンコモン以上だけ', !rar.N && rar.U > 0 && rar.R > 0, JSON.stringify(rar));
   ok('段4: 負けた時・専用武器の無い種族からは落ちない', !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: false }, R) && !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'BqNoise' }, won: true }, R));
+  // 今週のボスを週に初めて倒した時(設計 §4): ボスの武器はエピック以上が確定。ボス以外・2回目からは今のまま
+  const wf = {}; let wfAll = true; for (let i = 0; i < 2000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: true, weekFirst: true }, R); if (!id) { wfAll = false; continue; } const d = Z.beatQuestWeaponDropOf(id); wf[d.rarity] = (wf[d.rarity] || 0) + 1; }
+  ok('週の初回: 今週のボスの武器は必ず落ち、エピック以上だけ(伝説も出る)', wfAll && !wf.N && !wf.U && wf.R > 0 && wf.L > 0, JSON.stringify(wf));
+  const em = {}; for (let i = 0; i < 4000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Pixie' }, won: true, weekFirst: true }, R); if (id) { const d = Z.beatQuestWeaponDropOf(id); em[d.rarity] = (em[d.rarity] || 0) + 1; } }
+  ok('週の初回の印はボス以外には効かない(エリートからはふつうも出る)', em.N > 0, JSON.stringify(em));
+  ok('週の初回: 負けた時は落ちない', !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: false, weekFirst: true }, R));
+  {
+    const scr = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx'), trn = read(P + '39-beat-quest-turn.jsx');
+    ok('週の初回は始めた週の今週の記録(wins が0)で決め、物語・修行の遠征には付けない(新しいキーは無し)',
+      /beatQuestNormalizeBest\(s\.best, beatQuestWeekKey\(now\)\)\.wins === 0/.test(scr) && /weekFirst: !!st\.run\.weekFirst/.test(trn) && (scr.match(/run\.weekFirst = true/g) || []).length === 1);
+  }
   const forms = new Set(); for (let i = 0; i < 2000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Mocchi' }, won: true }, R); if (id) forms.add(Z.beatQuestWeaponDropOf(id).form); }
   const freqOf = Object.fromEntries(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.freq]));
   ok('段4: 手下・エリートからは「よく出る・ふつう」の形だけ', forms.size === 12 && [...forms].every((f) => ['common', 'normal'].includes(freqOf[f])), forms.size);

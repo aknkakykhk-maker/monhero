@@ -353,6 +353,9 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
   regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員の体力が戻る' }),
   taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
   stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われにくくなる' }),
+  // 属性の弱み(窓口の判断 12/14 案A・下書きで後回しにした分): 敵が受ける属性の相性が1段こちら寄り(苦手 ×0.8 → ×1.0・相性なし ×1.0 → ×1.3・得意はそのまま)。
+  //   強さは段で決まっていて、熟練は続く長さに効く(v = ラウンド数 2 → 3・端数は切り捨て)。付くのは役目 element のわざ(魔導書の「詠唱」・添えの「属性の一撃」)だけ
+  elWeak: Object.freeze({ name: '属性の弱み', s: '属弱', side: 'foe', v: [2, 3], u: 'ラウンド', turns: 0, w: 6, text: '敵が受ける属性の相性が1段こちら寄りになる' }),
 });
 // 1つ目 = 名前から(上から見て最初に当たった物)。[正規表現, 効果, 理由]
 const BEAT_QUEST_FX_NAME_RULES = Object.freeze([
@@ -394,7 +397,7 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 // 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
-const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'pierce', drain: 'drain', guard: 'defUp' });
+const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'elWeak', drain: 'drain', guard: 'defUp' });
 const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'guts', 'cheer', 'guard', 'hold']);
 // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS)は種類から1つ目
 const BEAT_QUEST_FX_BY_SORT = Object.freeze({ buff: 'atkUp', guard: 'defUp', heal: 'regen', guts: 'guts', debuff: 'atkDown' });
@@ -490,8 +493,10 @@ const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   const m = st.members[i], boss = beatQuestFoeIsBoss(st.foe), out = [];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) {
     if (e.side !== 'foe') continue;
-    let turns = e.turns + (raw >= R.longAt ? 1 : 0), v = e.v;
-    if (boss) { v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
+    // 属性の弱みは数字が続くラウンド(強さは1段で決まっている・ボスで半分にしない)
+    const ew = e.id === 'elWeak';
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0), v = ew ? 1 : e.v;
+    if (boss) { if (!ew) v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
     beatQuestBuffPut(st.foe, { id: e.id, name: e.s, turns, bad: true, v, ...(e.id === 'burn' ? { base: Math.max(0, Math.round(Number(dmg) || 0)) } : {}) });
     out.push(e.id);
   }
@@ -517,7 +522,7 @@ const beatQuestFoeBurnTick = (st) => {
 // 新しいラウンドの順を作った後: 防御ダウン・鈍足を1つ減らす(鈍足は次のラウンドの順に効いてから減る)
 const beatQuestFoeFxRoundEnd = (st) => {
   if (!Array.isArray(st.foe.buffs)) return;
-  st.foe.buffs = st.foe.buffs.map((x) => (['defDown', 'slow'].includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
+  st.foe.buffs = st.foe.buffs.map((x) => (['defDown', 'slow', 'elWeak'].includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
   beatQuestFoeWeakSync(st);
 };
 
@@ -947,7 +952,8 @@ const BEAT_QUEST_EL_MUL = Object.freeze({ good: 1.3, bad: 0.8, takeGood: 1.15, t
 const beatQuestElVs = (a, d) => (!a || !d ? '' : BEAT_QUEST_EL_GOOD[a] === d ? 'good' : BEAT_QUEST_EL_GOOD[d] === a ? 'bad' : '');
 const beatQuestElWeak = (d) => Object.keys(BEAT_QUEST_EL_GOOD).filter((a) => BEAT_QUEST_EL_GOOD[a] === d);
 // 味方のわざ → 敵(攻める倍率)/ 敵のわざ → 味方(受ける側の弱めの倍率)。光と闇はお互いに得意なので、どちらも 'good' になる
-const beatQuestElAtkMul = (a, d) => { const v = beatQuestElVs(a, d); return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1; };
+// weak … 敵に「属性の弱み」がかかっている(相性が1段こちら寄り: 苦手 → なし・なし → 得意)。わざに属性が無い時は効かない
+const beatQuestElAtkMul = (a, d, weak = false) => { const v0 = beatQuestElVs(a, d), v = weak && a && d ? (v0 === 'bad' ? '' : 'good') : v0; return v === 'good' ? BEAT_QUEST_EL_MUL.good : v === 'bad' ? BEAT_QUEST_EL_MUL.bad : 1; };
 const beatQuestElTakeMul = (a, d) => { const v = beatQuestElVs(a, d); return v === 'good' ? BEAT_QUEST_EL_MUL.takeGood : v === 'bad' ? BEAT_QUEST_EL_MUL.takeBad : 1; };
 // わざの属性(§13-3): 自身のわざ・武器の流れのわざ(通常・固有・伝説)はその子の属性 / 形のわざ・添えのわざは属性なし。ただし魔導書の「詠唱」と添えの「属性の一撃」(役目 element)はその子の属性
 const beatQuestTechElOf = (t, el) => (!t || !el ? '' : t.from === 'weapon' && (t.slot === 'f' || t.slot === 'x') && t.role !== 'element' ? '' : el);
@@ -1268,7 +1274,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       // モンサクバトルの式(案A): 攻撃の値(使う技の種類の能力・装備こみ)× 敵の受ける割合 × 威力 ÷ 20 × 攻める番の補正
       const kind = beatQuestKindOf(t), a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
-      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp));
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -1390,7 +1396,8 @@ const beatQuestRunSettle = (st) => {
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra, tier: st.tier }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
   // 倒した敵の専用武器(段4)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
-    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win' }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
+    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
