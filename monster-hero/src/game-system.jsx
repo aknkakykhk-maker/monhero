@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 01a30f0d1ea2ecdd
+// generated-sha256: d56b686af0fde2ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -80434,7 +80434,10 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
     const made = beatQuestWeaponFromDrop(baseId, `w${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`); if (!made) return null;
     const ins = typeof beatQuestRollInsc === 'function' ? beatQuestRollInsc(made.rarity) : [];
     const w = beatQuestNormalizeWeapon({ ...made, insc: ins, ...(made.rarity === 'L' ? { lock: true } : {}) }); if (!w) return null;
-    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId] } } };
+    // その子の武器を初めて拾った(拾う前に1本も無かった)なら、結果の画面の「パーティに入れてみる」に出す(run.tryIn・戦いの状態なので保存しない)
+    const fresh = !items.some((x) => x && x.sp === w.sp);
+    const tryIn = [...(Array.isArray(run.tryIn) ? run.tryIn : []), ...(fresh ? [{ id: baseId, sp: w.sp, uid: w.uid }] : [])];
+    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) } } };
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
@@ -81421,7 +81424,9 @@ const RhythmBeatHubTile = ({ onHub }) => {
 
 // 隊員を入れ替える。pick … 種族の名前か { sp }(種族の子)か { sp, from, name, colors }(育てたマスモンの見た目と名前の写し)
 // 同じ子は1体まで。もう並んでいたら入れ替える
-const beatQuestSetMember = (slot, pick) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestSetMember = (slot, pick) => BEAT_QUEST_STORE.update((s) => ({ party: beatQuestPartySwap(s, slot, pick) }));
+// 入れ替えた後の隊(保存の形は今のまま。外れた子の経験値は bank に残す)
+const beatQuestPartySwap = (s, slot, pick) => {
   const p = typeof pick === 'string' ? { sp: pick } : { ...pick };
   const members = s.party.members.map((m) => ({ ...m }));
   const bank = { ...s.party.bank };
@@ -81431,7 +81436,16 @@ const beatQuestSetMember = (slot, pick) => BEAT_QUEST_STORE.update((s) => {
   if (other >= 0) members[other] = { ...members[slot] };
   const { exp: _e, ...look } = p;
   members[slot] = { ...look, exp: bank[key] || 0 };
-  return { party: beatQuestNormalizeParty({ ...s.party, members, bank }) };
+  return beatQuestNormalizeParty({ ...s.party, members, bank });
+};
+// パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子を slot の子と入れ替え、その武器を持たせて入れる。
+//   外れた子の装備(付け方・持たせた武器)と経験値は残す(付け方の正規化は、隊にいない子の分を消さない)。保存は今のキー・今の書き方
+const beatQuestTryInParty = (slot, sp, uid) => BEAT_QUEST_STORE.update((s) => {
+  if (!s.party.members[slot] || s.party.members.some((m) => m.sp === sp)) return null;
+  const party = beatQuestPartySwap(s, slot, { sp });
+  const has = s.wok && ((s.weapons && s.weapons.items) || []).some((w) => w.uid === uid && w.sp === sp);
+  const patch = has ? beatQuestWieldPatch({ ...s, party }, beatQuestWieldApply(s.wield, s.wsub, beatQuestMemberKey({ sp }), uid)) : null;
+  return { party, ...(patch || {}) };
 });
 // 育てたマスモン(バトルの保存 mh_masu_mons は読むだけ。写すのは種族・名前・染めた色だけ)。技表がそろう種族の子だけ
 const useBeatQuestMasu = (open) => {
@@ -81637,10 +81651,10 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
   );
 };
 // 落とし物の札(裏 → 表へめくれる。色はレア度・伝説は光る)
-const BeatQuestDropFlip = ({ baseId, i, taken = false, off = false, onPick }) => {
+const BeatQuestDropFlip = ({ baseId, i, taken = false, fresh = false, off = false, onPick }) => {
   // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: '武器' } : null); if (!base) return null;
+  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: fresh ? '初めての武器' : '武器' } : null); if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
@@ -81665,6 +81679,13 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
+  // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
+  const [fought] = React.useState(() => st.party.members);
+  // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
+  const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
+  const tryNow = tryIn.filter((x) => got.includes(x.id) && !st.party.members.some((m) => m.sp === x.sp));
+  const [swap, setSwap] = React.useState(null); // { sp, uid }
+  const [joined, setJoined] = React.useState('');
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = (after) => {
@@ -81679,13 +81700,13 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="col l">
         <div className="stage" aria-hidden="true">
-          {st.party.members.map((m, i) => (
+          {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
             </span>
           ))}
         </div>
-        <div className="exps">{st.party.members.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} delay={700 + i * 150} />)}</div>
+        <div className="exps">{fought.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} delay={700 + i * 150} />)}</div>
         </div>
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
@@ -81698,10 +81719,31 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <div className="drops" data-beat-quest-result-drops>
             <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
             <div className="cards">
-              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} taken />)}
+              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} taken fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} off={beatQuestIsWeaponDrop(id) ? wFull : full} onPick={() => { void beatQuestTakeDrop(id); }} />)}
             </div>
+            {!pending.length && tryNow.length ? (
+              <div className="tryin" data-beat-quest-result-tryin>
+                {tryNow.map((x) => (
+                  <PlateButton key={x.id} thin data-beat-quest-tryin={x.sp} icon={<GameIcon src={beatQuestFaceSrc(x.sp)} size={28} round />} onClick={() => setSwap({ sp: x.sp, uid: x.uid })}>パーティに入れてみる</PlateButton>
+                ))}
+              </div>
+            ) : null}
+            {joined ? <p className="joined" data-beat-quest-result-joined>{beatQuestMonName(joined)}が仲間に入った</p> : null}
           </div>
+        ) : null}
+        {swap ? (
+          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)}>
+            <div className="mhbq-swap" data-beat-quest-tryin-sheet>
+              {st.party.members.map((m, i) => (
+                <button key={i} type="button" data-beat-quest-tryin-slot={i} onClick={() => { void beatQuestTryInParty(i, swap.sp, swap.uid).then((ok) => { if (ok) setJoined(swap.sp); setSwap(null); }); }}>
+                  {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} size={64} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
+                  <b>{m.name || beatQuestMonName(m.sp)}</b>
+                  <small>{BEAT_QUEST_POS_LABEL[i]}のレーン</small>
+                </button>
+              ))}
+            </div>
+          </ModalSheet>
         ) : null}
         {!won ? <p className="next" data-beat-quest-result-next>{beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
         </div>
@@ -81754,7 +81796,16 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .exp .up.none{visibility:hidden}
 .mhbq-result .drops .h{margin:0 0 6px;font-size:13px;font-weight:900;color:#e2e8f0}
 .mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhbq-result .drops .tryin{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mhbq-result .drops .joined{margin:8px 0 0;font-size:13px;font-weight:900;color:#a7f3d0;text-align:center}
+.mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhbq-swap button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:44px;padding:12px 4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 3px 0 #0b0820}
+.mhbq-swap button:active{transform:translateY(3px);box-shadow:none}
+.mhbq-swap b{max-width:100%;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbq-swap small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .mhbq-result .flip{position:relative;min-height:96px;padding:0;border:0;background:none;perspective:600px;color:#fff;text-align:left}
+/* 拾った札は名前が2行に折れても「初めての武器」「手に入れた」と重ならない高さ(320 幅で重なっていた) */
+.mhbq-result .flip.taken{min-height:112px}
 .mhbq-result .flip .in{position:absolute;inset:0;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
 .mhbq-result .flip .back,.mhbq-result .flip .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
 .mhbq-result .flip .back{background:repeating-linear-gradient(45deg,#2e1065 0 8px,#1e1a36 8px 16px);border:2px solid #4c1d95}
