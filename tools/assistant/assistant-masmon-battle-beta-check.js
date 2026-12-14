@@ -105,7 +105,8 @@ const seed = () => {
     check('助手のマスモンを用意できた', prepared.holders >= 2 && prepared.rows >= 3, JSON.stringify(prepared));
     check('印が偽のあいだ、口は何もしない', await page.evaluate(() => assistantMasmonBattleRowInfo('mua') === null && assistantMasmonBattleOpen({ assistantId: 'mua', from: 'room' }) === false && !document.querySelector('[data-ambb-root]')));
 
-    const snap = () => page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'mh_screen_trail_v1' && k !== 'mhdev_session_marker_v1').sort().map(k => [k, localStorage.getItem(k)]));
+    // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き・カードの検査と同じく除く)
+    const snap = () => page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'mh_screen_trail_v1' && k !== 'mhdev_session_marker_v1' && k !== 'mh_crash_watch_v1').sort().map(k => [k, localStorage.getItem(k)]));
     const diffKeys = (a, b) => { const bm = new Map(a); return b.filter(([k, v]) => bm.get(k) !== v).map(([k]) => k).concat(a.filter(([k]) => !b.some(x => x[0] === k)).map(([k]) => k)); };
     // 確かめ(デバッグから・印は偽): 開けて、対戦まで進めても何も保存しない
     const before = await snap();
