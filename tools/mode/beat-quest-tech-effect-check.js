@@ -219,5 +219,23 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
   ok('先制: 次のラウンドで先に動き、ラウンドの終わりに1つ減る', rr.queue[0].who === 'ally' && rr.queue[0].i === 2 && bf(rr.members[2], 'first').turns === 1);
 }
 
+// 7. 使うガッツの式(その4・追記45・46 Q7)。GUTS.md の「自身のわざ(効果1) 新」の列と同じ数字
+{
+  const want = { Mocchi: { モッチ砲: 36, 超モッチ砲: 66 }, Golem: { 合掌: 38 }, Ham: { おなら: 20 }, Pixie: { ギガサンダー: 52 }, Suezo: { テレポート: 24 }, Monol: { 'トリオビーム∞': 60 }, Plant: { 捕食: 51 },
+    Zan: { ミラージュシフト: 26 }, Eiki: { 絶影桜華乱舞: 61 }, KenshiMocchi: { 'スターバースト・ストリーム': 64 }, Ark: { 神光よ汚れを祓え: 17 }, Snegurochka: { アイスコフィン: 14 }, Kyubi: { 狐火: 25 },
+    Kuromy: { 夢くいウィング: 20 }, Ghost: { スリーセブン: 53 }, Orihime: { 求愛: 24 } };
+  const bad = [];
+  for (const [sp, l] of Object.entries(want)) for (const [n, v] of Object.entries(l)) { const t = Z.beatQuestTechsOf(sp).find((x) => x.name === n); const c = t ? Z.beatQuestTechCost(t) : null; if (c !== v) bad.push(`${sp}:${n} ${v}→${c}`); }
+  ok('自身のわざの使うガッツが下書き(GUTS.md)の代表17本と同じ', !bad.length, bad.join(' / '));
+  const W = (extra) => ({ id: 'wq:g:n', name: 'ためし', kind: 'pow', dist: [1], power: 30, guts: 34, rank: 4, habit: 'sure', slot: 'n', from: 'weapon', sp: 'Mocchi', rarity: 'L', ...extra });
+  const l0 = W(), e0 = Z.beatQuestTechEffects(l0), want0 = Math.round(Math.max(6, Math.round(34 * 1.2)) + e0.reduce((n, e) => n + e.w * 1.25, 0));
+  ok('武器 伝説・熟練0: 威力の分 + 効果3つの重み × 1.25', Z.beatQuestTechCost(l0) === Math.min(95, want0), `${Z.beatQuestTechCost(l0)} / ${want0}`);
+  const l5 = W({ fxMastery: 5 }), want5 = Math.round(Math.max(6, Math.round(34 * 1.2)) + e0.reduce((n, e) => n + e.w * 1.5 * 1.25, 0));
+  ok('熟練5 は効果の分 ×1.5', Z.beatQuestTechCost(l5) === Math.min(95, want5), `${Z.beatQuestTechCost(l5)} / ${want5}`);
+  ok('上限は95(満タンからなら必ず撃てる)', Z.beatQuestTechCost(W({ guts: 200, fxMastery: 5 })) === 95);
+  ok('省エネは全部を半分', Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Z.beatQuestTechCost(W({ habit: 'eco', id: 'x' , fxMastery: 0 })) ) && Z.beatQuestTechCost(W({ habit: 'eco' })) === Math.round(Math.min(95, Math.round(Math.max(6, Math.round(34 * 1.2)) + Z.beatQuestTechEffects(W({ habit: 'eco' })).reduce((n, e) => n + e.w * 1.25, 0))) / 2));
+  ok('効果の多い伝説は ふつうより重い', Z.beatQuestTechCost(W()) > Z.beatQuestTechCost(W({ rarity: 'N' })));
+}
+
 console.log(ng ? `NG ${ng} 件` : 'わざの追加の効果: すべて OK');
 process.exit(ng ? 1 : 0);
