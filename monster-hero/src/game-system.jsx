@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7bd08ae3034de1e4
+// generated-sha256: 17c68383b60c9633
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46081,10 +46081,11 @@ const beatQuestNormalizeParty = (raw) => {
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
   // 付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている子は自動で選ぶ)。しまい場所ごとに技の id の文字だけを4つまで覚える
+  //   武器のわざの id(wq:武器の uid:枠・段3)は武器の uid が長いと24字を超えるので、その形だけは長くても残す
   const techs = {};
   if (raw && raw.techs && typeof raw.techs === 'object') for (const [k, x] of Object.entries(raw.techs)) {
     if (!beatQuestKeyOk(k)) continue;
-    const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && y.length <= 24))].slice(0, 4) : [];
+    const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && (y.length <= 24 || (typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y)))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
   return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}) };
@@ -48917,7 +48918,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
 .mhqg-hero .type{position:absolute;right:8px;top:8px;height:32px;padding:0 10px;line-height:32px;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
 .mhqg-hero .type b{font-size:13px;font-weight:900;margin-left:6px}
-.mhqg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
+.mhqg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
 .mhqg-stats div{border:1px solid #343e66;border-radius:12px;background:#161d38;padding:3px 0 2px;text-align:center;white-space:nowrap}
 .mhqg-stats span{display:block;font-size:10px;color:#9aa6c8;line-height:13px}
 .mhqg-stats b{display:block;font-size:20px;font-weight:900;line-height:24px}
@@ -48935,7 +48936,6 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-subs figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-subs .mhqg-tile{width:74%;margin:0 auto}
 .mhqg-subs p{margin:2px 0 0;font-size:10px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rc)}
-.mhqg-subs .mhqg-tile.empty::after{content:''}
 .mhqg-set{grid-column:1/-1;display:flex;justify-content:center;gap:12px;padding-top:4px;border-top:2px solid #343e66;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap}
 .mhqg-set:has(.on){border-top-color:#facc15}
 .mhqg-set span.on{color:#fde047}
@@ -49134,6 +49134,8 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg > .mhqg-subs{grid-area:4/1;align-self:end;border-left:0;border-top:2px solid #343e66;margin:0 var(--g) calc(6px + var(--mh-sa-bottom,0px));padding:2px 0 0}
 .mhqg > .mhqg-subs .mhqg-tile{width:54px}
 .mhqg[data-beat-quest-gear="loadout"]:has(> .mhqg-subs) .mhqg-ft{align-self:end}
+.mhqg .mhqg-slots .mhqg-subs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));border-left:0;border-top:2px solid #343e66;padding:2px 0 0}
+.mhqg .mhqg-slots .mhqg-subs .mhqg-tile{width:46px}
 .mhqg[data-beat-quest-gear="loadout"]:has(> .mhqg-subs) .mhqg-hero{grid-row:2/4;margin-bottom:4px}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-hero{grid-row:2/5}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-ft{grid-row:4}
@@ -49629,7 +49631,17 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     const p = before.current.stats; before.current = null;
     setDiff({ atk: stats.atk - p.atk, hp: stats.hp - p.hp, speed: stats.speed - p.speed, guard: stats.guard - p.guard });
   }, [st.loadout]);
-  const equip = (uid) => { before.current = { key, stats }; void (gc ? beatQuestEquip5(key, pick, uid) : beatQuestEquip(key, pick, uid)); if (uid) void beatQuestUiPatch({ seen: [uid] }); };
+  const equip = (uid) => {
+    before.current = { key, stats };
+    if (pick === 'weapon' && eq.wpn) void beatQuestWield(key, null); // 汎用の武器へ持ち替えたら、専用武器は外す
+    void (gc ? beatQuestEquip5(key, pick, uid) : beatQuestEquip(key, pick, uid)); if (uid) void beatQuestUiPatch({ seen: [uid] });
+  };
+  // 専用武器(段3): メインを持たせる・サブを替える。この子の種族の物だけ
+  const myW = ((st.weapons && st.weapons.items) || []).filter((w) => w.sp === m.sp);
+  const wieldTo = (uid) => { before.current = { key, stats }; void beatQuestWield(key, uid); };
+  const subIdx = /^sub[0-2]$/.test(pick) ? Number(pick.slice(3)) : -1;
+  const subCur = subIdx >= 0 ? eq.subs[subIdx] || null : null;
+  const subTo = (uid, flow) => { before.current = { key, stats }; void beatQuestWieldSub(key, subIdx, uid, flow); };
   const pickSlot = (id) => { setDiff(null); setPick(pick === id ? '' : id); };
   const who = (
     <div className="mhqg-who" data-beat-quest-gear-who>
@@ -49724,7 +49736,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         return (
           <figure key={i} className={x ? `r${x.w.rarity}` : ''}>
             <figcaption>サブ{i + 1}</figcaption>
-            {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} /> : <span className="mhqg-tile empty" data-beat-quest-gear-sub={i} role="img" aria-label={`サブ${i + 1} なし`} />}
+            {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
+              : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
             <p>{x ? beatQuestWeaponName(x.w) : 'なし'}</p>
             <b className="pv">{t ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
           </figure>
@@ -49732,7 +49745,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       })}
     </div>
   ) : null;
-  const subsAside = !!(subsNode && wide && !pick); // 横は左の列の下(枠を選んでいる間は出さない)・縦は武器の枠の右
+  const subsAside = !!(subsNode && wide && !pick); // 横は左の列の下(枠を選んでいる間は5枠の下の段)・縦は武器の枠の右
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
     <div data-mh-screen data-beat-quest-gear="loadout" className="mhqg"><BeatQuestGearStyle />
@@ -49748,11 +49761,11 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
         {pick ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
       </div>
+      {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
       <div className="mhqg-stats" data-beat-quest-gear-stats>
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>体力</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
-        <div><span>防ぎ</span><b className="num">+{stats.guard}%</b>{dnum(diff && diff.guard, '%')}</div>
       </div>
       <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
         {slotDefs.map((g) => {
@@ -49777,18 +49790,40 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             </React.Fragment>
           );
         })}
-        {setsOn.length ? <div className="mhqg-set" data-beat-quest-gear-set>{setsOn.map((x) => <span key={x.id} className={x.n >= 2 ? 'on' : ''}>{x.name} <b className="num">{x.n}/{x.max}</b></span>)}</div> : null}
+        {wide && pick && subsNode ? subsNode : null}
+      {setsOn.length ? <div className="mhqg-set" data-beat-quest-gear-set>{setsOn.map((x) => <span key={x.id} className={x.n >= 2 ? 'on' : ''}>{x.name} <b className="num">{x.n}/{x.max}</b></span>)}</div> : null}
       </div>
       {subsAside ? subsNode : null}
-      {pick && pickSlotDef ? (
+      {subIdx >= 0 ? (
+        <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
+          <div className="tools"><b>サブ{subIdx + 1}を選ぶ</b>
+            {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
+            <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
+          {subCur ? (
+            <div className={`mhqg-now r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponName(subCur.w)}</b>
+              <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestWeaponTechOf(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /></div>
+          ) : <div className="mhqg-now"><b>なし</b><span>サブのわざは①か②から1つ</span></div>}
+          {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
+            <div className="mhqg-grid">
+              {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
+            </div>
+          ) : <p className="mhqg-none">このモンスターの専用武器はまだ無い。クエストの落とし物で手に入る</p>}
+        </div>
+      ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>{pickSlotDef.name}を選ぶ</b>
-            {mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
+            {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now r${eq.wpn.rarity}`}><b>{beatQuestWeaponName(eq.wpn)}</b><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+            : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
+          {pick === 'weapon' && gc && myW.length ? (
+            <div className="mhqg-grid" data-beat-quest-gear-wield-list>
+              {myW.map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
+            </div>
+          ) : null}
           {pickItems.length ? (
             <div className="mhqg-grid">
-              {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
+              {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
           ) : <p className="mhqg-none">この枠の装備はまだ無い。クエストの落とし物で手に入る</p>}
         </div>
@@ -50549,13 +50584,58 @@ const beatQuestSubFx = (subs) => {
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
 };
-// 専用武器の状態 { weapons, wield, wsub }(段2後半の画面で見せる・読むだけ・BEAT_QUEST_STORE が読む)。隊員の鍵から種族を引けない子は種族を確かめない
-const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party) => {
+// 専用武器の状態 { weapons, wield, wsub, wkeep, wok }(BEAT_QUEST_STORE が読む・段3から書く)。隊員の鍵から種族を引けない子は種族を確かめない
+//   wkeep … 保存にあるが今は読めない武器(先の版で増えた種族など)。書くときは後ろへそのまま戻す(消さない)
+//   wok … 3つのキーがどれも「無い」か「物の形」で読めたか。false のときは書かない(読めない時に既定値で上書きしない・ミハリ 12/14)
+const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party, readOk = true) => {
   const weapons = beatQuestNormalizeWeapons(wRaw);
   const members = party && Array.isArray(party.members) ? party.members : [];
   const spOf = (k) => { const m = members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
   const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
-  return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf) };
+  const got = new Set(weapons.items.map((w) => w.uid));
+  const wkeep = wRaw && Array.isArray(wRaw.items) ? wRaw.items.filter((x) => x && typeof x === 'object' && !(typeof x.uid === 'string' && got.has(x.uid))).slice(0, BEAT_QUEST_WEAPON_BAG_MAX) : [];
+  const shape = (v) => v === null || v === undefined || (typeof v === 'object' && !Array.isArray(v));
+  const wok = readOk === true && shape(wRaw) && shape(wieldRaw) && shape(subRaw) && !(wRaw && wRaw.items !== undefined && !Array.isArray(wRaw.items));
+  return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf), wkeep, wok };
+};
+// 保存に書く武器の形(読めなかった物を後ろへ戻す)
+const beatQuestWeaponsForSave = (weapons, wkeep) => ({ ...weapons, items: [...((weapons && weapons.items) || []), ...(Array.isArray(wkeep) ? wkeep : [])] });
+// 持たせる(メイン)。uid が null なら外す。同じ1本をほかの子のメイン・サブから外す
+const beatQuestWieldApply = (wield, sub, key, uid) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => k !== key && u !== uid));
+  if (uid) nw[key] = uid;
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) { const l = (list || []).filter((x) => x && x.u !== uid); if (l.length) ns[k] = l; }
+  return { wield: nw, sub: ns };
+};
+// サブの i 本目を替える(uid が null なら外す)。s … 'n' | 'u'(①か②)。ほかの子のメイン・サブからは外す
+const beatQuestSubApply = (wield, sub, key, i, uid, s) => {
+  const nw = Object.fromEntries(Object.entries(wield || {}).filter(([k, u]) => !(uid && u === uid && k !== key)));
+  if (uid && nw[key] === uid) return null; // メインと同じ1本はサブにしない
+  const ns = {};
+  for (const [k, list] of Object.entries(sub || {})) { const l = (list || []).filter((x) => x && !(uid && x.u === uid && !(k === key))); if (l.length) ns[k] = l; }
+  const mine = [...(ns[key] || [])];
+  const idx = Math.max(0, Math.min(BEAT_QUEST_SUB.max - 1, Math.floor(Number(i)) || 0));
+  const flow = BEAT_QUEST_SUB.slots.includes(s) ? s : 'n';
+  const j = uid ? mine.findIndex((x) => x.u === uid) : -1;
+  if (j >= 0) mine[j] = { u: uid, s: flow }; // もう持っている1本は、その場所のまま(①②の切り替え)
+  else if (uid) { if (idx < mine.length) mine[idx] = { u: uid, s: flow }; else mine.push({ u: uid, s: flow }); } else mine.splice(idx, 1);
+  if (mine.length) ns[key] = mine.slice(0, BEAT_QUEST_SUB.max); else delete ns[key];
+  return { wield: nw, sub: ns };
+};
+// 戦いの記録(新しく足された分)から熟練を足す。返すのは新しい武器の持ち物と、段が上がった技 [{ uid, slot, from, to }]
+//   記録の id が wq:<uid>:<枠> の味方の手だけ。成績は rate(%)・フルコンボは full
+const beatQuestWeaponsAddFromLog = (weapons, logs) => {
+  let items = (weapons && weapons.items) || []; const ups = [];
+  for (const x of Array.isArray(logs) ? logs : []) {
+    if (!x || x.k !== 'ally' || typeof x.id !== 'string') continue;
+    const mm = BEAT_QUEST_WEAPON_TECH_RE.exec(x.id); if (!mm) continue;
+    const gain = beatQuestMasteryGain((Number(x.rate) || 0) / 100, x.full === true); if (!gain) continue;
+    const i = items.findIndex((w) => w.uid === mm[1]); if (i < 0) continue;
+    const r = beatQuestWeaponAddMastery(items[i], mm[2], gain);
+    if (r.weapon !== items[i]) { items = items.map((w, j) => (j === i ? r.weapon : w)); if (r.up) ups.push({ uid: mm[1], ...r.up }); }
+  }
+  return { weapons: items === ((weapons && weapons.items) || []) ? weapons : { ...weapons, items }, ups };
 };
 
 // ---- part: 39-multi-stamp.jsx ----
@@ -79365,7 +79445,7 @@ const beatQuestRankCondOk = (cond, battle) => {
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
 const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY, weekly: BEAT_QUEST_WEEKLY_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -79420,9 +79500,11 @@ const BEAT_QUEST_STORE = (() => {
       // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
       storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
-    // 専用武器・持ち方・サブ武器(読むだけ。書くのは段3)。読めなければ空のまま(書き戻さない)
-    const [wRaw, wieldRaw, subRaw] = await Promise.all([BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map((k) => storeGet(k, null).catch(() => null)));
-    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party));
+    // 専用武器・持ち方・サブ武器(段3から書く)。読めない・形が違う時は wok を下ろし、この3つは書かない(既定値で上書きしない)
+    //   storeGet は読めない時も既定値を返すので、共通の装備と同じ beatGearStrictGet(無い時だけ既定値・読めない時は投げる)で読む(ミハリ 12/14)
+    let wReadOk = true; const wFail = () => { wReadOk = false; return null; };
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
+    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
     // まとめた形(公開の印・見る印)のときは、装備・付け方・図鑑・素材を共通のキーから読む(古いキーは読むだけで書かない・39-beat-gear-common.jsx)
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) { const v = beatGearQuestView(gc); common = v; return { party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
@@ -79455,7 +79537,10 @@ const BEAT_QUEST_STORE = (() => {
           const c = await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
           if (!c) { emit(); return false; }
         }
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, patch[f], state[f]]);
+        // 武器の3つは、読めた時だけ書く(wok)。武器は今は読めない物(wkeep)を後ろへ戻して書く
+        if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
+        const saveVal = (f, v) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v);
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
         if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev); emit(); return false; }
         state = { ...state, ...patch };
         if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) { const v = beatGearQuestView(BEAT_GEAR_COMMON.get()); common = v; state = { ...state, ...v }; }
@@ -79555,6 +79640,15 @@ const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update(() => {
   const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; if (!c) return null;
   return { loadout: beatGearQuestAuto5(c, key) };
 });
+// 専用武器を持たせる・外す(メイン)。サブ武器を替える。どれも、その子が持てる種族の武器だけ(画面が絞る・正規化でも落とす)
+const beatQuestWieldSpOf = (s) => (k) => { const m = s.party.members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
+const beatQuestWieldPatch = (s, r) => {
+  if (!r || !s.wok) return null;
+  const wield = beatQuestNormalizeWield(r.wield, s.weapons, beatQuestWieldSpOf(s));
+  return { wield, wsub: beatQuestNormalizeWieldSub(r.sub, s.weapons, wield, beatQuestWieldSpOf(s)) };
+};
+const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update((s) => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
+const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update((s) => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
 // 鍛える(1回)。結果は forge(保存しない・画面の演出用)に置く: { uid, result: 'ok'|'fail', n: 通し番号 }
 const beatQuestEnhanceGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEnhance(s.gear, s.mats, uid); if (!r) return null;
@@ -79631,7 +79725,10 @@ const beatQuestTurnDone = async (result, quest) => {
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
     if (lg && L && L.q === quest) { lg.nn = L.n; if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt))); }
-    return beatQuestTurnResolve(s, beatQuestRunSettle(nb));
+    // 武器のわざを打った手は、その場で熟練を足す(段3・メインでもサブでも・閉じても残る)。武器のキーが読めていない時は足さない
+    const wm = s.wok ? beatQuestWeaponsAddFromLog(s.weapons, nb.log.slice(s.battle.log.length)) : null;
+    const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
+    return wm && wm.weapons !== s.weapons ? { ...res, weapons: wm.weapons, ...(wm.ups.length ? { wup: { n: ((s.wup && s.wup.n) || 0) + 1, ups: wm.ups } } : {}) } : res;
   });
   beatQuestTurnAfter();
 };
