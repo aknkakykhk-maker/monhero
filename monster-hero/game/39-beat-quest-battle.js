@@ -2319,7 +2319,7 @@ const BeatQuestTechSheet = ({
       onClick: () => setFocusId(t.id)
     }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), t.from === 'weapon' ? React.createElement("em", {
       className: "wp"
-    }, "武器") : null, React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
+    }, t.sub ? 'サブ' : '武器') : null, React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
       className: "hb"
     }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''))));
   }))));

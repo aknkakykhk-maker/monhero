@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e62a00c54bc62926
+// source-sha256: 0c7422e5f5b4ab1a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82971,7 +82971,7 @@ const BeatQuestTechSheet = ({
       onClick: () => setFocusId(t.id)
     }, React.createElement("b", null, t.name), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), t.from === 'weapon' ? React.createElement("em", {
       className: "wp"
-    }, "武器") : null, React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
+    }, t.sub ? 'サブ' : '武器') : null, React.createElement(React.Fragment, null, "威力 ", t.power, React.createElement("span", {
       className: "hb"
     }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''))));
   }))));

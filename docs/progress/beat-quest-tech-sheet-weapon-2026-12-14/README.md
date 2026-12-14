@@ -14,3 +14,9 @@
 
 - `tech-sheet-390x844.webp` / `tech-sheet-320x568.webp` … モッチー(武器あり)。「もちき」「もちもち応援」などに「武器」の印
 - `tech-sheet-3-*.webp` … ピクシー(武器なし)。今までどおり
+
+## 追記: サブ武器の印(#9985 から拾った)
+
+- サブ武器のわざの札は「サブ」の印(メインは「武器」)。`tech-sheet-wmain-390x844.webp`(メインだけ)・`tech-sheet-wsub*-390x844.webp`(サブあり・モッチ砲に「サブ」)
+- 撮り方: `node tools/mode/beat-quest-turn-shots.js --out <フォルダ> --sizes 390x844 --turns 1 --sheet-weapons`(武器なし / メインだけ / サブありを撮る)
+- 印の付いた札は、縦390では型の字が「…」で切れる

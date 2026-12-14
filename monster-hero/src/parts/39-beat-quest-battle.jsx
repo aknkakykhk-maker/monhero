@@ -1265,7 +1265,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}</b>
-                <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.from === 'weapon' ? <em className="wp">武器</em> : null}<>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
+                <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}<>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span></></small>
               </button>
             );
           })}
