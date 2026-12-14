@@ -262,7 +262,7 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 };
 // ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
 const BEAT_QUEST_GUTS_MAX = 100;
-const BEAT_QUEST_GUTS_REGEN = 20; // ラウンドごとに戻る量
+const BEAT_QUEST_GUTS_REGEN = 5; // ラウンドごとに戻る量(社長 12/14「20ずつ戻るのはでかすぎない？5ぐらいにしたほうがいい」・r1213-001 追記44)
 const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
 const BEAT_QUEST_BOSS_ROUNDS = 4; // ボス戦のラウンド数(社長の決め・バランス)
 // (敵の技の倍率 BEAT_QUEST_FOE_HURT ×1.6 は 12/14 案A の式・敵のステータスに置き換えた。釣り合いは BEAT_QUEST_FORMULA.foeK)
