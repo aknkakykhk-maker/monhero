@@ -20,7 +20,8 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
-  beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE };`, ctx);
+  beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
+  BEAT_QUEST_WEAPON_DROP, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -176,6 +177,24 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('段3 熟練: たまると段が上がり、上がった事を返す', ups.length >= 1 && ups[0].uid === 'c' && ups[0].to === ups[0].from + 1, JSON.stringify(ups[0]));
   const longId = 'wq:' + 'u'.repeat(36) + ':n';
   ok('段3 技セット: 武器のわざの id は24字を超えても形が合えば残す(39-beat-quest.jsx)', Z.BEAT_QUEST_WEAPON_TECH_RE.test(longId) && /y\.length <= 24 \|\| \(typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE\.test\(y\)\)/.test(read(P + '39-beat-quest.jsx'))); }
+
+// 段4 倒した敵の専用武器(設計 §4)
+{
+  const R = rng(4242), cnt = { minion: 0, elite: 0, boss: 0 }, N = 4000, rar = {};
+  for (let i = 0; i < N; i++) for (const kind of ['minion', 'elite', 'boss']) {
+    const id = Z.beatQuestWeaponDropRoll({ foe: { kind, sp: 'Pixie' }, won: true }, R);
+    if (id) { cnt[kind]++; if (kind === 'boss') { const d = Z.beatQuestWeaponDropOf(id); rar[d.rarity] = (rar[d.rarity] || 0) + 1; } }
+  }
+  ok('段4: 手下は約2割・エリートは約5割・ボスは必ず落ちる', Math.abs(cnt.minion / N - 0.2) < 0.03 && Math.abs(cnt.elite / N - 0.5) < 0.03 && cnt.boss === N, JSON.stringify(cnt));
+  ok('段4: ボスからはアンコモン以上だけ', !rar.N && rar.U > 0 && rar.R > 0, JSON.stringify(rar));
+  ok('段4: 負けた時・専用武器の無い種族からは落ちない', !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: false }, R) && !Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'BqNoise' }, won: true }, R));
+  const forms = new Set(); for (let i = 0; i < 2000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Mocchi' }, won: true }, R); if (id) forms.add(Z.beatQuestWeaponDropOf(id).form); }
+  const freqOf = Object.fromEntries(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.freq]));
+  ok('段4: 手下・エリートからは「よく出る・ふつう」の形だけ', forms.size === 12 && [...forms].every((f) => ['common', 'normal'].includes(freqOf[f])), forms.size);
+  ok('段4: 印の形(w:種族:形:レア度[:添え])を読む・壊れた印は読まない', Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:all') && !Z.beatQuestIsWeaponDrop('w:Pixie:nai:R') && !Z.beatQuestIsWeaponDrop('w:Nobody:sword:N') && !Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:zzz') && !Z.beatQuestIsWeaponDrop('wood_sword'));
+  const w = Z.beatQuestWeaponFromDrop('w:Pixie:bow:R:guard', 'u1');
+  ok('段4: 印から作った1本は正規化を通り、添えの技が札と同じ', !!w && !!Z.beatQuestNormalizeWeapon(w) && w.techs.find((t) => t.slot === 'x').id === 'guard' && w.uid === 'u1', JSON.stringify(w && w.techs));
+}
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
