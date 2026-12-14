@@ -181,9 +181,11 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
       await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
       await page.waitForTimeout(3500); const h1 = await readDb(); await page.waitForTimeout(4000); const h2 = await readDb();
       ok(h1 && h2 && h1.w === h2.w, `⑩ 裏へ回ったら Worker は書かない(${h1 && h1.w} → ${h2 && h2.w})`);
+      ok(h1 && h1.h === 1, `⑩ 裏へ回った瞬間に1回だけ「裏へ回った」(h:1)を書く(${JSON.stringify(h1)})`);
       await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
       await page.waitForTimeout(6500); const h3 = await readDb();
       ok(h3 && h2 && h3.w > h2.w && Date.now() - h3.m < 6000, `⑩ 前に戻ったら Worker がまた書く(${h2 && h2.w} → ${h3 && h3.w})`);
+      ok(h3 && !h3.h, `⑩ 前に戻ったら「裏へ回った」の印は消える(${JSON.stringify(h3)})`);
       ok(await page.evaluate(() => localStorage.getItem('mh_crash_check_marker')) === 'keep', '⑩ ほかのキーは書き換えない');
       ok(!errors.length, `⑩ 実行時エラーなし${errors.length ? `(${errors[0].slice(0, 120)})` : ''}`);
       await ctx.close();

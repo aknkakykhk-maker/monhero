@@ -14,8 +14,11 @@
 --        突然消えた(前に出たまま強制終了) … wk0 wb20(4回)
 --        固まり(主の処理を20秒止めてから強制終了) … wk18 wb38(d=20)
 --      → チャッピーの模擬の「wk1 wb26」は、正常な突然消えたと同じ形。これだけでは別タブの混ざりとは言えない
---   ② 裏へ回して30秒たってから強制終了しても、裏へ回った印(open=false)が localStorage ごと失われ、「wk0 wb20」と前に出たまま消えた形で残った。
+--   ② (12/14 夕に直した・#9997 の次の PR)裏へ回して30秒たってから強制終了しても、裏へ回った印(open=false)が localStorage ごと失われ、「wk0 wb20」と前に出たまま消えた形で残った。
 --      今の記録では、裏で消された物と前で消えた物を見分けられない(v の印も古い心拍の物)
+--      → 裏へ回った瞬間に Worker が IndexedDB へ「裏へ回った」(h:1)を書くようにし、次の起動で wk の後ろに「bg」が付く。
+--        直したあとの同じ試し: 裏で消された … wk1 wb21 bg / 前で消えた … wk0 wb20(bg なし)。
+--        直す前の版の記録(bg が付かない)には、裏で消された物が「突然消えた」に混ざりうる。数えるのは直した版(build)以降で
 --   ③ 2つのタブで開いて強制終了 … wk1 wb41(d=40)。正常より d が大きくなるが、①の遅れの幅しだいで重なる
 --   ④ d が負(m が crashAt より前)になるのは、主の処理が止まっているのに beat だけ進んだ形で、1タブの正常な動きでは起きない
 --      (チャッピーの模擬「wk20 wb-4」は d = −24)。別タブ・古い Worker の値が混ざったとみて「不明」
@@ -35,6 +38,7 @@ with r as (
     case
       when discarded then '別枠: タブ破棄の印'
       when vis = 'h' then '別枠: 裏に回っていた'
+      when trail ~ ';wk[0-9]+ wb-?[0-9]+ bg' then '別枠: 裏へ回ったあと消えた(bg)'
       when wk is null then '不明: 心拍なし(wk?)'
       when (wb - wk) < -3 or (wb - wk) > 30 then '不明: wk と wb がずれる'
       when wk >= 8 then '固まり'
@@ -63,6 +67,7 @@ select id, to_char(crashed_at at time zone 'Asia/Tokyo', 'MM/DD HH24:MI') as jst
   case
     when discarded then '別枠: タブ破棄の印'
     when vis = 'h' then '別枠: 裏に回っていた'
+    when trail ~ ';wk[0-9]+ wb-?[0-9]+ bg' then '別枠: 裏へ回ったあと消えた(bg)'
     when wk is null then '不明: 心拍なし(wk?)'
     when (wb - wk) < -3 or (wb - wk) > 30 then '不明: wk と wb がずれる'
     when wk >= 8 then '固まり'
@@ -85,6 +90,7 @@ select
   case
     when discarded then '別枠: タブ破棄の印'
     when vis = 'h' then '別枠: 裏に回っていた'
+    when trail ~ ';wk[0-9]+ wb-?[0-9]+ bg' then '別枠: 裏へ回ったあと消えた(bg)'
     when wk is null then '不明: 心拍なし(wk?)'
     when (wb - wk) < -3 or (wb - wk) > 30 then '不明: wk と wb がずれる'
     when wk >= 8 then '固まり'
