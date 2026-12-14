@@ -97,6 +97,8 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
     // LIFE_CLOCK=2026-12-14T09:21:00+09:00 … 時刻を決めて開く(「いつもの」の顔ぶれと地図の絵はその時刻の様子で決まる。CI と手元で時刻が違うと結果が変わるのを再現するため)
     if (process.env.LIFE_CLOCK) await page.clock.install({ time: new Date(process.env.LIFE_CLOCK) });
+    // LIFE_CPU=4 … CPU を何倍遅くするか(CI の遅い機械のまね)
+    if (Number(process.env.LIFE_CPU) > 1) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.LIFE_CPU) }); }
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
@@ -159,7 +161,10 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
       // ⑤ 重ならない・収まる・町の札は建物の近く・いない場所は薄い・名札が切れない
       { const ng = [];
         const boxes = [...m.places.map(x => ({ c: `札 ${x.place}`, r: x.r })), ...m.crowds.map(c => ({ c: `人 ${c.place}`, r: c.r })), { c: '上の帯', r: m.bar }, { c: '下の案内', r: m.hint }];
-        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i].r, boxes[j].r)) ng.push(`${boxes[i].c}×${boxes[j].c}`);
+        // 重なったときは2つの箱の数字も出す(左,上 幅×高さ と重なりの幅×高さ。CI だけで重なったときに、どれだけ重なったかを見るため)
+        const bx = (r) => `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.right - r.left)}×${Math.round(r.bottom - r.top)}`;
+        const ov = (a, c) => `${Math.round(Math.min(a.right, c.right) - Math.max(a.left, c.left))}×${Math.round(Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top))}`;
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i].r, boxes[j].r)) ng.push(`${boxes[i].c}×${boxes[j].c}(${bx(boxes[i].r)} / ${bx(boxes[j].r)} / 重なり ${ov(boxes[i].r, boxes[j].r)}・地図 ${m.W}×${m.H})`);
         for (const b of boxes) if (b.r.left < -1 || b.r.top < -1 || b.r.right > m.W + 1 || b.r.bottom > m.H + 1) ng.push(`地図の外: ${b.c}`);
         for (const c of m.crowds) { if (c.vis === 'hidden') ng.push(`人が見えない: ${c.place}`); for (const n of c.names) if (n.cut) ng.push(`名札が切れる: ${n.t}`); }
         for (const x of m.places) {
