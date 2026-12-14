@@ -229,11 +229,12 @@ const beatQuestNormalizeBest = (raw, week = beatQuestWeekKey()) => {
   return { week, bossId: ok && BEAT_QUEST_BOSS_BY_ID[raw.bossId] ? raw.bossId : beatQuestWeeklyBoss(week).id, best: ok ? n(raw.best) : 0, wins: ok ? n(raw.wins) : 0, plays: ok ? n(raw.plays) : 0 };
 };
 
-// 隊員の今の強さ(種族の数字 × レベル)
+// 隊員の今の強さ(種族の土台 × レベル)。12/14 案A: ライフ・ちから・かしこさ・丈夫さ・素早さ(beatQuestStatsAt・39-beat-quest-turn.jsx)。
+//   画面の数字は atk(攻撃 = ちからとかしこさの大きい方)・def(防御 = 丈夫さ)・hp(体力 = 100 + ライフ × 1.5)・spd(素早さ)
 const beatQuestMemberStats = (m) => {
   const sp = beatQuestSpeciesOf(m && m.sp) || BEAT_QUEST_SPECIES.Mocchi;
   const lv = beatQuestLevelOf(m && m.exp, m && m.aw).lv;
-  return { sp: sp.id, el: sp.el, lv, atk: beatQuestStatAt(sp.atk, lv), hp: beatQuestStatAt(sp.hp, lv), spd: beatQuestSpeedAt(sp.spd, lv), skill: sp.skill, skillName: sp.skillName };
+  return { sp: sp.id, el: sp.el, lv, ...beatQuestStatsAt(sp.id, lv), skill: sp.skill, skillName: sp.skillName };
 };
 
 // ── 1回の戦いの組み立て(曲の譜面から。譜面は読むだけ) ──

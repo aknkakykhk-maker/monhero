@@ -197,7 +197,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     const c = { gear: { items }, loadout: { dungeon: {}, quest: { Mocchi: { weapon: 'q_w', arm: 'q_ring', chest: 'q_shield', charm: 'q_flower', inst: 'q_wing' }, Pixie: { arm: 'd_band' } } } };
     ok('賭けの指輪は腕・重い盾は胸へ', slotOf('q_ring') === 'arm' && slotOf('q_shield') === 'chest');
     const fx = Z.beatGearCommonFx(c, 'Mocchi');
-    ok('5枠すべてが効く(武器の攻撃・腕の賭け・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.gamble === 1 && fx.guardUp === 0.15 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
+    ok('5枠すべてが効く(武器の攻撃・腕の賭け・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.gamble === 1 && fx.guardUp === 0.4 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
     ok('専用武器を持つと武器の枠は効かない', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - -0.2) < 1e-9);
     const fd = Z.beatGearCommonFx(c, 'Pixie');
     ok('ダンジョン生まれの物は戦いの顔で効く', fd.atk > 0 && JSON.stringify(fd) === JSON.stringify(Z.beatGearBattleFx(items[3])), JSON.stringify(fd));

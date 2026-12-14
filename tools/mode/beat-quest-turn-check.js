@@ -17,7 +17,7 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestSaeOf,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_FOE_HURT,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
@@ -79,7 +79,7 @@ let sf = Q.beatQuestTurnStart({ party, boss, tier: 2 }); guard = 0;
 while (Q.beatQuestTurnNow(sf).who !== 'foe' && guard++ < 5) sf = Q.beatQuestTurnApply(sf, 1, sf.members[Q.beatQuestTurnNow(sf).i].techs[0]);
 const f1 = Q.beatQuestTurnApply(sf, 1, null), f0 = Q.beatQuestTurnApply(sf, 0, null);
 const sumHp = (x) => x.members.reduce((s, m) => s + m.hp, 0);
-ok('敵の番: 成績 100% なら傷なし・0% なら傷', sumHp(f1) === sumHp(sf) && sumHp(f0) < sumHp(sf));
+ok('敵の番: 叩くほど受けるダメージが減る(12/14 案A の割合の式なので 100% でも 0 にはならず、0% の半分より小さい)', sumHp(f0) < sumHp(f1) && sumHp(f1) < sumHp(sf) && sumHp(sf) - sumHp(f1) < (sumHp(sf) - sumHp(f0)) / 2);
 const ft = Q.beatQuestFoeTechNow(sf); const hurtN = sf.members.filter((m, i) => f0.members[i].hp < m.hp).length;
 ok('敵の技は全体(全員に少しずつ)か1体(1体に大きく)', (Q.beatQuestTechTarget(ft) === 'all' && hurtN === 3) || (Q.beatQuestTechTarget(ft) === 'one' && hurtN === 1), `${ft && ft.name} ${Q.beatQuestTechTarget(ft)}`);
 let sw = Q.beatQuestTurnStart({ party, boss, tier: 1 }); guard = 0;
@@ -177,7 +177,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
   const now = Q.beatQuestTurnNow(b), m = b.members[now.i], t = Q.beatQuestTechById(m.sp, m.techs[0]);
   const hit = Q.beatQuestTurnApply(b, { rate: 1, crit: false }, t.id), crit = Q.beatQuestTurnApply(b, { rate: 1, crit: true }, t.id);
-  ok('会心はダメージ2倍', crit.dealt === hit.dealt * 2 || Math.abs(crit.dealt - hit.dealt * 2) <= 1, `${hit.dealt}→${crit.dealt}`);
+  ok('会心はダメージ1.5倍(モンサクバトルの会心にそろえた・12/14 案A)', Math.abs(crit.dealt - b.dealt - (hit.dealt - b.dealt) * 1.5) <= 1, `${hit.dealt - b.dealt}→${crit.dealt - b.dealt}`);
   ok('技を使うとガッツが減る', hit.members[now.i].guts === Q.BEAT_QUEST_GUTS_MAX - Q.beatQuestTechCost(t));
   const low = JSON.parse(JSON.stringify(b)); low.members[now.i].guts = 10;
   const rest = Q.beatQuestTurnApply(low, 0, Q.BEAT_QUEST_REST_ID);
@@ -195,7 +195,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const r1 = Q.beatQuestTurnStart({ party, boss, tier: 2 }); const spent = JSON.parse(JSON.stringify(r1)); spent.members.forEach((x) => { x.guts = 0; });
   let rr = spent; const round0 = rr.round; while (rr.round === round0 && !rr.over) { const n = Q.beatQuestTurnNow(rr); rr = Q.beatQuestTurnApply(rr, 1, n.who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); }
   ok('ラウンドが回るとガッツが戻る', rr.members.every((x) => x.guts > 0));
-  ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); return a.dealt - b.dealt === Math.round(m.atk * heavy.power * 0.5 * 1.5 * 1.2); })());
+  ok('重撃は威力が1.2倍', (() => { const bb = JSON.parse(JSON.stringify(b)); const sp = Object.keys(ctx.T.species).find((k) => ctx.T.species[k].some((x) => x.id === heavy.id)); bb.members[now.i].sp = sp; const a = Q.beatQuestTurnApply(bb, 1, heavy.id); const mm = bb.members[now.i], k = Q.beatQuestKindOf(heavy); return a.dealt - b.dealt === Math.round(Q.beatQuestAtkValue(mm[k]) * Q.beatQuestDefFrac(bb.foe, k) * (heavy.power / 20) * Q.BEAT_QUEST_FORMULA.allyK * 1.5 * 1.2); })());
 }
 
 // r1211-037 技の譜面を大きく難しく・変な動き・成績の効き目
@@ -306,7 +306,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('素材: 新しいキー・壊れた値は 0', Q.BEAT_QUEST_MATS_KEY === 'mh_beat_quest_mats_v1' && Q.beatQuestNormalizeMats(null).shard === 0 && Q.beatQuestNormalizeMats({ shard: -3 }).shard === 0 && Q.beatQuestNormalizeMats({ shard: '9' }).shard === 0 && Q.beatQuestNormalizeMats({ shard: 12.7 }).shard === 12);
   const gp = Q.beatQuestNormalizeGear({ items: [{ uid: 'p1', base: 'plain_sword', plus: 3 }, { uid: 'p2', base: 'plain_sword', plus: 99 }, { uid: 'p3', base: 'plain_sword', plus: 'x' }, { uid: 'p4', base: 'heavy_shield', plus: 10 }, { uid: 'p5', base: 'mu_horn', lock: true }] });
   ok('強化の段: 0〜10 に整え、無い物・壊れた値は +0(項目を持たない)', gp.items[0].plus === 3 && gp.items[1].plus === 10 && !('plus' in gp.items[2]));
-  ok('強化で伸びるのは得の数字だけ(引き換えの数字は伸びない)', Math.abs(Q.beatQuestItemFx(gp.items[0]).atk - 0.08 * 1.24) < 1e-3 && Q.beatQuestItemFx(gp.items[3]).atk === -0.2 && Math.abs(Q.beatQuestItemFx(gp.items[3]).guardUp - 0.15 * 1.8) < 1e-3);
+  ok('強化で伸びるのは得の数字だけ(引き換えの数字は伸びない)', Math.abs(Q.beatQuestItemFx(gp.items[0]).atk - 0.08 * 1.24) < 1e-3 && Q.beatQuestItemFx(gp.items[3]).atk === -0.2 && Math.abs(Q.beatQuestItemFx(gp.items[3]).guardUp - 0.4 * 1.8) < 1e-3);
   ok('装備の効き目は強化こみで足す', Math.abs(Q.beatQuestGearFx({ Mocchi: { weapon: 'p1' } }, gp, 'Mocchi').atk - 0.08 * 1.24) < 1e-3);
   const e1 = Q.beatQuestEnhance(gp, { shard: 100 }, 'p1', () => 0.99);
   ok('鍛える: +5 までは必ず成功し、かけらを払う', e1 && e1.result === 'ok' && e1.gear.items[0].plus === 4 && e1.mats.shard === 100 - F.cost[3]);
@@ -460,7 +460,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     for (const atk of [0, 0.5, 1.4, 2.88, 9]) for (const guardUp of [0, 0.2, 0.5, 2]) for (const streak of [0, 1]) for (const gamble of [0, 1]) for (const pre of [0, 2]) for (const rate of [1, 0.96, 0.5]) {
       const fx = { atk, guardUp, ...(streak ? { streak } : {}), ...(gamble ? { gamble } : {}) };
       const plain = Q.beatQuestTurnApply(b, rate, tid).dealt - b.dealt, total = dealt(fx, rate, pre) * Q.beatQuestGearAtkMul(fx); // m.atk に入る分(始めに掛かる)を掛けて総倍率にする
-      if (plain > 0) worst = Math.max(worst, total / plain / (1 + Q.beatQuestGearDmgCap(fx)));
+      if (plain > 0) worst = Math.max(worst, (total - 1) / plain / (1 + Q.beatQuestGearDmgCap(fx))); // −1 … 丸めの1つ分
     }
     ok('総ダメージ: 攻撃 × 防ぎ × 手甲 × 指輪 × 成績の全部の組みで、上限(×2.0〜×2.4)を超えない', worst <= 1.01, `いちばん高い所で上限の ${Math.round(worst * 1000) / 10}%`);
   }
@@ -481,12 +481,12 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const sumHp = (x) => x.members.reduce((n, m) => n + m.hp, 0);
   const fx = (o) => { const x = JSON.parse(JSON.stringify(f)); x.members[0].fx = o; return x; };
   const lost = (x, r) => sumHp(x) - sumHp(Q.beatQuestTurnApply(x, r, null));
-  ok('重い盾: 防ぎ +15%(傷が減る)', lost(fx({ guardUp: 0.15 }), 0.5) < lost(f, 0.5));
-  // 数字の点検(アストラ・r1211-038 追記6)で見つかった重なり: 防ぎは残りの傷を割る形・上限つき
-  const C = Q.BEAT_QUEST_GEAR_CAP, base0 = lost(f, 0);
-  ok('防ぎ: どれだけ重ねても、全部落とした時は無傷にならない(割る数は上限 1.5 まで)', C.guardDiv === 1.5 && [0.432, 1.037, 1.728, 99].every((g) => { const v = lost(fx({ guardUp: g }), 0); return v > 0 && Math.abs(v - base0 / 1.5) <= 3; }), `防ぎなし ${base0}・上限 ${lost(fx({ guardUp: 99 }), 0)}`);
-  ok('防ぎ: 上限の下では (1 + 防ぎ) で割る・負や字は 0 と読む', Math.abs(lost(fx({ guardUp: 0.25 }), 0) - base0 / 1.25) <= 3 && Q.beatQuestGuardDiv(-1) === 1 && Q.beatQuestGuardDiv('x') === 1 && Q.beatQuestGuardDiv(0.2) === 1.2);
-  ok('防ぎ: 全部きれいに叩けば傷は 0(装備が無くても)', lost(f, 1) === 0 && lost(fx({ guardUp: 0.4 }), 1) === 0);
+  // 12/14 案A: 守り(重い盾・刻印・お守り)は防御(丈夫さ)の数への上乗せ。受けるダメージは モンサクバトルの割合の式で減る(r1214-001)
+  const tough = (k) => { const x = JSON.parse(JSON.stringify(f)); x.members.forEach((m) => { m.tough = Math.round(m.tough * k); }); return x; };
+  ok('重い盾: 防御 +40%(受けるダメージが減る)・引き換えは攻撃 −20%', lost(tough(1.4), 0.5) < lost(f, 0.5) && Q.beatQuestItemFx({ base: 'heavy_shield' }).guardUp === 0.4);
+  const C = Q.BEAT_QUEST_GEAR_CAP, s0 = Q.beatQuestStatsAt('Mocchi', 5);
+  ok('防御: 守りは丈夫さに掛かり、どれだけ重ねても ×2 まで・負や字は 0 と読む', C.defUp === 1 && Q.beatQuestStatsWithFx(s0, { guardUp: 0.4 }).def === Math.round(s0.tough * 1.4) && Q.beatQuestStatsWithFx(s0, { guardUp: 99 }).def === s0.tough * 2 && Q.beatQuestStatsWithFx(s0, { guardUp: -1 }).def === s0.tough && Q.beatQuestStatsWithFx(s0, { guardUp: 'x' }).def === s0.tough);
+  ok('防御: 全部落としても守りで減り、きれいに叩くほど減る(割合の式なので 0 にはならない)', lost(f, 1) > 0 && lost(f, 1) < lost(f, 0.5) && lost(f, 0.5) < lost(f, 0) && lost(tough(2), 0) < lost(f, 0));
   {
     const mk = (atk) => { const gear = { items: [1, 2, 3, 4].map((n) => ({ uid: 'c' + n, base: 'plain_sword', rarity: 'N', plus: 10, star: 3, insc: [{ id: 'atk', v: atk }] })) }; return Q.beatQuestTurnStart({ party, boss, tier: 2, equip: { gear, loadout: { Mocchi: { weapon: 'c1' } } } }); };
     const plain = Q.beatQuestTurnStart({ party, boss, tier: 2 }).members[0].atk;
@@ -531,7 +531,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('ボス戦: 4ラウンドで倒せなければ時間切れ(負けではない・遠征は終わる)', r2.b.over === 'time' && !r2.b.killed && r2.b.round === Q.BEAT_QUEST_BOSS_ROUNDS);
   const r3 = runFight({ ...boss, kind: 'minion', hp: 200 }, 1);
   ok('手下戦は倒したらすぐ終わる', r3.b.over === 'win' && r3.b.round < Q.BEAT_QUEST_BOSS_ROUNDS);
-  ok('敵の技の傷の倍率は 1.6', Q.BEAT_QUEST_FOE_HURT === 1.6);
+  ok('敵の技の倍率 ×1.6 は無くした(12/14 案A の式と敵のステータスに置き換えた)', !/BEAT_QUEST_FOE_HURT\s*=/.test(src));
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
