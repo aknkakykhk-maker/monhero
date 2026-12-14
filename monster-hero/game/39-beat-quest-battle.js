@@ -888,12 +888,7 @@ const BeatQuestEl = ({
 });
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
-  if (foe) {
-    if (m.drained) out.push({
-      t: '弱体 1T',
-      k: 'down'
-    });
-  } else {
+  if (!foe) {
     const fx = m.fx || {};
     if (m.streak > 0) out.push({
       t: `連打 ×${m.streak}`,
