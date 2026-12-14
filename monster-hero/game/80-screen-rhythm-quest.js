@@ -355,6 +355,36 @@ const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
 const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
   const run = b && b.run;
+  if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
+    if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
+    const items = s.weapons && Array.isArray(s.weapons.items) ? s.weapons.items : [];
+    if (items.length >= BEAT_QUEST_WEAPON_BAG_MAX) return null;
+    const made = beatQuestWeaponFromDrop(baseId, `w${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`);
+    if (!made) return null;
+    const ins = typeof beatQuestRollInsc === 'function' ? beatQuestRollInsc(made.rarity) : [];
+    const w = beatQuestNormalizeWeapon({
+      ...made,
+      insc: ins,
+      ...(made.rarity === 'L' ? {
+        lock: true
+      } : {})
+    });
+    if (!w) return null;
+    return {
+      weapons: {
+        ...s.weapons,
+        items: [...items, w]
+      },
+      battle: {
+        ...b,
+        run: {
+          ...run,
+          dropTaken: baseId,
+          got: [...(Array.isArray(run.got) ? run.got : []), baseId]
+        }
+      }
+    };
+  }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -2709,7 +2739,12 @@ const BeatQuestDropFlip = ({
   off = false,
   onPick
 }) => {
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId];
+  const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
+  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
+    rarity: w.rarity,
+    name: beatQuestWeaponName(w),
+    gain: '武器'
+  } : null);
   if (!base) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return React.createElement("button", {
@@ -2754,6 +2789,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
+  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = after => {
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -2839,7 +2875,7 @@ const BeatQuestRunResult = ({
     key: `p${id}`,
     baseId: id,
     i: got.length + i,
-    off: full,
+    off: beatQuestIsWeaponDrop(id) ? wFull : full,
     onPick: () => {
       void beatQuestTakeDrop(id);
     }

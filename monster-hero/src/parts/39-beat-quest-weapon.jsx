@@ -203,6 +203,42 @@ const beatQuestWeaponMake = ({ uid, sp, form, rarity }, rnd = Math.random) => {
   return { uid: String(uid), sp, form, rarity, plus: 0, star: 1, insc: [], lock: false, isNew: true, techs };
 };
 
+// ── 倒した敵から落ちる専用武器(段4・設計 §4「この武器が出たからこの子を使ってみたい」) ──
+// 倒した敵の種族の専用武器が、落とし物の候補の1つ(いちばん後ろ)に入る。負けた時・専用武器の無い種族(音を食べる影など)からは落ちない。
+//   rate … 落ちる割合(ボスは確定)/ forms … 出る形の出やすさ(手下・エリートは「よく出る・ふつう」の形だけ・ボスは全部)/ min … いちばん低いレア度
+const BEAT_QUEST_WEAPON_DROP = Object.freeze({
+  minion: Object.freeze({ rate: 0.2, forms: Object.freeze(['common', 'normal']), min: 'N' }),
+  elite: Object.freeze({ rate: 0.5, forms: Object.freeze(['common', 'normal']), min: 'N' }),
+  mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
+  boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
+});
+// 候補の印(run.drop に入る字。装備の土台の id と混ざらないよう w: で始める)。w:種族:形:レア度[:添えの技]。
+//   戦いの状態は保存しないので、この字も保存されない(持ち物へ入るのは beatQuestWeaponFromDrop で作った1本だけ)
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const beatQuestWeaponDropOf = (id) => {
+  const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null; if (!m) return null;
+  const [, sp, form, rarity, x] = m;
+  if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
+  if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
+  return { sp, form, rarity, x: x || '' };
+};
+const beatQuestIsWeaponDrop = (id) => !!beatQuestWeaponDropOf(id);
+// 倒した敵(foe.kind・foe.sp)から落ちる1本を決める。落ちなければ ''
+const beatQuestWeaponDropRoll = ({ foe, won }, rnd = Math.random) => {
+  const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
+  if (!won || !D || !beatQuestWeaponNamesOf(foe.sp)) return '';
+  if (D.rate < 1 && rnd() >= D.rate) return '';
+  const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, D.min);
+  const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  return `w:${foe.sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+};
+// 候補の印から1本を作る(札に出した技と同じ物ができる)。uid が無ければ見せるだけの1本
+const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
+  const d = beatQuestWeaponDropOf(id); if (!d) return null;
+  const w = beatQuestWeaponMake({ uid, sp: d.sp, form: d.form, rarity: d.rarity }, () => 0); if (!w) return null;
+  return d.x ? { ...w, techs: w.techs.map((t) => (t.slot === 'x' ? { ...t, id: d.x } : t)) } : w;
+};
+
 // ── 保存の形の正規化(§10・読み書きは段3)。壊れた1品は読まない(ほかは残す)。数は型を確かめてから使う ──
 const beatQuestWeaponNum = (v, lo, hi, d) => (Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d);
 const beatQuestNormalizeWeapon = (raw) => {
