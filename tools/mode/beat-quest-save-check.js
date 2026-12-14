@@ -48,7 +48,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
     ok('印の読み直し: 書き切れなければ印を残す(次にもう一度)', r === false && io.disk[TX] && io.disk[TX].v === 1); }
   // 保存の窓口: 1つの失敗で後ろの更新を止めない・書けなかった更新は状態に入れない・読めていない時は既定値を書かない
   const S = U.slice(b, U.indexOf('const useBeatQuestStore'));
-  ok('保存の窓口: 読む物(readAll)と書く物(BEAT_QUEST_SAVE_KEYS)が同じキー(足したキーを表に入れ忘れると、書かれないまま画面だけ進む)', same([...S.slice(S.indexOf('const readAll'), S.indexOf('return {')).matchAll(/storeGet\((BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort(), [...U.slice(a, b).match(/BEAT_QUEST_SAVE_KEYS = Object\.freeze\(\{([^}]*)\}/)[1].matchAll(/(BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort()));
+  ok('保存の窓口: 読む物(readAll)と書く物(BEAT_QUEST_SAVE_KEYS)が同じキー(足したキーを表に入れ忘れると、書かれないまま画面だけ進む)', same([...S.slice(S.indexOf('const readAll'), S.indexOf('return {')).matchAll(/(?:storeGet|beatGearStrictGet)\((BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort(), [...U.slice(a, b).match(/BEAT_QUEST_SAVE_KEYS = Object\.freeze\(\{([^}]*)\}/)[1].matchAll(/(BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort()));
   ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_GEAR_COMMON\.restore\(gcPrev\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
   ok('保存の窓口: 1つの失敗で列を止めない(update・load の列に catch がある)', (S.match(/\}\)\.catch\(\(\) => (false|\{\})\)/g) || []).length >= 2);
   ok('保存の窓口: 読めていない時は「読めた」にしない(既定のままの状態を保存へ書かない)', /try \{ state = await readAll\(\); loaded = true; \} catch/.test(S) && /if \(!loaded\) \{ state = await readAll\(\); loaded = true; \}/.test(S) && /await beatQuestSaveReplay\(io\);/.test(S));
@@ -59,6 +59,21 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   { const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'p', base: 'plain_sword', plus: 3 }, { uid: 'q', base: 'plain_sword', insc: [{ id: 'atk', v: 20 }] }] });
     ok('おすすめで付ける: 刻印の強い物を選ぶ(前は刻印を見ていなかった)', Q.beatQuestAutoEquip({}, gear, 'Mocchi').Mocchi.weapon === 'q'); }
   ok('賭けの指輪の説明は、足し算の形(+60%)で書く', Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').gain === '成績95%以上でダメージ +60%' && !/×1\.6'/.test(T.slice(T.indexOf('BEAT_QUEST_GEAR_BASES'), T.indexOf('BEAT_QUEST_GEAR_BY_ID'))));
-  console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
-  process.exit(ng ? 1 : 0);
+  // 段3(ミハリ 12/14): 武器の3つは「読めない時は投げる」読み方で読み、投げたら書かない印(wok=false)。本物の storeGet と同じ「既定値を返す」形 + getItem が投げる localStorage で確かめる
+{ const D = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
+  const strict = D.slice(D.indexOf('const BEAT_GEAR_NONE'), D.indexOf('const beatGearStrictIo'));
+  const line = (U.match(/    let wReadOk = true;[^\n]*\n    const \[wRaw, wieldRaw, subRaw\] = [^\n]*\n/) || [''])[0];
+  ok('段3 読む: 武器の3つは beatGearStrictGet で読む', /beatGearStrictGet\(BEAT_QUEST_WEAPONS_KEY, null\)\.catch\(wFail\)/.test(line) && /beatGearStrictGet\(BEAT_QUEST_WIELD_KEY, null\)\.catch\(wFail\)/.test(line) && /beatGearStrictGet\(BEAT_QUEST_WIELD_SUB_KEY, null\)\.catch\(wFail\)/.test(line));
+  const run = (lsBroken) => {
+    const c2 = { BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1',
+      window: { localStorage: { getItem: () => { if (lsBroken) throw new Error('読めない'); return null; } } },
+      storeGet: async (k, def) => { try { const raw = c2.window.localStorage.getItem(k); return raw !== null ? JSON.parse(raw) : def; } catch (_) { return def; } } }; // 本物と同じく例外を出さない
+    vm.createContext(c2);
+    return vm.runInContext(`${strict}\n(async () => { ${line} return wReadOk; })()`, c2);
+  };
+  Promise.all([run(true), run(false)]).then(([broken, fine]) => {
+    ok('段3 読む: localStorage が読めない端末では wok を下ろす(書かない)・無いだけなら書いてよい', broken === false && fine === true, `${broken}/${fine}`);
+    console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK'); process.exit(ng ? 1 : 0);
+  });
+}
 })();

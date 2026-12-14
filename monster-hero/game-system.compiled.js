@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82be2814d7d2e02d
+// source-sha256: 23886d1193893ece
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137584,7 +137584,7 @@ const BEAT_QUEST_STORE = (() => {
       wReadOk = false;
       return null;
     };
-    const [wRaw, wieldRaw, subRaw] = await Promise.all([storeGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), storeGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), storeGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
     const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) {

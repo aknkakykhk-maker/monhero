@@ -153,7 +153,7 @@ const BEAT_QUEST_STORE = (() => {
       wReadOk = false;
       return null;
     };
-    const [wRaw, wieldRaw, subRaw] = await Promise.all([storeGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), storeGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), storeGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
+    const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
     const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) {
