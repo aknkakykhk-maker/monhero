@@ -908,11 +908,21 @@ const _calculateDyeMaskAutoFit = async (bodyUrl, maskUrl) => {
     scaleX:+(scaleX*100).toFixed(2), scaleY:+(scaleY*100).toFixed(2),
   };
 };
+// 原寸の絵を canvas へ描くときは、<img> のまま描かず ImageBitmap にして描き、描いたらすぐ close する(2026-12-14 r1210-002 追記13 案C)。
+//   <img> のまま描くと、解いた原寸の絵がブラウザの「捨てられる置き場(discardable)」に残り続け、染めた子が多い人は HOME に居るだけで
+//   約 420MB 抱えていた(docs/progress/crash-routes-2026-12-13/stage2/life-dye-2026-12-14.md)。描く画素・縮め方は同じ。作れない端末は今まで通り <img> を描く
+const _dyeDrawSource = async (img) => {
+  try { if (img && typeof window !== 'undefined' && typeof window.createImageBitmap === 'function') return await window.createImageBitmap(img); } catch (_) { /* 作れなければ <img> のまま */ }
+  return null;
+};
+const _dyeCloseBitmap = (bmp) => { try { if (bmp && typeof bmp.close === 'function') bmp.close(); } catch (_) { /* 閉じられなくても描いた絵は変わらない */ } };
 const _loadExactDyeMask = (url, width, height, placement = null) => new Promise((resolve) => {
   try {
     const image = new window.Image();
-    image.onload = () => {
+    image.onload = async () => {
+      let bmp = null;
       try {
+        bmp = await _dyeDrawSource(image);
         const canvas = document.createElement('canvas');
         canvas.width = width; canvas.height = height;
         const context = canvas.getContext('2d');
@@ -923,9 +933,9 @@ const _loadExactDyeMask = (url, width, height, placement = null) => new Promise(
         const drawWidth = width * scaleX, drawHeight = height * scaleY;
         const drawX = (width - drawWidth) / 2 + width * (placement?.x || 0) + (placement?.xPx || 0);
         const drawY = (height - drawHeight) / 2 + height * (placement?.y || 0) + (placement?.yPx || 0);
-        context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+        context.drawImage(bmp || image, drawX, drawY, drawWidth, drawHeight);
         resolve(context.getImageData(0, 0, width, height).data);
-      } catch (_) { resolve(null); }
+      } catch (_) { resolve(null); } finally { _dyeCloseBitmap(bmp); }
     };
     image.onerror = () => resolve(null);
     image.src = url;
@@ -998,7 +1008,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           if (!srcCtx) { resolve(null); return; }
           srcCtx.imageSmoothingEnabled = true;
           srcCtx.imageSmoothingQuality = 'high';
-          srcCtx.drawImage(img, 0, 0, w, h);
+          { const bmp = await _dyeDrawSource(img); try { srcCtx.drawImage(bmp || img, 0, 0, w, h); } finally { _dyeCloseBitmap(bmp); } }
           const src = srcCtx.getImageData(0, 0, w, h).data;
           const exactMask = exactMaskUrl
             ? await _loadExactDyeMask(exactMaskUrl, w, h, debugPlacement || EXACT_DYE_MASK_PLACEMENT)
@@ -1561,9 +1571,11 @@ const _bakeDyedLayers = (key, src, layers) => {
   const hit = _dyedBakeCache.get(key);
   if (hit) { _dyedBakeCache.delete(key); _dyedBakeCache.set(key, hit); return hit; }
   const promise = (async () => {
+    const held = []; // この焼きで作った ImageBitmap(焼き終えたら close)
+    const load = async (u) => { const img = await _loadArtImage(u); const bmp = await _dyeDrawSource(img); if (bmp) { held.push(bmp); return bmp; } return img; };
     try {
       if (typeof document === 'undefined') return null;
-      const base = await _loadArtImage(src);
+      const base = await load(src);
       if (!base) return null;
       const natW = base.naturalWidth || base.width, natH = base.naturalHeight || base.height;
       if (!(natW > 0) || !(natH > 0)) return null;
@@ -1579,7 +1591,7 @@ const _bakeDyedLayers = (key, src, layers) => {
       for (const l of layers) {
         if (!l) continue;
         _dyeBlobRetain(l.url);
-        const [recolored, mask] = await Promise.all([_loadArtImage(l.url), _loadArtImage(l.mask)]).finally(() => _dyeBlobRelease(l.url));
+        const [recolored, mask] = await Promise.all([load(l.url), load(l.mask)]).finally(() => _dyeBlobRelease(l.url));
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
@@ -1591,9 +1603,10 @@ const _bakeDyedLayers = (key, src, layers) => {
         ctx.drawImage(layer, 0, 0);
         ctx.globalAlpha = 1;
       }
+      held.splice(0).forEach(_dyeCloseBitmap);
       const blob = await new Promise((done) => { try { out.toBlob(done, 'image/png'); } catch (_) { done(null); } });
       return blob && window.URL && typeof window.URL.createObjectURL === 'function' ? window.URL.createObjectURL(blob) : null;
-    } catch (e) { return null; }
+    } catch (e) { return null; } finally { held.splice(0).forEach(_dyeCloseBitmap); }
   })();
   _dyedBakeCache.set(key, promise);
   while (_dyedBakeCache.size > DYED_BAKE_CACHE_MAX) { const oldKey = _dyedBakeCache.keys().next().value; const old = _dyedBakeCache.get(oldKey); _dyedBakeCache.delete(oldKey); _dyeBlobEvict(old); }
