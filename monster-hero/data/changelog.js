@@ -37,10 +37,10 @@ const CHANGELOG = [
   {
     // 2026-12-15 社長「ビートクエスト体験版を今日 15:00 に公開」。告知ポスター(チャッピー作・下の帯に公開の日時)・告知のお話(掲示板の案)・助手の告知を同じ印で出す。
     //   ビートクエストの公開の印(BEAT_QUEST_RELEASE・RELEASE_FLAGS.beatQuestTrial)が立つまで、一覧にも告知にも出ない。第2章より先・敵の数字は書かない
-    date: "2026-12-15 15:00", type:'update', group:'rhythm', title:'ビートクエスト体験版が始まりました', status:'new',
-    releaseFlag:'beatQuestTrial', helpId:'beat-quest', visibleFrom:'2026-12-15T15:00:00+09:00',
+    date: "2026-12-15 14:30", type:'update', group:'rhythm', title:'ビートクエスト体験版が始まりました', status:'new',
+    releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     image: 'images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e',
-    assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content', destination:'RHYTHM_MODE_SELECT', buttonLabel:'モンヒロビートへ', notifyFrom:'2026-12-15T15:00:00+09:00' },
+    assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content', destination:'RHYTHM_MODE_SELECT', buttonLabel:'モンヒロビートへ' },
     items:[
       'モンヒロビートに、新しい遊び「ビートクエスト」の体験版が加わりました。モンヒロビートのモード選びから遊べます。',
       'マスモン3体を連れて、物語を進む冒険です。ノーツを叩くと攻撃になり、敵の攻撃もノーツを叩いて防ぎます。',

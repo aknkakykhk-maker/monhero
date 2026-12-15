@@ -579,8 +579,8 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 //   更新情報の一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。
 //   そのため、お知らせの印はここ(前の部品)に置く。★ビートクエストを公開するとき(BEAT_QUEST_RELEASE を真にするとき)に、これも一緒に真にする。
 //   出るのは、これと BEAT_QUEST_RELEASE の両方が真のとき(読み込みの途中で BEAT_QUEST_RELEASE が読めないときは、これだけで決める・17-release の RELEASE_FLAGS.beatQuestTrial)
-//   2026-12-15: 公開の印は main に入った(#10031)ので真。更新情報・助手の告知・告知のお話は公開の時刻(下)から出す(ヘルプの節はすぐ出る)
-const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
+//   2026-12-15: 公開は15時(#10034 で公開の印をいったん戻した)。15時に BEAT_QUEST_RELEASE と一緒にこれを真にする。更新情報・助手の告知・告知のお話は下の時刻より前には出ない
+const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;
 const BEAT_QUEST_TRIAL_NOTICE_FROM = '2026-12-15T15:00:00+09:00'; // 更新情報の visibleFrom・notifyFrom と同じ時刻
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
