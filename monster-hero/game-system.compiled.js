@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 934bc297b6a92b88
+// source-sha256: 3029294a1daf11a8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76382,7 +76382,7 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
     }]
   };
 };
-const BEAT_QUEST_RELEASE = true;
+const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
@@ -143649,14 +143649,22 @@ const BeatQuestScreenMain = ({
     onBack: onBack,
     onPlay: onPlay
   });
+  const gearBack = () => {
+    setGearOpen(false);
+    if (openAt === 'gear') onBack();else if (openAt === 'map') setMapOpen(true);
+  };
+  const mapBack = () => {
+    setMapOpen(false);
+    if (openAt === 'map') onBack();
+  };
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
-    onBack: () => setGearOpen(false)
+    onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
     tier: tier,
     party: party,
-    onBack: () => setMapOpen(false)
+    onBack: mapBack
   });
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;
