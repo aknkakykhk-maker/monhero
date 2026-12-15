@@ -5,7 +5,7 @@
 //   クエストが演奏の上に出す札(敵の札・技の帯・ここまでのダメージ・「演出を控えめに」の札・横向きボタン)の四角が重なれば NG。
 //   ・叩いたときに跳ぶ玉と数字(.bqv-fx)は一瞬の物なので測らない(数字は敵の絵の上・レーンの外へ出す形で別に見る)
 //   ・遊び方の案内(説明の吹き出し)は、説明中は曲とノーツを止めるので測らない
-//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko] [--turn]
+//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko] [--turn] [--bgm]
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -21,6 +21,9 @@ const MODES = String(argOf('--modes', 'story,weekly,train')).split(',').filter(B
 const KO = args.includes('--ko');
 // --turn … 戦いの画面と演奏中(ポーズの窓)に横向きボタンがあるかを見て撮る(③)。ポーズの窓で押して横にし、再開しても演奏が続くか
 const TURNBTN = args.includes('--turn');
+// --bgm … 入口 → 装備 → 持ち物 → 装備 → 入口 で曲が替わらないか(④・社長 12/15「装備画面はそのままビートクエストのデフォルトの音楽のまま」)。
+//   ゲームが鳴らそうとした曲のキー(preloadBGM・音が切れていても呼ばれる)を数える
+const BGMCHK = args.includes('--bgm');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
@@ -88,13 +91,36 @@ const MEASURE = (sel) => {
           await page.waitForTimeout(500);
         }
         for (let i = 0; i < 16; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|次へ|とじる|今は見ない|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
+        const hookBgm = () => page.evaluate(() => { if (window.__bgmHooked) return; window.__bgmHooked = true; window.__bgm = []; for (const k of ['preloadBGM', 'playBGM', 'fadeToBGM']) { const o = Audio_[k]; Audio_[k] = (key, ...a) => { window.__bgm.push(key); return o(key, ...a); }; } });
+        if (BGMCHK) await hookBgm();
         await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
         for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
         await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
         for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) await page.waitForTimeout(300);
-        await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
-        for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-start]').count()); i++) await page.waitForTimeout(300);
+        if (!BGMCHK) await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click()); // 曲を見るときは入口(RHYTHM_HUB)に留まる
+        for (let i = 0; i < 40 && !(await page.locator(BGMCHK ? '[data-rhythm-hub-gear]' : '[data-beat-quest-start]').count()); i++) await page.waitForTimeout(300);
         await page.waitForTimeout(600);
+        if (BGMCHK) {
+          // 入口(RHYTHM_HUB)へ戻ってから測る
+          for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-gear]').count()); i++) await page.waitForTimeout(300);
+          await page.waitForTimeout(800);
+          const hubKey = await page.evaluate(() => { const l = window.__bgm; return l[l.length - 1] || ''; });
+          const seen = async (label, sel, click) => {
+            await page.evaluate(() => { window.__bgm = []; });
+            await page.evaluate((c) => document.querySelector(c)?.click(), click);
+            for (let i = 0; i < 30 && !(await page.locator(sel).count()); i++) await page.waitForTimeout(300);
+            await page.waitForTimeout(1200);
+            const keys = await page.evaluate(() => [...new Set(window.__bgm)]);
+            check(`${tag} ${label}: 入口の曲(${hubKey})のまま`, !!hubKey && keys.every((k) => k === hubKey), keys.join(',') || '(鳴らし直しなし)');
+            if (OUT) await page.screenshot({ path: path.join(OUT, `bgm-${label}-${tag}.png`) });
+          };
+          check(`${tag} 入口の曲が分かる`, !!hubKey, `${hubKey}(ここまで: ${[...new Set(await page.evaluate(() => window.__bgm))].join('→')})`);
+          await seen('装備', '[data-beat-quest-gear="loadout"]', '[data-rhythm-hub-gear]');
+          await seen('持ち物', '[data-beat-quest-gear="inv"]', '[data-beat-quest-gear-inv-open]');
+          await seen('図鑑', '[data-beat-quest-gear="codex"]', '[data-beat-quest-gear-codex-open]');
+          check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));
+          await ctx.close(); continue;
+        }
         // 戦いを始める(入口のボタンと同じ関数。物語は第1話の始まりのお話を見たことにしてある)
         await page.evaluate(async (m) => {
           if (m === 'story') { const p = await beatQuestStoryBegin(3, 2); if (p === false) throw new Error('物語を始められない'); }

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 265da54f92ab7e81
+// generated-sha256: 491abcfaa1cf01d2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -34079,7 +34079,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
 };
 
 // ---- part: 30-rhythm-preview-hands.jsx ----
@@ -46306,13 +46306,16 @@ const beatQuestBattleBgmScene = (b) => {
 };
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
+// gear … 装備の画面(付け替え・持ち物・鍛冶場・合成・覚醒・図鑑)。曲を替えず、入口(RHYTHM_HUB)と同じ曲を続ける(社長 12/15「装備画面はそのままビートクエストのデフォルトの音楽のままがいい」)。
+//   beatQuestBgmKey が null を返し、60-app.jsx の決め方は入口と同じ表(BGM_STATE_MAP の RHYTHM_QUEST = モード選びの曲)へ進む。旧ダンジョンの装備の画面は RHYTHM_DUNGEON なので今のまま
+const BEAT_QUEST_BGM_KEEP_HUB = Object.freeze(['gear']);
 const beatQuestSetBgmScene = (scene) => {
-  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
+  const k = BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
   if (beatQuestBgmSceneNow === k) return;
   beatQuestBgmSceneNow = k;
   beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
 };
-const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
+const beatQuestBgmKey = () => (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
 
 // ---- part: 39-beat-quest-turn.jsx ----
 // ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
@@ -82120,7 +82123,8 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   // 体験版で章を全部クリアして、次の章が閉じているときは「第○章につづく」
   const hubNext = story && chAt && !nowNo && chAt.ch.episodes.every((x) => story.cleared.includes(chAt.base + x.no)) ? beatQuestStoryNextClosed(chAt.ch.chapter) : null;
   // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
-  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; onQuest(); };
+  // 装備へ行くときは、画面が替わる前に曲の場面を「入口の曲のまま」にしておく(一瞬クエストの曲が鳴らないように)
+  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear'); onQuest(); };
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
       <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
@@ -82657,7 +82661,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [mapOpen]);
   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
-  const bgmScene = beatQuestBattleBgmScene(st.battle) || (mapOpen ? 'map' : 'home');
+  // 装備の画面は入口と同じ曲のまま(gear・39-beat-quest.jsx の BEAT_QUEST_BGM_KEEP_HUB)
+  const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen ? 'map' : 'home');
   React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;
@@ -173689,7 +173694,8 @@ function MonsterHeroGame() {
     if (eventLineBgm) return eventLineBgm;
     if (eventBgmScene) return bgmArrangementWithEventDefault(bgmArrangement, eventBgmScene);
     // ビートクエストの画面は、場面(クエストの画面・地図・戦いの合間)ごとのビートクエストの曲(r1213-005・39-beat-quest.jsx の BEAT_QUEST_BGM)
-    if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmKey === 'function') return beatQuestBgmKey();
+    //   装備の画面は null(入口と同じ曲を続ける・下の BGM_STATE_MAP の RHYTHM_QUEST へ進む・社長 12/15)
+    if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmKey === 'function') { const bq = beatQuestBgmKey(); if (bq) return bq; }
     // 試合の画面の上は、BGMアレンジの「バトル」の曲(閉じたら下の決め方へ戻る)
     if (battleBgmOverlay) return (typeof battleBgmOverlay === 'string' && typeof BGM_TRACK_BY_ID !== 'undefined' && BGM_TRACK_BY_ID[battleBgmOverlay]) ? battleBgmOverlay : (bgmArrangement.battle || DEFAULT_BGM_ARRANGEMENT.battle);
     // 助手ライフの画面(HOME・プロフィール・持ち物の上に開く)は「風がそよぐ場所」(2026-11-07 社長)
