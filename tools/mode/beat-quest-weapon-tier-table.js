@@ -6,7 +6,9 @@
 //     HPM=1.06 を前に付けると、物語の敵の体力の倍率を全部の話でその値にして測る(合わせ直しの値を探すとき)
 // 本体の計算(39-beat-quest.jsx・39-beat-quest-turn.jsx)をそのまま読む。案の数字は下の PLAN だけ(実装したら本体の表を読む形へ替える)。
 //   差し替えるのは2か所だけ: 味方のレベルの伸び(beatQuestGrowStats の 0.04)と、隊員の装備の攻撃(beatQuestMemberEquipFx の代わりに武器1本の攻撃)
-// 「能力だけ」の行は、付けるわざを Lv10 の物のまま(Lv で開くわざ BEAT_QUEST_RANK_LV の分を外して、能力の伸びだけを見る)
+// 「能力だけ」の行は、付けるわざを Lv10 の自動の4つのまま(能力の伸びだけを見る)。
+//   その子のわざは全部初めから選べる(BEAT_QUEST_RANK_LV は何も選んでいない時の自動のおすすめだけ)。「自動のわざも替わる」の行は、
+//   何も選ばずに遊ぶ人の見え方(Lv で自動のおすすめが強いわざへ替わる分も入る)
 // 隊はモッチー・ライガー・ピクシー、成績80%、HARD、40回の平均。ボスの戦いの番(遠征のいちばん後ろの戦い)の数を数える
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -109,18 +111,18 @@ const rows = [];
 const row = (label, S, lv, atk, axis, techLv = 10) => { const m = measure(S, boss(S), lv, atk, techLv); rows.push({ label, axis, lv, atk, ...m }); };
 row('いま: 基準(Lv10・ふつう +0)', NOW, 10, nowAtk({}), 'base-now');
 row('いま: Lv だけ +10(Lv20・能力だけ)', NOW, 20, nowAtk({}), 'lv-now');
-row('いま: Lv +10(Lv20・わざの解放も込み)', NOW, 20, nowAtk({}), 'lvt-now', 0);
+row('いま: Lv +10(Lv20・自動のわざも替わる)', NOW, 20, nowAtk({}), 'lvt-now', 0);
 row('いま: 強化だけ +10', NOW, 10, nowAtk({ plus: 10 }), 'plus-now');
 row('案: 基準(Lv10・1段 +0)', NEW, 10, planAtk({}), 'base');
 row('案: Lv だけ +10(Lv20・能力だけ)', NEW, 20, planAtk({}), 'lv');
-row('案: Lv +10(Lv20・わざの解放も込み)', NEW, 20, planAtk({}), 'lv-tech', 0);
+row('案: Lv +10(Lv20・自動のわざも替わる)', NEW, 20, planAtk({}), 'lv-tech', 0);
 row('案: 段だけ +2(3段 = 1章ぶん)', NEW, 10, planAtk({ tier: 3 }), 'tier');
 row('案: 強化だけ +10(1段の上限)', NEW, 10, planAtk({ plus: 10 }), 'plus');
 row('案: Lv だけ +30(Lv40・能力だけ)', NEW, 40, planAtk({}), 'lv30');
-row('案: Lv +30(Lv40・わざの解放も込み)', NEW, 40, planAtk({}), 'lv30-tech', 0);
+row('案: Lv +30(Lv40・自動のわざも替わる)', NEW, 40, planAtk({}), 'lv30-tech', 0);
 row('案: 段だけ +9(10段)', NEW, 10, planAtk({ tier: 10 }), 'tier9');
 row('案: 10段の強化だけ +28', NEW, 10, planAtk({ tier: 10, plus: 28 }) - PLAN.tierUp * 9, 'plus28');
-row('案: 3つとも(Lv40・10段 +28・わざの解放も込み)', NEW, 40, planAtk({ tier: 10, plus: 28 }), 'all', 0);
+row('案: 3つとも(Lv40・10段 +28・自動のわざも替わる)', NEW, 40, planAtk({ tier: 10, plus: 28 }), 'all', 0);
 const base = { now: rows.find((r) => r.axis === 'base-now'), plan: rows.find((r) => r.axis === 'base') };
 console.log('第10話の山場(HARD)・成績80%・40回。ボスの戦いの番の数(勝った回の平均)');
 console.log('| 並べ方 | Lv | 装備の攻撃 | ボスの番 | 基準から | 勝ち |');
