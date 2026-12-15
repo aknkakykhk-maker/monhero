@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f29087a57ad64930
+// generated-sha256: 17d7434192500d36
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -582,13 +582,10 @@ const TACTICS_MODE_PUBLIC_RELEASE = false;
 // 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
 const CLOUD_BACKUP_PUBLIC_RELEASE = true;
 const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
-// ビートクエスト体験版の公開のお知らせ(更新情報・助手の告知・ヘルプの節・告知のお話「掲示板のポスター」・2026-12-15)の印。
-//   更新情報の一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。
-//   そのため、お知らせの印はここ(前の部品)に置く。★ビートクエストを公開するとき(BEAT_QUEST_RELEASE を真にするとき)に、これも一緒に真にする。
-//   出るのは、これと BEAT_QUEST_RELEASE の両方が真のとき(読み込みの途中で BEAT_QUEST_RELEASE が読めないときは、これだけで決める・17-release の RELEASE_FLAGS.beatQuestTrial)
-//   2026-12-15: 公開は15時(#10034 で公開の印をいったん戻した)。15時に BEAT_QUEST_RELEASE と一緒にこれを真にする。更新情報・助手の告知・告知のお話は下の時刻より前には出ない
+// ビートクエスト体験版のヘルプの節(beat-quest・2026-12-15)の印。告知(更新情報・助手の告知・お話)は社長「告知を出してから15時にあけて」で印なしで先に出す。
+//   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
+//   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
 const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
-const BEAT_QUEST_TRIAL_NOTICE_FROM = '2026-12-15T15:00:00+09:00'; // 更新情報の visibleFrom・notifyFrom と同じ時刻
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -650,9 +647,6 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
   // ビートクエスト第1章のお話(bq_ch1_ep1〜10・2026-12-12 r1212-002)。公開の印は 17-release の RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)
   get beatQuestStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true; },
-  // ビートクエスト体験版の告知のお話(beat_quest_trial_notice・2026-12-15)。ビートクエストの公開の印と一緒に出る(17-release の RELEASE_FLAGS.beatQuestTrial)
-  //   流すのは公開の時刻(BEAT_QUEST_TRIAL_NOTICE_FROM)から。見るたびに数える(読み込み時に決めない)
-  get beatQuestTrial() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestTrial === true && Date.now() >= Date.parse(BEAT_QUEST_TRIAL_NOTICE_FROM); },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
@@ -11919,7 +11913,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // ビートクエスト第1章のお話(2026-12-12 r1212-002)。ビートクエスト本体の印(80-screen-rhythm-quest.jsx の beatQuestOpen・公開の印か見る印)と同じ時に出る
   get beatQuestStory() { try { return typeof beatQuestOpen === 'function' && beatQuestOpen(); } catch (_) { return false; } },
-  // ビートクエスト体験版の公開のお知らせ(更新情報・助手の告知・ヘルプの節・告知のお話・2026-12-15)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
+  // ビートクエスト体験版のヘルプの節(2026-12-15・告知は印なしで先に出す)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
   //   ビートクエストの公開の印 BEAT_QUEST_RELEASE(39-beat-quest.jsx)の両方が真のとき。見る印の端末では出さない(公開の前に告知を見た扱いにしないため)。
   //   BEAT_QUEST_RELEASE はあとの部品なので、読み込みの途中(更新情報の一覧を作る時)は読めない。その時はお知らせの印だけで決める
   get beatQuestTrial() {
@@ -172791,10 +172785,9 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(MONSUC_BETA_EP1_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || MONSUC_BETA_EP1_STORY_ID);
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
-  // ビートクエスト体験版の告知のお話(2026-12-15)。公開の印 beatQuestTrial が真になったあとの最初の HOME で、だれにでも1回だけ流す
+  // ビートクエスト体験版の告知のお話(2026-12-15)。告知は公開(15時)より先に出す(社長「告知を出してから15時にあけて」)ので印は見ない。最初の HOME で、だれにでも1回だけ流す
   //   (置き方はモンヒロサクセス 第1話と同じ。見たかは mh_rhythm_event_story_v1 の id。新しいキーは作らない)。★ほかのお話が先に流れようとしていたら待つ
   useEffect(() => {
-    if (!EVENT_REPLAY_RELEASE_FLAGS.beatQuestTrial) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;

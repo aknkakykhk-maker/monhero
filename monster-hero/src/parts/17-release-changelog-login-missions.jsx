@@ -133,7 +133,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // ビートクエスト第1章のお話(2026-12-12 r1212-002)。ビートクエスト本体の印(80-screen-rhythm-quest.jsx の beatQuestOpen・公開の印か見る印)と同じ時に出る
   get beatQuestStory() { try { return typeof beatQuestOpen === 'function' && beatQuestOpen(); } catch (_) { return false; } },
-  // ビートクエスト体験版の公開のお知らせ(更新情報・助手の告知・ヘルプの節・告知のお話・2026-12-15)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
+  // ビートクエスト体験版のヘルプの節(2026-12-15・告知は印なしで先に出す)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
   //   ビートクエストの公開の印 BEAT_QUEST_RELEASE(39-beat-quest.jsx)の両方が真のとき。見る印の端末では出さない(公開の前に告知を見た扱いにしないため)。
   //   BEAT_QUEST_RELEASE はあとの部品なので、読み込みの途中(更新情報の一覧を作る時)は読めない。その時はお知らせの印だけで決める
   get beatQuestTrial() {

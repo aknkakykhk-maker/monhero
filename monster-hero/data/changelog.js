@@ -35,14 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    // 2026-12-15 社長「ビートクエスト体験版を今日 15:00 に公開」。告知ポスター(チャッピー作・下の帯に公開の日時)・告知のお話(掲示板の案)・助手の告知を同じ印で出す。
-    //   ビートクエストの公開の印(BEAT_QUEST_RELEASE・RELEASE_FLAGS.beatQuestTrial)が立つまで、一覧にも告知にも出ない。第2章より先・敵の数字は書かない
-    date: "2026-12-15 14:30", type:'update', group:'rhythm', title:'ビートクエスト体験版が始まりました', status:'new',
-    releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    // 2026-12-15 社長「告知を出してから15時にあけて」。告知は公開の印に結び付けず、先に出す(今日の15時から遊べる、の予告の言い方)。
+    //   告知ポスター(チャッピー作・下の帯に公開の日時)・告知のお話(掲示板の案)・助手の告知もこの時から出る。ヘルプの節だけ15時の印(RELEASE_FLAGS.beatQuestTrial)。第2章より先・敵の数字は書かない
+    date: "2026-12-15 14:47", type:'update', group:'rhythm', title:'ビートクエスト体験版が今日の15時から始まります', status:'new',
+    helpId:'beat-quest',
     image: 'images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e',
     assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content', destination:'RHYTHM_MODE_SELECT', buttonLabel:'モンヒロビートへ' },
     items:[
-      'モンヒロビートに、新しい遊び「ビートクエスト」の体験版が加わりました。モンヒロビートのモード選びから遊べます。',
+      'モンヒロビートに、新しい遊び「ビートクエスト」の体験版が加わります。12月15日の15時から、モンヒロビートのモード選びから遊べます。',
       'マスモン3体を連れて、物語を進む冒険です。ノーツを叩くと攻撃になり、敵の攻撃もノーツを叩いて防ぎます。',
       'わざはガッツを使って出します。拾った武器や装備を付けると、使えるわざや力が増えます。',
       '体験版の物語は第1章まで遊べます。今週のボスでは、与えたダメージで全国の順位を競えます。',
