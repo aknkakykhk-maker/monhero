@@ -354,7 +354,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const ids2 = []; const R2 = rng(5); for (let i = 0; i < 3000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss' }, won: true, chapter: 1 }, R2); if (id) ids2.push(id); }
   ok('落とし物: 印に段が付く(:tN)・作った武器も同じ段', ids2.every((id) => /:t\d+$/.test(id)) && ids2.every((id) => Z.beatQuestWeaponFromDrop(id).tier === Z.beatQuestWeaponDropOf(id).tier));
   ok('落とし物: 段の無い前の印は1段目', Z.beatQuestWeaponDropOf('w:Pixie:staff:R:all').tier === 1 && Z.beatQuestWeaponDropOf('w:Pixie:staff:N:t3').tier === 3);
-  ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === 'ロングソード' && Z.beatQuestWeaponTierName({ form: 'sword' }) === 'ショートソード');
+  ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === 'ロングソード' && Z.beatQuestWeaponTierName({ form: 'sword' }) === '見習いの剣');
   ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章 +2段・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 8 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
   // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
   const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
