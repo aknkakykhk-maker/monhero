@@ -193,7 +193,7 @@ OK 推奨の育ちで、いまの釣り合いの ±20点
 
 - 段ごとに1枚(20形 × 10段 = 200)。レア度は札の枠の色と光(ふつう灰・レア青・エピック紫・レジェンド金)。武器の絵の色ではもう分けない
 - 今の80枚(各形の N・U・R・L)は各形の 1・2・3・4段目に回す(ファイル名はそのまま・表で段に当てる。作り直さない)
-- 5〜10段の120枚は `images/beat-quest-weapons/<形>-t05.webp` 〜 `-t10.webp`(256×256・透過 WebP)。チャッピーへの頼み文は実装の最初に `docs/progress/beat-quest-weapon-tiers-2026-12-15/PROMPT.md` に作る(monhero-image-generation スキルの3点 + 透過・`chappy-prompt-check.js`)。形ごとに1枚の6段並び(20枚)で頼む
+- 5〜10段の120枚は `images/beat-quest-weapons/<形>-t05.webp` 〜 `-t10.webp`(256×256・透過 WebP)。チャッピーへの頼み文は実装の最初に `docs/progress/beat-quest-weapon-tiers-2026-12-15/PROMPT.md` に作る(monhero-image-generation スキルの3点 + 透過・`chappy-prompt-check.js`)。段ごとに1枚(20形を前と同じ 4列×5行)で6枚頼む(切り分けの道具をそのまま使える)
 - 絵が届くまでは、無い段は「その形の4段目の絵」を出す(仮)。届いたら表に1行足すだけ
 
 ## 7. 進め方(実装の PR の並び)
