@@ -13924,7 +13924,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { bg:"<harmonia_room・仮>", who:"mua", e:"excited", fxText:"朝。窓の外で、鳴るはずの朝の鐘が、音もなく揺れている", holdMs:2500, t:"{name}、起きてー！ 今日、王様に呼ばれてる日だよ〜！" },
         { who:"mua", e:"troubled", t:"……あ、鐘鳴ってないから寝坊しちゃったのか。てか、どこもかしこも音しないんだもん💦" },
         { who:"mua", e:"normal", fxText:"みゅあは、窓の外の鐘楼を、少しだけ長く見ていた", holdMs:2000, t:"鐘が鳴らない朝って、なんか……苦手なんだよね" },
-        { who:"mua", e:"happy", t:"ほら、マスモンたちもう起きて待ってるよ〜。行こ行こ！" },
+        { who:"mua", e:"happy", t:"ほら、王様が呼んでるよ〜。行こ行こ！" },
         { bg:"castle_hall", who:"npc_king", e:"normal", fxText:"ハーモニア城、王様の間。玉座の王様が、ゆっくりと口を開いた", holdMs:2500, t:"よくぞ来た、{name}よ。そなたを呼んだのは、ほかでもない" },
         { who:"npc_king", e:"normal", t:"あれは、わしがまだ若く、ひげも生えそろっておらなんだころ……" },
         { who:"npc_king", e:"normal", t:"そうそう、昔この城の鐘守りがな、それはそれは良い声で歌う男で……おほん、なんでもない。それでな、わしのひげが……" },
@@ -13950,6 +13950,14 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"しゃべりますとも。王様のお話のあいだ、ずっと黙っていたんですから。……長かったですよね" },
         { who:"mua", e:"happy", t:"わかるー！ タクト、話わかるやつぢゃん♪" },
         { who:"takt", e:"normal", fxText:"タクトの光が、城の地下へ続く階段を指した", holdMs:2000, t:"では最初のお仕事です。城の地下で、何かが歌の残りをかじっています" },
+        // 最初の相棒(社長 12/14・39-beat-quest-starter.jsx)。pickHere の行のあとで選ぶ画面を出す。{pick} は選んだ相棒・{rest} は中庭に残った子
+        { who:"takt", e:"normal", t:"……ただ、地下へは、わたくしたちだけでは心もとないですね" },
+        { who:"takt", e:"normal", fxText:"タクトの光が、城の中庭を指した。噴水のまわりに、鳴らない鐘を見上げるモンスターたちが集まっている", holdMs:2500, t:"歌が消えてから、眠れずにいるモンスターたちです" },
+        { who:"mua", e:"excited", t:"いっぱいいるー！ ねぇ{name}、好きなの1体、連れてっちゃおうよ♪" },
+        { who:"takt", e:"normal", pickHere:true, t:"いっしょに行く1体を、好きに選んでください" },
+        { need:"pick", who:"mua", e:"happy", fxText:"{pick}は、少し迷ってから、{name}の足もとへまっすぐ歩いてきた", holdMs:2000, t:"よろしくね、{pick}！" },
+        { need:"pick", who:"mua", e:"troubled", fxText:"噴水のふちで、{rest}が、じっと一行を見送っていた", holdMs:2500, t:"……うっ、あの目、ちょっと胸にくるんだけどｗ" },
+        { need:"pick", who:"takt", e:"normal", t:"では、地下へ。{pick}さん、よろしくお願いしますね" },
       ],
       side: [
         { bg:"<harmonia_shop・仮>", who:"mochimaru", e:"normal", fxText:"城下町の小さな道具屋。カウンターの向こうで、丸い店番がにこにこしている", holdMs:2000, t:"いらっしゃいませっちー！ 旅のお支度ですかっちー？" },
@@ -13967,7 +13975,8 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"いまの戦い方、覚えておいてください。曲に合わせて叩けば叩くほど、技が強くなります" },
         { who:"mua", e:"normal", fxText:"城の門の外に、色の抜けた草原がどこまでも広がっている", holdMs:2500, t:"……草原、灰色になってる。去年はここで、花の歌が聞こえたのに" },
         { who:"takt", e:"normal", t:"歌を取りもどせば、色も戻ります。まずは東の、タンバリン村へ" },
-        { who:"mua", e:"excited", t:"あたしと、タクトと、マスモンたち。{name}の旅、出発だよ〜！" },
+        { need:"noPick", who:"mua", e:"excited", t:"あたしと、タクトと、マスモンたち。{name}の旅、出発だよ〜！" },
+        { need:"pick", who:"mua", e:"excited", t:"あたしと、タクトと、{pick}。{name}の旅、出発だよ〜！" },
       ],
     },
     { no: 2, title: "色の抜けた草原",
@@ -13985,6 +13994,10 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"dra", e:"normal", t:"歌を取りもどすのは、おでの役目だ。おまえたちは、家で待ってな！ さらば！" },
         { who:"takt", e:"normal", fxText:"ドラは、タンバリン村と反対の方角へ、全力で走っていった", holdMs:2500, t:"……あちらには、海しかありませんね" },
         { who:"mua", e:"troubled", t:"……あの人、まぢで大丈夫そ？" },
+        { need:"pick", who:"mua", e:"surprise", fxText:"背中の草むらが、がさりと揺れた。中から、城の中庭にいた{j1}が顔を出した", holdMs:2500, t:"えっ、ついてきちゃったの！？ 城からここまで！？ｗ" },
+        { need:"pick", who:"takt", e:"normal", t:"置いていかれたのが、くやしかったようですね" },
+        { need:"pick", who:"mua", e:"happy", fxText:"{j1}は、{pick}のとなりに、当たり前のような顔で並んだ", holdMs:2000, t:"もー、しょうがないなぁ♪ いっしょに行こ、{j1}！" },
+        { need:"pick", band:true, fxText:"{j1}が仲間に加わった", holdMs:2000 },
       ],
       map: [
         { who:"takt", e:"normal", floor:"1階", t:"草原は4つの区切りがあります。いちばん奥に、この辺りの主がいるはずです" },
@@ -14010,6 +14023,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       start: [
         { bg:"<tambourine_village・仮>", who:"mua", e:"normal", fxText:"祭りの飾りが並ぶ村。広場の真ん中の大太鼓の前で、村の人たちが首をかしげている", holdMs:3000, t:"お祭りの準備はできてるのに……みんな元気ないね" },
+        { need:"pick", who:"mua", e:"surprise", fxText:"広場のすみの干し草の上で、{j2}が丸くなって寝ていた。足の裏に、草原の土がいっぱいついている", holdMs:2500, t:"{j2}まで来てるー！ 歩いてきたの！？ まぢ！？" },
+        { need:"pick", who:"takt", e:"normal", t:"これで3体そろいましたね。戦いに出る並びは、これから好きに入れ替えられます" },
+        { need:"pick", band:true, fxText:"{j2}が仲間に加わった", holdMs:2000 },
         { who:"npc_chief", e:"normal", t:"旅のお方。この太鼓、叩いても音が出んのじゃ。収穫祭は三日後だというのに" },
         { who:"mua", e:"excited", fxText:"みゅあが、近くの家に入って、つぼをのぞきこもうとした", holdMs:2000, t:"手がかり探そ！ まずはこのつぼの中から……" },
         { who:"kiki", e:"troubled", fxText:"その手を、小さな手がぴたりと止めた", holdMs:1500, t:"それは、泥棒さんでつ" },
@@ -14072,7 +14088,8 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", fxText:"ピクシーが張り切って羽ばたくと、風車が勢いよく回りだした。……逆向きに", holdMs:3000, t:"……逆ですね" },
         { who:"kiki", e:"surprise", t:"粉が、下から上へ吸いこまれていきます……！" },
         { who:"mua", e:"excited", fxText:"ピクシーは、照れながら向きを変えた。ごうん、ごうん。風車が、正しく回りはじめる", holdMs:3000, t:"回ったー！ ピクシー、ありがと〜✨" },
-        { who:"takt", e:"normal", fxText:"ピクシーが、くるりと一回転して、一行の上をついて飛びはじめた", holdMs:2000, t:"仲間に入れてほしい、ということのようです" },
+        { need:"notPickPixie", who:"takt", e:"normal", fxText:"ピクシーが、くるりと一回転して、一行の上をついて飛びはじめた", holdMs:2000, t:"仲間に入れてほしい、ということのようです" },
+        { need:"pickPixie", who:"takt", e:"normal", fxText:"ピクシーは、{pick}と羽を合わせてくるりと回ると、風車のてっぺんへ戻っていった", holdMs:2500, t:"風車の番は、まかせてよさそうですね" },
       ],
     },
     { no: 5, title: "麦畑の迷路",
@@ -14760,7 +14777,9 @@ const beatQuestStoryLines = (no, which) => {
     seg(pick('end'), mEnd);
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
-  return out;
+  // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形
+  if (typeof beatQuestStarterApply === 'function') return beatQuestStarterApply(out);
+  return out.filter((l) => !l || !l.need || l.need === 'noPick' || l.need === 'notPickPixie');
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
