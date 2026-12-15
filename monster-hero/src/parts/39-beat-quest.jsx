@@ -384,10 +384,13 @@ const beatQuestBattleBgmScene = (b) => {
 };
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
+// gear … 装備の画面(付け替え・持ち物・鍛冶場・合成・覚醒・図鑑)。曲を替えず、入口(RHYTHM_HUB)と同じ曲を続ける(社長 12/15「装備画面はそのままビートクエストのデフォルトの音楽のままがいい」)。
+//   beatQuestBgmKey が null を返し、60-app.jsx の決め方は入口と同じ表(BGM_STATE_MAP の RHYTHM_QUEST = モード選びの曲)へ進む。旧ダンジョンの装備の画面は RHYTHM_DUNGEON なので今のまま
+const BEAT_QUEST_BGM_KEEP_HUB = Object.freeze(['gear']);
 const beatQuestSetBgmScene = (scene) => {
-  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
+  const k = BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
   if (beatQuestBgmSceneNow === k) return;
   beatQuestBgmSceneNow = k;
   beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
 };
-const beatQuestBgmKey = () => BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
+const beatQuestBgmKey = () => (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);

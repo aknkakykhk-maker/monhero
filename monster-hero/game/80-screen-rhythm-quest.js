@@ -2678,6 +2678,7 @@ const RhythmBeatHubScreen = ({
   const hubNext = story && chAt && !nowNo && chAt.ch.episodes.every(x => story.cleared.includes(chAt.base + x.no)) ? beatQuestStoryNextClosed(chAt.ch.chapter) : null;
   const go = at => {
     BEAT_QUEST_OPEN_AT.v = at;
+    if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear');
     onQuest();
   };
   return React.createElement("div", {
@@ -3753,7 +3754,7 @@ const BeatQuestScreenMain = ({
       window.removeEventListener('mh-beat-quest-story', load);
     };
   }, [mapOpen]);
-  const bgmScene = beatQuestBattleBgmScene(st.battle) || (mapOpen ? 'map' : 'home');
+  const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen ? 'map' : 'home');
   React.useEffect(() => {
     beatQuestSetBgmScene(bgmScene);
   }, [bgmScene]);
