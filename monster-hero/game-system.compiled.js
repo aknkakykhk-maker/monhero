@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2b13c947ff14997e
+// source-sha256: 6c40b78553e1ad36
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80135,7 +80135,7 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   }),
   wind: 30
 });
-const BEAT_QUEST_SUPPORT_HIT = 0.5;
+const BEAT_QUEST_SUPPORT_HIT = 0.7;
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({
   mend: 'mend',
   wind: 'wind'
@@ -87959,12 +87959,14 @@ const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
     name: '騎士の守り',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'defUp'])
   }),
   10: Object.freeze({
     name: '聖騎士の誓い',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'taunt'])
   })
 });
@@ -88065,6 +88067,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
     name: '受け止め',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'taunt'])
   })
 }), Object.freeze({
@@ -88177,6 +88180,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
     name: '地鳴り',
     habit: 'heavy',
     role: 'taunt',
+    pw: 1.1,
     fx: Object.freeze(['taunt', 'defUp'])
   })
 }), Object.freeze({
@@ -88650,7 +88654,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
     name: base.name,
     kind: base.role === 'all' ? 'wise' : 'pow',
     dist: base.role === 'all' ? [3] : [1],
-    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)),
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
     rank: dan,
     habit: base.habit,
@@ -141971,7 +141975,8 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
     sp: 'Tiger',
     name: '村1番の力自慢',
     hp: 787,
-    atk: 1.42
+    atk: 1.42,
+    spd: 4
   }),
   10: Object.freeze({
     sp: 'Golem',
@@ -142092,7 +142097,7 @@ const beatQuestStoryBossOf = no => {
     hp: f.hp,
     atk: f.atk,
     lv: no,
-    speed: beatQuestSpeedOf(f.sp, no),
+    speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0),
     crowd: {
       hp: Math.round(1250 * k),
       atk: Math.round(k * 100) / 100
@@ -142106,7 +142111,7 @@ const beatQuestStoryBossOf = no => {
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
     atk: Math.round(k * 100) / 100,
-    speed: beatQuestSpeedOf(f.sp, no)
+    speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0)
   };
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);

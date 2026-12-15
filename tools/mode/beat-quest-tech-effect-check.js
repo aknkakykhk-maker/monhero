@@ -150,10 +150,10 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
   // 鈍足: 次のラウンドの順で敵が遅くなる(ボスは変えない)
   const sl = fight(plain); sl.foe.speed = 999; sl.foe.buffs = [{ id: 'slow', name: '鈍足', turns: 2, bad: true, v: 2000 }];
   ok('鈍足: 敵の素早さが下がって番が後ろになる・ボスには効かない', Z.beatQuestTurnOrder(sl).slice(-1)[0].who === 'foe' && Z.beatQuestTurnOrder({ ...sl, foe: { ...sl.foe, kind: 'boss' } })[0].who === 'foe');
-  // 支援・回復のわざでも敵にかかる効果はかかる。攻める番の支えは威力の半分を当てる(r1216-001 Q14-7・前は当てなかった)
+  // 支援・回復のわざでも敵にかかる効果はかかる。攻める番の支えは威力の 70% を当てる(r1216-001 Q14-7・Q14-9・前は当てなかった)
   const sup = W('ヒールソング', { id: 'wq:t4:n', sp: 'Mia' });
   const sh = Z.beatQuestTurnApply(fight(sup), { rate: 0.95 }, sup.id);
-  ok('支援・回復のわざは効き目と、威力の半分のダメージ(記録は heal のまま・dmg に当てた分)', sh.dealt > 0 && sh.log.slice(-1)[0].k === 'heal' && sh.log.slice(-1)[0].dmg === sh.dealt && Z.BEAT_QUEST_SUPPORT_HIT === 0.5);
+  ok('支援・回復のわざは効き目と、威力の 70% のダメージ(記録は heal のまま・dmg に当てた分・Q14-9)', sh.dealt > 0 && sh.log.slice(-1)[0].k === 'heal' && sh.log.slice(-1)[0].dmg === sh.dealt && Z.BEAT_QUEST_SUPPORT_HIT === 0.7);
 }
 
 // 6. 戦いに効かせる(その3: 自分・味方にかかる物)

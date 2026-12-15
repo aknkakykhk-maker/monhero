@@ -2863,7 +2863,7 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   }),
   wind: 30
 });
-const BEAT_QUEST_SUPPORT_HIT = 0.5;
+const BEAT_QUEST_SUPPORT_HIT = 0.7;
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({
   mend: 'mend',
   wind: 'wind'

@@ -3741,12 +3741,14 @@ const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
     name: '騎士の守り',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'defUp'])
   }),
   10: Object.freeze({
     name: '聖騎士の誓い',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'taunt'])
   })
 });
@@ -3847,6 +3849,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
     name: '受け止め',
     habit: 'sure',
     role: 'cover',
+    pw: 1.1,
     fx: Object.freeze(['cover', 'taunt'])
   })
 }), Object.freeze({
@@ -3959,6 +3962,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
     name: '地鳴り',
     habit: 'heavy',
     role: 'taunt',
+    pw: 1.1,
     fx: Object.freeze(['taunt', 'defUp'])
   })
 }), Object.freeze({
@@ -4432,7 +4436,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
     name: base.name,
     kind: base.role === 'all' ? 'wise' : 'pow',
     dist: base.role === 'all' ? [3] : [1],
-    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)),
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
     rank: dan,
     habit: base.habit,

@@ -915,7 +915,8 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
     sp: 'Tiger',
     name: '村1番の力自慢',
     hp: 787,
-    atk: 1.42
+    atk: 1.42,
+    spd: 4
   }),
   10: Object.freeze({
     sp: 'Golem',
@@ -1036,7 +1037,7 @@ const beatQuestStoryBossOf = no => {
     hp: f.hp,
     atk: f.atk,
     lv: no,
-    speed: beatQuestSpeedOf(f.sp, no),
+    speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0),
     crowd: {
       hp: Math.round(1250 * k),
       atk: Math.round(k * 100) / 100
@@ -1050,7 +1051,7 @@ const beatQuestStoryBossOf = no => {
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
     atk: Math.round(k * 100) / 100,
-    speed: beatQuestSpeedOf(f.sp, no)
+    speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0)
   };
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);

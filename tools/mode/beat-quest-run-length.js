@@ -30,10 +30,10 @@ const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) 
 const STORY_FOES = (() => {
   const src = rd('monster-hero/src/parts/80-screen-rhythm-quest.jsx'); const out = {};
   const body = src.slice(src.indexOf('const BEAT_QUEST_STORY_FOES'), src.indexOf('});', src.indexOf('const BEAT_QUEST_STORY_FOES')));
-  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null };
+  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))?(?:, spd: (\d+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null, spd: m[5] ? Number(m[5]) : 0 };
   return out;
 })();
-const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) }; };
+const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) }; };
 const IDLE = process.argv.includes('--idle');
 let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)。MARVELOUS の割合(冴え)も成績に見合った分を入れる
 const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 229e316ea6c4d786
+// generated-sha256: 18332bd50e911b20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47606,7 +47606,7 @@ const beatQuestLessonOf = (st) => {
 //   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
 //   mend … 鈴: 全員の体力 + 最大の15% × 効き目 と ガッツ + 20 × 効き目 / wind … 扇の追い風: 全員に先制(素早さ + 30 × 効き目・2ラウンド)(r1216-001・PLAN.md §14-2)
 const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1, mend: Object.freeze({ heal: 0.15, guts: 20 }), wind: 30 });
-const BEAT_QUEST_SUPPORT_HIT = 0.5; // 支えるわざ(攻める番)も威力の半分を当てる(r1216-001 Q14-7)
+const BEAT_QUEST_SUPPORT_HIT = 0.7; // 支えるわざ(攻める番)も威力の 70% を当てる(r1216-001 Q14-7 で 50%・Q14-9 で 70%)
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({ mend: 'mend', wind: 'wind' }); // 形のわざだけの支え(役目から)
 const beatQuestSupportOf = (t) => (t && (t.slot === 'f' || t.slot === 'x') && BEAT_QUEST_SUPPORT_OF_ROLE[t.role]) || (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
 // 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
@@ -51447,11 +51447,11 @@ const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の
 //   type … 役割の型(台帳 r1216-001・PLAN.md §14)/ lean … メインに持つと能力が傾く割合(攻撃は ±3% まで・防御・体力・素早さは ±10% まで。Q14-6 案A・合計 0 はやめた)
 //   f … 形の技(その形だけの技・レア以上)。habit は技の型(sure 精密・eco 省エネ・heavy 重撃・crit 会心・drain 弱体)。
 //   role は形の技の役目(支える役目 heal・mend・guard・cheer・wind は当てずに効き目だけ)。fx … 追加の効果の1つ目・2つ目(3つ目は子の個性)
-//   tank … その段だけ形の技がタンクの技になる(剣の騎士らしい段・§14-5)
+//   tank … その段だけ形の技がタンクの技になる(剣の騎士らしい段・§14-5)/ pw … 形の技の威力の倍率(タンクの技 ×1.1・Q14-9)
 const BEAT_QUEST_WEAPON_LEAN = (atk, def, hp, spd) => Object.freeze({ atk: atk / 100, def: def / 100, hp: hp / 100, spd: spd / 100 });
 const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
-  4: Object.freeze({ name: '騎士の守り', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'defUp']) }),
-  10: Object.freeze({ name: '聖騎士の誓い', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'taunt']) }),
+  4: Object.freeze({ name: '騎士の守り', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'defUp']) }),
+  10: Object.freeze({ name: '聖騎士の誓い', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'taunt']) }),
 });
 const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'sword', name: '剣', n: 1, u: 1, freq: 'common', type: 'balance', lean: BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0), tank: BEAT_QUEST_WEAPON_TANK_TECHS, f: Object.freeze({ name: '切り返し', habit: 'sure', role: 'sure', fx: Object.freeze(['pierce', 'defDown']) }) }),
@@ -51460,7 +51460,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'bell', name: '鈴', n: 2, u: 2, freq: 'common', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '清めの鈴', habit: 'eco', role: 'mend', fx: Object.freeze(['guts', 'regen']) }) }),
   Object.freeze({ id: 'staff', name: '杖', n: 3, u: 2, freq: 'common', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 0, -5, -5), f: Object.freeze({ name: '魔力の奔流', habit: 'heavy', role: 'element', fx: Object.freeze(['elWeak', 'burn']) }) }),
   Object.freeze({ id: 'bow', name: '弓', n: 3, u: 3, freq: 'common', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(2, -5, -5, 5), f: Object.freeze({ name: '狙い撃ち', habit: 'sure', role: 'outer', fx: Object.freeze(['pierce', 'stealth']) }) }),
-  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10), f: Object.freeze({ name: '受け止め', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'taunt']) }) }),
+  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10), f: Object.freeze({ name: '受け止め', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'taunt']) }) }),
   Object.freeze({ id: 'spear', name: '槍', n: 4, u: 4, freq: 'normal', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '突進', habit: 'crit', role: 'first', fx: Object.freeze(['first', 'crit']) }) }),
   Object.freeze({ id: 'flute', name: '笛', n: 5, u: 4, freq: 'normal', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 10, 0), f: Object.freeze({ name: '癒しの調べ', habit: 'sure', role: 'heal', fx: Object.freeze(['regen', 'guts']) }) }),
   Object.freeze({ id: 'axe', name: '斧', n: 5, u: 5, freq: 'normal', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 5, -5, -10), f: Object.freeze({ name: '叩き割り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'atkDown']) }) }),
@@ -51468,7 +51468,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'whip', name: '鞭', n: 6, u: 6, freq: 'normal', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(-2, 0, 0, 5), f: Object.freeze({ name: '絡め取り', habit: 'drain', role: 'stall', fx: Object.freeze(['slow', 'atkDown']) }) }),
   Object.freeze({ id: 'baton', name: 'タクト', n: 7, u: 6, freq: 'rare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 5), f: Object.freeze({ name: '指揮', habit: 'sure', role: 'cheer', fx: Object.freeze(['atkUp', 'defUp']) }) }),
   Object.freeze({ id: 'claw', name: '爪', n: 7, u: 7, freq: 'rare', type: 'swift', lean: BEAT_QUEST_WEAPON_LEAN(0, -5, -5, 10), f: Object.freeze({ name: '引き裂き', habit: 'crit', role: 'crit', fx: Object.freeze(['crit', 'first']) }) }),
-  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10), f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'taunt', fx: Object.freeze(['taunt', 'defUp']) }) }),
+  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10), f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'taunt', pw: 1.1, fx: Object.freeze(['taunt', 'defUp']) }) }),
   Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5), f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick', fx: Object.freeze(['crit', 'pierce']) }) }),
   Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0), f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice', fx: Object.freeze(['multi', 'stealth']) }) }),
   Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
@@ -51741,7 +51741,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
   const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : ff || BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
-  return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+  return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)), // pw … タンクの形の技は ×1.1(r1216-001 Q14-9)
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, ...(Array.isArray(base.fx) ? { fxIds: base.fx } : {}), dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
 };
 // 武器の技の全部(枠の順)
@@ -81694,7 +81694,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', hp: 1174, atk: 1.16 }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 787, atk: 1.42 }),
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
   10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 788, atk: 1.51 }),
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
@@ -81745,8 +81745,8 @@ const beatQuestStoryBossOf = (no) => {
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
   //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
-  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) };
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);

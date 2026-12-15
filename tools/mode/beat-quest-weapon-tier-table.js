@@ -59,10 +59,10 @@ const NOW = load(0.04), NEW = load(PLAN.lvGrow);
 const STORY_FOES = (() => {
   const src = rd('monster-hero/src/parts/80-screen-rhythm-quest.jsx'); const out = {};
   const body = src.slice(src.indexOf('const BEAT_QUEST_STORY_FOES'), src.indexOf('});', src.indexOf('const BEAT_QUEST_STORY_FOES')));
-  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null };
+  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))?(?:, spd: (\d+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null, spd: m[5] ? Number(m[5]) : 0 };
   return out;
 })();
-const storyBoss = (Q, no, fix = false) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: Math.round((own ? f.hp : 1250 * k) * (fix ? PLAN.foeHp(no) : 1)), atk: Math.round((own ? f.atk : k) * (fix ? PLAN.foeAtk(no) : 1) * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * (fix ? PLAN.foeAtk(no) : 1) * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) }; };
+const storyBoss = (Q, no, fix = false) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: Math.round((own ? f.hp : 1250 * k) * (fix ? PLAN.foeHp(no) : 1)), atk: Math.round((own ? f.atk : k) * (fix ? PLAN.foeAtk(no) : 1) * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * (fix ? PLAN.foeAtk(no) : 1) * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) }; };
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });
 

@@ -1260,7 +1260,7 @@ const beatQuestLessonOf = (st) => {
 //   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
 //   mend … 鈴: 全員の体力 + 最大の15% × 効き目 と ガッツ + 20 × 効き目 / wind … 扇の追い風: 全員に先制(素早さ + 30 × 効き目・2ラウンド)(r1216-001・PLAN.md §14-2)
 const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1, mend: Object.freeze({ heal: 0.15, guts: 20 }), wind: 30 });
-const BEAT_QUEST_SUPPORT_HIT = 0.5; // 支えるわざ(攻める番)も威力の半分を当てる(r1216-001 Q14-7)
+const BEAT_QUEST_SUPPORT_HIT = 0.7; // 支えるわざ(攻める番)も威力の 70% を当てる(r1216-001 Q14-7 で 50%・Q14-9 で 70%)
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({ mend: 'mend', wind: 'wind' }); // 形のわざだけの支え(役目から)
 const beatQuestSupportOf = (t) => (t && (t.slot === 'f' || t.slot === 'x') && BEAT_QUEST_SUPPORT_OF_ROLE[t.role]) || (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
 // 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
