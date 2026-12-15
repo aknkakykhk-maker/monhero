@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f790c02982a225a3
+// generated-sha256: 568ebfcaad821bc4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46702,7 +46702,7 @@ const BEAT_QUEST_NEW_TECHS = Object.freeze({
   Tiger: [['たてがみの威嚇', 'debuff', 'たてがみを逆立てて敵をすくませる']],
 });
 // 武器の形のわざ・添えのわざは役目(role)で決まっている(heal / guts / cheer = 強化 / guard / drain・stall = 弱体)
-const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({ heal: 'heal', guts: 'guts', cheer: 'buff', guard: 'guard', drain: 'debuff', stall: 'debuff' });
+const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({ heal: 'heal', mend: 'heal', guts: 'guts', cheer: 'buff', wind: 'buff', guard: 'guard', drain: 'debuff', stall: 'debuff' });
 const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard', debuff: 'drain' });
 const beatQuestTechSort = (t) => {
   if (!t) return 'atk';
@@ -46735,6 +46735,8 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
   defUp: Object.freeze({ name: '防御アップ', s: '防↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 7, text: '味方全員の受けるダメージが減る' }),
   guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツが戻る' }),
   regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員の体力が戻る' }),
+  // かばう(台帳 r1216-001 タンク型・PLAN.md §14-5): ほかの味方が受けるダメージの v% を代わりに受ける(1体を狙う技も全体の技も・自分が倒れていれば効かない)
+  cover: Object.freeze({ name: 'かばう', s: 'かばう', side: 'self', v: [30, 50], u: '%', turns: 2, w: 5, text: 'ほかの味方が受けるダメージの一部を代わりに受ける' }),
   taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
   stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われにくくなる' }),
   // 属性の弱み(窓口の判断 12/14 案A・下書きで後回しにした分): 敵が受ける属性の相性が1段こちら寄り(苦手 ×0.8 → ×1.0・相性なし ×1.0 → ×1.3・得意はそのまま)。
@@ -46782,7 +46784,7 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 // 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
 const BEAT_QUEST_FX_BY_ROLE = Object.freeze({ sure: 'pierce', eco: 'multi', tap: 'multi', guts: 'guts', heal: 'regen', outer: 'pierce', streak: 'multi', first: 'first', hold: 'defUp', heavy: 'defDown', all: 'defDown', stall: 'slow', cheer: 'atkUp', crit: 'crit', flick: 'crit', twice: 'multi', element: 'elWeak', drain: 'drain', guard: 'defUp' });
-const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'guts', 'cheer', 'guard', 'hold']);
+const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'mend', 'guts', 'cheer', 'wind', 'guard', 'hold']);
 // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS)は種類から1つ目
 const BEAT_QUEST_FX_BY_SORT = Object.freeze({ buff: 'atkUp', guard: 'defUp', heal: 'regen', guts: 'guts', debuff: 'atkDown' });
 // レア度ごとの数と数字の倍率(Q1: ふつう1・レア2・エピック2 ×1.25・伝説3 ×1.25)。自身のわざは1つ・×1・熟練0で固定(Q2)
@@ -46823,6 +46825,12 @@ const beatQuestTechFxIds = (t, sp = null) => {
   const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === t.name) : null;
   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
   // 役目で引くのは武器の形のわざ・添えのわざ(枠 f・x)だけ(技表のわざの role は light など別の意味)
+  // 形のわざ(r1216-001・PLAN.md §14-2): 1つ目・2つ目は形で決め打ち(t.fxIds)、3つ目は子の個性(重なれば次)
+  if (t.slot === 'f' && Array.isArray(t.fxIds) && t.fxIds.length) {
+    const out = t.fxIds.filter((id) => BEAT_QUEST_TECH_FX[id]).slice(0, 2), fb = BEAT_QUEST_FX_FALLBACK[BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk'], S = beatQuestFxSpecies(s);
+    const third = !out.includes(S[0]) ? S[0] : !out.includes(S[2]) ? S[2] : fb.find((x) => !out.includes(x));
+    return third ? [...out, third] : out;
+  }
   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
   return beatQuestFxOfNamed(s, t.name, t.habit).map((x) => x[0]);
 };
@@ -46915,7 +46923,8 @@ const beatQuestFoeFxRoundEnd = (st) => {
 //   数ラウンド(m.buffs・ラウンドの終わりに1つ減る): 先制(自分)・攻撃アップ・防御アップ・自然回復(生きている味方全員)。
 //   かかり方は敵にかかる物と同じ(成績60%以上・90%以上で1つ長い・同じ物は重ならない・良い物は3つまで)。ボスで半分にはしない(味方にかかる物なので)
 //   ダメージが増える物(攻撃アップ・連撃・防御無視)は、装備の攻撃と同じ足し算で装備の上限の内側(beatQuestGearAtkMul)
-const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'atkUp', 'defUp', 'regen']);
+const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
+const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']); // 自分だけにかかる数ラウンドの物(扇の追い風の先制だけは味方全員)
 const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95; // 会心の型でないわざに「会心アップ」が付いたときの、会心になる MARVELOUS の割合の始まり
 // そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
 const beatQuestSelfFxOf = (st, i, t, p) => {
@@ -46945,7 +46954,7 @@ const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   for (const id of BEAT_QUEST_FX_BY_ROUND) {
     if (!(sf[id] > 0)) continue;
     const F = BEAT_QUEST_TECH_FX[id], b = { id, name: F.s, turns: F.turns + long, bad: false, v: sf[id] };
-    if (id === 'first') { if (m.hp > 0) beatQuestBuffPut(m, { ...b }); } else st.members.forEach((x) => { if (x.hp > 0) beatQuestBuffPut(x, { ...b }); });
+    if (BEAT_QUEST_FX_SELF_ROUND.includes(id) && !(id === 'first' && t && t.role === 'wind')) { if (m.hp > 0) beatQuestBuffPut(m, { ...b }); } else st.members.forEach((x) => { if (x.hp > 0) beatQuestBuffPut(x, { ...b }); });
   }
   return ids;
 };
@@ -47388,10 +47397,13 @@ const beatQuestAwakeStats = (s, aw) => {
   return { ...s, ...out, hp: beatQuestHpOfLife(out.life), atk: Math.max(out.pow, out.wise), def: out.tough };
 };
 // 装備をかける(攻撃の数字 → ちから・かしこさ / 体力 → 体力 / 守り(guardUp)→ 防御 = 丈夫さ。重い盾なども防御の数への上乗せ・r1214-001)
+//   形の傾き(r1216-001・PLAN.md §14-1): メインの武器の形で leanAtk・leanDef・leanHp・leanSpd(±0.1 まで)。装備の上限の外で、能力そのものに掛ける
+const beatQuestLeanMul = (fx, k) => { const v = fx && fx[k]; return 1 + (Number.isFinite(v) ? Math.max(-0.1, Math.min(0.1, v)) : 0); };
 const beatQuestStatsWithFx = (s, fx = {}) => {
-  const am = beatQuestGearAtkMul(fx), dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
+  const la = beatQuestLeanMul(fx, 'leanAtk'), am = beatQuestGearAtkMul(fx) * la, dm = (1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0))) * beatQuestLeanMul(fx, 'leanDef');
   const pow = Math.max(1, Math.round(s.pow * am)), wise = Math.max(1, Math.round(s.wise * am)), tough = Math.max(1, Math.round(s.tough * dm));
-  return { ...s, pow, wise, tough, hp: Math.max(1, Math.round(s.hp * (1 + ((fx && fx.hp) || 0)))), atk: Math.max(pow, wise), def: tough };
+  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd'))) : s.spd;
+  return { ...s, pow, wise, tough, spd, hp: Math.max(1, Math.round(s.hp * (1 + ((fx && fx.hp) || 0)) * beatQuestLeanMul(fx, 'leanHp'))), atk: Math.max(pow, wise), def: tough };
 };
 // 技の種類 → 使う能力の名前(ちから技 pow / かしこさ技 wise。無い・壊れた技はちから)
 const beatQuestKindOf = (t) => (t && t.kind === 'wise' ? 'wise' : 'pow');
@@ -47509,6 +47521,8 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
   const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
   if (wpn) { const wf = beatQuestWeaponFx(wpn); if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk; }
+  // 形の傾き(メインだけ・r1216-001 Q14-2)
+  if (wpn && typeof beatQuestWeaponLeanOf === 'function') { const L = beatQuestWeaponLeanOf(wpn.form); for (const [k, v] of [['leanAtk', L.atk], ['leanDef', L.def], ['leanHp', L.hp], ['leanSpd', L.spd]]) if (v) fx[k] = v; }
   // サブ武器(社長 12/14 案A・直し): 1本につき選んだわざ1つ(威力はメインと同じ)と、その武器の数字の 30% の上乗せ
   const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp, lv).filter((x) => !wpn || x.w.uid !== wpn.uid) : [];
   if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
@@ -47540,7 +47554,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null 
     const atk = sx.atk, hpMax = sx.hp;
     const c = Array.isArray(carry) && carry[i] && Number.isFinite(carry[i].hp) ? Math.max(0, Math.min(hpMax, Math.round(carry[i].hp))) : hpMax;
     const saved = party.techs && party.techs[key];
-    return { sp: m.sp, name: m.name || '', el: st0.el || beatQuestElOf(m.sp), ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, def: sx.def, pow: sx.pow, wise: sx.wise, tough: sx.tough, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map((t) => t.id),
+    return { sp: m.sp, name: m.name || '', el: st0.el || beatQuestElOf(m.sp), ...(m.from ? { from: m.from } : {}), ...(m.colors ? { colors: m.colors } : {}), ...(Object.keys(fx).length ? { fx } : {}), lv: st.lv, atk, def: sx.def, pow: sx.pow, wise: sx.wise, tough: sx.tough, hpMax, hp: c, guts: BEAT_QUEST_GUTS_MAX, speed: Number.isFinite(sx.spd) ? sx.spd : beatQuestSpeedOf(m.sp, st.lv), techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map((t) => t.id),
       ...(wpn ? { wuid: wpn.uid } : {}), ...(subs.length ? { subs: subs.map((x) => x.w.uid) } : {}), ...(wt.length ? { wt: Object.fromEntries(wt.map((t) => [t.id, t])) } : {}) };
   });
   const kind = boss.kind || 'boss';
@@ -47590,8 +47604,10 @@ const beatQuestLessonOf = (st) => {
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
 //   cheer … 生きている全員の次の攻撃 ×(1 + 0.3 × 効き目)/ guard … 次に受ける攻撃の防御 ×(1 + 効き目)
-const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1 });
-const beatQuestSupportOf = (t) => (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
+//   mend … 鈴: 全員の体力 + 最大の15% × 効き目 と ガッツ + 20 × 効き目 / wind … 扇の追い風: 全員に先制(素早さ + 30 × 効き目・2ラウンド)(r1216-001・PLAN.md §14-2)
+const BEAT_QUEST_SUPPORT = Object.freeze({ heal: 0.3, guts: 40, cheer: 0.3, guard: 1, mend: Object.freeze({ heal: 0.15, guts: 20 }), wind: 30 });
+const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({ mend: 'mend', wind: 'wind' }); // 形のわざだけの支え(役目から)
+const beatQuestSupportOf = (t) => (t && (t.slot === 'f' || t.slot === 'x') && BEAT_QUEST_SUPPORT_OF_ROLE[t.role]) || (t && ({ heal: 'heal', guts: 'guts', buff: 'cheer', guard: 'guard' })[beatQuestTechSort(t)]) || ''; // 種類の表(BEAT_QUEST_TECH_KINDS)から
 // 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
 const BEAT_QUEST_IDLE = Object.freeze({ hp: 0.1, guts: 0.1 });
 // 支援・回復のわざを1つ使う(st を書き換える)。記録は k: 'heal'(sup に種類)で残す(熟練もたまる)
@@ -47605,8 +47621,10 @@ const beatQuestSupportApply = (st, i, t, p) => {
   else if (sup === 'guts') { v = Math.round(S.guts * eff); up.forEach((x) => { if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + v); }); }
   else if (sup === 'cheer') { v = Math.round(S.cheer * eff * 100); up.forEach((x) => { x.cheer = Math.max(Number(x.cheer) || 1, 1 + S.cheer * eff); }); }
   else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
+  else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
+  else if (sup === 'wind') { v = Math.round(S.wind * eff); if (v > 0) up.forEach((x) => beatQuestBuffPut(x, { id: 'first', name: BEAT_QUEST_TECH_FX.first.s, turns: BEAT_QUEST_TECH_FX.first.turns, bad: false, v })); }
   st.log.push({ k: 'heal', sup, i, tech: t.name, id: t.id, rate: Math.round(raw * 100), v, ...(p && p.full === true ? { full: true } : {}) });
-  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' ? 'heal' : 'buff', heal));
+  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
 };
 // 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
 const beatQuestGuardActs = (st) => {
@@ -47711,9 +47729,17 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1, hurt = 0;
     // 全体の技: 1体ぶんの 1/3 ずつ(記録の v は3体ぶんの合計の形のまま・今までと同じ読み方)
-    if (target === 'all') { const each = []; st.members.forEach((m) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); m.hp = Math.max(lesson.hpFloor, m.hp - e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
-    if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtOn(st.members[aim]); st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}) });
+    // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は今までどおり狙われた分
+    let covered = 0;
+    const hit = (j, e) => {
+      let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
+      const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
+      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved));
+      if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved); covered += moved; }
+    };
+    if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
+    if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtOn(st.members[aim]); hit(aim, hurt); }
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
   }
   st.queue.shift();
@@ -49960,6 +49986,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-now b small{margin-left:6px;font-size:11px;font-weight:700;color:#9aa6c8}
 .mhqg-now span{display:block;font-size:11px;line-height:16px;min-height:16px}
 .mhqg-now .cost{color:#fca5a5}
+.mhqg-now .lean{color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-pick .mhqg-grid{max-height:calc((100vw - var(--g)*2 - 24px)/2 + 30px);max-height:min(calc((100vw - var(--g)*2 - 24px)/2 + 30px),200px);overflow-y:auto}
 .mhqg-none{padding:16px var(--g);font-size:11px;color:#9aa6c8;text-align:center}
 .mhqg-tabs{display:flex;gap:4px;padding:0 var(--g);flex:none;border-bottom:1px solid #343e66}
@@ -50041,6 +50068,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
 .mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
 .mhqg-stage .sub{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-size:11px;color:#9aa6c8;white-space:nowrap}
+.mhqg-stage .lean{position:absolute;left:0;right:0;top:42px;margin:0;text-align:center;font-size:11px;color:#c7d2fe;white-space:nowrap}
 .mhqg-stage.wpn{border:2px solid var(--rc)}
 .mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
 .mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
@@ -50543,6 +50571,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <p className="sub">{beatQuestWeaponSubName(w)}</p>
+          <p className="lean" data-beat-quest-wforge-lean>{beatQuestWeaponLeanText(w.form)}</p>
           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
@@ -50928,7 +50957,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>
@@ -51406,30 +51435,47 @@ const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトル�
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)
 
 // ── 20の形(§1-2)。n … 通常の流れの始まりの段 / u … 固有の流れの始まりの段 / freq … 出やすさ ──
-//   f … 形の技(その形だけの技・レア以上)。habit は今の技の型(sure 精密・eco 省エネ・heavy 重撃・crit 会心・drain 弱体)に寄せる。
-//   role は形の技の役目(回復・全体・先に動く などの特別な効き目は、数ラウンド続く強化・弱体 §14 と一緒に足す。今は型の効き目だけ)
+//   type … 役割の型(台帳 r1216-001・PLAN.md §14)/ lean … メインに持つと能力が傾く割合(攻撃・防御・体力・素早さ。それぞれ ±10% まで・合計 0)
+//   f … 形の技(その形だけの技・レア以上)。habit は技の型(sure 精密・eco 省エネ・heavy 重撃・crit 会心・drain 弱体)。
+//   role は形の技の役目(支える役目 heal・mend・guard・cheer・wind は当てずに効き目だけ)。fx … 追加の効果の1つ目・2つ目(3つ目は子の個性)
+//   tank … その段だけ形の技がタンクの技になる(剣の騎士らしい段・§14-5)
+const BEAT_QUEST_WEAPON_LEAN = (atk, def, hp, spd) => Object.freeze({ atk: atk / 100, def: def / 100, hp: hp / 100, spd: spd / 100 });
+const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
+  4: Object.freeze({ name: '騎士の守り', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'defUp']) }),
+  10: Object.freeze({ name: '聖騎士の誓い', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'taunt']) }),
+});
 const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
-  Object.freeze({ id: 'sword', name: '剣', n: 1, u: 1, freq: 'common', f: Object.freeze({ name: '切り返し', habit: 'sure', role: 'sure' }) }),
-  Object.freeze({ id: 'dagger', name: '短剣', n: 2, u: 1, freq: 'common', f: Object.freeze({ name: '二段突き', habit: 'eco', role: 'eco' }) }),
-  Object.freeze({ id: 'stick', name: 'ばち', n: 1, u: 2, freq: 'common', f: Object.freeze({ name: '連打', habit: 'eco', role: 'tap' }) }),
-  Object.freeze({ id: 'bell', name: '鈴', n: 2, u: 2, freq: 'common', f: Object.freeze({ name: '鈴の音', habit: 'eco', role: 'guts' }) }),
-  Object.freeze({ id: 'staff', name: '杖', n: 3, u: 2, freq: 'common', f: Object.freeze({ name: '癒しの光', habit: 'sure', role: 'heal' }) }),
-  Object.freeze({ id: 'bow', name: '弓', n: 3, u: 3, freq: 'common', f: Object.freeze({ name: '狙い撃ち', habit: 'sure', role: 'outer' }) }),
-  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', f: Object.freeze({ name: '連撃', habit: 'crit', role: 'streak' }) }),
-  Object.freeze({ id: 'spear', name: '槍', n: 4, u: 4, freq: 'normal', f: Object.freeze({ name: '突進', habit: 'crit', role: 'first' }) }),
-  Object.freeze({ id: 'flute', name: '笛', n: 5, u: 4, freq: 'normal', f: Object.freeze({ name: '調べ', habit: 'sure', role: 'hold' }) }),
-  Object.freeze({ id: 'axe', name: '斧', n: 5, u: 5, freq: 'normal', f: Object.freeze({ name: '叩き割り', habit: 'heavy', role: 'heavy' }) }),
-  Object.freeze({ id: 'fan', name: '扇', n: 6, u: 5, freq: 'normal', f: Object.freeze({ name: '風払い', habit: 'sure', role: 'all' }) }),
-  Object.freeze({ id: 'whip', name: '鞭', n: 6, u: 6, freq: 'normal', f: Object.freeze({ name: '絡め取り', habit: 'drain', role: 'stall' }) }),
-  Object.freeze({ id: 'baton', name: 'タクト', n: 7, u: 6, freq: 'rare', f: Object.freeze({ name: '指揮', habit: 'sure', role: 'cheer' }) }),
-  Object.freeze({ id: 'claw', name: '爪', n: 7, u: 7, freq: 'rare', f: Object.freeze({ name: '引き裂き', habit: 'crit', role: 'crit' }) }),
-  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'all' }) }),
-  Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick' }) }),
-  Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice' }) }),
-  Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy' }) }),
-  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', f: Object.freeze({ name: '詠唱', habit: 'heavy', role: 'element' }) }),
-  Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain' }) }),
+  Object.freeze({ id: 'sword', name: '剣', n: 1, u: 1, freq: 'common', type: 'balance', lean: BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0), tank: BEAT_QUEST_WEAPON_TANK_TECHS, f: Object.freeze({ name: '切り返し', habit: 'sure', role: 'sure', fx: Object.freeze(['pierce', 'defDown']) }) }),
+  Object.freeze({ id: 'dagger', name: '短剣', n: 2, u: 1, freq: 'common', type: 'swift', lean: BEAT_QUEST_WEAPON_LEAN(-5, -5, 0, 10), f: Object.freeze({ name: '二段突き', habit: 'eco', role: 'eco', fx: Object.freeze(['multi', 'guts']) }) }),
+  Object.freeze({ id: 'stick', name: 'ばち', n: 1, u: 2, freq: 'common', type: 'tap', lean: BEAT_QUEST_WEAPON_LEAN(0, -5, 0, 5), f: Object.freeze({ name: '連打', habit: 'eco', role: 'tap', fx: Object.freeze(['multi', 'guts']) }) }),
+  Object.freeze({ id: 'bell', name: '鈴', n: 2, u: 2, freq: 'common', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 5, 0), f: Object.freeze({ name: '清めの鈴', habit: 'eco', role: 'mend', fx: Object.freeze(['guts', 'regen']) }) }),
+  Object.freeze({ id: 'staff', name: '杖', n: 3, u: 2, freq: 'common', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(10, 0, -5, -5), f: Object.freeze({ name: '魔力の奔流', habit: 'heavy', role: 'element', fx: Object.freeze(['elWeak', 'burn']) }) }),
+  Object.freeze({ id: 'bow', name: '弓', n: 3, u: 3, freq: 'common', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(5, -5, -5, 5), f: Object.freeze({ name: '狙い撃ち', habit: 'sure', role: 'outer', fx: Object.freeze(['pierce', 'stealth']) }) }),
+  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-5, 5, 10, -10), f: Object.freeze({ name: '受け止め', habit: 'sure', role: 'cover', fx: Object.freeze(['cover', 'taunt']) }) }),
+  Object.freeze({ id: 'spear', name: '槍', n: 4, u: 4, freq: 'normal', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(5, 0, -10, 5), f: Object.freeze({ name: '突進', habit: 'crit', role: 'first', fx: Object.freeze(['first', 'crit']) }) }),
+  Object.freeze({ id: 'flute', name: '笛', n: 5, u: 4, freq: 'normal', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-10, 0, 10, 0), f: Object.freeze({ name: '癒しの調べ', habit: 'sure', role: 'heal', fx: Object.freeze(['regen', 'guts']) }) }),
+  Object.freeze({ id: 'axe', name: '斧', n: 5, u: 5, freq: 'normal', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(10, 5, -5, -10), f: Object.freeze({ name: '叩き割り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'atkDown']) }) }),
+  Object.freeze({ id: 'fan', name: '扇', n: 6, u: 5, freq: 'normal', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 0, 5), f: Object.freeze({ name: '追い風の舞', habit: 'sure', role: 'wind', fx: Object.freeze(['first', 'defUp']) }) }),
+  Object.freeze({ id: 'whip', name: '鞭', n: 6, u: 6, freq: 'normal', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(-5, 0, 0, 5), f: Object.freeze({ name: '絡め取り', habit: 'drain', role: 'stall', fx: Object.freeze(['slow', 'atkDown']) }) }),
+  Object.freeze({ id: 'baton', name: 'タクト', n: 7, u: 6, freq: 'rare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-10, 0, 5, 5), f: Object.freeze({ name: '指揮', habit: 'sure', role: 'cheer', fx: Object.freeze(['atkUp', 'defUp']) }) }),
+  Object.freeze({ id: 'claw', name: '爪', n: 7, u: 7, freq: 'rare', type: 'swift', lean: BEAT_QUEST_WEAPON_LEAN(0, -5, -5, 10), f: Object.freeze({ name: '引き裂き', habit: 'crit', role: 'crit', fx: Object.freeze(['crit', 'first']) }) }),
+  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-5, 10, 5, -10), f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'taunt', fx: Object.freeze(['taunt', 'defUp']) }) }),
+  Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(5, -10, 0, 5), f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick', fx: Object.freeze(['crit', 'pierce']) }) }),
+  Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(5, -5, 0, 0), f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice', fx: Object.freeze(['multi', 'stealth']) }) }),
+  Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(10, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
+  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 5, 0), f: Object.freeze({ name: '守護の詠唱', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
+  Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(5, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
 ]);
+// 型の呼び名(画面に出す)
+const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({ power: '火力', swift: '速攻', crit: '会心', balance: '平均', aim: '精密', support: 'サポート', heal: '回復', debuff: '弱体', tap: '連打', tank: 'タンク' });
+// 形の能力の傾き(無い形・壊れた id は 0)
+const beatQuestWeaponLeanOf = (form) => { const f = BEAT_QUEST_WEAPON_FORMS.find((x) => x.id === form); return (f && f.lean) || BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0); };
+// 札に出す1行(例「火力型・攻撃 +10%・素早さ −10%」)。メインに持つと効く
+const beatQuestWeaponLeanText = (form) => {
+  const f = BEAT_QUEST_WEAPON_FORMS.find((x) => x.id === form); if (!f) return '';
+  const L = beatQuestWeaponLeanOf(form), parts = [['攻撃', L.atk], ['防御', L.def], ['体力', L.hp], ['素早さ', L.spd]].filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`);
+  return `${BEAT_QUEST_WEAPON_TYPE_NAME[f.type] || ''}型・${parts.length ? parts.join('・') : '傾きなし'}`;
+};
 const BEAT_QUEST_WEAPON_FORM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f])));
 // 出やすさの重み(よく出る 6形・ふつう 6形・まれ 5形・とてもまれ 3形)
 const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({ common: 10, normal: 5, rare: 2, vrare: 1 });
@@ -51682,11 +51728,12 @@ const beatQuestWeaponTechOf = (w, slot) => {
   // 形の技・添えの技: 段は形の通常の流れの段の譜面。威力は熟練の段ごとに +5%
   // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS・社長 12/14)がある子は、形のわざがそのわざになる(役目は種類から)
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
-  const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
+  const ff = slot === 'f' ? (f.tank && f.tank[beatQuestWeaponTierOf(w)]) || f.f : null; // 剣の騎士らしい段はタンクの技(§14-5)
+  const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : ff || BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
   return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
-    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
+    guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, ...(Array.isArray(base.fx) ? { fxIds: base.fx } : {}), dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);

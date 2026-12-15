@@ -243,6 +243,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-now b small{margin-left:6px;font-size:11px;font-weight:700;color:#9aa6c8}
 .mhqg-now span{display:block;font-size:11px;line-height:16px;min-height:16px}
 .mhqg-now .cost{color:#fca5a5}
+.mhqg-now .lean{color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-pick .mhqg-grid{max-height:calc((100vw - var(--g)*2 - 24px)/2 + 30px);max-height:min(calc((100vw - var(--g)*2 - 24px)/2 + 30px),200px);overflow-y:auto}
 .mhqg-none{padding:16px var(--g);font-size:11px;color:#9aa6c8;text-align:center}
 .mhqg-tabs{display:flex;gap:4px;padding:0 var(--g);flex:none;border-bottom:1px solid #343e66}
@@ -324,6 +325,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
 .mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
 .mhqg-stage .sub{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-size:11px;color:#9aa6c8;white-space:nowrap}
+.mhqg-stage .lean{position:absolute;left:0;right:0;top:42px;margin:0;text-align:center;font-size:11px;color:#c7d2fe;white-space:nowrap}
 .mhqg-stage.wpn{border:2px solid var(--rc)}
 .mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
 .mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
@@ -826,6 +828,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <p className="sub">{beatQuestWeaponSubName(w)}</p>
+          <p className="lean" data-beat-quest-wforge-lean>{beatQuestWeaponLeanText(w.form)}</p>
           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
@@ -1211,7 +1214,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>

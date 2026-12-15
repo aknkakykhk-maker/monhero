@@ -21,16 +21,26 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
 // 1. 表の形
 const ids = Object.keys(FX);
-ok('効果は17(下書きの16 + 属性の弱み・窓口の判断 12/14 案A)', ids.length === 17, ids.length);
+ok('効果は18(下書きの16 + 属性の弱み・窓口の判断 12/14 案A + かばう・台帳 r1216-001 タンク型)', ids.length === 18, ids.length);
 ok('どの効果も 名前・札の字・かかる先・熟練0→5 の数字・続く長さ・ガッツの重み がある', ids.every((k) => { const f = FX[k]; return f.name && f.s && ['foe', 'ally', 'self'].includes(f.side) && Array.isArray(f.v) && f.v.length === 2 && f.v[1] > f.v[0] && Number.isInteger(f.turns) && f.w > 0 && f.text; }));
 ok('札の字は3字まで(札の1行に入る)', ids.every((k) => [...FX[k].s].length <= 3), ids.filter((k) => [...FX[k].s].length > 3).join());
 ok('画面の名前は「麻痺」「火傷」の漢字(追記46)', FX.para.name === '麻痺' && FX.burn.name === '火傷');
-ok('ガッツの重みは下書き(GUTS.md)のとおり', same(Object.fromEntries(ids.map((k) => [k, FX[k].w])), { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, taunt: 2, stealth: 2, elWeak: 6 }));
+ok('ガッツの重みは下書き(GUTS.md)のとおり', same(Object.fromEntries(ids.map((k) => [k, FX[k].w])), { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, cover: 5, taunt: 2, stealth: 2, elWeak: 6 }));
 const SP = Z.beatQuestWeaponSpecies();
 ok('武器を持てる30種とも個性(3つ目)がある', SP.length === 30 && SP.every((sp) => Array.isArray(Z.BEAT_QUEST_FX_SPECIES[sp]) && FX[Z.BEAT_QUEST_FX_SPECIES[sp][0]] && FX[Z.BEAT_QUEST_FX_SPECIES[sp][2]]), SP.filter((sp) => !Z.BEAT_QUEST_FX_SPECIES[sp]).join());
 
 // 2. 社長 OK の下書きと同じ並び(下書きの道具の入れ方: 自身のわざは技表の型・武器の流れのわざは同じ名前の自身のわざの型 か 通常=精密・固有=会心)
 const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/effects.json'));
+// 形のわざ(20)は台帳 r1216-001(PLAN.md §14-2)で、効果の1つ目・2つ目を形ごとの決め打ちに変えた。下書きの前の形のわざの名前は下書きと比べず、下の「形のわざ」で見る
+const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音', '癒しの光', '狙い撃ち', '連撃', '突進', '調べ', '叩き割り', '風払い', '絡め取り', '指揮', '引き裂き', '地鳴り', '居合', '返し刃', '断ち切り', '詠唱', '刈り取り']);
+{
+  const bad = [];
+  for (const sp of Z.beatQuestWeaponSpecies()) for (const f of Z.BEAT_QUEST_WEAPON_FORMS) for (const ff of [f.f, ...Object.values(f.tank || {})]) {
+    const got = Z.beatQuestTechFxIds({ ...ff, slot: 'f', fxIds: ff.fx }, sp);
+    if (!(got.length === 3 && same(got.slice(0, 2), ff.fx) && new Set(got).size === 3 && got.every((id) => FX[id]))) bad.push(`${sp}:${ff.name} ${got}`);
+  }
+  ok('形のわざ(20形 + 剣の騎士の段)は1つ目・2つ目が PLAN.md §14-2 の決め打ち・3つ目は重ならない', !bad.length, bad.slice(0, 5).join(' / '));
+}
 {
   let n = 0; const bad = [];
   for (const sp of Object.keys(draft.bySp)) {
@@ -40,12 +50,11 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
     for (const nm of Z.HERO_ATK_NAMES[sp].slice(0, 9)) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: selfHabit[nm] || 'sure' }, sp);
     for (const nm of u.names.slice(0, 9)) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: selfHabit[nm] || 'crit' }, sp);
     for (const t of self) got[t.name] = Z.beatQuestTechFxIds(t, sp);
-    for (const f of Z.BEAT_QUEST_WEAPON_FORMS) got[f.f.name] = Z.beatQuestTechFxIds({ ...f.f, slot: 'f' }, sp);
     for (const x of Z.BEAT_QUEST_WEAPON_EXTRAS) got[x.name] = Z.beatQuestTechFxIds({ ...x, slot: 'x' }, sp);
     for (const [nm] of Z.BEAT_QUEST_NEW_TECHS[sp] || []) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: 'sure', role: 'heal' }, sp);
-    for (const nm of Object.keys(want)) { n++; if (!same(want[nm], got[nm])) bad.push(`${sp}:${nm} ${want[nm]} → ${got[nm]}`); }
+    for (const nm of Object.keys(want)) { if (FORM_OLD.has(nm)) continue; n++; if (!same(want[nm], got[nm])) bad.push(`${sp}:${nm} ${want[nm]} → ${got[nm]}`); }
   }
-  ok(`下書き(社長 OK)の全部のわざ ${n} と同じ並び`, n > 1000 && !bad.length, bad.slice(0, 5).join(' / '));
+  ok(`下書き(社長 OK)の全部のわざ ${n} と同じ並び`, n > 700 && !bad.length /* 前は 1388(> 1000)。形のわざ 20 × 30種 = 600 は上の「形のわざ」の検査へ移した */, bad.slice(0, 5).join(' / '));
 }
 
 // 3. 数と数字

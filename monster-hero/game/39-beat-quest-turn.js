@@ -993,8 +993,10 @@ const BEAT_QUEST_NEW_TECHS = Object.freeze({
 });
 const BEAT_QUEST_SORT_OF_ROLE = Object.freeze({
   heal: 'heal',
+  mend: 'heal',
   guts: 'guts',
   cheer: 'buff',
+  wind: 'buff',
   guard: 'guard',
   drain: 'debuff',
   stall: 'debuff'
@@ -1162,6 +1164,16 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
     w: 8,
     text: 'ラウンドの終わりに、味方全員の体力が戻る'
   }),
+  cover: Object.freeze({
+    name: 'かばう',
+    s: 'かばう',
+    side: 'self',
+    v: [30, 50],
+    u: '%',
+    turns: 2,
+    w: 5,
+    text: 'ほかの味方が受けるダメージの一部を代わりに受ける'
+  }),
   taunt: Object.freeze({
     name: '挑発',
     s: '挑発',
@@ -1266,7 +1278,7 @@ const BEAT_QUEST_FX_BY_ROLE = Object.freeze({
   drain: 'drain',
   guard: 'defUp'
 });
-const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'guts', 'cheer', 'guard', 'hold']);
+const BEAT_QUEST_FX_SUP_ROLES = Object.freeze(['heal', 'mend', 'guts', 'cheer', 'wind', 'guard', 'hold']);
 const BEAT_QUEST_FX_BY_SORT = Object.freeze({
   buff: 'atkUp',
   guard: 'defUp',
@@ -1352,6 +1364,13 @@ const beatQuestTechFxIds = (t, sp = null) => {
   const s = t && t.sp || sp;
   const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find(x => x[0] === t.name) : null;
   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
+  if (t.slot === 'f' && Array.isArray(t.fxIds) && t.fxIds.length) {
+    const out = t.fxIds.filter(id => BEAT_QUEST_TECH_FX[id]).slice(0, 2),
+      fb = BEAT_QUEST_FX_FALLBACK[BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk'],
+      S = beatQuestFxSpecies(s);
+    const third = !out.includes(S[0]) ? S[0] : !out.includes(S[2]) ? S[2] : fb.find(x => !out.includes(x));
+    return third ? [...out, third] : out;
+  }
   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
   return beatQuestFxOfNamed(s, t.name, t.habit).map(x => x[0]);
 };
@@ -1478,7 +1497,8 @@ const beatQuestFoeFxRoundEnd = st => {
   } : x).filter(x => x.turns > 0);
   beatQuestFoeWeakSync(st);
 };
-const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'atkUp', 'defUp', 'regen']);
+const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
+const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']);
 const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95;
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)),
@@ -1517,7 +1537,7 @@ const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
         bad: false,
         v: sf[id]
       };
-    if (id === 'first') {
+    if (BEAT_QUEST_FX_SELF_ROUND.includes(id) && !(id === 'first' && t && t.role === 'wind')) {
       if (m.hp > 0) beatQuestBuffPut(m, {
         ...b
       });
@@ -2454,18 +2474,25 @@ const beatQuestAwakeStats = (s, aw) => {
     def: out.tough
   };
 };
+const beatQuestLeanMul = (fx, k) => {
+  const v = fx && fx[k];
+  return 1 + (Number.isFinite(v) ? Math.max(-0.1, Math.min(0.1, v)) : 0);
+};
 const beatQuestStatsWithFx = (s, fx = {}) => {
-  const am = beatQuestGearAtkMul(fx),
-    dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
+  const la = beatQuestLeanMul(fx, 'leanAtk'),
+    am = beatQuestGearAtkMul(fx) * la,
+    dm = (1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0))) * beatQuestLeanMul(fx, 'leanDef');
   const pow = Math.max(1, Math.round(s.pow * am)),
     wise = Math.max(1, Math.round(s.wise * am)),
     tough = Math.max(1, Math.round(s.tough * dm));
+  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd'))) : s.spd;
   return {
     ...s,
     pow,
     wise,
     tough,
-    hp: Math.max(1, Math.round(s.hp * (1 + (fx && fx.hp || 0)))),
+    spd,
+    hp: Math.max(1, Math.round(s.hp * (1 + (fx && fx.hp || 0)) * beatQuestLeanMul(fx, 'leanHp'))),
     atk: Math.max(pow, wise),
     def: tough
   };
@@ -2627,6 +2654,10 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
     const wf = beatQuestWeaponFx(wpn);
     if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
   }
+  if (wpn && typeof beatQuestWeaponLeanOf === 'function') {
+    const L = beatQuestWeaponLeanOf(wpn.form);
+    for (const [k, v] of [['leanAtk', L.atk], ['leanDef', L.def], ['leanHp', L.hp], ['leanSpd', L.spd]]) if (v) fx[k] = v;
+  }
   const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp, lv).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
   if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
   return {
@@ -2710,7 +2741,7 @@ const beatQuestTurnStart = ({
       hpMax,
       hp: c,
       guts: BEAT_QUEST_GUTS_MAX,
-      speed: Number.isFinite(st.spd) ? st.spd : beatQuestSpeedOf(m.sp, st.lv),
+      speed: Number.isFinite(sx.spd) ? sx.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
       ...(wpn ? {
         wuid: wpn.uid
@@ -2825,9 +2856,18 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   heal: 0.3,
   guts: 40,
   cheer: 0.3,
-  guard: 1
+  guard: 1,
+  mend: Object.freeze({
+    heal: 0.15,
+    guts: 20
+  }),
+  wind: 30
 });
-const beatQuestSupportOf = t => t && {
+const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({
+  mend: 'mend',
+  wind: 'wind'
+});
+const beatQuestSupportOf = t => t && (t.slot === 'f' || t.slot === 'x') && BEAT_QUEST_SUPPORT_OF_ROLE[t.role] || t && {
   heal: 'heal',
   guts: 'guts',
   buff: 'cheer',
@@ -2868,6 +2908,26 @@ const beatQuestSupportApply = (st, i, t, p) => {
   } else if (sup === 'guard') {
     v = Math.round(S.guard * eff * 100);
     st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff);
+  } else if (sup === 'mend') {
+    let room = 0;
+    const g = Math.round(S.mend.guts * eff);
+    up.forEach(x => {
+      room += x.hpMax;
+      const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff));
+      x.hp += h;
+      v += h;
+      if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + g);
+    });
+    heal = room > 0 ? v / room * 3 : 0;
+  } else if (sup === 'wind') {
+    v = Math.round(S.wind * eff);
+    if (v > 0) up.forEach(x => beatQuestBuffPut(x, {
+      id: 'first',
+      name: BEAT_QUEST_TECH_FX.first.s,
+      turns: BEAT_QUEST_TECH_FX.first.turns,
+      bad: false,
+      v
+    }));
   }
   st.log.push({
     k: 'heal',
@@ -2881,7 +2941,7 @@ const beatQuestSupportApply = (st, i, t, p) => {
       full: true
     } : {})
   });
-  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' ? 'heal' : 'buff', heal));
+  beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
 };
 const beatQuestGuardActs = st => {
   const out = [];
@@ -3050,13 +3110,31 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const hurtOn = m => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1,
       hurt = 0;
+    let covered = 0;
+    const hit = (j, e) => {
+      let c = -1,
+        cv = 0;
+      st.members.forEach((x, k) => {
+        const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0;
+        if (v > cv) {
+          cv = v;
+          c = k;
+        }
+      });
+      const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
+      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved));
+      if (moved > 0) {
+        st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved);
+        covered += moved;
+      }
+    };
     if (target === 'all') {
       const each = [];
-      st.members.forEach(m => {
+      st.members.forEach((m, j) => {
         if (m.hp > 0) {
           const e = Math.round(hurtOn(m) / 3);
           each.push(e);
-          m.hp = Math.max(lesson.hpFloor, m.hp - e);
+          hit(j, e);
         }
       });
       hurt = each.length ? Math.round(each.reduce((n, v) => n + v, 0) / each.length * 3) : 0;
@@ -3064,7 +3142,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (target !== 'all') {
       aim = beatQuestFoeAim(st);
       hurt = hurtOn(st.members[aim]);
-      st.members[aim].hp = Math.max(lesson.hpFloor, st.members[aim].hp - hurt);
+      hit(aim, hurt);
     }
     st.log.push({
       k: 'foe',
@@ -3084,6 +3162,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       } : {}),
       ...(wall > 1 ? {
         wall: true
+      } : {}),
+      ...(covered > 0 ? {
+        cover: covered
       } : {})
     });
     beatQuestFoeFxAfterTurn(st);

@@ -41,13 +41,16 @@ const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate -
 //   第2話から、隊の子それぞれが推奨の育ちの武器を1本(その子のいちばん目の形・ふつう・段は話で 1→3(4話ごと)・強化は話の数まで)。
 //   第1話は武器なし(相棒を選んだばかり)。PLAN.md §3 の「推奨の育ち」と同じ
 const NO_WEAPON = process.argv.includes('--no-weapon');
+// --form <形の id> … 隊の全員に同じ形を持たせる / --rarity <N|U|R|L> … 持たせる武器のレア度(形の技はレア U 以上。台帳 r1216-001 の「同じ型だけの隊」を測る・PLAN.md §14-3)
+const argOf = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+const FORM = argOf('--form'), RARITY = argOf('--rarity') || 'N';
 let WEAK_WEAPON = false; // 育てていない武器(段1・強化なし)を持たせる(--story の「育てずに先へ行けない」の目安)
 const storyEquip = (p, no) => {
   if (NO_WEAPON || !(no >= 2) || typeof Q.beatQuestWeaponMake !== 'function') return null;
   const tier = WEAK_WEAPON ? 1 : Math.min(3, 1 + Math.floor((no - 1) / 4)), items = [], wield = {};
   p.members.forEach((m, i) => {
-    const form = (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
-    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: 'N', tier }, () => 0); if (!w) return;
+    const form = FORM || (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
+    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: RARITY, tier }, () => 0); if (!w) return;
     w.plus = WEAK_WEAPON ? 0 : Math.min(no, Q.beatQuestWeaponPlusMax(tier)); items.push(w); wield[Q.beatQuestMemberKey(m)] = w.uid;
   });
   return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
