@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e62a495bb1597792
+// source-sha256: 25368a1ed4432660
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -130658,8 +130658,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-/* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」) */
-@media (orientation:portrait){.mhms-card:has(> .mhms-ico){flex-direction:row!important;align-items:center!important;column-gap:8px}.mhms-card:has(> .mhms-ico) > .mhms-ico{align-self:center;flex:none;width:28px;text-align:center}.mhms-card:has(> .mhms-ico) > span.relative.min-w-0{flex:1 1 auto}.mhms-card:has(> .mhms-ico) b{white-space:nowrap}}
+/* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」)。
+   フリーマッチは右上にフレンド・助手の顔が乗るので、上を空けて題と重ねない(rhythm-beat-presence-check.js) */
+@media (orientation:portrait){.mhms-card:has(> .mhms-ico){flex-direction:row!important;align-items:center!important;column-gap:8px}.mhms-card:has(> .mhms-ico) > .mhms-ico{align-self:center;flex:none;width:28px;text-align:center}.mhms-card:has(> .mhms-ico) > span.relative.min-w-0{flex:1 1 auto}.mhms-card:has(> .mhms-ico) b{white-space:nowrap}.mhms-card.free:has(> .mhms-ico){padding-top:36px!important;padding-bottom:6px!important}}
 @media (orientation:portrait) and (max-width:359px){.mhms-card:has(> .mhms-ico){column-gap:5px;padding-left:8px!important;padding-right:8px!important}.mhms-card:has(> .mhms-ico) > .mhms-ico{width:22px;font-size:20px}.mhms-card:has(> .mhms-ico) b{font-size:16px!important}}
 /* 小さい横(568幅など)は札が177px幅で、絵文字の横に残る字の幅が108pxしかなく「プライ/ベート」「フリー/マッチ」と折れ、
    説明の最後の1語と「いま待っている人…」が切れていた(2026-11-29 API総点検 AT-2611E-003)。絵文字と札の内側の余白を詰めて字の幅を空け、題は折らない */
