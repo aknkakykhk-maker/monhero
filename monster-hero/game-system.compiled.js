@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7be9366f35a495db
+// source-sha256: 962d92885b0231fb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -137403,6 +137403,8 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
 .mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
 .mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}
+.mhdg-tiers.five .lk{position:relative;display:inline-block;width:9px;height:7px;margin:0 5px 0 1px;border-radius:2px;background:#fcd34d;vertical-align:-1px}
+.mhdg-tiers.five .lk::before{content:'';position:absolute;left:1.5px;bottom:5px;width:6px;height:5px;border:1.5px solid #fcd34d;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
 .mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}
 .mhdg-tiers.five .mhdg-tier.inf{min-height:60px}
 .mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}
@@ -139183,7 +139185,10 @@ const RhythmDungeonScreen = ({
         } : undefined
       }, React.createElement("span", {
         className: "nm"
-      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : merged ? `🔒 ${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く` : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
+      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : merged ? React.createElement(React.Fragment, null, React.createElement("i", {
+        className: "lk",
+        "aria-hidden": "true"
+      }), `${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`) : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
@@ -139212,7 +139217,10 @@ const RhythmDungeonScreen = ({
         }
       }, React.createElement("span", {
         className: "nm"
-      }, React.createElement("b", null, "無限"), React.createElement("small", null, ready.endless ? '終わりなし・1日1回' : `🔒 HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`)), React.createElement("span", {
+      }, React.createElement("b", null, "無限"), React.createElement("small", null, ready.endless ? '終わりなし・1日1回' : React.createElement(React.Fragment, null, React.createElement("i", {
+        className: "lk",
+        "aria-hidden": "true"
+      }), `HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`))), React.createElement("span", {
         className: "deep",
         "data-rhythm-dungeon-endless-deep": true
       }, React.createElement("small", null, React.createElement("i", {

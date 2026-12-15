@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f8d75bf896e66291
+// generated-sha256: 0ea618de69dda621
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79323,6 +79323,8 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
 .mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
 .mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}
+.mhdg-tiers.five .lk{position:relative;display:inline-block;width:9px;height:7px;margin:0 5px 0 1px;border-radius:2px;background:#fcd34d;vertical-align:-1px}
+.mhdg-tiers.five .lk::before{content:'';position:absolute;left:1.5px;bottom:5px;width:6px;height:5px;border:1.5px solid #fcd34d;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
 .mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}
 .mhdg-tiers.five .mhdg-tier.inf{min-height:60px}
 .mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}
@@ -80304,7 +80306,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
               {RHYTHM_DUNGEON_TIER_IDS.map((id) => { const k = RHYTHM_DUNGEON_COURSES[id]; const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id); const row = st.best[id] || {}; return (
                 <button key={id} type="button" data-rhythm-dungeon-course={id} className={`mhdg-tier${course === id ? ' on' : ''}`} disabled={!ready[id]} onClick={() => setCourse(id)}
                   style={merged ? { '--mc': RHYTHM_DUNGEON_TIER_MARK[id].c, '--mb': RHYTHM_DUNGEON_TIER_MARK[id].bg } : undefined}>
-                  <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : merged ? `🔒 ${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く` : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
+                  <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : merged ? <><i className="lk" aria-hidden="true" />{`${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`}</> : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
                   {row.clears > 0 && <span className="clr">踏破</span>}
                   <span className="fl2">{k.floors}階</span>
                   <span className="left" aria-label={`今日あと${left}回`}>{Array.from({ length: k.perDay }, (_, i) => <i key={i} className={i < left ? '' : 'off'} />)}</span>
@@ -80313,7 +80315,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
               {merged ? (() => { const eb = st.best.endless || {}; const wk = rhythmDungeonWeekKey(Date.now()); const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless'); return (
                 <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier inf" disabled={!ready.endless} onClick={() => setKindPick('endless')}
                   style={{ '--mc': RHYTHM_DUNGEON_TIER_MARK.endless.c, '--mb': RHYTHM_DUNGEON_TIER_MARK.endless.bg }}>
-                  <span className="nm"><b>無限</b><small>{ready.endless ? '終わりなし・1日1回' : `🔒 HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`}</small></span>
+                  <span className="nm"><b>無限</b><small>{ready.endless ? '終わりなし・1日1回' : <><i className="lk" aria-hidden="true" />{`HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`}</>}</small></span>
                   <span className="deep" data-rhythm-dungeon-endless-deep><small><i className="inf" aria-hidden="true">∞</i>今週の最深</small><b>{eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</b></span>
                   <span className="left" aria-label={`今日あと${el}回`}><i className={el > 0 ? '' : 'off'} /></span>
                 </button>); })() : null}
