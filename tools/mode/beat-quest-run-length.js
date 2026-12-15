@@ -13,11 +13,13 @@ const root = path.resolve(__dirname, '..', '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
-vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
+vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
+  + '\n;globalThis.__q = { beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
 const Q = ctx.__q;
 const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
-const party = (lv) => ({ members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp, exp: expFor(lv) })), bank: {} });
+// 隊。FIELD があればその子だけ(最初の相棒の 1体・2体の隊を数える --story 用・39-beat-quest-starter.jsx)
+let FIELD = null; let STORY_NO = 0;
+const party = (lv) => ({ members: (FIELD || ['Mocchi', 'Tiger', 'Pixie']).map((sp) => ({ sp, exp: expFor(lv) })), bank: {} });
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ作り)。行の種族・hp・atk は本体の BEAT_QUEST_STORY_FOES から読む(写さない)
 const STORY_FOES = (() => {
@@ -33,6 +35,7 @@ const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate -
 const runOnce = (boss, lv, mean, tier, seed) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
   let st = Q.beatQuestRunStart({ party: p, boss, tier, seed });
+  if (STORY_NO) st.run.story = STORY_NO; // 物語の遠征の印(第1話は倒れない・第2話の最初の手下は攻撃が半分・beatQuestLessonOf)
   const per = []; let turns = 0, n = 0;
   for (let guard = 0; guard < 400; guard++) {
     const now = Q.beatQuestTurnNow(st);
@@ -61,7 +64,11 @@ const BEFORE = {
 // --story … 第1章の話ごとの山場の手ごたえ(体験版 GAPS #4・窓口の判断 12/15)。遠征(手下 → 2戦目 → 山場)を各60回・HARD。
 //   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を Lv4・成績60% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
 if (process.argv.includes('--story')) {
-  const wr = (no, lv, mean, smart) => { SMART = smart; let w = 0; for (let i = 0; i < 60; i++) if (runOnce(storyBoss(no), lv, mean, 2, no * 1000 + i + lv * 7).win) w++; return Math.round((w / 60) * 100); };
+  const PICK = process.argv.includes('--pick') ? process.argv[process.argv.indexOf('--pick') + 1] : 'Mocchi';
+  // 第1話は相棒だけ・第2話は相棒と仲間1体(最初の相棒・39-beat-quest-starter.jsx)。第3話からは3体
+  const fieldOf = (no) => (no >= 3 ? null : [PICK, ...Q.beatQuestStarterMatesOf(PICK)].slice(0, no));
+  const wr = (no, lv, mean, smart) => { SMART = smart; FIELD = fieldOf(no); STORY_NO = no; let w = 0; for (let i = 0; i < 60; i++) if (runOnce(storyBoss(no), lv, mean, 2, no * 1000 + i + lv * 7).win) w++; FIELD = null; STORY_NO = 0; return Math.round((w / 60) * 100); };
+  console.log(`相棒 ${PICK}・第1話は1体・第2話は2体(仲間 ${Q.beatQuestStarterMatesOf(PICK).join('・')})`);
   console.log('| 話 | 推奨Lv・50% | 推奨Lv・60% | 推奨Lv・80% | 推奨Lv−3・60% | Lv4・60% | 推奨Lv・50%(強いわざ) |');
   console.log('| --- | --- | --- | --- | --- | --- | --- |');
   let bad = 0;
