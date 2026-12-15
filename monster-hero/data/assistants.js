@@ -797,36 +797,36 @@ const ASSISTANT_UPDATE_NOTICE_SCRIPTS = {
   },  // ビートクエスト体験版の公開(2026-12-15 15:00・台帳 社長「告知用ストーリーもほしい」)。下書き docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md §4。数字は入れない
   update_notice_beat_quest_trial_v1: {
     mua: [
-      { e:'excited', t:'{name}、聞いて！ モンビーに新しい冒険『ビートクエスト』の体験版が来たよ〜！ マスモン3体と、叩いて戦う旅なの✨' },
-      { e:'happy', t:'体験版は第1章まで遊べるよ！ いっしょに草原から出発しよ♪' },
+      { e:'excited', t:'{name}、聞いて！ 今日の15時から、モンビーに新しい冒険『ビートクエスト』の体験版が始まるよ〜！ マスモン3体と、叩いて戦う旅なの✨' },
+      { e:'happy', t:'体験版は第1章まで遊べるよ！ 15時になったら、いっしょに草原から出発しよ♪' },
     ],
     kiki: [
-      { e:'happy', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が始まりまちた。マスモン3体を連れて、曲を叩いて戦う冒険でつ' },
-      { e:'normal', t:'体験版は第1章まで遊べまつ。遊びかたはヘルプにありまつよ♪' },
+      { e:'happy', t:'{name}、今日の15時から、モンヒロビートで『ビートクエスト』の体験版が始まりまつ。マスモン3体を連れて、曲を叩いて戦う冒険でつ' },
+      { e:'normal', t:'体験版は第1章まで遊べまつ。15時になったら、モード選びからどうぞ♪' },
     ],
     momosuke: [
-      { e:'excited', t:'{name}〜！ モンビートに『ビートクエスト』の体験版が来たよ♡ マスモン3体で冒険するの！！' },
-      { e:'wink', t:'第1章まで遊べるんだって！ いっしょにがんばろ♡' },
+      { e:'excited', t:'{name}〜！ 今日の15時から、モンビートで『ビートクエスト』の体験版が始まるよ♡ マスモン3体で冒険するの！！' },
+      { e:'wink', t:'第1章まで遊べるんだって！ 15時になったら、いっしょにがんばろ♡' },
     ],
     dra: [
-      { e:'happy', t:'{name}、モンビーに『ビートクエスト』の体験版が来たぞ。マスモン3体と、叩いて戦う冒険だ' },
-      { e:'happy', t:'第1章まで遊べるからな。勇者、がんばれよ。えへへ' },
+      { e:'happy', t:'{name}、今日の15時から、モンビーで『ビートクエスト』の体験版が始まるぞ。マスモン3体と、叩いて戦う冒険だ' },
+      { e:'happy', t:'第1章まで遊べるからな。勇者、15時になったら出発だ。えへへ' },
     ],
     atsu: [
-      { e:'excited', t:'{name}、モンヒロビートに『ビートクエスト』の体験版来たよ。マスモン3体で冒険するやつ笑' },
-      { e:'happy', t:'第1章まで遊べるから、いっしょに進めよ笑' },
+      { e:'excited', t:'{name}、今日の15時から、モンヒロビートで『ビートクエスト』の体験版始まるよ。マスモン3体で冒険するやつ笑' },
+      { e:'happy', t:'第1章まで遊べるから、15時になったらいっしょに進めよ笑' },
     ],
     kyuko: [
-      { e:'happy', t:'ほい！ モンヒロビートに『ビートクエスト』の体験版が来たよぉ。マスモン3体で冒険するんだって' },
-      { e:'happy', t:'第1章まで遊べるよぉ。のんびり進めよ笑' },
+      { e:'happy', t:'ほい！ 今日の15時から、モンヒロビートで『ビートクエスト』の体験版が始まるよぉ。マスモン3体で冒険するんだって' },
+      { e:'happy', t:'第1章まで遊べるよぉ。15時になったら、のんびり進めよ笑' },
     ],
     sorashido: [
-      { e:'excited', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が来ましたよ！ マスモン3体で叩いて戦う冒険です・・・！' },
-      { e:'happy', t:'第1章まで遊べます。わざの組み合わせ、考えがいがありますね笑' },
+      { e:'excited', t:'{name}、今日の15時から、モンヒロビートで『ビートクエスト』の体験版が始まりますよ！ マスモン3体で叩いて戦う冒険です・・・！' },
+      { e:'happy', t:'第1章まで遊べます。わざの組み合わせ、今から考えがいがありますね笑' },
     ],
     erubin: [
-      { e:'happy', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が来たよ。マスモン3体と冒険する遊びだよ' },
-      { e:'normal', t:'第1章まで遊べるよ。無理しないで、ゆっくり進めてね' },
+      { e:'happy', t:'{name}、今日の15時から、モンヒロビートで『ビートクエスト』の体験版が始まるよ。マスモン3体と冒険する遊びだよ' },
+      { e:'normal', t:'第1章まで遊べるよ。15時になったら、ゆっくり進めてね' },
     ],
   },
 };
@@ -12558,9 +12558,9 @@ const ASSISTANT_CARD_CUP_STORY = [
 const ASSISTANT_CARD_CUP_STORY_CALLS = { mua: 'ひめちん／もも／あつくん', kiki: 'みゅあちん／ももさん／あっくん', momosuke: 'みゅあねぇ／きゅうちゃん', dra: 'あっくん／ソラシド', kyuko: 'ももすけ／きゅうこちゃん', sorashido: 'きゅうこちゃん', atsu: 'きゅうこちゃん' };
 
 // ---------- ビートクエスト体験版の告知のお話(2026-12-15 社長「告知用ストーリーもほしい」→ 選択「広場の掲示板の案」) ----------
-// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。公開と同時に流れるので、日付は「今日」の言い方にした。
+// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。公開の日(15時より前)に流れるので、日付は「今日の15時」の言い方にした。
 // 差出人の書いていないポスター(第1章の冒頭の小包と同じ謎の空気)。中身は知らないまま読むだけ。第2章より先・敵・タクトの正体は出さない。
-// 一枚絵は告知ポスター(正方形・breeder.js の STORY_SCENE_IMAGES.bq_trial_notice)。公開の印 RELEASE_FLAGS.beatQuestTrial(ビートクエストの公開の印)で出る
+// 一枚絵は告知ポスター(breeder.js の STORY_SCENE_IMAGES.bq_trial_notice)。社長「告知を出してから15時にあけて」で、公開の印に結び付けず先に流す
 const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
   { band:true, bg:'monhero_plaza', bgm:'default', fxText:'12月のある朝。モンヒロの広場の掲示板に、見なれないポスターが1枚' },
   { who:'mua',       e:'surprise', t:'え、なにこれ！ 昨日まで無かったよね！？' },
@@ -12572,8 +12572,8 @@ const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
   { who:'erubin',    e:'troubled', t:'……ポスター、誰が貼ったんだろう。名前、どこにも書いてないね' },
   { who:'mua',       e:'happy',    t:'わかんないけど、まぢで楽しそうぢゃん！ 3体連れて冒険とか、ぜったい行くｗ' },
   { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、日付が書いてありまつ……今日でつ！ 体験版は今日の15時から、第1章まで遊べるそうでつ' },
-  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 今日から行けるってことだよね♡' },
-  { who:'kiki',      e:'happy',    t:'くわしいことは、更新情報とヘルプでお知らせしまつ。モンヒロビートのモード選びから行けまつよ〜♪' },
+  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 15時まで、たくさん叩いて練習しとこ♡' },
+  { who:'kiki',      e:'happy',    t:'くわしいことは、更新情報でお知らせしまつ。みなさん、お楽しみに〜♪' },
 ];
 // ---------- モンヒロビート本オープン(2026-11-07 社長「本オープン用のストーリーも必要」) ----------
 // 予告のお話(短い)と、本オープンのお話(ふりかえり → お祝い → ギフト案内)。助手8人全員が出る。
@@ -14999,8 +14999,8 @@ const EVENT_REPLAYS = [
   { id: 'flower3_2026_ep8', date: '2026-11-30 00:00', title: '咲かせて！ハナウタ・ノート 第8話・終章 ～花ひらく夜～', script: FLOWER3_EP8, calls: FLOWER3_CALLS, unlockedKey: 'flower3Ep8Seen', group: 'flower3' },
   // モンヒロビート本オープン(2026-11-07)。予告は rhythmGrandOpenTeaser、本編は rhythmGrandOpen の印が真になるまで回想にも出さない。
   //   date は公開の日が決まったら合わせる。見たかは mh_rhythm_event_story_v1 の id
-  // ビートクエスト体験版の告知のお話(2026-12-15)。ビートクエストの公開の印(beatQuestTrial)が真になったあとの最初の HOME で1回だけ流れ、回想に残る
-  { id: 'beat_quest_trial_notice', date: '2026-12-15 15:00', title: '掲示板のポスター ～ビートクエスト 体験版～', script: ASSISTANT_BEAT_QUEST_TRIAL_NOTICE, unlockedKey: 'beatQuestTrialNoticeSeen', releaseFlag: 'beatQuestTrial', group: 'update' },
+  // ビートクエスト体験版の告知のお話(2026-12-15)。告知は公開(15時)より先に出す(社長)ので印なし。入れたあとの最初の HOME で1回だけ流れ、回想に残る
+  { id: 'beat_quest_trial_notice', date: '2026-12-15 14:40', title: '掲示板のポスター ～ビートクエスト 体験版～', script: ASSISTANT_BEAT_QUEST_TRIAL_NOTICE, unlockedKey: 'beatQuestTrialNoticeSeen', group: 'update' },
   { id: 'rhythm_grand_open_teaser', date: '2026-11-07 12:00', title: 'もうすぐ本オープン！ ～モンヒロビート～', script: ASSISTANT_RHYTHM_GRAND_OPEN_TEASER, calls: ASSISTANT_RHYTHM_GRAND_OPEN_TEASER_CALLS, unlockedKey: 'rhythmGrandOpenTeaserSeen', releaseFlag: 'rhythmGrandOpenTeaser', group: 'update' },
   { id: 'rhythm_grand_open', date: '2026-11-07 12:01', title: 'モンヒロビート、本オープン！ ～8人のお祝い～', script: ASSISTANT_RHYTHM_GRAND_OPEN_STORY, calls: ASSISTANT_RHYTHM_GRAND_OPEN_STORY_CALLS, unlockedKey: 'rhythmGrandOpenSeen', releaseFlag: 'rhythmGrandOpen', group: 'update' },
   { id: 'card_cup_2026_10_31', date: '2026-10-31 12:00', title: 'みゅあ杯、はじまるよ！ ～個人杯～', script: ASSISTANT_CARD_CUP_STORY, calls: ASSISTANT_CARD_CUP_STORY_CALLS, unlockedKey: 'cardCupStorySeen', releaseFlag: 'cardCup', hideUntilFirstLine: ['atsu'], group: 'update' },
