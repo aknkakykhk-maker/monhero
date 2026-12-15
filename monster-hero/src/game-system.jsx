@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9f388a7f741da868
+// generated-sha256: 5d90c64b1a253275
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46625,7 +46625,8 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
   // もう使えないわざ(自身の3つ目から・外した武器のわざ)で空いた所は、戦いの時に自動のおすすめで埋める(窓口 12/15 Q12-4・知らないうちに弱くならないように)。
   //   保存(party.techs)は書き換えない。埋めた物は auto の印(技セットの窓に「自動」と出す)。選び直すと保存の並びが替わる
-  const want = Math.min(BEAT_QUEST_TECH_MAX, new Set(saved.filter((id) => typeof id === 'string')).size);
+  //   空いた所 = 読めなかった保存の id の数(同じわざを自身と武器の両方で保存していた分は空きに数えない)
+  const want = Math.min(BEAT_QUEST_TECH_MAX, picked.length + new Set(saved.filter((id) => typeof id === 'string' && !read(id))).size);
   if (picked.length >= want) return picked;
   const ids = new Set(picked.map((t) => t.id));
   const fill = beatQuestAutoTechs(sp, lv, extra).filter((t) => !ids.has(t.id)).slice(0, want - picked.length).map((t) => ({ ...t, auto: true }));

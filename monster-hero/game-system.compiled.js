@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1bcb3eaf2b75a848
+// source-sha256: d7f7378d86adb481
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78132,7 +78132,7 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   })();
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex(x => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
   if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
-  const want = Math.min(BEAT_QUEST_TECH_MAX, new Set(saved.filter(id => typeof id === 'string')).size);
+  const want = Math.min(BEAT_QUEST_TECH_MAX, picked.length + new Set(saved.filter(id => typeof id === 'string' && !read(id))).size);
   if (picked.length >= want) return picked;
   const ids = new Set(picked.map(t => t.id));
   const fill = beatQuestAutoTechs(sp, lv, extra).filter(t => !ids.has(t.id)).slice(0, want - picked.length).map(t => ({
