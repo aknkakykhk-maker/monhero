@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト(monster-hero/src/parts/39-beat-quest.jsx・2026-12-11 段1・r1211-022)の計算と、差し込み口を確かめる。
 //   node tools/mode/beat-quest-check.js
-// 見ること: 公開の印(12/15 体験版の公開で真) / 保存は新しいキーだけ(壊れた値でも既定へ)/ 6レーンを3体で分ける /
+// 見ること: 公開の印は偽で見る印の端末だけ / 保存は新しいキーだけ(壊れた値でも既定へ)/ 6レーンを3体で分ける /
 //   叩くと攻撃・守るノーツ・必殺・パーティの体力 / ボスは週で決まる / 経験値は叩いた数から /
 //   演奏(30-rhythm-play.jsx)は dungeon.quest があるときだけ動く / 本体は自己ベスト・全国ランキングの前で抜ける /
 //   入口まとめは見る印の端末だけ(印の無い端末は今の2枚のまま)
@@ -21,9 +21,8 @@ vm.runInContext(`${src}\n${read('monster-hero/src/parts/39-beat-quest-turn.jsx')
 const Q = ctx.Q;
 
 // 公開の印・見る印
-// 社長 12/15「今日の15じぐらいにいけない？」: 体験版(第1章まで・装備あり)を公開
-ok('公開の印は真(体験版を公開・社長 12/15)', Q.BEAT_QUEST_RELEASE === true);
-ok('公開の印で、見る印が無くても開く', Q.beatQuestOpen() === true);
+ok('公開の印は偽(段1は見る印の端末だけ)', Q.BEAT_QUEST_RELEASE === false);
+ok('見る印が無ければ開かない', Q.beatQuestOpen() === false);
 store.mh_beat_quest_preview_proto = '1';
 ok('見る印が入ると開く', Q.beatQuestOpen() === true);
 
@@ -162,7 +161,7 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   ok('ランキング: 週はサーバが決める(月曜4:00 JST)・上限と回数の制限がある', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /over_cap/.test(sql) && /'busy'/.test(sql));
   const sb = read('monster-hero/src/parts/26-supabase.jsx');
   ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
-  ok('ランキング: 公開の印で送る(印が偽なら送らない形のまま)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === true);
+  ok('ランキング: 公開の印を入れるまで送らない(試しの記録を入れない)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
   ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
   // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
   // 2026-12-13 r1213-001 追記14 案A: どの段も1つの表・点は段の倍率つき(HARD ×1)
