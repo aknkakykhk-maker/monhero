@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 05e02f91755954e0
+// generated-sha256: 312de4cd5609d32e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49408,7 +49408,11 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
     const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
-    const k = list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length); // 使える技が無ければ「ガッツをためる」
+    // 初めに選ぶのは、並びの中で最初の使える攻撃のわざ(窓口の判断 12/15・#10025: 先頭が守りの支援だと、大きいボタンを押し続けるだけで攻撃しない)。
+    //   攻撃のわざが無い・使えない時は、今までどおり最初の使えるわざ。それも無ければ「ガッツをためる」
+    const isAtk = (t) => (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
+    const ka = list.findIndex((t) => isAtk(t) && canUse(mem0, t));
+    const k = ka >= 0 ? ka : list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length);
     setGPick('guard');
   }, [now && now.who, now && now.i, b.round, b.log.length]);
   const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
