@@ -836,11 +836,15 @@ const beatQuestStoryNormalize = raw => {
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({
     sp: 'Ham',
-    name: '大きなハム'
+    name: '大きなハム',
+    hp: 280,
+    atk: 0.45
   }),
   2: Object.freeze({
     sp: 'Mocchi',
-    name: '大きなモッチー'
+    name: '大きなモッチー',
+    hp: 560,
+    atk: 0.51
   }),
   3: Object.freeze({
     sp: 'Plant',

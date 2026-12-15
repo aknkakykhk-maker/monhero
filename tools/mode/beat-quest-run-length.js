@@ -14,11 +14,14 @@ const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
 vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
+  + '\n;globalThis.__q = { beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
 const Q = ctx.__q;
 const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
 // 隊。FIELD があればその子だけ(最初の相棒の 1体・2体の隊を数える --story 用・39-beat-quest-starter.jsx)
 let FIELD = null; let STORY_NO = 0;
+// 攻撃のわざだけから、成績に合う物を選ぶ(--starters。支援・回復のわざは山場を削らないので外す)
+let ATK_ONLY = false;
+const pickAtk = (m, rate) => { let best = null, bv = -1; for (const id of m.techs) { const t = Q.beatQuestTechById(m.sp, id, m); if (!t || Q.beatQuestSupportOf(t) || Q.beatQuestTechCost(t) > m.guts) continue; const v = (Number(t.power) || 0) * Q.beatQuestTechMul(rate, Q.beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } } return best || Q.BEAT_QUEST_REST_ID; };
 const party = (lv) => ({ members: (FIELD || ['Mocchi', 'Tiger', 'Pixie']).map((sp) => ({ sp, exp: expFor(lv) })), bank: {} });
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ作り)。行の種族・hp・atk は本体の BEAT_QUEST_STORY_FOES から読む(写さない)
@@ -45,7 +48,7 @@ const runOnce = (boss, lv, mean, tier, seed) => {
     if (now.who === 'ally') {
       const m = st.members[now.i];
       const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
-      st = Q.beatQuestTurnApply(st, { rate, crit: false, ...(SMART ? sae(rate) : {}) }, SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
+      st = Q.beatQuestTurnApply(st, { rate, crit: false, ...(SMART ? sae(rate) : {}) }, ATK_ONLY ? pickAtk(m, rate) : SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
     } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
     else st = Q.beatQuestTurnApply(st, SMART ? { rate, crit: false, ...sae(rate) } : rate, null);
   }
@@ -56,11 +59,21 @@ const runOnce = (boss, lv, mean, tier, seed) => {
 // 12/14 案A の式(モンサクバトルの式・ステータス・ヘイト)にする前の数(main 17f69fec で測った)。[番の合計(100%・80%・50%), 残りの体力 80%]
 const BEFORE = {
   '今週のボス(HARD・Lv5)': [[20.8, 23.6, 31.1], 81],
-  '第1話の山場(NORMAL・Lv1)': [[9.1, 9.4, 11.0], 96],
+  // 第1話は 12/15 に山場の体力を約半分にした後の数(相棒1体でも4ラウンドで倒せるように・前は 9.1 / 9.4 / 11.0・96)
+  '第1話の山場(NORMAL・Lv1)': [[7.1, 7.2, 7.5], 100],
   // 物語の山場の2行は 12/15 に山場を強くした後の数(体験版 GAPS #4・窓口の判断。前は 10.3 / 12.9 / 26.6・94 と 11.6 / 15.2 / 29.8・83)
   '第5話の山場(HARD・Lv5)': [[15.2, 18.2, 28.9], 75],
   '第10話の山場(HARD・Lv10)': [[12.6, 17.3, 28.9], 53],
 };
+// --starters … 最初の相棒(選べる全部の子)で、第1話(相棒だけ)・第2話(相棒と仲間1体)を推奨Lv(1・2)・成績50%/60% で各20回。
+//   攻撃のわざだけで戦う。1つでも勝てない相棒があれば NG(第1話から進めなくなる・12/15 Undine などが時間切れで負けた)
+if (process.argv.includes('--starters')) {
+  SMART = true; ATK_ONLY = true; const bad = [];
+  const wr = (no, field, mean) => { FIELD = field; STORY_NO = no; let w = 0; for (let i = 1; i <= 20; i++) if (runOnce(storyBoss(no), no, mean, 2, i * 97 + no).win) w++; FIELD = null; STORY_NO = 0; return w * 5; };
+  for (const sp of Q.beatQuestStarterChoices()) { const mt = Q.beatQuestStarterMatesOf(sp); const r = [wr(1, [sp], 0.5), wr(1, [sp], 0.6), wr(2, [sp, mt[0]], 0.5), wr(2, [sp, mt[0]], 0.6)]; if (r.some((x) => x < 100)) bad.push(`${sp} 第1話 50%:${r[0]}% 60%:${r[1]}% 第2話 50%:${r[2]}% 60%:${r[3]}%`); }
+  console.log(bad.length ? `NG 勝てない相棒 ${bad.length}: ${bad.join(' / ')}` : `OK 相棒 ${Q.beatQuestStarterChoices().length}種すべて、第1話・第2話を成績50%で勝てる`);
+  process.exit(bad.length ? 1 : 0);
+}
 // --story … 第1章の話ごとの山場の手ごたえ(体験版 GAPS #4・窓口の判断 12/15)。遠征(手下 → 2戦目 → 山場)を各60回・HARD。
 //   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を Lv4・成績60% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
 if (process.argv.includes('--story')) {
