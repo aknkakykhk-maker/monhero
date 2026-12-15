@@ -9,7 +9,7 @@ let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log
 const U = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx'), T = read('monster-hero/src/parts/39-beat-quest-turn.jsx'), G = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
 const a = U.indexOf('const BEAT_QUEST_TX_KEY'), b = U.indexOf('// ── 保存の窓口');
 ok('保存の確定の部品が本体にある', a > 0 && b > a);
-const ctx = { console, BEAT_QUEST_PARTY_KEY: 'mh_beat_quest_party_v1', BEAT_QUEST_BEST_KEY: 'mh_beat_quest_best_v1', BEAT_QUEST_RANK_KEY: 'mh_beat_quest_rank_v1', BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1' };
+const ctx = { console, BEAT_QUEST_STARTER_KEY: 'mh_beat_quest_starter_v1', BEAT_QUEST_PARTY_KEY: 'mh_beat_quest_party_v1', BEAT_QUEST_BEST_KEY: 'mh_beat_quest_best_v1', BEAT_QUEST_RANK_KEY: 'mh_beat_quest_rank_v1', BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1' };
 vm.createContext(ctx);
 vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${T}\n${U.slice(a, b)}\nthis.Q={BEAT_QUEST_TX_KEY,BEAT_QUEST_SAVE_KEYS,beatQuestSaveKeys,beatQuestSaveReplay,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_MATS_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestItemScore,beatQuestAutoEquip,beatQuestNormalizeGear,BEAT_QUEST_GEAR_BASES};`, ctx);
 const Q = ctx.Q, TX = Q.BEAT_QUEST_TX_KEY, GK = Q.BEAT_QUEST_GEAR_KEY, MK = Q.BEAT_QUEST_MATS_KEY, LK = Q.BEAT_QUEST_LOADOUT_KEY;
@@ -22,7 +22,7 @@ const mkIo = (init = {}, { fail = () => false, crashAt = 0, throwOn = '' } = {})
 const g0 = { items: [{ uid: 'a', base: 'plain_sword' }, { uid: 'b', base: 'plain_charm' }] }, g1 = { items: [{ uid: 'a', base: 'plain_sword' }] }, m0 = { shard: 5 }, m1 = { shard: 7 };
 const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 (async () => {
-  ok('保存のキー: 新しい印は mh_beat_quest_tx_v1・今までのキー(装備まわり7つ + ランキング用の記録 + 週ごとの覚醒の素材 + 専用武器の3つ・段3)の名前は変わらない', TX === 'mh_beat_quest_tx_v1' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_party_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_ui_v1', 'mh_beat_quest_weapons_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_wield_sub_v1', 'mh_beat_quest_wield_v1']));
+  ok('保存のキー: 新しい印は mh_beat_quest_tx_v1・今までのキー(装備まわり7つ + ランキング用の記録 + 週ごとの覚醒の素材 + 専用武器の3つ・段3 + 最初の相棒 12/14)の名前は変わらない', TX === 'mh_beat_quest_tx_v1' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_party_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_starter_v1', 'mh_beat_quest_ui_v1', 'mh_beat_quest_weapons_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_wield_sub_v1', 'mh_beat_quest_wield_v1']));
   { const io = mkIo({ [GK]: g0, [MK]: m0 }); const r = await Q.beatQuestSaveKeys(writes, io);
     ok('2つのキー: 全部書けたら true・両方が新しい値・印は消える', r === true && same(io.disk[GK], g1) && same(io.disk[MK], m1) && io.disk[TX] === null && io.log[0] === TX); }
   { const io = mkIo({ [GK]: g0, [MK]: m0 }, { fail: (k) => k === MK }); const r = await Q.beatQuestSaveKeys(writes, io);
