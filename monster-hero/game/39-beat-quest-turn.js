@@ -2863,6 +2863,7 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   }),
   wind: 30
 });
+const BEAT_QUEST_SUPPORT_HIT = 0.5;
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({
   mend: 'mend',
   wind: 'wind'
@@ -3001,7 +3002,18 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
       beatQuestSupportApply(st, now.i, t, p);
-      const fxs = [...beatQuestFoeFxApply(st, now.i, t, p, 0), ...beatQuestSelfFxApply(st, now.i, t, p, beatQuestSelfFxOf(st, now.i, t, p), 0)];
+      const kind = beatQuestKindOf(t),
+        a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
+      const dmg = st.foe.hp > 0 ? Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul) : 0;
+      if (dmg > 0) {
+        st.foe.hp = Math.max(0, st.foe.hp - dmg);
+        st.dealt += dmg;
+        if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
+        st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
+        st.log[st.log.length - 1].dmg = dmg;
+      }
+      const fxs = [...beatQuestFoeFxApply(st, now.i, t, p, dmg), ...beatQuestSelfFxApply(st, now.i, t, p, beatQuestSelfFxOf(st, now.i, t, p), dmg)];
       if (fxs.length) st.log[st.log.length - 1].fx = fxs;
     } else if (fx.healer) {
       let healed = 0,

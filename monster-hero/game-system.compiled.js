@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1f3349b80d1eafed
+// source-sha256: 2b13c947ff14997e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80135,6 +80135,7 @@ const BEAT_QUEST_SUPPORT = Object.freeze({
   }),
   wind: 30
 });
+const BEAT_QUEST_SUPPORT_HIT = 0.5;
 const BEAT_QUEST_SUPPORT_OF_ROLE = Object.freeze({
   mend: 'mend',
   wind: 'wind'
@@ -80273,7 +80274,18 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
       beatQuestSupportApply(st, now.i, t, p);
-      const fxs = [...beatQuestFoeFxApply(st, now.i, t, p, 0), ...beatQuestSelfFxApply(st, now.i, t, p, beatQuestSelfFxOf(st, now.i, t, p), 0)];
+      const kind = beatQuestKindOf(t),
+        a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
+      const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
+      const dmg = st.foe.hp > 0 ? Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul) : 0;
+      if (dmg > 0) {
+        st.foe.hp = Math.max(0, st.foe.hp - dmg);
+        st.dealt += dmg;
+        if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
+        st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
+        st.log[st.log.length - 1].dmg = dmg;
+      }
+      const fxs = [...beatQuestFoeFxApply(st, now.i, t, p, dmg), ...beatQuestSelfFxApply(st, now.i, t, p, beatQuestSelfFxOf(st, now.i, t, p), dmg)];
       if (fxs.length) st.log[st.log.length - 1].fx = fxs;
     } else if (fx.healer) {
       let healed = 0,
@@ -87978,7 +87990,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 1,
   freq: 'common',
   type: 'swift',
-  lean: BEAT_QUEST_WEAPON_LEAN(-5, -5, 0, 10),
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, -5, 0, 10),
   f: Object.freeze({
     name: '二段突き',
     habit: 'eco',
@@ -88006,7 +88018,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 2,
   freq: 'common',
   type: 'heal',
-  lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 5, 0),
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0),
   f: Object.freeze({
     name: '清めの鈴',
     habit: 'eco',
@@ -88020,7 +88032,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 2,
   freq: 'common',
   type: 'power',
-  lean: BEAT_QUEST_WEAPON_LEAN(10, 0, -5, -5),
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 0, -5, -5),
   f: Object.freeze({
     name: '魔力の奔流',
     habit: 'heavy',
@@ -88034,7 +88046,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 3,
   freq: 'common',
   type: 'aim',
-  lean: BEAT_QUEST_WEAPON_LEAN(5, -5, -5, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -5, -5, 5),
   f: Object.freeze({
     name: '狙い撃ち',
     habit: 'sure',
@@ -88048,7 +88060,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 3,
   freq: 'normal',
   type: 'tank',
-  lean: BEAT_QUEST_WEAPON_LEAN(-5, 5, 10, -10),
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10),
   f: Object.freeze({
     name: '受け止め',
     habit: 'sure',
@@ -88062,7 +88074,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 4,
   freq: 'normal',
   type: 'crit',
-  lean: BEAT_QUEST_WEAPON_LEAN(5, 0, -10, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5),
   f: Object.freeze({
     name: '突進',
     habit: 'crit',
@@ -88076,7 +88088,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 4,
   freq: 'normal',
   type: 'heal',
-  lean: BEAT_QUEST_WEAPON_LEAN(-10, 0, 10, 0),
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 10, 0),
   f: Object.freeze({
     name: '癒しの調べ',
     habit: 'sure',
@@ -88090,7 +88102,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 5,
   freq: 'normal',
   type: 'power',
-  lean: BEAT_QUEST_WEAPON_LEAN(10, 5, -5, -10),
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 5, -5, -10),
   f: Object.freeze({
     name: '叩き割り',
     habit: 'heavy',
@@ -88104,7 +88116,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 5,
   freq: 'normal',
   type: 'support',
-  lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 0, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 0, 5),
   f: Object.freeze({
     name: '追い風の舞',
     habit: 'sure',
@@ -88118,7 +88130,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 6,
   freq: 'normal',
   type: 'debuff',
-  lean: BEAT_QUEST_WEAPON_LEAN(-5, 0, 0, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 0, 0, 5),
   f: Object.freeze({
     name: '絡め取り',
     habit: 'drain',
@@ -88132,7 +88144,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 6,
   freq: 'rare',
   type: 'support',
-  lean: BEAT_QUEST_WEAPON_LEAN(-10, 0, 5, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 5),
   f: Object.freeze({
     name: '指揮',
     habit: 'sure',
@@ -88160,7 +88172,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 7,
   freq: 'rare',
   type: 'tank',
-  lean: BEAT_QUEST_WEAPON_LEAN(-5, 10, 5, -10),
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10),
   f: Object.freeze({
     name: '地鳴り',
     habit: 'heavy',
@@ -88174,7 +88186,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 8,
   freq: 'rare',
   type: 'crit',
-  lean: BEAT_QUEST_WEAPON_LEAN(5, -10, 0, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5),
   f: Object.freeze({
     name: '居合',
     habit: 'crit',
@@ -88188,7 +88200,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 8,
   freq: 'rare',
   type: 'aim',
-  lean: BEAT_QUEST_WEAPON_LEAN(5, -5, 0, 0),
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0),
   f: Object.freeze({
     name: '返し刃',
     habit: 'heavy',
@@ -88202,7 +88214,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 9,
   freq: 'vrare',
   type: 'power',
-  lean: BEAT_QUEST_WEAPON_LEAN(10, 0, 0, -10),
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10),
   f: Object.freeze({
     name: '断ち切り',
     habit: 'heavy',
@@ -88216,7 +88228,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 9,
   freq: 'vrare',
   type: 'support',
-  lean: BEAT_QUEST_WEAPON_LEAN(-10, 5, 5, 0),
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0),
   f: Object.freeze({
     name: '守護の詠唱',
     habit: 'sure',
@@ -88230,7 +88242,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   u: 7,
   freq: 'vrare',
   type: 'debuff',
-  lean: BEAT_QUEST_WEAPON_LEAN(5, 0, -10, 5),
+  lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5),
   f: Object.freeze({
     name: '刈り取り',
     habit: 'drain',
