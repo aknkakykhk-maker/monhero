@@ -74,7 +74,14 @@ const STORY_BG_BQ2_INN_ROOM_NIGHT = "images/story-bg/bq2_bg_inn_room_night.jpg?v
 const STORY_BG_BQ2_BREAKWATER_DAWN = "images/story-bg/bq2_bg_breakwater_dawn.jpg?v=ea04676ee491";
 const STORY_BG_BQ2_UNDERSEA_PASSAGE = "images/story-bg/bq2_bg_undersea_passage.jpg?v=c2ac3dc06bc8";
 const STORY_BG_BQ2_UNDERSEA_HALL = "images/story-bg/bq2_bg_undersea_hall.jpg?v=04c5b2adcd9e";
+// ビートクエスト体験版の告知ポスター(2026-12-15 チャッピー作の絵の下の帯に「12月15日 15時 公開」を入れた物。原本 tools/art-sources/beat-quest-trial/received/)。
+//   告知のお話「広場の掲示板」の一枚絵(still:'bq_trial_notice')。一枚絵は横 2:1 なので横長(1000×500)、縦の画面は正方形(880×880・_tate)を幅いっぱいに出す。
+//   正方形は更新情報の絵と同じファイルを指す(写しは作らない)
+const STORY_STILL_BQ_TRIAL_NOTICE = "images/events/beat-quest-trial-notice-wide.jpg?v=eb2d0a696aa5";
+const STORY_STILL_BQ_TRIAL_NOTICE_TATE = "images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e";
 const STORY_SCENE_IMAGES = Object.freeze({
+  bq_trial_notice: STORY_STILL_BQ_TRIAL_NOTICE,
+  bq_trial_notice_tate: STORY_STILL_BQ_TRIAL_NOTICE_TATE,
   monsuc_gate: STORY_BG_MONSUC_GATE,
   // ビートクエスト第1章(台本の bg は bq_<名前>)
   bq_room: STORY_BG_BQ_ROOM,

@@ -1067,6 +1067,30 @@ const HELP_CATEGORIES = [
         ],
       },
       {
+        // ビートクエスト 体験版(2026-12-15 公開)。ビートクエストの公開の印(RELEASE_FLAGS.beatQuestTrial)が立つまで出ない。第2章より先・敵の数字は書かない
+        id:'beat-quest', emoji:'⚔️', title:'ビートクエスト(体験版)', releaseFlag:'beatQuestTrial', group:'曲と難易度',
+        assistant:'マスモン3体と冒険するよ！ 叩くほど強いわざになるから、リズムに乗ってね♪', expression:'excited',
+        blocks:[
+          {t:'p',text:'モンヒロビートのモード選びから遊ぶ、マスモン3体と物語を進む冒険です。体験版では、物語を第1章まで遊べます。'},
+          {t:'steps',items:[
+            '最初に、相棒にするマスモンを1体選びます。物語を進めると仲間が加わり、3体の隊になります',
+            '地図で話を選んで戦います。味方の番は、わざを1つ選んで、流れてくるノーツを叩きます。叩くたびに攻撃になり、上手に叩くほど強くなります',
+            '敵の番は、ノーツを叩いて攻撃を防ぎます。防ぐかわりに、回復や支援のわざを使ったり、何もせずに体力とガッツを少し戻したりもできます',
+            '勝つと、叩いた分だけ経験値が入ってマスモンのLvが上がります',
+          ]},
+          {t:'list',items:[
+            'わざ: 強いわざほどガッツを多く使い、譜面も難しくなります。ガッツが足りないときは「ためる」で戻せます',
+            '戦いに持っていくわざは「技セット」で選べます',
+            '動く順番: すばやさの高い順に動きます',
+            '属性: 火・水・風・土・光・闇の6つがあり、得意な相手にはダメージが大きくなります',
+          ]},
+          {t:'p',text:'装備: 戦いのあとに落とし物を拾えます。武器を持たせるとその武器のわざが使え、ほかの枠の装備は付けているだけで力をくれます。鍛冶場で強くでき、武器は使うほど熟練でわざが進化します。'},
+          {t:'p',text:'修行の場: 物語とは別に、何度でも戦ってLvを上げられます。'},
+          {t:'note', title:'今週のボス', text:'週替わりの強い相手です(月曜4時に替わります)。与えたダメージの合計で全国ランキングの順位が付きます。倒すと、マスモンの覚醒に使う素材が手に入ります。'},
+          {t:'note', title:'体験版について', text:'物語は第1章まで遊べます。続きは、これからのお楽しみです。'},
+        ],
+      },
+      {
         id:'rhythm-demo-song', emoji:'🎼', title:'遊べる曲と曲選びの使い方', releaseFlag:'rhythmMode', group:'曲と難易度',
         assistant:'どの曲もEASYからMASTERまであるよ。まずはLv.のいちばん低いところからね♪', expression:'excited',
         assistantBy:{ atsu:'どの曲もEASYからMASTERまであるよ！ まずはLv.の1番低いとこからね笑', kiki:'どの曲も、EASYからMASTERまであります。まずは、Lv.が1番低いところからどうぞ♪♪', momosuke:'どの曲もEASYからMASTERまであるよ！！ まずはLv.の1番低いとこからねw', dra:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからだな', kyuko:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからね笑', sorashido:'どの曲もEASYからMASTERまであります。まずは、Lv.が1番低いところからですね笑', erubin:'どの曲もEASYからMASTERまであるよ。まずはLv.が1番低いところからねw' },
@@ -4059,7 +4083,7 @@ const HELP_SCREEN_COVERAGE = {
   RHYTHM_DUNGEON:       'rhythm/rhythm-dungeon',
   RHYTHM_ENDLESS:       'rhythm/rhythm-dungeon',
   RHYTHM_HUB:           'rhythm/rhythm-dungeon',
-  RHYTHM_QUEST:         'rhythm/rhythm-dungeon',
+  RHYTHM_QUEST:         'rhythm/beat-quest',
   // マスモン一覧(モンヒロビート)。マルチに呼んだマスモンのビートLv(2026-10-07)
   RHYTHM_MASU_BEAT:     'rhythm/rhythm-buddy',
   // デバッグ戦の設定(難易度→敵→勇者モン→開始)。デバッグ設定のメニューから切り出したもの
