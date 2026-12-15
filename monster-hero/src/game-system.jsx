@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 312de4cd5609d32e
+// generated-sha256: 14c3b765a6a5e266
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -80916,10 +80916,13 @@ const beatQuestStoryNormalize = (raw) => {
 // 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
 //   第1章の第3話〜第10話は hp・atk を行に持つ(体験版 GAPS #4・窓口の判断 12/15): 推奨Lv・成績50% で勝つ割合が約半分・成績60% でほぼ勝てる体力にし、
 //   攻撃は式の約1.6倍(推奨Lvより大きく低い Lv では倒れやすい)。山場は4ラウンドの勝負なので、体力は推奨Lvで4ラウンドに与えるダメージから話ごとに決めた
-//   (種族の丈夫さで与えるダメージが大きく違うため、1本の式にしない)。第1話・第2話は遊び方を教える話なので式のまま。数え方 tools/mode/beat-quest-run-length.js --story
+//   (種族の丈夫さで与えるダメージが大きく違うため、1本の式にしない)。
+//   第2話は相棒と仲間1体の2体で戦うので、体力を式より少し下げた(631 → 560・攻撃は式のまま)。前の体力では相棒 Undine が成績50%で勝てなかった(12/15)。
+//   第1話は相棒1体で戦う(最初の相棒・39-beat-quest-starter.jsx)ので、体力を式の約半分(563 → 280)にした。どの相棒でも成績50%で4ラウンドの内に倒せる
+//   (前の体力では Undine・Snegurochka・Yaobikuni が時間切れで負け、第1話から進めなかった・12/15)。攻撃は式のまま(第1話は倒れない)。数え方 tools/mode/beat-quest-run-length.js --story
 const BEAT_QUEST_STORY_FOES = Object.freeze({
-  1: Object.freeze({ sp: 'Ham', name: '大きなハム' }),
-  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー' }),
+  1: Object.freeze({ sp: 'Ham', name: '大きなハム', hp: 280, atk: 0.45 }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', hp: 560, atk: 0.51 }),
   3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', hp: 1395, atk: 0.9 }),
   4: Object.freeze({ sp: 'Pixie', name: 'ピクシー', hp: 2090, atk: 0.98 }),
   5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', hp: 2020, atk: 1.07 }),
