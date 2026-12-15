@@ -190,3 +190,118 @@ const BeatQuestResetDebug = () => {
     </section>
   );
 };
+
+// ── 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も。ストーリー中加入はそういう流れを作って」) ──
+// 相棒を選んだ直後と、物語で仲間が加わった直後に「名前を付ける」→「色を染める」を1回ずつ(タクトが促す・どちらも飛ばしてよい)。
+//   あとからは入口・クエストの画面のマスモン(レーンの子を押した窓)からいつでも変えられる。
+//   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
+const BEAT_QUEST_LOOK_ASK = (() => {
+  let cur = null; const ls = new Set();
+  return { get: () => cur, set: (v) => { cur = v; ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+})();
+// opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
+const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
+// 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
+const beatQuestLookAskStory = (sps, kind, done) => {
+  const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
+  const keys = (sps || []).filter((sp) => st && st.party.members.some((m) => beatQuestMemberKey(m) === sp));
+  const next = (i) => {
+    if (i >= keys.length) { done(); return; }
+    const nm = beatQuestMonName(keys[i]);
+    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`, onDone: () => next(i + 1) });
+  };
+  next(0);
+};
+// 名前・染めを書く。patch … { name? } / { colors? }。書いた物は隊員の name・colors より強い(表が正)
+const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
+  if (!beatQuestKeyOk(key)) return null;
+  const look = { ...((s.party && s.party.look) || {}) }; const cur = { ...(look[key] || {}) };
+  if ('name' in patch) { const n = beatQuestLookName(patch.name); if (!n) return null; cur.name = n; }
+  if ('colors' in patch) cur.colors = Array.isArray(patch.colors) ? patch.colors.slice(0, 8).map((c) => (typeof c === 'string' && c ? c : null)) : [];
+  look[key] = cur;
+  return { party: beatQuestNormalizeParty({ ...s.party, look }) };
+});
+const BEAT_QUEST_LOOK_CSS = `
+.mhbql{position:fixed;inset:0;z-index:31500;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 16px) 16px calc(var(--mh-sa-bottom,0px) + 16px);background:rgba(5,3,16,.88);color:#fff}
+.mhbql .box{width:min(360px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;border:2px solid #fde047;background:#1e1a36;box-shadow:0 4px 0 #0e0a20}
+.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:8px}.mhbql .hd img{width:44px;height:44px;flex:none}.mhbql .hd p{margin:0;font-size:15px;font-weight:800;line-height:1.45}.mhbql .hd i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#fde047}
+.mhbql h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.08em}
+.mhbql .art{width:150px;height:150px;object-fit:contain}
+.mhbql input{width:100%;min-height:48px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,.5);padding:10px;text-align:center;font-size:17px;font-weight:800;color:#fff;outline:none}
+.mhbql input:focus{border-color:#fcd34d}
+.mhbql .cnt{align-self:flex-end;margin-top:-6px;font-size:10px;font-weight:700;color:#94a3b8}
+.mhbql .note{margin:0;font-size:11px;font-weight:700;color:#a5b4fc;text-align:center}
+.mhbql .row{align-self:stretch;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.mhbql-skip{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#cbd5e1;font-size:14px;font-weight:900}
+@media (orientation:landscape) and (max-height:500px){.mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}.mhbql h2{display:none}}
+body.mhbq-wide-sheets .mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}body.mhbq-wide-sheets .mhbql .box>*{grid-column:2}body.mhbq-wide-sheets .mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}body.mhbq-wide-sheets .mhbql h2{display:none}
+.mhbql-dye-ft{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex:none}
+.mhbql-dye-lead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff}.mhbql-dye-lead img{width:32px;height:32px}
+`;
+const BeatQuestLookHost = () => {
+  const [opts, setOpts] = React.useState(() => BEAT_QUEST_LOOK_ASK.get());
+  React.useEffect(() => BEAT_QUEST_LOOK_ASK.subscribe((v) => setOpts(v)), []);
+  if (!opts) return null;
+  return <BeatQuestLookFlow key={`${opts.key}|${opts.steps.join()}`} opts={opts} onEnd={() => { BEAT_QUEST_LOOK_ASK.set(null); if (typeof opts.onDone === 'function') opts.onDone(); }} />;
+};
+const BeatQuestLookFlow = ({ opts, onEnd }) => {
+  const st = useBeatQuestStore();
+  const m = (st.party.members.find((x) => beatQuestMemberKey(x) === opts.key)) || { sp: opts.key };
+  const base = beatQuestMonName(m.sp), now = m.name || base;
+  const [i, setI] = React.useState(0); const step = opts.steps[i];
+  const [name, setName] = React.useState(now);
+  const [colors, setColors] = React.useState(() => (Array.isArray(m.colors) ? [...m.colors] : []));
+  const [custom, setCustom] = React.useState(null); // { idx, h, s, v }
+  const next = () => { if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
+  const saveName = () => { const n = beatQuestLookName(name); if (n && n !== now) void beatQuestSetLook(opts.key, { name: n }); next(); };
+  const saveDye = () => { void beatQuestSetLook(opts.key, { colors }); next(); };
+  // 知らない段・染めの部品が無いときは飛ばす(描いている途中で state を変えない)
+  const skipStep = step !== 'name' && (step !== 'dye' || typeof DyeTabbedSheet !== 'function');
+  React.useEffect(() => { if (skipStep) next(); }, [skipStep, i]);
+  const src = ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
+  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{opts.lead}</p></div> : null;
+  if (step === 'name') {
+    return (
+      <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
+        <div className="box">
+          {lead}
+          <h2>名前を付ける</h2>
+          <BeatQuestBody m={m} size={300} className="art" />
+          <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
+            onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
+          <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
+          {opts.lead ? <p className="note">あとから入口でモンスターを押すと変えられます</p> : null}
+          <div className="row">
+            <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'やめる'}</button>
+            <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前にする</PlateButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (skipStep) return null;
+  const nm = beatQuestLookName(name) || now;
+  return (<>
+    <style>{BEAT_QUEST_LOOK_CSS}</style>
+    <DyeTabbedSheet baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
+      onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
+      onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
+      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
+      footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
+        <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
+        <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
+      </div>} />
+    {custom && typeof CustomColorPicker === 'function' ? (
+      <div data-beat-quest-look-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
+        <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+          <h3 className="text-sm font-black text-white">カスタムカラー</h3>
+          <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))} />
+          <div className="flex gap-2 mt-1 shrink-0">
+            <button type="button" onClick={() => setCustom(null)} className="flex-1 bg-slate-800 text-slate-400 py-3 rounded-xl font-black text-xs">キャンセル</button>
+            <button type="button" onClick={() => { setColors((prev) => { const n = [...prev]; n[custom.idx] = withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(prev[custom.idx])); return n; }); setCustom(null); }} className="flex-1 py-3 rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95">この色に決定</button>
+          </div>
+        </div>
+      </div>
+    ) : null}
+  </>);
+};

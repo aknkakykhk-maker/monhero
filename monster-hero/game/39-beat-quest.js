@@ -466,6 +466,27 @@ const beatQuestLevelOf = (exp, aw = 0) => {
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
 const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
+const BEAT_QUEST_NAME_MAX = 12;
+const beatQuestLookName = v => typeof v === 'string' ? v.trim().slice(0, BEAT_QUEST_NAME_MAX) : '';
+const beatQuestNormalizeLook = raw => {
+  const look = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return look;
+  for (const [k, x] of Object.entries(raw)) {
+    if (!beatQuestKeyOk(k) || !x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const name = beatQuestLookName(x.name);
+    const colors = Array.isArray(x.colors) ? x.colors.slice(0, 8).map(c => typeof c === 'string' && c.length <= 32 ? c : null) : null;
+    const v = {
+      ...(name ? {
+        name
+      } : {}),
+      ...(colors ? {
+        colors
+      } : {})
+    };
+    if (Object.keys(v).length) look[k] = v;
+  }
+  return look;
+};
 const beatQuestNormalizeParty = raw => {
   const list = raw && Array.isArray(raw.members) ? raw.members : [];
   const members = Array.from({
@@ -512,6 +533,15 @@ const beatQuestNormalizeParty = raw => {
     const list = Array.isArray(x) ? [...new Set(x.filter(y => typeof y === 'string' && y.length > 0 && (y.length <= 24 || typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
+  const look = beatQuestNormalizeLook(raw && raw.look);
+  members.forEach(m => {
+    const v = look[beatQuestMemberKey(m)];
+    if (!v) return;
+    if (v.name) m.name = v.name;
+    if (Array.isArray(v.colors)) {
+      if (v.colors.some(c => c !== null)) m.colors = v.colors;else delete m.colors;
+    }
+  });
   return {
     members,
     bank,
@@ -520,6 +550,9 @@ const beatQuestNormalizeParty = raw => {
     } : {}),
     ...(Object.keys(awake).length ? {
       awake
+    } : {}),
+    ...(Object.keys(look).length ? {
+      look
     } : {})
   };
 };

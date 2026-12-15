@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ed221b0fc7df0c92
+// generated-sha256: d84777c09c228c3a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46105,6 +46105,20 @@ const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1,
 // すばやさは1レベルで +1(攻撃・体力と同じ 4% だと Lv.5〜8 で全員がボスより先に動き、番の順の駆け引きが無くなる)
 const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 
+const BEAT_QUEST_NAME_MAX = 12; // 育てた子(マスモン)の名前と同じ(60-app.jsx renameMasuMon)
+const beatQuestLookName = (v) => (typeof v === 'string' ? v.trim().slice(0, BEAT_QUEST_NAME_MAX) : '');
+const beatQuestNormalizeLook = (raw) => {
+  const look = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return look;
+  for (const [k, x] of Object.entries(raw)) {
+    if (!beatQuestKeyOk(k) || !x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const name = beatQuestLookName(x.name);
+    const colors = Array.isArray(x.colors) ? x.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : null;
+    const v = { ...(name ? { name } : {}), ...(colors ? { colors } : {}) };
+    if (Object.keys(v).length) look[k] = v;
+  }
+  return look;
+};
 // ── 保存の形(読むときは必ず整える) ──
 // 隊員: { members: [{ sp: 種族, exp, name? }] ×3 } 。並びが左・中・右
 const beatQuestNormalizeParty = (raw) => {
@@ -46137,7 +46151,16 @@ const beatQuestNormalizeParty = (raw) => {
     const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && (y.length <= 24 || (typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y)))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
-  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}) };
+  // 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も」・2026-12-15 に足した項目)。
+  //   しまい場所ごとに { name?(12字まで・育てた子の名前と同じ決まり), colors?(部位ごとの色・全部 null = 染めていない) }。無い・壊れている子は今のまま
+  //   隊員の name・colors は、この表があれば表から写す(表が正・並びを替えても残る)
+  const look = beatQuestNormalizeLook(raw && raw.look);
+  members.forEach((m) => {
+    const v = look[beatQuestMemberKey(m)]; if (!v) return;
+    if (v.name) m.name = v.name;
+    if (Array.isArray(v.colors)) { if (v.colors.some((c) => c !== null)) m.colors = v.colors; else delete m.colors; }
+  });
+  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}), ...(Object.keys(look).length ? { look } : {}) };
 };
 // 隊員の覚醒の段(表が正)
 const beatQuestAwakeOf = (party, key) => beatQuestAwakeNum(party && party.awake && party.awake[key]);
@@ -51799,6 +51822,121 @@ const BeatQuestResetDebug = () => {
       <button type="button" data-debug-beat-quest-reset-go disabled={busy} onClick={run} className="mt-2 w-full min-h-[44px] rounded-xl border-2 border-amber-400/60 bg-amber-900/40 text-sm font-black text-amber-100">ビートクエストのセーブを消す</button>
     </section>
   );
+};
+
+// ── 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も。ストーリー中加入はそういう流れを作って」) ──
+// 相棒を選んだ直後と、物語で仲間が加わった直後に「名前を付ける」→「色を染める」を1回ずつ(タクトが促す・どちらも飛ばしてよい)。
+//   あとからは入口・クエストの画面のマスモン(レーンの子を押した窓)からいつでも変えられる。
+//   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
+const BEAT_QUEST_LOOK_ASK = (() => {
+  let cur = null; const ls = new Set();
+  return { get: () => cur, set: (v) => { cur = v; ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+})();
+// opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
+const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
+// 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
+const beatQuestLookAskStory = (sps, kind, done) => {
+  const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
+  const keys = (sps || []).filter((sp) => st && st.party.members.some((m) => beatQuestMemberKey(m) === sp));
+  const next = (i) => {
+    if (i >= keys.length) { done(); return; }
+    const nm = beatQuestMonName(keys[i]);
+    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`, onDone: () => next(i + 1) });
+  };
+  next(0);
+};
+// 名前・染めを書く。patch … { name? } / { colors? }。書いた物は隊員の name・colors より強い(表が正)
+const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
+  if (!beatQuestKeyOk(key)) return null;
+  const look = { ...((s.party && s.party.look) || {}) }; const cur = { ...(look[key] || {}) };
+  if ('name' in patch) { const n = beatQuestLookName(patch.name); if (!n) return null; cur.name = n; }
+  if ('colors' in patch) cur.colors = Array.isArray(patch.colors) ? patch.colors.slice(0, 8).map((c) => (typeof c === 'string' && c ? c : null)) : [];
+  look[key] = cur;
+  return { party: beatQuestNormalizeParty({ ...s.party, look }) };
+});
+const BEAT_QUEST_LOOK_CSS = `
+.mhbql{position:fixed;inset:0;z-index:31500;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 16px) 16px calc(var(--mh-sa-bottom,0px) + 16px);background:rgba(5,3,16,.88);color:#fff}
+.mhbql .box{width:min(360px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;border:2px solid #fde047;background:#1e1a36;box-shadow:0 4px 0 #0e0a20}
+.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:8px}.mhbql .hd img{width:44px;height:44px;flex:none}.mhbql .hd p{margin:0;font-size:15px;font-weight:800;line-height:1.45}.mhbql .hd i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#fde047}
+.mhbql h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.08em}
+.mhbql .art{width:150px;height:150px;object-fit:contain}
+.mhbql input{width:100%;min-height:48px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,.5);padding:10px;text-align:center;font-size:17px;font-weight:800;color:#fff;outline:none}
+.mhbql input:focus{border-color:#fcd34d}
+.mhbql .cnt{align-self:flex-end;margin-top:-6px;font-size:10px;font-weight:700;color:#94a3b8}
+.mhbql .note{margin:0;font-size:11px;font-weight:700;color:#a5b4fc;text-align:center}
+.mhbql .row{align-self:stretch;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.mhbql-skip{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#cbd5e1;font-size:14px;font-weight:900}
+@media (orientation:landscape) and (max-height:500px){.mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}.mhbql h2{display:none}}
+body.mhbq-wide-sheets .mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}body.mhbq-wide-sheets .mhbql .box>*{grid-column:2}body.mhbq-wide-sheets .mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}body.mhbq-wide-sheets .mhbql h2{display:none}
+.mhbql-dye-ft{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex:none}
+.mhbql-dye-lead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff}.mhbql-dye-lead img{width:32px;height:32px}
+`;
+const BeatQuestLookHost = () => {
+  const [opts, setOpts] = React.useState(() => BEAT_QUEST_LOOK_ASK.get());
+  React.useEffect(() => BEAT_QUEST_LOOK_ASK.subscribe((v) => setOpts(v)), []);
+  if (!opts) return null;
+  return <BeatQuestLookFlow key={`${opts.key}|${opts.steps.join()}`} opts={opts} onEnd={() => { BEAT_QUEST_LOOK_ASK.set(null); if (typeof opts.onDone === 'function') opts.onDone(); }} />;
+};
+const BeatQuestLookFlow = ({ opts, onEnd }) => {
+  const st = useBeatQuestStore();
+  const m = (st.party.members.find((x) => beatQuestMemberKey(x) === opts.key)) || { sp: opts.key };
+  const base = beatQuestMonName(m.sp), now = m.name || base;
+  const [i, setI] = React.useState(0); const step = opts.steps[i];
+  const [name, setName] = React.useState(now);
+  const [colors, setColors] = React.useState(() => (Array.isArray(m.colors) ? [...m.colors] : []));
+  const [custom, setCustom] = React.useState(null); // { idx, h, s, v }
+  const next = () => { if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
+  const saveName = () => { const n = beatQuestLookName(name); if (n && n !== now) void beatQuestSetLook(opts.key, { name: n }); next(); };
+  const saveDye = () => { void beatQuestSetLook(opts.key, { colors }); next(); };
+  // 知らない段・染めの部品が無いときは飛ばす(描いている途中で state を変えない)
+  const skipStep = step !== 'name' && (step !== 'dye' || typeof DyeTabbedSheet !== 'function');
+  React.useEffect(() => { if (skipStep) next(); }, [skipStep, i]);
+  const src = ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
+  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{opts.lead}</p></div> : null;
+  if (step === 'name') {
+    return (
+      <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
+        <div className="box">
+          {lead}
+          <h2>名前を付ける</h2>
+          <BeatQuestBody m={m} size={300} className="art" />
+          <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
+            onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
+          <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
+          {opts.lead ? <p className="note">あとから入口でモンスターを押すと変えられます</p> : null}
+          <div className="row">
+            <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'やめる'}</button>
+            <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前にする</PlateButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (skipStep) return null;
+  const nm = beatQuestLookName(name) || now;
+  return (<>
+    <style>{BEAT_QUEST_LOOK_CSS}</style>
+    <DyeTabbedSheet baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
+      onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
+      onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
+      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
+      footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
+        <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
+        <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
+      </div>} />
+    {custom && typeof CustomColorPicker === 'function' ? (
+      <div data-beat-quest-look-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
+        <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+          <h3 className="text-sm font-black text-white">カスタムカラー</h3>
+          <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))} />
+          <div className="flex gap-2 mt-1 shrink-0">
+            <button type="button" onClick={() => setCustom(null)} className="flex-1 bg-slate-800 text-slate-400 py-3 rounded-xl font-black text-xs">キャンセル</button>
+            <button type="button" onClick={() => { setColors((prev) => { const n = [...prev]; n[custom.idx] = withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(prev[custom.idx])); return n; }); setCustom(null); }} className="flex-1 py-3 rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95">この色に決定</button>
+          </div>
+        </div>
+      </div>
+    ) : null}
+  </>);
 };
 
 // ---- part: 39-multi-stamp.jsx ----
@@ -81252,7 +81390,8 @@ const beatQuestStoryBegin = async (no, tier) => {
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。書けなかった時も後半と戦いには進む(次に第1話を始めた時にもう一度選ぶ)
   if (no === 1 && !starter) {
     beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk((sp) => {
-      void beatQuestStarterSave(sp).catch(() => false).then(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
+      // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
+      void beatQuestStarterSave(sp).catch(() => false).then(() => beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started)));
     }));
     return true;
   }
@@ -81260,7 +81399,8 @@ const beatQuestStoryBegin = async (no, tier) => {
   const join = beatQuestStarterJoinFor(starter, no);
   if (p.started.includes(no) && !join.length) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
-  beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => { void (join.length ? beatQuestStarterJoinSave(join) : Promise.resolve()).catch(() => false).then(started); });
+  //   仲間が入ったら、お話のすぐ後に名前と染め(⑦・飛ばしてよい)
+  beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => { void (join.length ? beatQuestStarterJoinSave(join) : Promise.resolve()).catch(() => false).then(() => (join.length ? new Promise((r) => beatQuestLookAskStory(join, 'join', r)) : null)).then(started); });
   return true;
 };
 // 相棒を書く(相棒のキーと隊を1つの印でまとめて確定)。左 = 相棒・中と右 = 第2話・第3話の仲間
@@ -81614,6 +81754,9 @@ const beatQuestFinishBattle = async (result, quest) => {
 };
 
 const BEAT_QUEST_CSS = `
+.mhbq-look-row{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border-radius:14px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.1)}
+.mhbq-look-row b{flex:1;min-width:0;font-size:15px;font-weight:900;overflow-wrap:anywhere}
+.mhbq-look-row button{min-height:44px;min-width:64px;padding:0 12px;border-radius:12px;border:1px solid rgba(253,224,71,.5);background:#1e1a36;color:#fde047;font-size:13px;font-weight:900}
 .mhbq-first{min-height:100%;background:#0b0820}
 .mhbq-first-again{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 16px}.mhbq-first-again p{margin:0;font-size:18px;font-weight:900;color:#fde047}
 .mhbq{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(239,68,68,.22),transparent 60%),#0b0620}
@@ -82035,9 +82178,11 @@ const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
 // 属性は字でなく共通のマーク(BeatQuestElementIcon・字は添えない)。部品の表は描くときに読む(並びの順で 39-beat-quest-battle.jsx より前に読まれても困らない)
 const beatQuestPickElItems = () => [{ id: 'all', label: '全部' }, ...BEAT_QUEST_ELEMENT_ORDER.map((id) => ({ id, label: <BeatQuestElementIcon el={id} size={22} />, attrs: { 'data-beat-quest-pick-el-item': id } }))];
 // 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
-const BeatQuestPickSheet = ({ slot, party, onClose }) => {
+// lookOnly … 3体そろうまで(入れ替えは閉じる)。名前と染めの段だけを出す
+const BeatQuestPickSheet = ({ slot, party, onClose, lookOnly = false }) => {
   const masu = useBeatQuestMasu(true);
   const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
+  const cur = party && party.members ? party.members[slot] : null, curKey = cur ? beatQuestMemberKey(cur) : '';
   // 属性で絞る(種族が31種・6属性になったため・r1212-001 追記17)。開くたびに「全部」から
   const [el, setEl] = React.useState('all');
   const elRef = React.useRef(null);
@@ -82056,6 +82201,16 @@ const BeatQuestPickSheet = ({ slot, party, onClose }) => {
   const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return (
     <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose}>
+      {/* 名前と染め(⑦)。押したら窓を閉じてから開く(染めの画面は窓より奥に出るため) */}
+      {cur ? (
+        <div data-beat-quest-look-row className="mhbq-look-row">
+          <BeatQuestFace m={cur} size={44} />
+          <b>{cur.name || beatQuestMonName(cur.sp)}</b>
+          <button type="button" data-beat-quest-look-open="name" onClick={() => { onClose(); beatQuestLookAsk({ key: curKey, steps: ['name'] }); }}>名前</button>
+          <button type="button" data-beat-quest-look-open="dye" onClick={() => { onClose(); beatQuestLookAsk({ key: curKey, steps: ['dye'] }); }}>染める</button>
+        </div>
+      ) : null}
+      {lookOnly ? <p className="mhbq-pick-h">3体そろったら、レーンのモンスターを入れ替えられます</p> : <>
       <div ref={elRef}><SegSwitch data-beat-quest-pick-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%', marginBottom: 4 }} /></div>
       {masuShown.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
       {masuShown.length ? (
@@ -82067,6 +82222,7 @@ const BeatQuestPickSheet = ({ slot, party, onClose }) => {
       <div data-beat-quest-pick className="mhbq-pick">
         {spShown.map((sp) => <BeatQuestPickCard key={sp} pick={{ sp }} party={party} slot={slot} onPick={pick} />)}
       </div>
+      </>}
     </ModalSheet>
   );
 };
@@ -82131,10 +82287,10 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
               if (!hubField.has(m)) return null;
               const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
               return (
-                <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => { if (!hubLocked) setPickSlot(i); }}>
+                <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} size={300} className="art" />
-                  <span className="plate"><b>{beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}
@@ -82167,7 +82323,8 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </button>
         </div>
       </div>
-      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} onClose={() => setPickSlot(null)} /> : null}
+      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
+      <BeatQuestLookHost />
       {hubIntro ? (
         <div data-rhythm-hub-intro className="mhbh-intro" role="dialog" aria-label="ビートクエストの入口">
           <div className="box">
@@ -82649,6 +82806,7 @@ const BeatQuestScreen = (props) => (
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
     <BeatQuestStarterHost />
+    <BeatQuestLookHost />
   </>
 );
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
@@ -82745,7 +82903,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
               <div><small>必殺</small><b>{last.skills}</b></div>
             </div>
             {last.newBest ? <p className="note">今週の最大ダメージを更新</p> : null}
-            {last.lvUp && last.lvUp.some((n) => n > 0) ? <p className="note">{last.lvUp.every((n) => n > 0) ? '3体ともレベルアップ' : `${party.members.map((m, i) => (last.lvUp[i] > 0 ? beatQuestMonName(m.sp) : '')).filter(Boolean).join('・')} がレベルアップ`}</p> : null}
+            {last.lvUp && last.lvUp.some((n) => n > 0) ? <p className="note">{last.lvUp.every((n) => n > 0) ? '3体ともレベルアップ' : `${party.members.map((m, i) => (last.lvUp[i] > 0 ? m.name || beatQuestMonName(m.sp) : '')).filter(Boolean).join('・')} がレベルアップ`}</p> : null}
           </div>
         ) : null}
         {/* 今週のボス: 何か(週替わり・全員共通・ダメージで競う・倒すと覚醒の魂)を札で伝える(r1213-005 社長「今週のボスってのはなに？」) */}
@@ -82765,7 +82923,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
             if (!qField.has(m)) return null; // 3体そろうまでは、入った子だけ(最初の相棒・12/14)
             const s = beatQuestMemberStats(m), lv = beatQuestLevelOf(m.exp, m.aw), e = BEAT_QUEST_ELEMENTS[s.el];
             return (
-              <button key={i} type="button" data-beat-quest-slot={i} className="mhbq-mem" onClick={() => { if (!qLocked) setPickSlot(i); }}>
+              <button key={i} type="button" data-beat-quest-slot={i} className="mhbq-mem" onClick={() => setPickSlot(i)}>
                 <span className="pos">{BEAT_QUEST_POS_LABEL[i]}のレーン</span>
                 <BeatQuestMemberArt m={m} color={e.color} />
                 <b>{m.name || beatQuestMonName(m.sp)}</b>
@@ -82810,7 +82968,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         </div>
       </div>
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>今週のボスへ ▶</PlateButton></div>
-      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} onClose={() => setPickSlot(null)} /> : null}
+      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} lookOnly={qLocked} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} equip={beatQuestEquipOf(st)} onClose={() => setTechOpen(false)} /> : null}
       {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
     </div>
