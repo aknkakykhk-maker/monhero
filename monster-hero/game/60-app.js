@@ -30721,7 +30721,7 @@ function MonsterHeroGame() {
       kind: gameState === 'RHYTHM_ENDLESS' ? 'endless' : 'dungeon',
       bestRecords: rhythmBestRecords,
       rank: rhythmDungeonRankApi,
-      onBack: () => setGameState(typeof beatQuestOpen === 'function' && beatQuestOpen() ? 'RHYTHM_HUB' : 'RHYTHM_MODE_SELECT'),
+      onBack: () => setGameState('RHYTHM_MODE_SELECT'),
       onPlayFloor: (song, difficulty, config) => {
         if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
         setRhythmPlay({

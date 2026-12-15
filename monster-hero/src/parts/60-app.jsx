@@ -22864,7 +22864,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           busy={['BATTLE','WAVE_RESULT','CHAMPION','BATTLE_TUTORIAL','CARD_BATTLE','RPG_DEBUG_BATTLE','DEBUG_BATTLE_SETUP'].includes(gameState)}
           onReturn={()=>{void openRhythmDemo({to:'RHYTHM_MULTI'});}} />
         {(gameState==='RHYTHM_DUNGEON'||gameState==='RHYTHM_ENDLESS')&&<RhythmDungeonScreen kind={gameState==='RHYTHM_ENDLESS'?'endless':'dungeon'} bestRecords={rhythmBestRecords} rank={rhythmDungeonRankApi}
-          onBack={()=>setGameState(typeof beatQuestOpen==='function'&&beatQuestOpen()?'RHYTHM_HUB':'RHYTHM_MODE_SELECT')}
+          // 追記53(社長 12/15): ダンジョン(無限回廊は段の「無限」)の入口はモード選びの「ダンジョン」だけ。ビートクエストの入口からは来ないので、戻るはモード選びへ
+          onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
         {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
