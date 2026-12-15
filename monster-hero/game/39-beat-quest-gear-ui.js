@@ -671,6 +671,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-now b small{margin-left:6px;font-size:11px;font-weight:700;color:#9aa6c8}
 .mhqg-now span{display:block;font-size:11px;line-height:16px;min-height:16px}
 .mhqg-now .cost{color:#fca5a5}
+.mhqg-now .lean{color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-pick .mhqg-grid{max-height:calc((100vw - var(--g)*2 - 24px)/2 + 30px);max-height:min(calc((100vw - var(--g)*2 - 24px)/2 + 30px),200px);overflow-y:auto}
 .mhqg-none{padding:16px var(--g);font-size:11px;color:#9aa6c8;text-align:center}
 .mhqg-tabs{display:flex;gap:4px;padding:0 var(--g);flex:none;border-bottom:1px solid #343e66}
@@ -752,6 +753,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
 .mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
 .mhqg-stage .sub{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-size:11px;color:#9aa6c8;white-space:nowrap}
+.mhqg-stage .lean{position:absolute;left:0;right:0;top:42px;margin:0;text-align:center;font-size:11px;color:#c7d2fe;white-space:nowrap}
 .mhqg-stage.wpn{border:2px solid var(--rc)}
 .mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
 .mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
@@ -1950,7 +1952,10 @@ const BeatQuestWeaponForge = ({
     className: "cap"
   }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement("p", {
     className: "sub"
-  }, beatQuestWeaponSubName(w)), React.createElement("img", {
+  }, beatQuestWeaponSubName(w)), React.createElement("p", {
+    className: "lean",
+    "data-beat-quest-wforge-lean": true
+  }, beatQuestWeaponLeanText(w.form)), React.createElement("img", {
     className: `wart${result && result !== 'fail' ? ' pop' : ''}`,
     key: flash ? flash.n : 0,
     src: bqgWeaponArt(w),
@@ -2943,7 +2948,10 @@ const BeatQuestGearScreen = ({
     }
   }, "たたむ")), pick === 'weapon' && eq.wpn ? React.createElement("div", {
     className: `mhqg-now wpn r${eq.wpn.rarity}`
-  }, React.createElement("b", null, beatQuestWeaponTierName(eq.wpn), React.createElement("small", null, beatQuestWeaponSubName(eq.wpn))), React.createElement("span", null, beatQuestWeaponTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
+  }, React.createElement("b", null, beatQuestWeaponTierName(eq.wpn), React.createElement("small", null, beatQuestWeaponSubName(eq.wpn))), React.createElement("span", {
+    className: "lean",
+    "data-beat-quest-gear-lean": true
+  }, beatQuestWeaponLeanText(eq.wpn.form)), React.createElement("span", null, beatQuestWeaponTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? pickCur.gain : '—'), React.createElement("span", {
     className: "cost"
@@ -3722,16 +3730,42 @@ const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
 const BEAT_QUEST_WEAPON_BAG_MAX = 120;
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5;
+const BEAT_QUEST_WEAPON_LEAN = (atk, def, hp, spd) => Object.freeze({
+  atk: atk / 100,
+  def: def / 100,
+  hp: hp / 100,
+  spd: spd / 100
+});
+const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
+  4: Object.freeze({
+    name: '騎士の守り',
+    habit: 'sure',
+    role: 'cover',
+    pw: 1.1,
+    fx: Object.freeze(['cover', 'defUp'])
+  }),
+  10: Object.freeze({
+    name: '聖騎士の誓い',
+    habit: 'sure',
+    role: 'cover',
+    pw: 1.1,
+    fx: Object.freeze(['cover', 'taunt'])
+  })
+});
 const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   id: 'sword',
   name: '剣',
   n: 1,
   u: 1,
   freq: 'common',
+  type: 'balance',
+  lean: BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0),
+  tank: BEAT_QUEST_WEAPON_TANK_TECHS,
   f: Object.freeze({
     name: '切り返し',
     habit: 'sure',
-    role: 'sure'
+    role: 'sure',
+    fx: Object.freeze(['pierce', 'defDown'])
   })
 }), Object.freeze({
   id: 'dagger',
@@ -3739,10 +3773,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 2,
   u: 1,
   freq: 'common',
+  type: 'swift',
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, -5, 0, 10),
   f: Object.freeze({
     name: '二段突き',
     habit: 'eco',
-    role: 'eco'
+    role: 'eco',
+    fx: Object.freeze(['multi', 'guts'])
   })
 }), Object.freeze({
   id: 'stick',
@@ -3750,10 +3787,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 1,
   u: 2,
   freq: 'common',
+  type: 'tap',
+  lean: BEAT_QUEST_WEAPON_LEAN(0, -5, 0, 5),
   f: Object.freeze({
     name: '連打',
     habit: 'eco',
-    role: 'tap'
+    role: 'tap',
+    fx: Object.freeze(['multi', 'guts'])
   })
 }), Object.freeze({
   id: 'bell',
@@ -3761,10 +3801,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 2,
   u: 2,
   freq: 'common',
+  type: 'heal',
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0),
   f: Object.freeze({
-    name: '鈴の音',
+    name: '清めの鈴',
     habit: 'eco',
-    role: 'guts'
+    role: 'mend',
+    fx: Object.freeze(['guts', 'regen'])
   })
 }), Object.freeze({
   id: 'staff',
@@ -3772,10 +3815,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 3,
   u: 2,
   freq: 'common',
+  type: 'power',
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 0, -5, -5),
   f: Object.freeze({
-    name: '癒しの光',
-    habit: 'sure',
-    role: 'heal'
+    name: '魔力の奔流',
+    habit: 'heavy',
+    role: 'element',
+    fx: Object.freeze(['elWeak', 'burn'])
   })
 }), Object.freeze({
   id: 'bow',
@@ -3783,10 +3829,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 3,
   u: 3,
   freq: 'common',
+  type: 'aim',
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -5, -5, 5),
   f: Object.freeze({
     name: '狙い撃ち',
     habit: 'sure',
-    role: 'outer'
+    role: 'outer',
+    fx: Object.freeze(['pierce', 'stealth'])
   })
 }), Object.freeze({
   id: 'gauntlet',
@@ -3794,10 +3843,14 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 4,
   u: 3,
   freq: 'normal',
+  type: 'tank',
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10),
   f: Object.freeze({
-    name: '連撃',
-    habit: 'crit',
-    role: 'streak'
+    name: '受け止め',
+    habit: 'sure',
+    role: 'cover',
+    pw: 1.1,
+    fx: Object.freeze(['cover', 'taunt'])
   })
 }), Object.freeze({
   id: 'spear',
@@ -3805,10 +3858,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 4,
   u: 4,
   freq: 'normal',
+  type: 'crit',
+  lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5),
   f: Object.freeze({
     name: '突進',
     habit: 'crit',
-    role: 'first'
+    role: 'first',
+    fx: Object.freeze(['first', 'crit'])
   })
 }), Object.freeze({
   id: 'flute',
@@ -3816,10 +3872,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 5,
   u: 4,
   freq: 'normal',
+  type: 'heal',
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 10, 0),
   f: Object.freeze({
-    name: '調べ',
+    name: '癒しの調べ',
     habit: 'sure',
-    role: 'hold'
+    role: 'heal',
+    fx: Object.freeze(['regen', 'guts'])
   })
 }), Object.freeze({
   id: 'axe',
@@ -3827,10 +3886,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 5,
   u: 5,
   freq: 'normal',
+  type: 'power',
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 5, -5, -10),
   f: Object.freeze({
     name: '叩き割り',
     habit: 'heavy',
-    role: 'heavy'
+    role: 'heavy',
+    fx: Object.freeze(['defDown', 'atkDown'])
   })
 }), Object.freeze({
   id: 'fan',
@@ -3838,10 +3900,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 6,
   u: 5,
   freq: 'normal',
+  type: 'support',
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 0, 5),
   f: Object.freeze({
-    name: '風払い',
+    name: '追い風の舞',
     habit: 'sure',
-    role: 'all'
+    role: 'wind',
+    fx: Object.freeze(['first', 'defUp'])
   })
 }), Object.freeze({
   id: 'whip',
@@ -3849,10 +3914,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 6,
   u: 6,
   freq: 'normal',
+  type: 'debuff',
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 0, 0, 5),
   f: Object.freeze({
     name: '絡め取り',
     habit: 'drain',
-    role: 'stall'
+    role: 'stall',
+    fx: Object.freeze(['slow', 'atkDown'])
   })
 }), Object.freeze({
   id: 'baton',
@@ -3860,10 +3928,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 7,
   u: 6,
   freq: 'rare',
+  type: 'support',
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 5),
   f: Object.freeze({
     name: '指揮',
     habit: 'sure',
-    role: 'cheer'
+    role: 'cheer',
+    fx: Object.freeze(['atkUp', 'defUp'])
   })
 }), Object.freeze({
   id: 'claw',
@@ -3871,10 +3942,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 7,
   u: 7,
   freq: 'rare',
+  type: 'swift',
+  lean: BEAT_QUEST_WEAPON_LEAN(0, -5, -5, 10),
   f: Object.freeze({
     name: '引き裂き',
     habit: 'crit',
-    role: 'crit'
+    role: 'crit',
+    fx: Object.freeze(['crit', 'first'])
   })
 }), Object.freeze({
   id: 'hammer',
@@ -3882,10 +3956,14 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 8,
   u: 7,
   freq: 'rare',
+  type: 'tank',
+  lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10),
   f: Object.freeze({
     name: '地鳴り',
     habit: 'heavy',
-    role: 'all'
+    role: 'taunt',
+    pw: 1.1,
+    fx: Object.freeze(['taunt', 'defUp'])
   })
 }), Object.freeze({
   id: 'katana',
@@ -3893,10 +3971,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 8,
   u: 8,
   freq: 'rare',
+  type: 'crit',
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5),
   f: Object.freeze({
     name: '居合',
     habit: 'crit',
-    role: 'flick'
+    role: 'flick',
+    fx: Object.freeze(['crit', 'pierce'])
   })
 }), Object.freeze({
   id: 'chakram',
@@ -3904,10 +3985,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 9,
   u: 8,
   freq: 'rare',
+  type: 'aim',
+  lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0),
   f: Object.freeze({
     name: '返し刃',
     habit: 'heavy',
-    role: 'twice'
+    role: 'twice',
+    fx: Object.freeze(['multi', 'stealth'])
   })
 }), Object.freeze({
   id: 'greatsword',
@@ -3915,10 +3999,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 9,
   u: 9,
   freq: 'vrare',
+  type: 'power',
+  lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10),
   f: Object.freeze({
     name: '断ち切り',
     habit: 'heavy',
-    role: 'heavy'
+    role: 'heavy',
+    fx: Object.freeze(['defDown', 'crit'])
   })
 }), Object.freeze({
   id: 'tome',
@@ -3926,10 +4013,13 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 7,
   u: 9,
   freq: 'vrare',
+  type: 'support',
+  lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0),
   f: Object.freeze({
-    name: '詠唱',
-    habit: 'heavy',
-    role: 'element'
+    name: '守護の詠唱',
+    habit: 'sure',
+    role: 'guard',
+    fx: Object.freeze(['defUp', 'guts'])
   })
 }), Object.freeze({
   id: 'scythe',
@@ -3937,12 +4027,38 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
   n: 9,
   u: 7,
   freq: 'vrare',
+  type: 'debuff',
+  lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5),
   f: Object.freeze({
     name: '刈り取り',
     habit: 'drain',
-    role: 'drain'
+    role: 'drain',
+    fx: Object.freeze(['defDown', 'drain'])
   })
 })]);
+const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({
+  power: '火力',
+  swift: '速攻',
+  crit: '会心',
+  balance: '平均',
+  aim: '精密',
+  support: 'サポート',
+  heal: '回復',
+  debuff: '弱体',
+  tap: '連打',
+  tank: 'タンク'
+});
+const beatQuestWeaponLeanOf = form => {
+  const f = BEAT_QUEST_WEAPON_FORMS.find(x => x.id === form);
+  return f && f.lean || BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0);
+};
+const beatQuestWeaponLeanText = form => {
+  const f = BEAT_QUEST_WEAPON_FORMS.find(x => x.id === form);
+  if (!f) return '';
+  const L = beatQuestWeaponLeanOf(form),
+    parts = [['攻撃', L.atk], ['防御', L.def], ['体力', L.hp], ['素早さ', L.spd]].filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`);
+  return `${BEAT_QUEST_WEAPON_TYPE_NAME[f.type] || ''}型・${parts.length ? parts.join('・') : '傾きなし'}`;
+};
 const BEAT_QUEST_WEAPON_FORM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map(f => [f.id, f])));
 const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({
   common: 10,
@@ -4306,11 +4422,12 @@ const beatQuestWeaponTechOf = (w, slot) => {
     };
   }
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
+  const ff = slot === 'f' ? f.tank && f.tank[beatQuestWeaponTierOf(w)] || f.f : null;
   const base = nt ? {
     name: nt[0],
     habit: f.f.habit,
     role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role
-  } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
+  } : ff || BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
   if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
@@ -4319,11 +4436,14 @@ const beatQuestWeaponTechOf = (w, slot) => {
     name: base.name,
     kind: base.role === 'all' ? 'wise' : 'pow',
     dist: base.role === 'all' ? [3] : [1],
-    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
+    power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)),
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan],
     rank: dan,
     habit: base.habit,
     role: base.role,
+    ...(Array.isArray(base.fx) ? {
+      fxIds: base.fx
+    } : {}),
     dan,
     stars: beatQuestWeaponStarsOf(dan),
     slot,
