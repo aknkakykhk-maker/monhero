@@ -85,6 +85,21 @@ const SCENES = {
           await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Pixie"]')?.click());
           await page.waitForTimeout(400); await shot('first-2-pick');
           await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
+          // ⑦ 選んだ直後に名前 → 染め(名前は「モモ」・染めは1つ目の部位に1つ目の色)
+          const lookName = await page.waitForSelector('[data-beat-quest-look="name"]', { timeout: 8000 }).then(() => true).catch(() => false);
+          check(`${tag} 相棒を選んだ直後に名前を付ける窓`, lookName);
+          await page.fill('[data-beat-quest-look-name]', 'モモ').catch(() => {});
+          await page.waitForTimeout(300); await shot('look-1-name');
+          await page.evaluate(() => document.querySelector('[data-beat-quest-look-ok]')?.click());
+          const lookDye = await page.waitForSelector('[data-dye-sheet]', { timeout: 8000 }).then(() => true).catch(() => false);
+          check(`${tag} 名前のあとに染める画面`, lookDye);
+          await page.evaluate(() => { const b = [...document.querySelectorAll('[data-dye-sheet] button')].find((x) => (x.innerText || '').trim() === '青'); if (b) b.click(); });
+          await page.waitForTimeout(900); await shot('look-2-dye');
+          await page.evaluate(() => document.querySelector('[data-dye-sheet] [data-beat-quest-look-ok]')?.click());
+          await page.waitForTimeout(800);
+          const look = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_party_v1') || 'null'));
+          const lp = look && look.look && look.look.Pixie;
+          check(`${tag} 名前と染めが隊の保存の look に入る`, !!lp && lp.name === 'モモ' && Array.isArray(lp.colors) && lp.colors.some(Boolean), JSON.stringify(lp));
           for (let i = 0; i < 50 && !(await page.locator('[data-beat-quest-battle]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /スキップ/.test(x.innerText || x.getAttribute('aria-label') || '')); if (b) b.click(); }); await page.waitForTimeout(400); }
           await page.waitForSelector('[data-beat-quest-coach]', { timeout: 8000 }).catch(() => {});
           await page.waitForTimeout(600);
@@ -110,6 +125,24 @@ const SCENES = {
             await shot('first-4-hub-open');
             await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await page.waitForTimeout(500);
             check(`${tag} 一言は閉じると消える`, !(await state()).intro);
+            // ⑦ あとから変える: レーンの子を押す → 名前と染めの段(3体そろうまでは入れ替えなし)→ 名前
+            await page.evaluate(() => document.querySelector('[data-rhythm-hub-slot]')?.click());
+            const row = await page.waitForSelector('[data-beat-quest-look-row]', { timeout: 5000 }).then(() => true).catch(() => false);
+            check(`${tag} レーンの子の窓に名前と染め(3体そろうまでも開ける)`, row);
+            await page.waitForTimeout(400); await shot('look-4-later-row');
+            await page.evaluate(() => document.querySelector('[data-beat-quest-look-open="name"]')?.click());
+            await page.waitForSelector('[data-beat-quest-look="name"]', { timeout: 5000 }).catch(() => {});
+            await page.fill('[data-beat-quest-look-name]', 'ピーちゃん').catch(() => {});
+            await page.waitForTimeout(300); await shot('look-5-later-name');
+            await page.evaluate(() => document.querySelector('[data-beat-quest-look-ok]')?.click()); await page.waitForTimeout(800);
+            const nm = await page.evaluate(() => (document.querySelector('[data-rhythm-hub-slot] .plate b') || {}).textContent || '');
+            check(`${tag} 変えた名前が入口に出る`, nm === 'ピーちゃん', nm);
+            // ⑦ 仲間が入る話(第2話)を始める → お話のあとに仲間の名前付け
+            await page.evaluate(() => { void beatQuestStoryBegin(2, 2); });
+            for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-look="name"]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /スキップ/.test(x.innerText || x.getAttribute('aria-label') || '')); if (b) b.click(); }); await page.waitForTimeout(400); }
+            const joinTxt = await page.evaluate(() => (document.querySelector('[data-beat-quest-look="name"] .hd p') || {}).textContent || '');
+            check(`${tag} 仲間が入った直後に名前を付ける窓`, /仲間になった/.test(joinTxt), joinTxt);
+            await shot('look-3-join-name');
           } else check(`${tag} 先へ進んでいる人は入口がそのまま(一言も出ない)`, s.hub && !s.intro && !s.story, JSON.stringify(s));
         }
         check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));

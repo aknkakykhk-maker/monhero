@@ -1,3 +1,212 @@
+const SCREEN_EFFECT_SCOPES = {
+  SCREEN: 'screen',
+  PROGRESS: 'progress'
+};
+const SCREEN_EFFECTS_DEFAULT_SCOPE = '__app__';
+function createScreenEffectsRegistry(host) {
+  const env = host || (typeof window !== 'undefined' ? window : globalThis);
+  const pick = (name, fallback) => {
+    const fn = env && env[name];
+    if (typeof fn !== 'function') return fallback;
+    return (...args) => fn.apply(env, args);
+  };
+  const _setTimeout = pick('setTimeout', (fn, ms) => setTimeout(fn, ms));
+  const _clearTimeout = pick('clearTimeout', id => clearTimeout(id));
+  const _setInterval = pick('setInterval', (fn, ms) => setInterval(fn, ms));
+  const _clearInterval = pick('clearInterval', id => clearInterval(id));
+  const _raf = pick('requestAnimationFrame', cb => _setTimeout(() => cb(Date.now()), 16));
+  const _cancelRaf = pick('cancelAnimationFrame', id => _clearTimeout(id));
+  let nextId = 1;
+  let currentScope = SCREEN_EFFECTS_DEFAULT_SCOPE;
+  const live = new Map();
+  const tokens = new Map();
+  const report = message => {
+    try {
+      if (typeof window !== 'undefined' && window.__mhErr) window.__mhErr('[screen-effects] ' + message);
+    } catch (e) {}
+  };
+  const normalizeScope = scope => {
+    if (scope === SCREEN_EFFECT_SCOPES.SCREEN) return SCREEN_EFFECT_SCOPES.SCREEN;
+    if (scope === SCREEN_EFFECT_SCOPES.PROGRESS) return SCREEN_EFFECT_SCOPES.PROGRESS;
+    if (scope !== undefined && scope !== null) report('種別が不正: ' + String(scope) + ' → progress として扱う');
+    return SCREEN_EFFECT_SCOPES.PROGRESS;
+  };
+  const add = (scope, kind) => {
+    const id = nextId++;
+    live.set(id, {
+      scope,
+      kind,
+      stop: () => {}
+    });
+    return id;
+  };
+  const setStop = (id, stop) => {
+    const entry = live.get(id);
+    if (entry) entry.stop = stop;
+  };
+  const timeout = (fn, ms, scope) => {
+    const id = add(currentScope, normalizeScope(scope));
+    const handle = _setTimeout(() => {
+      live.delete(id);
+      fn();
+    }, ms);
+    setStop(id, () => _clearTimeout(handle));
+    return id;
+  };
+  const interval = (fn, ms) => {
+    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
+    const handle = _setInterval(fn, ms);
+    setStop(id, () => _clearInterval(handle));
+    return id;
+  };
+  const raf = fn => {
+    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
+    const handle = _raf(t => {
+      live.delete(id);
+      fn(t);
+    });
+    setStop(id, () => _cancelRaf(handle));
+    return id;
+  };
+  const listen = (target, type, handler, options) => {
+    if (!target || typeof target.addEventListener !== 'function') return 0;
+    const scopeKey = currentScope;
+    target.addEventListener(type, handler, options);
+    const id = add(scopeKey, SCREEN_EFFECT_SCOPES.SCREEN);
+    setStop(id, () => {
+      try {
+        target.removeEventListener(type, handler, options);
+      } catch (e) {}
+    });
+    return id;
+  };
+  const token = () => {
+    const scopeKey = currentScope;
+    const t = {
+      alive: true,
+      scope: scopeKey
+    };
+    if (!tokens.has(scopeKey)) tokens.set(scopeKey, new Set());
+    tokens.get(scopeKey).add(t);
+    return t;
+  };
+  const cancel = id => {
+    const entry = live.get(id);
+    if (!entry) return false;
+    live.delete(id);
+    try {
+      entry.stop();
+    } catch (e) {}
+    return true;
+  };
+  const releaseScope = scopeKey => {
+    const key = scopeKey === undefined || scopeKey === null ? currentScope : String(scopeKey);
+    let stopped = 0,
+      kept = 0;
+    Array.from(live.keys()).forEach(id => {
+      const entry = live.get(id);
+      if (!entry || entry.scope !== key) return;
+      live.delete(id);
+      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) {
+        stopped++;
+        try {
+          entry.stop();
+        } catch (e) {}
+      } else kept++;
+    });
+    const set = tokens.get(key);
+    if (set) {
+      set.forEach(t => {
+        t.alive = false;
+      });
+      tokens.delete(key);
+    }
+    return {
+      stopped,
+      kept
+    };
+  };
+  const releaseAll = () => {
+    const keys = new Set();
+    live.forEach(entry => keys.add(entry.scope));
+    tokens.forEach((_set, key) => keys.add(key));
+    let stopped = 0,
+      kept = 0;
+    keys.forEach(key => {
+      const r = releaseScope(key);
+      stopped += r.stopped;
+      kept += r.kept;
+    });
+    return {
+      stopped,
+      kept
+    };
+  };
+  const stats = () => {
+    let screen = 0,
+      progress = 0,
+      tokenCount = 0;
+    live.forEach(entry => {
+      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) screen++;else progress++;
+    });
+    tokens.forEach(set => {
+      tokenCount += set.size;
+    });
+    return {
+      scope: currentScope,
+      screen,
+      progress,
+      tokens: tokenCount,
+      total: live.size
+    };
+  };
+  const setCurrentScope = key => {
+    currentScope = key === undefined || key === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(key);
+    return currentScope;
+  };
+  const api = {
+    timeout,
+    interval,
+    raf,
+    listen,
+    token,
+    cancel,
+    stats,
+    get scope() {
+      return currentScope;
+    }
+  };
+  return {
+    api,
+    setCurrentScope,
+    releaseScope,
+    releaseAll,
+    stats,
+    timeout,
+    interval,
+    raf,
+    listen,
+    token,
+    cancel
+  };
+}
+function useScreenEffects(scopeKey) {
+  const key = scopeKey === undefined || scopeKey === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(scopeKey);
+  const registryRef = useRef(null);
+  if (!registryRef.current) registryRef.current = createScreenEffectsRegistry();
+  const registry = registryRef.current;
+  registry.setCurrentScope(key);
+  useEffect(() => {
+    registry.setCurrentScope(key);
+    return () => {
+      registry.releaseScope(key);
+    };
+  }, [key]);
+  useEffect(() => () => {
+    registry.releaseAll();
+  }, []);
+  return registry.api;
+}
 const SCREEN_SHELL_CLASS = 'mh-screen-shell flex-1 flex flex-col h-full min-h-0 p-4';
 const SCREEN_PANEL_CLASS = 'mh-panel rounded-2xl border border-white/10 bg-slate-900/70 p-3';
 const SCREEN_PANEL_FLAT_CLASS = 'mh-panel-flat rounded-xl border border-white/10 bg-black/30 px-3 py-2';

@@ -180,6 +180,20 @@ const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1,
 // すばやさは1レベルで +1(攻撃・体力と同じ 4% だと Lv.5〜8 で全員がボスより先に動き、番の順の駆け引きが無くなる)
 const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 
+const BEAT_QUEST_NAME_MAX = 12; // 育てた子(マスモン)の名前と同じ(60-app.jsx renameMasuMon)
+const beatQuestLookName = (v) => (typeof v === 'string' ? v.trim().slice(0, BEAT_QUEST_NAME_MAX) : '');
+const beatQuestNormalizeLook = (raw) => {
+  const look = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return look;
+  for (const [k, x] of Object.entries(raw)) {
+    if (!beatQuestKeyOk(k) || !x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const name = beatQuestLookName(x.name);
+    const colors = Array.isArray(x.colors) ? x.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : null;
+    const v = { ...(name ? { name } : {}), ...(colors ? { colors } : {}) };
+    if (Object.keys(v).length) look[k] = v;
+  }
+  return look;
+};
 // ── 保存の形(読むときは必ず整える) ──
 // 隊員: { members: [{ sp: 種族, exp, name? }] ×3 } 。並びが左・中・右
 const beatQuestNormalizeParty = (raw) => {
@@ -212,7 +226,16 @@ const beatQuestNormalizeParty = (raw) => {
     const list = Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y.length > 0 && (y.length <= 24 || (typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE.test(y)))))].slice(0, 4) : [];
     if (list.length) techs[k] = list;
   }
-  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}) };
+  // 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も」・2026-12-15 に足した項目)。
+  //   しまい場所ごとに { name?(12字まで・育てた子の名前と同じ決まり), colors?(部位ごとの色・全部 null = 染めていない) }。無い・壊れている子は今のまま
+  //   隊員の name・colors は、この表があれば表から写す(表が正・並びを替えても残る)
+  const look = beatQuestNormalizeLook(raw && raw.look);
+  members.forEach((m) => {
+    const v = look[beatQuestMemberKey(m)]; if (!v) return;
+    if (v.name) m.name = v.name;
+    if (Array.isArray(v.colors)) { if (v.colors.some((c) => c !== null)) m.colors = v.colors; else delete m.colors; }
+  });
+  return { members, bank, ...(Object.keys(techs).length ? { techs } : {}), ...(Object.keys(awake).length ? { awake } : {}), ...(Object.keys(look).length ? { look } : {}) };
 };
 // 隊員の覚醒の段(表が正)
 const beatQuestAwakeOf = (party, key) => beatQuestAwakeNum(party && party.awake && party.awake[key]);

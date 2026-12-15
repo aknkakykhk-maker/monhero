@@ -63,6 +63,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
 
     const skipStory = async () => { for (let i = 0; i < 20 && (await page.locator('[data-event-story]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); }); await page.waitForTimeout(300); } };
     const storyText = async () => { let t = ''; for (let i = 0; i < 200; i++) { t += await page.evaluate(() => (document.querySelector('[data-event-story]') || {}).innerText || ''); const more = await page.evaluate(() => { const r = document.querySelector('[data-event-story]'); if (!r) return false; r.click(); return true; }); if (!more) break; await page.waitForTimeout(120); } return t; };
+    // 名前と染めの窓(⑦ 2026-12-15・相棒を選んだ直後と仲間が入った直後)は飛ばす
+    const skipLook = async () => { for (let i = 0; i < 12; i++) { await page.waitForTimeout(300); const hit = await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-look-skip]'); if (b) b.click(); return !!b; }); if (!hit && i > 3) break; } };
     const waitFor = async (fn, n = 40) => { for (let i = 0; i < n; i++) { if (await page.evaluate(fn)) return true; await page.waitForTimeout(200); } return false; };
     // 第1話 → 前半(入口のボタンを押しただけで始まる)
     await waitFor(() => !!document.querySelector('[data-event-story]'), 60);
@@ -92,6 +94,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     { const w = await page.evaluate(() => { const g = document.querySelector('[data-beat-quest-starter]'); return { sw: g.scrollWidth, cw: g.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
       check('② 横にはみ出さない', w.sw <= w.cw + 1 && w.doc <= w.vw + 1, JSON.stringify(w)); }
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
+    check('③ 選んだ直後に名前を付ける窓が出る(⑦)', await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]')));
+    await skipLook();
     await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_post"]'));
     check('③ 決めると後半(bq_ch1_ep1_post)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_post"]').count() === 1);
     const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
@@ -127,6 +131,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const ep2 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep2_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
     check('⑥ 第2話の始まりに1体目の仲間(スエゾー)が入る行', /スエゾーが仲間に加わった/.test(ep2));
     await skipStory();
+    check('⑥ 仲間が入った直後に名前を付ける窓が出る(⑦)', await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]')));
+    await skipLook();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 2));
     const b2 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp) }));
     check('⑥ 第2話の戦いは2体(相棒・スエゾー)・キーに入った仲間が残る', b2.members.join(',') === 'Undine,Suezo' && b2.st.joined.join(',') === 'Suezo', JSON.stringify(b2));
@@ -138,6 +144,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const ep3 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep3_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
     check('⑦ 第3話の始まりに2体目の仲間(モッチー)が入る行', /モッチーが仲間に加わった/.test(ep3));
     await skipStory();
+    await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]'));
+    await skipLook();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 3));
     const b3 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax }));
     check('⑦ 第3話の戦いは3体・敵は弱くしない', b3.members.join(',') === 'Undine,Suezo,Mocchi' && b3.hp === b3.full && b3.st.joined.length === 2, JSON.stringify(b3));
