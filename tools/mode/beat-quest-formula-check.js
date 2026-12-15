@@ -38,7 +38,8 @@ ok('防ぐ番の補正: 効き目 0 で 0.3・1 で 3.0(丈夫さに掛ける)',
 // ── ステータス ──
 const s1 = Q.beatQuestStatsAt('Golem', 1), s10 = Q.beatQuestStatsAt('Golem', 10);
 ok('味方のステータス: ライフ・ちから・かしこさ・丈夫さ・素早さを持ち、画面の数(攻撃・防御・体力)はそこから', ['life', 'pow', 'wise', 'tough', 'spd'].every((k) => Number.isFinite(s1[k]) && s1[k] > 0) && s1.atk === Math.max(s1.pow, s1.wise) && s1.def === s1.tough && s1.hp === Q.beatQuestHpOfLife(s1.life));
-ok('レベルで伸びる(ライフ・ちから・かしこさ・丈夫さ +4%/Lv・素早さ +1/Lv)', s10.pow === Math.round(Q.beatQuestBaseStats('Golem').pow * 1.36) && s10.spd === s1.spd + 9 && s10.hp > s1.hp);
+// 1Lv +1.2%(r1215-010 ④・PLAN.md §3「伸びの中心は武器の強化・レベルは微差」12/16。前は +4%)
+ok('レベルで伸びる(ライフ・ちから・かしこさ・丈夫さ +1.2%/Lv・素早さ +1/Lv)', s10.pow === Math.round(Q.beatQuestBaseStats('Golem').pow * 1.108) && s10.spd === s1.spd + 9 && s10.hp > s1.hp);
 ok('タイプで丈夫さが変わる(タンクは ×1.3・シャドウは ×0.85。タイプはモンヒロバトルの表)', Q.beatQuestBaseStats('Monol').tough === Math.round(140 * 2 * 1.3) && Q.beatQuestBaseStats('Tiger').tough === Math.round(90 * 2 * 0.85));
 ok('ちから技の多い子はちから・かしこさ技の多い子はかしこさが高い', (() => { const list = Object.keys(ctx.ALL_PLAYER_MONSTERS).filter((sp) => Q.beatQuestTechsOf(sp).length); return list.every((sp) => { const ts = Q.beatQuestTechsOf(sp), p = ts.filter((t) => t.kind === 'pow').length, b = Q.beatQuestBaseStats(sp); return p * 2 === ts.length ? b.pow === b.wise : (p * 2 > ts.length) === (b.pow > b.wise); }); })());
 const sx = Q.beatQuestStatsWithFx(s1, { atk: 0.2, hp: 0.1, guardUp: 0.4 });

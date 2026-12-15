@@ -175,19 +175,32 @@ const beatQuestWeaponName = (w) => { const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID
 
 // ── 段の幅(§1-3) ──
 const beatQuestWeaponClampStage = (s) => Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(s)) || 1));
-// 始まりの段(形の段 + レア度の差)。伝説の技は固有の流れの始まりの段の1つ上
-const beatQuestWeaponStartStage = (form, rarity, slot) => {
-  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form], R = BEAT_QUEST_WEAPON_RARITY[rarity]; if (!f || !R) return 1;
-  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1);
-  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.off);
+// 段の土台(r1215-012・TECH-LEARN-PLAN.md §12-2): 上の段の武器ほど上の段のわざ。形は ±1 の味付けだけ(形の n・u が 7 以上の形は +1)
+//   通常の流れ = 段(10段は 9)/ 固有の流れ = 段 − 2(1より下は 1)。前は形の n・u だけで決まり、1段目の大剣でもランク5が入った
+const beatQuestWeaponBaseStage = (form, flow, tier = 1) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form]; if (!f) return 1;
+  const t = Math.max(1, Math.floor(Number(tier)) || 1);
+  return beatQuestWeaponClampStage(flow === 'u' ? Math.max(1, t - 2) + (f.u >= 7 ? 1 : 0) : Math.min(9, t) + (f.n >= 7 ? 1 : 0));
 };
-// 進化の上限(形の段 + レア度の上げ幅 + ★の上げ幅・9まで)。形の技・添えの技は熟練の段の上限
+// 始まりの段(段の土台 + レア度の差)。伝説の技は固有の流れの土台の1つ上
+const beatQuestWeaponStartStage = (form, rarity, slot, tier = 1) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form], R = BEAT_QUEST_WEAPON_RARITY[rarity]; if (!f || !R) return 1;
+  if (slot === 'L') return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(form, 'u', tier) + 1);
+  return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(form, slot === 'u' ? 'u' : 'n', tier) + R.off);
+};
+// 進化の上限(段の土台 + レア度の上げ幅 + ★の上げ幅・9まで)。形の技・添えの技は熟練の段の上限
 const beatQuestWeaponCapStage = (w, slot) => {
   if (slot === 'f' || slot === 'x') return BEAT_QUEST_WEAPON_ROLE_LV_MAX;
   const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form], R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity]; if (!f || !R) return 1;
+  const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1)), tier = beatQuestWeaponTierOf(w);
+  if (slot === 'L') return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(w.form, 'u', tier) + 1 + R.cap + star);
+  return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(w.form, slot === 'u' ? 'u' : 'n', tier) + R.cap + star);
+};
+// 前の式(形の n・u だけ)の進化の上限。今持っている武器の保存の段を、新しい式で下げて読まないためだけに使う(⑦ 弱くしない)
+const beatQuestWeaponCapStageOld = (w, slot) => {
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form], R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity]; if (!f || !R) return 1;
   const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1));
-  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1 + R.cap + star);
-  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.cap + star);
+  return beatQuestWeaponClampStage((slot === 'L' ? f.u + 1 : slot === 'u' ? f.u : f.n) + R.cap + star);
 };
 
 // ── 熟練(§3-1) ──
@@ -223,7 +236,7 @@ const beatQuestWeaponAddMastery = (w0, slot, gain) => {
 const beatQuestWeaponPick = (w0, slot, stage) => {
   if (!w0 || !Array.isArray(w0.techs) || slot === 'f' || slot === 'x') return w0;
   const t0 = w0.techs.find((x) => x.slot === slot); if (!t0) return w0;
-  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot);
+  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot, beatQuestWeaponTierOf(w0));
   const s = Math.max(lo, Math.min(t0.stage, Math.floor(Number(stage)) || t0.stage));
   return { ...w0, techs: w0.techs.map((t) => (t.slot === slot ? { ...t, pick: s } : t)) };
 };
@@ -271,13 +284,13 @@ const beatQuestWeaponTechOf = (w, slot) => {
     const dan = beatQuestWeaponRankOf(w.sp, flow, s), dan0 = beatQuestWeaponDanOf(flow, s);
     return { id, name: (flow === 'n' ? names.n : names.u)[s - 1], kind: flow === 'n' ? 'pow' : 'wise', dist: [1], power: Math.round(beatQuestWeaponPowerOf(flow, s) * (slot === 'L' ? 1.1 : 1)),
       guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan0], rank: dan, habit: flow === 'n' ? f.f.habit : 'crit', dan, stars: beatQuestWeaponStarsOf(dan), slot, stage: s, from: 'weapon', sp: w.sp, rarity: w.rarity,
-      fxMastery: Math.max(0, Math.min(5, s - beatQuestWeaponStartStage(w.form, w.rarity, slot))) };
+      fxMastery: Math.max(0, Math.min(5, s - beatQuestWeaponStartStage(w.form, w.rarity, slot, beatQuestWeaponTierOf(w)))) };
   }
   // 形の技・添えの技: 段は形の通常の流れの段の譜面。威力は熟練の段ごとに +5%
   // 新しく作ったわざ(BEAT_QUEST_NEW_TECHS・社長 12/14)がある子は、形のわざがそのわざになる(役目は種類から)
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
   const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
-  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
+  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
   return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (1 + 0.05 * lv)),
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
@@ -337,7 +350,7 @@ const beatQuestWeaponMake = ({ uid, sp, form, rarity, tier = 1 }, rnd = Math.ran
   const techs = R.slots.map((slot) => {
     if (slot === 'f') return { slot, lv: 0, mastery: 0 };
     if (slot === 'x') return { slot, id: BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id, lv: 0, mastery: 0 };
-    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    const s = beatQuestWeaponStartStage(form, rarity, slot, tier);
     return { slot, stage: s, pick: s, mastery: 0 };
   });
   return { uid: String(uid), sp, form, rarity, tier: beatQuestWeaponTierClamp(form, tier), plus: 0, star: 1, insc: [], lock: false, isNew: true, techs };
@@ -434,13 +447,14 @@ const beatQuestNormalizeWeapon = (raw) => {
     if (t.slot === 'x' && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]) continue;
     seen.add(t.slot);
     if (t.slot === 'f' || t.slot === 'x') { const lv = beatQuestWeaponNum(t.lv, 0, BEAT_QUEST_WEAPON_ROLE_LV_MAX, 0); w.techs.push({ slot: t.slot, ...(t.slot === 'x' ? { id: t.id } : {}), lv, mastery: lv >= BEAT_QUEST_WEAPON_ROLE_LV_MAX ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0) }); continue; }
-    const lo = beatQuestWeaponStartStage(form, rarity, t.slot), cap = beatQuestWeaponCapStage(w, t.slot);
+    // 段の幅は今の段の式(r1215-012)。前の式の方が上限が高い今の武器は、その上限まで保存の段のまま読む(弱くしない・それより上へは育たない)
+    const lo = Math.min(beatQuestWeaponStartStage(form, rarity, t.slot, tier), beatQuestWeaponNum(t.stage, 1, 9, 9)), cap = Math.max(beatQuestWeaponCapStage(w, t.slot), beatQuestWeaponCapStageOld(w, t.slot));
     const stage = Math.max(lo, Math.min(cap, beatQuestWeaponNum(t.stage, 1, 9, lo)));
     const pick = Math.max(lo, Math.min(stage, beatQuestWeaponNum(t.pick, 1, 9, stage)));
     w.techs.push({ slot: t.slot, stage, pick, mastery: stage >= cap ? 0 : beatQuestWeaponNum(t.mastery, 0, 9999, 0) });
   }
   // 流れの2つ(①②)は武器の芯。無ければ始まりの段で補う(伝説の技も同じ)
-  for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') { const s = beatQuestWeaponStartStage(form, rarity, slot); w.techs.push({ slot, stage: s, pick: s, mastery: 0 }); }
+  for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') { const s = beatQuestWeaponStartStage(form, rarity, slot, tier); w.techs.push({ slot, stage: s, pick: s, mastery: 0 }); }
   w.techs.sort((a, b) => BEAT_QUEST_WEAPON_SLOTS.indexOf(a.slot) - BEAT_QUEST_WEAPON_SLOTS.indexOf(b.slot));
   return w;
 };
@@ -491,7 +505,12 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 // サブ1本の数字(攻撃・あとで足す体力や刻印の数字も)は、その武器の数字の 30% だけ効く(stat)。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
 // 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
 const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
-const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']) });
+// 枠はレベルで開く(r1215-013・社長 12/15「レベルで3枠まで増やす」): 初め0枠 → lv の Lv で1枠ずつ(1枠目は第1章のうち・推奨Lv は第n話で Lv n)。
+//   Lv の数字は測る道具で決めた(tools/mode/beat-quest-run-length.js --story の「サブ1本」の列・PLAN.md §13)
+//   保存(mh_beat_quest_wield_sub_v1)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
+const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']), lv: Object.freeze([5, 15, 25]) });
+// その Lv で開いているサブの枠の数(0〜3)
+const beatQuestSubSlots = (lv) => { const v = Number(lv); const l = Number.isFinite(v) ? v : 1; return BEAT_QUEST_SUB.lv.filter((x) => l >= x).length; };
 // 持ち物に無い・その子が持てない・メインと同じ・ほかの子が持っている武器は読まない。並びは先の物を残す
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   const out = {}; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -513,10 +532,11 @@ const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   return out;
 };
 // その隊員のサブ武器 [{ w, s }](持ち物に無い物・ほかの種族の物は飛ばす)
-const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+//   lv … その子の Lv。渡すと開いた枠の数だけ(並びの先から)。渡さないときは3本(付けている物を全部見せる所・検査)。戦いと数字の窓は必ず渡す
+const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
   const byUid = new Map(((weapons && weapons.items) || []).map((w) => [w.uid, w]));
-  return list.slice(0, BEAT_QUEST_SUB.max).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
+  return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
 const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };

@@ -76,6 +76,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech small i{margin-right:0}
 .mhqb-tsheet.tech .mhqb-tech small .gt{color:#fde68a}
 .mhqb-tsheet.tech .mhqb-tech b em.wp{display:inline-block;flex:none;overflow:visible;margin-left:4px;padding:0 4px;border-radius:4px;background:#fbbf24;color:#1e1a36;font-style:normal;font-weight:900;font-size:10px;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.mhqb-tsheet.tech .mhqb-tech b em.wp.auto{background:#7dd3fc}
+.mhqb-tsheet.tech .mhqb-tech b em.wp.lost{background:#64748b;color:#fff}
+.mhqb-tsheet.tech .mhqb-tech.lost{opacity:.5}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
@@ -1314,8 +1317,12 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp) : [];
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt).map((t) => t.id);
+  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp, lv) : [];
+  const lo = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt);
+  const on = lo.map((t) => t.id);
+  // 使えなくなったわざの空きを自動で埋めた物(保存はそのまま・選び直すとこの並びが保存になる)と、使えなくなったわざ(r1215-012・窓口 Q12-4)
+  const autoIds = new Set(lo.filter((t) => t.auto).map((t) => t.id));
+  const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
   const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
   const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
@@ -1344,12 +1351,18 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             const sel = on.includes(t.id);
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
-                <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}</b>
+                <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}{autoIds.has(t.id) ? <em className="wp auto">自動</em> : null}</b>
                 <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>威力 {t.power}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: m.sp })} />
               </button>
             );
           })}
+          {lost.map((t) => (
+            <button key={`lost-${t.id}`} type="button" className="mhqb-tech lost" disabled>
+              <b>{t.name}<em className="wp lost">使えない</em></b>
+              <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>武器から覚えるわざ</span></small>
+            </button>
+          ))}
         </div>
       </div>
     </ModalSheet>

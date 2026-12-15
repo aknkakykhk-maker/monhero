@@ -13,8 +13,10 @@ const root = path.resolve(__dirname, '..', '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
-vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
+// その子自身のわざは初めの2つだけ(r1215-012)。2つは通常攻撃の名前(ally-monsters.js の HERO_ATK_NAMES)と武器の計算(39-beat-quest-weapon.jsx)から決まるので、両方を読む
+const HERO_SRC = rd('monster-hero/data/ally-monsters.js').split('\n};')[0] + '\n};';
+vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx'), HERO_SRC, rd('monster-hero/src/parts/39-beat-quest-weapon.jsx')].join('\n;\n')
+  + '\n;globalThis.__q = { beatQuestWeaponMake, BEAT_QUEST_WEAPON_FORMS_OF, beatQuestWeaponPlusMax, beatQuestMemberKey, beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
 const Q = ctx.__q;
 const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
 // 隊。FIELD があればその子だけ(最初の相棒の 1体・2体の隊を数える --story 用・39-beat-quest-starter.jsx)
@@ -35,19 +37,36 @@ const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k =
 const IDLE = process.argv.includes('--idle');
 let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)。MARVELOUS の割合(冴え)も成績に見合った分を入れる
 const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });
-const runOnce = (boss, lv, mean, tier, seed) => {
+// 物語の武器(r1215-012: その子自身のわざは2つだけで、ほかは武器から入るので、武器を持たせて測る)。--no-weapon で持たせない
+//   第2話から、隊の子それぞれが推奨の育ちの武器を1本(その子のいちばん目の形・ふつう・段は話で 1→3(4話ごと)・強化は話の数まで)。
+//   第1話は武器なし(相棒を選んだばかり)。PLAN.md §3 の「推奨の育ち」と同じ
+const NO_WEAPON = process.argv.includes('--no-weapon');
+let WEAK_WEAPON = false; // 育てていない武器(段1・強化なし)を持たせる(--story の「育てずに先へ行けない」の目安)
+const storyEquip = (p, no) => {
+  if (NO_WEAPON || !(no >= 2) || typeof Q.beatQuestWeaponMake !== 'function') return null;
+  const tier = WEAK_WEAPON ? 1 : Math.min(3, 1 + Math.floor((no - 1) / 4)), items = [], wield = {};
+  p.members.forEach((m, i) => {
+    const form = (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
+    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: 'N', tier }, () => 0); if (!w) return;
+    w.plus = WEAK_WEAPON ? 0 : Math.min(no, Q.beatQuestWeaponPlusMax(tier)); items.push(w); wield[Q.beatQuestMemberKey(m)] = w.uid;
+  });
+  return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
+};
+// eqNo … 物語の外(--check の表)でも、第 eqNo 話の推奨の武器を持たせる(r1215-012 からわざは武器から入るので、武器なしは実際の遊び方でない・12/16)
+const runOnce = (boss, lv, mean, tier, seed, eqNo = 0) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
-  let st = Q.beatQuestRunStart({ party: p, boss, tier, seed });
+  const equip = STORY_NO ? storyEquip(p, STORY_NO) : eqNo ? storyEquip(p, eqNo) : null;
+  let st = Q.beatQuestRunStart({ party: p, boss, tier, seed, equip });
   if (STORY_NO) st.run.story = STORY_NO; // 物語の遠征の印(第1話は倒れない・第2話の最初の手下は攻撃が半分・beatQuestLessonOf)
   const per = []; let turns = 0, n = 0;
   for (let guard = 0; guard < 400; guard++) {
     const now = Q.beatQuestTurnNow(st);
-    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) break; st = Q.beatQuestRunNext(st, p); continue; }
+    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) break; st = Q.beatQuestRunNext(st, p, equip); continue; }
     const rate = Math.max(0.01, Math.min(1, mean + (r() - 0.5) * (mean >= 1 ? 0 : 0.16)));
     turns++; n++;
     if (now.who === 'ally') {
       const m = st.members[now.i];
-      const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
+      const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id, m)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
       st = Q.beatQuestTurnApply(st, { rate, crit: false, ...(SMART ? sae(rate) : {}) }, ATK_ONLY ? pickAtk(m, rate) : SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
     } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
     else st = Q.beatQuestTurnApply(st, SMART ? { rate, crit: false, ...sae(rate) } : rate, null);
@@ -56,14 +75,17 @@ const runOnce = (boss, lv, mean, tier, seed) => {
   const left = st.members.reduce((n, m) => n + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((n, m) => n + m.hpMax, 0));
   return { turns, per, win: st.over === 'win', left };
 };
-// 12/14 案A の式(モンサクバトルの式・ステータス・ヘイト)にする前の数(main 17f69fec で測った)。[番の合計(100%・80%・50%), 残りの体力 80%]
+// 基準の数。[番の合計(100%・80%・50%), 残りの体力 80%]。幅(番 ±15%・残りの体力 ±10点)と見ることは変えない
+//   2026-12-16 測り直し(窓口の判断・r1215-012「わざは初めの2つ + 武器から」で前の基準の前提が無くなったため):
+//   わざを武器から覚える作り・レベル 1Lv +1.2%・推奨の武器(第1話はなし)・物語の山場の体力の合わせ直し(第3〜10話)の後に測った値。
+//   前の基準(12/14 案A の式にする前・main 17f69fec で測り、物語の山場は 12/15 に合わせた値):
+//     今週のボス [[20.8, 23.6, 31.1], 81] / 第1話 [[7.1, 7.2, 7.5], 100] / 第5話 [[15.2, 18.2, 28.9], 75] / 第10話 [[12.6, 17.3, 28.9], 53]
+//   前と比べて、成績100%・80% は武器の★3のわざで短く、成績50%(いちばん威力の大きいわざを選び続ける遊び方)は長い(PLAN.md §13)
 const BEFORE = {
-  '今週のボス(HARD・Lv5)': [[20.8, 23.6, 31.1], 81],
-  // 第1話は 12/15 に山場の体力を約半分にした後の数(相棒1体でも4ラウンドで倒せるように・前は 9.1 / 9.4 / 11.0・96)
-  '第1話の山場(NORMAL・Lv1)': [[7.1, 7.2, 7.5], 100],
-  // 物語の山場の2行は 12/15 に山場を強くした後の数(体験版 GAPS #4・窓口の判断。前は 10.3 / 12.9 / 26.6・94 と 11.6 / 15.2 / 29.8・83)
-  '第5話の山場(HARD・Lv5)': [[15.2, 18.2, 28.9], 75],
-  '第10話の山場(HARD・Lv10)': [[12.6, 17.3, 28.9], 53],
+  '今週のボス(HARD・Lv5)': [[18.8, 22.7, 42.3], 80],
+  '第1話の山場(NORMAL・Lv1)': [[7.5, 8.1, 11.6], 99],
+  '第5話の山場(HARD・Lv5)': [[10.8, 16.1, 40.2], 80],
+  '第10話の山場(HARD・Lv10)': [[9.6, 14.3, 41.4], 62],
 };
 // --starters … 最初の相棒(選べる全部の子)で、第1話(相棒だけ)・第2話(相棒と仲間1体)を推奨Lv(1・2)・成績50%/60% で各20回。
 //   攻撃のわざだけで戦う。1つでも勝てない相棒があれば NG(第1話から進めなくなる・12/15 Undine などが時間切れで負けた)
@@ -75,20 +97,23 @@ if (process.argv.includes('--starters')) {
   process.exit(bad.length ? 1 : 0);
 }
 // --story … 第1章の話ごとの山場の手ごたえ(体験版 GAPS #4・窓口の判断 12/15)。遠征(手下 → 2戦目 → 山場)を各60回・HARD。
-//   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を Lv4・成績60% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
+//   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を段1の武器(強化なし)・成績50% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
 if (process.argv.includes('--story')) {
   const PICK = process.argv.includes('--pick') ? process.argv[process.argv.indexOf('--pick') + 1] : 'Mocchi';
   // 第1話は相棒だけ・第2話は相棒と仲間1体(最初の相棒・39-beat-quest-starter.jsx)。第3話からは3体
   const fieldOf = (no) => (no >= 3 ? null : [PICK, ...Q.beatQuestStarterMatesOf(PICK)].slice(0, no));
   const wr = (no, lv, mean, smart) => { SMART = smart; FIELD = fieldOf(no); STORY_NO = no; let w = 0; for (let i = 0; i < 60; i++) if (runOnce(storyBoss(no), lv, mean, 2, no * 1000 + i + lv * 7).win) w++; FIELD = null; STORY_NO = 0; return Math.round((w / 60) * 100); };
   console.log(`相棒 ${PICK}・第1話は1体・第2話は2体(仲間 ${Q.beatQuestStarterMatesOf(PICK).join('・')})`);
-  console.log('| 話 | 推奨Lv・50% | 推奨Lv・60% | 推奨Lv・80% | 推奨Lv−3・60% | Lv4・60% | 推奨Lv・50%(強いわざ) |');
+  console.log('| 話 | 推奨Lv・50% | 推奨Lv・60% | 推奨Lv・80% | 推奨Lv−3・60% | 段1の武器(強化なし)・50% | 推奨Lv・50%(強いわざ) |');
   console.log('| --- | --- | --- | --- | --- | --- | --- |');
+  const weak = (no) => { WEAK_WEAPON = true; const v = wr(no, no, 0.5, true); WEAK_WEAPON = false; return v; };
   let bad = 0;
   for (let no = 1; no <= 10; no++) {
-    const low = Math.max(1, no - 3), r = [wr(no, no, 0.5, true), wr(no, no, 0.6, true), wr(no, no, 0.8, true), wr(no, low, 0.6, true), wr(no, 4, 0.6, true), wr(no, no, 0.5, false)];
+    const low = Math.max(1, no - 3), r = [wr(no, no, 0.5, true), wr(no, no, 0.6, true), wr(no, no, 0.8, true), wr(no, low, 0.6, true), weak(no), wr(no, no, 0.5, false)];
     console.log(`| 第${no}話 | ${r[0]}% | ${r[1]}% | ${r[2]}% | ${r[3]}%(Lv${low}) | ${r[4]}% | ${r[5]}% |`);
-    // Lv4・成績60% は 20% まで(Lv の伸びが1Lvで4%なので、成績が10点上なら6Lv下でも少し勝てる・12/15 窓口へ報告)
+    // 育てずに先へ行けない: 第10話を、第1章の段1の武器(強化なし)・成績50% は 20% まで(窓口 12/16。前の「Lv4・成績60%」は
+    //   レベルを微差 1Lv +1.2% にした決め r1215-010 ④ と合わないので、武器の育ちで置き換えた。成績60% で測ると 42% 勝ち、
+    //   成績10点の差が第1章の武器の育ち(段1→3・強化 +10)より大きいので、推奨の育ちと同じ成績50% で比べる・数字は 12/16 に測って決めた)
     if (no === 10 && (r[0] < 45 || r[0] > 60 || r[4] > 20)) bad++;
     if (no >= 3 && r[1] < 85) bad++;
   }
@@ -99,15 +124,16 @@ const CHECK = process.argv.includes('--check');
 let ng = 0;
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const cases = [
-  ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2],
-  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1],
-  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2],
-  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2],
+  // 4つ目 … 持たせる推奨の武器の話(今週のボスは Lv5 = 第5話の育ち・第1話は武器なし)。--no-weapon で持たせない
+  ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2, 5],
+  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1, 1],
+  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2, 5],
+  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2, 10],
 ];
 console.log('| クエスト | 成績 | 番(1戦目/2戦目/3戦目 = 合計) | 勝ち | 残りの体力 | いまの目安(15秒/番) | 作り直し後の見込み(8秒/番) |');
 console.log('| --- | --- | --- | --- | --- | --- | --- |');
-for (const [name, boss, lv, tier] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
-  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1));
+for (const [name, boss, lv, tier, eqNo] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
+  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1, eqNo));
   const per = [0, 1, 2].map((k) => avg(rs.map((x) => x.per[k] || 0)).toFixed(1));
   const t = avg(rs.map((x) => x.turns)), win = avg(rs.map((x) => (x.win ? 1 : 0))), left = Math.round(avg(rs.map((x) => x.left)) * 100);
   console.log(`| ${name} | ${Math.round(mean * 100)}% | ${per.join(' / ')} = ${t.toFixed(1)} | ${Math.round(win * 100)}% | ${left}% | ${(t * 15 / 60).toFixed(1)}分 | ${(t * 8 / 60).toFixed(1)}分 |`);

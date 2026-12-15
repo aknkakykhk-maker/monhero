@@ -198,6 +198,11 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-subs figure{margin:0;min-width:0}
 .mhqg-subs figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-subs .mhqg-tile{width:74%;margin:0 auto}
+.mhqg-subs figure.shut .mhqg-tile{opacity:.45}
+.mhqg-subs figure.shut p{color:#9aa6c8}
+.mhqg-subs .mhqg-tile.shut{display:block}
+.mhqg-subs .mhqg-tile.shut::after{content:none}
+.mhqg-subs .mhqg-tile.shut .lk{left:50%;top:50%;bottom:auto;width:18px;height:18px;margin:-9px 0 0 -9px}
 .mhqg-subs p{margin:2px 0 0;font-size:10px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rc)}
 .mhqg-set{grid-column:1/-1;display:flex;justify-content:center;gap:12px;padding-top:4px;border-top:2px solid #343e66;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap}
 .mhqg-set:has(.on){border-top-color:#facc15}
@@ -973,7 +978,11 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const gcByUid = gc ? new Map(gc.gear.items.map((it) => [it.uid, it])) : null;
   const byUid = new Map(st.gear.items.map((it) => [it.uid, it]));
   const slotOf = (it) => (gc ? beatGearSlotOf({ ...it, from: 'quest' }) : BEAT_QUEST_GEAR_BY_ID[it.base].slot);
-  const eq = beatQuestMemberEquipFx({ gear: st.gear, loadout: st.loadout, weapons: st.weapons, wield: st.wield, sub: st.wsub, ...(gc ? { common: gc } : {}) }, key, m.sp);
+  const lvM = beatQuestMemberStats(m).lv;
+  const eq = beatQuestMemberEquipFx({ gear: st.gear, loadout: st.loadout, weapons: st.weapons, wield: st.wield, sub: st.wsub, ...(gc ? { common: gc } : {}) }, key, m.sp, lvM);
+  // サブの枠はレベルで開く(r1215-013)。付けている物は全部見せ(subsAll)、開いていない枠の物は「Lv.○で開く」で効かない(保存は消さない)
+  const subOpen = beatQuestSubSlots(lvM);
+  const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter((x) => !eq.wpn || x.w.uid !== eq.wpn.uid);
   const fx = eq.fx, stats = bqgStatsOf(m, fx);
   const seen = new Set(st.ui.seen);
   const ownerSp = (uid) => { const k = Object.keys(loQ).find((x) => Object.values(loQ[x]).includes(uid)); const mm = k ? party.members.find((x) => beatQuestMemberKey(x) === k) : null; return mm ? mm.sp : ''; };
@@ -993,7 +1002,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const myW = ((st.weapons && st.weapons.items) || []).filter((w) => w.sp === m.sp);
   const wieldTo = (uid) => { before.current = { key, stats }; void beatQuestWield(key, uid); };
   const subIdx = /^sub[0-2]$/.test(pick) ? Number(pick.slice(3)) : -1;
-  const subCur = subIdx >= 0 ? eq.subs[subIdx] || null : null;
+  const subCur = subIdx >= 0 ? subsAll[subIdx] || null : null;
+  const subShut = subIdx >= subOpen; // 開いていない枠(外すだけできる)
   const subTo = (uid, flow) => { before.current = { key, stats }; void beatQuestWieldSub(key, subIdx, uid, flow); };
   const pickSlot = (id) => { setDiff(null); setPick(pick === id ? '' : id); };
   const who = (
@@ -1104,14 +1114,23 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const subsNode = gc ? (
     <div className="mhqg-subs" data-beat-quest-gear-subs>
       {Array.from({ length: BEAT_QUEST_SUB.max }, (_, i) => {
-        const x = eq.subs[i]; const t = x ? beatQuestSubTech(x.w, x.s) : null;
+        const x = subsAll[i]; const t = x ? beatQuestSubTech(x.w, x.s) : null;
+        const shut = i >= subOpen, need = BEAT_QUEST_SUB.lv[i];
+        if (shut && !x) return (
+          <figure key={i} className="shut" data-beat-quest-gear-sub-shut={i}>
+            <figcaption>サブ{i + 1}</figcaption>
+            <span className="mhqg-tile empty shut" aria-label={`サブ${i + 1}は Lv.${need} で開く`}>{BQG_LOCK}</span>
+            <p>Lv.{need}で開く</p>
+            <b className="pv" />
+          </figure>
+        );
         return (
-          <figure key={i} className={x ? `wpn r${x.w.rarity}` : ''}>
+          <figure key={i} className={`${x ? `wpn r${x.w.rarity}` : ''}${shut ? ' shut' : ''}`} {...(shut ? { 'data-beat-quest-gear-sub-shut': i } : {})}>
             <figcaption>サブ{i + 1}</figcaption>
             {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
               : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
-            <p>{x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
-            <b className="pv">{t ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
+            <p>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
+            <b className="pv">{t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
           </figure>
         );
       })}
@@ -1172,11 +1191,13 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
           <div className="tools"><b>サブ{subIdx + 1}を選ぶ</b>
             {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {subCur ? (
+          {subShut ? (
+            <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開く。開くまでは付けていても効かない</span></div>
+          ) : subCur ? (
             <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small>{beatQuestWeaponSubName(subCur.w)}</small></b>
               <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestWeaponTechOf(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /></div>
           ) : <div className="mhqg-now"><b>なし</b><span>サブのわざは①か②から1つ</span></div>}
-          {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
+          {subShut ? null : myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
