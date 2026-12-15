@@ -776,20 +776,13 @@ const BeatQuestScene = ({
     className: "whiteout"
   }));
 };
-const BeatQuestPlayCoachHost = () => {
-  const st = useBeatQuestStore();
-  return React.createElement(BeatQuestPlayCoach, {
-    b: st && st.battle
-  });
-};
 const BeatQuestTurnFx = ({
   quest
 }) => {
   if (!quest || !quest.turn || !quest.label) return null;
-  const foe = !!quest.foe;
   return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
     quest: quest
-  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null);
+  }) : null, typeof BeatQuestPlayGateView === 'function' ? React.createElement(BeatQuestPlayGateView, null) : null);
 };
 const beatQuestElTable = () => typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {};
 const BeatQuestElementIcon = ({
@@ -2477,7 +2470,10 @@ const BeatQuestBattle = ({
       unit,
       label,
       foe: !!foe,
-      face: beatQuestFaceSrc(who.sp)
+      face: beatQuestFaceSrc(who.sp),
+      ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0,
+      cost: foe ? 0 : beatQuestTechCost(tech),
+      sup: !foe && (actI !== null || !!beatQuestSupportOf(tech))
     };
     beatQuestTurnLiveStart(quest, b.log.length);
     onPlay(ts.song, difficulty, {

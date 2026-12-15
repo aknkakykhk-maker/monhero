@@ -5,7 +5,7 @@
 //   クエストが演奏の上に出す札(敵の札・技の帯・ここまでのダメージ・「演出を控えめに」の札・横向きボタン)の四角が重なれば NG。
 //   ・叩いたときに跳ぶ玉と数字(.bqv-fx)は一瞬の物なので測らない(数字は敵の絵の上・レーンの外へ出す形で別に見る)
 //   ・遊び方の案内(説明の吹き出し)は、説明中は曲とノーツを止めるので測らない
-//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko] [--turn] [--bgm]
+//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko] [--turn] [--bgm] [--gate]
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -24,6 +24,9 @@ const TURNBTN = args.includes('--turn');
 // --bgm … 入口 → 装備 → 持ち物 → 装備 → 入口 で曲が替わらないか(④・社長 12/15「装備画面はそのままビートクエストのデフォルトの音楽のまま」)。
 //   ゲームが鳴らそうとした曲のキー(preloadBGM・音が切れていても呼ばれる)を数える
 const BGMCHK = args.includes('--bgm');
+// --gate … 遊び方の説明(⑤・社長 12/15「まず説明して、そのあとに『叩いてみて』」)。第1話で味方の番と敵の番の演奏を開き、
+//   説明が出ている間は曲が鳴っていない(__mhSongPlaying が偽のまま)・「次へ」で「叩いてみて！」が出て曲が始まるかを見る
+const GATE = args.includes('--gate');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
@@ -82,6 +85,7 @@ const MEASURE = (sel) => {
         });
         await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
         await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+        if (GATE) await page.addInitScript(() => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'drops', 'gear', 'element', 'train', 'weekly'] })); });
         await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
         const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
@@ -123,10 +127,10 @@ const MEASURE = (sel) => {
         }
         // 戦いを始める(入口のボタンと同じ関数。物語は第1話の始まりのお話を見たことにしてある)
         await page.evaluate(async (m) => {
-          if (m === 'story') { const p = await beatQuestStoryBegin(3, 2); if (p === false) throw new Error('物語を始められない'); }
+          if (m === 'story' || m === 'story1') { const p = await beatQuestStoryBegin(m === 'story1' ? 1 : 3, 2); if (p === false) throw new Error('物語を始められない'); }
           else if (m === 'weekly') await beatQuestTurnBegin(2);
           else { const spot = Object.values(BEAT_QUEST_TRAIN_SPOTS).flat()[0]; await beatQuestTrainBegin(spot, 2); }
-        }, mode).catch((e) => check(`${tag} 戦いを始める`, false, String(e).slice(0, 120)));
+        }, GATE && mode === 'story' ? 'story1' : mode).catch((e) => check(`${tag} 戦いを始める`, false, String(e).slice(0, 120)));
         for (let i = 0; i < 16; i++) { if (!(await clickText('^(次へ|閉じる|とじる|OK|スキップ|▶)$'))) break; await page.waitForTimeout(300); }
         for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-attack],[data-beat-quest-guard]').count()); i++) {
           await clickText('^(次へ|閉じる|とじる|スキップ)$'); await page.waitForTimeout(300);
@@ -192,6 +196,20 @@ const MEASURE = (sel) => {
           }
           await page.evaluate(() => (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]')).click());
           await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
+          if (GATE) {
+            const id = await page.waitForSelector('[data-beat-quest-play-gate-next]', { timeout: 15000 }).then(() => page.evaluate(() => document.querySelector('[data-beat-quest-play-gate]').getAttribute('data-beat-quest-play-gate'))).catch(() => '');
+            check(`${tag} ${side}: 演奏の頭に説明が出る`, !!id, id);
+            await page.waitForTimeout(2500);
+            const still = await page.evaluate(() => !window.__mhSongPlaying && !!document.querySelector('[data-beat-quest-play-gate-next]'));
+            check(`${tag} ${side}: 説明中(2.5秒)は曲もノーツも始まらない`, still);
+            if (OUT) await page.screenshot({ path: path.join(OUT, `gate-${side}-${tag}.png`) });
+            await page.evaluate(() => document.querySelector('[data-beat-quest-play-gate-next]').click());
+            await page.waitForTimeout(350);
+            const go = await page.evaluate(() => !!document.querySelector('[data-beat-quest-play-gate-go]'));
+            if (OUT) await page.screenshot({ path: path.join(OUT, `gate-go-${side}-${tag}.png`) });
+            const started = await page.waitForFunction(() => window.__mhSongPlaying, null, { timeout: 5000 }).then(() => true).catch(() => false);
+            check(`${tag} ${side}: 「次へ」で「叩いてみて！」が出て曲が始まる`, go && started, `叩いてみて=${go} 曲=${started}`);
+          }
           await page.waitForFunction(() => document.querySelector('[data-beat-quest-band]'), null, { timeout: 15000 }).catch(() => {});
           await page.waitForTimeout(2200);
           const m = await page.evaluate(MEASURE, OVERLAYS);

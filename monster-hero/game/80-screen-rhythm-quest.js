@@ -3322,8 +3322,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   who: 'mua',
   t: '流れてくる音符、叩くたびに攻撃だよ！',
   sel: '[data-rhythm-play-area]',
-  when: c => c.ep === 1 && c.live && c.live.playing && !(c.live.n > 0),
-  until: c => !(c.live && c.live.playing) || c.live.n > 0
+  when: () => false
 }, {
   id: 'ep1-finish',
   who: 'takt',
@@ -3461,87 +3460,123 @@ const beatQuestTutorialTarget = sel => {
 const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
 const beatQuestCoachRectOf = el => beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect();
 const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
-const BeatQuestPlayCoach = ({
-  b
-}) => {
-  const [r, setR] = React.useState(null);
-  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([{
+  id: 'ep1-notes',
+  who: 'mua',
+  lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'],
+  when: q => q.ep === 1 && !q.foe && !q.sup
+}, {
+  id: 'play-guard',
+  who: 'mua',
+  lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'],
+  when: q => q.ep >= 1 && q.ep <= 3 && q.foe
+}, {
+  id: 'play-guts',
+  who: 'takt',
+  lines: q => [`技を出すと、ガッツを使います。この技は ${Math.round(Number(q.cost) || 0)}`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'],
+  when: q => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup
+}, {
+  id: 'play-support',
+  who: 'takt',
+  lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'],
+  when: q => q.ep >= 1 && q.ep <= 3 && q.sup
+}]);
+const BEAT_QUEST_PLAY_GATE = {
+  cur: null,
+  subs: new Set()
+};
+const beatQuestPlayGateEmit = () => {
+  BEAT_QUEST_PLAY_GATE.subs.forEach(f => {
+    try {
+      f(BEAT_QUEST_PLAY_GATE.cur);
+    } catch (_) {}
+  });
+};
+const beatQuestPlayGateEnd = () => {
+  const cur = BEAT_QUEST_PLAY_GATE.cur;
+  if (!cur) return;
+  BEAT_QUEST_PLAY_GATE.cur = null;
+  void beatQuestTutorialMark(cur.step.id);
+  beatQuestPlayGateEmit();
+  cur.resolve(true);
+};
+const beatQuestPlayGate = quest => {
+  const tut = beatQuestTutorialCache;
+  if (!quest || !quest.turn || !tut || !(Number(quest.ep) > 0)) return null;
+  const step = BEAT_QUEST_PLAY_GATE_STEPS.find(x => !tut.seen.includes(x.id) && (() => {
+    try {
+      return x.when(quest);
+    } catch (_) {
+      return false;
+    }
+  })());
+  if (!step) return null;
+  if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd();
+  return new Promise(resolve => {
+    BEAT_QUEST_PLAY_GATE.cur = {
+      step,
+      quest,
+      resolve
+    };
+    beatQuestPlayGateEmit();
+  });
+};
+const BeatQuestPlayGateView = () => {
+  const [cur, setCur] = React.useState(BEAT_QUEST_PLAY_GATE.cur);
+  const [go, setGo] = React.useState(0);
   React.useEffect(() => {
-    if (ep !== 1) return undefined;
-    const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
-    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
-    if (!step || !L) return undefined;
-    let alive = true,
-      shown = false,
-      iv = 0,
-      t0 = 0;
-    const done = () => !L.playing || L.n > 0;
-    const end = () => {
-      clearInterval(iv);
-      clearTimeout(t0);
-      if (shown) {
-        shown = false;
-        void beatQuestTutorialMark(step.id);
-      }
-      if (alive) setR(null);
-    };
-    void beatQuestTutorialLoad().then(tut => {
-      if (!alive || !tut || tut.seen.includes(step.id)) return;
-      t0 = setTimeout(() => {
-        if (!alive || done()) return;
-        const area = document.querySelector(step.sel);
-        const rr = area ? beatQuestCoachRectOf(area) : null;
-        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
-        shown = true;
-        setR({
-          left: rr.left,
-          top: rr.top,
-          width: rr.width,
-          height: rr.height,
-          bottom: rr.bottom
-        });
-        iv = setInterval(() => {
-          if (done()) end();
-        }, 150);
-      }, 500);
-    });
+    const f = c => setCur(c);
+    BEAT_QUEST_PLAY_GATE.subs.add(f);
+    setCur(BEAT_QUEST_PLAY_GATE.cur);
     return () => {
-      alive = false;
-      end();
+      BEAT_QUEST_PLAY_GATE.subs.delete(f);
+      if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd();
     };
-  }, [ep]);
-  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
-  const step = BEAT_QUEST_TUTORIAL_STEPS.find(x => x.id === 'ep1-notes');
-  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth,
-    bw = Math.min(300, vw - 32),
-    left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)),
-    pad = 4;
+  }, []);
+  React.useEffect(() => {
+    if (!go) return undefined;
+    const t = setTimeout(() => setGo(0), 1300);
+    return () => clearTimeout(t);
+  }, [go]);
+  if (typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  if (!cur && !go) return null;
+  const next = e => {
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    setGo(Date.now());
+    beatQuestPlayGateEnd();
+  };
+  const lines = cur ? typeof cur.step.lines === 'function' ? cur.step.lines(cur.quest) : cur.step.lines : [];
   return ReactDOM.createPortal(React.createElement("div", {
-    "data-beat-quest-coach": step.id,
+    "data-beat-quest-play-gate": cur ? cur.step.id : 'go',
     "aria-live": "polite",
     style: {
       position: 'fixed',
       inset: 0,
       zIndex: 80,
-      pointerEvents: 'none'
-    }
-  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
-    className: "mhbq-coach-ring",
-    style: {
-      left: r.left - pad,
-      top: r.top - pad,
-      width: r.width + pad * 2,
-      height: r.height + pad * 2,
-      boxShadow: '0 0 16px rgba(253,224,71,.7)'
-    }
-  }), React.createElement("div", {
-    className: "mhbq-coach-bubble below",
-    style: {
-      left,
-      width: bw,
-      top: r.top + Math.min(96, r.height * 0.18)
-    }
-  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), beatQuestCoachHost());
+      pointerEvents: cur ? 'auto' : 'none'
+    },
+    onPointerDown: e => e.stopPropagation(),
+    onTouchStart: e => e.stopPropagation()
+  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), cur ? React.createElement("div", {
+    className: "mhbq-gate"
+  }, React.createElement("div", {
+    className: "mhbq-coach-bubble mhbq-gate-box",
+    role: "dialog",
+    "aria-label": "遊び方"
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''), lines.map((t, i) => React.createElement("b", {
+    key: i
+  }, t)), React.createElement("p", {
+    className: "hint"
+  }, "♪ 曲は止まっています"), React.createElement(PlateButton, {
+    "data-beat-quest-play-gate-next": true,
+    onClick: next
+  }, "次へ"))) : React.createElement("b", {
+    className: "mhbq-gate-go",
+    "data-beat-quest-play-gate-go": true
+  }, "叩いてみて！")), beatQuestCoachHost());
 };
 const BeatQuestCoach = () => {
   const st = useBeatQuestStore();
@@ -3702,7 +3737,12 @@ const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4}
 @keyframes mhbqCoachPulse{0%,100%{border-color:#fde047}50%{border-color:#fff}}
 @keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble{animation:none}}
+.mhbq-gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,16,.55)}
+.mhbq-gate .mhbq-gate-box{position:relative;width:min(320px,100%);gap:6px;padding:14px 16px}
+.mhbq-gate-box .hint{margin:2px 0 4px;font-size:11px;font-weight:700;color:#a5b4fc}
+.mhbq-gate-go{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #0e0a20,0 0 18px rgba(253,224,71,.6);white-space:nowrap;animation:mhbqGateGo 1.3s ease-out both}
+@keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go{animation:none}}
 `;
 const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null));
 const BeatQuestScreenMain = ({

@@ -7022,6 +7022,17 @@ const RhythmTapTest = ({
         }
       }
     }
+    {
+      const gq = dungeonRef.current && dungeonRef.current.quest;
+      const gate = gq && gq.turn && typeof beatQuestPlayGate === 'function' ? beatQuestPlayGate(gq) : null;
+      if (gate && typeof gate.then === 'function') {
+        await gate.catch(() => true);
+        if (!mountedRef.current || generation !== generationRef.current) {
+          audio.stop();
+          return;
+        }
+      }
+    }
     if (!(dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) && !(await runCountdown(generation))) {
       audio.stop();
       return;
