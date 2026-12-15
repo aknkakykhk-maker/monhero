@@ -202,9 +202,14 @@ const HANDS = ([from, notesIn]) => {
         await page.evaluate(() => document.querySelector('[data-beat-quest-rank-open]').click());
         await page.waitForSelector('[data-beat-quest-rank] .mhqb-rank', { timeout: 15000 });
         await shot(page, 'rank-boss', 0, true);
-        await page.evaluate(() => { const b = [...document.querySelectorAll('[data-beat-quest-rank] .who button')][1]; if (b) b.click(); });
-        await page.waitForTimeout(800);
-        await shot(page, 'rank-depth', 0, true);
+        // 体験版は深層のタブを出さない(GAPS 11・BEAT_QUEST_RANK_NO_DEPTH)。出す形のときだけ深層を撮る
+        const depthTab = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-rank] .who button')].some((b) => /深層/.test(b.innerText || '')));
+        console.log(`  ランキングの深層のタブ: ${depthTab ? 'あり' : 'なし(体験版)'}`);
+        if (depthTab) {
+          await page.evaluate(() => { const b = [...document.querySelectorAll('[data-beat-quest-rank] .who button')][1]; if (b) b.click(); });
+          await page.waitForTimeout(800);
+          await shot(page, 'rank-depth', 0, true);
+        }
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
         await page.waitForTimeout(400);
       }

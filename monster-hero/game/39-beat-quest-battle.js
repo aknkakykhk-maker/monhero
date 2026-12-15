@@ -2149,6 +2149,7 @@ const BeatQuestGearSheet = ({
     onClick: () => setDiscard(!discard)
   }, discard ? '捨てるのをやめる' : '捨てる物を選ぶ')));
 };
+const BEAT_QUEST_RANK_NO_DEPTH = true;
 const BeatQuestRankSheet = ({
   st,
   onClose
@@ -2174,8 +2175,9 @@ const BeatQuestRankSheet = ({
   }, React.createElement("style", null, BEAT_QUEST_BATTLE_CSS), React.createElement("div", {
     "data-beat-quest-rank": true,
     className: "mhqb-tsheet"
-  }, React.createElement("div", {
-    className: "who two"
+  }, BEAT_QUEST_RANK_NO_DEPTH ? null : React.createElement("div", {
+    className: "who two",
+    "data-beat-quest-rank-tabs": true
   }, React.createElement("button", {
     type: "button",
     "aria-pressed": tab === 'boss',
