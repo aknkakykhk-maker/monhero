@@ -3784,14 +3784,22 @@ const BeatQuestScreenMain = ({
     onBack: onBack,
     onPlay: onPlay
   });
+  const gearBack = () => {
+    setGearOpen(false);
+    if (openAt === 'gear') onBack();else if (openAt === 'map') setMapOpen(true);
+  };
+  const mapBack = () => {
+    setMapOpen(false);
+    if (openAt === 'map') onBack();
+  };
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
-    onBack: () => setGearOpen(false)
+    onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
     tier: tier,
     party: party,
-    onBack: () => setMapOpen(false)
+    onBack: mapBack
   });
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;
