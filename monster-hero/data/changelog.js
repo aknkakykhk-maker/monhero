@@ -35,11 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    // 2026-12-15 本番の不具合(社長の報告): 入口まとめの「物語」から開いた地図の「← クエストへ」で、今週のボスの画面へ飛んでいた。装備も同じ形。検査 tools/mode/beat-quest-hub-back-check.js
-    date: "2026-12-15 18:06", type:'fix', group:'rhythm', title:'ビートクエストの地図と装備から、入口へ戻るようになりました', status:'new',
+    // 2026-12-15 社長「こんなんじゃだめだから1回取り下げて、不具合告知流しといて。ビートクエストの再開日時未定で」。公開の印を偽に戻した
+    date: "2026-12-15 18:12", type:'issue', group:'rhythm', title:'ビートクエスト体験版をいったんお休みしています', status:'new',
     items:[
-      'ビートクエストの入口の「物語」から開いた地図で「← クエストへ」を押すと、入口ではなく今週のボスの画面が開いていました。',
-      '入口の「物語」「装備」から開いた画面は、入口へ戻るようにしました。',
+      '遊びにくい所がいくつか見つかったため、ビートクエスト体験版をいったんお休みにしました。',
+      '再開の日時は決まりしだい、お知らせします。',
+      'これまでの物語の進みや、手に入れた武器・装備はそのまま残ります。',
     ],
   },
   {
@@ -48,7 +49,8 @@ const CHANGELOG = [
     date: "2026-12-15 14:47", seenAliases:['update-17fo6xw'], type:'update', group:'rhythm', title:'ビートクエスト体験版が始まりました', status:'new',
     helpId:'beat-quest',
     image: 'images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e',
-    assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content', destination:'RHYTHM_MODE_SELECT', buttonLabel:'モンヒロビートへ' },
+    // 助手の告知は 12/15 18時の取り下げで止めた(notifyUntil・お休み中に「来たよ」と案内しないため)
+    assistantNotice:{ id:'update_notice_beat_quest_trial_v1', type:'content', destination:'RHYTHM_MODE_SELECT', buttonLabel:'モンヒロビートへ', notifyUntil:'2026-12-15T18:00:00+09:00' },
     items:[
       'モンヒロビートに、新しい遊び「ビートクエスト」の体験版が加わりました。モンヒロビートのモード選びから遊べます。',
       'マスモン3体を連れて、物語を進む冒険です。ノーツを叩くと攻撃になり、敵の攻撃もノーツを叩いて防ぎます。',
