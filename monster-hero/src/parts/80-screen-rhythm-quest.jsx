@@ -636,6 +636,9 @@ const useBeatQuestWide = () => {
 };
 // 見出しの右の「横向きにする」ボタン(ゲームのほかの所と同じ部品・28-rhythm-shared.jsx)
 const beatQuestTurnButton = () => (typeof RhythmOrientationButton === 'function' ? <RhythmOrientationButton /> : null);
+// 頭の札の右に、ほかの物(持ち物の数・図鑑など)と並べて横向きボタンを置く(社長 12/13「全画面」・12/15 抜けていた戦い・装備の画面へ)。
+//   ビートクエストの画面の頭の札はどれもこれか beatQuestTurnButton を通す(tools/mode/beat-quest-turn-button-check.js が見張る)
+const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>{x}{beatQuestTurnButton()}</span> : beatQuestTurnButton());
 // ── 修行の場(2026-12-13 r1213-005 社長「物語のほうにレベル上げ用のまっぷとかないの？」→ 選択「章ごとの修行マップ(何度でも・回数の制限なし)」) ──
 // 物語の地図の上に、章ごとに何度でも遊べる場所を置く。その章の手下と3戦(手下 → 手下/エリート/ミミック → その土地の主)。
 //   経験値はふつうの遠征と同じ式(章の基準 BEAT_QUEST_EXP.runBase。レベル青天井の案 r1213-003 の A は式を変えないので、そのまま合う)。
@@ -1567,6 +1570,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const fromMap = kind !== 'boss';
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
+      {/* 横向きボタン(社長 12/13「全画面」)。結果の画面は頭の札が無いので右上に置く */}
+      <div data-beat-quest-result-turn style={{ position: 'absolute', zIndex: 3, top: 'calc(8px + var(--mh-sa-top,0px))', right: 'calc(8px + var(--mh-sa-right,0px))' }}>{beatQuestTurnButton()}</div>
       <div className="mhbq-body overflow-y-auto">
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="col l">

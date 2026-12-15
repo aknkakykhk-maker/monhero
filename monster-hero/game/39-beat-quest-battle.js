@@ -2706,7 +2706,8 @@ const BeatQuestBattle = ({
     title: "ビートクエスト",
     onBack: back,
     backLabel: "ビートクエストへ",
-    compact: true
+    compact: true,
+    right: typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null
   })), React.createElement(BeatQuestBattleView, {
     b: b,
     pred: pred,

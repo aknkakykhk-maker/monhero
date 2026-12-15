@@ -842,6 +842,7 @@ const useBqgWide = () => {
   }, []);
   return wide;
 };
+const beatQuestGearHeadRight = (x = null) => typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x;
 const BeatQuestGearStyle = () => {
   const wide = useBqgWide();
   return React.createElement("style", null, BEAT_QUEST_GEAR_CSS, wide ? BEAT_QUEST_GEAR_WIDE_CSS : null);
@@ -1182,7 +1183,7 @@ const BeatQuestGearCodex = ({
     onBack: onBack,
     backLabel: "持ち物へ",
     compact: true,
-    right: React.createElement("span", {
+    right: beatQuestGearHeadRight(React.createElement("span", {
       className: "num",
       style: {
         fontSize: 13,
@@ -1193,7 +1194,7 @@ const BeatQuestGearCodex = ({
         fontSize: 20,
         fontWeight: 900
       }
-    }, have), "/", total)
+    }, have), "/", total))
   })), React.createElement("div", {
     className: "mhqg-bar"
   }, React.createElement("i", {
@@ -1518,14 +1519,14 @@ const BeatQuestGearForge = ({
     onBack: onBack,
     backLabel: "持ち物へ",
     compact: true,
-    right: React.createElement("span", {
+    right: beatQuestGearHeadRight(React.createElement("span", {
       className: "mhqg-mat",
       "data-beat-quest-gear-shard": true
     }, mode === 'star' ? React.createElement(React.Fragment, null, BQG_STONE, React.createElement("b", {
       className: "num"
     }, st.mats.stone.toLocaleString())) : null, BQG_SHARD, React.createElement("b", {
       className: "num"
-    }, st.mats.shard.toLocaleString()))
+    }, st.mats.shard.toLocaleString())))
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
@@ -1813,7 +1814,8 @@ const BeatQuestGearFuse = ({
     title: "合成",
     onBack: onBack,
     backLabel: "持ち物へ",
-    compact: true
+    compact: true,
+    right: beatQuestGearHeadRight()
   })), React.createElement("div", {
     className: "mhqg-forge"
   }, React.createElement("div", {
@@ -1977,7 +1979,8 @@ const BeatQuestAwakeScreen = ({
     title: "覚醒",
     onBack: onBack,
     backLabel: "装備へ",
-    compact: true
+    compact: true,
+    right: beatQuestGearHeadRight()
   })), who, React.createElement("div", {
     className: `mhqg-hero a${c.aw}`,
     "data-beat-quest-awake-hero": c.aw
@@ -2233,10 +2236,10 @@ const BeatQuestGearScreen = ({
       } : leave,
       backLabel: salv ? '持ち物へ' : '装備へ',
       compact: true,
-      right: salv ? null : React.createElement(ChipButton, {
+      right: beatQuestGearHeadRight(salv ? null : React.createElement(ChipButton, {
         "data-beat-quest-gear-codex-open": true,
         onClick: () => setView('codex')
-      }, "図鑑")
+      }, "図鑑"))
     })), React.createElement("div", {
       className: "mhqg-tabs",
       "data-beat-quest-gear-tabs": true
@@ -2449,14 +2452,14 @@ const BeatQuestGearScreen = ({
     onBack: onBack,
     backLabel: "クエストへ",
     compact: true,
-    right: React.createElement(ChipButton, {
+    right: beatQuestGearHeadRight(React.createElement(ChipButton, {
       "data-beat-quest-gear-inv-open": true,
       onClick: () => {
         setPick('');
         setDiff(null);
         setView('inv');
       }
-    }, "持ち物 ", st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX)
+    }, "持ち物 ", st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX))
   })), who, React.createElement("div", {
     className: `mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`,
     "data-beat-quest-gear-hero": true
