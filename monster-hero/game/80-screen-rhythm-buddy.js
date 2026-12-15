@@ -2286,13 +2286,12 @@ const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
   })
 });
 const RhythmDungeonTierMark = ({
-  id,
-  big = false
+  id
 }) => {
   const m = RHYTHM_DUNGEON_TIER_MARK[id];
   if (!m) return null;
   return React.createElement("i", {
-    className: `mhdg-mk${big ? ' big' : ''}${id === 'endless' ? ' inf' : ''}`,
+    className: `mhdg-mk${id === 'endless' ? ' inf' : ''}`,
     style: {
       '--mc': m.c,
       '--mb': m.bg
@@ -2301,19 +2300,29 @@ const RhythmDungeonTierMark = ({
 };
 const RHYTHM_DUNGEON_ONE_PIC = 'images/story-bg/xmas_secret_passage.jpg';
 const RHYTHM_DUNGEON_MARK_CSS = `
-.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid var(--mc);background:var(--mb);color:var(--mc);font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
-.mhdg-mk.inf{font-size:16px}
-.mhdg-mk.big{width:36px;height:36px;font-size:16px}
-.mhdg-mk.big.inf{width:44px;height:44px;font-size:30px;border-width:2px}
+.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
+.mhdg-mk.inf{font-size:17px}
+/* 段選び(5段・見る印の端末): 段の色は札そのもの(左の太い縁と淡い地)。選んでいる札は金の縁のまま */
+.mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
+.mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
+.mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+/* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
+.mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
+.mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}
+.mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}
+.mhdg-tiers.five .mhdg-tier.inf{min-height:60px}
+.mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}
 /* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */
 .mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
-@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-mk.big{width:30px;height:30px;font-size:14px}.mhdg-tiers.five .mhdg-mk.big.inf{width:34px;height:34px;font-size:22px}.mhdg-tiers.five{gap:4px}}
+@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}
 `;
 const RHYTHM_DUNGEON_ONE_CSS = `
 .mhdg-one .pic{position:absolute;right:0;top:0;width:70%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7)}
 .mhdg-one .shade{position:absolute;inset:0;background:linear-gradient(90deg,#140b2e 0 34%,rgba(20,11,46,.72) 56%,rgba(20,11,46,.15) 100%)}
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
-@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:14px}}
+@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
 `;
 const RhythmDungeonModeTiles = ({
   onDungeon,
@@ -3091,9 +3100,6 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-tier .left{display:flex;gap:3px}
 .mhdg-tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
 .mhdg-tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
-.mhdg-tier .mhdg-mk.big{margin-left:-2px}
-.mhdg-tier.inf{min-height:60px;border-color:#2dd4bf;background:linear-gradient(#134e4a 0 50%,#0f3d3e 50% 100%);box-shadow:0 2px 0 #042f2e}
-.mhdg-tier.inf .nm small{color:#99f6e4}
 .mhdg-tier .deep{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
 .mhdg-tier .deep small{font-size:10px;font-weight:700;color:#99f6e4}
 .mhdg-tier .deep b{font-size:20px;font-weight:900;font-style:italic;color:#fde047;font-variant-numeric:tabular-nums}
@@ -4078,13 +4084,14 @@ const RhythmDungeonScreen = ({
         "data-rhythm-dungeon-course": id,
         className: `mhdg-tier${course === id ? ' on' : ''}`,
         disabled: !ready[id],
-        onClick: () => setCourse(id)
-      }, merged ? React.createElement(RhythmDungeonTierMark, {
-        id: id,
-        big: true
-      }) : null, React.createElement("span", {
+        onClick: () => setCourse(id),
+        style: merged ? {
+          '--mc': RHYTHM_DUNGEON_TIER_MARK[id].c,
+          '--mb': RHYTHM_DUNGEON_TIER_MARK[id].bg
+        } : undefined
+      }, React.createElement("span", {
         className: "nm"
-      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
+      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : merged ? `🔒 ${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く` : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
@@ -4106,16 +4113,20 @@ const RhythmDungeonScreen = ({
         "data-rhythm-dungeon-course": "endless",
         className: "mhdg-tier inf",
         disabled: !ready.endless,
-        onClick: () => setKindPick('endless')
-      }, React.createElement(RhythmDungeonTierMark, {
-        id: "endless",
-        big: true
-      }), React.createElement("span", {
+        onClick: () => setKindPick('endless'),
+        style: {
+          '--mc': RHYTHM_DUNGEON_TIER_MARK.endless.c,
+          '--mb': RHYTHM_DUNGEON_TIER_MARK.endless.bg
+        }
+      }, React.createElement("span", {
         className: "nm"
-      }, React.createElement("b", null, "無限"), React.createElement("small", null, "終わりなし・1日1回")), React.createElement("span", {
+      }, React.createElement("b", null, "無限"), React.createElement("small", null, ready.endless ? '終わりなし・1日1回' : `🔒 HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`)), React.createElement("span", {
         className: "deep",
         "data-rhythm-dungeon-endless-deep": true
-      }, React.createElement("small", null, "今週の最深"), React.createElement("b", null, eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—')), React.createElement("span", {
+      }, React.createElement("small", null, React.createElement("i", {
+        className: "inf",
+        "aria-hidden": "true"
+      }, "∞"), "今週の最深"), React.createElement("b", null, eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—')), React.createElement("span", {
         className: "left",
         "aria-label": `今日あと${el}回`
       }, React.createElement("i", {

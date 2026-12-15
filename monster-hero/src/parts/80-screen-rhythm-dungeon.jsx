@@ -86,23 +86,33 @@ const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
   hell: Object.freeze({ t: 'H', c: '#f87171', bg: '#7f1d1d' }),
   endless: Object.freeze({ t: '∞', c: '#2dd4bf', bg: '#134e4a' }),
 });
-const RhythmDungeonTierMark = ({ id, big = false }) => { const m = RHYTHM_DUNGEON_TIER_MARK[id]; if (!m) return null; return <i className={`mhdg-mk${big ? ' big' : ''}${id === 'endless' ? ' inf' : ''}`} style={{ '--mc': m.c, '--mb': m.bg }}>{m.t}</i>; };
+const RhythmDungeonTierMark = ({ id }) => { const m = RHYTHM_DUNGEON_TIER_MARK[id]; if (!m) return null; return <i className={`mhdg-mk${id === 'endless' ? ' inf' : ''}`} style={{ '--mc': m.c, '--mb': m.bg }}>{m.t}</i>; };
 // モード選びの札の地の絵(回廊の暗がり・ビートクエストの入口の下の札と同じ絵)
 const RHYTHM_DUNGEON_ONE_PIC = 'images/story-bg/xmas_secret_passage.jpg';
 const RHYTHM_DUNGEON_MARK_CSS = `
-.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid var(--mc);background:var(--mb);color:var(--mc);font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
-.mhdg-mk.inf{font-size:16px}
-.mhdg-mk.big{width:36px;height:36px;font-size:16px}
-.mhdg-mk.big.inf{width:44px;height:44px;font-size:30px;border-width:2px}
+.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
+.mhdg-mk.inf{font-size:17px}
+/* 段選び(5段・見る印の端末): 段の色は札そのもの(左の太い縁と淡い地)。選んでいる札は金の縁のまま */
+.mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
+.mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
+.mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+/* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
+.mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
+.mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}
+.mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}
+.mhdg-tiers.five .mhdg-tier.inf{min-height:60px}
+.mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}
 /* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */
 .mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
-@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-mk.big{width:30px;height:30px;font-size:14px}.mhdg-tiers.five .mhdg-mk.big.inf{width:34px;height:34px;font-size:22px}.mhdg-tiers.five{gap:4px}}
+@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}
 `;
 const RHYTHM_DUNGEON_ONE_CSS = `
 .mhdg-one .pic{position:absolute;right:0;top:0;width:70%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7)}
 .mhdg-one .shade{position:absolute;inset:0;background:linear-gradient(90deg,#140b2e 0 34%,rgba(20,11,46,.72) 56%,rgba(20,11,46,.15) 100%)}
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
-@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:14px}}
+@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
 `;
 // one … 無限回廊を段「無限」にまとめた形(追記53・見る印の端末)。「ダンジョン」1枚で、今日の回数は無限も入れて数える
 const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
@@ -642,9 +652,6 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-tier .left{display:flex;gap:3px}
 .mhdg-tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
 .mhdg-tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
-.mhdg-tier .mhdg-mk.big{margin-left:-2px}
-.mhdg-tier.inf{min-height:60px;border-color:#2dd4bf;background:linear-gradient(#134e4a 0 50%,#0f3d3e 50% 100%);box-shadow:0 2px 0 #042f2e}
-.mhdg-tier.inf .nm small{color:#99f6e4}
 .mhdg-tier .deep{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
 .mhdg-tier .deep small{font-size:10px;font-weight:700;color:#99f6e4}
 .mhdg-tier .deep b{font-size:20px;font-weight:900;font-style:italic;color:#fde047;font-variant-numeric:tabular-nums}
@@ -1073,19 +1080,19 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             <div className={`mhdg-tiers${merged ? ' five' : ''}`}>
               {merged ? <style>{RHYTHM_DUNGEON_MARK_CSS}</style> : null}
               {RHYTHM_DUNGEON_TIER_IDS.map((id) => { const k = RHYTHM_DUNGEON_COURSES[id]; const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id); const row = st.best[id] || {}; return (
-                <button key={id} type="button" data-rhythm-dungeon-course={id} className={`mhdg-tier${course === id ? ' on' : ''}`} disabled={!ready[id]} onClick={() => setCourse(id)}>
-                  {merged ? <RhythmDungeonTierMark id={id} big /> : null}
-                  <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
+                <button key={id} type="button" data-rhythm-dungeon-course={id} className={`mhdg-tier${course === id ? ' on' : ''}`} disabled={!ready[id]} onClick={() => setCourse(id)}
+                  style={merged ? { '--mc': RHYTHM_DUNGEON_TIER_MARK[id].c, '--mb': RHYTHM_DUNGEON_TIER_MARK[id].bg } : undefined}>
+                  <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : merged ? `🔒 ${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く` : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
                   {row.clears > 0 && <span className="clr">踏破</span>}
                   <span className="fl2">{k.floors}階</span>
                   <span className="left" aria-label={`今日あと${left}回`}>{Array.from({ length: k.perDay }, (_, i) => <i key={i} className={i < left ? '' : 'off'} />)}</span>
                 </button>); })}
               {/* 段「無限」(追記53・見る印の端末): 押すと無限の入口(今の無限回廊と同じ遊び・記録・保存) */}
               {merged ? (() => { const eb = st.best.endless || {}; const wk = rhythmDungeonWeekKey(Date.now()); const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless'); return (
-                <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier inf" disabled={!ready.endless} onClick={() => setKindPick('endless')}>
-                  <RhythmDungeonTierMark id="endless" big />
-                  <span className="nm"><b>無限</b><small>終わりなし・1日1回</small></span>
-                  <span className="deep" data-rhythm-dungeon-endless-deep><small>今週の最深</small><b>{eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</b></span>
+                <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier inf" disabled={!ready.endless} onClick={() => setKindPick('endless')}
+                  style={{ '--mc': RHYTHM_DUNGEON_TIER_MARK.endless.c, '--mb': RHYTHM_DUNGEON_TIER_MARK.endless.bg }}>
+                  <span className="nm"><b>無限</b><small>{ready.endless ? '終わりなし・1日1回' : `🔒 HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`}</small></span>
+                  <span className="deep" data-rhythm-dungeon-endless-deep><small><i className="inf" aria-hidden="true">∞</i>今週の最深</small><b>{eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</b></span>
                   <span className="left" aria-label={`今日あと${el}回`}><i className={el > 0 ? '' : 'off'} /></span>
                 </button>); })() : null}
             </div>
