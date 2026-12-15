@@ -200,7 +200,10 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   // 無限回廊: 装備で潜る(持ち込み)と素潜り
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ daily: { ...s.daily, counts: { ...s.daily.counts, endless: 0 } } })); });
   await openModeSelect(page);
-  await click(page, '[data-rhythm-mode-endless]');
+  // 無限回廊はダンジョンの段の「無限」から(追記53・社長 12/15)
+  await click(page, '[data-rhythm-mode-dungeon]');
+  await screenIs(page, 'entry');
+  await click(page, '[data-rhythm-dungeon-course="endless"]');
   check('無限回廊の入口に 装備で潜る / 素潜り', await screenIs(page, 'entry-endless') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-bare]').length === 2));
   await shot(page, 'v2-10-endless-entry');
   await click(page, '[data-rhythm-dungeon-start]');

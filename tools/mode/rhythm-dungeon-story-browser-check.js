@@ -129,7 +129,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         await o.page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());
         await o.page.waitForTimeout(700);
       }
-      await o.page.evaluate(([k]) => document.querySelector(k === 'endless' ? '[data-rhythm-mode-endless]' : '[data-rhythm-mode-dungeon]')?.click(), [courseKind]);
+      // 潜りの途中の端末なので、どの段でも「ダンジョン」の札から階の地図へ(無限回廊は段の「無限」にまとめた・追記53)
+      await o.page.evaluate(() => document.querySelector('[data-rhythm-mode-dungeon]')?.click());
       await o.page.waitForSelector('[data-rhythm-dungeon="map"]', { timeout: 12000 }).catch(async () => { const t = await o.page.evaluate(() => [document.querySelector('[data-rhythm-dungeon]')?.dataset.rhythmDungeon, JSON.stringify(RHYTHM_DUNGEON_STORE.get().run).slice(0,120)]); console.log('  (地図が出ない)', t.join(' / ')); });
       const el = await o.page.$('[data-rhythm-dungeon-story-band]');
       const txt = el ? (await el.innerText()).replace(/\s+/g, ' ') : '';
