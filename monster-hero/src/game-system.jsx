@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e31e2fb1f1c96aaf
+// generated-sha256: cb04027a309b6b28
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -34054,7 +34054,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {/* ラッキーラッシュ中は、プレイエリアのふちが金色に光る(ノーツより後ろ・入力に触らない) */}
 {luckyRush&&<div data-rhythm-lucky-rush aria-hidden="true"/>}
 {/* 演出を自動で控えめにしたお知らせ(設定「重いときは演出を自動で控えめに」)。2.5秒だけ出す */}
-{/* ★判定ラインより下の空いた帯へ出す。上から13%だと、縦では経過時間・ラッキーの表示に、横では道の奥(ノーツの出てくるところ)にかかっていた(2026-09-27) */}{effectCapNotice>0&&<div key={effectCapNotice} data-rhythm-effect-cap-notice role="status" className="pointer-events-none absolute left-1/2 bottom-[2.5%] z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-300/40 bg-slate-950/85 px-3 py-1 text-[11px] font-black text-cyan-100">重いので演出を控えめにしました</div>}
+{/* ★判定ラインより下の空いた帯へ出す。上から13%だと、縦では経過時間・ラッキーの表示に、横では道の奥(ノーツの出てくるところ)にかかっていた(2026-09-27) */}{/* ビートクエストの演奏中は出さない(社長 12/15「レーンの上に何も重ねない」。控えめにすること自体は今までどおり) */}{effectCapNotice>0&&!(dungeon&&dungeon.quest)&&<div key={effectCapNotice} data-rhythm-effect-cap-notice role="status" className="pointer-events-none absolute left-1/2 bottom-[2.5%] z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-300/40 bg-slate-950/85 px-3 py-1 text-[11px] font-black text-cyan-100">重いので演出を控えめにしました</div>}
 {/* 抽選の結果。当たりは大きく「LUCKY RUSH!!」、はずれは小さく「+2pt」 */}
 {luckyBanner&&<div key={luckyBanner.id} data-rhythm-lucky-banner data-kind={luckyBanner.kind} aria-hidden="true"><b>{luckyBanner.text}</b></div>}
 {comboMilestone>0&&<div data-rhythm-combo-milestone data-milestone-stage={comboMilestoneStage} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[38%] z-20 -translate-x-1/2 whitespace-nowrap text-center"><b className={`block font-black leading-none tabular-nums landscape:text-4xl ${comboMilestoneStage>=3?'text-6xl':'text-5xl'}`}>{comboMilestone}</b><small className="mt-1 block text-sm font-black tracking-[0.3em]">COMBO</small></div>}
@@ -48559,17 +48559,14 @@ const BeatQuestScene = ({ b, onDone }) => {
 
 // 遊び方の案内(最初のノーツ)を演奏の部品に載せる。戦いは店から読む(80-screen-rhythm-quest.jsx の BeatQuestPlayCoach)
 const BeatQuestPlayCoachHost = () => { const st = useBeatQuestStore(); return <BeatQuestPlayCoach b={st && st.battle} />; };
-// 演奏中の帯(ターン制のときだけ・判定線の下)。だれの何の技かと、攻撃か防ぐか。譜面の上には何も重ねない
+// 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
+//   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
   const foe = !!quest.foe;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
     {!foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? <BeatQuestPlayCoachHost /> : null}
-    <div data-beat-quest-turn-band aria-hidden="true" style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)', zIndex: 30, pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)', border: `1px solid ${foe ? '#fca5a5' : '#fde047'}` }}>
-      {quest.face ? <img src={quest.face} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flex: '0 0 32px' }} /> : null}
-      <span style={{ minWidth: 0, color: '#fff', font: '900 13px/1.3 sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quest.label}</span>
-    </div>
   </>);
 };
 
@@ -48860,22 +48857,29 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 /* 演奏の間は細かい字を出さない。並びは押した瞬間の戦いの画面と同じまま(跳ねない)、字だけ薄くなって消える */
 .bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{animation:bqvGone .4s ease-out both}
 @keyframes bqvGone{0%{opacity:1}100%{opacity:0}}
-.bqv-band{position:absolute;z-index:7;left:calc(8px + var(--mh-sa-left,0px));right:calc(64px + var(--mh-sa-right,0px));top:calc(6px + var(--mh-sa-top,0px));display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
+/* 演奏中の札(社長 12/15「相手のライフでノーツを隠すのは完全アウト」)。レーンの台形の外だけに置く:
+   左上の空き = 敵の札(顔・名前・ターン・体力の棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
+   幅はレーンの左右のふちから毎回測って決める(beatQuestLaneFit・道の幅の設定・縦横・横向きボタンで回した器のどれでも外へ収まる) */
+.bqv-lstack{position:absolute;z-index:7;left:calc(6px + var(--mh-sa-left,0px));top:calc(6px + var(--mh-sa-top,0px));width:44%;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.bqv-band{width:100%;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
 .bqv-band.foe{border-color:#7dd3fc}
-.bqv-band.wide{right:auto;width:min(420px,42%)}
-.bqv-band .face{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#140f2a}
+.bqv-band .face{flex:0 0 34px;width:34px;height:34px;border-radius:10px;overflow:hidden;background:#140f2a}
 .bqv-band .face img{width:100%;height:100%;object-fit:cover}
 .bqv-band .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bqv-band .mid p{display:flex;align-items:center;gap:4px;min-width:0}
-.bqv-band .mid p b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.bqv-band .mid p small{margin-left:auto;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.bqv-band .bqv-bar{height:8px}
-.bqv-band .hpn{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqv-band .hpn b{font-size:13px;font-weight:900;color:#fff}
-.bqv-band .run{flex:0 0 auto;min-width:64px;text-align:right}
-.bqv-band .run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
-.bqv-band.foe .run small{color:#bae6fd}
-.bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.bqv-band .mid p b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqv-band .mid p small{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.bqv-band .bqv-bar{height:7px}
+.bqv-band .hpn{font-size:10px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqv-band .hpn b{font-size:12px;font-weight:900;color:#fff}
+.bqv-turn{max-width:100%;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:10px;border:1px solid #fde047;background:rgba(10,8,24,.86)}
+.bqv-turn.foe{border-color:#fca5a5;background:rgba(127,29,29,.9)}
+.bqv-turn img{flex:0 0 26px;width:26px;height:26px;border-radius:8px;object-fit:cover}
+.bqv-turn span{min-width:0;color:#fff;font-size:11px;font-weight:900;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bqv-run{position:absolute;z-index:7;top:calc(6px + var(--mh-sa-top,0px));right:calc(62px + var(--mh-sa-right,0px));min-width:58px;padding:3px 8px;border-radius:10px;border:1px solid rgba(253,230,138,.45);background:rgba(15,12,34,.82);text-align:right}
+.bqv-run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
+.bqv-run.foe small{color:#bae6fd}
+.bqv-run b{display:block;font-size:18px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 
@@ -49054,6 +49058,24 @@ const BeatQuestPlayBack = ({ quest }) => {
   );
 };
 
+// 演奏の上の札をレーンの台形の外へ収める(社長 12/15)。root(演奏の場所いっぱいの箱)の中の [data-lane-fit="left"|"right"] の幅を、
+//   その札の下端の高さでのレーンの左右のふち(rhythmProjectBoundary の外側の2本)から決める。
+//   測るのは器の中の座標(offset*)なので、横向きボタンで器を回していても同じ形になる。札の間は 6px あける
+const beatQuestLaneFit = (root) => {
+  if (!root || typeof rhythmProjectBoundary !== 'function') return;
+  const W = root.offsetWidth, H = root.offsetHeight; if (!(W > 0 && H > 0)) return;
+  const lanes = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6;
+  const edge = (y, side) => W * rhythmProjectBoundary(side === 'left' ? 0 : lanes, Math.max(0, Math.min(1, y / H)));
+  root.querySelectorAll('[data-lane-fit]').forEach((el) => {
+    const side = el.getAttribute('data-lane-fit');
+    for (let k = 0; k < 2; k++) {
+      const bottom = el.offsetTop + el.offsetHeight;
+      const room = side === 'left' ? edge(bottom, 'left') - 6 - el.offsetLeft : el.offsetLeft + el.offsetWidth - (edge(bottom, 'right') + 6);
+      const w = Math.max(56, Math.floor(room));
+      if (side === 'left') el.style.width = `${w}px`; else el.style.maxWidth = `${w}px`;
+    }
+  });
+};
 // 演奏の部品の手前(レーンより上)に出す物。BeatQuestTurnFx(演奏の部品の中の帯)から出す
 const BeatQuestPlayFront = ({ quest }) => {
   const wide = useBeatQuestWideView();
@@ -49107,19 +49129,37 @@ const BeatQuestPlayFront = ({ quest }) => {
     };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
+  // 札をレーンの台形の外へ収める。幅を決めてから下端の高さのレーンのふちで測り直す(2回)
+  React.useLayoutEffect(() => {
+    const root = rootRef.current; if (!root) return undefined;
+    const fit = () => beatQuestLaneFit(root);
+    fit(); const ts = [120, 500, 1200].map((ms) => setTimeout(fit, ms));
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null; if (ro) ro.observe(root);
+    return () => { ts.forEach(clearTimeout); if (ro) ro.disconnect(); };
+  }, [quest, wide, !!b]);
   if (!b) return null;
   return (
     <div ref={rootRef} data-beat-quest-front aria-hidden="true" className="bqv-front">
-      {/* 上の帯(点数を隠した所): 敵の顔・名前・体力の棒・ここまでのダメージ。叩いたときの玉はこの顔へ飛ぶ。レーンより手前 */}
-      <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`}>
-        <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
-        <div className="mid">
-          <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>ターン {b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
-          <div className="bqv-bar" data-beat-quest-band-hp><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
-          <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
+      {/* 左上の空き: 敵の札(顔・名前・ターン・体力の棒)と、その下にだれの何の技か。叩いたときの玉は敵の絵(奥の舞台)へ飛ぶ。
+          レーンの台形には重ねない(幅は beatQuestLaneFit が左のふちから測る・社長 12/15) */}
+      <div data-lane-fit="left" className="bqv-lstack">
+        <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}`}>
+          <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
+          <div className="mid">
+            <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
+            <div className="bqv-bar" data-beat-quest-band-hp><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
+            <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
+          </div>
         </div>
-        <div ref={runRef} data-beat-quest-live className="run"><small>{quest.foe ? '防いでいる' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
+        {quest.label ? (
+          <div data-beat-quest-play-turn className={`bqv-turn${quest.foe ? ' foe' : ''}`}>
+            {quest.face ? <img src={quest.face} alt="" draggable={false} /> : null}
+            <span>{quest.label}</span>
+          </div>
+        ) : null}
       </div>
+      {/* 右上の空き(ポーズの左): ここまでのダメージ / 防いでいる割合 */}
+      <div ref={runRef} data-lane-fit="right" data-beat-quest-live className={`bqv-run${quest.foe ? ' foe' : ''}`}><small>{quest.foe ? '防いでいる' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
       <div ref={fxRef} className="bqv-fx">{Array.from({ length: BEAT_QUEST_BACK_ORBS }, (_, k) => <i key={`o${k}`} />)}{Array.from({ length: BEAT_QUEST_BACK_NUMS }, (_, k) => <b key={`n${k}`} />)}</div>
     </div>
   );
