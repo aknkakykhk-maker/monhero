@@ -203,6 +203,7 @@ const MEASURE = () => {
       if (w1.plus !== 3 || w1.tier !== 3) { bad += 1; console.log('  NG 武器の鍛冶場で鍛えた強化が保存されない'); } }
     await shot('13-weapon-forge-after');
     await click('[data-beat-quest-wforge-tab="star"]'); await page.waitForTimeout(300); await shot('14-weapon-forge-star');
+    if (await page.locator('[data-beat-quest-gear="wforge"] [data-beat-quest-gear-result]').count()) { bad += 1; console.log('  NG 進化のタブに強化の結果の札が残っている'); }
     await click('[data-beat-quest-wforge-wield]'); await page.waitForTimeout(500);
     if (!(await page.locator('[data-beat-quest-gear-wield-list]').count())) { bad += 1; console.log('  NG 鍛冶場の「持たせる」でその子の武器の枠が開かない'); }
     await shot('05c-inventory-weapon-to-slot');
