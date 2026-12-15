@@ -2238,6 +2238,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
 .mhbh-pic:active{transform:translateY(4px);box-shadow:none}
+.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}
 .mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
 .mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
@@ -2805,8 +2806,8 @@ const RhythmBeatHubScreen = ({
   }, React.createElement("button", {
     type: "button",
     "data-rhythm-hub-dungeon": true,
-    className: "mhbh-pic dg",
-    onClick: onDungeon
+    className: "mhbh-pic dg is-soon",
+    disabled: true
   }, React.createElement("img", {
     src: BEAT_HUB_DUNGEON_PIC,
     alt: "",
@@ -2815,11 +2816,11 @@ const RhythmBeatHubScreen = ({
     n: 5
   }), React.createElement("span", {
     className: "lb"
-  }, React.createElement("b", null, "ビートアタック"), React.createElement("small", null, left === null ? '' : `あと${left}回`))), React.createElement("button", {
+  }, React.createElement("b", null, "ビートアタック"), React.createElement("small", null, "準備中"))), React.createElement("button", {
     type: "button",
     "data-rhythm-hub-endless": true,
-    className: "mhbh-pic en",
-    onClick: onEndless
+    className: "mhbh-pic en is-soon",
+    disabled: true
   }, React.createElement("img", {
     src: BEAT_HUB_ENDLESS_PIC,
     alt: "",
@@ -2828,7 +2829,7 @@ const RhythmBeatHubScreen = ({
     n: 5
   }), React.createElement("span", {
     className: "lb"
-  }, React.createElement("b", null, "無限回廊"), React.createElement("small", null, depth > 0 ? `最深 B${depth}` : '最深 —'))))), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
+  }, React.createElement("b", null, "無限回廊"), React.createElement("small", null, "準備中"))))), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
     slot: pickSlot,
     party: q.party,
     onClose: () => setPickSlot(null)

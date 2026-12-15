@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 05e02f91755954e0
+// generated-sha256: d4226cf707d61b14
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77346,7 +77346,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {/* ビートダンジョン(2026-12-10): ダンジョンと無限回廊の2枚。公開の印かデバッグの見る印のときだけ(本体が onDungeon を渡す) */}
               {/* ビートクエスト(2026-12-11 段1・r1211-022): 見る印の端末だけ、2枚を「ビートダンジョン」1枚にまとめる(本体が onHub を渡す) */}
               {/* 見る印の端末は、ビートクエストの帯をいちばん上に出す(社長 12/13「ビートクエストを1番上にして、その下にソロライブとか」)ので、ここには出さない */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null
+              {/* 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段「無限」にまとめた「ダンジョン」1枚(公開の端末は今の2枚のまま) */}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? (typeof RhythmDungeonModeTiles === 'function' ? <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} /> : null)
                 : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
               {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
               {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
@@ -79294,13 +79295,25 @@ function RhythmDungeonPreviewSwitch({ onChange }) {
     </div>{!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}{!RHYTHM_DUNGEON_CODEX_RELEASE && <RhythmDungeonHsPreviewSwitch />}</div>;
 }
 // モード選びの入口(ダンジョンと無限回廊の2枚・77-screen-rhythm-multi.jsx から呼ぶ)
-const RhythmDungeonModeTiles = ({ onDungeon, onEndless }) => {
+// one … 無限回廊を段「無限」にまとめた形(追記53・見る印の端末)。「ダンジョン」1枚で、今日の回数は無限も入れて数える
+const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
   const st = useRhythmDungeonStore();
   const week = rhythmDungeonWeekKey(Date.now());
   const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id), 0);
   const e = st.best.endless; const depth = e && e.week === week ? e.weekDepth : 0;
   // 縦画面は細い帯(約40px・台帳 r1211-008)。横画面は今のまま
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
+  if (one) {
+    const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+    return (
+      <button data-rhythm-mode-dungeon data-rhythm-mode-dungeon-one type="button" onClick={onDungeon} className={tile}
+        style={{ gridColumn: '1 / -1', background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
+        <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(196,181,253,.2)' }}>DUNGEON</span>
+        <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]">ダンジョン</b>
+        <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
+      </button>
+    );
+  }
   return (<>
     <button data-rhythm-mode-dungeon type="button" onClick={onDungeon} className={tile}
       style={{ background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
@@ -79969,7 +79982,12 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
 };
 
 // rank … 週間ランキング(無限回廊)の読み出し { place(week) → 順位|null, list(week) → 行の配列|null }。本体が渡す(無いときは出さない)
-const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
+const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
+  // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
+  const merged = typeof beatQuestOpen === 'function' && beatQuestOpen();
+  const [kindPick, setKindPick] = React.useState(null); // 段選びから「無限」を選んだ(null … 入口の kind のまま)
+  React.useEffect(() => { setKindPick(null); }, [kindIn]);
+  const kind = (merged && kindPick) || kindIn;
   const [rankPlace, setRankPlace] = React.useState(null);
   const [rankList, setRankList] = React.useState(null); // null … 閉じている / 'loading' / 配列
   const weekNow = rhythmDungeonWeekKey(Date.now());
@@ -80182,10 +80200,10 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
     const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
     return (
       <div data-mh-screen data-rhythm-dungeon="entry-endless" className="mhdg inf">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← モード選びへ戻る</button></div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-back onClick={merged ? () => setKindPick('dungeon') : onBack}>{merged ? '← 段選びへ戻る' : '← モード選びへ戻る'}</button></div>
         <div className="mhdg-body">
           <div className="mhdg-col" style={{ flex: 1 }}>
-            <h1 className="mhdg-h1">無限回廊</h1>
+            <h1 className="mhdg-h1">{merged ? 'ダンジョン 無限' : '無限回廊'}</h1>
             <div className="mhdg-gate">
               <div className="mhdg-rec" style={{ left: 10 }}>今週の最深<b>{b.week === week && b.weekDepth > 0 ? `B${b.weekDepth}` : '—'}</b></div>
               <div className="mhdg-rec" style={{ right: 10, textAlign: 'right' }}>今週の順位<b>{rankPlace ? `${rankPlace}位` : '—'}</b></div>
@@ -80238,6 +80256,13 @@ const RhythmDungeonScreen = ({ kind = 'dungeon', onBack, onPlayFloor, bestRecord
                   <span className="fl2">{k.floors}階</span>
                   <span className="left" aria-label={`今日あと${left}回`}>{Array.from({ length: k.perDay }, (_, i) => <i key={i} className={i < left ? '' : 'off'} />)}</span>
                 </button>); })}
+              {/* 段「無限」(追記53・見る印の端末): 押すと無限の入口(今の無限回廊と同じ遊び・記録・保存) */}
+              {merged ? (() => { const eb = st.best.endless || {}; const wk = rhythmDungeonWeekKey(Date.now()); const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless'); return (
+                <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier" disabled={!ready.endless} onClick={() => setKindPick('endless')}>
+                  <span className="nm"><b>無限</b><small>終わりなし・今週の最深 {eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</small></span>
+                  <span className="fl2">∞</span>
+                  <span className="left" aria-label={`今日あと${el}回`}><i className={el > 0 ? '' : 'off'} /></span>
+                </button>); })() : null}
             </div>
             <p className="mhdg-note">1日に各{cc.perDay}回(4時に戻る)・ボスは5階ごと</p>
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
@@ -81693,6 +81718,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
 .mhbh-pic:active{transform:translateY(4px);box-shadow:none}
+.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}
 .mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
 .mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
@@ -81930,13 +81956,14 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
             : <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" onClick={() => go('gear')} pic={<BeatQuestGearIcon look={['sword', 'silver', 'violet']} style={{ width: 44, height: 44 }} />} label="装備" sub="付け替え・鍛冶場" />}
         </PlaceRow>
         <div className="mhbh-pics">
-          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
+          {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
+          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg is-soon" disabled>
             <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>ビートアタック</b><small>{left === null ? '' : `あと${left}回`}</small></span>
+            <span className="lb"><b>ビートアタック</b><small>準備中</small></span>
           </button>
-          <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
+          <button type="button" data-rhythm-hub-endless className="mhbh-pic en is-soon" disabled>
             <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>無限回廊</b><small>{depth > 0 ? `最深 B${depth}` : '最深 —'}</small></span>
+            <span className="lb"><b>無限回廊</b><small>準備中</small></span>
           </button>
         </div>
       </div>

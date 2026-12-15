@@ -7633,7 +7633,11 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
       onDungeon: ms.onDungeon,
       onEndless: ms.onEndless
     }), ms.multi && React.createElement("button", {

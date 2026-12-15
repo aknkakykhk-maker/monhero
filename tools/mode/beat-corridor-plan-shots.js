@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 追記52(今のダンジョンは残す)の案の止め絵: ①マスモンで潜る新しい回廊の呼び名 ②モード選びで旧ダンジョンを置く場所。
-//   本体は変えず、手元のブラウザで今の画面を開いて、札の字や並びだけをその場で差し替えて撮る(案の見本)。
+// 追記53(社長 12/15): 旧ダンジョンの無限回廊を、ダンジョンの段の1つ「無限」にまとめた形を、見る印の端末で確かめて止め絵を撮る。
+//   モード選び(ダンジョン1枚)・段選び(5つ目に無限)・無限の入口・ビートクエストの入口まとめ(下の2枚は新しい遊びで準備中)。見る印なしの端末は今の2枚のまま。
 //   node tools/mode/beat-corridor-plan-shots.js / SHOT_DIR=<フォルダ>。Supabase は空の返事
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -58,35 +58,46 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-solo]').count()); i++) await page.waitForTimeout(300);
       await page.waitForTimeout(900);
     };
-    // 1) 今の公開(見る印なし): 旧ダンジョンの2枚
-    await boot(); await page.evaluate(() => localStorage.removeItem('mh_beat_quest_preview_proto'));
+    // 曲を開いた端末にする(ダンジョンの段は開いた曲の数で開く)。全曲の MASTER をクリアした記録を試しの端末の中だけに置く
+    await boot();
+    await page.evaluate(() => { const ids = (typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : []).map((x) => x.id).filter(Boolean); const best = {}; ids.forEach((id) => { best[id] = { MASTER: { bestScore: 900000, maxCombo: 500, played: true, clear: true }, EXPERT: { bestScore: 900000, maxCombo: 500, played: true, clear: true } }; }); localStorage.setItem('mh_rhythm_best_v1', JSON.stringify(best)); });
+    // 1) 今の公開(見る印なし): 旧ダンジョンの2枚(このまま)
+    await page.evaluate(() => localStorage.removeItem('mh_beat_quest_preview_proto'));
     await boot(); await toModes();
-    const tiles = await page.evaluate(() => { const a = document.querySelector('[data-rhythm-mode-dungeon]'), b = document.querySelector('[data-rhythm-mode-endless]'); return a && b ? a.outerHTML + b.outerHTML : ''; });
-    check('今の公開のモード選びに旧ダンジョンの2枚がある', !!tiles);
+    check('見る印なし: モード選びは今の2枚(ダンジョン・無限回廊)のまま', (await page.locator('[data-rhythm-mode-dungeon]').count()) === 1 && (await page.locator('[data-rhythm-mode-endless]').count()) === 1);
     await shot(page, '0-mode-public-now');
-    // 2) 見る印あり(いまのビートクエストの形): 旧ダンジョンの2枚が消えている
+    // 2) 見る印あり(追記53): モード選びは「ダンジョン」1枚
     await page.evaluate(() => localStorage.setItem('mh_beat_quest_preview_proto', '1'));
     await boot(); await toModes();
-    check('見る印ありでは旧ダンジョンの2枚が無い(いまの形)', !(await page.locator('[data-rhythm-mode-dungeon]').count()));
-    await shot(page, '1-mode-quest-now');
-    // ② 案A: モード選びに旧ダンジョンの2枚を今の場所(フリーマッチの後)のまま残す
-    await page.evaluate((html) => { const f = document.querySelector('[data-rhythm-multi-free]'); if (f) f.insertAdjacentHTML('afterend', html); }, tiles);
-    await shot(page, 'Q2-A-mode-keep-two');
-    // ② 案B: 2枚を「ビートダンジョン」1枚にまとめて置く(押すとダンジョン/無限回廊を選ぶ)
-    await page.evaluate(() => { const b = document.querySelector('[data-rhythm-mode-endless]'); if (b) b.remove(); const a = document.querySelector('[data-rhythm-mode-dungeon]'); if (a) { a.style.gridColumn = '1 / -1'; const t = a.querySelector('b'); if (t) t.textContent = 'ビートダンジョン'; const s = a.querySelector('small'); if (s) s.textContent = 'ダンジョン・無限回廊'; } });
-    await shot(page, 'Q2-B-mode-one');
-    // 入口まとめ(ビートクエストの中)
+    const one = await page.evaluate(() => { const b = document.querySelector('[data-rhythm-mode-dungeon-one]'); return { one: !!b, endless: !!document.querySelector('[data-rhythm-mode-endless]'), txt: b ? b.innerText.replace(/\s+/g, ' ') : '' }; });
+    check('① モード選びは「ダンジョン」1枚(無限回廊の札は無い)', one.one && !one.endless, JSON.stringify(one));
+    await shot(page, '1-mode-dungeon-one');
+    // 3) ダンジョンの段選び: 初級・中級・上級・HELL・無限
+    await page.evaluate(() => document.querySelector('[data-rhythm-mode-dungeon-one]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-dungeon="entry"]').count()); i++) await page.waitForTimeout(300);
+    await page.waitForTimeout(800);
+    const tiers = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-course]')].map((b) => `${b.getAttribute('data-rhythm-dungeon-course')}${b.disabled ? '(閉)' : ''}`));
+    check('② 段選びに「無限」が5つ目にある', tiers.length === 5 && /^endless/.test(tiers[4]), tiers.join(' '));
+    await shot(page, '2-dungeon-tiers');
+    // 4) 「無限」を押すと無限の入口(今の無限回廊と同じ遊び・記録)。戻ると段選び
+    await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-course="endless"]')?.click());
+    for (let i = 0; i < 20 && !(await page.locator('[data-rhythm-dungeon="entry-endless"]').count()); i++) await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
+    const h = await page.evaluate(() => (document.querySelector('[data-rhythm-dungeon="entry-endless"] .mhdg-h1')?.innerText || ''));
+    check('③ 段「無限」で無限の入口が開く(題「ダンジョン 無限」)', h === 'ダンジョン 無限', h);
+    await shot(page, '3-dungeon-endless');
+    await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-back]')?.click());
+    await page.waitForTimeout(600);
+    check('③ 戻ると段選び', (await page.locator('[data-rhythm-dungeon="entry"]').count()) === 1);
+    // 5) ビートクエストの入口まとめ: 下の2枚(ビートアタック・無限回廊)は新しい遊びで、旧ダンジョンへ飛ばない(準備中)
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /モード選びへ戻る/.test(b.innerText || ''))?.click());
+    for (let i = 0; i < 20 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
     await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-endless]').count()); i++) await page.waitForTimeout(300);
     await page.waitForTimeout(900);
-    await shot(page, '2-hub-now');
-    // ① 回廊の呼び名の案(入口まとめの右下の札の字だけ差し替え)
-    for (const [tag, name] of [['A', 'マスモン回廊'], ['B', 'ビート回廊'], ['C', '果てなき回廊']]) {
-      await page.evaluate((nm) => { const b = document.querySelector('[data-rhythm-hub-endless] .lb b'); if (b) b.textContent = nm; }, name);
-      const fit = await page.evaluate(() => { const b = document.querySelector('[data-rhythm-hub-endless] .lb b'); return b ? b.scrollWidth <= b.clientWidth + 1 : false; });
-      check(`① 案${tag}「${name}」が札に収まる`, fit);
-      await shot(page, `Q1-${tag}-hub-name`);
-    }
+    const pics = await page.evaluate(() => ['dungeon', 'endless'].map((k) => { const b = document.querySelector(`[data-rhythm-hub-${k}]`); return b ? `${b.innerText.replace(/\s+/g, ' ')}${b.disabled ? '(押せない)' : ''}` : '無'; }));
+    check('④ 入口まとめの下の2枚は旧ダンジョンへ飛ばない(準備中)', pics.every((x) => /押せない/.test(x)) && /無限回廊/.test(pics[1]), pics.join(' / '));
+    await shot(page, '4-quest-hub');
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');

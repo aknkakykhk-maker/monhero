@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fa3210b463e6cf6e
+// source-sha256: 176fab604690a78c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -133775,7 +133775,11 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
       onDungeon: ms.onDungeon,
       onEndless: ms.onEndless
     }), ms.multi && React.createElement("button", {
@@ -137345,7 +137349,8 @@ function RhythmDungeonPreviewSwitch({
 }
 const RhythmDungeonModeTiles = ({
   onDungeon,
-  onEndless
+  onEndless,
+  one = false
 }) => {
   const st = useRhythmDungeonStore();
   const week = rhythmDungeonWeekKey(Date.now());
@@ -137353,6 +137358,31 @@ const RhythmDungeonModeTiles = ({
   const e = st.best.endless;
   const depth = e && e.week === week ? e.weekDepth : 0;
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
+  if (one) {
+    const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+    return React.createElement("button", {
+      "data-rhythm-mode-dungeon": true,
+      "data-rhythm-mode-dungeon-one": true,
+      type: "button",
+      onClick: onDungeon,
+      className: tile,
+      style: {
+        gridColumn: '1 / -1',
+        background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)',
+        boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)'
+      }
+    }, React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mhms-mark",
+      style: {
+        color: 'rgba(196,181,253,.2)'
+      }
+    }, "DUNGEON"), React.createElement("b", {
+      className: "relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]"
+    }, "ダンジョン"), React.createElement("small", {
+      className: "relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]"
+    }, "今日あと ", leftAll, "回", depth > 0 ? `・無限 B${depth}` : ''));
+  }
   return React.createElement(React.Fragment, null, React.createElement("button", {
     "data-rhythm-mode-dungeon": true,
     type: "button",
@@ -138510,13 +138540,19 @@ const RhythmDungeonGearScreen = ({
   }, worn ? '外す' : '付ける')))));
 };
 const RhythmDungeonScreen = ({
-  kind = 'dungeon',
+  kind: kindIn = 'dungeon',
   onBack,
   onPlayFloor,
   bestRecords,
   assistantId = 'mua',
   rank = null
 }) => {
+  const merged = typeof beatQuestOpen === 'function' && beatQuestOpen();
+  const [kindPick, setKindPick] = React.useState(null);
+  React.useEffect(() => {
+    setKindPick(null);
+  }, [kindIn]);
+  const kind = merged && kindPick || kindIn;
   const [rankPlace, setRankPlace] = React.useState(null);
   const [rankList, setRankList] = React.useState(null);
   const weekNow = rhythmDungeonWeekKey(Date.now());
@@ -138935,8 +138971,9 @@ const RhythmDungeonScreen = ({
     }, React.createElement("button", {
       type: "button",
       className: "mhdg-back",
-      onClick: onBack
-    }, "← モード選びへ戻る")), React.createElement("div", {
+      "data-rhythm-dungeon-back": true,
+      onClick: merged ? () => setKindPick('dungeon') : onBack
+    }, merged ? '← 段選びへ戻る' : '← モード選びへ戻る')), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -138945,7 +138982,7 @@ const RhythmDungeonScreen = ({
       }
     }, React.createElement("h1", {
       className: "mhdg-h1"
-    }, "無限回廊"), React.createElement("div", {
+    }, merged ? 'ダンジョン 無限' : '無限回廊'), React.createElement("div", {
       className: "mhdg-gate"
     }, React.createElement("div", {
       className: "mhdg-rec",
@@ -139073,7 +139110,27 @@ const RhythmDungeonScreen = ({
         key: i,
         className: i < left ? '' : 'off'
       }))));
-    })), React.createElement("p", {
+    }), merged ? (() => {
+      const eb = st.best.endless || {};
+      const wk = rhythmDungeonWeekKey(Date.now());
+      const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+      return React.createElement("button", {
+        type: "button",
+        "data-rhythm-dungeon-course": "endless",
+        className: "mhdg-tier",
+        disabled: !ready.endless,
+        onClick: () => setKindPick('endless')
+      }, React.createElement("span", {
+        className: "nm"
+      }, React.createElement("b", null, "無限"), React.createElement("small", null, "終わりなし・今週の最深 ", eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—')), React.createElement("span", {
+        className: "fl2"
+      }, "∞"), React.createElement("span", {
+        className: "left",
+        "aria-label": `今日あと${el}回`
+      }, React.createElement("i", {
+        className: el > 0 ? '' : 'off'
+      })));
+    })() : null), React.createElement("p", {
       className: "mhdg-note"
     }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
       className: "mhdg-foot",
@@ -141913,6 +141970,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
 .mhbh-pic:active{transform:translateY(4px);box-shadow:none}
+.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}
 .mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
 .mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
@@ -142480,8 +142538,8 @@ const RhythmBeatHubScreen = ({
   }, React.createElement("button", {
     type: "button",
     "data-rhythm-hub-dungeon": true,
-    className: "mhbh-pic dg",
-    onClick: onDungeon
+    className: "mhbh-pic dg is-soon",
+    disabled: true
   }, React.createElement("img", {
     src: BEAT_HUB_DUNGEON_PIC,
     alt: "",
@@ -142490,11 +142548,11 @@ const RhythmBeatHubScreen = ({
     n: 5
   }), React.createElement("span", {
     className: "lb"
-  }, React.createElement("b", null, "ビートアタック"), React.createElement("small", null, left === null ? '' : `あと${left}回`))), React.createElement("button", {
+  }, React.createElement("b", null, "ビートアタック"), React.createElement("small", null, "準備中"))), React.createElement("button", {
     type: "button",
     "data-rhythm-hub-endless": true,
-    className: "mhbh-pic en",
-    onClick: onEndless
+    className: "mhbh-pic en is-soon",
+    disabled: true
   }, React.createElement("img", {
     src: BEAT_HUB_ENDLESS_PIC,
     alt: "",
@@ -142503,7 +142561,7 @@ const RhythmBeatHubScreen = ({
     n: 5
   }), React.createElement("span", {
     className: "lb"
-  }, React.createElement("b", null, "無限回廊"), React.createElement("small", null, depth > 0 ? `最深 B${depth}` : '最深 —'))))), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
+  }, React.createElement("b", null, "無限回廊"), React.createElement("small", null, "準備中"))))), pickSlot !== null ? React.createElement(BeatQuestPickSheet, {
     slot: pickSlot,
     party: q.party,
     onClose: () => setPickSlot(null)
