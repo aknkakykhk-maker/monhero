@@ -2077,8 +2077,13 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
       </div>
     );
   }
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
-  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={() => setMapOpen(false)} />;
+  // 戻り先は開いた所へ(2026-12-15 本番の不具合・社長「地図の『クエストへ』で今週のボスの画面に飛ぶ」)。
+  //   入口まとめの「物語」から開いた地図・「装備」から開いた装備は、入口まとめへ戻る(onBack)。地図から結果の「装備」へ進んだときは地図へ戻る。
+  //   今週のボス(クエストの画面)から開いたときは、今までどおりクエストの画面へ戻る
+  const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
+  const mapBack = () => { setMapOpen(false); if (openAt === 'map') onBack(); };
+  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={gearBack} />;
+  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={mapBack} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;

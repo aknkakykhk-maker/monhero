@@ -65,8 +65,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('GAPS 10 札を押すと装備の画面が開く', await page.locator('[data-beat-quest-gear]').count() > 0);
     await shot(page, '10-gear');
     // クエストの画面(今週のボスの札)・地図: 320 幅で題が切れない・札の字に絵が重ならない(GAPS 14)/「倒すと」は実際に入る物(GAPS 12)
-    // 入口まとめから開いた装備の画面は、クエストの画面の中にある(戻るとクエストの画面)
+    // 入口まとめから開いた装備の画面は、戻ると入口まとめ(2026-12-15 本番の不具合の直し)。そこから今週のボスの札でクエストの画面へ
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /クエストへ/.test(b.innerText || '') && b.offsetParent)?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-boss]').count()); i++) await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('[data-rhythm-hub-boss]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-boss]').count()); i++) await page.waitForTimeout(300);
     await page.waitForTimeout(600);
     const gain = await page.evaluate(() => ({ txt: (document.querySelector('[data-beat-quest-boss-gain]')?.innerText || '').replace(/\s+/g, ' '), on: typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() }));

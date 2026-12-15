@@ -508,6 +508,152 @@ const BQG_WEAPON_RARITY_LOOK = Object.freeze({
   L: ['gold', 'red']
 });
 const bqgWeaponLook = w => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+const BQG_WEAPON_ART = Object.freeze({
+  sword: Object.freeze({
+    N: 'images/beat-quest-weapons/sword-N.webp',
+    U: 'images/beat-quest-weapons/sword-U.webp',
+    R: 'images/beat-quest-weapons/sword-R.webp',
+    L: 'images/beat-quest-weapons/sword-L.webp'
+  }),
+  dagger: Object.freeze({
+    N: 'images/beat-quest-weapons/dagger-N.webp',
+    U: 'images/beat-quest-weapons/dagger-U.webp',
+    R: 'images/beat-quest-weapons/dagger-R.webp',
+    L: 'images/beat-quest-weapons/dagger-L.webp'
+  }),
+  stick: Object.freeze({
+    N: 'images/beat-quest-weapons/stick-N.webp',
+    U: 'images/beat-quest-weapons/stick-U.webp',
+    R: 'images/beat-quest-weapons/stick-R.webp',
+    L: 'images/beat-quest-weapons/stick-L.webp'
+  }),
+  bell: Object.freeze({
+    N: 'images/beat-quest-weapons/bell-N.webp',
+    U: 'images/beat-quest-weapons/bell-U.webp',
+    R: 'images/beat-quest-weapons/bell-R.webp',
+    L: 'images/beat-quest-weapons/bell-L.webp'
+  }),
+  staff: Object.freeze({
+    N: 'images/beat-quest-weapons/staff-N.webp',
+    U: 'images/beat-quest-weapons/staff-U.webp',
+    R: 'images/beat-quest-weapons/staff-R.webp',
+    L: 'images/beat-quest-weapons/staff-L.webp'
+  }),
+  bow: Object.freeze({
+    N: 'images/beat-quest-weapons/bow-N.webp',
+    U: 'images/beat-quest-weapons/bow-U.webp',
+    R: 'images/beat-quest-weapons/bow-R.webp',
+    L: 'images/beat-quest-weapons/bow-L.webp'
+  }),
+  gauntlet: Object.freeze({
+    N: 'images/beat-quest-weapons/gauntlet-N.webp',
+    U: 'images/beat-quest-weapons/gauntlet-U.webp',
+    R: 'images/beat-quest-weapons/gauntlet-R.webp',
+    L: 'images/beat-quest-weapons/gauntlet-L.webp'
+  }),
+  spear: Object.freeze({
+    N: 'images/beat-quest-weapons/spear-N.webp',
+    U: 'images/beat-quest-weapons/spear-U.webp',
+    R: 'images/beat-quest-weapons/spear-R.webp',
+    L: 'images/beat-quest-weapons/spear-L.webp'
+  }),
+  flute: Object.freeze({
+    N: 'images/beat-quest-weapons/flute-N.webp',
+    U: 'images/beat-quest-weapons/flute-U.webp',
+    R: 'images/beat-quest-weapons/flute-R.webp',
+    L: 'images/beat-quest-weapons/flute-L.webp'
+  }),
+  axe: Object.freeze({
+    N: 'images/beat-quest-weapons/axe-N.webp',
+    U: 'images/beat-quest-weapons/axe-U.webp',
+    R: 'images/beat-quest-weapons/axe-R.webp',
+    L: 'images/beat-quest-weapons/axe-L.webp'
+  }),
+  fan: Object.freeze({
+    N: 'images/beat-quest-weapons/fan-N.webp',
+    U: 'images/beat-quest-weapons/fan-U.webp',
+    R: 'images/beat-quest-weapons/fan-R.webp',
+    L: 'images/beat-quest-weapons/fan-L.webp'
+  }),
+  whip: Object.freeze({
+    N: 'images/beat-quest-weapons/whip-N.webp',
+    U: 'images/beat-quest-weapons/whip-U.webp',
+    R: 'images/beat-quest-weapons/whip-R.webp',
+    L: 'images/beat-quest-weapons/whip-L.webp'
+  }),
+  baton: Object.freeze({
+    N: 'images/beat-quest-weapons/baton-N.webp',
+    U: 'images/beat-quest-weapons/baton-U.webp',
+    R: 'images/beat-quest-weapons/baton-R.webp',
+    L: 'images/beat-quest-weapons/baton-L.webp'
+  }),
+  claw: Object.freeze({
+    N: 'images/beat-quest-weapons/claw-N.webp',
+    U: 'images/beat-quest-weapons/claw-U.webp',
+    R: 'images/beat-quest-weapons/claw-R.webp',
+    L: 'images/beat-quest-weapons/claw-L.webp'
+  }),
+  hammer: Object.freeze({
+    N: 'images/beat-quest-weapons/hammer-N.webp',
+    U: 'images/beat-quest-weapons/hammer-U.webp',
+    R: 'images/beat-quest-weapons/hammer-R.webp',
+    L: 'images/beat-quest-weapons/hammer-L.webp'
+  }),
+  katana: Object.freeze({
+    N: 'images/beat-quest-weapons/katana-N.webp',
+    U: 'images/beat-quest-weapons/katana-U.webp',
+    R: 'images/beat-quest-weapons/katana-R.webp',
+    L: 'images/beat-quest-weapons/katana-L.webp'
+  }),
+  chakram: Object.freeze({
+    N: 'images/beat-quest-weapons/chakram-N.webp',
+    U: 'images/beat-quest-weapons/chakram-U.webp',
+    R: 'images/beat-quest-weapons/chakram-R.webp',
+    L: 'images/beat-quest-weapons/chakram-L.webp'
+  }),
+  greatsword: Object.freeze({
+    N: 'images/beat-quest-weapons/greatsword-N.webp',
+    U: 'images/beat-quest-weapons/greatsword-U.webp',
+    R: 'images/beat-quest-weapons/greatsword-R.webp',
+    L: 'images/beat-quest-weapons/greatsword-L.webp'
+  }),
+  tome: Object.freeze({
+    N: 'images/beat-quest-weapons/tome-N.webp',
+    U: 'images/beat-quest-weapons/tome-U.webp',
+    R: 'images/beat-quest-weapons/tome-R.webp',
+    L: 'images/beat-quest-weapons/tome-L.webp'
+  }),
+  scythe: Object.freeze({
+    N: 'images/beat-quest-weapons/scythe-N.webp',
+    U: 'images/beat-quest-weapons/scythe-U.webp',
+    R: 'images/beat-quest-weapons/scythe-R.webp',
+    L: 'images/beat-quest-weapons/scythe-L.webp'
+  })
+});
+const bqgWeaponArt = w => {
+  const a = w && BQG_WEAPON_ART[w.form];
+  return a ? a[w.rarity] || a.N : '';
+};
+const BeatQuestWeaponArt = ({
+  w
+}) => {
+  const src = bqgWeaponArt(w);
+  const [bad, setBad] = React.useState(false);
+  React.useEffect(() => {
+    setBad(false);
+  }, [src]);
+  if (!src || bad) return React.createElement(BeatQuestGearIcon, {
+    look: bqgWeaponLook(w)
+  });
+  return React.createElement("img", {
+    className: "wart",
+    src: src,
+    alt: "",
+    draggable: false,
+    decoding: "async",
+    onError: () => setBad(true)
+  });
+};
 const BQG_W_RANK = Object.freeze({
   L: 4,
   R: 3,
@@ -529,8 +675,8 @@ const BeatQuestWeaponTile = ({
   "aria-pressed": on,
   "aria-label": beatQuestWeaponName(w),
   onClick: onClick
-}), React.createElement(BeatQuestGearIcon, {
-  look: bqgWeaponLook(w)
+}), React.createElement(BeatQuestWeaponArt, {
+  w: w
 }), who ? React.createElement("img", {
   className: "own sp",
   src: beatQuestFaceSrc(w.sp),
@@ -588,6 +734,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
 .mhqg-tile.rL::before{content:'';position:absolute;inset:0;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(251,146,60,.2) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile > svg:not(.lk){position:absolute;left:11%;top:9%;width:78%;height:78%}
+.mhqg-tile > img.wart{position:absolute;left:8%;top:6%;width:84%;height:84%;object-fit:contain;pointer-events:none}
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
@@ -6220,212 +6367,3 @@ const raidRhythmAdapter = (key, ctx) => {
   const make = RAID_RHYTHM_ADAPTERS[key] || RAID_RHYTHM_ADAPTERS.jack;
   return make(ctx || {});
 };
-const SCREEN_EFFECT_SCOPES = {
-  SCREEN: 'screen',
-  PROGRESS: 'progress'
-};
-const SCREEN_EFFECTS_DEFAULT_SCOPE = '__app__';
-function createScreenEffectsRegistry(host) {
-  const env = host || (typeof window !== 'undefined' ? window : globalThis);
-  const pick = (name, fallback) => {
-    const fn = env && env[name];
-    if (typeof fn !== 'function') return fallback;
-    return (...args) => fn.apply(env, args);
-  };
-  const _setTimeout = pick('setTimeout', (fn, ms) => setTimeout(fn, ms));
-  const _clearTimeout = pick('clearTimeout', id => clearTimeout(id));
-  const _setInterval = pick('setInterval', (fn, ms) => setInterval(fn, ms));
-  const _clearInterval = pick('clearInterval', id => clearInterval(id));
-  const _raf = pick('requestAnimationFrame', cb => _setTimeout(() => cb(Date.now()), 16));
-  const _cancelRaf = pick('cancelAnimationFrame', id => _clearTimeout(id));
-  let nextId = 1;
-  let currentScope = SCREEN_EFFECTS_DEFAULT_SCOPE;
-  const live = new Map();
-  const tokens = new Map();
-  const report = message => {
-    try {
-      if (typeof window !== 'undefined' && window.__mhErr) window.__mhErr('[screen-effects] ' + message);
-    } catch (e) {}
-  };
-  const normalizeScope = scope => {
-    if (scope === SCREEN_EFFECT_SCOPES.SCREEN) return SCREEN_EFFECT_SCOPES.SCREEN;
-    if (scope === SCREEN_EFFECT_SCOPES.PROGRESS) return SCREEN_EFFECT_SCOPES.PROGRESS;
-    if (scope !== undefined && scope !== null) report('種別が不正: ' + String(scope) + ' → progress として扱う');
-    return SCREEN_EFFECT_SCOPES.PROGRESS;
-  };
-  const add = (scope, kind) => {
-    const id = nextId++;
-    live.set(id, {
-      scope,
-      kind,
-      stop: () => {}
-    });
-    return id;
-  };
-  const setStop = (id, stop) => {
-    const entry = live.get(id);
-    if (entry) entry.stop = stop;
-  };
-  const timeout = (fn, ms, scope) => {
-    const id = add(currentScope, normalizeScope(scope));
-    const handle = _setTimeout(() => {
-      live.delete(id);
-      fn();
-    }, ms);
-    setStop(id, () => _clearTimeout(handle));
-    return id;
-  };
-  const interval = (fn, ms) => {
-    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
-    const handle = _setInterval(fn, ms);
-    setStop(id, () => _clearInterval(handle));
-    return id;
-  };
-  const raf = fn => {
-    const id = add(currentScope, SCREEN_EFFECT_SCOPES.SCREEN);
-    const handle = _raf(t => {
-      live.delete(id);
-      fn(t);
-    });
-    setStop(id, () => _cancelRaf(handle));
-    return id;
-  };
-  const listen = (target, type, handler, options) => {
-    if (!target || typeof target.addEventListener !== 'function') return 0;
-    const scopeKey = currentScope;
-    target.addEventListener(type, handler, options);
-    const id = add(scopeKey, SCREEN_EFFECT_SCOPES.SCREEN);
-    setStop(id, () => {
-      try {
-        target.removeEventListener(type, handler, options);
-      } catch (e) {}
-    });
-    return id;
-  };
-  const token = () => {
-    const scopeKey = currentScope;
-    const t = {
-      alive: true,
-      scope: scopeKey
-    };
-    if (!tokens.has(scopeKey)) tokens.set(scopeKey, new Set());
-    tokens.get(scopeKey).add(t);
-    return t;
-  };
-  const cancel = id => {
-    const entry = live.get(id);
-    if (!entry) return false;
-    live.delete(id);
-    try {
-      entry.stop();
-    } catch (e) {}
-    return true;
-  };
-  const releaseScope = scopeKey => {
-    const key = scopeKey === undefined || scopeKey === null ? currentScope : String(scopeKey);
-    let stopped = 0,
-      kept = 0;
-    Array.from(live.keys()).forEach(id => {
-      const entry = live.get(id);
-      if (!entry || entry.scope !== key) return;
-      live.delete(id);
-      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) {
-        stopped++;
-        try {
-          entry.stop();
-        } catch (e) {}
-      } else kept++;
-    });
-    const set = tokens.get(key);
-    if (set) {
-      set.forEach(t => {
-        t.alive = false;
-      });
-      tokens.delete(key);
-    }
-    return {
-      stopped,
-      kept
-    };
-  };
-  const releaseAll = () => {
-    const keys = new Set();
-    live.forEach(entry => keys.add(entry.scope));
-    tokens.forEach((_set, key) => keys.add(key));
-    let stopped = 0,
-      kept = 0;
-    keys.forEach(key => {
-      const r = releaseScope(key);
-      stopped += r.stopped;
-      kept += r.kept;
-    });
-    return {
-      stopped,
-      kept
-    };
-  };
-  const stats = () => {
-    let screen = 0,
-      progress = 0,
-      tokenCount = 0;
-    live.forEach(entry => {
-      if (entry.kind === SCREEN_EFFECT_SCOPES.SCREEN) screen++;else progress++;
-    });
-    tokens.forEach(set => {
-      tokenCount += set.size;
-    });
-    return {
-      scope: currentScope,
-      screen,
-      progress,
-      tokens: tokenCount,
-      total: live.size
-    };
-  };
-  const setCurrentScope = key => {
-    currentScope = key === undefined || key === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(key);
-    return currentScope;
-  };
-  const api = {
-    timeout,
-    interval,
-    raf,
-    listen,
-    token,
-    cancel,
-    stats,
-    get scope() {
-      return currentScope;
-    }
-  };
-  return {
-    api,
-    setCurrentScope,
-    releaseScope,
-    releaseAll,
-    stats,
-    timeout,
-    interval,
-    raf,
-    listen,
-    token,
-    cancel
-  };
-}
-function useScreenEffects(scopeKey) {
-  const key = scopeKey === undefined || scopeKey === null ? SCREEN_EFFECTS_DEFAULT_SCOPE : String(scopeKey);
-  const registryRef = useRef(null);
-  if (!registryRef.current) registryRef.current = createScreenEffectsRegistry();
-  const registry = registryRef.current;
-  registry.setCurrentScope(key);
-  useEffect(() => {
-    registry.setCurrentScope(key);
-    return () => {
-      registry.releaseScope(key);
-    };
-  }, [key]);
-  useEffect(() => () => {
-    registry.releaseAll();
-  }, []);
-  return registry.api;
-}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8f3e21e15dac808b
+// source-sha256: b6ff0dfbef9c0828
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -58787,7 +58787,7 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
     "data-rhythm-pause-orientation": true,
     className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
   }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
@@ -76396,7 +76396,7 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
     }]
   };
 };
-const BEAT_QUEST_RELEASE = true;
+const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
@@ -84575,6 +84575,152 @@ const BQG_WEAPON_RARITY_LOOK = Object.freeze({
   L: ['gold', 'red']
 });
 const bqgWeaponLook = w => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+const BQG_WEAPON_ART = Object.freeze({
+  sword: Object.freeze({
+    N: 'images/beat-quest-weapons/sword-N.webp',
+    U: 'images/beat-quest-weapons/sword-U.webp',
+    R: 'images/beat-quest-weapons/sword-R.webp',
+    L: 'images/beat-quest-weapons/sword-L.webp'
+  }),
+  dagger: Object.freeze({
+    N: 'images/beat-quest-weapons/dagger-N.webp',
+    U: 'images/beat-quest-weapons/dagger-U.webp',
+    R: 'images/beat-quest-weapons/dagger-R.webp',
+    L: 'images/beat-quest-weapons/dagger-L.webp'
+  }),
+  stick: Object.freeze({
+    N: 'images/beat-quest-weapons/stick-N.webp',
+    U: 'images/beat-quest-weapons/stick-U.webp',
+    R: 'images/beat-quest-weapons/stick-R.webp',
+    L: 'images/beat-quest-weapons/stick-L.webp'
+  }),
+  bell: Object.freeze({
+    N: 'images/beat-quest-weapons/bell-N.webp',
+    U: 'images/beat-quest-weapons/bell-U.webp',
+    R: 'images/beat-quest-weapons/bell-R.webp',
+    L: 'images/beat-quest-weapons/bell-L.webp'
+  }),
+  staff: Object.freeze({
+    N: 'images/beat-quest-weapons/staff-N.webp',
+    U: 'images/beat-quest-weapons/staff-U.webp',
+    R: 'images/beat-quest-weapons/staff-R.webp',
+    L: 'images/beat-quest-weapons/staff-L.webp'
+  }),
+  bow: Object.freeze({
+    N: 'images/beat-quest-weapons/bow-N.webp',
+    U: 'images/beat-quest-weapons/bow-U.webp',
+    R: 'images/beat-quest-weapons/bow-R.webp',
+    L: 'images/beat-quest-weapons/bow-L.webp'
+  }),
+  gauntlet: Object.freeze({
+    N: 'images/beat-quest-weapons/gauntlet-N.webp',
+    U: 'images/beat-quest-weapons/gauntlet-U.webp',
+    R: 'images/beat-quest-weapons/gauntlet-R.webp',
+    L: 'images/beat-quest-weapons/gauntlet-L.webp'
+  }),
+  spear: Object.freeze({
+    N: 'images/beat-quest-weapons/spear-N.webp',
+    U: 'images/beat-quest-weapons/spear-U.webp',
+    R: 'images/beat-quest-weapons/spear-R.webp',
+    L: 'images/beat-quest-weapons/spear-L.webp'
+  }),
+  flute: Object.freeze({
+    N: 'images/beat-quest-weapons/flute-N.webp',
+    U: 'images/beat-quest-weapons/flute-U.webp',
+    R: 'images/beat-quest-weapons/flute-R.webp',
+    L: 'images/beat-quest-weapons/flute-L.webp'
+  }),
+  axe: Object.freeze({
+    N: 'images/beat-quest-weapons/axe-N.webp',
+    U: 'images/beat-quest-weapons/axe-U.webp',
+    R: 'images/beat-quest-weapons/axe-R.webp',
+    L: 'images/beat-quest-weapons/axe-L.webp'
+  }),
+  fan: Object.freeze({
+    N: 'images/beat-quest-weapons/fan-N.webp',
+    U: 'images/beat-quest-weapons/fan-U.webp',
+    R: 'images/beat-quest-weapons/fan-R.webp',
+    L: 'images/beat-quest-weapons/fan-L.webp'
+  }),
+  whip: Object.freeze({
+    N: 'images/beat-quest-weapons/whip-N.webp',
+    U: 'images/beat-quest-weapons/whip-U.webp',
+    R: 'images/beat-quest-weapons/whip-R.webp',
+    L: 'images/beat-quest-weapons/whip-L.webp'
+  }),
+  baton: Object.freeze({
+    N: 'images/beat-quest-weapons/baton-N.webp',
+    U: 'images/beat-quest-weapons/baton-U.webp',
+    R: 'images/beat-quest-weapons/baton-R.webp',
+    L: 'images/beat-quest-weapons/baton-L.webp'
+  }),
+  claw: Object.freeze({
+    N: 'images/beat-quest-weapons/claw-N.webp',
+    U: 'images/beat-quest-weapons/claw-U.webp',
+    R: 'images/beat-quest-weapons/claw-R.webp',
+    L: 'images/beat-quest-weapons/claw-L.webp'
+  }),
+  hammer: Object.freeze({
+    N: 'images/beat-quest-weapons/hammer-N.webp',
+    U: 'images/beat-quest-weapons/hammer-U.webp',
+    R: 'images/beat-quest-weapons/hammer-R.webp',
+    L: 'images/beat-quest-weapons/hammer-L.webp'
+  }),
+  katana: Object.freeze({
+    N: 'images/beat-quest-weapons/katana-N.webp',
+    U: 'images/beat-quest-weapons/katana-U.webp',
+    R: 'images/beat-quest-weapons/katana-R.webp',
+    L: 'images/beat-quest-weapons/katana-L.webp'
+  }),
+  chakram: Object.freeze({
+    N: 'images/beat-quest-weapons/chakram-N.webp',
+    U: 'images/beat-quest-weapons/chakram-U.webp',
+    R: 'images/beat-quest-weapons/chakram-R.webp',
+    L: 'images/beat-quest-weapons/chakram-L.webp'
+  }),
+  greatsword: Object.freeze({
+    N: 'images/beat-quest-weapons/greatsword-N.webp',
+    U: 'images/beat-quest-weapons/greatsword-U.webp',
+    R: 'images/beat-quest-weapons/greatsword-R.webp',
+    L: 'images/beat-quest-weapons/greatsword-L.webp'
+  }),
+  tome: Object.freeze({
+    N: 'images/beat-quest-weapons/tome-N.webp',
+    U: 'images/beat-quest-weapons/tome-U.webp',
+    R: 'images/beat-quest-weapons/tome-R.webp',
+    L: 'images/beat-quest-weapons/tome-L.webp'
+  }),
+  scythe: Object.freeze({
+    N: 'images/beat-quest-weapons/scythe-N.webp',
+    U: 'images/beat-quest-weapons/scythe-U.webp',
+    R: 'images/beat-quest-weapons/scythe-R.webp',
+    L: 'images/beat-quest-weapons/scythe-L.webp'
+  })
+});
+const bqgWeaponArt = w => {
+  const a = w && BQG_WEAPON_ART[w.form];
+  return a ? a[w.rarity] || a.N : '';
+};
+const BeatQuestWeaponArt = ({
+  w
+}) => {
+  const src = bqgWeaponArt(w);
+  const [bad, setBad] = React.useState(false);
+  React.useEffect(() => {
+    setBad(false);
+  }, [src]);
+  if (!src || bad) return React.createElement(BeatQuestGearIcon, {
+    look: bqgWeaponLook(w)
+  });
+  return React.createElement("img", {
+    className: "wart",
+    src: src,
+    alt: "",
+    draggable: false,
+    decoding: "async",
+    onError: () => setBad(true)
+  });
+};
 const BQG_W_RANK = Object.freeze({
   L: 4,
   R: 3,
@@ -84596,8 +84742,8 @@ const BeatQuestWeaponTile = ({
   "aria-pressed": on,
   "aria-label": beatQuestWeaponName(w),
   onClick: onClick
-}), React.createElement(BeatQuestGearIcon, {
-  look: bqgWeaponLook(w)
+}), React.createElement(BeatQuestWeaponArt, {
+  w: w
 }), who ? React.createElement("img", {
   className: "own sp",
   src: beatQuestFaceSrc(w.sp),
@@ -84655,6 +84801,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
 .mhqg-tile.rL::before{content:'';position:absolute;inset:0;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(251,146,60,.2) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile > svg:not(.lk){position:absolute;left:11%;top:9%;width:78%;height:78%}
+.mhqg-tile > img.wart{position:absolute;left:8%;top:6%;width:84%;height:84%;object-fit:contain;pointer-events:none}
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
@@ -144214,14 +144361,22 @@ const BeatQuestScreenMain = ({
       }
     }, "もう一度挑む")) : null);
   }
+  const gearBack = () => {
+    setGearOpen(false);
+    if (openAt === 'gear') onBack();else if (openAt === 'map') setMapOpen(true);
+  };
+  const mapBack = () => {
+    setMapOpen(false);
+    if (openAt === 'map') onBack();
+  };
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
-    onBack: () => setGearOpen(false)
+    onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
     tier: tier,
     party: party,
-    onBack: () => setMapOpen(false)
+    onBack: mapBack
   });
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;
