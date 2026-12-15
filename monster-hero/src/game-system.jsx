@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 41ad5dcc63cfa930
+// generated-sha256: 065e737d5971c29c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -33260,6 +33260,9 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
 {const prep=prepareRef.current;if(prep&&prep.generation===generation&&!prep.done&&!multi){const t0=rhythmSongIntroNow();
   await Promise.race([prep.promise,new Promise(resolve=>setTimeout(resolve,RHYTHM_PREPARE_WAIT_MAX_MS))]);prep.waitMs=Math.round(rhythmSongIntroNow()-t0);
   if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
+/* ビートクエストの遊び方の案内(社長 12/15「説明中にノーツが流れてくる。まず説明して、そのあとに『叩いてみて』」)。説明が出ている間は曲もノーツも始めず、「次へ」で動き出す。
+   案内が要らない番は null が返り、待たない(80-screen-rhythm-quest.jsx の beatQuestPlayGate) */
+{const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){await gate.catch(()=>true);if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
 if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
@@ -34079,7 +34082,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
 };
 
 // ---- part: 30-rhythm-preview-hands.jsx ----
@@ -48579,16 +48582,13 @@ const BeatQuestScene = ({ b, onDone }) => {
   );
 };
 
-// 遊び方の案内(最初のノーツ)を演奏の部品に載せる。戦いは店から読む(80-screen-rhythm-quest.jsx の BeatQuestPlayCoach)
-const BeatQuestPlayCoachHost = () => { const st = useBeatQuestStore(); return <BeatQuestPlayCoach b={st && st.battle} />; };
 // 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
 //   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
 const BeatQuestTurnFx = ({ quest }) => {
   if (!quest || !quest.turn || !quest.label) return null;
-  const foe = !!quest.foe;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
-    {!foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? <BeatQuestPlayCoachHost /> : null}
+    {typeof BeatQuestPlayGateView === 'function' ? <BeatQuestPlayGateView /> : null}
   </>);
 };
 
@@ -49515,7 +49515,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp) };
+    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp),
+      // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
+      ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)) };
     beatQuestTurnLiveStart(quest, b.log.length);
     // 押した操作の中で演奏を始める(iPhone は押した操作の中でないと曲を鳴らせない)。つなぎ目は、演奏の奥に敷く戦いの画面が「くっきり → 薄く」動いて作る
     onPlay(ts.song, difficulty, { damageScale: 1, quest });
@@ -82432,7 +82434,8 @@ const beatQuestTutorialMark = async (id) => {
 // c … { b(戦い), last, ep(物語の話・戦い中), story(進み具合), live(演奏の状態), noGear }。sel … 指す物。who … 話す子(takt/mua)
 const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep1-pick', who: 'takt', t: 'まずは技を1つ選んでください', sel: '[data-beat-quest-techs]', when: (c) => c.ep === 1 && c.b && !c.b.over && !(c.live && c.live.playing) },
-  { id: 'ep1-notes', who: 'mua', t: '流れてくる音符、叩くたびに攻撃だよ！', sel: '[data-rhythm-play-area]', when: (c) => c.ep === 1 && c.live && c.live.playing && !(c.live.n > 0), until: (c) => !(c.live && c.live.playing) || c.live.n > 0 },
+  // ep1-notes(最初のノーツ)は演奏の頭で曲を止めて説明する(BEAT_QUEST_PLAY_GATE_STEPS)。ここでは出さない
+  { id: 'ep1-notes', who: 'mua', t: '流れてくる音符、叩くたびに攻撃だよ！', sel: '[data-rhythm-play-area]', when: () => false },
   { id: 'ep1-finish', who: 'takt', t: '最後の一撃。上手に叩くほど強くなります', sel: '[data-beat-quest-scene=ally]', when: (c) => c.ep === 1 },
   { id: 'ep1-guard', who: 'mua', t: '敵の攻撃も音符！叩けば防げるよ', sel: '[data-beat-quest-guard]', when: (c) => c.ep === 1 && c.b && !c.b.over },
   { id: 'ep1-exp', who: 'takt', t: '叩いた分だけ経験値が入ります', sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
@@ -82467,48 +82470,58 @@ const beatQuestTutorialTarget = (sel) => {
   }
   return null;
 };
-// 演奏中の「最初のノーツ」の案内(ep1-notes)。演奏の間は画面がふつうの演奏の部品に替わり、下の BeatQuestCoach は外れるので、演奏の部品の手前(BeatQuestPlayFront)から出す。
-//   第1話でまだ見ていないときだけ動く。指す物は演奏の場所を1回だけ測る。見張りは DOM を探さず、叩いた数(BEAT_QUEST_TURN_LIVE.n)だけを見る(演奏の重さを増やさない)。
-//   演奏の箱は重なりを中だけで決めるので、吹き出しは body へ出す。ただし「🔄 横」で絵を回しているときは回した器の中へ出し、
-//   位置も器の中の座標で測る(body のままだと吹き出しだけ回らず横倒しになる・tools/ui/rotation-height-check.js ③・56-quick-guide.jsx と同じ作り)
+// 演奏の頭の説明(社長 12/15「説明中にノーツが流れてくる。まず説明して、そのあとに『叩いてみて』」・攻め・守り・わざとガッツ、説明が出るたび同じ)。
+//   演奏の部品は曲を鳴らす直前に beatQuestPlayGate(quest) を呼び、Promise が返ったら済むまで曲もノーツも始めない(30-rhythm-play.jsx)。
+//   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_tutorial_v1 の seen)。
+//   物語の頭(第1〜3話)だけで出す(もう先へ進んでいる人には出さない)
 const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
 const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
 const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
-const BeatQuestPlayCoach = ({ b }) => {
-  const [r, setR] = React.useState(null);
-  const ep = b && b.run && !b.run.ended ? Number(b.run.story) || 0 : 0;
+const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
+  { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
+  { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
+  { id: 'play-guts', who: 'takt', lines: (q) => [`技を出すと、ガッツを使います。この技は ${Math.round(Number(q.cost) || 0)}`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
+  { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
+]);
+const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, quest, resolve }
+const beatQuestPlayGateEmit = () => { BEAT_QUEST_PLAY_GATE.subs.forEach((f) => { try { f(BEAT_QUEST_PLAY_GATE.cur); } catch (_) { /* 外れた部品 */ } }); };
+const beatQuestPlayGateEnd = () => { const cur = BEAT_QUEST_PLAY_GATE.cur; if (!cur) return; BEAT_QUEST_PLAY_GATE.cur = null; void beatQuestTutorialMark(cur.step.id); beatQuestPlayGateEmit(); cur.resolve(true); };
+// 説明が要らない番は null(待たない)。読めない・印が読めていないときも出さない(遊びは止めない)
+const beatQuestPlayGate = (quest) => {
+  const tut = beatQuestTutorialCache;
+  if (!quest || !quest.turn || !tut || !(Number(quest.ep) > 0)) return null;
+  const step = BEAT_QUEST_PLAY_GATE_STEPS.find((x) => !tut.seen.includes(x.id) && (() => { try { return x.when(quest); } catch (_) { return false; } })());
+  if (!step) return null;
+  if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd();
+  return new Promise((resolve) => { BEAT_QUEST_PLAY_GATE.cur = { step, quest, resolve }; beatQuestPlayGateEmit(); });
+};
+const BeatQuestPlayGateView = () => {
+  const [cur, setCur] = React.useState(BEAT_QUEST_PLAY_GATE.cur);
+  const [go, setGo] = React.useState(0); // 「叩いてみて！」を出している回
   React.useEffect(() => {
-    if (ep !== 1) return undefined;
-    const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
-    const L = typeof BEAT_QUEST_TURN_LIVE !== 'undefined' ? BEAT_QUEST_TURN_LIVE : null;
-    if (!step || !L) return undefined;
-    let alive = true, shown = false, iv = 0, t0 = 0;
-    const done = () => (!L.playing || L.n > 0);
-    const end = () => { clearInterval(iv); clearTimeout(t0); if (shown) { shown = false; void beatQuestTutorialMark(step.id); } if (alive) setR(null); };
-    void beatQuestTutorialLoad().then((tut) => {
-      if (!alive || !tut || tut.seen.includes(step.id)) return;
-      // レーンがせり上がる動き(0.45秒)が終わってから測る
-      t0 = setTimeout(() => {
-        if (!alive || done()) return;
-        const area = document.querySelector(step.sel); const rr = area ? beatQuestCoachRectOf(area) : null;
-        if (!rr || !(rr.width > 4 && rr.height > 4)) return;
-        shown = true; setR({ left: rr.left, top: rr.top, width: rr.width, height: rr.height, bottom: rr.bottom });
-        iv = setInterval(() => { if (done()) end(); }, 150);
-      }, 500);
-    });
-    return () => { alive = false; end(); };
-  }, [ep]);
-  if (!r || typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
-  const step = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === 'ep1-notes');
-  const vw = beatQuestCoachRotated() ? window.innerHeight : window.innerWidth, bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2)), pad = 4;
-  // 吹き出しはレーンの上の方(ノーツが出てくる所)に。判定線と手元はふさがない
+    const f = (c) => setCur(c); BEAT_QUEST_PLAY_GATE.subs.add(f); setCur(BEAT_QUEST_PLAY_GATE.cur);
+    // 演奏を離れたら待ちをほどく(曲は演奏の部品が止める)
+    return () => { BEAT_QUEST_PLAY_GATE.subs.delete(f); if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd(); };
+  }, []);
+  React.useEffect(() => { if (!go) return undefined; const t = setTimeout(() => setGo(0), 1300); return () => clearTimeout(t); }, [go]);
+  if (typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
+  if (!cur && !go) return null;
+  const next = (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } setGo(Date.now()); beatQuestPlayGateEnd(); };
+  const lines = cur ? (typeof cur.step.lines === 'function' ? cur.step.lines(cur.quest) : cur.step.lines) : [];
   return ReactDOM.createPortal(
-    <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}>
+    <div data-beat-quest-play-gate={cur ? cur.step.id : 'go'} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: cur ? 'auto' : 'none' }}
+      onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
       <style>{BEAT_QUEST_COACH_CSS}</style>
-      <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2, boxShadow: '0 0 16px rgba(253,224,71,.7)' }} />
-      <div className="mhbq-coach-bubble below" style={{ left, width: bw, top: r.top + Math.min(96, r.height * 0.18) }}>
-        <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
-      </div>
+      {cur ? (
+        <div className="mhbq-gate">
+          <div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">
+            <small>{BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''}</small>
+            {lines.map((t, i) => <b key={i}>{t}</b>)}
+            <p className="hint">♪ 曲は止まっています</p>
+            <PlateButton data-beat-quest-play-gate-next onClick={next}>次へ</PlateButton>
+          </div>
+        </div>
+      ) : <b className="mhbq-gate-go" data-beat-quest-play-gate-go>叩いてみて！</b>}
     </div>, beatQuestCoachHost());
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
@@ -82587,7 +82600,12 @@ const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4}
 @keyframes mhbqCoachPulse{0%,100%{border-color:#fde047}50%{border-color:#fff}}
 @keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble{animation:none}}
+.mhbq-gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,16,.55)}
+.mhbq-gate .mhbq-gate-box{position:relative;width:min(320px,100%);gap:6px;padding:14px 16px}
+.mhbq-gate-box .hint{margin:2px 0 4px;font-size:11px;font-weight:700;color:#a5b4fc}
+.mhbq-gate-go{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #0e0a20,0 0 18px rgba(253,224,71,.6);white-space:nowrap;animation:mhbqGateGo 1.3s ease-out both}
+@keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go{animation:none}}
 `;
 // クエストの画面(戦い・地図・結果も含む)の外側。案内の部品を1つだけ重ねる
 const BeatQuestScreen = (props) => (
