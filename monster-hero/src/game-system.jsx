@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 238b221d197a910a
+// generated-sha256: fc6931f49934bf36
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49714,11 +49714,45 @@ const BeatQuestGearIcon = ({ baseId, look: lookIn = null, className = '', style 
   );
 };
 
-// 専用武器の絵(仮・段4で20の形の絵に替える): 形 → 今の装備の形の近い物 / レア度 → 素材と差し色
+// 武器の仮の絵(SVG): 下の BQG_WEAPON_ART の絵が無い・読めないときの戻り先。形 → 今の装備の形の近い物 / レア度 → 素材と差し色
 const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', stick: 'sticks', bell: 'bell', staff: 'rod', bow: 'bow', gauntlet: 'gauntlet', spear: 'fork', flute: 'leafflute', axe: 'axe',
   fan: 'wing', whip: 'ribbon', baton: 'baton', claw: 'gauntlet', hammer: 'mallet', katana: 'sword', chakram: 'bangle', greatsword: 'sword', tome: 'bookmark', scythe: 'axe' });
 const BQG_WEAPON_RARITY_LOOK = Object.freeze({ N: ['wood', 'green'], U: ['iron', 'blue'], R: ['silver', 'violet'], L: ['gold', 'red'] });
 const bqgWeaponLook = (w) => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+// 武器の絵(チャッピーの絵・20形 × レア度4段・256×256 の透過 WebP)。形の id → レア度 → 絵のパス。
+//   切り分け: tools/art/beat-quest-weapon-cut.py(原本 tools/art-sources/beat-quest-weapons/received/)
+//   絵が無い・読めないときは上の仮の SVG(BQG_WEAPON_FORM_LOOK)に戻す
+const BQG_WEAPON_ART = Object.freeze({
+  sword: Object.freeze({ N: 'images/beat-quest-weapons/sword-N.webp', U: 'images/beat-quest-weapons/sword-U.webp', R: 'images/beat-quest-weapons/sword-R.webp', L: 'images/beat-quest-weapons/sword-L.webp' }),
+  dagger: Object.freeze({ N: 'images/beat-quest-weapons/dagger-N.webp', U: 'images/beat-quest-weapons/dagger-U.webp', R: 'images/beat-quest-weapons/dagger-R.webp', L: 'images/beat-quest-weapons/dagger-L.webp' }),
+  stick: Object.freeze({ N: 'images/beat-quest-weapons/stick-N.webp', U: 'images/beat-quest-weapons/stick-U.webp', R: 'images/beat-quest-weapons/stick-R.webp', L: 'images/beat-quest-weapons/stick-L.webp' }),
+  bell: Object.freeze({ N: 'images/beat-quest-weapons/bell-N.webp', U: 'images/beat-quest-weapons/bell-U.webp', R: 'images/beat-quest-weapons/bell-R.webp', L: 'images/beat-quest-weapons/bell-L.webp' }),
+  staff: Object.freeze({ N: 'images/beat-quest-weapons/staff-N.webp', U: 'images/beat-quest-weapons/staff-U.webp', R: 'images/beat-quest-weapons/staff-R.webp', L: 'images/beat-quest-weapons/staff-L.webp' }),
+  bow: Object.freeze({ N: 'images/beat-quest-weapons/bow-N.webp', U: 'images/beat-quest-weapons/bow-U.webp', R: 'images/beat-quest-weapons/bow-R.webp', L: 'images/beat-quest-weapons/bow-L.webp' }),
+  gauntlet: Object.freeze({ N: 'images/beat-quest-weapons/gauntlet-N.webp', U: 'images/beat-quest-weapons/gauntlet-U.webp', R: 'images/beat-quest-weapons/gauntlet-R.webp', L: 'images/beat-quest-weapons/gauntlet-L.webp' }),
+  spear: Object.freeze({ N: 'images/beat-quest-weapons/spear-N.webp', U: 'images/beat-quest-weapons/spear-U.webp', R: 'images/beat-quest-weapons/spear-R.webp', L: 'images/beat-quest-weapons/spear-L.webp' }),
+  flute: Object.freeze({ N: 'images/beat-quest-weapons/flute-N.webp', U: 'images/beat-quest-weapons/flute-U.webp', R: 'images/beat-quest-weapons/flute-R.webp', L: 'images/beat-quest-weapons/flute-L.webp' }),
+  axe: Object.freeze({ N: 'images/beat-quest-weapons/axe-N.webp', U: 'images/beat-quest-weapons/axe-U.webp', R: 'images/beat-quest-weapons/axe-R.webp', L: 'images/beat-quest-weapons/axe-L.webp' }),
+  fan: Object.freeze({ N: 'images/beat-quest-weapons/fan-N.webp', U: 'images/beat-quest-weapons/fan-U.webp', R: 'images/beat-quest-weapons/fan-R.webp', L: 'images/beat-quest-weapons/fan-L.webp' }),
+  whip: Object.freeze({ N: 'images/beat-quest-weapons/whip-N.webp', U: 'images/beat-quest-weapons/whip-U.webp', R: 'images/beat-quest-weapons/whip-R.webp', L: 'images/beat-quest-weapons/whip-L.webp' }),
+  baton: Object.freeze({ N: 'images/beat-quest-weapons/baton-N.webp', U: 'images/beat-quest-weapons/baton-U.webp', R: 'images/beat-quest-weapons/baton-R.webp', L: 'images/beat-quest-weapons/baton-L.webp' }),
+  claw: Object.freeze({ N: 'images/beat-quest-weapons/claw-N.webp', U: 'images/beat-quest-weapons/claw-U.webp', R: 'images/beat-quest-weapons/claw-R.webp', L: 'images/beat-quest-weapons/claw-L.webp' }),
+  hammer: Object.freeze({ N: 'images/beat-quest-weapons/hammer-N.webp', U: 'images/beat-quest-weapons/hammer-U.webp', R: 'images/beat-quest-weapons/hammer-R.webp', L: 'images/beat-quest-weapons/hammer-L.webp' }),
+  katana: Object.freeze({ N: 'images/beat-quest-weapons/katana-N.webp', U: 'images/beat-quest-weapons/katana-U.webp', R: 'images/beat-quest-weapons/katana-R.webp', L: 'images/beat-quest-weapons/katana-L.webp' }),
+  chakram: Object.freeze({ N: 'images/beat-quest-weapons/chakram-N.webp', U: 'images/beat-quest-weapons/chakram-U.webp', R: 'images/beat-quest-weapons/chakram-R.webp', L: 'images/beat-quest-weapons/chakram-L.webp' }),
+  greatsword: Object.freeze({ N: 'images/beat-quest-weapons/greatsword-N.webp', U: 'images/beat-quest-weapons/greatsword-U.webp', R: 'images/beat-quest-weapons/greatsword-R.webp', L: 'images/beat-quest-weapons/greatsword-L.webp' }),
+  tome: Object.freeze({ N: 'images/beat-quest-weapons/tome-N.webp', U: 'images/beat-quest-weapons/tome-U.webp', R: 'images/beat-quest-weapons/tome-R.webp', L: 'images/beat-quest-weapons/tome-L.webp' }),
+  scythe: Object.freeze({ N: 'images/beat-quest-weapons/scythe-N.webp', U: 'images/beat-quest-weapons/scythe-U.webp', R: 'images/beat-quest-weapons/scythe-R.webp', L: 'images/beat-quest-weapons/scythe-L.webp' }),
+});
+const bqgWeaponArt = (w) => { const a = w && BQG_WEAPON_ART[w.form]; return a ? (a[w.rarity] || a.N) : ''; };
+// 武器の絵(札の中)。読めなかったら仮の SVG に戻す
+const BeatQuestWeaponArt = ({ w }) => {
+  const src = bqgWeaponArt(w);
+  const [bad, setBad] = React.useState(false);
+  React.useEffect(() => { setBad(false); }, [src]);
+  if (!src || bad) return <BeatQuestGearIcon look={bqgWeaponLook(w)} />;
+  return <img className="wart" src={src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
+};
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
@@ -49726,7 +49760,7 @@ const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity]
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
   <button type="button" {...rest} className={`mhqg-tile r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestWeaponName(w)} onClick={onClick}>
-    <BeatQuestGearIcon look={bqgWeaponLook(w)} />
+    <BeatQuestWeaponArt w={w} />
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
@@ -49781,6 +49815,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
 .mhqg-tile.rL::before{content:'';position:absolute;inset:0;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(251,146,60,.2) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile > svg:not(.lk){position:absolute;left:11%;top:9%;width:78%;height:78%}
+.mhqg-tile > img.wart{position:absolute;left:8%;top:6%;width:84%;height:84%;object-fit:contain;pointer-events:none}
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}

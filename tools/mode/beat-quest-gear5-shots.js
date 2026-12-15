@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの装備の画面の5枠(武器・腕・胸・お守り・楽器)とサブ武器の札を、見る印の端末で開いて止め絵に撮る(段2後半の画面)。
-//   node tools/mode/beat-quest-gear5-shots.js --out <フォルダ> [--sizes 390x844,844x390]
+//   node tools/mode/beat-quest-gear5-shots.js --out <フォルダ> [--sizes 390x844,844x390] [--all-weapons]
+//   --all-weapons … 武器を 20形 × レア度4段 = 80本 持たせ、持ち物の「武器」タブだけを撮る(武器の絵の一覧・BQG_WEAPON_ART)
 // 見本: 今の装備(古いキー → 共通のキーへ写る)+ 専用武器3本(モッチーにメイン1本・サブ2本)。付け替え(5枠)が共通のキーへ入るかも確かめる
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)。画面の中の崩れ(はみ出す字・小さい字)も数える
 'use strict';
@@ -9,6 +10,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'docs', 'progress', 'beat-quest-weapon-2026-12-14', 'gear5')));
 const SIZES = String(argOf('--sizes', '390x844,844x390')).split(',').map((s) => s.split('x').map(Number));
+const ALL_WEAPONS = args.includes('--all-weapons');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -40,6 +42,14 @@ const SEED = () => {
   localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({ Mocchi: 'w1' }));
   localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({ Mocchi: [{ u: 'w2', s: 'n' }, { u: 'w3', s: 'u' }] }));
   localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
+};
+// 80本(20形 × 4段)。持ち主は隊の3体に回す(持ち物の「武器」タブはレア度の高い順に並ぶ)
+const SEED_ALL_WEAPONS = () => {
+  const forms = ['sword', 'dagger', 'stick', 'bell', 'staff', 'bow', 'gauntlet', 'spear', 'flute', 'axe', 'fan', 'whip', 'baton', 'claw', 'hammer', 'katana', 'chakram', 'greatsword', 'tome', 'scythe'];
+  const sps = ['Mocchi', 'Tiger', 'Pixie'], items = [];
+  ['N', 'U', 'R', 'L'].forEach((rarity) => forms.forEach((form, i) => items.push({ uid: `a${rarity}${i}`, sp: sps[i % 3], form, rarity })));
+  localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items }));
+  localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({})); localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({}));
 };
 const MEASURE = () => {
   const out = [];
@@ -73,7 +83,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -102,6 +112,11 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (ALL_WEAPONS) {
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+    }
+    if (!ALL_WEAPONS) {
     await shot('01-loadout5');
     const five = await page.evaluate(() => ({ slots: [...document.querySelectorAll('[data-beat-quest-gear-slots] figure figcaption')].map((x) => x.textContent).join(','), subs: document.querySelectorAll('[data-beat-quest-gear-sub]').length, wield: !!document.querySelector('[data-beat-quest-gear-wield="w1"]'), pv: [...document.querySelectorAll('[data-beat-quest-gear-passive]')].map((x) => x.textContent).filter(Boolean).join(',') }));
     console.log(`  枠: ${five.slots} / サブの札 ${five.subs} / 専用武器 ${five.wield} / 力 ${five.pv}`);
@@ -136,8 +151,20 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await shot('05-inventory5');
     // 持ち物の「武器」タブに武器(血統の専用)が並ぶ(GAPS 7)。押すとその子の武器の枠へ
     await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+    }
     const wt = await page.evaluate(() => ({ n: document.querySelectorAll('[data-beat-quest-gear-inv-weapon]').length, tab: ([...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim())) || {}).innerText || '' }));
     console.log(`  持ち物の武器タブ: ${wt.n} 本(タブ ${wt.tab.replace(/\s+/g, '')})`);
+    if (ALL_WEAPONS) {
+      // 武器の絵が全部読めて、仮の SVG に戻った札が無いこと
+      const art = await page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('[data-beat-quest-gear-inv-weapon] img.wart')];
+        await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+        return { img: imgs.length, ok: imgs.filter((i) => i.naturalWidth === 256).length, svg: document.querySelectorAll('[data-beat-quest-gear-inv-weapon] > svg:not(.lk)').length };
+      });
+      console.log(`  武器の絵: ${art.ok}/${art.img} 枚読めた・仮の絵 ${art.svg}`);
+      if (wt.n !== 80 || art.ok !== 80 || art.svg) { bad += 1; console.log('  NG 80本の絵が出ない'); }
+      await shot('weapons-all'); await page.close(); continue;
+    }
     if (wt.n !== 4 || !/4/.test(wt.tab)) { bad += 1; console.log('  NG 持ち物の武器タブに武器4本が出ない'); }
     await shot('05b-inventory-weapons');
     await click('[data-beat-quest-gear-inv-weapon]'); await page.waitForTimeout(500);
