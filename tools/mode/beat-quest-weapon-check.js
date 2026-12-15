@@ -21,7 +21,9 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
-  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId };`, ctx);
+  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
+  BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
+  beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -222,9 +224,11 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
     ok('週の初回は始めた週の今週の記録(wins が0)で決め、物語・修行の遠征には付けない(新しいキーは無し)',
       /beatQuestNormalizeBest\(s\.best, beatQuestWeekKey\(now\)\)\.wins === 0/.test(scr) && /weekFirst: !!st\.run\.weekFirst/.test(trn) && (scr.match(/run\.weekFirst = true/g) || []).length === 1);
   }
-  const forms = new Set(); for (let i = 0; i < 2000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Mocchi' }, won: true }, R); if (id) forms.add(Z.beatQuestWeaponDropOf(id).form); }
+  // r1215-010 ①: 形はその子の形の表から。手下・エリートの「よく出る・ふつう」は、その子にそれが有るときだけ絞る
   const freqOf = Object.fromEntries(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.freq]));
-  ok('段4: 手下・エリートからは「よく出る・ふつう」の形だけ', forms.size === 12 && [...forms].every((f) => ['common', 'normal'].includes(freqOf[f])), forms.size);
+  const bad = []; for (let i = 0; i < 3000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'elite', sp: 'Mocchi' }, won: true }, R); if (!id) continue; const d = Z.beatQuestWeaponDropOf(id), mine = Z.beatQuestWeaponFormsOf(d.sp);
+    const cn = mine.filter((f) => ['common', 'normal'].includes(freqOf[f])); if (!mine.includes(d.form) || (cn.length && !cn.includes(d.form))) bad.push(`${d.sp}:${d.form}`); }
+  ok('段4: 手下・エリートからは、その子の形の「よく出る・ふつう」だけ(無い子はその子の全部の形)', !bad.length, bad.slice(0, 3).join(' '));
   ok('段4: 印の形(w:種族:形:レア度[:添え])を読む・壊れた印は読まない', Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:all') && !Z.beatQuestIsWeaponDrop('w:Pixie:nai:R') && !Z.beatQuestIsWeaponDrop('w:Nobody:sword:N') && !Z.beatQuestIsWeaponDrop('w:Pixie:sword:R:zzz') && !Z.beatQuestIsWeaponDrop('wood_sword'));
   const w = Z.beatQuestWeaponFromDrop('w:Pixie:bow:R:guard', 'u1');
   ok('段4: 印から作った1本は正規化を通り、添えの技が札と同じ', !!w && !!Z.beatQuestNormalizeWeapon(w) && w.techs.find((t) => t.slot === 'x').id === 'guard' && w.uid === 'u1', JSON.stringify(w && w.techs));
@@ -283,6 +287,48 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('パーティに入れてみる: 初めて拾った時だけ run.tryIn に入れる(拾う前にその子の武器が1本も無い)・戦いの状態だけ(保存しない)', /const fresh = !items\.some\(\(x\) => x && x\.sp === w\.sp\)/.test(scr) && /tryIn/.test(scr) && !/storeSet\([^)]*tryIn/.test(scr));
   ok('パーティに入れてみる: 入れ替えは隊員を選ぶ窓と同じ関数(経験値は bank に残す)・持たせるのは今の持たせ方(beatQuestWieldApply → 正規化)', /const beatQuestTryInParty = [\s\S]{0,400}beatQuestPartySwap\(s, slot, \{ sp \}\)[\s\S]{0,400}beatQuestWieldPatch\(\{ \.\.\.s, party \}, beatQuestWieldApply\(/.test(scr) && /const beatQuestSetMember = \(slot, pick\) => BEAT_QUEST_STORE\.update\(\(s\) => \(\{ party: beatQuestPartySwap\(s, slot, pick\) \}\)\)/.test(scr));
   ok('パーティに入れてみる: もう隊にいる子・武器の持ち物が読めない端末では武器を持たせない', /s\.party\.members\.some\(\(m\) => m\.sp === sp\)\) return null/.test(scr) && /const has = s\.wok &&/.test(scr));
+}
+
+// ── 段(r1215-010・PLAN docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md) ──
+{
+  const T = Z.BEAT_QUEST_WEAPON_TIERS, ids = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
+  ok('段: 20形すべてに段の名前が10段以上', ids.every((f) => Array.isArray(T[f]) && T[f].length >= 10), ids.filter((f) => !(T[f] && T[f].length >= 10)).join(','));
+  const names = ids.flatMap((f) => T[f] || []);
+  ok('段: 名前はかぶらない', new Set(names).size === names.length, names.length);
+  const O = Z.BEAT_QUEST_WEAPON_FORMS_OF, sps = Z.beatQuestWeaponSpecies();
+  ok('子ごとの形: 武器を持てる全員に2〜3形・形の id は表にある物', sps.every((sp) => Array.isArray(O[sp]) && O[sp].length >= 2 && O[sp].length <= 3 && O[sp].every((f) => ids.includes(f))), sps.filter((sp) => !(O[sp] && O[sp].length >= 2 && O[sp].length <= 3)).join(','));
+  const use = {}; sps.forEach((sp) => (O[sp] || []).forEach((f) => { use[f] = (use[f] || 0) + 1; }));
+  ok('子ごとの形: 20形すべてを2体以上が使う', ids.every((f) => (use[f] || 0) >= 2), JSON.stringify(use));
+  ok('子ごとの形: 表に無い子は全部の形', Z.beatQuestWeaponFormsOf('NoSuchMon').length === 20);
+  // 保存: 段の無い武器は1段目・壊れた段は1段目・大きすぎる段はその形の上・強化は段の上限まで
+  const base = { uid: 't1', sp: 'Pixie', form: 'staff', rarity: 'N', techs: [] };
+  const n0 = Z.beatQuestNormalizeWeapon(base), nBad = ['x', -3, 1.7, null, true, {}].map((t) => Z.beatQuestNormalizeWeapon({ ...base, tier: t }).tier);
+  ok('保存: 段の無い武器は1段目として読む', n0 && n0.tier === 1);
+  ok('保存: 壊れた段(字・負・小数・null・真偽・物)は1段目', same(nBad, [1, 1, 1, 1, 1, 1]), JSON.stringify(nBad));
+  ok('保存: 大きすぎる段はその形のいちばん上', Z.beatQuestNormalizeWeapon({ ...base, tier: 999 }).tier === Z.beatQuestWeaponTierMax('staff'));
+  ok('保存: 強化は段の上限まで(1段の +15 は +10・3段は +14 まで)', Z.beatQuestNormalizeWeapon({ ...base, plus: 15 }).plus === 10 && Z.beatQuestNormalizeWeapon({ ...base, tier: 3, plus: 15 }).plus === 14 && Z.beatQuestNormalizeWeapon({ ...base, tier: 10, plus: 28 }).plus === 28);
+  ok('保存: 今の項目(uid・種族・形・レア度・★・技)は変えない', n0.uid === 't1' && n0.sp === 'Pixie' && n0.form === 'staff' && n0.rarity === 'N' && n0.star === 1);
+  ok('保存: 新しいキーは作らない(武器のキーのまま)', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v1');
+  // 強さ: 段1つ +4%・強化 +1 で +2%・★は強化の分だけ・上限
+  const fx = (o) => Z.beatQuestWeaponFx({ ...base, ...o }).atk;
+  ok('強さ: 段1つで攻撃 +4%', Math.abs(fx({ tier: 2 }) - fx({}) - 0.04) < 1e-9 && Math.abs(fx({ tier: 10 }) - fx({}) - 0.36) < 1e-9);
+  ok('強さ: 強化 +1 で攻撃 +2%・★は強化の分だけに掛かる', Math.abs(fx({ plus: 10 }) - fx({}) - 0.2) < 1e-9 && Math.abs(fx({ plus: 10, star: 3 }) - fx({}) - 0.32) < 1e-9 && fx({ star: 3 }) === fx({}));
+  ok('強さ: 強化の上限は 1段 +10・10段 +28', Z.beatQuestWeaponPlusMax(1) === 10 && Z.beatQuestWeaponPlusMax(3) === 14 && Z.beatQuestWeaponPlusMax(10) === 28);
+  ok('強さ: 1章ぶんで 強化(+10)> 段(+2)', fx({ plus: 10 }) - fx({}) > fx({ tier: 3 }) - fx({}));
+  // 落ちる段: 章 c は 3c−2〜3c、まれに +1・+2 まで。上限(回廊)を超えない
+  const R = rng(91), cnt = (ch, boss, cap = 0) => { const c = {}; for (let i = 0; i < 20000; i++) { const t = Z.beatQuestWeaponRollTier({ chapter: ch, boss, cap }, R); c[t] = (c[t] || 0) + 1; } return c; };
+  const c1 = cnt(1, false), c2 = cnt(2, true), cc = cnt(3, true, 5);
+  ok('落ちる段: 第1章は 1〜3段(9割以上)・まれに 4・5段・6段より上は出ない', Object.keys(c1).every((t) => t >= 1 && t <= 5) && (c1[1] + c1[2] + c1[3]) / 20000 > 0.95 && (c1[4] || 0) > 0, JSON.stringify(c1));
+  ok('落ちる段: 第2章(ボス)は 4〜6段・まれに 7・8段', Object.keys(c2).every((t) => t >= 4 && t <= 8) && (c2[4] + c2[5] + c2[6]) / 20000 > 0.9, JSON.stringify(c2));
+  ok('落ちる段: 上限があればそこまで', Object.keys(cc).every((t) => t <= 5), JSON.stringify(cc));
+  const ids2 = []; const R2 = rng(5); for (let i = 0; i < 3000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss' }, won: true, chapter: 1 }, R2); if (id) ids2.push(id); }
+  ok('落とし物: 印に段が付く(:tN)・作った武器も同じ段', ids2.every((id) => /:t\d+$/.test(id)) && ids2.every((id) => Z.beatQuestWeaponFromDrop(id).tier === Z.beatQuestWeaponDropOf(id).tier));
+  ok('落とし物: 段の無い前の印は1段目', Z.beatQuestWeaponDropOf('w:Pixie:staff:R:all').tier === 1 && Z.beatQuestWeaponDropOf('w:Pixie:staff:N:t3').tier === 3);
+  ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === 'ロングソード' && Z.beatQuestWeaponTierName({ form: 'sword' }) === 'ショートソード');
+  ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章 +2段・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 8 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
+  // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
+  const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
+  ok('遠征の章: 物語・修行の場・今週のボスで run.ch を入れ、落とし物に渡す', /story: no, ch: at \? at\.ch\.chapter : 1/.test(scr) && /train: spot\.id, ch \}/.test(scr) && /battle\.run\.ch = Math\.max\(1, Math\.floor\(Number\(ch\)\) \|\| 1\)/.test(scr) && /chapter: st\.run\.ch \|\| 1/.test(turn));
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');

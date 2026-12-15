@@ -3793,6 +3793,85 @@ const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([Object.freeze({
   role: 'guard'
 })]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map(x => [x.id, x])));
+const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
+  sword: Object.freeze(['ショートソード', 'ロングソード', 'ブロードソード', 'バスタードソード', 'ナイトソード', '白銀の剣', '竜骨の剣', '星鉄の剣', '暁の剣', '響きの聖剣']),
+  dagger: Object.freeze(['ナイフ', 'ダガー', 'スティレット', 'ククリ', 'マンゴーシュ', '白銀のダガー', '竜牙のダガー', '星鉄のダガー', '暁のダガー', '刻み拍の短剣']),
+  stick: Object.freeze(['木のばち', '樫のばち', '鉄芯のばち', '革巻きのばち', '祭りのばち', '白銀のばち', '竜骨のばち', '星鉄のばち', '暁のばち', '雷鼓のばち']),
+  bell: Object.freeze(['土鈴', '銅の鈴', '神楽鈴', 'ハンドベル', '祝いの鈴', '白銀の鈴', '竜鱗の鈴', '星鉄の鈴', '暁の鈴', '天響の鈴']),
+  staff: Object.freeze(['木の杖', 'ロッド', 'ワンド', 'クォータースタッフ', '賢者の杖', '白銀の杖', '竜骨の杖', '星鉄の杖', '暁の杖', '旋律の大杖']),
+  bow: Object.freeze(['ショートボウ', 'ロングボウ', '和弓', 'コンポジットボウ', '狩人の弓', '白銀の弓', '竜骨の弓', '星鉄の弓', '暁の弓', '流星の弓']),
+  gauntlet: Object.freeze(['革の手甲', '鉄の手甲', 'ナックル', 'セスタス', '闘士の手甲', '白銀の手甲', '竜鱗の手甲', '星鉄の手甲', '暁の手甲', '連拍の剛手甲']),
+  spear: Object.freeze(['竹槍', 'スピア', 'パイク', 'ランス', '十文字槍', '白銀の槍', '竜骨の槍', '星鉄の槍', '暁の槍', '貫きの神槍']),
+  flute: Object.freeze(['草笛', '竹笛', 'リコーダー', '横笛', '楽士の笛', '白銀の笛', '竜骨の笛', '星鉄の笛', '暁の笛', '風詠みの笛']),
+  axe: Object.freeze(['手斧', '薪割り斧', 'バトルアクス', '両刃斧', '戦士の斧', '白銀の斧', '竜骨の斧', '星鉄の斧', '暁の斧', '轟きの大斧']),
+  fan: Object.freeze(['紙の扇', '舞扇', '鉄扇', '羽扇', '軍配', '白銀の扇', '竜鱗の扇', '星鉄の扇', '暁の扇', '天風の扇']),
+  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '鎖の鞭', '猛獣使いの鞭', '白銀の鞭', '竜鱗の鞭', '星鉄の鞭', '暁の鞭', '雷光の鞭']),
+  baton: Object.freeze(['練習のタクト', '木のタクト', '黒檀のタクト', '白木のタクト', '楽団長のタクト', '白銀のタクト', '竜骨のタクト', '星鉄のタクト', '暁のタクト', '万響のタクト']),
+  claw: Object.freeze(['木の爪', '鉄の爪', 'バグナウ', '鉤爪', '狩りの爪', '白銀の爪', '竜の爪', '星鉄の爪', '暁の爪', '裂空の爪']),
+  hammer: Object.freeze(['木槌', '鉄槌', 'ウォーハンマー', 'モール', '鍛冶師の大槌', '白銀の大槌', '竜骨の大槌', '星鉄の大槌', '暁の大槌', '地響きの大槌']),
+  katana: Object.freeze(['脇差', '打刀', '太刀', '大太刀', '名工の刀', '白銀の刀', '竜骨の刀', '星鉄の刀', '暁の刀', '桜響の刀']),
+  chakram: Object.freeze(['木の輪', '鉄の輪', 'チャクラム', '刃の輪', '旋風の輪', '白銀の輪', '竜骨の輪', '星鉄の輪', '暁の輪', '円舞の輪']),
+  greatsword: Object.freeze(['ツーハンドソード', 'クレイモア', 'ツヴァイハンダー', 'フランベルジュ', '将軍の大剣', '白銀の大剣', '竜骨の大剣', '星鉄の大剣', '暁の大剣', '終幕の大剣']),
+  tome: Object.freeze(['入門の書', '呪文の書', '古の書', '魔術師の書', '賢者の書', '白銀の書', '竜語の書', '星読みの書', '暁の書', '天譜の魔導書']),
+  scythe: Object.freeze(['草刈り鎌', '鎖鎌', '大鎌', '影の鎌', '夜の大鎌', '白銀の鎌', '竜骨の鎌', '星鉄の鎌', '暁の鎌', '月蝕の鎌'])
+});
+const beatQuestWeaponTierMax = form => Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length || 1;
+const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
+const beatQuestWeaponTierOf = w => beatQuestWeaponTierClamp(w && w.form, w && w.tier);
+const beatQuestWeaponTierName = w => {
+  const list = w && BEAT_QUEST_WEAPON_TIERS[w.form];
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  return Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1] || (f ? f.name : '');
+};
+const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
+  Mocchi: Object.freeze(['stick', 'bell', 'gauntlet']),
+  Suezo: Object.freeze(['whip', 'tome']),
+  Golem: Object.freeze(['hammer', 'axe', 'gauntlet']),
+  Tiger: Object.freeze(['claw', 'chakram', 'spear']),
+  Ham: Object.freeze(['gauntlet', 'dagger']),
+  Pixie: Object.freeze(['staff', 'tome']),
+  Mia: Object.freeze(['flute', 'bell', 'baton']),
+  Pandora: Object.freeze(['staff', 'bell']),
+  Monol: Object.freeze(['axe', 'hammer', 'tome']),
+  Oboro: Object.freeze(['whip', 'fan']),
+  Plant: Object.freeze(['whip', 'staff']),
+  Zan: Object.freeze(['dagger', 'chakram', 'katana']),
+  Eiki: Object.freeze(['katana', 'fan']),
+  KenshiMocchi: Object.freeze(['sword', 'greatsword', 'katana']),
+  Mitarashi: Object.freeze(['stick', 'spear', 'axe']),
+  Ark: Object.freeze(['sword', 'greatsword', 'tome']),
+  Iblis: Object.freeze(['scythe', 'tome', 'greatsword']),
+  Snegurochka: Object.freeze(['bow', 'staff']),
+  Undine: Object.freeze(['staff', 'whip', 'fan']),
+  Yaobikuni: Object.freeze(['bell', 'spear', 'fan']),
+  Yggdrasil: Object.freeze(['staff', 'hammer']),
+  MelWhip: Object.freeze(['whip', 'baton']),
+  Melody: Object.freeze(['baton', 'flute']),
+  Kuromy: Object.freeze(['scythe', 'stick']),
+  Ghost: Object.freeze(['scythe', 'hammer', 'chakram']),
+  Spooky: Object.freeze(['chakram', 'tome', 'scythe']),
+  Illumine: Object.freeze(['sword', 'tome']),
+  Dreamy: Object.freeze(['claw', 'staff']),
+  Kyubi: Object.freeze(['fan', 'bell', 'claw']),
+  Orihime: Object.freeze(['bow', 'flute', 'fan'])
+});
+const beatQuestWeaponFormsOf = sp => {
+  const l = BEAT_QUEST_WEAPON_FORMS_OF[sp];
+  const ok = Array.isArray(l) ? l.filter(f => BEAT_QUEST_WEAPON_FORM_BY_ID[f]) : [];
+  return ok.length ? ok : BEAT_QUEST_WEAPON_FORMS.map(f => f.id);
+};
+const BEAT_QUEST_WEAPON_POWER = Object.freeze({
+  tierUp: 0.04,
+  plusUp: 0.02,
+  plusBase: 10,
+  plusStep: 2,
+  starUp: 0.3,
+  plusCap: 99
+});
+const beatQuestWeaponPlusMax = tier => {
+  const P = BEAT_QUEST_WEAPON_POWER;
+  return Math.min(P.plusCap, P.plusBase + P.plusStep * (Math.max(1, Math.floor(Number(tier)) || 1) - 1));
+};
 const BEAT_QUEST_WEAPON_RARITY = Object.freeze({
   N: Object.freeze({
     atk: 0.06,
@@ -4055,15 +4134,12 @@ const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPO
 const beatQuestWeaponFx = w => {
   const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
   if (!R) return {};
-  const F = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE : {
-    stepUp: 0.08,
-    starUp: 0.3,
-    plusMax: 10
-  };
-  const plus = Math.max(0, Math.min(F.plusMax, Math.floor(Number(w.plus)) || 0)),
+  const P = BEAT_QUEST_WEAPON_POWER,
+    tier = beatQuestWeaponTierOf(w);
+  const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(tier), Math.floor(Number(w.plus)) || 0)),
     star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
   return {
-    atk: Math.round(R.atk * (1 + F.stepUp * plus) * (1 + F.starUp * (star - 1)) * 1000) / 1000
+    atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000
   };
 };
 const beatQuestWeaponPickW = (list, rnd) => {
@@ -4090,7 +4166,8 @@ const beatQuestWeaponMake = ({
   uid,
   sp,
   form,
-  rarity
+  rarity,
+  tier = 1
 }, rnd = Math.random) => {
   const R = BEAT_QUEST_WEAPON_RARITY[rarity];
   if (!R || !BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
@@ -4119,6 +4196,7 @@ const beatQuestWeaponMake = ({
     sp,
     form,
     rarity,
+    tier: beatQuestWeaponTierClamp(form, tier),
     plus: 0,
     star: 1,
     insc: [],
@@ -4149,18 +4227,46 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
     min: 'U'
   })
 });
-const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
+  per: 3,
+  w: Object.freeze([50, 33, 15, 1.5, 0.5]),
+  boss: Object.freeze([30, 40, 26, 3, 1])
+});
+const beatQuestWeaponRollTier = ({
+  chapter = 1,
+  boss = false,
+  cap = 0
+} = {}, rnd = Math.random) => {
+  const T = BEAT_QUEST_WEAPON_TIER_DROP,
+    c = Math.max(1, Math.floor(Number(chapter)) || 1),
+    lo = T.per * (c - 1) + 1;
+  const t = lo + beatQuestWeaponPickW((boss ? T.boss : T.w).map((w, i) => ({
+    v: i,
+    w
+  })), rnd);
+  const top = Math.floor(Number(cap)) || 0;
+  return top > 0 ? Math.max(1, Math.min(top, t)) : t;
+};
+const BEAT_QUEST_CORRIDOR = Object.freeze({
+  floorsPerChapter: 10,
+  capPlus: 2
+});
+const beatQuestCorridorChapter = depth => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
+const beatQuestCorridorTierCap = cleared => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorFoeK = depth => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?(?::t(\d{1,2}))?$/;
 const beatQuestWeaponDropOf = id => {
   const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null;
   if (!m) return null;
-  const [, sp, form, rarity, x] = m;
+  const [, sp, form, rarity, x, t] = m;
   if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
   if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
   return {
     sp,
     form,
     rarity,
-    x: x || ''
+    x: x || '',
+    tier: beatQuestWeaponTierClamp(form, t || 1)
   };
 };
 const beatQuestIsWeaponDrop = id => !!beatQuestWeaponDropOf(id);
@@ -4168,7 +4274,9 @@ const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
 const beatQuestWeaponDropRoll = ({
   foe,
   won,
-  weekFirst = false
+  weekFirst = false,
+  chapter = 1,
+  cap = 0
 }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   const sps = beatQuestWeaponSpecies();
@@ -4176,10 +4284,21 @@ const beatQuestWeaponDropRoll = ({
   if (D.rate < 1 && rnd() >= D.rate) return '';
   const sp = sps[Math.floor(rnd() * sps.length) % sps.length];
   const first = !!weekFirst && foe.kind === 'boss';
-  const form = beatQuestWeaponRollForm(rnd, D.forms),
-    rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
+  const mine = beatQuestWeaponFormsOf(sp),
+    narrow = D.forms ? mine.filter(id => D.forms.includes(BEAT_QUEST_WEAPON_FORM_BY_ID[id].freq)) : mine;
+  const pool = narrow.length ? narrow : mine;
+  const form = beatQuestWeaponPickW(pool.map(id => ({
+    v: id,
+    w: BEAT_QUEST_WEAPON_FREQ_W[BEAT_QUEST_WEAPON_FORM_BY_ID[id].freq]
+  })), rnd);
+  const rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
-  return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({
+    chapter,
+    boss: foe.kind === 'boss',
+    cap
+  }, rnd));
+  return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}:t${tier}`;
 };
 const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
   const d = beatQuestWeaponDropOf(id);
@@ -4188,7 +4307,8 @@ const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
     uid,
     sp: d.sp,
     form: d.form,
-    rarity: d.rarity
+    rarity: d.rarity,
+    tier: d.tier
   }, () => 0);
   if (!w) return null;
   return d.x ? {
@@ -4207,12 +4327,14 @@ const beatQuestNormalizeWeapon = raw => {
   const form = typeof raw.form === 'string' && BEAT_QUEST_WEAPON_FORM_BY_ID[raw.form] ? raw.form : null;
   const rarity = typeof raw.rarity === 'string' && BEAT_QUEST_WEAPON_RARITY[raw.rarity] ? raw.rarity : null;
   if (!uid || !sp || !form || !rarity) return null;
+  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponNum(raw.tier, 1, 99, 1));
   const w = {
     uid,
     sp,
     form,
     rarity,
-    plus: beatQuestWeaponNum(raw.plus, 0, 10, 0),
+    tier,
+    plus: beatQuestWeaponNum(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0),
     star: beatQuestWeaponNum(raw.star, 1, 3, 1),
     insc: Array.isArray(raw.insc) ? typeof beatQuestNormalizeInsc === 'function' ? beatQuestNormalizeInsc(raw.insc) : [] : [],
     lock: raw.lock === true,

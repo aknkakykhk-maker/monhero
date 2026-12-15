@@ -172,13 +172,15 @@ const beatQuestEquipOf = (s) => {
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
 // 段・今週のボス・週は、始めたこの時に固定する(run.cond。終わったときに引き直さない・月曜4時をまたいでも始めた週で照合する)
-const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
+// ch … 進んでいる章(落ちる武器の段の幅・r1215-010 ③。読めていなければ第1章)
+const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
   // 今週の記録(mh_beat_quest_best_v1 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
   const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = { ...battle.run, cond: beatQuestRankCond(tier, boss, now) };
+  if (battle.run) battle.run.ch = Math.max(1, Math.floor(Number(ch)) || 1);
   if (battle.run && weekFirst) battle.run.weekFirst = true;
   return { battle, last: null };
 });
@@ -574,7 +576,8 @@ const beatQuestStoryBegin = async (no, tier) => {
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const go = () => BEAT_QUEST_STORE.update((s) => {
     const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
-    battle.run = { ...battle.run, story: no };
+    const at = beatQuestStoryAt(no);
+    battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1 };
     return { battle, last: null };
   });
   const p = await beatQuestStoryLoad();
@@ -683,7 +686,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const foes = beatQuestTrainPlan(spot, seed);
   const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s) });
-  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id };
+  const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find((k) => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some((x) => x.id === spot.id))) || 1;
+  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, ch };
   return { battle, last: null };
 });
 
@@ -2042,7 +2046,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const start = () => {
     if (!song) return;
     setShowLast(false);
-    void beatQuestTurnBegin(tier);
+    void beatQuestTurnBegin(tier, story ? beatQuestStoryCurrentChapter(story) : 1);
   };
   // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
