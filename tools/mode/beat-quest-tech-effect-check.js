@@ -15,7 +15,7 @@ const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
 vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
 this.Z = { BEAT_QUEST_TECH_FX, BEAT_QUEST_FX_SPECIES, BEAT_QUEST_FX_RARITY, BEAT_QUEST_NEW_TECHS, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_EXTRAS, ASSISTANT_MASMON_TECHS, HERO_ATK_NAMES, ALL_PLAYER_MONSTERS,
-  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestTurnStart, beatQuestTurnApply, beatQuestTurnOrder, BEAT_QUEST_TURN_BOSSES, beatQuestFoeWeak, beatQuestTechCost, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestWeaponTechOf, beatQuestWeaponStartStage, beatQuestWeaponAddMastery, beatQuestSubTech, beatQuestTechsOf };`, ctx);
+  beatQuestTechFxIds, beatQuestTechEffects, beatQuestFxValue, beatQuestTurnStart, beatQuestTurnApply, beatQuestTurnOrder, BEAT_QUEST_TURN_BOSSES, beatQuestFoeWeak, beatQuestTechCost, BEAT_QUEST_SUPPORT_HIT, beatQuestWeaponSpecies, beatQuestWeaponMake, beatQuestWeaponTechs, beatQuestWeaponTechOf, beatQuestWeaponStartStage, beatQuestWeaponAddMastery, beatQuestSubTech, beatQuestTechsOf };`, ctx);
 const Z = ctx.Z, FX = Z.BEAT_QUEST_TECH_FX;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
@@ -150,10 +150,10 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
   // 鈍足: 次のラウンドの順で敵が遅くなる(ボスは変えない)
   const sl = fight(plain); sl.foe.speed = 999; sl.foe.buffs = [{ id: 'slow', name: '鈍足', turns: 2, bad: true, v: 2000 }];
   ok('鈍足: 敵の素早さが下がって番が後ろになる・ボスには効かない', Z.beatQuestTurnOrder(sl).slice(-1)[0].who === 'foe' && Z.beatQuestTurnOrder({ ...sl, foe: { ...sl.foe, kind: 'boss' } })[0].who === 'foe');
-  // 支援・回復のわざでも敵にかかる効果はかかる(当てないので火傷の元は0)
+  // 支援・回復のわざでも敵にかかる効果はかかる。攻める番の支えは威力の半分を当てる(r1216-001 Q14-7・前は当てなかった)
   const sup = W('ヒールソング', { id: 'wq:t4:n', sp: 'Mia' });
   const sh = Z.beatQuestTurnApply(fight(sup), { rate: 0.95 }, sup.id);
-  ok('支援・回復のわざは当てない(ダメージ0)まま効果だけ', sh.dealt === 0 && sh.log.slice(-1)[0].k === 'heal');
+  ok('支援・回復のわざは効き目と、威力の半分のダメージ(記録は heal のまま・dmg に当てた分)', sh.dealt > 0 && sh.log.slice(-1)[0].k === 'heal' && sh.log.slice(-1)[0].dmg === sh.dealt && Z.BEAT_QUEST_SUPPORT_HIT === 0.5);
 }
 
 // 6. 戦いに効かせる(その3: 自分・味方にかかる物)
