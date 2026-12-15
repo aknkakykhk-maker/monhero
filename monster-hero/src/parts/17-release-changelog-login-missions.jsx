@@ -133,6 +133,13 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
   // ビートクエスト第1章のお話(2026-12-12 r1212-002)。ビートクエスト本体の印(80-screen-rhythm-quest.jsx の beatQuestOpen・公開の印か見る印)と同じ時に出る
   get beatQuestStory() { try { return typeof beatQuestOpen === 'function' && beatQuestOpen(); } catch (_) { return false; } },
+  // ビートクエスト体験版の公開のお知らせ(更新情報・助手の告知・ヘルプの節・告知のお話・2026-12-15)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
+  //   ビートクエストの公開の印 BEAT_QUEST_RELEASE(39-beat-quest.jsx)の両方が真のとき。見る印の端末では出さない(公開の前に告知を見た扱いにしないため)。
+  //   BEAT_QUEST_RELEASE はあとの部品なので、読み込みの途中(更新情報の一覧を作る時)は読めない。その時はお知らせの印だけで決める
+  get beatQuestTrial() {
+    if (BEAT_QUEST_TRIAL_NOTICE_RELEASE !== true) return false;
+    try { return BEAT_QUEST_RELEASE === true; } catch (_) { return true; }
+  },
   // クラウドに預ける(Google でつなぐ・2026-12-11 r1211-013)。印の本体は 26-cloud-auth.jsx の CLOUD_BACKUP_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   get cloudBackup() { try { return CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // クラウドに預けるのお知らせ(更新履歴・ヘルプ)。機能はサイレント公開(r1211-024)で、お知らせはまだ出さない
@@ -770,6 +777,8 @@ const CARD_CUP_STORY_ID = 'card_cup_2026_10_31';
 const RHYTHM_GRAND_OPEN_TEASER_STORY_ID = 'rhythm_grand_open_teaser';
 // モンヒロサクセス 第1話(β版の前の予告・2026-11-14)。印は RELEASE_FLAGS.monsucStoryEp1
 const MONSUC_BETA_EP1_STORY_ID = 'monsuc_beta_ep1';
+// ビートクエスト体験版の告知のお話「掲示板のポスター」(2026-12-15)。id は data/assistants.js の EVENT_REPLAYS と同じ。印は RELEASE_FLAGS.beatQuestTrial
+const BEAT_QUEST_TRIAL_NOTICE_STORY_ID = 'beat_quest_trial_notice';
 // モンヒロサクセス 第2話(β版の公開と同時・2026-11-15)。印は RELEASE_FLAGS.monheroSuccess(β版の公開の印と同じ)
 const MONSUC_BETA_EP2_STORY_ID = 'monsuc_beta_ep2';
 // 第2話を本編で飛ばした人に、みゅあが1回だけ「HOMEに新しい札が出てるよ」と知らせる印(新しいキー・2026-11-15)。{ v:1, skippedAt, shownAt }
