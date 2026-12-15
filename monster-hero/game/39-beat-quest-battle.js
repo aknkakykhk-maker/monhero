@@ -67,6 +67,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet.tech .mhqb-tech small i{margin-right:0}
 .mhqb-tsheet.tech .mhqb-tech small .gt{color:#fde68a}
 .mhqb-tsheet.tech .mhqb-tech b em.wp{display:inline-block;flex:none;overflow:visible;margin-left:4px;padding:0 4px;border-radius:4px;background:#fbbf24;color:#1e1a36;font-style:normal;font-weight:900;font-size:10px;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.mhqb-tsheet.tech .mhqb-tech b em.wp.auto{background:#7dd3fc}
+.mhqb-tsheet.tech .mhqb-tech b em.wp.lost{background:#64748b;color:#fff}
+.mhqb-tsheet.tech .mhqb-tech.lost{opacity:.5}
 @media (max-width:359px){.mhqb-tsheet.tech .mhqb-tech small .hb{display:none}}
 .mhqb-tsheet.tech .mhqb-tech.locked{opacity:.55;box-shadow:none}
 .mhqb-tsheet.tech .mhqb-tech.look{background:#2a2350}
@@ -2338,7 +2341,10 @@ const BeatQuestTechSheet = ({
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
   const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp) : [];
-  const on = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt).map(t => t.id);
+  const lo = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt);
+  const on = lo.map(t => t.id);
+  const autoIds = new Set(lo.filter(t => t.auto).map(t => t.id));
+  const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
   const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   const save = list => beatQuestSetTechs(key, list.map(id => beatQuestTechSaveId(m.sp, wt, all.find(x => x.id === id) || {
     id
@@ -2396,14 +2402,23 @@ const BeatQuestTechSheet = ({
       onClick: () => setFocusId(t.id)
     }, React.createElement("b", null, t.name, t.from === 'weapon' ? React.createElement("em", {
       className: "wp"
-    }, t.sub ? 'サブ' : '武器') : null), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "威力 ", t.power), React.createElement("span", {
+    }, t.sub ? 'サブ' : '武器') : null, autoIds.has(t.id) ? React.createElement("em", {
+      className: "wp auto"
+    }, "自動") : null), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "威力 ", t.power), React.createElement("span", {
       className: "gt"
     }, "ガッツ ", beatQuestTechCost(t))), React.createElement(BeatQuestFxChips, {
       fx: beatQuestTechEffects(t, {
         sp: m.sp
       })
     }));
-  }))));
+  }), lost.map(t => React.createElement("button", {
+    key: `lost-${t.id}`,
+    type: "button",
+    className: "mhqb-tech lost",
+    disabled: true
+  }, React.createElement("b", null, t.name, React.createElement("em", {
+    className: "wp lost"
+  }, "使えない")), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "武器から覚えるわざ")))))));
 };
 const BeatQuestBattle = ({
   st,

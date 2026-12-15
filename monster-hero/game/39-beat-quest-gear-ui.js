@@ -4107,21 +4107,35 @@ const beatQuestWeaponName = w => {
   return f ? `${beatQuestWeaponMonName(w.sp)}の${f.name}` : '';
 };
 const beatQuestWeaponClampStage = s => Math.max(1, Math.min(BEAT_QUEST_WEAPON_STAGE_MAX, Math.floor(Number(s)) || 1));
-const beatQuestWeaponStartStage = (form, rarity, slot) => {
+const beatQuestWeaponBaseStage = (form, flow, tier = 1) => {
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form];
+  if (!f) return 1;
+  const t = Math.max(1, Math.floor(Number(tier)) || 1);
+  return beatQuestWeaponClampStage(flow === 'u' ? Math.max(1, t - 2) + (f.u >= 7 ? 1 : 0) : Math.min(9, t) + (f.n >= 7 ? 1 : 0));
+};
+const beatQuestWeaponStartStage = (form, rarity, slot, tier = 1) => {
   const f = BEAT_QUEST_WEAPON_FORM_BY_ID[form],
     R = BEAT_QUEST_WEAPON_RARITY[rarity];
   if (!f || !R) return 1;
-  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1);
-  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.off);
+  if (slot === 'L') return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(form, 'u', tier) + 1);
+  return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(form, slot === 'u' ? 'u' : 'n', tier) + R.off);
 };
 const beatQuestWeaponCapStage = (w, slot) => {
   if (slot === 'f' || slot === 'x') return BEAT_QUEST_WEAPON_ROLE_LV_MAX;
   const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form],
     R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
   if (!f || !R) return 1;
+  const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1)),
+    tier = beatQuestWeaponTierOf(w);
+  if (slot === 'L') return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(w.form, 'u', tier) + 1 + R.cap + star);
+  return beatQuestWeaponClampStage(beatQuestWeaponBaseStage(w.form, slot === 'u' ? 'u' : 'n', tier) + R.cap + star);
+};
+const beatQuestWeaponCapStageOld = (w, slot) => {
+  const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form],
+    R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
+  if (!f || !R) return 1;
   const star = Math.max(0, Math.min(2, (Math.floor(Number(w.star)) || 1) - 1));
-  if (slot === 'L') return beatQuestWeaponClampStage(f.u + 1 + R.cap + star);
-  return beatQuestWeaponClampStage((slot === 'u' ? f.u : f.n) + R.cap + star);
+  return beatQuestWeaponClampStage((slot === 'L' ? f.u + 1 : slot === 'u' ? f.u : f.n) + R.cap + star);
 };
 const beatQuestMasteryGain = (rate, full = false) => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
@@ -4174,7 +4188,7 @@ const beatQuestWeaponPick = (w0, slot, stage) => {
   if (!w0 || !Array.isArray(w0.techs) || slot === 'f' || slot === 'x') return w0;
   const t0 = w0.techs.find(x => x.slot === slot);
   if (!t0) return w0;
-  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot);
+  const lo = beatQuestWeaponStartStage(w0.form, w0.rarity, slot, beatQuestWeaponTierOf(w0));
   const s = Math.max(lo, Math.min(t0.stage, Math.floor(Number(stage)) || t0.stage));
   return {
     ...w0,
@@ -4252,7 +4266,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
       from: 'weapon',
       sp: w.sp,
       rarity: w.rarity,
-      fxMastery: Math.max(0, Math.min(5, s - beatQuestWeaponStartStage(w.form, w.rarity, slot)))
+      fxMastery: Math.max(0, Math.min(5, s - beatQuestWeaponStartStage(w.form, w.rarity, slot, beatQuestWeaponTierOf(w))))
     };
   }
   const nt = slot === 'f' && typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[w.sp]) && BEAT_QUEST_NEW_TECHS[w.sp][0];
@@ -4262,7 +4276,7 @@ const beatQuestWeaponTechOf = (w, slot) => {
     role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role
   } : slot === 'f' ? f.f : BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id];
   if (!base) return null;
-  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', f.n)));
+  const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
   return {
     id,
@@ -4404,7 +4418,7 @@ const beatQuestWeaponMake = ({
       lv: 0,
       mastery: 0
     };
-    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    const s = beatQuestWeaponStartStage(form, rarity, slot, tier);
     return {
       slot,
       stage: s,
@@ -4581,8 +4595,8 @@ const beatQuestNormalizeWeapon = raw => {
       });
       continue;
     }
-    const lo = beatQuestWeaponStartStage(form, rarity, t.slot),
-      cap = beatQuestWeaponCapStage(w, t.slot);
+    const lo = Math.min(beatQuestWeaponStartStage(form, rarity, t.slot, tier), beatQuestWeaponNum(t.stage, 1, 9, 9)),
+      cap = Math.max(beatQuestWeaponCapStage(w, t.slot), beatQuestWeaponCapStageOld(w, t.slot));
     const stage = Math.max(lo, Math.min(cap, beatQuestWeaponNum(t.stage, 1, 9, lo)));
     const pick = Math.max(lo, Math.min(stage, beatQuestWeaponNum(t.pick, 1, 9, stage)));
     w.techs.push({
@@ -4593,7 +4607,7 @@ const beatQuestNormalizeWeapon = raw => {
     });
   }
   for (const slot of R.slots) if (!seen.has(slot) && slot !== 'f' && slot !== 'x') {
-    const s = beatQuestWeaponStartStage(form, rarity, slot);
+    const s = beatQuestWeaponStartStage(form, rarity, slot, tier);
     w.techs.push({
       slot,
       stage: s,

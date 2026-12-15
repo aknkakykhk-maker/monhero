@@ -235,9 +235,27 @@ const BEAT_QUEST_RANK_LV = Object.freeze({ 1: 1, 2: 5, 3: 12, 4: 22, 5: 35 });
 //   武器の通常・固有・伝説の枠は、その子自身のわざと同じ名前の並び(HERO_ATK_NAMES・unique.names)から選ばれているので、同じ名前が2つ候補に出ないようにする。
 //   武器を外せば自身のわざに戻る(保存は書き換えない・beatQuestLoadout が読むときに読み替える)
 const beatQuestExtraTechs = (extra) => (Array.isArray(extra) ? extra.filter(Boolean) : []);
+// その子自身のわざは初めの2つだけ(r1215-012・TECH-LEARN-PLAN.md §12-1)。ほかのわざは持っている武器(メイン・サブ)から入る。
+//   2つ = 通常の流れ(HERO_ATK_NAMES)の段1・段2 と同じ名前の技表のわざ。技表に無い分はランク1を威力の小さい順で埋める(どれも技表の id = 今の保存のまま)。
+//   武器を持てない子(ジャック・敵だけの子)は今のまま全部
+const BEAT_QUEST_OWN_TECH_N = 2;
+const BEAT_QUEST_OWN_TECH_IDS = {}; // 種族 → 自身の2つの id(使う時に作ってためる)
+const beatQuestOwnTechs = (sp) => {
+  const all = beatQuestTechsOf(sp);
+  const names = typeof beatQuestWeaponNamesOf === 'function' ? beatQuestWeaponNamesOf(sp) : null;
+  if (!names) return all;
+  if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
+    const out = [];
+    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => t.name === n); if (o && !out.includes(o)) out.push(o); }
+    const r1 = all.filter((t) => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
+    while (out.length < BEAT_QUEST_OWN_TECH_N && r1.length) out.push(r1.shift());
+    BEAT_QUEST_OWN_TECH_IDS[sp] = out.map((t) => t.id);
+  }
+  return all.filter((t) => BEAT_QUEST_OWN_TECH_IDS[sp].includes(t.id));
+};
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestExtraTechs(extra), names = new Set(ex.map((t) => t.name));
-  return [...beatQuestTechsOf(sp).filter((t) => !names.has(t.name)), ...ex];
+  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(t.name)), ...ex];
 };
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
 //   (強い技は自分で選べば Lv.1 から付く。自動で付く強さは変えない = 遠征の釣り合いを変えない)。extra … 持っている専用武器の技(いつも候補)
@@ -258,7 +276,27 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   const own = beatQuestTechsOf(sp);
   const read = (id) => learned.find((t) => t.id === id) || (() => { const o = own.find((t) => t.id === id); return o ? byName.get(o.name) || null : null; })();
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex((x) => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
-  return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
+  if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
+  // もう使えないわざ(自身の3つ目から・外した武器のわざ)で空いた所は、戦いの時に自動のおすすめで埋める(窓口 12/15 Q12-4・知らないうちに弱くならないように)。
+  //   保存(party.techs)は書き換えない。埋めた物は auto の印(技セットの窓に「自動」と出す)。選び直すと保存の並びが替わる
+  //   空いた所 = 読めなかった保存の id の数(同じわざを自身と武器の両方で保存していた分は空きに数えない)
+  const want = Math.min(BEAT_QUEST_TECH_MAX, picked.length + new Set(saved.filter((id) => typeof id === 'string' && !read(id))).size);
+  if (picked.length >= want) return picked;
+  const ids = new Set(picked.map((t) => t.id));
+  const fill = beatQuestAutoTechs(sp, lv, extra).filter((t) => !ids.has(t.id)).slice(0, want - picked.length).map((t) => ({ ...t, auto: true }));
+  return [...picked, ...fill];
+};
+// 保存にあるが、もう使えないわざ(名前の分かる物だけ・技セットの窓で「使えない」と出す)
+const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
+  if (!Array.isArray(saved)) return [];
+  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => t.name));
+  const own = beatQuestTechsOf(sp), out = [];
+  for (const id of saved) {
+    if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
+    const o = own.find((t) => t.id === id); if (!o || byName.has(o.name) || out.some((x) => x.id === o.id)) continue;
+    out.push(o);
+  }
+  return out;
 };
 // ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
 const BEAT_QUEST_GUTS_MAX = 100;

@@ -13,8 +13,10 @@ const root = path.resolve(__dirname, '..', '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
 vm.createContext(ctx);
-vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
+// その子自身のわざは初めの2つだけ(r1215-012)。2つは通常攻撃の名前(ally-monsters.js の HERO_ATK_NAMES)と武器の計算(39-beat-quest-weapon.jsx)から決まるので、両方を読む
+const HERO_SRC = rd('monster-hero/data/ally-monsters.js').split('\n};')[0] + '\n};';
+vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx'), HERO_SRC, rd('monster-hero/src/parts/39-beat-quest-weapon.jsx')].join('\n;\n')
+  + '\n;globalThis.__q = { beatQuestWeaponMake, BEAT_QUEST_WEAPON_FORMS_OF, beatQuestWeaponPlusMax, beatQuestMemberKey, beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
 const Q = ctx.__q;
 const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
 // 隊。FIELD があればその子だけ(最初の相棒の 1体・2体の隊を数える --story 用・39-beat-quest-starter.jsx)
@@ -35,19 +37,34 @@ const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k =
 const IDLE = process.argv.includes('--idle');
 let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)。MARVELOUS の割合(冴え)も成績に見合った分を入れる
 const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });
+// 物語の武器(r1215-012: その子自身のわざは2つだけで、ほかは武器から入るので、武器を持たせて測る)。--no-weapon で持たせない
+//   第2話から、隊の子それぞれが推奨の育ちの武器を1本(その子のいちばん目の形・ふつう・段は話で 1→3(4話ごと)・強化は話の数まで)。
+//   第1話は武器なし(相棒を選んだばかり)。PLAN.md §3 の「推奨の育ち」と同じ
+const NO_WEAPON = process.argv.includes('--no-weapon');
+const storyEquip = (p, no) => {
+  if (NO_WEAPON || !(no >= 2) || typeof Q.beatQuestWeaponMake !== 'function') return null;
+  const tier = Math.min(3, 1 + Math.floor((no - 1) / 4)), items = [], wield = {};
+  p.members.forEach((m, i) => {
+    const form = (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
+    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: 'N', tier }, () => 0); if (!w) return;
+    w.plus = Math.min(no, Q.beatQuestWeaponPlusMax(tier)); items.push(w); wield[Q.beatQuestMemberKey(m)] = w.uid;
+  });
+  return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
+};
 const runOnce = (boss, lv, mean, tier, seed) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
-  let st = Q.beatQuestRunStart({ party: p, boss, tier, seed });
+  const equip = STORY_NO ? storyEquip(p, STORY_NO) : null;
+  let st = Q.beatQuestRunStart({ party: p, boss, tier, seed, equip });
   if (STORY_NO) st.run.story = STORY_NO; // 物語の遠征の印(第1話は倒れない・第2話の最初の手下は攻撃が半分・beatQuestLessonOf)
   const per = []; let turns = 0, n = 0;
   for (let guard = 0; guard < 400; guard++) {
     const now = Q.beatQuestTurnNow(st);
-    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) break; st = Q.beatQuestRunNext(st, p); continue; }
+    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) break; st = Q.beatQuestRunNext(st, p, equip); continue; }
     const rate = Math.max(0.01, Math.min(1, mean + (r() - 0.5) * (mean >= 1 ? 0 : 0.16)));
     turns++; n++;
     if (now.who === 'ally') {
       const m = st.members[now.i];
-      const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
+      const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id, m)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
       st = Q.beatQuestTurnApply(st, { rate, crit: false, ...(SMART ? sae(rate) : {}) }, ATK_ONLY ? pickAtk(m, rate) : SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
     } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
     else st = Q.beatQuestTurnApply(st, SMART ? { rate, crit: false, ...sae(rate) } : rate, null);

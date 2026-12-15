@@ -809,10 +809,28 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   5: 35
 });
 const beatQuestExtraTechs = extra => Array.isArray(extra) ? extra.filter(Boolean) : [];
+const BEAT_QUEST_OWN_TECH_N = 2;
+const BEAT_QUEST_OWN_TECH_IDS = {};
+const beatQuestOwnTechs = sp => {
+  const all = beatQuestTechsOf(sp);
+  const names = typeof beatQuestWeaponNamesOf === 'function' ? beatQuestWeaponNamesOf(sp) : null;
+  if (!names) return all;
+  if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
+    const out = [];
+    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) {
+      const o = all.find(t => t.name === n);
+      if (o && !out.includes(o)) out.push(o);
+    }
+    const r1 = all.filter(t => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
+    while (out.length < BEAT_QUEST_OWN_TECH_N && r1.length) out.push(r1.shift());
+    BEAT_QUEST_OWN_TECH_IDS[sp] = out.map(t => t.id);
+  }
+  return all.filter(t => BEAT_QUEST_OWN_TECH_IDS[sp].includes(t.id));
+};
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestExtraTechs(extra),
     names = new Set(ex.map(t => t.name));
-  return [...beatQuestTechsOf(sp).filter(t => !names.has(t.name)), ...ex];
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(t.name)), ...ex];
 };
 const beatQuestAutoTechs = (sp, lv, extra = null) => {
   const fits = t => t.from === 'weapon' || (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99);
@@ -841,7 +859,29 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
     return o ? byName.get(o.name) || null : null;
   })();
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex(x => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
-  return picked.length ? picked : beatQuestAutoTechs(sp, lv, extra);
+  if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
+  const want = Math.min(BEAT_QUEST_TECH_MAX, new Set(saved.filter(id => typeof id === 'string')).size);
+  if (picked.length >= want) return picked;
+  const ids = new Set(picked.map(t => t.id));
+  const fill = beatQuestAutoTechs(sp, lv, extra).filter(t => !ids.has(t.id)).slice(0, want - picked.length).map(t => ({
+    ...t,
+    auto: true
+  }));
+  return [...picked, ...fill];
+};
+const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
+  if (!Array.isArray(saved)) return [];
+  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
+    byName = new Set(beatQuestExtraTechs(extra).map(t => t.name));
+  const own = beatQuestTechsOf(sp),
+    out = [];
+  for (const id of saved) {
+    if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
+    const o = own.find(t => t.id === id);
+    if (!o || byName.has(o.name) || out.some(x => x.id === o.id)) continue;
+    out.push(o);
+  }
+  return out;
 };
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 5;

@@ -21,7 +21,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
-  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
+  BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestOwnTechs, beatQuestLostTechs, beatQuestAutoTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
   BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
   beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK,
   beatQuestWeaponSubName, beatQuestWeaponRarityColor, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestWeaponEnhance, beatQuestWeaponEvolve, beatQuestWeaponEvolveCost, BEAT_QUEST_FORGE };`, ctx);
@@ -51,7 +51,13 @@ ok('段5の威力 × 満点の倍率1.5 は今の最強の技の近く(70〜90)'
 const R = Z.BEAT_QUEST_WEAPON_RARITY;
 ok('技の枠 2/3/4/4+伝説', same(['N', 'U', 'R', 'L'].map((r) => R[r].slots.length), [2, 3, 4, 5]));
 ok('落ちる重み 55/30/12/3', same(['N', 'U', 'R', 'L'].map((r) => R[r].w), [55, 30, 12, 3]));
-ok('大剣のふつうは段7から・上限は段9', Z.beatQuestWeaponStartStage('greatsword', 'N', 'n') === 7 && Z.beatQuestWeaponCapStage({ form: 'greatsword', rarity: 'N', star: 1 }, 'n') === 9);
+// 段が土台(r1215-012・TECH-LEARN-PLAN.md §12-2): 1段目の大剣でもランク5は入らない。上の段の武器ほど上の段のわざ
+ok('大剣のふつうも1段目は段1から・上限は段2(段が土台)', Z.beatQuestWeaponStartStage('greatsword', 'N', 'n', 1) === 1 && Z.beatQuestWeaponCapStage({ form: 'greatsword', rarity: 'N', star: 1, tier: 1 }, 'n') === 2);
+ok('大剣のふつう9段は段7から・上限は段9', Z.beatQuestWeaponStartStage('greatsword', 'N', 'n', 9) === 7 && Z.beatQuestWeaponCapStage({ form: 'greatsword', rarity: 'N', star: 1, tier: 9 }, 'n') === 9);
+{ let up = true, ch1 = 0; for (const f of Z.BEAT_QUEST_WEAPON_FORMS) for (const r of ['N', 'U', 'R', 'L']) for (const sl of ['n', 'u', 'L']) for (let t = 1; t < 10; t++) if (Z.beatQuestWeaponStartStage(f.id, r, sl, t + 1) < Z.beatQuestWeaponStartStage(f.id, r, sl, t)) up = false;
+  for (const f of Z.BEAT_QUEST_WEAPON_FORMS) for (const r of ['N', 'U', 'R', 'L']) for (let t = 1; t <= 3; t++) ch1 = Math.max(ch1, Z.beatQuestWeaponDanOf('n', Z.beatQuestWeaponStartStage(f.id, r, 'n', t)));
+  ok('上の段の武器ほど始まりの段が下がらない(全部の形・レア度・枠)', up);
+  ok('第1章の段(1〜3)の通常の流れはランク2まで', ch1 <= 2, `ランク${ch1}`); }
 ok('剣のふつうは段1のまま・上限も段1(弱い技の練習用)', Z.beatQuestWeaponStartStage('sword', 'N', 'n') === 1 && Z.beatQuestWeaponCapStage({ form: 'sword', rarity: 'N', star: 1 }, 'n') === 1);
 ok('剣の伝説は上限 段4', Z.beatQuestWeaponCapStage({ form: 'sword', rarity: 'L', star: 1 }, 'n') === 4);
 ok('★が上がると上限の段も上がる(剣のふつう★3 で段3)', Z.beatQuestWeaponCapStage({ form: 'sword', rarity: 'N', star: 3 }, 'n') === 3);
@@ -75,17 +81,18 @@ ok('伝説の攻撃はふつうの3倍', Math.abs(Z.beatQuestWeaponFx({ rarity: 
 // 5. 熟練
 ok('熟練: 59%→0・60%→1・85%→2・92%→3・96%→4・フルコンボ+1', same([0.59, 0.6, 0.85, 0.92, 0.96].map((r) => Z.beatQuestMasteryGain(r)), [0, 1, 2, 3, 4]) && Z.beatQuestMasteryGain(0.96, true) === 5 && Z.beatQuestMasteryGain(0.5, true) === 0);
 ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.beatQuestMasteryNeed(8) === 160);
-{ let w = mk('bow', 'U'); const s0 = w.techs[0].stage; // 弓のレア: 通常は段2から・上限は段4
+const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', form, rarity, tier: 3 }, rng(7));
+{ let w = mk3('bow', 'U'); const s0 = w.techs[0].stage; // 弓のレア3段: 通常は段2から・上限は段4
   let ups = 0; for (let i = 0; i < 200; i++) { const r = Z.beatQuestWeaponAddMastery(w, 'n', 3); w = r.weapon; if (r.up) ups++; }
   ok('上手に叩くと進化して、上限で止まる', s0 === 2 && w.techs[0].stage === 4 && ups === 2 && w.techs[0].mastery === 0, `${s0}→${w.techs[0].stage}`);
   ok('いちばん上を選んでいた人は進化した段を選ぶ', w.techs[0].pick === 4);
   const w2 = Z.beatQuestWeaponPick(w, 'n', 2);
   ok('前の段を選べる(熟練は減らない)', w2.techs[0].pick === 2 && w2.techs[0].stage === 4 && Z.beatQuestWeaponTechOf(w2, 'n').stage === 2);
   ok('始まりより下・いまより上は選べない', Z.beatQuestWeaponPick(w, 'n', 1).techs[0].pick === 2 && Z.beatQuestWeaponPick(w, 'n', 9).techs[0].pick === 4);
-  const w3 = Z.beatQuestWeaponAddMastery(Z.beatQuestWeaponPick(mk('bow', 'U'), 'n', 2), 'n', 20).weapon;
-  ok('元の武器は書き換えない(新しい物を返す)', mk('bow', 'U').techs[0].mastery === 0 && w3 !== null); }
-{ let w = mk('bow', 'U'); for (let i = 0; i < 100; i++) w = Z.beatQuestWeaponAddMastery(w, 'f', 4).weapon;
-  const t = Z.beatQuestWeaponTechOf(w, 'f'), t0 = Z.beatQuestWeaponTechOf(mk('bow', 'U'), 'f');
+  const w3 = Z.beatQuestWeaponAddMastery(Z.beatQuestWeaponPick(mk3('bow', 'U'), 'n', 2), 'n', 20).weapon;
+  ok('元の武器は書き換えない(新しい物を返す)', mk3('bow', 'U').techs[0].mastery === 0 && w3 !== null); }
+{ let w = mk3('bow', 'U'); for (let i = 0; i < 100; i++) w = Z.beatQuestWeaponAddMastery(w, 'f', 4).weapon;
+  const t = Z.beatQuestWeaponTechOf(w, 'f'), t0 = Z.beatQuestWeaponTechOf(mk3('bow', 'U'), 'f');
   ok('形の技は熟練の段5で止まり、威力 +25%', w.techs[2].lv === 5 && Math.abs(t.power / t0.power - 1.25) < 0.08, `${t0.power}→${t.power}`); }
 { const before = mk('sword', 'N'); const r = Z.beatQuestWeaponAddMastery(before, 'n', 50);
   ok('上限に着いた技は熟練がたまらない(剣のふつう)', r.up === null && r.weapon.techs[0].mastery === 0); }
@@ -99,7 +106,8 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('壊れた品だけ落とし、ほかは残す(同じ uid は先の1本)', same(n.items.map((w) => w.uid), ['abc', 'x3']));
   ok('正しい品はそのまま読める', same(n.items[0], JSON.parse(JSON.stringify(good))));
   const x3 = n.items[1];
-  ok('数は幅に収める(強化 +10・★3・段は上限まで)', x3.plus === 10 && x3.star === 3 && x3.techs[0].stage === Z.beatQuestWeaponCapStage(x3, 'n') && x3.techs[0].pick >= Z.beatQuestWeaponStartStage('axe', 'N', 'n'));
+  // 段の上限は、新しい式(段が土台・斧のふつう1段★3 で段3)と前の式(形の n・段7)の高い方。今持っている武器の保存の段を下げて読まない(r1215-012・⑦)
+  ok('数は幅に収める(強化 +10・★3・段は上限まで・前の式の上限まで下げない)', x3.plus === 10 && x3.star === 3 && Z.beatQuestWeaponCapStage(x3, 'n') === 3 && x3.techs[0].stage === 7 && x3.techs[0].pick >= Z.beatQuestWeaponStartStage('axe', 'N', 'n', 1));
   ok('ふつうに無い枠(伝説の技)と知らない添えの技は読まない・流れの2つは補う', same(x3.techs.map((t) => t.slot), ['n', 'u']));
   ok('技の譜は知っている物だけ', same(n.scores, { bow: 2, guts: 3 }));
   ok('ふつうの武器の熟練は段3まで', same(n.plain, { gq1: { stage: 3, pick: 3, mastery: 0 } }));
@@ -110,7 +118,7 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   ok('持っている武器を引く', Z.beatQuestWieldOf(wield, n, 'Pixie', 'Pixie').uid === 'abc' && Z.beatQuestWieldOf(wield, n, 'Pixie', 'Golem') === null && Z.beatQuestWieldOf(wield, n, 'Ham', 'Ham') === null); }
 
 // 7. 戦い(段2): 持たせた専用武器の技を選べる・技はレベルで覚えない
-{ const w = mk('bow', 'R', 'Mocchi', 'wb1');
+{ const w = Z.beatQuestWeaponMake({ uid: 'wb1', sp: 'Mocchi', form: 'bow', rarity: 'R', tier: 5 }, rng(7)); // 5段: 固有の流れは段3から(超モッチ砲とまとまる見本)
   const weapons = Z.beatQuestNormalizeWeapons({ items: [w] }), wield = { Mocchi: 'wb1' };
   const party = { members: [{ sp: 'Mocchi', name: 'モッチー' }, { sp: 'Pixie' }, { sp: 'Golem' }], techs: { Mocchi: ['wq:wb1:n', 'wq:wb1:x', 'sk-0414'] } };
   const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
@@ -126,7 +134,8 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   if (s2.queue[0] && s2.queue[0].i === 0) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.97, full: true }, 'wq:wb1:n'); const l = s3.log[s3.log.length - 1];
     ok('武器の技で攻撃でき、記録に技の id・成績・フルコンボが残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:wb1:n' && l.v > 0 && l.rate === 97 && l.full === true, JSON.stringify(l)); }
   const st2 = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield: {} } });
-  ok('武器を外すと武器の技は外れる(残りは今の付け方)', same(st2.members[0].techs, ['sk-0414']));
+  // 自身の超モッチ砲(sk-0414)は3つ目からのわざなので、武器が無いと使えない。空いた所は自動のおすすめ(自身の2つ)で埋める(r1215-012・窓口 Q12-4)
+  ok('武器を外すと武器の技は外れ、自身の2つのわざで戦う(保存は残る)', same(st2.members[0].techs, Z.beatQuestAutoTechs('Mocchi', st2.members[0].lv).map((t) => t.id)) && st2.members[0].techs.length === 2 && party.techs.Mocchi.includes('sk-0414'), st2.members[0].techs.join());
   // 技セットの窓は、戦いと同じ武器のわざを候補にする(#9983 の残り・ミハリの気づき)
   const eq = { gear: { items: [] }, loadout: {}, weapons, wield }, sheetWt = Z.beatQuestMemberWeaponTechs(eq, 'Mocchi', 'Mocchi');
   ok('技セットの窓: 武器のわざが戦いと同じ', same(sheetWt.map((t) => t.id), Object.keys(m.wt)), sheetWt.map((t) => t.id).join());
@@ -144,7 +153,15 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
     ok('まとめていない武器のわざの威力は変わらない', m.wt['wq:wb1:f'].power === rf.power); }
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
   ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
-  ok('自分で選べば Lv.1 でも大技を付けられる', Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id)[0] === big.id); }
+  // その子自身のわざは初めの2つだけ(r1215-012)。ほかは武器から
+  const own2 = Z.beatQuestOwnTechs('Mocchi');
+  ok('自身のわざは通常の流れの段1・2の名前の2つ(モッチー: もんた・もちき)', same(own2.map((t) => t.name), ['もんた', 'もちき']), own2.map((t) => t.name).join());
+  ok('武器を持てないジャックは今のまま全部', Z.beatQuestOwnTechs('Jack').length === Z.beatQuestTechsOf('Jack').length && Z.beatQuestOwnTechs('Jack').length > 2);
+  { let all2 = true; for (const sp of Z.beatQuestWeaponSpecies()) { const o = Z.beatQuestOwnTechs(sp); if (o.length !== 2 || o.some((t) => t.rank !== 1)) all2 = false; } ok('30種とも自身のわざはランク1の2つ', all2); }
+  const lo2 = Z.beatQuestLoadout('Mocchi', 1, [own2[0].id, big.id]);
+  ok('大技は武器なしでは使えない。空いた所は自動で埋める(保存は書き換えない)', lo2.length === 2 && lo2[0].id === own2[0].id && lo2[1].auto === true && lo2[1].id === own2[1].id, lo2.map((t) => t.id).join());
+  ok('使えないわざは技セットの窓に名前で出す', same(Z.beatQuestLostTechs('Mocchi', 1, [own2[0].id, big.id]).map((t) => t.id), [big.id]));
+  ok('全部使えない時は自動のおすすめ', same(Z.beatQuestLoadout('Mocchi', 1, [big.id]).map((t) => t.id), lv1.map((t) => t.id))); }
 
 // 8. サブ武器(社長 12/14 案A)
 { const ws = [mk('sword', 'R', 'Mocchi', 'm1'), mk('bow', 'U', 'Mocchi', 's1'), mk('axe', 'N', 'Mocchi', 's2'), mk('spear', 'N', 'Mocchi', 's3'), mk('fan', 'N', 'Mocchi', 's4'), mk('staff', 'N', 'Pixie', 'p1')];
