@@ -2831,6 +2831,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」) */
+@media (orientation:portrait){.mhms-card:has(> .mhms-ico){flex-direction:row!important;align-items:center!important;column-gap:8px}.mhms-card:has(> .mhms-ico) > .mhms-ico{align-self:center;flex:none;width:28px;text-align:center}.mhms-card:has(> .mhms-ico) > span.relative.min-w-0{flex:1 1 auto}.mhms-card:has(> .mhms-ico) b{white-space:nowrap}}
+@media (orientation:portrait) and (max-width:359px){.mhms-card:has(> .mhms-ico){column-gap:5px;padding-left:8px!important;padding-right:8px!important}.mhms-card:has(> .mhms-ico) > .mhms-ico{width:22px;font-size:20px}.mhms-card:has(> .mhms-ico) b{font-size:16px!important}}
 /* 小さい横(568幅など)は札が177px幅で、絵文字の横に残る字の幅が108pxしかなく「プライ/ベート」「フリー/マッチ」と折れ、
    説明の最後の1語と「いま待っている人…」が切れていた(2026-11-29 API総点検 AT-2611E-003)。絵文字と札の内側の余白を詰めて字の幅を空け、題は折らない */
 @media (orientation:landscape) and (max-width:700px){.mhms-card{padding-left:8px!important;padding-right:8px!important;column-gap:6px!important}.mhms-card .mhms-ico{font-size:22px}.mhms-card b{white-space:nowrap}.mhms-card [data-rhythm-multi-lobby-count]{font-size:9px;padding-right:4px}}

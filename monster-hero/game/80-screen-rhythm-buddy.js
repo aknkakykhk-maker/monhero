@@ -2298,7 +2298,6 @@ const RhythmDungeonTierMark = ({
     }
   }, m.t);
 };
-const RHYTHM_DUNGEON_ONE_PIC = 'images/story-bg/xmas_secret_passage.jpg';
 const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
 .mhdg-mk.inf{font-size:17px}
@@ -2320,10 +2319,30 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
 @media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}
 `;
+const RHYTHM_DUNGEON_DOOR_ICON = React.createElement("svg", {
+  viewBox: "0 0 28 28",
+  width: "28",
+  height: "28",
+  focusable: "false"
+}, React.createElement("path", {
+  d: "M5 26V12a9 9 0 0 1 18 0v14Z",
+  fill: "#3b0764",
+  stroke: "#1e1b4b",
+  strokeWidth: "2",
+  strokeLinejoin: "round"
+}), React.createElement("path", {
+  d: "M9 26V13a5 5 0 0 1 10 0v13Z",
+  fill: "#0b0620"
+}), React.createElement("circle", {
+  cx: "16.5",
+  cy: "19",
+  r: "1.4",
+  fill: "#fde047"
+}));
 const RHYTHM_DUNGEON_ONE_CSS = `
-.mhdg-one .pic{position:absolute;right:0;top:0;width:70%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7)}
-.mhdg-one .shade{position:absolute;inset:0;background:linear-gradient(90deg,#140b2e 0 34%,rgba(20,11,46,.72) 56%,rgba(20,11,46,.15) 100%)}
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
+.mhdg-one .mhdg-mk{border-color:#1e1b4b}
+.mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
 `;
 const RhythmDungeonModeTiles = ({
@@ -2344,26 +2363,22 @@ const RhythmDungeonModeTiles = ({
       "data-rhythm-mode-dungeon-one": true,
       type: "button",
       onClick: onDungeon,
-      className: "mhms-card mhms-in mhdg-one relative flex min-h-[84px] max-[359px]:min-h-[72px] min-w-0 items-center justify-between gap-2 overflow-hidden px-3 text-left text-white active:scale-[.97] landscape:min-h-[76px]",
+      className: "mhms-card mhms-in mhdg-one flex min-h-[58px] min-w-0 flex-row items-center gap-2 bg-gradient-to-br from-violet-300 via-purple-400 to-indigo-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px]",
       style: {
-        gridColumn: '1 / -1',
-        background: '#140b2e',
-        boxShadow: 'inset 0 0 0 2px #a78bfa'
+        gridColumn: '1 / -1'
       }
-    }, React.createElement("style", null, RHYTHM_DUNGEON_ONE_CSS, RHYTHM_DUNGEON_MARK_CSS), React.createElement("img", {
-      className: "pic",
-      src: typeof mhSmallArt === 'function' ? mhSmallArt(RHYTHM_DUNGEON_ONE_PIC) : RHYTHM_DUNGEON_ONE_PIC,
-      alt: "",
-      draggable: false
-    }), React.createElement("span", {
-      className: "shade",
-      "aria-hidden": "true"
-    }), React.createElement("span", {
-      className: "relative min-w-0"
+    }, React.createElement("style", null, RHYTHM_DUNGEON_ONE_CSS, RHYTHM_DUNGEON_MARK_CSS), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mhms-mark"
+    }, "DUNGEON"), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mhms-ico relative"
+    }, RHYTHM_DUNGEON_DOOR_ICON), React.createElement("span", {
+      className: "relative min-w-0 flex-1"
     }, React.createElement("b", {
-      className: "block whitespace-nowrap text-[20px] font-black italic leading-tight text-amber-200"
+      className: "block whitespace-nowrap text-[18px] font-black italic leading-tight"
     }, "ダンジョン"), React.createElement("small", {
-      className: "block whitespace-nowrap text-[11px] font-black leading-tight text-violet-100"
+      className: "block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80"
     }, "今日あと ", leftAll, "回", depth > 0 ? `・無限 B${depth}` : '')), React.createElement("span", {
       className: "marks relative",
       "aria-hidden": "true"

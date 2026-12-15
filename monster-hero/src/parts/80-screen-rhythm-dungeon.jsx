@@ -87,8 +87,6 @@ const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
   endless: Object.freeze({ t: '∞', c: '#2dd4bf', bg: '#134e4a' }),
 });
 const RhythmDungeonTierMark = ({ id }) => { const m = RHYTHM_DUNGEON_TIER_MARK[id]; if (!m) return null; return <i className={`mhdg-mk${id === 'endless' ? ' inf' : ''}`} style={{ '--mc': m.c, '--mb': m.bg }}>{m.t}</i>; };
-// モード選びの札の地の絵(回廊の暗がり・ビートクエストの入口の下の札と同じ絵)
-const RHYTHM_DUNGEON_ONE_PIC = 'images/story-bg/xmas_secret_passage.jpg';
 const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
 .mhdg-mk.inf{font-size:17px}
@@ -110,10 +108,12 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
 @media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}
 `;
+// 題の左の印(扉の形・絵文字は使わない)
+const RHYTHM_DUNGEON_DOOR_ICON = <svg viewBox="0 0 28 28" width="28" height="28" focusable="false"><path d="M5 26V12a9 9 0 0 1 18 0v14Z" fill="#3b0764" stroke="#1e1b4b" strokeWidth="2" strokeLinejoin="round" /><path d="M9 26V13a5 5 0 0 1 10 0v13Z" fill="#0b0620" /><circle cx="16.5" cy="19" r="1.4" fill="#fde047" /></svg>;
 const RHYTHM_DUNGEON_ONE_CSS = `
-.mhdg-one .pic{position:absolute;right:0;top:0;width:70%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7)}
-.mhdg-one .shade{position:absolute;inset:0;background:linear-gradient(90deg,#140b2e 0 34%,rgba(20,11,46,.72) 56%,rgba(20,11,46,.15) 100%)}
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
+.mhdg-one .mhdg-mk{border-color:#1e1b4b}
+.mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
 `;
 // one … 無限回廊を段「無限」にまとめた形(追記53・見る印の端末)。「ダンジョン」1枚で、今日の回数は無限も入れて数える
@@ -126,17 +126,17 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   if (one) {
     const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
-    // ソロライブなどと同じ格の札(高さも同じ並び)。横長で、回廊の暗がりの絵を地に敷き、字は左の濃い所に・右に5段の印(社長 12/15「ダンジョンだけ見た目しょぼすぎる」)
+    // ソロライブなどと同じ格の色付きの札(社長 12/15「ダンジョンは背景と同じ色が見にくい」): 紫の地・英字の透かし・題の左に印(扉)・右に5段の印
     return (
       <button data-rhythm-mode-dungeon data-rhythm-mode-dungeon-one type="button" onClick={onDungeon}
-        className="mhms-card mhms-in mhdg-one relative flex min-h-[84px] max-[359px]:min-h-[72px] min-w-0 items-center justify-between gap-2 overflow-hidden px-3 text-left text-white active:scale-[.97] landscape:min-h-[76px]"
-        style={{ gridColumn: '1 / -1', background: '#140b2e', boxShadow: 'inset 0 0 0 2px #a78bfa' }}>
+        className="mhms-card mhms-in mhdg-one flex min-h-[58px] min-w-0 flex-row items-center gap-2 bg-gradient-to-br from-violet-300 via-purple-400 to-indigo-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px]"
+        style={{ gridColumn: '1 / -1' }}>
         <style>{RHYTHM_DUNGEON_ONE_CSS}{RHYTHM_DUNGEON_MARK_CSS}</style>
-        <img className="pic" src={typeof mhSmallArt === 'function' ? mhSmallArt(RHYTHM_DUNGEON_ONE_PIC) : RHYTHM_DUNGEON_ONE_PIC} alt="" draggable={false} />
-        <span className="shade" aria-hidden="true" />
-        <span className="relative min-w-0">
-          <b className="block whitespace-nowrap text-[20px] font-black italic leading-tight text-amber-200">ダンジョン</b>
-          <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-violet-100">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
+        <span aria-hidden="true" className="mhms-mark">DUNGEON</span>
+        <span aria-hidden="true" className="mhms-ico relative">{RHYTHM_DUNGEON_DOOR_ICON}</span>
+        <span className="relative min-w-0 flex-1">
+          <b className="block whitespace-nowrap text-[18px] font-black italic leading-tight">ダンジョン</b>
+          <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
         </span>
         <span className="marks relative" aria-hidden="true">{RHYTHM_DUNGEON_MARK_IDS.map((id) => <RhythmDungeonTierMark key={id} id={id} />)}</span>
       </button>
