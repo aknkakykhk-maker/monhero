@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 88db9b5131e30869
+// generated-sha256: 806496aaff19a310
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45930,7 +45930,7 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
 // 公開の印は偽。見る印 mh_beat_quest_preview_proto を入れた端末だけに出る(入口まとめも同じ印・12/14 4時のダンジョン v2 の見え方は変えない)。
 
 // 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
-const BEAT_QUEST_RELEASE = true;
+const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
@@ -82632,8 +82632,13 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
-  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={() => setMapOpen(false)} />;
+  // 戻り先は開いた所へ(2026-12-15 本番の不具合・社長「地図の『クエストへ』で今週のボスの画面に飛ぶ」)。
+  //   入口まとめの「物語」から開いた地図・「装備」から開いた装備は、入口まとめへ戻る(onBack)。地図から結果の「装備」へ進んだときは地図へ戻る。
+  //   今週のボス(クエストの画面)から開いたときは、今までどおりクエストの画面へ戻る
+  const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
+  const mapBack = () => { setMapOpen(false); if (openAt === 'map') onBack(); };
+  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={gearBack} />;
+  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={mapBack} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;
