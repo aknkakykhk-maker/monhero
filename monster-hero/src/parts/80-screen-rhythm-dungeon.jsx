@@ -77,6 +77,33 @@ function RhythmDungeonPreviewSwitch({ onChange }) {
     </div>{!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}{!RHYTHM_DUNGEON_CODEX_RELEASE && <RhythmDungeonHsPreviewSwitch />}</div>;
 }
 // モード選びの入口(ダンジョンと無限回廊の2枚・77-screen-rhythm-multi.jsx から呼ぶ)
+// 段の印(追記53・見る印の端末): 段ごとの色と短い字。モード選びの札と段選びで同じ物を使う(無限は ∞)
+const RHYTHM_DUNGEON_MARK_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell', 'endless']);
+const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
+  beginner: Object.freeze({ t: '初', c: '#34d399', bg: '#064e3b' }),
+  middle: Object.freeze({ t: '中', c: '#60a5fa', bg: '#1e3a8a' }),
+  upper: Object.freeze({ t: '上', c: '#fb923c', bg: '#7c2d12' }),
+  hell: Object.freeze({ t: 'H', c: '#f87171', bg: '#7f1d1d' }),
+  endless: Object.freeze({ t: '∞', c: '#2dd4bf', bg: '#134e4a' }),
+});
+const RhythmDungeonTierMark = ({ id, big = false }) => { const m = RHYTHM_DUNGEON_TIER_MARK[id]; if (!m) return null; return <i className={`mhdg-mk${big ? ' big' : ''}${id === 'endless' ? ' inf' : ''}`} style={{ '--mc': m.c, '--mb': m.bg }}>{m.t}</i>; };
+// モード選びの札の地の絵(回廊の暗がり・ビートクエストの入口の下の札と同じ絵)
+const RHYTHM_DUNGEON_ONE_PIC = 'images/story-bg/xmas_secret_passage.jpg';
+const RHYTHM_DUNGEON_MARK_CSS = `
+.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid var(--mc);background:var(--mb);color:var(--mc);font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
+.mhdg-mk.inf{font-size:16px}
+.mhdg-mk.big{width:36px;height:36px;font-size:16px}
+.mhdg-mk.big.inf{width:44px;height:44px;font-size:30px;border-width:2px}
+/* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */
+.mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
+@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-mk.big{width:30px;height:30px;font-size:14px}.mhdg-tiers.five .mhdg-mk.big.inf{width:34px;height:34px;font-size:22px}.mhdg-tiers.five{gap:4px}}
+`;
+const RHYTHM_DUNGEON_ONE_CSS = `
+.mhdg-one .pic{position:absolute;right:0;top:0;width:70%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7)}
+.mhdg-one .shade{position:absolute;inset:0;background:linear-gradient(90deg,#140b2e 0 34%,rgba(20,11,46,.72) 56%,rgba(20,11,46,.15) 100%)}
+.mhdg-one .marks{display:flex;gap:4px;flex:none}
+@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:14px}}
+`;
 // one … 無限回廊を段「無限」にまとめた形(追記53・見る印の端末)。「ダンジョン」1枚で、今日の回数は無限も入れて数える
 const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
   const st = useRhythmDungeonStore();
@@ -87,12 +114,19 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   if (one) {
     const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+    // ソロライブなどと同じ格の札(高さも同じ並び)。横長で、回廊の暗がりの絵を地に敷き、字は左の濃い所に・右に5段の印(社長 12/15「ダンジョンだけ見た目しょぼすぎる」)
     return (
-      <button data-rhythm-mode-dungeon data-rhythm-mode-dungeon-one type="button" onClick={onDungeon} className={tile}
-        style={{ gridColumn: '1 / -1', background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
-        <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(196,181,253,.2)' }}>DUNGEON</span>
-        <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]">ダンジョン</b>
-        <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
+      <button data-rhythm-mode-dungeon data-rhythm-mode-dungeon-one type="button" onClick={onDungeon}
+        className="mhms-card mhms-in mhdg-one relative flex min-h-[84px] max-[359px]:min-h-[72px] min-w-0 items-center justify-between gap-2 overflow-hidden px-3 text-left text-white active:scale-[.97] landscape:min-h-[76px]"
+        style={{ gridColumn: '1 / -1', background: '#140b2e', boxShadow: 'inset 0 0 0 2px #a78bfa' }}>
+        <style>{RHYTHM_DUNGEON_ONE_CSS}{RHYTHM_DUNGEON_MARK_CSS}</style>
+        <img className="pic" src={typeof mhSmallArt === 'function' ? mhSmallArt(RHYTHM_DUNGEON_ONE_PIC) : RHYTHM_DUNGEON_ONE_PIC} alt="" draggable={false} />
+        <span className="shade" aria-hidden="true" />
+        <span className="relative min-w-0">
+          <b className="block whitespace-nowrap text-[20px] font-black italic leading-tight text-amber-200">ダンジョン</b>
+          <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-violet-100">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
+        </span>
+        <span className="marks relative" aria-hidden="true">{RHYTHM_DUNGEON_MARK_IDS.map((id) => <RhythmDungeonTierMark key={id} id={id} />)}</span>
       </button>
     );
   }
@@ -608,6 +642,12 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-tier .left{display:flex;gap:3px}
 .mhdg-tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
 .mhdg-tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
+.mhdg-tier .mhdg-mk.big{margin-left:-2px}
+.mhdg-tier.inf{min-height:60px;border-color:#2dd4bf;background:linear-gradient(#134e4a 0 50%,#0f3d3e 50% 100%);box-shadow:0 2px 0 #042f2e}
+.mhdg-tier.inf .nm small{color:#99f6e4}
+.mhdg-tier .deep{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
+.mhdg-tier .deep small{font-size:10px;font-weight:700;color:#99f6e4}
+.mhdg-tier .deep b{font-size:20px;font-weight:900;font-style:italic;color:#fde047;font-variant-numeric:tabular-nums}
 .mhdg-tier .clr{font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px;background:#065f46;color:#a7f3d0;white-space:nowrap}
 .mhdg-band.clear{background:#422006;border-color:#f59e0b}
 .mhdg-band.clear b{color:#fde68a}
@@ -1019,7 +1059,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     return (
       <div data-mh-screen data-rhythm-dungeon="entry" className="mhdg">{css}
         <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← モード選びへ戻る</button></div>
-        <div className="mhdg-body">
+        <div className={`mhdg-body${merged ? ' five' : ''}`}>
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">ダンジョン</h1>
             <div className="mhdg-gate" style={{ minHeight: 110 }}>
@@ -1030,9 +1070,11 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             </div>
           </div>
           <div className="mhdg-col">
-            <div className="mhdg-tiers">
+            <div className={`mhdg-tiers${merged ? ' five' : ''}`}>
+              {merged ? <style>{RHYTHM_DUNGEON_MARK_CSS}</style> : null}
               {RHYTHM_DUNGEON_TIER_IDS.map((id) => { const k = RHYTHM_DUNGEON_COURSES[id]; const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id); const row = st.best[id] || {}; return (
                 <button key={id} type="button" data-rhythm-dungeon-course={id} className={`mhdg-tier${course === id ? ' on' : ''}`} disabled={!ready[id]} onClick={() => setCourse(id)}>
+                  {merged ? <RhythmDungeonTierMark id={id} big /> : null}
                   <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
                   {row.clears > 0 && <span className="clr">踏破</span>}
                   <span className="fl2">{k.floors}階</span>
@@ -1040,9 +1082,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 </button>); })}
               {/* 段「無限」(追記53・見る印の端末): 押すと無限の入口(今の無限回廊と同じ遊び・記録・保存) */}
               {merged ? (() => { const eb = st.best.endless || {}; const wk = rhythmDungeonWeekKey(Date.now()); const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless'); return (
-                <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier" disabled={!ready.endless} onClick={() => setKindPick('endless')}>
-                  <span className="nm"><b>無限</b><small>終わりなし・今週の最深 {eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</small></span>
-                  <span className="fl2">∞</span>
+                <button type="button" data-rhythm-dungeon-course="endless" className="mhdg-tier inf" disabled={!ready.endless} onClick={() => setKindPick('endless')}>
+                  <RhythmDungeonTierMark id="endless" big />
+                  <span className="nm"><b>無限</b><small>終わりなし・1日1回</small></span>
+                  <span className="deep" data-rhythm-dungeon-endless-deep><small>今週の最深</small><b>{eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—'}</b></span>
                   <span className="left" aria-label={`今日あと${el}回`}><i className={el > 0 ? '' : 'off'} /></span>
                 </button>); })() : null}
             </div>
