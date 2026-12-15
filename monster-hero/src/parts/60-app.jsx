@@ -6234,10 +6234,9 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(MONSUC_BETA_EP1_STORY_ID)) return;
     setRhythmEventStoryPending(prev => prev || MONSUC_BETA_EP1_STORY_ID);
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
-  // ビートクエスト体験版の告知のお話(2026-12-15)。公開の印 beatQuestTrial が真になったあとの最初の HOME で、だれにでも1回だけ流す
+  // ビートクエスト体験版の告知のお話(2026-12-15)。告知は公開(15時)より先に出す(社長「告知を出してから15時にあけて」)ので印は見ない。最初の HOME で、だれにでも1回だけ流す
   //   (置き方はモンヒロサクセス 第1話と同じ。見たかは mh_rhythm_event_story_v1 の id。新しいキーは作らない)。★ほかのお話が先に流れようとしていたら待つ
   useEffect(() => {
-    if (!EVENT_REPLAY_RELEASE_FLAGS.beatQuestTrial) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;

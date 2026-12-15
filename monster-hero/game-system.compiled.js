@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a672195daa9e6c04
+// source-sha256: 1cab4f5de9066713
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -681,8 +681,7 @@ const SPECIES_CHALLENGE_PUBLIC_RELEASE = true;
 const TACTICS_MODE_PUBLIC_RELEASE = false;
 const CLOUD_BACKUP_PUBLIC_RELEASE = true;
 const CLOUD_BACKUP_NOTICE_RELEASE = true;
-const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;
-const BEAT_QUEST_TRIAL_NOTICE_FROM = '2026-12-15T15:00:00+09:00';
+const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
 const TACTICS_BETA_PRO_RELEASE = true;
 const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   tacticsBattle: TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE,
@@ -742,9 +741,6 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   },
   get beatQuestStory() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true;
-  },
-  get beatQuestTrial() {
-    return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestTrial === true && Date.now() >= Date.parse(BEAT_QUEST_TRIAL_NOTICE_FROM);
   },
   get raidXmas() {
     return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true;
@@ -76386,8 +76382,8 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
     }]
   };
 };
-const BEAT_QUEST_RELEASE = false;
-const BEAT_QUEST_TRIAL_NO_GEAR = true;
+const BEAT_QUEST_RELEASE = true;
+const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
@@ -365353,7 +365349,6 @@ function MonsterHeroGame() {
     setRhythmEventStoryPending(prev => prev || MONSUC_BETA_EP1_STORY_ID);
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   useEffect(() => {
-    if (!EVENT_REPLAY_RELEASE_FLAGS.beatQuestTrial) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
