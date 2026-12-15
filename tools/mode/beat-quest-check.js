@@ -22,7 +22,7 @@ const Q = ctx.Q;
 
 // 公開の印・見る印
 // 社長 12/15「今日の15じぐらいにいけない？」: 体験版(第1章まで・装備あり)を公開
-ok('公開の印は真(体験版を公開・社長 12/15)', Q.BEAT_QUEST_RELEASE === true);
+ok('公開の印は偽(不具合でいったん取り下げ・社長 12/15 18時)', Q.BEAT_QUEST_RELEASE === false);
 ok('公開の印で、見る印が無くても開く', Q.beatQuestOpen() === true);
 store.mh_beat_quest_preview_proto = '1';
 ok('見る印が入ると開く', Q.beatQuestOpen() === true);
