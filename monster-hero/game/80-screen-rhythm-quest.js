@@ -1214,6 +1214,14 @@ const useBeatQuestWide = () => {
   return wide;
 };
 const beatQuestTurnButton = () => typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, null) : null;
+const beatQuestHeadRight = (x = null) => x ? React.createElement("span", {
+  style: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    minWidth: 0
+  }
+}, x, beatQuestTurnButton()) : beatQuestTurnButton();
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([Object.freeze({
     id: 'c1_gate',
@@ -2994,6 +3002,14 @@ const BeatQuestRunResult = ({
     "data-beat-quest-run-result": won ? 'win' : 'lose',
     className: `mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`
   }, React.createElement("style", null, BEAT_QUEST_CSS, BEAT_QUEST_RESULT_CSS), React.createElement("div", {
+    "data-beat-quest-result-turn": true,
+    style: {
+      position: 'absolute',
+      zIndex: 3,
+      top: 'calc(8px + var(--mh-sa-top,0px))',
+      right: 'calc(8px + var(--mh-sa-right,0px))'
+    }
+  }, beatQuestTurnButton()), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
   }, React.createElement("div", {
     className: "band",

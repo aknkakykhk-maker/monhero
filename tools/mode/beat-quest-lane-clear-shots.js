@@ -5,7 +5,7 @@
 //   クエストが演奏の上に出す札(敵の札・技の帯・ここまでのダメージ・「演出を控えめに」の札・横向きボタン)の四角が重なれば NG。
 //   ・叩いたときに跳ぶ玉と数字(.bqv-fx)は一瞬の物なので測らない(数字は敵の絵の上・レーンの外へ出す形で別に見る)
 //   ・遊び方の案内(説明の吹き出し)は、説明中は曲とノーツを止めるので測らない
-//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko]
+//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko] [--turn]
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -19,6 +19,8 @@ const MODES = String(argOf('--modes', 'story,weekly,train')).split(',').filter(B
 // --ko … 倒す番を撮る(②・社長 12/15)。遠征の最後の敵の体力を1にして攻撃し、倒した場面(数字 → 崩れる → 「撃破!」)を時刻ごとに撮り、
 //   場面を見終えてから結果の画面へ進むか(前は決着と同時に結果の画面へ替わり、最後の一撃が出なかった)を確かめる
 const KO = args.includes('--ko');
+// --turn … 戦いの画面と演奏中(ポーズの窓)に横向きボタンがあるかを見て撮る(③)。ポーズの窓で押して横にし、再開しても演奏が続くか
+const TURNBTN = args.includes('--turn');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
@@ -33,12 +35,14 @@ const OVERLAYS = '[data-beat-quest-band],[data-beat-quest-turn-band],[data-beat-
 // ページの中で測る: 札の四角とレーンの台形が重なる所
 const MEASURE = (sel) => {
   const area = document.querySelector('[data-rhythm-play-area]'); if (!area) return { err: '演奏の場所が無い' };
-  const r = area.getBoundingClientRect(); const lanes = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6;
+  // 横向きボタンで器を回しているときは、回した器の中の座標で測る(ゲームと同じ RHYTHM_VIEW_ROTATION.rectOf)
+  const rect = (el) => (typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION.rectOf ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+  const r = rect(area); const lanes = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6;
   const laneAt = (py) => { const yr = (py - r.top) / r.height; return [r.left + r.width * rhythmProjectBoundary(0, yr), r.left + r.width * rhythmProjectBoundary(lanes, yr)]; };
   const vis = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false; } return true; };
   const hits = [], seen = [];
   for (const el of document.querySelectorAll(sel)) {
-    if (!vis(el)) continue; const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+    if (!vis(el)) continue; const b = rect(el); if (b.width < 2 || b.height < 2) continue;
     const name = [...el.attributes].map((a) => a.name).find((n) => n.startsWith('data-')) || el.className || el.tagName;
     seen.push(name);
     const top = Math.max(b.top, r.top), bot = Math.min(b.bottom, r.bottom); let worst = 0;
@@ -100,6 +104,30 @@ const MEASURE = (sel) => {
         for (let i = 0; i < 16; i++) { if (!(await clickText('^(次へ|閉じる|とじる|OK|スキップ|▶)$'))) break; await page.waitForTimeout(300); }
         for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-attack],[data-beat-quest-guard]').count()); i++) {
           await clickText('^(次へ|閉じる|とじる|スキップ)$'); await page.waitForTimeout(300);
+        }
+        if (TURNBTN) {
+          await page.waitForSelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]', { timeout: 30000 }).catch(() => {});
+          await page.waitForTimeout(600);
+          check(`${tag} 戦いの画面に横向きボタン`, await page.locator('[data-beat-quest-battle] [data-rhythm-orientation-toggle]').count() > 0);
+          if (OUT) await page.screenshot({ path: path.join(OUT, `turn-battle-${tag}.png`) });
+          await page.evaluate(() => (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]')).click());
+          await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
+          await page.waitForTimeout(2500);
+          await page.evaluate(() => document.querySelector('button[data-rhythm-pause],[data-rhythm-pause] button,button[aria-label="ポーズ"]')?.click());
+          await page.waitForSelector('[data-rhythm-pause-menu]', { timeout: 8000 }).catch(() => {});
+          await page.waitForTimeout(400);
+          check(`${tag} 演奏中(ポーズの窓)に横向きボタン`, await page.locator('[data-rhythm-pause-orientation] [data-rhythm-orientation-toggle]').count() > 0);
+          if (OUT) await page.screenshot({ path: path.join(OUT, `turn-pause-${tag}.png`) });
+          await page.evaluate(() => document.querySelector('[data-rhythm-pause-orientation] [data-rhythm-orientation-toggle]').click());
+          await page.waitForTimeout(1200);
+          await page.evaluate(() => { const n = document.querySelector('[data-rhythm-orientation-note]'); if (n) n.click(); });
+          await page.evaluate(() => document.querySelector('[data-rhythm-pause-resume]')?.click());
+          await page.waitForTimeout(4500);
+          const m = await page.evaluate(MEASURE, OVERLAYS);
+          check(`${tag} 向きを替えて再開しても演奏が続き、レーンに札が重ならない`, !m.err && m.hits.length === 0, m.err || m.hits.join(' / '));
+          if (OUT) await page.screenshot({ path: path.join(OUT, `turn-resumed-${tag}.png`) });
+          check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));
+          await ctx.close(); continue;
         }
         if (KO) {
           // 遠征の最後の戦いにして、敵の体力を1にする(撮るブラウザの中だけ)。味方の番まで送る

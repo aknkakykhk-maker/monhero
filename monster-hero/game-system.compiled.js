@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1c99bcfeae9e3c09
+// source-sha256: faf76a1fd077f902
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -58776,7 +58776,10 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : '中断して曲選びへ戻る')))));
+  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+    "data-rhythm-pause-orientation": true,
+    className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
+  }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
 };
 const rhythmPreviewHandsStart = (area, opts = null) => {
   if (typeof window === 'undefined' || !area) return () => {};
@@ -84001,7 +84004,8 @@ const BeatQuestBattle = ({
     title: "ビートクエスト",
     onBack: back,
     backLabel: "ビートクエストへ",
-    compact: true
+    compact: true,
+    right: typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null
   })), React.createElement(BeatQuestBattleView, {
     b: b,
     pred: pred,
@@ -85011,6 +85015,7 @@ const useBqgWide = () => {
   }, []);
   return wide;
 };
+const beatQuestGearHeadRight = (x = null) => typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x;
 const BeatQuestGearStyle = () => {
   const wide = useBqgWide();
   return React.createElement("style", null, BEAT_QUEST_GEAR_CSS, wide ? BEAT_QUEST_GEAR_WIDE_CSS : null);
@@ -85351,7 +85356,7 @@ const BeatQuestGearCodex = ({
     onBack: onBack,
     backLabel: "持ち物へ",
     compact: true,
-    right: React.createElement("span", {
+    right: beatQuestGearHeadRight(React.createElement("span", {
       className: "num",
       style: {
         fontSize: 13,
@@ -85362,7 +85367,7 @@ const BeatQuestGearCodex = ({
         fontSize: 20,
         fontWeight: 900
       }
-    }, have), "/", total)
+    }, have), "/", total))
   })), React.createElement("div", {
     className: "mhqg-bar"
   }, React.createElement("i", {
@@ -85687,14 +85692,14 @@ const BeatQuestGearForge = ({
     onBack: onBack,
     backLabel: "持ち物へ",
     compact: true,
-    right: React.createElement("span", {
+    right: beatQuestGearHeadRight(React.createElement("span", {
       className: "mhqg-mat",
       "data-beat-quest-gear-shard": true
     }, mode === 'star' ? React.createElement(React.Fragment, null, BQG_STONE, React.createElement("b", {
       className: "num"
     }, st.mats.stone.toLocaleString())) : null, BQG_SHARD, React.createElement("b", {
       className: "num"
-    }, st.mats.shard.toLocaleString()))
+    }, st.mats.shard.toLocaleString())))
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
@@ -85982,7 +85987,8 @@ const BeatQuestGearFuse = ({
     title: "合成",
     onBack: onBack,
     backLabel: "持ち物へ",
-    compact: true
+    compact: true,
+    right: beatQuestGearHeadRight()
   })), React.createElement("div", {
     className: "mhqg-forge"
   }, React.createElement("div", {
@@ -86146,7 +86152,8 @@ const BeatQuestAwakeScreen = ({
     title: "覚醒",
     onBack: onBack,
     backLabel: "装備へ",
-    compact: true
+    compact: true,
+    right: beatQuestGearHeadRight()
   })), who, React.createElement("div", {
     className: `mhqg-hero a${c.aw}`,
     "data-beat-quest-awake-hero": c.aw
@@ -86402,10 +86409,10 @@ const BeatQuestGearScreen = ({
       } : leave,
       backLabel: salv ? '持ち物へ' : '装備へ',
       compact: true,
-      right: salv ? null : React.createElement(ChipButton, {
+      right: beatQuestGearHeadRight(salv ? null : React.createElement(ChipButton, {
         "data-beat-quest-gear-codex-open": true,
         onClick: () => setView('codex')
-      }, "図鑑")
+      }, "図鑑"))
     })), React.createElement("div", {
       className: "mhqg-tabs",
       "data-beat-quest-gear-tabs": true
@@ -86618,14 +86625,14 @@ const BeatQuestGearScreen = ({
     onBack: onBack,
     backLabel: "クエストへ",
     compact: true,
-    right: React.createElement(ChipButton, {
+    right: beatQuestGearHeadRight(React.createElement(ChipButton, {
       "data-beat-quest-gear-inv-open": true,
       onClick: () => {
         setPick('');
         setDiff(null);
         setView('inv');
       }
-    }, "持ち物 ", st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX)
+    }, "持ち物 ", st.gear.items.length, "/", BEAT_QUEST_GEAR_MAX))
   })), who, React.createElement("div", {
     className: `mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`,
     "data-beat-quest-gear-hero": true
@@ -141302,6 +141309,14 @@ const useBeatQuestWide = () => {
   return wide;
 };
 const beatQuestTurnButton = () => typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, null) : null;
+const beatQuestHeadRight = (x = null) => x ? React.createElement("span", {
+  style: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    minWidth: 0
+  }
+}, x, beatQuestTurnButton()) : beatQuestTurnButton();
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([Object.freeze({
     id: 'c1_gate',
@@ -143082,6 +143097,14 @@ const BeatQuestRunResult = ({
     "data-beat-quest-run-result": won ? 'win' : 'lose',
     className: `mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`
   }, React.createElement("style", null, BEAT_QUEST_CSS, BEAT_QUEST_RESULT_CSS), React.createElement("div", {
+    "data-beat-quest-result-turn": true,
+    style: {
+      position: 'absolute',
+      zIndex: 3,
+      top: 'calc(8px + var(--mh-sa-top,0px))',
+      right: 'calc(8px + var(--mh-sa-right,0px))'
+    }
+  }, beatQuestTurnButton()), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
   }, React.createElement("div", {
     className: "band",

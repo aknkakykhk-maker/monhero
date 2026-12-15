@@ -9707,5 +9707,8 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : '中断して曲選びへ戻る')))));
+  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+    "data-rhythm-pause-orientation": true,
+    className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
+  }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
 };
