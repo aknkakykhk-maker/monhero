@@ -3694,6 +3694,13 @@ const BeatQuestScreenMain = ({
 }) => {
   const wide = useBeatQuestWide();
   const st = useBeatQuestStore();
+  const [, sceneTick] = React.useState(0);
+  React.useEffect(() => {
+    BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick(n => n + 1);
+    return () => {
+      BEAT_QUEST_SCENE_SEEN.onEnd = null;
+    };
+  }, []);
   const tboss = beatQuestTurnWeeklyBoss();
   const boss = {
     id: tboss.id,
@@ -3747,7 +3754,7 @@ const BeatQuestScreenMain = ({
   };
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended) return React.createElement(BeatQuestRunResult, {
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
     onMap: () => setMapOpen(true),
     onGear: () => {

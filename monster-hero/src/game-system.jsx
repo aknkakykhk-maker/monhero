@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cb04027a309b6b28
+// generated-sha256: 88db9b5131e30869
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48328,6 +48328,17 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .pm.hit img{animation:mhqsKnock .5s 1.35s ease-out}
 .mhqs .pm .shield{position:absolute;left:50%;top:32px;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #7dd3fc;box-shadow:0 0 28px #7dd3fc,inset 0 0 18px #7dd3fc;animation:mhqsShield .6s 1.1s ease-out both}
 .mhqs .whiteout{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;animation:mhqsWhite .35s 1.35s ease-out}
+/* 倒した番(社長 12/15「ハムを倒したとき、ダメージの演出なしで倒したことになっていた」): 最後の一撃の数字を大きく → 敵が白く光って揺れて崩れる → 「撃破!」→ 結果。
+   ふつうの場面より 1.2 秒長い(BEAT_QUEST_SCENE_KO_MS)。演出を控えめにしていても数字・揺れ・倒れるは残す(CSS だけ・canvas を増やさない) */
+.mhqs.ko{animation:mhqsIn .16s ease-out,mhqsOut .2s 3.4s ease-in forwards}
+.mhqs.ko .shake{animation:mhqsQuake .5s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
+.mhqs.ko .foe img.art.hit{animation:mhqsKnock .6s 1.35s ease-out,mhqsKo .8s 1.95s ease-in forwards}
+.mhqs.ko .num{font-size:46px}
+.mhqs.ko .foe .hp{animation:mhqsFade .3s 2.2s ease-out forwards}
+.mhqs .ko-stamp{position:absolute;left:50%;top:34%;z-index:5;font-size:60px;font-weight:900;line-height:1;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:5px #7c2d12;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg);animation:mhqsStamp .45s 2.6s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none}
+@keyframes mhqsKo{0%{filter:brightness(1);transform:none;opacity:1}12%{filter:brightness(3.2) saturate(0);transform:translateX(-8px)}24%{transform:translateX(8px)}36%{filter:brightness(2.6) saturate(0);transform:translateX(-5px)}50%{transform:translateX(0);opacity:1}100%{filter:brightness(2.2) saturate(0);transform:translateY(22%) scale(1.12,.15);opacity:0}}
+@keyframes mhqsStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
+@keyframes mhqsFade{to{opacity:0}}
 .mhqs-foe .whiteout{background:#7dd3fc;animation-delay:1.15s}
 .mhqs .cutin{position:absolute;left:-10%;right:-10%;top:34%;height:22%;z-index:5;display:flex;align-items:center;justify-content:flex-end;padding-right:16%;background:linear-gradient(90deg,#f97316,#fde047);transform:skewY(-8deg) translateX(-110%);overflow:hidden;animation:mhqsCut1 .62s .38s cubic-bezier(.2,.9,.3,1) forwards}
 .mhqs .cutin .face{position:absolute;left:8%;top:-40%;width:52%;height:200%;object-fit:cover;object-position:50% 18%;transform:skewY(8deg)}
@@ -48438,7 +48449,13 @@ const beatQuestWarmPlay = () => {
 // → 当たった所で爆発・飛び散る粒・画面全体の光と揺れ → 数字が数え上がって最後にドン → 体力の帯は残像を残して減る。
 // 会心・成績95%以上は、切り込みの絵と背景の色変わり。成績が良いほど揺れと光が大きい。音は BEAT_QUEST_SCENE_SE(社長「もっと派手に」「無音になるの？」)。押すと飛ばせる
 const BEAT_QUEST_SCENE_MS = 2400;
-const BEAT_QUEST_SCENE_SEEN = { key: '' }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)
+const BEAT_QUEST_SCENE_KO_MS = 3600; // 倒した番(崩れる → 「撃破!」のぶん長い)
+// その番で敵を倒したか(味方の攻撃で体力が0になった)
+const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win');
+const BEAT_QUEST_SCENE_SEEN = { key: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
+// まだ見ていない場面があるか。遠征の最後の戦いで倒した番も、この場面(崩れる → 「撃破!」)を見てから結果の画面へ進む
+//   (前は決着と同時に結果の画面へ替わり、最後の一撃の演出が出なかった・社長 12/15「ダメージの演出なしで倒したことになっていた」)
+const beatQuestSceneDue = (b) => { if (!b || !b.log || !b.log.length) return false; const lg = b.log[b.log.length - 1]; return lg.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== beatQuestSceneKey(b); };
 // JUST MARVELOUS の玉の色(MARVELOUS の金よりも白く明るい)
 const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({ MARVELOUS: '#fde047', EXCELLENT: '#f9a8d4', GREAT: '#7dd3fc', GOOD: '#a7f3d0', BAD: '#94a3b8', MISS: '#475569' });
@@ -48485,16 +48502,17 @@ const BeatQuestScene = ({ b, onDone }) => {
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last); const shown = last.k === 'ally' ? split.fin : last.v;
   const big = beatQuestSceneBig(last);
+  const ko = beatQuestSceneKo(b, last), sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useEffect(() => {
     // 音(押して飛ばしたら、まだ鳴っていない音は鳴らさない)
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of beatQuestSceneSe(last)) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(se.src); }, se.at));
+      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(se.src); }, se.at));
     }
     let raf = 0; const t0 = performance.now(); const from = 1350, to = 1750;
     const step = () => {
       const t = performance.now() - t0;
       if (numRef.current) { const u = Math.max(0, Math.min(1, (t - from) / (to - from))); numRef.current.textContent = shown === 0 && last.k !== 'heal' ? (u > 0 ? (last.k === 'ally' ? '' : 'ノーダメージ') : '') : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${Math.round(shown * u).toLocaleString()}`; }
-      if (t < BEAT_QUEST_SCENE_MS) raf = requestAnimationFrame(step); else finish();
+      if (t < sceneMs) raf = requestAnimationFrame(step); else finish();
     };
     raf = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(raf); timers.current.forEach(clearTimeout); };
@@ -48514,7 +48532,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const sparkN = Math.round(10 + 14 * Math.min(1, amp));
   const sparks = last.k === 'ally' ? Array.from({ length: sparkN }, (_, k) => { const ang = (k / sparkN) * Math.PI * 2 + (k % 3) * 0.2; const d = 90 + (k % 4) * 30; return { x: `${Math.cos(ang) * d}px`, y: `${Math.sin(ang) * d}px`, c: ['#fde047', '#fff', '#f9a8d4', '#7dd3fc'][k % 4] }; }) : [];
   return (
-    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}`} style={{ '--amp': amp }} onClick={finish}>
+    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}`} style={{ '--amp': amp }} onClick={finish}>
       <div className="shake">
         <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}{last.crit ? '・会心' : ''}</small></div>
         <div className="foe">
@@ -48552,6 +48570,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       {big && who ? (
         <div className="cutin"><BeatQuestSceneArt m={who} className="face" /><b>{last.crit ? '会心!' : 'パーフェクト!'}</b></div>
       ) : null}
+      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>撃破!</b> : null}
       <i className="whiteout" />
     </div>
   );
@@ -48870,6 +48889,8 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-band .mid p b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bqv-band .mid p small{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .bqv-band .bqv-bar{height:7px}
+.bqv-band .bqv-bar i.ghost{background:#fff;transition:width .45s ease-out .35s}
+.bqv-band .bqv-bar i.cur{transition:width .12s ease-out}
 .bqv-band .hpn{font-size:10px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bqv-band .hpn b{font-size:12px;font-weight:900;color:#fff}
 .bqv-turn{max-width:100%;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:10px;border:1px solid #fde047;background:rgba(10,8,24,.86)}
@@ -49085,6 +49106,7 @@ const BeatQuestPlayFront = ({ quest }) => {
   React.useEffect(() => {
     const root = rootRef.current; if (!root || !b) return undefined;
         const fx = fxRef.current; const orbs = fx ? [...fx.querySelectorAll('i')] : []; const nums = fx ? [...fx.querySelectorAll('b')] : [];
+    const hpGhost = root.querySelector('[data-beat-quest-band-hp] i.ghost');
     const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'), hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
@@ -49104,7 +49126,8 @@ const BeatQuestPlayFront = ({ quest }) => {
       const good = judgment !== 'MISS' && judgment !== 'BAD', amp = just ? 1.25 : judgment === 'MARVELOUS' ? 1 : judgment === 'EXCELLENT' ? 0.85 : judgment === 'GREAT' ? 0.65 : 0.45;
       // 攻める子が前へ出る・受ける側がひるむ(判定が良いほど大きく)。防げた時は味方がその場で受け止める
       if (good && src && typeof src.animate === 'function') keep(src.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${quest.foe ? 10 : -14 * amp}px)` }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' }));
-      if (good && !quest.foe) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`, offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
+      // 当たった敵は揺れて白く光る(社長 12/15 ダメージの手ごたえ)。絵はレーンの奥の舞台なので、光ってもノーツは隠れない
+      if (good && !quest.foe) keep(tgt.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: `translateX(${-9 * amp}px) scale(${1 - 0.05 * amp})`, filter: `brightness(${(1.6 + 1.2 * amp).toFixed(2)}) saturate(.4)`, offset: 0.3 }, { transform: `translateX(${5 * amp}px)`, filter: 'brightness(1.3)', offset: 0.6 }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 300, delay: 300, easing: 'ease-out' }));
       if (quest.foe && !good) keep(tgt.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(10px)', offset: 0.4 }, { transform: 'translateX(0)' }], { duration: 260, delay: 300, easing: 'ease-out' }));
       if (judgment !== 'MISS' && judgment !== 'BAD') {
         const o = orbs[ko++ % orbs.length];
@@ -49121,7 +49144,9 @@ const BeatQuestPlayFront = ({ quest }) => {
           const ns = just ? 1.5 : judgment === 'MARVELOUS' ? 1.15 : judgment === 'EXCELLENT' ? 1 : 0.85; if (just) n.dataset.just = '1'; else delete n.dataset.just;
           keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(${0.6 * ns})`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(${ns})`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(${ns})`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
         const left = Math.max(0, hp0 - Math.round(L.dealt));
+        // 体力の棒: 赤はすぐ縮み、減った分は白く一瞬残ってから追いかける(ghost・CSS の遅れ)
         if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
+        if (hpGhost) hpGhost.style.width = `${(left / max) * 100}%`;
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
@@ -49147,7 +49172,7 @@ const BeatQuestPlayFront = ({ quest }) => {
           <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
           <div className="mid">
             <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
-            <div className="bqv-bar" data-beat-quest-band-hp><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
+            <div className="bqv-bar" data-beat-quest-band-hp><i className="ghost" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
             <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
           </div>
         </div>
@@ -49523,7 +49548,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const [entering, setEntering] = React.useState(false);
   React.useEffect(() => { if (!entering) return undefined; const t = setTimeout(() => setEntering(false), 400); return () => clearTimeout(t); }, [entering]);
   React.useEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]);
-  const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false); setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
+  const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
+    if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
+    setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
   const panel = (
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
@@ -82564,6 +82591,9 @@ const BeatQuestScreen = (props) => (
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const wide = useBeatQuestWide();
   const st = useBeatQuestStore();
+  // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
+  const [, sceneTick] = React.useState(0);
+  React.useEffect(() => { BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick((n) => n + 1); return () => { BEAT_QUEST_SCENE_SEEN.onEnd = null; }; }, []);
   // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
   const tboss = beatQuestTurnWeeklyBoss();
   const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' };
@@ -82600,7 +82630,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={() => setGearOpen(false)} />;
   if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} onBack={() => setMapOpen(false)} />;
