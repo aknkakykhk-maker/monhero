@@ -816,7 +816,8 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
 // rank … 週間ランキング(無限回廊)の読み出し { place(week) → 順位|null, list(week) → 行の配列|null }。本体が渡す(無いときは出さない)
 const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
   // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
-  const merged = typeof beatQuestOpen === 'function' && beatQuestOpen();
+  // 社長 12/15 選択「今の本番もまとめる」: 印の有無にかかわらず、無限回廊はダンジョンの段の5つ目「無限」から入る
+  const merged = true;
   const [kindPick, setKindPick] = React.useState(null); // 段選びから「無限」を選んだ(null … 入口の kind のまま)
   React.useEffect(() => { setKindPick(null); }, [kindIn]);
   const kind = (merged && kindPick) || kindIn;

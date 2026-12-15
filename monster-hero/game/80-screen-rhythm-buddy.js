@@ -3555,7 +3555,7 @@ const RhythmDungeonScreen = ({
   assistantId = 'mua',
   rank = null
 }) => {
-  const merged = typeof beatQuestOpen === 'function' && beatQuestOpen();
+  const merged = true;
   const [kindPick, setKindPick] = React.useState(null);
   React.useEffect(() => {
     setKindPick(null);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 追記53(社長 12/15): 旧ダンジョンの無限回廊を、ダンジョンの段の1つ「無限」にまとめた形を、見る印の端末で確かめて止め絵を撮る。
-//   モード選び(ダンジョン1枚)・段選び(5つ目に無限)・無限の入口・ビートクエストの入口まとめ(下の2枚は新しい遊びで準備中)。見る印なしの端末は今の2枚のまま。
+//   モード選び(ダンジョン1枚)・段選び(5つ目に無限)・無限の入口・ビートクエストの入口まとめ(下の2枚は新しい遊びで準備中)。社長 12/15「今の本番もまとめる」で見る印なしの端末も同じ。
 //   node tools/mode/beat-corridor-plan-shots.js / SHOT_DIR=<フォルダ>。Supabase は空の返事
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -64,8 +64,15 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     // 1) 今の公開(見る印なし): 旧ダンジョンの2枚(このまま)
     await page.evaluate(() => localStorage.removeItem('mh_beat_quest_preview_proto'));
     await boot(); await toModes();
-    check('見る印なし: モード選びは今の2枚(ダンジョン・無限回廊)のまま', (await page.locator('[data-rhythm-mode-dungeon]').count()) === 1 && (await page.locator('[data-rhythm-mode-endless]').count()) === 1);
-    await shot(page, '0-mode-public-now');
+    // 社長 12/15 選択「今の本番もまとめる」: 見る印なしの端末も「ダンジョン」1枚・段選びの5つ目に「無限」
+    check('見る印なし: モード選びは「ダンジョン」1枚(無限回廊の札は無い)', (await page.locator('[data-rhythm-mode-dungeon-one]').count()) === 1 && (await page.locator('[data-rhythm-mode-endless]').count()) === 0);
+    await shot(page, '0-mode-public');
+    await page.evaluate(() => document.querySelector('[data-rhythm-mode-dungeon-one]')?.click());
+    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-dungeon="entry"]').count()); i++) await page.waitForTimeout(300);
+    await page.waitForTimeout(800);
+    const tiers0 = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-course]')].map((b) => b.getAttribute('data-rhythm-dungeon-course')));
+    check('見る印なし: 段選びの5つ目に「無限」', tiers0.length === 5 && tiers0[4] === 'endless', tiers0.join(' '));
+    await shot(page, '0b-dungeon-tiers-public');
     // 2) 見る印あり(追記53): モード選びは「ダンジョン」1枚
     await page.evaluate(() => localStorage.setItem('mh_beat_quest_preview_proto', '1'));
     await boot(); await toModes();
