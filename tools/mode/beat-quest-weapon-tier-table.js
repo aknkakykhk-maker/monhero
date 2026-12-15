@@ -32,6 +32,9 @@ const PLAN = Object.freeze({
   // 推奨の育ち(第n話・第1章): Lv n・段は 1→3(4話ごと)・強化は話の数まで(段の上限まで)
   grow: (no) => { const tier = Math.min(3, 1 + Math.floor((no - 1) / 4)); return { lv: no, tier, plus: Math.min(no, 10 + 2 * (tier - 1)) }; },
 });
+// 本体の表(39-beat-quest-weapon.jsx の BEAT_QUEST_WEAPON_POWER)と案の数字がずれていないか(実装した分だけ)
+{ const m = /const BEAT_QUEST_WEAPON_POWER = Object\.freeze\(\{ tierUp: ([\d.]+), plusUp: ([\d.]+), plusBase: (\d+), plusStep: (\d+), starUp: ([\d.]+)/.exec(rd('monster-hero/src/parts/39-beat-quest-weapon.jsx'));
+  if (m && (Number(m[1]) !== PLAN.tierUp || Number(m[2]) !== PLAN.plusUp || PLAN.plusMax(1) !== Number(m[3]) || PLAN.plusMax(2) - PLAN.plusMax(1) !== Number(m[4]) || Number(m[5]) !== PLAN.starUp)) { console.log('NG 本体の BEAT_QUEST_WEAPON_POWER と道具の PLAN がずれている(どちらかに合わせる)'); process.exit(1); } }
 const planAtk = ({ rarity = 'N', tier = 1, plus = 0, star = 1 }) => PLAN.rarity[rarity] + PLAN.tierUp * (tier - 1) + PLAN.plusUp * Math.min(plus, PLAN.plusMax(tier)) * (1 + PLAN.starUp * (star - 1));
 // いまの式(39-beat-quest-weapon.jsx の beatQuestWeaponFx)。段は無い
 const nowAtk = ({ rarity = 'N', plus = 0, star = 1 }) => PLAN.rarity[rarity] * (1 + 0.08 * Math.min(10, plus)) * (1 + 0.3 * (star - 1));

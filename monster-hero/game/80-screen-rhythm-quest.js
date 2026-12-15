@@ -298,7 +298,7 @@ const beatQuestEquipOf = s => {
     } : {})
   };
 };
-const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
+const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update(s => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({
@@ -313,6 +313,7 @@ const beatQuestTurnBegin = tier => BEAT_QUEST_STORE.update(s => {
     ...battle.run,
     cond: beatQuestRankCond(tier, boss, now)
   };
+  if (battle.run) battle.run.ch = Math.max(1, Math.floor(Number(ch)) || 1);
   if (battle.run && weekFirst) battle.run.weekFirst = true;
   return {
     battle,
@@ -1130,9 +1131,11 @@ const beatQuestStoryBegin = async (no, tier) => {
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
       equip: beatQuestEquipOf(s)
     });
+    const at = beatQuestStoryAt(no);
     battle.run = {
       ...battle.run,
-      story: no
+      story: no,
+      ch: at ? at.ch.chapter : 1
     };
     return {
       battle,
@@ -1333,6 +1336,7 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
     tier,
     equip: beatQuestEquipOf(s)
   });
+  const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find(k => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some(x => x.id === spot.id))) || 1;
   battle.run = {
     step: 0,
     foes,
@@ -1341,7 +1345,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
     ended: false,
     gained: 0,
     seed,
-    train: spot.id
+    train: spot.id,
+    ch
   };
   return {
     battle,
@@ -3900,7 +3905,7 @@ const BeatQuestScreenMain = ({
   const start = () => {
     if (!song) return;
     setShowLast(false);
-    void beatQuestTurnBegin(tier);
+    void beatQuestTurnBegin(tier, story ? beatQuestStoryCurrentChapter(story) : 1);
   };
   const firstMode = openAt === 'first';
   const firstBegun = React.useRef(false);
