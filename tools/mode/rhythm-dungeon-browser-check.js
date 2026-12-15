@@ -76,7 +76,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     const page = await ctx.newPage();
     await openModeSelect(page);
     // 公開した(印が真)ので、デバッグの見る印が無い端末でも出る
-    check('公開の印が真なら、見る印が無い端末でもモード選びに2枚が出る', !!(await page.$('[data-rhythm-mode-solo]')) && !!(await page.$('[data-rhythm-mode-dungeon]')) && !!(await page.$('[data-rhythm-mode-endless]')));
+    // 追記53(社長 12/15「今の本番もまとめる」): モード選びは「ダンジョン」1枚・無限回廊はダンジョンの段の5つ目「無限」から
+    check('公開の印が真なら、見る印が無い端末でもモード選びに「ダンジョン」1枚が出る(無限回廊の札は無い)', !!(await page.$('[data-rhythm-mode-solo]')) && !!(await page.$('[data-rhythm-mode-dungeon]')) && !(await page.$('[data-rhythm-mode-endless]')));
     await ctx.close();
   }
   // 2) 見る印あり: 通して遊ぶ
@@ -95,11 +96,11 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
-  check('見る印の端末では、モード選びにダンジョンと無限回廊の2枚が出る', !!(await page.$('[data-rhythm-mode-dungeon]')) && !!(await page.$('[data-rhythm-mode-endless]')));
+  check('見る印の端末でも、モード選びは「ダンジョン」1枚(追記53)', !!(await page.$('[data-rhythm-mode-dungeon]')) && !(await page.$('[data-rhythm-mode-endless]')));
   await shot(page, '1-mode');
   await click(page, '[data-rhythm-mode-dungeon]');
   check('札を押すと入口', await screenIs(page, 'entry'));
-  check('段は4つ(初級・中級・上級・HELL)', await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-course]')].map((b) => b.dataset.rhythmDungeonCourse).join() === 'beginner,middle,upper,hell'));
+  check('段は5つ(初級・中級・上級・HELL・無限)', await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-course]')].map((b) => b.dataset.rhythmDungeonCourse).join() === 'beginner,middle,upper,hell,endless'));
   check('中級は始めた人でも選べる', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-course="middle"]')?.disabled));
   check(HELL_OPEN ? 'HELL が開いた人は HELL の段を選べる' : 'HELL を開いていない人は HELL の段を選べない', await page.evaluate((open) => !!document.querySelector('[data-rhythm-dungeon-course="hell"]')?.disabled === !open, HELL_OPEN));
   await shot(page, '2-entry');
@@ -156,9 +157,12 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await shot(page, '9-clear');
   // 無限回廊
   await click(page, '[data-rhythm-dungeon="result"] .mhg-plate.thin');
-  await page.waitForSelector('[data-rhythm-mode-endless]', { timeout: 8000 }).catch(() => {});
-  await click(page, '[data-rhythm-mode-endless]');
-  check('無限回廊の入口', await screenIs(page, 'entry-endless'));
+  // 無限回廊はダンジョンの段の「無限」から(追記53)
+  await page.waitForSelector('[data-rhythm-mode-dungeon]', { timeout: 8000 }).catch(() => {});
+  await click(page, '[data-rhythm-mode-dungeon]');
+  await page.waitForSelector('[data-rhythm-dungeon-course="endless"]', { timeout: 8000 }).catch(() => {});
+  await click(page, '[data-rhythm-dungeon-course="endless"]');
+  check('段の「無限」から無限回廊の入口', await screenIs(page, 'entry-endless'));
   check('無限回廊の入口に今週の順位', await page.waitForFunction(() => /58位/.test(document.querySelector('[data-rhythm-dungeon="entry-endless"]')?.innerText || ''), null, { timeout: 8000 }).then(() => true).catch(() => false));
   await shot(page, '10-endless');
   await click(page, '[data-rhythm-dungeon-ranking]');

@@ -1227,6 +1227,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}
 .mhbh-pic:active{transform:translateY(4px);box-shadow:none}
+.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}
 .mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}
 .mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}
@@ -1464,13 +1465,14 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
             : <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" onClick={() => go('gear')} pic={<BeatQuestGearIcon look={['sword', 'silver', 'violet']} style={{ width: 44, height: 44 }} />} label="装備" sub="付け替え・鍛冶場" />}
         </PlaceRow>
         <div className="mhbh-pics">
-          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg" onClick={onDungeon}>
+          {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
+          <button type="button" data-rhythm-hub-dungeon className="mhbh-pic dg is-soon" disabled>
             <img src={BEAT_HUB_DUNGEON_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>ビートアタック</b><small>{left === null ? '' : `あと${left}回`}</small></span>
+            <span className="lb"><b>ビートアタック</b><small>準備中</small></span>
           </button>
-          <button type="button" data-rhythm-hub-endless className="mhbh-pic en" onClick={onEndless}>
+          <button type="button" data-rhythm-hub-endless className="mhbh-pic en is-soon" disabled>
             <img src={BEAT_HUB_ENDLESS_PIC} alt="" draggable={false} /><BeatEq n={5} />
-            <span className="lb"><b>無限回廊</b><small>{depth > 0 ? `最深 B${depth}` : '最深 —'}</small></span>
+            <span className="lb"><b>無限回廊</b><small>準備中</small></span>
           </button>
         </div>
       </div>

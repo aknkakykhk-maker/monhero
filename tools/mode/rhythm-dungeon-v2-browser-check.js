@@ -176,7 +176,12 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     { uid: 'seedmua001', base: 'charm_mua', rarity: 'L', affixes: [{ k: 'heal', v: 15 }, { k: 'score', v: 1 }], plus: 0, floor: 10, isNew: false },
   ], shards: 46 };
   await page.evaluate(async (g) => { await RHYTHM_DUNGEON_STORE.update(() => ({ gear: g, loadout: { arm: 'seedband01', chest: 'seedplate1', charm: 'seedmua001' } })); }, gearSeed);
-  check('装備の保存は新しいキー(mh_rhythm_dungeon_gear_v1・loadout_v1)', await page.evaluate(async () => { const g = await storeGet('mh_rhythm_dungeon_gear_v1', null); const l = await storeGet('mh_rhythm_dungeon_loadout_v1', null); return !!g && g.items.length === 9 && l && l.chest === 'seedplate1'; }));
+  // ビートクエストの公開(12/15)で、装備は共通のキーへ一度だけ写り、その後は共通のキーを読み書きする(台帳 追記40)。写した端末は共通のキーで、写していない端末は今のキーで確かめる
+  check('装備の保存(写す前は mh_rhythm_dungeon_gear_v1・loadout_v1 / 写した後は mh_gear_common_v1・loadout_v1)', await page.evaluate(async () => {
+    const mark = await storeGet('mh_gear_common_migrated_v1', null);
+    if (mark && mark.v === 1) { const g = await storeGet('mh_gear_common_v1', null); const l = await storeGet('mh_gear_common_loadout_v1', null); return !!g && g.items.filter((x) => x.from === 'dungeon').length === 9 && !!l && !!l.dungeon && l.dungeon.chest === 'seedplate1'; }
+    const g = await storeGet('mh_rhythm_dungeon_gear_v1', null); const l = await storeGet('mh_rhythm_dungeon_loadout_v1', null); return !!g && g.items.length === 9 && l && l.chest === 'seedplate1';
+  }));
   await openModeSelect(page);
   await click(page, '[data-rhythm-mode-dungeon]');
   await screenIs(page, 'entry');
@@ -200,7 +205,10 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   // 無限回廊: 装備で潜る(持ち込み)と素潜り
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ daily: { ...s.daily, counts: { ...s.daily.counts, endless: 0 } } })); });
   await openModeSelect(page);
-  await click(page, '[data-rhythm-mode-endless]');
+  // 無限回廊はダンジョンの段の「無限」から(追記53・社長 12/15)
+  await click(page, '[data-rhythm-mode-dungeon]');
+  await screenIs(page, 'entry');
+  await click(page, '[data-rhythm-dungeon-course="endless"]');
   check('無限回廊の入口に 装備で潜る / 素潜り', await screenIs(page, 'entry-endless') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-bare]').length === 2));
   await shot(page, 'v2-10-endless-entry');
   await click(page, '[data-rhythm-dungeon-start]');

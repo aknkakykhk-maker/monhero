@@ -2831,6 +2831,26 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 縦の画面の並び(社長 12/15「ソロライブ下の空白が気になる」): ビートクエストの帯 / ソロライブ・フリーマッチ / ダンジョン・(フリーマッチ) / ランキング・プライベート。
+   フリーマッチだけ縦に2段分(顔は説明の下の広い所)。札の間は 12px(社長 12/15「全体的に縦に余裕を」)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
+@media (orientation:portrait){
+[data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto;row-gap:12px;margin-bottom:8px}
+[data-rhythm-mode-grid]:has(> [data-rhythm-mode-hub]){grid-template-areas:"q q" "solo free" "dg free" "en free" "rank priv"}
+[data-rhythm-mode-grid] > [data-rhythm-mode-hub]{grid-area:q}
+[data-rhythm-mode-grid] > [data-rhythm-mode-solo]{grid-area:solo}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free]{grid-area:free}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon]{grid-area:dg!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon-one]{grid-area:dg / dg / en / en!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-endless]{grid-area:en}
+[data-rhythm-mode-grid] > [data-rhythm-mode-private]{grid-area:priv}
+[data-rhythm-mode-grid] > [data-rhythm-mode-ranking]{grid-area:rank}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free] small,[data-rhythm-mode-grid] > [data-rhythm-multi-free] small *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;-webkit-line-clamp:unset!important;word-break:auto-phrase}
+}
+/* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」)。
+   4枚とも印と題は札の上からの同じ高さ(上寄せ)・説明はその下へ続ける(説明の行数で題が動かない・社長 12/15「文字位置のずれはなに？」)。
+   フリーマッチの顔(名前つき・2人まで)は、説明の下の行の右端へ(右上の角だと題と重なり、題を下へ押すことになる・rhythm-beat-presence-check.js) */
+@media (orientation:portrait){.mhms-card:has(> .mhms-ico){flex-direction:row!important;align-items:center!important;column-gap:8px}.mhms-card:has(> .mhms-ico) > .mhms-ico{align-self:center;flex:none;width:28px;text-align:center}.mhms-card:has(> .mhms-ico) > span.relative.min-w-0{flex:1 1 auto}.mhms-card:has(> .mhms-ico) b{white-space:nowrap}.mhms-card:has(> .mhms-ico){align-items:flex-start!important;justify-content:flex-start!important;padding-top:var(--mhms-top,10px)!important;padding-bottom:8px!important}.mhms-card:has(> .mhms-ico) > .mhms-ico{align-self:flex-start}.mhms-card:has(> .mhms-ico) > span.relative.min-w-0 b{line-height:28px}.mhms-card.free:has(> .mhms-ico){flex-wrap:wrap!important;row-gap:2px}.mhms-card.free:has(> .mhms-ico) > span.relative.min-w-0{flex:1 1 0}.mhms-card.free:has(> .mhms-ico) > [data-rhythm-beat-visitors="free"]{position:static!important;order:3;flex:0 0 100%;justify-content:flex-end}}
+@media (orientation:portrait) and (max-width:359px){.mhms-card:has(> .mhms-ico){column-gap:5px;padding-left:8px!important;padding-right:8px!important}.mhms-card:has(> .mhms-ico) > .mhms-ico{width:22px;font-size:20px}.mhms-card:has(> .mhms-ico) b{font-size:16px!important}}
 /* 小さい横(568幅など)は札が177px幅で、絵文字の横に残る字の幅が108pxしかなく「プライ/ベート」「フリー/マッチ」と折れ、
    説明の最後の1語と「いま待っている人…」が切れていた(2026-11-29 API総点検 AT-2611E-003)。絵文字と札の内側の余白を詰めて字の幅を空け、題は折らない */
 @media (orientation:landscape) and (max-width:700px){.mhms-card{padding-left:8px!important;padding-right:8px!important;column-gap:6px!important}.mhms-card .mhms-ico{font-size:22px}.mhms-card b{white-space:nowrap}.mhms-card [data-rhythm-multi-lobby-count]{font-size:9px;padding-right:4px}}
@@ -4651,7 +4671,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 ))}
               </section>
             )}
-            <div className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div data-rhythm-mode-grid={ms.multi ? '1' : undefined} className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
@@ -4678,8 +4698,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {/* ビートダンジョン(2026-12-10): ダンジョンと無限回廊の2枚。公開の印かデバッグの見る印のときだけ(本体が onDungeon を渡す) */}
               {/* ビートクエスト(2026-12-11 段1・r1211-022): 見る印の端末だけ、2枚を「ビートダンジョン」1枚にまとめる(本体が onHub を渡す) */}
               {/* 見る印の端末は、ビートクエストの帯をいちばん上に出す(社長 12/13「ビートクエストを1番上にして、その下にソロライブとか」)ので、ここには出さない */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? null
-                : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
+              {/* 追記53(社長 12/15・本番も「今まとめる」): 無限回廊をダンジョンの段「無限」にまとめた「ダンジョン」1枚 */}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? (typeof RhythmDungeonModeTiles === 'function' ? <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} /> : null)
+                : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
               {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
               {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
                 className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>

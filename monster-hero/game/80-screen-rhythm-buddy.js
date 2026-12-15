@@ -2257,9 +2257,99 @@ function RhythmDungeonPreviewSwitch({
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null));
 }
+const RHYTHM_DUNGEON_MARK_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell', 'endless']);
+const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
+  beginner: Object.freeze({
+    t: '初',
+    c: '#34d399',
+    bg: '#064e3b'
+  }),
+  middle: Object.freeze({
+    t: '中',
+    c: '#60a5fa',
+    bg: '#1e3a8a'
+  }),
+  upper: Object.freeze({
+    t: '上',
+    c: '#fb923c',
+    bg: '#7c2d12'
+  }),
+  hell: Object.freeze({
+    t: 'H',
+    c: '#f87171',
+    bg: '#7f1d1d'
+  }),
+  endless: Object.freeze({
+    t: '∞',
+    c: '#2dd4bf',
+    bg: '#134e4a'
+  })
+});
+const RhythmDungeonTierMark = ({
+  id
+}) => {
+  const m = RHYTHM_DUNGEON_TIER_MARK[id];
+  if (!m) return null;
+  return React.createElement("i", {
+    className: `mhdg-mk${id === 'endless' ? ' inf' : ''}`,
+    style: {
+      '--mc': m.c,
+      '--mb': m.bg
+    }
+  }, m.t);
+};
+const RHYTHM_DUNGEON_MARK_CSS = `
+.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}
+.mhdg-mk.inf{font-size:17px}
+/* 段選び(5段・見る印の端末): 段の色は札そのもの(左の太い縁と淡い地)。選んでいる札は金の縁のまま */
+.mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
+.mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
+.mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+/* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
+.mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
+.mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
+.mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}
+.mhdg-tiers.five .lk{position:relative;display:inline-block;width:9px;height:7px;margin:0 5px 0 1px;border-radius:2px;background:#fcd34d;vertical-align:-1px}
+.mhdg-tiers.five .lk::before{content:'';position:absolute;left:1.5px;bottom:5px;width:6px;height:5px;border:1.5px solid #fcd34d;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
+.mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}
+.mhdg-tiers.five .mhdg-tier.inf{min-height:60px}
+.mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}
+/* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */
+.mhdg-body.five > .mhdg-col{flex-shrink:0 !important}
+@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}
+`;
+const RHYTHM_DUNGEON_DOOR_ICON = React.createElement("svg", {
+  viewBox: "0 0 28 28",
+  width: "28",
+  height: "28",
+  focusable: "false"
+}, React.createElement("path", {
+  d: "M5 26V12a9 9 0 0 1 18 0v14Z",
+  fill: "#3b0764",
+  stroke: "#1e1b4b",
+  strokeWidth: "2",
+  strokeLinejoin: "round"
+}), React.createElement("path", {
+  d: "M9 26V13a5 5 0 0 1 10 0v13Z",
+  fill: "#0b0620"
+}), React.createElement("circle", {
+  cx: "16.5",
+  cy: "19",
+  r: "1.4",
+  fill: "#fde047"
+}));
+const RHYTHM_DUNGEON_ONE_CSS = `
+.mhdg-one .marks{display:flex;gap:4px;flex:none}
+@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}
+.mhdg-one .mhdg-mk{border-color:#1e1b4b}
+.mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
+`;
 const RhythmDungeonModeTiles = ({
   onDungeon,
-  onEndless
+  onEndless,
+  one = false
 }) => {
   const st = useRhythmDungeonStore();
   const week = rhythmDungeonWeekKey(Date.now());
@@ -2267,6 +2357,31 @@ const RhythmDungeonModeTiles = ({
   const e = st.best.endless;
   const depth = e && e.week === week ? e.weekDepth : 0;
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
+  if (one) {
+    const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+    return React.createElement("button", {
+      "data-rhythm-mode-dungeon": true,
+      "data-rhythm-mode-dungeon-one": true,
+      type: "button",
+      onClick: onDungeon,
+      className: "mhms-card mhms-in mhdg-one flex min-h-[58px] min-w-0 flex-row items-center gap-2 bg-gradient-to-br from-violet-300 via-purple-400 to-indigo-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px]",
+      style: {
+        gridColumn: '1 / -1'
+      }
+    }, React.createElement("style", null, RHYTHM_DUNGEON_ONE_CSS, RHYTHM_DUNGEON_MARK_CSS), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mhms-mark"
+    }, "DUNGEON"), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mhms-ico relative"
+    }, RHYTHM_DUNGEON_DOOR_ICON), React.createElement("span", {
+      className: "relative min-w-0 flex-1"
+    }, React.createElement("b", {
+      className: "block whitespace-nowrap text-[18px] font-black italic leading-tight"
+    }, "ダンジョン"), React.createElement("small", {
+      className: "block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80"
+    }, "今日あと ", leftAll, "回", depth > 0 ? `・無限 B${depth}` : '')));
+  }
   return React.createElement(React.Fragment, null, React.createElement("button", {
     "data-rhythm-mode-dungeon": true,
     type: "button",
@@ -2997,6 +3112,9 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-tier .left{display:flex;gap:3px}
 .mhdg-tier .left i{width:10px;height:10px;border-radius:999px;background:#fde047;box-shadow:0 0 0 1px #713f12}
 .mhdg-tier .left i.off{background:#334155;box-shadow:0 0 0 1px #475569}
+.mhdg-tier .deep{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
+.mhdg-tier .deep small{font-size:10px;font-weight:700;color:#99f6e4}
+.mhdg-tier .deep b{font-size:20px;font-weight:900;font-style:italic;color:#fde047;font-variant-numeric:tabular-nums}
 .mhdg-tier .clr{font-size:10px;font-weight:900;padding:0 5px;line-height:15px;border-radius:5px;background:#065f46;color:#a7f3d0;white-space:nowrap}
 .mhdg-band.clear{background:#422006;border-color:#f59e0b}
 .mhdg-band.clear b{color:#fde68a}
@@ -3424,13 +3542,19 @@ const RhythmDungeonGearScreen = ({
   }, worn ? '外す' : '付ける')))));
 };
 const RhythmDungeonScreen = ({
-  kind = 'dungeon',
+  kind: kindIn = 'dungeon',
   onBack,
   onPlayFloor,
   bestRecords,
   assistantId = 'mua',
   rank = null
 }) => {
+  const merged = true;
+  const [kindPick, setKindPick] = React.useState(null);
+  React.useEffect(() => {
+    setKindPick(null);
+  }, [kindIn]);
+  const kind = merged && kindPick || kindIn;
   const [rankPlace, setRankPlace] = React.useState(null);
   const [rankList, setRankList] = React.useState(null);
   const weekNow = rhythmDungeonWeekKey(Date.now());
@@ -3849,8 +3973,9 @@ const RhythmDungeonScreen = ({
     }, React.createElement("button", {
       type: "button",
       className: "mhdg-back",
-      onClick: onBack
-    }, "← モード選びへ戻る")), React.createElement("div", {
+      "data-rhythm-dungeon-back": true,
+      onClick: merged ? () => setKindPick('dungeon') : onBack
+    }, merged ? '← 段選びへ戻る' : '← モード選びへ戻る')), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -3859,7 +3984,7 @@ const RhythmDungeonScreen = ({
       }
     }, React.createElement("h1", {
       className: "mhdg-h1"
-    }, "無限回廊"), React.createElement("div", {
+    }, merged ? 'ダンジョン 無限' : '無限回廊'), React.createElement("div", {
       className: "mhdg-gate"
     }, React.createElement("div", {
       className: "mhdg-rec",
@@ -3931,7 +4056,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-back",
       onClick: onBack
     }, "← モード選びへ戻る")), React.createElement("div", {
-      className: "mhdg-body"
+      className: `mhdg-body${merged ? ' five' : ''}`
     }, React.createElement("div", {
       className: "mhdg-col",
       style: {
@@ -3960,8 +4085,8 @@ const RhythmDungeonScreen = ({
     }) : null)), React.createElement("div", {
       className: "mhdg-col"
     }, React.createElement("div", {
-      className: "mhdg-tiers"
-    }, RHYTHM_DUNGEON_TIER_IDS.map(id => {
+      className: `mhdg-tiers${merged ? ' five' : ''}`
+    }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
       const k = RHYTHM_DUNGEON_COURSES[id];
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
       const row = st.best[id] || {};
@@ -3971,10 +4096,17 @@ const RhythmDungeonScreen = ({
         "data-rhythm-dungeon-course": id,
         className: `mhdg-tier${course === id ? ' on' : ''}`,
         disabled: !ready[id],
-        onClick: () => setCourse(id)
+        onClick: () => setCourse(id),
+        style: merged ? {
+          '--mc': RHYTHM_DUNGEON_TIER_MARK[id].c,
+          '--mb': RHYTHM_DUNGEON_TIER_MARK[id].bg
+        } : undefined
       }, React.createElement("span", {
         className: "nm"
-      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
+      }, React.createElement("b", null, k.label), React.createElement("small", null, ready[id] ? k.range : merged ? React.createElement(React.Fragment, null, React.createElement("i", {
+        className: "lk",
+        "aria-hidden": "true"
+      }), `${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`) : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`)), row.clears > 0 && React.createElement("span", {
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
@@ -3987,7 +4119,38 @@ const RhythmDungeonScreen = ({
         key: i,
         className: i < left ? '' : 'off'
       }))));
-    })), React.createElement("p", {
+    }), merged ? (() => {
+      const eb = st.best.endless || {};
+      const wk = rhythmDungeonWeekKey(Date.now());
+      const el = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+      return React.createElement("button", {
+        type: "button",
+        "data-rhythm-dungeon-course": "endless",
+        className: "mhdg-tier inf",
+        disabled: !ready.endless,
+        onClick: () => setKindPick('endless'),
+        style: {
+          '--mc': RHYTHM_DUNGEON_TIER_MARK.endless.c,
+          '--mb': RHYTHM_DUNGEON_TIER_MARK.endless.bg
+        }
+      }, React.createElement("span", {
+        className: "nm"
+      }, React.createElement("b", null, "無限"), React.createElement("small", null, ready.endless ? '終わりなし・1日1回' : React.createElement(React.Fragment, null, React.createElement("i", {
+        className: "lk",
+        "aria-hidden": "true"
+      }), `HARD の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`))), React.createElement("span", {
+        className: "deep",
+        "data-rhythm-dungeon-endless-deep": true
+      }, React.createElement("small", null, React.createElement("i", {
+        className: "inf",
+        "aria-hidden": "true"
+      }, "∞"), "今週の最深"), React.createElement("b", null, eb.week === wk && eb.weekDepth > 0 ? `B${eb.weekDepth}` : '—')), React.createElement("span", {
+        className: "left",
+        "aria-label": `今日あと${el}回`
+      }, React.createElement("i", {
+        className: el > 0 ? '' : 'off'
+      })));
+    })() : null), React.createElement("p", {
       className: "mhdg-note"
     }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
       className: "mhdg-foot",
