@@ -292,6 +292,18 @@ const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
+// 武器を鍛える・進化する(武器の鍛冶場・r1215-010 ④)。武器の持ち物が読めた時(wok)だけ。保存は武器の plus・star とかけら・進化の石
+//   結果は forge(保存しない・画面の演出用)に置く
+const beatQuestEnhanceWeapon = (uid) => BEAT_QUEST_STORE.update((s) => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid); if (!r) return null;
+  return { weapons: beatQuestNormalizeWeapons(r.weapons), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
+const beatQuestEvolveWeapon = (uid) => BEAT_QUEST_STORE.update((s) => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid); if (!r) return null;
+  return { weapons: beatQuestNormalizeWeapons(r.weapons), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
+});
 // 覚醒(素材を払って全部の能力を上げる・案A)。awake … 画面が結果を1回だけ見せるための通し番号
 const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
   const r = beatQuestAwaken(s.party, s.mats, key); if (!r) return null;
@@ -1584,8 +1596,8 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
 const BeatQuestDropFlip = ({ baseId, i, taken = false, fresh = false, off = false, shown = false, onPick }) => {
   // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponName(w), gain: fresh ? '初めての武器' : '武器' } : null); if (!base) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
+  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponTierName(w), gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w) } : null); if (!base) return null;
+  const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0], r = w ? { ...r0, color: beatQuestWeaponRarityColor(w.rarity) } : r0; // 武器はレア度を枠の色で(伝説は金)
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
       className={`flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}${shown ? ' shown' : ''}`} style={{ '--rc': r.color, '--d': `${900 + i * 380}ms` }} onClick={onPick}>

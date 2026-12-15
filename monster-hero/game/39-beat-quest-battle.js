@@ -1962,29 +1962,30 @@ const BeatQuestWeaponDropCard = ({
 }) => {
   const w = beatQuestWeaponFromDrop(id);
   if (!w) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0],
+    rc = beatQuestWeaponRarityColor(w.rarity);
   return React.createElement("button", {
     type: "button",
     "data-beat-quest-drop-weapon": id,
     className: "mhqb-gear drop wpn",
     disabled: off,
     style: {
-      borderLeftColor: r.color
+      borderLeftColor: rc
     },
     onClick: onClick
-  }, React.createElement("b", null, React.createElement("em", null, beatQuestWeaponName(w)), React.createElement("i", {
+  }, React.createElement("b", null, React.createElement("em", null, beatQuestWeaponTierName(w)), React.createElement("i", {
     style: {
-      color: r.color
+      color: rc
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, fresh ? '初めての武器' : '武器'), React.createElement("small", {
+  }, fresh ? '初めての武器・' : '', beatQuestWeaponSubName(w)), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'u')));
 };
-const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponName(beatQuestWeaponFromDrop(id));
+const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponTierName(beatQuestWeaponFromDrop(id));
 const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);

@@ -527,6 +527,34 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
+const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid);
+  if (!r) return null;
+  return {
+    weapons: beatQuestNormalizeWeapons(r.weapons),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: r.result,
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
+const beatQuestEvolveWeapon = uid => BEAT_QUEST_STORE.update(s => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid);
+  if (!r) return null;
+  return {
+    weapons: beatQuestNormalizeWeapons(r.weapons),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: 'evolve',
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
 const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
   const r = beatQuestAwaken(s.party, s.mats, key);
   if (!r) return null;
@@ -3032,11 +3060,15 @@ const BeatQuestDropFlip = ({
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
   const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
-    name: beatQuestWeaponName(w),
-    gain: fresh ? '初めての武器' : '武器'
+    name: beatQuestWeaponTierName(w),
+    gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w)
   } : null);
   if (!base) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
+  const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
+    r = w ? {
+      ...r0,
+      color: beatQuestWeaponRarityColor(w.rarity)
+    } : r0;
   return React.createElement("button", {
     type: "button",
     "data-beat-quest-result-drop": baseId,
