@@ -2831,6 +2831,21 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 縦の画面の並び(社長 12/15「ソロライブ下の空白が気になる」): ビートクエストの帯 / ソロライブ・フリーマッチ / ダンジョン・(フリーマッチ) / ランキング・プライベート。
+   フリーマッチだけ縦に2段分(顔は説明の下の広い所)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
+@media (orientation:portrait){
+[data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto}
+[data-rhythm-mode-grid]:has(> [data-rhythm-mode-hub]){grid-template-areas:"q q" "solo free" "dg free" "en free" "rank priv"}
+[data-rhythm-mode-grid] > [data-rhythm-mode-hub]{grid-area:q}
+[data-rhythm-mode-grid] > [data-rhythm-mode-solo]{grid-area:solo}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free]{grid-area:free}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon]{grid-area:dg!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon-one]{grid-area:dg / dg / en / en!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-endless]{grid-area:en}
+[data-rhythm-mode-grid] > [data-rhythm-mode-private]{grid-area:priv}
+[data-rhythm-mode-grid] > [data-rhythm-mode-ranking]{grid-area:rank}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free] small,[data-rhythm-mode-grid] > [data-rhythm-multi-free] small *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;-webkit-line-clamp:unset!important;word-break:auto-phrase}
+}
 /* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」)。
    4枚とも印と題は札の上からの同じ高さ(上寄せ)・説明はその下へ続ける(説明の行数で題が動かない・社長 12/15「文字位置のずれはなに？」)。
    フリーマッチの顔(名前つき・2人まで)は、説明の下の行の右端へ(右上の角だと題と重なり、題を下へ押すことになる・rhythm-beat-presence-check.js) */
@@ -4656,7 +4671,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 ))}
               </section>
             )}
-            <div className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div data-rhythm-mode-grid={ms.multi ? '1' : undefined} className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}

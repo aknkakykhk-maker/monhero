@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d24a45a768c0c709
+// source-sha256: dde87a6d8f750ddc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -130660,6 +130660,21 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 縦の画面の並び(社長 12/15「ソロライブ下の空白が気になる」): ビートクエストの帯 / ソロライブ・フリーマッチ / ダンジョン・(フリーマッチ) / ランキング・プライベート。
+   フリーマッチだけ縦に2段分(顔は説明の下の広い所)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
+@media (orientation:portrait){
+[data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto}
+[data-rhythm-mode-grid]:has(> [data-rhythm-mode-hub]){grid-template-areas:"q q" "solo free" "dg free" "en free" "rank priv"}
+[data-rhythm-mode-grid] > [data-rhythm-mode-hub]{grid-area:q}
+[data-rhythm-mode-grid] > [data-rhythm-mode-solo]{grid-area:solo}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free]{grid-area:free}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon]{grid-area:dg!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-dungeon-one]{grid-area:dg / dg / en / en!important}
+[data-rhythm-mode-grid] > [data-rhythm-mode-endless]{grid-area:en}
+[data-rhythm-mode-grid] > [data-rhythm-mode-private]{grid-area:priv}
+[data-rhythm-mode-grid] > [data-rhythm-mode-ranking]{grid-area:rank}
+[data-rhythm-mode-grid] > [data-rhythm-multi-free] small,[data-rhythm-mode-grid] > [data-rhythm-multi-free] small *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;-webkit-line-clamp:unset!important;word-break:auto-phrase}
+}
 /* 縦の画面は、印(音符・ゲーム機・鍵・トロフィー)を題の左の同じ行へ。印だけで1行を使っていた(社長 12/15「音符マークとかゲームマークとかで1行とってる」)。
    4枚とも印と題は札の上からの同じ高さ(上寄せ)・説明はその下へ続ける(説明の行数で題が動かない・社長 12/15「文字位置のずれはなに？」)。
    フリーマッチの顔(名前つき・2人まで)は、説明の下の行の右端へ(右上の角だと題と重なり、題を下へ押すことになる・rhythm-beat-presence-check.js) */
@@ -133715,6 +133730,7 @@ function RhythmMultiScreenBody({
       className: `${btn} shrink-0 bg-pink-700 text-xs`,
       onClick: () => joinFromInvite(invite)
     }, "参加する")))), React.createElement("div", {
+      "data-rhythm-mode-grid": ms.multi ? '1' : undefined,
       className: `grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`
     }, ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
       onHub: ms.onHub
@@ -137440,6 +137456,7 @@ const RHYTHM_DUNGEON_DOOR_ICON = React.createElement("svg", {
 }));
 const RHYTHM_DUNGEON_ONE_CSS = `
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
+@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}
 .mhdg-one .mhdg-mk{border-color:#1e1b4b}
 .mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}

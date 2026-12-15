@@ -2341,6 +2341,7 @@ const RHYTHM_DUNGEON_DOOR_ICON = React.createElement("svg", {
 }));
 const RHYTHM_DUNGEON_ONE_CSS = `
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
+@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}
 .mhdg-one .mhdg-mk{border-color:#1e1b4b}
 .mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}

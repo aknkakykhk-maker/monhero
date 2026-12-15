@@ -112,6 +112,7 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 const RHYTHM_DUNGEON_DOOR_ICON = <svg viewBox="0 0 28 28" width="28" height="28" focusable="false"><path d="M5 26V12a9 9 0 0 1 18 0v14Z" fill="#3b0764" stroke="#1e1b4b" strokeWidth="2" strokeLinejoin="round" /><path d="M9 26V13a5 5 0 0 1 10 0v13Z" fill="#0b0620" /><circle cx="16.5" cy="19" r="1.4" fill="#fde047" /></svg>;
 const RHYTHM_DUNGEON_ONE_CSS = `
 .mhdg-one .marks{display:flex;gap:4px;flex:none}
+@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}
 .mhdg-one .mhdg-mk{border-color:#1e1b4b}
 .mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
