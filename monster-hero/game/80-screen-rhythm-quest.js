@@ -1886,6 +1886,8 @@ const beatQuestFinishBattle = async (result, quest) => {
   return sum;
 };
 const BEAT_QUEST_CSS = `
+.mhbq-first{min-height:100%;background:#0b0820}
+.mhbq-first-again{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 16px}.mhbq-first-again p{margin:0;font-size:18px;font-weight:900;color:#fde047}
 .mhbq{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(239,68,68,.22),transparent 60%),#0b0620}
 .mhbq-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:8px}
 .mhbq-boss{position:relative;flex:1 0 190px;min-height:190px;border-radius:16px;border:1px solid #3b3566;background:#140f2a;overflow:hidden}
@@ -2175,6 +2177,10 @@ const BeatQuestBody = ({
   style: style
 });
 const BEAT_HUB_CSS = `
+.mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
+.mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
+.mhbh-intro .hd{display:flex;align-items:center;gap:8px}.mhbh-intro .hd img{width:40px;height:40px;border-radius:999px;object-fit:cover}.mhbh-intro .hd b{font-size:12px;font-weight:900;color:#fde047}
+.mhbh-intro p{margin:0;font-size:15px;font-weight:800;line-height:1.5}.mhbh-intro button{margin-top:6px}
 .mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}
 .mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}
 .mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}
@@ -2662,11 +2668,21 @@ const RhythmBeatHubScreen = ({
   const [pickSlot, setPickSlot] = React.useState(null);
   const hubLocked = beatQuestStarterLocked(q.starter),
     hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
-  const [story, setStory] = React.useState(null);
+  const [story, setStory] = React.useState(undefined);
   React.useEffect(() => {
     let alive = true;
     void beatQuestStoryLoad().then(v => {
       if (alive) setStory(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const [tut, setTut] = React.useState(null);
+  React.useEffect(() => {
+    let alive = true;
+    void beatQuestTutorialLoad().then(v => {
+      if (alive) setTut(v);
     });
     return () => {
       alive = false;
@@ -2681,6 +2697,30 @@ const RhythmBeatHubScreen = ({
     if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear');
     onQuest();
   };
+  const first = beatQuestFirstFlow(story);
+  React.useEffect(() => {
+    if (!first) return;
+    if (BEAT_QUEST_FIRST_LEFT.v) {
+      BEAT_QUEST_FIRST_LEFT.v = false;
+      onBack();
+    } else go('first');
+  }, [first]);
+  const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
+  const closeIntro = () => {
+    void beatQuestTutorialMark('hub-open');
+    setTut(t => t ? {
+      ...t,
+      seen: [...t.seen, 'hub-open']
+    } : t);
+  };
+  if (story === undefined || first) return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-rhythm-hub-wait": true,
+    className: SCREEN_SHELL_CLASS,
+    style: {
+      background: '#0b0820'
+    }
+  });
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-rhythm-hub": true,
@@ -2858,7 +2898,27 @@ const RhythmBeatHubScreen = ({
     slot: pickSlot,
     party: q.party,
     onClose: () => setPickSlot(null)
-  }) : null);
+  }) : null, hubIntro ? React.createElement("div", {
+    "data-rhythm-hub-intro": true,
+    className: "mhbh-intro",
+    role: "dialog",
+    "aria-label": "ビートクエストの入口"
+  }, React.createElement("div", {
+    className: "box"
+  }, React.createElement("div", {
+    className: "hd"
+  }, React.createElement("img", {
+    src: "images/story-guests/takt_face.png",
+    alt: "",
+    draggable: false
+  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。"), React.createElement(PlateButton, {
+    "data-rhythm-hub-intro-ok": true,
+    onClick: closeIntro
+  }, "分かった"))) : null);
+};
+const beatQuestFirstFlow = story => !!story && Array.isArray(story.cleared) && !story.cleared.includes(1);
+const BEAT_QUEST_FIRST_LEFT = {
+  v: false
 };
 const useBeatQuestCountUp = (to, ms = 900, delay = 0) => {
   const [v, setV] = React.useState(0);
@@ -3809,6 +3869,33 @@ const BeatQuestScreenMain = ({
     setShowLast(false);
     void beatQuestTurnBegin(tier);
   };
+  const firstMode = openAt === 'first';
+  const firstBegun = React.useRef(false);
+  const firstHad = React.useRef(false);
+  const [firstAgain, setFirstAgain] = React.useState(false);
+  const back = () => {
+    if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true;
+    onBack();
+  };
+  React.useEffect(() => {
+    if (!firstMode || !story || st.battle) return;
+    if (story.cleared.includes(1)) {
+      onBack();
+      return;
+    }
+    if (firstHad.current) {
+      firstHad.current = false;
+      setFirstAgain(true);
+      return;
+    }
+    if (!firstBegun.current) {
+      firstBegun.current = true;
+      void beatQuestStoryBegin(1, tier);
+    }
+  }, [firstMode, story, !!st.battle]);
+  React.useEffect(() => {
+    if (firstMode && st.battle) firstHad.current = true;
+  }, [firstMode, !!st.battle]);
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
@@ -3821,9 +3908,36 @@ const BeatQuestScreenMain = ({
   });
   if (st.battle && typeof BeatQuestBattle === 'function') return React.createElement(BeatQuestBattle, {
     st: st,
-    onBack: onBack,
+    onBack: back,
     onPlay: onPlay
   });
+  if (firstMode && !(story && story.cleared.includes(1))) {
+    const ep1 = beatQuestStoryEpisode(1);
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-beat-quest": true,
+      "data-beat-quest-first": true,
+      className: "mhbq mhbq-first"
+    }, React.createElement("style", null, BEAT_QUEST_CSS), React.createElement("div", {
+      style: {
+        padding: '8px 16px 0'
+      }
+    }, React.createElement(ScreenHead, {
+      title: "ビートクエスト",
+      onBack: back,
+      backLabel: "戻る",
+      compact: true,
+      right: beatQuestTurnButton()
+    })), firstAgain && !st.battle ? React.createElement("div", {
+      className: "mhbq-first-again"
+    }, React.createElement("p", null, "第1話", ep1 ? ` ${ep1.title}` : ''), React.createElement(PlateButton, {
+      "data-beat-quest-first-again": true,
+      onClick: () => {
+        setFirstAgain(false);
+        void beatQuestStoryBegin(1, tier);
+      }
+    }, "もう一度挑む")) : null);
+  }
   if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
     onBack: () => setGearOpen(false)
