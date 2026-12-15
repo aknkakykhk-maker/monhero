@@ -53,6 +53,14 @@ const RELEASE_FLAGS = {
       return false;
     }
   },
+  get beatQuestTrial() {
+    if (BEAT_QUEST_TRIAL_NOTICE_RELEASE !== true) return false;
+    try {
+      return BEAT_QUEST_RELEASE === true;
+    } catch (_) {
+      return true;
+    }
+  },
   get cloudBackup() {
     try {
       return CLOUD_BACKUP_PUBLIC_RELEASE === true;
@@ -711,6 +719,7 @@ const helpPlayerFlagOn = name => !!name && HELP_PLAYER_FLAGS[name] === true;
 const CARD_CUP_STORY_ID = 'card_cup_2026_10_31';
 const RHYTHM_GRAND_OPEN_TEASER_STORY_ID = 'rhythm_grand_open_teaser';
 const MONSUC_BETA_EP1_STORY_ID = 'monsuc_beta_ep1';
+const BEAT_QUEST_TRIAL_NOTICE_STORY_ID = 'beat_quest_trial_notice';
 const MONSUC_BETA_EP2_STORY_ID = 'monsuc_beta_ep2';
 const MONSUC_STORY_SKIP_SEEN_KEY = 'mh_monsuc_story_skip_seen_v1';
 const SPARKLING_PINK_STORY_ID = 'sparkling_pink_kiki_story';

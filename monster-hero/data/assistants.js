@@ -794,6 +794,40 @@ const ASSISTANT_UPDATE_NOTICE_SCRIPTS = {
       { e:'wink',     t:'ごほうびは順位のぶんと、3曲ぜんぶ遊んだぶん。欲張っていいからね♡' },
       { e:'excited',  t:'締め切りは9月14日(月)の5時！ 「イベント」から来てよ、待ってるから♪' },
     ],
+  },  // ビートクエスト体験版の公開(2026-12-15 15:00・台帳 社長「告知用ストーリーもほしい」)。下書き docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md §4。数字は入れない
+  update_notice_beat_quest_trial_v1: {
+    mua: [
+      { e:'excited', t:'{name}、聞いて！ モンビーに新しい冒険『ビートクエスト』の体験版が来たよ〜！ マスモン3体と、叩いて戦う旅なの✨' },
+      { e:'happy', t:'体験版は第1章まで遊べるよ！ いっしょに草原から出発しよ♪' },
+    ],
+    kiki: [
+      { e:'happy', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が始まりまちた。マスモン3体を連れて、曲を叩いて戦う冒険でつ' },
+      { e:'normal', t:'体験版は第1章まで遊べまつ。遊びかたはヘルプにありまつよ♪' },
+    ],
+    momosuke: [
+      { e:'excited', t:'{name}〜！ モンビートに『ビートクエスト』の体験版が来たよ♡ マスモン3体で冒険するの！！' },
+      { e:'wink', t:'第1章まで遊べるんだって！ いっしょにがんばろ♡' },
+    ],
+    dra: [
+      { e:'happy', t:'{name}、モンビーに『ビートクエスト』の体験版が来たぞ。マスモン3体と、叩いて戦う冒険だ' },
+      { e:'happy', t:'第1章まで遊べるからな。勇者、がんばれよ。えへへ' },
+    ],
+    atsu: [
+      { e:'excited', t:'{name}、モンヒロビートに『ビートクエスト』の体験版来たよ。マスモン3体で冒険するやつ笑' },
+      { e:'happy', t:'第1章まで遊べるから、いっしょに進めよ笑' },
+    ],
+    kyuko: [
+      { e:'happy', t:'ほい！ モンヒロビートに『ビートクエスト』の体験版が来たよぉ。マスモン3体で冒険するんだって' },
+      { e:'happy', t:'第1章まで遊べるよぉ。のんびり進めよ笑' },
+    ],
+    sorashido: [
+      { e:'excited', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が来ましたよ！ マスモン3体で叩いて戦う冒険です・・・！' },
+      { e:'happy', t:'第1章まで遊べます。わざの組み合わせ、考えがいがありますね笑' },
+    ],
+    erubin: [
+      { e:'happy', t:'{name}、モンヒロビートに『ビートクエスト』の体験版が来たよ。マスモン3体と冒険する遊びだよ' },
+      { e:'normal', t:'第1章まで遊べるよ。無理しないで、ゆっくり進めてね' },
+    ],
   },
 };
 // 告知の1ページ。文字列でも { e, t } でも書けるようにして、既存の告知(文字列)をそのまま通す
@@ -12523,6 +12557,24 @@ const ASSISTANT_CARD_CUP_STORY = [
 ];
 const ASSISTANT_CARD_CUP_STORY_CALLS = { mua: 'ひめちん／もも／あつくん', kiki: 'みゅあちん／ももさん／あっくん', momosuke: 'みゅあねぇ／きゅうちゃん', dra: 'あっくん／ソラシド', kyuko: 'ももすけ／きゅうこちゃん', sorashido: 'きゅうこちゃん', atsu: 'きゅうこちゃん' };
 
+// ---------- ビートクエスト体験版の告知のお話(2026-12-15 社長「告知用ストーリーもほしい」→ 選択「広場の掲示板の案」) ----------
+// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。公開と同時に流れるので、日付は「今日」の言い方にした。
+// 差出人の書いていないポスター(第1章の冒頭の小包と同じ謎の空気)。中身は知らないまま読むだけ。第2章より先・敵・タクトの正体は出さない。
+// 一枚絵は告知ポスター(正方形・breeder.js の STORY_SCENE_IMAGES.bq_trial_notice)。公開の印 RELEASE_FLAGS.beatQuestTrial(ビートクエストの公開の印)で出る
+const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
+  { band:true, bg:'monhero_plaza', bgm:'default', fxText:'12月のある朝。モンヒロの広場の掲示板に、見なれないポスターが1枚' },
+  { who:'mua',       e:'surprise', t:'え、なにこれ！ 昨日まで無かったよね！？' },
+  { band:true, still:'bq_trial_notice', fxText:'金色の題字「BEAT QUEST」。その下に「消えた音を、取り戻せ。」', holdMs:1800 },
+  { who:'kiki',      e:'normal',   still:'bq_trial_notice', t:'ビートクエスト……モンヒロビートの、新しい遊びみたいでつね' },
+  { who:'momosuke',  e:'excited',  still:'bq_trial_notice', t:'見て見て！ モッチーとライガーとピクシーが、冒険に出るって顔してる！！♡' },
+  { who:'sorashido', e:'normal',   still:'bq_trial_notice', t:'光る道が、草原の向こうへつながってますね・・・！ 叩いて進む冒険でしょうか' },
+  { who:'atsu',      e:'happy',    atsu:'with', still:'bq_trial_notice', t:'てか、空の黒い影なに？ 目だけ光ってんだけど笑' },
+  { who:'erubin',    e:'troubled', t:'……ポスター、誰が貼ったんだろう。名前、どこにも書いてないね' },
+  { who:'mua',       e:'happy',    t:'わかんないけど、まぢで楽しそうぢゃん！ 3体連れて冒険とか、ぜったい行くｗ' },
+  { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、日付が書いてありまつ……今日でつ！ 体験版は今日の15時から、第1章まで遊べるそうでつ' },
+  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 今日から行けるってことだよね♡' },
+  { who:'kiki',      e:'happy',    t:'くわしいことは、更新情報とヘルプでお知らせしまつ。モンヒロビートのモード選びから行けまつよ〜♪' },
+];
 // ---------- モンヒロビート本オープン(2026-11-07 社長「本オープン用のストーリーも必要」) ----------
 // 予告のお話(短い)と、本オープンのお話(ふりかえり → お祝い → ギフト案内)。助手8人全員が出る。
 // 予告は RELEASE_FLAGS.rhythmGrandOpenTeaser、本編は RELEASE_FLAGS.rhythmGrandOpen で出る(どちらも社長が決めるまで偽)。
@@ -14947,6 +14999,8 @@ const EVENT_REPLAYS = [
   { id: 'flower3_2026_ep8', date: '2026-11-30 00:00', title: '咲かせて！ハナウタ・ノート 第8話・終章 ～花ひらく夜～', script: FLOWER3_EP8, calls: FLOWER3_CALLS, unlockedKey: 'flower3Ep8Seen', group: 'flower3' },
   // モンヒロビート本オープン(2026-11-07)。予告は rhythmGrandOpenTeaser、本編は rhythmGrandOpen の印が真になるまで回想にも出さない。
   //   date は公開の日が決まったら合わせる。見たかは mh_rhythm_event_story_v1 の id
+  // ビートクエスト体験版の告知のお話(2026-12-15)。ビートクエストの公開の印(beatQuestTrial)が真になったあとの最初の HOME で1回だけ流れ、回想に残る
+  { id: 'beat_quest_trial_notice', date: '2026-12-15 15:00', title: '掲示板のポスター ～ビートクエスト 体験版～', script: ASSISTANT_BEAT_QUEST_TRIAL_NOTICE, unlockedKey: 'beatQuestTrialNoticeSeen', releaseFlag: 'beatQuestTrial', group: 'update' },
   { id: 'rhythm_grand_open_teaser', date: '2026-11-07 12:00', title: 'もうすぐ本オープン！ ～モンヒロビート～', script: ASSISTANT_RHYTHM_GRAND_OPEN_TEASER, calls: ASSISTANT_RHYTHM_GRAND_OPEN_TEASER_CALLS, unlockedKey: 'rhythmGrandOpenTeaserSeen', releaseFlag: 'rhythmGrandOpenTeaser', group: 'update' },
   { id: 'rhythm_grand_open', date: '2026-11-07 12:01', title: 'モンヒロビート、本オープン！ ～8人のお祝い～', script: ASSISTANT_RHYTHM_GRAND_OPEN_STORY, calls: ASSISTANT_RHYTHM_GRAND_OPEN_STORY_CALLS, unlockedKey: 'rhythmGrandOpenSeen', releaseFlag: 'rhythmGrandOpen', group: 'update' },
   { id: 'card_cup_2026_10_31', date: '2026-10-31 12:00', title: 'みゅあ杯、はじまるよ！ ～個人杯～', script: ASSISTANT_CARD_CUP_STORY, calls: ASSISTANT_CARD_CUP_STORY_CALLS, unlockedKey: 'cardCupStorySeen', releaseFlag: 'cardCup', hideUntilFirstLine: ['atsu'], group: 'update' },
