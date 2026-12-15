@@ -947,6 +947,8 @@ const beatQuestFinishBattle = async (result, quest) => {
 };
 
 const BEAT_QUEST_CSS = `
+.mhbq-first{min-height:100%;background:#0b0820}
+.mhbq-first-again{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 16px}.mhbq-first-again p{margin:0;font-size:18px;font-weight:900;color:#fde047}
 .mhbq{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(239,68,68,.22),transparent 60%),#0b0620}
 .mhbq-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:8px}
 .mhbq-boss{position:relative;flex:1 0 190px;min-height:190px;border-radius:16px;border:1px solid #3b3566;background:#140f2a;overflow:hidden}
@@ -1149,6 +1151,10 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
 const BeatQuestBody = ({ m, size = 240, className, style }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} />;
 const BEAT_HUB_CSS = `
+.mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
+.mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
+.mhbh-intro .hd{display:flex;align-items:center;gap:8px}.mhbh-intro .hd img{width:40px;height:40px;border-radius:999px;object-fit:cover}.mhbh-intro .hd b{font-size:12px;font-weight:900;color:#fde047}
+.mhbh-intro p{margin:0;font-size:15px;font-weight:800;line-height:1.5}.mhbh-intro button{margin-top:6px}
 .mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}
 .mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}
 .mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}
@@ -1414,8 +1420,12 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const [pickSlot, setPickSlot] = React.useState(null);
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
-  const [story, setStory] = React.useState(null);
+  //   undefined … 読んでいる途中(初めての人の流れを決めるまで入口を描かない) / null … 読めなかった(入口をそのまま出す)
+  const [story, setStory] = React.useState(undefined);
   React.useEffect(() => { let alive = true; void beatQuestStoryLoad().then((v) => { if (alive) setStory(v); }); return () => { alive = false; }; }, []);
+  // 入口が開いたときの一言(初めての人の流れの終わり・1回だけ。遊び方の案内と同じ印の seen に 'hub-open')
+  const [tut, setTut] = React.useState(null);
+  React.useEffect(() => { let alive = true; void beatQuestTutorialLoad().then((v) => { if (alive) setTut(v); }); return () => { alive = false; }; }, []);
   // いま進めている章の、まだクリアしていない開いた話(通し番号・第1章を終えたら第2章。2026-12-13 第2章)
   const chAt = story ? beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) : null;
   const nowNo = story && chAt ? (chAt.ch.episodes.map((x) => chAt.base + x.no).find((no) => !story.cleared.includes(no) && beatQuestStoryOpenNo(story, no)) || null) : null;
@@ -1425,6 +1435,16 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
   // 装備へ行くときは、画面が替わる前に曲の場面を「入口の曲のまま」にしておく(一瞬クエストの曲が鳴らないように)
   const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear'); onQuest(); };
+  // 初めての人の流れ(社長 12/15「ビートクエストを押したらそこでストーリーが始まってチュートリアルが普通じゃない？」「ある程度落ち着いたらホームで自由に」)。
+  //   第1話をクリアするまでは入口を出さず、押すたびに第1話へ(相棒選び・案内つきの最初の戦い)。途中で戻ったらモード選びへ戻す
+  const first = beatQuestFirstFlow(story);
+  React.useEffect(() => {
+    if (!first) return;
+    if (BEAT_QUEST_FIRST_LEFT.v) { BEAT_QUEST_FIRST_LEFT.v = false; onBack(); } else go('first');
+  }, [first]);
+  const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
+  const closeIntro = () => { void beatQuestTutorialMark('hub-open'); setTut((t) => (t ? { ...t, seen: [...t.seen, 'hub-open'] } : t)); };
+  if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
       <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
@@ -1481,9 +1501,23 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         </div>
       </div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} onClose={() => setPickSlot(null)} /> : null}
+      {hubIntro ? (
+        <div data-rhythm-hub-intro className="mhbh-intro" role="dialog" aria-label="ビートクエストの入口">
+          <div className="box">
+            <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><b>タクト</b></div>
+            <p>ここがビートクエストの入口です。</p>
+            <p>物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。</p>
+            <PlateButton data-rhythm-hub-intro-ok onClick={closeIntro}>分かった</PlateButton>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };
+// 初めての人の流れ(第1話をクリアするまで)。読めていない・読めなかったときは流さない(入口をそのまま出す・今の人を巻き戻さない)
+const beatQuestFirstFlow = (story) => !!story && Array.isArray(story.cleared) && !story.cleared.includes(1);
+// 初めての人の流れの途中でクエストの画面から戻ったか(入口へ戻ってきたら、入口を出さずにモード選びへ戻す)
+const BEAT_QUEST_FIRST_LEFT = { v: false };
 
 // ── ビートクエストの画面 ──
 // ── 遠征の結果の画面(r1213-005 追記・社長「結果画面も演出しょぼいから強化して」・総点検 AUDIT.md #2) ──
@@ -1990,11 +2024,39 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
     setShowLast(false);
     void beatQuestTurnBegin(tier);
   };
+  // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
+  //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
+  const firstMode = openAt === 'first';
+  const firstBegun = React.useRef(false);
+  const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
+  const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
+  React.useEffect(() => {
+    if (!firstMode || !story || st.battle) return;
+    if (story.cleared.includes(1)) { onBack(); return; }
+    if (firstHad.current) { firstHad.current = false; setFirstAgain(true); return; }
+    if (!firstBegun.current) { firstBegun.current = true; void beatQuestStoryBegin(1, tier); }
+  }, [firstMode, story, !!st.battle]);
+  React.useEffect(() => { if (firstMode && st.battle) firstHad.current = true; }, [firstMode, !!st.battle]);
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
-  if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
+  if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} />;
+  // 初めての人の流れで戦いの前後(お話・相棒選びの下)。入口も3体の絵も出さない。負けて戻ったときは第1話をもう一度
+  if (firstMode && !(story && story.cleared.includes(1))) {
+    const ep1 = beatQuestStoryEpisode(1);
+    return (
+      <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><style>{BEAT_QUEST_CSS}</style>
+        <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="戻る" compact right={beatQuestTurnButton()} /></div>
+        {firstAgain && !st.battle ? (
+          <div className="mhbq-first-again">
+            <p>第1話{ep1 ? ` ${ep1.title}` : ''}</p>
+            <PlateButton data-beat-quest-first-again onClick={() => { setFirstAgain(false); void beatQuestStoryBegin(1, tier); }}>もう一度挑む</PlateButton>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   // 戻り先は開いた所へ(2026-12-15 本番の不具合・社長「地図の『クエストへ』で今週のボスの画面に飛ぶ」)。
   //   入口まとめの「物語」から開いた地図・「装備」から開いた装備は、入口まとめへ戻る(onBack)。地図から結果の「装備」へ進んだときは地図へ戻る。
   //   今週のボス(クエストの画面)から開いたときは、今までどおりクエストの画面へ戻る

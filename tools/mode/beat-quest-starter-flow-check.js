@@ -58,19 +58,15 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     // モンヒロビート → モード選び(ビートダンジョン) → クエスト
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
+    // 初めての人の流れ(⑥ 2026-12-15): 第1話をクリアするまでは、入口を出さずにすぐ第1話の始まりのお話が流れる(地図から選ばない)
     await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
-    for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) await page.waitForTimeout(300);
-    await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
-    for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-story-open]').count()); i++) await page.waitForTimeout(300);
 
     const skipStory = async () => { for (let i = 0; i < 20 && (await page.locator('[data-event-story]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); }); await page.waitForTimeout(300); } };
     const storyText = async () => { let t = ''; for (let i = 0; i < 200; i++) { t += await page.evaluate(() => (document.querySelector('[data-event-story]') || {}).innerText || ''); const more = await page.evaluate(() => { const r = document.querySelector('[data-event-story]'); if (!r) return false; r.click(); return true; }); if (!more) break; await page.waitForTimeout(120); } return t; };
     const waitFor = async (fn, n = 40) => { for (let i = 0; i < n; i++) { if (await page.evaluate(fn)) return true; await page.waitForTimeout(200); } return false; };
-    // 第1話 → 前半
-    await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click());
-    await page.waitForTimeout(700);
-    await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="1"]')?.click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]')?.click(); });
-    await waitFor(() => !!document.querySelector('[data-event-story]'));
+    // 第1話 → 前半(入口のボタンを押しただけで始まる)
+    await waitFor(() => !!document.querySelector('[data-event-story]'), 60);
+    check('① 初めての端末は入口(3体の絵)を出さずに第1話へ', await page.locator('[data-rhythm-hub-stage]').count() === 0);
     check('① 相棒を選んでいない端末で第1話を始めると、始まりの前半(bq_ch1_ep1_pre)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_pre"]').count() === 1);
     const preLines = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_pre').script);
     check('① 前半は選ぶ行(タクト「好きに選んでください」)で終わり、相棒の名前の行は無い', preLines.length > 10 && !!preLines[preLines.length - 1].pickHere && !preLines.some((l) => l.need === 'pick'));
@@ -113,11 +109,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('④ 敵の体力は ×0.45', Math.abs(b1.hp / b1.full - 0.45) < 0.01, `${b1.hp}/${b1.full}`);
     await page.waitForTimeout(1500);
     await shot(page, '5-battle-1');
-    // 勝ったことにして閉じる → クエストの画面は相棒1体・入れ替えは開かない
-    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 1); beatQuestTurnClose(); });
-    await page.waitForTimeout(800);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /クエストへ/.test(`${x.getAttribute('aria-label') || ''}${x.textContent || ''}`)); if (b) b.click(); });
-    await page.waitForTimeout(600);
+    // 勝ったことにして閉じる(勝った時と同じく進み具合の知らせを出す)→ 入口が開く → 今週のボスの札からクエストの画面へ。隊は相棒1体・入れ替えは開かない
+    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 1); window.dispatchEvent(new Event('mh-beat-quest-story')); beatQuestTurnClose(); });
+    await waitFor(() => !!document.querySelector('[data-rhythm-hub-stage]'));
+    check('⑤ 第1話をクリアしたら入口が開く', await page.locator('[data-rhythm-hub-stage]').count() === 1);
+    await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click());
+    await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+    await waitFor(() => !!document.querySelector('[data-beat-quest-slot]'));
     const slots = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-slot]').length);
     check('⑤ 3体そろうまで、クエストの画面の隊は入った子だけ', slots === 1, `${slots}体`);
     if (slots) { await page.evaluate(() => document.querySelector('[data-beat-quest-slot]').click()); await page.waitForTimeout(500);
