@@ -2373,7 +2373,9 @@ const BeatQuestBattle = ({
   const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
     const list = mem0 ? mem0.techs.map(id => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
-    const k = list.findIndex(t => canUse(mem0, t));
+    const isAtk = t => (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
+    const ka = list.findIndex(t => isAtk(t) && canUse(mem0, t));
+    const k = ka >= 0 ? ka : list.findIndex(t => canUse(mem0, t));
     setPick(k >= 0 ? k : list.length);
     setGPick('guard');
   }, [now && now.who, now && now.i, b.round, b.log.length]);
