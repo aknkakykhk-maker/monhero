@@ -1847,6 +1847,7 @@ const BeatQuestWeaponForge = ({
     rate = max ? 0 : beatQuestWeaponForgeRate(plus),
     lack = st.mats.shard < cost;
   const atk = x => bqgPct(beatQuestWeaponFx(x).atk);
+  const [mode, setMode] = React.useState('plus');
   const flash = st.forge && st.forge.uid === w.uid ? st.forge : null;
   const [shown, setShown] = React.useState(0);
   React.useEffect(() => {
@@ -1881,13 +1882,13 @@ const BeatQuestWeaponForge = ({
       }, 420);
     }
   };
-  const result = flash && flash.n > shown ? flash.result : '';
+  const result0 = flash && flash.n > shown ? flash.result : '';
+  const result = mode === 'star' === (result0 === 'evolve') ? result0 : '';
   const stamp = {
     ok: '成功',
     fail: '失敗',
     evolve: '進化'
   }[result] || '';
-  const [mode, setMode] = React.useState('plus');
   const ecost = beatQuestWeaponEvolveCost(w);
   const evOk = !!st.wok && !starMax && max && !!ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
   const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
@@ -1928,6 +1929,7 @@ const BeatQuestWeaponForge = ({
     "aria-pressed": mode === id,
     onClick: () => {
       stop();
+      setShown(st.forge && st.forge.n || 0);
       setMode(id);
     }
   }, name))), React.createElement("div", {

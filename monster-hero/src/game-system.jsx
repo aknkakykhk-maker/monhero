@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4ddc8b74646004ed
+// generated-sha256: e13a3ea56e6b9014
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50452,6 +50452,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
   const plus = w.plus || 0, max = plus >= top, star = w.star || 1, starMax = star >= beatQuestWeaponStarMax;
   const cost = max ? 0 : beatQuestWeaponForgeCost(plus), rate = max ? 0 : beatQuestWeaponForgeRate(plus), lack = st.mats.shard < cost;
   const atk = (x) => bqgPct(beatQuestWeaponFx(x).atk);
+  const [mode, setMode] = React.useState('plus'); // plus 強化 / star 進化
   const flash = st.forge && st.forge.uid === w.uid ? st.forge : null;
   const [shown, setShown] = React.useState(0);
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
@@ -50464,9 +50465,10 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
     if (!ok) return; void beatQuestEnhanceWeapon(w.uid);
     if (plus < 4) { stop(); hold.current = setInterval(() => { const c = live.current; if (!c.ok || c.plus >= 5) { stop(); return; } void beatQuestEnhanceWeapon(w.uid); }, 420); }
   };
-  const result = flash && flash.n > shown ? flash.result : '';
+  // 結果の札は、そのタブで起きた結果だけ(タブを替えたら消す・窓口 12/16)
+  const result0 = flash && flash.n > shown ? flash.result : '';
+  const result = (mode === 'star') === (result0 === 'evolve') ? result0 : '';
   const stamp = { ok: '成功', fail: '失敗', evolve: '進化' }[result] || '';
-  const [mode, setMode] = React.useState('plus');
   const ecost = beatQuestWeaponEvolveCost(w);
   const evOk = !!st.wok && !starMax && max && !!ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
   const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
@@ -50475,7 +50477,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
     <div data-mh-screen data-beat-quest-gear="wforge" className={`mhqg wpn r${w.rarity}`}><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={() => { stop(); onBack(); }} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className="mhqg-tabs" data-beat-quest-wforge-tabs>
-        {[['plus', '強化'], ['star', '進化']].map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
+        {[['plus', '強化'], ['star', '進化']].map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge">
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
