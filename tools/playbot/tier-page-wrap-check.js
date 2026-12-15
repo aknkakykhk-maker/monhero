@@ -57,10 +57,19 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
             // 祖先が同じだけ越えているなら、その祖先で足りる(いちばん奥の原因を出す)
             over.push({ el, px: Math.round(b.right - innerWidth), w: Math.round(b.width) });
           }
-          const inner = over.filter((o) => !over.some((x) => x !== o && o.el.contains(x.el) && x.px >= o.px));
+          // 箱が収まっていても、中の字だけが箱を越えて流れ出すことがある(CI で「越えた要素 0 個」だった)。字の並びも測る
+          const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+            if (!n.textContent.trim()) continue;
+            const rg = document.createRange(); rg.selectNodeContents(n);
+            const b = rg.getBoundingClientRect();
+            if (!b.width || b.right <= innerWidth + 1) continue;
+            over.push({ el: n.parentElement, px: Math.round(b.right - innerWidth), w: Math.round(b.width), text: n.textContent });
+          }
+          const inner = over.filter((o) => !over.some((x) => x !== o && o.el !== x.el && o.el.contains(x.el) && x.px >= o.px));
           inner.sort((a, b) => b.px - a.px);
           return { bad: [...new Set(bad)], clipped: [...new Set(clipped)], wide, sw, n: els.length,
-            over: inner.slice(0, 6).map((o) => `${pathOf(o.el)} 幅${o.w} 右へ${o.px}px「${(o.el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24)}」`), overN: inner.length,
+            over: inner.slice(0, 6).map((o) => `${o.text ? '字 ' : ''}${pathOf(o.el)} 幅${o.w} 右へ${o.px}px「${(o.text || o.el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24)}」`), overN: inner.length,
             fonts: [...new Set([...document.querySelectorAll('body *')].slice(0, 400).map((e) => getComputedStyle(e).fontFamily))].slice(0, 3).join(' | ') };
         }
         return { bad: [...new Set(bad)], clipped: [...new Set(clipped)], wide, sw, n: els.length };
