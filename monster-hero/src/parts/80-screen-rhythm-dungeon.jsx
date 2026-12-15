@@ -127,7 +127,8 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   if (one) {
     const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
-    // ソロライブなどと同じ格の色付きの札(社長 12/15「ダンジョンは背景と同じ色が見にくい」): 紫の地・英字の透かし・題の左に印(扉)・右に5段の印
+    // ソロライブなどと同じ格の色付きの札(社長 12/15「ダンジョンは背景と同じ色が見にくい」): 紫の地・英字の透かし・題の左に印(扉)。
+    //   5段の印(初・中・上・H・∞)は外して札の高さをほかと同じに(社長 12/15「なくして縦幅さげて」)
     return (
       <button data-rhythm-mode-dungeon data-rhythm-mode-dungeon-one type="button" onClick={onDungeon}
         className="mhms-card mhms-in mhdg-one flex min-h-[58px] min-w-0 flex-row items-center gap-2 bg-gradient-to-br from-violet-300 via-purple-400 to-indigo-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px]"
@@ -139,7 +140,6 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
           <b className="block whitespace-nowrap text-[18px] font-black italic leading-tight">ダンジョン</b>
           <small className="block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80">今日あと {leftAll}回{depth > 0 ? `・無限 B${depth}` : ''}</small>
         </span>
-        <span className="marks relative" aria-hidden="true">{RHYTHM_DUNGEON_MARK_IDS.map((id) => <RhythmDungeonTierMark key={id} id={id} />)}</span>
       </button>
     );
   }

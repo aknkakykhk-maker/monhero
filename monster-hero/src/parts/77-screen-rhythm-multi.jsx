@@ -2832,9 +2832,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 /* 縦の画面の並び(社長 12/15「ソロライブ下の空白が気になる」): ビートクエストの帯 / ソロライブ・フリーマッチ / ダンジョン・(フリーマッチ) / ランキング・プライベート。
-   フリーマッチだけ縦に2段分(顔は説明の下の広い所)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
+   フリーマッチだけ縦に2段分(顔は説明の下の広い所)。札の間は 12px(社長 12/15「全体的に縦に余裕を」)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
 @media (orientation:portrait){
-[data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto}
+[data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto;row-gap:12px;margin-bottom:8px}
 [data-rhythm-mode-grid]:has(> [data-rhythm-mode-hub]){grid-template-areas:"q q" "solo free" "dg free" "en free" "rank priv"}
 [data-rhythm-mode-grid] > [data-rhythm-mode-hub]{grid-area:q}
 [data-rhythm-mode-grid] > [data-rhythm-mode-solo]{grid-area:solo}

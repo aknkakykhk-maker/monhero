@@ -2380,13 +2380,7 @@ const RhythmDungeonModeTiles = ({
       className: "block whitespace-nowrap text-[18px] font-black italic leading-tight"
     }, "ダンジョン"), React.createElement("small", {
       className: "block whitespace-nowrap text-[11px] font-black leading-tight text-slate-900/80"
-    }, "今日あと ", leftAll, "回", depth > 0 ? `・無限 B${depth}` : '')), React.createElement("span", {
-      className: "marks relative",
-      "aria-hidden": "true"
-    }, RHYTHM_DUNGEON_MARK_IDS.map(id => React.createElement(RhythmDungeonTierMark, {
-      key: id,
-      id: id
-    }))));
+    }, "今日あと ", leftAll, "回", depth > 0 ? `・無限 B${depth}` : '')));
   }
   return React.createElement(React.Fragment, null, React.createElement("button", {
     "data-rhythm-mode-dungeon": true,
