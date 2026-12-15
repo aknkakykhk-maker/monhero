@@ -575,6 +575,13 @@ const TACTICS_MODE_PUBLIC_RELEASE = false;
 // 2026-12-11 社長の決め r1211-024: 止め絵を見せずにサイレント公開(更新履歴・ヘルプ・助手の告知はまだ出さない → CLOUD_BACKUP_NOTICE_RELEASE)
 const CLOUD_BACKUP_PUBLIC_RELEASE = true;
 const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-029: 説明がそろったのでお知らせ(更新履歴・ヘルプ・HOME のおすすめ)も出す
+// ビートクエスト体験版の公開のお知らせ(更新情報・助手の告知・ヘルプの節・告知のお話「掲示板のポスター」・2026-12-15)の印。
+//   更新情報の一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。
+//   そのため、お知らせの印はここ(前の部品)に置く。★ビートクエストを公開するとき(BEAT_QUEST_RELEASE を真にするとき)に、これも一緒に真にする。
+//   出るのは、これと BEAT_QUEST_RELEASE の両方が真のとき(読み込みの途中で BEAT_QUEST_RELEASE が読めないときは、これだけで決める・17-release の RELEASE_FLAGS.beatQuestTrial)
+//   2026-12-15: 公開は15時(#10034 で公開の印をいったん戻した)。15時に BEAT_QUEST_RELEASE と一緒にこれを真にする。更新情報・助手の告知・告知のお話は下の時刻より前には出ない
+const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
+const BEAT_QUEST_TRIAL_NOTICE_FROM = '2026-12-15T15:00:00+09:00'; // 更新情報の visibleFrom・notifyFrom と同じ時刻
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -636,6 +643,9 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
   // ビートクエスト第1章のお話(bq_ch1_ep1〜10・2026-12-12 r1212-002)。公開の印は 17-release の RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)
   get beatQuestStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true; },
+  // ビートクエスト体験版の告知のお話(beat_quest_trial_notice・2026-12-15)。ビートクエストの公開の印と一緒に出る(17-release の RELEASE_FLAGS.beatQuestTrial)
+  //   流すのは公開の時刻(BEAT_QUEST_TRIAL_NOTICE_FROM)から。見るたびに数える(読み込み時に決めない)
+  get beatQuestTrial() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestTrial === true && Date.now() >= Date.parse(BEAT_QUEST_TRIAL_NOTICE_FROM); },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
