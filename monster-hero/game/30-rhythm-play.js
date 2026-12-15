@@ -9556,7 +9556,7 @@ const RhythmTapTest = ({
   })), luckyRush && React.createElement("div", {
     "data-rhythm-lucky-rush": true,
     "aria-hidden": "true"
-  }), effectCapNotice > 0 && React.createElement("div", {
+  }), effectCapNotice > 0 && !(dungeon && dungeon.quest) && React.createElement("div", {
     key: effectCapNotice,
     "data-rhythm-effect-cap-notice": true,
     role: "status",

@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// ビートクエストの演奏中に、レーン(台形)の上へ札が重なっていないかを実際のブラウザで測り、止め絵を撮る(社長 12/15「相手のライフでノーツを隠すのは完全アウト」)。
+//   物語(第1話)・今週のボス・修行の場 × 縦 390×844・横 844×390 で、味方の番(攻撃)と敵の番(防ぐ)の演奏を開き、
+//   演奏の場所 [data-rhythm-play-area] のレーンの台形(上端〜下端・rhythmProjectBoundary の外側の2本の線の間)と、
+//   クエストが演奏の上に出す札(敵の札・技の帯・ここまでのダメージ・「演出を控えめに」の札・横向きボタン)の四角が重なれば NG。
+//   ・叩いたときに跳ぶ玉と数字(.bqv-fx)は一瞬の物なので測らない(数字は敵の絵の上・レーンの外へ出す形で別に見る)
+//   ・遊び方の案内(説明の吹き出し)は、説明中は曲とノーツを止めるので測らない
+//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train]
+//   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
+'use strict';
+const http = require('http'), path = require('path'), fs = require('fs');
+const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const ROOT = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const PORT = Number(argOf('--port', 8981));
+const OUT = argOf('--out', '') ? path.resolve(argOf('--out', '')) : '';
+const SIZES = String(argOf('--sizes', '390x844,844x390')).split(',').map((s) => s.split('x').map(Number));
+const MODES = String(argOf('--modes', 'story,weekly,train')).split(',').filter(Boolean);
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
+const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+
+// 演奏の上のクエストの札。ここに足した物はレーンに重なってはいけない
+const OVERLAYS = '[data-beat-quest-band],[data-beat-quest-turn-band],[data-beat-quest-live],[data-rhythm-effect-cap-notice],[data-beat-quest-play-turn],[data-beat-quest-front] [data-beat-quest-hit-num]';
+
+// ページの中で測る: 札の四角とレーンの台形が重なる所
+const MEASURE = (sel) => {
+  const area = document.querySelector('[data-rhythm-play-area]'); if (!area) return { err: '演奏の場所が無い' };
+  const r = area.getBoundingClientRect(); const lanes = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6;
+  const laneAt = (py) => { const yr = (py - r.top) / r.height; return [r.left + r.width * rhythmProjectBoundary(0, yr), r.left + r.width * rhythmProjectBoundary(lanes, yr)]; };
+  const vis = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false; } return true; };
+  const hits = [], seen = [];
+  for (const el of document.querySelectorAll(sel)) {
+    if (!vis(el)) continue; const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+    const name = [...el.attributes].map((a) => a.name).find((n) => n.startsWith('data-')) || el.className || el.tagName;
+    seen.push(name);
+    const top = Math.max(b.top, r.top), bot = Math.min(b.bottom, r.bottom); let worst = 0;
+    for (let k = 0; k <= 12 && bot > top; k++) { const py = top + ((bot - top) * k) / 12; const [xl, xr] = laneAt(py); const ov = Math.min(b.right, xr) - Math.max(b.left, xl); if (ov > worst) worst = ov; }
+    if (worst > 2) hits.push(`${name}(${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}×${Math.round(b.height)} が ${Math.round(worst)}px)`);
+  }
+  return { hits, seen };
+};
+
+(async () => {
+  let chromium;
+  try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { try { ({ chromium } = require('playwright')); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
+  const server = await serve();
+  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  if (OUT) fs.mkdirSync(OUT, { recursive: true });
+  try {
+    for (const [W, H] of SIZES) {
+      for (const mode of MODES) {
+        const tag = `${mode}-${W}x${H}`;
+        const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+        const page = await ctx.newPage();
+        const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+        await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+        await page.addInitScript(() => {
+          if (sessionStorage.getItem('mh_check_seeded')) return;
+          const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+          put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+          put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
+          put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
+          put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+          localStorage.setItem('mh_beat_quest_preview_proto', '1');
+          put('mh_beat_quest_story_v1', { v: 1, started: [1, 2, 3], cleared: [1, 2] }); put('mh_beat_quest_starter_v1', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+          put('mh_beat_quest_tutorial_v1', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly'] });
+        });
+        await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
+        await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+        await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
+        const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
+        await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+        for (let i = 0; i < 80; i++) {
+          if (await page.locator('.mh-home-player').count()) break;
+          await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {});
+          await page.waitForTimeout(500);
+        }
+        for (let i = 0; i < 16; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|次へ|とじる|今は見ない|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
+        await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+        for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) await page.waitForTimeout(300);
+        await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
+        for (let i = 0; i < 30 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) await page.waitForTimeout(300);
+        await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+        for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-start]').count()); i++) await page.waitForTimeout(300);
+        await page.waitForTimeout(600);
+        // 戦いを始める(入口のボタンと同じ関数。物語は第1話の始まりのお話を見たことにしてある)
+        await page.evaluate(async (m) => {
+          if (m === 'story') { const p = await beatQuestStoryBegin(3, 2); if (p === false) throw new Error('物語を始められない'); }
+          else if (m === 'weekly') await beatQuestTurnBegin(2);
+          else { const spot = Object.values(BEAT_QUEST_TRAIN_SPOTS).flat()[0]; await beatQuestTrainBegin(spot, 2); }
+        }, mode).catch((e) => check(`${tag} 戦いを始める`, false, String(e).slice(0, 120)));
+        for (let i = 0; i < 16; i++) { if (!(await clickText('^(次へ|閉じる|とじる|OK|スキップ|▶)$'))) break; await page.waitForTimeout(300); }
+        for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-attack],[data-beat-quest-guard]').count()); i++) {
+          await clickText('^(次へ|閉じる|とじる|スキップ)$'); await page.waitForTimeout(300);
+        }
+        // 味方の番と敵の番の両方を見る。先に来た方を叩き、戻ったら次の番(別の側)を叩く
+        const done = new Set();
+        for (let turn = 0; turn < 4 && done.size < 2; turn++) {
+          await page.waitForSelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]', { timeout: 30000 }).catch(() => {});
+          await page.waitForTimeout(500);
+          const side = await page.evaluate(() => (document.querySelector('[data-beat-quest-attack]:not([disabled])') ? 'ally' : document.querySelector('[data-beat-quest-guard]') ? 'foe' : ''));
+          if (!side) { check(`${tag} 番のボタンが出る`, false); break; }
+          if (done.has(side)) { // 同じ側が続いたら、譜面なしで送る(ためる / 何もしない)
+            await page.evaluate((s) => (s === 'ally' ? beatQuestTurnRest() : beatQuestTurnIdle()), side); await page.waitForTimeout(2500); continue;
+          }
+          await page.evaluate(() => (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]')).click());
+          await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
+          await page.waitForFunction(() => document.querySelector('[data-beat-quest-band]'), null, { timeout: 15000 }).catch(() => {});
+          await page.waitForTimeout(2200);
+          const m = await page.evaluate(MEASURE, OVERLAYS);
+          if (m.err) check(`${tag} ${side} 演奏が開く`, false, m.err);
+          else check(`${tag} ${side === 'ally' ? '味方の番' : '敵の番'}: レーンに重なる札が無い`, m.hits.length === 0, m.hits.length ? m.hits.join(' / ') : `見た札 ${m.seen.length}(${[...new Set(m.seen)].join('・')})`);
+          if (OUT) await page.screenshot({ path: path.join(OUT, `lane-${side}-${tag}.png`) });
+          done.add(side);
+          // 技の譜面(約20秒)が終わって戦いの画面へ戻るまで待つ(叩かないので全部 MISS。2番ぶんなので負けない)
+          for (let i = 0; i < 120 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(500);
+          for (let i = 0; i < 30 && !(await page.locator('[data-beat-quest-battle]').count()); i++) await page.waitForTimeout(300);
+          await page.waitForTimeout(1500);
+          for (let i = 0; i < 6; i++) { await page.evaluate(() => { const t = document.querySelector('[data-beat-quest-total],[data-beat-quest-scene]'); if (t) t.click(); }); await page.waitForTimeout(500); }
+        }
+        check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));
+        await ctx.close();
+      }
+    }
+  } finally { await browser.close(); server.close(); }
+  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})();

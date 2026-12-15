@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9ca8fa74908fa06e
+// source-sha256: 3029294a1daf11a8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -58625,7 +58625,7 @@ const RhythmTapTest = ({
   })), luckyRush && React.createElement("div", {
     "data-rhythm-lucky-rush": true,
     "aria-hidden": "true"
-  }), effectCapNotice > 0 && React.createElement("div", {
+  }), effectCapNotice > 0 && !(dungeon && dungeon.quest) && React.createElement("div", {
     key: effectCapNotice,
     "data-rhythm-effect-cap-notice": true,
     role: "status",
@@ -82053,44 +82053,7 @@ const BeatQuestTurnFx = ({
   const foe = !!quest.foe;
   return React.createElement(React.Fragment, null, typeof BeatQuestPlayBack === 'function' ? React.createElement(BeatQuestPlayFront, {
     quest: quest
-  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null, React.createElement("div", {
-    "data-beat-quest-turn-band": true,
-    "aria-hidden": "true",
-    style: {
-      position: 'absolute',
-      left: 12,
-      right: 12,
-      bottom: 'calc(var(--mh-sa-bottom,0px) + 10px)',
-      zIndex: 30,
-      pointerEvents: 'none',
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      padding: '4px 10px',
-      borderRadius: 12,
-      background: foe ? 'rgba(127,29,29,.9)' : 'rgba(10,8,24,.86)',
-      border: `1px solid ${foe ? '#fca5a5' : '#fde047'}`
-    }
-  }, quest.face ? React.createElement("img", {
-    src: quest.face,
-    alt: "",
-    style: {
-      width: 32,
-      height: 32,
-      borderRadius: 8,
-      objectFit: 'cover',
-      flex: '0 0 32px'
-    }
-  }) : null, React.createElement("span", {
-    style: {
-      minWidth: 0,
-      color: '#fff',
-      font: '900 13px/1.3 sans-serif',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
-    }
-  }, quest.label)));
+  }) : null, !foe && typeof BeatQuestPlayCoach === 'function' && typeof useBeatQuestStore === 'function' ? React.createElement(BeatQuestPlayCoachHost, null) : null);
 };
 const beatQuestElTable = () => typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {};
 const BeatQuestElementIcon = ({
@@ -82502,22 +82465,29 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 /* 演奏の間は細かい字を出さない。並びは押した瞬間の戦いの画面と同じまま(跳ねない)、字だけ薄くなって消える */
 .bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{animation:bqvGone .4s ease-out both}
 @keyframes bqvGone{0%{opacity:1}100%{opacity:0}}
-.bqv-band{position:absolute;z-index:7;left:calc(8px + var(--mh-sa-left,0px));right:calc(64px + var(--mh-sa-right,0px));top:calc(6px + var(--mh-sa-top,0px));display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
+/* 演奏中の札(社長 12/15「相手のライフでノーツを隠すのは完全アウト」)。レーンの台形の外だけに置く:
+   左上の空き = 敵の札(顔・名前・ターン・体力の棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
+   幅はレーンの左右のふちから毎回測って決める(beatQuestLaneFit・道の幅の設定・縦横・横向きボタンで回した器のどれでも外へ収まる) */
+.bqv-lstack{position:absolute;z-index:7;left:calc(6px + var(--mh-sa-left,0px));top:calc(6px + var(--mh-sa-top,0px));width:44%;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.bqv-band{width:100%;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
 .bqv-band.foe{border-color:#7dd3fc}
-.bqv-band.wide{right:auto;width:min(420px,42%)}
-.bqv-band .face{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#140f2a}
+.bqv-band .face{flex:0 0 34px;width:34px;height:34px;border-radius:10px;overflow:hidden;background:#140f2a}
 .bqv-band .face img{width:100%;height:100%;object-fit:cover}
 .bqv-band .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bqv-band .mid p{display:flex;align-items:center;gap:4px;min-width:0}
-.bqv-band .mid p b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.bqv-band .mid p small{margin-left:auto;font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.bqv-band .bqv-bar{height:8px}
-.bqv-band .hpn{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqv-band .hpn b{font-size:13px;font-weight:900;color:#fff}
-.bqv-band .run{flex:0 0 auto;min-width:64px;text-align:right}
-.bqv-band .run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
-.bqv-band.foe .run small{color:#bae6fd}
-.bqv-band .run b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.bqv-band .mid p b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqv-band .mid p small{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.bqv-band .bqv-bar{height:7px}
+.bqv-band .hpn{font-size:10px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqv-band .hpn b{font-size:12px;font-weight:900;color:#fff}
+.bqv-turn{max-width:100%;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:10px;border:1px solid #fde047;background:rgba(10,8,24,.86)}
+.bqv-turn.foe{border-color:#fca5a5;background:rgba(127,29,29,.9)}
+.bqv-turn img{flex:0 0 26px;width:26px;height:26px;border-radius:8px;object-fit:cover}
+.bqv-turn span{min-width:0;color:#fff;font-size:11px;font-weight:900;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bqv-run{position:absolute;z-index:7;top:calc(6px + var(--mh-sa-top,0px));right:calc(62px + var(--mh-sa-right,0px));min-width:58px;padding:3px 8px;border-radius:10px;border:1px solid rgba(253,230,138,.45);background:rgba(15,12,34,.82);text-align:right}
+.bqv-run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
+.bqv-run.foe small{color:#bae6fd}
+.bqv-run b{display:block;font-size:18px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 const useBeatQuestWideView = () => useBeatQuestWide();
@@ -82910,6 +82880,23 @@ const BeatQuestPlayBack = ({
     className: "art"
   }))))));
 };
+const beatQuestLaneFit = root => {
+  if (!root || typeof rhythmProjectBoundary !== 'function') return;
+  const W = root.offsetWidth,
+    H = root.offsetHeight;
+  if (!(W > 0 && H > 0)) return;
+  const lanes = typeof RHYTHM_LANE_COUNT === 'number' ? RHYTHM_LANE_COUNT : 6;
+  const edge = (y, side) => W * rhythmProjectBoundary(side === 'left' ? 0 : lanes, Math.max(0, Math.min(1, y / H)));
+  root.querySelectorAll('[data-lane-fit]').forEach(el => {
+    const side = el.getAttribute('data-lane-fit');
+    for (let k = 0; k < 2; k++) {
+      const bottom = el.offsetTop + el.offsetHeight;
+      const room = side === 'left' ? edge(bottom, 'left') - 6 - el.offsetLeft : el.offsetLeft + el.offsetWidth - (edge(bottom, 'right') + 6);
+      const w = Math.max(56, Math.floor(room));
+      if (side === 'left') el.style.width = `${w}px`;else el.style.maxWidth = `${w}px`;
+    }
+  });
+};
 const BeatQuestPlayFront = ({
   quest
 }) => {
@@ -83062,6 +83049,19 @@ const BeatQuestPlayFront = ({
       });
     };
   }, [quest, wide]);
+  React.useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const fit = () => beatQuestLaneFit(root);
+    fit();
+    const ts = [120, 500, 1200].map(ms => setTimeout(fit, ms));
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(root);
+    return () => {
+      ts.forEach(clearTimeout);
+      if (ro) ro.disconnect();
+    };
+  }, [quest, wide, !!b]);
   if (!b) return null;
   return React.createElement("div", {
     ref: rootRef,
@@ -83069,8 +83069,11 @@ const BeatQuestPlayFront = ({
     "aria-hidden": "true",
     className: "bqv-front"
   }, React.createElement("div", {
+    "data-lane-fit": "left",
+    className: "bqv-lstack"
+  }, React.createElement("div", {
     "data-beat-quest-band": true,
-    className: `bqv-band${quest.foe ? ' foe' : ''}${wide ? ' wide' : ''}`
+    className: `bqv-band${quest.foe ? ' foe' : ''}`
   }, React.createElement("span", {
     className: "face"
   }, React.createElement("img", {
@@ -83082,7 +83085,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("p", null, React.createElement(BeatQuestEl, {
     el: beatQuestElOf(b.foe.sp),
     s: true
-  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "ターン ", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
+  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "T", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
     className: "bqv-bar",
     "data-beat-quest-band-hp": true
   }, React.createElement("i", {
@@ -83094,11 +83097,19 @@ const BeatQuestPlayFront = ({
     className: "hpn"
   }, React.createElement("b", {
     "data-beat-quest-band-hp-num": true
-  }, Math.max(0, b.foe.hp).toLocaleString()), " / ", b.foe.hpMax.toLocaleString())), React.createElement("div", {
+  }, Math.max(0, b.foe.hp).toLocaleString()), " / ", b.foe.hpMax.toLocaleString()))), quest.label ? React.createElement("div", {
+    "data-beat-quest-play-turn": true,
+    className: `bqv-turn${quest.foe ? ' foe' : ''}`
+  }, quest.face ? React.createElement("img", {
+    src: quest.face,
+    alt: "",
+    draggable: false
+  }) : null, React.createElement("span", null, quest.label)) : null), React.createElement("div", {
     ref: runRef,
+    "data-lane-fit": "right",
     "data-beat-quest-live": true,
-    className: "run"
-  }, React.createElement("small", null, quest.foe ? '防いでいる' : 'ダメージ'), React.createElement("b", null, quest.foe ? '0%' : '0'))), React.createElement("div", {
+    className: `bqv-run${quest.foe ? ' foe' : ''}`
+  }, React.createElement("small", null, quest.foe ? '防いでいる' : 'ダメージ'), React.createElement("b", null, quest.foe ? '0%' : '0')), React.createElement("div", {
     ref: fxRef,
     className: "bqv-fx"
   }, Array.from({
