@@ -45,11 +45,30 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
           if (tops.size > 1) bad.push(label);
           if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') clipped.push(label);
         }
-        return { bad: [...new Set(bad)], clipped: [...new Set(clipped)], wide: document.documentElement.scrollWidth > innerWidth + 1, n: els.length };
+        const sw = document.documentElement.scrollWidth;
+        const wide = sw > innerWidth + 1;
+        // はみ出したとき、CI でも何が出たか分かるように、右端が画面を越えた要素を「越えた幅の大きい順」に出す(2026-12-15 CI だけで NG)
+        const over = [];
+        if (wide) {
+          const pathOf = (el) => { const p = []; for (let e = el; e && e !== document.body && p.length < 4; e = e.parentElement) p.unshift(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : '')); return p.join('>'); };
+          for (const el of document.querySelectorAll('body *')) {
+            const b = el.getBoundingClientRect();
+            if (!b.width || b.right <= innerWidth + 1) continue;
+            // 祖先が同じだけ越えているなら、その祖先で足りる(いちばん奥の原因を出す)
+            over.push({ el, px: Math.round(b.right - innerWidth), w: Math.round(b.width) });
+          }
+          const inner = over.filter((o) => !over.some((x) => x !== o && o.el.contains(x.el) && x.px >= o.px));
+          inner.sort((a, b) => b.px - a.px);
+          return { bad: [...new Set(bad)], clipped: [...new Set(clipped)], wide, sw, n: els.length,
+            over: inner.slice(0, 6).map((o) => `${pathOf(o.el)} 幅${o.w} 右へ${o.px}px「${(o.el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24)}」`), overN: inner.length,
+            fonts: [...new Set([...document.querySelectorAll('body *')].slice(0, 400).map((e) => getComputedStyle(e).fontFamily))].slice(0, 3).join(' | ') };
+        }
+        return { bad: [...new Set(bad)], clipped: [...new Set(clipped)], wide, sw, n: els.length };
       });
       check(`① 幅${W}: 短い札・名前が2行に分かれていない(${r.n}か所)`, r.bad.length === 0, r.bad.slice(0, 8).join(' / '));
       check(`② 幅${W}: 短い札・名前が枠からはみ出して切れていない`, r.clipped.length === 0, r.clipped.slice(0, 8).join(' / '));
-      check(`③ 幅${W}: ページが横にはみ出さない`, !r.wide);
+      check(`③ 幅${W}: ページが横にはみ出さない`, !r.wide, r.wide ? `ページの幅 ${r.sw}px(画面 ${W}px)・越えた要素 ${r.overN} 個` : '');
+      if (r.wide) { for (const line of r.over) console.log(`    はみ出し: ${line}`); console.log(`    字体: ${r.fonts}`); }
       if (SHOT_DIR) {
         // ★要素だけを撮ると、上に貼り付くタブ(.jump)が途中に写り込んで本文を隠す(2026-10-22 カゲあつくん)。
         //   ページ全体を撮る形で、その要素の場所だけを切り抜く(ページの上のタブは、ページのいちばん上にだけ写る)
