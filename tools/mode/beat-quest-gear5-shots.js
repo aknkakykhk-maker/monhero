@@ -2,6 +2,7 @@
 // ビートクエストの装備の画面の5枠(武器・腕・胸・お守り・楽器)とサブ武器の札を、見る印の端末で開いて止め絵に撮る(段2後半の画面)。
 //   node tools/mode/beat-quest-gear5-shots.js --out <フォルダ> [--sizes 390x844,844x390] [--all-weapons]
 //   --all-weapons … 武器を 20形 × レア度4段 = 80本 持たせ、持ち物の「武器」タブだけを撮る(武器の絵の一覧・BQG_WEAPON_ART)
+//   --long-names … 段の名前の長い武器(6字)を持たせ、装備の枠・持ち物の「武器」タブ・武器の鍛冶場を撮って、名前が切れないか数える(12/16 名前の作り直し・NAMES.md)
 // 見本: 今の装備(古いキー → 共通のキーへ写る)+ 専用武器3本(モッチーにメイン1本・サブ2本)。付け替え(5枠)が共通のキーへ入るかも確かめる
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)。画面の中の崩れ(はみ出す字・小さい字)も数える
 'use strict';
@@ -11,6 +12,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'docs', 'progress', 'beat-quest-weapon-2026-12-14', 'gear5')));
 const SIZES = String(argOf('--sizes', '390x844,844x390')).split(',').map((s) => s.split('x').map(Number));
 const ALL_WEAPONS = args.includes('--all-weapons');
+const LONG_NAMES = args.includes('--long-names');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -55,6 +57,13 @@ const SEED_ALL_WEAPONS = () => {
   localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items }));
   localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({})); localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({}));
 };
+// 段の名前の長い物(6字が上限・NAMES.md: 猛獣使いの鞭・終曲のタクト・宝珠の十字槍・楽長のタクト・連拍の剛手甲・鎮魂歌の大鎌・刻み拍の短剣・蒼銀の魔法剣・聖騎士の大剣・鋲打ちのばち)
+const SEED_LONG_NAMES = () => {
+  const list = [['whip', 4, 'L'], ['baton', 10, 'R'], ['spear', 5, 'U'], ['baton', 5, 'N'], ['gauntlet', 10, 'R'], ['scythe', 10, 'L'], ['dagger', 10, 'L'], ['sword', 6, 'R'], ['greatsword', 6, 'L'], ['stick', 2, 'U'], ['greatsword', 1, 'N'], ['sword', 1, 'N']];
+  const items = list.map(([form, tier, rarity], i) => ({ uid: `l${i}`, sp: 'Mocchi', form, rarity, tier, plus: i === 0 ? 9 : 0 }));
+  localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items }));
+  localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({ Mocchi: 'l0' })); localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({ Mocchi: [{ u: 'l1', s: 'n' }, { u: 'l2', s: 'u' }] }));
+};
 const MEASURE = () => {
   const out = [];
   const root = document.querySelector('[role="dialog"]') || document.querySelector('[data-beat-quest-gear]');
@@ -87,7 +96,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -116,6 +125,17 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (LONG_NAMES) {
+      await shot('long-01-loadout');
+      await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');
+      await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+      await shot('long-03-inventory-weapons');
+      // 鍛冶場は長い名前(猛獣使いの鞭・6字)で撮る
+      await click('[data-beat-quest-gear-inv-weapon="l0"]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('long-04-forge');
+      await page.close(); continue;
+    }
     if (ALL_WEAPONS) {
       await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);

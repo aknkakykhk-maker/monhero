@@ -152,6 +152,8 @@ const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
 // 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
+// 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
+const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
 const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
   <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={`${beatQuestWeaponTierName(w)}(${beatQuestWeaponSubName(w)})`} onClick={onClick}>
     <BeatQuestWeaponArt w={w} />
@@ -188,14 +190,14 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stats em{display:block;font-style:normal;font-size:11px;line-height:13px;height:13px}
 .mhqg .up{color:#fde047}.mhqg .down{color:#f87171}
 .mhqg-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px var(--g) 0;flex:none}
-.mhqg-slots figure{margin:0;min-width:0}
+.mhqg-slots figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-slots.five{gap:6px 8px}
 .mhqg-subs{grid-column:2/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-left:8px;border-left:2px solid #343e66}
-.mhqg-subs figure{margin:0;min-width:0}
+.mhqg-subs figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-subs figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-subs .mhqg-tile{width:74%;margin:0 auto}
 .mhqg-subs figure.shut .mhqg-tile{opacity:.45}
@@ -1127,7 +1129,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <figcaption>サブ{i + 1}</figcaption>
             {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
               : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
-            <p>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
+            <p style={x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined}>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
             <b className="pv">{t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
           </figure>
         );
@@ -1173,7 +1175,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
                   : it ? <BeatQuestGearTile data-beat-quest-gear-slot={g.id} it={it} on={pick === g.id} onClick={() => pickSlot(g.id)} />
                     : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId="" /></button>
                       : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
-                <p>{wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
+                <p style={wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined}>{wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
                 {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '武器' : pv ? pv.name : ''}</b> : null}
               </figure>
               {g.id === 'weapon' && !wide ? subsNode : null}

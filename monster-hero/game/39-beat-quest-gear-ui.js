@@ -561,6 +561,10 @@ const BQG_W_RANK = Object.freeze({
   N: 1
 });
 const bqgWeaponsSorted = ws => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
+const bqgNameFit = name => ({
+  fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`,
+  textOverflow: 'clip'
+});
 const BeatQuestWeaponTile = ({
   w,
   on = false,
@@ -614,14 +618,14 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stats em{display:block;font-style:normal;font-size:11px;line-height:13px;height:13px}
 .mhqg .up{color:#fde047}.mhqg .down{color:#f87171}
 .mhqg-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px var(--g) 0;flex:none}
-.mhqg-slots figure{margin:0;min-width:0}
+.mhqg-slots figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-slots.five{gap:6px 8px}
 .mhqg-subs{grid-column:2/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-left:8px;border-left:2px solid #343e66}
-.mhqg-subs figure{margin:0;min-width:0}
+.mhqg-subs figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-subs figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-subs .mhqg-tile{width:74%;margin:0 auto}
 .mhqg-subs figure.shut .mhqg-tile{opacity:.45}
@@ -2737,7 +2741,9 @@ const BeatQuestGearScreen = ({
       "aria-pressed": pick === `sub${i}`,
       "aria-label": `サブ${i + 1}を選ぶ`,
       onClick: () => pickSlot(`sub${i}`)
-    }), React.createElement("p", null, shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
+    }), React.createElement("p", {
+      style: x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined
+    }, shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
       className: "pv"
     }, t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''));
   })) : null;
@@ -2852,7 +2858,9 @@ const BeatQuestGearScreen = ({
       "aria-pressed": pick === g.id,
       "aria-label": `${g.name}を選ぶ`,
       onClick: () => pickSlot(g.id)
-    }), React.createElement("p", null, wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
+    }), React.createElement("p", {
+      style: wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined
+    }, wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
       className: "pv",
       "data-beat-quest-gear-passive": pv ? pv.id : ''
     }, wpn ? '武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
@@ -3963,26 +3971,26 @@ const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([Object.freeze({
 })]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map(x => [x.id, x])));
 const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
-  sword: Object.freeze(['ショートソード', 'ロングソード', 'ブロードソード', 'バスタードソード', 'ナイトソード', '白銀の剣', '竜骨の剣', '星鉄の剣', '暁の剣', '響きの聖剣']),
-  dagger: Object.freeze(['ナイフ', 'ダガー', 'スティレット', 'ククリ', 'マンゴーシュ', '白銀のダガー', '竜牙のダガー', '星鉄のダガー', '暁のダガー', '刻み拍の短剣']),
-  stick: Object.freeze(['木のばち', '樫のばち', '鉄芯のばち', '革巻きのばち', '祭りのばち', '白銀のばち', '竜骨のばち', '星鉄のばち', '暁のばち', '雷鼓のばち']),
-  bell: Object.freeze(['土鈴', '銅の鈴', '神楽鈴', 'ハンドベル', '祝いの鈴', '白銀の鈴', '竜鱗の鈴', '星鉄の鈴', '暁の鈴', '天響の鈴']),
-  staff: Object.freeze(['木の杖', 'ロッド', 'ワンド', 'クォータースタッフ', '賢者の杖', '白銀の杖', '竜骨の杖', '星鉄の杖', '暁の杖', '旋律の大杖']),
-  bow: Object.freeze(['ショートボウ', 'ロングボウ', '和弓', 'コンポジットボウ', '狩人の弓', '白銀の弓', '竜骨の弓', '星鉄の弓', '暁の弓', '流星の弓']),
-  gauntlet: Object.freeze(['革の手甲', '鉄の手甲', 'ナックル', 'セスタス', '闘士の手甲', '白銀の手甲', '竜鱗の手甲', '星鉄の手甲', '暁の手甲', '連拍の剛手甲']),
-  spear: Object.freeze(['竹槍', 'スピア', 'パイク', 'ランス', '十文字槍', '白銀の槍', '竜骨の槍', '星鉄の槍', '暁の槍', '貫きの神槍']),
-  flute: Object.freeze(['草笛', '竹笛', 'リコーダー', '横笛', '楽士の笛', '白銀の笛', '竜骨の笛', '星鉄の笛', '暁の笛', '風詠みの笛']),
-  axe: Object.freeze(['手斧', '薪割り斧', 'バトルアクス', '両刃斧', '戦士の斧', '白銀の斧', '竜骨の斧', '星鉄の斧', '暁の斧', '轟きの大斧']),
-  fan: Object.freeze(['紙の扇', '舞扇', '鉄扇', '羽扇', '軍配', '白銀の扇', '竜鱗の扇', '星鉄の扇', '暁の扇', '天風の扇']),
-  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '鎖の鞭', '猛獣使いの鞭', '白銀の鞭', '竜鱗の鞭', '星鉄の鞭', '暁の鞭', '雷光の鞭']),
-  baton: Object.freeze(['練習のタクト', '木のタクト', '黒檀のタクト', '白木のタクト', '楽団長のタクト', '白銀のタクト', '竜骨のタクト', '星鉄のタクト', '暁のタクト', '万響のタクト']),
-  claw: Object.freeze(['木の爪', '鉄の爪', 'バグナウ', '鉤爪', '狩りの爪', '白銀の爪', '竜の爪', '星鉄の爪', '暁の爪', '裂空の爪']),
-  hammer: Object.freeze(['木槌', '鉄槌', 'ウォーハンマー', 'モール', '鍛冶師の大槌', '白銀の大槌', '竜骨の大槌', '星鉄の大槌', '暁の大槌', '地響きの大槌']),
-  katana: Object.freeze(['脇差', '打刀', '太刀', '大太刀', '名工の刀', '白銀の刀', '竜骨の刀', '星鉄の刀', '暁の刀', '桜響の刀']),
-  chakram: Object.freeze(['木の輪', '鉄の輪', 'チャクラム', '刃の輪', '旋風の輪', '白銀の輪', '竜骨の輪', '星鉄の輪', '暁の輪', '円舞の輪']),
-  greatsword: Object.freeze(['ツーハンドソード', 'クレイモア', 'ツヴァイハンダー', 'フランベルジュ', '将軍の大剣', '白銀の大剣', '竜骨の大剣', '星鉄の大剣', '暁の大剣', '終幕の大剣']),
-  tome: Object.freeze(['入門の書', '呪文の書', '古の書', '魔術師の書', '賢者の書', '白銀の書', '竜語の書', '星読みの書', '暁の書', '天譜の魔導書']),
-  scythe: Object.freeze(['草刈り鎌', '鎖鎌', '大鎌', '影の鎌', '夜の大鎌', '白銀の鎌', '竜骨の鎌', '星鉄の鎌', '暁の鎌', '月蝕の鎌'])
+  sword: Object.freeze(['見習いの剣', 'ロングソード', 'ルーンソード', '王騎士の剣', '紅玉の宝剣', '蒼銀の魔法剣', '竜王の牙剣', '星降りの剣', '黎明の煌剣', '天奏の聖剣']),
+  dagger: Object.freeze(['旅人のナイフ', '鋼のダガー', 'スティレット', '王家の懐剣', '瑠璃の短剣', '霜刃のダガー', '竜牙の短剣', '星影の短剣', '東雲の短剣', '刻み拍の短剣']),
+  stick: Object.freeze(['小枝のばち', '鋲打ちのばち', '銀環のばち', '大祭のばち', '蒔絵のばち', '氷鳴りのばち', '竜吼のばち', '流星のばち', '日輪のばち', '万雷のばち']),
+  bell: Object.freeze(['草結びの鈴', '鍛鉄の鈴', '銀紋の鈴', '金色の大鈴', '宝冠の鈴', '水鏡の鈴', '逆鱗の鈴', '銀河の鈴', '暁の神楽鈴', '千響の大鈴']),
+  staff: Object.freeze(['若木の杖', '青玉のロッド', '銀葉の杖', '黄金の王笏', '賢者の宝杖', '月雫の杖', '竜眼の杖', '天球儀の杖', '暁鐘の杖', '天籟の大杖']),
+  bow: Object.freeze(['ショートボウ', 'ロングボウ', '銀弦の弓', '金翼の弓', '王者の大弓', '蒼穹の弓', '竜翼の弓', '彗星の弓', '曙光の弓', '凱歌の弓']),
+  gauntlet: Object.freeze(['布巻きの手甲', '鉄腕の手甲', 'セスタス', '獅子の籠手', '闘王の剛拳', '晶光の籠手', '鱗甲の籠手', '星核の籠手', '陽炎の籠手', '連拍の剛手甲']),
+  spear: Object.freeze(['竹槍', 'スピア', 'パイク', '近衛の槍', '宝珠の十字槍', '聖銀のランス', '飛竜の槍', '天狼の槍', '茜穂の槍', '高鳴りの神槍']),
+  flute: Object.freeze(['竹笛', '篠笛', 'フルート', '宮廷の笛', '楽聖の笛', '風花の笛', '竜笛', '宵星の笛', '朝霞の笛', '風詠みの笛']),
+  axe: Object.freeze(['手斧', '樵の斧', 'バトルアクス', '紅蓮の戦斧', '金剛の大斧', '白嶺の斧', '竜顎の大斧', '星砕きの斧', '烈日の斧', '轟きの大斧']),
+  fan: Object.freeze(['若葉の扇', '舞扇', '銀波の扇', '錦の舞扇', '鳳凰の宝扇', '雪華の扇', '竜鰭の扇', '星河の扇', '瑞雲の扇', '舞楽の宝扇']),
+  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '猛獣使いの鞭', '女王の鞭', '蒼雷の鞭', '鱗尾の鞭', '星鎖の鞭', '紅焔の鞭', '拍鳴りの鞭']),
+  baton: Object.freeze(['練習のタクト', '鉄芯のタクト', '象牙のタクト', '金冠のタクト', '楽長のタクト', '水晶のタクト', '竜髭のタクト', '星導のタクト', '朝陽のタクト', '終曲のタクト']),
+  claw: Object.freeze(['狩人の爪', '鉄鉤の爪', 'バグナウ', '虎王の爪', '瑪瑙の剛爪', '幻狼の爪', '古竜の爪', '星裂きの爪', '曙の鉤爪', '爪弾きの神爪']),
+  hammer: Object.freeze(['木槌', '鉄槌', '銀細工の槌', '戦王の大槌', '名工の大槌', '鐘打ちの大槌', '竜頭の大槌', '隕星の大槌', '旭日の大槌', '地響きの大槌']),
+  katana: Object.freeze(['脇差', '打刀', '太刀', '金鞘の太刀', '名匠の大太刀', '白露の刀', '昇竜の刀', '星斬りの刀', '紅暁の太刀', '桜響の刀']),
+  chakram: Object.freeze(['木の輪', 'チャクラム', '円月輪', '王冠の輪', '七宝の旋輪', '白鷺の輪', '竜巻の輪', '星辰の輪', '光輪の刃', '円舞の輪']),
+  greatsword: Object.freeze(['両手剣', 'クレイモア', '銀刃の大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣']),
+  tome: Object.freeze(['入門の書', '鉄錠の書', '銀綴じの書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書']),
+  scythe: Object.freeze(['草刈り鎌', '刈り入れの鎌', '夜霧の鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌'])
 });
 const beatQuestWeaponTierMax = form => Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length || 1;
 const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
