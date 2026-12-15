@@ -15,3 +15,6 @@
 `node tools/mode/beat-quest-lane-clear-shots.js --bgm`(ゲームが鳴らそうとした曲のキーを数える)
 - 直す前: 装備で melo_brand_new_sky に替わる(NG)
 - 直した後: 入口 pandora_boss_remix → 装備・持ち物・図鑑 とも同じ曲のまま(OK)
+
+## 足した直し(窓口 12/15)
+ポーズの窓の下のボタンは、ビートクエストの演奏中は「中断してクエストへ戻る」(戻り先はクエストの画面)。前は「中断して曲選びへ戻る」のままだった。止め絵 `pause-quit-label-390x844.webp`
