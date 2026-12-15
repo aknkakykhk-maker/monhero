@@ -80,6 +80,11 @@ const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeap
 const beatQuestWeaponTierOf = (w) => beatQuestWeaponTierClamp(w && w.form, w && w.tier);
 // 段の名前(札の大きい名前)。表に無い形は形の名前
 const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIERS[w.form]; const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form]; return (Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1]) || (f ? f.name : ''); };
+// 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
+const beatQuestWeaponSubName = (w) => { const n = beatQuestWeaponName(w); return n ? `${n}・${beatQuestWeaponTierOf(w)}段` : ''; };
+// 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
+const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
+const beatQuestWeaponRarityColor = (rarity) => BEAT_QUEST_WEAPON_RARITY_COLOR[rarity] || BEAT_QUEST_WEAPON_RARITY_COLOR.N;
 
 // ── 子ごとに持てる形(①・PLAN.md §1)。落ちる武器はその子の形から。子を足すときは1行足す。表に無い子は全部の形 ──
 //   今持っている武器で、この表に無い形の物も持てるまま(消さない・落ちないだけ・窓口 12/15 Q4)
@@ -286,6 +291,37 @@ const beatQuestWeaponFx = (w) => {
   const P = BEAT_QUEST_WEAPON_POWER, tier = beatQuestWeaponTierOf(w);
   const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(tier), Math.floor(Number(w.plus)) || 0)), star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
   return { atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000 };
+};
+
+// ── 武器の鍛冶場(r1215-010 ④・PLAN.md §3)。強化の上限は段で決まる(1段 +10・10段 +28) ──
+//   かけら = 2 ×(今の強化 + 1)(+10 → +11 は 22)。成功率 +1〜+10 は装備の鍛冶場と同じ表(BEAT_QUEST_FORGE.rate)・+11〜+15 は 40%・+16〜+20 は 35%・+21〜 は 30%
+//   失敗はかけらだけ失う。進化(★)はその段の上限まで鍛えたら。★は強化の分だけに掛かるので、進化しても強化は戻さない(戻すと進化で弱くなる)
+const BEAT_QUEST_WEAPON_FORGE = Object.freeze({ costPer: 2, rateHi: Object.freeze([Object.freeze([15, 0.4]), Object.freeze([20, 0.35]), Object.freeze([999, 0.3])]) });
+const beatQuestWeaponForgeCost = (plus) => BEAT_QUEST_WEAPON_FORGE.costPer * (Math.max(0, Math.floor(Number(plus)) || 0) + 1);
+const beatQuestWeaponForgeRate = (plus) => {
+  const n = Math.max(0, Math.floor(Number(plus)) || 0), lo = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.rate : [1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4];
+  if (n < lo.length) return lo[n];
+  const hit = BEAT_QUEST_WEAPON_FORGE.rateHi.find(([to]) => n + 1 <= to); return hit ? hit[1] : 0.3;
+};
+const beatQuestWeaponStarMax = 3;
+const beatQuestWeaponEvolveCost = (w) => { const star = Math.max(1, Math.floor(Number(w && w.star)) || 1); const E = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.evolve : null; return star < beatQuestWeaponStarMax && E ? E[star - 1] || null : null; };
+// 1回鍛える。{ weapons, mats, result: 'ok'|'fail' } か、できない時 null(上限・かけら不足・無い武器)
+const beatQuestWeaponEnhance = (weapons, mats, uid, rnd = Math.random) => {
+  const items = (weapons && Array.isArray(weapons.items)) ? weapons.items : [];
+  const w = items.find((x) => x && x.uid === uid); if (!w) return null;
+  const plus = Math.max(0, Math.floor(Number(w.plus)) || 0); if (plus >= beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w))) return null;
+  const cost = beatQuestWeaponForgeCost(plus), have = Math.max(0, Math.floor(Number(mats && mats.shard)) || 0); if (have < cost) return null;
+  const ok = rnd() < beatQuestWeaponForgeRate(plus);
+  return { weapons: { ...weapons, items: items.map((x) => (x === w ? { ...x, plus: ok ? plus + 1 : plus } : x)) }, mats: { ...mats, shard: have - cost }, result: ok ? 'ok' : 'fail' };
+};
+// 進化(★+1)。その段の上限まで鍛えた武器だけ。進化の石とかけらは装備の進化と同じ表(BEAT_QUEST_FORGE.evolve)
+const beatQuestWeaponEvolve = (weapons, mats, uid) => {
+  const items = (weapons && Array.isArray(weapons.items)) ? weapons.items : [];
+  const w = items.find((x) => x && x.uid === uid), cost = beatQuestWeaponEvolveCost(w); if (!w || !cost) return null;
+  if ((Math.floor(Number(w.plus)) || 0) < beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w))) return null;
+  const stone = Math.max(0, Math.floor(Number(mats && mats.stone)) || 0), shard = Math.max(0, Math.floor(Number(mats && mats.shard)) || 0);
+  if (stone < cost.stone || shard < cost.shard) return null;
+  return { weapons: { ...weapons, items: items.map((x) => (x === w ? { ...x, star: (Math.floor(Number(w.star)) || 1) + 1 } : x)) }, mats: { ...mats, stone: stone - cost.stone, shard: shard - cost.shard } };
 };
 
 // ── 落とし物の作り(段4 で使う)。形は出やすさの重み・レア度は今の重み。sp は落ちる場所が決める ──

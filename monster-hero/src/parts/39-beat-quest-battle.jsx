@@ -1131,18 +1131,18 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
 const beatQuestWeaponDropTech = (w, slot) => { const t = beatQuestWeaponTechOf(w, slot); return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
 const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) => {
   const w = beatQuestWeaponFromDrop(id); if (!w) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0], rc = beatQuestWeaponRarityColor(w.rarity);
   return (
-    <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
-      <b><em>{beatQuestWeaponName(w)}</em><i style={{ color: r.color }}>{r.name}</i></b>
-      <small className="slot">{fresh ? '初めての武器' : '武器'}</small>
+    <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: rc }} onClick={onClick}>
+      <b><em>{beatQuestWeaponTierName(w)}</em><i style={{ color: rc }}>{r.name}</i></b>
+      <small className="slot">{fresh ? '初めての武器・' : ''}{beatQuestWeaponSubName(w)}</small>
       <small className="tech">{beatQuestWeaponDropTech(w, 'n')}</small>
       <small className="tech">{beatQuestWeaponDropTech(w, 'u')}</small>
     </button>
   );
 };
 // その子の専用武器をまだ1本も持っていないか(札に「初めての武器」を出す)
-const beatQuestDropName = (id) => (BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponName(beatQuestWeaponFromDrop(id)));
+const beatQuestDropName = (id) => (BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponTierName(beatQuestWeaponFromDrop(id)));
 const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); return !!d && !((st.weapons && st.weapons.items) || []).some((w) => w.sp === d.sp); };
 // ── 戦いの下の大きいボタン(社長 12/14 案B「紋章つきの板」) ──
 // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 79f0d1104a7da1b5
+// source-sha256: 2ff89c210067e7d3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -83306,29 +83306,30 @@ const BeatQuestWeaponDropCard = ({
 }) => {
   const w = beatQuestWeaponFromDrop(id);
   if (!w) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0],
+    rc = beatQuestWeaponRarityColor(w.rarity);
   return React.createElement("button", {
     type: "button",
     "data-beat-quest-drop-weapon": id,
     className: "mhqb-gear drop wpn",
     disabled: off,
     style: {
-      borderLeftColor: r.color
+      borderLeftColor: rc
     },
     onClick: onClick
-  }, React.createElement("b", null, React.createElement("em", null, beatQuestWeaponName(w)), React.createElement("i", {
+  }, React.createElement("b", null, React.createElement("em", null, beatQuestWeaponTierName(w)), React.createElement("i", {
     style: {
-      color: r.color
+      color: rc
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, fresh ? '初めての武器' : '武器'), React.createElement("small", {
+  }, fresh ? '初めての武器・' : '', beatQuestWeaponSubName(w)), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
     className: "tech"
   }, beatQuestWeaponDropTech(w, 'u')));
 };
-const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponName(beatQuestWeaponFromDrop(id));
+const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponTierName(beatQuestWeaponFromDrop(id));
 const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
@@ -84577,130 +84578,30 @@ const BQG_WEAPON_RARITY_LOOK = Object.freeze({
 });
 const bqgWeaponLook = w => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
 const BQG_WEAPON_ART = Object.freeze({
-  sword: Object.freeze({
-    N: 'images/beat-quest-weapons/sword-N.webp',
-    U: 'images/beat-quest-weapons/sword-U.webp',
-    R: 'images/beat-quest-weapons/sword-R.webp',
-    L: 'images/beat-quest-weapons/sword-L.webp'
-  }),
-  dagger: Object.freeze({
-    N: 'images/beat-quest-weapons/dagger-N.webp',
-    U: 'images/beat-quest-weapons/dagger-U.webp',
-    R: 'images/beat-quest-weapons/dagger-R.webp',
-    L: 'images/beat-quest-weapons/dagger-L.webp'
-  }),
-  stick: Object.freeze({
-    N: 'images/beat-quest-weapons/stick-N.webp',
-    U: 'images/beat-quest-weapons/stick-U.webp',
-    R: 'images/beat-quest-weapons/stick-R.webp',
-    L: 'images/beat-quest-weapons/stick-L.webp'
-  }),
-  bell: Object.freeze({
-    N: 'images/beat-quest-weapons/bell-N.webp',
-    U: 'images/beat-quest-weapons/bell-U.webp',
-    R: 'images/beat-quest-weapons/bell-R.webp',
-    L: 'images/beat-quest-weapons/bell-L.webp'
-  }),
-  staff: Object.freeze({
-    N: 'images/beat-quest-weapons/staff-N.webp',
-    U: 'images/beat-quest-weapons/staff-U.webp',
-    R: 'images/beat-quest-weapons/staff-R.webp',
-    L: 'images/beat-quest-weapons/staff-L.webp'
-  }),
-  bow: Object.freeze({
-    N: 'images/beat-quest-weapons/bow-N.webp',
-    U: 'images/beat-quest-weapons/bow-U.webp',
-    R: 'images/beat-quest-weapons/bow-R.webp',
-    L: 'images/beat-quest-weapons/bow-L.webp'
-  }),
-  gauntlet: Object.freeze({
-    N: 'images/beat-quest-weapons/gauntlet-N.webp',
-    U: 'images/beat-quest-weapons/gauntlet-U.webp',
-    R: 'images/beat-quest-weapons/gauntlet-R.webp',
-    L: 'images/beat-quest-weapons/gauntlet-L.webp'
-  }),
-  spear: Object.freeze({
-    N: 'images/beat-quest-weapons/spear-N.webp',
-    U: 'images/beat-quest-weapons/spear-U.webp',
-    R: 'images/beat-quest-weapons/spear-R.webp',
-    L: 'images/beat-quest-weapons/spear-L.webp'
-  }),
-  flute: Object.freeze({
-    N: 'images/beat-quest-weapons/flute-N.webp',
-    U: 'images/beat-quest-weapons/flute-U.webp',
-    R: 'images/beat-quest-weapons/flute-R.webp',
-    L: 'images/beat-quest-weapons/flute-L.webp'
-  }),
-  axe: Object.freeze({
-    N: 'images/beat-quest-weapons/axe-N.webp',
-    U: 'images/beat-quest-weapons/axe-U.webp',
-    R: 'images/beat-quest-weapons/axe-R.webp',
-    L: 'images/beat-quest-weapons/axe-L.webp'
-  }),
-  fan: Object.freeze({
-    N: 'images/beat-quest-weapons/fan-N.webp',
-    U: 'images/beat-quest-weapons/fan-U.webp',
-    R: 'images/beat-quest-weapons/fan-R.webp',
-    L: 'images/beat-quest-weapons/fan-L.webp'
-  }),
-  whip: Object.freeze({
-    N: 'images/beat-quest-weapons/whip-N.webp',
-    U: 'images/beat-quest-weapons/whip-U.webp',
-    R: 'images/beat-quest-weapons/whip-R.webp',
-    L: 'images/beat-quest-weapons/whip-L.webp'
-  }),
-  baton: Object.freeze({
-    N: 'images/beat-quest-weapons/baton-N.webp',
-    U: 'images/beat-quest-weapons/baton-U.webp',
-    R: 'images/beat-quest-weapons/baton-R.webp',
-    L: 'images/beat-quest-weapons/baton-L.webp'
-  }),
-  claw: Object.freeze({
-    N: 'images/beat-quest-weapons/claw-N.webp',
-    U: 'images/beat-quest-weapons/claw-U.webp',
-    R: 'images/beat-quest-weapons/claw-R.webp',
-    L: 'images/beat-quest-weapons/claw-L.webp'
-  }),
-  hammer: Object.freeze({
-    N: 'images/beat-quest-weapons/hammer-N.webp',
-    U: 'images/beat-quest-weapons/hammer-U.webp',
-    R: 'images/beat-quest-weapons/hammer-R.webp',
-    L: 'images/beat-quest-weapons/hammer-L.webp'
-  }),
-  katana: Object.freeze({
-    N: 'images/beat-quest-weapons/katana-N.webp',
-    U: 'images/beat-quest-weapons/katana-U.webp',
-    R: 'images/beat-quest-weapons/katana-R.webp',
-    L: 'images/beat-quest-weapons/katana-L.webp'
-  }),
-  chakram: Object.freeze({
-    N: 'images/beat-quest-weapons/chakram-N.webp',
-    U: 'images/beat-quest-weapons/chakram-U.webp',
-    R: 'images/beat-quest-weapons/chakram-R.webp',
-    L: 'images/beat-quest-weapons/chakram-L.webp'
-  }),
-  greatsword: Object.freeze({
-    N: 'images/beat-quest-weapons/greatsword-N.webp',
-    U: 'images/beat-quest-weapons/greatsword-U.webp',
-    R: 'images/beat-quest-weapons/greatsword-R.webp',
-    L: 'images/beat-quest-weapons/greatsword-L.webp'
-  }),
-  tome: Object.freeze({
-    N: 'images/beat-quest-weapons/tome-N.webp',
-    U: 'images/beat-quest-weapons/tome-U.webp',
-    R: 'images/beat-quest-weapons/tome-R.webp',
-    L: 'images/beat-quest-weapons/tome-L.webp'
-  }),
-  scythe: Object.freeze({
-    N: 'images/beat-quest-weapons/scythe-N.webp',
-    U: 'images/beat-quest-weapons/scythe-U.webp',
-    R: 'images/beat-quest-weapons/scythe-R.webp',
-    L: 'images/beat-quest-weapons/scythe-L.webp'
-  })
+  sword: Object.freeze(['images/beat-quest-weapons/sword-N.webp', 'images/beat-quest-weapons/sword-U.webp', 'images/beat-quest-weapons/sword-R.webp', 'images/beat-quest-weapons/sword-L.webp']),
+  dagger: Object.freeze(['images/beat-quest-weapons/dagger-N.webp', 'images/beat-quest-weapons/dagger-U.webp', 'images/beat-quest-weapons/dagger-R.webp', 'images/beat-quest-weapons/dagger-L.webp']),
+  stick: Object.freeze(['images/beat-quest-weapons/stick-N.webp', 'images/beat-quest-weapons/stick-U.webp', 'images/beat-quest-weapons/stick-R.webp', 'images/beat-quest-weapons/stick-L.webp']),
+  bell: Object.freeze(['images/beat-quest-weapons/bell-N.webp', 'images/beat-quest-weapons/bell-U.webp', 'images/beat-quest-weapons/bell-R.webp', 'images/beat-quest-weapons/bell-L.webp']),
+  staff: Object.freeze(['images/beat-quest-weapons/staff-N.webp', 'images/beat-quest-weapons/staff-U.webp', 'images/beat-quest-weapons/staff-R.webp', 'images/beat-quest-weapons/staff-L.webp']),
+  bow: Object.freeze(['images/beat-quest-weapons/bow-N.webp', 'images/beat-quest-weapons/bow-U.webp', 'images/beat-quest-weapons/bow-R.webp', 'images/beat-quest-weapons/bow-L.webp']),
+  gauntlet: Object.freeze(['images/beat-quest-weapons/gauntlet-N.webp', 'images/beat-quest-weapons/gauntlet-U.webp', 'images/beat-quest-weapons/gauntlet-R.webp', 'images/beat-quest-weapons/gauntlet-L.webp']),
+  spear: Object.freeze(['images/beat-quest-weapons/spear-N.webp', 'images/beat-quest-weapons/spear-U.webp', 'images/beat-quest-weapons/spear-R.webp', 'images/beat-quest-weapons/spear-L.webp']),
+  flute: Object.freeze(['images/beat-quest-weapons/flute-N.webp', 'images/beat-quest-weapons/flute-U.webp', 'images/beat-quest-weapons/flute-R.webp', 'images/beat-quest-weapons/flute-L.webp']),
+  axe: Object.freeze(['images/beat-quest-weapons/axe-N.webp', 'images/beat-quest-weapons/axe-U.webp', 'images/beat-quest-weapons/axe-R.webp', 'images/beat-quest-weapons/axe-L.webp']),
+  fan: Object.freeze(['images/beat-quest-weapons/fan-N.webp', 'images/beat-quest-weapons/fan-U.webp', 'images/beat-quest-weapons/fan-R.webp', 'images/beat-quest-weapons/fan-L.webp']),
+  whip: Object.freeze(['images/beat-quest-weapons/whip-N.webp', 'images/beat-quest-weapons/whip-U.webp', 'images/beat-quest-weapons/whip-R.webp', 'images/beat-quest-weapons/whip-L.webp']),
+  baton: Object.freeze(['images/beat-quest-weapons/baton-N.webp', 'images/beat-quest-weapons/baton-U.webp', 'images/beat-quest-weapons/baton-R.webp', 'images/beat-quest-weapons/baton-L.webp']),
+  claw: Object.freeze(['images/beat-quest-weapons/claw-N.webp', 'images/beat-quest-weapons/claw-U.webp', 'images/beat-quest-weapons/claw-R.webp', 'images/beat-quest-weapons/claw-L.webp']),
+  hammer: Object.freeze(['images/beat-quest-weapons/hammer-N.webp', 'images/beat-quest-weapons/hammer-U.webp', 'images/beat-quest-weapons/hammer-R.webp', 'images/beat-quest-weapons/hammer-L.webp']),
+  katana: Object.freeze(['images/beat-quest-weapons/katana-N.webp', 'images/beat-quest-weapons/katana-U.webp', 'images/beat-quest-weapons/katana-R.webp', 'images/beat-quest-weapons/katana-L.webp']),
+  chakram: Object.freeze(['images/beat-quest-weapons/chakram-N.webp', 'images/beat-quest-weapons/chakram-U.webp', 'images/beat-quest-weapons/chakram-R.webp', 'images/beat-quest-weapons/chakram-L.webp']),
+  greatsword: Object.freeze(['images/beat-quest-weapons/greatsword-N.webp', 'images/beat-quest-weapons/greatsword-U.webp', 'images/beat-quest-weapons/greatsword-R.webp', 'images/beat-quest-weapons/greatsword-L.webp']),
+  tome: Object.freeze(['images/beat-quest-weapons/tome-N.webp', 'images/beat-quest-weapons/tome-U.webp', 'images/beat-quest-weapons/tome-R.webp', 'images/beat-quest-weapons/tome-L.webp']),
+  scythe: Object.freeze(['images/beat-quest-weapons/scythe-N.webp', 'images/beat-quest-weapons/scythe-U.webp', 'images/beat-quest-weapons/scythe-R.webp', 'images/beat-quest-weapons/scythe-L.webp'])
 });
 const bqgWeaponArt = w => {
   const a = w && BQG_WEAPON_ART[w.form];
-  return a ? a[w.rarity] || a.N : '';
+  return a && a.length ? a[Math.min(beatQuestWeaponTierOf(w), a.length) - 1] : '';
 };
 const BeatQuestWeaponArt = ({
   w
@@ -84739,9 +84640,9 @@ const BeatQuestWeaponTile = ({
 }) => React.createElement("button", _extends({
   type: "button"
 }, rest, {
-  className: `mhqg-tile r${w.rarity}${dim ? ' dim' : ''}`,
+  className: `mhqg-tile wpn r${w.rarity}${dim ? ' dim' : ''}`,
   "aria-pressed": on,
-  "aria-label": beatQuestWeaponName(w),
+  "aria-label": `${beatQuestWeaponTierName(w)}(${beatQuestWeaponSubName(w)})`,
   onClick: onClick
 }), React.createElement(BeatQuestWeaponArt, {
   w: w
@@ -84754,7 +84655,9 @@ const BeatQuestWeaponTile = ({
   className: "pl num"
 }, "+", w.plus) : null, w.star > 1 ? React.createElement("i", {
   className: "st num"
-}, "★", w.star) : null, w.lock ? BQG_LOCK : null);
+}, "★", w.star) : null, React.createElement("i", {
+  className: "tr num"
+}, beatQuestWeaponTierOf(w), "段"), w.lock ? BQG_LOCK : null);
 const BEAT_QUEST_GEAR_CSS = `
 .mhqg{--rc:#e2e8f0;--g:16px;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#eef2ff;background:#0b1024;font-weight:700}
 .mhqg .num{font-variant-numeric:tabular-nums}
@@ -84800,6 +84703,11 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:2px solid var(--rc);border-radius:12px;background:#0d1228;box-shadow:0 3px 0 #05070f;color:inherit;-webkit-tap-highlight-color:transparent}
 .mhqg-tile:active{transform:translateY(2px);box-shadow:0 1px 0 #05070f}
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
+.mhqg .wpn.rN{--rc:#9ca3af}.mhqg .wpn.rU{--rc:#60a5fa}.mhqg .wpn.rR{--rc:#c084fc}.mhqg .wpn.rL{--rc:#facc15}
+.mhqg-tile.wpn.rU{box-shadow:0 3px 0 #05070f,0 0 6px rgba(96,165,250,.45)}
+.mhqg-tile.wpn.rR{box-shadow:0 3px 0 #05070f,0 0 9px rgba(192,132,252,.6)}
+.mhqg-tile.wpn.rL{background:#2a2108;box-shadow:0 3px 0 #05070f,0 0 12px rgba(250,204,21,.7)}
+.mhqg-tile.wpn.rL::before{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(250,204,21,.22) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile.rL::before{content:'';position:absolute;inset:0;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(251,146,60,.2) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile > svg:not(.lk){position:absolute;left:11%;top:9%;width:78%;height:78%}
 .mhqg-tile > img.wart{position:absolute;left:8%;top:6%;width:84%;height:84%;object-fit:contain;pointer-events:none}
@@ -84820,6 +84728,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-pick .tools b{font-size:16px;font-weight:900;flex:1}
 .mhqg-now{margin:6px var(--g) 0;padding:6px 10px;border:1px solid #343e66;border-radius:12px;background:#10162c;min-height:62px}
 .mhqg-now b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
+.mhqg-now b small{margin-left:6px;font-size:11px;font-weight:700;color:#9aa6c8}
 .mhqg-now span{display:block;font-size:11px;line-height:16px;min-height:16px}
 .mhqg-now .cost{color:#fca5a5}
 .mhqg-pick .mhqg-grid{max-height:calc((100vw - var(--g)*2 - 24px)/2 + 30px);max-height:min(calc((100vw - var(--g)*2 - 24px)/2 + 30px),200px);overflow-y:auto}
@@ -84886,6 +84795,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
+.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
@@ -84899,12 +84809,18 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage::before{content:'';position:absolute;left:14%;right:14%;bottom:9%;height:16%;border-radius:50%;background:#1c2444}
 .mhqg-stage > svg{position:absolute;left:0;right:0;margin:0 auto;top:17%;height:72%;width:auto;max-width:80%}
 .mhqg-stage > svg.pop{animation:mhqgPop .45s ease-out}
+.mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
+.mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
+.mhqg-stage .sub{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-size:11px;color:#9aa6c8;white-space:nowrap}
+.mhqg-stage.wpn{border:2px solid var(--rc)}
+.mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
+.mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
 .mhqg-stage .cap{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center;font-size:13px;white-space:nowrap}
 .mhqg-stage .cap b{color:var(--rc);font-weight:900;margin-right:6px}.mhqg-stage .cap span{color:#9aa6c8;font-size:11px}
 .mhqg-stage .res{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:20px;font-weight:900;padding:2px 12px;border-radius:8px;border:2px solid;transform:rotate(-6deg);background:rgba(5,7,15,.85)}
 .mhqg-stage .res.ok{color:#fde047;border-color:#fde047}.mhqg-stage .res.fail{color:#9aa6c8;border-color:#55618a}
 @keyframes mhqgPop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.mhqg-stage > svg.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.mhqg-stage > svg.pop,.mhqg-stage > img.wart.pop{animation:none}}
 .mhqg-step{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:20px;font-weight:900;white-space:nowrap;line-height:1.3;flex:none}
 .mhqg-step small{font-size:13px;color:#9aa6c8}.mhqg-step .to{color:#fde047}
 .mhqg-step span.to:not(.num){font-size:13px}
@@ -85983,6 +85899,209 @@ const BeatQuestGearForge = ({
     }
   }, reSure ? '本当に作り直す' : '作り直す')));
 };
+const BeatQuestWeaponForge = ({
+  st,
+  w,
+  onBack,
+  backLabel = '持ち物へ',
+  onWield = null
+}) => {
+  const tier = beatQuestWeaponTierOf(w),
+    top = beatQuestWeaponPlusMax(tier);
+  const plus = w.plus || 0,
+    max = plus >= top,
+    star = w.star || 1,
+    starMax = star >= beatQuestWeaponStarMax;
+  const cost = max ? 0 : beatQuestWeaponForgeCost(plus),
+    rate = max ? 0 : beatQuestWeaponForgeRate(plus),
+    lack = st.mats.shard < cost;
+  const atk = x => bqgPct(beatQuestWeaponFx(x).atk);
+  const [mode, setMode] = React.useState('plus');
+  const flash = st.forge && st.forge.uid === w.uid ? st.forge : null;
+  const [shown, setShown] = React.useState(0);
+  React.useEffect(() => {
+    setShown(st.forge && st.forge.n || 0);
+  }, []);
+  const hold = React.useRef(0);
+  const stop = () => {
+    if (hold.current) {
+      clearInterval(hold.current);
+      hold.current = 0;
+    }
+  };
+  React.useEffect(() => stop, []);
+  const ok = !max && !lack && !!st.wok;
+  const live = React.useRef({});
+  live.current = {
+    ok,
+    plus
+  };
+  const press = () => {
+    if (!ok) return;
+    void beatQuestEnhanceWeapon(w.uid);
+    if (plus < 4) {
+      stop();
+      hold.current = setInterval(() => {
+        const c = live.current;
+        if (!c.ok || c.plus >= 5) {
+          stop();
+          return;
+        }
+        void beatQuestEnhanceWeapon(w.uid);
+      }, 420);
+    }
+  };
+  const result0 = flash && flash.n > shown ? flash.result : '';
+  const result = mode === 'star' === (result0 === 'evolve') ? result0 : '';
+  const stamp = {
+    ok: '成功',
+    fail: '失敗',
+    evolve: '進化'
+  }[result] || '';
+  const ecost = beatQuestWeaponEvolveCost(w);
+  const evOk = !!st.wok && !starMax && max && !!ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
+  const mat = (icon, name, have, need) => React.createElement("div", null, icon, React.createElement("span", null, name, React.createElement("small", {
+    className: "num"
+  }, React.createElement("b", {
+    className: have < need ? 'down' : ''
+  }, have.toLocaleString()), " / ", need)));
+  return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "wforge",
+    className: `mhqg wpn r${w.rarity}`
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "鍛冶場",
+    onBack: () => {
+      stop();
+      onBack();
+    },
+    backLabel: backLabel,
+    compact: true,
+    right: beatQuestGearHeadRight(React.createElement("span", {
+      className: "mhqg-mat",
+      "data-beat-quest-gear-shard": true
+    }, mode === 'star' ? React.createElement(React.Fragment, null, BQG_STONE, React.createElement("b", {
+      className: "num"
+    }, st.mats.stone.toLocaleString())) : null, BQG_SHARD, React.createElement("b", {
+      className: "num"
+    }, st.mats.shard.toLocaleString())))
+  })), React.createElement("div", {
+    className: "mhqg-tabs",
+    "data-beat-quest-wforge-tabs": true
+  }, [['plus', '強化'], ['star', '進化']].map(([id, name]) => React.createElement("button", {
+    key: id,
+    type: "button",
+    "data-beat-quest-wforge-tab": id,
+    "aria-pressed": mode === id,
+    onClick: () => {
+      stop();
+      setShown(st.forge && st.forge.n || 0);
+      setMode(id);
+    }
+  }, name))), React.createElement("div", {
+    className: "mhqg-forge"
+  }, React.createElement("div", {
+    className: `mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`,
+    "data-beat-quest-wforge-stage": true
+  }, React.createElement("p", {
+    className: "cap"
+  }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement("p", {
+    className: "sub"
+  }, beatQuestWeaponSubName(w)), React.createElement("img", {
+    className: `wart${result && result !== 'fail' ? ' pop' : ''}`,
+    key: flash ? flash.n : 0,
+    src: bqgWeaponArt(w),
+    alt: "",
+    draggable: false,
+    decoding: "async"
+  }), onWield ? React.createElement(ChipButton, {
+    className: "go",
+    "data-beat-quest-wforge-wield": true,
+    onClick: () => {
+      stop();
+      onWield();
+    }
+  }, "持たせる") : null, stamp ? React.createElement("i", {
+    className: `res ${result === 'fail' ? 'fail' : 'ok'}`,
+    "data-beat-quest-gear-result": result
+  }, stamp) : null), mode === 'plus' ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-step"
+  }, React.createElement("small", null, "強化"), React.createElement("span", {
+    className: "num"
+  }, "+", plus), max ? React.createElement("span", {
+    className: "to"
+  }, "この段の上限") : React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+    className: "to num"
+  }, "+", plus + 1))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
+    className: "num"
+  }, "+", atk(w), "%", max ? null : React.createElement("em", {
+    className: "up"
+  }, " ▶ +", atk({
+    ...w,
+    plus: plus + 1
+  }), "%"))), React.createElement("div", null, React.createElement("span", null, "強化の上限(", tier, "段)"), React.createElement("b", {
+    className: "num"
+  }, "+", top))), max ? null : React.createElement("div", {
+    className: "mhqg-rate"
+  }, React.createElement("span", null, "成功率"), React.createElement("b", {
+    className: "num"
+  }, rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), max ? React.createElement("p", {
+    className: "mhqg-note"
+  }, "上の段の武器ほど、上限が高い") : React.createElement("div", {
+    className: "mhqg-mats"
+  }, mat(BQG_SHARD, 'かけら', st.mats.shard, cost)), !max && lack ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "かけらが ", cost - st.mats.shard, " 足りない(装備を分解するともらえる)") : null) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhqg-step"
+  }, React.createElement("small", null, "進化"), React.createElement("span", {
+    className: "num"
+  }, "★", star), starMax ? React.createElement("span", {
+    className: "to"
+  }, "これ以上は進化しない") : React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+    className: "to num"
+  }, "★", star + 1))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, starMax ? React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "★", star, " が上限")) : React.createElement(React.Fragment, null, React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
+    className: "num"
+  }, "+", atk(w), "%", React.createElement("em", {
+    className: "up"
+  }, " ▶ +", atk({
+    ...w,
+    star: star + 1
+  }), "%"))), React.createElement("div", null, React.createElement("span", null, "強化"), React.createElement("b", {
+    className: "num"
+  }, "+", plus, React.createElement("em", null, " そのまま"))))), !starMax && ecost ? React.createElement("div", {
+    className: "mhqg-mats"
+  }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, starMax ? null : !max ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "+", top, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+    className: "mhqg-warn"
+  }, "素材が足りない(進化の石はボスが落とす)") : null)), React.createElement("div", {
+    className: "mhqg-ft"
+  }, mode === 'plus' ? React.createElement(PlateButton, {
+    "data-beat-quest-wforge-enhance": true,
+    disabled: !ok,
+    onPointerDown: press,
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onKeyDown: e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (ok) void beatQuestEnhanceWeapon(w.uid);
+      }
+    }
+  }, "鍛える") : React.createElement(PlateButton, {
+    "data-beat-quest-wforge-evolve": true,
+    disabled: !evOk,
+    onClick: () => void beatQuestEvolveWeapon(w.uid)
+  }, "進化する")));
+};
 const BeatQuestGearFuse = ({
   st,
   onBack
@@ -86267,6 +86386,7 @@ const BeatQuestGearScreen = ({
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState('');
+  const [wforge, setWforge] = React.useState(null);
   const [salv, setSalv] = React.useState(null);
   const [salvSure, setSalvSure] = React.useState(false);
   const [diff, setDiff] = React.useState(null);
@@ -86378,6 +86498,26 @@ const BeatQuestGearScreen = ({
       setView('forge');
     } : null
   }) : null;
+  const wfW = wforge ? (st.weapons && st.weapons.items || []).find(x => x.uid === wforge.uid) : null;
+  if (view === 'wforge' && wfW) {
+    const at = party.members.findIndex(x => x.sp === wfW.sp);
+    const back = () => setView(wforge.from);
+    return React.createElement(BeatQuestWeaponForge, {
+      st: st,
+      w: wfW,
+      backLabel: wforge.from === 'inv' ? '持ち物へ' : '装備へ',
+      onBack: back,
+      onWield: wforge.from === 'inv' && at >= 0 ? () => {
+        void beatQuestUiPatch({
+          seen: st.gear.items.map(it => it.uid)
+        });
+        setSlot(at);
+        setDiff(null);
+        setPick('weapon');
+        setView('loadout');
+      } : null
+    });
+  }
   if (view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
     st: st,
     it: byUid.get(forge),
@@ -86543,20 +86683,17 @@ const BeatQuestGearScreen = ({
         dim: at < 0,
         on: !!eq.wpn && eq.wpn.uid === w.uid,
         onClick: () => {
-          if (at < 0) return;
-          void beatQuestUiPatch({
-            seen: st.gear.items.map(it => it.uid)
+          setWforge({
+            uid: w.uid,
+            from: 'inv'
           });
-          setSlot(at);
-          setDiff(null);
-          setPick('weapon');
-          setView('loadout');
+          setView('wforge');
         }
       });
     })) : null, tab === 'weapon' && allW.length && !salv ? React.createElement("p", {
       className: "mhqg-none",
       "data-beat-quest-gear-inv-weapon-note": true
-    }, "押すと、そのモンスターの武器の枠へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
+    }, "押すと鍛冶場へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
     }, list.map(it => React.createElement(BeatQuestGearTile, {
       key: it.uid,
@@ -86635,7 +86772,7 @@ const BeatQuestGearScreen = ({
     const t = x ? beatQuestSubTech(x.w, x.s) : null;
     return React.createElement("figure", {
       key: i,
-      className: x ? `r${x.w.rarity}` : ''
+      className: x ? `wpn r${x.w.rarity}` : ''
     }, React.createElement("figcaption", null, "サブ", i + 1), x ? React.createElement(BeatQuestWeaponTile, {
       "data-beat-quest-gear-sub": i,
       w: x.w,
@@ -86648,7 +86785,7 @@ const BeatQuestGearScreen = ({
       "aria-pressed": pick === `sub${i}`,
       "aria-label": `サブ${i + 1}を選ぶ`,
       onClick: () => pickSlot(`sub${i}`)
-    }), React.createElement("p", null, x ? beatQuestWeaponName(x.w) : 'なし'), React.createElement("b", {
+    }), React.createElement("p", null, x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
       className: "pv"
     }, t ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''));
   })) : null;
@@ -86735,7 +86872,7 @@ const BeatQuestGearScreen = ({
     return React.createElement(React.Fragment, {
       key: g.id
     }, React.createElement("figure", {
-      className: `${rar ? `r${rar}` : ''}${lit && !wpn ? ' set' : ''}`
+      className: `${wpn ? 'wpn ' : ''}${rar ? `r${rar}` : ''}${lit && !wpn ? ' set' : ''}`
     }, React.createElement("figcaption", null, g.name), wpn ? React.createElement(BeatQuestWeaponTile, {
       "data-beat-quest-gear-slot": g.id,
       "data-beat-quest-gear-wield": wpn.uid,
@@ -86763,7 +86900,7 @@ const BeatQuestGearScreen = ({
       "aria-pressed": pick === g.id,
       "aria-label": `${g.name}を選ぶ`,
       onClick: () => pickSlot(g.id)
-    }), React.createElement("p", null, wpn ? beatQuestWeaponName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
+    }), React.createElement("p", null, wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'), gc ? React.createElement("b", {
       className: "pv",
       "data-beat-quest-gear-passive": pv ? pv.id : ''
     }, wpn ? '武器' : pv ? pv.name : '') : null), g.id === 'weapon' && !wide ? subsNode : null);
@@ -86789,9 +86926,9 @@ const BeatQuestGearScreen = ({
       setDiff(null);
     }
   }, "たたむ")), subCur ? React.createElement("div", {
-    className: `mhqg-now r${subCur.w.rarity}`,
+    className: `mhqg-now wpn r${subCur.w.rarity}`,
     "data-beat-quest-gear-sub-now": true
-  }, React.createElement("b", null, beatQuestWeaponName(subCur.w)), React.createElement(SegSwitch, {
+  }, React.createElement("b", null, beatQuestWeaponTierName(subCur.w), React.createElement("small", null, beatQuestWeaponSubName(subCur.w))), React.createElement(SegSwitch, {
     "data-beat-quest-gear-sub-flow": true,
     items: BEAT_QUEST_SUB.slots.map(f => {
       const t = beatQuestWeaponTechOf(subCur.w, f);
@@ -86820,6 +86957,15 @@ const BeatQuestGearScreen = ({
   }, React.createElement("div", {
     className: "tools"
   }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
+    "data-beat-quest-gear-wforge": true,
+    onClick: () => {
+      setWforge({
+        uid: eq.wpn.uid,
+        from: 'loadout'
+      });
+      setView('wforge');
+    }
+  }, "鍛える") : null, pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
     "data-beat-quest-gear-unwield": true,
     onClick: () => wieldTo(null)
   }, "外す") : mine[pick] ? React.createElement(ChipButton, {
@@ -86831,8 +86977,8 @@ const BeatQuestGearScreen = ({
       setDiff(null);
     }
   }, "たたむ")), pick === 'weapon' && eq.wpn ? React.createElement("div", {
-    className: `mhqg-now r${eq.wpn.rarity}`
-  }, React.createElement("b", null, beatQuestWeaponName(eq.wpn)), React.createElement("span", null, beatQuestWeaponTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
+    className: `mhqg-now wpn r${eq.wpn.rarity}`
+  }, React.createElement("b", null, beatQuestWeaponTierName(eq.wpn), React.createElement("small", null, beatQuestWeaponSubName(eq.wpn))), React.createElement("span", null, beatQuestWeaponTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? pickCur.gain : '—'), React.createElement("span", {
     className: "cost"
@@ -87891,6 +88037,17 @@ const beatQuestWeaponTierName = w => {
   const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
   return Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1] || (f ? f.name : '');
 };
+const beatQuestWeaponSubName = w => {
+  const n = beatQuestWeaponName(w);
+  return n ? `${n}・${beatQuestWeaponTierOf(w)}段` : '';
+};
+const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({
+  N: '#9ca3af',
+  U: '#60a5fa',
+  R: '#c084fc',
+  L: '#facc15'
+});
+const beatQuestWeaponRarityColor = rarity => BEAT_QUEST_WEAPON_RARITY_COLOR[rarity] || BEAT_QUEST_WEAPON_RARITY_COLOR.N;
 const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
   Mocchi: Object.freeze(['stick', 'bell', 'gauntlet']),
   Suezo: Object.freeze(['whip', 'tome']),
@@ -88208,6 +88365,73 @@ const beatQuestWeaponFx = w => {
     star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
   return {
     atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000
+  };
+};
+const BEAT_QUEST_WEAPON_FORGE = Object.freeze({
+  costPer: 2,
+  rateHi: Object.freeze([Object.freeze([15, 0.4]), Object.freeze([20, 0.35]), Object.freeze([999, 0.3])])
+});
+const beatQuestWeaponForgeCost = plus => BEAT_QUEST_WEAPON_FORGE.costPer * (Math.max(0, Math.floor(Number(plus)) || 0) + 1);
+const beatQuestWeaponForgeRate = plus => {
+  const n = Math.max(0, Math.floor(Number(plus)) || 0),
+    lo = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.rate : [1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4];
+  if (n < lo.length) return lo[n];
+  const hit = BEAT_QUEST_WEAPON_FORGE.rateHi.find(([to]) => n + 1 <= to);
+  return hit ? hit[1] : 0.3;
+};
+const beatQuestWeaponStarMax = 3;
+const beatQuestWeaponEvolveCost = w => {
+  const star = Math.max(1, Math.floor(Number(w && w.star)) || 1);
+  const E = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.evolve : null;
+  return star < beatQuestWeaponStarMax && E ? E[star - 1] || null : null;
+};
+const beatQuestWeaponEnhance = (weapons, mats, uid, rnd = Math.random) => {
+  const items = weapons && Array.isArray(weapons.items) ? weapons.items : [];
+  const w = items.find(x => x && x.uid === uid);
+  if (!w) return null;
+  const plus = Math.max(0, Math.floor(Number(w.plus)) || 0);
+  if (plus >= beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w))) return null;
+  const cost = beatQuestWeaponForgeCost(plus),
+    have = Math.max(0, Math.floor(Number(mats && mats.shard)) || 0);
+  if (have < cost) return null;
+  const ok = rnd() < beatQuestWeaponForgeRate(plus);
+  return {
+    weapons: {
+      ...weapons,
+      items: items.map(x => x === w ? {
+        ...x,
+        plus: ok ? plus + 1 : plus
+      } : x)
+    },
+    mats: {
+      ...mats,
+      shard: have - cost
+    },
+    result: ok ? 'ok' : 'fail'
+  };
+};
+const beatQuestWeaponEvolve = (weapons, mats, uid) => {
+  const items = weapons && Array.isArray(weapons.items) ? weapons.items : [];
+  const w = items.find(x => x && x.uid === uid),
+    cost = beatQuestWeaponEvolveCost(w);
+  if (!w || !cost) return null;
+  if ((Math.floor(Number(w.plus)) || 0) < beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w))) return null;
+  const stone = Math.max(0, Math.floor(Number(mats && mats.stone)) || 0),
+    shard = Math.max(0, Math.floor(Number(mats && mats.shard)) || 0);
+  if (stone < cost.stone || shard < cost.shard) return null;
+  return {
+    weapons: {
+      ...weapons,
+      items: items.map(x => x === w ? {
+        ...x,
+        star: (Math.floor(Number(w.star)) || 1) + 1
+      } : x)
+    },
+    mats: {
+      ...mats,
+      stone: stone - cost.stone,
+      shard: shard - cost.shard
+    }
   };
 };
 const beatQuestWeaponPickW = (list, rnd) => {
@@ -141040,6 +141264,34 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
+const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid);
+  if (!r) return null;
+  return {
+    weapons: beatQuestNormalizeWeapons(r.weapons),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: r.result,
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
+const beatQuestEvolveWeapon = uid => BEAT_QUEST_STORE.update(s => {
+  if (!s.wok) return null;
+  const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid);
+  if (!r) return null;
+  return {
+    weapons: beatQuestNormalizeWeapons(r.weapons),
+    mats: beatQuestNormalizeMats(r.mats),
+    forge: {
+      uid,
+      result: 'evolve',
+      n: (s.forge && s.forge.n || 0) + 1
+    }
+  };
+});
 const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
   const r = beatQuestAwaken(s.party, s.mats, key);
   if (!r) return null;
@@ -143545,11 +143797,15 @@ const BeatQuestDropFlip = ({
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
   const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
-    name: beatQuestWeaponName(w),
-    gain: fresh ? '初めての武器' : '武器'
+    name: beatQuestWeaponTierName(w),
+    gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w)
   } : null);
   if (!base) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
+  const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
+    r = w ? {
+      ...r0,
+      color: beatQuestWeaponRarityColor(w.rarity)
+    } : r0;
   return React.createElement("button", {
     type: "button",
     "data-beat-quest-result-drop": baseId,

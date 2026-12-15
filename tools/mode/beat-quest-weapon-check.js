@@ -23,7 +23,8 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
   BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
   BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
-  beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK };`, ctx);
+  beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK,
+  beatQuestWeaponSubName, beatQuestWeaponRarityColor, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestWeaponEnhance, beatQuestWeaponEvolve, beatQuestWeaponEvolveCost, BEAT_QUEST_FORGE };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -329,6 +330,29 @@ ok('次の段まで 20 × いまの段', Z.beatQuestMasteryNeed(1) === 20 && Z.b
   // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
   const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
   ok('遠征の章: 物語・修行の場・今週のボスで run.ch を入れ、落とし物に渡す', /story: no, ch: at \? at\.ch\.chapter : 1/.test(scr) && /train: spot\.id, ch \}/.test(scr) && /battle\.run\.ch = Math\.max\(1, Math\.floor\(Number\(ch\)\) \|\| 1\)/.test(scr) && /chapter: st\.run\.ch \|\| 1/.test(turn));
+}
+
+// 武器の鍛冶場(r1215-010 ④・2本目): 上限は段から・+11〜の費用と成功率・進化は段の上限から・強化は戻さない・保存は plus と star だけ
+{
+  const base = Z.beatQuestNormalizeWeapon({ uid: 'f1', sp: 'Pixie', form: 'staff', rarity: 'N', tier: 3, plus: 13 });
+  const bag = { items: [base] }, mats = { shard: 1000, stone: 10, soul: 2, keeper: 1 };
+  ok('鍛冶場: かけらは 2×(強化+1)(+10→+11 は 22)', Z.beatQuestWeaponForgeCost(0) === 2 && Z.beatQuestWeaponForgeCost(9) === 20 && Z.beatQuestWeaponForgeCost(10) === 22);
+  ok('鍛冶場: 成功率 +1〜+10 は装備の表・+11〜15 40%・+16〜20 35%・+21〜 30%', Z.beatQuestWeaponForgeRate(0) === Z.BEAT_QUEST_FORGE.rate[0] && Z.beatQuestWeaponForgeRate(9) === Z.BEAT_QUEST_FORGE.rate[9] && Z.beatQuestWeaponForgeRate(10) === 0.4 && Z.beatQuestWeaponForgeRate(14) === 0.4 && Z.beatQuestWeaponForgeRate(15) === 0.35 && Z.beatQuestWeaponForgeRate(19) === 0.35 && Z.beatQuestWeaponForgeRate(20) === 0.3 && Z.beatQuestWeaponForgeRate(27) === 0.3);
+  const r1 = Z.beatQuestWeaponEnhance(bag, mats, 'f1', () => 0), r0 = Z.beatQuestWeaponEnhance(bag, mats, 'f1', () => 0.99);
+  ok('鍛冶場: 成功で +1・失敗はかけらだけ減る・ほかの素材は残す', r1.result === 'ok' && r1.weapons.items[0].plus === 14 && r1.mats.shard === 1000 - 28 && r0.result === 'fail' && r0.weapons.items[0].plus === 13 && r0.mats.shard === 1000 - 28 && r1.mats.soul === 2 && r1.mats.keeper === 1);
+  ok('鍛冶場: 段の上限(3段 +14)より上は鍛えない・かけら不足も鍛えない', Z.beatQuestWeaponEnhance(r1.weapons, mats, 'f1', () => 0) === null && Z.beatQuestWeaponEnhance(bag, { shard: 27, stone: 0 }, 'f1', () => 0) === null);
+  ok('鍛冶場: 上限の前は進化しない', Z.beatQuestWeaponEvolve(bag, mats, 'f1') === null);
+  const ev = Z.beatQuestWeaponEvolve(r1.weapons, mats, 'f1'), c = Z.beatQuestWeaponEvolveCost(r1.weapons.items[0]);
+  ok('鍛冶場: 上限まで鍛えたら進化(★+1)・強化は戻さない・石とかけらを払う', ev && ev.weapons.items[0].star === 2 && ev.weapons.items[0].plus === 14 && ev.mats.stone === 10 - c.stone && ev.mats.shard === 1000 - c.shard);
+  ok('鍛冶場: 進化で攻撃が下がらない', Z.beatQuestWeaponFx(ev.weapons.items[0]).atk > Z.beatQuestWeaponFx(r1.weapons.items[0]).atk);
+  const s3 = { items: [{ ...ev.weapons.items[0], star: 3 }] };
+  ok('鍛冶場: ★3 が上限', Z.beatQuestWeaponEvolve(s3, mats, 'f1') === null);
+  const back = Z.beatQuestNormalizeWeapons(ev.weapons).items[0];
+  ok('鍛冶場: 鍛えた武器は正規化を通っても plus・star・段がそのまま', back.plus === 14 && back.star === 2 && back.tier === 3);
+  ok('名前: 小さい字は「ピクシーの杖・3段」', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖・3段', Z.beatQuestWeaponSubName(base));
+  ok('レア度の色: ふつう灰・レア青・エピック紫・伝説金', Z.beatQuestWeaponRarityColor('N') === '#9ca3af' && Z.beatQuestWeaponRarityColor('U') === '#60a5fa' && Z.beatQuestWeaponRarityColor('R') === '#c084fc' && Z.beatQuestWeaponRarityColor('L') === '#facc15');
+  const ui = read(P + '39-beat-quest-gear-ui.jsx');
+  ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
