@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 767ac77009d7e3d5
+// generated-sha256: 17d7434192500d36
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -585,7 +585,7 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 // ビートクエスト体験版のヘルプの節(beat-quest・2026-12-15)の印。告知(更新情報・助手の告知・お話)は社長「告知を出してから15時にあけて」で印なしで先に出す。
 //   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
 //   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
-const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;
+const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -45930,10 +45930,10 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
 // 公開の印は偽。見る印 mh_beat_quest_preview_proto を入れた端末だけに出る(入口まとめも同じ印・12/14 4時のダンジョン v2 の見え方は変えない)。
 
 // 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
-const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_RELEASE = true;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
-const BEAT_QUEST_TRIAL_NO_GEAR = true;
+const BEAT_QUEST_TRIAL_NO_GEAR = false;
 // 体験版で遊べる最後の章(r1212-001 追記・社長 12/14「第1章まで」「つづくで閉じる」)。これより後の章は地図のタブ・出発・修行の場を出さず、
 //   第1章を全部クリアした地図に「第2章につづく」の札を出す。見る印の端末でも閉じる。第2章を作り続けるときは数字を上げる(null で全部の章)。
 //   撮る道具・検査だけ全部の章を開ける抜け道は画面の側(80-screen-rhythm-quest.jsx の beatQuestLastChapter)
