@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f64d4c197c7f3d7e
+// source-sha256: 1f98a5e534378b7a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -43521,7 +43521,7 @@ const RhythmOrientationButton = ({
     onClick: toggle,
     disabled: busy,
     "aria-busy": busy ? 'true' : undefined,
-    className: "flex min-h-[44px] min-w-[40px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60"
+    className: "flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60"
   }, React.createElement("span", {
     className: "whitespace-nowrap text-[10px] font-black leading-none"
   }, landscape ? '縦画面' : '横画面')), note !== '' && React.createElement("p", {

@@ -2715,7 +2715,7 @@ const RhythmOrientationButton = ({
     onClick: toggle,
     disabled: busy,
     "aria-busy": busy ? 'true' : undefined,
-    className: "flex min-h-[44px] min-w-[40px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60"
+    className: "flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60"
   }, React.createElement("span", {
     className: "whitespace-nowrap text-[10px] font-black leading-none"
   }, landscape ? '縦画面' : '横画面')), note !== '' && React.createElement("p", {

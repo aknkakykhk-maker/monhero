@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: be7a75ae64eae9dd
+// generated-sha256: 6d604791a022aac3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -26822,8 +26822,8 @@ const RhythmOrientationButton=({className=''})=>{
   return <div className={`relative shrink-0 ${className}`}>
     <button data-rhythm-orientation-toggle data-orientation={landscape?'landscape':'portrait'}
       aria-label={label} title={label} onClick={toggle} disabled={busy} aria-busy={busy?'true':undefined}
-      className="flex min-h-[44px] min-w-[40px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60">
-      {/* 飾りの絵文字(🔄)をやめ、字だけの板に(2026-12-05 r1205-045 見た目の決まり §0b-5) */}
+      className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60">
+      {/* 飾りの絵文字(🔄)をやめ、字だけの板に(2026-12-05 r1205-045 見た目の決まり §0b-5)。押す所は 44×44 以上(窓口 12/16・前は幅 40) */}
       <span className="whitespace-nowrap text-[10px] font-black leading-none">{landscape?'縦画面':'横画面'}</span>
     </button>
     {/* 案内はボタンの下に箱で出していたが、フリーマッチ・ランキングのボタンや部屋のメンバーの枠、ルームコードに重なった(2026-11-22 r1119-094・点検 N59・N62)。
