@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5635fab8421e1997
+// generated-sha256: abbaa2c63bc7eabb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81052,6 +81052,8 @@ const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'funct
 const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : BEAT_QUEST_TRIAL_LAST_CHAPTER);
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない
 const beatQuestStoryChapterList = () => { const last = beatQuestLastChapter(); return beatQuestStoryChapterAll().filter((c) => c && c.chapter <= last); };
+// 体験版のあいだか(社長 12/15「入口と帯に付ける」): 閉じた章があるあいだだけ真。第2章を開けたら(BEAT_QUEST_TRIAL_LAST_CHAPTER を上げたら)消える
+const beatQuestTrialOn = () => { const last = beatQuestLastChapter(); return Number.isFinite(last) && beatQuestStoryChapterAll().some((c) => c && c.chapter > last); };
 // 体験版で閉じた次の章(「第○章につづく」の札に出す番号)。閉じていなければ null
 const beatQuestStoryNextClosed = (chNo) => { const n = beatQuestStoryChapterAll().find((c) => c && c.chapter === chNo + 1); return n && !beatQuestStoryChapterList().includes(n) ? n.chapter : null; };
 const beatQuestStoryAt = (no) => {
@@ -81759,6 +81761,8 @@ const BEAT_HUB_CSS = `
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
 .mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
+.mhbh-band .new.trial{background:#fde047;color:#1a1030;box-shadow:0 0 0 1px #1a1030}
+.mhbh-title .trial{display:table;margin-top:2px;padding:0 8px;border-radius:8px;border:1px solid #1a1030;background:#fde047;color:#1a1030;font-style:normal;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}
 @media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
@@ -81852,7 +81856,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
       <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
       <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <img key={i} src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />)}</span>
       <span className="frame" aria-hidden="true" />
-      <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small><span className="new">NEW</span>ノーツで戦う</small></span>
+      <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>{beatQuestTrialOn() ? <span className="new trial" data-beat-quest-trial-badge>体験版</span> : <span className="new">NEW</span>}ノーツで戦う</small></span>
     </button>
   );
 };
@@ -82005,7 +82009,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         {/* 主役: 演奏のレーンの判定線に立つ、連れていく3体(押すと入れ替え)。今週のボスは右上の札(押すと今週のボスへ) */}
         <div data-rhythm-hub-stage className="mhbh-stage">
           <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>今週の最大 {q.best.best.toLocaleString()}</small></div>
+          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} />{beatQuestTrialOn() ? <em className="trial" data-beat-quest-trial-badge>体験版</em> : null}<small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>

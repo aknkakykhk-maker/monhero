@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5990918c75abfd06
+// source-sha256: 06eea7c86da87827
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -140815,6 +140815,10 @@ const beatQuestStoryChapterList = () => {
   const last = beatQuestLastChapter();
   return beatQuestStoryChapterAll().filter(c => c && c.chapter <= last);
 };
+const beatQuestTrialOn = () => {
+  const last = beatQuestLastChapter();
+  return Number.isFinite(last) && beatQuestStoryChapterAll().some(c => c && c.chapter > last);
+};
 const beatQuestStoryNextClosed = chNo => {
   const n = beatQuestStoryChapterAll().find(c => c && c.chapter === chNo + 1);
   return n && !beatQuestStoryChapterList().includes(n) ? n.chapter : null;
@@ -142072,6 +142076,8 @@ const BEAT_HUB_CSS = `
 .mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
 .mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
+.mhbh-band .new.trial{background:#fde047;color:#1a1030;box-shadow:0 0 0 1px #1a1030}
+.mhbh-title .trial{display:table;margin-top:2px;padding:0 8px;border-radius:8px;border:1px solid #1a1030;background:#fde047;color:#1a1030;font-style:normal;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}
 @media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
@@ -142231,7 +142237,10 @@ const RhythmBeatHubTile = ({
     src: BEAT_QUEST_LOGO_ART,
     alt: "ビートクエスト",
     draggable: false
-  }), React.createElement("small", null, React.createElement("span", {
+  }), React.createElement("small", null, beatQuestTrialOn() ? React.createElement("span", {
+    className: "new trial",
+    "data-beat-quest-trial-badge": true
+  }, "体験版") : React.createElement("span", {
     className: "new"
   }, "NEW"), "ノーツで戦う")));
 };
@@ -142561,7 +142570,10 @@ const RhythmBeatHubScreen = ({
     src: BEAT_QUEST_LOGO_ART,
     alt: "ビートクエスト",
     draggable: false
-  }), React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("button", {
+  }), beatQuestTrialOn() ? React.createElement("em", {
+    className: "trial",
+    "data-beat-quest-trial-badge": true
+  }, "体験版") : null, React.createElement("small", null, "今週の最大 ", q.best.best.toLocaleString())), React.createElement("button", {
     type: "button",
     "data-rhythm-hub-boss": true,
     className: "mhbh-boss",
