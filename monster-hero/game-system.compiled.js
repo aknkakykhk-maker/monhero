@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 13996122fbefb30c
+// source-sha256: 1c99bcfeae9e3c09
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81496,6 +81496,17 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .pm.hit img{animation:mhqsKnock .5s 1.35s ease-out}
 .mhqs .pm .shield{position:absolute;left:50%;top:32px;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #7dd3fc;box-shadow:0 0 28px #7dd3fc,inset 0 0 18px #7dd3fc;animation:mhqsShield .6s 1.1s ease-out both}
 .mhqs .whiteout{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;animation:mhqsWhite .35s 1.35s ease-out}
+/* 倒した番(社長 12/15「ハムを倒したとき、ダメージの演出なしで倒したことになっていた」): 最後の一撃の数字を大きく → 敵が白く光って揺れて崩れる → 「撃破!」→ 結果。
+   ふつうの場面より 1.2 秒長い(BEAT_QUEST_SCENE_KO_MS)。演出を控えめにしていても数字・揺れ・倒れるは残す(CSS だけ・canvas を増やさない) */
+.mhqs.ko{animation:mhqsIn .16s ease-out,mhqsOut .2s 3.4s ease-in forwards}
+.mhqs.ko .shake{animation:mhqsQuake .5s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
+.mhqs.ko .foe img.art.hit{animation:mhqsKnock .6s 1.35s ease-out,mhqsKo .8s 1.95s ease-in forwards}
+.mhqs.ko .num{font-size:46px}
+.mhqs.ko .foe .hp{animation:mhqsFade .3s 2.2s ease-out forwards}
+.mhqs .ko-stamp{position:absolute;left:50%;top:34%;z-index:5;font-size:60px;font-weight:900;line-height:1;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:5px #7c2d12;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg);animation:mhqsStamp .45s 2.6s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none}
+@keyframes mhqsKo{0%{filter:brightness(1);transform:none;opacity:1}12%{filter:brightness(3.2) saturate(0);transform:translateX(-8px)}24%{transform:translateX(8px)}36%{filter:brightness(2.6) saturate(0);transform:translateX(-5px)}50%{transform:translateX(0);opacity:1}100%{filter:brightness(2.2) saturate(0);transform:translateY(22%) scale(1.12,.15);opacity:0}}
+@keyframes mhqsStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
+@keyframes mhqsFade{to{opacity:0}}
 .mhqs-foe .whiteout{background:#7dd3fc;animation-delay:1.15s}
 .mhqs .cutin{position:absolute;left:-10%;right:-10%;top:34%;height:22%;z-index:5;display:flex;align-items:center;justify-content:flex-end;padding-right:16%;background:linear-gradient(90deg,#f97316,#fde047);transform:skewY(-8deg) translateX(-110%);overflow:hidden;animation:mhqsCut1 .62s .38s cubic-bezier(.2,.9,.3,1) forwards}
 .mhqs .cutin .face{position:absolute;left:8%;top:-40%;width:52%;height:200%;object-fit:cover;object-position:50% 18%;transform:skewY(8deg)}
@@ -81733,8 +81744,16 @@ const beatQuestWarmPlay = () => {
   };
 };
 const BEAT_QUEST_SCENE_MS = 2400;
+const BEAT_QUEST_SCENE_KO_MS = 3600;
+const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win');
 const BEAT_QUEST_SCENE_SEEN = {
-  key: ''
+  key: '',
+  onEnd: null
+};
+const beatQuestSceneDue = b => {
+  if (!b || !b.log || !b.log.length) return false;
+  const lg = b.log[b.log.length - 1];
+  return lg.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== beatQuestSceneKey(b);
 };
 const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({
@@ -81869,9 +81888,17 @@ const BeatQuestScene = ({
   const split = beatQuestSplitOf(b, last);
   const shown = last.k === 'ally' ? split.fin : last.v;
   const big = beatQuestSceneBig(last);
+  const ko = beatQuestSceneKo(b, last),
+    sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useEffect(() => {
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of beatQuestSceneSe(last)) timers.current.push(setTimeout(() => {
+      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{
+        at: 1950,
+        src: 'audio/se-bt-ko.mp3'
+      }, {
+        at: 2600,
+        src: 'audio/se-raid-boom-big.mp3'
+      }] : [])]) timers.current.push(setTimeout(() => {
         if (!doneRef.current) Audio_.fgPlaySeFile(se.src);
       }, se.at));
     }
@@ -81885,7 +81912,7 @@ const BeatQuestScene = ({
         const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
         numRef.current.textContent = shown === 0 && last.k !== 'heal' ? u > 0 ? last.k === 'ally' ? '' : 'ノーダメージ' : '' : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${Math.round(shown * u).toLocaleString()}`;
       }
-      if (t < BEAT_QUEST_SCENE_MS) raf = requestAnimationFrame(step);else finish();
+      if (t < sceneMs) raf = requestAnimationFrame(step);else finish();
     };
     raf = requestAnimationFrame(step);
     return () => {
@@ -81925,7 +81952,8 @@ const BeatQuestScene = ({
   return React.createElement("div", {
     "data-beat-quest-scene": last.k,
     "data-beat-quest-scene-big": big ? '1' : undefined,
-    className: `mhqs mhqs-${last.k}${big ? ' big' : ''}`,
+    "data-beat-quest-scene-ko": ko ? '1' : undefined,
+    className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}`,
     style: {
       '--amp': amp
     },
@@ -82036,7 +82064,10 @@ const BeatQuestScene = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: who,
     className: "face"
-  }), React.createElement("b", null, last.crit ? '会心!' : 'パーフェクト!')) : null, React.createElement("i", {
+  }), React.createElement("b", null, last.crit ? '会心!' : 'パーフェクト!')) : null, ko ? React.createElement("b", {
+    className: "ko-stamp",
+    "data-beat-quest-ko-stamp": true
+  }, "撃破!") : null, React.createElement("i", {
     className: "whiteout"
   }));
 };
@@ -82478,6 +82509,8 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-band .mid p b{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bqv-band .mid p small{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
 .bqv-band .bqv-bar{height:7px}
+.bqv-band .bqv-bar i.ghost{background:#fff;transition:width .45s ease-out .35s}
+.bqv-band .bqv-bar i.cur{transition:width .12s ease-out}
 .bqv-band .hpn{font-size:10px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bqv-band .hpn b{font-size:12px;font-weight:900;color:#fff}
 .bqv-turn{max-width:100%;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:10px;border:1px solid #fde047;background:rgba(10,8,24,.86)}
@@ -82912,6 +82945,7 @@ const BeatQuestPlayFront = ({
     const fx = fxRef.current;
     const orbs = fx ? [...fx.querySelectorAll('i')] : [];
     const nums = fx ? [...fx.querySelectorAll('b')] : [];
+    const hpGhost = root.querySelector('[data-beat-quest-band-hp] i.ghost');
     const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'),
       hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
@@ -82961,14 +82995,21 @@ const BeatQuestPlayFront = ({
         easing: 'ease-out'
       }));
       if (good && !quest.foe) keep(tgt.animate([{
-        transform: 'translateX(0)'
+        transform: 'translateX(0)',
+        filter: 'brightness(1)'
       }, {
-        transform: `translateX(${-8 * amp}px) scale(${1 - 0.04 * amp})`,
-        offset: 0.4
+        transform: `translateX(${-9 * amp}px) scale(${1 - 0.05 * amp})`,
+        filter: `brightness(${(1.6 + 1.2 * amp).toFixed(2)}) saturate(.4)`,
+        offset: 0.3
       }, {
-        transform: 'translateX(0)'
+        transform: `translateX(${5 * amp}px)`,
+        filter: 'brightness(1.3)',
+        offset: 0.6
+      }, {
+        transform: 'translateX(0)',
+        filter: 'brightness(1)'
       }], {
-        duration: 260,
+        duration: 300,
         delay: 300,
         easing: 'ease-out'
       }));
@@ -83035,6 +83076,7 @@ const BeatQuestPlayFront = ({
         }
         const left = Math.max(0, hp0 - Math.round(L.dealt));
         if (hpBar) hpBar.style.width = `${left / max * 100}%`;
+        if (hpGhost) hpGhost.style.width = `${left / max * 100}%`;
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
@@ -83089,6 +83131,11 @@ const BeatQuestPlayFront = ({
     className: "bqv-bar",
     "data-beat-quest-band-hp": true
   }, React.createElement("i", {
+    className: "ghost",
+    style: {
+      width: `${Math.max(0, Math.min(100, b.foe.hp / Math.max(1, b.foe.hpMax) * 100))}%`
+    }
+  }), React.createElement("i", {
     className: "cur",
     style: {
       width: `${Math.max(0, Math.min(100, b.foe.hp / Math.max(1, b.foe.hpMax) * 100))}%`
@@ -83778,6 +83825,11 @@ const BeatQuestBattle = ({
   const sceneDone = () => {
     BEAT_QUEST_SCENE_SEEN.key = sceneKey;
     setScene(false);
+    if (b.over && b.run && b.run.ended) {
+      BEAT_QUEST_TURN_LIVE.back = false;
+      if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd();
+      return;
+    }
     setTotal(true);
     if (BEAT_QUEST_TURN_LIVE.back) {
       BEAT_QUEST_TURN_LIVE.back = false;
@@ -143730,6 +143782,13 @@ const BeatQuestScreenMain = ({
 }) => {
   const wide = useBeatQuestWide();
   const st = useBeatQuestStore();
+  const [, sceneTick] = React.useState(0);
+  React.useEffect(() => {
+    BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick(n => n + 1);
+    return () => {
+      BEAT_QUEST_SCENE_SEEN.onEnd = null;
+    };
+  }, []);
   const tboss = beatQuestTurnWeeklyBoss();
   const boss = {
     id: tboss.id,
@@ -143783,7 +143842,7 @@ const BeatQuestScreenMain = ({
   };
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended) return React.createElement(BeatQuestRunResult, {
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
     onMap: () => setMapOpen(true),
     onGear: () => {

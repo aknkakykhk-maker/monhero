@@ -5,7 +5,7 @@
 //   クエストが演奏の上に出す札(敵の札・技の帯・ここまでのダメージ・「演出を控えめに」の札・横向きボタン)の四角が重なれば NG。
 //   ・叩いたときに跳ぶ玉と数字(.bqv-fx)は一瞬の物なので測らない(数字は敵の絵の上・レーンの外へ出す形で別に見る)
 //   ・遊び方の案内(説明の吹き出し)は、説明中は曲とノーツを止めるので測らない
-//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train]
+//   node tools/mode/beat-quest-lane-clear-shots.js [--out <フォルダ>] [--sizes 390x844,844x390] [--modes story,weekly,train] [--ko]
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -16,6 +16,9 @@ const PORT = Number(argOf('--port', 8981));
 const OUT = argOf('--out', '') ? path.resolve(argOf('--out', '')) : '';
 const SIZES = String(argOf('--sizes', '390x844,844x390')).split(',').map((s) => s.split('x').map(Number));
 const MODES = String(argOf('--modes', 'story,weekly,train')).split(',').filter(Boolean);
+// --ko … 倒す番を撮る(②・社長 12/15)。遠征の最後の敵の体力を1にして攻撃し、倒した場面(数字 → 崩れる → 「撃破!」)を時刻ごとに撮り、
+//   場面を見終えてから結果の画面へ進むか(前は決着と同時に結果の画面へ替わり、最後の一撃が出なかった)を確かめる
+const KO = args.includes('--ko');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
@@ -55,7 +58,7 @@ const MEASURE = (sel) => {
     for (const [W, H] of SIZES) {
       for (const mode of MODES) {
         const tag = `${mode}-${W}x${H}`;
-        const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+        const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, ...(KO && OUT ? { recordVideo: { dir: path.join(OUT, `video-${tag}`), size: { width: W, height: H } } } : {}) }); // --ko は場面を動画にも撮る(音なし・webm)
         const page = await ctx.newPage();
         const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
         await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -97,6 +100,31 @@ const MEASURE = (sel) => {
         for (let i = 0; i < 16; i++) { if (!(await clickText('^(次へ|閉じる|とじる|OK|スキップ|▶)$'))) break; await page.waitForTimeout(300); }
         for (let i = 0; i < 40 && !(await page.locator('[data-beat-quest-attack],[data-beat-quest-guard]').count()); i++) {
           await clickText('^(次へ|閉じる|とじる|スキップ)$'); await page.waitForTimeout(300);
+        }
+        if (KO) {
+          // 遠征の最後の戦いにして、敵の体力を1にする(撮るブラウザの中だけ)。味方の番まで送る
+          await page.evaluate(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; const last = b.run.foes.length - 1; return { battle: { ...b, foe: { ...b.foe, hp: 1 }, run: { ...b.run, step: last } } }; }));
+          for (let i = 0; i < 8; i++) {
+            await page.waitForTimeout(800);
+            if (await page.locator('[data-beat-quest-attack]:not([disabled])').count()) break;
+            await page.evaluate(() => beatQuestTurnIdle()); await page.waitForTimeout(2500);
+            await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } })));
+          }
+          await page.evaluate(() => document.querySelector('[data-beat-quest-attack]:not([disabled])').click());
+          await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
+          for (let i = 0; i < 120 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(250);
+          const got = await page.waitForSelector('[data-beat-quest-scene-ko]', { timeout: 15000 }).then(() => true).catch(() => false);
+          check(`${tag} 倒した番に「撃破!」の場面が出る`, got);
+          const t0 = Date.now();
+          for (const [ms, nm] of [[1500, 'num'], [2250, 'fall'], [3000, 'stamp']]) { await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); if (OUT) await page.screenshot({ path: path.join(OUT, `ko-${nm}-${tag}.png`) }); }
+          const during = await page.evaluate(() => !document.querySelector('[data-beat-quest-run-result],[data-beat-quest-result]') && !!document.querySelector('[data-beat-quest-scene-ko]'));
+          check(`${tag} 場面の途中で結果の画面に替わらない`, during);
+          await page.waitForTimeout(1500);
+          const after = await page.evaluate(() => ({ scene: !!document.querySelector('[data-beat-quest-scene]'), battle: !!document.querySelector('[data-beat-quest-battle]') }));
+          check(`${tag} 場面のあとは結果の画面へ進む`, !after.scene && !after.battle, JSON.stringify(after));
+          if (OUT) await page.screenshot({ path: path.join(OUT, `ko-result-${tag}.png`) });
+          check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));
+          await ctx.close(); continue;
         }
         // 味方の番と敵の番の両方を見る。先に来た方を叩き、戻ったら次の番(別の側)を叩く
         const done = new Set();

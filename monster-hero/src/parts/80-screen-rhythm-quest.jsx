@@ -1931,6 +1931,9 @@ const BeatQuestScreen = (props) => (
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const wide = useBeatQuestWide();
   const st = useBeatQuestStore();
+  // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
+  const [, sceneTick] = React.useState(0);
+  React.useEffect(() => { BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick((n) => n + 1); return () => { BEAT_QUEST_SCENE_SEEN.onEnd = null; }; }, []);
   // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
   const tboss = beatQuestTurnWeeklyBoss();
   const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' };
@@ -1967,7 +1970,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={onBack} onPlay={onPlay} />;
   // 戻り先は開いた所へ(2026-12-15 本番の不具合・社長「地図の『クエストへ』で今週のボスの画面に飛ぶ」)。
   //   入口まとめの「物語」から開いた地図・「装備」から開いた装備は、入口まとめへ戻る(onBack)。地図から結果の「装備」へ進んだときは地図へ戻る。
