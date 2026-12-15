@@ -30,10 +30,10 @@ const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) 
 const STORY_FOES = (() => {
   const src = rd('monster-hero/src/parts/80-screen-rhythm-quest.jsx'); const out = {};
   const body = src.slice(src.indexOf('const BEAT_QUEST_STORY_FOES'), src.indexOf('});', src.indexOf('const BEAT_QUEST_STORY_FOES')));
-  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null };
+  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))?(?:, spd: (\d+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null, spd: m[5] ? Number(m[5]) : 0 };
   return out;
 })();
-const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) }; };
+const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) }; };
 const IDLE = process.argv.includes('--idle');
 let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)。MARVELOUS の割合(冴え)も成績に見合った分を入れる
 const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });
@@ -41,13 +41,16 @@ const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate -
 //   第2話から、隊の子それぞれが推奨の育ちの武器を1本(その子のいちばん目の形・ふつう・段は話で 1→3(4話ごと)・強化は話の数まで)。
 //   第1話は武器なし(相棒を選んだばかり)。PLAN.md §3 の「推奨の育ち」と同じ
 const NO_WEAPON = process.argv.includes('--no-weapon');
+// --form <形の id> … 隊の全員に同じ形を持たせる / --rarity <N|U|R|L> … 持たせる武器のレア度(形の技はレア U 以上。台帳 r1216-001 の「同じ型だけの隊」を測る・PLAN.md §14-3)
+const argOf = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+const FORM = argOf('--form'), RARITY = argOf('--rarity') || 'N';
 let WEAK_WEAPON = false; // 育てていない武器(段1・強化なし)を持たせる(--story の「育てずに先へ行けない」の目安)
 const storyEquip = (p, no) => {
   if (NO_WEAPON || !(no >= 2) || typeof Q.beatQuestWeaponMake !== 'function') return null;
   const tier = WEAK_WEAPON ? 1 : Math.min(3, 1 + Math.floor((no - 1) / 4)), items = [], wield = {};
   p.members.forEach((m, i) => {
-    const form = (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
-    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: 'N', tier }, () => 0); if (!w) return;
+    const form = FORM || (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
+    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: RARITY, tier }, () => 0); if (!w) return;
     w.plus = WEAK_WEAPON ? 0 : Math.min(no, Q.beatQuestWeaponPlusMax(tier)); items.push(w); wield[Q.beatQuestMemberKey(m)] = w.uid;
   });
   return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
