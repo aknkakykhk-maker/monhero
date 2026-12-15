@@ -2418,8 +2418,9 @@ const beatQuestBaseStats = sp => {
   };
 };
 const beatQuestHpOfLife = life => Math.round(BEAT_QUEST_FORMULA.hpBase + Math.max(0, Number(life) || 0) * BEAT_QUEST_FORMULA.hpLife);
+const BEAT_QUEST_LV_GROW = 0.012;
 const beatQuestGrowStats = (b, lv) => {
-  const g = v => Math.round(v * (1 + 0.04 * (Math.max(1, Number(lv) || 1) - 1)));
+  const g = v => Math.round(v * (1 + BEAT_QUEST_LV_GROW * (Math.max(1, Number(lv) || 1) - 1)));
   const out = {
     life: g(b.life),
     pow: g(b.pow),
@@ -2608,7 +2609,7 @@ const beatQuestFightExp = (st, kinds) => {
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
 };
-const beatQuestMemberEquipFx = (equip, key, sp) => {
+const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, sp) : null;
   const lo = wpn && equip.loadout && equip.loadout[key] ? {
     ...equip.loadout,
@@ -2626,7 +2627,7 @@ const beatQuestMemberEquipFx = (equip, key, sp) => {
     const wf = beatQuestWeaponFx(wpn);
     if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk;
   }
-  const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
+  const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp, lv).filter(x => !wpn || x.w.uid !== wpn.uid) : [];
   if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
   return {
     fx,
@@ -2646,11 +2647,11 @@ const beatQuestWeaponTechsMerged = (sp, wt) => {
     } : t;
   });
 };
-const beatQuestMemberWeaponTechs = (equip, key, sp) => {
+const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
   const {
     wpn,
     subs
-  } = beatQuestMemberEquipFx(equip, key, sp);
+  } = beatQuestMemberEquipFx(equip, key, sp, lv);
   return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs));
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
@@ -2680,7 +2681,7 @@ const beatQuestTurnStart = ({
       fx,
       wpn,
       subs
-    } = beatQuestMemberEquipFx(equip, key, m.sp);
+    } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv);
     const wt = beatQuestWeaponTechsMerged(m.sp, beatQuestWeaponTechsFor(wpn, subs));
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk,

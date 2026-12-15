@@ -22,6 +22,8 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  // 隊の Lv(サブの枠はレベルで開く・r1215-013): モッチー Lv25(3枠)・タイガー Lv1(0枠)・ピクシー Lv6(1枠)
+  if (!localStorage.getItem('mh_beat_quest_party_v1')) localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: [{ sp: 'Mocchi', exp: 15040 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 618 }] }));
   localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 第1話はクリア済み(初めての人の流れ #10051 は入口を出さずに第1話へ入るので、装備の画面へ行けない)
   if (!localStorage.getItem('mh_beat_quest_story_v1')) localStorage.setItem('mh_beat_quest_story_v1', JSON.stringify({ v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }));
@@ -135,6 +137,8 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     // タイガー: 前の保存で武器の枠に付けていた連打の手甲は、腕の枠として読む(台帳 r1213-001・誰でも持てる武器3品は腕へ)
     await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForTimeout(300); await shot('10-tiger-arm');
+    { const n = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-sub-shut]').length);
+      console.log(`  サブの枠(タイガー Lv1): 閉じた枠 ${n}`); if (!ALL_WEAPONS && n !== 3) { bad += 1; console.log('  NG Lv1 のサブの枠が3つとも閉じていない'); } }
     { const t = await page.evaluate(() => ({ arm: (document.querySelector('[data-beat-quest-gear-slot="arm"]') || {}).getAttribute ? document.querySelector('[data-beat-quest-gear-slot="arm"]').getAttribute('aria-label') || '' : '', lo: JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Tiger || {}) }));
       console.log(`  共通の付け方(タイガー): ${t.lo}`);
       if (!/"arm":"gs4"/.test(t.lo) || /"weapon"/.test(t.lo)) { bad += 1; console.log('  NG 連打の手甲が腕の枠に読まれていない'); } }
@@ -144,6 +148,8 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     // ピクシー(ばち・癒しの花・ムーの角笛・メトロノーム)を見る → 胸の枠に重い盾を付ける(4枠ではお守りで癒しの花とぶつかっていた)
     await click('[data-beat-quest-gear-who] button:nth-child(3)'); await page.waitForTimeout(300); await shot('02-pixie');
+    { const n = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-sub-shut]').length);
+      console.log(`  サブの枠(ピクシー Lv6): 閉じた枠 ${n}`); if (!ALL_WEAPONS && n !== 2) { bad += 1; console.log('  NG Lv6 のサブの枠が1つだけ開いていない'); } }
     await click('[data-beat-quest-gear-slot="chest"]'); await page.waitForSelector('[data-beat-quest-gear-pick="chest"]'); await shot('03-pick-chest');
     await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-item="heavy_shield"]'); await page.waitForTimeout(600); await shot('04-pick-chest-after');
     const lo = await page.evaluate(() => JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Pixie));

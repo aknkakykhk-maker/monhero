@@ -19,7 +19,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
-  beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
+  beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubSlots, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
   BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestOwnTechs, beatQuestLostTechs, beatQuestAutoTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
   BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
@@ -173,8 +173,20 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('壊れた値は空', same(Z.beatQuestNormalizeWieldSub(null, weapons), {}) && same(Z.beatQuestNormalizeWieldSub([1], weapons), {}));
   const t = Z.beatQuestSubTech(weapons.items[1], 'u'), t0 = Z.beatQuestWeaponTechOf(weapons.items[1], 'u');
   ok('サブのわざは威力・段・ガッツともメインと同じ(社長 12/14 の直し)', t.power === t0.power && t.dan === t0.dan && t.guts === t0.guts && t.sub === true);
-  const party = { members: [{ sp: 'Mocchi' }, { sp: 'Pixie' }, { sp: 'Golem' }], techs: { Mocchi: ['wq:m1:n', 'wq:s1:u', 'wq:s2:n'] } };
+  // 隊員の Lv(サブの枠はレベルで開く・r1215-013)。本体の beatQuestMemberStats は経験値から出すが、ここは m.lv をそのまま使う
+  vm.runInContext('var beatQuestMemberStats = (m) => ({ sp: m.sp, lv: Number.isFinite(m.lv) ? m.lv : 1 });', ctx);
+  const party = { members: [{ sp: 'Mocchi', lv: 25 }, { sp: 'Pixie', lv: 25 }, { sp: 'Golem', lv: 25 }], techs: { Mocchi: ['wq:m1:n', 'wq:s1:u', 'wq:s2:n'] } };
   const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
+  // r1215-013: 枠は初め0 → Lv で 1 → 2 → 3(1枠目は第1章のうち = Lv10 まで)。付けている保存は消さず、開いた枠の数だけ先から効く
+  ok('サブの枠: Lv1 は0枠・Lv で 1→2→3 枠・1枠目は第1章のうち(Lv10 まで)', [1, 4].every((l) => Z.beatQuestSubSlots(l) === 0) && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[0]) === 1 && Z.BEAT_QUEST_SUB.lv[0] <= 10
+    && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[1]) === 2 && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[2]) === 3 && Z.beatQuestSubSlots(99) === 3 && Z.beatQuestSubSlots(NaN) === 0, JSON.stringify(Z.BEAT_QUEST_SUB.lv));
+  const subAt = (lv) => Z.beatQuestTurnStart({ party: { ...party, members: party.members.map((x) => ({ ...x, lv })) }, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }).members[0];
+  const s1 = subAt(1), s5 = subAt(Z.BEAT_QUEST_SUB.lv[0]), s15 = subAt(Z.BEAT_QUEST_SUB.lv[1]);
+  ok('サブの枠: 開いていない枠のサブは効かない(わざも数字も)・開いた数だけ先から効く', !s1.subs && same(s5.subs, ['s1']) && same(s15.subs, ['s1', 's2']) && !Object.keys(s1.wt).includes('wq:s1:u') && Object.keys(s5.wt).includes('wq:s1:u') && !Object.keys(s5.wt).includes('wq:s2:n'), JSON.stringify([s1.subs, s5.subs, s15.subs]));
+  ok('サブの枠: 枠より多く付けた保存も読むときに消さない(3本のまま)', Z.beatQuestNormalizeWieldSub(sub, weapons, wield, (k) => k).Mocchi.length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi').length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi', 1).length === 0);
+  { const src = (f) => read(P + f);
+    ok('サブの枠: 戦い・技セットの窓・装備の画面は Lv を渡して数える', /beatQuestMemberEquipFx\(equip, key, m\.sp, st\.lv\)/.test(src('39-beat-quest-turn.jsx')) && /beatQuestMemberWeaponTechs\(equip, key, m\.sp, lv\)/.test(src('39-beat-quest-battle.jsx'))
+      && /beatQuestMemberEquipFx\(\{[^\n]*\}, key, m\.sp, lvM\)/.test(src('39-beat-quest-gear-ui.jsx'))); }
   const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }), m = st.members[0];
   ok('メインのわざとサブのわざを一緒に付けられる', same(m.techs, ['wq:m1:n', 'wq:s1:u', 'wq:s2:n']), m.techs.join());
   ok('選べるわざ = メインの枠 + サブ1本につき1つ', Object.keys(m.wt).length === Z.beatQuestWeaponTechs(weapons.items[0]).length + 3 && same(m.subs, ['s1', 's2', 's3']));

@@ -505,7 +505,12 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 // サブ1本の数字(攻撃・あとで足す体力や刻印の数字も)は、その武器の数字の 30% だけ効く(stat)。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
 // 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
 const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
-const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']) });
+// 枠はレベルで開く(r1215-013・社長 12/15「レベルで3枠まで増やす」): 初め0枠 → lv の Lv で1枠ずつ(1枠目は第1章のうち・推奨Lv は第n話で Lv n)。
+//   Lv の数字は測る道具で決めた(tools/mode/beat-quest-run-length.js --story の「サブ1本」の列・PLAN.md §13)
+//   保存(mh_beat_quest_wield_sub_v1)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
+const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']), lv: Object.freeze([5, 15, 25]) });
+// その Lv で開いているサブの枠の数(0〜3)
+const beatQuestSubSlots = (lv) => { const v = Number(lv); const l = Number.isFinite(v) ? v : 1; return BEAT_QUEST_SUB.lv.filter((x) => l >= x).length; };
 // 持ち物に無い・その子が持てない・メインと同じ・ほかの子が持っている武器は読まない。並びは先の物を残す
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   const out = {}; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -527,10 +532,11 @@ const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   return out;
 };
 // その隊員のサブ武器 [{ w, s }](持ち物に無い物・ほかの種族の物は飛ばす)
-const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+//   lv … その子の Lv。渡すと開いた枠の数だけ(並びの先から)。渡さないときは3本(付けている物を全部見せる所・検査)。戦いと数字の窓は必ず渡す
+const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
   const byUid = new Map(((weapons && weapons.items) || []).map((w) => [w.uid, w]));
-  return list.slice(0, BEAT_QUEST_SUB.max).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
+  return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
 const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };

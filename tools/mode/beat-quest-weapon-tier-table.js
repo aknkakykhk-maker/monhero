@@ -5,7 +5,7 @@
 //   node tools/mode/beat-quest-weapon-tier-table.js --story    案で、第1章の話ごとに「推奨の育ち(Lv・段・強化)」の勝つ割合を、いまの式(装備なし)と比べる
 //     HPM=1.06 を前に付けると、物語の敵の体力の倍率を全部の話でその値にして測る(合わせ直しの値を探すとき)
 // 本体の計算(39-beat-quest.jsx・39-beat-quest-turn.jsx)をそのまま読む。案の数字は下の PLAN だけ(実装したら本体の表を読む形へ替える)。
-//   差し替えるのは2か所だけ: 味方のレベルの伸び(beatQuestGrowStats の 0.04)と、隊員の装備の攻撃(beatQuestMemberEquipFx の代わりに武器1本の攻撃)
+//   差し替えるのは2か所だけ: 味方のレベルの伸び(BEAT_QUEST_LV_GROW・いま 0.012・前は 0.04)と、隊員の装備の攻撃(beatQuestMemberEquipFx の代わりに武器1本の攻撃)
 // 「能力だけ」の行は、付けるわざを Lv10 の自動の4つのまま(能力の伸びだけを見る)。
 //   その子のわざは全部初めから選べる(BEAT_QUEST_RANK_LV は何も選んでいない時の自動のおすすめだけ)。「自動のわざも替わる」の行は、
 //   何も選ばずに遊ぶ人の見え方(Lv で自動のおすすめが強いわざへ替わる分も入る)
@@ -43,12 +43,12 @@ const load = (lvGrow) => {
   const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
   vm.createContext(ctx);
   let turn = rd('monster-hero/src/parts/39-beat-quest-turn.jsx');
-  const g0 = 'const g = (v) => Math.round(v * (1 + 0.04 * (Math.max(1, Number(lv) || 1) - 1)));';
-  const f0 = 'const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp);';
+  const g0 = 'const BEAT_QUEST_LV_GROW = 0.012;';
+  const f0 = 'const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv);';
   const t0 = 'beatQuestLoadout(m.sp, st.lv, saved, wt)';
   if (!turn.includes(g0) || !turn.includes(f0) || !turn.includes(t0)) { console.log('NG 本体の形が変わった(差し替える2か所が見つからない)。この道具を本体に合わせて直す'); process.exit(1); }
-  turn = turn.replace(g0, `const g = (v) => Math.round(v * (1 + ${lvGrow} * (Math.max(1, Number(lv) || 1) - 1)));`)
-    .replace(f0, 'const { fx, wpn, subs } = globalThis.__atk ? { fx: { atk: globalThis.__atk }, wpn: null, subs: [] } : beatQuestMemberEquipFx(equip, key, m.sp);')
+  turn = turn.replace(g0, `const BEAT_QUEST_LV_GROW = ${lvGrow};`)
+    .replace(f0, 'const { fx, wpn, subs } = globalThis.__atk ? { fx: { atk: globalThis.__atk }, wpn: null, subs: [] } : beatQuestMemberEquipFx(equip, key, m.sp, st.lv);')
     .replace(t0, 'beatQuestLoadout(m.sp, globalThis.__techLv || st.lv, saved, wt)');
   vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), turn].join('\n;\n')
     + '\n;globalThis.__q = { beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, beatQuestStarterMatesOf };', ctx);

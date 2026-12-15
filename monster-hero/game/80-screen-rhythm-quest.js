@@ -878,49 +878,49 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   3: Object.freeze({
     sp: 'Plant',
     name: '村はずれの手下',
-    hp: 1395,
+    hp: 1200,
     atk: 0.9
   }),
   4: Object.freeze({
     sp: 'Pixie',
     name: 'ピクシー',
-    hp: 2090,
+    hp: 1630,
     atk: 0.98
   }),
   5: Object.freeze({
     sp: 'Suezo',
     name: '迷路の主スエゾー',
-    hp: 2020,
+    hp: 1677,
     atk: 1.07
   }),
   6: Object.freeze({
     sp: 'Spooky',
     name: '記録帳どろぼう',
-    hp: 1440,
+    hp: 1174,
     atk: 1.16
   }),
   7: Object.freeze({
     sp: 'BqDrum',
     name: '太鼓の付喪神',
-    hp: 1560,
+    hp: 1154,
     atk: 1.25
   }),
   8: Object.freeze({
     sp: 'BqBandMember',
     name: '下っぱ隊長',
-    hp: 1700,
+    hp: 1411,
     atk: 1.34
   }),
   9: Object.freeze({
     sp: 'Tiger',
     name: '村1番の力自慢',
-    hp: 1210,
+    hp: 787,
     atk: 1.42
   }),
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
-    hp: 1080,
+    hp: 788,
     atk: 1.51
   }),
   11: Object.freeze({

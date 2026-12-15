@@ -175,8 +175,8 @@ const beatQuestLevelOf = (exp, aw = 0) => {
   while (left >= need && lv < BEAT_QUEST_LEVEL_LOOP) { left -= need; lv += 1; need = beatQuestExpToNext(lv); }
   return { lv, into: left, need };
 };
-// レベルで伸びる攻撃・体力(1レベルで約 4%)
-const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+// レベルで伸びる攻撃・体力(1レベルで 1.2%・r1215-010 PLAN.md §3。39-beat-quest-turn.jsx の BEAT_QUEST_LV_GROW と同じ)
+const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.012 * (Math.max(1, lv) - 1)));
 // すばやさは1レベルで +1(攻撃・体力と同じ 4% だと Lv.5〜8 で全員がボスより先に動き、番の順の駆け引きが無くなる)
 const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 

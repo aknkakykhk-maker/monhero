@@ -2340,7 +2340,7 @@ const BeatQuestTechSheet = ({
   const m = party.members[slot] || party.members[0];
   const lv = beatQuestLevelOf(m.exp, m.aw).lv;
   const key = beatQuestMemberKey(m);
-  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp) : [];
+  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp, lv) : [];
   const lo = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt);
   const on = lo.map(t => t.id);
   const autoIds = new Set(lo.filter(t => t.auto).map(t => t.id));

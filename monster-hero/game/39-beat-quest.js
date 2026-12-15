@@ -464,7 +464,7 @@ const beatQuestLevelOf = (exp, aw = 0) => {
     need
   };
 };
-const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
+const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.012 * (Math.max(1, lv) - 1)));
 const beatQuestSpeedAt = (base, lv) => Math.round((Number.isFinite(base) ? base : 50) + (Math.max(1, lv) - 1));
 const BEAT_QUEST_NAME_MAX = 12;
 const beatQuestLookName = v => typeof v === 'string' ? v.trim().slice(0, BEAT_QUEST_NAME_MAX) : '';

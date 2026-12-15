@@ -51,9 +51,10 @@ const storyEquip = (p, no) => {
   });
   return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
 };
-const runOnce = (boss, lv, mean, tier, seed) => {
+// eqNo … 物語の外(--check の表)でも、第 eqNo 話の推奨の武器を持たせる(r1215-012 からわざは武器から入るので、武器なしは実際の遊び方でない・12/16)
+const runOnce = (boss, lv, mean, tier, seed, eqNo = 0) => {
   const r = rng(seed * 7919 + 13); const p = party(lv);
-  const equip = STORY_NO ? storyEquip(p, STORY_NO) : null;
+  const equip = STORY_NO ? storyEquip(p, STORY_NO) : eqNo ? storyEquip(p, eqNo) : null;
   let st = Q.beatQuestRunStart({ party: p, boss, tier, seed, equip });
   if (STORY_NO) st.run.story = STORY_NO; // 物語の遠征の印(第1話は倒れない・第2話の最初の手下は攻撃が半分・beatQuestLessonOf)
   const per = []; let turns = 0, n = 0;
@@ -116,15 +117,16 @@ const CHECK = process.argv.includes('--check');
 let ng = 0;
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const cases = [
-  ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2],
-  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1],
-  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2],
-  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2],
+  // 4つ目 … 持たせる推奨の武器の話(今週のボスは Lv5 = 第5話の育ち・第1話は武器なし)。--no-weapon で持たせない
+  ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2, 5],
+  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1, 1],
+  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2, 5],
+  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2, 10],
 ];
 console.log('| クエスト | 成績 | 番(1戦目/2戦目/3戦目 = 合計) | 勝ち | 残りの体力 | いまの目安(15秒/番) | 作り直し後の見込み(8秒/番) |');
 console.log('| --- | --- | --- | --- | --- | --- | --- |');
-for (const [name, boss, lv, tier] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
-  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1));
+for (const [name, boss, lv, tier, eqNo] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
+  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1, eqNo));
   const per = [0, 1, 2].map((k) => avg(rs.map((x) => x.per[k] || 0)).toFixed(1));
   const t = avg(rs.map((x) => x.turns)), win = avg(rs.map((x) => (x.win ? 1 : 0))), left = Math.round(avg(rs.map((x) => x.left)) * 100);
   console.log(`| ${name} | ${Math.round(mean * 100)}% | ${per.join(' / ')} = ${t.toFixed(1)} | ${Math.round(win * 100)}% | ${left}% | ${(t * 15 / 60).toFixed(1)}分 | ${(t * 8 / 60).toFixed(1)}分 |`);

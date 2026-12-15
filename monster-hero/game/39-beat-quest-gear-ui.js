@@ -624,6 +624,11 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-subs figure{margin:0;min-width:0}
 .mhqg-subs figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-subs .mhqg-tile{width:74%;margin:0 auto}
+.mhqg-subs figure.shut .mhqg-tile{opacity:.45}
+.mhqg-subs figure.shut p{color:#9aa6c8}
+.mhqg-subs .mhqg-tile.shut{display:block}
+.mhqg-subs .mhqg-tile.shut::after{content:none}
+.mhqg-subs .mhqg-tile.shut .lk{left:50%;top:50%;bottom:auto;width:18px;height:18px;margin:-9px 0 0 -9px}
 .mhqg-subs p{margin:2px 0 0;font-size:10px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rc)}
 .mhqg-set{grid-column:1/-1;display:flex;justify-content:center;gap:12px;padding-top:4px;border-top:2px solid #343e66;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap}
 .mhqg-set:has(.on){border-top-color:#facc15}
@@ -2334,6 +2339,7 @@ const BeatQuestGearScreen = ({
     ...it,
     from: 'quest'
   }) : BEAT_QUEST_GEAR_BY_ID[it.base].slot;
+  const lvM = beatQuestMemberStats(m).lv;
   const eq = beatQuestMemberEquipFx({
     gear: st.gear,
     loadout: st.loadout,
@@ -2343,7 +2349,9 @@ const BeatQuestGearScreen = ({
     ...(gc ? {
       common: gc
     } : {})
-  }, key, m.sp);
+  }, key, m.sp, lvM);
+  const subOpen = beatQuestSubSlots(lvM);
+  const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter(x => !eq.wpn || x.w.uid !== eq.wpn.uid);
   const fx = eq.fx,
     stats = bqgStatsOf(m, fx);
   const seen = new Set(st.ui.seen);
@@ -2388,7 +2396,8 @@ const BeatQuestGearScreen = ({
     void beatQuestWield(key, uid);
   };
   const subIdx = /^sub[0-2]$/.test(pick) ? Number(pick.slice(3)) : -1;
-  const subCur = subIdx >= 0 ? eq.subs[subIdx] || null : null;
+  const subCur = subIdx >= 0 ? subsAll[subIdx] || null : null;
+  const subShut = subIdx >= subOpen;
   const subTo = (uid, flow) => {
     before.current = {
       key,
@@ -2697,12 +2706,26 @@ const BeatQuestGearScreen = ({
   }, Array.from({
     length: BEAT_QUEST_SUB.max
   }, (_, i) => {
-    const x = eq.subs[i];
+    const x = subsAll[i];
     const t = x ? beatQuestSubTech(x.w, x.s) : null;
-    return React.createElement("figure", {
+    const shut = i >= subOpen,
+      need = BEAT_QUEST_SUB.lv[i];
+    if (shut && !x) return React.createElement("figure", {
       key: i,
-      className: x ? `wpn r${x.w.rarity}` : ''
-    }, React.createElement("figcaption", null, "サブ", i + 1), x ? React.createElement(BeatQuestWeaponTile, {
+      className: "shut",
+      "data-beat-quest-gear-sub-shut": i
+    }, React.createElement("figcaption", null, "サブ", i + 1), React.createElement("span", {
+      className: "mhqg-tile empty shut",
+      "aria-label": `サブ${i + 1}は Lv.${need} で開く`
+    }, BQG_LOCK), React.createElement("p", null, "Lv.", need, "で開く"), React.createElement("b", {
+      className: "pv"
+    }));
+    return React.createElement("figure", _extends({
+      key: i,
+      className: `${x ? `wpn r${x.w.rarity}` : ''}${shut ? ' shut' : ''}`
+    }, shut ? {
+      'data-beat-quest-gear-sub-shut': i
+    } : {}), React.createElement("figcaption", null, "サブ", i + 1), x ? React.createElement(BeatQuestWeaponTile, {
       "data-beat-quest-gear-sub": i,
       w: x.w,
       on: pick === `sub${i}`,
@@ -2714,9 +2737,9 @@ const BeatQuestGearScreen = ({
       "aria-pressed": pick === `sub${i}`,
       "aria-label": `サブ${i + 1}を選ぶ`,
       onClick: () => pickSlot(`sub${i}`)
-    }), React.createElement("p", null, x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
+    }), React.createElement("p", null, shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
       className: "pv"
-    }, t ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''));
+    }, t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''));
   })) : null;
   const subsAside = !!(subsNode && wide && !pick);
   const dnum = (v, unit = '') => diff && v ? React.createElement("em", {
@@ -2854,7 +2877,10 @@ const BeatQuestGearScreen = ({
       setPick('');
       setDiff(null);
     }
-  }, "たたむ")), subCur ? React.createElement("div", {
+  }, "たたむ")), subShut ? React.createElement("div", {
+    className: "mhqg-now",
+    "data-beat-quest-gear-sub-now-shut": true
+  }, React.createElement("b", null, subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'), React.createElement("span", null, "この枠は Lv.", BEAT_QUEST_SUB.lv[subIdx], " で開く。開くまでは付けていても効かない")) : subCur ? React.createElement("div", {
     className: `mhqg-now wpn r${subCur.w.rarity}`,
     "data-beat-quest-gear-sub-now": true
   }, React.createElement("b", null, beatQuestWeaponTierName(subCur.w), React.createElement("small", null, beatQuestWeaponSubName(subCur.w))), React.createElement(SegSwitch, {
@@ -2870,7 +2896,7 @@ const BeatQuestGearScreen = ({
     onChange: f => subTo(subCur.w.uid, f)
   })) : React.createElement("div", {
     className: "mhqg-now"
-  }, React.createElement("b", null, "なし"), React.createElement("span", null, "サブのわざは①か②から1つ")), myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).length ? React.createElement("div", {
+  }, React.createElement("b", null, "なし"), React.createElement("span", null, "サブのわざは①か②から1つ")), subShut ? null : myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).length ? React.createElement("div", {
     className: "mhqg-grid"
   }, myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).map(w => React.createElement(BeatQuestWeaponTile, {
     key: w.uid,
@@ -4680,8 +4706,14 @@ const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
 const BEAT_QUEST_SUB = Object.freeze({
   max: 3,
   stat: 0.3,
-  slots: Object.freeze(['n', 'u'])
+  slots: Object.freeze(['n', 'u']),
+  lv: Object.freeze([5, 15, 25])
 });
+const beatQuestSubSlots = lv => {
+  const v = Number(lv);
+  const l = Number.isFinite(v) ? v : 1;
+  return BEAT_QUEST_SUB.lv.filter(x => l >= x).length;
+};
 const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -4707,10 +4739,10 @@ const beatQuestNormalizeWieldSub = (raw, weapons, wield = {}, spOf = null) => {
   }
   return out;
 };
-const beatQuestSubOf = (sub, weapons, memberKey, sp) => {
+const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   const list = sub && typeof sub === 'object' && Array.isArray(sub[memberKey]) ? sub[memberKey] : [];
   const byUid = new Map((weapons && weapons.items || []).map(w => [w.uid, w]));
-  return list.slice(0, BEAT_QUEST_SUB.max).map(x => ({
+  return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map(x => ({
     w: x && byUid.get(x.u),
     s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n'
   })).filter(x => x.w && (!sp || x.w.sp === sp));
