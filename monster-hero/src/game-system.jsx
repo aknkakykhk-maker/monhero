@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 45c49471001c9cb5
+// generated-sha256: 8d552f5140f9df71
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47754,7 +47754,8 @@ const beatQuestRunSettle = (st) => {
   // 勝った戦いの武器(段4・血統は全部の子からランダム・社長 12/14)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
     // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
-    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    // 段は遠征の章から(run.ch・始めた時に決める。無ければ第1章・r1215-010 ③)
+    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst, chapter: st.run.ch || 1 }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
   const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
@@ -51270,6 +51271,79 @@ const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
 ]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map((x) => [x.id, x])));
 
+// ── 段(台帳 r1215-010 ②・設計 docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md §2)。形ごとに名前の違う武器を段で持つ ──
+//   段を足すときは並びの後ろへ1つ足すだけ(11段目から)。形を足すときは BEAT_QUEST_WEAPON_FORMS とここに1行ずつ。段の数は形ごとに違ってよい
+//   保存は武器の tier(1〜)。無い・壊れている武器は1段目として読む(beatQuestNormalizeWeapon)
+const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
+  sword: Object.freeze(['ショートソード', 'ロングソード', 'ブロードソード', 'バスタードソード', 'ナイトソード', '白銀の剣', '竜骨の剣', '星鉄の剣', '暁の剣', '響きの聖剣']),
+  dagger: Object.freeze(['ナイフ', 'ダガー', 'スティレット', 'ククリ', 'マンゴーシュ', '白銀のダガー', '竜牙のダガー', '星鉄のダガー', '暁のダガー', '刻み拍の短剣']),
+  stick: Object.freeze(['木のばち', '樫のばち', '鉄芯のばち', '革巻きのばち', '祭りのばち', '白銀のばち', '竜骨のばち', '星鉄のばち', '暁のばち', '雷鼓のばち']),
+  bell: Object.freeze(['土鈴', '銅の鈴', '神楽鈴', 'ハンドベル', '祝いの鈴', '白銀の鈴', '竜鱗の鈴', '星鉄の鈴', '暁の鈴', '天響の鈴']),
+  staff: Object.freeze(['木の杖', 'ロッド', 'ワンド', 'クォータースタッフ', '賢者の杖', '白銀の杖', '竜骨の杖', '星鉄の杖', '暁の杖', '旋律の大杖']),
+  bow: Object.freeze(['ショートボウ', 'ロングボウ', '和弓', 'コンポジットボウ', '狩人の弓', '白銀の弓', '竜骨の弓', '星鉄の弓', '暁の弓', '流星の弓']),
+  gauntlet: Object.freeze(['革の手甲', '鉄の手甲', 'ナックル', 'セスタス', '闘士の手甲', '白銀の手甲', '竜鱗の手甲', '星鉄の手甲', '暁の手甲', '連拍の剛手甲']),
+  spear: Object.freeze(['竹槍', 'スピア', 'パイク', 'ランス', '十文字槍', '白銀の槍', '竜骨の槍', '星鉄の槍', '暁の槍', '貫きの神槍']),
+  flute: Object.freeze(['草笛', '竹笛', 'リコーダー', '横笛', '楽士の笛', '白銀の笛', '竜骨の笛', '星鉄の笛', '暁の笛', '風詠みの笛']),
+  axe: Object.freeze(['手斧', '薪割り斧', 'バトルアクス', '両刃斧', '戦士の斧', '白銀の斧', '竜骨の斧', '星鉄の斧', '暁の斧', '轟きの大斧']),
+  fan: Object.freeze(['紙の扇', '舞扇', '鉄扇', '羽扇', '軍配', '白銀の扇', '竜鱗の扇', '星鉄の扇', '暁の扇', '天風の扇']),
+  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '鎖の鞭', '猛獣使いの鞭', '白銀の鞭', '竜鱗の鞭', '星鉄の鞭', '暁の鞭', '雷光の鞭']),
+  baton: Object.freeze(['練習のタクト', '木のタクト', '黒檀のタクト', '白木のタクト', '楽団長のタクト', '白銀のタクト', '竜骨のタクト', '星鉄のタクト', '暁のタクト', '万響のタクト']),
+  claw: Object.freeze(['木の爪', '鉄の爪', 'バグナウ', '鉤爪', '狩りの爪', '白銀の爪', '竜の爪', '星鉄の爪', '暁の爪', '裂空の爪']),
+  hammer: Object.freeze(['木槌', '鉄槌', 'ウォーハンマー', 'モール', '鍛冶師の大槌', '白銀の大槌', '竜骨の大槌', '星鉄の大槌', '暁の大槌', '地響きの大槌']),
+  katana: Object.freeze(['脇差', '打刀', '太刀', '大太刀', '名工の刀', '白銀の刀', '竜骨の刀', '星鉄の刀', '暁の刀', '桜響の刀']),
+  chakram: Object.freeze(['木の輪', '鉄の輪', 'チャクラム', '刃の輪', '旋風の輪', '白銀の輪', '竜骨の輪', '星鉄の輪', '暁の輪', '円舞の輪']),
+  greatsword: Object.freeze(['ツーハンドソード', 'クレイモア', 'ツヴァイハンダー', 'フランベルジュ', '将軍の大剣', '白銀の大剣', '竜骨の大剣', '星鉄の大剣', '暁の大剣', '終幕の大剣']),
+  tome: Object.freeze(['入門の書', '呪文の書', '古の書', '魔術師の書', '賢者の書', '白銀の書', '竜語の書', '星読みの書', '暁の書', '天譜の魔導書']),
+  scythe: Object.freeze(['草刈り鎌', '鎖鎌', '大鎌', '影の鎌', '夜の大鎌', '白銀の鎌', '竜骨の鎌', '星鉄の鎌', '暁の鎌', '月蝕の鎌']),
+});
+const beatQuestWeaponTierMax = (form) => (Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length) || 1;
+const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
+const beatQuestWeaponTierOf = (w) => beatQuestWeaponTierClamp(w && w.form, w && w.tier);
+// 段の名前(札の大きい名前)。表に無い形は形の名前
+const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIERS[w.form]; const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form]; return (Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1]) || (f ? f.name : ''); };
+
+// ── 子ごとに持てる形(①・PLAN.md §1)。落ちる武器はその子の形から。子を足すときは1行足す。表に無い子は全部の形 ──
+//   今持っている武器で、この表に無い形の物も持てるまま(消さない・落ちないだけ・窓口 12/15 Q4)
+const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
+  Mocchi: Object.freeze(['stick', 'bell', 'gauntlet']),
+  Suezo: Object.freeze(['whip', 'tome']),
+  Golem: Object.freeze(['hammer', 'axe', 'gauntlet']),
+  Tiger: Object.freeze(['claw', 'chakram', 'spear']),
+  Ham: Object.freeze(['gauntlet', 'dagger']),
+  Pixie: Object.freeze(['staff', 'tome']),
+  Mia: Object.freeze(['flute', 'bell', 'baton']),
+  Pandora: Object.freeze(['staff', 'bell']),
+  Monol: Object.freeze(['axe', 'hammer', 'tome']),
+  Oboro: Object.freeze(['whip', 'fan']),
+  Plant: Object.freeze(['whip', 'staff']),
+  Zan: Object.freeze(['dagger', 'chakram', 'katana']),
+  Eiki: Object.freeze(['katana', 'fan']),
+  KenshiMocchi: Object.freeze(['sword', 'greatsword', 'katana']),
+  Mitarashi: Object.freeze(['stick', 'spear', 'axe']),
+  Ark: Object.freeze(['sword', 'greatsword', 'tome']),
+  Iblis: Object.freeze(['scythe', 'tome', 'greatsword']),
+  Snegurochka: Object.freeze(['bow', 'staff']),
+  Undine: Object.freeze(['staff', 'whip', 'fan']),
+  Yaobikuni: Object.freeze(['bell', 'spear', 'fan']),
+  Yggdrasil: Object.freeze(['staff', 'hammer']),
+  MelWhip: Object.freeze(['whip', 'baton']),
+  Melody: Object.freeze(['baton', 'flute']),
+  Kuromy: Object.freeze(['scythe', 'stick']),
+  Ghost: Object.freeze(['scythe', 'hammer', 'chakram']),
+  Spooky: Object.freeze(['chakram', 'tome', 'scythe']),
+  Illumine: Object.freeze(['sword', 'tome']),
+  Dreamy: Object.freeze(['claw', 'staff']),
+  Kyubi: Object.freeze(['fan', 'bell', 'claw']),
+  Orihime: Object.freeze(['bow', 'flute', 'fan']),
+});
+const beatQuestWeaponFormsOf = (sp) => { const l = BEAT_QUEST_WEAPON_FORMS_OF[sp]; const ok = Array.isArray(l) ? l.filter((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f]) : []; return ok.length ? ok : BEAT_QUEST_WEAPON_FORMS.map((f) => f.id); };
+
+// ── 強さ(④・PLAN.md §3)。伸びの中心は強化。段は微差 ──
+//   武器の攻撃 = レア度 + tierUp ×(段 − 1)+ plusUp × 強化 ×(1 + starUp ×(★ − 1))。★は強化の分だけに掛ける(窓口 12/15 Q5)
+//   強化の上限 = plusBase + plusStep ×(段 − 1)(1段 +10・10段 +28)
+const BEAT_QUEST_WEAPON_POWER = Object.freeze({ tierUp: 0.04, plusUp: 0.02, plusBase: 10, plusStep: 2, starUp: 0.3, plusCap: 99 });
+const beatQuestWeaponPlusMax = (tier) => { const P = BEAT_QUEST_WEAPON_POWER; return Math.min(P.plusCap, P.plusBase + P.plusStep * (Math.max(1, Math.floor(Number(tier)) || 1) - 1)); };
+
 // ── レア度で変わる物(§1-3)。id は今の装備と同じ N・U・R・L(名前と色は BEAT_GEAR_RARITIES) ──
 //   atk … 武器の攻撃 / slots … 技の枠 / off … 流れの技の始まりの段(形の段から)/ cap … 進化の上限(形の段から・9まで)/ add … 改造の付け足しの回数
 const BEAT_QUEST_WEAPON_RARITY = Object.freeze({
@@ -51427,12 +51501,12 @@ const beatQuestWeaponTechOf = (w, slot) => {
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
 
-// ── 武器の戦いの数字(攻撃 + レア度 × 強化 × ★)。強化の1段・★の伸びは今の鍛冶場と同じ(BEAT_QUEST_FORGE) ──
+// ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
   const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity]; if (!R) return {};
-  const F = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE : { stepUp: 0.08, starUp: 0.3, plusMax: 10 };
-  const plus = Math.max(0, Math.min(F.plusMax, Math.floor(Number(w.plus)) || 0)), star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
-  return { atk: Math.round(R.atk * (1 + F.stepUp * plus) * (1 + F.starUp * (star - 1)) * 1000) / 1000 };
+  const P = BEAT_QUEST_WEAPON_POWER, tier = beatQuestWeaponTierOf(w);
+  const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(tier), Math.floor(Number(w.plus)) || 0)), star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  return { atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000 };
 };
 
 // ── 落とし物の作り(段4 で使う)。形は出やすさの重み・レア度は今の重み。sp は落ちる場所が決める ──
@@ -51443,7 +51517,7 @@ const beatQuestWeaponRollRarity = (rnd = Math.random, min = 'N') => {
   return beatQuestWeaponPickW(['N', 'U', 'R', 'L'].filter((_, i) => i >= Math.max(0, lo)).map((id) => ({ v: id, w: BEAT_QUEST_WEAPON_RARITY[id].w })), rnd);
 };
 // 1本を作る。添えの技はエピック以上で、4つから1つ(厳選の的)
-const beatQuestWeaponMake = ({ uid, sp, form, rarity }, rnd = Math.random) => {
+const beatQuestWeaponMake = ({ uid, sp, form, rarity, tier = 1 }, rnd = Math.random) => {
   const R = BEAT_QUEST_WEAPON_RARITY[rarity]; if (!R || !BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
   const techs = R.slots.map((slot) => {
     if (slot === 'f') return { slot, lv: 0, mastery: 0 };
@@ -51451,7 +51525,7 @@ const beatQuestWeaponMake = ({ uid, sp, form, rarity }, rnd = Math.random) => {
     const s = beatQuestWeaponStartStage(form, rarity, slot);
     return { slot, stage: s, pick: s, mastery: 0 };
   });
-  return { uid: String(uid), sp, form, rarity, plus: 0, star: 1, insc: [], lock: false, isNew: true, techs };
+  return { uid: String(uid), sp, form, rarity, tier: beatQuestWeaponTierClamp(form, tier), plus: 0, star: 1, insc: [], lock: false, isNew: true, techs };
 };
 
 // ── 戦いに勝つと落ちる武器(段4・設計 §4「この武器が出たからこの子を使ってみたい」) ──
@@ -51465,35 +51539,62 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
   boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
 });
-// 候補の印(run.drop に入る字。装備の土台の id と混ざらないよう w: で始める)。w:種族:形:レア度[:添えの技]。
+// ── 落ちる段(r1215-010 ③・PLAN.md §4)。章 c の幅は 3c − 2 〜 3c 段。ごくまれに上 +1・+2 ──
+//   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
+const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
+  per: 3,
+  w: Object.freeze([50, 33, 15, 1.5, 0.5]),
+  boss: Object.freeze([30, 40, 26, 3, 1]),
+});
+const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
+  const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1), lo = T.per * (c - 1) + 1;
+  const t = lo + beatQuestWeaponPickW((boss ? T.boss : T.w).map((w, i) => ({ v: i, w })), rnd);
+  const top = Math.floor(Number(cap)) || 0;
+  return top > 0 ? Math.max(1, Math.min(top, t)) : t;
+};
+// ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
+//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる段は深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2段」
+const BEAT_QUEST_CORRIDOR = Object.freeze({ floorsPerChapter: 10, capPlus: 2 });
+const beatQuestCorridorChapter = (depth) => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
+const beatQuestCorridorTierCap = (cleared) => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorFoeK = (depth) => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
+// 候補の印(run.drop に入る字。装備の土台の id と混ざらないよう w: で始める)。w:種族:形:レア度[:添えの技][:t段]。
 //   戦いの状態は保存しないので、この字も保存されない(持ち物へ入るのは beatQuestWeaponFromDrop で作った1本だけ)
-const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?$/;
+const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?(?::t(\d{1,2}))?$/;
 const beatQuestWeaponDropOf = (id) => {
   const m = typeof id === 'string' ? BEAT_QUEST_WEAPON_DROP_RE.exec(id) : null; if (!m) return null;
-  const [, sp, form, rarity, x] = m;
+  const [, sp, form, rarity, x, t] = m;
   if (!BEAT_QUEST_WEAPON_FORM_BY_ID[form] || !beatQuestWeaponNamesOf(sp)) return null;
   if (x && !BEAT_QUEST_WEAPON_EXTRA_BY_ID[x]) return null;
-  return { sp, form, rarity, x: x || '' };
+  // 段が無い印は1段目(r1215-010 の前の形)
+  return { sp, form, rarity, x: x || '', tier: beatQuestWeaponTierClamp(form, t || 1) };
 };
 const beatQuestIsWeaponDrop = (id) => !!beatQuestWeaponDropOf(id);
 // 倒した敵(foe.kind)の種類で割合とレア度を決め、血統は全部の子からランダムに1本。落ちなければ ''
 // weekFirst … 今週のボスを、その週に初めて倒した時(設計 §4「週の初めて倒した時にエピック以上が確定」)。レア度の下限をエピック(R)に上げる
 const BEAT_QUEST_WEAPON_WEEK_FIRST_MIN = 'R';
-const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false }, rnd = Math.random) => {
+// chapter … この遠征の章(物語の話・修行の場はその章・今週のボスは進んでいる章)。段は章の幅から(beatQuestWeaponRollTier)
+//   cap … 段の上限(無限回廊の「クリアした章の上限 + 2段」・物語は無し)
+//   形はその子の形の表から(r1215-010 ①)。手下・エリートの「よく出る・ふつうの形だけ」は、その子の形に当たる物があるときだけ絞る
+const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false, chapter = 1, cap = 0 }, rnd = Math.random) => {
   const D = foe && BEAT_QUEST_WEAPON_DROP[foe.kind];
   const sps = beatQuestWeaponSpecies();
   if (!won || !D || !sps.length) return '';
   if (D.rate < 1 && rnd() >= D.rate) return '';
   const sp = sps[Math.floor(rnd() * sps.length) % sps.length];
   const first = !!weekFirst && foe.kind === 'boss';
-  const form = beatQuestWeaponRollForm(rnd, D.forms), rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
+  const mine = beatQuestWeaponFormsOf(sp), narrow = D.forms ? mine.filter((id) => D.forms.includes(BEAT_QUEST_WEAPON_FORM_BY_ID[id].freq)) : mine;
+  const pool = narrow.length ? narrow : mine;
+  const form = beatQuestWeaponPickW(pool.map((id) => ({ v: id, w: BEAT_QUEST_WEAPON_FREQ_W[BEAT_QUEST_WEAPON_FORM_BY_ID[id].freq] })), rnd);
+  const rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
-  return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}`;
+  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: foe.kind === 'boss', cap }, rnd));
+  return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}:t${tier}`;
 };
 // 候補の印から1本を作る(札に出した技と同じ物ができる)。uid が無ければ見せるだけの1本
 const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
   const d = beatQuestWeaponDropOf(id); if (!d) return null;
-  const w = beatQuestWeaponMake({ uid, sp: d.sp, form: d.form, rarity: d.rarity }, () => 0); if (!w) return null;
+  const w = beatQuestWeaponMake({ uid, sp: d.sp, form: d.form, rarity: d.rarity, tier: d.tier }, () => 0); if (!w) return null;
   return d.x ? { ...w, techs: w.techs.map((t) => (t.slot === 'x' ? { ...t, id: d.x } : t)) } : w;
 };
 
@@ -51506,7 +51607,9 @@ const beatQuestNormalizeWeapon = (raw) => {
   const form = typeof raw.form === 'string' && BEAT_QUEST_WEAPON_FORM_BY_ID[raw.form] ? raw.form : null;
   const rarity = typeof raw.rarity === 'string' && BEAT_QUEST_WEAPON_RARITY[raw.rarity] ? raw.rarity : null;
   if (!uid || !sp || !form || !rarity) return null;
-  const w = { uid, sp, form, rarity, plus: beatQuestWeaponNum(raw.plus, 0, 10, 0), star: beatQuestWeaponNum(raw.star, 1, 3, 1),
+  // 段(r1215-010 で足した項目)。無い・壊れている武器は1段目。強化はその段の上限まで(上は上限へ下げて読む)
+  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponNum(raw.tier, 1, 99, 1));
+  const w = { uid, sp, form, rarity, tier, plus: beatQuestWeaponNum(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0), star: beatQuestWeaponNum(raw.star, 1, 3, 1),
     insc: Array.isArray(raw.insc) ? (typeof beatQuestNormalizeInsc === 'function' ? beatQuestNormalizeInsc(raw.insc) : []) : [], lock: raw.lock === true, isNew: raw.isNew === true, techs: [] };
   // 枠: レア度の枠 + 改造で付け足した枠(③④・ふつうは2回・レアは1回まで)。同じ枠は1つ
   const R = BEAT_QUEST_WEAPON_RARITY[rarity], seen = new Set();
@@ -81012,13 +81115,15 @@ const beatQuestEquipOf = (s) => {
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
 // 段・今週のボス・週は、始めたこの時に固定する(run.cond。終わったときに引き直さない・月曜4時をまたいでも始めた週で照合する)
-const beatQuestTurnBegin = (tier) => BEAT_QUEST_STORE.update((s) => {
+// ch … 進んでいる章(落ちる武器の段の幅・r1215-010 ③。読めていなければ第1章)
+const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
   // 今週の記録(mh_beat_quest_best_v1 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
   const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = { ...battle.run, cond: beatQuestRankCond(tier, boss, now) };
+  if (battle.run) battle.run.ch = Math.max(1, Math.floor(Number(ch)) || 1);
   if (battle.run && weekFirst) battle.run.weekFirst = true;
   return { battle, last: null };
 });
@@ -81414,7 +81519,8 @@ const beatQuestStoryBegin = async (no, tier) => {
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const go = () => BEAT_QUEST_STORE.update((s) => {
     const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
-    battle.run = { ...battle.run, story: no };
+    const at = beatQuestStoryAt(no);
+    battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1 };
     return { battle, last: null };
   });
   const p = await beatQuestStoryLoad();
@@ -81523,7 +81629,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const foes = beatQuestTrainPlan(spot, seed);
   const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s) });
-  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id };
+  const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find((k) => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some((x) => x.id === spot.id))) || 1;
+  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, ch };
   return { battle, last: null };
 });
 
@@ -82882,7 +82989,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const start = () => {
     if (!song) return;
     setShowLast(false);
-    void beatQuestTurnBegin(tier);
+    void beatQuestTurnBegin(tier, story ? beatQuestStoryCurrentChapter(story) : 1);
   };
   // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
