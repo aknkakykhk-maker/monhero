@@ -76,7 +76,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       });
       check(`① 幅${W}: 短い札・名前が2行に分かれていない(${r.n}か所)`, r.bad.length === 0, r.bad.slice(0, 8).join(' / '));
       check(`② 幅${W}: 短い札・名前が枠からはみ出して切れていない`, r.clipped.length === 0, r.clipped.slice(0, 8).join(' / '));
-      check(`③ 幅${W}: ページが横にはみ出さない`, !r.wide, r.wide ? `ページの幅 ${r.sw}px(画面 ${W}px)・越えた要素 ${r.overN} 個` : '');
+      check(`③ 幅${W}: ページが横にはみ出さない`, !r.wide, r.wide ? `ページの幅 ${r.sw}px(画面 ${W}px)・越えた要素 ${r.overN} 個: ${r.over.slice(0, 3).join(' / ')}` : '');
+      // ↑ run-checks の要約(CI のログ)は「NG」を含む行しか残さないので、はみ出した要素は NG の行にも入れる
       if (r.wide) { for (const line of r.over) console.log(`    はみ出し: ${line}`); console.log(`    字体: ${r.fonts}`); }
       if (SHOT_DIR) {
         // ★要素だけを撮ると、上に貼り付くタブ(.jump)が途中に写り込んで本文を隠す(2026-10-22 カゲあつくん)。
