@@ -41,6 +41,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
+      localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
       localStorage.removeItem('mh_beat_quest_story_v1');
     });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());

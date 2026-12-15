@@ -20,6 +20,7 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
   if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
 };
@@ -133,6 +134,15 @@ const MEASURE = () => {
     if (!/"chest":"gs7"/.test(lo) || !/"charm":"gs9"/.test(lo)) { bad += 1; console.log('  NG 胸とお守りが両方残っていない'); }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await shot('05-inventory5');
+    // 持ち物の「武器」タブに武器(血統の専用)が並ぶ(GAPS 7)。押すとその子の武器の枠へ
+    await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+    const wt = await page.evaluate(() => ({ n: document.querySelectorAll('[data-beat-quest-gear-inv-weapon]').length, tab: ([...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim())) || {}).innerText || '' }));
+    console.log(`  持ち物の武器タブ: ${wt.n} 本(タブ ${wt.tab.replace(/\s+/g, '')})`);
+    if (wt.n !== 4 || !/4/.test(wt.tab)) { bad += 1; console.log('  NG 持ち物の武器タブに武器4本が出ない'); }
+    await shot('05b-inventory-weapons');
+    await click('[data-beat-quest-gear-inv-weapon]'); await page.waitForTimeout(500);
+    if (!(await page.locator('[data-beat-quest-gear-wield-list]').count())) { bad += 1; console.log('  NG 武器を押してもその子の武器の枠が開かない'); }
+    await shot('05c-inventory-weapon-to-slot');
     await page.close();
   }
   await browser.close(); server.close();

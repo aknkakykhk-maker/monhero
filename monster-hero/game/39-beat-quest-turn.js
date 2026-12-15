@@ -2395,6 +2395,24 @@ const beatQuestGrowStats = (b, lv) => {
   };
 };
 const beatQuestStatsAt = (sp, lv) => beatQuestGrowStats(beatQuestBaseStats(sp), lv);
+const beatQuestAwakeStats = (s, aw) => {
+  const k = typeof beatQuestAwakeMul === 'function' ? beatQuestAwakeMul(aw) : 1;
+  if (!s || k === 1) return s;
+  const out = {
+    life: Math.round(s.life * k),
+    pow: Math.round(s.pow * k),
+    wise: Math.round(s.wise * k),
+    tough: Math.round(s.tough * k),
+    spd: Math.round(s.spd * k)
+  };
+  return {
+    ...s,
+    ...out,
+    hp: beatQuestHpOfLife(out.life),
+    atk: Math.max(out.pow, out.wise),
+    def: out.tough
+  };
+};
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const am = beatQuestGearAtkMul(fx),
     dm = 1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0));
@@ -2667,7 +2685,15 @@ const beatQuestTurnStart = ({
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
-  const fs = beatQuestFoeStats(boss, tier);
+  const fs0 = beatQuestFoeStats(boss, tier);
+  const few = typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length] || 1;
+  const fs = few === 1 ? fs0 : {
+    ...fs0,
+    hpMax: Math.max(1, Math.round(fs0.hpMax * few)),
+    pow: Math.max(1, Math.round(fs0.pow * few)),
+    wise: Math.max(1, Math.round(fs0.wise * few)),
+    atk: Math.max(1, Math.round(fs0.atk * few))
+  };
   const foe = {
     sp: boss.sp,
     name: boss.name,

@@ -25,6 +25,7 @@ const INIT = ([cl, seen]) => {
   // 物語の進み具合は場面ごとに決める(addInitScript の引数)。案内は見ていないことにする
   if (!localStorage.getItem('mh_beat_quest_story_v1') && cl.length) put('mh_beat_quest_story_v1', { v: 1, started: cl, cleared: cl });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // その進み具合の子なら見終わっているはずの案内は見たことにする
   if (seen.length && !localStorage.getItem('mh_beat_quest_tutorial_v1')) put('mh_beat_quest_tutorial_v1', { v: 1, seen });
 };

@@ -27,6 +27,7 @@ const INIT = () => {
   // 物語は第4話までクリア(地図に「済み・開いている・閉じている」と修行の場の開け閉めが全部出る)
   if (!localStorage.getItem('mh_beat_quest_story_v1')) put('mh_beat_quest_story_v1', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
   if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
 };
@@ -142,6 +143,10 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     for (const [wait, sfx] of [[150, 'a'], [550, 'b'], [700, 'c'], [1200, 'd']]) { await page.waitForTimeout(wait); const f = path.join(OUT, `anim-win-${sfx}-${tag}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-quality', '80', f.replace(/\.png$/, '.webp')]); fs.unlinkSync(f); }
     await step('result-win', { name: '⑧ 結果(勝ち・落とし物を選ぶ)', bgm: /monsuc_win/ }, '[data-beat-quest-run-result="win"]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-result-drop]:not([disabled])')?.click());
+    // GAPS 15: 選んだ札は裏に戻らず、すぐ表のまま(めくり直さない)
+    await page.waitForTimeout(250);
+    { const fl = await page.evaluate(() => { const c = [...document.querySelectorAll('[data-beat-quest-result-drop].taken')].pop(); const inn = c && c.querySelector('.in'); return inn ? `${c.className}|${getComputedStyle(inn).animationName}|${getComputedStyle(inn).transform}` : 'none'; });
+      console.log(`  選んだ札: ${fl}`); if (!/ shown/.test(fl) || !/\|none\|/.test(fl)) { console.log('  NG 選んだ落とし物の札がめくり直される(GAPS 15)'); process.exitCode = 1; } }
     await step('result-win-got', { name: '⑨ 結果(拾った後)', bgm: /monsuc_win/ }, '[data-beat-quest-result-drops]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-close]').click());
     for (let i = 0; i < 40 && !(await page.locator('[data-event-story="bq_ch1_ep5_end"]').count()); i++) await page.waitForTimeout(200);

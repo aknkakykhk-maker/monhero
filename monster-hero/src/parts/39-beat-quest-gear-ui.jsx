@@ -111,10 +111,15 @@ const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', s
   fan: 'wing', whip: 'ribbon', baton: 'baton', claw: 'gauntlet', hammer: 'mallet', katana: 'sword', chakram: 'bangle', greatsword: 'sword', tome: 'bookmark', scythe: 'axe' });
 const BQG_WEAPON_RARITY_LOOK = Object.freeze({ N: ['wood', 'green'], U: ['iron', 'blue'], R: ['silver', 'violet'], L: ['gold', 'red'] });
 const bqgWeaponLook = (w) => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
+// 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
+const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
+const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
 // 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
-const BeatQuestWeaponTile = ({ w, on = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile r${w.rarity}`} aria-pressed={on} aria-label={beatQuestWeaponName(w)} onClick={onClick}>
+//   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
+const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
+  <button type="button" {...rest} className={`mhqg-tile r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestWeaponName(w)} onClick={onClick}>
     <BeatQuestGearIcon look={bqgWeaponLook(w)} />
+    {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
     {w.lock ? BQG_LOCK : null}
@@ -171,6 +176,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
+.mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -771,7 +777,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   );
 };
 
-// ── 覚醒の画面(マスモンの Lv 上限を上げる)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE から読む ──
+// ── 覚醒の画面(段ごとに全部の能力 +5%・案A)。主役は全身の絵。数字は表 BEAT_QUEST_AWAKE と、今の能力(beatQuestMemberStats)から読む ──
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
@@ -784,13 +790,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
   React.useEffect(() => { setShown((st.awake && st.awake.n) || 0); }, []);
   const done = !!(st.awake && st.awake.key === key && st.awake.n > shown);
-  const nextCap = c.cost ? beatQuestLevelCap(c.aw + 1) : c.cap;
+  // 今の段と次の段の能力(Lv は同じまま・段だけ替えて数える)
+  const now = beatQuestMemberStats({ ...m, aw: c.aw }), next = c.cost ? beatQuestMemberStats({ ...m, aw: c.aw + 1 }) : null;
+  const pct = (aw) => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
   // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
   const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
   const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
   const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
-  const at = (base, cap) => beatQuestStatAt(base, cap).toLocaleString();
   return (
     <div data-mh-screen data-beat-quest-gear="awake" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="覚醒" onBack={onBack} backLabel="装備へ" compact /></div>
@@ -803,14 +810,14 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
         {done ? <i className="res" data-beat-quest-awake-result>覚醒</i> : null}
       </div>
       <div className="mhqg-awake">
-        <div className="mhqg-step" data-beat-quest-awake-step><small>Lv 上限</small><span className="num">{c.cap}</span>{c.cost ? <><span>▶</span><span className="to num">{nextCap}</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
+        <div className="mhqg-step" data-beat-quest-awake-step><small>全部の能力</small><span className="num">+{pct(c.aw)}%</span>{c.cost ? <><span>▶</span><span className="to num">+{pct(c.aw + 1)}%</span></> : <span className="to">これ以上は覚醒しない</span>}</div>
         <div className="mhqg-rows">
-          <div><span>今の Lv</span><b className="num">{c.lv} / {c.cap}</b></div>
-          <div><span>攻撃(上限の時)</span><b className="num">{at(sp.atk, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.atk, nextCap)}</em> : null}</b></div>
-          <div><span>体力(上限の時)</span><b className="num">{at(sp.hp, c.cap)}{c.cost ? <em className="up"> ▶ {at(sp.hp, nextCap)}</em> : null}</b></div>
+          <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv}</b></div>
+          <div><span>攻撃</span><b className="num">{now.atk.toLocaleString()}{next ? <em className="up"> ▶ {next.atk.toLocaleString()}</em> : null}</b></div>
+          <div><span>体力</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
         </div>
         {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス')}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')}</div> : null}
-        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.cap} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って Lv の上限を上げる'}</p>
+        <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる'}</p>
       </div>
       <div className="mhqg-ft"><PlateButton data-beat-quest-awake-go disabled={!c.ok} onClick={go}>{sure && c.ok ? '本当に覚醒する' : '覚醒する'}</PlateButton></div>
     </div>
@@ -881,7 +888,9 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
-    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length;
+    // 武器(血統の専用・st.weapons)は「武器」タブに出す(装備の物とは別の持ち物。GAPS 7)
+    const allW = gc ? ((st.weapons && st.weapons.items) || []) : [];
+    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length + (id === 'weapon' ? allW.length : 0);
     const worn = new Set(Object.values(loQ).flatMap((v) => Object.values(v)));
     const inTab = (it) => tab === 'all' || slotOf(it) === tab;
     const hitCount = (f) => st.gear.items.filter((it) => inTab(it) && bqgFilterHit(f, it, worn, seen)).length;
@@ -922,11 +931,21 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         ) : null}
         </>)}
         <div className="mhqg-list">
+          {tab === 'weapon' && allW.length && !salv ? (
+            <div className="mhqg-grid" data-beat-quest-gear-inv-weapons>
+              {bqgWeaponsSorted(allW).map((w) => {
+                const at = party.members.findIndex((x) => x.sp === w.sp);
+                return <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} who dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
+                  onClick={() => { if (at < 0) return; void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); }} />;
+              })}
+            </div>
+          ) : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと、そのモンスターの武器の枠へ(暗いのは隊にいないモンスター)</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
-          ) : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
+          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>

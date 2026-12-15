@@ -21,6 +21,7 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
   if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
 };
@@ -179,7 +180,7 @@ const MEASURE = () => {
     // 覚醒: モッチーを Lv 上限・素材あり、タイガーをいちばん上の段にして撮る(撮るブラウザの中だけ)
     await back(); await page.waitForSelector('[data-beat-quest-gear="loadout"]');
     await page.evaluate(() => BEAT_QUEST_STORE.update((s) => {
-      let need = 0; for (let lv = 1; lv < BEAT_QUEST_AWAKE.caps[0]; lv++) need += beatQuestExpToNext(lv);
+      let need = 0; for (let lv = 1; lv < BEAT_QUEST_AWAKE.need[0]; lv++) need += beatQuestExpToNext(lv);
       const exp = { Mocchi: need + 5000, Tiger: 9e6 };
       const members = s.party.members.map((m) => ({ ...m, exp: exp[m.sp] != null ? exp[m.sp] : m.exp }));
       return { party: beatQuestNormalizeParty({ ...s.party, members, bank: { ...s.party.bank, ...exp }, awake: { Tiger: BEAT_QUEST_AWAKE_MAX } }), mats: beatQuestNormalizeMats({ ...s.mats, soul: 4, keeper: 1 }) };

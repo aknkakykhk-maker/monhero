@@ -1,5 +1,6 @@
 const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = true;
+const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
 const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
@@ -424,7 +425,8 @@ const beatQuestWeeklyBoss = (week = beatQuestWeekKey()) => {
   return BEAT_QUEST_BOSSES[h % BEAT_QUEST_BOSSES.length];
 };
 const BEAT_QUEST_AWAKE = Object.freeze({
-  caps: Object.freeze([50, 60, 70]),
+  need: Object.freeze([30, 50]),
+  up: 0.05,
   cost: Object.freeze([Object.freeze({
     soul: 3,
     keeper: 1
@@ -433,17 +435,25 @@ const BEAT_QUEST_AWAKE = Object.freeze({
     keeper: 2
   })])
 });
-const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.caps.length - 1;
+const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.need.length;
 const beatQuestAwakeNum = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0;
-const beatQuestLevelCap = aw => BEAT_QUEST_AWAKE.caps[beatQuestAwakeNum(aw)];
-const BEAT_QUEST_LEVEL_MAX = beatQuestLevelCap(0);
-const beatQuestExpToNext = lv => Math.round(40 + 18 * Math.pow(Math.max(1, lv), 1.35));
+const beatQuestAwakeMul = aw => 1 + BEAT_QUEST_AWAKE.up * beatQuestAwakeNum(aw);
+const BEAT_QUEST_EXP_HEAVY = Object.freeze({
+  from: 50,
+  step: 0.04
+});
+const beatQuestExpToNext = lv => {
+  const L = Math.max(1, Math.floor(Number(lv) || 1)),
+    b = Math.round(40 + 18 * Math.pow(L, 1.35));
+  return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
+};
+const BEAT_QUEST_LEVEL_LOOP = 100000;
 const beatQuestLevelOf = (exp, aw = 0) => {
-  const cap = beatQuestLevelCap(aw);
+  void aw;
   let lv = 1,
     need = beatQuestExpToNext(1),
     left = Math.max(0, Math.floor(Number(exp) || 0));
-  while (lv < cap && left >= need) {
+  while (left >= need && lv < BEAT_QUEST_LEVEL_LOOP) {
     left -= need;
     lv += 1;
     need = beatQuestExpToNext(lv);
@@ -451,8 +461,7 @@ const beatQuestLevelOf = (exp, aw = 0) => {
   return {
     lv,
     into: left,
-    need: lv >= cap ? 0 : need,
-    cap
+    need
   };
 };
 const beatQuestStatAt = (base, lv) => Math.round(base * (1 + 0.04 * (Math.max(1, lv) - 1)));
@@ -520,19 +529,19 @@ const beatQuestAwakenCheck = (party, mats, key) => {
   const m = party && Array.isArray(party.members) ? party.members.find(x => beatQuestMemberKey(x) === key) : null;
   const exp = m ? m.exp : party && party.bank && party.bank[key] || 0;
   const {
-    lv,
-    cap
+    lv
   } = beatQuestLevelOf(exp, aw);
   const cost = aw >= BEAT_QUEST_AWAKE_MAX ? null : BEAT_QUEST_AWAKE.cost[aw];
+  const need = cost ? BEAT_QUEST_AWAKE.need[aw] : 0;
   const have = k => mats && Number.isFinite(mats[k]) ? mats[k] : 0;
-  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < cap ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
+  const why = !beatQuestKeyOk(key) ? 'key' : !cost ? 'max' : lv < need ? 'lv' : have('soul') < cost.soul || have('keeper') < cost.keeper ? 'mats' : '';
   return {
     ok: !why,
     why,
     aw,
     cost,
     lv,
-    cap
+    need
   };
 };
 const beatQuestAwaken = (party, mats, key) => {
@@ -573,7 +582,7 @@ const beatQuestMemberStats = m => {
     sp: sp.id,
     el: sp.el,
     lv,
-    ...beatQuestStatsAt(sp.id, lv),
+    ...beatQuestAwakeStats(beatQuestStatsAt(sp.id, lv), m && m.aw),
     skill: sp.skill,
     skillName: sp.skillName
   };
