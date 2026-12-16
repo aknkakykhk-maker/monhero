@@ -809,6 +809,15 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   5: 35
 });
 const beatQuestExtraTechs = extra => Array.isArray(extra) ? extra.filter(Boolean) : [];
+const BEAT_QUEST_TECH_NAME_SAME = Object.freeze({
+  針ぶっ刺し: '針ぶっさし',
+  超針ぶっ刺し: '超針ぶっさし',
+  超おんば: '超おんぱ'
+});
+const beatQuestTechNameKey = name => {
+  const s = typeof name === 'string' ? name : '';
+  return (BEAT_QUEST_TECH_NAME_SAME[s] || s).normalize('NFKC').replace(/[・･\s]/g, '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+};
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {};
 const beatQuestOwnTechs = sp => {
@@ -829,8 +838,8 @@ const beatQuestOwnTechs = sp => {
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestExtraTechs(extra),
-    names = new Set(ex.map(t => t.name));
-  return [...beatQuestOwnTechs(sp).filter(t => !names.has(t.name)), ...ex];
+    names = new Set(ex.map(t => beatQuestTechNameKey(t.name)));
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechNameKey(t.name))), ...ex];
 };
 const beatQuestAutoTechs = (sp, lv, extra = null) => {
   const fits = t => t.from === 'weapon' || (Number(lv) || 1) >= (BEAT_QUEST_RANK_LV[t.rank] || 99);
@@ -852,11 +861,11 @@ const beatQuestAutoTechs = (sp, lv, extra = null) => {
 };
 const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   const learned = beatQuestLearnedTechs(sp, lv, extra);
-  const byName = new Map(beatQuestExtraTechs(extra).map(t => [t.name, t]));
+  const byName = new Map(beatQuestExtraTechs(extra).map(t => [beatQuestTechNameKey(t.name), t]));
   const own = beatQuestTechsOf(sp);
-  const read = id => learned.find(t => t.id === id) || (() => {
+  const read = id => learned.find(t => t.id === id || Array.isArray(t.same) && t.same.includes(id)) || (() => {
     const o = own.find(t => t.id === id);
-    return o ? byName.get(o.name) || null : null;
+    return o ? byName.get(beatQuestTechNameKey(o.name)) || null : null;
   })();
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex(x => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
   if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
@@ -872,13 +881,13 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
   const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
-    byName = new Set(beatQuestExtraTechs(extra).map(t => t.name));
+    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechNameKey(t.name)));
   const own = beatQuestTechsOf(sp),
     out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
     const o = own.find(t => t.id === id);
-    if (!o || byName.has(o.name) || out.some(x => x.id === o.id)) continue;
+    if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some(x => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -2666,11 +2675,28 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
     subs
   };
 };
-const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestWeaponTechsOne = w => {
+  const out = [];
+  for (const t of beatQuestWeaponTechs(w)) {
+    const i = out.findIndex(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+    if (i < 0) {
+      out.push(t);
+      continue;
+    }
+    const keep = Number(t.power) > Number(out[i].power) ? t : out[i],
+      drop = keep === t ? out[i] : t;
+    out[i] = {
+      ...keep,
+      same: [...(Array.isArray(keep.same) ? keep.same : []), drop.id, ...(Array.isArray(drop.same) ? drop.same : [])]
+    };
+  }
+  return out;
+};
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechsOne(wpn) : []), ...(Array.isArray(subs) ? subs : []).map(x => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
 const beatQuestWeaponTechsMerged = (sp, wt) => {
   const own = beatQuestTechsOf(sp);
   return wt.map(t => {
-    const o = own.find(x => x.name === t.name);
+    const o = own.find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
       power: o.power,
@@ -2687,8 +2713,8 @@ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter(x => x.name === t.name).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find(x => x.name === t.name);
+  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
   return o ? o.id : t.id;
 };
 const beatQuestTurnStart = ({
