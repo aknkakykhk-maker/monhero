@@ -394,9 +394,13 @@ const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
 });
 const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
   const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1), lo = T.per * (c - 1) + 1;
-  const t = lo + beatQuestWeaponPickW((boss ? T.boss : T.w).map((w, i) => ({ v: i, w })), rnd);
+  const weights = boss ? T.boss : T.w;
+  const slot = beatQuestWeaponPickW(weights.map((w, i) => ({ v: i, w })), rnd);
   const top = Math.floor(Number(cap)) || 0;
-  return top > 0 ? Math.max(1, Math.min(top, t)) : t;
+  // 回廊で章の抽選範囲が上限を越えたら、通常3枠を上限の直下3段へ戻す。
+  // 上限段になるのは希少な2枠だけ(通常2%・ボス4%)。乱数は引き直さない。
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
+  return lo + slot;
 };
 // ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
 //   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる段は深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2段」
@@ -434,7 +438,9 @@ const beatQuestWeaponDropRoll = ({ foe, won, weekFirst = false, chapter = 1, cap
   const form = beatQuestWeaponPickW(pool.map((id) => ({ v: id, w: BEAT_QUEST_WEAPON_FREQ_W[BEAT_QUEST_WEAPON_FORM_BY_ID[id].freq] })), rnd);
   const rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
-  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: foe.kind === 'boss', cap }, rnd));
+  // 回廊は形ごとの最終段も抽選前に上限へ反映し、最後の丸めで最終段に集中させない。
+  const ceiling = cap > 0 ? Math.min(cap, beatQuestWeaponTierMax(form)) : 0;
+  const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: foe.kind === 'boss', cap: ceiling }, rnd));
   return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}:t${tier}`;
 };
 // 候補の印から1本を作る(札に出した技と同じ物ができる)。uid が無ければ見せるだけの1本

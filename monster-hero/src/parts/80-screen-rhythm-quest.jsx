@@ -467,7 +467,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
   9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 788, atk: 1.51 }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 833, atk: 1.51 }),
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
   12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),

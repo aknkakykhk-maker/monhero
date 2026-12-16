@@ -4631,12 +4631,14 @@ const beatQuestWeaponRollTier = ({
   const T = BEAT_QUEST_WEAPON_TIER_DROP,
     c = Math.max(1, Math.floor(Number(chapter)) || 1),
     lo = T.per * (c - 1) + 1;
-  const t = lo + beatQuestWeaponPickW((boss ? T.boss : T.w).map((w, i) => ({
+  const weights = boss ? T.boss : T.w;
+  const slot = beatQuestWeaponPickW(weights.map((w, i) => ({
     v: i,
     w
   })), rnd);
   const top = Math.floor(Number(cap)) || 0;
-  return top > 0 ? Math.max(1, Math.min(top, t)) : t;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
+  return lo + slot;
 };
 const BEAT_QUEST_CORRIDOR = Object.freeze({
   floorsPerChapter: 10,
@@ -4684,10 +4686,11 @@ const beatQuestWeaponDropRoll = ({
   })), rnd);
   const rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  const ceiling = cap > 0 ? Math.min(cap, beatQuestWeaponTierMax(form)) : 0;
   const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({
     chapter,
     boss: foe.kind === 'boss',
-    cap
+    cap: ceiling
   }, rnd));
   return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}:t${tier}`;
 };

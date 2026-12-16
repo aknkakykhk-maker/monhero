@@ -1,16 +1,90 @@
 #!/usr/bin/env node
-// ビートクエストの武器の段・強化・モンスターのレベルを並べて、ボスを倒すターン数を測る(台帳 r1215-010 ④・2026-12-15)。
-//   node tools/mode/beat-quest-weapon-tier-table.js            表を出す(いまの式 と 案 を並べる)
-//   node tools/mode/beat-quest-weapon-tier-table.js --check    案で「どれか1つだけでターン数が大きく縮まない・鍛えるのがいちばん伸びる」を確かめる
-//   node tools/mode/beat-quest-weapon-tier-table.js --story    案で、第1章の話ごとに「推奨の育ち(Lv・段・強化)」の勝つ割合を、いまの式(装備なし)と比べる
-//     HPM=1.06 を前に付けると、物語の敵の体力の倍率を全部の話でその値にして測る(合わせ直しの値を探すとき)
-// 本体の計算(39-beat-quest.jsx・39-beat-quest-turn.jsx)をそのまま読む。案の数字は下の PLAN だけ(実装したら本体の表を読む形へ替える)。
-//   差し替えるのは2か所だけ: 味方のレベルの伸び(BEAT_QUEST_LV_GROW・いま 0.012・前は 0.04)と、隊員の装備の攻撃(beatQuestMemberEquipFx の代わりに武器1本の攻撃)
-// 「能力だけ」の行は、付けるわざを Lv10 の自動の4つのまま(能力の伸びだけを見る)。
-//   その子のわざは全部初めから選べる(BEAT_QUEST_RANK_LV は何も選んでいない時の自動のおすすめだけ)。「自動のわざも替わる」の行は、
-//   何も選ばずに遊ぶ人の見え方(Lv で自動のおすすめが強いわざへ替わる分も入る)
-// 隊はモッチー・ライガー・ピクシー、成績80%、HARD、40回の平均。ボスの戦いの番(遠征のいちばん後ろの戦い)の数を数える
+// ビートクエストの武器・成長を本体と同じ装備で測る。--measure の例は beat-quest-measure.js 冒頭。
+//   node tools/mode/beat-quest-weapon-tier-table.js           第10話の山場 HARD・各40回
+//   node tools/mode/beat-quest-weapon-tier-table.js --check   1章ぶんの短縮は25%以内・強化が最大か
+//   node tools/mode/beat-quest-weapon-tier-table.js --story   第1章で武器なしと推奨の差を表示、既存の旧式比較は±20点で検査
+// 設計時の回帰検査も残し、1つでも NG なら終了値1。旧「いま」「案」は実装の実測ではない。
 'use strict';
+const { Q, diagnostic, fight, prepare, recommended, fieldOf } = require('./beat-quest-measure.js');
+if (diagnostic()) process.exit(0);
+const STORY = process.argv.includes('--story'), CHECK = process.argv.includes('--check');
+const run = (no, opts, mean, story) => {
+  const set = prepare(opts), boss = Q.beatQuestStoryBossOf(no);
+  // 指定時だけ敵HPの感度を測る。現行値に設計時の敵調整を二重に掛けない。
+  if (process.env.HPM) {
+    const factor = Number(process.env.HPM);
+    if (!(factor > 0 && Number.isFinite(factor))) throw Error('HPM は正の数');
+    boss.hp = Math.round(boss.hp * factor);
+  }
+  const rs = Array.from({ length: 40 }, (_, i) => fight(set, {
+    boss, mean, seed: story ? no * 1000 + i + opts.lv * 7 : i + 1, story: no,
+  }));
+  const won = rs.filter((x) => x.win);
+  return { win: Math.round(won.length / rs.length * 100), turns: won.length ? won.reduce((s, x) => s + x.bossTurns, 0) / won.length : NaN };
+};
+const checkCuts = (rows, actual) => {
+  const g = (axis) => rows.find((r) => r.axis === axis);
+  const cut = (axis) => 1 - g(axis).turns / g(actual && axis === 'plus28' ? 'tier9' : 'base').turns;
+  const bad = [];
+  for (const a of ['lv', 'tier', 'plus']) if (cut(a) > 0.25) bad.push(g(a).label + ' で ' + Math.round(cut(a) * 100) + '% 縮んだ');
+  if (!(cut('plus') >= cut('lv') && cut('plus') >= cut('tier'))) bad.push('1章ぶんで、強化がいちばん伸びていない');
+  if (!(cut('plus28') >= cut('lv30') && cut('plus28') >= cut('tier9'))) bad.push('最後まで伸ばした時に、強化がいちばん伸びていない');
+  console.log(bad.length ? 'NG ' + bad.join(' / ') : 'OK どれか1つだけで25%より縮まない・強化がいちばん伸びる');
+  if (bad.length) process.exitCode = 1;
+};
+
+const actual = () => {
+  console.log('■ 現行本体（型・狙われやすさ・初期技2つ＋実装備・熟練あり、敵HP倍率 ' + (process.env.HPM || 1) + '）');
+  if (STORY) {
+    console.log('HARD 各40回・第1話は双方未装備。推奨は最初の形 N★1、サブ・防具なし。');
+    console.log('| 話 | 推奨 | 50% 武器なし | 50% 推奨 | 60% 武器なし | 60% 推奨 | 差（50% / 60%） |');
+    console.log('| --- | --- | --- | --- | --- | --- | --- |');
+    // 現行の武器なしは初期技2つだけで旧式（全技あり）と別条件。差を示すだけで、旧式の合格線は下の検査で守る。
+    for (let no = 1; no <= 10; no++) {
+      const opt = { lv: no, field: fieldOf(no), ...recommended(no) };
+      const r = [0.5, 0.6].flatMap((mean) => [run(no, { ...opt, noWeapon: true }, mean, true).win, run(no, opt, mean, true).win]);
+      const delta = (r[1] - r[0]) + '点 / ' + (r[3] - r[2]) + '点';
+      console.log('| 第' + no + '話 | ' + (opt.noWeapon ? 'なし' : opt.tier + '段 +' + opt.plus) + ' | ' + r.join('% | ') + '% | ' + delta + ' |');
+    }
+    return;
+  }
+  const rows = [];
+  const add = (label, axis, lv, tier, plus, extra = {}) => {
+    const opts = { lv, tier, plus, lockLv: 10, ...extra };
+    const r = run(10, opts, 0.8, false);
+    rows.push({ label, axis, lv, ...r });
+  };
+  add('基準：ふつう1段+0', 'base', 10, 1, 0);
+  add('Lvだけ+10（技固定）', 'lv', 20, 1, 0);
+  add('Lv+10（技自動）', 'lv-tech', 20, 1, 0, { lockLv: 0 });
+  add('段だけ+2', 'tier', 10, 3, 0);
+  add('強化だけ+10', 'plus', 10, 1, 10);
+  add('Lvだけ+30（技固定）', 'lv30', 40, 1, 0);
+  add('Lv+30（技自動）', 'lv30-tech', 40, 1, 0, { lockLv: 0 });
+  add('段だけ+9', 'tier9', 10, 10, 0);
+  add('10段の強化だけ+28（10段+0比）', 'plus28', 10, 10, 28);
+  add('全部：Lv40・10段+28（技自動）', 'all', 40, 10, 28, { lockLv: 0 });
+  add('3段+14★1', 'max3', 10, 3, 14);
+  add('3段+14★3（★1比）', 'star', 10, 3, 14, { star: 3 });
+  add('基準＋サブ1本', 'subs', 10, 1, 0, { subs: 1, lockLv: 0 });
+  add('基準＋防具4枠（未強化）', 'armor', 10, 1, 0, { armor: 'standard' });
+  console.log('第10話の山場 HARD・成績80%・40回、勝った回の平均。技固定は同じ武器のLv10の選択。段は技の違いも含む。');
+  console.log('| 並べ方 | Lv | ボスの番 | 基準から | 勝ち |');
+  console.log('| --- | --- | --- | --- | --- |');
+  for (const r of rows) {
+    const axis = r.axis === 'plus28' ? 'tier9' : r.axis === 'star' ? 'max3' : 'base';
+    const b = rows.find((x) => x.axis === axis);
+    const diff = r === b ? '－' : Math.round((r.turns / b.turns - 1) * 100) + '%';
+    console.log('| ' + r.label + ' | ' + r.lv + ' | ' + r.turns.toFixed(3) + ' | ' + diff + ' | ' + r.win + '% |');
+  }
+  if (CHECK) checkCuts(rows, true);
+};
+actual();
+if (!(CHECK || STORY)) process.exit(0);
+
+// ── 既存の回帰検査（設計時の旧式同士。現行の測定値に混ぜない） ──
+console.log('■ 旧式の回帰検査（「いま」は旧式、案も攻撃値だけの仮想条件。現行の実測ではない）');
+const historical = () => {
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.resolve(__dirname, '..', '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -105,7 +179,7 @@ if (process.argv.includes('--story')) {
     if (Math.abs(r[1] - r[0]) > 20 || Math.abs(r[3] - r[2]) > 20) bad++;
   }
   console.log(bad ? `NG ${bad}話で、いまの釣り合いから20点より外れた(敵の数字を合わせ直す)` : 'OK 推奨の育ちで、いまの釣り合いの ±20点');
-  process.exit(bad ? 1 : 0);
+  if (bad) process.exitCode = 1; return;
 }
 
 // ── 1つだけ伸ばした時のボスの番(第10話の山場・HARD・成績80%) ──
@@ -131,14 +205,6 @@ console.log('第10話の山場(HARD)・成績80%・40回。ボスの戦いの番
 console.log('| 並べ方 | Lv | 装備の攻撃 | ボスの番 | 基準から | 勝ち |');
 console.log('| --- | --- | --- | --- | --- | --- |');
 for (const r of rows) { const b = r.axis.endsWith('-now') ? base.now : base.plan; console.log(`| ${r.label} | ${r.lv} | +${Math.round(r.atk * 100)}% | ${r.turns.toFixed(1)} | ${r === b ? '—' : `${Math.round((r.turns / b.turns - 1) * 100)}%`} | ${r.win}% |`); }
-if (process.argv.includes('--check')) {
-  const g = (a) => rows.find((r) => r.axis === a), cut = (a) => 1 - g(a).turns / base.plan.turns;
-  const bad = [];
-  // 1章ぶん(Lv +10・段 +2・強化 +10)のどれか1つだけで、ボスの番が 25% より縮まない
-  for (const a of ['lv', 'tier', 'plus']) if (cut(a) > 0.25) bad.push(`${g(a).label} で ${Math.round(cut(a) * 100)}% 縮んだ`);
-  // 鍛えるのがいちばん伸びる(1章ぶんで比べる・全部伸ばした時も強化 > 段・Lv)
-  if (!(cut('plus') >= cut('lv') && cut('plus') >= cut('tier'))) bad.push('1章ぶんで、強化がいちばん伸びていない');
-  if (!(cut('plus28') >= cut('lv30') && cut('plus28') >= cut('tier9'))) bad.push('最後まで伸ばした時に、強化がいちばん伸びていない');
-  console.log(bad.length ? `NG ${bad.join(' / ')}` : 'OK どれか1つだけで25%より縮まない・強化がいちばん伸びる');
-  process.exit(bad.length ? 1 : 0);
-}
+if (CHECK) checkCuts(rows, false);
+};
+historical();

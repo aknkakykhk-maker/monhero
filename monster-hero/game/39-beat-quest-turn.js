@@ -2631,7 +2631,7 @@ const beatQuestFightExp = (st, kinds) => {
     w = k => W[k] || W.boss;
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
-  const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
+  const hits = st.log.filter(x => (x.k === 'ally' || x.k === 'heal' && x.onAttack) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
@@ -2878,7 +2878,7 @@ const BEAT_QUEST_IDLE = Object.freeze({
   hp: 0.1,
   guts: 0.1
 });
-const beatQuestSupportApply = (st, i, t, p) => {
+const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   const m = st.members[i],
     sup = beatQuestSupportOf(t),
     S = BEAT_QUEST_SUPPORT;
@@ -2933,6 +2933,9 @@ const beatQuestSupportApply = (st, i, t, p) => {
   st.log.push({
     k: 'heal',
     sup,
+    ...(onAttack ? {
+      onAttack: true
+    } : {}),
     i,
     tech: t.name,
     id: t.id,
@@ -3001,7 +3004,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
-      beatQuestSupportApply(st, now.i, t, p);
+      beatQuestSupportApply(st, now.i, t, p, true);
       const kind = beatQuestKindOf(t),
         a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
@@ -3028,6 +3031,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       });
       st.log.push({
         k: 'heal',
+        onAttack: true,
         i: now.i,
         tech: t ? t.name : '',
         rate: Math.round(raw * 100),
@@ -3257,7 +3261,10 @@ const beatQuestRunPlan = ({
       songId: boss.songId,
       hp: boss.hp,
       atk: boss.atk,
-      speed: boss.speed
+      speed: boss.speed,
+      ...(Number.isFinite(boss.lv) ? {
+        lv: boss.lv
+      } : {})
     };
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];

@@ -8,76 +8,25 @@
 // 本体の計算(39-beat-quest.jsx・39-beat-quest-turn.jsx)をそのまま読み、成績(100%・80%)ごとに 40回ずつ遠征を回して平均を出す。
 // 目安の分 = 番の数 × 1番の秒(いま 15秒 = 演奏の画面へ移る・3・2・1・技の区間・戻る / 戦いの画面の作り直しの後 8秒の見込み)
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const root = path.resolve(__dirname, '..', '..');
-const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const ctx = { console, Math, JSON, Object, Number, String, Array, Set, Map, Date, ALL_PLAYER_MONSTERS: require(path.join(root, 'tools/masmon-battle/load.js')).load().data.ALL_PLAYER_MONSTERS };
-vm.createContext(ctx);
-// その子自身のわざは初めの2つだけ(r1215-012)。2つは通常攻撃の名前(ally-monsters.js の HERO_ATK_NAMES)と武器の計算(39-beat-quest-weapon.jsx)から決まるので、両方を読む
-const HERO_SRC = rd('monster-hero/data/ally-monsters.js').split('\n};')[0] + '\n};';
-vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), rd('monster-hero/src/parts/39-beat-quest-turn.jsx'), HERO_SRC, rd('monster-hero/src/parts/39-beat-quest-weapon.jsx')].join('\n;\n')
-  + '\n;globalThis.__q = { beatQuestWeaponMake, BEAT_QUEST_WEAPON_FORMS_OF, beatQuestWeaponPlusMax, beatQuestMemberKey, beatQuestStarterChoices, beatQuestSupportOf, beatQuestTechMul, beatQuestStarsOf, beatQuestStarterMatesOf, beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestTechById, beatQuestTechCost, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID };', ctx);
-const Q = ctx.__q;
-const expFor = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; };
-// 隊。FIELD があればその子だけ(最初の相棒の 1体・2体の隊を数える --story 用・39-beat-quest-starter.jsx)
-let FIELD = null; let STORY_NO = 0;
-// 攻撃のわざだけから、成績に合う物を選ぶ(--starters。支援・回復のわざは山場を削らないので外す)
-let ATK_ONLY = false;
-const pickAtk = (m, rate) => { let best = null, bv = -1; for (const id of m.techs) { const t = Q.beatQuestTechById(m.sp, id, m); if (!t || Q.beatQuestSupportOf(t) || Q.beatQuestTechCost(t) > m.guts) continue; const v = (Number(t.power) || 0) * Q.beatQuestTechMul(rate, Q.beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } } return best || Q.BEAT_QUEST_REST_ID; };
-const party = (lv) => ({ members: (FIELD || ['Mocchi', 'Tiger', 'Pixie']).map((sp) => ({ sp, exp: expFor(lv) })), bank: {} });
-const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-// 物語の山場(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf と同じ作り)。行の種族・hp・atk は本体の BEAT_QUEST_STORY_FOES から読む(写さない)
-const STORY_FOES = (() => {
-  const src = rd('monster-hero/src/parts/80-screen-rhythm-quest.jsx'); const out = {};
-  const body = src.slice(src.indexOf('const BEAT_QUEST_STORY_FOES'), src.indexOf('});', src.indexOf('const BEAT_QUEST_STORY_FOES')));
-  for (const m of body.matchAll(/^\s*(\d+): Object\.freeze\(\{ sp: '(\w+)', name: '[^']*'(?:, hp: (\d+), atk: ([\d.]+))?(?:, spd: (\d+))? \}\)/gm)) out[m[1]] = { sp: m[2], hp: m[3] ? Number(m[3]) : null, atk: m[4] ? Number(m[4]) : null, spd: m[5] ? Number(m[5]) : 0 };
-  return out;
-})();
-const storyBoss = (no) => { const f = STORY_FOES[no] || { sp: 'Ham' }; const k = 0.45 + 0.055 * (no - 1); const own = Number.isFinite(f.hp) && Number.isFinite(f.atk); return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: `第${no}話の山場`, songId: Q.beatQuestMinionSongOf(f.sp), hp: own ? f.hp : Math.round(1250 * k), atk: own ? f.atk : Math.round(k * 100) / 100, ...(own ? { lv: no, crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } } : {}), speed: Q.beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) }; };
-const IDLE = process.argv.includes('--idle');
-let SMART = false; // 成績に合うわざを選ぶ遊び方(--story で使う・beatQuestPickTechFor)。MARVELOUS の割合(冴え)も成績に見合った分を入れる
-const sae = (rate) => ({ marv: Math.max(0, rate - 0.2), just: Math.max(0, rate - 0.2) * 0.3 });
-// 物語の武器(r1215-012: その子自身のわざは2つだけで、ほかは武器から入るので、武器を持たせて測る)。--no-weapon で持たせない
-//   第2話から、隊の子それぞれが推奨の育ちの武器を1本(その子のいちばん目の形・ふつう・段は話で 1→3(4話ごと)・強化は話の数まで)。
-//   第1話は武器なし(相棒を選んだばかり)。PLAN.md §3 の「推奨の育ち」と同じ
-const NO_WEAPON = process.argv.includes('--no-weapon');
-// --form <形の id> … 隊の全員に同じ形を持たせる / --rarity <N|U|R|L> … 持たせる武器のレア度(形の技はレア U 以上。台帳 r1216-001 の「同じ型だけの隊」を測る・PLAN.md §14-3)
-const argOf = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
-const FORM = argOf('--form'), RARITY = argOf('--rarity') || 'N';
-let WEAK_WEAPON = false; // 育てていない武器(段1・強化なし)を持たせる(--story の「育てずに先へ行けない」の目安)
-const storyEquip = (p, no) => {
-  if (NO_WEAPON || !(no >= 2) || typeof Q.beatQuestWeaponMake !== 'function') return null;
-  const tier = WEAK_WEAPON ? 1 : Math.min(3, 1 + Math.floor((no - 1) / 4)), items = [], wield = {};
-  p.members.forEach((m, i) => {
-    const form = FORM || (Q.BEAT_QUEST_WEAPON_FORMS_OF[m.sp] || ['sword'])[0];
-    const w = Q.beatQuestWeaponMake({ uid: `sw${i}`, sp: m.sp, form, rarity: RARITY, tier }, () => 0); if (!w) return;
-    w.plus = WEAK_WEAPON ? 0 : Math.min(no, Q.beatQuestWeaponPlusMax(tier)); items.push(w); wield[Q.beatQuestMemberKey(m)] = w.uid;
-  });
-  return { gear: { items: [] }, loadout: {}, weapons: { v: 1, items, scores: {}, plain: {} }, wield };
-};
-// eqNo … 物語の外(--check の表)でも、第 eqNo 話の推奨の武器を持たせる(r1215-012 からわざは武器から入るので、武器なしは実際の遊び方でない・12/16)
-const runOnce = (boss, lv, mean, tier, seed, eqNo = 0) => {
-  const r = rng(seed * 7919 + 13); const p = party(lv);
-  const equip = STORY_NO ? storyEquip(p, STORY_NO) : eqNo ? storyEquip(p, eqNo) : null;
-  let st = Q.beatQuestRunStart({ party: p, boss, tier, seed, equip });
-  if (STORY_NO) st.run.story = STORY_NO; // 物語の遠征の印(第1話は倒れない・第2話の最初の手下は攻撃が半分・beatQuestLessonOf)
-  const per = []; let turns = 0, n = 0;
-  for (let guard = 0; guard < 400; guard++) {
-    const now = Q.beatQuestTurnNow(st);
-    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) break; st = Q.beatQuestRunNext(st, p, equip); continue; }
-    const rate = Math.max(0.01, Math.min(1, mean + (r() - 0.5) * (mean >= 1 ? 0 : 0.16)));
-    turns++; n++;
-    if (now.who === 'ally') {
-      const m = st.members[now.i];
-      const ok = m.techs.map((id) => Q.beatQuestTechById(m.sp, id, m)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts).sort((a, b) => b.power - a.power);
-      st = Q.beatQuestTurnApply(st, { rate, crit: false, ...(SMART ? sae(rate) : {}) }, ATK_ONLY ? pickAtk(m, rate) : SMART ? Q.beatQuestPickTechFor(m, rate) : ok[0] ? ok[0].id : Q.BEAT_QUEST_REST_ID);
-    } else if (IDLE && st.members.reduce((x, m) => x + Math.max(0, m.hp), 0) < 0.5 * st.members.reduce((x, m) => x + m.hpMax, 0)) st = Q.beatQuestTurnApply(st, 0, null, { idle: true });
-    else st = Q.beatQuestTurnApply(st, SMART ? { rate, crit: false, ...sae(rate) } : rate, null);
+const { Q, arg, diagnostic, fight, prepare, recommended } = require('./beat-quest-measure.js');
+if (diagnostic()) process.exit(0);
+const storyBoss = Q.beatQuestStoryBossOf;
+const IDLE = process.argv.includes('--idle'), NO_WEAPON = process.argv.includes('--no-weapon');
+const FORM = arg('--form'), RARITY = arg('--rarity', 'N');
+let FIELD = null, STORY_NO = 0, SMART = false, ATK_ONLY = false, WEAK_WEAPON = false;
+const setups = new Map();
+const runOnce = (boss, lv, mean, difficulty, seed, eqNo = 0) => {
+  const no = STORY_NO || eqNo;
+  const key = [no, lv, FIELD, WEAK_WEAPON].join('/');
+  if (!setups.has(key)) {
+    const set = prepare({ field: FIELD || undefined, lv, ...recommended(no),
+      ...(WEAK_WEAPON ? { tier: 1, plus: 0 } : {}), noWeapon: NO_WEAPON || no < 2, form: FORM, rarity: RARITY });
+    if (set.forced.length) console.log('強制装備（通常の抽選外）: ' + set.forced.join('、'));
+    setups.set(key, set);
   }
-  // left … 終わったときの味方の体力の残り(最大の合計に対する割合)。手ごたえの目安
-  const left = st.members.reduce((n, m) => n + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((n, m) => n + m.hpMax, 0));
-  return { turns, per, win: st.over === 'win', left };
+  return fight(setups.get(key), { boss, difficulty, seed, mean, story: STORY_NO, idle: IDLE, sae: SMART, policy: ATK_ONLY ? 'attack' : SMART ? 'smart' : 'power' });
 };
+console.log('現行の型・狙われやすさ・初期技2つ＋武器。従来条件：★1、サブ・防具なし。詳細条件は --measure で指定。');
 // 基準の数。[番の合計(100%・80%・50%), 残りの体力 80%]。幅(番 ±15%・残りの体力 ±10点)と見ることは変えない
 //   2026-12-16 測り直し(窓口の判断・r1215-012「わざは初めの2つ + 武器から」で前の基準の前提が無くなったため):
 //   わざを武器から覚える作り・レベル 1Lv +1.2%・推奨の武器(第1話はなし)・物語の山場の体力の合わせ直し(第3〜10話)の後に測った値。

@@ -921,7 +921,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
-    hp: 788,
+    hp: 833,
     atk: 1.51
   }),
   11: Object.freeze({
