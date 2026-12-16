@@ -302,7 +302,7 @@ const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 5; // ラウンドごとに戻る量(社長 12/14「20ずつ戻るのはでかすぎない？5ぐらいにしたほうがいい」・r1213-001 追記44)
 const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
-const BEAT_QUEST_BOSS_ROUNDS = 4; // ボス戦のラウンド数(社長の決め・バランス)
+const BEAT_QUEST_BOSS_ROUNDS = 4; // 今週のボス・修行の場の主の上限。物語には設けない
 // (敵の技の倍率 BEAT_QUEST_FOE_HURT ×1.6 は 12/14 案A の式・敵のステータスに置き換えた。釣り合いは BEAT_QUEST_FORMULA.foeK)
 const BEAT_QUEST_REST_ID = '__rest';
 // 使うガッツは威力と追加の効果を合わせた強さで決める(社長 12/14「効果も含めてバランス取ったほうがいい」・台帳 r1213-001 追記45・46 Q7・下書き GUTS.md)。
@@ -515,6 +515,9 @@ const beatQuestTechEffects = (t, opt = {}) => {
 const BEAT_QUEST_FX_RULE = Object.freeze({ at: 0.6, longAt: 0.9, max: 3, bossMul: 0.5, bossCut: 1 });
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
+// 物語の印は開始時に付け、遠征の次の戦いにも引き継ぐ。修行の場の主の制限は残す。
+const beatQuestBossTimed = (st) => beatQuestFoeIsBoss(st.foe) && !(st.run && st.run.story);
+const beatQuestBossOverkill = (st) => beatQuestBossTimed(st) && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
 const beatQuestFxOn = (who, id) => (who && Array.isArray(who.buffs) ? who.buffs.find((x) => x && x.id === id && x.turns > 0) || null : null);
 const beatQuestFxNum = (who, id) => { const x = beatQuestFxOn(who, id); return x ? Math.max(0, Number(x.v) || 0) : 0; };
 // 1つかける(同じ効果は強い数字・長い方。悪い物・良い物はそれぞれ max まで)
@@ -1406,19 +1409,15 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     beatQuestFoeFxAfterTurn(st);
   }
   st.queue.shift();
-  // ボス戦は4ラウンドの勝負(社長の決め・バランス): 体力が0になったら撃破の印を付け、4ラウンド目の終わりまで追い打ちで数え続ける
-  //   (ランキングの「ボスへの最大ダメージ」がボスの体力で頭打ちにならない)。倒せずに4ラウンドが終わったら 'time'
-  //   追い打ちで数えるのは今週のボス(ランキングの物差し)だけ。物語の山場・修行の場の主は、体力が0になったらすぐ決着(2026-12-13 総点検 AUDIT.md #2・#3)
-  const bossFight = (st.foe.kind || 'boss') === 'boss';
-  const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
+  // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
   // ラウンドの終わり(全員が動いた): 火傷のダメージ。最後の記録に burn として足す(画面は最後の記録を読む)
   if (!st.queue.length && st.foe.hp > 0) { const bv = beatQuestFoeBurnTick(st); if (bv && st.log.length) st.log[st.log.length - 1].burn = bv; }
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
-  if (st.foe.hp <= 0 && !overkill) st.over = 'win';
+  if (st.foe.hp <= 0 && !beatQuestBossOverkill(st)) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
-    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';
+    if (!st.queue.length && beatQuestBossTimed(st) && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
