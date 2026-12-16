@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 898b80864e4c7140
+// generated-sha256: abbf6a2f6c5180d1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49902,7 +49902,7 @@ const BeatQuestWeaponArt = ({ w }) => {
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
-// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
+// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)。段の数字は札に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」・段は名前・絵・強さで分かる)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
 const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
@@ -49912,7 +49912,6 @@ const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick,
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
-    <i className="tr num">{beatQuestWeaponTierOf(w)}段</i>
     {w.lock ? BQG_LOCK : null}
   </button>
 );
@@ -50060,7 +50059,6 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
-.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
