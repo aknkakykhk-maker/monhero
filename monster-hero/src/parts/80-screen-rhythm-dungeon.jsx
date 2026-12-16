@@ -173,55 +173,99 @@ const beatGearStrictGet = async (key, def) => {
   return def; // null なら本当に無い・null でなければ壊れた値(storeGet が控えへ写してある)
 };
 const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, v) => (await storeSet(k, v)) !== false });
+// 防具の控えは、壊れた JSON / 読み込み失敗と「まだ無い」を必ず区別する。
+const beatGearArmorStrictGet = async () => {
+  try {
+    const key = BEAT_QUEST_ARMOR_META_KEY, v = await storeGet(key, BEAT_GEAR_NONE);
+    if (v !== BEAT_GEAR_NONE) return v;
+    if (typeof window === 'undefined') throw beatGearArmorError();
+    if (window.storage) {
+      const r = await window.storage.get(key);
+      if (r && r.value != null) return JSON.parse(r.value);
+    }
+    if (!window.localStorage && !window.storage) throw beatGearArmorError();
+    const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+    return raw === null ? null : JSON.parse(raw);
+  } catch (_) { throw beatGearArmorError(); }
+};
+
 
 // ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
 // 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
 const BEAT_GEAR_COMMON = (() => {
   let c = null; let chain = Promise.resolve(); const listeners = new Set();
+  let nonce = 0;
+  let armorUncertain = false; // 戻せたと確認できない時は、同じ戦いで再受領させない。
+  const armorNonce = () => `${Date.now().toString(36)}-${(++nonce).toString(36)}-${Math.floor(Math.random() * (2 ** 40)).toString(36)}`;
   const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
-    const gear = beatGearNormalize(g);
-    return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
+    const [g, l, k, a] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null), await beatGearArmorStrictGet()];
+    const saved = beatGearArmorRead(g, a), gear = beatGearNormalize(beatGearArmorJoin(g, saved.record));
+    if (!(await beatGearArmorRecover(beatGearStrictIo, saved))) throw beatGearArmorError();
+    const loadout = saved.replay ? saved.replay.loadout : l, codex = saved.replay ? saved.replay.codex : k;
+    const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
+    return { state, record: saved.record, raw: { gear: g, loadout, codex, meta: saved.replay ? { v: 1, current: saved.record } : saved.abort ? (saved.record.seal ? { v: 1, current: saved.record } : null) : a } };
   };
   const api = {
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
     ready() {
       const p = chain.then(async () => {
+        if (armorUncertain) throw beatGearArmorError();
         // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
         //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
-        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
+        if (!(mark && typeof mark === 'object' && mark.v === 1)) {
+          if (await beatGearArmorStrictGet() !== null) throw beatGearArmorError(); // 段を保存した形へ旧版を写し直さない。
+          if (!beatGearCommonOn()) return null;
+        }
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null; // 'later'(潜りの途中)・'fail'(読めない・書けない)は今のキーのまま
-        c = await readCommon();
+        c = (await readCommon()).state;
         return c;
-      }).catch(() => null);
+      }).catch((error) => {
+        if (error && error.code === 'BQ_ARMOR_META') { armorUncertain = true; c = null; throw error; } // 旧装備へ戻って別の袋を更新しない。
+        return null;
+      });
       chain = p.then(() => {}, () => {});
       return p;
     },
     get: () => c,
+    armorNeedsReload: () => armorUncertain,
     // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
     apply(fn) {
       const p = chain.then(async () => {
-        if (!c) return null;
-        const cur = await readCommon(); // 書く直前に読み直す
-        const n = fn(cur); if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
-        const done = [];
-        for (const w of writes) {
-          if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
-          for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
-          return null;
+        if (!c || armorUncertain) return null;
+        const read = await readCommon(); // 書く直前に読み直す
+        const cur = read.state, n = fn(cur); if (!n) return null;
+        const plan = beatGearArmorPlan(n, read.record, armorNonce, (read.raw.gear && read.raw.gear.armorSeal) || '');
+        const writes = [[BEAT_GEAR_COMMON_KEY, plan.gear, read.raw.gear], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, read.raw.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, read.raw.codex]];
+        if (plan.pending) {
+          const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
+          if (outcome === 'uncertain') { armorUncertain = true; c = null; }
+          if (outcome !== 'ok') return null;
+        } else {
+          const done = [];
+          for (const w of writes) {
+            if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
+            for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
+            return null;
+          }
         }
         c = { gear: { items: n.gear.items }, mats: n.gear.mats, loadout: n.loadout, codex: n.codex };
         listeners.forEach((fn2) => { try { fn2(c); } catch (_) { /* 画面側の失敗で止めない */ } });
         return c;
-      }).catch(() => null);
+      }).catch((error) => {
+        if (error && error.code === 'BQ_ARMOR_META') { armorUncertain = true; c = null; }
+        return null;
+      });
       chain = p.then(() => {}, () => {});
       return p;
     },
     // 書いた物を元へ戻す(ビートクエストの残りの保存が書けなかった時)
-    restore(prev) { return prev ? api.apply(() => ({ gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex })) : Promise.resolve(null); },
+    restore(prev, expected) { return prev ? api.apply((cur) => {
+      if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length)
+        && !beatGearArmorSame(cur, expected)) return null;
+      return { gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex };
+    }) : Promise.resolve(null); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;

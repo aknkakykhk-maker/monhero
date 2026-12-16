@@ -10,6 +10,9 @@ const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
 const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
 const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+// 旧版も残せる実体(uid/土台/装着/素材)と、新しい段・レア度・鍛冶の情報を分ける。
+// 新しい情報は共通保存の更新印と一緒にこの1キーだけに控える。旧版が共通装備を保存し直しても捨てない。
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_armor_meta_v1';
 // 写す元(名前は本体の定数と同じ。並びの順で先に読まれても困らないよう、ここでも字で持つ。検査が本体の定数と同じかを見張る)
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1', dLoadout: 'mh_rhythm_dungeon_loadout_v1', dCodex: 'mh_rhythm_dungeon_collection_v1', dRun: 'mh_rhythm_dungeon_run_v1',
@@ -186,11 +189,13 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const score = (it) => (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
   const mine = { ...(lo[memberKey] || {}) };
   for (const s of BEAT_GEAR_SLOT_IDS) {
+    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    const defense = s === 'chest' && candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
-    for (const it of items) { if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue; const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
+    for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
     if (best) mine[s] = best.uid;
   }
   lo[memberKey] = mine;
@@ -208,7 +213,9 @@ const beatGearPlayFx = (it) => {
     return out;
   }
   const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)]; if (!face) return out;
-  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  // 防具の段とレア度はクエスト用。共通演奏は従来の土台と最大+10の鏡だけ。
+  const rarity = typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it) ? b.rarity : it.rarity;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[rarity] || 0] * beatGearPlayPlusMul(it.plus));
   return out;
 };
 // 演奏の顔の合計の上限(§3・Q4): 今の3枠で届く最大(腕・胸・お守りの伝説 +5・刻印2つ)を超えない。
@@ -226,8 +233,147 @@ const beatGearPlayStats = (items) => {
   return out;
 };
 
+
+// ── 防具の段の読み書き(ドラフトの試験時だけ新しい品を渡す) ──
+// 主保存は旧版と同じ項目だけを各品に残す。袋全体の armorSeal は追記の照合印。
+const BEAT_GEAR_ARMOR_EMPTY = Object.freeze({ seal: '', items: Object.freeze([]) });
+const beatGearArmorError = () => Object.assign(new Error('防具の段の保存を照合できない'), { code: 'BQ_ARMOR_META' });
+const beatGearArmorShell = (it) => {
+  if (!it || it.from !== 'quest') return it;
+  const { armorTier, ...out } = it;
+  if (Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, out.base)) out.rarity = BEAT_QUEST_GEAR_BY_ID[out.base].rarity;
+  if (Number.isFinite(out.plus) && out.plus > BEAT_QUEST_FORGE.plusMax) out.plus = BEAT_QUEST_FORGE.plusMax;
+  return out;
+};
+const beatGearArmorEntry = (it) => {
+  const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
+  if (!tier) return null;
+  return { uid: it.uid, base: it.base, armorTier: tier, rarity: beatQuestArmorRarityOf(it),
+    plus: beatQuestGearForgeQuote(it).plus, star: it.star || 1 };
+};
+const beatGearArmorEntries = (items) => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+const beatGearArmorSealOk = (seal) => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
+const beatGearArmorReadRecord = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
+  let previous = '';
+  const items = raw.items.map((it) => {
+    if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous
+      || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity)
+      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it)
+      || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
+    previous = it.uid;
+    return { uid: it.uid, base: it.base, armorTier: it.armorTier, rarity: it.rarity, plus: it.plus, star: it.star };
+  });
+  return { seal: raw.seal, items };
+};
+// 動作中に落ちても、主保存の印で書き込みの前後を決める。既存装備を無いものとして補い直さない。
+const beatGearArmorRead = (gear, raw) => {
+  const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
+  const seal = hasSeal ? gear.armorSeal : '';
+  if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
+  if (raw == null) {
+    if (hasSeal || (gear && Array.isArray(gear.items) && gear.items.some((it) => it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)))) throw beatGearArmorError();
+    return { record: BEAT_GEAR_ARMOR_EMPTY, replay: null };
+  }
+  if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
+  const record = beatGearArmorReadRecord(raw.current);
+  if (Object.hasOwn(raw, 'pending')) {
+    const p = raw.pending;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
+    const next = beatGearArmorReadRecord(p.next);
+    if (!next.seal || next.seal === record.seal || (p.beforeSeal !== '' && p.beforeSeal !== record.seal) || (seal !== next.seal && seal !== p.beforeSeal)) throw beatGearArmorError();
+    if (seal === next.seal) return { record: next, replay: { loadout: p.loadout, codex: p.codex } };
+    return { record, replay: null, abort: true };
+  }
+  // 旧版の普通の書き直しで袋の追記印が無くなることはある。一致品は下で土台と鍛冶の控えを再照合する。
+  if (hasSeal && seal !== record.seal) throw beatGearArmorError();
+  return { record, replay: null };
+};
+const beatGearArmorJoin = (gear, record) => {
+  if (!gear || !Array.isArray(gear.items)) return gear;
+  const byUid = new Map(record.items.map((it) => [it.uid, it]));
+  const used = new Set();
+  const items = gear.items.map((it) => {
+    const a = it && byUid.get(it.uid);
+    // 旧版で消費/分解された品は持ち物に復元しない。未知の段が本体にだけあっても使わない。
+    if (!a) {
+      if (it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)) throw beatGearArmorError();
+      return beatGearArmorShell(it);
+    }
+    if (used.has(it.uid) || it.from !== 'quest' || it.base !== a.base
+      || (it.plus || 0) !== Math.min(BEAT_QUEST_FORGE.plusMax, a.plus)
+      || (it.star || 1) !== a.star || it.rarity !== BEAT_QUEST_GEAR_BY_ID[a.base].rarity) throw beatGearArmorError();
+    used.add(it.uid);
+    return { ...it, armorTier: a.armorTier, rarity: a.rarity, plus: a.plus, star: a.star };
+  });
+  return { ...gear, items };
+};
+// 新旧のデータを混ぜず検査後にだけ確定する。印なしの旧袋には段の無い従来形式のまま書く。
+const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
+  const items = beatGearArmorEntries(n.gear.items);
+  if (items.some((it) => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+  const changed = JSON.stringify(items) !== JSON.stringify(before.items);
+  const seal = changed ? (typeof nonce === 'function' ? nonce() : nonce) : before.seal;
+  if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+  const gear = { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...(seal ? { armorSeal: seal } : {}) };
+  const current = changed ? { seal, items } : before;
+  const pending = changed ? { v: 1, current: before, pending: { beforeSeal, next: current, loadout: n.loadout, codex: n.codex } } : null;
+  return { gear, pending, final: { v: 1, current } };
+};
+// 書く順番は控えの予定→袋本体の印→着け方・図鑑→控えの確定。一度に1本の共通保存から呼ぶ。
+const beatGearArmorWrite = async (io, plan, writes, oldMeta) => {
+  const set = async (k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+  if (!(await set(BEAT_QUEST_ARMOR_META_KEY, plan.pending))) {
+    return await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta) ? 'rolled-back' : 'uncertain';
+  }
+  const attempted = [];
+  for (const w of writes) {
+    attempted.push(w);
+    if (await set(w[0], w[1])) continue;
+    // 元に戻せない時は予定を残す。特に、着け方等が戻せていないうちは袋の印を戻さない。
+    for (const d of attempted.reverse()) if (!(await set(d[0], d[2]))) return 'uncertain';
+    return await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta) ? 'rolled-back' : 'uncertain';
+  }
+  // 最後の印を確定できなくても、次の読込で袋の印を見て予定を書き切れる。
+  await set(BEAT_QUEST_ARMOR_META_KEY, plan.final);
+  return 'ok';
+};
+const beatGearArmorRecover = async (io, read) => {
+  if (!read.replay && !read.abort) return true;
+  const set = async (k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+  if (read.replay) {
+    if (!(await set(BEAT_GEAR_COMMON_LOADOUT_KEY, read.replay.loadout)) || !(await set(BEAT_GEAR_COMMON_CODEX_KEY, read.replay.codex))) return false;
+  }
+  return set(BEAT_QUEST_ARMOR_META_KEY, read.record.seal ? { v: 1, current: read.record } : null);
+};
+const beatGearArmorProgress = (it) => (it && beatQuestArmorTierOf(it) ? [it.base, beatQuestArmorTierOf(it), it.rarity, it.plus || 0, it.star || 1] : null);
+const beatGearArmorSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// 新版同士でも鍛冶の古い見え方を受け付けない。変更していない防具は最新の実体を使う。
+const beatGearArmorMergeQuest = (before, current, offered) => {
+  const prev = new Map((before && before.gear && Array.isArray(before.gear.items) ? before.gear.items : []).map((it) => [it.uid, it]));
+  const kept = new Map(offered.map((it) => [it.uid, it]));
+  const live = new Map(current.map((it) => [it.uid, it]));
+  for (const [uid, old] of prev) {
+    const now = live.get(uid), next = kept.get(uid);
+    // 直前に他の操作で進行・消費が変わった装備へ、古い結果を重ねない。
+    if (!beatGearArmorProgress(old) && !beatGearArmorProgress(now) && !beatGearArmorProgress(next)) continue;
+    const comparable = (it) => {
+      if (!it) return null;
+      const { from: _from, isNew: _new, ...rest } = it;
+      return Object.entries(rest).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    };
+    if (beatGearArmorSame(comparable(old), comparable(now))) continue;
+    if (!next || !beatGearArmorSame(comparable(old), comparable(next))) return null;
+    if (now) kept.set(uid, now);
+    else kept.delete(uid); // 既に無い物を別操作で復活させない。
+  }
+  for (const [uid, it] of kept) if (!prev.has(uid) && live.has(uid) && (beatGearArmorProgress(it) || beatGearArmorProgress(live.get(uid)))) return null;
+  return [...kept.values()];
+};
+
 // ── 持ち物の形(§4) ──
-// 1品: { uid, base, from:'dungeon'|'quest', rarity, plus(0〜10)?, affixes?(ダンジョン), insc?/star?/lb?(ビートクエスト), floor?, lock?, isNew? }
+// 1品: { uid, base, from:'dungeon'|'quest', rarity, plus?, affixes?(ダンジョン), insc?/star?/lb?/armorTier?(ビートクエスト), floor?, lock?, isNew? }（段の進行は控えから読み込む）
 const beatGearNormalizeItem = (raw) => {
   if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
   const it = { uid: raw.uid, base: raw.base, from: raw.from };
@@ -413,16 +559,23 @@ const beatGearQuestApply = (c, before, patch) => {
   let items = c.gear.items;
   if ('gear' in patch) {
     const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
-    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const offered = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const next = beatGearArmorMergeQuest(before, items, offered);
+    if (!next) return null;
     const nextUids = new Set(next.map((it) => it.uid));
     // 相手の遊びの物と、見せていない物はそのまま。見せた物は書き換え後の並びで置き換える(消えた物は消す)
     items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+    if (items.length > BEAT_GEAR_BAG_MAX && next.some((it) => beatGearArmorProgress(it) && !old.has(it.uid))) return null;
   }
   let mats = c.mats;
   if ('mats' in patch) {
     // 素材は差で足す(ダンジョンの側が同じ時にかけらを増やしても消さない)
     const b = before && before.mats ? before.mats : {}; const p = patch.mats || {};
-    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+    const delta = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum(p[k]) - beatGearMatNum(b[k])]));
+    // 古い鍛冶画面で、もう別の遊びが使ったかけらを支払ったことにしない。
+    if (Object.entries(delta).some(([k, v]) => (c.mats[k] || 0) + v < 0)
+      && !beatGearArmorSame(beatGearArmorEntries(items), beatGearArmorEntries(c.gear.items))) return null;
+    mats = Object.fromEntries(Object.entries(delta).map(([k, v]) => [k, beatGearMatNum((c.mats[k] || 0) + v)]));
   }
   const gear = beatGearNormalize({ items, mats });
   let quest = c.loadout.quest;
