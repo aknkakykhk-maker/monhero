@@ -53,4 +53,11 @@ const first = runHit(early, true, 'story');
 yes(base > first * 1.6 && base < first * 2.4);
 yes(runHit(star1, true, 'story') > first * 2.4);
 for (const lv of [4, 10, 21, 50, 100, 1000]) yes(Q.beatQuestAdventurePower(lv + 1,null,[],5000) > Q.beatQuestAdventurePower(lv,null,[],5000));
+// r1216-005: 設定HPは全20話で一度も逆戻りしない。第1・2章の最後は前3話より大きく上がる。
+const storyHp = Array.from({ length: 20 }, (_, i) => Q.beatQuestStoryBossOf(i + 1).hp);
+for (let i = 1; i < storyHp.length; i++) yes(storyHp[i] > storyHp[i - 1]);
+eq(storyHp[9], 8400);
+eq(storyHp[19], 20000);
+const hpStep = (no) => storyHp[no - 1] - storyHp[no - 2];
+for (const end of [10, 20]) yes(hpStep(end) > Math.max(hpStep(end - 1), hpStep(end - 2), hpStep(end - 3)));
 console.log('OK 冒険と週ボスを分けた成長補正: ' + checks + '件 (' + base + ' → ' + strong + ')');

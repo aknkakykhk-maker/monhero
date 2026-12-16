@@ -513,27 +513,29 @@ const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a
 // お話の id(遊びの途中で流す台本・回想)。第1章は前と同じ bq_ch1_ep<番号>。第2章からは章の中の話の番号で bq_ch2_ep1 …
 const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
 // 物語の山場の固定ライフ・攻撃。隊の装備や経験値には追従させない。今週のボスは別。
+// 第2章の山場はライフと、受けるダメージの倍率(adventureTaken)をそろえて調整する。
+// 受ける倍率は敵ごとに固定で、手下戦・敵の攻撃・味方のLv倍率には掛からない。貫通や相性は先に計算する。
 const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   1: Object.freeze({ hp: 420 }),
   2: Object.freeze({ hp: 870 }),
   3: Object.freeze({ hp: 2230 }),
   4: Object.freeze({ hp: 3750, atk: 1.1 }),
   5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12 }),
-  6: Object.freeze({ hp: 4350 }),
-  7: Object.freeze({ hp: 4800 }),
-  8: Object.freeze({ hp: 5450, atk: 1.43 }),
-  9: Object.freeze({ hp: 5000, atk: 1.28 }),
+  6: Object.freeze({ hp: 6800 }),
+  7: Object.freeze({ hp: 7000 }),
+  8: Object.freeze({ hp: 7200, atk: 1.43 }),
+  9: Object.freeze({ hp: 7400, atk: 0.95 }),
   10: Object.freeze({ hp: 8400, atk: 0.58 }),
-  11: Object.freeze({ hp: 5800, atk: 1.21 }),
-  12: Object.freeze({ hp: 6400, atk: 1.28 }),
-  13: Object.freeze({ hp: 7050, atk: 0.78 }),
-  14: Object.freeze({ hp: 7900, atk: 1.48 }),
-  15: Object.freeze({ hp: 8700, atk: 1.32 }),
-  16: Object.freeze({ hp: 9460, atk: 1.27 }),
-  17: Object.freeze({ hp: 10500, atk: 1.9 }),
-  18: Object.freeze({ hp: 11400, atk: 1.43 }),
-  19: Object.freeze({ hp: 12200, atk: 1.46 }),
-  20: Object.freeze({ hp: 14100, atk: 1.55 }),
+  11: Object.freeze({ hp: 8600, atk: 1.21, adventureTaken: 1.016 }),
+  12: Object.freeze({ hp: 9300, atk: 1.28, adventureTaken: 1.047 }),
+  13: Object.freeze({ hp: 10100, atk: 0.61, adventureTaken: 1.078 }),
+  14: Object.freeze({ hp: 11100, atk: 1.48, adventureTaken: 1.15 }),
+  15: Object.freeze({ hp: 12400, atk: 1.32, adventureTaken: 1.167 }),
+  16: Object.freeze({ hp: 13300, atk: 1.27, adventureTaken: 1.197 }),
+  17: Object.freeze({ hp: 15100, atk: 1.9, adventureTaken: 1.266 }),
+  18: Object.freeze({ hp: 16400, atk: 1.33, adventureTaken: 1.315 }),
+  19: Object.freeze({ hp: 17400, atk: 1.46, adventureTaken: 1.378 }),
+  20: Object.freeze({ hp: 20000, atk: 1.65, adventureTaken: 1.466 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
