@@ -1161,7 +1161,8 @@ const beatQuestFightExp = (st, kinds) => {
   const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
-  const hits = st.log.filter((x) => x.k === 'ally' && Number.isFinite(x.rate));
+  // 攻める番に演奏した手は支援・回復も1回ずつ。防ぐ番の支援と「ためる」は数えない。
+  const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
@@ -1266,7 +1267,7 @@ const beatQuestSupportOf = (t) => (t && (t.slot === 'f' || t.slot === 'x') && BE
 // 防ぐ番の「何もしない」(モンヒロバトルの緊急回復と同じ考え方): 生きている子の体力とガッツを最大の10%ずつ戻す(倒れた子は起き上がらない・社長 12/14)。敵の攻撃は防御なし(×0.3)で受ける
 const BEAT_QUEST_IDLE = Object.freeze({ hp: 0.1, guts: 0.1 });
 // 支援・回復のわざを1つ使う(st を書き換える)。記録は k: 'heal'(sup に種類)で残す(熟練もたまる)
-const beatQuestSupportApply = (st, i, t, p) => {
+const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   const m = st.members[i], sup = beatQuestSupportOf(t), S = BEAT_QUEST_SUPPORT;
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
   const eff = Math.max(0, Math.min(1, beatQuestTechMul(p && p.rate, beatQuestStarsOf(t)) / 1.5));
@@ -1278,7 +1279,7 @@ const beatQuestSupportApply = (st, i, t, p) => {
   else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
   else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
   else if (sup === 'wind') { v = Math.round(S.wind * eff); if (v > 0) up.forEach((x) => beatQuestBuffPut(x, { id: 'first', name: BEAT_QUEST_TECH_FX.first.s, turns: BEAT_QUEST_TECH_FX.first.turns, bad: false, v })); }
-  st.log.push({ k: 'heal', sup, i, tech: t.name, id: t.id, rate: Math.round(raw * 100), v, ...(p && p.full === true ? { full: true } : {}) });
+  st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: Math.round(raw * 100), v, ...(p && p.full === true ? { full: true } : {}) });
   beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
 };
 // 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
@@ -1331,7 +1332,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) { // 支援・回復のわざ: 効き目と、威力の半分のダメージ(r1216-001 Q14-7・時間切れの山場で支える番が丸ごと損にならない)
-      beatQuestSupportApply(st, now.i, t, p);
+      beatQuestSupportApply(st, now.i, t, p, true);
       const kind = beatQuestKindOf(t), a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg = st.foe.hp > 0 ? Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul) : 0;
@@ -1344,7 +1345,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     } else if (fx.healer) { // 癒しの花: 攻撃の代わりに全員の体力が戻る
       let healed = 0, room = 0;
       st.members.forEach((x) => { if (x.hp > 0) { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * 0.12 * (0.5 + Math.min(1, r)))); x.hp += h; healed += h; } });
-      st.log.push({ k: 'heal', i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
+      st.log.push({ k: 'heal', onAttack: true, i: now.i, tech: t ? t.name : '', rate: Math.round(raw * 100), v: healed });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, 'heal', room > 0 ? (healed / room) * 3 : 0));
     } else {
       // モンサクバトルの式(案A): 攻撃の値(使う技の種類の能力・装備こみ)× 敵の受ける割合 × 威力 ÷ 20 × 攻める番の補正
@@ -1452,7 +1453,8 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
-    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed };
+    // 個別に強さを決めた山場は話の Lv を保つ。指定のない敵は今までどおり攻撃から逆算する。
+    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed, ...(Number.isFinite(boss.lv) ? { lv: boss.lv } : {}) };
     // ミミック戦はいつも宝箱。手下はまれに音を食べる影(§E-3)
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
