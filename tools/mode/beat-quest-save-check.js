@@ -58,7 +58,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   ok('強さの物差し: 並べ替えとおすすめが同じ関数を使う', /list\.sort\(\(x, y\) => beatQuestItemScore\(y\.it\) - beatQuestItemScore\(x\.it\)/.test(G) && /const scoreOf = beatQuestItemScore;/.test(T));
   { const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'p', base: 'plain_sword', plus: 3 }, { uid: 'q', base: 'plain_sword', insc: [{ id: 'atk', v: 20 }] }] });
     ok('おすすめで付ける: 刻印の強い物を選ぶ(前は刻印を見ていなかった)', Q.beatQuestAutoEquip({}, gear, 'Mocchi').Mocchi.weapon === 'q'); }
-  ok('賭けの指輪の説明は、足し算の形(+60%)で書く', Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').gain === '成績95%以上でダメージ +60%' && !/×1\.6'/.test(T.slice(T.indexOf('BEAT_QUEST_GEAR_BASES'), T.indexOf('BEAT_QUEST_GEAR_BY_ID'))));
+  ok('賭けの指輪の説明は、足し算の形(+15%)で書く', Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').gain === '成績95%以上でダメージ +15%' && Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').cost === '未満はダメージ −12%' && !/×1\.15'/.test(T.slice(T.indexOf('BEAT_QUEST_GEAR_BASES'), T.indexOf('BEAT_QUEST_GEAR_BY_ID'))));
   // 段3(ミハリ 12/14): 武器の3つは「読めない時は投げる」読み方で読み、投げたら書かない印(wok=false)。本物の storeGet と同じ「既定値を返す」形 + getItem が投げる localStorage で確かめる
 { const D = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
   const strict = D.slice(D.indexOf('const BEAT_GEAR_NONE'), D.indexOf('const beatGearStrictIo'));
