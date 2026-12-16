@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 42b05ca29b19ad67
+// generated-sha256: 3c61c0d3aae46f60
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45937,10 +45937,9 @@ const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
-// 体験版で遊べる最後の章(r1212-001 追記・社長 12/14「第1章まで」「つづくで閉じる」)。これより後の章は地図のタブ・出発・修行の場を出さず、
-//   第1章を全部クリアした地図に「第2章につづく」の札を出す。見る印の端末でも閉じる。第2章を作り続けるときは数字を上げる(null で全部の章)。
-//   撮る道具・検査だけ全部の章を開ける抜け道は画面の側(80-screen-rhythm-quest.jsx の beatQuestLastChapter)
-const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
+// 体験版は第2章の終わりまで。公開の印とは別。全章を開くときは null。
+// 地図・出発・修行の場の章は beatQuestLastChapter で絞る。次の章の台本がまだなくても「つづく」を残す。
+const BEAT_QUEST_TRIAL_LAST_CHAPTER = 2;
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
@@ -46859,6 +46858,8 @@ const beatQuestTechEffects = (t, opt = {}) => {
 //   続く長さ: 攻撃ダウン・麻痺は敵の番ごとに1つ減る(「敵の次の○回の技」)/ 防御ダウン・鈍足・火傷はラウンドの終わりに1つ減る。
 //   戦いの途中の状態なので保存しない(st.foe.buffs = [{ id, name, turns, bad, v, base? }]・印は beatQuestMarksOf がそのまま出す)
 const BEAT_QUEST_FX_RULE = Object.freeze({ at: 0.6, longAt: 0.9, max: 3, bossMul: 0.5, bossCut: 1 });
+// 物語ではちょうど境目の譜面をノーツの加算順で落とさない。境目未満の成績や他モードを緩めない。
+const beatQuestStoryFxRateAt = (st, raw, limit) => raw >= limit || (!!(st.run && st.run.story) && limit - raw <= 1e-12);
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
 // 物語の印は開始時に付け、遠征の次の戦いにも引き継ぐ。修行の場の主の制限は残す。
@@ -46884,13 +46885,13 @@ const beatQuestFoeWeakSync = (st) => { st.foe.drained = beatQuestFoeWeak(st.foe)
 // わざ1つの敵にかかる効果をかける。dmg … そのわざで当てたダメージ(火傷の元)。返すのはかけた効果の id
 const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   const R = BEAT_QUEST_FX_RULE, raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
-  if (!t || raw < R.at || !(st.foe.hp > 0)) return [];
+  if (!t || !beatQuestStoryFxRateAt(st, raw, R.at) || !(st.foe.hp > 0)) return [];
   const m = st.members[i], boss = beatQuestFoeIsBoss(st.foe), out = [];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) {
     if (e.side !== 'foe') continue;
     // 属性の弱みは数字が続くラウンド(強さは1段で決まっている・ボスで半分にしない)
     const ew = e.id === 'elWeak';
-    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0), v = ew ? 1 : e.v;
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (beatQuestStoryFxRateAt(st, raw, R.longAt) ? 1 : 0), v = ew ? 1 : e.v;
     if (boss) { if (!ew) v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
     beatQuestBuffPut(st.foe, { id: e.id, name: e.s, turns, bad: true, v, ...(e.id === 'burn' ? { base: Math.max(0, Math.round(Number(dmg) || 0)) } : {}) });
     out.push(e.id);
@@ -46932,7 +46933,7 @@ const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95; // 会心の型でないわざに「会
 // そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), out = {};
-  if (!t || raw < BEAT_QUEST_FX_RULE.at) return out;
+  if (!t || !beatQuestStoryFxRateAt(st, raw, BEAT_QUEST_FX_RULE.at)) return out;
   const m = st.members[i];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) if (e.side !== 'foe') out[e.id] = e.v;
   return out;
@@ -46949,7 +46950,7 @@ const beatQuestCritHit = (t, p, critV) => {
 // その場の後の物と、数ラウンドの物をかける(dmg … 当てたダメージ・吸収の元)。返すのはかけた効果の id
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
-  const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = raw >= BEAT_QUEST_FX_RULE.longAt ? 1 : 0;
+  const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = beatQuestStoryFxRateAt(st, raw, BEAT_QUEST_FX_RULE.longAt) ? 1 : 0;
   if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
   if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(sf.guts));
   if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
@@ -47406,12 +47407,21 @@ const beatQuestAwakeStats = (s, aw) => {
 };
 // 装備をかける(攻撃の数字 → ちから・かしこさ / 体力 → 体力 / 守り(guardUp)→ 防御 = 丈夫さ。重い盾なども防御の数への上乗せ・r1214-001)
 //   形の傾き(r1216-001・PLAN.md §14-1): メインの武器の形で leanAtk・leanDef・leanHp・leanSpd(±0.1 まで)。装備の上限の外で、能力そのものに掛ける
+const BEAT_QUEST_GEAR_ORDER_CAP = Object.freeze({ spdFlat: 5, hateBias: 0.15 });
+const beatQuestGearOrderOf = (fx, k) => {
+  const cap = BEAT_QUEST_GEAR_ORDER_CAP[k], v = fx && fx[k];
+  return Number.isFinite(cap) && Number.isFinite(v) ? Math.max(-cap, Math.min(cap, v)) : 0;
+};
 const beatQuestLeanMul = (fx, k) => { const v = fx && fx[k]; return 1 + (Number.isFinite(v) ? Math.max(-0.1, Math.min(0.1, v)) : 0); };
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const la = beatQuestLeanMul(fx, 'leanAtk'), am = beatQuestGearAtkMul(fx) * la, dm = (1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0))) * beatQuestLeanMul(fx, 'leanDef');
-  const pow = Math.max(1, Math.round(s.pow * am)), wise = Math.max(1, Math.round(s.wise * am)), tough = Math.max(1, Math.round(s.tough * dm));
-  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd'))) : s.spd;
-  return { ...s, pow, wise, tough, spd, hp: Math.max(1, Math.round(s.hp * (1 + ((fx && fx.hp) || 0)) * beatQuestLeanMul(fx, 'leanHp'))), atk: Math.max(pow, wise), def: tough };
+  // 固定値を足した能力に今までの倍率を掛ける。固定値に強化・★・段をもう一度掛けない。
+  const flat = (k) => Number.isFinite(fx && fx[k]) ? Math.max(0, fx[k]) : 0;
+  const atkFlat = flat('atkFlat'), defFlat = flat('defFlat'), hpFlat = flat('hpFlat');
+  const pow = Math.max(1, Math.round((s.pow + atkFlat) * am)), wise = Math.max(1, Math.round((s.wise + atkFlat) * am)), tough = Math.max(1, Math.round((s.tough + defFlat) * dm));
+  // 素早さの装備は固定値なので、形の割合を掛けて丸めた後に足す。
+  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd')) + Math.round(beatQuestGearOrderOf(fx, 'spdFlat'))) : s.spd;
+  return { ...s, pow, wise, tough, spd, hp: Math.max(1, Math.round((s.hp + hpFlat) * (1 + ((fx && fx.hp) || 0)) * beatQuestLeanMul(fx, 'leanHp'))), atk: Math.max(pow, wise), def: tough };
 };
 // 技の種類 → 使う能力の名前(ちから技 pow / かしこさ技 wise。無い・壊れた技はちから)
 const beatQuestKindOf = (t) => (t && t.kind === 'wise' ? 'wise' : 'pow');
@@ -47429,12 +47439,19 @@ const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
     const plus = Math.max(0, Math.min(28, Number(w.plus) || 0)), star = Math.max(1, Math.min(3, Number(w.star) || 1));
     // 通常の武器補正は全段の+に付く。冒険側の上積みを序盤と、上の段で開く+11以降に寄せる。
     const tier = Math.max(0, Math.min(3, (Number(w.tier) || 1) - 3));
-    const forged = Math.min(5, plus) * 0.038 + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
+    // 1段の+4〜5だけ伸びを少し抑える。+1〜3と、上の段の鍛え方はそのまま。
+    const first = Math.min(5, plus);
+    const earlyForged = (Number(w.tier) || 1) === 1
+      ? Math.min(3, plus) * 0.038 + Math.max(0, first - 3) * 0.024
+      : first * (0.038 + ((Number(w.tier) || 1) >= 3 ? .006 * (5 - first) : 0));
+    const forged = earlyForged + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
     // 持つだけの上積みは10ポイント。第2章の4〜6段で各8ポイント。上の段は鍛えた分だけ1.1〜1.3倍、星も鍛えた分にだけ掛ける。
     return 0.10 + tier * 0.08 + forged * (1 + tier * 0.10) * (1 + (star - 1) * 0.30);
   };
   // 装備・会心・支援と重ねられる。上限は85%から、メインの鍛冶で最大60ポイント、Lv13以降に最大30ポイントを追加。
-  const n = Math.max(0, (Number(lv) || 1) - 1);
+  // 早いレベルの手ごたえは維持。10より先は基礎ステとサブの成長とは別に掛ける冒険威力だけを抑える。
+  const levelSteps = Math.max(0, (Number(lv) || 1) - 1);
+  const n = Math.min(9, levelSteps) + Math.max(0, levelSteps - 9) * 0.24;
   const e = Math.max(0, Number(exp) || 0);
   // 章番号ではなく、この子が貯めた経験値。初期の大きな伸びは抑え、Lv13以降も緩やかに伸ばす。
   const early = 1 + 0.45 * Math.min(e / 100, 1) + 0.15 * Math.min(e / 340, 1);
@@ -47506,11 +47523,12 @@ const beatQuestHateRoundEnd = (st) => {
   st.hate = st.members.map((m, i) => (m.hp > 0 ? Math.max(0, Math.min(H.cap, Math.round(((Number(st.hate[i]) || 0) * H.decay + (Number(beatQuestHateProfile(m.sp).mult) || 1) * (Number(H.action.dmgShare) || 0) * (sum > 0 ? (Number(rd[i]) || 0) / sum : 0)) * 10) / 10)) : 0));
   st.rd = st.members.map(() => 0);
 };
-// 狙いの重み(倒れた子は 0)
+// 狙いの重み(倒れた子は 0)。狙われやすさの装備は単体攻撃の重みだけに掛ける。
+// ヘイトの点数・挑発や隠れ身で増減する量・全体技・かばうは元のまま。
 const beatQuestAimWeights = (st) => {
   const bias = typeof TACTICS_TARGET_LOW_HP_BIAS === 'number' ? TACTICS_TARGET_LOW_HP_BIAS : 2;
   const hm = (i) => (typeof tacticsHateWeightMult === 'function' && Array.isArray(st.hate) ? tacticsHateWeightMult(st.hate, i) : 1);
-  return st.members.map((m, i) => (m.hp > 0 ? (1 + bias * (1 - Math.max(0, Math.min(1, m.hp / Math.max(1, m.hpMax))))) * hm(i) : 0));
+  return st.members.map((m, i) => (m.hp > 0 ? (1 + bias * (1 - Math.max(0, Math.min(1, m.hp / Math.max(1, m.hpMax))))) * hm(i) * (1 + beatQuestGearOrderOf(m.fx, 'hateBias')) : 0));
 };
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
@@ -47524,7 +47542,18 @@ const beatQuestSpeedOf = (sp, lv) => { const m = beatQuestMonOf(sp); const base 
 //   guardDiv … 守りの積み具合の上限(攻めの上限を下げるのに使う) / streakStep・streakMax … 連打の手甲(1回ごとの足し算・回数)
 //   gambleAt・gambleUp・gambleDown … 賭けの指輪(当たりの成績・当たりの足し算・外れの掛け算。外れは引き換えなので上限の外で掛ける)
 //   defUp … 守り(guardUp)で上がる防御(丈夫さ)の上限(+100% = ×2・12/14 案A で「割る」から防御の数への上乗せに読み替えた)
-const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, atkGuarded: 1.0, guardDiv: 1.5, defUp: 1.0, streakStep: 0.2, streakMax: 3, gambleAt: 0.95, gambleUp: 0.6, gambleDown: 0.5 });
+const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, atkGuarded: 1.0, guardDiv: 1.5, defUp: 1.0, streakStep: 0.06, streakMax: 3, gambleAt: 0.95, gambleUp: 0.15, gambleDown: 0.88, foeHurtMax: 0.18 });
+// 道具でノーツを数え直す補正。技(精密など)の重みはそのまま。
+const BEAT_QUEST_GEAR_NOTE_FACE = Object.freeze({ outer: 1.15, inner: 0.85, hold: 1.16, holdTap: 0.92, flick: 1.16, flickOther: 0.94 });
+const beatQuestGearPct = (n) => Math.round(n * 100);
+// 通常装備の土台の割合だけ。強化と★の増分は滑らかに足し、+10★3 のときでも基礎の1.5倍まで。
+const BEAT_QUEST_GEAR_BASE_FX_GROWTH = Object.freeze({ plus: 0.035, star: 0.075, max: 1.5 });
+const beatQuestGearBaseFxMul = (it) => {
+  const G = BEAT_QUEST_GEAR_BASE_FX_GROWTH;
+  const p = Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(it && it.plus)) || 0));
+  const s = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Math.floor(Number(it && it.star)) || 1) - 1));
+  return Math.min(G.max, 1 + G.plus * p + G.star * s);
+};
 // 守り(guardUp)の積み具合 1〜1.5。ダメージの足し算の上限を下げるのに使う(守りを積むほど攻めの上限が下がる)。受けるダメージは防御の数で減る(beatQuestStatsWithFx)
 const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
 // その子の、装備によるダメージの足し算の上限(守りを積むほど下がる: 守りなし +140% 〜 守りが上限 +100%)
@@ -47549,23 +47578,24 @@ const beatQuestFightExp = (st, kinds) => {
 };
 // 隊員1体の装備の効き目 { fx, wpn, subs }。戦い(beatQuestTurnStart)と装備の画面で同じ数え方にする
 //   equip … { gear, loadout, common?, weapons?, wield?, sub? }。key … 隊員の鍵 / sp … 種族 / lv … その子の Lv(サブ武器は開いた枠の数だけ効く・r1215-013)
-const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
+const beatQuestMemberEquipFx = (equip, key, sp, lv, adventure = false) => {
   // 専用武器(r1213-001 追記3): 持たせていれば、今の装備の武器の枠の代わりに効く(攻撃 + 武器の技)。持っていなければ今の武器の枠のまま
   const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, sp) : null;
   const lo = wpn && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
   // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
-  const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
-  if (wpn) { const wf = beatQuestWeaponFx(wpn); if (wf.atk) fx.atk = (fx.atk || 0) + wf.atk; }
+  const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn, adventure) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key, adventure) } : {};
+  if (wpn && !adventure) for (const [k, v] of Object.entries(beatQuestWeaponFx(wpn))) if (Number.isFinite(v) && v) fx[k] = (fx[k] || 0) + v;
   // 形の傾き(メインだけ・r1216-001 Q14-2)
   if (wpn && typeof beatQuestWeaponLeanOf === 'function') { const L = beatQuestWeaponLeanOf(wpn.form); for (const [k, v] of [['leanAtk', L.atk], ['leanDef', L.def], ['leanHp', L.hp], ['leanSpd', L.spd]]) if (v) fx[k] = v; }
   // サブ武器(社長 12/14 案A・直し): 1本につき選んだわざ1つ(威力はメインと同じ)と、その武器の数字の 30% の上乗せ
   const subs = equip && typeof beatQuestSubOf === 'function' ? beatQuestSubOf(equip.sub, equip.weapons, key, sp, lv).filter((x) => !wpn || x.w.uid !== wpn.uid) : [];
-  if (subs.length) for (const [k, v] of Object.entries(beatQuestSubFx(subs))) if (v) fx[k] = (fx[k] || 0) + v;
+  const merged = adventure && typeof beatQuestWeaponAdventureEquipFx === 'function' ? beatQuestWeaponAdventureEquipFx(wpn, subs, fx) : (subs.length ? beatQuestSubFx(subs) : {});
+  for (const [k, v] of Object.entries(merged)) if (v) fx[k] = (fx[k] || 0) + v;
   return { fx, wpn, subs };
 };
 // 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
 //   (窓と戦いで候補がずれないように・#9983 の残り)
-const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
 // 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
 const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
 const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp, lv); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
@@ -47577,13 +47607,14 @@ const beatQuestTechSaveId = (sp, extra, t) => {
   return o ? o.id : t.id;
 };
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
-const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false }) => {
+const beatQuestAdventureWeaponOn = (boss, progression) => !!(progression && boss && !BEAT_QUEST_TURN_BOSSES.some((w) => w.id === boss.id));
+const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false, adventureWeapon = beatQuestAdventureWeaponOn(boss, progression) }) => {
   const members = party.members.map((m, i) => {
     const st0 = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1 };
     // 新しい並び(ライフ・ちから・かしこさ・丈夫さ)が無い時(古い形を渡す検査など)は、種族とレベルから作る
     const st = Number.isFinite(st0.pow) ? st0 : { ...st0, ...beatQuestStatsAt(m.sp, st0.lv || 1) };
     const key = typeof beatQuestMemberKey === 'function' ? beatQuestMemberKey(m) : m.sp;
-    const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv);
+    const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv, adventureWeapon);
     const wt = beatQuestWeaponTechsMerged(m.sp, beatQuestWeaponTechsFor(wpn, subs));
     const adventurePower = progression ? beatQuestAdventurePower(st.lv, wpn, subs, m && m.exp) : 1;
     const sx = beatQuestStatsWithFx(st, fx);
@@ -47707,7 +47738,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       return exposure === 1 ? hit : Math.round(hit * exposure);
     };
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
-    // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で +60%・未満は半分)。数字は BEAT_QUEST_GEAR_CAP
+    // 装備: 連打の手甲(同技が続くと足す)・賭けの指輪(成績による得と引き換え)。数字は BEAT_QUEST_GEAR_CAP
     //   攻撃の数字(m.atk に入っている)と同じ系統として足し、最後に上限をかける。m.atk に入っている分は割って戻す
     const GC = BEAT_QUEST_GEAR_CAP;
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
@@ -47718,7 +47749,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const gambleHit = !!fx.gamble && ringRate >= GC.gambleAt;
     // 刻印 MARVELOUS(その刻印の数字 × MARVELOUS の割合)・フルコンボ(フルコンボの時だけその刻印の数字)も、その番の足し算として同じ上限に入れる
     const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
-    // セット(打楽器の組 3品): 素の成績が 90% 以上の技が3回続いたら、次の技は足し算 +50%(使うと 0 から)。ためるは数えない
+    // セット(打楽器の組 3品): 素の成績が 90% 以上の技が3回続いたら、次の技に BEAT_QUEST_SET_CHAIN.up を足す。ためるは数えない
     const SC = BEAT_QUEST_SET_CHAIN;
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
@@ -47773,7 +47804,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // モンサクバトルの式(案A): 敵の攻撃の値 × 受ける子の受ける割合(丈夫さ・同じ種類の能力に 防ぐ番の補正 0.3〜3.0)× 威力 ÷ 20
     //   重い盾などの「守り」は丈夫さ(防御)に入っている(beatQuestStatsWithFx)。ムーの角笛と呪いの仮面は受けるダメージが増える。倒れた子の装備は効かない
     const up = st.members.filter((x) => x.hp > 0);
-    const foeHurt = up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0);
+    // 装備由来の引き換えだけを抑える。敵・味方の技から来る攻撃や弱体はこの上限に入れない。
+    const foeHurt = Math.min(BEAT_QUEST_GEAR_CAP.foeHurtMax, up.reduce((n, x) => n + ((x.fx && x.fx.foeHurt) || 0), 0));
     const kind = beatQuestKindOf(t), fa = Number.isFinite(st.foe[kind]) ? st.foe[kind] : st.foe.atk;
     // 防ぐ番の別の行動(社長 12/14「全部別々」): 何もしない・支援や回復のわざは先に効き、敵の攻撃は防御なし(効き目0 = ×0.3)で受ける
     let pre = '';
@@ -47867,7 +47899,7 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
-  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression });
+  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression, adventureWeapon: beatQuestAdventureWeaponOn(boss, progression) });
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
   return battle;
 };
@@ -47875,21 +47907,46 @@ const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, prog
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
-  const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
+  const baseGained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
+  // 必要XPと週ボスはそのまま。第2話の再戦に偏らないよう報酬の一部を第4話に移す。
+  const storyNo = Number(st.run.story) || 0;
+  const trainingSpot = st.run.train ? Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((spot) => spot.id === st.run.train) : null;
+  const trainingXp = { c1_gate: 108, c1_cave: 420, c2_undersea: 1040 };
+  const targetXp = storyNo === 2 ? 80 : storyNo >= 3 ? beatQuestExpToNext(storyNo) + (storyNo === 4 ? 36 : 0)
+    : trainingSpot ? trainingXp[trainingSpot.id] || Math.round(beatQuestExpToNext(trainingSpot.lv) * 0.85) : 38;
+  const gained = Math.round(baseGained * targetXp / 38);
   const last = st.run.step >= st.run.foes.length - 1;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
   //   試しの鍵の端末は体験版でも出す(beatQuestNoGear・80-screen-rhythm-quest.jsx・総点検 #1)
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)) ? [] : beatQuestDropChoices({ won: st.over === 'win', mimic: st.over === 'win' && st.foe.kind === 'mimic', extra, tier: st.tier }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 1) * 2654435761) >>> 0));
-  // 勝った戦いの武器(段4・血統は全部の子からランダム・社長 12/14)。候補のいちばん後ろと入れ替える(装備の候補の並びは今と同じ乱数で決まる)
+  let armorOffer = null;
+  // 物語と修行に限り、勝った戦いで同レア度の防具・お守りを1品候補にする。専用武器の札が入る最後の候補には触れない。
+  if (drop.length > 1 && st.over === 'win' && (st.run.story || st.run.train)) {
+    const offer = beatQuestAdventureGearOffer(drop, st.run.ch || 1, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 11) * 3266489917) >>> 0));
+    if (offer) drop[offer.at] = offer.id;
+    // 胸防具が候補に出た時だけ、候補と別の乱数で個体の段・レア度を決める。共通保存を準備できない端末では従来品のまま。
+    if (typeof beatQuestArmorNewDropsOn === 'function' && beatQuestArmorNewDropsOn()) {
+      const chapter = st.run.ch || 1, boss = st.foe.kind === 'boss', T = BEAT_QUEST_ARMOR_DROP_TABLE;
+      const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
+      if (offer) armorOffer = beatQuestArmorOfferRoll(offer.id, chapter, boss, rnd);
+      // 第2章以降は、既存の重い盾の候補の一部にも段を付ける。札の中身は変えず、1戦につき最大1品。
+      if (!armorOffer && chapter >= T.heavyFromChapter && drop.slice(0, -1).includes('heavy_shield') && rnd() < T.heavyRate) {
+        armorOffer = beatQuestArmorOfferRoll('heavy_shield', chapter, boss, rnd);
+      }
+    }
+  }
+  // 勝った戦いの武器(段4・血統は全部の子からランダム・社長 12/14)。候補のいちばん後ろと入れ替える(装備の候補の並びは専用武器と別の乱数で決まる)
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
     // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
     // 段は遠征の章から(run.ch・始めた時に決める。無ければ第1章・r1215-010 ③)
     const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst, chapter: st.run.ch || 1 }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
-  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, dropTaken: '' };
+  const variantOffer = beatQuestAdventureVariantOffer(st, drop);
+  if (variantOffer) drop.push(variantOffer.id);
+  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, ...(armorOffer ? { armorOffer } : {}), ...(variantOffer ? { variantOffer } : {}), dropTaken: '' };
   return { ...st, run };
 };
 // 勝った戦いの次へ(体力は持ち越し、少し戻る)
@@ -47898,7 +47955,8 @@ const beatQuestRunNext = (st, party, equip = null) => {
   if (!run || st.over !== 'win' || run.ended) return st;
   const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
   const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
-  next.run = { ...run, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
+  const { armorOffer: _armorOffer, variantOffer: _variantOffer, ...before } = run;
+  next.run = { ...before, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
 
   return next;
 };
@@ -47926,7 +47984,11 @@ const beatQuestNormalizeCodex = (raw) => {
   return { got };
 };
 // 図鑑に載る土台の id(拾った覚え + いま持っている物。図鑑のキーを足す前に拾った物も載る)
-const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys((codex && codex.got) || {}), ...((gear && gear.items) || []).map((it) => it.base)]);
+const beatQuestGearIdentityOf = (it) => {
+  const variant = typeof beatQuestAdventureVariantOf === 'function' ? beatQuestAdventureVariantOf(it) : null;
+  return variant ? variant.id : it && it.base;
+};
+const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys((codex && codex.got) || {}), ...((gear && gear.items) || []).map(beatQuestGearIdentityOf).filter(Boolean)]);
 const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
 const beatQuestNormalizeUi = (raw) => {
   const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
@@ -47943,24 +48005,238 @@ const BEAT_QUEST_RARITIES = Object.freeze([
 ]);
 const BEAT_QUEST_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_RARITIES.map((r) => [r.id, r])));
 // fx の読み方は beatQuestGearPerf・beatQuestTurnApply。gain … 得 / cost … 引き換え(無い物は数字だけの物)
+// flat … 戦いの固定値。既存の特殊効果・割合(fx)とは別。装備に保存せず土台から引く。
 const BEAT_QUEST_GEAR_BASES = Object.freeze([
-  Object.freeze({ id: 'plain_sword', slot: 'weapon', rarity: 'N', name: '木の剣', fx: { atk: 0.08 }, gain: '攻撃 +8%', cost: '' }),
-  Object.freeze({ id: 'plain_charm', slot: 'charm', rarity: 'N', name: '草のお守り', fx: { hp: 0.1 }, gain: '体力 +10%', cost: '' }),
-  Object.freeze({ id: 'twin_bell', slot: 'inst', rarity: 'U', name: '二刀の鈴', fx: { outer: 1 }, gain: '外側のレーンの成績を2倍に数える', cost: '内側のレーンは0に数える' }),
-  Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', fx: { streak: 1 }, gain: '同じ技を続けると威力 +20%ずつ', cost: '別の技で戻る' }),
-  Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', fx: { hold: 1 }, gain: '長押しの成績を2倍に数える', cost: 'タップは半分に数える' }),
-  Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', fx: { flick: 1 }, gain: 'フリックの成績を2倍に数える', cost: 'ほかは 0.8倍に数える' }),
-  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', fx: { guardUp: 0.4, atk: -0.2 }, gain: '防御 +40%', cost: '攻撃 −20%' }),
-  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', fx: { gamble: 1 }, gain: '成績95%以上でダメージ +60%', cost: '未満は半分' }),
-  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
-  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', fx: { gutsUp: 1.5, foeHurt: 0.2 }, gain: 'ガッツの戻り 1.5倍', cost: '敵の技のダメージ +20%' }),
-  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', fx: { drop: 1, foeHurt: 0.3 }, gain: '落とし物の候補が1つ増える', cost: '敵の技のダメージ +30%(呪い)' }),
-  // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +5%。組の効き目は BEAT_QUEST_SETS
-  Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
-  Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
-  Object.freeze({ id: 'metronome', slot: 'inst', rarity: 'U', name: 'メトロノーム', fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '', set: 'perc' }),
+  Object.freeze({ id: 'plain_sword', slot: 'weapon', rarity: 'N', name: '木の剣', flat: Object.freeze({ atkFlat: 18 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '' }),
+  Object.freeze({ id: 'plain_charm', slot: 'charm', rarity: 'N', name: '草のお守り', flat: Object.freeze({ hpFlat: 28, defFlat: 6 }), fx: { hp: 0.05 }, gain: '体力 +5%', cost: '' }),
+  Object.freeze({ id: 'twin_bell', slot: 'inst', rarity: 'U', name: '二刀の鈴', flat: Object.freeze({ atkFlat: 10, hpFlat: 14 }), fx: { outer: 1 }, gain: `外側レーンの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.outer - 1)}%`, cost: `中央2レーンの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.inner)}%` }),
+  Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', flat: Object.freeze({ atkFlat: 20 }), fx: { streak: 1 }, gain: `同じ技を続けるとダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.streakStep)}%ずつ(${BEAT_QUEST_GEAR_CAP.streakMax}回まで)`, cost: '別の技で戻る' }),
+  Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', flat: Object.freeze({ hpFlat: 30 }), fx: { hold: 1 }, gain: `長押しの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.hold - 1)}%`, cost: `タップの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.holdTap)}%` }),
+  Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', flat: Object.freeze({ atkFlat: 15 }), fx: { flick: 1 }, gain: `フリックの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.flick - 1)}%`, cost: `ほかの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.flickOther)}%` }),
+  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', flat: Object.freeze({ hpFlat: 72, defFlat: 26, spdFlat: -2 }), fx: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gain: '防御 +8%', cost: '攻撃 −4%' }),
+  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
+  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
+  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '毎ラウンドのガッツ回復 1.2倍', cost: '敵の技のダメージ +6%' }),
+  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '落とし物の候補が1つ増える', cost: '敵の技のダメージ +8%(呪い)' }),
+  // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +3%。組の効き目は BEAT_QUEST_SETS
+  Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
+  Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', flat: Object.freeze({ hpFlat: 52, defFlat: 16 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
+  Object.freeze({ id: 'metronome', slot: 'inst', rarity: 'U', name: 'メトロノーム', flat: Object.freeze({ atkFlat: 8, hpFlat: 18 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
 ]);
-const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_GEAR_BASES.map((b) => [b.id, b])));
+// 物語・修行の章別の落とし物。従来の土台の表に混ぜず、週ボス・合成の抽選をそのままにする。
+// chapter … 初めて落ちる章。胸・腕は旧4枠の「飾り」で読めるようにし、共通5枠では各部位に分ける。
+// 固定値の効果と落とし物に書く数字を同じ表から引く。刻印・強化で伸びる割合とは別。
+const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
+  id, name, slot, rarity, chapter, flat: Object.freeze(flat), fx: Object.freeze(fx),
+  gain: Object.entries({ hpFlat: '体力', defFlat: '防御', atkFlat: '攻撃', spdFlat: '素早さ' })
+    .filter(([key]) => Number.isFinite(flat[key]) && flat[key] > 0).map(([key, label]) => `${label} +${flat[key]}`).join('・'),
+  cost: '',
+});
+const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([
+  beatQuestAdventureGearBase('wood_shield', '木の盾', 'deco', 'N', 1, { hpFlat: 28, defFlat: 14 }),
+  beatQuestAdventureGearBase('leather_vest', '皮の胸当て', 'deco', 'N', 1, { hpFlat: 46, defFlat: 7 }),
+  beatQuestAdventureGearBase('traveler_scarf', 'スカーフ', 'deco', 'N', 1, { hpFlat: 26, defFlat: 8, atkFlat: 8, spdFlat: 2 }, { hateBias: -0.06 }),
+  beatQuestAdventureGearBase('sailor_vest', '船乗りの胸当て', 'deco', 'U', 2, { hpFlat: 39, defFlat: 11, atkFlat: 13 }),
+  beatQuestAdventureGearBase('reef_shield', '岩礁の盾', 'deco', 'R', 2, { hpFlat: 46, defFlat: 32 }),
+  beatQuestAdventureGearBase('ribbon', 'リボン', 'deco', 'N', 1, { hpFlat: 18, atkFlat: 8 }),
+  beatQuestAdventureGearBase('wood_bangle', '木の腕輪', 'deco', 'N', 1, { hpFlat: 12, defFlat: 9 }),
+  beatQuestAdventureGearBase('bell_charm', '鈴のお守り', 'charm', 'U', 1, { hpFlat: 14, atkFlat: 12 }),
+  beatQuestAdventureGearBase('acorn_charm', 'どんぐり', 'charm', 'N', 1, { hpFlat: 35 }),
+  beatQuestAdventureGearBase('feather_charm', '羽根のお守り', 'charm', 'U', 1, { atkFlat: 17 }),
+  beatQuestAdventureGearBase('moon_charm', '月のお守り', 'charm', 'R', 2, { hpFlat: 20, defFlat: 18 }),
+  beatQuestAdventureGearBase('earring', '耳飾り', 'charm', 'U', 2, { hpFlat: 26, defFlat: 10 }),
+  beatQuestAdventureGearBase('star_brooch', '星のブローチ', 'charm', 'R', 2, { hpFlat: 11, atkFlat: 21 }),
+  beatQuestAdventureGearBase('flower_crown', '花の冠', 'charm', 'U', 2, { hpFlat: 53 }),
+]);
+const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map((b) => [b.id, b])));
+
+// 第2章の狙い装備。図鑑のIDと個体の中身はこの表。保存は旧版でも読める同じ装備枠の土台＋既存のUIDだけ。
+// 新しいUIDは別の道具を表すので、旧来の土台を本来の名前・数字・合成材料として扱わない。
+const BEAT_QUEST_FOCUSED_GEAR_RELEASE = false;
+const beatQuestFocusedGearBase = (id, name, role, slot, base, rarity, look, flat, fx, gain, cost = '') => Object.freeze({
+  id, name, role, slot, base, rarity, chapter: 2, look: Object.freeze(look), flat: Object.freeze(flat), fx: Object.freeze(fx), gain, cost,
+});
+const BEAT_QUEST_FOCUSED_GEAR = Object.freeze([
+  // 霧の防波堤: 近くで受け止める腕・早く動くお守り・長押しの楽器。
+  beatQuestFocusedGearBase('salt_bracer', '潮鉄の腕輪', '受け止め', 'arm', 'combo_gauntlet', 'U', ['bangle', 'iron', 'blue'], { atkFlat: 9, hpFlat: 34, defFlat: 14, spdFlat: -1 }, { guardUp: 0.025 }, '防御 +2.5%', '素早さ −1'),
+  beatQuestFocusedGearBase('fog_tassel', '霧抜けの耳飾り', '身軽', 'charm', 'plain_charm', 'U', ['earring', 'silver', 'sky'], { atkFlat: 7, hpFlat: 34, defFlat: 7, spdFlat: 2 }, { hateBias: -0.05 }, '狙われる重み −5%'),
+  beatQuestFocusedGearBase('shell_flute', '流潮の貝角笛', '長押し', 'inst', 'hold_staff', 'U', ['horn', 'bone', 'pink'], { atkFlat: 11, hpFlat: 23 }, { holdUp: 0.085 }, '長押しの成績の重み +8.5%'),
+  // 桟橋の裏: 先手を取る腕・長くもたせるお守り・フリックの楽器。
+  beatQuestFocusedGearBase('sail_ribbon', '帆風の手結び', '速攻', 'arm', 'combo_gauntlet', 'U', ['ribbon', 'sky', 'white'], { atkFlat: 24, hpFlat: 10, spdFlat: 2 }, { hateBias: -0.04 }, '狙われる重み −4%'),
+  beatQuestFocusedGearBase('pearl_amulet', '真珠の潮守り', '持久', 'charm', 'plain_charm', 'U', ['pendant', 'bone', 'blue'], { hpFlat: 46, defFlat: 11 }, { hp: 0.025 }, '最大ライフ +2.5%'),
+  beatQuestFocusedGearBase('pier_clapper', '浜鳴りの貝拍子', 'フリック', 'inst', 'flick_wing', 'U', ['castanet', 'orange', 'blue'], { atkFlat: 17, hpFlat: 12, defFlat: 5 }, { flickUp: 0.08 }, 'フリックの成績の重み +8%'),
+  // 夜の岩場: 狙いを引く腕・攻守を両立するお守り・外側レーンの楽器。
+  beatQuestFocusedGearBase('reef_clasp', '岩礁の手甲', '引き受け', 'arm', 'gamble_ring', 'R', ['gauntlet', 'stone', 'green'], { atkFlat: 11, hpFlat: 23, defFlat: 22, spdFlat: -1 }, { hateBias: 0.09 }, '狙われる重み +9%', '素早さ −1'),
+  beatQuestFocusedGearBase('reef_prayer', '深碧の護符', '攻守', 'charm', 'plain_charm', 'R', ['pouch', 'dark', 'green'], { atkFlat: 8, hpFlat: 20, defFlat: 18 }, { guardUp: 0.035 }, '防御 +3.5%'),
+  beatQuestFocusedGearBase('beacon_baton', '灯台守のタクト', '外側レーン', 'inst', 'twin_bell', 'U', ['baton', 'silver', 'gold'], { atkFlat: 8, hpFlat: 26, spdFlat: 1 }, { outerUp: 0.07 }, '外側レーンの成績の重み +7%'),
+  // 海底のほら穴: ダメージに寄せる腕・耐えるお守り・GREATを助ける楽器。
+  beatQuestFocusedGearBase('cave_cuff', '潮洞の水晶環', '火力', 'arm', 'gamble_ring', 'R', ['bangle', 'violet', 'sky'], { atkFlat: 22, hpFlat: 8 }, { atk: 0.025 }, '攻撃 +2.5%'),
+  beatQuestFocusedGearBase('deep_anchor', '暗潮の錨守り', '耐久', 'charm', 'plain_charm', 'R', ['pendant', 'dark', 'gold'], { hpFlat: 42, defFlat: 25, spdFlat: -1 }, { hateBias: 0.04 }, '狙われる重み +4%', '素早さ −1'),
+  beatQuestFocusedGearBase('abyss_chime', '深淵の二連鐘', '判定補助', 'inst', 'twin_bell', 'R', ['twinbell', 'silver', 'violet'], { atkFlat: 13, hpFlat: 26 }, { greatUp: 0.12 }, 'GREAT の重みを EXCELLENT に12%近づける'),
+]);
+const BEAT_QUEST_FOCUSED_GEAR_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_FOCUSED_GEAR.map((it) => [it.id, it])));
+const beatQuestAdventureVariantById = (id) => (typeof id === 'string' && Object.hasOwn(BEAT_QUEST_FOCUSED_GEAR_BY_ID, id) ? BEAT_QUEST_FOCUSED_GEAR_BY_ID[id] : null);
+const beatQuestAdventureVariantOf = (it) => {
+  if (!it || (it.from && it.from !== 'quest') || typeof it.uid !== 'string') return null;
+  const m = /^bqg-([a-z0-9_]{1,16})-g[a-z0-9]{1,18}$/.exec(it.uid);
+  const b = m ? beatQuestAdventureVariantById(m[1]) : null;
+  return b && it.base === b.base ? b : null;
+};
+const beatQuestAdventureVariantUidOf = (id, seedUid) => {
+  const b = beatQuestAdventureVariantById(id);
+  if (!b || typeof seedUid !== 'string' || !/^g[a-z0-9]{1,18}$/.test(seedUid)) return null;
+  return `bqg-${b.id}-${seedUid}`;
+};
+const beatQuestAdventureVariantsOn = () => BEAT_QUEST_FOCUSED_GEAR_RELEASE
+  && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true
+  && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR)
+  && typeof BEAT_GEAR_COMMON !== 'undefined' && !!BEAT_GEAR_COMMON.get();
+const BEAT_QUEST_FOCUSED_GEAR_LOCATIONS = Object.freeze({
+  c2_breakwater: Object.freeze({ unlock: 11, ids: Object.freeze(['salt_bracer', 'fog_tassel', 'shell_flute']) }),
+  c2_pier: Object.freeze({ unlock: 14, ids: Object.freeze(['sail_ribbon', 'pearl_amulet', 'pier_clapper']) }),
+  c2_reef: Object.freeze({ unlock: 15, ids: Object.freeze(['reef_clasp', 'reef_prayer', 'beacon_baton']) }),
+  c2_undersea: Object.freeze({ unlock: 17, ids: Object.freeze(['cave_cuff', 'deep_anchor', 'abyss_chime']) }),
+});
+const BEAT_QUEST_FOCUSED_GEAR_RATES = Object.freeze({ training: 0.40, story: 0.07 });
+const beatQuestTrainGearFocus = (spotId, chapter = 2) => {
+  if (chapter !== 2 || !beatQuestAdventureVariantsOn() || typeof spotId !== 'string' || !Object.hasOwn(BEAT_QUEST_FOCUSED_GEAR_LOCATIONS, spotId)) return null;
+  return { gear: BEAT_QUEST_FOCUSED_GEAR_LOCATIONS[spotId].ids.map(beatQuestAdventureVariantById), chance: BEAT_QUEST_FOCUSED_GEAR_RATES.training };
+};
+// 既存札は一切引き直さない。物語では達した場所まで、修行ではその場所の3品だけから選ぶ。
+const beatQuestAdventureVariantOffer = (st, drop) => {
+  const run = st && st.run;
+  if (!run || run.ch !== 2 || run.cond || run.weekFirst || !drop.length || st.over !== 'win' || st.foe.kind !== 'boss' || !beatQuestAdventureVariantsOn()) return null;
+  const rng = beatQuestRng(((run.seed || 1) ^ Math.imul(run.step + 23, 3628273133)) >>> 0);
+  let ids, chance;
+  if (run.train) {
+    const f = beatQuestTrainGearFocus(run.train, run.ch);
+    if (!f) return null;
+    ids = f.gear.map((b) => b.id); chance = f.chance;
+  } else if (Number.isInteger(run.story) && run.story >= 11 && run.story <= 20) {
+    ids = Object.values(BEAT_QUEST_FOCUSED_GEAR_LOCATIONS).filter((at) => at.unlock <= run.story).flatMap((at) => at.ids);
+    chance = BEAT_QUEST_FOCUSED_GEAR_RATES.story;
+  } else return null;
+  if (!ids.length || rng() >= chance) return null;
+  return { id: ids[Math.floor(rng() * ids.length)] };
+};
+
+// 胸防具の新しい段。旧品は指定なし(0)のまま、段・レア度・強化を勝手に入れ替えない。
+const BEAT_QUEST_ARMOR_BASE_IDS = Object.freeze(['wood_shield', 'leather_vest', 'traveler_scarf', 'sailor_vest', 'reef_shield', 'heavy_shield']);
+const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+// 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
+const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
+const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
+const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false; // 保存互換の確認が終わるまで新しい段の品を実際の端末に渡さない。
+const beatQuestArmorTierOf = (it) => (it && it.from !== 'dungeon' && BEAT_QUEST_ARMOR_BASE_IDS.includes(it.base) && Number.isInteger(it.armorTier) && it.armorTier >= 1 && it.armorTier <= BEAT_QUEST_ARMOR_TIER_MAX ? it.armorTier : 0);
+
+// 腕・お守り・楽器の狙い装備は道具の識別子だけから復元する。旧版用の土台の能力・色は戦闘に混ぜない。
+const beatQuestGearHasVariantUid = (it) => !!it && typeof it.uid === 'string' && it.uid.startsWith('bqg-');
+const beatQuestGearVariantOf = (it) => (typeof beatQuestAdventureVariantOf === 'function' ? beatQuestAdventureVariantOf(it) : null);
+const beatQuestGearVariantUnknown = (it) => beatQuestGearHasVariantUid(it) && !beatQuestGearVariantOf(it);
+const beatQuestGearBattleBaseOf = (it) => {
+  if (!it) return null;
+  const v = beatQuestGearVariantOf(it);
+  if (v || beatQuestGearHasVariantUid(it)) return v; // 未対応の個体は残すが、似た旧品の効き目として使わない。
+  return Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, it.base) ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+};
+const beatQuestArmorRarityOf = (it) => {
+  const v = beatQuestGearVariantOf(it);
+  if (v) return v.rarity;
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return (beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, it.rarity)) ? it.rarity : b ? b.rarity : (it && it.rarity) || 'N';
+};
+const beatQuestItemRarityOf = beatQuestArmorRarityOf;
+const beatQuestArmorDropMeta = (base, tier, rarity) => {
+  const it = { base, armorTier: tier, rarity };
+  return beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, rarity) ? it : null;
+};
+const beatQuestArmorNewDropsOn = () => BEAT_QUEST_ARMOR_PROGRESS_RELEASE && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true
+  && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && typeof BEAT_GEAR_COMMON !== 'undefined' && !!BEAT_GEAR_COMMON.get();
+
+// 旧候補の最後の1枚を除き、均等に1枚だけ置き換える。元のレア度と候補の数はそのまま。
+// 新しい章で同レア度の品が増えたら、3回に2回はその章の品を優先。最新章に無ければ手に入る範囲から選ぶ。
+const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
+  const n = choices.length - 1;
+  if (n < 1 || !Number.isInteger(chapter) || chapter < 1 || rnd() >= 0.40) return null;
+  const at = Math.floor(rnd() * n) % n, old = BEAT_QUEST_GEAR_BY_ID[choices[at]];
+  if (!old || old.rarity === 'L') return null;
+  const all = BEAT_QUEST_ADVENTURE_GEAR_BASES.filter((b) => b.rarity === old.rarity && b.chapter <= chapter && !choices.includes(b.id));
+  if (!all.length) return null;
+  const latest = all.filter((b) => b.chapter === chapter), pool = latest.length && rnd() < 2 / 3 ? latest : all;
+  return { at, id: pool[Math.floor(rnd() * pool.length) % pool.length].id };
+};
+// 胸防具の段ごとの名前と基礎値。既存の土台IDを使い、段の指定がない旧装備は旧名・旧値のまま。
+// 段で伸びるのは主に体力と防御。軽装と盾は装備の素早さ・狙われやすさを個別に変える。どちらも強化やレア度に掛けない。
+const beatQuestArmorSeries = (role, rows) => Object.freeze(rows.map(([name, hpFlat, defFlat, spdFlat, hateBias]) => Object.freeze({
+  name, role,
+  flat: Object.freeze({ hpFlat, defFlat, ...(Number.isFinite(spdFlat) ? { spdFlat } : {}) }),
+  fx: Object.freeze(Number.isFinite(hateBias) ? { hateBias } : {}),
+})));
+const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
+  wood_shield: beatQuestArmorSeries('均衡', [
+    ['木の盾', 28, 14], ['樫の丸盾', 34, 17], ['青銅の防盾', 42, 20], ['潮紋の盾', 52, 24],
+    ['珊瑚銀の籠盾', 63, 28], ['灯台守の門盾', 73, 33], ['竜甲の護盾', 86, 37], ['星鏡の盾', 98, 42],
+    ['日輪の護陣', 112, 47], ['不落の城壁', 126, 53],
+  ]),
+  leather_vest: beatQuestArmorSeries('体力', [
+    ['皮の胸当て', 46, 7], ['綿打ちの胴着', 55, 9], ['若葉の革鎧', 66, 11], ['潮糸の胸衣', 78, 14],
+    ['宿守の綿鎧', 91, 17], ['深海紬の外套', 106, 20], ['竜綿の胴衣', 121, 23], ['星織りのマント', 137, 26],
+    ['暁露の長衣', 154, 29], ['生命樹の抱衣', 172, 33],
+  ]),
+  traveler_scarf: beatQuestArmorSeries('軽装', [
+    ['スカーフ', 26, 8, 2, -0.06], ['風切りの巻布', 32, 9, 2, -0.06], ['風渡りの肩掛け', 38, 11, 2, -0.06], ['岬風のストール', 44, 13, 2, -0.07],
+    ['月帆の肩布', 51, 15, 3, -0.07], ['海燕の羽衣', 58, 17, 3, -0.08], ['竜風の飛翔衣', 65, 19, 3, -0.08], ['瞬星の外套', 72, 21, 3, -0.09],
+    ['曙の風衣', 80, 24, 4, -0.1], ['無音の月羽衣', 88, 27, 4, -0.12],
+  ]),
+  sailor_vest: beatQuestArmorSeries('攻め', [
+    ['木綿の闘衣', 25, 8], ['縄目の胸当て', 31, 9], ['船出の武装', 35, 10], ['船乗りの胸当て', 41, 12],
+    ['潮銀の剣衣', 49, 15], ['大波の闘装', 58, 18], ['奔竜の戦衣', 70, 23], ['星舟の胸鎧', 82, 28],
+    ['旭日の軍装', 96, 34], ['黎明を継ぐ闘装', 111, 39],
+  ]),
+  reef_shield: beatQuestArmorSeries('鉄壁', [
+    ['小石の盾', 22, 17, -1, 0.03], ['川床の盾', 27, 20, -1, 0.03], ['石畳の紋盾', 33, 24, -1, 0.04], ['塩鉄の防盾', 40, 29, -1, 0.04],
+    ['岩礁の盾', 48, 35, -1, 0.05], ['藍底の礁鎧', 55, 42, -1, 0.05], ['白竜骨の盾', 63, 49, -1, 0.06], ['界星の壁盾', 71, 58, -1, 0.06],
+    ['暁鉱の巨盾', 80, 68, -1, 0.07], ['星海竜の天蓋', 90, 79, -1, 0.08],
+  ]),
+  heavy_shield: beatQuestArmorSeries('守護', [
+    ['厚板の盾', 49, 17, -2, 0.06], ['鋲打ちの重盾', 59, 21, -2, 0.07], ['重い盾', 72, 26, -2, 0.08], ['橋守の重盾', 78, 30, -2, 0.09],
+    ['鉄錨の盾', 86, 35, -2, 0.1], ['水門の大甲', 95, 40, -2, 0.11], ['竜王の鉄壁鎧', 104, 45, -2, 0.12], ['星脈の大鎧', 113, 50, -3, 0.13],
+    ['黎明の獅子鎧', 122, 55, -3, 0.14], ['王城の誓盾', 132, 61, -3, 0.15],
+  ]),
+});
+// 物語・修行での4〜6段の固定値。7段以降も6段と同じ差分を残し、段が逆転しない。
+const BEAT_QUEST_ADVENTURE_ARMOR_FLAT = Object.freeze({
+  wood_shield: [[12,1],[30,2],[48,3]], leather_vest: [[22,0],[45,0],[64,0]],
+  traveler_scarf: [[6,0],[12,0],[20,0]], sailor_vest: [[5,0],[10,0],[20,0]],
+  reef_shield: [[8,3],[20,6],[32,9]], heavy_shield: [[10,2],[25,4],[40,6]],
+});
+const beatQuestArmorProfileOf = (base, tier) => {
+  if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
+  return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
+};
+// 現在の章の範囲だけに出す。2章までは上限6段とし、7段以降はその章を作るまで残す。
+// 章の通常の3段と、まれな「+1/+2段」の重みは武器と同じ。上限を越えた重みはその上限段に。
+const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
+  maxChapter: 2, tiersPerChapter: 3, heavyFromChapter: 2, heavyRate: 0.30,
+  road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
+  rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
+});
+const beatQuestArmorOfferSlot = (weights, roll) => {
+  let rest = Math.max(0, Math.min(1, roll)) * 100;
+  for (let i = 0; i < weights.length; i++) { if (rest < weights[i]) return i; rest -= weights[i]; }
+  return weights.length - 1;
+};
+// 既に落ちた胸防具を段付きにする。別の品や候補の最後(専用武器)を書き換えず、段とレア度は別々に引く。
+const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
+  const T = BEAT_QUEST_ARMOR_DROP_TABLE;
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = 1 + T.tiersPerChapter * (chapter - 1);
+  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const quality = beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd());
+  // 旧来エピックの重い盾が、段付きになるだけでレア以下に下がらないようにする。
+  const rarity = BEAT_QUEST_RARITIES[base === 'heavy_shield' ? Math.max(2, quality) : quality].id;
+  return beatQuestArmorDropMeta(base, tier, rarity);
+};
 // 刻印(r1211-038): 落とし物に付く、1品ごとに違う数字の力。**種類と数字はこの表だけから読む**(設計書 PLAN.md §A-3 の値。最終の数字が決まったらここだけ差し替える)
 //   max … 伝説の最大値(%)。fx … 戦いの式で読む名前(装備の効き目に足す)。live: false … 式がまだ無いので落とし物に付けない(形だけ先に持つ)
 const BEAT_QUEST_INSCS = Object.freeze([
@@ -48022,6 +48298,57 @@ const BEAT_QUEST_FORGE = Object.freeze({
   rerollMul: 3,
 });
 // 素材(新しいキー): { shard: かけらの数 }。壊れていれば 0
+
+// 防具の強化費用・成功率は専用武器と同じ。旧品・ダンジョンの上限はそのまま。
+// 段が伸ばすのは体力・防御の土台だけ。攻撃・素早さ・狙われやすさ・割合・特殊効果は段/レアで増やさない。
+const BEAT_QUEST_ARMOR_FIXED_GROWTH = Object.freeze({
+  plus: Object.freeze({ N: 0.05, U: 0.065, R: 0.08, L: 0.095 }),
+  star: 0.15, stepFallback: 0.08, rarity: Object.freeze({ N: 0, U: 0.03, R: 0.06, L: 0.09 }),
+});
+const beatQuestGearPlusMaxOf = (it) => (beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) : BEAT_QUEST_FORGE.plusMax);
+const beatQuestGearForgeQuote = (it) => {
+  const max = beatQuestGearPlusMaxOf(it);
+  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(max, Math.floor(it.plus))) : 0;
+  if (plus >= max) return { plus, max, cost: 0, rate: 0 };
+  const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
+  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
+  return { plus, max, cost, rate };
+};
+const beatQuestArmorProfileFor = (it) => {
+  const tier = beatQuestArmorTierOf(it);
+  return tier && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(it.base, tier) : null;
+};
+// 装備自体の固定値に掛ける。技・刻印・割合の効果を、この式で伸ばさない。
+const BEAT_QUEST_FORGE_FIXED_KEYS = Object.freeze(['atkFlat', 'hpFlat', 'defFlat', 'spdFlat']);
+const beatQuestForgeFixedRate = (rarity) => BEAT_QUEST_ARMOR_FIXED_GROWTH.plus[rarity] || BEAT_QUEST_ARMOR_FIXED_GROWTH.plus.N;
+const beatQuestForgeFixedOf = (flat, rarity, plus) => {
+  const out = { ...flat }, mul = 1 + beatQuestForgeFixedRate(rarity) * Math.max(0, Number(plus) || 0);
+  for (const k of BEAT_QUEST_FORGE_FIXED_KEYS) if (Number.isFinite(out[k]) && out[k] > 0) out[k] = Math.round(out[k] * mul + 1e-9);
+  return out;
+};
+const beatQuestArmorFlatOf = (it, adventure = false) => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return {};
+  const tier = beatQuestArmorTierOf(it);
+  if (!tier) return adventure ? beatQuestForgeFixedOf(b.flat, b.rarity, beatQuestGearForgeQuote(it).plus) : { ...b.flat };
+  const profile = beatQuestArmorProfileFor(it);
+  const G = BEAT_QUEST_ARMOR_FIXED_GROWTH, { plus } = beatQuestGearForgeQuote(it);
+  const star = Number.isInteger(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, it.star)) : 1;
+  const rarity = beatQuestArmorRarityOf(it);
+  // 元の装備の固定値に対する1回分を加算。強化後の値へ掛け直す複利ではなく、味方全体の割合にも加えない。
+  const mul = 1 + (adventure ? beatQuestForgeFixedRate(rarity) : 0.02) * plus + G.star * (star - 1) + G.rarity[rarity];
+  const out = { ...b.flat };
+  for (const k of ['hpFlat', 'defFlat']) {
+    const v = profile && profile.flat && Number.isFinite(profile.flat[k]) ? profile.flat[k] : (b.flat[k] || 0) * (1 + G.stepFallback * (tier - 1));
+    const adjustments = adventure && profile && tier >= 4 ? BEAT_QUEST_ADVENTURE_ARMOR_FLAT[it.base]?.[Math.min(2, tier - 4)] : null;
+    const delta = adjustments ? adjustments[k === 'hpFlat' ? 0 : 1] : 0;
+    out[k] = adventure ? Math.round((v + delta) * mul + 1e-9) : Math.round(v * mul);
+  }
+  if (profile && profile.flat && Number.isInteger(profile.flat.spdFlat)) out.spdFlat = beatQuestGearOrderOf(profile.flat, 'spdFlat');
+  if (adventure) for (const k of ['atkFlat','spdFlat']) if (Number.isFinite(out[k]) && out[k] > 0) out[k] = Math.round(out[k] * (1 + beatQuestForgeFixedRate(rarity) * plus));
+  return out;
+};
+
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0);
 // stone(進化の石)は足した項目。古い値に無ければ 0
@@ -48063,46 +48390,91 @@ const beatQuestEndlessKeeperOk = (last) => {
 // 強化で伸びる数字(得の側だけ。引き換えの数字と、数字でない力は伸びない)
 const BEAT_QUEST_PLUS_KEYS = Object.freeze(['atk', 'hp', 'guardUp', 'holdUp', 'flickUp', 'outerUp']);
 const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(plus) || 0)));
+// 刻印は持ち物に書いた値をそのまま保持し、戦闘へ換算する時だけひかえめにする。
+// 装備の比較表示にも同じ換算を使う。無効な刻印や効果未実装の刻印は 0 (%)。
+const BEAT_QUEST_INSC_BATTLE_RATE = 1 / 6;
+const beatQuestInscBattlePct = (insc, it = {}) => {
+  const d = insc && BEAT_QUEST_INSC_BY_ID[insc.id];
+  if (!d || !d.fx || !Number.isFinite(insc.v) || insc.v <= 0) return 0;
+  const stars = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Number(it && it.star) || 1) - 1));
+  const mul = beatQuestPlusMul(it && it.plus) * (1 + BEAT_QUEST_FORGE.inscStarUp * stars);
+  return Math.round(Math.min(d.max, insc.v) * mul * BEAT_QUEST_INSC_BATTLE_RATE * 10) / 10;
+};
+// 狙い装備の鍛冶は戦闘の固定値が伸びる。速さ・狙われやすさ・特殊効果は武器同様の数字として増幅しない。
+const BEAT_QUEST_VARIANT_FLAT_GROWTH = Object.freeze({ plus: 0.025, star: 0.10 });
+const beatQuestVariantFlatOf = (it, b, adventure = false) => {
+  const out = { ...b.flat }, { plus } = beatQuestGearForgeQuote(it), G = BEAT_QUEST_VARIANT_FLAT_GROWTH;
+  const stars = Number.isInteger(it.star) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, it.star - 1)) : 0;
+  const mul = 1 + (adventure ? beatQuestForgeFixedRate(b.rarity) : G.plus) * plus + G.star * stars;
+  for (const k of adventure ? BEAT_QUEST_FORGE_FIXED_KEYS : ['atkFlat', 'hpFlat', 'defFlat']) if (Number.isFinite(out[k]) && out[k] > 0) {
+    const scale = k === 'spdFlat' ? 1 + beatQuestForgeFixedRate(b.rarity) * plus : mul;
+    out[k] = Math.sign(out[k]) * Math.round(Math.abs(out[k]) * scale);
+  }
+  return out;
+};
 // 1品の効き目(強化こみ)
-const beatQuestItemFx = (it) => {
-  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return {};
-  const pm = beatQuestPlusMul(it.plus), stars = Math.max(0, (it.star || 1) - 1), mul = pm * (1 + BEAT_QUEST_FORGE.starUp * stars), inscMul = pm * (1 + BEAT_QUEST_FORGE.inscStarUp * stars), fx = {};
+const beatQuestItemFx = (it, adventure = false) => {
+  const b = beatQuestGearBattleBaseOf(it); if (!b) return {};
+  const variant = beatQuestGearVariantOf(it);
+  const mul = beatQuestGearBaseFxMul(it), fx = variant ? beatQuestVariantFlatOf(it, variant, adventure) : beatQuestArmorFlatOf(it, adventure);
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
-  // 刻印(得の側。強化は1段 +8%・進化は★1つ +10% で伸びる・設計書 §A-6)。土台の数字に足す
-  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + (x.v / 100) * inscMul) * 1000) / 1000; }
+  const profile = beatQuestArmorProfileFor(it);
+  if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) fx.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
+  // 刻印は換算してから土台の数字に足す(強化・進化は換算の中)。
+  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + beatQuestInscBattlePct(x, it) / 100) * 1000) / 1000; }
   return fx;
 };
-const beatQuestCanEnhance = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return !!b && (BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0) || (Array.isArray(it.insc) && it.insc.some((x) => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx))); };
+const beatQuestCanEnhance = (it) => {
+  const b = beatQuestGearBattleBaseOf(it);
+  const hasVariantFlat = !!beatQuestGearVariantOf(it) && ['atkFlat', 'hpFlat', 'defFlat'].some((k) => b.flat[k] > 0);
+  const hasFixed = !!b && BEAT_QUEST_FORGE_FIXED_KEYS.some((k) => Number.isFinite(b.flat?.[k]) && b.flat[k] > 0);
+  return !!b && (beatQuestArmorTierOf(it) > 0 || hasFixed || hasVariantFlat || BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0) || (Array.isArray(it.insc) && it.insc.some((x) => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx)));
+};
 // 1回鍛える。返すのは { gear, mats, result: 'ok'|'fail' } か、できない時 null(上限・かけら不足・伸びる数字が無い)。rnd は 0〜1 を返す関数
 const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
   const it = gear.items.find((x) => x.uid === uid); if (!it || !beatQuestCanEnhance(it)) return null;
-  const plus = it.plus || 0; if (plus >= BEAT_QUEST_FORGE.plusMax) return null;
-  const cost = BEAT_QUEST_FORGE.cost[plus]; if (mats.shard < cost) return null;
-  const ok = rnd() < BEAT_QUEST_FORGE.rate[plus];
+  const { plus, max, cost, rate } = beatQuestGearForgeQuote(it);
+  if (plus >= max || mats.shard < cost) return null;
+  const ok = rnd() < rate;
   return { gear: ok ? { items: gear.items.map((x) => (x.uid === uid ? { ...x, plus: plus + 1 } : x)) } : gear, mats: { ...mats, shard: mats.shard - cost }, result: ok ? 'ok' : 'fail' };
 };
 // 分解できる物(付けている物・鍵のある物はできない)と、もらえるかけら
-const beatQuestSalvageGain = (it) => (it ? BEAT_QUEST_FORGE.salvage[it.rarity] || 0 : 0);
+const beatQuestSalvageGain = (it) => (it && !beatQuestGearVariantUnknown(it) ? BEAT_QUEST_FORGE.salvage[beatQuestItemRarityOf(it)] || 0 : 0);
 const beatQuestSalvage = (gear, loadout, mats, uids) => {
   const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v))), want = new Set(uids);
-  const gone = gear.items.filter((it) => want.has(it.uid) && !it.lock && !worn.has(it.uid)); if (!gone.length) return null;
+  const gone = gear.items.filter((it) => want.has(it.uid) && !it.lock && !worn.has(it.uid) && !beatQuestGearVariantUnknown(it)); if (!gone.length) return null;
   const goneSet = new Set(gone.map((it) => it.uid)), gained = gone.reduce((a, it) => a + beatQuestSalvageGain(it), 0);
   return { gear: { items: gear.items.filter((it) => !goneSet.has(it.uid)) }, mats: beatQuestNormalizeMats({ ...mats, shard: mats.shard + gained }), gained, count: gone.length };
 };
 // 進化・限界突破・合成(r1211-038)。どれも「できない時は null」を返し、持ち物を勝手に減らさない
-const beatQuestItemName = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return b ? `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${b.name}` : ''; };
-// 進化: +10 で、伸びる数字を持つ物だけ。★が1つ上がり、強化は +0 に戻る
+const beatQuestItemName = (it) => {
+  const b = beatQuestGearBattleBaseOf(it); if (!b) return beatQuestGearHasVariantUid(it) ? '確認できない装備' : '';
+  const profile = beatQuestArmorProfileFor(it);
+  return `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${(profile && profile.name) || b.name}`;
+};
+// 固定値のある装備は★を上げても強化を引き継ぐ。固定値ゼロの旧品だけは従来型の進化。
+const beatQuestGearKeepPlusOnEvolve = (it) => !!(beatQuestArmorTierOf(it) || beatQuestGearVariantOf(it)
+  || BEAT_QUEST_FORGE_FIXED_KEYS.some((k) => (beatQuestGearBattleBaseOf(it)?.flat?.[k] || 0) > 0));
+// 進化: 上限まで鍛え、伸びる数字を持つ物だけ。
 const beatQuestEvolveCost = (it) => (it ? BEAT_QUEST_FORGE.evolve[(it.star || 1) - 1] || null : null);
 const beatQuestEvolve = (gear, mats, uid) => {
   const it = gear.items.find((x) => x.uid === uid), cost = beatQuestEvolveCost(it);
-  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < BEAT_QUEST_FORGE.plusMax || mats.stone < cost.stone || mats.shard < cost.shard) return null;
-  return { gear: { items: gear.items.map((x) => { if (x.uid !== uid) return x; const { plus, ...rest } = x; return { ...rest, star: (x.star || 1) + 1 }; }) }, mats: { ...mats, stone: mats.stone - cost.stone, shard: mats.shard - cost.shard } };
+  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < beatQuestGearPlusMaxOf(it) || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  const items = gear.items.map((x) => {
+    if (x.uid !== uid) return x;
+    const { plus: _plus, ...rest } = x;
+    return { ...(beatQuestGearKeepPlusOnEvolve(x) ? x : rest), star: (x.star || 1) + 1 };
+  });
+  return { gear: { items }, mats: { ...mats, stone: mats.stone - cost.stone, shard: mats.shard - cost.shard } };
 };
 // 限界突破: 同じ土台をもう1つ重ねる(1回まで)。重ねる物は、付けていない・鍵なしの同じ土台から、いちばん育てていない物を選ぶ
 const beatQuestLimitFodder = (gear, loadout, uid) => {
-  const it = gear.items.find((x) => x.uid === uid); if (!it || it.lb) return null;
+  const it = gear.items.find((x) => x.uid === uid); if (!it || it.lb || beatQuestGearVariantUnknown(it)) return null;
   const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v)));
-  const pool = gear.items.filter((x) => x.uid !== uid && x.base === it.base && !x.lock && !worn.has(x.uid) && !x.lb);
+  // 見た目が同じ土台でも、新旧や段・レア度が違う品を誤って素材にしない。
+  const same = (x) => !beatQuestGearVariantUnknown(x) && beatQuestGearIdentityOf(x) === beatQuestGearIdentityOf(it)
+    && beatQuestArmorTierOf(x) === beatQuestArmorTierOf(it) && beatQuestItemRarityOf(x) === beatQuestItemRarityOf(it);
+  const pool = gear.items.filter((x) => x.uid !== uid && same(x) && !x.lock && !worn.has(x.uid) && !x.lb);
   pool.sort((a, c) => ((a.star || 1) - (c.star || 1)) || ((a.plus || 0) - (c.plus || 0)));
   return pool[0] || null;
 };
@@ -48116,7 +48488,8 @@ const beatQuestFuseSlots = (rarity) => { const up = BEAT_QUEST_FORGE.fuseUp[rari
 const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => {
   const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v)));
   const ids = [...new Set(uids)], src = ids.map((u) => gear.items.find((x) => x.uid === u));
-  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some((x) => !x || x.lock || worn.has(x.uid)) || !src.every((x) => x.rarity === src[0].rarity)) return null;
+  // 新しい段・狙い装備は合成の生成表にまだない。旧品になる事故を避けるため素材候補に入れない。
+  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some((x) => !x || x.lock || worn.has(x.uid) || beatQuestArmorTierOf(x) || beatQuestGearHasVariantUid(x)) || !src.every((x) => x.rarity === src[0].rarity)) return null;
   const up = BEAT_QUEST_FORGE.fuseUp[src[0].rarity], pool = BEAT_QUEST_GEAR_BASES.filter((b) => b.rarity === up && b.slot === slot);
   if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some((x) => x.uid === newUid)) return null;
   const base = pool[Math.floor(rnd() * pool.length) % pool.length], gone = new Set(ids);
@@ -48124,26 +48497,26 @@ const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => 
 };
 // 継承・作り直し(刻印)。どちらも「できない時は null」を返す
 const beatQuestInscSlots = (it) => BEAT_QUEST_INSC_SLOTS + (it && it.lb ? 1 : 0);
-const beatQuestRerollCost = (it) => (it ? (BEAT_QUEST_FORGE.salvage[it.rarity] || 0) * BEAT_QUEST_FORGE.rerollMul : 0);
+const beatQuestRerollCost = (it) => (it ? beatQuestSalvageGain(it) * BEAT_QUEST_FORGE.rerollMul : 0);
 // 継承で渡せる装備(刻印を持つ・付けていない・鍵なし・受ける装備でない)
 const beatQuestInheritDonors = (gear, loadout, toUid) => {
   const worn = new Set(Object.values(loadout || {}).flatMap((v) => Object.values(v)));
-  return gear.items.filter((x) => x.uid !== toUid && !x.lock && !worn.has(x.uid) && Array.isArray(x.insc) && x.insc.length);
+  return gear.items.filter((x) => x.uid !== toUid && !x.lock && !worn.has(x.uid) && !beatQuestGearVariantUnknown(x) && Array.isArray(x.insc) && x.insc.length);
 };
 // 継承: 渡す装備の刻印1つを、受ける装備の空き枠へ移す(強さはそのまま・渡す装備は消える)。同じ種類をもう持っている・空き枠が無い時はできない
 const beatQuestInherit = (gear, loadout, mats, fromUid, inscId, toUid) => {
   const to = gear.items.find((x) => x.uid === toUid), from = beatQuestInheritDonors(gear, loadout, toUid).find((x) => x.uid === fromUid);
   const x = from && from.insc.find((y) => y.id === inscId), have = (to && to.insc) || [];
-  if (!to || !x || have.some((y) => y.id === inscId) || have.length >= beatQuestInscSlots(to)) return null;
+  if (!to || beatQuestGearVariantUnknown(to) || !x || have.some((y) => y.id === inscId) || have.length >= beatQuestInscSlots(to)) return null;
   const cost = beatQuestRerollCost(from); if (mats.shard < cost) return null;
   return { gear: { items: gear.items.filter((y) => y.uid !== fromUid).map((y) => (y.uid === toUid ? { ...y, insc: [...have, { id: x.id, v: x.v }] } : y)) }, mats: { ...mats, shard: mats.shard - cost } };
 };
 // 作り直し: 刻印1つを振り直す(ほかは残る・今持っていない種類から選ぶ・強さはその装備のレア度の幅)。rnd は 0〜1 を返す関数
 const beatQuestReroll = (gear, mats, uid, inscId, rnd = Math.random) => {
   const it = gear.items.find((x) => x.uid === uid), have = (it && it.insc) || [], at = have.findIndex((y) => y.id === inscId);
-  const cost = beatQuestRerollCost(it); if (!it || at < 0 || mats.shard < cost) return null;
+  const cost = beatQuestRerollCost(it); if (!it || beatQuestGearVariantUnknown(it) || at < 0 || mats.shard < cost) return null;
   const pool = BEAT_QUEST_INSCS.filter((d) => d.live && !have.some((y) => y.id === d.id)); if (!pool.length) return null;
-  const d = pool[Math.floor(rnd() * pool.length) % pool.length], rule = BEAT_QUEST_INSC_RULE[it.rarity] || BEAT_QUEST_INSC_RULE.N;
+  const d = pool[Math.floor(rnd() * pool.length) % pool.length], rule = BEAT_QUEST_INSC_RULE[beatQuestItemRarityOf(it)] || BEAT_QUEST_INSC_RULE.N;
   const next = { id: d.id, v: Math.max(1, Math.round(d.max * (rule.lo + rnd() * (rule.hi - rule.lo)))) };
   return { gear: { items: gear.items.map((y) => (y.uid === uid ? { ...y, insc: have.map((z, i) => (i === at ? next : z)) } : y)) }, mats: { ...mats, shard: mats.shard - cost }, made: next };
 };
@@ -48155,10 +48528,10 @@ const beatQuestNormalizeGear = (raw) => {
   for (const it of list) {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    const { plus } = beatQuestGearForgeQuote(it), armorTier = beatQuestArmorTierOf(it);
     const insc = beatQuestNormalizeInsc(it.insc, it.lb === true);
     const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
-    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: b.rarity, ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}), ...(star > 1 ? { star } : {}), ...(it.lb === true ? { lb: true } : {}), ...(insc.length ? { insc } : {}) });
+    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: beatQuestItemRarityOf(it), ...(armorTier ? { armorTier } : {}), ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}), ...(star > 1 ? { star } : {}), ...(it.lb === true ? { lb: true } : {}), ...(insc.length ? { insc } : {}) });
     if (items.length >= BEAT_QUEST_GEAR_MAX) break;
   }
   return { items };
@@ -48179,30 +48552,30 @@ const beatQuestNormalizeLoadout = (raw, gear) => {
 };
 // ── セット(同じ組の違う土台を同じ子に2つ・3つ付けると効く・設計書 §A-5)。章を足すたびに1組足す ──
 //   two・three … 付けた数で足す効き目(3つなら two も残る)。tapUp … タップの成績 +% / chain … 3回続けて成績 chainAt 以上なら次の技の足し算 +chainUp(使うと 0 から)
+const BEAT_QUEST_SET_CHAIN = Object.freeze({ at: 0.9, need: 3, up: 0.15 });
 const BEAT_QUEST_SETS = Object.freeze([
-  Object.freeze({ id: 'perc', name: '打楽器の組', bases: Object.freeze(['drum_stick', 'stone_pendant', 'metronome']), two: Object.freeze({ tapUp: 0.1 }), three: Object.freeze({ chain: 1 }), twoText: 'タップの成績 +10%', threeText: '3回続けて成績90%以上で次の技 ×1.5', twoShort: 'タップ +10%', threeShort: '連続で ×1.5' }),
+  Object.freeze({ id: 'perc', name: '打楽器の組', bases: Object.freeze(['drum_stick', 'stone_pendant', 'metronome']), two: Object.freeze({ tapUp: 0.05 }), three: Object.freeze({ chain: 1 }), twoText: 'タップの成績 +5%', threeText: `${BEAT_QUEST_SET_CHAIN.need}回続けて成績${beatQuestGearPct(BEAT_QUEST_SET_CHAIN.at)}%以上で次の技のダメージ +${beatQuestGearPct(BEAT_QUEST_SET_CHAIN.up)}%`, twoShort: 'タップ +5%', threeShort: `連続で +${beatQuestGearPct(BEAT_QUEST_SET_CHAIN.up)}%` }),
 ]);
 const BEAT_QUEST_SET_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_SETS.map((x) => [x.id, x])));
-const BEAT_QUEST_SET_CHAIN = Object.freeze({ at: 0.9, need: 3, up: 0.5 });
 // 隊員1体が付けている組と数(違う土台だけ数える): [{ id, name, n, max }]
 const beatQuestSetsOn = (loadout, gear, memberKey) => {
   const slots = (loadout && loadout[memberKey]) || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const got = {};
-  for (const sl of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(slots[sl.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
+  for (const sl of BEAT_QUEST_GEAR_SLOTS) { const it = byUid.get(slots[sl.id]); const b = beatQuestGearBattleBaseOf(it); if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // 効き目のうち、重ねると足す物(ほかは付けた物の値)。共通の5枠(39-beat-gear-common.jsx の beatGearCommonFx)も同じ決まりで数える
-const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 // 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
-const beatQuestGearFx = (loadout, gear, memberKey) => {
+const beatQuestGearFx = (loadout, gear, memberKey, adventure = false) => {
   const slots = (loadout && loadout[memberKey]) || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const fx = {};
   const add = (k, v) => { fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v; };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) add(k, v);
+    for (const [k, v] of Object.entries(beatQuestItemFx(it, adventure))) add(k, v);
   }
   for (const on of beatQuestSetsOn(loadout, gear, memberKey)) {
     const d = BEAT_QUEST_SET_BY_ID[on.id];
@@ -48216,11 +48589,14 @@ const BEAT_QUEST_RARITY_RANK = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
 const beatQuestGearScore = (base) => (base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1);
 // 1品の強さの目安(強化・進化・刻印こみ)。並べ替えの「強さ」と「おすすめで付ける」は、この1つの物差しで比べる
 //   レア度が上の物を先に、同じなら効き目の数字(攻撃 + 体力と守りと MARVELOUS は半分 + 長押し・フリック・外側レーン・フルコンボは4分の1)の大きい物
-const beatQuestItemScore = (it) => {
-  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return -1;
-  const fx = beatQuestItemFx(it), n = (k) => (Number.isFinite(fx[k]) ? fx[k] : 0);
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
+const beatQuestItemPowerScore = (it, adventure = false) => {
+  const b = beatQuestGearBattleBaseOf(it); if (!b) return -1;
+  const fx = beatQuestItemFx(it, adventure), n = (k) => (Number.isFinite(fx[k]) ? fx[k] : 0);
+  // 固定値は基準の攻撃500・体力650・防御225に対する割合で比べる(体力と防御は今までと同じ半分の重み)。
+  const flatScore = n('atkFlat') / 500 + n('hpFlat') / 1300 + n('defFlat') / 450;
+  return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
+const beatQuestItemScore = (it, adventure = true) => (beatQuestGearBattleBaseOf(it) ? (BEAT_QUEST_RARITY_RANK[beatQuestItemRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it, adventure) : -1);
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
@@ -48242,12 +48618,13 @@ const beatQuestGearPerf = (perf, fx, notes, habit) => {
   const W = habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   // 刻印 GREAT 救い: GREAT の重みを EXCELLENT へ p だけ寄せる(W_G + p×(W_EX − W_G)。p は 1 まで)。ほかの倍率の前に数える
   const gp = Number.isFinite(fx.greatUp) ? Math.max(0, Math.min(1, fx.greatUp)) : 0;
+  const face = BEAT_QUEST_GEAR_NOTE_FACE;
   let sum = 0;
   for (const n of notes) {
     let v = n.j === 'GREAT' && gp > 0 ? W.GREAT + gp * (W.EXCELLENT - W.GREAT) : (W[n.j] || 0);
-    if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? 2 : n.lane === 2 || n.lane === 3 ? 0 : 1;
-    if (fx.hold) v *= n.type === 'HOLD' ? 2 : n.type === 'TAP' ? 0.5 : 1;
-    if (fx.flick) v *= n.type === 'FLICK' ? 2 : 0.8;
+    if (fx.outer) v *= n.lane === 0 || n.lane === 5 ? face.outer : n.lane === 2 || n.lane === 3 ? face.inner : 1;
+    if (fx.hold) v *= n.type === 'HOLD' ? face.hold : n.type === 'TAP' ? face.holdTap : 1;
+    if (fx.flick) v *= n.type === 'FLICK' ? face.flick : face.flickOther;
     // 刻印: その種類のノーツ・外側のレーンの成績に足す(引き換えなし)
     if (fx.holdUp && n.type === 'HOLD') v *= 1 + fx.holdUp;
     if (fx.flickUp && n.type === 'FLICK') v *= 1 + fx.flickUp;
@@ -48396,6 +48773,13 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet .who b{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mhqb-tsheet .cnt{font-size:13px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 .mhqb-tsheet .cnt small{font-size:11px;font-weight:700;color:#cbd5e1}
+.mhqb-tech-find{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mhqb-tech-find button{display:grid;place-content:center;gap:1px;min-height:44px;min-width:0;padding:3px 4px;border:1px solid #3b3566;border-radius:10px;background:#1e1a36;color:#fff;text-align:center;font-size:13px;font-weight:800;line-height:1.2}
+.mhqb-tech-find button[aria-pressed="true"]{border-color:#fde047;background:#2a2350;color:#fef3c7}
+.mhqb-tech-find button:focus-visible{outline:2px solid #a7f3d0;outline-offset:1px}
+.mhqb-tech-find button:disabled{opacity:.55}
+.mhqb-tech-find small{font-size:10px;font-weight:700;white-space:nowrap;color:#a7f3d0}
+.mhqb-tech-empty{grid-column:1/-1;color:#cbd5e1;font-size:12px}
 .mhqb-tsheet .who.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mhqb-tsheet .rank-h{display:flex;flex-direction:column;gap:2px}
 .mhqb-tsheet .rank-h b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -48422,6 +48806,12 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-gear small.tech{color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-gear:disabled{opacity:.45;box-shadow:none}
 .mhqb-gear.drop{border-top-color:#ef4444;border-right-color:#ef4444;border-bottom-color:#ef4444}
+.mhqb-drops.bqv-drops{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));grid-auto-rows:auto}
+.mhqb-gear.reward{min-height:44px}
+.mhqb-gear.reward b{align-items:flex-start;white-space:normal}
+.mhqb-gear.reward b em,.mhqb-gear.reward small{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+.mhqb-gear.reward .mhqg-readout{margin-top:2px;gap:4px;font-size:11px}
+.mhqb-gear.reward .mhqg-readout .fixed{gap:1px 4px}
 .mhqb-tech small{display:block;font-size:11px;font-weight:700;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-act{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .mhqb-act img,.mhqb-act i{position:absolute;opacity:0}
@@ -48955,6 +49345,8 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-mem .dmg{position:absolute;right:4px;top:4px;padding:1px 5px;border-radius:8px;background:#b91c1c;font-size:11px;font-weight:900;color:#fff;animation:bqvFade 1.6s ease-out forwards}
 @keyframes bqvFade{0%,70%{opacity:1}100%{opacity:0}}
 .bqv-panel{display:flex;flex-direction:column;gap:6px;padding:8px 12px calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #3b3566;background:#0f0b22}
+.bqv-panel.bqv-rewards{min-height:0;max-height:72%;overflow-y:auto}
+.bqv-panel.bqv-rewards>*{flex-shrink:0}
 .bqv-panel .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .bqv-panel .head h3{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bqv-panel .head small{font-size:11px;font-weight:900;color:#fbbf24;white-space:nowrap}
@@ -49413,17 +49805,27 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
     </button>
   );
 };
-// 倒した敵の専用武器の札(段4)。装備の札と同じ4行: 名前とレア度 / 専用武器・だれの / 通常の技 / 固有の技(技の名前と★を拾う前に見せる)
-const beatQuestWeaponDropTech = (w, slot) => { const t = beatQuestWeaponTechOf(w, slot); return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
-const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) => {
-  const w = beatQuestWeaponFromDrop(id); if (!w) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0], rc = beatQuestWeaponRarityColor(w.rarity);
+// 道中の候補も、結果画面と同じ落とし物の数値・レア度を使う。受け取る時に付く刻印はここでは含めない。
+const BeatQuestBattleDropCard = ({ id, armor = null, adventure = false, fresh = false, off = false, onClick }) => {
+  const variant = beatQuestAdventureVariantById(id);
+  const w = beatQuestIsWeaponDrop(id) ? beatQuestWeaponFromDrop(id) : null;
+  const original = variant || BEAT_QUEST_GEAR_BY_ID[id] || (w ? { rarity: w.rarity, name: beatQuestWeaponTierName(w) } : null);
+  if (!original) return null;
+  const a = armor && armor.base === id ? beatQuestArmorProfileOf(id, armor.armorTier) : null;
+  const base = a ? { ...original, rarity: armor.rarity, name: a.name } : original;
+  const item = variant ? { uid: beatQuestAdventureVariantUidOf(variant.id, 'gpreview'), base: variant.base, rarity: variant.rarity }
+    : { base: id, ...(a ? { armorTier: armor.armorTier, rarity: armor.rarity } : {}) };
+  const fx = w ? (adventure ? bqgAdventureWeaponFx(w) : beatQuestWeaponFx(w)) : beatQuestItemFx(item, adventure);
+  const effect = w ? bqgWeaponEffectText(w) : bqgGearEffectText(base, fx);
+  const slot = w ? '武器' : (BEAT_GEAR_SLOTS.find((s) => s.id === (variant ? variant.slot : beatGearSlotOf({ ...item, from: 'quest' }))) || {}).name || '';
+  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return (
-    <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: rc }} onClick={onClick}>
-      <b><em>{beatQuestWeaponTierName(w)}</em><i style={{ color: rc }}>{r.name}</i></b>
-      <small className="slot">{fresh ? '初めての武器・' : ''}{beatQuestWeaponSubName(w)}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'n')}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'u')}</small>
+    <button type="button" data-beat-quest-battle-drop={id} data-beat-quest-drop-weapon={w ? id : undefined}
+      className={`mhqb-gear reward${w ? ' drop wpn' : ''}`} disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
+      <b><em style={{ color: bqgRarityInk(r.id) }}>{base.name}</em><BeatQuestRarityMark rarity={r.id} /></b>
+      <small className="slot">{slot}{w ? `・${bqgWeaponOwnerText(w)}${fresh ? '・初入手' : ''}` : ''}{a ? `・${armor.armorTier}段` : ''}</small>
+      <BeatQuestEquipmentReadout fx={fx} effect={effect} cost={bqgGearCostText(base, fx)} compact />
+      {w ? beatQuestWeaponActiveTechs(w).map((t) => <small className="tech" key={t.id}>{t.name} ランク{beatQuestTechRank(t)}</small>) : null}
     </button>
   );
 };
@@ -49573,44 +49975,78 @@ const BEAT_QUEST_RANK_TEXT = Object.freeze(['', 'うまく叩けなくても強�
 const beatQuestFxRarityName = (t) => ({ N: 'ふつう', U: 'レア', R: 'エピック', L: '伝説' })[t && t.rarity] || 'ふつう';
 const beatQuestFxNumText = (e) => `${e.id === 'elWeak' ? Math.floor(e.v) : Math.round(e.v)}${e.u}`; // 属性の弱みは続くラウンド(戦いと同じ切り捨て) // 出す所だけ整数に丸める(計算は小数のまま・窓口 12/14)
 const BeatQuestFxChips = ({ fx }) => <span className="mhqb-fxs">{fx.map((e) => <i key={e.id} className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i>)}</span>;
-const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
+// いま戦いで使える技だけから、仲間の体力を戻す・受けるダメージを減らす技を見つける。
+const BEAT_QUEST_TECH_FIND = Object.freeze({ all: '全て', heal: '回復', guard: '守り' });
+const beatQuestTechFindKinds = (t, sp) => {
+  const sup = beatQuestSupportOf(t), ids = beatQuestTechEffects(t, { sp }).map((e) => e.id);
+  return {
+    heal: sup === 'heal' || sup === 'mend' || ids.includes('regen'),
+    guard: sup === 'guard' || ids.includes('defUp') || ids.includes('cover'),
+  };
+};
+const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle, findMode = false }) => {
   const sel = on.includes(t.id), stars = beatQuestTechStars(t), rank = beatQuestTechRank(t); // 技はレベルで覚えない(r1213-001 追記1・2)
   const fx = beatQuestTechEffects(t, { sp });
+  const support = ({ heal: '生きている味方全員のライフを回復する', mend: '生きている味方全員のライフとガッツを回復する', guard: '次に受ける攻撃のダメージを減らす' })[beatQuestSupportOf(t)];
   const label = sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
+  const action = <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>;
   return (
     <div data-beat-quest-tech-info className="info">
       <p className="nm"><b>{t.name}</b><i>ランク{rank}</i></p>
+      {findMode ? action : null}
       <dl>
         <dt>威力</dt><dd><b className="num">{t.power}</b></dd>
         <dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd>
         <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b>{beatQuestGutsText()}</dd>
+        {support ? <><dt>支援</dt><dd>{support}</dd></> : null}
         {fx.map((e, k) => (
           <React.Fragment key={e.id}><dt>{k === 0 ? `効果${t.from === 'weapon' ? `(${beatQuestFxRarityName(t)})` : ''}` : ''}</dt><dd><i className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i><b className="num">{beatQuestFxNumText(e)}</b>{e.turns ? `${e.turns}ラウンド・` : ''}{e.text}</dd></React.Fragment>
         ))}
         <dt>熟練</dt><dd>{t.from === 'weapon' ? <><b className="dots">{'●'.repeat(fx.length ? fx[0].mastery : 0)}{'○'.repeat(5 - (fx.length ? fx[0].mastery : 0))}</b>うまく叩くと効果が強くなる</> : <><b>—</b>武器のわざだけ強くなる</>}</dd>
         <dt>ランク{rank}</dt><dd>{BEAT_QUEST_RANK_TEXT[rank] || ''}</dd>
       </dl>
-      <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
+      {!findMode ? action : null}
     </div>
   );
 };
 // equip … 戦いに渡すのと同じ装備(80 の beatQuestEquipOf)。持っている武器のわざも、戦いと同じ候補・同じ付け方で見せる
 const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const [slot, setSlot] = React.useState(0);
-  const m = party.members[slot] || party.members[0];
-  const lv = beatQuestLevelOf(m.exp, m.aw).lv;
-  const key = beatQuestMemberKey(m);
-  const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp, lv) : [];
-  const lo = beatQuestLoadout(m.sp, lv, party.techs && party.techs[key], wt);
-  const on = lo.map((t) => t.id);
+  const [filter, setFilter] = React.useState('all');
+  const [focusId, setFocusId] = React.useState(null);
+  // 全員の習得と付け方を装備込みで読み直す。武器を外した技や、保存にしか残っていない技は検索に出さない。
+  const rows = party.members.map((m, i) => {
+    const lv = beatQuestLevelOf(m.exp, m.aw).lv, key = beatQuestMemberKey(m);
+    const saved = party.techs && party.techs[key];
+    const wt = equip && typeof beatQuestMemberWeaponTechs === 'function' ? beatQuestMemberWeaponTechs(equip, key, m.sp, lv) : [];
+    const lo = beatQuestLoadout(m.sp, lv, saved, wt), on = lo.map((t) => t.id);
+    const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+    const kinds = new Map(all.map((t) => [t.id, beatQuestTechFindKinds(t, m.sp)]));
+    return { i, m, lv, key, saved, wt, lo, on, all, kinds };
+  });
+  const { m, lv, key, saved, wt, lo, on, all, kinds } = rows[slot] || rows[0];
+  const matches = Object.fromEntries(['heal', 'guard'].map((kind) => [kind, rows.flatMap((r) => r.all.filter((t) => r.kinds.get(t.id)[kind]).map((t) => ({ i: r.i, t, set: r.on.includes(t.id) })))]));
+  const mode = matches[filter] && matches[filter].length ? filter : 'all';
+  const choices = mode === 'all' ? all : all.filter((t) => kinds.get(t.id)[mode]);
+  const useFilter = (kind) => {
+    // 未セットを先に見せる。仲間と詳細を選ぶだけで、技は付けない。
+    if (kind === 'all') { setFilter('all'); return; }
+    const list = matches[kind];
+    // 回復・守りが主効果の技を、副効果だけの技より先に出す。未セットが同じなら今の仲間を優先する。
+    const priority = (x) => {
+      const sup = beatQuestSupportOf(x.t);
+      const direct = kind === 'heal' ? sup === 'heal' || sup === 'mend' : sup === 'guard';
+      return (x.set ? 0 : 4) + (direct ? 2 : 0) + (x.i === slot ? 1 : 0);
+    };
+    const first = list.reduce((best, x) => !best || priority(x) > priority(best) ? x : best, null);
+    if (first) { setFilter(kind); setSlot(first.i); setFocusId(first.t.id); }
+  };
   // 使えなくなったわざの空きを自動で埋めた物(保存はそのまま・選び直すとこの並びが保存になる)と、使えなくなったわざ(r1215-012・窓口 Q12-4)
   const autoIds = new Set(lo.filter((t) => t.auto).map((t) => t.id));
-  const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
-  const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
+  const lost = mode === 'all' ? beatQuestLostTechs(m.sp, lv, saved, wt) : [];
   // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
   const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
-  const [focusId, setFocusId] = React.useState(null);
-  const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
+  const focus = choices.find((t) => t.id === focusId) || choices.find((t) => on.includes(t.id)) || choices[0];
   const full = on.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void save(on.filter((x) => x !== t.id)); return; }
@@ -49627,10 +50063,21 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
             </button>
           ))}
         </div>
-        {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
+        {matches.heal.length || matches.guard.length ? (
+          <div className="mhqb-tech-find" role="group" aria-label="仲間の回復・守り技を探す">
+            {Object.entries(BEAT_QUEST_TECH_FIND).map(([kind, label]) => {
+              const list = matches[kind], unset = list ? list.filter((x) => !x.set).length : 0;
+              return <button type="button" key={kind} data-beat-quest-tech-find={kind} aria-pressed={mode === kind} disabled={list && !list.length} onClick={() => useFilter(kind)}>
+                <span>{label}</span>{list ? <small>{list.length ? (unset ? '未セット ' + unset : 'セット済み') : 'なし'}</small> : null}
+              </button>;
+            })}
+          </div>
+        ) : null}
+        {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} findMode={mode !== 'all'} /> : null}
         <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
         <div className="mhqb-techs">
-          {all.map((t) => {
+          {mode !== 'all' && !choices.length ? <p className="mhqb-tech-empty">この仲間が今使える{BEAT_QUEST_TECH_FIND[mode]}技はありません。</p> : null}
+          {choices.map((t) => {
             const sel = on.includes(t.id);
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
@@ -49728,15 +50175,18 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
+  const choosingDrop = b.over && run && Array.isArray(run.drop) && run.drop.length > 0 && !run.dropTaken;
   const panel = (
-    <div className="bqv-panel">
-        {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
+    <div className={`bqv-panel${choosingDrop ? ' bqv-rewards' : ''}`}>
+        {choosingDrop ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
           <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'}</p>
-          <div data-beat-quest-drops className="mhqb-drops">
-            {run.drop.map((id) => (beatQuestIsWeaponDrop(id)
-              ? <BeatQuestWeaponDropCard key={id} id={id} fresh={beatQuestWeaponFresh(st, id)} off={wFull} onClick={() => { if (!wFull) void beatQuestTakeDrop(id); }} />
-              : <BeatQuestGearCard key={id} five base={BEAT_QUEST_GEAR_BY_ID[id]} off={full} onClick={() => { if (!full) void beatQuestTakeDrop(id); }} />))}
+          <div data-beat-quest-drops className="mhqb-drops bqv-drops">
+            {run.drop.map((id) => {
+              const weapon = beatQuestIsWeaponDrop(id), off = weapon ? wFull : full;
+              return <BeatQuestBattleDropCard key={id} id={id} armor={run.armorOffer} adventure={!!(run.story || run.train)}
+                fresh={weapon && beatQuestWeaponFresh(st, id)} off={off} onClick={() => { if (!off) void beatQuestTakeDrop(id); }} />;
+            })}
           </div>
           {full ? <div className="mhqb-acts">
             <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
@@ -49799,7 +50249,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}{choosingDrop ? BEAT_QUEST_EQUIPMENT_READOUT_CSS : null}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
       <BeatQuestBattleView b={b} pred={pred} panel={panel} />
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
@@ -49885,6 +50335,7 @@ const BEAT_QUEST_GEAR_LOOKS = Object.freeze({
   plain_sword: ['sword', 'wood', 'green'], combo_gauntlet: ['gauntlet', 'leather', 'red'], drum_stick: ['sticks', 'wood', 'red'], string_bow: ['bow', 'wood', 'violet'], village_mallet: ['mallet', 'wood', 'white'],
   stone_axe: ['axe', 'stone', 'green'], iron_sword: ['sword', 'iron', 'blue'], hunter_dagger: ['dagger', 'iron', 'red'], fork_spear: ['fork', 'silver', 'sky'], bell_rod: ['rod', 'red', 'gold'],
   plain_charm: ['pouch', 'leaf', 'white'], heavy_shield: ['kite', 'iron', 'gold'], heal_flower: ['flower', 'bone', 'gold'], bell_charm: ['bell', 'gold', 'red'], stone_pendant: ['pendant', 'stone', 'sky'],
+  sailor_vest: ['vest', 'iron', 'sky'], reef_shield: ['kite', 'stone', 'blue'],
   moon_charm: ['moon', 'silver', 'blue'], wood_shield: ['round', 'wood', 'green'], acorn_charm: ['acorn', 'wood', 'red'], feather_charm: ['feathers', 'bone', 'sky'], leather_vest: ['vest', 'leather', 'gold'],
   gamble_ring: ['ring', 'gold', 'red'], mu_horn: ['horn', 'dark', 'violet'], cursed_mask: ['mask', 'bone', 'violet'], ribbon: ['ribbon', 'red', 'gold'], earring: ['earring', 'sky', 'gold'],
   crown_shard: ['crown', 'gold', 'red'], flower_crown: ['wreath', 'pink', 'white'], traveler_scarf: ['scarf', 'orange', 'white'], wood_bangle: ['bangle', 'wood', 'green'], star_brooch: ['brooch', 'gold', 'blue'],
@@ -49962,12 +50413,31 @@ const BeatQuestWeaponArt = ({ w }) => {
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
+// 武器も持ち物の並べ替えに従う。強さは冒険の基礎攻撃300で比較し、同点は従来のレア順。
+const bqgWeaponsInventorySort = (ws, sort) => {
+  if (sort === 'new') return ws.slice().reverse();
+  const sorted = bqgWeaponsSorted(ws);
+  if (sort !== 'power') return sorted;
+  const scores = new Map(sorted.map((w) => { const fx = bqgAdventureWeaponFx(w); return [w.uid, (300 + (fx.atkFlat || 0)) * (1 + (fx.atk || 0))]; }));
+  return sorted.sort((a, b) => scores.get(b.uid) - scores.get(a.uid));
+};
+const BQG_INV_PAGE = 48;
+const bqgInventoryWeaponHit = (f, w, worn) => !f.fresh
+  && (!f.form || f.form === w.form) && (!f.bearer || f.bearer === w.sp) && (!f.rar.length || f.rar.includes(w.rarity))
+  && (!f.insc.length || (w.insc || []).some((x) => f.insc.includes(x.id)))
+  && (!f.free || !worn.has(w.uid)) && (!f.open || !w.lock);
+const bqgInventoryPageOf = (wanted, ws, gs) => {
+  const count = ws.length + gs.length, pages = Math.max(1, Math.ceil(count / BQG_INV_PAGE));
+  const page = Math.max(0, Math.min(pages - 1, wanted | 0)), from = page * BQG_INV_PAGE, to = from + BQG_INV_PAGE;
+  return { count, pages, page, from, to, showW: ws.slice(from, to),
+    showG: gs.slice(Math.max(0, from - ws.length), Math.max(0, to - ws.length)) };
+};
 // 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
 const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
 const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={`${beatQuestWeaponTierName(w)}(${beatQuestWeaponSubName(w)})`} onClick={onClick}>
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={`${beatQuestWeaponTierName(w)}。 ${bqgWeaponOwnerText(w)}。 ${bqgWeaponTeaser(w)}`} onClick={onClick}>
     <BeatQuestWeaponArt w={w} />
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
@@ -49977,10 +50447,125 @@ const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick,
   </button>
 );
 
+// 枠だけの小札とは別に、名前が出る画面では記号を添える。読み上げでは日本語のレア度も伝える。
+// 一覧・詳細の名前と記号は同じ色を使う。枠の色と戦闘データは変えない。
+const bqgRarityInk = (rarity) => rarity === 'L' ? '#ffd777' : BEAT_QUEST_RARITY_BY_ID[rarity]?.color;
+const BeatQuestRarityMark = ({ rarity }) => {
+  const r = BEAT_QUEST_RARITY_BY_ID[rarity];
+  return r ? <span className="mhqg-rarity-mark" role="img" aria-label={`レア度 ${r.name} (${r.id})`} title={r.name} style={{ '--qrar': bqgRarityInk(rarity) }}>{r.id}</span> : null;
+};
+// 一覧は絵、名前と代表技、レア度と強化だけ。技の全件と補正は武器の詳細で読む。
+const BeatQuestInventoryName = ({ children, rarity, plus, shorten = false }) => {
+  const title = String(children || '');
+  const short = shorten && title.length >= 8 && title.startsWith('真・') ? title.slice(2) : '';
+  return <b><span className={short ? 'itemTitle shortable' : 'itemTitle'} style={{ color: bqgRarityInk(rarity) }}><span className="itemTitleFull">{title}</span>{short ? <span className="itemTitleShort" aria-hidden="true">{short}</span> : null}</span>
+    <span className="itemNameRank"><BeatQuestRarityMark rarity={rarity} /><strong className="num">+{plus || 0}</strong></span></b>;
+};
+const BeatQuestWeaponRow = ({ w, tech = null, on = false, dim = false, onClick, ...rest }) => {
+  const first = tech || beatQuestWeaponActiveTechs(w)[0], rank = first && first.rank;
+  const name = beatQuestWeaponTierName(w), owner = bqgWeaponOwnerText(w);
+  return <button type="button" {...rest} className={`mhqg-weapon-row r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} onClick={onClick}>
+    <span className="itemArt"><BeatQuestWeaponArt w={w} /></span>
+    <span className="itemBody"><BeatQuestInventoryName rarity={w.rarity} plus={w.plus}>{name}</BeatQuestInventoryName><span className="itemMove">{first ? first.name : 'わざなし'}{rank ? <span className="moveRank" aria-label={`技ランク${rank}`}>技ランク{rank}</span> : null}</span>
+      <small>{owner}</small></span>
+    <span className="itemRight"><BeatQuestRarityMark rarity={w.rarity} /><b className="num">+{w.plus || 0}</b>{w.star > 1 ? <small>★{w.star}</small> : null}</span>
+  </button>;
+};
+const BEAT_QUEST_EQUIPMENT_READOUT_CSS = `
+/* レジェンドの詳細を出した瞬間のみ、絵に一筋の光。素材・タイマー・無限再生なし。 */
+[data-beat-quest-legend-reveal="tile"]{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  [data-beat-quest-legend-reveal]::after{content:'';position:absolute;pointer-events:none;z-index:1;top:0;bottom:0;left:0;width:38%;opacity:0;background:linear-gradient(110deg,transparent 12%,rgba(255,219,135,.35) 45%,rgba(255,247,203,.65) 52%,transparent 86%);animation:mhqgLegendReveal .52s ease-out 1 both}
+  [data-beat-quest-legend-reveal="stage"]::after{width:38%}
+}
+@keyframes mhqgLegendReveal{0%{transform:translateX(-110%);opacity:0}28%{opacity:1}100%{transform:translateX(320%);opacity:0}}
+.mhqg-rarity-mark{display:inline-flex !important;align-items:center;justify-content:center;vertical-align:baseline;min-width:1.45em;min-height:1.15em;padding:0 3px;line-height:1.15;font-size:11px;font-weight:900;color:var(--qrar) !important;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
+
+.mhqg-readout{display:grid;gap:6px;min-width:0;margin:0;color:#e2e8f0;font-size:12px;line-height:1.35}
+.mhqg-readout .row{display:grid;gap:2px;min-width:0}
+.mhqg-readout .read-label{font-size:10px;font-weight:800;color:#aab9d8}
+.mhqg-readout .row > span{margin:0;min-width:0;overflow-wrap:anywhere}
+.mhqg-readout .fixed{position:static;display:flex;flex-wrap:wrap;gap:2px 7px}
+.mhqg-readout .fixed span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mhqg-readout .penalty{color:#fca5a5}
+.mhqg-now .mhqg-readout{margin-top:4px}
+.mhqg-now .mhqg-readout .fixed span{color:#e2e8f0}
+.mhqg-equip-user{color:#cbd5e1;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.mhqg-weapon-tech-list{grid-column:1/-1;border:1px solid #343e66;border-radius:8px;margin:8px 0;padding:7px 9px;min-width:0;color:#e2e8f0;font-size:12px;line-height:1.45}
+.mhqg-weapon-tech-list summary{min-height:44px;align-content:center;cursor:pointer;font-weight:800}
+.mhqg-weapon-tech-list ul{padding-left:1.4em;margin:4px 0 0;overflow-wrap:anywhere}
+
+
+`;
+
 const BEAT_QUEST_GEAR_CSS = `
 .mhqg{--rc:#e2e8f0;--g:16px;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#eef2ff;background:#0b1024;font-weight:700}
 .mhqg .num{font-variant-numeric:tabular-nums}
-.mhqg-hd{padding:8px var(--g) 0;flex:none}
+.mhqg-weapon-rows{margin:0 var(--g);border-top:1px solid #343e66}
+.mhqg-weapon-row{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(34px,auto);align-items:center;gap:9px;width:100%;min-height:64px;padding:7px 6px;border:0;border-bottom:1px solid #343e66;background:none;color:inherit;text-align:left}
+.mhqg-weapon-row:hover,.mhqg-weapon-row:focus-visible,.mhqg-weapon-row[aria-pressed="true"]{background:#1b2444}
+.mhqg-weapon-row:focus-visible{outline:2px solid #fde047;outline-offset:-2px}
+.mhqg-weapon-row .itemArt{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--rc);border-radius:7px;background:#10162c}
+.mhqg-weapon-row .itemArt :is(img,svg){width:86%;height:86%;object-fit:contain}
+.mhqg-weapon-row .itemBody{min-width:0;display:grid;gap:3px;line-height:1.25;overflow-wrap:anywhere}
+.mhqg-weapon-row .itemBody > b{font-size:13px;color:#f1f5f9}
+.mhqg-weapon-row .itemBody > small{font-size:10px;color:#a6b5d3}
+.mhqg-weapon-row .itemMove{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:11px;color:#dbeafe}
+.mhqg-weapon-row .itemNew{font-size:10px;color:#f5d7a2;white-space:nowrap}
+.mhqg-weapon-row .moveRank{font-size:10px;color:#a6b5d3;white-space:nowrap}
+.mhqg-weapon-row .itemRight{display:grid;justify-items:end;gap:3px;line-height:1.2;color:#f5e6b8}
+.mhqg-weapon-row .itemRight > b{font-size:14px}
+.mhqg-weapon-row .itemRight > small{font-size:10px}
+.mhqg-weapon-row :is(.itemNameRank,.itemTitleShort){display:none}
+.mhqg-weapon-row.dim .itemArt{opacity:.6}
+/* 持ち物だけ2列。装備を替える時は同じ行を1列で表示してタップ位置を広く取る。 */
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-row{grid-template-columns:36px minmax(0,1fr);grid-template-rows:36px auto;align-content:start;gap:5px 6px;padding:6px 4px 8px;min-height:96px;min-width:0}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-row .itemArt{grid-area:1/1;width:36px;height:36px}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-row .itemBody{grid-area:2/1/3/3;align-self:start}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-row .itemRight{grid-area:1/2;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-weapon-row .itemRight > b{font-size:13px}
+/* 2列は見出しにレア度と強化を置き、絵と情報の高さを抑える。コンパクト・付け替えは既存のまま。 */
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row{grid-template-columns:32px minmax(0,1fr);grid-template-rows:32px auto;gap:4px;padding:4px 4px 6px;min-height:88px}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemArt{width:32px;height:32px}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemBody{gap:2px}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemBody > b{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemTitle{min-width:0;overflow-wrap:anywhere}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemNameRank{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap;color:#f5e6b8;font-size:11px}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemRight > :is(.mhqg-rarity-mark,b){display:none !important}
+.mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .mhqg-weapon-row .itemMove{gap:2px 4px}
+.mhqg-inv-extra .capacity{flex:1;text-align:center;white-space:nowrap}
+@media(max-width:360px){
+  .mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .shortable .itemTitleFull{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .mhqg[data-beat-quest-gear="inv"]:not([data-gear-density="compact"]) .shortable .itemTitleShort{display:inline}
+}
+/* コンパクトは幅いっぱいに1行。縮めるのは余白と絵だけでボタンの高さ44pxは残す。 */
+.mhqg[data-gear-density="compact"] .mhqg-weapon-rows{grid-template-columns:minmax(0,1fr)}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row{grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:auto;align-content:center;gap:6px;min-height:44px;padding:3px 4px}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row .itemArt{grid-area:1/1;width:28px;height:28px}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row .itemBody{grid-area:1/2;gap:1px}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row .itemBody > small{display:none}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row .itemRight{grid-area:1/3;flex-wrap:nowrap}
+.mhqg[data-gear-density="compact"] .mhqg-weapon-row .itemRight > small{white-space:nowrap}
+.mhqg-inv-extra{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px var(--g);color:#b7c6e2;font-size:11px;min-width:0}
+.mhqg-inv-extra button{white-space:nowrap}
+.mhqg-compare{border:1px solid #34415c;border-radius:8px;background:#10192c;padding:8px 12px;margin:8px 0;color:#f1f5f9}
+.mhqg-compare h3{margin:0 0 4px;color:#f0cc8d;font-size:13px;line-height:1.4}
+.mhqg-compare table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+.mhqg-compare :is(th,td){height:24px;padding:0 4px;border-top:1px solid #2b3851;text-align:right;font-weight:700;white-space:nowrap}
+.mhqg-compare thead th{border:0;height:18px;color:#afbdd6;font-size:11px;font-weight:600}
+.mhqg-compare tr :first-child{text-align:left}
+.mhqg-compare tbody th{font-size:11px;color:#c3cfe5}
+.mhqg-compare td:nth-child(3){width:24px;text-align:center;color:#8395ba}
+.mhqg-compare td.gain{color:#f0cc8d}.mhqg-compare td.loss{color:#fca5a5}
+.mhqg-page{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px var(--g);font-size:11px}
+.mhqg-f .weapon-selects{display:grid;gap:6px;margin:0 0 10px}
+.mhqg-f .weapon-selects label{display:grid;grid-template-columns:minmax(74px,1fr) 2fr;align-items:center;gap:6px;font-size:12px}
+.mhqg-f .weapon-selects select{min-width:0;width:100%;height:44px;background:#10162c;color:#eef2ff;border:1px solid #56668c;border-radius:6px;font:inherit;padding:0 8px}
+
+
+
+${BEAT_QUEST_EQUIPMENT_READOUT_CSS}.mhqg-hd{padding:8px var(--g) 0;flex:none}
 .mhqg .rN{--rc:#e2e8f0}.mhqg .rU{--rc:#60a5fa}.mhqg .rR{--rc:#c084fc}.mhqg .rL{--rc:#fb923c}
 .mhqg-who{display:flex;gap:6px;padding:0 var(--g) 6px;flex:none}
 .mhqg-who button{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid #343e66;border-radius:12px;background:#161d38;color:inherit;font-size:13px;font-weight:900;text-align:left;overflow:hidden}
@@ -50028,18 +50613,12 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile:active{transform:translateY(2px);box-shadow:0 1px 0 #05070f}
 .mhqg-tile.rU{background:#0c1730}.mhqg-tile.rR{background:#1a1133}.mhqg-tile.rL{background:#2a1708}
 .mhqg .wpn.rN{--rc:#9ca3af}.mhqg .wpn.rU{--rc:#60a5fa}.mhqg .wpn.rR{--rc:#c084fc}.mhqg .wpn.rL{--rc:#facc15}
-.mhqg-tile.wpn.rU{box-shadow:0 3px 0 #05070f,0 0 6px rgba(96,165,250,.45)}
-.mhqg-tile.wpn.rR{box-shadow:0 3px 0 #05070f,0 0 9px rgba(192,132,252,.6)}
-.mhqg-tile.wpn.rL{background:#2a2108;box-shadow:0 3px 0 #05070f,0 0 12px rgba(250,204,21,.7)}
-.mhqg-tile.wpn.rL::before{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(250,204,21,.22) 0 12deg,transparent 12deg 30deg)}
 .mhqg-tile.rL::before{content:'';position:absolute;inset:0;border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(251,146,60,.2) 0 12deg,transparent 12deg 30deg)}
-.mhqg-tile > svg:not(.lk){position:absolute;left:11%;top:9%;width:78%;height:78%}
-.mhqg-tile > img.wart{position:absolute;left:8%;top:6%;width:84%;height:84%;object-fit:contain;pointer-events:none}
+.mhqg-tile > :is(svg:not(.lk),img.wart){position:absolute;left:8%;top:8%;width:84%;height:84%;object-fit:contain;pointer-events:none}
 .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:1px}
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
 .mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
-.mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
 .mhqg-tile.empty{border:1px solid #343e66;background:#10162c;box-shadow:none}
@@ -50047,13 +50626,15 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px var(--g);align-content:start}
 .mhqg-ft{display:flex;gap:8px;padding:8px var(--g) calc(8px + var(--mh-sa-bottom,0px));flex:none;border-top:1px solid #343e66;background:#10162c;margin-top:8px}
 .mhqg-ft > *{flex:1;min-width:0}
+/* 縦の狭い画面: 下から開く候補を含めて画面全体をスクロールし、候補の下端まで届く。 */
+.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){overflow-y:auto;overscroll-behavior:contain}
 .mhqg-pick{flex:none;margin-top:8px;border-top:2px solid #e8bc62;background:#161d38;padding-bottom:var(--mh-sa-bottom,0px)}
 .mhqg-pick .tools{display:flex;align-items:center;gap:8px;padding:8px var(--g) 0;white-space:nowrap}
 .mhqg-pick .tools b{font-size:16px;font-weight:900;flex:1}
 .mhqg-now{margin:6px var(--g) 0;padding:6px 10px;border:1px solid #343e66;border-radius:12px;background:#10162c;min-height:62px}
-.mhqg-now b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
+.mhqg-now b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);overflow-wrap:anywhere}
 .mhqg-now b small{margin-left:6px;font-size:11px;font-weight:700;color:#9aa6c8}
-.mhqg-now span{display:block;font-size:11px;line-height:16px;min-height:16px}
+.mhqg-now > span:not(.mhqg-readout){display:block;font-size:11px;line-height:16px;min-height:16px}
 .mhqg-now .cost{color:#fca5a5}
 .mhqg-now .lean{color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-pick .mhqg-grid{max-height:calc((100vw - var(--g)*2 - 24px)/2 + 30px);max-height:min(calc((100vw - var(--g)*2 - 24px)/2 + 30px),200px);overflow-y:auto}
@@ -50073,14 +50654,14 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .top{display:flex;gap:10px;align-items:center}
 .mhqg-d .top .mhqg-tile{width:72px;flex:none}
 .mhqg-d .nm{min-width:0;flex:1}
-.mhqg-d .nm b{display:block;font-size:16px;font-weight:900;line-height:1.3;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhqg-d .nm span{display:block;font-size:11px;color:#9aa6c8;white-space:nowrap;line-height:16px}
-.mhqg-d .ops{display:flex;flex-direction:column;gap:10px}
+.mhqg-d .nm b{display:block;font-size:16px;font-weight:900;line-height:1.3;color:var(--rc);overflow-wrap:anywhere}
+.mhqg-d .nm span{display:block;font-size:11px;color:#cbd5e1;overflow-wrap:anywhere;line-height:16px}
+.mhqg-d .ops{flex:none;display:flex;flex-direction:column;gap:6px}
 .mhqg-d .ops .on{border:2px solid #fde047;color:#fde047}
 .mhqg-d .tbl{margin-top:8px;border:1px solid #343e66;border-radius:12px;overflow:hidden;background:#10162c}
 .mhqg-d .tbl div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr);align-items:center;min-height:26px;padding:0 8px;font-size:13px;white-space:nowrap;border-top:1px solid #232b4a}
 .mhqg-d .tbl div:first-child{border-top:0;min-height:22px;font-size:10px;color:#9aa6c8;background:#0a0f20}
-.mhqg-d .tbl span{text-align:right;overflow:hidden;text-overflow:ellipsis}
+.mhqg-d .tbl span{text-align:right;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .mhqg-d .tbl span:first-child{text-align:left;font-size:11px;color:#9aa6c8}
 .mhqg-d .tbl em{font-style:normal;font-size:11px;margin-left:3px}
 .mhqg-d .insc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
@@ -50089,7 +50670,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .insc span.none{border-color:#343e66;color:#9aa6c8;min-width:44px;text-align:center}
 .mhqg-d .fx{margin-top:8px;padding:8px 10px;border:1px solid var(--rc);border-radius:12px;background:#10162c;font-size:13px}
 .mhqg-d .fx p{display:flex;gap:6px;margin:0;line-height:20px}
-.mhqg-d .fx i{font-style:normal;font-size:11px;flex:none;width:50px;color:#9aa6c8;white-space:nowrap}
+.mhqg-d .fx i{font-style:normal;font-size:11px;flex:none;width:54px;color:#b9c6e4;white-space:nowrap}
+.mhqg-d .fx span{min-width:0;overflow-wrap:anywhere}
 .mhqg-d .fx .cost{color:#fca5a5}
 .mhqg-d .fx.cur{border-color:#343e66}
 .mhqg-d .foot2{display:flex;gap:8px;width:100%}
@@ -50137,12 +50719,26 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
 .mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
 .mhqg-stage .sub{position:absolute;left:0;right:0;top:26px;margin:0;text-align:center;font-size:11px;color:#9aa6c8;white-space:nowrap}
-.mhqg-stage .lean{position:absolute;left:0;right:0;top:42px;margin:0;text-align:center;font-size:11px;color:#c7d2fe;white-space:nowrap}
+.mhqg-stage .lean{position:absolute;left:8px;right:8px;top:42px;margin:0;text-align:center;font-size:11px;line-height:1.25;color:#c7d2fe;white-space:normal;overflow-wrap:anywhere;z-index:1}
+@media(max-width:360px){.mhqg-stage.wpn > img.wart{top:68px;height:calc(100% - 76px)}}
 .mhqg-stage.wpn{border:2px solid var(--rc)}
 .mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
 .mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
 .mhqg-stage .cap{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center;font-size:13px;white-space:nowrap}
 .mhqg-stage .cap b{color:var(--rc);font-weight:900;margin-right:6px}.mhqg-stage .cap span{color:#9aa6c8;font-size:11px}
+/* 武器詳細のヘッダー: 説明と絵を別の列にし、説明が折り返しても重ねない。 */
+.mhqg [data-beat-quest-wforge-stage]{display:grid;grid-template-columns:minmax(56px,76px) minmax(0,1fr);align-items:center;gap:9px;padding:8px;flex:0 0 auto;min-height:0}
+.mhqg [data-beat-quest-wforge-stage]::before{content:none}
+.mhqg [data-beat-quest-wforge-stage] .weaponVisual{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border:1px solid #343e66;border-radius:8px;background:#10162c}
+.mhqg [data-beat-quest-wforge-stage] .weaponVisual img{width:89%;height:89%;object-fit:contain}
+.mhqg [data-beat-quest-wforge-stage] .weaponCopy{min-width:0;display:grid;justify-items:start;gap:3px}
+.mhqg [data-beat-quest-wforge-stage] .weaponCopy :is(.cap,.sub,.lean,.go,.res){position:static;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.mhqg [data-beat-quest-wforge-stage] .weaponCopy .res{font-size:12px;padding:1px 5px;transform:none}
+/* 防具の鍛冶でも、小さい画面で成功率・材料・説明まで指で読めるようにする。 */
+.mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]) .mhqg-forge{overflow-y:auto}
+@media(prefers-reduced-motion:no-preference){.mhqg [data-beat-quest-wforge-stage] .weaponVisual img.pop{animation:mhqgPop .45s ease-out}}
+@media(orientation:landscape) and (max-height:500px){.mhqg .mhqg-forge [data-beat-quest-wforge-stage]{grid-template-columns:1fr;align-content:start;min-height:0}.mhqg [data-beat-quest-wforge-stage] .weaponVisual{width:64px}}
+
 .mhqg-stage .res{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:20px;font-weight:900;padding:2px 12px;border-radius:8px;border:2px solid;transform:rotate(-6deg);background:rgba(5,7,15,.85)}
 .mhqg-stage .res.ok{color:#fde047;border-color:#fde047}.mhqg-stage .res.fail{color:#9aa6c8;border-color:#55618a}
 @keyframes mhqgPop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -50167,7 +50763,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-mats > div > span{min-width:0}
 .mhqg-warn{margin:0;font-size:11px;color:#fca5a5;text-align:center;white-space:nowrap;flex:none}
 .mhqg-tile .st{position:absolute;left:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fb923c}
-.mhqg-stage.lit{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(253,224,71,.14) 0 10deg,transparent 10deg 30deg),#0a0f20}
+.mhqg-stage.lit{background:#0a0f20}
 .mhqg-pair{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;flex:none}
 .mhqg-pair small{display:block;font-size:10px;color:#9aa6c8;line-height:14px}
 .mhqg-pair b{display:block;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -50238,21 +50834,24 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-beat-quest-gear="loadout"]:has(> .mhqg-subs) .mhqg-hero{grid-row:2/4;margin-bottom:4px}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-hero{grid-row:2/5}
 .mhqg[data-beat-quest-gear="loadout"] .mhqg-ft{grid-row:4}
-.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.mhqg[data-beat-quest-gear="loadout"]:has(.mhqg-pick){grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
 .mhqg .mhqg-hero.short[data-beat-quest-gear-hero]{grid-row:2;margin-bottom:4px}
 .mhqg:has(.mhqg-pick) .mhqg-stats{grid-area:3/1;padding-inline:var(--g)}
 .mhqg:has(.mhqg-pick) .mhqg-slots{grid-area:4/1;padding-inline:var(--g)}
-.mhqg .mhqg-pick{grid-area:2/2/5/3;display:flex;flex-direction:column;min-height:0;margin:0}
+.mhqg .mhqg-pick{grid-area:2/2/5/3;display:block;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0}
 .mhqg .mhqg-pick .mhqg-grid{min-height:0;max-height:none;overflow-y:auto}
 .mhqg .mhqg-awake{grid-area:2/2;overflow-y:auto;padding:4px var(--g) 4px 0}
 .mhqg .mhqg-grid,.mhqg .mhqg-grid.g5{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
-.mhqg[data-beat-quest-gear="inv"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.mhqg[data-beat-quest-gear="inv"]{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
 .mhqg .mhqg-quick{grid-area:2/1/3/3;padding-block:2px}
 .mhqg:has(.mhqg-active) .mhqg-quick{grid-column:1;padding-right:4px;gap:4px}
 .mhqg .mhqg-active{grid-area:2/2;padding:2px;overflow-x:auto}
 .mhqg .mhqg-active button{flex:none}
-.mhqg[data-beat-quest-gear="inv"] .mhqg-list{grid-area:3/1/4/3}
-.mhqg[data-beat-quest-gear="inv"] .mhqg-ft{grid-area:4/1/5/3;justify-content:center}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-quick{grid-area:2/1/3/3;padding-inline:var(--g)}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-active{grid-area:3/1/4/3;padding-inline:var(--g)}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-inv-extra{grid-area:4/1/5/3}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-list{grid-area:5/1/6/3}
+.mhqg[data-beat-quest-gear="inv"] .mhqg-ft{grid-area:6/1/7/3;justify-content:center}
 .mhqg[data-beat-quest-gear="codex"]{grid-template-rows:auto auto minmax(0,1fr)}
 .mhqg .mhqg-bar{grid-area:2/1/3/3}
 .mhqg[data-beat-quest-gear="codex"] .mhqg-list{grid-area:3/1/4/3;margin-right:23%}
@@ -50263,6 +50862,14 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg .mhqg-forge .mhqg-stage{grid-area:1/1/12/2;min-height:172px;align-self:stretch}
 .mhqg .mhqg-forge .mhqg-list.inner{min-height:84px;max-height:110px}
 .mhqg[data-beat-quest-gear="forge"] .mhqg-ft,.mhqg[data-beat-quest-gear="fuse"] .mhqg-ft{grid-column:1/-1}
+/* 横画面の鍛冶では、素材や向きボタンがタブに重ならないよう見出しを全幅にする。 */
+  .mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]){grid-template-rows:auto auto minmax(0,1fr) auto}
+  .mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]) .mhqg-hd{grid-area:1/1/2/3}
+  .mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]) .mhqg-tabs{grid-area:2/1/3/3;padding:0 var(--g)}
+  .mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]) .mhqg-forge{grid-area:3/1/4/3}
+  .mhqg:is([data-beat-quest-gear="wforge"],[data-beat-quest-gear="forge"]) .mhqg-ft{grid-area:4/1/5/3}
+}
+
 .mhqg[data-beat-quest-gear="fuse"] .mhqg-forge{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(90px,1fr) auto auto}
 .mhqg[data-beat-quest-gear="fuse"] .mhqg-stage{grid-area:1/1;min-height:0}
 .mhqg .mhqg-boxes{grid-area:2/1/4/2;align-self:center}
@@ -50326,18 +50933,83 @@ const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
 );
 // 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
-const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
-// 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防御。差が無ければ 0
-const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQuestItemFx(curIt) : {}; for (const [k] of BQG_NUM_FX) { const d = bqgPct(a[k]) - bqgPct(c[k]); if (d) return d; } return 0; };
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT補助']]);
+// 固定ステータスは割合の効果とは別に表示する(最大ライフは戦いの数)。
+const BQG_FLAT_FX = Object.freeze([['atkFlat', '攻撃'], ['hpFlat', '最大ライフ'], ['defFlat', '防御'], ['spdFlat', '素早さ']]);
+const bqgFlatVal = (v) => Math.round(Number(v) || 0);
+const bqgFlatText = (v) => v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '—';
+const bqgFlatRows = (now, next = {}) => BQG_FLAT_FX.filter(([k]) => bqgFlatVal(now[k]) || bqgFlatVal(next[k]));
+// 受取・装備中・詳細で共通の表示順。戦いの固定値と割合やわざを混ぜない。
+const BeatQuestEquipmentReadout = ({ fx = {}, effect = '', cost = '', compact = false, showFixed = true, showRates = true }) => {
+  const pairs = BQG_FLAT_FX.filter(([k]) => Number.isFinite(fx[k]) && fx[k] !== 0);
+  const rates = [['atk', '攻撃'], ['hp', '最大ライフ'], ['guardUp', '防御']].filter(([k]) => Number.isFinite(fx[k]) && fx[k] !== 0);
+  const short = { atkFlat: '攻撃', hpFlat: 'ライフ', defFlat: '防御', spdFlat: '素早さ' };
+  const val = (v) => `${v > 0 ? '+' : '−'}${Number(Math.abs(v).toFixed(2))}`;
+  return <span className="mhqg-readout" data-beat-quest-equipment-readout>
+    {showFixed ? <span className="row"><span className="read-label">固定値</span><span className="fixed">{pairs.length ? pairs.map(([k, label]) => <span key={k}>{compact ? short[k] : label}{val(fx[k])}</span>) : 'なし'}</span></span> : null}
+    {showRates && rates.length ? <span className="row"><span className="read-label">割合補正</span><span className="fixed">{rates.map(([key, label]) => <span key={key}>{label}{val(fx[key] * 100)}%</span>)}</span></span> : null}
+    <span className="row"><span className="read-label">特殊効果・わざ</span><span>{effect || 'なし'}</span>{cost ? <span className="penalty">{cost}</span> : null}</span>
+  </span>;
+};
+// 戦う場所で恒常補正が異なることを隠さない。週ボスの表は従来の計算を表示。
+const bqgAdventureWeaponFx = (w) => typeof beatQuestWeaponAdventureFx === 'function' ? beatQuestWeaponAdventureFx(w) : beatQuestWeaponFx(w);
+const bqgAdventureSubFx = (xs) => beatQuestSubFx(xs, { adventure: true });
+const BeatQuestWeaponWeeklyNote = ({ w, sub = null }) => (
+  <details className="mhqg-weapon-tech-list" data-beat-quest-weapon-weekly>
+    <summary>今週のボスでの補正</summary>
+    <BeatQuestEquipmentReadout fx={sub ? beatQuestSubFx([sub]) : beatQuestWeaponFx(w)} effect={bqgWeaponEffectText(w, { sub: !!sub })} />
+  </details>
+);
+const bqgWeaponOwnerText = (w) => `${beatQuestMonName(w.sp)}専用`;
+const bqgWeaponTeaser = (w) => {
+  const names = [...new Set(beatQuestWeaponActiveTechs(w).map((t) => t.name).filter(Boolean))];
+  return names.length ? `わざ：${names[0]}${names.length > 1 ? ` ほか${names.length - 1}` : ''}` : '';
+};
+const bqgWeaponTypeText = (w) => {
+  const [type, ...parts] = beatQuestWeaponLeanText(w.form).split('・');
+  const effect = parts.filter((part) => part !== '傾きなし').join('・');
+  return type ? `武器タイプ：${type}${effect ? `・メイン装備時：${effect}` : ''}` : '';
+};
+const bqgWeaponEffectText = (w, { sub = false, tech = '' } = {}) => sub ? tech : bqgWeaponTypeText(w);
+// 旧章追加品の説明 gain は固定値から作った一文なので、固定値欄にだけ出す。
+const bqgGearEffectText = (b, fx = {}) => {
+  if (!b) return '';
+  const signed = (v) => `${v > 0 ? '+' : '−'}${Number((Math.abs(v) * 100).toFixed(1))}%`;
+  const rows = [['hateBias','狙われる重み'],
+    ['holdUp','長押しの重み'], ['flickUp','フリックの重み'], ['outerUp','外側レーンの重み'],
+    ['marvUp','MARVELOUSの重み'], ['fullUp','フルコンボ補助'], ['tapUp','タップの重み']];
+  const numeric = rows.filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, name]) => `${name} ${signed(fx[key])}`);
+  if (fx.greatUp) numeric.push(`GREATをEXCELLENTに${Number((fx.greatUp * 100).toFixed(1))}%近づける`);
+  if (b.gain && Object.keys(b.fx || {}).some((key) => ['outer','hold','flick','streak','gamble','healer','gutsUp','drop'].includes(key))) numeric.push(b.gain);
+  return numeric.join('・');
+};
+const bqgGearCostText = (b, fx = {}) => {
+  const cost = (b && b.cost || '').trim();
+  if (fx.spdFlat < 0 && /^素早さ\s*[−-]\d+$/.test(cost)) return '';
+  if (fx.atk < 0 && /^攻撃\s*[−-]\d+(?:\.\d+)?%$/.test(cost)) return '';
+  return cost;
+};
+
+const BeatQuestFlatForgeRows = ({ now, next = null }) => bqgFlatRows(now, next || {}).map(([k, label]) => {
+  const a = bqgFlatVal(now[k]), b = bqgFlatVal(next && next[k]);
+  return <div key={k} data-beat-quest-fixed-stat={k}><span>{label}(固定)</span><b className="num">{bqgFlatText(a)}{next && b !== a ? <em className={b > a ? 'up' : 'down'}> ▶ {bqgFlatText(b)}</em> : null}</b></div>;
+});
+const bqgInscText = (x, it) => Number(beatQuestInscBattlePct(x, it).toFixed(1));
+const bqgAdventureItem = (it) => it && typeof beatQuestAdventureVariantOf === 'function' ? beatQuestAdventureVariantOf(it) : null;
+const bqgItemDisplay = (it) => bqgAdventureItem(it) || (it && BEAT_QUEST_GEAR_BY_ID[it.base]);
+const bqgRealRarity = (it) => (
+  (bqgAdventureItem(it) || {}).rarity ||
+  (typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it)) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N'
+);
+const bqgArmorTier = (it) => typeof beatQuestArmorTierOf === 'function' ? beatQuestArmorTierOf(it) : null;
+const bqgPct = (v) => Number(((Number(v) || 0) * 100).toFixed(1));
 // 装備の札。どの札も同じ項目(左下 付けている子の顔・右下 比べ・下の真ん中 鍵・左上の外 新着の点)。無い物は空ける
-const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+const BeatQuestGearTile = ({ it, on = false, owner = '', isNew = false, dim = false, chk = false, onClick, ...rest }) => {
+  const b = bqgItemDisplay(it);
   return (
-    <button type="button" {...rest} className={`mhqg-tile r${b.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={b.name} onClick={onClick}>
-      <BeatQuestGearIcon baseId={b.id} />
+    <button type="button" {...rest} className={`mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestItemName(it) || b.name} onClick={onClick}>
+      <BeatQuestGearIcon baseId={b.id} look={b.look} />
       {owner ? <img className="own" src={beatQuestFaceSrc(owner)} alt="" draggable={false} /> : null}
-      {cmp ? <i className={`cmp num ${cmp > 0 ? 'up' : 'down'}`}>{cmp > 0 ? '▲' : '▼'}{Math.abs(cmp)}</i> : null}
       {it.plus ? <i className="pl num">+{it.plus}</i> : null}
       {it.star > 1 ? <i className="st num">★{it.star}</i> : null}
       {it.lock ? BQG_LOCK : null}
@@ -50346,10 +51018,26 @@ const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false,
     </button>
   );
 };
+// 武器以外にも同じ見出し位置。ないわざを見せず、装備の部位・役割だけにする。
+const BeatQuestCommonGearRow = ({ it, owner = '', isNew = false, on = false, onClick, ...rest }) => {
+  const b = bqgItemDisplay(it), rarity = bqgRealRarity(it);
+  const id = beatGearSlotOf({ ...it, from: 'quest' });
+  const slot = (BEAT_GEAR_SLOTS.find((g) => g.id === id) || {}).name || '';
+  const tier = bqgArmorTier(it), profile = tier && beatQuestArmorProfileFor(it);
+  const role = profile && profile.role || b.role;
+  return <button type="button" {...rest} className={`mhqg-weapon-row r${rarity}`} aria-pressed={on} onClick={onClick}>
+    <span className="itemArt"><BeatQuestGearIcon baseId={b.id} look={b.look} /></span>
+    <span className="itemBody"><BeatQuestInventoryName rarity={rarity} plus={it.plus} shorten={it.star === 2}>{beatQuestItemName(it) || b.name}</BeatQuestInventoryName>
+      <span className="itemMove">{slot}{tier ? `・${tier}段` : ''}{role ? `・${role}` : ''}{isNew ? <small className="itemNew">新着</small> : null}</span>
+      {owner ? <small>{beatQuestMonName(owner)}が装備中</small> : null}
+    </span>
+    <span className="itemRight"><BeatQuestRarityMark rarity={rarity} /><b className="num">+{it.plus || 0}</b>{it.star > 1 ? <small>★{it.star}</small> : null}{it.lock ? <small>鍵</small> : null}</span>
+  </button>;
+};
 // 5枠で付けている組と数(beatQuestSetsOn と同じ形 [{ id, name, n, max }]・違う土台だけ数える)
 const bqgSetsOn5 = (mine5, byUid) => {
   const got = {};
-  for (const u of Object.values(mine5 || {})) { const it = byUid.get(u); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
+  for (const u of Object.values(mine5 || {})) { const it = byUid.get(u); const b = bqgItemDisplay(it); if (b && b.set && BEAT_QUEST_SET_BY_ID[b.set]) (got[b.set] = got[b.set] || new Set()).add(b.id); }
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // その子の強さ(装備こみ)
@@ -50357,6 +51045,32 @@ const bqgStatsOf = (m, fx) => {
   const s = beatQuestStatsWithFx(beatQuestMemberStats(m), fx || {});
   return { lv: s.lv, atk: s.atk, def: s.def, hp: s.hp, speed: s.spd };
 };
+// 表示専用。実際の戦闘と同じ式を、装着だけ変えた一時データに通す。
+const bqgWearPreview = (st, m, it, gc, slot, w) => {
+  if (!m || (!(it && slot) && (!w || w.sp !== m.sp))) return null;
+  const key = beatQuestMemberKey(m), lv = beatQuestMemberStats(m).lv;
+  const base = { gear: st.gear, loadout: st.loadout, weapons: st.weapons, wield: st.wield, sub: st.wsub, ...(gc ? { common: gc } : {}) };
+  const stats = eq => bqgStatsOf(m, beatQuestMemberEquipFx(eq, key, m.sp, lv, true).fx);
+  const loadout = st.loadout || {};
+  const next = w ? { ...base, ...beatQuestWieldApply(st.wield, st.wsub, key, w.uid) }
+    : gc ? { ...base, common: { ...gc, loadout: { ...gc.loadout, quest: { ...gc.loadout.quest,
+      [key]: { ...gc.loadout.quest?.[key], [slot]: it.uid },
+    } } } }
+    : { ...base, loadout: { ...loadout, [key]: { ...loadout[key], [slot]: it.uid } } };
+  const worn = w ? st.wield?.[key] === w.uid : (gc ? gc.loadout.quest : loadout)?.[key]?.[slot] === it.uid;
+  return worn ? null : { now: stats(base), after: stats(next), who: m.name || beatQuestMonName(m.sp) };
+};
+const BeatQuestGearCompareStats = ({ value }) => value ? (
+  <section className="mhqg-compare" data-beat-quest-wear-preview>
+    <h3>付け替えたときの能力 <small>{value.who}・物語・修行</small></h3>
+    <table><thead><tr><th scope="col">能力</th><th scope="col">いま</th><th scope="col" aria-label="変化"></th><th scope="col">装着後</th></tr></thead>
+      <tbody>{[['atk','攻撃'],['hp','ライフ'],['def','防御']].map(([k,label]) => <tr key={k}><th scope="row">{label}</th>
+        <td>{value.now[k].toLocaleString()}</td><td aria-hidden="true">›</td>
+        <td className={value.after[k] > value.now[k] ? 'gain' : value.after[k] < value.now[k] ? 'loss' : ''}>{value.after[k].toLocaleString()}</td>
+      </tr>)}</tbody>
+    </table>
+  </section>
+) : null;
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
   weapon: { drum_stick: '太鼓のばち', string_bow: '弦の弓', village_mallet: '村の木槌', stone_axe: '石の斧', iron_sword: '鉄の剣', hunter_dagger: '狩人の短剣', fork_spear: '音叉の槍', bell_rod: '鈴の棍' },
@@ -50369,12 +51083,12 @@ const BQG_CODEX = Object.freeze(Object.keys(BEAT_QUEST_GEAR_LOOKS).map((id) => {
   const slot = Object.keys(BQG_CODEX_EXTRA).find((k) => BQG_CODEX_EXTRA[k][id]); return slot ? { id, slot, name: BQG_CODEX_EXTRA[slot][id], rarity: 'N' } : null;
 }).filter(Boolean));
 // 持ち物の絞り込み(その場だけ・保存しない)。rar … 選んだレア度の id / free … 付けていない物 / fresh … 新着 / open … 鍵なし
-const BQG_FILTER_NONE = Object.freeze({ rar: [], insc: [], free: false, fresh: false, open: false });
-const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
-const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.insc.length || (it.insc || []).some((x) => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
+const BQG_FILTER_NONE = Object.freeze({ rar: [], insc: [], free: false, fresh: false, open: false, form: '', bearer: '' });
+const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0) + (f.form ? 1 : 0) + (f.bearer ? 1 : 0);
+const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(bqgRealRarity(it))) && (!f.insc.length || (it.insc || []).some((x) => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
 const BQG_FILTER_FLAGS = Object.freeze([['free', '付けていない物'], ['fresh', '新着'], ['open', '鍵なし']]);
 // 絞り込みの窓。count(f) … その条件で残る数
-const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
+const BeatQuestGearFilter = ({ value, count, onApply, onClose, weaponChoices = null }) => {
   const [f, setF] = React.useState(value);
   const tog = (id) => setF({ ...f, rar: f.rar.includes(id) ? f.rar.filter((x) => x !== id) : [...f.rar, id] });
   return (
@@ -50382,8 +51096,16 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
       footer={<div className="mhqg-d foot2"><ModalSheetButton data-beat-quest-gear-filter-clear onClick={() => setF(BQG_FILTER_NONE)}>全部外す</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-gear-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
       <BeatQuestGearStyle />
       <div className="mhqg mhqg-f" style={{ height: 'auto', background: 'none' }}>
+        {weaponChoices ? <><h4>武器を探す</h4><div className="weapon-selects">
+          <label>武器の種類<select aria-label="武器の種類" data-beat-quest-gear-weapon-form value={f.form} onChange={(e) => setF({ ...f, form: e.target.value })}>
+            <option value="">全て</option>{weaponChoices.forms.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select></label>
+          <label>誰専用か<select aria-label="誰専用か" data-beat-quest-gear-weapon-bearer value={f.bearer} onChange={(e) => setF({ ...f, bearer: e.target.value })}>
+            <option value="">全て</option>{weaponChoices.bearers.map((x) => <option key={x} value={x}>{beatQuestMonName(x)}</option>)}
+          </select></label>
+        </div></> : null}
         <h4>レア度</h4>
-        <div className="cs">{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} data-beat-quest-gear-filter-rar={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog(r.id)}>{r.name}</ChipButton>)}</div>
+        <div className="cs">{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} data-beat-quest-gear-filter-rar={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog(r.id)}><BeatQuestRarityMark rarity={r.id} /></ChipButton>)}</div>
         <h4>刻印</h4>
         <div className="cs">{BEAT_QUEST_INSCS.filter((x) => x.live).map((x) => <ChipButton key={x.id} data-beat-quest-gear-filter-insc={x.id} aria-pressed={f.insc.includes(x.id)} onClick={() => setF({ ...f, insc: f.insc.includes(x.id) ? f.insc.filter((y) => y !== x.id) : [...f.insc, x.id] })}>{x.name}</ChipButton>)}</div>
         <h4>そのほか</h4>
@@ -50397,16 +51119,30 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
   const [tab, setTab] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const got = beatQuestCodexGot(st.codex, st.gear);
-  const inTab = (id) => BQG_CODEX.filter((c) => id === 'all' || c.slot === id);
-  const list = inTab(tab), total = BQG_CODEX.length, have = BQG_CODEX.filter((c) => got.has(c.id)).length;
-  const cur = BQG_CODEX.find((c) => c.id === sel) || null, curGot = cur && got.has(cur.id), curBase = cur ? BEAT_QUEST_GEAR_BY_ID[cur.id] : null;
-  const slotName = (id) => (BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === id) || {}).name || '';
+  const live = typeof beatQuestTrainGearFocus === 'function' && !!beatQuestTrainGearFocus('c2_breakwater');
+  const variants = typeof BEAT_QUEST_FOCUSED_GEAR !== 'undefined'
+    ? Object.values(BEAT_QUEST_FOCUSED_GEAR).filter((v) => v && v.id && (live || got.has(v.id))) : [];
+  const fullSlots = variants.length > 0;
+  const slots = fullSlots ? BEAT_GEAR_SLOTS : BEAT_QUEST_GEAR_SLOTS;
+  const sharedSlot = (base, oldSlot) => beatGearSlotOf({ base, from: 'quest' }) || (oldSlot === 'deco' ? 'arm' : oldSlot);
+  const entries = [...(fullSlots ? BQG_CODEX.map((c) => ({ ...c, slot: sharedSlot(c.id, c.slot) })) : BQG_CODEX),
+    ...variants.map((v) => ({ ...v, slot: sharedSlot(v.base, v.slot), variant: true }))];
+  const actualTab = slots.some((g) => g.id === tab) ? tab : 'all';
+  const inTab = (id) => entries.filter((c) => id === 'all' || c.slot === id);
+  const list = inTab(actualTab), total = entries.length, have = entries.filter((c) => got.has(c.id)).length;
+  const cur = entries.find((c) => c.id === sel) || null, curGot = cur && got.has(cur.id), curBase = cur ? (cur.variant ? cur : BEAT_QUEST_GEAR_BY_ID[cur.id]) : null;
+  const slotName = (id) => (slots.find((x) => x.id === id) || {}).name || '';
+  const realSlot = curBase ? BEAT_GEAR_SLOTS.find((x) => x.id === sharedSlot(curBase.base || curBase.id, curBase.slot)) : null;
+  const focusId = cur && cur.variant && typeof BEAT_QUEST_FOCUSED_GEAR_LOCATIONS !== 'undefined'
+    ? Object.keys(BEAT_QUEST_FOCUSED_GEAR_LOCATIONS).find((id) => BEAT_QUEST_FOCUSED_GEAR_LOCATIONS[id].ids.includes(cur.id)) : '';
+  const spot = focusId && typeof beatQuestTrainSpot === 'function' ? beatQuestTrainSpot(focusId) : null;
+  const how = spot ? spot.name : !curBase ? 'まだ入手できない' : curBase.chapter ? `第${curBase.chapter}章以降の物語・修行` : '第1章から';
   return (
     <div data-mh-screen data-beat-quest-gear="codex" className="mhqg"><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="図鑑" onBack={onBack} backLabel="持ち物へ" compact right={beatQuestGearHeadRight(<span className="num" style={{ fontSize: 13, whiteSpace: 'nowrap' }}><b style={{ fontSize: 20, fontWeight: 900 }}>{have}</b>/{total}</span>)} /></div>
       <div className="mhqg-bar"><i style={{ width: `${Math.round((have / total) * 100)}%` }} /></div>
       <div className="mhqg-tabs two" data-beat-quest-gear-codex-tabs>
-        {[{ id: 'all', name: '全部' }, ...BEAT_QUEST_GEAR_SLOTS].map((g) => <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{inTab(g.id).filter((c) => got.has(c.id)).length}/{inTab(g.id).length}</small></button>)}
+        {[{ id: 'all', name: '全部' }, ...slots].map((g) => <button key={g.id} type="button" aria-pressed={actualTab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{inTab(g.id).filter((c) => got.has(c.id)).length}/{inTab(g.id).length}</small></button>)}
       </div>
       <div className="mhqg-list">
         <div className="mhqg-grid g5">
@@ -50415,7 +51151,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
             return (
               <div key={c.id} className="mhqg-cx">
                 <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : 'まだ拾っていない装備'} onClick={() => setSel(c.id)}>
-                  <BeatQuestGearIcon baseId={c.id} />{ok && n > 1 ? <i className="got num">×{n}</i> : null}
+                  <BeatQuestGearIcon baseId={c.id} look={c.look} />{ok && n > 1 ? <i className="got num">×{n}</i> : null}
                 </button>
                 <p>{ok ? c.name : '？？？'}</p>
               </div>
@@ -50425,50 +51161,62 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
       </div>
       <div className={`mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`} data-beat-quest-gear-codex-hint>
         {cur ? <>
-          <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}><BeatQuestGearIcon baseId={cur.id} /></span>
-          <div><b>{curGot ? cur.name : '？？？'}</b><span>{slotName(cur.slot)}・{curGot && curBase ? curBase.gain : '第1章の落とし物で出る'}</span></div>
-        </> : <div><b>第1章</b><span>{have}種類を拾った(全部で{total}種類)</span></div>}
+          <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}><BeatQuestGearIcon baseId={cur.id} look={cur.look} /></span>
+          <div><b>{curGot ? cur.name : '？？？'} {curGot ? <BeatQuestRarityMark rarity={cur.rarity} /> : null}</b><span>{realSlot ? realSlot.name : slotName(cur.slot)}・{curGot && curBase ? curBase.gain : how}</span>{cur.variant && curGot && spot ? <span>入手先：{how}</span> : null}</div>
+        </> : <div><b>装備の図鑑</b><span>{have}種類を拾った</span></div>}
       </div>
     </div>
   );
 };
 const BQG_SORT_ITEMS = Object.freeze([{ id: 'new', label: '新しい順' }, { id: 'rarity', label: 'レア度' }, { id: 'power', label: '強さ' }]);
 const bqgSorted = (items, sort) => {
-  const list = items.map((it, i) => ({ it, i, b: BEAT_QUEST_GEAR_BY_ID[it.base] }));
-  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);
-  else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);
+  // 「強さ」と「レア度」は別。強化・刻印を含む物語／修行の性能を品ごとに一度だけ測る。
+  const list = items.map((it, i) => ({ it, i, rank: sort !== 'new' ? (BEAT_QUEST_RARITY_RANK[bqgRealRarity(it)] || 0) : 0,
+    power: sort === 'power' ? beatQuestItemPowerScore(it, true) : 0 }));
+  if (sort === 'rarity') list.sort((x, y) => y.rank - x.rank || y.i - x.i);
+  else if (sort === 'power') list.sort((x, y) => y.power - x.power || y.rank - x.rank || y.i - x.i);
   else list.sort((x, y) => y.i - x.i);
   return list.map((x) => x.it);
 };
 
 // 装備の詳細(今の物との比べ・鍵・付ける/外す・捨てる)
-const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
+const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, onForge = null }) => {
   const [sure, setSure] = React.useState(false);
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base], r = BEAT_QUEST_RARITY_BY_ID[b.rarity], slot = BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === b.slot);
+  const b = bqgItemDisplay(it), rarity = bqgRealRarity(it), armorTier = bqgArmorTier(it);
+  const slotId = gc ? beatGearSlotOf({ ...it, from: 'quest' }) : b.slot;
+  const slot = (gc ? BEAT_GEAR_SLOTS : BEAT_QUEST_GEAR_SLOTS).find((x) => x.id === slotId);
   const key = beatQuestMemberKey(m), name = m.name || beatQuestMonName(m.sp);
-  const mine = (st.loadout && st.loadout[key]) || {};
-  const curIt = st.gear.items.find((x) => x.uid === mine[b.slot]); const cur = curIt && curIt.uid !== it.uid ? BEAT_QUEST_GEAR_BY_ID[curIt.base] : null;
-  const worn = mine[b.slot] === it.uid;
-  const ownerKey = Object.keys(st.loadout || {}).find((k) => Object.values(st.loadout[k]).includes(it.uid));
+  const loadout = (gc ? gc.loadout.quest : st.loadout) || {}, mine = loadout[key] || {};
+  const curIt = gc ? gcByUid.get(mine[slotId]) : st.gear.items.find((x) => x.uid === mine[slotId]);
+  const cur = curIt && curIt.uid !== it.uid ? (bqgAdventureItem(curIt) || (gc ? beatGearBaseOf(curIt) : BEAT_QUEST_GEAR_BY_ID[curIt.base])) : null;
+  const worn = mine[slotId] === it.uid;
+  const ownerKey = Object.keys(loadout).find((k) => Object.values(loadout[k]).includes(it.uid));
   const owner = ownerKey ? st.party.members.find((x) => beatQuestMemberKey(x) === ownerKey) : null;
-  const fxB = beatQuestItemFx(it), fxC = cur ? beatQuestItemFx(curIt) : {};
+  const fxB = beatQuestItemFx(it, true), fxC = worn ? fxB : cur ? (gc ? beatGearBattleFx(curIt, true) : beatQuestItemFx(curIt, true)) : {};
   const rows = BQG_NUM_FX.filter(([k]) => fxB[k] || fxC[k]);
+  const fixedRows = bqgFlatRows(fxB, fxC);
+  const hateRows = fxB.hateBias || fxC.hateBias ? [bqgPct(fxC.hateBias), bqgPct(fxB.hateBias)] : null;
   const pct = (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(v)}%` : '—');
   // セット: この子がいま付けている数と、これを付けた時の数(同じ枠の物と入れ替える)
   const setDef = b.set ? BEAT_QUEST_SET_BY_ID[b.set] : null;
-  const setCount = (lo) => { const x = setDef ? beatQuestSetsOn(lo, st.gear, key).find((y) => y.id === setDef.id) : null; return x ? x.n : 0; };
-  const setNow = setCount(st.loadout), setAfter = setDef ? setCount({ ...(st.loadout || {}), [key]: { ...mine, [b.slot]: it.uid } }) : 0;
+  const setCount = (mEq) => {
+    if (!setDef) return 0;
+    const list = gc ? bqgSetsOn5(mEq, gcByUid) : beatQuestSetsOn({ ...loadout, [key]: mEq }, st.gear, key);
+    const x = list.find((y) => y.id === setDef.id);
+    return x ? x.n : 0;
+  };
+  const setNow = setCount(mine), setAfter = setCount({ ...mine, [slotId]: it.uid });
   return (
     <ModalSheet title="装備の詳細" onClose={onClose} dataProps={{ 'data-beat-quest-gear-detail': b.id }}
       footer={<div className={`mhqg-d foot2`}>
         <ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>
-        <ModalSheetButton kind="go" data-beat-quest-gear-equip onClick={() => { void beatQuestEquip(key, b.slot, worn ? null : it.uid); onClose(); }}>{worn ? '外す' : `${name}に付ける`}</ModalSheetButton>
+        <ModalSheetButton kind="go" data-beat-quest-gear-equip onClick={() => { void (gc ? beatQuestEquip5(key, slotId, worn ? null : it.uid) : beatQuestEquip(key, slotId, worn ? null : it.uid)); onClose(); }}>{worn ? '外す' : `${name}に付ける`}</ModalSheetButton>
       </div>}>
       <BeatQuestGearStyle />
-      <div className={`mhqg mhqg-d r${b.rarity}`} style={{ height: 'auto', background: 'none' }}>
+      <div className={`mhqg mhqg-d r${rarity}`} style={{ height: 'auto', background: 'none' }}>
         <div className="top">
-          <BeatQuestGearTile it={{ ...it, lock: false }} />
-          <div className="nm"><b>{beatQuestItemName(it)}</b><span>{r.name}・{slot ? slot.name : ''}{it.star > 1 ? `・★${it.star}` : ''}{it.plus ? `・+${it.plus}` : ''}{it.lb ? '・限界突破' : ''}</span><span>{owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'}</span>
+          <BeatQuestGearTile it={{ ...it, lock: false }} data-beat-quest-legend-reveal={rarity === 'L' ? 'tile' : undefined} />
+          <div className="nm"><b style={{ color: bqgRarityInk(rarity) }}>{beatQuestItemName(it)}</b><span><BeatQuestRarityMark rarity={rarity} /> {slot ? slot.name : ''}{armorTier ? `・${armorTier}段` : ''}{it.star > 1 ? `・★${it.star}` : ''}{it.plus ? `・+${it.plus}` : ''}{it.lb ? '・限界突破' : ''}</span><span>{owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'}</span>
             {setDef ? <span className="set" data-beat-quest-gear-set-row={setDef.id}><b>{setDef.name} <em className="num">{setNow}/{setDef.bases.length}{setAfter !== setNow ? ` → ${setAfter}` : ''}</em></b><small>2つ {setDef.twoShort}</small><small>3つ {setDef.threeShort}</small></span> : null}</div>
           <div className="ops">
             {onForge ? <ChipButton data-beat-quest-gear-forge-open onClick={() => { onClose(); onForge(it.uid); }}>鍛冶場</ChipButton> : null}
@@ -50476,30 +51224,41 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
             {!owner && !it.lock ? <ChipButton data-beat-quest-gear-discard onClick={() => { if (!sure) { setSure(true); return; } void beatQuestDiscardGear(it.uid); onClose(); }}>{sure ? '本当に分解' : '分解'}</ChipButton> : null}
           </div>
         </div>
-        {rows.length ? (
-          <div className="tbl">
-            <div><span>{name}では</span><span>今の物</span><span>この装備</span></div>
-            {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = z - a; return <div key={k}><span>{label}</span><span className="num">{pct(a)}</span><span className="num">{pct(z)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</em> : null}</span></div>; })}
+        {fixedRows.length ? (
+          <div className="tbl" data-beat-quest-fixed-stats>
+            <div><span>固定値</span><span>今の物</span><span>この装備</span></div>
+            {fixedRows.map(([k, label]) => <div key={k}><span>{label}</span><span className="num">{bqgFlatText(bqgFlatVal(fxC[k]))}</span><span className="num">{bqgFlatText(bqgFlatVal(fxB[k]))}</span></div>)}
           </div>
         ) : null}
+        {rows.length ? (
+          <div className="tbl">
+            <div><span>割合・補助</span><span>今の物</span><span>この装備</span></div>
+            {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = Number((z - a).toFixed(1)); return <div key={k}><span>{label}</span><span className="num">{pct(a)}</span><span className="num">{pct(z)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</em> : null}</span></div>; })}
+          </div>
+        ) : null}
+        {hateRows ? <div className="tbl" data-beat-quest-hate-effect>
+          <div><span>狙われやすさ</span><span>今の物</span><span>この装備</span></div>
+          <div><span>単体技の狙い</span><span className="num">{pct(hateRows[0])}</span><span className="num">{pct(hateRows[1])}</span></div>
+        </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
           <i>刻印</i>
-          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{d.name} +{x.v}%</span> : <span key={i} className="none">—</span>; })}
+          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{d.name} +{bqgInscText(x, it)}%</span> : <span key={i} className="none">—</span>; })}
         </div>
-        <div className="fx"><p><i>力</i><span>{b.gain}</span></p><p><i>引き換え</i><span className="cost">{b.cost || '—'}</span></p>
-</div>
-        {cur ? <div className="fx cur"><p><i>今の物</i><span>{cur.name}</span></p><p><i>力</i><span>{cur.gain}</span></p><p><i>引き換え</i><span className="cost">{cur.cost || '—'}</span></p></div> : null}
+        <div className="fx"><BeatQuestEquipmentReadout fx={fxB} effect={bqgGearEffectText(b, fxB)} cost={bqgGearCostText(b, fxB)} showFixed={!fixedRows.length} showRates={false} /></div>
+        {cur ? <div className="fx cur"><p><i>今の物</i><span>{beatQuestItemName(curIt) || cur.name}</span></p><BeatQuestEquipmentReadout fx={fxC} effect={bqgGearEffectText(cur, fxC)} cost={bqgGearCostText(cur, fxC)} showFixed={false} showRates={false} /></div> : null}
       </div>
     </ModalSheet>
   );
 };
 
 // 鍛冶場(強化 +1〜+10)。数字は BEAT_QUEST_FORGE の表から読む。+5 までは押しっぱなしで続けて鍛える
-const BeatQuestGearForge = ({ st, it, onBack }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base], r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
-  const plus = it.plus || 0, max = plus >= BEAT_QUEST_FORGE.plusMax, can = beatQuestCanEnhance(it);
-  const cost = max ? 0 : BEAT_QUEST_FORGE.cost[plus], rate = max ? 0 : BEAT_QUEST_FORGE.rate[plus], lack = st.mats.shard < cost;
-  const now = beatQuestItemFx(it), next = beatQuestItemFx({ ...it, plus: plus + 1 });
+const BeatQuestGearForge = ({ st, it, m = null, gc = null, onBack }) => {
+  const b = bqgItemDisplay(it), rarity = bqgRealRarity(it), armorTier = bqgArmorTier(it);
+  const plus = it.plus || 0, top = typeof beatQuestGearPlusMaxOf === 'function' ? beatQuestGearPlusMaxOf(it) : BEAT_QUEST_FORGE.plusMax;
+  const max = plus >= top, can = beatQuestCanEnhance(it);
+  const quote = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it) : null;
+  const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus], rate = max ? 0 : quote ? quote.rate : BEAT_QUEST_FORGE.rate[plus], lack = st.mats.shard < cost;
+  const now = beatQuestItemFx(it, true), next = beatQuestItemFx({ ...it, plus: plus + 1 }, true);
   const rows = BQG_NUM_FX.filter(([k]) => now[k] > 0);
   const flash = st.forge && st.forge.uid === it.uid ? st.forge : null;
   const [shown, setShown] = React.useState(0); // 見せ終えた結果の通し番号(画面を開いた時の古い結果は出さない)
@@ -50516,41 +51275,49 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
   const result = flash && flash.n > shown ? flash.result : '';
   const [mode, setMode] = React.useState('plus'); // plus 強化 / star 進化 / limit 限界突破
   const star = it.star || 1, starMax = star >= BEAT_QUEST_FORGE.starMax, ecost = beatQuestEvolveCost(it);
-  const evNext = beatQuestItemFx({ ...it, plus: 0, star: star + 1 });
-  const evOk = can && !starMax && plus >= BEAT_QUEST_FORGE.plusMax && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
-  const fodder = beatQuestLimitFodder(st.gear, st.loadout, it.uid);
+  const retainPlus = beatQuestGearKeepPlusOnEvolve(it);
+  const evPlus = retainPlus ? plus : 0;
+  const evNow = retainPlus ? now : beatQuestItemFx({ ...it, plus: 0 }, true);
+  const evNext = beatQuestItemFx({ ...it, plus: evPlus, star: star + 1 }, true);
+  const evOk = can && !starMax && plus >= top && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
+  const fodder = beatQuestLimitFodder(st.gear, beatQuestWornLoadout(st), it.uid);
   const stamp = { ok: '成功', fail: '失敗', evolve: '進化', limit: '突破', inherit: '継承', reroll: '作り直し' }[result] || '';
   // 継承(この装備が受ける側)・作り直し
   const insc = it.insc || [], slotsN = beatQuestInscSlots(it), free = insc.length < slotsN;
-  const donors = beatQuestInheritDonors(st.gear, st.loadout, it.uid);
+  const donors = beatQuestInheritDonors(st.gear, beatQuestWornLoadout(st), it.uid);
   const [donorUid, setDonorUid] = React.useState(''), [giveId, setGiveId] = React.useState(''), [reId, setReId] = React.useState(''), [reSure, setReSure] = React.useState(false);
   const donor = donors.find((x) => x.uid === donorUid) || null;
   const give = donor && donor.insc.find((x) => x.id === giveId) ? giveId : '';
   const giveOk = (x) => free && !insc.some((y) => y.id === x.id);
   const inhCost = donor ? beatQuestRerollCost(donor) : 0, inhOk = !!give && giveOk({ id: give }) && st.mats.shard >= inhCost;
   const reCost = beatQuestRerollCost(it), rePick = insc.some((x) => x.id === reId) ? reId : '', reOk = !!rePick && st.mats.shard >= reCost;
-  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? d.name : ''} +{x.v}%</span>; };
+  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? d.name : ''} +{bqgInscText(x, it)}%</span>; };
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${b.rarity}`}><BeatQuestGearStyle />
+    <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${rarity}`}><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={onBack} backLabel="持ち物へ" compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className="mhqg-tabs" data-beat-quest-gear-forge-tabs>
         {[['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => <button key={id} type="button" data-beat-quest-gear-forge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge">
         {<div className={`mhqg-stage${star > 1 ? ' lit' : ''}`} data-beat-quest-gear-stage>
-          <p className="cap"><b>{beatQuestItemName(it)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
-          <BeatQuestGearIcon baseId={b.id} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
+          <p className="cap"><b style={{ color: bqgRarityInk(rarity) }}>{beatQuestItemName(it)}</b><span><BeatQuestRarityMark rarity={rarity} />{armorTier ? `・${armorTier}段` : ''}{star > 1 ? `・★${star}` : ''}</span></p>
+          <BeatQuestGearIcon baseId={b.id} look={b.look} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
         </div>}
         {mode === 'plus' ? <>
+          <BeatQuestGearCompareStats value={bqgWearPreview(st, m, it, gc, gc ? beatGearSlotOf({ ...it, from: 'quest' }) : b.slot)} />
           <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{!can ? null : max ? <span className="to">これ以上は鍛えられない</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
+            <BeatQuestFlatForgeRows now={now} next={max ? null : next} />
+            {bqgFlatRows(now, next).some(k => k) ? <div><span>基礎値に対する伸び</span><b className="num">+{bqgPct(beatQuestForgeFixedRate(rarity))}% / 1回</b></div> : null}
+            {armorTier ? <div><span>強化の上限</span><b className="num">+{top}</b></div> : null}
             {rows.length ? rows.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">+{bqgPct(now[k])}%{max ? null : <em className="up"> ▶ +{bqgPct(next[k])}%</em>}</b></div>)
-              : <div><span>伸びる数字</span><b>なし</b></div>}
+              : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
+          {Number(now.spdFlat) > 0 ? <p className="mhqg-note">素早さは装備を合計して上限がある</p> : null}
           {!can ? <p className="mhqg-warn">この装備は、鍛えて伸びる数字を持っていない</p> : max ? null : (
-            <div className="mhqg-rate"><span>成功率</span><b className="num">{rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
+            <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
           )}
           {can && !max ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
           {can && !max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
@@ -50558,12 +51325,13 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
           <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{!can ? null : starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
             {can && !starMax ? <>
-              {rows.map(([k, label]) => <div key={k}><span>{label}(+0 の時)</span><b className="num">+{bqgPct(beatQuestItemFx({ ...it, plus: 0 })[k])}%<em className="up"> ▶ +{bqgPct(evNext[k])}%</em></b></div>)}
-              <div><span>強化</span><b className="num">+{plus}<em> ▶ +0(鍛え直せる)</em></b></div>
+              <BeatQuestFlatForgeRows now={now} next={evNext} />
+              {rows.map(([k, label]) => <div key={k}><span>{label}{retainPlus ? '' : '(+0 の時)'}</span><b className="num">+{bqgPct(evNow[k])}%<em className="up"> ▶ +{bqgPct(evNext[k])}%</em></b></div>)}
+              <div><span>強化</span><b className="num">+{plus}<em>{retainPlus ? ' そのまま' : ' ▶ +0(鍛え直せる)'}</em></b></div>
             </> : <div><span>伸びる数字</span><b>{can ? `★${star} が上限` : 'なし'}</b></div>}
           </div>
           {can && !starMax && ecost ? <div className="mhqg-mats">{mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone)}{mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)}</div> : null}
-          {!can ? <p className="mhqg-warn">この装備は、進化で伸びる数字を持っていない</p> : starMax ? null : plus < BEAT_QUEST_FORGE.plusMax ? <p className="mhqg-warn">+{BEAT_QUEST_FORGE.plusMax} まで鍛えると進化できる(いま +{plus})</p> : !evOk ? <p className="mhqg-warn">素材が足りない(進化の石はボスが落とす)</p> : null}
+          {!can ? <p className="mhqg-warn">この装備は、進化で伸びる数字を持っていない</p> : starMax ? null : plus < top ? <p className="mhqg-warn">+{top} まで鍛えると進化できる(いま +{plus})</p> : !evOk ? <p className="mhqg-warn">素材が足りない{typeof beatQuestAdventureVariantsOn === 'function' && beatQuestAdventureVariantsOn() ? '(進化の石は第2章の修行で選べる)' : ''}</p> : null}
         </> : mode === 'limit' ? <>
           <div className="mhqg-step"><small>限界突破</small>{it.lb ? <span className="to">済み</span> : <><span>まだ</span><span>▶</span><span className="to">済み</span></>}</div>
           <div className="mhqg-rows"><div><span>刻印の枠</span><b className="num">{it.lb ? '+1' : <>+0<em className="up"> ▶ +1</em></>}</b></div></div>
@@ -50575,7 +51343,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
             <p className="mhqg-chips">{insc.map((x) => inscChip(x, { hot: result === 'inherit' && flash.made === x.id }))}{give && giveOk({ id: give }) ? inscChip(donor.insc.find((x) => x.id === give), { hot: true }) : null}{Array.from({ length: Math.max(0, slotsN - insc.length - (give && giveOk({ id: give }) ? 1 : 0)) }, (_, i) => <span key={`e${i}`} className="none">—</span>)}</p></div>
           {!free ? <p className="mhqg-warn">刻印の空き枠が無い(限界突破で1つ増える)</p> : donor ? (
             <div className="mhqg-pair" data-beat-quest-gear-inherit-from><BeatQuestGearTile it={donor} onClick={() => { setDonorUid(''); setGiveId(''); }} /><div><small>渡す装備 ・ 移す刻印を選ぶ</small><b>{beatQuestItemName(donor)}</b>
-              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? d.name : ''} +{x.v}%</button>; })}</p></div></div>
+              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? d.name : ''} +{bqgInscText(x, donor)}%</button>; })}</p></div></div>
           ) : <p className="mhqg-note">渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)</p>}
           {free && donor ? <p className="mhqg-warn">渡す装備「{beatQuestItemName(donor)}」は消える</p> : null}
           {free && donor ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)}</div> : null}
@@ -50584,7 +51352,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
           <div className="mhqg-step"><small>作り直し</small><span className="to">{rePick ? `${BEAT_QUEST_INSC_BY_ID[rePick].name} を別の刻印へ` : '刻印を1つ選ぶ'}</span></div>
           {insc.length ? (
             <div className="mhqg-rows pick" data-beat-quest-gear-reroll-rows>
-              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? d.name : ''}</span><b className="num">+{x.v}%</b></button>; })}
+              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? d.name : ''}</span><b className="num">+{bqgInscText(x, it)}%</b></button>; })}
             </div>
           ) : <p className="mhqg-warn">この装備は刻印を持っていない</p>}
           {insc.length ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, reCost)}</div> : null}
@@ -50604,11 +51372,12 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
 
 // 武器の鍛冶場(強化・進化。r1215-010 ④)。強化の上限は段で決まる(1段 +10・3段 +14・10段 +28)。+5 までは押しっぱなしで続けて鍛える
 //   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)
-const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWield = null }) => {
+const BeatQuestWeaponForge = ({ st, w, m = null, gc = null, onBack, backLabel = '持ち物へ', onWield = null }) => {
   const tier = beatQuestWeaponTierOf(w), top = beatQuestWeaponPlusMax(tier);
   const plus = w.plus || 0, max = plus >= top, star = w.star || 1, starMax = star >= beatQuestWeaponStarMax;
   const cost = max ? 0 : beatQuestWeaponForgeCost(plus), rate = max ? 0 : beatQuestWeaponForgeRate(plus), lack = st.mats.shard < cost;
-  const atk = (x) => bqgPct(beatQuestWeaponFx(x).atk);
+  const atk = (x) => bqgPct(bqgAdventureWeaponFx(x).atk);
+  const usableTechs = beatQuestWeaponActiveTechs(w);
   const [mode, setMode] = React.useState('plus'); // plus 強化 / star 進化
   const flash = st.forge && st.forge.uid === w.uid ? st.forge : null;
   const [shown, setShown] = React.useState(0);
@@ -50628,43 +51397,56 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
   const stamp = { ok: '成功', fail: '失敗', evolve: '進化' }[result] || '';
   const ecost = beatQuestWeaponEvolveCost(w);
   const evOk = !!st.wok && !starMax && max && !!ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
-  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   return (
     <div data-mh-screen data-beat-quest-gear="wforge" className={`mhqg wpn r${w.rarity}`}><BeatQuestGearStyle />
-      <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={() => { stop(); onBack(); }} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
+      <div className="mhqg-hd"><ScreenHead title="武器の詳細" onBack={() => { stop(); onBack(); }} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className="mhqg-tabs" data-beat-quest-wforge-tabs>
         {[['plus', '強化'], ['star', '進化']].map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge">
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
-          <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
-          <p className="sub">{beatQuestWeaponSubName(w)}</p>
-          <p className="lean" data-beat-quest-wforge-lean>{beatQuestWeaponLeanText(w.form)}</p>
-          <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
-          {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
-          {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
+          <div className="weaponVisual" data-beat-quest-legend-reveal={w.rarity === 'L' ? 'stage' : undefined}>
+            <img className={result && result !== 'fail' ? 'pop' : undefined} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
+          </div>
+          <div className="weaponCopy">
+            <p className="cap"><b style={{ color: bqgRarityInk(w.rarity) }}>{beatQuestWeaponTierName(w)}</b><span><BeatQuestRarityMark rarity={w.rarity} />{star > 1 ? `・★${star}` : ''}</span></p>
+            <p className="sub">{bqgWeaponOwnerText(w)}・{beatQuestWeaponSubName(w)}</p>
+            <p className="lean" data-beat-quest-wforge-lean>{bqgWeaponTypeText(w)}</p>
+            {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
+            {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
+          </div>
         </div>
         {mode === 'plus' ? <>
+          <BeatQuestGearCompareStats value={bqgWearPreview(st, m, null, gc, null, w)} />
           <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{max ? <span className="to">この段の上限</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
-            <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
+            <BeatQuestFlatForgeRows now={bqgAdventureWeaponFx(w)} next={max ? null : bqgAdventureWeaponFx({ ...w, plus: plus + 1 })} />
+            <div><span>基礎値に対する伸び</span><b className="num">+{bqgPct(beatQuestForgeFixedRate(w.rarity))}% / 1回</b></div>
+            <div><span>攻撃(割合)</span><b className="num">+{atk(w)}%{max || atk(w) === atk({ ...w, plus: plus + 1 }) ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
             <div><span>強化の上限({tier}段)</span><b className="num">+{top}</b></div>
           </div>
-          {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
+          {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
+          <p className="mhqg-note">物語・修行での品単体の値。装備合計には上限がある</p>
           {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
           {!max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
         </> : <>
           <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
             {starMax ? <div><span>伸びる数字</span><b>★{star} が上限</b></div> : <>
-              <div><span>攻撃</span><b className="num">+{atk(w)}%<em className="up"> ▶ +{atk({ ...w, star: star + 1 })}%</em></b></div>
+              <BeatQuestFlatForgeRows now={bqgAdventureWeaponFx(w)} next={bqgAdventureWeaponFx({ ...w, star: star + 1 })} />
+              <div><span>攻撃(割合)</span><b className="num">+{atk(w)}%{atk(w) === atk({ ...w, star: star + 1 }) ? null : <em className="up"> ▶ +{atk({ ...w, star: star + 1 })}%</em>}</b></div>
               <div><span>強化</span><b className="num">+{plus}<em> そのまま</em></b></div>
             </>}
           </div>
           {!starMax && ecost ? <div className="mhqg-mats">{mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone)}{mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)}</div> : null}
-          {starMax ? null : !max ? <p className="mhqg-warn">+{top} まで鍛えると進化できる(いま +{plus})</p> : !evOk ? <p className="mhqg-warn">素材が足りない(進化の石はボスが落とす)</p> : null}
+          {starMax ? null : !max ? <p className="mhqg-warn">+{top} まで鍛えると進化できる(いま +{plus})</p> : !evOk ? <p className="mhqg-warn">素材が足りない{typeof beatQuestAdventureVariantsOn === 'function' && beatQuestAdventureVariantsOn() ? '(進化の石は第2章の修行で選べる)' : ''}</p> : null}
         </>}
+        <BeatQuestWeaponWeeklyNote w={w} />
+        {usableTechs.length ? <details className="mhqg-weapon-tech-list" data-beat-quest-wforge-techs>
+          <summary>使えるわざ ({usableTechs.length})</summary>
+          <ul>{usableTechs.map((tech) => <li key={tech.id}>{tech.name}{tech.rank ? <small>　技ランク {tech.rank}</small> : null}</li>)}</ul>
+        </details> : null}
       </div>
       <div className="mhqg-ft">
         {mode === 'plus' ? <PlateButton data-beat-quest-wforge-enhance disabled={!ok} onPointerDown={press} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceWeapon(w.uid); } }}>鍛える</PlateButton>
@@ -50683,8 +51465,8 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
   const [picks, setPicks] = React.useState([]);
   const [shown, setShown] = React.useState(0);
   React.useEffect(() => { setShown((st.forge && st.forge.n) || 0); }, []);
-  const worn = new Set(Object.values(st.loadout || {}).flatMap((v) => Object.values(v)));
-  const pool = st.gear.items.filter((it) => it.rarity === rar && !it.lock && !worn.has(it.uid));
+  const worn = new Set(Object.values(beatQuestWornLoadout(st)).flatMap((v) => Object.values(v)));
+  const pool = st.gear.items.filter((it) => it.rarity === rar && !it.lock && !worn.has(it.uid) && !bqgArmorTier(it) && !beatQuestGearHasVariantUid(it));
   const byUid = new Map(st.gear.items.map((it) => [it.uid, it]));
   const chosen = picks.map((u) => byUid.get(u)).filter(Boolean);
   const up = BEAT_QUEST_FORGE.fuseUp[rar], upR = BEAT_QUEST_RARITY_BY_ID[up];
@@ -50700,7 +51482,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
       <div className="mhqg-hd"><ScreenHead title="合成" onBack={onBack} backLabel="持ち物へ" compact right={beatQuestGearHeadRight()} /></div>
       <div className="mhqg-forge">
         <div className={`mhqg-stage r${made ? made.rarity : up}`} data-beat-quest-gear-stage>
-          <p className="cap"><b>{made ? beatQuestItemName(made) : `${upR ? upR.name : ''}の箱`}</b><span>{made ? 'できた' : slotName(slot)}</span></p>
+          <p className="cap"><b>{made ? beatQuestItemName(made) : '合成の箱'}</b><span><BeatQuestRarityMark rarity={upR ? upR.id : null} /> {made ? 'できた' : slotName(slot)}</span></p>
           {made ? <BeatQuestGearIcon baseId={made.base} className="pop" key={st.forge.n} /> : BQG_BOX}
         </div>
         <div className="mhqg-boxes" data-beat-quest-gear-fuse-boxes>
@@ -50708,7 +51490,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
           <span className="arrow">▶</span>
           <span className={`mhqg-tile r${up}`} style={{ display: 'block' }}>{BQG_BOX}</span>
         </div>
-        <div className="mhqg-line"><small>入れるレア度</small><SegSwitch data-beat-quest-gear-fuse-rar items={Object.keys(BEAT_QUEST_FORGE.fuseUp).map((id) => ({ id, label: BEAT_QUEST_RARITY_BY_ID[id].name }))} value={rar} onChange={pickRar} /></div>
+        <div className="mhqg-line"><small>入れるレア度</small><SegSwitch data-beat-quest-gear-fuse-rar items={Object.keys(BEAT_QUEST_FORGE.fuseUp).map((id) => ({ id, label: id }))} value={rar} onChange={pickRar} /></div>
         <div className="mhqg-line"><small>できる物の部位</small><SegSwitch data-beat-quest-gear-fuse-slot items={slots.map((id) => ({ id, label: slotName(id) }))} value={slot} onChange={setSlot} /></div>
         <div className="mhqg-list inner">
           {pool.length ? <div className="mhqg-grid">{pool.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-uid={it.uid} it={it} dim={!picks.includes(it.uid) && picks.length >= need} chk={picks.includes(it.uid)} onClick={() => toggle(it)} />)}</div>
@@ -50779,10 +51561,15 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const [detail, setDetail] = React.useState(''); // 詳細を開いている物の uid
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE); // 持ち物の絞り込み(その場だけ)
   const [filterOpen, setFilterOpen] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
+  const [inventoryPage, setInventoryPage] = React.useState(0);
+  const inventoryList = React.useRef(null);
+
   const [forge, setForge] = React.useState(''); // 鍛冶場で見ている物の uid
   const [wforge, setWforge] = React.useState(null); // 武器の鍛冶場: { uid, from: 'inv' | 'loadout' }
   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
   const [salvSure, setSalvSure] = React.useState(false);
+  React.useEffect(() => { setInventoryPage(0); if (inventoryList.current) inventoryList.current.scrollTop = 0; }, [tab, filter, st.ui.sort, compact, !!salv]);
   const [diff, setDiff] = React.useState(null); // 付け替えた直後の数字の差
   const wide = useBqgWide();
   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
@@ -50796,20 +51583,20 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const byUid = new Map(st.gear.items.map((it) => [it.uid, it]));
   const slotOf = (it) => (gc ? beatGearSlotOf({ ...it, from: 'quest' }) : BEAT_QUEST_GEAR_BY_ID[it.base].slot);
   const lvM = beatQuestMemberStats(m).lv;
-  const eq = beatQuestMemberEquipFx({ gear: st.gear, loadout: st.loadout, weapons: st.weapons, wield: st.wield, sub: st.wsub, ...(gc ? { common: gc } : {}) }, key, m.sp, lvM);
+  const eq = beatQuestMemberEquipFx({ gear: st.gear, loadout: st.loadout, weapons: st.weapons, wield: st.wield, sub: st.wsub, ...(gc ? { common: gc } : {}) }, key, m.sp, lvM, true);
   // サブの枠はレベルで開く(r1215-013)。付けている物は全部見せ(subsAll)、開いていない枠の物は「Lv.○で開く」で効かない(保存は消さない)
   const subOpen = beatQuestSubSlots(lvM);
   const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter((x) => !eq.wpn || x.w.uid !== eq.wpn.uid);
   const fx = eq.fx, stats = bqgStatsOf(m, fx);
   const seen = new Set(st.ui.seen);
   const ownerSp = (uid) => { const k = Object.keys(loQ).find((x) => Object.values(loQ[x]).includes(uid)); const mm = k ? party.members.find((x) => beatQuestMemberKey(x) === k) : null; return mm ? mm.sp : ''; };
-  const curBaseOf = (slotId) => { const it = byUid.get(mine[slotId]); return it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null; };
+  const curGearOf = (slotId) => byUid.get(mine[slotId]) || (gcByUid && gcByUid.get(mineAll[slotId])) || null;
   const before = React.useRef(null);
   React.useEffect(() => { // 付け替えた後に数字の差を出す(次に子・枠を替えるまで)
     if (!before.current || before.current.key !== key) return;
     const p = before.current.stats; before.current = null;
     setDiff({ atk: stats.atk - p.atk, def: stats.def - p.def, hp: stats.hp - p.hp, speed: stats.speed - p.speed });
-  }, [st.loadout]);
+  }, [st.loadout, st.wield, st.wsub]);
   const equip = (uid) => {
     before.current = { key, stats };
     if (pick === 'weapon' && eq.wpn) void beatQuestWield(key, null); // 汎用の武器へ持ち替えたら、専用武器は外す
@@ -50833,27 +51620,38 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     </div>
   );
   const detailIt = detail ? byUid.get(detail) : null;
-  const detailNode = detailIt ? <BeatQuestGearDetail st={st} it={detailIt} m={m} onClose={() => setDetail('')} onForge={view === 'inv' ? (uid) => { setForge(uid); setView('forge'); } : null} /> : null;
+  const detailNode = detailIt ? <BeatQuestGearDetail st={st} it={detailIt} m={m} gc={gc} gcByUid={gcByUid} onClose={() => setDetail('')} onForge={view === 'inv' ? (uid) => { setForge(uid); setView('forge'); } : null} /> : null;
   const wfW = wforge ? ((st.weapons && st.weapons.items) || []).find((x) => x.uid === wforge.uid) : null;
   if (view === 'wforge' && wfW) {
     const at = party.members.findIndex((x) => x.sp === wfW.sp);
     const back = () => setView(wforge.from);
-    return <BeatQuestWeaponForge st={st} w={wfW} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
+    return <BeatQuestWeaponForge st={st} w={wfW} m={m.sp === wfW.sp ? m : party.members[at]} gc={gc} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
       onWield={wforge.from === 'inv' && at >= 0 ? () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); } : null} />;
   }
-  if (view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} it={byUid.get(forge)} onBack={() => setView('inv')} />;
+  if (view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} it={byUid.get(forge)} m={m} gc={gc} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
-    // 武器(血統の専用・st.weapons)は「武器」タブに出す(装備の物とは別の持ち物。GAPS 7)
+    // 専用武器は別の袋。『全部』と『武器』には表示し、共通装備の一括分解には入れない。
     const allW = gc ? ((st.weapons && st.weapons.items) || []) : [];
-    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length + (id === 'weapon' ? allW.length : 0);
+    const cntIn = (id) => st.gear.items.filter((it) => id === 'all' || slotOf(it) === id).length + (!salv && (id === 'weapon' || id === 'all') ? allW.length : 0);
     const worn = new Set(Object.values(loQ).flatMap((v) => Object.values(v)));
+    const wornWeapons = new Set([...Object.values(st.wield || {}), ...Object.values(st.wsub || {}).flat().filter(Boolean).map((x) => x.u)]);
+    const weaponsIn = (f) => !salv && (tab === 'all' || tab === 'weapon') ? allW.filter((w) => bqgInventoryWeaponHit(f, w, wornWeapons)) : [];
+    const visibleW = bqgWeaponsInventorySort(weaponsIn(filter), st.ui.sort);
+    const weaponChoices = (tab === 'all' || tab === 'weapon') && allW.length ? {
+      forms: BEAT_QUEST_WEAPON_FORMS.filter((f) => allW.some((w) => w.form === f.id)),
+      bearers: [...new Set(allW.map((w) => w.sp))].sort((a, b) => beatQuestMonName(a).localeCompare(beatQuestMonName(b), 'ja')),
+    } : null;
     const inTab = (it) => tab === 'all' || slotOf(it) === tab;
-    const hitCount = (f) => st.gear.items.filter((it) => inTab(it) && bqgFilterHit(f, it, worn, seen)).length;
-    const list = bqgSorted(st.gear.items.filter((it) => inTab(it) && bqgFilterHit(filter, it, worn, seen)), st.ui.sort);
+    const filterCommon = (f, it) => (salv || !(f.form || f.bearer) || (tab !== 'all' && tab !== 'weapon')) && inTab(it) && bqgFilterHit(f, it, worn, seen);
+    const hitCount = (f) => st.gear.items.filter((it) => filterCommon(f, it)).length + weaponsIn(f).length;
+    const list = bqgSorted(st.gear.items.filter((it) => filterCommon(filter, it)), st.ui.sort);
+    const { count, pages, page, from, to, showW, showG: pageGear } = bqgInventoryPageOf(inventoryPage, visibleW, list);
+    const showG = salv ? list : pageGear;
+    const turnPage = (n) => { setInventoryPage(n); if (inventoryList.current) inventoryList.current.scrollTop = 0; };
     const fCount = bqgFilterCount(filter);
     const canSalv = (it) => !it.lock && !worn.has(it.uid);
     const salvList = salv ? st.gear.items.filter((it) => salv.has(it.uid) && canSalv(it)) : [];
@@ -50863,10 +51661,10 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     const salvGo = () => { if (salvRare && !salvSure) { setSalvSure(true); return; } void beatQuestSalvageGear(salvList.map((it) => it.uid)); setSalv(null); setSalvSure(false); };
     const leave = () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setView('loadout'); };
     return (
-      <div data-mh-screen data-beat-quest-gear="inv" className="mhqg"><BeatQuestGearStyle />
+      <div data-mh-screen data-beat-quest-gear="inv" data-gear-density={compact && !salv ? 'compact' : 'standard'} className="mhqg"><BeatQuestGearStyle />
         <div className="mhqg-hd"><ScreenHead title={salv ? 'まとめて分解' : '持ち物'} onBack={salv ? () => { setSalv(null); setSalvSure(false); } : leave} backLabel={salv ? '持ち物へ' : '装備へ'} compact right={beatQuestGearHeadRight(salv ? null : <ChipButton data-beat-quest-gear-codex-open onClick={() => setView('codex')}>図鑑</ChipButton>)} /></div>
         <div className="mhqg-tabs" data-beat-quest-gear-tabs>
-          {[{ id: 'all', name: '全部' }, ...slotDefs].map((g) => { const n = newIn(g.id); return <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{cntIn(g.id)}</small>{n ? <i className="num">{n}</i> : null}</button>; })}
+          {[{ id: 'all', name: '全部' }, ...slotDefs].map((g) => { const n = newIn(g.id); return <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => { setTab(g.id); if (g.id !== 'all' && g.id !== 'weapon') setFilter((f) => ({ ...f, form: '', bearer: '' })); }}>{g.name}<small className="num">{cntIn(g.id)}</small>{n ? <i className="num">{n}</i> : null}</button>; })}
         </div>
         {salv ? (
           <div className="mhqg-quick" data-beat-quest-gear-salv-quick>
@@ -50877,34 +51675,47 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         ) : (<>
         <div className="mhqg-quick">
           <SegSwitch data-beat-quest-gear-sort items={BQG_SORT_ITEMS} value={st.ui.sort} onChange={(id) => void beatQuestUiPatch({ sort: id })} />
-          <div className="tools"><span className="cnt num">{st.gear.items.length}/{BEAT_QUEST_GEAR_MAX}</span>
-            <ChipButton data-beat-quest-gear-filter-open className={fCount ? 'on' : ''} onClick={() => setFilterOpen(true)}>絞り込み{fCount ? ` ${fCount}` : ''}</ChipButton></div>
+          <div className="tools"><ChipButton data-beat-quest-gear-filter-open className={fCount ? 'on' : ''} onClick={() => setFilterOpen(true)}>絞り込み{fCount ? ` ${fCount}` : ''}</ChipButton></div>
+        </div>
+        <div className="mhqg-inv-extra">
+          <ChipButton data-beat-quest-gear-density aria-pressed={compact} onClick={() => setCompact((v) => !v)}>{compact ? '2列表示に戻す' : 'コンパクト一覧'}</ChipButton>
+          <span className="num capacity">{tab === 'weapon' ? `武器 ${allW.length}/${BEAT_QUEST_WEAPON_BAG_MAX}` : `装備 ${st.gear.items.length}/${BEAT_QUEST_GEAR_MAX}`}</span>
+          <span className="num">{count ? `${from + 1}–${Math.min(to, count)} / ${count}` : '0件'}</span>
         </div>
         {fCount ? (
           <div className="mhqg-active" data-beat-quest-gear-filter-active>
+            {filter.form ? <ChipButton onClick={() => setFilter({ ...filter, form: '' })}>{(BEAT_QUEST_WEAPON_FORM_BY_ID[filter.form] || {}).name || filter.form}<span className="x">✕</span></ChipButton> : null}
+            {filter.bearer ? <ChipButton onClick={() => setFilter({ ...filter, bearer: '' })}>{beatQuestMonName(filter.bearer)}専用<span className="x">✕</span></ChipButton> : null}
+
             {filter.insc.length ? <ChipButton onClick={() => setFilter({ ...filter, insc: [] })}>{BEAT_QUEST_INSCS.filter((x) => filter.insc.includes(x.id)).map((x) => x.name).join('・')}<span className="x">✕</span></ChipButton> : null}
-            {filter.rar.length ? <ChipButton onClick={() => setFilter({ ...filter, rar: [] })}>{BEAT_QUEST_RARITIES.filter((r) => filter.rar.includes(r.id)).map((r) => r.name).join('・')}<span className="x">✕</span></ChipButton> : null}
+            {filter.rar.length ? <ChipButton onClick={() => setFilter({ ...filter, rar: [] })}>{BEAT_QUEST_RARITIES.filter((r) => filter.rar.includes(r.id)).map((r) => <BeatQuestRarityMark key={r.id} rarity={r.id} />)}<span className="x">✕</span></ChipButton> : null}
             {BQG_FILTER_FLAGS.filter(([k]) => filter[k]).map(([k, label]) => <ChipButton key={k} onClick={() => setFilter({ ...filter, [k]: false })}>{label}<span className="x">✕</span></ChipButton>)}
-            <span className="cnt num">{list.length}個</span>
+            <span className="cnt num">{list.length + visibleW.length}個</span>
           </div>
         ) : null}
         </>)}
-        <div className="mhqg-list">
-          {tab === 'weapon' && allW.length && !salv ? (
-            <div className="mhqg-grid" data-beat-quest-gear-inv-weapons>
-              {bqgWeaponsSorted(allW).map((w) => {
+        <div className="mhqg-list" ref={inventoryList}>
+          {showW.length ? (
+            <div className="mhqg-weapon-rows" data-beat-quest-gear-inv-weapons>
+              {showW.map((w) => {
                 const at = party.members.findIndex((x) => x.sp === w.sp);
-                return <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} who dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
+                return <BeatQuestWeaponRow key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
                   onClick={() => { setWforge({ uid: w.uid, from: 'inv' }); setView('wforge'); }} />;
               })}
             </div>
           ) : null}
-          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと鍛冶場へ(暗いのは隊にいないモンスター)</p> : null}
-          {list.length ? (
-            <div className="mhqg-grid">
-              {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
+          {showG.length ? (
+            salv ? <div className="mhqg-grid">
+              {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} dim={!canSalv(it)} chk={salv.has(it.uid) && canSalv(it)} onClick={() => salvToggle(it)} />)}
+            </div> : <div className="mhqg-weapon-rows" data-beat-quest-gear-inv-common>
+              {showG.map((it) => <BeatQuestCommonGearRow key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} isNew={!seen.has(it.uid)} onClick={() => { setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
-          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
+          ) : count ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る'}</p>}
+          {!salv && pages > 1 ? <nav className="mhqg-page" aria-label="持ち物のページ">
+            <ChipButton data-beat-quest-inv-prev disabled={page <= 0} onClick={() => turnPage(page - 1)}>前へ</ChipButton>
+            <b className="num">{page + 1} / {pages} ページ</b>
+            <ChipButton data-beat-quest-inv-next disabled={page >= pages - 1} onClick={() => turnPage(page + 1)}>次へ</ChipButton>
+          </nav> : null}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>
@@ -50918,14 +51729,16 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <PlateButton thin data-beat-quest-gear-salv-open disabled={!st.gear.items.length} onClick={() => { setSalv(new Set()); setSalvSure(false); }}>まとめて分解</PlateButton>
           </div>
         )}
-        {filterOpen ? <BeatQuestGearFilter value={filter} count={hitCount} onApply={setFilter} onClose={() => setFilterOpen(false)} /> : null}
+        {filterOpen ? <BeatQuestGearFilter value={filter} count={hitCount} weaponChoices={weaponChoices} onApply={setFilter} onClose={() => setFilterOpen(false)} /> : null}
         {detailNode}
       </div>
     );
   }
   const pickSlotDef = slotDefs.find((g) => g.id === pick);
   const pickItems = pick ? bqgSorted(st.gear.items.filter((it) => slotOf(it) === pick), 'power') : [];
-  const pickCur = pick ? curBaseOf(pick) : null;
+  const pickIt = pick ? curGearOf(pick) : null;
+  const pickCur = pickIt ? (pickIt.from === 'dungeon' ? beatGearBaseOf(pickIt) : bqgItemDisplay(pickIt)) : null;
+  const pickFx = !pickCur ? {} : pickIt.from === 'dungeon' ? beatGearBattleFx(pickIt, true) : beatQuestItemFx(pickIt, true);
   const setsOn = gc ? bqgSetsOn5(mine, byUid) : beatQuestSetsOn(st.loadout, st.gear, key); // セット(同じ組を2つ以上で線が灯る)
   // 武器の枠の右のサブ武器3本(社長 12/14 案A)。持たせる・わざを選ぶのは段3
   const subsNode = gc ? (
@@ -50947,7 +51760,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
               : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
             <p style={x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined}>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
-            <b className="pv">{t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
+            <b className="pv">{t && !shut ? t.name : ''}</b>
           </figure>
         );
       })}
@@ -50970,7 +51783,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         {pick ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
       </div>
       {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
-      <div className="mhqg-stats" data-beat-quest-gear-stats>
+      <div className="mhqg-stats" data-beat-quest-gear-stats aria-label="物語・修行での能力">
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>防御</span><b className="num">{stats.def.toLocaleString()}</b>{dnum(diff && diff.def)}</div>
         <div><span>体力</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
@@ -50978,21 +51791,21 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       </div>
       <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
         {slotDefs.map((g) => {
-          const it = byUid.get(mine[g.id]); const b = it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+          const it = byUid.get(mine[g.id]); const b = bqgItemDisplay(it);
           const lit = !!(b && b.set && setsOn.some((x) => x.id === b.set && x.n >= 2));
           const wpn = g.id === 'weapon' ? eq.wpn : null; // 専用武器を持たせていれば、武器の枠はその1本
           const dIt = gc && !it && !wpn ? gcByUid.get(mineAll[g.id]) : null; const db = dIt ? beatGearBaseOf(dIt) : null; // ダンジョン生まれの物
           const pv = gc && g.id !== 'weapon' && it ? beatGearPassiveOf({ ...it, from: 'quest' }) : null;
-          const rar = wpn ? wpn.rarity : b ? b.rarity : dIt ? dIt.rarity : '';
+          const rar = wpn ? wpn.rarity : it ? bqgRealRarity(it) : dIt ? dIt.rarity : '';
           return (
             <React.Fragment key={g.id}>
               <figure className={`${wpn ? 'wpn ' : ''}${rar ? `r${rar}` : ''}${lit && !wpn ? ' set' : ''}`}>
                 <figcaption>{g.name}</figcaption>
                 {wpn ? <BeatQuestWeaponTile data-beat-quest-gear-slot={g.id} data-beat-quest-gear-wield={wpn.uid} w={wpn} on={pick === g.id} onClick={() => pickSlot(g.id)} />
                   : it ? <BeatQuestGearTile data-beat-quest-gear-slot={g.id} it={it} on={pick === g.id} onClick={() => pickSlot(g.id)} />
-                    : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId="" /></button>
+                    : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId={dIt.base} /></button>
                       : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
-                <p style={wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined}>{wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
+                <p style={wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined}>{wpn ? beatQuestWeaponTierName(wpn) : b ? beatQuestItemName(it) || b.name : db ? db.name : 'なし'}</p>
                 {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '武器' : pv ? pv.name : ''}</b> : null}
               </figure>
               {g.id === 'weapon' && !wide ? subsNode : null}
@@ -51011,12 +51824,13 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
           {subShut ? (
             <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開く。開くまでは付けていても効かない</span></div>
           ) : subCur ? (
-            <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small>{beatQuestWeaponSubName(subCur.w)}</small></b>
-              <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestWeaponTechOf(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /></div>
-          ) : <div className="mhqg-now"><b>なし</b><span>サブのわざは①か②から1つ</span></div>}
+            <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small><BeatQuestRarityMark rarity={subCur.w.rarity} /> {beatQuestWeaponSubName(subCur.w)}・物語／修行のサブ分</small></b>
+              <BeatQuestEquipmentReadout fx={bqgAdventureSubFx([subCur])} effect={bqgWeaponEffectText(subCur.w, { sub: true, tech: (beatQuestSubTech(subCur.w, subCur.s) || {}).name })} />
+              {beatQuestWeaponActiveTechs(subCur.w).length === 2 ? <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestSubTech(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /> : null}</div>
+          ) : <div className="mhqg-now"><b>なし</b><span>装備した武器のわざを1つ使える</span></div>}
           {subShut ? null : myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
-            <div className="mhqg-grid">
-              {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
+            <div className="mhqg-weapon-rows">
+              {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponRow key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} tech={beatQuestSubTech(w, subCur ? subCur.s : 'n')} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
           ) : <p className="mhqg-none">このモンスターの武器はまだ無い。クエストの落とし物で手に入る</p>}
         </div>
@@ -51026,16 +51840,18 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
-            : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small><BeatQuestRarityMark rarity={eq.wpn.rarity} /> {beatQuestWeaponSubName(eq.wpn)}・物語／修行</small></b>
+            <div data-beat-quest-gear-lean><BeatQuestEquipmentReadout fx={bqgAdventureWeaponFx(eq.wpn)} effect={[bqgWeaponEffectText(eq.wpn), ...beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name)].filter(Boolean).join('・')} /></div></div>
+            : <div className={`mhqg-now${pickIt ? ` r${(pickIt.from === 'dungeon' ? pickIt.rarity : bqgRealRarity(pickIt))}` : ''}`}><b>{pickCur ? (pickIt.from === 'dungeon' ? pickCur.name : beatQuestItemName(pickIt) || pickCur.name) : 'なし'} {pickCur ? <BeatQuestRarityMark rarity={pickIt.from === 'dungeon' ? pickIt.rarity : bqgRealRarity(pickIt)} /> : null}</b>
+              {pickCur ? <BeatQuestEquipmentReadout fx={pickFx} effect={bqgGearEffectText(pickCur, pickFx)} cost={bqgGearCostText(pickCur, pickFx)} /> : null}</div>}
           {pick === 'weapon' && gc && myW.length ? (
-            <div className="mhqg-grid" data-beat-quest-gear-wield-list>
-              {myW.map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
+            <div className="mhqg-weapon-rows" data-beat-quest-gear-wield-list>
+              {myW.map((w) => <BeatQuestWeaponRow key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
             </div>
           ) : null}
           {pickItems.length ? (
-            <div className="mhqg-grid">
-              {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
+            <div className="mhqg-weapon-rows">
+              {pickItems.map((it) => <BeatQuestCommonGearRow key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
           ) : <p className="mhqg-none">この枠の装備はまだ無い。クエストの落とし物で手に入る</p>}
         </div>
@@ -51060,6 +51876,9 @@ const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
 const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
 const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+// 旧版も残せる実体(uid/土台/装着/素材)と、新しい段・レア度・鍛冶の情報を分ける。
+// 新しい情報は共通保存の更新印と一緒にこの1キーだけに控える。旧版が共通装備を保存し直しても捨てない。
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_armor_meta_v1';
 // 写す元(名前は本体の定数と同じ。並びの順で先に読まれても困らないよう、ここでも字で持つ。検査が本体の定数と同じかを見張る)
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1', dLoadout: 'mh_rhythm_dungeon_loadout_v1', dCodex: 'mh_rhythm_dungeon_collection_v1', dRun: 'mh_rhythm_dungeon_run_v1',
@@ -51084,6 +51903,9 @@ const BEAT_GEAR_PLAY_SLOTS = Object.freeze(['arm', 'chest', 'charm']);
 const BEAT_GEAR_QUEST_SLOT_MOVE = Object.freeze({
   gamble_ring: 'arm', mu_horn: 'charm', cursed_mask: 'chest', heavy_shield: 'chest', stone_pendant: 'chest',
   plain_sword: 'arm', combo_gauntlet: 'arm', drum_stick: 'arm',
+  // 物語と修行で拾う防具・飾りは、旧4枠で読んでも共通5枠では正しい部位に付ける。
+  ribbon: 'arm', wood_bangle: 'arm',
+  wood_shield: 'chest', leather_vest: 'chest', traveler_scarf: 'chest', sailor_vest: 'chest', reef_shield: 'chest',
 });
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([
@@ -51115,9 +51937,29 @@ const beatGearSlotOf = (it) => {
 // ── 2つの顔(§2) ──
 // ダンジョンで生まれた物に足す「戦いの顔」(%)。枠 × レア度 [ふつう, レア, エピック, 伝説]
 const BEAT_GEAR_BATTLE_FACE = Object.freeze({
-  arm: Object.freeze({ fx: 'atk', label: '攻撃', v: Object.freeze([4, 6, 8, 10]) }),
-  chest: Object.freeze({ fx: 'hp', label: '体力', v: Object.freeze([6, 8, 10, 14]) }),
-  charm: Object.freeze({ fx: 'guardUp', label: '守り', v: Object.freeze([3, 4, 6, 8]) }),
+  arm: Object.freeze({ fx: 'atk', label: '攻撃', v: Object.freeze([3, 4, 5, 6]) }),
+  chest: Object.freeze({ fx: 'hp', label: '体力', v: Object.freeze([4, 5, 6, 8]) }),
+  charm: Object.freeze({ fx: 'guardUp', label: '守り', v: Object.freeze([2, 3, 4, 5]) }),
+});
+// ダンジョンの装備に備わる、ビートクエストでだけ効く固定値(上の割合と両方を足す)。
+// 演奏のライフや特殊効果と別の値。強化・★は固定値に掛けず、保存もしない。
+const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
+  mochi_band: Object.freeze({ hpFlat: 30, defFlat: 4 }),
+  suezo_lens: Object.freeze({ hpFlat: 42, defFlat: 12 }),
+  ham_pouch: Object.freeze({ hpFlat: 24 }),
+  oboro_leaf: Object.freeze({ defFlat: 10 }),
+  tiger_claw: Object.freeze({ atkFlat: 20 }),
+  pixie_feather: Object.freeze({ hpFlat: 55, defFlat: 14 }),
+  mia_score: Object.freeze({ hpFlat: 36 }),
+  golem_plate: Object.freeze({ hpFlat: 65, defFlat: 24 }),
+  zan_guard: Object.freeze({ atkFlat: 20, defFlat: 12 }),
+  monol_mirror: Object.freeze({ defFlat: 24 }),
+  guard_crown: Object.freeze({ hpFlat: 80, defFlat: 28 }),
+  green_shard: Object.freeze({ atkFlat: 18, hpFlat: 18 }),
+  charm_mua: Object.freeze({ hpFlat: 44 }),
+  charm_kiki: Object.freeze({ atkFlat: 22 }),
+  charm_momosuke: Object.freeze({ hpFlat: 34, defFlat: 8 }),
+  charm_atsu: Object.freeze({ defFlat: 22 }),
 });
 // ビートクエストで生まれた物に足す「演奏の顔」。武器と楽器は演奏の顔を持たない
 const BEAT_GEAR_PLAY_FACE = Object.freeze({
@@ -51127,33 +51969,35 @@ const BEAT_GEAR_PLAY_FACE = Object.freeze({
 });
 // 演奏の顔の鍛え: 1段 +5%(+10 で +50% = 今のダンジョンの +5 × 10% と同じ)
 const beatGearPlayPlusMul = (plus) => 1 + 0.05 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
-// 戦いの顔の鍛え: 今のビートクエストと同じ1段 +8%
-const beatGearBattlePlusMul = (plus) => 1 + 0.08 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
+// 戦いの顔の割合は +1 ごとに元の5%、+10 でも1.5倍まで。演奏の顔は別に数える。
+const beatGearBattlePlusMul = (plus) => 1 + 0.05 * Math.max(0, Math.min(BEAT_GEAR_PLUS_MAX, Math.floor(Number(plus) || 0)));
 const BEAT_GEAR_PLAY_SCALE = Object.freeze(['life', 'drop', 'claw', 'marvHeal', 'chainHeal']); // ダンジョンの決まった効果で鍛えて伸びる物(今の rhythmDungeonGearStats と同じ)
 
 // 1品の戦いの顔(ビートクエストの効き目の形 { atk, hp, guardUp, ... })。武器・楽器を含む
-const beatGearBattleFx = (it) => {
+const beatGearBattleFx = (it, adventure = false) => {
   const b = beatGearBaseOf(it); if (!b) return {};
-  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it) : {};
+  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it, adventure) : {};
   const face = BEAT_GEAR_BATTLE_FACE[beatGearSlotOf(it)]; if (!face) return {};
   const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
-  return { [face.fx]: Math.round((v / 100) * beatGearBattlePlusMul(it.plus) * 1000) / 1000 };
+  const raw = BEAT_GEAR_DUNGEON_BATTLE_FLAT[b.id];
+  const fixed = adventure && typeof beatQuestForgeFixedOf === 'function' ? beatQuestForgeFixedOf(raw, it.rarity, it.plus) : raw;
+  return { ...fixed, [face.fx]: Math.round((v / 100) * beatGearBattlePlusMul(it.plus) * 1000) / 1000 };
 };
 // 隊員1体の、共通の5枠の戦いの効き目(段2後半)。c … 共通の持ち物と付け方(beatGearNormalize と付け方の形)。
 //   noWeapon … 専用武器を持っているとき(武器の枠の物は効かない)。重ねると足す物は BEAT_QUEST_FX_SUM_KEYS、ほかは付けた物の値。
 //   組(セット)はビートクエスト生まれの物の土台で数える(今の beatQuestGearFx と同じ数字)
-const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
+const beatGearCommonFx = (c, memberKey, noWeapon = false, adventure = false) => {
   const fx = {};
   const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
   const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map((it) => [it.uid, it]));
-  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp'];
+  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias'];
   const add = (k, v) => { fx[k] = sum.includes(k) ? (fx[k] || 0) + v : v; };
   const sets = {};
   for (const id of BEAT_GEAR_SLOT_IDS) {
     if (id === 'weapon' && noWeapon) continue;
     const it = byUid.get(slots[id]); if (!it || beatGearSlotOf(it) !== id) continue;
-    for (const [k, v] of Object.entries(beatGearBattleFx(it))) add(k, v);
-    const b = it.from === 'quest' && typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
+    for (const [k, v] of Object.entries(beatGearBattleFx(it, adventure))) add(k, v);
+    const b = it.from === 'quest' && typeof beatQuestGearBattleBaseOf === 'function' ? beatQuestGearBattleBaseOf(it) : null;
     if (b && b.set) (sets[b.set] = sets[b.set] || new Set()).add(b.id);
   }
   if (typeof BEAT_QUEST_SET_BY_ID === 'object') for (const [sid, got] of Object.entries(sets)) {
@@ -51179,7 +52023,8 @@ const BEAT_GEAR_PASSIVES = Object.freeze([
 // 1品の付けているだけで効く力 { id, name, text } か null(数字だけの物・武器・ダンジョン生まれの物)
 const beatGearPassiveOf = (it) => {
   if (!it || it.from !== 'quest' || beatGearSlotOf(it) === 'weapon') return null;
-  const b = typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null; if (!b || !b.fx) return null;
+  const b = typeof beatQuestGearBattleBaseOf === 'function' ? beatQuestGearBattleBaseOf(it) : null; if (!b || !b.fx) return null;
+  if (typeof beatQuestGearVariantOf === 'function' && beatQuestGearVariantOf(it)) return b.gain ? { id: 'focused', name: b.role || '得意', text: `${b.gain}${b.cost ? `・${b.cost}` : ''}` } : null;
   const p = BEAT_GEAR_PASSIVES.find((x) => Number.isFinite(b.fx[x.fx]) && b.fx[x.fx] > 0); if (!p) return null;
   return { id: p.id, name: p.name, text: `${b.gain}${b.cost ? `・${b.cost}` : ''}` };
 };
@@ -51194,30 +52039,36 @@ const beatGearQuestLoadoutOf = (c) => {
   }
   return out;
 };
+// 5枠画面からの更新は、4枠へ畳んだ値と区別する(空の付け方も区別)。印と元の値は保存へ書かない。
+const BEAT_GEAR_QUEST_LOADOUT5 = Symbol('beatGearQuestLoadout5');
+const beatGearQuestPatch5 = (before, after) => Object.defineProperty(after, BEAT_GEAR_QUEST_LOADOUT5, { value: before });
 // 1つの枠を付ける・外す(uid が null なら外す)。同じ物を別の子が付けていたら、そちらは外れる
 const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
-  const lo = {};
-  for (const [k, v] of Object.entries(beatGearQuestLoadoutOf(c))) {
+  const before = beatGearQuestLoadoutOf(c), lo = {};
+  for (const [k, v] of Object.entries(before)) {
     const slots = Object.fromEntries(Object.entries(v).filter(([s, u]) => !(uid && u === uid) && !(k === memberKey && s === slot)));
     if (Object.keys(slots).length) lo[k] = slots;
   }
   if (uid) lo[memberKey] = { ...(lo[memberKey] || {}), [slot]: uid };
-  return lo;
+  return beatGearQuestPatch5(before, lo);
 };
 // おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
 const beatGearQuestAuto5 = (c, memberKey) => {
-  const lo = beatGearQuestLoadoutOf(c);
+  const before = beatGearQuestLoadoutOf(c), lo = { ...before };
   const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const score = (it) => (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
   const mine = { ...(lo[memberKey] || {}) };
   for (const s of BEAT_GEAR_SLOT_IDS) {
+    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    const defense = s === 'chest' && candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const score = (it) => defense ? beatQuestItemPowerScore(it, true) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it, true) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
-    for (const it of items) { if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue; const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
+    for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
     if (best) mine[s] = best.uid;
   }
-  return { ...lo, [memberKey]: mine };
+  lo[memberKey] = mine;
+  return beatGearQuestPatch5(before, lo);
 };
 // 1品の演奏の顔(ダンジョンの効き目の形 { life, heal, score, ... })。武器・楽器は空
 const beatGearPlayFx = (it) => {
@@ -51231,7 +52082,10 @@ const beatGearPlayFx = (it) => {
     return out;
   }
   const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)]; if (!face) return out;
-  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  // 防具の段とレア度はクエスト用。共通演奏は従来の土台と最大+10の鏡だけ。
+  const fixedQuestLook = (typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it)) || (typeof beatQuestGearHasVariantUid === 'function' && beatQuestGearHasVariantUid(it));
+  const rarity = fixedQuestLook ? b.rarity : it.rarity;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[rarity] || 0] * beatGearPlayPlusMul(it.plus));
   return out;
 };
 // 演奏の顔の合計の上限(§3・Q4): 今の3枠で届く最大(腕・胸・お守りの伝説 +5・刻印2つ)を超えない。
@@ -51249,8 +52103,165 @@ const beatGearPlayStats = (items) => {
   return out;
 };
 
+
+// ── 防具の段の読み書き(ドラフトの試験時だけ新しい品を渡す) ──
+// 主保存は旧版と同じ項目だけを各品に残す。袋全体の armorSeal は追記の照合印。
+const BEAT_GEAR_ARMOR_EMPTY = Object.freeze({ seal: '', items: Object.freeze([]) });
+const beatGearArmorError = () => Object.assign(new Error('防具の段の保存を照合できない'), { code: 'BQ_ARMOR_META' });
+const beatGearArmorShell = (it) => {
+  if (!it || it.from !== 'quest') return it;
+  const { armorTier, ...out } = it;
+  if (Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, out.base)) out.rarity = BEAT_QUEST_GEAR_BY_ID[out.base].rarity;
+  if (Number.isFinite(out.plus) && out.plus > BEAT_QUEST_FORGE.plusMax) out.plus = BEAT_QUEST_FORGE.plusMax;
+  return out;
+};
+const beatGearArmorEntry = (it) => {
+  const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
+  if (!tier) return null;
+  return { uid: it.uid, base: it.base, armorTier: tier, rarity: beatQuestArmorRarityOf(it),
+    plus: beatQuestGearForgeQuote(it).plus, star: it.star || 1 };
+};
+const beatGearArmorEntries = (items) => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+const beatGearArmorSealOk = (seal) => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
+const beatGearArmorReadRecord = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
+  let previous = '';
+  const items = raw.items.map((it) => {
+    if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous
+      || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity)
+      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it)
+      || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
+    previous = it.uid;
+    return { uid: it.uid, base: it.base, armorTier: it.armorTier, rarity: it.rarity, plus: it.plus, star: it.star };
+  });
+  return { seal: raw.seal, items };
+};
+// 動作中に落ちても、主保存の印で書き込みの前後を決める。既存装備を無いものとして補い直さない。
+const beatGearArmorRead = (gear, raw) => {
+  const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
+  const seal = hasSeal ? gear.armorSeal : '';
+  if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
+  if (raw == null) {
+    if (hasSeal || (gear && Array.isArray(gear.items) && gear.items.some((it) => it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)))) throw beatGearArmorError();
+    return { record: BEAT_GEAR_ARMOR_EMPTY, replay: null };
+  }
+  if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
+  const record = beatGearArmorReadRecord(raw.current);
+  if (Object.hasOwn(raw, 'pending')) {
+    const p = raw.pending;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
+    const next = beatGearArmorReadRecord(p.next);
+    if (!next.seal || next.seal === record.seal || (p.beforeSeal !== '' && p.beforeSeal !== record.seal) || (seal !== next.seal && seal !== p.beforeSeal)) throw beatGearArmorError();
+    if (seal === next.seal) return { record: next, replay: { loadout: p.loadout, codex: p.codex } };
+    return { record, replay: null, abort: true };
+  }
+  // 旧版の普通の書き直しで袋の追記印が無くなることはある。一致品は下で土台と鍛冶の控えを再照合する。
+  if (hasSeal && seal !== record.seal) throw beatGearArmorError();
+  return { record, replay: null };
+};
+const beatGearArmorJoin = (gear, record) => {
+  if (!gear || !Array.isArray(gear.items)) return gear;
+  const byUid = new Map(record.items.map((it) => [it.uid, it]));
+  const used = new Set();
+  const items = gear.items.map((it) => {
+    const a = it && byUid.get(it.uid);
+    // 旧版で消費/分解された品は持ち物に復元しない。未知の段が本体にだけあっても使わない。
+    if (!a) {
+      if (it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)) throw beatGearArmorError();
+      return beatGearArmorShell(it);
+    }
+    if (used.has(it.uid) || it.from !== 'quest' || it.base !== a.base
+      || (it.plus || 0) !== Math.min(BEAT_QUEST_FORGE.plusMax, a.plus)
+      || (it.star || 1) !== a.star || it.rarity !== BEAT_QUEST_GEAR_BY_ID[a.base].rarity) throw beatGearArmorError();
+    used.add(it.uid);
+    return { ...it, armorTier: a.armorTier, rarity: a.rarity, plus: a.plus, star: a.star };
+  });
+  return { ...gear, items };
+};
+// 新旧のデータを混ぜず検査後にだけ確定する。印なしの旧袋には段の無い従来形式のまま書く。
+const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal, cur = null) => {
+  const items = beatGearArmorEntries(n.gear.items);
+  if (items.some((it) => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+  const changed = JSON.stringify(items) !== JSON.stringify(before.items) || beatGearVariantsNeedJournal(n, cur);
+  const seal = changed ? (typeof nonce === 'function' ? nonce() : nonce) : before.seal;
+  if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+  const gear = { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...(seal ? { armorSeal: seal } : {}) };
+  const current = changed ? { seal, items } : before;
+  const pending = changed ? { v: 1, current: before, pending: { beforeSeal, next: current, loadout: n.loadout, codex: n.codex } } : null;
+  return { gear, pending, final: { v: 1, current } };
+};
+// 書く順番は控えの予定→袋本体の印→着け方・図鑑→控えの確定。一度に1本の共通保存から呼ぶ。
+const beatGearArmorWrite = async (io, plan, writes, oldMeta) => {
+  const set = async (k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+  if (!(await set(BEAT_QUEST_ARMOR_META_KEY, plan.pending))) {
+    return await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta) ? 'rolled-back' : 'uncertain';
+  }
+  const attempted = [];
+  for (const w of writes) {
+    attempted.push(w);
+    if (await set(w[0], w[1])) continue;
+    // 元に戻せない時は予定を残す。特に、着け方等が戻せていないうちは袋の印を戻さない。
+    for (const d of attempted.reverse()) if (!(await set(d[0], d[2]))) return 'uncertain';
+    return await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta) ? 'rolled-back' : 'uncertain';
+  }
+  // 最後の印を確定できなくても、次の読込で袋の印を見て予定を書き切れる。
+  await set(BEAT_QUEST_ARMOR_META_KEY, plan.final);
+  return 'ok';
+};
+const beatGearArmorRecover = async (io, read) => {
+  if (!read.replay && !read.abort) return true;
+  const set = async (k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+  if (read.replay) {
+    if (!(await set(BEAT_GEAR_COMMON_LOADOUT_KEY, read.replay.loadout)) || !(await set(BEAT_GEAR_COMMON_CODEX_KEY, read.replay.codex))) return false;
+  }
+  return set(BEAT_QUEST_ARMOR_META_KEY, read.record.seal ? { v: 1, current: read.record } : null);
+};
+const beatGearArmorProgress = (it) => (it && beatQuestArmorTierOf(it) ? [it.base, beatQuestArmorTierOf(it), it.rarity, it.plus || 0, it.star || 1] : null);
+const beatGearArmorSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const beatGearVariantUid = (it) => !!it && it.from === 'quest' && typeof beatQuestGearHasVariantUid === 'function' && beatQuestGearHasVariantUid(it);
+const beatGearAdvanced = (it) => !!beatGearArmorProgress(it) || beatGearVariantUid(it);
+// 段の控えに別形式を足さず、狙い装備の受取・装着・鍛冶・分解も同じ更新印で装備・図鑑と一緒に確定。
+const beatGearVariantRecord = (items) => (items || []).filter(beatGearVariantUid).map((it) => Object.entries(it).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+  .sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0);
+const beatGearVariantsNeedJournal = (next, cur) => {
+  if (!cur) return false;
+  const before = beatGearVariantRecord(cur.gear.items), after = beatGearVariantRecord(next.gear.items);
+  if (!before.length && !after.length) return false;
+  if (!beatGearArmorSame(before, after)) return true;
+  for (const it of next.gear.items.filter(beatGearVariantUid)) {
+    const id = typeof beatQuestGearIdentityOf === 'function' ? beatQuestGearIdentityOf(it) : it.base;
+    const seen = (c) => (c.codex && c.codex.seen && c.codex.seen[`q:${id}`]) || 0;
+    const slot = (c) => Object.entries((c.loadout && c.loadout.quest) || {}).flatMap(([m, sl]) => Object.entries(sl).filter(([, uid]) => uid === it.uid).map(([k]) => `${m}:${k}`)).sort();
+    if (seen(next) !== seen(cur) || !beatGearArmorSame(slot(next), slot(cur))) return true;
+  }
+  return false;
+};
+// 新版同士でも鍛冶の古い見え方を受け付けない。変更していない防具は最新の実体を使う。
+const beatGearArmorMergeQuest = (before, current, offered) => {
+  const prev = new Map((before && before.gear && Array.isArray(before.gear.items) ? before.gear.items : []).map((it) => [it.uid, it]));
+  const kept = new Map(offered.map((it) => [it.uid, it]));
+  const live = new Map(current.map((it) => [it.uid, it]));
+  for (const [uid, old] of prev) {
+    const now = live.get(uid), next = kept.get(uid);
+    // 直前に他の操作で進行・消費が変わった装備へ、古い結果を重ねない。
+    if (!beatGearAdvanced({ ...old, from: 'quest' }) && !beatGearAdvanced(now) && !beatGearAdvanced(next)) continue;
+    const comparable = (it) => {
+      if (!it) return null;
+      const { from: _from, isNew: _new, ...rest } = it;
+      return Object.entries(rest).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    };
+    if (beatGearArmorSame(comparable(old), comparable(now))) continue;
+    if (!next || !beatGearArmorSame(comparable(old), comparable(next))) return null;
+    if (now) kept.set(uid, now);
+    else kept.delete(uid); // 既に無い物を別操作で復活させない。
+  }
+  for (const [uid, it] of kept) if (!prev.has(uid) && live.has(uid) && (beatGearAdvanced(it) || beatGearAdvanced(live.get(uid)))) return null;
+  return [...kept.values()];
+};
+
 // ── 持ち物の形(§4) ──
-// 1品: { uid, base, from:'dungeon'|'quest', rarity, plus(0〜10)?, affixes?(ダンジョン), insc?/star?/lb?(ビートクエスト), floor?, lock?, isNew? }
+// 1品: { uid, base, from:'dungeon'|'quest', rarity, plus?, affixes?(ダンジョン), insc?/star?/lb?/armorTier?(ビートクエスト), floor?, lock?, isNew? }（段の進行は控えから読み込む）
 const beatGearNormalizeItem = (raw) => {
   if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
   const it = { uid: raw.uid, base: raw.base, from: raw.from };
@@ -51302,7 +52313,11 @@ const beatGearNormalizeLoadout = (raw, gear) => {
   return { dungeon, quest };
 };
 // 図鑑: { seen: { 'd:土台' | 'q:土台': 拾った数 } }(2つの表の id がぶつからないよう頭に印)。今の持ち物にある物は拾ったことにする
-const beatGearCodexKey = (it) => (it && (it.from === 'dungeon' || it.from === 'quest') ? `${it.from === 'dungeon' ? 'd' : 'q'}:${it.base}` : '');
+const beatGearCodexKey = (it) => {
+  if (!it || (it.from !== 'dungeon' && it.from !== 'quest')) return '';
+  if (it.from === 'dungeon') return `d:${it.base}`;
+  return `q:${typeof beatQuestGearIdentityOf === 'function' ? beatQuestGearIdentityOf(it) : it.base}`;
+};
 const beatGearNormalizeCodex = (raw, gear = null) => {
   const seen = {};
   const src = raw && typeof raw === 'object' && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen) ? raw.seen : {};
@@ -51405,37 +52420,63 @@ const beatGearQuestView = (c) => {
   for (const [k, n] of Object.entries(c.codex.seen)) if (k.startsWith('q:')) got[k.slice(2)] = n;
   return { gear, loadout: beatQuestNormalizeLoadout(raw, gear), codex: beatQuestNormalizeCodex({ got }), mats: beatQuestNormalizeMats(c.mats) };
 };
+// 付け替えは画面で触った差分だけを5枠へ反映。拾得・鍛冶などは4枠の見え方が同じなら何も外さない。
+// 4枠画面で見えない物を押しのける入れ替えはしない。実際に無くなった物だけは後段の正規化で外れる。
+const beatGearQuestApplyLoadout = (cur, old, lo, gear, full) => {
+  const out = Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, { ...v }]));
+  const byUid = new Map(gear.items.map((it) => [it.uid, it]));
+  const seenKeys = new Set([...Object.keys(old), ...Object.keys(lo)]);
+  for (const key of seenKeys) {
+    const prev = old[key] || {}, next = lo[key] || {};
+    const slots = new Set([...Object.keys(prev), ...Object.keys(next)]);
+    for (const slot of slots) {
+      const was = prev[slot], uid = next[slot]; if (was === uid) continue;
+      const it = byUid.get(uid);
+      const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null;
+      if (uid && (!to || (full ? to !== slot : beatGearBaseOf(it).slot !== slot))) continue;
+      const dst = to && out[key] && out[key][to];
+      if (!full && dst && dst !== was && dst !== uid && byUid.has(dst)) continue;
+      if (out[key] && was) for (const id of Object.keys(out[key])) if (out[key][id] === was) delete out[key][id];
+      if (to) {
+        // 1本を2体にしない。移った元の枠だけを外す。
+        for (const v of Object.values(out)) for (const id of Object.keys(v)) if (v[id] === uid) delete v[id];
+        (out[key] = out[key] || {})[to] = uid;
+      }
+    }
+  }
+  return out;
+};
 // patch … BEAT_QUEST_STORE の書き換え(gear・loadout・codex・mats のうち入っている物)・before … その書き換えの元にした見え方
 const beatGearQuestApply = (c, before, patch) => {
   let items = c.gear.items;
   if ('gear' in patch) {
     const shown = beatGearViewUids(before); const old = new Map(items.map((it) => [it.uid, it]));
-    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const offered = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map((it) => ({ ...it, from: 'quest', ...(old.get(it.uid) && old.get(it.uid).isNew ? { isNew: true } : {}) }));
+    const next = beatGearArmorMergeQuest(before, items, offered);
+    if (!next) return null;
     const nextUids = new Set(next.map((it) => it.uid));
     // 相手の遊びの物と、見せていない物はそのまま。見せた物は書き換え後の並びで置き換える(消えた物は消す)
     items = [...items.filter((it) => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+    if (items.length > BEAT_GEAR_BAG_MAX && next.some((it) => beatGearAdvanced(it) && !old.has(it.uid))) return null;
   }
   let mats = c.mats;
   if ('mats' in patch) {
     // 素材は差で足す(ダンジョンの側が同じ時にかけらを増やしても消さない)
     const b = before && before.mats ? before.mats : {}; const p = patch.mats || {};
-    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+    const delta = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map((k) => [k, beatGearMatNum(p[k]) - beatGearMatNum(b[k])]));
+    // 古い鍛冶画面で、もう別の遊びが使ったかけらを支払ったことにしない。
+    if (Object.entries(delta).some(([k, v]) => (c.mats[k] || 0) + v < 0)
+      && (!beatGearArmorSame(beatGearArmorEntries(items), beatGearArmorEntries(c.gear.items))
+        || !beatGearArmorSame(beatGearVariantRecord(items), beatGearVariantRecord(c.gear.items)))) return null;
+    mats = Object.fromEntries(Object.entries(delta).map(([k, v]) => [k, beatGearMatNum((c.mats[k] || 0) + v)]));
   }
   const gear = beatGearNormalize({ items, mats });
   let quest = c.loadout.quest;
-  if ('loadout' in patch || 'gear' in patch) {
-    const lo = 'loadout' in patch ? (patch.loadout || {}) : (before ? before.loadout : {});
-    const byUid = new Map(gear.items.map((it) => [it.uid, it]));
-    quest = {};
-    for (const [k, v] of Object.entries(c.loadout.quest)) { // ダンジョン生まれの物の付け方は残す(戦いで使えるのは次の段)
-      const keep = Object.fromEntries(Object.entries(v).filter(([, u]) => byUid.get(u) && byUid.get(u).from === 'dungeon'));
-      if (Object.keys(keep).length) quest[k] = keep;
-    }
-    for (const [k, v] of Object.entries(lo && typeof lo === 'object' ? lo : {})) {
-      const slots = { ...(quest[k] || {}) };
-      for (const u of Object.values(v || {})) { const it = byUid.get(u); const to = it && it.from === 'quest' ? beatGearSlotOf(it) : null; if (to) slots[to] = u; }
-      if (Object.keys(slots).length) quest[k] = slots;
-    }
+  if ('loadout' in patch) {
+    const lo = patch.loadout || {};
+    const fullBefore = lo[BEAT_GEAR_QUEST_LOADOUT5];
+    const base = before && before.loadout ? before.loadout : beatGearQuestView(c).loadout;
+    quest = beatGearQuestApplyLoadout(quest, fullBefore || base, lo, gear, !!fullBefore);
   }
   const loadout = beatGearNormalizeLoadout({ dungeon: c.loadout.dungeon, quest }, gear);
   let codex = c.codex;
@@ -51513,27 +52554,28 @@ const BEAT_QUEST_WEAPON_TANK_TECHS = Object.freeze({
   4: Object.freeze({ name: '騎士の守り', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'defUp']) }),
   10: Object.freeze({ name: '聖騎士の誓い', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'taunt']) }),
 });
+// flat … 形で決まる戦闘の固定値。攻撃の割合と冒険の成長式は別で、段・強化・★はここに掛けない。
 const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
-  Object.freeze({ id: 'sword', name: '剣', n: 1, u: 1, freq: 'common', type: 'balance', lean: BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0), tank: BEAT_QUEST_WEAPON_TANK_TECHS, f: Object.freeze({ name: '切り返し', habit: 'sure', role: 'sure', fx: Object.freeze(['pierce', 'defDown']) }) }),
-  Object.freeze({ id: 'dagger', name: '短剣', n: 2, u: 1, freq: 'common', type: 'swift', lean: BEAT_QUEST_WEAPON_LEAN(-2, -5, 0, 10), f: Object.freeze({ name: '二段突き', habit: 'eco', role: 'eco', fx: Object.freeze(['multi', 'guts']) }) }),
-  Object.freeze({ id: 'stick', name: 'ばち', n: 1, u: 2, freq: 'common', type: 'tap', lean: BEAT_QUEST_WEAPON_LEAN(0, -5, 0, 5), f: Object.freeze({ name: '連打', habit: 'eco', role: 'tap', fx: Object.freeze(['multi', 'guts']) }) }),
-  Object.freeze({ id: 'bell', name: '鈴', n: 2, u: 2, freq: 'common', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '清めの鈴', habit: 'eco', role: 'mend', fx: Object.freeze(['guts', 'regen']) }) }),
-  Object.freeze({ id: 'staff', name: '杖', n: 3, u: 2, freq: 'common', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 0, -5, -5), f: Object.freeze({ name: '魔力の奔流', habit: 'heavy', role: 'element', fx: Object.freeze(['elWeak', 'burn']) }) }),
-  Object.freeze({ id: 'bow', name: '弓', n: 3, u: 3, freq: 'common', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(2, -5, -5, 5), f: Object.freeze({ name: '狙い撃ち', habit: 'sure', role: 'outer', fx: Object.freeze(['pierce', 'stealth']) }) }),
-  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10), f: Object.freeze({ name: '受け止め', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'taunt']) }) }),
-  Object.freeze({ id: 'spear', name: '槍', n: 4, u: 4, freq: 'normal', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '突進', habit: 'crit', role: 'first', fx: Object.freeze(['first', 'crit']) }) }),
-  Object.freeze({ id: 'flute', name: '笛', n: 5, u: 4, freq: 'normal', type: 'heal', lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 10, 0), f: Object.freeze({ name: '癒しの調べ', habit: 'sure', role: 'heal', fx: Object.freeze(['regen', 'guts']) }) }),
-  Object.freeze({ id: 'axe', name: '斧', n: 5, u: 5, freq: 'normal', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 5, -5, -10), f: Object.freeze({ name: '叩き割り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'atkDown']) }) }),
-  Object.freeze({ id: 'fan', name: '扇', n: 6, u: 5, freq: 'normal', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 0, 5), f: Object.freeze({ name: '追い風の舞', habit: 'sure', role: 'wind', fx: Object.freeze(['first', 'defUp']) }) }),
-  Object.freeze({ id: 'whip', name: '鞭', n: 6, u: 6, freq: 'normal', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(-2, 0, 0, 5), f: Object.freeze({ name: '絡め取り', habit: 'drain', role: 'stall', fx: Object.freeze(['slow', 'atkDown']) }) }),
-  Object.freeze({ id: 'baton', name: 'タクト', n: 7, u: 6, freq: 'rare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 5), f: Object.freeze({ name: '指揮', habit: 'sure', role: 'cheer', fx: Object.freeze(['atkUp', 'defUp']) }) }),
-  Object.freeze({ id: 'claw', name: '爪', n: 7, u: 7, freq: 'rare', type: 'swift', lean: BEAT_QUEST_WEAPON_LEAN(0, -5, -5, 10), f: Object.freeze({ name: '引き裂き', habit: 'crit', role: 'crit', fx: Object.freeze(['crit', 'first']) }) }),
-  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', type: 'tank', lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10), f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'taunt', pw: 1.1, fx: Object.freeze(['taunt', 'defUp']) }) }),
-  Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5), f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick', fx: Object.freeze(['crit', 'pierce']) }) }),
-  Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0), f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice', fx: Object.freeze(['multi', 'stealth']) }) }),
-  Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
-  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '守護の詠唱', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
-  Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
+  Object.freeze({ id: 'sword', name: '剣', n: 1, u: 1, freq: 'common', type: 'balance', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0), tank: BEAT_QUEST_WEAPON_TANK_TECHS, f: Object.freeze({ name: '切り返し', habit: 'sure', role: 'sure', fx: Object.freeze(['pierce', 'defDown']) }) }),
+  Object.freeze({ id: 'dagger', name: '短剣', n: 2, u: 1, freq: 'common', type: 'swift', flat: Object.freeze({ atkFlat: 16 }), lean: BEAT_QUEST_WEAPON_LEAN(-2, -5, 0, 10), f: Object.freeze({ name: '二段突き', habit: 'eco', role: 'eco', fx: Object.freeze(['multi', 'guts']) }) }),
+  Object.freeze({ id: 'stick', name: 'ばち', n: 1, u: 2, freq: 'common', type: 'tap', flat: Object.freeze({ atkFlat: 14, hpFlat: 15 }), lean: BEAT_QUEST_WEAPON_LEAN(0, -5, 0, 5), f: Object.freeze({ name: '連打', habit: 'eco', role: 'tap', fx: Object.freeze(['multi', 'guts']) }) }),
+  Object.freeze({ id: 'bell', name: '鈴', n: 2, u: 2, freq: 'common', type: 'heal', flat: Object.freeze({ atkFlat: 10, hpFlat: 28 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '清めの鈴', habit: 'eco', role: 'mend', fx: Object.freeze(['guts', 'regen']) }) }),
+  Object.freeze({ id: 'staff', name: '杖', n: 3, u: 2, freq: 'common', type: 'power', flat: Object.freeze({ atkFlat: 22 }), lean: BEAT_QUEST_WEAPON_LEAN(3, 0, -5, -5), f: Object.freeze({ name: '魔力の奔流', habit: 'heavy', role: 'element', fx: Object.freeze(['elWeak', 'burn']) }) }),
+  Object.freeze({ id: 'bow', name: '弓', n: 3, u: 3, freq: 'common', type: 'aim', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(2, -5, -5, 5), f: Object.freeze({ name: '狙い撃ち', habit: 'sure', role: 'outer', fx: Object.freeze(['pierce', 'stealth']) }) }),
+  Object.freeze({ id: 'gauntlet', name: '手甲', n: 4, u: 3, freq: 'normal', type: 'tank', flat: Object.freeze({ atkFlat: 14, hpFlat: 20, defFlat: 10 }), lean: BEAT_QUEST_WEAPON_LEAN(-2, 5, 10, -10), f: Object.freeze({ name: '受け止め', habit: 'sure', role: 'cover', pw: 1.1, fx: Object.freeze(['cover', 'taunt']) }) }),
+  Object.freeze({ id: 'spear', name: '槍', n: 4, u: 4, freq: 'normal', type: 'crit', flat: Object.freeze({ atkFlat: 20 }), lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '突進', habit: 'crit', role: 'first', fx: Object.freeze(['first', 'crit']) }) }),
+  Object.freeze({ id: 'flute', name: '笛', n: 5, u: 4, freq: 'normal', type: 'heal', flat: Object.freeze({ atkFlat: 10, hpFlat: 26, defFlat: 4 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 10, 0), f: Object.freeze({ name: '癒しの調べ', habit: 'sure', role: 'heal', fx: Object.freeze(['regen', 'guts']) }) }),
+  Object.freeze({ id: 'axe', name: '斧', n: 5, u: 5, freq: 'normal', type: 'power', flat: Object.freeze({ atkFlat: 24 }), lean: BEAT_QUEST_WEAPON_LEAN(3, 5, -5, -10), f: Object.freeze({ name: '叩き割り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'atkDown']) }) }),
+  Object.freeze({ id: 'fan', name: '扇', n: 6, u: 5, freq: 'normal', type: 'support', flat: Object.freeze({ atkFlat: 12, hpFlat: 18, defFlat: 6 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 0, 5), f: Object.freeze({ name: '追い風の舞', habit: 'sure', role: 'wind', fx: Object.freeze(['first', 'defUp']) }) }),
+  Object.freeze({ id: 'whip', name: '鞭', n: 6, u: 6, freq: 'normal', type: 'debuff', flat: Object.freeze({ atkFlat: 15, hpFlat: 12 }), lean: BEAT_QUEST_WEAPON_LEAN(-2, 0, 0, 5), f: Object.freeze({ name: '絡め取り', habit: 'drain', role: 'stall', fx: Object.freeze(['slow', 'atkDown']) }) }),
+  Object.freeze({ id: 'baton', name: 'タクト', n: 7, u: 6, freq: 'rare', type: 'support', flat: Object.freeze({ atkFlat: 12, hpFlat: 20 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 5), f: Object.freeze({ name: '指揮', habit: 'sure', role: 'cheer', fx: Object.freeze(['atkUp', 'defUp']) }) }),
+  Object.freeze({ id: 'claw', name: '爪', n: 7, u: 7, freq: 'rare', type: 'swift', flat: Object.freeze({ atkFlat: 17 }), lean: BEAT_QUEST_WEAPON_LEAN(0, -5, -5, 10), f: Object.freeze({ name: '引き裂き', habit: 'crit', role: 'crit', fx: Object.freeze(['crit', 'first']) }) }),
+  Object.freeze({ id: 'hammer', name: '大槌', n: 8, u: 7, freq: 'rare', type: 'tank', flat: Object.freeze({ atkFlat: 16, hpFlat: 14, defFlat: 12 }), lean: BEAT_QUEST_WEAPON_LEAN(-2, 10, 5, -10), f: Object.freeze({ name: '地鳴り', habit: 'heavy', role: 'taunt', pw: 1.1, fx: Object.freeze(['taunt', 'defUp']) }) }),
+  Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', type: 'crit', flat: Object.freeze({ atkFlat: 20 }), lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5), f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick', fx: Object.freeze(['crit', 'pierce']) }) }),
+  Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', type: 'aim', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0), f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice', fx: Object.freeze(['multi', 'stealth']) }) }),
+  Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', flat: Object.freeze({ atkFlat: 26 }), lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
+  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', flat: Object.freeze({ atkFlat: 12, hpFlat: 16, defFlat: 8 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '守護の詠唱', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
+  Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
 ]);
 // 型の呼び名(画面に出す)
 const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({ power: '火力', swift: '速攻', crit: '会心', balance: '平均', aim: '精密', support: 'サポート', heal: '回復', debuff: '弱体', tap: '連打', tank: 'タンク' });
@@ -51553,10 +52595,21 @@ const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({ common: 10, normal: 5, rare: 2,
 const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
   Object.freeze({ id: 'el', name: '属性の一撃', habit: 'heavy', role: 'element' }),
   Object.freeze({ id: 'all', name: '総攻撃', habit: 'sure', role: 'all' }),
-  Object.freeze({ id: 'guts', name: '気合いの拍', habit: 'eco', role: 'guts' }),
+  Object.freeze({ id: 'guts', name: '気力を分ける', habit: 'eco', role: 'guts' }),
   Object.freeze({ id: 'guard', name: '守りの構え', habit: 'sure', role: 'guard' }),
 ]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map((x) => [x.id, x])));
+// 効果と保存IDは共通。武器を扱うモンスターに合わせ、見せる名前だけを変える。
+const BEAT_QUEST_WEAPON_GUTS_NAMES = Object.freeze({
+  Mocchi: 'もちっと本気', Suezo: 'ギョロッと喝', Golem: '岩の目覚め', Tiger: '蒼狼の雄叫び',
+  Ham: '元気の跳ね足', Pixie: '小悪魔の激励', Mia: 'そよ風のエール', Pandora: 'びっくり応援箱',
+  Monol: '石板の共鳴', Oboro: '霞の息吹', Plant: '若葉の息吹', Zan: '影走りの呼吸',
+  Eiki: '鬼気一閃の誓い', KenshiMocchi: 'もち剣士の心構え', Mitarashi: 'みたらし元気玉',
+  Ark: '守護者の激励', Iblis: '魔炎の鼓舞', Snegurochka: '雪解けの祈り', Undine: '泉の息吹',
+  Yaobikuni: '常世の祈り', Yggdrasil: '世界樹の恵み', MelWhip: '甘いエール', Melody: '勇気のメロディ',
+  Kuromy: '黒猫のひと鳴き', Ghost: '幽霊の呼び声', Spooky: 'おばけの大行進', Illumine: '灯火の祝福',
+  Dreamy: '夢からのエール', Kyubi: '九尾の狐火', Orihime: '星糸の願い',
+});
 
 // ── 段(台帳 r1215-010 ②・設計 docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md §2)。形ごとに名前の違う武器を段で持つ ──
 //   段を足すときは並びの後ろへ1つ足すだけ(11段目から)。形を足すときは BEAT_QUEST_WEAPON_FORMS とここに1行ずつ。段の数は形ごとに違ってよい
@@ -51801,18 +52854,76 @@ const beatQuestWeaponTechOf = (w, slot) => {
   const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : ff || BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
-  return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)), // pw … タンクの形の技は ×1.1(r1216-001 Q14-9)
+  return { id, name: slot === 'x' && t.id === 'guts' ? (BEAT_QUEST_WEAPON_GUTS_NAMES[w.sp] || base.name) : base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)), // pw … タンクの形の技は ×1.1(r1216-001 Q14-9)
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, ...(Array.isArray(base.fx) ? { fxIds: base.fx } : {}), dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
+
+// 表示・戦闘で使える技だけ。旧セーブの枠・熟練・改造は保存に残す。
+const BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER = Object.freeze({
+  N: Object.freeze(['u', 'n', 'f', 'x', 'L']),
+  U: Object.freeze(['f', 'u', 'n', 'x', 'L']),
+  R: Object.freeze(['x', 'f', 'u', 'n', 'L']),
+  L: Object.freeze(['L', 'x', 'f', 'u', 'n']),
+});
+const beatQuestWeaponActiveTechs = (w) => {
+  if (!w) return [];
+  const order = BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER[w.rarity] || BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER.N;
+  return order.map((slot) => beatQuestWeaponTechOf(w, slot)).filter(Boolean).slice(0, w.rarity === 'L' ? 2 : 1);
+};
 
 // ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
   const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity]; if (!R) return {};
   const P = BEAT_QUEST_WEAPON_POWER, tier = beatQuestWeaponTierOf(w);
   const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(tier), Math.floor(Number(w.plus)) || 0)), star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
-  return { atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000 };
+  const f = BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  return { ...(f && f.flat), atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000 };
+};
+
+// 物語・修行の武器の常時攻撃。形ごとの固定値に段・鍛冶の固定分を足し、割合は少しだけ残す。
+const BEAT_QUEST_ADVENTURE_WEAPON_ATK = Object.freeze({ N: 0.04, U: 0.06, R: 0.08, L: 0.1, max: 0.1 });
+// 段に対応する基準能力。第1章終盤の標準鍛冶は少し厚く、先へ行っても基準は逆戻りさせない。
+const BEAT_QUEST_ADVENTURE_WEAPON_REF = Object.freeze([276, 286, 300, 302, 304, 306, 312, 318, 324, 330]);
+// 3段からは装備そのものの固定攻撃を伸ばす。1・2段は導入の火力を維持。
+const BEAT_QUEST_ADVENTURE_WEAPON_TIER_FLAT = Object.freeze([0, 0, 16, 18, 22, 26, 32, 38, 44, 50]);
+const beatQuestAdventureWeaponRef = (w) => BEAT_QUEST_ADVENTURE_WEAPON_REF[beatQuestWeaponTierOf(w) - 1];
+const beatQuestWeaponAdventureFx = (w) => {
+  const old = beatQuestWeaponFx(w && { ...w, plus: 0 });
+  if (!Number.isFinite(old.atk)) return old;
+  const atk = Math.min(old.atk, BEAT_QUEST_ADVENTURE_WEAPON_ATK[w.rarity] || 0);
+  const ref = beatQuestAdventureWeaponRef(w), base = old.atkFlat || 0;
+  // 奏者の最終ステータスに比例させない。標準の値から置換した表示可能な固定値。
+  const converted = Math.round((ref + base) * (Math.min(1.35, old.atk) - atk) / (1 + atk));
+  const flat = { ...old, atkFlat: base + Math.max(0, converted) + BEAT_QUEST_ADVENTURE_WEAPON_TIER_FLAT[beatQuestWeaponTierOf(w) - 1] };
+  const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w)), Math.floor(Number(w.plus)) || 0));
+  const star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  // 旧鍛冶の冒険用固定換算を置換する。強化分だけ★の得を引き継ぐ。
+  const strengthened = typeof beatQuestForgeFixedOf === 'function'
+    ? beatQuestForgeFixedOf(flat, w.rarity, plus * (1 + BEAT_QUEST_WEAPON_POWER.starUp * (star - 1))) : flat;
+  return { ...strengthened, atk };
+};
+// サブの固定も割合も本来の30%。割合を積んだ分だけ上限から固定へ回す。
+const beatQuestWeaponAdventureEquipFx = (wpn, subs, gearFx = {}) => {
+  const out = { ...(wpn ? beatQuestWeaponAdventureFx(wpn) : {}) };
+  for (const [k, v] of Object.entries(beatQuestSubFx(subs, { adventure: true }))) out[k] = (out[k] || 0) + v;
+  const cap = BEAT_QUEST_ADVENTURE_WEAPON_ATK.max, ref = beatQuestAdventureWeaponRef(wpn || (subs[0] && subs[0].w));
+  if (out.atk > cap) {
+    out.atkFlat = Math.round((out.atkFlat || 0) + (ref + (out.atkFlat || 0)) * (out.atk - cap) / (1 + cap));
+    out.atk = cap;
+  }
+  if (wpn || subs.length) {
+    // サブまで鍛えた上限側で、旧装備の恒常上限を固定値の合算だけで越えないようにする。
+    // 発動する技・条件効果の計算や倍率は変えない。隊員の実能力値ではなく装備の基準値で上限を作る。
+    const gearAtk = Number(gearFx.atk) || 0, gearFlat = Math.max(0, Number(gearFx.atkFlat) || 0);
+    const origFlat = ((wpn && beatQuestWeaponFx(wpn).atkFlat) || 0) + (beatQuestSubFx(subs).atkFlat || 0);
+    const oldCap = typeof beatQuestGearDmgCap === 'function' ? beatQuestGearDmgCap(gearFx) : 1.4;
+    const totalMul = Math.max(0.05, 1 + Math.min(oldCap, gearAtk + (out.atk || 0)));
+    const maxFlat = Math.floor((ref + gearFlat + origFlat) * (1 + oldCap) / totalMul - ref - gearFlat);
+    out.atkFlat = Math.min(out.atkFlat || 0, Math.max(origFlat, maxFlat));
+  }
+  return out;
 };
 
 // ── 武器の鍛冶場(r1215-010 ④・PLAN.md §3)。強化の上限は段で決まる(1段 +10・10段 +28) ──
@@ -52054,13 +53165,19 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
-const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };
+// 保存上の n/u は選ぶ位置の意味だけにする。1つの武器はどちらの旧値でも最初の技。
+const beatQuestSubTech = (w, s) => {
+  const list = beatQuestWeaponActiveTechs(w);
+  const t = (s === 'u' ? list[1] : null) || list[0];
+  return t ? { ...t, sub: true } : null;
+};
 // サブの数字の上乗せ { atk, … }(その武器の数字 × 30% の合計)。メインと同じ系統として装備の上限の中に入る
 //   足すのは足し算の数字(BEAT_QUEST_FX_SUM_KEYS)だけ。有る/無しの印(gamble・healer・chain など)は 30% にしない(ミハリ 12/14 の気がかり)
-const beatQuestSubSumKey = (k) => (typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : k === 'atk' || k === 'hp' || k === 'guardUp');
-const beatQuestSubFx = (subs) => {
+const beatQuestSubSumKey = (k) => (typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : ['atk', 'hp', 'guardUp', 'atkFlat', 'hpFlat', 'defFlat'].includes(k));
+const beatQuestSubFx = (subs, { adventure = false } = {}) => {
+  const fxOf = adventure ? beatQuestWeaponAdventureFx : beatQuestWeaponFx;
   const out = {};
-  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v) && beatQuestSubSumKey(k)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const x of subs) for (const [k, v] of Object.entries(fxOf(x.w))) if (Number.isFinite(v) && beatQuestSubSumKey(k)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
 };
@@ -80133,55 +81250,106 @@ const beatGearStrictGet = async (key, def) => {
   return def; // null なら本当に無い・null でなければ壊れた値(storeGet が控えへ写してある)
 };
 const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, v) => (await storeSet(k, v)) !== false });
+// 防具の控えは、壊れた JSON / 読み込み失敗と「まだ無い」を必ず区別する。
+const beatGearArmorStrictGet = async () => {
+  try {
+    const key = BEAT_QUEST_ARMOR_META_KEY, v = await storeGet(key, BEAT_GEAR_NONE);
+    if (v !== BEAT_GEAR_NONE) return v;
+    if (typeof window === 'undefined') throw beatGearArmorError();
+    if (window.storage) {
+      const r = await window.storage.get(key);
+      if (r && r.value != null) return JSON.parse(r.value);
+    }
+    if (!window.localStorage && !window.storage) throw beatGearArmorError();
+    const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+    return raw === null ? null : JSON.parse(raw);
+  } catch (_) { throw beatGearArmorError(); }
+};
+
 
 // ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
 // 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
 const BEAT_GEAR_COMMON = (() => {
   let c = null; let chain = Promise.resolve(); const listeners = new Set();
+  let nonce = 0;
+  let armorUncertain = false; // 戻せたと確認できない時は、同じ戦いで再受領させない。
+  const armorNonce = () => `${Date.now().toString(36)}-${(++nonce).toString(36)}-${Math.floor(Math.random() * (2 ** 40)).toString(36)}`;
   const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
-    const gear = beatGearNormalize(g);
-    return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
+    const [g, l, k, a] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null), await beatGearArmorStrictGet()];
+    const saved = beatGearArmorRead(g, a), gear = beatGearNormalize(beatGearArmorJoin(g, saved.record));
+    if (!(await beatGearArmorRecover(beatGearStrictIo, saved))) throw beatGearArmorError();
+    const loadout = saved.replay ? saved.replay.loadout : l, codex = saved.replay ? saved.replay.codex : k;
+    const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
+    return { state, record: saved.record, raw: { gear: g, loadout, codex, meta: saved.replay ? { v: 1, current: saved.record } : saved.abort ? (saved.record.seal ? { v: 1, current: saved.record } : null) : a } };
   };
   const api = {
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
     ready() {
       const p = chain.then(async () => {
+        if (armorUncertain) throw beatGearArmorError();
         // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
         //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
-        if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
+        if (!(mark && typeof mark === 'object' && mark.v === 1)) {
+          if (await beatGearArmorStrictGet() !== null) throw beatGearArmorError(); // 段を保存した形へ旧版を写し直さない。
+          if (!beatGearCommonOn()) return null;
+        }
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null; // 'later'(潜りの途中)・'fail'(読めない・書けない)は今のキーのまま
-        c = await readCommon();
+        c = (await readCommon()).state;
         return c;
-      }).catch(() => null);
+      }).catch((error) => {
+        if (error && error.code === 'BQ_ARMOR_META') { armorUncertain = true; c = null; throw error; } // 旧装備へ戻って別の袋を更新しない。
+        return null;
+      });
       chain = p.then(() => {}, () => {});
       return p;
     },
     get: () => c,
+    armorNeedsReload: () => armorUncertain,
     // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
-    apply(fn) {
+    apply(fn, { trainMatsOnly = false } = {}) {
       const p = chain.then(async () => {
-        if (!c) return null;
-        const cur = await readCommon(); // 書く直前に読み直す
-        const n = fn(cur); if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
-        const done = [];
-        for (const w of writes) {
-          if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
-          for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
-          return null;
+        if (!c || armorUncertain) return null;
+        const read = await readCommon(); // 書く直前に読み直す
+        const cur = read.state, n = fn(cur); if (!n) return null;
+        const plan = beatGearArmorPlan(n, read.record, armorNonce, (read.raw.gear && read.raw.gear.armorSeal) || '', cur);
+        const writes = [[BEAT_GEAR_COMMON_KEY, plan.gear, read.raw.gear], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, read.raw.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, read.raw.codex]];
+        if (trainMatsOnly) {
+          if (plan.pending || !beatGearArmorSame(cur.gear.items, n.gear.items) || !beatGearArmorSame(cur.loadout, n.loadout)
+            || !beatGearArmorSame(cur.codex, n.codex)) return null;
+          let ok = false;
+          try { ok = await beatGearStrictIo.set(BEAT_GEAR_COMMON_KEY, plan.gear); } catch (_) { /* 保存されたか不明 */ }
+          if (!ok) { armorUncertain = true; c = null; return null; }
+        } else if (plan.pending) {
+          const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
+          if (outcome === 'uncertain') { armorUncertain = true; c = null; }
+          if (outcome !== 'ok') return null;
+        } else {
+          const done = [];
+          for (const w of writes) {
+            if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
+            for (const d of done) await beatGearStrictIo.set(d[0], d[2]); // 戻す
+            return null;
+          }
         }
         c = { gear: { items: n.gear.items }, mats: n.gear.mats, loadout: n.loadout, codex: n.codex };
         listeners.forEach((fn2) => { try { fn2(c); } catch (_) { /* 画面側の失敗で止めない */ } });
         return c;
-      }).catch(() => null);
+      }).catch((error) => {
+        if (error && error.code === 'BQ_ARMOR_META') { armorUncertain = true; c = null; }
+        return null;
+      });
       chain = p.then(() => {}, () => {});
       return p;
     },
     // 書いた物を元へ戻す(ビートクエストの残りの保存が書けなかった時)
-    restore(prev) { return prev ? api.apply(() => ({ gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex })) : Promise.resolve(null); },
+    restore(prev, expected) { return prev ? api.apply((cur) => {
+      if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length
+        || beatGearVariantsNeedJournal(expected, prev) || beatGearVariantsNeedJournal(cur, expected))
+        && !beatGearArmorSame(cur, expected)) return null;
+      return { gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex };
+    }) : Promise.resolve(null); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;
@@ -81406,6 +82574,7 @@ const BEAT_QUEST_STORE = (() => {
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     if (gc) { const v = beatGearQuestView(gc); common = v; return { starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
     common = null;
+    if (gearRaw && Array.isArray(gearRaw.items) && gearRaw.items.some((it) => it && (Object.hasOwn(it, 'armorTier') || beatQuestArmorUidOk(it.uid)))) throw beatGearArmorError();
     const gear = beatQuestNormalizeGear(gearRaw);
     return { starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst };
   };
@@ -81425,20 +82594,25 @@ const BEAT_QUEST_STORE = (() => {
         if (!loaded) { state = await readAll(); loaded = true; }
         const patch = fn(state);
         if (!patch) return false;
+        // 武器の3つは、読めた時だけ書く(wok)。武器は今は読めない物(wkeep)を後ろへ戻して書く
+        if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
         const gcBefore = common;
-        let gcPrev = null;
+        let gcPrev = null, gcAfter = null;
+        if (!common && patch.gear && Array.isArray(patch.gear.items) && patch.gear.items.some((it) => beatQuestArmorTierOf(it) || beatQuestGearHasVariantUid(it))) return false;
         if (gcPatch && Object.keys(gcPatch).length) {
           gcPrev = BEAT_GEAR_COMMON.get();
-          const c = await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
-          if (!c) { emit(); return false; }
+          const trainMatsOnly = Object.keys(gcPatch).length === 1 && 'mats' in gcPatch
+            && patch.battle && patch.battle.run && patch.battle.run.dropTaken === 'train-material';
+          gcAfter = trainMatsOnly
+            ? await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch), { trainMatsOnly: true })
+            : await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!gcAfter) { emit(); return false; }
         }
-        // 武器の3つは、読めた時だけ書く(wok)。武器は今は読めない物(wkeep)を後ろへ戻して書く
-        if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         const saveVal = (f, v) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
-        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev); emit(); return false; }
+        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev, gcAfter); emit(); return false; }
         state = { ...state, ...patch };
         if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) { const v = beatGearQuestView(BEAT_GEAR_COMMON.get()); common = v; state = { ...state, ...v }; }
         emit();
@@ -81528,14 +82702,51 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
     const tryIn = [...(Array.isArray(run.tryIn) ? run.tryIn : []), ...(fresh ? [{ id: baseId, sp: w.sp, uid: w.uid }] : [])];
     return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) } } };
   }
-  if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
+  const variant = beatQuestAdventureVariantById(baseId);
+  if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !(variant || Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, baseId))) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
-  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const savedBase = variant ? variant.base : baseId;
+  if (variant && (!run.variantOffer || run.variantOffer.id !== baseId || !beatQuestAdventureVariantsOn())) return null;
+  // 候補の個体のまま受け取る。保存の準備が失われた時に、黙って段なしの品としては渡さない。
+  const offer = run.armorOffer && run.armorOffer.base === baseId ? run.armorOffer : null;
+  const armor = offer && typeof beatQuestArmorDropMeta === 'function' ? beatQuestArmorDropMeta(baseId, offer.armorTier, offer.rarity) : null;
+  if (offer && (!armor || typeof beatQuestArmorNewDropsOn !== 'function' || !beatQuestArmorNewDropsOn() || typeof beatQuestArmorUidOf !== 'function')) return null;
+  const seedUid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const uid = armor ? beatQuestArmorUidOf(seedUid) : variant ? beatQuestAdventureVariantUidOf(variant.id, seedUid) : seedUid;
+  if (!uid) return null;
+  const rarity = armor ? armor.rarity : variant ? variant.rarity : BEAT_QUEST_GEAR_BY_ID[savedBase].rarity;
   // 伝説は拾った時に鍵を掛ける(まちがえて捨てない)
-  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, { uid, base: baseId, rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity, insc: beatQuestRollInsc(BEAT_QUEST_GEAR_BY_ID[baseId].rarity), ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? { lock: true } : {}) }] });
+  const item = { uid, base: savedBase, rarity, ...(armor || {}), insc: beatQuestRollInsc(rarity), ...(rarity === 'L' ? { lock: true } : {}) };
+  const gear = beatQuestNormalizeGear({ items: [...s.gear.items, item] });
+  // 正規化で段やレア度を持ち越せなければ受け取り自体を止め、図鑑だけ増やさない。
+  const received = gear.items.find((x) => x.uid === uid);
+  if (armor && (!received || received.armorTier !== armor.armorTier || received.rarity !== rarity)) return null;
+  if (variant && (!received || beatQuestAdventureVariantOf(received) !== variant || received.rarity !== rarity)) return null;
   const codex = beatQuestNormalizeCodex({ got: { ...s.codex.got, [baseId]: (s.codex.got[baseId] || 0) + 1 } }); // 図鑑に拾った数を足す
-  // run.got … この遠征で拾った物(結果の画面に並べる・戦いの状態は保存しないので保存の形は変わらない)
-  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId] } } };
+  // 結果の画面で同じ土台を何度受け取っても取り違えないよう、札の位置にその装備の段とレアを添える(戦いの中だけ)。
+  const got = Array.isArray(run.got) ? run.got : [];
+  const gotArmor = armor ? [...(Array.isArray(run.gotArmor) ? run.gotArmor : []), { at: got.length, ...armor }] : run.gotArmor;
+  const gotVariant = variant ? [...(Array.isArray(run.gotVariant) ? run.gotVariant : []), { at: got.length, id: variant.id }] : run.gotVariant;
+  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId, got: [...got, baseId], ...(gotArmor ? { gotArmor } : {}), ...(gotVariant ? { gotVariant } : {}) } } };
+});
+// 第2章の修行では、主の装備と引き換えに鍛冶の素材も選べる。戦闘の報酬枠と保存済みの素材欄を使う。
+const BEAT_QUEST_TRAIN_MATERIAL = Object.freeze({ shard: 4, stone: 1 });
+const beatQuestTrainMaterialOf = (battle, mats) => {
+  const run = battle && battle.run;
+  if (!run || !run.train || run.story || run.cond || battle.over !== 'win' || (battle.foe || {}).kind !== 'boss'
+    || !run.ended || run.settled !== run.step || !Array.isArray(run.foes) || run.step !== run.foes.length - 1
+    || !Array.isArray(run.drop) || !run.drop.length || run.dropTaken
+    || typeof beatQuestTrainGearFocus !== 'function' || !beatQuestTrainGearFocus(run.train, run.ch)) return null;
+  const cur = beatQuestNormalizeMats(mats), G = BEAT_QUEST_TRAIN_MATERIAL;
+  const shard = beatQuestMatNum(cur.shard + G.shard) - cur.shard, stone = beatQuestMatNum(cur.stone + G.stone) - cur.stone;
+  return shard || stone ? { shard, stone } : null;
+};
+const beatQuestTakeTrainMaterial = () => BEAT_QUEST_STORE.update((s) => {
+  const b = s.battle, gain = beatQuestTrainMaterialOf(b, s.mats);
+  if (!gain) return null;
+  const mats = beatQuestNormalizeMats(s.mats);
+  return { mats: { ...mats, shard: mats.shard + gain.shard, stone: mats.stone + gain.stone },
+    battle: { ...b, run: { ...b.run, dropTaken: 'train-material', gotMaterial: gain } } };
 });
 // 落とし物を受け取らずに進む
 const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
@@ -81543,11 +82754,16 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
   if (!run || run.dropTaken) return null;
   return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
 });
+// 装備中の判定には実際の全枠を使う。旧4枠の表示では同種の装備が1品しか見えない。
+const beatQuestWornLoadout = (s) => {
+  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  return (c && c.loadout ? c.loadout.quest : s.loadout) || {};
+};
 // 持ち物を捨てる(付けている物は捨てない)
 const beatQuestDiscardGear = (uid) => BEAT_QUEST_STORE.update((s) => {
-  const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
+  const used = new Set(Object.values(beatQuestWornLoadout(s)).flatMap((v) => Object.values(v)));
   if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid && !it.lock)) return null; // 鍵を掛けた物は捨てない
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, [uid]); if (!r) return null; // 捨てた物はかけらになる(分解と同じ)
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, [uid]); if (!r) return null; // 捨てた物はかけらになる(分解と同じ)
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
@@ -81605,21 +82821,21 @@ const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
 });
 // 限界突破(同じ土台を1つ重ねる)
 const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestLimitBreak(s.gear, s.loadout, uid); if (!r) return null;
+  const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'limit', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 合成(同じレア度3つ → 1つ上の物)。できた物は図鑑にも数える
 const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update((s) => {
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const r = beatQuestFuse(s.gear, s.loadout, uids, slot, uid); if (!r) return null;
+  const r = beatQuestFuse(s.gear, beatQuestWornLoadout(s), uids, slot, uid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   const codex = beatQuestNormalizeCodex({ got: { ...s.codex.got, [r.base]: (s.codex.got[r.base] || 0) + 1 } });
   return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'fuse', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 継承(刻印1つを移す・渡す装備は消える)
 const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestInherit(s.gear, s.loadout, s.mats, fromUid, inscId, toUid); if (!r) return null;
+  const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: beatQuestNormalizeMats(r.mats), loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid: toUid, result: 'inherit', made: inscId, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
@@ -81630,7 +82846,7 @@ const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update((s) => {
 });
 // まとめて分解(付けている物・鍵のある物は残る)
 const beatQuestSalvageGear = (uids) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids); if (!r) return null;
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, uids); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
@@ -81780,10 +82996,10 @@ const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'funct
 const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : BEAT_QUEST_TRIAL_LAST_CHAPTER);
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない
 const beatQuestStoryChapterList = () => { const last = beatQuestLastChapter(); return beatQuestStoryChapterAll().filter((c) => c && c.chapter <= last); };
-// 体験版のあいだか(社長 12/15「入口と帯に付ける」): 閉じた章があるあいだだけ真。第2章を開けたら(BEAT_QUEST_TRIAL_LAST_CHAPTER を上げたら)消える
-const beatQuestTrialOn = () => { const last = beatQuestLastChapter(); return Number.isFinite(last) && beatQuestStoryChapterAll().some((c) => c && c.chapter > last); };
-// 体験版で閉じた次の章(「第○章につづく」の札に出す番号)。閉じていなければ null
-const beatQuestStoryNextClosed = (chNo) => { const n = beatQuestStoryChapterAll().find((c) => c && c.chapter === chNo + 1); return n && !beatQuestStoryChapterList().includes(n) ? n.chapter : null; };
+// 台本の追加時期と体験版の範囲は別。上限のある間は入口と帯に体験版の印を残す。
+const beatQuestTrialOn = () => Number.isFinite(beatQuestLastChapter());
+// 最後の章をクリアしたら次の章の番号だけ案内する。次の台本・地図は開かない。
+const beatQuestStoryNextClosed = (chNo) => chNo === beatQuestLastChapter() ? chNo + 1 : null;
 const beatQuestStoryAt = (no) => {
   let base = 0;
   for (const ch of beatQuestStoryChapterList()) {
@@ -81808,28 +83024,29 @@ const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a
 const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
 // 物語の山場の固定ライフ・攻撃。隊の装備や経験値には追従させない。今週のボスは別。
 // 第2章の山場はライフと、受けるダメージの倍率(adventureTaken)をそろえて調整する。
+// 装備の固定値が加わった第2章は山場の攻めに加え、道中もcrowdAtkScaleで少しずつ強くする。第1章は第5・10話の既存の手ごたえを微調整し、導入はそのまま。
 // 受ける倍率は敵ごとに固定で、手下戦・敵の攻撃・味方のLv倍率には掛からない。貫通や相性は先に計算する。
 const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   1: Object.freeze({ hp: 420 }),
   2: Object.freeze({ hp: 870 }),
   3: Object.freeze({ hp: 2230 }),
   4: Object.freeze({ hp: 3750, atk: 1.1 }),
-  5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12 }),
+  5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12, adventureTaken: 0.95 }),
   6: Object.freeze({ hp: 6800 }),
   7: Object.freeze({ hp: 7000 }),
   8: Object.freeze({ hp: 7200, atk: 1.43 }),
   9: Object.freeze({ hp: 7400, atk: 0.95 }),
-  10: Object.freeze({ hp: 8400, atk: 0.58 }),
-  11: Object.freeze({ hp: 8600, atk: 1.21, adventureTaken: 1.016 }),
-  12: Object.freeze({ hp: 9300, atk: 1.28, adventureTaken: 1.047 }),
-  13: Object.freeze({ hp: 10100, atk: 0.61, adventureTaken: 1.078 }),
-  14: Object.freeze({ hp: 11100, atk: 1.48, adventureTaken: 1.15 }),
-  15: Object.freeze({ hp: 12400, atk: 1.32, adventureTaken: 1.167 }),
-  16: Object.freeze({ hp: 13300, atk: 1.27, adventureTaken: 1.197 }),
-  17: Object.freeze({ hp: 15100, atk: 1.9, adventureTaken: 1.266 }),
-  18: Object.freeze({ hp: 16400, atk: 1.33, adventureTaken: 1.315 }),
-  19: Object.freeze({ hp: 17400, atk: 1.46, adventureTaken: 1.378 }),
-  20: Object.freeze({ hp: 20000, atk: 1.65, adventureTaken: 1.466 }),
+  10: Object.freeze({ hp: 8400, atk: 0.607 }),
+  11: Object.freeze({ hp: 8600, atk: 1.3581, adventureTaken: 1.08, crowdAtkScale: 1.035 }),
+  12: Object.freeze({ hp: 9300, atk: 1.48764, adventureTaken: 1.15, crowdAtkScale: 1.05 }),
+  13: Object.freeze({ hp: 10100, atk: 0.72787, adventureTaken: 1.22, crowdAtkScale: 1.06 }),
+  14: Object.freeze({ hp: 11100, atk: 1.69984, adventureTaken: 1.29, crowdAtkScale: 1.08 }),
+  15: Object.freeze({ hp: 12400, atk: 1.5656, adventureTaken: 1.36, crowdAtkScale: 1.095 }),
+  16: Object.freeze({ hp: 13300, atk: 1.57472, adventureTaken: 1.44, crowdAtkScale: 1.11 }),
+  17: Object.freeze({ hp: 15100, atk: 2.36534, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
+  18: Object.freeze({ hp: 16400, atk: 1.67156, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
+  19: Object.freeze({ hp: 17400, atk: 2.08692, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
+  20: Object.freeze({ hp: 20000, atk: 2.4274, adventureTaken: 1.75, crowdAtkScale: 1.16 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
@@ -81842,16 +83059,21 @@ const beatQuestStoryBossBaseOf = (no) => {
 const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
   if (!base || !tune) return base;
-  const { speedUp = 0, ...stats } = tune;
+  const { speedUp = 0, crowdAtkScale = 1, ...stats } = tune;
   // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
-  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.208][no] || 2.40;
+  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
-  return { ...base, ...stats, speed: base.speed + speedUp,
+  // 港町の奥だけ手応えを上げる。新章の入口は前章の締めより軽くする。
+  const taken = (Number(stats.adventureTaken) || 1) * (no === 11 ? 1.06 : no >= 13
+    ? (1 - 0.014 * (no - 12) - (no >= 17 ? 0.022 * (no - 16) : 0)) * (no === 20 ? 0.93 : 1) : 1);
+  return { ...base, ...stats, adventureTaken: taken,
+    atk: (stats.atk ?? base.atk) * (no >= 13 ? 1 + 0.005 * (no - 12) : 1),
+    speed: base.speed + speedUp + (no >= 17 ? 2 * (no - 16) : 0),
     ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),
-    crowd: { hp: Math.round(crowd.hp * crowdHpScale), atk: crowd.atk } };
+    crowd: { hp: Math.round(crowd.hp * crowdHpScale), atk: crowdAtkScale === 1 ? crowd.atk : Math.round(crowd.atk * crowdAtkScale * 100) / 100 } };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
-const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
+const beatQuestStoryOpenNo = (p, no) => !!beatQuestStoryEpisode(no) && (no === 1 || p.cleared.includes(no - 1));
 // お話の画面(60-app.jsx)へ渡す、回想の一覧に載せない台本(id: bq_ch1_ep<番号>_start / _end)。
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
@@ -81923,7 +83145,8 @@ const beatQuestStoryBegin = async (no, tier) => {
     return { battle, last: null };
   });
   const p = await beatQuestStoryLoad();
-  if (!p) return false;
+  // 地図の後に進み具合が変わっても、未解放の話を始めない。回想・進行中の戦いには触れない。
+  if (!p || !beatQuestStoryOpenNo(p, no)) return false;
   const starter = BEAT_QUEST_STORE.get().starter;
   const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v1 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
@@ -82022,14 +83245,14 @@ const beatQuestTrainPlan = (spot, seed) => {
   const baseHp = Math.round(1250 * k);
   const lordSp = spot.foes[spot.foes.length - 1];
   const atk = Math.round(k * 100) / 100;
-  const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(baseHp * lordScale), atk, speed: beatQuestSpeedOf(lordSp, spot.lv) };
+  const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(baseHp * lordScale * ({ c2_breakwater: 1.2, c2_pier: 1.3, c2_reef: 1.7, c2_undersea: 1.9 }[spot.id] || 1)), atk, speed: beatQuestSpeedOf(lordSp, spot.lv) };
   // 夜の岩場は周回の練習向け。主の攻撃だけ下げ、Lvと前2戦の強さは変えない。
   if (spot.lordAtk) { lord.lv = beatQuestFoeLvOf(lord); lord.atk = Math.round(atk * spot.lordAtk * 100) / 100; }
   const pool = spot.foes.slice(0, -1);
   const mk = (kind) => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
     const r = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
-    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: beatQuestMinionSongOf(sp), hp: Math.round(baseHp * roadScale * r.hp), atk: Math.round(atk * r.atk * 100) / 100, speed: beatQuestSpeedOf(sp, spot.lv) + r.speed };
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: beatQuestMinionSongOf(sp), hp: Math.round(baseHp * roadScale * r.hp * (spot.id === 'c2_undersea' ? 1.25 : 1)), atk: Math.round(atk * r.atk * 100) / 100, speed: beatQuestSpeedOf(sp, spot.lv) + r.speed };
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
@@ -82066,6 +83289,14 @@ const BEAT_QUEST_MAPS = Object.freeze({
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
 // 地図の画面(クエストの画面の中で開く)。tier … クエストの画面で選んでいる段
+// 地図の表示だけの目安（HARD・成績80%前後、修行や鍛冶なしで進めた隊の、到着時のLvの中央値）。
+// 敵の強さや出発条件には使わない。第3章以降は測ってから追加する。
+const BEAT_QUEST_MAP_STORY_LEVEL_HINTS = Object.freeze([
+  1, 1, 2, 2, 3, 3, 3, 4, 4, 4, // 第1章
+  4, 5, 5, 5, 5, 5, 6, 6, 6, 6, // 第2章
+]);
+// 修行の場の目安は解放直後に別に測ったもの。敵生成に使う spot.lv は変えない。
+const BEAT_QUEST_MAP_TRAIN_LEVEL_HINTS = Object.freeze({ c1_gate: 1, c1_windmill: 3, c1_wheat: 3, c1_cave: 4, c2_breakwater: 5, c2_pier: 5, c2_reef: 5, c2_undersea: 6 });
 const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const [p, setP] = React.useState(null);
   const [fail, setFail] = React.useState(false); // 進み具合を読めなかった(書かずにやり直しを出す)
@@ -82102,9 +83333,12 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   };
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
+  const gearFocus = spot && spotOpen && typeof beatQuestTrainGearFocus === 'function' ? beatQuestTrainGearFocus(spot.id) : null;
   const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
-  // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
+  // 推奨Lvは目安。隊でいちばん高い子が目安を下回る時だけ赤い字。超えていなくても出発できる。
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
+  const epLv = BEAT_QUEST_MAP_STORY_LEVEL_HINTS[epNo - 1];
+  const spotLv = spot ? BEAT_QUEST_MAP_TRAIN_LEVEL_HINTS[spot.id] ?? spot.lv : null;
   return (
     <div data-beat-quest-map data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
@@ -82155,7 +83389,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <>山場 {foe.name}{epLv ? <>・{lvNote(epLv)}</> : null}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
             </div>
           </div>
           <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶' : '出発 ▶'}</PlateButton>
@@ -82165,13 +83399,17 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             <div className="txt">
               <small>修行の場・何度でも</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? lvNote(spot.lv) : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
+              <span>{spotOpen ? lvNote(spotLv) : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
           </div>
           <div className="foes" data-beat-quest-train-foes>
             {spot.foes.map((sp, i) => <span key={sp} className={i === spot.foes.length - 1 ? 'lord' : ''}><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><small>{i === spot.foes.length - 1 ? '主' : '手下'}</small></span>)}
             <em className="gain">{beatQuestNoGear() ? '経験値' : '経験値・装備'}</em>
           </div>
+          {gearFocus && gearFocus.gear.length ? <div className="gearfocus" data-beat-quest-train-gear-focus>
+            <small>主の落とし物の例</small>
+            <span>{gearFocus.gear.map((item) => item.name).join('・')}</span>
+          </div> : null}
           <PlateButton data-beat-quest-map-go disabled={!spotOpen} onClick={go}>修行に出る ▶</PlateButton>
         </>) : null}
       </div>
@@ -82219,6 +83457,8 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .foes .lord img{border:2px solid #f87171}
 .mhbq-map-card .foes small{font-size:10px;font-weight:700;color:#94a3b8;line-height:1.3}
 .mhbq-map-card .foes .gain{margin-left:auto;padding:0 8px;border-radius:8px;background:#064e3b;border:1px solid #34d399;font-style:normal;font-size:11px;font-weight:900;line-height:22px;color:#a7f3d0;white-space:nowrap}
+.mhbq-map-card .gearfocus{display:grid;gap:2px;min-width:0;font-size:11px;line-height:1.35;color:#e2e8f0;overflow-wrap:anywhere}
+.mhbq-map-card .gearfocus small{font-size:10px;color:#b4a8d9}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。useBeatQuestWide が .mhbq-wide を付ける): 左に地図・右に札 */
 .mhbq-wide.mhbq-map{display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr);}
 .mhbq-wide.mhbq-map > div:first-of-type{grid-column:1 / 3}
@@ -82933,17 +84173,29 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
 };
 // 落とし物の札(裏 → 表へめくれる。色はレア度・伝説は光る)
 //   shown … 初めから表(めくる動きを付けない。結果の画面で選んで手に入れた札)
-const BeatQuestDropFlip = ({ baseId, i, taken = false, fresh = false, off = false, shown = false, onPick }) => {
+const BeatQuestDropFlip = ({ baseId, i, armor = null, adventure = false, taken = false, fresh = false, off = false, shown = false, onPick }) => {
   // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
-  const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponTierName(w), gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w) } : null); if (!base) return null;
-  const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0], r = w ? { ...r0, color: beatQuestWeaponRarityColor(w.rarity) } : r0; // 武器はレア度を枠の色で(伝説は金)
+  const variant = typeof beatQuestAdventureVariantById === 'function' ? beatQuestAdventureVariantById(baseId) : null;
+  const w = !variant && !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
+  const original = variant || BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponTierName(w), gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w) } : null);
+  if (!original) return null;
+  const a = armor && armor.base === baseId && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(baseId, armor.armorTier) : null;
+  const base = a ? { ...original, rarity: armor.rarity, name: a.name } : original;
+  const item = variant ? { uid: beatQuestAdventureVariantUidOf(variant.id, 'gpreview'), base: variant.base, rarity: variant.rarity }
+    : { base: baseId, ...(a ? { armorTier: armor.armorTier, rarity: armor.rarity } : {}) };
+  const fx = w ? (adventure ? bqgAdventureWeaponFx(w) : beatQuestWeaponFx(w)) : beatQuestItemFx(item, adventure);
+  const effect = w ? [bqgWeaponEffectText(w), bqgWeaponTeaser(w)].filter(Boolean).join('・') : bqgGearEffectText(base, fx);
+  const slot = w ? '武器' : (BEAT_GEAR_SLOTS.find((s) => s.id === (variant ? variant.slot : beatGearSlotOf({ ...item, from: 'quest' }))) || {}).name || '';
+
+  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
       className={`flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}${shown ? ' shown' : ''}`} style={{ '--rc': r.color, '--d': `${900 + i * 380}ms` }} onClick={onPick}>
       <span className="in">
         <span className="back" aria-hidden="true" />
-        <span className="face"><i>{r.name}</i><b>{base.name}</b><small>{base.gain}</small>{taken ? <em>手に入れた</em> : null}</span>
+        <span className="face"><i>{slot} <BeatQuestRarityMark rarity={r.id} />{a ? `・${armor.armorTier}段` : ''}</i><span className="drop-art">{w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestGearIcon baseId={item.base} look={base.look} />}</span>
+          <b>{base.name}</b>{w ? <span className="mhqg-equip-user">{bqgWeaponOwnerText(w)}{fresh ? '・初入手' : ''}</span> : null}<BeatQuestEquipmentReadout fx={fx} effect={effect} cost={bqgGearCostText(base, fx)} compact />
+          {taken ? <em>手に入れた</em> : null}</span>
       </span>
     </button>
   );
@@ -82963,6 +84215,9 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   // 結果を開いた後に選んで手に入れた札は、もうめくれている(並びが替わって札が作り直されても、裏に戻してめくり直さない・GAPS 15)
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
+  const trainMaterial = beatQuestTrainMaterialOf(b, st.mats);
+  const materialText = (v) => [v.shard ? `音のかけら ×${v.shard}` : '', v.stone ? `進化の石 ×${v.stone}` : ''].filter(Boolean).join('・');
+  const [materialFailed, setMaterialFailed] = React.useState(false);
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   const [fought] = React.useState(() => st.party.members);
   // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
@@ -82970,6 +84225,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const tryNow = tryIn.filter((x) => got.includes(x.id) && !st.party.members.some((m) => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null); // { sp, uid }
   const [joined, setJoined] = React.useState('');
+  const armorPendingReload = () => typeof BEAT_GEAR_COMMON !== 'undefined' && typeof BEAT_GEAR_COMMON.armorNeedsReload === 'function' && BEAT_GEAR_COMMON.armorNeedsReload();
+  const [armorRetryBlocked, setArmorRetryBlocked] = React.useState(armorPendingReload);
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = (after) => {
@@ -82979,7 +84236,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   };
   const fromMap = kind !== 'boss';
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_EQUIPMENT_READOUT_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       {/* 横向きボタン(社長 12/13「全画面」)。結果の画面は頭の札が無いので右上に置く */}
       <div data-beat-quest-result-turn style={{ position: 'absolute', zIndex: 3, top: 'calc(8px + var(--mh-sa-top,0px))', right: 'calc(8px + var(--mh-sa-right,0px))' }}>{beatQuestTurnButton()}</div>
       <div className="mhbq-body overflow-y-auto">
@@ -83001,13 +84258,18 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <BeatQuestCountCell label="倒した敵" to={Math.min(run.foes.length, run.step + (won ? 1 : 0))} delay={600} unit={`/${run.foes.length}`} />
         </div>
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
-        {got.length || pending.length ? (
+        {got.length || pending.length || run.gotMaterial ? (
           <div className="drops" data-beat-quest-result-drops>
-            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
+            <p className="h">{armorRetryBlocked ? '保存を確認できません。画面を再読み込みしてください' : pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
             <div className="cards">
-              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
-              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} off={beatQuestIsWeaponDrop(id) ? wFull : full} onPick={() => { void beatQuestTakeDrop(id); }} />)}
+              {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} adventure={fromMap} armor={(run.gotArmor || []).find((a) => a.at === i && a.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
+              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} adventure={fromMap} armor={run.armorOffer} off={armorRetryBlocked || (beatQuestIsWeaponDrop(id) ? wFull : full)} onPick={() => { void beatQuestTakeDrop(id).then(() => { if (armorPendingReload()) setArmorRetryBlocked(true); }); }} />)}
             </div>
+            {trainMaterial ? <div className="train-mats"><small>装備を選ばない場合</small>
+              <PlateButton data-beat-quest-train-material disabled={armorRetryBlocked}
+                onClick={() => { void beatQuestTakeTrainMaterial().then((ok) => { if (!ok) setMaterialFailed(true); if (armorPendingReload()) setArmorRetryBlocked(true); }); }}>{materialText(trainMaterial)} を受け取る</PlateButton>
+              {materialFailed && !armorRetryBlocked ? <p role="status">素材を受け取れませんでした。</p> : null}</div> : null}
+            {run.gotMaterial ? <p className="joined" data-beat-quest-train-material-taken>{materialText(run.gotMaterial)} を手に入れた</p> : null}
             {!pending.length && tryNow.length ? (
               <div className="tryin" data-beat-quest-result-tryin>
                 {tryNow.map((x) => (
@@ -83052,6 +84314,9 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .mhbq-body::before,.mhbq-wide.mhbq-result .mhbq-body::after{display:none}
 .mhbq-result .band{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:#3b0d0d;border:2px solid #fde047;animation:mhbqrBand .45s cubic-bezier(.2,1.4,.4,1) both}
 .mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
+.mhbq-result .train-mats{display:grid;gap:4px;padding:6px 0;font-size:11px;min-width:0}
+.mhbq-result .train-mats small{color:#cbd5e1}
+.mhbq-result .train-mats button{white-space:normal;overflow-wrap:anywhere;font-size:12px}
 .mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
 .mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
 /* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
@@ -83081,7 +84346,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .exp .up.on{opacity:1;transform:scale(1)}
 .mhbq-result .exp .up.none{visibility:hidden}
 .mhbq-result .drops .h{margin:0 0 6px;font-size:13px;font-weight:900;color:#e2e8f0}
-.mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mhbq-wide.mhbq-result .drops .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mhbq-result .drops .tryin{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .mhbq-result .drops .joined{margin:8px 0 0;font-size:13px;font-weight:900;color:#a7f3d0;text-align:center}
 .mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -83089,17 +84355,23 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-swap button:active{transform:translateY(3px);box-shadow:none}
 .mhbq-swap b{max-width:100%;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbq-swap small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.mhbq-result .flip{position:relative;min-height:96px;padding:0;border:0;background:none;perspective:600px;color:#fff;text-align:left}
+.mhbq-result .flip{position:relative;display:grid;align-items:stretch;align-self:stretch;min-height:96px;padding:0;border:0;background:none;perspective:600px;color:#fff;text-align:left}
 /* 拾った札は名前が2行に折れても「初めての武器」「手に入れた」と重ならない高さ(320 幅で重なっていた) */
 .mhbq-result .flip.taken{min-height:112px}
-.mhbq-result .flip .in{position:absolute;inset:0;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
+.mhbq-result .flip .in{display:grid;min-height:100%;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
 .mhbq-result .flip.shown .in{animation:none;transform:rotateY(180deg)}
-.mhbq-result .flip .back,.mhbq-result .flip .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
+.mhbq-result .flip .back,.mhbq-result .flip .face{grid-area:1/1;min-width:0;border-radius:12px;backface-visibility:hidden}
 .mhbq-result .flip .back{background:repeating-linear-gradient(45deg,#2e1065 0 8px,#1e1a36 8px 16px);border:2px solid #4c1d95}
 .mhbq-result .flip .face{display:flex;flex-direction:column;gap:2px;padding:8px;transform:rotateY(180deg);background:#1e1a36;border:2px solid var(--rc);box-shadow:0 3px 0 #0e0a20}
 .mhbq-result .flip.legend .face{background:#3b1d06;box-shadow:0 0 16px rgba(251,146,60,.65),0 3px 0 #0e0a20}
-.mhbq-result .flip .face i{font-style:normal;font-size:11px;font-weight:900;color:var(--rc)}
-.mhbq-result .flip .face b{font-size:13px;font-weight:900;line-height:1.3}
+.mhbq-result .flip .face i{font-style:normal;font-size:11px;font-weight:900;color:var(--rc);overflow-wrap:anywhere}
+.mhbq-result .flip .face b{font-size:13px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.mhbq-result .flip .drop-art{width:42px;height:42px;align-self:center}
+.mhbq-result .flip .drop-art :is(img,svg){width:100%;height:100%;object-fit:contain}
+.mhbq-result .flip .mhqg-readout{font-size:11px;gap:4px;margin-top:2px;line-height:1.35}
+.mhbq-result .flip .mhqg-readout .read-label{font-size:10px}
+.mhbq-result .flip .mhqg-readout .fixed{gap:1px 4px}
+
 .mhbq-result .flip .face small{font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mhbq-result .flip .face em{margin-top:auto;font-style:normal;font-size:10px;font-weight:900;color:#a7f3d0}
 .mhbq-result .flip:not(:disabled):active .face{transform:rotateY(180deg) translateY(2px);box-shadow:none}
