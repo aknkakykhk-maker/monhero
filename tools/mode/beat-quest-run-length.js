@@ -15,8 +15,8 @@ const IDLE = process.argv.includes('--idle'), NO_WEAPON = process.argv.includes(
 const FORM = arg('--form'), RARITY = arg('--rarity', 'N');
 let FIELD = null, STORY_NO = 0, SMART = false, ATK_ONLY = false, WEAK_WEAPON = false;
 const setups = new Map();
-const runOnce = (boss, lv, mean, difficulty, seed, eqNo = 0) => {
-  const no = STORY_NO || eqNo;
+const runOnce = (boss, lv, mean, difficulty, seed, eqNo = 0, storyNo = STORY_NO) => {
+  const no = storyNo || eqNo;
   const key = [no, lv, FIELD, WEAK_WEAPON].join('/');
   if (!setups.has(key)) {
     const set = prepare({ field: FIELD || undefined, lv, ...recommended(no),
@@ -24,7 +24,7 @@ const runOnce = (boss, lv, mean, difficulty, seed, eqNo = 0) => {
     if (set.forced.length) console.log('強制装備（通常の抽選外）: ' + set.forced.join('、'));
     setups.set(key, set);
   }
-  return fight(setups.get(key), { boss, difficulty, seed, mean, story: STORY_NO, idle: IDLE, sae: SMART, policy: ATK_ONLY ? 'attack' : SMART ? 'smart' : 'power' });
+  return fight(setups.get(key), { boss, difficulty, seed, mean, story: storyNo, idle: IDLE, sae: SMART, policy: ATK_ONLY ? 'attack' : SMART ? 'smart' : 'power' });
 };
 console.log('現行の型・狙われやすさ・初期技2つ＋武器。従来条件：★1、サブ・防具なし。詳細条件は --measure で指定。');
 // 基準の数。[番の合計(100%・80%・50%), 残りの体力 80%]。幅(番 ±15%・残りの体力 ±10点)と見ることは変えない
@@ -48,6 +48,54 @@ if (process.argv.includes('--starters')) {
   console.log(bad.length ? `NG 勝てない相棒 ${bad.length}: ${bad.join(' / ')}` : `OK 相棒 ${Q.beatQuestStarterChoices().length}種すべて、第1話・第2話を成績50%で勝てる`);
   process.exit(bad.length ? 1 : 0);
 }
+// r1216-005。従来条件(推奨Lv＝話数)の合格線とは別に、寄り道なしのLv目安で比較。
+// 第1話からの入手保証ではなく、同じ隊に装備を着脱した対照試験。外した子も隊に残す。
+// 第1・2話は1体・2体。本体の人数補正を通した山場のHPを使い、設定値と区別する。
+function storyReview() {
+  const lvByEpisode = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 6];
+  const names = { Mocchi: 'モッチー', Tiger: 'ライガー', Pixie: 'ピクシー' };
+  const party = Object.keys(names);
+  const avgOf = (a, places = 0) => a.length ? (a.reduce((s, x) => s + x, 0) / a.length).toFixed(places) : '－';
+  console.log('実進行Lvの目安・固定比較（合否は従来の表で判定）: HARD・各100回・種1〜100・成績±8点・冴えあり・自動選択。');
+  console.log('モッチー・ライガー・ピクシーの順、各自の先頭の形。★1、サブ・共通装備・刻印なし。判定別の補正なし。');
+  console.log('与ダメ・被ダメは勝敗を問わず山場の攻撃ログ1件あたり。山場の番と30番超は勝った回のみ。');
+  console.log('| 話 | HP設定→実戦 | Lv | 専用武器 | 成績 | 到達 | 勝ち | 番 | 30番超 | 与ダメ平均 | 最大 | 被ダメ平均 |');
+  console.log('|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  function row(no, lv, tier, rarity, plus, missing) {
+    const field = party.slice(0, no), boss = storyBoss(no), noWeapon = missing === '全員';
+    const set = prepare({ field, lv, tier, rarity, plus, noWeapon });
+    if (!noWeapon && missing) delete set.equip.wield[missing];
+    const check = Q.beatQuestTurnStart({ ...set, boss, tier: 2, progression: true });
+    for (const m of check.members) {
+      if (m.lv !== lv || !!m.wuid !== (!noWeapon && m.sp !== missing)) throw new Error('武器・Lvが比較条件と不一致: ' + m.sp);
+    }
+    const label = noWeapon ? '全員なし' : tier + '段' + rarity + '+' + plus + (missing ? '／' + names[missing] + 'だけ未装備' : '');
+    for (const rate of [80, 60]) {
+      const rows = Array.from({ length: 100 }, (_, i) => fight(set, {
+        boss, story: no, difficulty: 2, seed: i + 1, mean: rate / 100, review: true,
+      }));
+      const won = rows.filter((r) => r.win), reached = rows.filter((r) => r.reached);
+      const damage = (kind) => reached.flatMap((r) => r.bossLog.filter((e) => e.k === kind).map((e) => e.v));
+      const hits = damage('ally'), turns = won.map((r) => r.bossTurns);
+      console.log('| ' + [no, boss.hp + '→' + check.foe.hpMax, lv, label, rate + '%', reached.length, won.length, avgOf(turns, 2),
+        turns.filter((t) => t > 30).length, avgOf(hits, 1), hits.length ? Math.max(...hits) : '－', avgOf(damage('foe'), 1)].join(' | ') + ' |');
+    }
+  }
+  lvByEpisode.forEach((lv, i) => {
+    // 各章の1〜4話、5〜8話、9〜10話で各1段上げる。第10話はレビューの2段Nも同条件で比較。
+    const no = i + 1, tier = 1 + 3 * Math.floor(i / 10) + Math.floor((i % 10) / 4);
+    const compare = (t, rarity) => {
+      row(no, lv, t, rarity, 0, no === 1 ? '全員' : '');
+      if (![5, 10, 20].includes(no)) return;
+      row(no, lv + 1, t, rarity, 3, '');
+      if (t === tier) row(no, lv, t, rarity, 0, '全員');
+      for (const sp of party) row(no, lv, t, rarity, 0, sp);
+    };
+    compare(tier, 'U');
+    if (no === 10) compare(2, 'N');
+  });
+}
+
 // --story … 第1章の話ごとの山場の手ごたえ(体験版 GAPS #4・窓口の判断 12/15)。遠征(手下 → 2戦目 → 山場)を各60回・HARD。
 //   目安: 推奨Lv・成績50% で約半分・成績60% でほぼ勝つ・第10話を段1の武器(強化なし)・成績50% では勝てない。「強いわざ」は威力のいちばん大きいわざを選び続ける遊び方
 if (process.argv.includes('--story')) {
@@ -69,6 +117,7 @@ if (process.argv.includes('--story')) {
     if (no === 10 && (r[0] < 45 || r[0] > 60 || r[4] > 20)) bad++;
     if (no >= 3 && r[1] < 85) bad++;
   }
+  storyReview();
   console.log(bad ? `NG ${bad}件(目安から外れた)` : 'OK 目安の幅');
   process.exit(bad ? 1 : 0);
 }
@@ -78,14 +127,14 @@ const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const cases = [
   // 4つ目 … 持たせる推奨の武器の話(今週のボスは Lv5 = 第5話の育ち・第1話は武器なし)。--no-weapon で持たせない
   ['今週のボス(HARD・Lv5)', Q.BEAT_QUEST_TURN_BOSSES[0], 5, 2, 5],
-  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1, 1],
-  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2, 5],
-  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2, 10],
+  ['第1話の山場(NORMAL・Lv1)', storyBoss(1), 1, 1, 1, 1],
+  ['第5話の山場(HARD・Lv5)', storyBoss(5), 5, 2, 5, 5],
+  ['第10話の山場(HARD・Lv10)', storyBoss(10), 10, 2, 10, 10],
 ];
 console.log('| クエスト | 成績 | 番(1戦目/2戦目/3戦目 = 合計) | 勝ち | 残りの体力 | いまの目安(15秒/番) | 作り直し後の見込み(8秒/番) |');
 console.log('| --- | --- | --- | --- | --- | --- | --- |');
-for (const [name, boss, lv, tier, eqNo] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
-  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1, eqNo));
+for (const [name, boss, lv, tier, eqNo, storyNo = 0] of cases) [1, 0.8, 0.5].forEach((mean, mi) => {
+  const rs = Array.from({ length: 40 }, (_, i) => runOnce(boss, lv, mean, tier, i + 1, eqNo, storyNo));
   const per = [0, 1, 2].map((k) => avg(rs.map((x) => x.per[k] || 0)).toFixed(1));
   const t = avg(rs.map((x) => x.turns)), win = avg(rs.map((x) => (x.win ? 1 : 0))), left = Math.round(avg(rs.map((x) => x.left)) * 100);
   console.log(`| ${name} | ${Math.round(mean * 100)}% | ${per.join(' / ')} = ${t.toFixed(1)} | ${Math.round(win * 100)}% | ${left}% | ${(t * 15 / 60).toFixed(1)}分 | ${(t * 8 / 60).toFixed(1)}分 |`);

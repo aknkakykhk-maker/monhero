@@ -11,7 +11,7 @@ assert.equal(forced.length, 0, '種族ごとの対象にある形を使う');
 
 // 山場だけ指定 Lv。道中や Lv を指定していない敵は従来の逆算を使う。
 const plan = (boss) => Q.beatQuestRunPlan({ party, boss, seed: 17 });
-for (let no = 1; no <= 10; no++) {
+for (let no = 1; no <= 20; no++) {
   const boss = Q.beatQuestStoryBossOf(no);
   const { lv, ...auto } = boss;
   const foes = plan(boss);
@@ -19,7 +19,7 @@ for (let no = 1; no <= 10; no++) {
   assert.deepEqual(foes.slice(0, 2), plan(auto).slice(0, 2));
   assert.equal(Q.beatQuestFoeStats(foes[2], 2).lv, lv, '第' + no + '話の山場');
 }
-for (const boss of [Q.beatQuestStoryBossOf(11), Q.BEAT_QUEST_TURN_BOSSES[0]]) {
+for (const boss of [Q.BEAT_QUEST_TURN_BOSSES[0]]) {
   const foe = plan(boss)[2];
   assert.equal(foe.lv, undefined, 'Lv 未指定の敵は上書きしない');
   assert.deepEqual(Q.beatQuestFoeStats(foe, 2), Q.beatQuestFoeStats(boss, 2));

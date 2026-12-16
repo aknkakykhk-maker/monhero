@@ -26,8 +26,8 @@ const Q = vm.runInNewContext([
   part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0], part('39-beat-quest'),
   part('39-beat-quest-turn'), part('39-beat-quest-weapon'), part('39-beat-gear-common'),
   defs(part('80-screen-rhythm-quest'), [
-    'BEAT_QUEST_STORY_FOES', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
-    'beatQuestNoGear', 'beatQuestEquipOf',
+    'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
+    'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',
   ]),
   '({ BEAT_QUEST_DEFAULT_PARTY, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_TIER_DIFF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_LV_GROW, ' +
     'beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
@@ -35,8 +35,8 @@ const Q = vm.runInNewContext([
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
-    'beatQuestRunPlan, beatQuestFoeStats, beatQuestTurnStart, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
-    'beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
+    'beatQuestRunPlan, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
+    'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
 
 const fieldOf = (no, pick = 'Mocchi') => no >= 3 ? Q.BEAT_QUEST_DEFAULT_PARTY : [pick, ...Q.beatQuestStarterMatesOf(pick)].slice(0, no);
@@ -134,10 +134,19 @@ const choose = (m, rate, policy, lastSupport) => {
   }
   return Q.beatQuestPickTechFor(m, rate);
 };
-const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, story = 0, policy = 'smart', sae = true, idle = false, notes = false }) => {
+const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, story = 0, train = null, policy = 'smart', sae = true, idle = false, notes = false, review = false }) => {
   const rng = Q.beatQuestRng(seed * 7919 + 13), draw = Q.beatQuestRng(seed ^ 0x941c);
-  let equip = initial, st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip });
-  if (story) st.run.story = story;
+  let equip = initial, st;
+  if (train) {
+    const foes = Q.beatQuestTrainPlan(train, seed);
+    const ch = Number(Object.keys(Q.BEAT_QUEST_TRAIN_SPOTS).find((k) => Q.BEAT_QUEST_TRAIN_SPOTS[k].some((x) => x.id === train.id)));
+    assert(ch && !story, '修行の場は物語や週ボスから分ける');
+    st = Q.beatQuestTurnStart({ party, boss: foes[0], tier: difficulty, equip, progression: true });
+    st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch };
+  } else {
+    st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story });
+    if (story) st.run.story = story;
+  }
   const per = [], support = {}, last = new Set();
   let n = 0, turns = 0, after = 0, afterSupport = 0, reached = false;
   for (let guard = 0; guard < 400; guard++) {
@@ -175,6 +184,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
   assert(st.run.ended, '遠征が400手内に終わらなかった: seed=' + seed);
   const left = st.members.reduce((sum, m) => sum + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((sum, m) => sum + m.hpMax, 0));
   return { turns, per, win: st.over === 'win', left, reason: st.over, reached, bossTurns: reached ? n : null,
+    ...(review && story && reached ? { bossLog: st.log } : {}),
     foeLv: reached ? st.foe.lv : null, exp: st.run.exp, dealt: st.run.bossDealt, support, after, afterSupport };
 };
 

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b559991c759ee537
+// source-sha256: 504dcbf48e804e8c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78683,6 +78683,8 @@ const BEAT_QUEST_FX_RULE = Object.freeze({
 });
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = foe => !!foe && (foe.kind || 'boss') === 'boss';
+const beatQuestBossTimed = st => beatQuestFoeIsBoss(st.foe) && !(st.run && st.run.story);
+const beatQuestBossOverkill = st => beatQuestBossTimed(st) && BEAT_QUEST_TURN_BOSSES.some(x => x.id === st.bossId);
 const beatQuestFxOn = (who, id) => who && Array.isArray(who.buffs) ? who.buffs.find(x => x && x.id === id && x.turns > 0) || null : null;
 const beatQuestFxNum = (who, id) => {
   const x = beatQuestFxOn(who, id);
@@ -79580,7 +79582,11 @@ const beatQuestTechMul = (rate, stars) => {
   const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1];
   return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c);
 };
-const beatQuestGuardEff = (rate, stars) => beatQuestCurveEff(rate, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+const beatQuestGuardEff = (rate, stars, story = false) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const adjusted = story ? r + Math.max(0, 0.80 - r) * 0.55 * Math.min(1, Math.max(0, (r - 0.54) / 0.06)) : r;
+  return beatQuestCurveEff(adjusted, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+};
 const beatQuestPickTechFor = (m, rate) => {
   if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
@@ -79779,6 +79785,33 @@ const beatQuestDefFrac = (u, kind, guard = 1) => {
   const d = ((Number(u && u.tough) || 0) * F.defTough + (Number(u && u[kind]) || 0) * F.defSame) * Math.max(0, Number(guard) || 0);
   return F.defRef / (F.defRef + d);
 };
+const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
+  const forge = w => {
+    if (!w) return 0;
+    const plus = Math.max(0, Math.min(28, Number(w.plus) || 0)),
+      star = Math.max(1, Math.min(3, Number(w.star) || 1));
+    const tier = Math.max(0, Math.min(3, (Number(w.tier) || 1) - 3));
+    const forged = Math.min(5, plus) * 0.038 + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
+    return 0.10 + tier * 0.08 + forged * (1 + tier * 0.10) * (1 + (star - 1) * 0.30);
+  };
+  const n = Math.max(0, (Number(lv) || 1) - 1);
+  const e = Math.max(0, Number(exp) || 0);
+  const early = 1 + 0.45 * Math.min(e / 100, 1) + 0.15 * Math.min(e / 340, 1);
+  const late = 0.20 * Math.log1p(Math.max(0, n - 12) / 10);
+  const highForgeCap = 0.60 * Math.min(1, Math.max(0, (Number(wpn && wpn.plus) || 0) - 10) / 18);
+  const limit = 0.85 + highForgeCap + 0.30 * (1 - Math.exp(-Math.max(0, n - 12) / 6));
+  const growth = 1 + Math.min(limit, Math.min(12, n) * 0.036 + forge(wpn) + subs.reduce((sum, x) => sum + forge(x.w) * 0.30, 0));
+  return early * (growth + late);
+};
+const beatQuestAdventureDefense = foe => {
+  const soften = (n, knee, slope) => Math.min(n, knee) + Math.max(0, n - knee) * slope;
+  return {
+    ...foe,
+    tough: soften(foe.tough, 190, 0.22),
+    pow: soften(foe.pow, 50, 0.08),
+    wise: soften(foe.wise, 50, 0.08)
+  };
+};
 const beatQuestGuardMul = eff => BEAT_QUEST_FORMULA.guardLo + BEAT_QUEST_FORMULA.guardSpan * Math.max(0, Math.min(1, Number(eff) || 0));
 const beatQuestFoeLvOf = boss => Number.isFinite(boss && boss.lv) ? Math.max(1, Math.round(boss.lv)) : Math.max(1, Math.round(1 + ((Number(boss && boss.atk) || 1) - 0.45) / 0.055));
 const beatQuestFoeStats = (boss, tier) => {
@@ -79968,7 +80001,8 @@ const beatQuestTurnStart = ({
   boss,
   tier = 2,
   carry = null,
-  equip = null
+  equip = null,
+  progression = false
 }) => {
   const members = party.members.map((m, i) => {
     const st0 = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : {
@@ -79986,6 +80020,7 @@ const beatQuestTurnStart = ({
       subs
     } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv);
     const wt = beatQuestWeaponTechsMerged(m.sp, beatQuestWeaponTechsFor(wpn, subs));
+    const adventurePower = progression ? beatQuestAdventurePower(st.lv, wpn, subs, m && m.exp) : 1;
     const sx = beatQuestStatsWithFx(st, fx);
     const atk = sx.atk,
       hpMax = sx.hp;
@@ -80015,6 +80050,9 @@ const beatQuestTurnStart = ({
       guts: BEAT_QUEST_GUTS_MAX,
       speed: Number.isFinite(sx.spd) ? sx.spd : beatQuestSpeedOf(m.sp, st.lv),
       techs: beatQuestLoadout(m.sp, st.lv, saved, wt).map(t => t.id),
+      ...(adventurePower > 1 ? {
+        adventurePower
+      } : {}),
       ...(wpn ? {
         wuid: wpn.uid
       } : {}),
@@ -80043,6 +80081,9 @@ const beatQuestTurnStart = ({
     name: boss.name,
     kind,
     el: beatQuestElOf(boss.sp),
+    ...(Number.isFinite(boss.adventureTaken) ? {
+      adventureTaken: boss.adventureTaken
+    } : {}),
     lv: fs.lv,
     hpMax: fs.hpMax,
     hp: 0,
@@ -80256,6 +80297,21 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const m = st.members[now.i];
     const t = beatQuestTechById(m.sp, techId, m);
     const fx = m.fx || {};
+    const adventure = !!(st.run && (st.run.story || st.run.train));
+    const defense = adventure ? beatQuestAdventureDefense(st.foe) : st.foe;
+    const exposure = st.run && st.run.story && st.foe.kind === 'boss' ? st.foe.adventureTaken ?? 1 : 1;
+    const kind = beatQuestKindOf(t);
+    const taken = beatQuestDefFrac(defense, kind);
+    const power = adventure ? 1.5 * (m.adventurePower || 1) : 1;
+    const finishHit = dmg => {
+      let hit = Math.round(dmg);
+      if (adventure && raw > 0.5) {
+        const ideal = power * Math.min(250, 475 * raw * raw);
+        const ratio = Math.min(0.5, Math.max(0, 1 - dmg / ideal)) * Math.min(1, (raw - 0.50) / 0.10);
+        hit = Math.round(dmg * (1 + ratio));
+      }
+      return exposure === 1 ? hit : Math.round(hit * exposure);
+    };
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
     const GC = BEAT_QUEST_GEAR_CAP;
     const streak = fx.streak && t && m.lastTech === t.id ? Math.min(GC.streakMax, (m.streak || 0) + 1) : 0;
@@ -80268,7 +80324,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     const sf = t && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
-    const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(st.foe, beatQuestKindOf(t), num(sf.pierce));
+    const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     const critHit = beatQuestCritHit(t, p, num(sf.crit));
@@ -80277,10 +80333,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
       beatQuestSupportApply(st, now.i, t, p, true);
-      const kind = beatQuestKindOf(t),
-        a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
+      const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = st.foe.hp > 0 ? Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul) : 0;
+      const dmg = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul) : 0;
       if (dmg > 0) {
         st.foe.hp = Math.max(0, st.foe.hp - dmg);
         st.dealt += dmg;
@@ -80311,10 +80366,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, 'heal', room > 0 ? healed / room * 3 : 0));
     } else {
-      const kind = beatQuestKindOf(t),
-        a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
+      const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = Math.round(beatQuestAtkValue(a) * beatQuestDefFrac(st.foe, kind) * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -80393,7 +80447,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     }
     const wall = Number(st.wall) > 1 ? Number(st.wall) : 1;
     st.wall = 0;
-    const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
+    const story = !!(st.run && st.run.story);
+    const guarded = pre ? 0 : beatQuestGuardEff(raw, beatQuestStarsOf(t), story);
+    const guard = beatQuestGuardMul(guarded) * wall;
     const lesson = beatQuestLessonOf(st);
     const hurtOn = m => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1,
@@ -80437,7 +80493,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       tech: t ? t.name : '',
       target,
       aim,
-      rate: pre ? 0 : Math.round(r * 100),
+      rate: pre ? 0 : Math.round((story ? guarded : r) * 100),
       v: hurt,
       ...(p.jc && !pre ? {
         jc: p.jc
@@ -80458,16 +80514,14 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     beatQuestFoeFxAfterTurn(st);
   }
   st.queue.shift();
-  const bossFight = (st.foe.kind || 'boss') === 'boss';
-  const overkill = bossFight && BEAT_QUEST_TURN_BOSSES.some(x => x.id === st.bossId);
   if (!st.queue.length && st.foe.hp > 0) {
     const bv = beatQuestFoeBurnTick(st);
     if (bv && st.log.length) st.log[st.log.length - 1].burn = bv;
   }
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
-  if (st.foe.hp <= 0 && !overkill) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
+  if (st.foe.hp <= 0 && !beatQuestBossOverkill(st)) st.over = 'win';else if (st.members.every(m => m.hp <= 0)) st.over = 'lose';else {
     st.queue = st.queue.filter(q => q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0);
-    if (!st.queue.length && bossFight && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
+    if (!st.queue.length && beatQuestBossTimed(st) && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       st.round += 1;
       st.queue = beatQuestTurnOrder(st);
@@ -80536,6 +80590,9 @@ const beatQuestRunPlan = ({
       speed: boss.speed,
       ...(Number.isFinite(boss.lv) ? {
         lv: boss.lv
+      } : {}),
+      ...(Number.isFinite(boss.adventureTaken) ? {
+        adventureTaken: boss.adventureTaken
       } : {})
     };
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
@@ -80561,7 +80618,8 @@ const beatQuestRunStart = ({
   boss,
   tier = 2,
   seed = 1,
-  equip = null
+  equip = null,
+  progression = false
 }) => {
   const foes = beatQuestRunPlan({
     party,
@@ -80572,7 +80630,8 @@ const beatQuestRunStart = ({
     party,
     boss: foes[0],
     tier,
-    equip
+    equip,
+    progression
   });
   battle.run = {
     step: 0,
@@ -80632,7 +80691,8 @@ const beatQuestRunNext = (st, party, equip = null) => {
     boss: run.foes[run.step + 1],
     tier: st.tier,
     carry,
-    equip
+    equip,
+    progression: !!(run.story || run.train)
   });
   next.run = {
     ...run,
@@ -82730,7 +82790,7 @@ const BeatQuestFoeCard = ({
   live
 }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
-  const boss = (b.foe.kind || 'boss') === 'boss';
+  const timed = beatQuestBossTimed(b);
   const el = beatQuestElOf(b.foe.sp);
   const weak = beatQuestElWeak(el);
   const max = Math.max(1, b.foe.hpMax),
@@ -82794,7 +82854,7 @@ const BeatQuestFoeCard = ({
     key: w,
     el: w,
     s: true
-  }))) : null, b.killed ? React.createElement("span", {
+  }))) : null, b.killed && beatQuestBossOverkill(b) ? React.createElement("span", {
     "data-beat-quest-overkill": true,
     className: "bqv-chip kill"
   }, "撃破! 残り", Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1), "ターンで上乗せ") : null, marks.length ? marks.map((x, k) => React.createElement("span", {
@@ -82802,7 +82862,7 @@ const BeatQuestFoeCard = ({
     className: `bqv-chip ${x.k}`
   }, x.t)) : b.killed ? null : React.createElement("span", {
     className: "bqv-chip none"
-  }, "弱体なし"), boss ? React.createElement("span", {
+  }, "弱体なし"), timed ? React.createElement("span", {
     className: "bqv-chip"
   }, "ターン ", b.round, "/", BEAT_QUEST_BOSS_ROUNDS) : React.createElement("span", {
     className: "bqv-chip"
@@ -83136,6 +83196,8 @@ const BeatQuestPlayFront = ({
       hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
+    const storyGuard = !!(quest.foe && b.run && b.run.story);
+    const guardRank = storyGuard ? beatQuestStarsOf(beatQuestFoeTechNow(b)) : quest.stars;
     const stage = main ? main.querySelector('[data-beat-quest-stage]') : null;
     const art = stage ? stage.querySelector('.foe') : root.querySelector('.bqv-band .face');
     const heroEls = stage ? [...stage.querySelectorAll('.hero, .hero .one')].filter(x => !x.classList.contains('many')) : [];
@@ -83266,7 +83328,7 @@ const BeatQuestPlayFront = ({
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, quest.stars) * 100)}%`;
+      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, guardRank, storyGuard) * 100)}%`;
     };
     return () => {
       BEAT_QUEST_TURN_LIVE.on = null;
@@ -83313,7 +83375,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("p", null, React.createElement(BeatQuestEl, {
     el: beatQuestElOf(b.foe.sp),
     s: true
-  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "T", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
+  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "T", b.round, beatQuestBossTimed(b) ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
     className: "bqv-bar",
     "data-beat-quest-band-hp": true
   }, React.createElement("i", {
@@ -142094,7 +142156,95 @@ const beatQuestStoryIdOf = (no, part) => {
   const a = beatQuestStoryAt(no);
   return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : '';
 };
-const beatQuestStoryBossOf = no => {
+const BEAT_QUEST_STORY_BALANCE = Object.freeze({
+  1: Object.freeze({
+    hp: 420
+  }),
+  2: Object.freeze({
+    hp: 870
+  }),
+  3: Object.freeze({
+    hp: 2230
+  }),
+  4: Object.freeze({
+    hp: 3750,
+    atk: 1.1
+  }),
+  5: Object.freeze({
+    hp: 6600,
+    atk: 1.02,
+    speedUp: 12
+  }),
+  6: Object.freeze({
+    hp: 6800
+  }),
+  7: Object.freeze({
+    hp: 7000
+  }),
+  8: Object.freeze({
+    hp: 7200,
+    atk: 1.43
+  }),
+  9: Object.freeze({
+    hp: 7400,
+    atk: 0.95
+  }),
+  10: Object.freeze({
+    hp: 8400,
+    atk: 0.58
+  }),
+  11: Object.freeze({
+    hp: 8600,
+    atk: 1.21,
+    adventureTaken: 1.016
+  }),
+  12: Object.freeze({
+    hp: 9300,
+    atk: 1.28,
+    adventureTaken: 1.047
+  }),
+  13: Object.freeze({
+    hp: 10100,
+    atk: 0.61,
+    adventureTaken: 1.078
+  }),
+  14: Object.freeze({
+    hp: 11100,
+    atk: 1.48,
+    adventureTaken: 1.15
+  }),
+  15: Object.freeze({
+    hp: 12400,
+    atk: 1.32,
+    adventureTaken: 1.167
+  }),
+  16: Object.freeze({
+    hp: 13300,
+    atk: 1.27,
+    adventureTaken: 1.197
+  }),
+  17: Object.freeze({
+    hp: 15100,
+    atk: 1.9,
+    adventureTaken: 1.266
+  }),
+  18: Object.freeze({
+    hp: 16400,
+    atk: 1.33,
+    adventureTaken: 1.315
+  }),
+  19: Object.freeze({
+    hp: 17400,
+    atk: 1.46,
+    adventureTaken: 1.378
+  }),
+  20: Object.freeze({
+    hp: 20000,
+    atk: 1.65,
+    adventureTaken: 1.466
+  })
+});
+const beatQuestStoryBossBaseOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
   if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
@@ -142122,6 +142272,29 @@ const beatQuestStoryBossOf = no => {
     hp: Math.round(1250 * k),
     atk: Math.round(k * 100) / 100,
     speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0)
+  };
+};
+const beatQuestStoryBossOf = no => {
+  const base = beatQuestStoryBossBaseOf(no),
+    tune = BEAT_QUEST_STORY_BALANCE[no];
+  if (!base || !tune) return base;
+  const {
+    speedUp = 0,
+    ...stats
+  } = tune;
+  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.208][no] || 2.40;
+  const crowd = base.crowd || base;
+  return {
+    ...base,
+    ...stats,
+    speed: base.speed + speedUp,
+    ...(Number.isFinite(base.lv) ? {} : {
+      lv: beatQuestFoeLvOf(base)
+    }),
+    crowd: {
+      hp: Math.round(crowd.hp * crowdHpScale),
+      atk: crowd.atk
+    }
   };
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
@@ -142228,7 +142401,8 @@ const beatQuestStoryBegin = async (no, tier) => {
       boss,
       tier,
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: beatQuestEquipOf(s)
+      equip: beatQuestEquipOf(s),
+      progression: true
     });
     const at = beatQuestStoryAt(no);
     battle.run = {
@@ -142380,6 +142554,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '岩場の主',
     after: 15,
     lv: 17,
+    lordAtk: 0.88,
     pic: 'images/story-bg/bq2_spot_night_reef.jpg',
     foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger'])
   }), Object.freeze({
@@ -142397,17 +142572,33 @@ const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.
 const beatQuestTrainPlan = (spot, seed) => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
+  const [lordScale, roadScale] = {
+    c1_gate: [1.5, 2.1],
+    c1_windmill: [2.85, 1.8],
+    c1_wheat: [2.8, 1.8],
+    c1_cave: [2.5, 1.3],
+    c2_breakwater: [2.2, 1.25],
+    c2_pier: [2.1, 1.6],
+    c2_reef: [1.95, 0.8],
+    c2_undersea: [1.85, 0.8]
+  }[spot.id] || [2, 1];
+  const baseHp = Math.round(1250 * k);
   const lordSp = spot.foes[spot.foes.length - 1];
+  const atk = Math.round(k * 100) / 100;
   const lord = {
     kind: 'boss',
     id: `bq_train_${spot.id}`,
     sp: lordSp,
     name: spot.lord,
     songId: beatQuestMinionSongOf(lordSp),
-    hp: Math.round(1250 * k),
-    atk: Math.round(k * 100) / 100,
+    hp: Math.round(baseHp * lordScale),
+    atk,
     speed: beatQuestSpeedOf(lordSp, spot.lv)
   };
+  if (spot.lordAtk) {
+    lord.lv = beatQuestFoeLvOf(lord);
+    lord.atk = Math.round(atk * spot.lordAtk * 100) / 100;
+  }
   const pool = spot.foes.slice(0, -1);
   const mk = kind => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
@@ -142419,8 +142610,8 @@ const beatQuestTrainPlan = (spot, seed) => {
       sp,
       name: m && m.name || sp,
       songId: beatQuestMinionSongOf(sp),
-      hp: Math.round(lord.hp * r.hp),
-      atk: Math.round(lord.atk * r.atk * 100) / 100,
+      hp: Math.round(baseHp * roadScale * r.hp),
+      atk: Math.round(atk * r.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, spot.lv) + r.speed
     };
   };
@@ -142433,7 +142624,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
     party: beatQuestFieldParty(s.party, s.starter),
     boss: foes[0],
     tier,
-    equip: beatQuestEquipOf(s)
+    equip: beatQuestEquipOf(s),
+    progression: true
   });
   const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find(k => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some(x => x.id === spot.id))) || 1;
   battle.run = {
