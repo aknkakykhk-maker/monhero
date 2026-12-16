@@ -320,7 +320,34 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const g6 = Q.beatQuestNormalizeGear({ items: [{ uid: 'q1', base: 'plain_sword', plus: 5 }] });
   const e2 = Q.beatQuestEnhance(g6, { shard: 100 }, 'q1', () => 0.95), e3 = Q.beatQuestEnhance(g6, { shard: 100 }, 'q1', () => 0.1);
   ok('鍛える: +6 からは賭け。失敗はかけらだけ失う(段は下がらない・装備は消えない)', e2.result === 'fail' && e2.gear.items[0].plus === 5 && e2.gear.items.length === 1 && e2.mats.shard === 100 - F.cost[5] && e3.result === 'ok' && e3.gear.items[0].plus === 6);
-  ok('鍛える: 上限・かけら不足・伸びる数字の無い物はできない', Q.beatQuestEnhance(gp, { shard: 999 }, 'p2', () => 0) === null && Q.beatQuestEnhance(gp, { shard: 1 }, 'p1', () => 0) === null && Q.beatQuestEnhance(gp, { shard: 999 }, 'p5', () => 0) === null && !Q.beatQuestCanEnhance(gp.items[4]));
+  // 旧品は現行の表に無い。別の VM で土台の表にだけ検査用の2品を足し、本体の式と通常の検査用の表は変えない。
+  const oldBases = [
+    { id: 'test_horn', slot: 'deco', rarity: 'L', fx: { gutsUp: 1.2, foeHurt: 0.06 } },
+    { id: 'test_sword', slot: 'weapon', rarity: 'N', fx: { atk: 0.03 } },
+  ];
+  const anchor = 'const BEAT_QUEST_GEAR_BASES = Object.freeze([';
+  if (src.split(anchor).length !== 2) throw Error('旧品の検査用の土台を追加できない');
+  const oldQ = vm.runInNewContext(`${src.replace(anchor, anchor + '...oldBases,')}
+    ;({ beatQuestNormalizeGear, beatQuestCanEnhance, beatQuestEnhance, beatQuestEvolve, beatQuestItemFx })`, { oldBases });
+  const oldG = oldQ.beatQuestNormalizeGear({ items: [
+    { uid: 'old1', base: 'test_horn' }, { uid: 'old2', base: 'test_horn', insc: [{ id: 'atk', v: 5 }] },
+    { uid: 'old3', base: 'test_sword', plus: 10 },
+  ] });
+  ok('鍛える: 上限・かけら不足はできない', Q.beatQuestEnhance(gp, { shard: 999 }, 'p2', () => 0) === null && Q.beatQuestEnhance(gp, { shard: 1 }, 'p1', () => 0) === null);
+  ok('鍛える: 伸びる数字の無い旧品はできない', oldG.items.length === 3 && oldG.items[0].uid === 'old1' && !oldQ.beatQuestCanEnhance(oldG.items[0]) && oldQ.beatQuestEnhance(oldG, { shard: 999 }, 'old1', () => 0) === null);
+  const hornUp = Q.beatQuestEnhance(gp, { shard: 999 }, 'p5', () => 0);
+  ok('鍛える: ムーの角笛は刻印なしでも固定値が伸び、鍵は残る', Q.beatQuestCanEnhance(gp.items[4]) && hornUp && hornUp.result === 'ok' && hornUp.gear.items[4].plus === 1 && hornUp.gear.items[4].lock === true && hornUp.mats.shard === 999 - F.cost[0] && Q.beatQuestItemFx(hornUp.gear.items[4], true).atkFlat > Q.beatQuestItemFx(gp.items[4], true).atkFlat);
+  const bases = Object.values(Q.BEAT_QUEST_GEAR_BY_ID);
+  const failed = bases.filter((b) => {
+    const keys = ['atkFlat', 'hpFlat', 'defFlat', 'spdFlat'].filter((k) => b.flat?.[k] > 0);
+    const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'fixed', base: b.id, plus: 9 }] });
+    const up = Q.beatQuestEnhance(gear, { shard: 999 }, 'fixed', () => 0);
+    if (!keys.length || !up || up.result !== 'ok' || up.gear.items[0].plus !== 10 || up.mats.shard !== 999 - F.cost[9]) return true;
+    const evolved = Q.beatQuestEvolve(up.gear, { shard: 100, stone: 5 }, 'fixed');
+    const fx = Q.beatQuestItemFx(up.gear.items[0], true);
+    return !evolved || evolved.gear.items[0].star !== 2 || evolved.gear.items[0].plus !== 10 || !keys.every((k) => fx[k] > b.flat[k]);
+  });
+  ok('固定値のある全土台: 刻印なしで +10 にでき、冒険で固定値が伸び、★2 で +10 を引き継ぐ', bases.length >= 28 && !failed.length, failed.length ? failed.map((b) => b.id).join() : bases.length + '品');
   const sv = Q.beatQuestSalvage(gp, { Mocchi: { weapon: 'p1' } }, { shard: 5 }, ['p1', 'p2', 'p4', 'p5', 'zz']);
   ok('分解: 付けている物・鍵のある物は残り、レア度ぶんのかけらが入る', sv && sv.count === 2 && sv.gained === F.salvage.N + F.salvage.R && sv.mats.shard === 5 + sv.gained && sv.gear.items.map((x) => x.uid).join() === 'p1,p3,p5' && Q.beatQuestSalvage(gp, {}, { shard: 0 }, ['p5']) === null);
   // 進化・限界突破・合成
@@ -348,7 +375,9 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const gv = Q.beatQuestNormalizeGear({ items: [{ uid: 'v1', base: 'plain_sword', plus: 10 }, { uid: 'v2', base: 'plain_sword', plus: 9 }, { uid: 'v3', base: 'plain_sword', star: 3, plus: 10 }, { uid: 'v4', base: 'plain_sword', star: 9, lb: 'x' }, { uid: 'v5', base: 'mu_horn', lock: true }, { uid: 'v6', base: 'plain_sword', lb: true }] });
   ok('★と限界突破: ★は 1〜3 に整え ★1 は項目を持たない。限界突破は true のときだけ持つ', !('star' in gv.items[0]) && gv.items[2].star === 3 && gv.items[3].star === 3 && !('lb' in gv.items[3]) && gv.items[5].lb === true);
   const ev = Q.beatQuestEvolve(gv, { shard: 100, stone: 5 }, 'v1');
-  ok('進化: +10 の物だけ。★が上がり、強化は +0 に戻り、石とかけらを払う', ev && ev.gear.items[0].star === 2 && !('plus' in ev.gear.items[0]) && ev.mats.stone === 5 - F.evolve[0].stone && ev.mats.shard === 100 - F.evolve[0].shard && ev.gear.items.length === gv.items.length);
+  ok('進化: +10 の物だけ。★が上がり、固定値のある木の剣は +10 のまま、石とかけらを払う', ev && ev.gear.items[0].star === 2 && ev.gear.items[0].plus === 10 && ev.mats.stone === 5 - F.evolve[0].stone && ev.mats.shard === 100 - F.evolve[0].shard && ev.gear.items.length === gv.items.length);
+  const oldEv = oldQ.beatQuestEvolve(oldG, { shard: 100, stone: 5 }, 'old3');
+  ok('進化: 固定値なしの旧品は★2 で +0 に戻り、石とかけらを払う', oldEv && oldEv.gear.items[2].star === 2 && !('plus' in oldEv.gear.items[2]) && oldEv.mats.stone === 5 - F.evolve[0].stone && oldEv.mats.shard === 100 - F.evolve[0].shard && oldEv.gear.items.length === oldG.items.length);
   ok('進化: +10 でない・★が上限・素材が足りない時はできない', Q.beatQuestEvolve(gv, { shard: 999, stone: 99 }, 'v2') === null && Q.beatQuestEvolve(gv, { shard: 999, stone: 99 }, 'v3') === null && Q.beatQuestEvolve(gv, { shard: 999, stone: 1 }, 'v1') === null && Q.beatQuestEvolve(gv, { shard: 1, stone: 99 }, 'v1') === null);
   ok('進化で数字の力が伸びる(★2 の +0 は ★1 の +0 より強い)・名前に 真/極 が付く', Q.beatQuestItemFx({ base: 'plain_sword', star: 2 }).atk > Q.beatQuestItemFx({ base: 'plain_sword' }).atk && Q.beatQuestItemName({ base: 'plain_sword', star: 2 }) === '真・木の剣' && Q.beatQuestItemName({ base: 'plain_sword', star: 3 }) === '極・木の剣' && Q.beatQuestItemName({ base: 'plain_sword' }) === '木の剣');
   const lbk = Q.beatQuestLimitBreak(gv, { Mocchi: { weapon: 'v2' } }, 'v1');
@@ -369,7 +398,9 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
       if (new Set(x.map((y) => y.id)).size !== x.length || JSON.stringify(Q.beatQuestNormalizeInsc(x)) !== JSON.stringify(x) || !x.every((y) => { const d = Q.BEAT_QUEST_INSCS.find((z) => z.id === y.id); return d.live && y.v >= Math.floor(d.max * rule.lo) && y.v <= Math.ceil(d.max * rule.hi); })) okAll = false; }
     ok('刻印の付き方: レア度で数(ふつう 0〜1・レア 1〜2・エピック 2〜3・伝説 3)と強さの幅が決まり、種類はかぶらない', okAll && JSON.stringify(cnt) === '{"N":[0,1],"U":[1,2],"R":[2,3],"L":[3,3]}'); }
   ok('刻印は土台の数字に足し、強化で伸びる', Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'atk', v: 10 }, { id: 'hold', v: 20 }] }).atk - 0.047) < 1e-9 && Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', plus: 5, insc: [{ id: 'atk', v: 10 }] }).atk - 0.058) < 1e-3 && Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'hold', v: 20 }] }).holdUp === 0.033);
-  ok('刻印のある物は、数字の力の無い土台でも鍛えられる', Q.beatQuestCanEnhance({ base: 'mu_horn', insc: [{ id: 'atk', v: 5 }] }) && !Q.beatQuestCanEnhance({ base: 'mu_horn' }));
+  const oldUp = oldQ.beatQuestEnhance(oldG, { shard: 100 }, 'old2', () => 0);
+  ok('刻印のある物は、伸びる数字の無い旧品でも鍛えられる', oldQ.beatQuestCanEnhance(oldG.items[1]) && !oldQ.beatQuestCanEnhance(oldG.items[0]) && oldUp && oldUp.result === 'ok' && oldUp.gear.items[1].plus === 1 && oldUp.mats.shard === 100 - F.cost[0]);
+  ok('固定値のあるムーの角笛は刻印の有無によらず鍛えられる', Q.beatQuestCanEnhance({ base: 'mu_horn', insc: [{ id: 'atk', v: 5 }] }) && Q.beatQuestCanEnhance({ base: 'mu_horn' }));
   { const one = (t, lane) => [{ lane, type: t, j: 'EXCELLENT' }], p0 = { rate: 1, crit: false }, r = (fx, t, lane) => Q.beatQuestGearPerf(p0, fx, one(t, lane)).rate, flat = (t, lane) => r({ holdUp: 1e-9 }, t, lane);
     ok('刻印(長押し・フリック・外側レーン)は、その種類のノーツの成績にだけ足す', Math.abs(r({ holdUp: 0.2 }, 'HOLD', 2) / flat('HOLD', 2) - 1.2) < 1e-6 && Math.abs(r({ holdUp: 0.2 }, 'TAP', 2) - flat('TAP', 2)) < 1e-6 && Math.abs(r({ flickUp: 0.3 }, 'FLICK', 2) / flat('FLICK', 2) - 1.3) < 1e-6 && Math.abs(r({ outerUp: 0.25 }, 'TAP', 0) / flat('TAP', 0) - 1.25) < 1e-6 && Math.abs(r({ outerUp: 0.25 }, 'TAP', 3) - flat('TAP', 3)) < 1e-6); }
   // 継承・作り直し

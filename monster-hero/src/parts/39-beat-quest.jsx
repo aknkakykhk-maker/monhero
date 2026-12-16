@@ -12,10 +12,9 @@ const BEAT_QUEST_RELEASE = false;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
-// 体験版で遊べる最後の章(r1212-001 追記・社長 12/14「第1章まで」「つづくで閉じる」)。これより後の章は地図のタブ・出発・修行の場を出さず、
-//   第1章を全部クリアした地図に「第2章につづく」の札を出す。見る印の端末でも閉じる。第2章を作り続けるときは数字を上げる(null で全部の章)。
-//   撮る道具・検査だけ全部の章を開ける抜け道は画面の側(80-screen-rhythm-quest.jsx の beatQuestLastChapter)
-const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
+// 体験版は第2章の終わりまで。公開の印とは別。全章を開くときは null。
+// 地図・出発・修行の場の章は beatQuestLastChapter で絞る。次の章の台本がまだなくても「つづく」を残す。
+const BEAT_QUEST_TRIAL_LAST_CHAPTER = 2;
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 

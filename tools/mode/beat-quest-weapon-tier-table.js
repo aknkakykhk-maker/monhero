@@ -118,11 +118,11 @@ const load = (lvGrow) => {
   vm.createContext(ctx);
   let turn = rd('monster-hero/src/parts/39-beat-quest-turn.jsx');
   const g0 = 'const BEAT_QUEST_LV_GROW = 0.012;';
-  const f0 = 'const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv);';
+  const f0 = 'const { fx, wpn, subs } = beatQuestMemberEquipFx(equip, key, m.sp, st.lv, adventureWeapon);';
   const t0 = 'beatQuestLoadout(m.sp, st.lv, saved, wt)';
   if (!turn.includes(g0) || !turn.includes(f0) || !turn.includes(t0)) { console.log('NG 本体の形が変わった(差し替える2か所が見つからない)。この道具を本体に合わせて直す'); process.exit(1); }
   turn = turn.replace(g0, `const BEAT_QUEST_LV_GROW = ${lvGrow};`)
-    .replace(f0, 'const { fx, wpn, subs } = globalThis.__atk ? { fx: { atk: globalThis.__atk }, wpn: null, subs: [] } : beatQuestMemberEquipFx(equip, key, m.sp, st.lv);')
+    .replace(f0, 'const { fx, wpn, subs } = globalThis.__atk ? { fx: { atk: globalThis.__atk }, wpn: null, subs: [] } : beatQuestMemberEquipFx(equip, key, m.sp, st.lv, adventureWeapon);')
     .replace(t0, 'beatQuestLoadout(m.sp, globalThis.__techLv || st.lv, saved, wt)');
   vm.runInContext([rd('monster-hero/data/assistant-masmon-techs.js'), rd('monster-hero/src/parts/39-beat-quest-starter.jsx').split('// ── 相棒を選ぶ画面')[0], rd('monster-hero/src/parts/39-beat-quest.jsx'), turn].join('\n;\n')
     + '\n;globalThis.__q = { beatQuestPickTechFor, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, beatQuestExpToNext, beatQuestMinionSongOf, beatQuestSpeedOf, BEAT_QUEST_TURN_BOSSES, beatQuestStarterMatesOf };', ctx);

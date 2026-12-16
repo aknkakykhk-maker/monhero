@@ -185,8 +185,8 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('サブの枠: 開いていない枠のサブは効かない(わざも数字も)・開いた数だけ先から効く', !s1.subs && same(s5.subs, ['s1']) && same(s15.subs, ['s1', 's2']) && !Object.keys(s1.wt).includes('wq:s1:u') && Object.keys(s5.wt).includes('wq:s1:u') && !Object.keys(s5.wt).includes('wq:s2:n'), JSON.stringify([s1.subs, s5.subs, s15.subs]));
   ok('サブの枠: 枠より多く付けた保存も読むときに消さない(3本のまま)', Z.beatQuestNormalizeWieldSub(sub, weapons, wield, (k) => k).Mocchi.length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi').length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi', 1).length === 0);
   { const src = (f) => read(P + f);
-    ok('サブの枠: 戦い・技セットの窓・装備の画面は Lv を渡して数える', /beatQuestMemberEquipFx\(equip, key, m\.sp, st\.lv\)/.test(src('39-beat-quest-turn.jsx')) && /beatQuestMemberWeaponTechs\(equip, key, m\.sp, lv\)/.test(src('39-beat-quest-battle.jsx'))
-      && /beatQuestMemberEquipFx\(\{[^\n]*\}, key, m\.sp, lvM\)/.test(src('39-beat-quest-gear-ui.jsx'))); }
+    ok('サブの枠: 戦い・技セットの窓・装備の画面は Lv を渡して数える', /beatQuestMemberEquipFx\(equip, key, m\.sp, st\.lv, adventureWeapon\)/.test(src('39-beat-quest-turn.jsx')) && /beatQuestMemberWeaponTechs\(equip, key, m\.sp, lv\)/.test(src('39-beat-quest-battle.jsx'))
+      && /beatQuestMemberEquipFx\(\{[^\n]*\}, key, m\.sp, lvM, true\)/.test(src('39-beat-quest-gear-ui.jsx'))); }
   const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }), m = st.members[0];
   ok('メインのわざとサブのわざを一緒に付けられる', same(m.techs, ['wq:m1:n', 'wq:s1:u', 'wq:s2:n']), m.techs.join());
   ok('選べるわざ = メインの枠 + サブ1本につき1つ', Object.keys(m.wt).length === Z.beatQuestWeaponTechs(weapons.items[0]).length + 3 && same(m.subs, ['s1', 's2', 's3']));

@@ -28,6 +28,16 @@ ok('画面の名前は「麻痺」「火傷」の漢字(追記46)', FX.para.name
 ok('ガッツの重みは下書き(GUTS.md)のとおり', same(Object.fromEntries(ids.map((k) => [k, FX[k].w])), { atkDown: 6, defDown: 6, burn: 7, para: 6, slow: 4, pierce: 5, multi: 6, crit: 4, drain: 5, first: 3, atkUp: 8, defUp: 7, guts: 4, regen: 8, cover: 5, taunt: 2, stealth: 2, elWeak: 6 }));
 const SP = Z.beatQuestWeaponSpecies();
 ok('武器を持てる30種とも個性(3つ目)がある', SP.length === 30 && SP.every((sp) => Array.isArray(Z.BEAT_QUEST_FX_SPECIES[sp]) && FX[Z.BEAT_QUEST_FX_SPECIES[sp][0]] && FX[Z.BEAT_QUEST_FX_SPECIES[sp][2]]), SP.filter((sp) => !Z.BEAT_QUEST_FX_SPECIES[sp]).join());
+{
+  const named = SP.map((sp) => {
+    const w = Z.beatQuestWeaponMake({ uid: 'nameaudit', sp, form: 'sword', rarity: 'L' }, () => 0.6);
+    return Z.beatQuestWeaponTechOf(w, 'x');
+  });
+  ok('ガッツを戻す武器の技は30種とも専用名・効果と識別子はガッツ回復のまま',
+    named.length === 30 && new Set(named.map((t) => t.name)).size === 30
+    && named.every((t) => t.role === 'guts' && t.id === 'wq:nameaudit:x' && t.name && !t.name.includes('拍'))
+    && named.find((t) => t.sp === 'Mocchi').name === 'もちっと本気');
+}
 
 // 2. 社長 OK の下書きと同じ並び(下書きの道具の入れ方: 自身のわざは技表の型・武器の流れのわざは同じ名前の自身のわざの型 か 通常=精密・固有=会心)
 const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/effects.json'));
@@ -50,7 +60,12 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
     for (const nm of Z.HERO_ATK_NAMES[sp].slice(0, 9)) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: selfHabit[nm] || 'sure' }, sp);
     for (const nm of u.names.slice(0, 9)) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: selfHabit[nm] || 'crit' }, sp);
     for (const t of self) got[t.name] = Z.beatQuestTechFxIds(t, sp);
-    for (const x of Z.BEAT_QUEST_WEAPON_EXTRAS) got[x.name] = Z.beatQuestTechFxIds({ ...x, slot: 'x' }, sp);
+    for (const x of Z.BEAT_QUEST_WEAPON_EXTRAS) {
+      if (x.id !== 'guts') { got[x.name] = Z.beatQuestTechFxIds({ ...x, slot: 'x' }, sp); continue; }
+      // 下書きでは共通名。現在の表示名を変えても、同じ枠・IDの実物を旧効果表と比較する。
+      const item = Z.beatQuestWeaponMake({ uid: 'effectaudit', sp, form: 'sword', rarity: 'R' }, () => 0.6);
+      got['気合いの拍'] = Z.beatQuestTechFxIds(Z.beatQuestWeaponTechOf(item, 'x'), sp);
+    }
     for (const [nm] of Z.BEAT_QUEST_NEW_TECHS[sp] || []) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: 'sure', role: 'heal' }, sp);
     for (const nm of Object.keys(want)) { if (FORM_OLD.has(nm)) continue; n++; if (!same(want[nm], got[nm])) bad.push(`${sp}:${nm} ${want[nm]} → ${got[nm]}`); }
   }
@@ -259,7 +274,9 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
   ok('形のわざは熟練の段 lv(3)', Z.beatQuestWeaponTechOf(at(s0, s0), 'f').fxMastery === 3);
   const t2 = Z.beatQuestWeaponTechOf(at(s0 + 2, s0 + 2), 'n');
   ok('効果の数字は熟練2の値(伝説 ×1.25)', Z.beatQuestTechEffects(t2).every((e) => e.mastery === 2 && e.v === Z.beatQuestFxValue(e.id, 2, 1.25)));
-  ok('サブ武器のわざも同じ熟練', Z.beatQuestSubTech(at(s0 + 2, s0 + 2), 'n').fxMastery === 2);
+  const subItem = { ...w0, techs: w0.techs.map((t) => t.slot === 'x' ? { ...t, lv: 2 } : t) };
+  const subTech = Z.beatQuestSubTech(subItem, 'u');
+  ok('サブ武器のわざも同じ熟練', subTech.id === Z.beatQuestWeaponTechOf(subItem, 'x').id && subTech.fxMastery === 2);
   const up = Z.beatQuestWeaponAddMastery(w0, 'n', 999).weapon;
   ok('上手に叩いて進化すると熟練も上がる(保存する techs の形は変わらない)', Z.beatQuestWeaponTechOf(up, 'n').fxMastery >= 1 && Object.keys(up.techs.find((t) => t.slot === 'n')).sort().join() === Object.keys(w0.techs.find((t) => t.slot === 'n')).sort().join());
   const sw = Z.beatQuestWeaponMake({ uid: 'm2', sp: 'Mocchi', form: 'sword', rarity: 'N' }, () => 0.2);

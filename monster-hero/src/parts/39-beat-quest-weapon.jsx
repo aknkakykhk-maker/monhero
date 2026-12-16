@@ -63,10 +63,21 @@ const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({ common: 10, normal: 5, rare: 2,
 const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
   Object.freeze({ id: 'el', name: '属性の一撃', habit: 'heavy', role: 'element' }),
   Object.freeze({ id: 'all', name: '総攻撃', habit: 'sure', role: 'all' }),
-  Object.freeze({ id: 'guts', name: '気合いの拍', habit: 'eco', role: 'guts' }),
+  Object.freeze({ id: 'guts', name: '気力を分ける', habit: 'eco', role: 'guts' }),
   Object.freeze({ id: 'guard', name: '守りの構え', habit: 'sure', role: 'guard' }),
 ]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map((x) => [x.id, x])));
+// 効果と保存IDは共通。武器を扱うモンスターに合わせ、見せる名前だけを変える。
+const BEAT_QUEST_WEAPON_GUTS_NAMES = Object.freeze({
+  Mocchi: 'もちっと本気', Suezo: 'ギョロッと喝', Golem: '岩の目覚め', Tiger: '蒼狼の雄叫び',
+  Ham: '元気の跳ね足', Pixie: '小悪魔の激励', Mia: 'そよ風のエール', Pandora: 'びっくり応援箱',
+  Monol: '石板の共鳴', Oboro: '霞の息吹', Plant: '若葉の息吹', Zan: '影走りの呼吸',
+  Eiki: '鬼気一閃の誓い', KenshiMocchi: 'もち剣士の心構え', Mitarashi: 'みたらし元気玉',
+  Ark: '守護者の激励', Iblis: '魔炎の鼓舞', Snegurochka: '雪解けの祈り', Undine: '泉の息吹',
+  Yaobikuni: '常世の祈り', Yggdrasil: '世界樹の恵み', MelWhip: '甘いエール', Melody: '勇気のメロディ',
+  Kuromy: '黒猫のひと鳴き', Ghost: '幽霊の呼び声', Spooky: 'おばけの大行進', Illumine: '灯火の祝福',
+  Dreamy: '夢からのエール', Kyubi: '九尾の狐火', Orihime: '星糸の願い',
+});
 
 // ── 段(台帳 r1215-010 ②・設計 docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md §2)。形ごとに名前の違う武器を段で持つ ──
 //   段を足すときは並びの後ろへ1つ足すだけ(11段目から)。形を足すときは BEAT_QUEST_WEAPON_FORMS とここに1行ずつ。段の数は形ごとに違ってよい
@@ -311,11 +322,24 @@ const beatQuestWeaponTechOf = (w, slot) => {
   const base = nt ? { name: nt[0], habit: f.f.habit, role: BEAT_QUEST_ROLE_OF_SORT[nt[1]] || f.f.role } : ff || BEAT_QUEST_WEAPON_EXTRA_BY_ID[t.id]; if (!base) return null;
   const dan = Math.max(1, Math.min(5, beatQuestWeaponDanOf('n', beatQuestWeaponBaseStage(w.form, 'n', beatQuestWeaponTierOf(w)))));
   const lv = Math.max(0, Math.min(BEAT_QUEST_WEAPON_ROLE_LV_MAX, Math.floor(Number(t.lv)) || 0));
-  return { id, name: base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)), // pw … タンクの形の技は ×1.1(r1216-001 Q14-9)
+  return { id, name: slot === 'x' && t.id === 'guts' ? (BEAT_QUEST_WEAPON_GUTS_NAMES[w.sp] || base.name) : base.name, kind: base.role === 'all' ? 'wise' : 'pow', dist: base.role === 'all' ? [3] : [1], power: Math.round(BEAT_QUEST_WEAPON_DAN_POWER[dan] * 1.05 * (Number(base.pw) || 1) * (1 + 0.05 * lv)), // pw … タンクの形の技は ×1.1(r1216-001 Q14-9)
     guts: BEAT_QUEST_WEAPON_DAN_GUTS[dan], rank: dan, habit: base.habit, role: base.role, ...(Array.isArray(base.fx) ? { fxIds: base.fx } : {}), dan, stars: beatQuestWeaponStarsOf(dan), slot, lv, from: 'weapon', sp: w.sp, rarity: w.rarity, fxMastery: lv };
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
+
+// 表示・戦闘で使える技だけ。旧セーブの枠・熟練・改造は保存に残す。
+const BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER = Object.freeze({
+  N: Object.freeze(['u', 'n', 'f', 'x', 'L']),
+  U: Object.freeze(['f', 'u', 'n', 'x', 'L']),
+  R: Object.freeze(['x', 'f', 'u', 'n', 'L']),
+  L: Object.freeze(['L', 'x', 'f', 'u', 'n']),
+});
+const beatQuestWeaponActiveTechs = (w) => {
+  if (!w) return [];
+  const order = BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER[w.rarity] || BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER.N;
+  return order.map((slot) => beatQuestWeaponTechOf(w, slot)).filter(Boolean).slice(0, w.rarity === 'L' ? 2 : 1);
+};
 
 // ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
@@ -324,6 +348,50 @@ const beatQuestWeaponFx = (w) => {
   const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(tier), Math.floor(Number(w.plus)) || 0)), star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
   const f = BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
   return { ...(f && f.flat), atk: Math.round((R.atk + P.tierUp * (tier - 1) + P.plusUp * plus * (1 + P.starUp * (star - 1))) * 1000) / 1000 };
+};
+
+// 物語・修行の武器の常時攻撃。形ごとの固定値に段・鍛冶の固定分を足し、割合は少しだけ残す。
+const BEAT_QUEST_ADVENTURE_WEAPON_ATK = Object.freeze({ N: 0.04, U: 0.06, R: 0.08, L: 0.1, max: 0.1 });
+// 段に対応する基準能力。第1章終盤の標準鍛冶は少し厚く、先へ行っても基準は逆戻りさせない。
+const BEAT_QUEST_ADVENTURE_WEAPON_REF = Object.freeze([276, 286, 300, 302, 304, 306, 312, 318, 324, 330]);
+// 3段からは装備そのものの固定攻撃を伸ばす。1・2段は導入の火力を維持。
+const BEAT_QUEST_ADVENTURE_WEAPON_TIER_FLAT = Object.freeze([0, 0, 16, 18, 22, 26, 32, 38, 44, 50]);
+const beatQuestAdventureWeaponRef = (w) => BEAT_QUEST_ADVENTURE_WEAPON_REF[beatQuestWeaponTierOf(w) - 1];
+const beatQuestWeaponAdventureFx = (w) => {
+  const old = beatQuestWeaponFx(w && { ...w, plus: 0 });
+  if (!Number.isFinite(old.atk)) return old;
+  const atk = Math.min(old.atk, BEAT_QUEST_ADVENTURE_WEAPON_ATK[w.rarity] || 0);
+  const ref = beatQuestAdventureWeaponRef(w), base = old.atkFlat || 0;
+  // 奏者の最終ステータスに比例させない。標準の値から置換した表示可能な固定値。
+  const converted = Math.round((ref + base) * (Math.min(1.35, old.atk) - atk) / (1 + atk));
+  const flat = { ...old, atkFlat: base + Math.max(0, converted) + BEAT_QUEST_ADVENTURE_WEAPON_TIER_FLAT[beatQuestWeaponTierOf(w) - 1] };
+  const plus = Math.max(0, Math.min(beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w)), Math.floor(Number(w.plus)) || 0));
+  const star = Math.max(1, Math.min(3, Math.floor(Number(w.star)) || 1));
+  // 旧鍛冶の冒険用固定換算を置換する。強化分だけ★の得を引き継ぐ。
+  const strengthened = typeof beatQuestForgeFixedOf === 'function'
+    ? beatQuestForgeFixedOf(flat, w.rarity, plus * (1 + BEAT_QUEST_WEAPON_POWER.starUp * (star - 1))) : flat;
+  return { ...strengthened, atk };
+};
+// サブの固定も割合も本来の30%。割合を積んだ分だけ上限から固定へ回す。
+const beatQuestWeaponAdventureEquipFx = (wpn, subs, gearFx = {}) => {
+  const out = { ...(wpn ? beatQuestWeaponAdventureFx(wpn) : {}) };
+  for (const [k, v] of Object.entries(beatQuestSubFx(subs, { adventure: true }))) out[k] = (out[k] || 0) + v;
+  const cap = BEAT_QUEST_ADVENTURE_WEAPON_ATK.max, ref = beatQuestAdventureWeaponRef(wpn || (subs[0] && subs[0].w));
+  if (out.atk > cap) {
+    out.atkFlat = Math.round((out.atkFlat || 0) + (ref + (out.atkFlat || 0)) * (out.atk - cap) / (1 + cap));
+    out.atk = cap;
+  }
+  if (wpn || subs.length) {
+    // サブまで鍛えた上限側で、旧装備の恒常上限を固定値の合算だけで越えないようにする。
+    // 発動する技・条件効果の計算や倍率は変えない。隊員の実能力値ではなく装備の基準値で上限を作る。
+    const gearAtk = Number(gearFx.atk) || 0, gearFlat = Math.max(0, Number(gearFx.atkFlat) || 0);
+    const origFlat = ((wpn && beatQuestWeaponFx(wpn).atkFlat) || 0) + (beatQuestSubFx(subs).atkFlat || 0);
+    const oldCap = typeof beatQuestGearDmgCap === 'function' ? beatQuestGearDmgCap(gearFx) : 1.4;
+    const totalMul = Math.max(0.05, 1 + Math.min(oldCap, gearAtk + (out.atk || 0)));
+    const maxFlat = Math.floor((ref + gearFlat + origFlat) * (1 + oldCap) / totalMul - ref - gearFlat);
+    out.atkFlat = Math.min(out.atkFlat || 0, Math.max(origFlat, maxFlat));
+  }
+  return out;
 };
 
 // ── 武器の鍛冶場(r1215-010 ④・PLAN.md §3)。強化の上限は段で決まる(1段 +10・10段 +28) ──
@@ -565,13 +633,19 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
-const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };
+// 保存上の n/u は選ぶ位置の意味だけにする。1つの武器はどちらの旧値でも最初の技。
+const beatQuestSubTech = (w, s) => {
+  const list = beatQuestWeaponActiveTechs(w);
+  const t = (s === 'u' ? list[1] : null) || list[0];
+  return t ? { ...t, sub: true } : null;
+};
 // サブの数字の上乗せ { atk, … }(その武器の数字 × 30% の合計)。メインと同じ系統として装備の上限の中に入る
 //   足すのは足し算の数字(BEAT_QUEST_FX_SUM_KEYS)だけ。有る/無しの印(gamble・healer・chain など)は 30% にしない(ミハリ 12/14 の気がかり)
 const beatQuestSubSumKey = (k) => (typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : ['atk', 'hp', 'guardUp', 'atkFlat', 'hpFlat', 'defFlat'].includes(k));
-const beatQuestSubFx = (subs) => {
+const beatQuestSubFx = (subs, { adventure = false } = {}) => {
+  const fxOf = adventure ? beatQuestWeaponAdventureFx : beatQuestWeaponFx;
   const out = {};
-  for (const x of subs) for (const [k, v] of Object.entries(beatQuestWeaponFx(x.w))) if (Number.isFinite(v) && beatQuestSubSumKey(k)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
+  for (const x of subs) for (const [k, v] of Object.entries(fxOf(x.w))) if (Number.isFinite(v) && beatQuestSubSumKey(k)) out[k] = (out[k] || 0) + v * BEAT_QUEST_SUB.stat;
   for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000;
   return out;
 };

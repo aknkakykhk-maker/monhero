@@ -11,7 +11,7 @@ const a = U.indexOf('const BEAT_QUEST_TX_KEY'), b = U.indexOf('// ── 保存�
 ok('保存の確定の部品が本体にある', a > 0 && b > a);
 const ctx = { console, BEAT_QUEST_STARTER_KEY: 'mh_beat_quest_starter_v1', BEAT_QUEST_PARTY_KEY: 'mh_beat_quest_party_v1', BEAT_QUEST_BEST_KEY: 'mh_beat_quest_best_v1', BEAT_QUEST_RANK_KEY: 'mh_beat_quest_rank_v1', BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1' };
 vm.createContext(ctx);
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${T}\n${U.slice(a, b)}\nthis.Q={BEAT_QUEST_TX_KEY,BEAT_QUEST_SAVE_KEYS,beatQuestSaveKeys,beatQuestSaveReplay,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_MATS_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestItemScore,beatQuestAutoEquip,beatQuestNormalizeGear,BEAT_QUEST_GEAR_BASES};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${T}\n${U.slice(a, b)}\nthis.Q={BEAT_QUEST_TX_KEY,BEAT_QUEST_SAVE_KEYS,beatQuestSaveKeys,beatQuestSaveReplay,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_MATS_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestItemScore,beatQuestItemPowerScore,beatQuestItemRarityOf,BEAT_QUEST_RARITY_RANK,beatQuestAutoEquip,beatQuestNormalizeGear,BEAT_QUEST_GEAR_BASES};`, ctx);
 const Q = ctx.Q, TX = Q.BEAT_QUEST_TX_KEY, GK = Q.BEAT_QUEST_GEAR_KEY, MK = Q.BEAT_QUEST_MATS_KEY, LK = Q.BEAT_QUEST_LOADOUT_KEY;
 // にせの保存。fail(key, 何回目の書き込みか) が真なら書けない。crashAt 回目の書き込みの前で落ちる(投げる)
 const mkIo = (init = {}, { fail = () => false, crashAt = 0, throwOn = '' } = {}) => {
@@ -52,10 +52,25 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_GEAR_COMMON\.restore\(gcPrev, gcAfter\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
   ok('保存の窓口: 1つの失敗で列を止めない(update・load の列に catch がある)', (S.match(/\}\)\.catch\(\(\) => (false|\{\})\)/g) || []).length >= 2);
   ok('保存の窓口: 読めていない時は「読めた」にしない(既定のままの状態を保存へ書かない)', /try \{ state = await readAll\(\); loaded = true; \} catch/.test(S) && /if \(!loaded\) \{ state = await readAll\(\); loaded = true; \}/.test(S) && /await beatQuestSaveReplay\(io\);/.test(S));
-  // 強さの物差し(並べ替えの「強さ」と「おすすめで付ける」は同じ beatQuestItemScore)
+  // 保存の検査はそのまま。装備の並べ替えと従来おすすめの基準を別々に見張る。
   const sc = Q.beatQuestItemScore;
   ok('強さの物差し: 強化・進化・刻印で上がる・レア度が先・知らない土台は −1', sc({ base: 'plain_sword', plus: 5 }) > sc({ base: 'plain_sword' }) && sc({ base: 'plain_sword', star: 2 }) > sc({ base: 'plain_sword' }) && sc({ base: 'plain_sword', insc: [{ id: 'atk', v: 10 }] }) > sc({ base: 'plain_sword' }) && sc({ base: 'combo_gauntlet' }) > sc({ base: 'plain_sword', plus: 10, star: 3, insc: [{ id: 'atk', v: 25 }] }) && sc({ base: 'nope' }) === -1 && sc(null) === -1);
-  ok('強さの物差し: 並べ替えとおすすめが同じ関数を使う', /list\.sort\(\(x, y\) => beatQuestItemScore\(y\.it\) - beatQuestItemScore\(x\.it\)/.test(G) && /const scoreOf = beatQuestItemScore;/.test(T));
+  const sortFrom = G.indexOf('const bqgSorted ='), sortTo = G.indexOf('// 装備の詳細', sortFrom);
+  if (sortFrom < 0 || sortTo <= sortFrom) throw Error('装備の並べ替えの本体がない');
+  const sortItems = vm.runInContext(G.slice(sortFrom, sortTo) + '\nbqgSorted', vm.createContext({
+    beatQuestItemPowerScore: Q.beatQuestItemPowerScore, beatQuestItemScore: Q.beatQuestItemScore,
+    BEAT_QUEST_RARITY_RANK: Q.BEAT_QUEST_RARITY_RANK, BEAT_QUEST_GEAR_BY_ID: Q.BEAT_QUEST_GEAR_BY_ID, bqgRealRarity: Q.beatQuestItemRarityOf,
+  }));
+  const weak = { uid: 'rare', base: 'leather_vest', rarity: 'L', armorTier: 1 };
+  const strong = { uid: 'strong', base: 'leather_vest', rarity: 'N', armorTier: 6 };
+  const recent = { ...strong, uid: 'recent' }, stale = { ...strong, uid: 'stale' };
+  ok('強さ: 同系の装備なら性能の高い方を先にする。レア度順では高レアが先',
+    Q.beatQuestItemPowerScore(strong, true) > Q.beatQuestItemPowerScore(weak, true)
+    && sortItems([strong, weak], 'power')[0] === strong && sortItems([weak, strong], 'power')[0] === strong
+    && sortItems([weak, strong], 'rarity')[0] === weak && sortItems([weak, strong], 'new')[0] === strong);
+  ok('強さ: 同じ性能とレア度の品は新しい方を先にする',
+    sortItems([stale, recent], 'power')[0] === recent && sortItems([recent, stale], 'power')[0] === stale);
+  ok('従来のおすすめは保存互換の評価を引き続き使う', /const scoreOf = beatQuestItemScore;/.test(T));
   { const gear = Q.beatQuestNormalizeGear({ items: [{ uid: 'p', base: 'plain_sword', plus: 3 }, { uid: 'q', base: 'plain_sword', insc: [{ id: 'atk', v: 20 }] }] });
     ok('おすすめで付ける: 刻印の強い物を選ぶ(前は刻印を見ていなかった)', Q.beatQuestAutoEquip({}, gear, 'Mocchi').Mocchi.weapon === 'q'); }
   ok('賭けの指輪の説明は、足し算の形(+15%)で書く', Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').gain === '成績95%以上でダメージ +15%' && Q.BEAT_QUEST_GEAR_BASES.find((x) => x.id === 'gamble_ring').cost === '未満はダメージ −12%' && !/×1\.15'/.test(T.slice(T.indexOf('BEAT_QUEST_GEAR_BASES'), T.indexOf('BEAT_QUEST_GEAR_BY_ID'))));

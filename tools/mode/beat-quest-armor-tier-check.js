@@ -106,6 +106,27 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     }
     if(t>1) assert(Q.beatQuestItemFx(mk(t-1)).hpFlat<=low.hpFlat && Q.beatQuestItemFx(mk(t-1)).defFlat<=low.defFlat);
   }
+  // 合格幅を広げず、冒険の固定成長を旧式の確認に追加する。
+  for(const base of ['wood_shield','leather_vest','traveler_scarf','sailor_vest','reef_shield','heavy_shield']) for(let tier=1;tier<=10;tier++) for(const [rarity,rate] of [['N',.05],['U',.065],['R',.08],['L',.095]]) for (const plus of [0,1,3,10,8+2*tier]) {
+    const it={uid:'bqa-rate',from:'quest',...Q.beatQuestArmorDropMeta(base,tier,rarity),plus};
+    const data=Q.beatQuestArmorProfileFor(it), fx=Q.beatQuestItemFx(it,true), old=Q.beatQuestItemFx(it);
+    const upgrades = {wood_shield:[[12,1],[30,2],[48,3]],leather_vest:[[22,0],[45,0],[64,0]],traveler_scarf:[[6,0],[12,0],[20,0]],sailor_vest:[[5,0],[10,0],[20,0]],reef_shield:[[8,3],[20,6],[32,9]],heavy_shield:[[10,2],[25,4],[40,6]]};
+    const add = tier<4 ? [0,0] : upgrades[base][Math.min(2,tier-4)];
+    for(const [i,k] of ['hpFlat','defFlat'].entries())assert.equal(fx[k], Math.round((data.flat[k]+add[i])*(1+plus*rate+.03*'NURL'.indexOf(rarity))+1e-9));
+    if(base==='leather_vest'&&tier===6&&rarity==='N') {
+      if(plus===0) same([fx.hpFlat,fx.defFlat,old.hpFlat],[170,20,106]);
+      if(plus===3) same([fx.hpFlat,fx.defFlat],[196,23]);
+    }
+    for(const k of ['atkFlat','spdFlat'])if(Number.isFinite(old[k])) assert.equal(fx[k],old[k]>0?Math.round(old[k]*(1+plus*rate)):old[k]);
+    for(const k of Object.keys(old).filter(k=>!k.endsWith('Flat'))) assert.equal(fx[k],old[k],base+'/'+k);
+  }
+  for(const [id,b] of Object.entries(baseProfile)) {
+    const it={uid:'g-'+id,from:'quest',base:id,rarity:b.rarity,plus:3};
+    const before=Q.beatQuestItemFx(it), after=Q.beatQuestItemFx(it,true);
+    const w=[.05,.065,.08,.095]['NURL'.indexOf(b.rarity)];
+    for(const k of Object.keys(before))assert.equal(after[k],k.endsWith('Flat')&&before[k]>0?Math.round(before[k]*(1+3*w)+1e-9):before[k],id+'/'+k);
+  }
+  console.log('OK 冒険用の固定強化 1200種と旧品、割合・特殊効果とマイナスは不変');
   assert(!Q.beatQuestArmorDropMeta('cursed_mask',10,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',11,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',1,'__proto__'));
   for(const [p,c,r] of [[0,2,1],[9,20,.4],[10,22,.4],[14,30,.4],[15,32,.35],[19,40,.35],[20,42,.3],[27,56,.3],[28,0,0]]){
     const quote=Q.beatQuestGearForgeQuote({base:'heavy_shield',armorTier:10,plus:p});
@@ -151,8 +172,8 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
   assert.equal(stateItem(evReload.BEAT_GEAR_COMMON.get(),armor.uid).star,2);
   const legacy=Q.beatQuestEvolve({items:[{uid:'legacy',base:'heavy_shield',rarity:'R',plus:10}]},{shard:200,stone:2},'legacy');
   assert.equal(legacy.gear.items[0].star,2);
-  assert.equal(legacy.gear.items[0].plus,undefined);
-  console.log('OK 6段の上限+20で★2にしても+20・再読込で両方保持。旧品の明示進化は従来のまま');
+  assert.equal(legacy.gear.items[0].plus,10);
+  console.log('OK 6段の上限+20で★2にしても+20・再読込で両方保持。旧品も固定値があれば+10を維持');
   const equip=await Q.BEAT_GEAR_COMMON.apply((c)=>Q.beatGearQuestApply(c,Q.beatGearQuestView(c),{loadout:Q.beatGearQuestEquip5(c,'Mocchi','chest',armor.uid)}));
   assert.equal(equip.loadout.quest.Mocchi.chest,armor.uid);
   assert.equal(equip.loadout.quest.Mocchi.charm,'g_old_charm');

@@ -231,14 +231,20 @@ const BEAT_GEAR_COMMON = (() => {
     get: () => c,
     armorNeedsReload: () => armorUncertain,
     // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
-    apply(fn) {
+    apply(fn, { trainMatsOnly = false } = {}) {
       const p = chain.then(async () => {
         if (!c || armorUncertain) return null;
         const read = await readCommon(); // 書く直前に読み直す
         const cur = read.state, n = fn(cur); if (!n) return null;
-        const plan = beatGearArmorPlan(n, read.record, armorNonce, (read.raw.gear && read.raw.gear.armorSeal) || '');
+        const plan = beatGearArmorPlan(n, read.record, armorNonce, (read.raw.gear && read.raw.gear.armorSeal) || '', cur);
         const writes = [[BEAT_GEAR_COMMON_KEY, plan.gear, read.raw.gear], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, read.raw.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, read.raw.codex]];
-        if (plan.pending) {
+        if (trainMatsOnly) {
+          if (plan.pending || !beatGearArmorSame(cur.gear.items, n.gear.items) || !beatGearArmorSame(cur.loadout, n.loadout)
+            || !beatGearArmorSame(cur.codex, n.codex)) return null;
+          let ok = false;
+          try { ok = await beatGearStrictIo.set(BEAT_GEAR_COMMON_KEY, plan.gear); } catch (_) { /* 保存されたか不明 */ }
+          if (!ok) { armorUncertain = true; c = null; return null; }
+        } else if (plan.pending) {
           const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
           if (outcome === 'uncertain') { armorUncertain = true; c = null; }
           if (outcome !== 'ok') return null;
@@ -262,7 +268,8 @@ const BEAT_GEAR_COMMON = (() => {
     },
     // 書いた物を元へ戻す(ビートクエストの残りの保存が書けなかった時)
     restore(prev, expected) { return prev ? api.apply((cur) => {
-      if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length)
+      if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length
+        || beatGearVariantsNeedJournal(expected, prev) || beatGearVariantsNeedJournal(cur, expected))
         && !beatGearArmorSame(cur, expected)) return null;
       return { gear: { items: prev.gear.items, mats: prev.mats }, loadout: prev.loadout, codex: prev.codex };
     }) : Promise.resolve(null); },
