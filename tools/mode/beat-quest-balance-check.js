@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node tools/mode/beat-quest-balance-check.js
-// 遠征の山場・支援の経験値を本体の関数で確かめる。保存・通信なし。
+// 遠征の山場・支援の経験値・回廊用の抽選を本体の関数で確かめる。保存・通信なし。
 'use strict';
 const assert = require('node:assert/strict');
 const { Q, prepare } = require('./beat-quest-measure');
@@ -58,3 +58,32 @@ assert.equal(xp([hit(1), support(0)]), 24, '成績0の支援も1手に数える'
 assert.equal(xp([hit(0.8), guard, rest, idle]), 32, '防ぐ番の支援・ためる・何もしないは除外');
 for (const over of ['lose', 'time']) assert.equal(xp([support(1)], over), 0);
 console.log('OK 攻める番の支援・回復を経験値に含め、防ぐ番・敗北・時間切れは据え置き');
+
+// 武器が落ちた場合の段の分布。種族・形・レア度を先頭に固定し、段の乱数だけを1,000等分の中央に置く。
+const histogram = (cleared, depth, boss) => {
+  const cap = cleared === null ? 0 : Q.beatQuestCorridorTierCap(cleared);
+  const chapter = Q.beatQuestCorridorChapter(depth);
+  const rolls = boss ? 4 : 5, counts = {};
+  for (let i = 0; i < 1000; i++) {
+    let n = 0;
+    const id = Q.beatQuestWeaponDropRoll({ foe: { kind: boss ? 'boss' : 'minion' }, won: true, chapter, cap },
+      () => ++n === rolls ? (i + 0.5) / 1000 : 0);
+    assert.equal(n, rolls, '乱数の引き直しなし');
+    const { tier } = Q.beatQuestWeaponDropOf(id);
+    counts[tier] = (counts[tier] || 0) + 1;
+  }
+  return counts;
+};
+for (const boss of [false, true]) {
+  const normal = boss ? [300, 400, 260, 30, 10] : [500, 330, 150, 15, 5];
+  const capped = boss ? [300, 400, 260, 40] : [500, 330, 150, 20];
+  const at = (start, counts) => Object.fromEntries(counts.map((count, i) => [start + i, count]));
+  assert.deepEqual(histogram(1, 1, boss), at(1, normal));
+  assert.deepEqual(histogram(2, 11, boss), at(4, normal));
+  for (const [cleared, depth, start] of [[1, 11, 2], [1, 21, 2], [2, 21, 5], [2, 31, 5], [3, 31, 7]]) {
+    assert.deepEqual(histogram(cleared, depth, boss), at(start, capped), cleared + '章クリア・' + depth + '階');
+  }
+  assert.deepEqual(histogram(null, 11, boss), at(4, normal), '回廊以外の第2章');
+  assert.deepEqual(histogram(null, 31, boss), { 10: 1000 }, '回廊以外は形の最終段で丸める');
+}
+console.log('OK 回廊の抽選幅が上限を越えるときだけ下の段へ戻す。形の最終段も反映');

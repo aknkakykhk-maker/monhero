@@ -1245,7 +1245,7 @@ const BeatQuestFoeCard = ({
   live
 }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
-  const boss = (b.foe.kind || 'boss') === 'boss';
+  const timed = beatQuestBossTimed(b);
   const el = beatQuestElOf(b.foe.sp);
   const weak = beatQuestElWeak(el);
   const max = Math.max(1, b.foe.hpMax),
@@ -1309,7 +1309,7 @@ const BeatQuestFoeCard = ({
     key: w,
     el: w,
     s: true
-  }))) : null, b.killed ? React.createElement("span", {
+  }))) : null, b.killed && beatQuestBossOverkill(b) ? React.createElement("span", {
     "data-beat-quest-overkill": true,
     className: "bqv-chip kill"
   }, "撃破! 残り", Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1), "ターンで上乗せ") : null, marks.length ? marks.map((x, k) => React.createElement("span", {
@@ -1317,7 +1317,7 @@ const BeatQuestFoeCard = ({
     className: `bqv-chip ${x.k}`
   }, x.t)) : b.killed ? null : React.createElement("span", {
     className: "bqv-chip none"
-  }, "弱体なし"), boss ? React.createElement("span", {
+  }, "弱体なし"), timed ? React.createElement("span", {
     className: "bqv-chip"
   }, "ターン ", b.round, "/", BEAT_QUEST_BOSS_ROUNDS) : React.createElement("span", {
     className: "bqv-chip"
@@ -1651,6 +1651,8 @@ const BeatQuestPlayFront = ({
       hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
+    const storyGuard = !!(quest.foe && b.run && b.run.story);
+    const guardRank = storyGuard ? beatQuestStarsOf(beatQuestFoeTechNow(b)) : quest.stars;
     const stage = main ? main.querySelector('[data-beat-quest-stage]') : null;
     const art = stage ? stage.querySelector('.foe') : root.querySelector('.bqv-band .face');
     const heroEls = stage ? [...stage.querySelectorAll('.hero, .hero .one')].filter(x => !x.classList.contains('many')) : [];
@@ -1781,7 +1783,7 @@ const BeatQuestPlayFront = ({
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, quest.stars) * 100)}%`;
+      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, guardRank, storyGuard) * 100)}%`;
     };
     return () => {
       BEAT_QUEST_TURN_LIVE.on = null;
@@ -1828,7 +1830,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("p", null, React.createElement(BeatQuestEl, {
     el: beatQuestElOf(b.foe.sp),
     s: true
-  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "T", b.round, (b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
+  }), React.createElement("b", null, b.foe.name), React.createElement("small", null, "T", b.round, beatQuestBossTimed(b) ? `/${BEAT_QUEST_BOSS_ROUNDS}` : '')), React.createElement("div", {
     className: "bqv-bar",
     "data-beat-quest-band-hp": true
   }, React.createElement("i", {

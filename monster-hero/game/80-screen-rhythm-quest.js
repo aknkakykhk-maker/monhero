@@ -921,7 +921,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
-    hp: 788,
+    hp: 833,
     atk: 1.51
   }),
   11: Object.freeze({
@@ -1024,7 +1024,95 @@ const beatQuestStoryIdOf = (no, part) => {
   const a = beatQuestStoryAt(no);
   return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : '';
 };
-const beatQuestStoryBossOf = no => {
+const BEAT_QUEST_STORY_BALANCE = Object.freeze({
+  1: Object.freeze({
+    hp: 420
+  }),
+  2: Object.freeze({
+    hp: 870
+  }),
+  3: Object.freeze({
+    hp: 2230
+  }),
+  4: Object.freeze({
+    hp: 3750,
+    atk: 1.1
+  }),
+  5: Object.freeze({
+    hp: 6600,
+    atk: 1.02,
+    speedUp: 12
+  }),
+  6: Object.freeze({
+    hp: 6800
+  }),
+  7: Object.freeze({
+    hp: 7000
+  }),
+  8: Object.freeze({
+    hp: 7200,
+    atk: 1.43
+  }),
+  9: Object.freeze({
+    hp: 7400,
+    atk: 0.95
+  }),
+  10: Object.freeze({
+    hp: 8400,
+    atk: 0.58
+  }),
+  11: Object.freeze({
+    hp: 8600,
+    atk: 1.21,
+    adventureTaken: 1.016
+  }),
+  12: Object.freeze({
+    hp: 9300,
+    atk: 1.28,
+    adventureTaken: 1.047
+  }),
+  13: Object.freeze({
+    hp: 10100,
+    atk: 0.61,
+    adventureTaken: 1.078
+  }),
+  14: Object.freeze({
+    hp: 11100,
+    atk: 1.48,
+    adventureTaken: 1.15
+  }),
+  15: Object.freeze({
+    hp: 12400,
+    atk: 1.32,
+    adventureTaken: 1.167
+  }),
+  16: Object.freeze({
+    hp: 13300,
+    atk: 1.27,
+    adventureTaken: 1.197
+  }),
+  17: Object.freeze({
+    hp: 15100,
+    atk: 1.9,
+    adventureTaken: 1.266
+  }),
+  18: Object.freeze({
+    hp: 16400,
+    atk: 1.33,
+    adventureTaken: 1.315
+  }),
+  19: Object.freeze({
+    hp: 17400,
+    atk: 1.46,
+    adventureTaken: 1.378
+  }),
+  20: Object.freeze({
+    hp: 20000,
+    atk: 1.65,
+    adventureTaken: 1.466
+  })
+});
+const beatQuestStoryBossBaseOf = no => {
   const f = BEAT_QUEST_STORY_FOES[no];
   if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
@@ -1052,6 +1140,29 @@ const beatQuestStoryBossOf = no => {
     hp: Math.round(1250 * k),
     atk: Math.round(k * 100) / 100,
     speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0)
+  };
+};
+const beatQuestStoryBossOf = no => {
+  const base = beatQuestStoryBossBaseOf(no),
+    tune = BEAT_QUEST_STORY_BALANCE[no];
+  if (!base || !tune) return base;
+  const {
+    speedUp = 0,
+    ...stats
+  } = tune;
+  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.208][no] || 2.40;
+  const crowd = base.crowd || base;
+  return {
+    ...base,
+    ...stats,
+    speed: base.speed + speedUp,
+    ...(Number.isFinite(base.lv) ? {} : {
+      lv: beatQuestFoeLvOf(base)
+    }),
+    crowd: {
+      hp: Math.round(crowd.hp * crowdHpScale),
+      atk: crowd.atk
+    }
   };
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
@@ -1158,7 +1269,8 @@ const beatQuestStoryBegin = async (no, tier) => {
       boss,
       tier,
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: beatQuestEquipOf(s)
+      equip: beatQuestEquipOf(s),
+      progression: true
     });
     const at = beatQuestStoryAt(no);
     battle.run = {
@@ -1310,6 +1422,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lord: '岩場の主',
     after: 15,
     lv: 17,
+    lordAtk: 0.88,
     pic: 'images/story-bg/bq2_spot_night_reef.jpg',
     foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger'])
   }), Object.freeze({
@@ -1327,17 +1440,33 @@ const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.
 const beatQuestTrainPlan = (spot, seed) => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
+  const [lordScale, roadScale] = {
+    c1_gate: [1.5, 2.1],
+    c1_windmill: [2.85, 1.8],
+    c1_wheat: [2.8, 1.8],
+    c1_cave: [2.5, 1.3],
+    c2_breakwater: [2.2, 1.25],
+    c2_pier: [2.1, 1.6],
+    c2_reef: [1.95, 0.8],
+    c2_undersea: [1.85, 0.8]
+  }[spot.id] || [2, 1];
+  const baseHp = Math.round(1250 * k);
   const lordSp = spot.foes[spot.foes.length - 1];
+  const atk = Math.round(k * 100) / 100;
   const lord = {
     kind: 'boss',
     id: `bq_train_${spot.id}`,
     sp: lordSp,
     name: spot.lord,
     songId: beatQuestMinionSongOf(lordSp),
-    hp: Math.round(1250 * k),
-    atk: Math.round(k * 100) / 100,
+    hp: Math.round(baseHp * lordScale),
+    atk,
     speed: beatQuestSpeedOf(lordSp, spot.lv)
   };
+  if (spot.lordAtk) {
+    lord.lv = beatQuestFoeLvOf(lord);
+    lord.atk = Math.round(atk * spot.lordAtk * 100) / 100;
+  }
   const pool = spot.foes.slice(0, -1);
   const mk = kind => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
@@ -1349,8 +1478,8 @@ const beatQuestTrainPlan = (spot, seed) => {
       sp,
       name: m && m.name || sp,
       songId: beatQuestMinionSongOf(sp),
-      hp: Math.round(lord.hp * r.hp),
-      atk: Math.round(lord.atk * r.atk * 100) / 100,
+      hp: Math.round(baseHp * roadScale * r.hp),
+      atk: Math.round(atk * r.atk * 100) / 100,
       speed: beatQuestSpeedOf(sp, spot.lv) + r.speed
     };
   };
@@ -1363,7 +1492,8 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update(s => {
     party: beatQuestFieldParty(s.party, s.starter),
     boss: foes[0],
     tier,
-    equip: beatQuestEquipOf(s)
+    equip: beatQuestEquipOf(s),
+    progression: true
   });
   const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find(k => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some(x => x.id === spot.id))) || 1;
   battle.run = {
