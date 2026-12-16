@@ -663,19 +663,22 @@ const bqgSorted = (items, sort) => {
 
 // 技と同じ表を読む。成績で変わる支援は最大値、相手にかかる効果は名前だけで示す。
 const bqgWeaponEffectText = (t) => {
-  const s = BEAT_QUEST_SUPPORT;
+  const s = BEAT_QUEST_SUPPORT, sup = beatQuestSupportOf(t), effects = beatQuestTechEffects(t, { sp: t.sp });
+  // 追い風と先制は同じ効果。戦闘時と同じく高い方を使い、二重には見せない。
+  const wind = sup === 'wind' && effects.find((e) => e.id === 'first');
   const support = {
     heal: `全員の体力を最大${bqgPct(s.heal)}%回復`,
     guts: `全員のガッツを最大${s.guts}回復`,
     cheer: `全員の次の攻撃が最大+${bqgPct(s.cheer)}%`,
     guard: `次に受ける攻撃の防御が最大${1 + s.guard}倍`,
     mend: `全員の体力を最大${bqgPct(s.mend.heal)}%、ガッツを最大${s.mend.guts}回復`,
-    wind: `全員の素早さが最大+${s.wind}`,
-  }[beatQuestSupportOf(t)];
-  const fx = beatQuestTechEffects(t, { sp: t.sp }).map((e) => {
+    wind: `全員の素早さが最大+${Math.max(s.wind, wind ? wind.v : 0)}（${BEAT_QUEST_TECH_FX.first.turns}ラウンド）`,
+  }[sup];
+  const fx = effects.filter((e) => e !== wind).map((e) => {
     if (e.side === 'foe') return e.name;
     if (e.id === 'taunt' || e.id === 'stealth') return e.text;
-    if (e.id === 'first') return `${t.role === 'wind' ? '全員の' : ''}素早さ +${e.v}（${e.turns}ラウンド）`;
+    if (e.id === 'first') return `素早さ +${e.v}（${e.turns}ラウンド）`;
+    if (e.id === 'guts') return `自分のガッツを${Math.round(e.v)}回復`;
     const who = e.side === 'ally' ? '全員の' : '';
     return `${who}${e.name} ${e.v}${e.u}${e.turns ? `（${e.turns}ラウンド）` : ''}`;
   });
