@@ -1342,9 +1342,10 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const adventure = !!(st.run && (st.run.story || st.run.train));
     const defense = adventure ? beatQuestAdventureDefense(st.foe) : st.foe;
     // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
-    // ランク1の弱い技は成績50〜60%で段階的に補う。威力10以下で最大+50%、20以上で補正なし。威力の順序は保つ。
-    const weakTech = adventure && t && beatQuestStarsOf(t) === 1 ? Math.min(1, Math.max(0, (20 - (Number(t.power) || 0)) / 10)) : 0;
-    const steady = 0.50 * weakTech * Math.min(1, Math.max(0, (raw - 0.50) / 0.10));
+    // 全ランク共通。成績50〜60%で弱い技を段階的に補い、威力20で補正がなくなる。
+    // 本人の技は最大+50%、武器の技は最大+30%。武器の威力14以下は同率にして熟練での逆転を抑える。
+    const weakTech = adventure && t ? Math.max(0, (20 - (Number(t.power) || 0)) / 20) : 0;
+    const steady = Math.min(t && t.from === 'weapon' ? 0.30 : 0.50, weakTech) * Math.min(1, Math.max(0, (raw - 0.50) / 0.10));
     const power = adventure ? 1.5 * (1 + steady) * (m.adventurePower || 1) : 1;
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
     // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で +60%・未満は半分)。数字は BEAT_QUEST_GEAR_CAP
