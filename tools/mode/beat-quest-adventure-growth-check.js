@@ -11,7 +11,9 @@ const runHit = (p0, progression, mode) => {
   const s = Q.beatQuestTurnStart({ ...p0, boss, tier: 2, progression });
   s.queue = [{ who: 'ally', i: 0 }];
   s.run = mode === 'story' ? { story: 10 } : mode === 'train' ? { train: 'gate' } : { cond: { tier: 2 } };
-  return Q.beatQuestTurnApply(s, { rate: .8, crit: false }, 'sk-0401').log.find(x => x.k === 'ally').v;
+  const m = s.members[0], id = 'sk-0401';
+  assert.ok(m.techs.includes(id) && Q.beatQuestTechCost(Q.beatQuestTechById(m.sp, id, m)) <= m.guts, '比較対象のもちきが選べない');
+  return Q.beatQuestTurnApply(s, { rate: .8, crit: false }, id).log.find(x => x.k === 'ally').v;
 };
 const setup = { field: ['Mocchi','Tiger','Suezo'], lv: 4, tier: 3, armor: 'none' };
 const plain = prepare(setup), forge = prepare({ ...setup, plus: 4 });
