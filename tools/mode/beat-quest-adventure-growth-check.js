@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// 物語・修行に限る成長補正。本体の計算だけを実行する。
+'use strict';
+const assert = require('node:assert/strict');
+const { Q, prepare } = require('./beat-quest-measure');
+let checks = 0;
+const eq = (a, b) => { assert.deepStrictEqual(a, b); checks++; };
+const yes = (ok) => { assert.ok(ok); checks++; };
+const runHit = (p0, progression, mode) => {
+  const boss = mode === 'week' ? Q.BEAT_QUEST_TURN_BOSSES[0] : Q.beatQuestStoryBossOf(10);
+  const s = Q.beatQuestTurnStart({ ...p0, boss, tier: 2, progression });
+  s.queue = [{ who: 'ally', i: 0 }];
+  s.run = mode === 'story' ? { story: 10 } : mode === 'train' ? { train: 'gate' } : { cond: { tier: 2 } };
+  return Q.beatQuestTurnApply(s, { rate: .8, crit: false }, 'sk-0401').log.find(x => x.k === 'ally').v;
+};
+const setup = { field: ['Mocchi','Tiger','Suezo'], lv: 4, tier: 3, armor: 'none' };
+const plain = prepare(setup), forge = prepare({ ...setup, plus: 4 });
+const trained = prepare({ ...setup, lv: 5 }), unarmed = prepare({ ...setup, noWeapon: true });
+const alone = prepare({ ...setup, lv: 10, plus: 5 }), withSub = prepare({ ...setup, lv: 10, plus: 5, subs: 1 });
+const star1 = prepare({ ...setup, plus: 14 }), star2 = prepare({ ...setup, plus: 14, star: 2 });
+const lord = Q.BEAT_QUEST_TRAIN_SPOTS[2].find((spot) => spot.id === 'c2_reef');
+const trainingPlan = Q.beatQuestTrainPlan(lord, 100);
+const comparisonPlan = Q.beatQuestTrainPlan({ ...lord, lordAtk: undefined }, 100);
+const base = runHit(plain, true, 'story'), strong = runHit(forge, true, 'story');
+yes(strong >= base * 1.18);
+yes(runHit(trained, true, 'story') > base && runHit(trained, true, 'story') < strong);
+yes(runHit(unarmed, true, 'story') < base);
+yes(runHit(star2, true, 'story') > runHit(star1, true, 'story'));
+yes(runHit(withSub, true, 'story') > runHit(alone, true, 'story'));
+eq(trainingPlan.slice(0, 2), comparisonPlan.slice(0, 2));
+eq(trainingPlan[2].hp, comparisonPlan[2].hp);
+eq(Q.beatQuestFoeStats(trainingPlan[2], 2).lv, Q.beatQuestFoeStats(comparisonPlan[2], 2).lv);
+yes(trainingPlan[2].atk < comparisonPlan[2].atk);
+eq(runHit(forge, false, 'week'), runHit(forge, true, 'week'));
+eq(runHit(forge, true, 'train'), strong);
+const max = { plus:99, star:3 }, full = Array(3).fill({ w:max });
+yes(Q.beatQuestAdventurePower(13,{plus:10,star:3},full) <= 1.85);
+yes(Q.beatQuestAdventurePower(13,max,full,340) <= 4.777);
+yes(Q.beatQuestAdventurePower(25,max,full,5000) > Q.beatQuestAdventurePower(25,{plus:14,star:1},[],5000));
+yes(Q.beatQuestAdventurePower(4,null,[],320) > Q.beatQuestAdventurePower(4,null,[],240));
+const early = prepare({ ...setup, lv:1 });
+yes(base > runHit(early, true, 'story') * 2.4);
+for (const lv of [4, 10, 21, 50, 100, 1000]) yes(Q.beatQuestAdventurePower(lv + 1,null,[],5000) > Q.beatQuestAdventurePower(lv,null,[],5000));
+console.log('OK 冒険と週ボスを分けた成長補正: ' + checks + '件 (' + base + ' → ' + strong + ')');

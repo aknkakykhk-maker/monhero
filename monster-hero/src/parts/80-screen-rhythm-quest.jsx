@@ -467,7 +467,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
   9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
-  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 788, atk: 1.51 }),
+  10: Object.freeze({ sp: 'Golem', name: 'ゴーレム', hp: 833, atk: 1.51 }),
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
   11: Object.freeze({ sp: 'Undine', name: '波止のつぶ' }),
   12: Object.freeze({ sp: 'Ark', name: '巻き潮の番人' }),
@@ -512,13 +512,46 @@ const beatQuestStoryChapter = () => { const a = beatQuestStoryChapterAt(1); retu
 const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a ? a.ep : null; };
 // お話の id(遊びの途中で流す台本・回想)。第1章は前と同じ bq_ch1_ep<番号>。第2章からは章の中の話の番号で bq_ch2_ep1 …
 const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
-const beatQuestStoryBossOf = (no) => {
+// 物語の山場の固定ライフ・攻撃。隊の装備や経験値には追従させない。今週のボスは別。
+const BEAT_QUEST_STORY_BALANCE = Object.freeze({
+  2: Object.freeze({ hp: 870 }),
+  3: Object.freeze({ hp: 2100 }),
+  4: Object.freeze({ hp: 3393, atk: 1.1 }),
+  5: Object.freeze({ hp: 6000, atk: 0.96, speedUp: 12 }),
+  6: Object.freeze({ hp: 4050 }),
+  7: Object.freeze({ hp: 4400 }),
+  8: Object.freeze({ hp: 4900, atk: 1.43 }),
+  9: Object.freeze({ hp: 4300, atk: 1.28 }),
+  10: Object.freeze({ hp: 8088, atk: 0.56 }),
+  11: Object.freeze({ hp: 4920, atk: 1.21 }),
+  12: Object.freeze({ hp: 5400, atk: 1.28 }),
+  13: Object.freeze({ hp: 6000, atk: 0.78 }),
+  14: Object.freeze({ hp: 6600, atk: 1.48 }),
+  15: Object.freeze({ hp: 7080, atk: 1.32 }),
+  16: Object.freeze({ hp: 7440, atk: 1.27 }),
+  17: Object.freeze({ hp: 8400, atk: 1.9 }),
+  18: Object.freeze({ hp: 8640, atk: 1.43 }),
+  19: Object.freeze({ hp: 9360, atk: 1.46 }),
+  20: Object.freeze({ hp: 11880, atk: 1.58 }),
+});
+const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
   //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
   if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
   return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
+};
+const beatQuestStoryBossOf = (no) => {
+  const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
+  if (!base || !tune) return base;
+  const { speedUp = 0, ...stats } = tune;
+  // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
+  const crowdHpScale = [1, 1, 1.16, 1.50, 1.95, 2.40, 2.27, 2.30, 2.33, 2.36, 2.40][no] || 2.40;
+  const crowd = base.crowd || base;
+  return { ...base, ...stats, speed: base.speed + speedUp,
+    ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),
+    crowd: { hp: Math.round(crowd.hp * crowdHpScale), atk: crowd.atk } };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
@@ -587,7 +620,7 @@ const beatQuestStoryMark = async (field, no) => {
 const beatQuestStoryBegin = async (no, tier) => {
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const go = () => BEAT_QUEST_STORE.update((s) => {
-    const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
+    const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s), progression: true });
     const at = beatQuestStoryAt(no);
     battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1 };
     return { battle, last: null };
@@ -673,7 +706,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   2: Object.freeze([
     Object.freeze({ id: 'c2_breakwater', name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/bq2_spot_breakwater.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
     Object.freeze({ id: 'c2_pier', name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
-    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_reef', name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
     Object.freeze({ id: 'c2_undersea', name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
 });
@@ -684,12 +717,15 @@ const beatQuestTrainPlan = (spot, seed) => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
   const lordSp = spot.foes[spot.foes.length - 1];
-  const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(lordSp, spot.lv) };
+  const atk = Math.round(k * 100) / 100;
+  const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(1250 * k), atk, speed: beatQuestSpeedOf(lordSp, spot.lv) };
+  // 夜の岩場は周回の練習向け。主の攻撃だけ下げ、Lvと前2戦の強さは変えない。
+  if (spot.lordAtk) { lord.lv = beatQuestFoeLvOf(lord); lord.atk = Math.round(atk * spot.lordAtk * 100) / 100; }
   const pool = spot.foes.slice(0, -1);
   const mk = (kind) => {
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : pool[Math.floor(rnd() * pool.length)];
     const r = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
-    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: beatQuestMinionSongOf(sp), hp: Math.round(lord.hp * r.hp), atk: Math.round(lord.atk * r.atk * 100) / 100, speed: beatQuestSpeedOf(sp, spot.lv) + r.speed };
+    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId: beatQuestMinionSongOf(sp), hp: Math.round(lord.hp * r.hp), atk: Math.round(atk * r.atk * 100) / 100, speed: beatQuestSpeedOf(sp, spot.lv) + r.speed };
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
@@ -697,7 +733,7 @@ const beatQuestTrainPlan = (spot, seed) => {
 const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const foes = beatQuestTrainPlan(spot, seed);
-  const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s) });
+  const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s), progression: true });
   const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find((k) => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some((x) => x.id === spot.id))) || 1;
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, ch };
   return { battle, last: null };

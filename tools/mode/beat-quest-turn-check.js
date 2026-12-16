@@ -544,6 +544,44 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('敵の技の倍率 ×1.6 は無くした(12/14 案A の式と敵のステータスに置き換えた)', !/BEAT_QUEST_FOE_HURT\s*=/.test(src));
 }
 
+// 物語も本体と同じく遠征に話の番号を付け、手下・2戦目から山場まで進めて調べる。
+{
+  const party = { members: ['Mocchi', 'Tiger', 'Pixie'].map((sp) => ({ sp, exp: 0 })) };
+  const boss = { ...Q.BEAT_QUEST_TURN_BOSSES[0], id: 'bq_story_10', hp: 200, atk: 0.45 };
+  const advance = (b, rest, rate = 1) => {
+    const n = Q.beatQuestTurnNow(b);
+    const tech = n.who !== 'ally' ? null : rest ? Q.BEAT_QUEST_REST_ID : b.members[n.i].techs[0];
+    return Q.beatQuestTurnApply(b, rate, tech);
+  };
+  let b = Q.beatQuestRunStart({ party, boss, tier: 1, seed: 3 });
+  b.run.story = 10;
+  for (let step = 0; step < 2; step++) {
+    for (let k = 0; k < 100 && !b.over; k++) b = advance(b, false);
+    b = Q.beatQuestRunNext(Q.beatQuestRunSettle(b), party);
+  }
+  ok('物語: 道中2戦を経ても山場には話の印が残る', b.run.story === 10 && b.run.step === 2 && b.foe.kind === 'boss');
+  for (let k = 0; k < 40 && !b.over && b.round < 5; k++) b = advance(b, true);
+  ok('物語: 倒せなくても5ターン目に入る', !b.over && b.round === 5 && b.foe.hp > 0);
+  let win = b, lose = b;
+  for (let k = 0; k < 40 && !win.over && !win.killed; k++) win = advance(win, false);
+  win = Q.beatQuestRunSettle(win);
+  ok('物語: 5ターン目以降に倒せば追い打ちなしで直ちにクリア', win.killed && win.over === 'win' && win.run.ended && win.foe.hp === 0);
+  for (let k = 0; k < 300 && !lose.over; k++) lose = advance(lose, true, 0);
+  ok('物語: 5ターン目以降に全滅すれば敗北', lose.over === 'lose' && lose.members.every((m) => m.hp === 0));
+  let first = Q.beatQuestTurnStart({ party: { members: party.members.slice(0, 1) }, boss: { ...boss, id: 'bq_story_1' }, tier: 1 });
+  first.run = { story: 1, step: 2 };
+  first.members[0].hp = 1;
+  for (let k = 0; k < 20 && !first.over && first.round < 5; k++) first = advance(first, true, 0);
+  ok('第1話: 休み続けても体力は1で踏みとどまる', !first.over && first.round === 5 && first.members[0].hp === 1);
+  for (let k = 0; k < 40 && !first.over; k++) first = advance(first, false);
+  ok('第1話: 攻撃を再開すれば倒せる', first.over === 'win');
+  let train = Q.beatQuestTurnStart({ party, boss: { ...boss, id: 'bq_train_hill' }, tier: 1 });
+  train.run = { train: 'hill', step: 2 };
+  for (let k = 0; k < 40 && !train.over; k++) train = advance(train, true);
+  ok('修行の主: 4ターンで倒せなければ時間切れ', train.over === 'time' && train.round === 4);
+  ok('今週のボス: 上限は4ターンのまま', Q.BEAT_QUEST_BOSS_ROUNDS === 4);
+}
+
 // 段: わざの種類ごとの譜面の型(社長 12/14)と、防ぐ番の別の行動
 {
   const share = (role, pred) => { let n = 0, h = 0; for (const t of supAll.filter((x) => x.role === role)) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) { const ch = Q.beatQuestTechChart(t, song, 3, false); n += ch.notes.length; h += ch.notes.filter(pred).length; } return h / Math.max(1, n); };

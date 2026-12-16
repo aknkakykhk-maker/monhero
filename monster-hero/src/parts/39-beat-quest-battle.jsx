@@ -797,7 +797,7 @@ const BeatQuestDanPips = ({ d }) => {
 // 敵の札(絵は小さな箱・情報が主役)。pred … 選んだ技の予測 / fp … 敵の次の行動
 const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
-  const boss = (b.foe.kind || 'boss') === 'boss';
+  const timed = beatQuestBossTimed(b);
   const el = beatQuestElOf(b.foe.sp); const weak = beatQuestElWeak(el);
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
   const pct = (v) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
@@ -819,9 +819,9 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
         <div data-beat-quest-foe-stats className="bqv-fst"><span>攻撃<b>{b.foe.atk}</b></span><span>防御<b>{b.foe.def}</b></span><span>素早さ<b>{b.foe.speed}</b></span></div>
         <div className="bqv-chips">
           {weak.length ? <span className="bqv-chip weak">苦手 {weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
-          {b.killed ? <span data-beat-quest-overkill className="bqv-chip kill">撃破! 残り{Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1)}ターンで上乗せ</span> : null}
+          {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="bqv-chip kill">撃破! 残り{Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1)}ターンで上乗せ</span> : null}
           {marks.length ? marks.map((x, k) => <span key={k} className={`bqv-chip ${x.k}`}>{x.t}</span>) : b.killed ? null : <span className="bqv-chip none">弱体なし</span>}
-          {boss ? <span className="bqv-chip">ターン {b.round}/{BEAT_QUEST_BOSS_ROUNDS}</span> : <span className="bqv-chip">ターン {b.round}</span>}
+          {timed ? <span className="bqv-chip">ターン {b.round}/{BEAT_QUEST_BOSS_ROUNDS}</span> : <span className="bqv-chip">ターン {b.round}</span>}
         </div>
       </div>
       <div className="bqv-low">
@@ -1053,7 +1053,7 @@ const BeatQuestPlayFront = ({ quest }) => {
         <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}`}>
           <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
           <div className="mid">
-            <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{(b.foe.kind || 'boss') === 'boss' ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
+            <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{beatQuestBossTimed(b) ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
             <div className="bqv-bar" data-beat-quest-band-hp><i className="ghost" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
             <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
           </div>
