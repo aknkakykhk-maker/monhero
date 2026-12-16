@@ -862,7 +862,7 @@ let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
 const BEAT_QUEST_BGM_KEEP_HUB = Object.freeze(['gear']);
 const beatQuestSetBgmScene = scene => {
-  const k = BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
+  const k = scene === 'carry' || BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
   if (beatQuestBgmSceneNow === k) return;
   beatQuestBgmSceneNow = k;
   beatQuestBgmListeners.forEach(f => {
@@ -871,4 +871,4 @@ const beatQuestSetBgmScene = scene => {
     } catch (_) {}
   });
 };
-const beatQuestBgmKey = () => BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;
+const beatQuestBgmKey = () => beatQuestBgmSceneNow === 'carry' ? '__silence_bgm__' : BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home;

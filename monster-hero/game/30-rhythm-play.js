@@ -6542,7 +6542,7 @@ const RhythmTapTest = ({
         }
       }
       const audioDurationMs = Number(run.audio.durationMs) || 0;
-      if (!run.fadedOut && audioDurationMs > playEndTimeMs + RHYTHM_END_FADE_MARGIN_MS && songTimeMs >= playEndTimeMs - RHYTHM_END_FADE_MS) {
+      if (!dungeonRef.current?.quest?.turn && !run.fadedOut && audioDurationMs > playEndTimeMs + RHYTHM_END_FADE_MARGIN_MS && songTimeMs >= playEndTimeMs - RHYTHM_END_FADE_MS) {
         run.fadedOut = true;
         run.audio.fadeOut?.(RHYTHM_END_FADE_MS);
       }
@@ -6836,6 +6836,9 @@ const RhythmTapTest = ({
       chunked: song.chunkAudio === true,
       ...(questAtMs > 0 ? {
         atMs: questAtMs
+      } : {}),
+      ...(dungeon?.quest?.turn ? {
+        questCurrent: () => mountedRef.current && generation === generationRef.current
       } : {})
     });
     if (!mountedRef.current || generation !== generationRef.current) {
@@ -6843,6 +6846,7 @@ const RhythmTapTest = ({
       return;
     }
     if (!audio) {
+      if (dungeon?.quest?.turn && typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
       rhythmSongPrepSignal(false, song.songId);
       startLockRef.current = false;
       songIntroRef.current = null;
@@ -7042,7 +7046,24 @@ const RhythmTapTest = ({
       return;
     }
     rhythmSongPrepSignal(false, song.songId);
-    audio.start();
+    if (dungeonRef.current?.quest?.turn) {
+      let started = false;
+      try {
+        started = audio.start() === true;
+      } catch (_) {}
+      if (!started) {
+        ++generationRef.current;
+        startLockRef.current = false;
+        disposeRun();
+        if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
+        setView(v => ({
+          ...v,
+          status: 'error',
+          audioStartFailed: true
+        }));
+        return;
+      }
+    } else audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
       if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
@@ -9721,5 +9742,19 @@ const RhythmTapTest = ({
   }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
     "data-rhythm-pause-orientation": true,
     className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
-  }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
+  }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))), view.status === 'error' && dungeon?.quest?.turn && React.createElement("div", {
+    "data-bq-audio-error": true,
+    role: "alert",
+    className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5"
+  }, React.createElement("p", {
+    className: "font-black text-white"
+  }, view.audioStartFailed ? '曲を再生できませんでした' : '曲を読み込めませんでした'), React.createElement("button", {
+    "data-bq-audio-retry": true,
+    className: "min-h-[48px] w-full max-w-sm rounded-xl bg-fuchsia-700 font-black text-white",
+    onClick: () => beginRun(bestRecord)
+  }, "もう一度試す"), React.createElement("button", {
+    "data-bq-audio-exit": true,
+    className: "min-h-[48px] w-full max-w-sm rounded-xl bg-slate-800 font-black text-white",
+    onClick: abort
+  }, "クエストへ戻る")));
 };

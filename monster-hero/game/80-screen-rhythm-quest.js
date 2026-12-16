@@ -4241,7 +4241,29 @@ const BeatQuestScreenMain = ({
   }, [mapOpen]);
   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen ? 'map' : 'home');
   React.useEffect(() => {
-    beatQuestSetBgmScene(bgmScene);
+    const song = typeof BEAT_QUEST_CARRY === 'object' && BEAT_QUEST_CARRY.audio;
+    const waiting = bgmScene === 'minion' || bgmScene === 'boss';
+    if (!song || !waiting || !song.started?.() || song.ended?.() || song.canCarry?.() === false) {
+      if (song) beatQuestCarryStop();
+      beatQuestSetBgmScene(bgmScene);
+      return;
+    }
+    beatQuestSetBgmScene('carry');
+    const doc = typeof document !== 'undefined' ? document : null;
+    const cleanup = () => {
+      clearInterval(timer);
+      doc?.removeEventListener('visibilitychange', check);
+    };
+    const check = () => {
+      if (BEAT_QUEST_CARRY.audio === song && !doc?.hidden && !song.ended?.()) return;
+      cleanup();
+      if (BEAT_QUEST_CARRY.audio === song) beatQuestCarryStop();
+      if (!BEAT_QUEST_CARRY.audio) beatQuestSetBgmScene(bgmScene);
+    };
+    const timer = setInterval(check, 250);
+    doc?.addEventListener('visibilitychange', check);
+    check();
+    return cleanup;
   }, [bgmScene]);
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;

@@ -539,6 +539,34 @@ const Audio_ = (() => {
     }
     return ctx;
   };
+  let questClockAfterHide = false;
+  let questEntry = null;
+  const waitQuestClock = async current => {
+    let ctx = audioCtx,
+      mark = ctx?.currentTime;
+    const began = Date.now();
+    let triedMuted = false;
+    while (!pageHidden && current() && Date.now() - began < 2200) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+      if (pageHidden || !current()) return false;
+      if (audioCtx !== ctx) {
+        ctx = audioCtx;
+        mark = ctx?.currentTime;
+        continue;
+      }
+      if (ctx?.state === 'running' && ctx.currentTime > mark) {
+        questClockAfterHide = false;
+        healOnGesture = false;
+        return true;
+      }
+      if (!enabled && !triedMuted && ctx && !activeRhythmGains.size && Date.now() - began >= 1300 && current()) {
+        triedMuted = true;
+        void rebuildAudioCtx();
+      }
+    }
+    if (!pageHidden && current()) healOnGesture = true;
+    return false;
+  };
   const ensureAudioCtxRunning = async () => {
     const ctx = getAudioCtx();
     if (ctx && ctx.state !== 'running') {
@@ -765,6 +793,7 @@ const Audio_ = (() => {
     bgmSourceKey = key;
     holder.onended = () => {
       if (bgmSource !== holder) return;
+      long.release();
       bgmSource = null;
       bgmSourceKey = null;
       const o = bgmOnce;
@@ -1021,8 +1050,10 @@ const Audio_ = (() => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx,
       resumeKey = currentKey;
-    ++bgmRequest;
+    const pendingQuest = questEntry?.request === bgmRequest ? questEntry : null;
+    const request = ++bgmRequest;
     ++previewRequest;
+    if (pendingQuest) pendingQuest.request = request;
     stopSource(bgmSource);
     bgmSource = null;
     bgmSourceKey = null;
@@ -1046,7 +1077,7 @@ const Audio_ = (() => {
     const ctx = getAudioCtx();
     if (!ctx) return false;
     ctxRebuildCount++;
-    if (Tone) {
+    if (enabled && Tone) {
       try {
         await Tone.start();
         started = true;
@@ -1055,8 +1086,7 @@ const Audio_ = (() => {
     try {
       await ctx.resume();
     } catch (e) {}
-    currentKey = resumeKey;
-    if (enabled && resumeKey && !pageHidden) playBGM(resumeKey);
+    if (ctx === audioCtx && request === bgmRequest && currentKey === resumeKey && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
     return ctx.state === 'running';
   };
   const outputLevel = () => {
@@ -1318,7 +1348,8 @@ const Audio_ = (() => {
     };
   };
   const longAligned = r => r && r.corr >= 0.97 && r.rms > 1e-3;
-  const openLongSong = async (ctx, entry) => {
+  const questReaders = new WeakMap();
+  const openLongSong = async (ctx, entry, quest = false) => {
     const {
         bytes,
         map
@@ -1351,18 +1382,32 @@ const Audio_ = (() => {
     const seamSec = k => bounds[k] * fsec + C;
     const chunks = new Map(),
       pending = new Map();
-    liveLongChunks.add(chunks);
+    let released = false;
     const getChunk = k => {
+      if (released) return Promise.reject(new Error('曲は停止済みです'));
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
+      let shared = null;
+      if (quest) for (const m of liveLongChunks) {
+        const prev = questReaders.get(m);
+        if (prev && prev.entry === entry && prev.ctx === ctx && m.has(k)) {
+          shared = m.get(k).buffer;
+          break;
+        }
+      }
       const [a, e] = byteRange(k);
-      const p = decode(ctx, bytes.slice(a, e).buffer).catch(() => {
+      const reading = shared ? Promise.resolve(shared) : decode(ctx, bytes.slice(a, e).buffer).catch(e0 => {
+        if (released) throw e0;
         releaseIdleSongBuffers();
         return decode(ctx, bytes.slice(a, e).buffer);
-      }).then(buffer => {
-        stats.decoded++;
-        decodedBytes += bufferBytes(buffer);
-        decodedCount += 1;
+      });
+      const p = reading.then(buffer => {
+        if (shared) stats.reused = (stats.reused || 0) + 1;else {
+          stats.decoded++;
+          decodedBytes += bufferBytes(buffer);
+          decodedCount += 1;
+        }
+        if (released) return null;
         let startSec = theoryStart(k);
         const prev = chunks.get(k - 1);
         if (k > 0 && prev && aligned) {
@@ -1395,7 +1440,7 @@ const Audio_ = (() => {
       aligned = meta.aligned;
       stats.probeCorr = meta.probeCorr;
     }
-    {
+    if (!meta) {
       const probeLen = 48,
         lo = LONG_PRE_FRAMES + 8,
         hi = Math.min(bounds[1] || n, n) - probeLen - 8;
@@ -1411,7 +1456,7 @@ const Audio_ = (() => {
           bestP = p;
         }
       }
-      if (bestP >= 0 && !meta) {
+      if (bestP >= 0) {
         try {
           const probe = await decode(ctx, bytes.slice(map.offsets[bestP], map.offsets[bestP + probeLen]).buffer);
           const m = longAlignLag(head, probe, Math.round(8 * fsec * rate), Math.round(Math.min(0.5, 30 * fsec) * rate), Math.round(bestP * fsec * rate));
@@ -1442,6 +1487,11 @@ const Audio_ = (() => {
       probeCorr: stats.probeCorr,
       duration
     };
+    liveLongChunks.add(chunks);
+    if (quest) questReaders.set(chunks, {
+      ctx,
+      entry
+    });
     let session = 0,
       live = [],
       timer = null,
@@ -1615,19 +1665,23 @@ const Audio_ = (() => {
       },
       halt,
       release: () => {
+        released = true;
         halt();
         chunks.clear();
         liveLongChunks.delete(chunks);
+        if (quest) questReaders.delete(chunks);
       }
     };
   };
   const startRhythmTrack = async (key, rhythmVolumePct = 100, options = null) => {
+    if (options?.questCurrent && !options.questCurrent()) return null;
     const autoStart = options?.autoStart !== false;
     try {
       if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
     } catch (e) {}
     const loop = options?.loop === true;
     const chunked = options?.chunked === true;
+    const questTurn = chunked && !autoStart && !loop;
     if (!chunked) forcedSongBytes.clear();
     const track = resolveTrack(key);
     if (!track) return null;
@@ -1636,7 +1690,16 @@ const Audio_ = (() => {
     stopPreview(false);
     stopJingles();
     stopOthers();
+    const entryMark = questEntry = questTurn ? {
+      request: bgmRequest
+    } : null;
+    const currentTurn = () => questEntry === entryMark && entryMark?.request === bgmRequest && (!options?.questCurrent || options.questCurrent());
     resumeAudioCtxNoWait();
+    if (questTurn) {
+      if (!currentTurn()) return null;
+      if ((questClockAfterHide || audioCtx?.state !== 'running') && !(await waitQuestClock(currentTurn))) return null;
+      if (!currentTurn()) return null;
+    }
     try {
       let buffer = null,
         long = null,
@@ -1648,25 +1711,25 @@ const Audio_ = (() => {
           if (!e || !e.longEntry) throw e;
           dctx = getAudioCtx();
           if (!dctx) return null;
-          long = await openLongSong(dctx, e.longEntry);
+          long = await openLongSong(dctx, e.longEntry, chunked);
         }
       } else {
         releaseIdleSongBuffers();
         const entry = await fetchSongBytes(track.src, chunked ? 0 : rhythmLongSec());
         dctx = getAudioCtx();
         if (!dctx) return null;
-        if (entry.long) long = await openLongSong(dctx, entry);else {
+        if (entry.long) long = await openLongSong(dctx, entry, chunked);else {
           try {
             buffer = await loadBuffer(track.src, entry.map ? entry.bytes.buffer.slice(0) : entry.bytes.buffer);
           } catch (e) {
             if (!entry.map) throw e;
-            long = await openLongSong(dctx, entry);
+            long = await openLongSong(dctx, entry, chunked);
           }
         }
       }
-      const ctx = await ensureAudioCtxRunning();
+      const ctx = questTurn ? audioCtx : await ensureAudioCtxRunning();
       if (buffer) rememberSongBuffer(track.src);
-      if (!ctx || long && ctx !== dctx) {
+      if (!ctx || long && ctx !== dctx || questTurn && (!currentTurn() || pageHidden || questClockAfterHide || ctx.state !== 'running')) {
         if (long) long.release();
         return null;
       }
@@ -1728,7 +1791,7 @@ const Audio_ = (() => {
             playing = false;
             naturallyEnded = true;
           }, {
-            freeHead: !loop && androidDevice()
+            freeHead: !loop && (chunked || androidDevice())
           });
           if (t0 === false) {
             dropGainEntry();
@@ -1818,13 +1881,27 @@ const Audio_ = (() => {
         startSource(at);
       }
       const startAt = !autoStart && atSeconds > 0 && atSeconds < duration ? atSeconds : 0;
-      if (startAt > 0) await prepareAt(startAt);
+      if (startAt > 0 && long) {
+        try {
+          await long.ready(startAt);
+        } catch {
+          long.release();
+          return null;
+        }
+      }
+      if (questTurn && !currentTurn()) {
+        if (long) long.release();
+        if (buffer) rhythmBuffersInUse.delete(buffer);
+        return null;
+      }
       return {
         start: () => {
           if (playing || stopped || naturallyEnded) return playing;
+          if (questTurn && (!currentTurn() || pageHidden || questClockAfterHide || ctx !== audioCtx || ctx.state !== 'running')) return false;
           return startSource(startAt);
         },
         started: () => playing,
+        canCarry: () => playing && gainEntry?.raw > 0,
         songTimeMs: () => songTimeSeconds() * 1000,
         rawSongTimeMs: () => rawSongTimeSeconds() * 1000,
         info: () => ({
@@ -2056,6 +2133,7 @@ const Audio_ = (() => {
     pageHidden = !!hidden;
     ctxTimeMark = null;
     if (pageHidden) {
+      questClockAfterHide = true;
       if (returnHealTimer) clearTimeout(returnHealTimer);
       returnHealTimer = null;
       ++bgmRequest;
@@ -2151,7 +2229,11 @@ const Audio_ = (() => {
     });
     MEM_HELD.add('音・区切りの音', () => {
       let n = 0;
-      for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer);
+      const seen = new Set();
+      for (const m of liveLongChunks) for (const c of m.values()) if (c && c.buffer && !seen.has(c.buffer)) {
+        seen.add(c.buffer);
+        n += bufferBytes(c.buffer);
+      }
       return n;
     });
     MEM_HELD.add('音・区切る曲の中身', () => {

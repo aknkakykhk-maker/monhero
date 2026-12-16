@@ -2472,10 +2472,14 @@ const ASSET_CACHE = (() => {
   const autoQueued = new Set();
   let autoTimer = null,
     autoBusy = false,
-    autoSpent = 0;
+    autoSpent = 0,
+    autoStartPending = false;
   const songBusy = () => !!(window.__mhSongPrepBusy || window.__mhSongPlaying);
+  const canAuto = () => settings.enabled && settings.auto && supported();
+  const deferAuto = () => job || songBusy() || document.hidden;
+  const connection = () => navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const connectionKind = () => {
-    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const c = connection();
     if (!c) return 'unknown';
     if (c.saveData) return 'off';
     if (c.effectiveType === 'slow-2g' || c.effectiveType === '2g') return 'off';
@@ -2491,24 +2495,34 @@ const ASSET_CACHE = (() => {
     }, ms);
   };
   const pumpAuto = async () => {
-    if (autoBusy || !settings.enabled || !settings.auto || !supported() || !autoQueue.length) return;
-    if (job || songBusy() || document.hidden) {
+    if (autoBusy || !canAuto() || !autoQueue.length && !autoStartPending) return;
+    if (deferAuto()) {
       scheduleAuto(5000);
       return;
     }
-    const kind = connectionKind();
-    if (kind === 'off') return;
-    const budget = ASSET_AUTO_BUDGET[kind] || ASSET_AUTO_BUDGET.unknown;
+    if (autoStartPending) startAuto();
+    if (connectionKind() === 'off') return;
     const m = await ensureManifest();
-    if (!m) return;
+    if (!m || autoBusy || !canAuto() || !autoQueue.length) return;
     autoBusy = true;
     try {
       const cache = await window.caches.open(ASSET_CACHE_NAME);
-      while (autoQueue.length && !job && !songBusy() && !document.hidden) {
+      while (autoQueue.length && canAuto() && !deferAuto()) {
         const path = autoQueue.shift();
         const f = m.files[path];
         if (!f) continue;
         if (await cache.match(absKey(path, f.v))) continue;
+        if (!canAuto()) break;
+        if (deferAuto()) {
+          autoQueue.unshift(path);
+          break;
+        }
+        const kind = connectionKind();
+        if (kind === 'off') {
+          autoQueue.unshift(path);
+          break;
+        }
+        const budget = ASSET_AUTO_BUDGET[kind] || ASSET_AUTO_BUDGET.unknown;
         if (autoSpent + f.size > budget) {
           autoQueue.length = 0;
           break;
@@ -2561,9 +2575,19 @@ const ASSET_CACHE = (() => {
     if (settings.enabled && settings.auto) enqueue(paths, front);
   };
   const startAuto = async () => {
-    if (!settings.enabled || !settings.auto) return;
+    if (!canAuto()) return;
+    if (connectionKind() === 'off') {
+      autoStartPending = true;
+      return;
+    }
+    if (deferAuto()) {
+      autoStartPending = true;
+      scheduleAuto(5000);
+      return;
+    }
+    autoStartPending = false;
     const m = await ensureManifest();
-    if (!m) return;
+    if (!m || !canAuto()) return;
     enqueue(Object.keys(m.files).filter(p => m.files[p].pack !== 'core' && ASSET_CORE_PREFIXES.some(pre => p.startsWith(pre))));
     for (const songId of settings.songs) enqueue(songPaths(songId));
     if (assetPackOpen(assetPackOfId('card'))) {
@@ -2587,6 +2611,8 @@ const ASSET_CACHE = (() => {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) resume();
     });
+    const c = connection();
+    if (c && typeof c.addEventListener === 'function') c.addEventListener('change', resume);
   };
   return {
     get enabled() {
