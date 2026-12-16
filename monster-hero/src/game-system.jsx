@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 42b05ca29b19ad67
+// generated-sha256: c466e342e1f703c7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -585,7 +585,7 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 // ビートクエスト体験版のヘルプの節(beat-quest・2026-12-15)の印。告知(更新情報・助手の告知・お話)は社長「告知を出してから15時にあけて」で印なしで先に出す。
 //   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
 //   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
-const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;
+const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false; // 2026-12-16 体験版のお休み中は偽(お知らせの一覧を作る時は BEAT_QUEST_RELEASE が読めず、こちらだけで決まって「戻ってきました」が出てしまった)
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
