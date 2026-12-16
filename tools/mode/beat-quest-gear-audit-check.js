@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエストの装備と技の総点検(社長 12/16・台帳 r1216-003 の3つめ)。
+// ビートクエストの装備と技の総点検(社長 12/16・台帳 r1216-001 追記2 の3つめ)。
 //   node tools/mode/beat-quest-gear-audit-check.js            … 調べて、NG があれば終わりのコードを 1 にする
 //   node tools/mode/beat-quest-gear-audit-check.js --list     … 判断待ちと、武器から入らない技表のわざも全部書く
 // 本体の部品 39-beat-quest-turn.jsx・39-beat-quest-weapon.jsx と、隊に入れられる子の表(39-beat-quest.jsx の BEAT_QUEST_SPECIES)を読む。本物の保存には触れない。
