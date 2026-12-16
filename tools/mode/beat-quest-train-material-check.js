@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// ビートクエスト第2章の修行の場で勝ったときの素材(BEAT_QUEST_TRAIN_MATERIAL)の受け取り(対象・二重受取・上限・保存失敗)を確かめる。
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
 const src=fs.readFileSync(process.argv[2] || require('node:path').join(__dirname,'../../monster-hero/src/parts/80-screen-rhythm-quest.jsx'),'utf8');
 const start=src.indexOf('const BEAT_QUEST_TRAIN_MATERIAL = ');
