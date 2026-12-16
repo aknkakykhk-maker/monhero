@@ -1,0 +1,164 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-battle.jsx b/monster-hero/src/parts/39-beat-quest-battle.jsx
+index 2b7cee1cc91fcde4687197b895577479aefaec71..042ea832edb6fe102c3bac54b1c1bbb304cd8443 100644
+--- a/monster-hero/src/parts/39-beat-quest-battle.jsx
++++ b/monster-hero/src/parts/39-beat-quest-battle.jsx
+@@ -431,6 +431,7 @@
+   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
+   const split = beatQuestSplitOf(b, last);
+   const shown = last.k === 'ally' ? split.fin : last.k === 'foe' ? beatQuestLifeHurtTotal(last) : last.v;
++  const support = last.k === 'heal' ? beatQuestSupportView(last.sup) : null;
+   const big = beatQuestSceneBig(last);
+   const ko = beatQuestSceneKo(b, last), sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+   React.useEffect(() => {
+@@ -442,7 +443,12 @@
+     let raf = 0; const t0 = performance.now(); const from = reduce ? -1 : 1350, to = reduce ? 0 : 1750;
+     const step = () => {
+       const t = performance.now() - t0;
+-      if (numRef.current) { const u = Math.max(0, Math.min(1, (t - from) / (to - from))); numRef.current.textContent = shown === 0 && last.k !== 'heal' ? (u > 0 ? (last.k === 'ally' ? '' : 'ノーダメージ') : '') : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${Math.round(shown * u).toLocaleString()}`; }
++      if (numRef.current) {
++        const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
++        const number = Math.round(shown * u).toLocaleString();
++        numRef.current.textContent = support ? `+${number}${support.unit || ''}`
++          : shown === 0 ? (u > 0 && last.k !== 'ally' ? 'ノーダメージ' : '') : `${last.k === 'foe' ? '−' : ''}${number}`;
++      }
+       if (t < sceneMs) raf = requestAnimationFrame(step); else finish();
+     };
+     raf = requestAnimationFrame(step);
+@@ -465,7 +471,7 @@
+   return (
+     <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}`} style={{ '--amp': amp }} onClick={finish}>
+       <div className="shake">
+-        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `防御の効き目 ${last.rate}%` : `成績 ${last.rate}%`}{last.crit ? '・会心' : ''}</small></div>
++        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `防御の効き目 ${last.rate}%` : `成績 ${last.rate}%`}{support ? `・${support.tag}` : ''}{last.crit ? '・会心' : ''}</small></div>
+         <div className="foe">
+           <img className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
+           {last.k === 'ally' ? <>
+@@ -497,7 +503,7 @@
+                 </div>
+               );
+             })}
+-            {last.k !== 'ally' ? <b className="num" ref={numRef}>0</b> : null}
++            {last.k !== 'ally' ? <b className="num" ref={numRef} aria-label={support ? beatQuestSupportLogText(last) : undefined}>0</b> : null}
+           </div>
+         ) : null}
+       </div>
+@@ -593,7 +599,7 @@
+   const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, just: 1, full: true }, tech.id);
+   if (!lo || !hi) return null;
+   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
+-  return { lo: a, hi: z, heal: lo.k === 'heal', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
++  return { lo: a, hi: z, heal: lo.k === 'heal', ...(lo.k === 'heal' ? { sup: lo.sup } : {}), kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
+ };
+ // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
+ const beatQuestPredictFoe = (b, act = null) => {
+@@ -959,6 +965,7 @@
+   const pct = (v) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
+   const marks = beatQuestMarksOf(b.foe, true);
+   const show = pred && !pred.heal;
++  const support = pred && pred.heal ? beatQuestSupportView(pred.sup) : null;
+   return (
+     <div data-beat-quest-foe className="bqv-foe">
+       <div className="artbox">
+@@ -984,8 +991,8 @@
+         {show ? (
+           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
+             <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b></div>
+-        ) : pred && pred.heal ? (
+-          <div data-beat-quest-pred className="bqv-pbox"><small>全員の体力が戻る</small><b>+{pred.lo}〜{pred.hi}</b></div>
++        ) : support ? (
++          <div data-beat-quest-pred className="bqv-pbox" title={`${support.card}（成績85%以上の予測）`}><small>{support.preview}<i>(85%〜)</i></small><b>+{pred.lo === pred.hi ? pred.lo : `${pred.lo}〜${pred.hi}`}{support.unit}</b></div>
+         ) : (
+           <div data-beat-quest-pred className="bqv-pbox off"><small>ダメージ予測</small><b>技を選ぶと出る</b></div>
+         )}
+@@ -1240,7 +1247,9 @@
+   React.useEffect(() => { const t = setTimeout(onDone, BEAT_QUEST_TOTAL_MS); return () => clearTimeout(t); }, []);
+   const sp = beatQuestSplitOf(b, log);
+   const shown = log.k === 'foe' ? beatQuestLifeHurtTotal(log) : log.k === 'ally' ? beatQuestLifeAttack(log) : log.v || 0;
+-  const recover = log.life ? log.life.party.reduce((n, row) => n + beatQuestLifeGain(row), 0) : 0;
++  const support = log.k === 'heal' ? beatQuestSupportView(log.sup) : null;
++  const supportHit = support ? beatQuestLifeAttack(log) : 0;
++  const recover = beatQuestRecoveryAside(log);
+   const scoreExtra = log.k === 'ally' && beatQuestBossOverkill(b) && log.v > shown;
+   const who = log.k === 'foe' ? b.foe : b.members[log.i];
+   const nm = who ? who.name || beatQuestMonName(who.sp) : '';
+@@ -1248,18 +1257,18 @@
+     <div data-beat-quest-total={log.k} className="bqv-total" onClick={onDone}>
+       <div className="card">
+         <small>{nm}の「{log.tech}」</small>
+-        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員の体力' : '合計ダメージ'}</small>
+-        <b className="sum">{log.k === 'heal' ? '+' : ''}{shown.toLocaleString()}</b>
++        <small className="h">{log.k === 'foe' ? '受けたダメージ' : support ? support.label : '合計ダメージ'}</small>
++        <b className="sum">{support ? '+' : ''}{shown.toLocaleString()}{support && support.unit}</b>
+         <div className="rows">
+           {log.k === 'ally' ? <><div><small>ノーツ{sp.n ? ` ${sp.n}回` : ''}</small><b>{sp.notes.toLocaleString()}</b></div><div><small>フィニッシュ</small><b>{sp.fin.toLocaleString()}</b></div><div><small>成績</small><b>{log.rate}%</b></div></>
+             : log.k === 'foe' ? <><div><small>防御の効き目</small><b>{log.rate}%</b></div>{b.members.map((m, i) => {
+               const v = beatQuestLifeHurtOf(log, i);
+               return v > 0 ? <div key={i}><small>{m.name || beatQuestMonName(m.sp)}</small><b>−{v.toLocaleString()}</b></div> : null;
+             })}</>
+-              : <><div><small>成績</small><b>{log.rate}%</b></div></>}
++              : <><div><small>成績</small><b>{log.rate}%</b></div>{support && recover > 0 ? <div><small>追加回復</small><b>+{recover.toLocaleString()}</b></div> : null}</>}
+         </div>
+         {log.k !== 'heal' && recover > 0 ? <small data-beat-quest-life-recovery>回復 +{recover.toLocaleString()}</small> : null}
+-        {log.k === 'heal' && beatQuestLifeAttack(log) > 0 ? <small>与えたダメージ {beatQuestLifeAttack(log).toLocaleString()}</small> : null}
++        {support && (support.note || supportHit > 0) ? <small>{[support.note, supportHit > 0 && `与えたダメージ ${supportHit.toLocaleString()}`].filter(Boolean).join('・')}</small> : null}
+         {log.burn > 0 ? <small>火傷 −{log.burn.toLocaleString()}</small> : null}
+         {scoreExtra ? <small>順位用ダメージ {log.v.toLocaleString()}</small> : null}
+         {log.crit ? <span className="rk">会心!</span> : log.k === 'ally' && log.rate >= 95 ? <span className="rk">パーフェクト!</span> : null}
+@@ -1333,7 +1342,27 @@
+ // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
+ // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
+ // 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
+-const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`);
++// v は回復なら実際の合計、ほかは技の主効果。ガッツ上限・強い効果の維持・追加効果で実際の増分とは異なる。
++const BEAT_QUEST_SUPPORT_VIEW = Object.freeze({
++  heal:  { hp: true, label: '体力回復（主効果の合計）', preview: '回復合計', tag: '回復合計', card: `全員の体力 最大+${Math.round(BEAT_QUEST_SUPPORT.heal * 100)}%` },
++  mend:  { hp: true, label: '体力回復（主効果の合計）', preview: '回復合計', tag: '回復合計', card: `全員の体力 最大+${Math.round(BEAT_QUEST_SUPPORT.mend.heal * 100)}%・ガッツ 最大+${BEAT_QUEST_SUPPORT.mend.guts}`, note: `ガッツは主効果で各最大+${BEAT_QUEST_SUPPORT.mend.guts}` },
++  wind:  { label: '全員の素早さ（主効果）', preview: '素早さ', tag: '素早さ', card: `全員の素早さ 最大+${BEAT_QUEST_SUPPORT.wind}（基本${BEAT_QUEST_TECH_FX.first.turns}ラウンド）`, note: `基本${BEAT_QUEST_TECH_FX.first.turns}ラウンド` },
++  guts:  { label: 'ガッツ回復（各最大）', preview: 'ガッツ', tag: 'ガッツ回復', card: `全員のガッツ 最大+${BEAT_QUEST_SUPPORT.guts}` },
++  cheer: { label: '全員の次の攻撃（主効果）', preview: '次の攻撃', tag: '攻撃', unit: '%', card: `全員の次の攻撃 最大+${Math.round(BEAT_QUEST_SUPPORT.cheer * 100)}%` },
++  guard: { label: '次に受ける攻撃の防御（主効果）', preview: '次の防御', tag: '防御', unit: '%', card: `次に受ける攻撃の防御 最大×${1 + BEAT_QUEST_SUPPORT.guard}` },
++});
++const beatQuestSupportView = (sup) => BEAT_QUEST_SUPPORT_VIEW[sup || 'heal'] || { label: '支援の効果', preview: '支援', tag: '支援' };
++// 体力が実際に戻った量のうち、支援の主効果に含まれない分（吸収・ラウンド末の自然回復など）。
++const beatQuestRecoveryAside = (log) => {
++  if (!log.life) return 0;
++  const total = log.life.party.reduce((n, row) => n + beatQuestLifeGain(row), 0);
++  const primary = log.k === 'heal' && beatQuestSupportView(log.sup).hp ? log.v || 0 : 0;
++  return Math.max(0, total - primary);
++};
++const beatQuestSupportLogText = (l) => {
++  const s = beatQuestSupportView(l.sup), extra = beatQuestRecoveryAside(l);
++  return [`${s.label} +${l.v}${s.unit || ''}`, s.note, extra > 0 && `追加回復 +${extra}`].filter(Boolean).join('・');
++};
+ // 防ぐ番の別の行動(敵の記録の1つ前)の文
+ const beatQuestPreLogText = (log) => {
+   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
+@@ -1341,8 +1370,8 @@
+   if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
+   return '';
+ };
+-// 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
+-const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員の体力 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
++// 技の詳細と防ぐ番の札は同じ主効果を示す。支援の無い技は表示しない。
++const beatQuestSupportCardText = (t) => BEAT_QUEST_SUPPORT_VIEW[beatQuestSupportOf(t)]?.card || '';
+ // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
+ const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
+ const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
+@@ -1484,7 +1513,7 @@
+ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle, findMode = false }) => {
+   const sel = on.includes(t.id), stars = beatQuestTechStars(t), rank = beatQuestTechRank(t); // 技はレベルで覚えない(r1213-001 追記1・2)
+   const fx = beatQuestTechEffects(t, { sp });
+-  const support = ({ heal: '生きている味方全員のライフを回復する', mend: '生きている味方全員のライフとガッツを回復する', guard: '次に受ける攻撃のダメージを減らす' })[beatQuestSupportOf(t)];
++  const support = beatQuestSupportCardText(t);
+   const label = sel ? (on.length > 1 ? '外す' : '最後の1つ') : full ? '外してから付ける' : '付ける';
+   const action = <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>;
+   return (
+@@ -1740,7 +1769,7 @@
+                 <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => setGPick(`${i}:${t.id}`)}>
+                   <b><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                   <small>{nameOf(b.members[i])}・<em>ガッツ {beatQuestTechCost(t)}</em></small>
+-                  <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>
++                  <small className="ds">{beatQuestSupportCardText(t)}</small>
+                 </button>
+               ))}
+             </div> : null}

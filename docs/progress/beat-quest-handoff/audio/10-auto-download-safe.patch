@@ -1,0 +1,81 @@
+--- a/monster-hero/src/parts/25-asset-cache.jsx
++++ b/monster-hero/src/parts/25-asset-cache.jsx
+@@ -225,10 +225,13 @@
+   // ---- 自動の前もって落とし ----
+   const autoQueue = [];
+   const autoQueued = new Set();
+-  let autoTimer = null, autoBusy = false, autoSpent = 0;
++  let autoTimer = null, autoBusy = false, autoSpent = 0, autoStartPending = false;
+   const songBusy = () => !!(window.__mhSongPrepBusy || window.__mhSongPlaying);
++  const canAuto = () => settings.enabled && settings.auto && supported();
++  const deferAuto = () => job || songBusy() || document.hidden;
++  const connection = () => navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+   const connectionKind = () => {
+-    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
++    const c = connection();
+     if (!c) return 'unknown';
+     if (c.saveData) return 'off';
+     if (c.effectiveType === 'slow-2g' || c.effectiveType === '2g') return 'off';
+@@ -241,22 +244,29 @@
+     autoTimer = setTimeout(() => { autoTimer = null; pumpAuto(); }, ms);
+   };
+   const pumpAuto = async () => {
+-    if (autoBusy || !settings.enabled || !settings.auto || !supported() || !autoQueue.length) return;
++    if (autoBusy || !canAuto() || (!autoQueue.length && !autoStartPending)) return;
+     // 遊びのじゃまをしない: まとめてダウンロード中・演奏の準備中・演奏中・画面が裏のときは待つ
+-    if (job || songBusy() || document.hidden) { scheduleAuto(5000); return; }
+-    const kind = connectionKind();
+-    if (kind === 'off') return;
+-    const budget = ASSET_AUTO_BUDGET[kind] || ASSET_AUTO_BUDGET.unknown;
++    if (deferAuto()) { scheduleAuto(5000); return; }
++    if (autoStartPending) startAuto();
++    if (connectionKind() === 'off') return;
+     const m = await ensureManifest();
+-    if (!m) return;
++    // 一覧の返事を待つ間に次の予約も来る。同じ一覧で再開しても1本だけ進める。
++    if (!m || autoBusy || !canAuto() || !autoQueue.length) return;
+     autoBusy = true;
+     try {
+       const cache = await window.caches.open(ASSET_CACHE_NAME);
+-      while (autoQueue.length && !job && !songBusy() && !document.hidden) {
++      while (autoQueue.length && canAuto() && !deferAuto()) {
+         const path = autoQueue.shift();
+         const f = m.files[path];
+         if (!f) continue;
+         if (await cache.match(absKey(path, f.v))) continue;
++        // 置き場を見ている間に曲の準備へ移ることもある。中断した分は再開後にもう一度置き場から見る。
++        if (!canAuto()) break;
++        if (deferAuto()) { autoQueue.unshift(path); break; }
++        // 置き場を調べている間に Wi-Fi を離れたり、通信の節約を入れたりすることもある。
++        const kind = connectionKind();
++        if (kind === 'off') { autoQueue.unshift(path); break; }
++        const budget = ASSET_AUTO_BUDGET[kind] || ASSET_AUTO_BUDGET.unknown;
+         if (autoSpent + f.size > budget) { autoQueue.length = 0; break; }
+         try {
+           const res = await fetch(keyOf(encodeURI(path), f.v), { headers: { 'x-mh-prefetch': '1' } });
+@@ -294,9 +304,14 @@
+     if (settings.enabled && settings.auto) enqueue(paths, front);
+   };
+   const startAuto = async () => {
+-    if (!settings.enabled || !settings.auto) return;
++    if (!canAuto()) return;
++    // 通信の節約中は一覧さえ取らず、回線が戻った時点で確認をやり直す。
++    if (connectionKind() === 'off') { autoStartPending = true; return; }
++    // 起動して8秒の自動取得も、演奏中なら一覧から待たせる。
++    if (deferAuto()) { autoStartPending = true; scheduleAuto(5000); return; }
++    autoStartPending = false;
+     const m = await ensureManifest();
+-    if (!m) return;
++    if (!m || !canAuto()) return;
+     enqueue(Object.keys(m.files).filter(p => m.files[p].pack !== 'core' && ASSET_CORE_PREFIXES.some(pre => p.startsWith(pre))));
+     for (const songId of settings.songs) enqueue(songPaths(songId));
+     // カードの絵(小さい版→大きい版)は、バトルカードのまとまりを出してよいときだけ(公開前の遊ぶ人の端末では落とさない)
+@@ -315,6 +330,8 @@
+     window.addEventListener('mh:song-prep-end', resume);
+     window.addEventListener('mh:song-play-end', resume);
+     document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
++    const c = connection();
++    if (c && typeof c.addEventListener === 'function') c.addEventListener('change', resume);
+   };
+ 
+   return {

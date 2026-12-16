@@ -1,0 +1,30 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -2209,13 +2209,23 @@
+     }
+     // 攻撃の演出・技選択中は直前の演奏だけ。曲の自然終了・預かりの30秒を過ぎたら場面曲に戻す。
+     beatQuestSetBgmScene('carry');
+-    const timer = setInterval(() => {
+-      if (BEAT_QUEST_CARRY.audio === song && !song.ended?.()) return;
++    // 技を選ぶ画面を隠した時は、預かりだけ返す。演奏本体には触れない。
++    // 止まった出力は14-audioが復帰時に作り直すが、演奏の出力が残ったままだと復帰できない。
++    const doc = typeof document !== 'undefined' ? document : null;
++    const cleanup = () => {
+       clearInterval(timer);
++      doc?.removeEventListener('visibilitychange', check);
++    };
++    const check = () => {
++      if (BEAT_QUEST_CARRY.audio === song && !doc?.hidden && !song.ended?.()) return;
++      cleanup();
+       if (BEAT_QUEST_CARRY.audio === song) beatQuestCarryStop();
+       if (!BEAT_QUEST_CARRY.audio) beatQuestSetBgmScene(bgmScene);
+-    }, 250);
+-    return () => clearInterval(timer);
++    };
++    const timer = setInterval(check, 250);
++    doc?.addEventListener('visibilitychange', check);
++    check();
++    return cleanup;
+   }, [bgmScene]);
+   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
+   const party = st.party;

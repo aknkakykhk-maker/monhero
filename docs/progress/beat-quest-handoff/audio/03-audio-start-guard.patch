@@ -1,0 +1,28 @@
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -3452,5 +3452,17 @@
+ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
+ rhythmSongPrepSignal(false,song.songId);
+-audio.start();
++// 技の開始に失敗したときは、時刻0のまま譜面を進めず、同じ番でやり直せるようにする。
++if(dungeonRef.current?.quest?.turn){
++  let started=false;
++  try{started=audio.start()===true;}catch(_){/* 音の出力を開始できなかった */}
++  if(!started){
++    ++generationRef.current;
++    startLockRef.current=false;
++    disposeRun();
++    if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();
++    setView(v=>({...v,status:'error',audioStartFailed:true}));
++    return;
++  }
++}else audio.start();
+ /* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx)。区間の位置は用意のときに渡してある(startRhythmTrack の atMs)。
+    前の番から預かって流れ続けている曲は、いきなり止めずに短く消してから止める(新しい区間の頭と重ねてつなぐ) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn){if(typeof beatQuestCarryFade==='function')beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}
+@@ -4269,5 +4281,5 @@
+ <p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div>{view.status==='error'&&dungeon?.quest?.turn&&(
+   <div data-bq-audio-error role="alert" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5">
+-    <p className="font-black text-white">曲を読み込めませんでした</p>
++    <p className="font-black text-white">{view.audioStartFailed?'曲を再生できませんでした':'曲を読み込めませんでした'}</p>
+     <button data-bq-audio-retry className="min-h-[48px] w-full max-w-sm rounded-xl bg-fuchsia-700 font-black text-white" onClick={()=>beginRun(bestRecord)}>もう一度試す</button>
+     <button data-bq-audio-exit className="min-h-[48px] w-full max-w-sm rounded-xl bg-slate-800 font-black text-white" onClick={abort}>クエストへ戻る</button>

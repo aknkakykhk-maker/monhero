@@ -1,0 +1,19 @@
+--- a/tools/mode/beat-quest-turn-check.js
++++ b/tools/mode/beat-quest-turn-check.js
+@@ -17,6 +17,16 @@
+   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
+ vm.createContext(ctx);
+ const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
++// 物語と修行の経験値は本体の成長表を読む。判定や合格条件は変えず、VMも同じ依存をそろえる。
++const growth = read('monster-hero/src/parts/39-beat-quest.jsx');
++const train = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
++const defs = (s, first, next) => {
++  const i = s.indexOf('const ' + first + ' ='), j = s.indexOf('const ' + next + ' =', i + 1);
++  if (i < 0 || j <= i) throw new Error(first + ' の読み込み失敗');
++  return s.slice(i, j);
++};
++vm.runInContext(defs(growth, 'BEAT_QUEST_EXP_HEAVY', 'BEAT_QUEST_LEVEL_LOOP')
++  + '\n' + defs(train, 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan'), ctx);
+ vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_TECH_COST,beatQuestTechEffects,beatQuestSupportApply,beatQuestSupportOf,beatQuestGuardActs,beatQuestChartKindOf,BEAT_QUEST_IDLE,BEAT_QUEST_SUPPORT,beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
+ const Q = ctx.Q;
+ const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];

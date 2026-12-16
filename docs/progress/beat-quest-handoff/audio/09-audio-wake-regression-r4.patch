@@ -1,0 +1,222 @@
+--- a/tools/audio/beat-quest-audio-return-check.js
++++ b/tools/audio/beat-quest-audio-return-check.js
+@@ -30,7 +30,7 @@
+   'const rhythmTouchFixOn = () => false, rhythmAudioOutputLatencyMs = () => 0, RHYTHM_LANE_COUNT = 6;',
+   'const RHYTHM_SONGS = Object.keys(BGM_TRACK_BY_ID).map(k=>({songId:k, bgmTrackId:k,artwork:""}));',
+   // 入れた区切りと鳴っている出力を数える。効果音(Tone)は使わない。
+-  audio.replace('let enabled = false;', 'let enabled = true;').replace('return { nvAmbient,', 'return { ctx:()=>audioCtx,live:()=>({maps:liveLongChunks.size, gains:activeRhythmGains.size,enabled,pageHidden,currentKey,bgmSourceKey,t:audioCtx?.currentTime,state:audioCtx?.state,healOnGesture,actual:[...activeRhythmGains].map(g=>g.node.gain.value),raw:[...activeRhythmGains].map(g=>g.raw), chunks:[...liveLongChunks].map(m=>[...m.keys()])}),nvAmbient,'),
++  audio.replace('let enabled = false;', 'let enabled = true;').replace('return { nvAmbient,', 'return { rebuildForTest:rebuildAudioCtx,ctx:()=>audioCtx,live:()=>({maps:liveLongChunks.size, gains:activeRhythmGains.size,enabled,pageHidden,currentKey,bgmSourceKey,t:audioCtx?.currentTime,state:audioCtx?.state,healOnGesture,actual:[...activeRhythmGains].map(g=>g.node.gain.value),raw:[...activeRhythmGains].map(g=>g.raw), chunks:[...liveLongChunks].map(m=>[...m.keys()])}),nvAmbient,'),
+   carry,
+   'Object.assign(window,{Audio_,beatQuestCarryFade,beatQuestCarrySong,beatQuestCarryStop,BEAT_QUEST_CARRY,BEAT_QUEST_CARRY_FADE_MS});'
+ ].join('\n');
+@@ -82,8 +82,45 @@
+           return orig.apply(this,arguments);
+         };
+         try{
++          if(mode==='goneBeforeLoad'){
++            // 退場した旧画面は預かりを返し、新画面が別の曲を取った後に旧設定の読み込みが戻る。
++            beatQuestCarryStop();
++            await Audio_.playBGM('senjou_no_shippuu');
++            mountedRef.current=false;
++          }
++          if(mode.startsWith('cancel')){
++            const orig=Audio_.startRhythmTrack;
++            Audio_.startRhythmTrack=async(...args)=>{
++              const h=await orig(...args);
++              if(h)calls.push('stale-handle');
++              return h;
++            };
++            setTimeout(()=>{
++              if(mode==='cancelScene')void Audio_.playBGM('senjou_no_shippuu');
++              if(mode==='cancelStop')Audio_.stopBGM();
++              if(mode==='cancelUnmount')mountedRef.current=false;
++              if(mode==='cancelGeneration')generationRef.current++;
++            },100);
++          }
+           ${loading}
+           runRef.current={audio,activePointers:new Set()};
++          if(mode==='introScene')await Audio_.playBGM('senjou_no_shippuu');
++          if(mode==='introStale'){
++            generationRef.current++;
++            calls.push(audio.start()?'stale-start':'cancelled');
++            audio.stop();
++            return;
++          }
++          if(mode==='introFrozen'||mode==='introMuted'){
++            // 区間は用意済みだが、演奏開始はまだ。ここにだけ割込みを入れる。
++            const ctx=window.oldctx=Audio_.ctx();
++            await ctx.suspend();
++            Object.defineProperty(ctx,'state',{configurable:true,value:'running'});
++            for (const hidden of [true,false]){
++              Object.defineProperties(document,{hidden:{configurable:true,value:hidden},visibilityState:{configurable:true,value:hidden?'hidden':'visible'}});
++              document.dispatchEvent(new Event('visibilitychange'));
++            }
++          }
+           if(mode==='false'){audio.start=()=>{calls.push('start-false');return false;};}
+           if(mode==='throw')AudioBufferSourceNode.prototype.start=function(){calls.push('throw');throw Error('試験: 出力失敗');};
+           ${play}
+@@ -97,37 +134,89 @@
+       if(!a?.start())throw Error('最初の技の開始失敗');
+       beatQuestCarrySong(a);
+       window.clean=questEffect();
+-      if(mode==='mute'||mode==='mutedHide')void Audio_.setEnabled(false);
++      if(mode.startsWith('cancel')||['mute','mutedHide','mutedPending','mutedFrozen','introMuted'].includes(mode))void Audio_.setEnabled(false);
+       if(mode==='bgm0')Audio_.setBgmVolume(0);
+     },scenario);
+     await page.waitForTimeout(400);
+     const obs=()=>page.evaluate(()=>snap()), before=await obs();
+-    if(['hide','stalled','suspended','early','immediate','frozenClock','mutedHide'].includes(scenario)){
++    const cancellation=scenario.startsWith('cancel');
++    const afterHide=cancellation||['hide','stalled','suspended','early','immediate','frozenClock','mutedHide','earlyPending','earlyBrokenClock','latePending','slowResume','blocked','mutedPending','mutedFrozen'].includes(scenario);
++    const rapid=cancellation||['immediate','earlyPending','earlyBrokenClock','slowResume','blocked','mutedPending','mutedFrozen'].includes(scenario);
++    if(afterHide){
+       const change=async(hidden)=>page.evaluate(v=>{Object.defineProperties(document,{hidden:{configurable:true,value:v},visibilityState:{configurable:true,value:v?'hidden':'visible'}});document.dispatchEvent(new Event('visibilitychange'));},hidden);
+       if(!['hide','mutedHide'].includes(scenario))await page.evaluate(async mode=>{
+         const ctx=window.oldctx=Audio_.ctx();
+-        await ctx.suspend();if(mode==='frozenClock')Object.defineProperty(ctx,'state',{configurable:true,value:'running'});
++        await ctx.suspend();
++        if(['frozenClock','earlyBrokenClock','mutedFrozen'].includes(mode))Object.defineProperty(ctx,'state',{configurable:true,value:'running'});
++        if(mode.startsWith('cancel')||['earlyPending','latePending','mutedPending'].includes(mode))ctx.resume=()=>new Promise(()=>{});
++        if(mode==='slowResume'){
++          let pending;
++          const resume=ctx.resume.bind(ctx);
++          ctx.resume=()=>pending ||= new Promise(resolve=>setTimeout(resolve,630)).then(resume);
++        }
++        if(mode==='blocked'){
++          // 新しい出力の時計も止める。停止が解けた後は同じターンをやり直せること。
++          const proto=AudioContext.prototype, previous=Object.getOwnPropertyDescriptor(proto,'currentTime');
++          Object.defineProperty(proto,'currentTime',{configurable:true,get:()=>20});
++          window.unblock=()=>{if(previous)Object.defineProperty(proto,'currentTime',previous);else delete proto.currentTime;};
++        }
+         if(['stalled','early','immediate','frozenClock'].includes(mode)){ctx.resume=()=>Promise.reject(Error('試験: OSが復帰させない'));}
+       },scenario);
+       await change(true);await page.waitForTimeout(500);
+-      await change(false);await page.waitForTimeout(scenario==='early'||scenario==='immediate'?22:1660);
++      await change(false);await page.waitForTimeout(rapid||scenario==='early'?25:1660);
+     }
+     const middle=await obs();
+-    if(['hide','stalled','suspended','early','immediate','frozenClock','mutedHide'].includes(scenario))await page.mouse.click(30,30);
++    if(afterHide)await page.mouse.click(30,30);
+     if(scenario==='mute')await page.evaluate(()=>{void Audio_.setEnabled(true)});
+-    await page.waitForTimeout(scenario==='immediate'?0:550);
++    await page.waitForTimeout(rapid?0:550);
+     const returned=await obs();
+     await page.evaluate(()=>{if(window.clean)clean();Audio_.stopBGM()});
+-    await page.evaluate(async mode=>{let timer;try{await Promise.race([begin(mode),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('次の演奏を準備できない')),4500)})]);}finally{clearTimeout(timer);}},scenario);
+-    await page.waitForTimeout(460);
++    let freshScene;
++    if(['staleRestore','restoreScene','newScene'].includes(scenario)){
++      await page.evaluate(async mode=>{
++        beatQuestCarryStop();
++        await Audio_.playBGM('senjou_no_shippuu');
++        const ctx=window.oldctx=Audio_.ctx(), close=ctx.close.bind(ctx);
++        ctx.close=async()=>{await new Promise(resolve=>setTimeout(resolve,180));return close();};
++        window.rebuilding=Audio_.rebuildForTest();
++        if(mode==='newScene')await Audio_.playBGM('thunderbolt');
++      },scenario);
++      if(scenario!=='staleRestore'){
++        await page.evaluate(()=>window.rebuilding);
++        await page.waitForTimeout(550);
++        freshScene=await obs();
++      }
++    }
++    const startTurn=(mode)=>page.evaluate(async mode=>{let timer;try{await Promise.race([begin(mode),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('次の演奏を準備できない')),4500)})]);}finally{clearTimeout(timer);}},mode);
++    await startTurn(scenario);
++    if(scenario==='staleRestore')await page.evaluate(()=>window.rebuilding);
++    await page.waitForTimeout(cancellation?1600:460);
+     const next=await obs();
++    let retry;
++    if(['blocked','introFrozen','introMuted'].includes(scenario)){
++      if(scenario==='blocked')await page.evaluate(()=>unblock());
++      await page.mouse.click(30,30);
++      await startTurn('success');
++      await page.waitForTimeout(460);
++      retry=await obs();
++    }
+     await page.evaluate(()=>{beatQuestCarryStop();window.runRef?.current?.audio?.stop();Audio_.stopBGM();});
+     await page.waitForTimeout(140);
+     const end=await obs();
+-    const full={profile,scenario,before,middle,returned,next,end,errors};
++    let nextTap;
++    if(scenario==='slowResume'){
++      await page.mouse.click(30,30);
++      await page.waitForTimeout(450);
++      nextTap=await obs();
++    }
++    const full={profile,scenario,before,middle,returned,freshScene,next,retry,end,nextTap,errors};
+     console.log(JSON.stringify(full));
+     assert.deepEqual(errors,[]);
+-    assert.equal(next.held,false);
++    if(scenario==='introStale'){
++      // ここだけは画面を離れず、世代だけを偽装する。別の所有者が預けた音を奪ってもいけない。
++      assert.equal(next.held,before.held);assert.equal(next.gains,before.gains);
++      assert.equal(next.maps,before.maps);assert(next.clock>before.clock);
++    }else assert.equal(next.held,false);
+     if(scenario==='zero'){
+       assert.equal(before.held,false);
+       assert.equal(before.gains,0);
+@@ -140,21 +229,51 @@
+     }
+     if(scenario==='mute'){assert.deepEqual(before.actual,[0]);assert.deepEqual(returned.actual,[1]);}
+     if(scenario==='bgm0')assert.deepEqual(before.actual,[1]);
+-    if(['hide','stalled','suspended','early','immediate','frozenClock','mutedHide'].includes(scenario)){
++    if(afterHide){
+       assert.deepEqual(middle.visibility,['hidden','visible']);assert(!middle.held);
+       assert.deepEqual(middle.scenes,['carry','minion']);
+       assert.equal(middle.gains,0);
+       if(scenario==='mutedHide')assert.equal(returned.bgmSourceKey,null);
+     }
+-    if(['ready','false','throw'].includes(scenario)){
++    if(freshScene){
++      const wanted=scenario==='newScene'?'thunderbolt':'senjou_no_shippuu';
++      assert.equal(freshScene.currentKey,wanted);assert.equal(freshScene.bgmSourceKey,wanted);
++    }
++    if(cancellation){
++      assert(!next.replaced);assert(!next.healOnGesture);
+       assert.equal(next.gains,0);assert.equal(next.maps,0);
+-      assert.equal(next.starts.at(-1),scenario==='ready'?'error':'start-error');
++      assert.equal(next.currentKey,scenario==='cancelScene'?'senjou_no_shippuu':null);
++      assert.deepEqual(next.starts,['cancelUnmount','cancelGeneration'].includes(scenario)?[]:['error']);
++    }else if(scenario==='goneBeforeLoad'){
++      assert.equal(next.currentKey,'senjou_no_shippuu');assert.equal(next.bgmSourceKey,'senjou_no_shippuu');
++      assert.deepEqual(next.starts,[]);assert.equal(next.gains,0);
++    }else if(scenario==='introStale'){
++      assert.deepEqual(next.starts,['cancelled']);
++    }else if(scenario==='introScene'){
++      assert.deepEqual(next.starts,['start-error']);assert.equal(next.gains,0);
++      assert.equal(next.currentKey,'senjou_no_shippuu');assert.equal(next.bgmSourceKey,'senjou_no_shippuu');
++    }else if(['ready','false','throw','blocked','introFrozen','introMuted'].includes(scenario)){
++      assert.equal(next.gains,0);assert.equal(next.maps,0);
++      assert.equal(next.starts.at(-1),['ready','blocked'].includes(scenario)?'error':'start-error');
+       assert(!next.starts.includes('tick'));
++      if(['blocked','introFrozen','introMuted'].includes(scenario)){
++        if(scenario==='introMuted'){assert.deepEqual(retry.actual,[0]);assert(!retry.enabled);}
++        assert.deepEqual(retry.starts,['playing','tick']);assert.equal(retry.gains,1);
++        assert.equal(retry.state,'running');assert(retry.clock>41100);
++      }
+       if(scenario==='ready')assert.equal(next.starts.filter(x=>x==='decode-error').length,2);
+     }else{
+       assert.deepEqual(next.starts,['playing','tick']);assert.equal(next.gains,1);
+       assert.equal(next.state,'running');assert(next.clock>41100);
+-      if(['stalled','immediate','early','frozenClock'].includes(scenario))assert(next.replaced);
++      if(['stalled','immediate','early','frozenClock','earlyPending','earlyBrokenClock','latePending'].includes(scenario))assert(next.replaced);
++      if(scenario==='slowResume'){
++        assert(!next.replaced);assert(!next.healOnGesture);
++        assert(!nextTap.replaced);assert.equal(nextTap.state,'running');
++      }
++      if(scenario==='staleRestore')assert.equal(next.currentKey,null);
++      if(scenario==='mutedPending'||scenario==='mutedFrozen'){
++        assert(next.replaced);assert(!next.enabled);assert.deepEqual(next.actual,[0]);
++      }
+       assert.equal(next.bgmSourceKey,null);
+       if(['mutedHide','zero'].includes(scenario))assert.deepEqual(next.actual,[0]);
+     }
+@@ -165,7 +284,7 @@
+ (async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/opt/pw-browsers/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+  try{for(const p of (process.env.PROFILES ||'iphone android').split(' ')){
+-   let tests=(process.env.CASES||'success mute zero bgm0 ready false throw hide suspended stalled early immediate frozenClock mutedHide').split(' ');
++   let tests=(process.env.CASES||'success mute zero bgm0 ready false throw hide suspended stalled early immediate frozenClock mutedHide earlyPending earlyBrokenClock latePending slowResume blocked mutedPending mutedFrozen introFrozen introMuted staleRestore restoreScene newScene cancelScene cancelStop cancelUnmount cancelGeneration introScene introStale goneBeforeLoad').split(' ');
+    for(const test of tests)await run(browser,p,test);
+  }} finally{await browser.close();}
+ })().catch(e=>{console.error(e);process.exitCode=1;});
