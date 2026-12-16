@@ -79,7 +79,11 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
 // 6. デバッグの「ビートクエストのセーブを消す」
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
-const KEEP = ['mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto'];
+// 段付き胸防具の控えは名前が mh_beat_quest_ でも、共通の持ち物と一組で残す。
+const ARMOR_META = 'mh_beat_quest_armor_meta_v1';
+const KEEP = ['mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', ARMOR_META];
+ok('段付き胸防具の控えが本体にも保存の一覧にもある', allKeys.has(ARMOR_META)
+  && read('docs/spec/SAVE_DATA.md').split('\n').filter((l) => l.startsWith('| `' + ARMOR_META + '` |')).length === 1);
 ok('消す一覧は固定で15個', RESET.length === 15, RESET.length);
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
@@ -93,5 +97,18 @@ ok('自動では消さない(消す関数を呼ぶのはデバッグのボタン
   && !fs.readdirSync(path.join(ROOT, P)).filter((f) => f !== '39-beat-quest-starter.jsx' && f.endsWith('.jsx')).some((f) => read(P + f).includes('beatQuestResetSave(')));
 ok('デバッグの設定にだけ置く', /typeof BeatQuestResetDebug==='function'&&<BeatQuestResetDebug\/>/.test(read(P + '60-app.jsx')));
 
-console.log(ng ? `\nNG ${ng} 件` : '\nすべてOK');
-process.exit(ng ? 1 : 0);
+// 一覧の外で控えだけを消してしまわないか、実際の消去処理を架空の保存先で確認する。
+(async () => {
+  const writes = [], removes = [];
+  const reset = vm.runInNewContext(resetSrc.slice(0, resetSrc.indexOf('const BeatQuestResetDebug')) + '\nbeatQuestResetSave', {
+    storeSet: async (k, v) => { writes.push([k, v]); return true; },
+    window: { localStorage: { removeItem: (k) => removes.push(k) } },
+  });
+  const done = await reset();
+  const onlyReset = (keys) => same([...keys].sort(), [...RESET].sort());
+  ok('消去を実行しても共通の装備と防具の控えには触れず、指定の15件だけを両方の保存先から消す',
+    done && writes.every(([, v]) => v === null) && onlyReset(writes.map(([k]) => k)) && onlyReset(removes));
+
+  console.log(ng ? `\nNG ${ng} 件` : '\nすべてOK');
+  process.exitCode = ng ? 1 : 0;
+})().catch((err) => { console.error(err); process.exitCode = 1; });
