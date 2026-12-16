@@ -1152,19 +1152,24 @@ const beatQuestGearDmgCap = (fx) => { const C = BEAT_QUEST_GEAR_CAP; return C.at
 // 装備によるダメージの倍率。extra … その番だけの足し算(連打の手甲・賭けの指輪の当たり)。攻撃の数字と足してから上限(下は 0.05 で止める)
 const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
 // 経験値(設計書 §B-2 #4・§B-3)。1遠征の経験値 = 章の基準 × 成績の平均(0.6〜1.0)÷ 0.8。遠征の中は戦いの種類の重みで分ける。
-//   runBase … 第1章の基準(成績80%で1遠征 約38・50遠征で Lv1 → 10)。章が本体に入ったら章ごとの基準に替える
+//   runBase … 通常の基準(成績80%・HARDで1遠征 約38)。第1章の修行だけ、場所ごとに基準を変える。
 //   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
 const BEAT_QUEST_EXP = Object.freeze({ runBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
+const BEAT_QUEST_TRAIN_EXP = Object.freeze({ c1_gate: 38, c1_windmill: 58, c1_wheat: 76, c1_cave: 120 });
 // kinds … この遠征の戦いの種類の並び(1戦だけの戦いは [その種類])
 const beatQuestFightExp = (st, kinds) => {
   if (!st || st.over !== 'win') return 0;
+  // 物語・今週のボス・章や場所が分からない旧形式の遠征は、今までの基準のまま。
+  const run = st.run;
+  const spot = run && run.ch === 1 && !run.story && !run.cond && typeof run.train === 'string' ? run.train : '';
+  const base = Object.prototype.hasOwnProperty.call(BEAT_QUEST_TRAIN_EXP, spot) ? BEAT_QUEST_TRAIN_EXP[spot] : BEAT_QUEST_EXP.runBase;
   const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
   const hits = st.log.filter((x) => x.k === 'ally' && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
-  return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+  return Math.max(1, Math.round((base * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
 };
 // 隊員1体の装備の効き目 { fx, wpn, subs }。戦い(beatQuestTurnStart)と装備の画面で同じ数え方にする
 //   equip … { gear, loadout, common?, weapons?, wield?, sub? }。key … 隊員の鍵 / sp … 種族 / lv … その子の Lv(サブ武器は開いた枠の数だけ効く・r1215-013)
