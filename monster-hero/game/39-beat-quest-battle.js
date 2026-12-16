@@ -2470,11 +2470,14 @@ const BeatQuestTechSheet = ({
   };
   const autoIds = new Set(lo.filter(t => t.auto).map(t => t.id));
   const lost = mode === 'all' ? beatQuestLostTechs(m.sp, lv, saved, wt) : [];
-  const save = list => beatQuestSetTechs(key, list.map(id => beatQuestTechSaveId(m.sp, wt, all.find(x => x.id === id) || {
-    id
-  })));
+  const saveIds = list => beatQuestTechSaveIds(m.sp, lv, saved, wt, list);
+  const save = list => {
+    const ids = saveIds(list);
+    if (ids) void beatQuestSetTechs(key, ids);
+  };
   const focus = choices.find(t => t.id === focusId) || choices.find(t => on.includes(t.id)) || choices[0];
-  const full = on.length >= BEAT_QUEST_TECH_MAX;
+  const stored = saveIds(on);
+  const full = on.length >= BEAT_QUEST_TECH_MAX || !stored || stored.length >= BEAT_QUEST_TECH_MAX;
   const toggle = t => {
     if (on.includes(t.id)) {
       if (on.length > 1) void save(on.filter(x => x !== t.id));
@@ -2529,7 +2532,7 @@ const BeatQuestTechSheet = ({
     findMode: mode !== 'all'
   }) : null, React.createElement("p", {
     className: "cnt"
-  }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), React.createElement("div", {
+  }, React.createElement("span", null, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), stored && stored.length > on.length ? React.createElement("small", null, "同名で非表示 ", stored.length - on.length, "枠") : null), React.createElement("div", {
     className: "mhqb-techs"
   }, mode !== 'all' && !choices.length ? React.createElement("p", {
     className: "mhqb-tech-empty"
