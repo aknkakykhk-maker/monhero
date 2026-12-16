@@ -1,0 +1,18 @@
+--- a/monster-hero/src/parts/39-beat-quest-turn.jsx
++++ b/monster-hero/src/parts/39-beat-quest-turn.jsx
+@@ -1561,7 +1561,14 @@
+     const songId = beatQuestMinionSongOf(sp);
+     // 手下・2戦目の強さの元(boss.crowd があればそれ)。物語の山場だけを強くした話(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf)で、手下まで硬くして遠征が長くならないように
+     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
+-    return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
++    const foe = { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
++    // 今週のボスの道中だけ。エリートは体力・素早さ・技で差を付け、攻撃の倍率はボスと同じにする。
++    // 夜の岩場と同じく、攻撃から逆算するレベルを先に残し、丈夫さまで下げない。
++    if (kind === 'elite' && BEAT_QUEST_TURN_BOSSES.some((w) => w.id === boss.id)) {
++      foe.lv = beatQuestFoeLvOf(foe);
++      foe.atk = c.atk;
++    }
++    return foe;
+   };
+   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+ };
