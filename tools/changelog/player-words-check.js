@@ -63,6 +63,9 @@ const RULES = [
   ['開発の言葉', DEV_WORDS],
   ['作業の都合', WORK_EXCUSE],
 ];
+// ほかの画面の字(ビートクエストの武器の詳しい窓など)も同じ物差しで見られるように、決まりだけ渡す(読み込んだ時は更新履歴を見ない)
+module.exports = { PLAYER_WORD_RULES: RULES };
+if (require.main !== module) return;
 
 // dev:true は「プレイヤーがまだ触っていない機能の作業メモ」で、どちらのタブにも出ない。
 // そこは作り手向けの記録なので対象外

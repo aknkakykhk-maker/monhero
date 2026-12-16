@@ -282,6 +282,45 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .fx.cur{border-color:#343e66}
 .mhqg-d .foot2{display:flex;gap:8px;width:100%}
 .mhqg-d .foot2 > *{flex:1;min-width:0}
+/* 武器の詳しい窓(社長 12/16)。字は 16・13・11 の3つ・角は 12・間は 4/8/12 */
+.mhqg-wd{--rc:#e2e8f0;color:#eef2ff;font-weight:700}
+.mhqg-wd.rU{--rc:#60a5fa}.mhqg-wd.rR{--rc:#c084fc}.mhqg-wd.rL{--rc:#fb923c}
+.mhqg-wd .top{display:flex;gap:12px;align-items:center}
+.mhqg-wd .top .mhqg-tile{width:72px;flex:none}
+.mhqg-wd .nm{min-width:0;flex:1}
+.mhqg-wd .nm b{display:block;font-size:16px;font-weight:900;line-height:20px;color:var(--rc);overflow-wrap:anywhere}
+.mhqg-wd .nm small{margin-left:4px;font-size:11px;font-weight:700;color:#9aa6c8;white-space:nowrap}
+.mhqg-wd .nm span{display:block;font-size:11px;line-height:16px;color:#9aa6c8}
+.mhqg-wd .nm .lean{font-size:13px;line-height:18px;color:#c7d2fe;margin-top:4px}
+.mhqg-wd .ops{display:flex;flex-direction:column;gap:8px}
+.mhqg-wd h4{margin:12px 0 4px;font-size:11px;font-weight:700;color:#9aa6c8}
+.mhqg-wd .ts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.mhqg-wd .ts li{padding:8px;border:1px solid #343e66;border-radius:12px;background:#10162c}
+.mhqg-wd .ts li.use{border-color:var(--rc)}
+.mhqg-wd .ts .h{display:flex;align-items:baseline;gap:8px;margin:0;line-height:18px}
+.mhqg-wd .ts .h i{font-style:normal;font-size:11px;color:#9aa6c8;flex:none;width:52px}
+.mhqg-wd .ts .h b{font-size:13px;font-weight:900;flex:1;min-width:0;overflow-wrap:anywhere}
+.mhqg-wd .ts .h span{font-size:11px;flex:none;white-space:nowrap}
+.mhqg-wd .ts .h em{font-style:normal;color:#fde047;margin-left:4px}
+.mhqg-wd .ts .d{margin:4px 0 0 60px;font-size:11px;line-height:16px;color:#cbd5e1}
+.mhqg-wd .ts .m{display:flex;align-items:center;gap:8px;margin:4px 0 0 60px}
+.mhqg-wd .ts .m .bar{flex:1;height:4px;border-radius:4px;background:#232b4a;overflow:hidden}
+.mhqg-wd .ts .m .bar i{display:block;height:100%;background:var(--rc)}
+.mhqg-wd .ts .m small{font-size:10px;color:#9aa6c8;white-space:nowrap}
+.mhqg-wd .ts li.shut{border-style:dashed;background:none}
+.mhqg-wd .ts li.shut .h b{color:#55618a}
+.mhqg-wd .ts li.shut .d{color:#9aa6c8}
+.mhqg-wd .ss{padding:8px;border:1px solid #343e66;border-radius:12px;background:#10162c}
+.mhqg-wd .ss .row{display:flex;gap:8px;align-items:baseline;line-height:20px}
+.mhqg-wd .ss .row + .row{margin-top:4px;padding-top:4px;border-top:1px solid #232b4a}
+.mhqg-wd .ss .row > i{font-style:normal;font-size:11px;color:#9aa6c8;flex:none;width:52px}
+.mhqg-wd .ss .row > span{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px}
+.mhqg-wd .ss .row em{font-style:normal;white-space:nowrap}
+.mhqg-wd .ss .row em b{font-weight:900}
+.mhqg-wd .ss .row em b.up{color:#86efac}.mhqg-wd .ss .row em b.down{color:#fca5a5}
+.mhqg-wd .ss .none{color:#9aa6c8;font-size:11px}
+.mhqg-wd .ss small{display:block;margin-top:4px;font-size:10px;color:#9aa6c8}
+@media (max-width:340px){.mhqg-wd .top .mhqg-tile{width:60px}.mhqg-wd .ts .h i,.mhqg-wd .ss .row > i{width:44px}.mhqg-wd .ts .d,.mhqg-wd .ts .m{margin-left:52px}}
 .mhqg-quick .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
 .mhqg .mhg-chip.on{border:2px solid #fde047;color:#fde047}
 .mhqg-active{display:flex;gap:6px;align-items:center;padding:8px var(--g) 0;background:#161d38;flex:none;white-space:nowrap;overflow:hidden}
@@ -329,6 +368,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage.wpn{border:2px solid var(--rc)}
 .mhqg-stage.wpn.rU{box-shadow:inset 0 0 18px rgba(96,165,250,.35)}.mhqg-stage.wpn.rR{box-shadow:inset 0 0 22px rgba(192,132,252,.45)}.mhqg-stage.wpn.rL{box-shadow:inset 0 0 26px rgba(250,204,21,.5)}
 .mhqg-stage > .go{position:absolute;left:8px;bottom:8px}
+.mhqg-stage > .more{position:absolute;right:8px;bottom:8px}
 .mhqg-stage .cap{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center;font-size:13px;white-space:nowrap}
 .mhqg-stage .cap b{color:var(--rc);font-weight:900;margin-right:6px}.mhqg-stage .cap span{color:#9aa6c8;font-size:11px}
 .mhqg-stage .res{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:20px;font-weight:900;padding:2px 12px;border-radius:8px;border:2px solid;transform:rotate(-6deg);background:rgba(5,7,15,.85)}
@@ -682,6 +722,79 @@ const BeatQuestGearDetail = ({ st, it, m, onClose, onForge = null }) => {
   );
 };
 
+// 武器を持ったときの数字(持たないとき・メインで持つ・サブで持つ)。戦いと同じ数え方(beatQuestMemberEquipFx)
+//   持たないとき … 今の装備からこの武器だけ外した形(メインならその子の武器の枠に戻る)/ サブ … その形にこの武器の数字の 30% を足す(枠が開いていなければ null)
+const bqgWeaponStatsFor = (st, gc, m, w) => {
+  const key = beatQuestMemberKey(m), lv = beatQuestMemberStats(m).lv;
+  const base = { gear: st.gear, loadout: st.loadout, weapons: st.weapons, ...(gc ? { common: gc } : {}) };
+  const wield = { ...(st.wield || {}) }; if (wield[key] === w.uid) delete wield[key];
+  const sub = { ...(st.wsub || {}), [key]: ((st.wsub || {})[key] || []).filter((x) => x && x.u !== w.uid) };
+  const fx0 = beatQuestMemberEquipFx({ ...base, wield, sub }, key, m.sp, lv).fx;
+  const main = bqgStatsOf(m, beatQuestMemberEquipFx({ ...base, wield: { ...wield, [key]: w.uid }, sub }, key, m.sp, lv).fx);
+  const sf = { ...fx0 }; for (const [k, v] of Object.entries(beatQuestSubFx([{ w, s: 'n' }]))) sf[k] = (sf[k] || 0) + v;
+  return { lv, none: bqgStatsOf(m, fx0), main, sub: beatQuestSubSlots(lv) ? bqgStatsOf(m, sf) : null };
+};
+const BQG_WD_STATS = Object.freeze([['atk', '攻撃'], ['def', '防御'], ['hp', '体力'], ['speed', '素早さ']]);
+// 武器の詳しい窓(社長 12/16・台帳 r1216-001 追記2)。持ち物・装備の枠・鍛冶場から開く。
+//   上: 名前(段は名前の横の小さい字だけ)・レア度の色・形の役割と傾き / 技の枠5つ: 段と★・短い効き目(表から作る)・次の段までの熟練・無い枠は使えるレア度 /
+//   下: その子が持ったときの数字(メイン・サブ)。onForge … 鍛冶場へ(鍛冶場から開いた時は無し)/ onWield … その子の武器の枠へ
+const BeatQuestWeaponDetail = ({ st, w, onClose, onForge = null, onWield = null }) => {
+  const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0], star = w.star || 1;
+  const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  const m = st.party.members.find((x) => x.sp === w.sp) || null;
+  const S = m ? bqgWeaponStatsFor(st, gc, m, w) : null;
+  const key = m ? beatQuestMemberKey(m) : '';
+  const asSub = key ? (((st.wsub || {})[key] || []).find((x) => x && x.u === w.uid) || null) : null; // サブで付けているなら、その子が使うわざの枠
+  const isMain = !!key && (st.wield || {})[key] === w.uid;
+  const slots = beatQuestWeaponDetailSlots(w);
+  const statLine = (x) => BQG_WD_STATS.filter(([k]) => x[k] !== S.none[k]).map(([k, label]) => { const d = x[k] - S.none[k]; return <em key={k}>{label} <span className="num">{S.none[k].toLocaleString()}</span> → <b className={`num ${d > 0 ? 'up' : 'down'}`}>{x[k].toLocaleString()}</b></em>; });
+  const go = onWield ? <ModalSheetButton kind="go" data-beat-quest-wdetail-wield onClick={() => { onClose(); onWield(); }}>持たせる</ModalSheetButton>
+    : onForge ? <ModalSheetButton kind="go" data-beat-quest-wdetail-forge onClick={() => { onClose(); onForge(); }}>鍛冶場へ</ModalSheetButton> : null;
+  return (
+    <ModalSheet title="武器の詳細" onClose={onClose} dataProps={{ 'data-beat-quest-wdetail': w.uid }}
+      footer={<div className="mhqg-d foot2"><ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>{go}</div>}>
+      <BeatQuestGearStyle />
+      <div className={`mhqg-wd r${w.rarity}`}>
+        <div className="top">
+          <span className={`mhqg-tile wpn r${w.rarity}`} style={{ display: 'block' }}><BeatQuestWeaponArt w={w} />{w.plus ? <i className="pl num">+{w.plus}</i> : null}{star > 1 ? <i className="st num">★{star}</i> : null}</span>
+          <div className="nm">
+            <b data-beat-quest-wdetail-name>{beatQuestWeaponTierName(w)}<small>{beatQuestWeaponSubName(w)}</small></b>
+            <span>{r.name}{star > 1 ? `・★${star}` : ''}{w.plus ? `・+${w.plus}` : ''}{isMain ? '・メインで持っている' : asSub ? '・サブで持っている' : ''}</span>
+            <span className="lean" data-beat-quest-wdetail-lean>{beatQuestWeaponLeanText(w.form)}</span>
+          </div>
+          {onWield && onForge ? <div className="ops"><ChipButton data-beat-quest-wdetail-forge onClick={() => { onClose(); onForge(); }}>鍛冶場</ChipButton></div> : null}
+        </div>
+        <h4>わざ</h4>
+        <ol className="ts" data-beat-quest-wdetail-techs>
+          {slots.map((x) => (x.open ? (
+            <li key={x.slot} className={asSub && asSub.s === x.slot ? 'use' : ''} data-beat-quest-wdetail-slot={x.slot}>
+              <p className="h"><i>{x.name}</i><b>{x.tech.name}</b><span className="num">{x.role ? `熟練${x.lv}` : `${x.lv}段`}<em>{'★'.repeat(x.tech.stars)}</em></span></p>
+              <p className="d">{x.text}</p>
+              <div className="m"><span className="bar"><i style={{ width: x.top ? '100%' : `${Math.min(100, Math.round((x.mastery / x.need) * 100))}%` }} /></span>
+                <small className="num">{x.top ? `上限(${x.role ? `熟練${x.cap}` : `${x.cap}段`})` : `次の段まで ${x.mastery}/${x.need}`}</small></div>
+            </li>
+          ) : (
+            <li key={x.slot} className="shut" data-beat-quest-wdetail-slot={x.slot} data-beat-quest-wdetail-shut>
+              <p className="h"><i>{x.name}</i><b>なし</b></p>
+              <p className="d">{(BEAT_QUEST_RARITY_BY_ID[x.rarity] || r).name}{x.rarity === 'L' ? '' : '以上'}の武器にある</p>
+            </li>
+          )))}
+        </ol>
+        <h4>{m ? `${m.name || beatQuestMonName(m.sp)}(Lv.${S.lv})が持つと` : '持つと'}</h4>
+        <div className="ss" data-beat-quest-wdetail-stats>
+          {S ? <>
+            {[['main', 'メイン', S.main], ['sub', 'サブ', S.sub]].map(([id, label, x]) => {
+              const line = x ? statLine(x) : [];
+              return <div key={id} className="row" data-beat-quest-wdetail-stat={id}><i>{label}</i><span>{x ? (line.length ? line : <span className="none">数字は変わらない</span>) : <span className="none">サブの枠は Lv.{BEAT_QUEST_SUB.lv[0]} で開く</span>}</span></div>;
+            })}
+            <small>左の数字はこの武器を持たないとき</small>
+          </> : <span className="none">この武器を持てるモンスターが隊にいない</span>}
+        </div>
+      </div>
+    </ModalSheet>
+  );
+};
+
 // 鍛冶場(強化 +1〜+10)。数字は BEAT_QUEST_FORGE の表から読む。+5 までは押しっぱなしで続けて鍛える
 const BeatQuestGearForge = ({ st, it, onBack }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
@@ -791,8 +904,8 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
 };
 
 // 武器の鍛冶場(強化・進化。r1215-010 ④)。強化の上限は段で決まる(1段 +10・3段 +14・10段 +28)。+5 までは押しっぱなしで続けて鍛える
-//   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)
-const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWield = null }) => {
+//   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)/ onInfo … 武器の詳しい窓を開く
+const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWield = null, onInfo = null }) => {
   const tier = beatQuestWeaponTierOf(w), top = beatQuestWeaponPlusMax(tier);
   const plus = w.plus || 0, max = plus >= top, star = w.star || 1, starMax = star >= beatQuestWeaponStarMax;
   const cost = max ? 0 : beatQuestWeaponForgeCost(plus), rate = max ? 0 : beatQuestWeaponForgeRate(plus), lack = st.mats.shard < cost;
@@ -831,6 +944,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
           <p className="lean" data-beat-quest-wforge-lean>{beatQuestWeaponLeanText(w.form)}</p>
           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
+          {onInfo ? <ChipButton className="more" data-beat-quest-wforge-info onClick={() => { stop(); onInfo(); }}>詳しく</ChipButton> : null}
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
         </div>
         {mode === 'plus' ? <>
@@ -969,6 +1083,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState(''); // 鍛冶場で見ている物の uid
   const [wforge, setWforge] = React.useState(null); // 武器の鍛冶場: { uid, from: 'inv' | 'loadout' }
+  const [wdetail, setWdetail] = React.useState(null); // 武器の詳しい窓: { uid, from: 'inv' | 'loadout' | 'wforge' }
   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
   const [salvSure, setSalvSure] = React.useState(false);
   const [diff, setDiff] = React.useState(null); // 付け替えた直後の数字の差
@@ -1023,11 +1138,20 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const detailIt = detail ? byUid.get(detail) : null;
   const detailNode = detailIt ? <BeatQuestGearDetail st={st} it={detailIt} m={m} onClose={() => setDetail('')} onForge={view === 'inv' ? (uid) => { setForge(uid); setView('forge'); } : null} /> : null;
   const wfW = wforge ? ((st.weapons && st.weapons.items) || []).find((x) => x.uid === wforge.uid) : null;
+  // 武器の持ち主の子の武器の枠へ(持ち物から・鍛冶場の「持たせる」と同じ)
+  const wieldGo = (w) => { const at = party.members.findIndex((x) => x.sp === w.sp); return at < 0 ? null : () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); }; };
+  const wdW = wdetail ? ((st.weapons && st.weapons.items) || []).find((x) => x.uid === wdetail.uid) : null;
+  const wdetailNode = wdW ? <BeatQuestWeaponDetail st={st} w={wdW} onClose={() => setWdetail(null)}
+    onForge={wdetail.from === 'wforge' ? null : () => { setWforge({ uid: wdW.uid, from: wdetail.from }); setView('wforge'); }}
+    onWield={wdetail.from === 'inv' ? wieldGo(wdW) : null} /> : null;
   if (view === 'wforge' && wfW) {
     const at = party.members.findIndex((x) => x.sp === wfW.sp);
     const back = () => setView(wforge.from);
-    return <BeatQuestWeaponForge st={st} w={wfW} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
-      onWield={wforge.from === 'inv' && at >= 0 ? () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); } : null} />;
+    return <>
+      <BeatQuestWeaponForge st={st} w={wfW} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
+        onWield={wforge.from === 'inv' && at >= 0 ? wieldGo(wfW) : null} onInfo={() => setWdetail({ uid: wfW.uid, from: 'wforge' })} />
+      {wdetailNode}
+    </>;
   }
   if (view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} it={byUid.get(forge)} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
@@ -1083,11 +1207,11 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
               {bqgWeaponsSorted(allW).map((w) => {
                 const at = party.members.findIndex((x) => x.sp === w.sp);
                 return <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} who dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
-                  onClick={() => { setWforge({ uid: w.uid, from: 'inv' }); setView('wforge'); }} />;
+                  onClick={() => setWdetail({ uid: w.uid, from: 'inv' })} />;
               })}
             </div>
           ) : null}
-          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと鍛冶場へ(暗いのは隊にいないモンスター)</p> : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと詳しく見られる(暗いのは隊にいないモンスター)</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
@@ -1107,7 +1231,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
           </div>
         )}
         {filterOpen ? <BeatQuestGearFilter value={filter} count={hitCount} onApply={setFilter} onClose={() => setFilterOpen(false)} /> : null}
-        {detailNode}
+        {detailNode}{wdetailNode}
       </div>
     );
   }
@@ -1194,6 +1318,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       {subIdx >= 0 ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>サブ{subIdx + 1}を選ぶ</b>
+            {subCur ? <ChipButton data-beat-quest-gear-sub-detail onClick={() => setWdetail({ uid: subCur.w.uid, from: 'loadout' })}>詳しく</ChipButton> : null}
             {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
           {subShut ? (
@@ -1211,7 +1336,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>{pickSlotDef.name}を選ぶ</b>
-            {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
+            {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wdetail onClick={() => setWdetail({ uid: eq.wpn.uid, from: 'loadout' })}>詳しく</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
           {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
@@ -1230,7 +1355,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       ) : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
       )}
-      {detailNode}
+      {detailNode}{wdetailNode}
     </div>
   );
 };

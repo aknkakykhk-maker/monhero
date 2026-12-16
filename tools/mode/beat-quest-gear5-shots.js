@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-gear5-shots.js --out <フォルダ> [--sizes 390x844,844x390] [--all-weapons]
 //   --all-weapons … 武器を 20形 × 段(--tiers 1-4 が既定)持たせ、持ち物の「武器」タブだけを撮る(武器の絵の一覧・BQG_WEAPON_ART)
 //     --tiers 1-5 / 6-10 … 撮る段(持ち物は120本までなので、200本 = 10段は2回に分けて撮る・12/16 5〜10段の絵)
+//   --detail … 武器の詳しい窓(社長 12/16)を、大剣・笛・魔導書・大槌の4本で撮る(持ち物から・装備の枠から・鍛冶場から開く)
 //   --long-names … 段の名前の長い武器(6字)を持たせ、装備の枠・持ち物の「武器」タブ・武器の鍛冶場を撮って、名前が切れないか数える(12/16 名前の作り直し・NAMES.md)
 // 見本: 今の装備(古いキー → 共通のキーへ写る)+ 専用武器3本(モッチーにメイン1本・サブ2本)。付け替え(5枠)が共通のキーへ入るかも確かめる
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)。画面の中の崩れ(はみ出す字・小さい字)も数える
@@ -16,6 +17,7 @@ const ALL_WEAPONS = args.includes('--all-weapons');
 const TIERS = String(argOf('--tiers', '1-4')).split('-').map(Number); // [から, まで]
 const ALL_N = 20 * (TIERS[1] - TIERS[0] + 1);
 const LONG_NAMES = args.includes('--long-names');
+const DETAIL = args.includes('--detail');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -67,6 +69,21 @@ const SEED_LONG_NAMES = () => {
   localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items }));
   localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({ Mocchi: 'l0' })); localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({ Mocchi: [{ u: 'l1', s: 'n' }, { u: 'l2', s: 'u' }] }));
 };
+// 詳しい窓の見本: 大剣(アーク・伝説・メイン)・笛(ミーア・エピック・サブ①)・魔導書(ピクシー・レア)・大槌(ゴーレム・ふつう・隊にいない)。熟練は少したまった形
+//   隊はアーク Lv25(サブ3枠)・ミーア Lv6(1枠)・ピクシー Lv1(0枠)。保存は撮るブラウザの中だけ
+const SEED_DETAIL = () => {
+  const t = (n, u, f, x) => [{ slot: 'n', stage: n, pick: n, mastery: 12 }, { slot: 'u', stage: u, pick: u, mastery: 5 }, ...(f ? [{ slot: 'f', lv: 2, mastery: 9 }] : []), ...(x ? [{ slot: 'x', id: x, lv: 0, mastery: 0 }] : [])];
+  const items = [
+    { uid: 'd1', sp: 'Ark', form: 'greatsword', rarity: 'L', tier: 6, plus: 4, star: 2, techs: [...t(7, 4, true, 'guts'), { slot: 'L', stage: 5, pick: 5, mastery: 30 }] },
+    { uid: 'd2', sp: 'Mia', form: 'flute', rarity: 'R', tier: 4, plus: 1, techs: t(4, 2, true, 'el') },
+    { uid: 'd3', sp: 'Pixie', form: 'tome', rarity: 'U', tier: 3, techs: t(2, 1, true) },
+    { uid: 'd4', sp: 'Golem', form: 'hammer', rarity: 'N', tier: 2, techs: t(1, 1) },
+    { uid: 'd5', sp: 'Mia', form: 'flute', rarity: 'N', tier: 1, techs: t(1, 1) },
+  ];
+  localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: [{ sp: 'Ark', exp: 15040 }, { sp: 'Mia', exp: 618 }, { sp: 'Pixie', exp: 0 }] }));
+  localStorage.setItem('mh_beat_quest_weapons_v1', JSON.stringify({ v: 1, items }));
+  localStorage.setItem('mh_beat_quest_wield_v1', JSON.stringify({ Ark: 'd1', Mia: 'd5' })); localStorage.setItem('mh_beat_quest_wield_sub_v1', JSON.stringify({ Mia: [{ u: 'd2', s: 'n' }] }));
+};
 const MEASURE = () => {
   const out = [];
   const root = document.querySelector('[role="dialog"]') || document.querySelector('[data-beat-quest-gear]');
@@ -77,7 +94,7 @@ const MEASURE = () => {
     const cs = getComputedStyle(el), fs2 = parseFloat(cs.fontSize), t = el.textContent.trim().slice(0, 14);
     if (fs2 < 10) out.push(`小さい字 ${fs2}px: ${t}`);
     if (el.scrollWidth > el.clientWidth + 1 && cs.display !== 'inline' && !el.closest('.mhg-chip,.mhg-seg')) out.push(`はみ出し: ${t}`);
-    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid')))) out.push(`画面の外: ${t}`);
+    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid,.mh-msheet-bd')))) out.push(`画面の外: ${t}`);
   });
   root.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); const pad = b.classList.contains('mhg-chip') ? 12 : 0; if (r.width && (r.height + pad < 44 || r.width < 44)) out.push(`押す所が小さい ${Math.round(r.width)}×${Math.round(r.height)}: ${(b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 10)}`); });
   return [...new Set(out)];
@@ -99,7 +116,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (DETAIL) await page.addInitScript(SEED_DETAIL);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -128,6 +145,36 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (DETAIL) {
+      // 窓の中身を数える: 技の枠は5つ・無い枠はレア度どおり・数字の行(メイン・サブ)・段は名前の横の小さい字だけ
+      const look = (uid, shut) => page.evaluate(([u, n]) => {
+        const d = document.querySelector(`[data-beat-quest-wdetail="${u}"]`); if (!d) return ['窓が開かない'];
+        const out = [], slots = d.querySelectorAll('[data-beat-quest-wdetail-slot]'), sh = d.querySelectorAll('[data-beat-quest-wdetail-shut]');
+        if (slots.length !== 5) out.push(`技の枠 ${slots.length}`); if (sh.length !== n) out.push(`無い枠 ${sh.length}(${n} のはず)`);
+        if (!d.querySelector('[data-beat-quest-wdetail-lean]')?.innerText.includes('型')) out.push('役割と傾きが無い');
+        if (d.querySelectorAll('[data-beat-quest-wdetail-stat]').length !== 2) out.push('数字の行が2つでない');
+        const nm = d.querySelector('[data-beat-quest-wdetail-name]'); if (!nm || !/・\d+段$/.test(nm.querySelector('small')?.innerText || '')) out.push('名前の横の小さい段が無い');
+        if ([...d.querySelectorAll('[data-beat-quest-wdetail-slot]:not([data-beat-quest-wdetail-shut]) .d')].some((p) => !p.innerText.trim())) out.push('効き目の説明が空');
+        return out;
+      }, [uid, shut]);
+      const scroll = (y) => page.evaluate((v) => { const b = document.querySelector('.mh-msheet-bd'); if (b) b.scrollTop = v; }, y);
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+      for (const [uid, name, shut] of [['d1', 'greatsword', 0], ['d2', 'flute', 1], ['d3', 'tome', 2], ['d4', 'hammer', 3]]) {
+        await click(`[data-beat-quest-gear-inv-weapon="${uid}"]`); await page.waitForSelector(`[data-beat-quest-wdetail="${uid}"]`, { timeout: 5000 });
+        const ng = await look(uid, shut); if (ng.length) { bad += ng.length; console.log(`  NG ${name}: ${ng.join(' / ')}`); }
+        await shot(`detail-${name}`); await scroll(9999); await shot(`detail-${name}-end`);
+        await page.evaluate(() => document.querySelector('[data-beat-quest-wdetail] .mh-msheet-btn[data-mh-back]').click()); await page.waitForTimeout(300);
+      }
+      // 装備の枠(メイン・サブ)から
+      await click('[data-beat-quest-gear-inv-weapon="d1"]'); await page.waitForSelector('[data-beat-quest-wdetail="d1"]');
+      await click('[data-beat-quest-wdetail-wield]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]', { timeout: 5000 });
+      await click('[data-beat-quest-gear-wdetail]'); await page.waitForSelector('[data-beat-quest-wdetail="d1"]', { timeout: 5000 }); await shot('detail-from-slot');
+      await click('[data-beat-quest-wdetail-forge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 });
+      await click('[data-beat-quest-wforge-info]'); await page.waitForSelector('[data-beat-quest-wdetail="d1"]', { timeout: 5000 }); await shot('detail-from-forge');
+      if (await page.locator('[data-beat-quest-wdetail-forge]').count()) { bad += 1; console.log('  NG 鍛冶場から開いた窓に「鍛冶場へ」が出ている'); }
+      await page.close(); continue;
+    }
     if (LONG_NAMES) {
       await shot('long-01-loadout');
       await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');
@@ -136,7 +183,8 @@ const MEASURE = () => {
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
       await shot('long-03-inventory-weapons');
       // 鍛冶場は長い名前(猛獣使いの鞭・6字)で撮る
-      await click('[data-beat-quest-gear-inv-weapon="l0"]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('long-04-forge');
+      await click('[data-beat-quest-gear-inv-weapon="l0"]'); await page.waitForSelector('[data-beat-quest-wdetail]', { timeout: 5000 }); await shot('long-04-detail');
+      await click('[data-beat-quest-wdetail-forge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('long-05-forge');
       await page.close(); continue;
     }
     if (ALL_WEAPONS) {
@@ -198,8 +246,9 @@ const MEASURE = () => {
     }
     if (wt.n !== 4 || !/4/.test(wt.tab)) { bad += 1; console.log('  NG 持ち物の武器タブに武器4本が出ない'); }
     await shot('05b-inventory-weapons');
-    // 武器を押すと武器の鍛冶場(r1215-010 ④)。鍛える → 保存の plus が増える。「持たせる」でその子の武器の枠へ
-    await click('[data-beat-quest-gear-inv-weapon="w1"]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('12-weapon-forge');
+    // 武器を押すと武器の詳しい窓(社長 12/16)→「鍛冶場」で武器の鍛冶場(r1215-010 ④)。鍛える → 保存の plus が増える。「持たせる」でその子の武器の枠へ
+    await click('[data-beat-quest-gear-inv-weapon="w1"]'); await page.waitForSelector('[data-beat-quest-wdetail]', { timeout: 5000 }); await shot('11-weapon-detail');
+    await click('[data-beat-quest-wdetail-forge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('12-weapon-forge');
     await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-wforge-enhance]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }); await page.waitForTimeout(700);
     { const w1 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_weapons_v1')).items.find((x) => x.uid === 'w1'));
       console.log(`  鍛えた後の保存(w1): +${w1.plus} 段${w1.tier}`);

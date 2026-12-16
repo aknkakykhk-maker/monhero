@@ -316,6 +316,45 @@ const beatQuestWeaponTechOf = (w, slot) => {
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
 
+// ── 武器の詳しい窓(社長 12/16・台帳 r1216-001 追記2)。窓に出す字と数字は、ここで表から作る(手で書かない) ──
+// その枠が使えるいちばん下のレア度(枠の並びは BEAT_QUEST_WEAPON_RARITY の slots から)
+const beatQuestWeaponSlotOpenRarity = (slot) => ['N', 'U', 'R', 'L'].find((r) => BEAT_QUEST_WEAPON_RARITY[r].slots.includes(slot)) || 'L';
+// 支えるわざの短い効き目(数字は BEAT_QUEST_SUPPORT から・うまく叩いた時の最大)
+const beatQuestWeaponSupportShort = (sup) => {
+  const S = typeof BEAT_QUEST_SUPPORT === 'object' && BEAT_QUEST_SUPPORT ? BEAT_QUEST_SUPPORT : null; if (!S || !sup) return '';
+  const pct = (v) => `${Math.round(Number(v) * 100)}%`;
+  if (sup === 'heal') return `回復${pct(S.heal)}`;
+  if (sup === 'guts') return `ガッツ+${S.guts}`;
+  if (sup === 'cheer') return `次の攻撃+${pct(S.cheer)}`;
+  if (sup === 'guard') return `次の守り×${1 + S.guard}`;
+  if (sup === 'mend' && S.mend) return `回復${pct(S.mend.heal)}・ガッツ+${S.mend.guts}`;
+  if (sup === 'wind') return `素早さ+${S.wind}`;
+  return '';
+};
+// 追加の効果1つの短い字(戦いと同じ丸め: 出す所だけ整数・属性の弱みは切り捨て)
+const beatQuestWeaponFxShort = (e) => `${e.name}${e.id === 'elWeak' ? Math.floor(e.v) : Math.round(e.v)}${e.u}${e.turns ? `(${e.turns}ラウンド)` : ''}`;
+// わざ1つの短い効き目「回復30%・自然回復3%(3ラウンド)」。敵の数字は出さない(わざの数字だけ)
+const beatQuestWeaponTechText = (t, sp = null) => {
+  if (!t) return '';
+  const sup = typeof beatQuestSupportOf === 'function' ? beatQuestSupportOf(t) : '';
+  const fx = typeof beatQuestTechEffects === 'function' ? beatQuestTechEffects(t, { sp: sp || t.sp }) : [];
+  return [beatQuestWeaponSupportShort(sup), ...fx.map(beatQuestWeaponFxShort)].filter(Boolean).join('・');
+};
+// 窓の技の枠5つ(通常・固有・形の技・添えの技・伝説の技の順)。
+//   開いている枠: { slot, name, open: true, tech, role, lv(流れは使う段・役目は熟練の段), cap, top(上限に着いた), mastery, need(次の段までの熟練), text }
+//   無い枠: { slot, name, open: false, rarity: その枠がある最も低いレア度の id }
+const beatQuestWeaponDetailSlots = (w) => BEAT_QUEST_WEAPON_SLOTS.map((slot) => {
+  const name = BEAT_QUEST_WEAPON_SLOT_NAME[slot];
+  const raw = w && Array.isArray(w.techs) ? w.techs.find((x) => x && x.slot === slot) : null;
+  const tech = raw ? beatQuestWeaponTechOf(w, slot) : null;
+  if (!tech) return { slot, name, open: false, rarity: beatQuestWeaponSlotOpenRarity(slot) };
+  const role = slot === 'f' || slot === 'x', cap = beatQuestWeaponCapStage(w, slot);
+  const now = role ? Math.max(0, Math.floor(Number(raw.lv)) || 0) : beatQuestWeaponClampStage(raw.stage);
+  const top = now >= cap;
+  return { slot, name, open: true, tech, role, lv: role ? tech.lv : tech.stage, grown: now, cap, top,
+    mastery: top ? 0 : Math.max(0, Math.floor(Number(raw.mastery)) || 0), need: top ? 0 : beatQuestMasteryNeed(role ? now + 1 : now), text: beatQuestWeaponTechText(tech, w.sp) };
+});
+
 // ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
   const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity]; if (!R) return {};
