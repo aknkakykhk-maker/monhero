@@ -1387,10 +1387,12 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   // 使えなくなったわざの空きを自動で埋めた物(保存はそのまま・選び直すとこの並びが保存になる)と、使えなくなったわざ(r1215-012・窓口 Q12-4)
   const autoIds = new Set(lo.filter((t) => t.auto).map((t) => t.id));
   const lost = mode === 'all' ? beatQuestLostTechs(m.sp, lv, saved, wt) : [];
-  // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
-  const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
+  // 別の技を選び直しただけで、同名で隠れている選択を上書きしない。
+  const saveIds = (list) => beatQuestTechSaveIds(m.sp, lv, saved, wt, list);
+  const save = (list) => { const ids = saveIds(list); if (ids) void beatQuestSetTechs(key, ids); };
   const focus = choices.find((t) => t.id === focusId) || choices.find((t) => on.includes(t.id)) || choices[0];
-  const full = on.length >= BEAT_QUEST_TECH_MAX;
+  const stored = saveIds(on);
+  const full = on.length >= BEAT_QUEST_TECH_MAX || !stored || stored.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void save(on.filter((x) => x !== t.id)); return; }
     if (!full) void save([...on, t.id]);
@@ -1417,7 +1419,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
           </div>
         ) : null}
         {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} findMode={mode !== 'all'} /> : null}
-        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
+        <p className="cnt"><span>付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</span>{stored && stored.length > on.length ? <small>同名で非表示 {stored.length - on.length}枠</small> : null}</p>
         <div className="mhqb-techs">
           {mode !== 'all' && !choices.length ? <p className="mhqb-tech-empty">この仲間が今使える{BEAT_QUEST_TECH_FIND[mode]}技はありません。</p> : null}
           {choices.map((t) => {
