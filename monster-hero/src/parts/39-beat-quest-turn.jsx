@@ -1092,7 +1092,11 @@ const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
     const plus = Math.max(0, Math.min(28, Number(w.plus) || 0)), star = Math.max(1, Math.min(3, Number(w.star) || 1));
     // 通常の武器補正は全段の+に付く。冒険側の上積みを序盤と、上の段で開く+11以降に寄せる。
     const tier = Math.max(0, Math.min(3, (Number(w.tier) || 1) - 3));
-    const forged = Math.min(5, plus) * 0.038 + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
+    // 1段の+4〜5だけ伸びを少し抑える。+1〜3と、上の段の鍛え方はそのまま。
+    const earlyForged = (Number(w.tier) || 1) === 1
+      ? Math.min(3, plus) * 0.038 + Math.max(0, Math.min(5, plus) - 3) * 0.024
+      : Math.min(5, plus) * 0.038;
+    const forged = earlyForged + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
     // 持つだけの上積みは10ポイント。第2章の4〜6段で各8ポイント。上の段は鍛えた分だけ1.1〜1.3倍、星も鍛えた分にだけ掛ける。
     return 0.10 + tier * 0.08 + forged * (1 + tier * 0.10) * (1 + (star - 1) * 0.30);
   };
