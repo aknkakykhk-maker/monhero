@@ -118,6 +118,23 @@ const MEASURE = () => {
       console.log(`  ${file}${ng.length ? '  NG ' + ng.slice(0, 6).join(' / ') : '  OK'}`);
     };
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
+    // 詳細を開いただけでは持ち替えない。5枠と能力の比較、題に段がないことを確かめてから先へ進む。
+    const weaponDetail = async (sel, uid, name, action = '[data-mh-back]') => {
+      const worn = () => page.evaluate(() => JSON.stringify([localStorage.getItem('mh_beat_quest_wield_v1'), localStorage.getItem('mh_beat_quest_wield_sub_v1')]));
+      const before = await worn();
+      await click(sel);
+      const modal = `[data-beat-quest-weapon-detail="${uid}"]`;
+      await page.waitForSelector(modal); await page.waitForTimeout(500);
+      const ok = await page.locator(modal).evaluate((el) => {
+        const slots = [...el.querySelectorAll('[data-beat-quest-weapon-skill]')].map((x) => x.dataset.beatQuestWeaponSkill);
+        const fit = [...el.querySelectorAll('*')].every((x) => !x.clientWidth || x.scrollWidth <= x.clientWidth + 1);
+        const buttons = [...el.querySelectorAll('button')].every((b) => b.offsetWidth >= 44 && b.offsetHeight >= 44);
+        return slots.join(',') === 'n,u,f,x,L' && !!el.querySelector('[data-beat-quest-weapon-compare]') && !/\d+段/.test(el.querySelector('.wd-top').textContent) && fit && buttons;
+      });
+      await page.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
+      if (!ok || (await worn()) !== before) { bad += 1; console.log(`  NG ${name} 武器の詳細の表示、または付け替え前の保存が違う`); }
+      await click(`${modal} ${action}`); await page.waitForSelector(modal, { state: 'detached' });
+    };
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
     await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
@@ -130,13 +147,13 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
     if (LONG_NAMES) {
       await shot('long-01-loadout');
-      await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');
+      await weaponDetail('[data-beat-quest-gear-slot="weapon"]', 'l0', 'long-01-detail'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');
       await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
       await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
       await shot('long-03-inventory-weapons');
       // 鍛冶場は長い名前(猛獣使いの鞭・6字)で撮る
-      await click('[data-beat-quest-gear-inv-weapon="l0"]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('long-04-forge');
+      await weaponDetail('[data-beat-quest-gear-inv-weapon="l0"]', 'l0', 'long-03-detail', '[data-beat-quest-weapon-forge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('long-04-forge');
       await page.close(); continue;
     }
     if (ALL_WEAPONS) {
@@ -150,10 +167,10 @@ const MEASURE = () => {
     if (!/^武器,(サブ1,サブ2,サブ3,)?腕,胸,お守り,楽器/.test(five.slots.replace(/,サブ1,サブ2,サブ3/, '')) || five.subs !== 3 || !five.wield) { bad += 1; console.log('  NG 5枠・サブ・専用武器の出方が違う'); }
     // 段3: サブ3に斧(w4)を持たせる → サブ1を②へ → 武器の枠で持たせる窓。保存のキーへ書けたかを見る
     await click('[data-beat-quest-gear-sub="2"]'); await page.waitForSelector('[data-beat-quest-gear-pick="sub2"]'); await shot('06-pick-sub');
-    await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-weapon="w4"]'); await page.waitForTimeout(500); await shot('07-pick-sub-after');
-    await click('[data-beat-quest-gear-sub="0"]'); await page.waitForSelector('[data-beat-quest-gear-sub-flow]');
+    await weaponDetail('[data-beat-quest-gear-pick] [data-beat-quest-gear-weapon="w4"]', 'w4', '06-detail-sub', '[data-beat-quest-weapon-equip]'); await page.waitForTimeout(500); await shot('07-pick-sub-after');
+    await weaponDetail('[data-beat-quest-gear-sub="0"]', 'w2', '07-detail-sub'); await page.waitForSelector('[data-beat-quest-gear-sub-flow]');
     await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-sub-flow] button')].find((b) => /^②/.test(b.innerText.trim())).click()); await page.waitForTimeout(500); await shot('08-sub-flow');
-    await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('09-pick-wield');
+    await weaponDetail('[data-beat-quest-gear-slot="weapon"]', 'w1', '08-detail-main'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('09-pick-wield');
     const saved = await page.evaluate(() => ({ sub: localStorage.getItem('mh_beat_quest_wield_sub_v1'), wield: localStorage.getItem('mh_beat_quest_wield_v1') }));
     console.log(`  保存: サブ ${saved.sub} / メイン ${saved.wield}`);
     if (saved.sub !== JSON.stringify({ Mocchi: [{ u: 'w2', s: 'u' }, { u: 'w3', s: 'u' }, { u: 'w4', s: 'n' }] }) || saved.wield !== JSON.stringify({ Mocchi: 'w1' })) { bad += 1; console.log('  NG サブ・メインの保存が違う'); }
@@ -180,7 +197,7 @@ const MEASURE = () => {
     if (!/"chest":"gs7"/.test(lo) || !/"charm":"gs9"/.test(lo)) { bad += 1; console.log('  NG 胸とお守りが両方残っていない'); }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await shot('05-inventory5');
-    // 持ち物の「武器」タブに武器(血統の専用)が並ぶ(GAPS 7)。押すとその子の武器の枠へ
+    // 持ち物の「武器」タブに武器(血統の専用)が並ぶ(GAPS 7)。押すと武器の詳細へ
     await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
     }
     const wt = await page.evaluate(() => ({ n: document.querySelectorAll('[data-beat-quest-gear-inv-weapon]').length, tab: ([...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^武器/.test(b.innerText.trim())) || {}).innerText || '' }));
@@ -198,8 +215,9 @@ const MEASURE = () => {
     }
     if (wt.n !== 4 || !/4/.test(wt.tab)) { bad += 1; console.log('  NG 持ち物の武器タブに武器4本が出ない'); }
     await shot('05b-inventory-weapons');
-    // 武器を押すと武器の鍛冶場(r1215-010 ④)。鍛える → 保存の plus が増える。「持たせる」でその子の武器の枠へ
-    await click('[data-beat-quest-gear-inv-weapon="w1"]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('12-weapon-forge');
+    // 武器の詳細から武器の鍛冶場へ(r1215-010 ④)。鍛える → 保存の plus が増える。「持たせる」でその子の武器の枠へ
+    await weaponDetail('[data-beat-quest-gear-inv-weapon="w1"]', 'w1', '11-detail-inv', '[data-beat-quest-weapon-forge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot('12-weapon-forge');
+    await weaponDetail('[data-beat-quest-wforge-detail]', 'w1', '12-detail-forge');
     await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-wforge-enhance]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }); await page.waitForTimeout(700);
     { const w1 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_weapons_v1')).items.find((x) => x.uid === 'w1'));
       console.log(`  鍛えた後の保存(w1): +${w1.plus} 段${w1.tier}`);
