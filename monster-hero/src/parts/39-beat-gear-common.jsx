@@ -193,8 +193,11 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...(lo[memberKey] || {}) };
+  // 既に「癒しの花」を手で選んだ場合も、この子におすすめを使った時だけ攻撃できる装備に戻す。
+  const canAttack = (it) => typeof beatQuestAutoCanAttack === 'function' ? beatQuestAutoCanAttack(it) : !(it && it.base === 'heal_flower');
   for (const s of BEAT_GEAR_SLOT_IDS) {
-    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    if (!canAttack(byUid.get(mine[s]))) delete mine[s];
+    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s && canAttack(it));
     const defense = s === 'chest' && candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = (it) => defense ? beatQuestItemPowerScore(it, true) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it, true) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;

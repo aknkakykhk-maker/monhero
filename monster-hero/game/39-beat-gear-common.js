@@ -324,8 +324,10 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const mine = {
     ...(lo[memberKey] || {})
   };
+  const canAttack = it => typeof beatQuestAutoCanAttack === 'function' ? beatQuestAutoCanAttack(it) : !(it && it.base === 'heal_flower');
   for (const s of BEAT_GEAR_SLOT_IDS) {
-    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    if (!canAttack(byUid.get(mine[s]))) delete mine[s];
+    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s && canAttack(it));
     const defense = s === 'chest' && candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = it => defense ? beatQuestItemPowerScore(it, true) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it, true) : 0;
     const cur = byUid.get(mine[s]);

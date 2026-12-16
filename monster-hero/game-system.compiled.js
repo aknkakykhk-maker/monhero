@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 11d6f15de69253c6
+// source-sha256: e6611bf44fb6a3c7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82037,6 +82037,10 @@ const beatQuestItemPowerScore = (it, adventure = false) => {
   return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
 const beatQuestItemScore = (it, adventure = true) => beatQuestGearBattleBaseOf(it) ? (BEAT_QUEST_RARITY_RANK[beatQuestItemRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it, adventure) : -1;
+const beatQuestAutoCanAttack = it => {
+  const b = beatQuestGearBattleBaseOf(it);
+  return !(b && b.fx && b.fx.healer);
+};
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map(it => [it.uid, it]));
@@ -82045,13 +82049,14 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     ...(loadout && loadout[memberKey] || {})
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    if (!beatQuestAutoCanAttack(byUid.get(mine[s.id]))) delete mine[s.id];
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]);
     let best = cur || null,
       bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) {
       const b = BEAT_QUEST_GEAR_BY_ID[it.base];
-      if (!b || b.slot !== s.id || others.has(it.uid)) continue;
+      if (!b || b.slot !== s.id || others.has(it.uid) || !beatQuestAutoCanAttack(it)) continue;
       const sc = scoreOf(it);
       if (sc > bestScore) {
         best = it;
@@ -89041,8 +89046,10 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const mine = {
     ...(lo[memberKey] || {})
   };
+  const canAttack = it => typeof beatQuestAutoCanAttack === 'function' ? beatQuestAutoCanAttack(it) : !(it && it.base === 'heal_flower');
   for (const s of BEAT_GEAR_SLOT_IDS) {
-    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    if (!canAttack(byUid.get(mine[s]))) delete mine[s];
+    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s && canAttack(it));
     const defense = s === 'chest' && candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = it => defense ? beatQuestItemPowerScore(it, true) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it, true) : 0;
     const cur = byUid.get(mine[s]);

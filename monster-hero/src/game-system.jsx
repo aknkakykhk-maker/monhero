@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3c61c0d3aae46f60
+// generated-sha256: 2f848cc71d1f22d7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48598,15 +48598,22 @@ const beatQuestItemPowerScore = (it, adventure = false) => {
 };
 const beatQuestItemScore = (it, adventure = true) => (beatQuestGearBattleBaseOf(it) ? (BEAT_QUEST_RARITY_RANK[beatQuestItemRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it, adventure) : -1);
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
+// 攻撃を回復に置き換える品は、使い方を分かって手で選ぶために残す。
+// おすすめだけで攻め手がゼロにならないよう、4枠・共通5枠で同じ条件にする。
+const beatQuestAutoCanAttack = (it) => {
+  const b = beatQuestGearBattleBaseOf(it);
+  return !(b && b.fx && b.fx.healer);
+};
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    if (!beatQuestAutoCanAttack(byUid.get(mine[s.id]))) delete mine[s.id];
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
-    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
+    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid) || !beatQuestAutoCanAttack(it)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
     if (best) mine[s.id] = best.uid;
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
@@ -52059,8 +52066,11 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...(lo[memberKey] || {}) };
+  // 既に「癒しの花」を手で選んだ場合も、この子におすすめを使った時だけ攻撃できる装備に戻す。
+  const canAttack = (it) => typeof beatQuestAutoCanAttack === 'function' ? beatQuestAutoCanAttack(it) : !(it && it.base === 'heal_flower');
   for (const s of BEAT_GEAR_SLOT_IDS) {
-    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    if (!canAttack(byUid.get(mine[s]))) delete mine[s];
+    const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s && canAttack(it));
     const defense = s === 'chest' && candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = (it) => defense ? beatQuestItemPowerScore(it, true) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it, true) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;

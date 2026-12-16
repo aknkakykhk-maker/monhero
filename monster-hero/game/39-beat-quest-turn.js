@@ -4765,6 +4765,10 @@ const beatQuestItemPowerScore = (it, adventure = false) => {
   return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
 const beatQuestItemScore = (it, adventure = true) => beatQuestGearBattleBaseOf(it) ? (BEAT_QUEST_RARITY_RANK[beatQuestItemRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it, adventure) : -1;
+const beatQuestAutoCanAttack = it => {
+  const b = beatQuestGearBattleBaseOf(it);
+  return !(b && b.fx && b.fx.healer);
+};
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map(it => [it.uid, it]));
@@ -4773,13 +4777,14 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     ...(loadout && loadout[memberKey] || {})
   };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
+    if (!beatQuestAutoCanAttack(byUid.get(mine[s.id]))) delete mine[s.id];
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]);
     let best = cur || null,
       bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) {
       const b = BEAT_QUEST_GEAR_BY_ID[it.base];
-      if (!b || b.slot !== s.id || others.has(it.uid)) continue;
+      if (!b || b.slot !== s.id || others.has(it.uid) || !beatQuestAutoCanAttack(it)) continue;
       const sc = scoreOf(it);
       if (sc > bestScore) {
         best = it;
