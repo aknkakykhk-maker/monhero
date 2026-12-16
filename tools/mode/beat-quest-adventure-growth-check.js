@@ -39,6 +39,16 @@ yes(Q.beatQuestAdventurePower(13,max,full,340) <= 4.777);
 yes(Q.beatQuestAdventurePower(25,max,full,5000) > Q.beatQuestAdventurePower(25,{plus:14,star:1},[],5000));
 yes(Q.beatQuestAdventurePower(4,null,[],320) > Q.beatQuestAdventurePower(4,null,[],240));
 const early = prepare({ ...setup, lv:1 });
-yes(base > runHit(early, true, 'story') * 2.4);
+// r1216-005: Lvだけで2.4倍を超す旧仕様をやめ、経験値による序盤の倍率を他の補正から切り分ける。
+// Lvと装備を同じにして、経験値の上限で1.6倍に達し、以降は上がらないこと。
+for (const lv of [1, 4, 6, 13, 25]) {
+  const power = (exp) => Q.beatQuestAdventurePower(lv, null, [], exp);
+  yes(Math.abs(power(340) / power(0) - 1.6) < 1e-10);
+  eq(power(340), power(5000));
+}
+// 同じ技・同じ段のまま、無強化のLv4では旧2.4倍を下回る。鍛冶を上限まで進めれば超す。
+const first = runHit(early, true, 'story');
+yes(base > first * 1.6 && base < first * 2.4);
+yes(runHit(star1, true, 'story') > first * 2.4);
 for (const lv of [4, 10, 21, 50, 100, 1000]) yes(Q.beatQuestAdventurePower(lv + 1,null,[],5000) > Q.beatQuestAdventurePower(lv,null,[],5000));
 console.log('OK 冒険と週ボスを分けた成長補正: ' + checks + '件 (' + base + ' → ' + strong + ')');

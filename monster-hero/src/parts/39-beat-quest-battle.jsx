@@ -992,6 +992,9 @@ const BeatQuestPlayFront = ({ quest }) => {
     const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'), hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
+    // 物語の防御は、結果と同じ敵技のランク(1〜5)で計算。譜面の星(1〜3)とは別。
+    const storyGuard = !!(quest.foe && b.run && b.run.story);
+    const guardRank = storyGuard ? beatQuestStarsOf(beatQuestFoeTechNow(b)) : quest.stars;
     const stage = main ? main.querySelector('[data-beat-quest-stage]') : null;
     const art = stage ? stage.querySelector('.foe') : root.querySelector('.bqv-band .face');
     const heroEls = stage ? [...stage.querySelectorAll('.hero, .hero .one')].filter((x) => !x.classList.contains('many')) : [];
@@ -1032,7 +1035,7 @@ const BeatQuestPlayFront = ({ quest }) => {
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, quest.stars) * 100)}%`; // 敵の技の★で防ぎにくさが変わる
+      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, guardRank, storyGuard) * 100)}%`;
     };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);

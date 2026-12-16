@@ -134,7 +134,7 @@ const choose = (m, rate, policy, lastSupport) => {
   }
   return Q.beatQuestPickTechFor(m, rate);
 };
-const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, story = 0, train = null, policy = 'smart', sae = true, idle = false, notes = false }) => {
+const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, story = 0, train = null, policy = 'smart', sae = true, idle = false, notes = false, review = false }) => {
   const rng = Q.beatQuestRng(seed * 7919 + 13), draw = Q.beatQuestRng(seed ^ 0x941c);
   let equip = initial, st;
   if (train) {
@@ -184,6 +184,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
   assert(st.run.ended, '遠征が400手内に終わらなかった: seed=' + seed);
   const left = st.members.reduce((sum, m) => sum + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((sum, m) => sum + m.hpMax, 0));
   return { turns, per, win: st.over === 'win', left, reason: st.over, reached, bossTurns: reached ? n : null,
+    ...(review && story && reached ? { bossLog: st.log } : {}),
     foeLv: reached ? st.foe.lv : null, exp: st.run.exp, dealt: st.run.bossDealt, support, after, afterSupport };
 };
 

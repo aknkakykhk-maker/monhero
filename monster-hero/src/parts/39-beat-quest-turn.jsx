@@ -965,7 +965,12 @@ const beatQuestStarsOf = (t) => (t ? beatQuestTechRank(t) : 1);
 // 攻める番の倍率(冴えは入れない)。stars … 技の★(1〜3・それ以外は1)
 const beatQuestTechMul = (rate, stars) => { const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1]; return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c); };
 // 防ぐ番の効き目(敵の技の★)
-const beatQuestGuardEff = (rate, stars) => beatQuestCurveEff(rate, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+const beatQuestGuardEff = (rate, stars, story = false) => {
+  const r = Math.max(0, Math.min(1, Number(rate) || 0));
+  // 物語の防御だけ、54〜80%の間を連続的に補う。成績60%を71%相当としてから、敵の技に応じた曲線に通す。
+  const adjusted = story ? r + Math.max(0, 0.80 - r) * 0.55 * Math.min(1, Math.max(0, (r - 0.54) / 0.06)) : r;
+  return beatQuestCurveEff(adjusted, BEAT_QUEST_GUARD_CURVE[stars] || BEAT_QUEST_GUARD_CURVE[1]);
+};
 // 成績に合わせた技の選び方(自動で選ぶとき・検査): ガッツの足りる技のうち、威力 × その成績での倍率がいちばん大きい物。無ければ「ためる」
 const beatQuestPickTechFor = (m, rate) => {
   if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
@@ -1077,17 +1082,20 @@ const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
     if (!w) return 0;
     const plus = Math.max(0, Math.min(28, Number(w.plus) || 0)), star = Math.max(1, Math.min(3, Number(w.star) || 1));
     // 通常の武器補正は全段の+に付く。冒険側の上積みを序盤と、上の段で開く+11以降に寄せる。
-    return (Math.min(5, plus) * 0.038 + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.023) * (1 + (star - 1) * 0.30);
+    const tier = Math.max(0, Math.min(3, (Number(w.tier) || 1) - 3));
+    const forged = Math.min(5, plus) * 0.038 + Math.min(5, Math.max(0, plus - 5)) * 0.001 + Math.max(0, plus - 10) * 0.04;
+    // 持つだけの上積みは10ポイント。第2章の4〜6段で各8ポイント、星は鍛えた分だけに掛ける。
+    return 0.10 + tier * 0.08 + forged * (1 + (star - 1) * 0.30);
   };
-  // 装備・会心・支援と重ねられる。序盤の上限は85%、後半は鍛冶分の余地を最大30ポイント追加。
+  // 装備・会心・支援と重ねられる。上限は85%から、メインの鍛冶で最大60ポイント、Lv13以降に最大30ポイントを追加。
   const n = Math.max(0, (Number(lv) || 1) - 1);
   const e = Math.max(0, Number(exp) || 0);
   // 章番号ではなく、この子が貯めた経験値。初期の大きな伸びは抑え、Lv13以降も緩やかに伸ばす。
-  const early = 1 + 1.15 * Math.min(e / 100, 1) + 0.25 * Math.min(e / 340, 1);
+  const early = 1 + 0.45 * Math.min(e / 100, 1) + 0.15 * Math.min(e / 340, 1);
   const late = 0.20 * Math.log1p(Math.max(0, n - 12) / 10);
-  const highForgeCap = 0.14 * Math.min(1, Math.max(0, (Number(wpn && wpn.plus) || 0) - 10) / 18);
+  const highForgeCap = 0.60 * Math.min(1, Math.max(0, (Number(wpn && wpn.plus) || 0) - 10) / 18);
   const limit = 0.85 + highForgeCap + 0.30 * (1 - Math.exp(-Math.max(0, n - 12) / 6));
-  const growth = 1 + Math.min(limit, Math.min(12, n) * 0.045 + forge(wpn) + subs.reduce((sum, x) => sum + forge(x.w) * 0.30, 0));
+  const growth = 1 + Math.min(limit, Math.min(12, n) * 0.036 + forge(wpn) + subs.reduce((sum, x) => sum + forge(x.w) * 0.30, 0));
   return early * (growth + late);
 };
 const beatQuestAdventureDefense = (foe) => {
@@ -1333,7 +1341,11 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId, m); const fx = m.fx || {};
     const adventure = !!(st.run && (st.run.story || st.run.train));
     const defense = adventure ? beatQuestAdventureDefense(st.foe) : st.foe;
-    const power = adventure ? (m.adventurePower || 1) : 1;
+    // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
+    // ランク1の弱い技は成績50〜60%で段階的に補う。威力10以下で最大+50%、20以上で補正なし。威力の順序は保つ。
+    const weakTech = adventure && t && beatQuestStarsOf(t) === 1 ? Math.min(1, Math.max(0, (20 - (Number(t.power) || 0)) / 10)) : 0;
+    const steady = 0.50 * weakTech * Math.min(1, Math.max(0, (raw - 0.50) / 0.10));
+    const power = adventure ? 1.5 * (1 + steady) * (m.adventurePower || 1) : 1;
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
     // 装備: 連打の手甲(同じ技を続けると +20%ずつ・3回まで)・賭けの指輪(95%以上で +60%・未満は半分)。数字は BEAT_QUEST_GEAR_CAP
     //   攻撃の数字(m.atk に入っている)と同じ系統として足し、最後に上限をかける。m.atk に入っている分は割って戻す
@@ -1418,7 +1430,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       }
     }
     const wall = Number(st.wall) > 1 ? Number(st.wall) : 1; st.wall = 0; // 守りの構えは次に受ける1回で使い切る
-    const guard = (pre ? beatQuestGuardMul(0) : beatQuestGuardMul(beatQuestGuardEff(p.rate, beatQuestStarsOf(t)))) * wall;
+    const story = !!(st.run && st.run.story);
+    const guarded = pre ? 0 : beatQuestGuardEff(raw, beatQuestStarsOf(t), story);
+    const guard = beatQuestGuardMul(guarded) * wall;
     const lesson = beatQuestLessonOf(st);
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1, hurt = 0;
@@ -1433,7 +1447,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     };
     if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtOn(m) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtOn(st.members[aim]); hit(aim, hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round(r * 100), /* 敵の番は「〜% 防いだ」と出すので効き目 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 物語は演奏中と同じ、敵の技を反映した防御の効き目。ほかは従来の記録 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
   }
   st.queue.shift();
