@@ -17,13 +17,13 @@ const load = (dir) => {
     part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0],
     part('39-beat-quest'), part('39-rhythm-dungeon'), part('39-beat-quest-turn'), part('39-beat-quest-weapon'), part('39-beat-gear-common'),
     `({
-      BEAT_QUEST_GEAR_BASES, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_WEAPON_POWER,
+      BEAT_QUEST_GEAR_BASES, adventureGear: typeof BEAT_QUEST_ADVENTURE_GEAR_BASES !== 'undefined' ? BEAT_QUEST_ADVENTURE_GEAR_BASES : [], RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_WEAPON_POWER,
       BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_RELEASE, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_TECH_FX,
       beatQuestWeaponSpecies, beatQuestWeaponFormsOf, beatQuestWeaponMake, beatQuestWeaponPlusMax, beatQuestWeaponLeanOf, beatQuestWeaponState, beatQuestWeaponsForSave,
       beatQuestWeaponFx, beatQuestNormalizeWeapon, beatGearSlotOf, beatGearBattleFx, beatQuestItemFx, beatQuestGearFx, beatGearCommonFx, beatGearPlayFx,
       beatGearNormalize, beatGearNormalizeLoadout, beatGearQuestView, beatGearDungeonView, beatGearMigrateValues,
       beatQuestNormalizeParty, beatQuestNormalizeGear, beatQuestMemberStats, beatQuestMemberEquipFx, beatQuestStatsWithFx,
-      beatQuestGearAtkMul, beatQuestAdventurePower, beatQuestTurnStart, beatQuestTurnApply, beatQuestInscBattlePct: typeof beatQuestInscBattlePct !== 'undefined' ? beatQuestInscBattlePct : null, beatQuestRollInsc, beatQuestRng,
+      beatQuestGearAtkMul, beatQuestAdventurePower, beatQuestTurnStart, beatQuestTurnApply, beatQuestAimWeights, beatQuestFoeAim, beatQuestHateAdd, beatQuestTechsOf, beatQuestTechTarget, beatQuestInscBattlePct: typeof beatQuestInscBattlePct !== 'undefined' ? beatQuestInscBattlePct : null, beatQuestRollInsc, beatQuestRng,
     })`,
   ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: data.ALL_PLAYER_MONSTERS });
 };
@@ -35,9 +35,9 @@ const own = (fn, it) => JSON.parse(JSON.stringify(fn(it)));
 const plain = (s) => JSON.parse(JSON.stringify(s));
 const keys = ['atkFlat', 'hpFlat', 'defFlat'];
 const fixed = (fx) => keys.map((k) => fx[k] || 0);
-const without = (fx) => Object.fromEntries(Object.entries(fx).filter(([k]) => !keys.includes(k)));
+const without = (fx) => Object.fromEntries(Object.entries(fx).filter(([k]) => !keys.includes(k) && k !== 'spdFlat'));
 const near = (a, b, msg) => assert(Math.abs(a - b) < 1e-9, msg || a + ' != ' + b);
-const all = [['quest', Q.BEAT_QUEST_GEAR_BASES], ['dungeon', Q.RHYTHM_DUNGEON_GEAR_BASES]];
+const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dungeon', Q.RHYTHM_DUNGEON_GEAR_BASES]];
 const mkItem = (from, b, plus = 0) => ({ uid: from + b.id.replace(/_/g, ''), from, base: b.id, rarity: b.rarity, plus });
 const verifyFixed = (fx, id) => {
   const values = fixed(fx);
@@ -49,7 +49,7 @@ assert.deepEqual([Q.BEAT_QUEST_WEAPONS_KEY, Q.BEAT_QUEST_WIELD_KEY, Q.BEAT_QUEST
 const matrix = [];
 const existingQuest = {
   plain_sword: { atk: 0.03 }, plain_charm: { hp: 0.05 }, twin_bell: { outer: 1 }, combo_gauntlet: { streak: 1 },
-  hold_staff: { hold: 1 }, flick_wing: { flick: 1 }, heavy_shield: { guardUp: 0.08, atk: -0.04 }, gamble_ring: { gamble: 1 },
+  hold_staff: { hold: 1 }, flick_wing: { flick: 1 }, heavy_shield: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gamble_ring: { gamble: 1 },
   heal_flower: { healer: 1 }, mu_horn: { gutsUp: 1.2, foeHurt: 0.06 }, cursed_mask: { drop: 1, foeHurt: 0.08 },
   drum_stick: { atk: 0.03 }, stone_pendant: { atk: 0.03 }, metronome: { atk: 0.03 },
 };
@@ -179,4 +179,57 @@ for (const progression of [false, true]) {
   assert.deepEqual(plain(cur.foe), plain(prior.foe), '味方の装備で敵の値を変えた');
   console.log(`OK ${progression ? '冒険' : '週ボス'} 成績80%: 与ダメ ${b.v}→${a.v}、被ダメ ${y.v}→${x.v}`);
 }
+// 重い盾と軽装で実際のターン順・敵の単体狙いが変わる。技の挑発や全体の攻撃はそのまま。
+const wear = (base) => {
+  const gear = Q.beatGearNormalize({ items: [{ uid: 'piece', from: 'quest', base }] });
+  assert.equal(gear.items.length, 1, '5枠の実物: ' + base);
+  assert(!('spdFlat' in gear.items[0]) && !('hateBias' in gear.items[0]), '装備の保存値を変えない');
+  const slot = Q.beatGearSlotOf(gear.items[0]);
+  return { common: { gear, loadout: Q.beatGearNormalizeLoadout({ quest: { Mocchi: { [slot]: 'piece' } } }, gear) } };
+};
+const shield = wear('heavy_shield'), scarf = wear('traveler_scarf');
+const fxOf = (x) => Q.beatQuestMemberEquipFx(x, 'Mocchi', 'Mocchi', 1).fx;
+assert.deepEqual([fxOf(shield).spdFlat, fxOf(shield).hateBias, fxOf(scarf).spdFlat, fxOf(scarf).hateBias], [-2, 0.08, 2, -0.06]);
+const st0 = Q.beatQuestTurnStart({ party, boss, tier: 2 });
+const sameSpeed = { ...boss, speed: st0.members[0].speed };
+const sa = Q.beatQuestTurnStart({ party, boss: sameSpeed, tier: 2, equip: shield });
+const sb = Q.beatQuestTurnStart({ party, boss: { ...sameSpeed, speed: sameSpeed.speed + 1 }, tier: 2, equip: scarf });
+assert.deepEqual([sa.members[0].speed, sb.members[0].speed, sa.queue[0].who, sb.queue[0].who], [sameSpeed.speed - 2, sameSpeed.speed + 2, 'foe', 'ally']);
+const agility = (spd, fx) => Q.beatQuestStatsWithFx({ ...fixture, spd }, fx).spd;
+assert.deepEqual([
+  agility(90, { leanSpd: 0.1, spdFlat: 5 }), agility(90, { leanSpd: 0.1, spdFlat: 999 }), agility(90, { spdFlat: -999 }),
+  agility(2, { spdFlat: -5 }), agility(90, { spdFlat: '6' }),
+], [104, 104, 85, 1, 90]);
+assert.deepEqual(plain(sa.hate), plain(st0.hate), '装備しても挑発の土台の点数は同じ');
+
+const live = (fx) => ({ sp: 'Mocchi', hp: 100, hpMax: 100, fx });
+const aim = { members: [live({}), live({}), live({})], hate: [0, 0, 0], round: 1 };
+const steer = {...aim, members: [live(fxOf(shield)), live(fxOf(scarf)), live({})]};
+const normWeight = Q.beatQuestAimWeights(aim), weigh = Q.beatQuestAimWeights(steer);
+near(weigh[0] / normWeight[0], 1.08); near(weigh[1] / normWeight[1], 0.94);
+const extreme = { ...aim, members: [live({ hateBias: 9 }), live({ hateBias: -9 }), { ...live({ hateBias: 9 }), hp: 0 }] };
+const fw = Q.beatQuestAimWeights(extreme);
+near(fw[0] / normWeight[0], 1.15); near(fw[1] / normWeight[1], 0.85); assert.equal(fw[2], 0);
+const taunt = { ...steer, hate: [0, 0, 0] };
+Q.beatQuestHateAdd(taunt, 1, 35);
+assert.equal(taunt.hate[1], 35);
+assert(Q.beatQuestAimWeights(taunt)[1] > weigh[1], '挑発は装備を着けていても作用する');
+const samples = (s) => {
+  const hit = [0, 0, 0];
+  for (let i = 0; i < 12000; i++) hit[Q.beatQuestFoeAim({ ...s, bossId: 'aim-' + i })]++;
+  return hit;
+};
+const raw = samples(aim), nudged = samples(steer), dead = samples(extreme);
+assert(nudged[0] > raw[0] && nudged[1] < raw[1] && dead[2] === 0, '実際の単体の狙いの向き');
+const allBoss = Q.BEAT_QUEST_TURN_BOSSES.find((foe) => Q.beatQuestTechsOf(foe.sp).some((t) => Q.beatQuestTechTarget(t) === 'all'));
+assert(allBoss, '全体技を使う週ボスを探す');
+const aoe = Q.beatQuestTechsOf(allBoss.sp).find((t) => Q.beatQuestTechTarget(t) === 'all');
+const a0 = Q.beatQuestTurnStart({ party, boss: allBoss, tier: 2 });
+const allFoe = { ...a0, foe: { ...a0.foe, techs: [aoe.id] } };
+// 同じ体力と守りで、狙われ方だけ逆にしても全体攻撃は同じ相手・同じ威力。
+const hurt = (bias) => defend(Q, { ...allFoe, members: allFoe.members.map((m) => ({ ...m, fx: { ...m.fx, hateBias: bias } })) });
+assert.equal(hurt(0).target, 'all');
+assert.deepEqual(plain(hurt(0.15)), plain(hurt(-0.15)));
+console.log(`OK 素早さは固定で ±5まで。単体の狙い12000回: ${raw.join('/')} → ${nudged.join('/')}、挑発・全体攻撃・倒れた子の扱いはそのまま`);
+
 if (process.argv.includes('--matrix')) console.log('source\tid\tatkFlat\thpFlat\tdefFlat\n' + matrix.map((x) => x.join('\t')).join('\n'));

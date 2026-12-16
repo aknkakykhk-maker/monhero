@@ -119,7 +119,7 @@ const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
   const fx = {};
   const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
   const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map((it) => [it.uid, it]));
-  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp', 'atkFlat', 'hpFlat', 'defFlat'];
+  const sum = typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS : ['atk', 'hp', 'guardUp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias'];
   const add = (k, v) => { fx[k] = sum.includes(k) ? (fx[k] || 0) + v : v; };
   const sets = {};
   for (const id of BEAT_GEAR_SLOT_IDS) {

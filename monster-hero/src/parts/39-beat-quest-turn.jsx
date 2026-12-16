@@ -1060,6 +1060,11 @@ const beatQuestAwakeStats = (s, aw) => {
 };
 // 装備をかける(攻撃の数字 → ちから・かしこさ / 体力 → 体力 / 守り(guardUp)→ 防御 = 丈夫さ。重い盾なども防御の数への上乗せ・r1214-001)
 //   形の傾き(r1216-001・PLAN.md §14-1): メインの武器の形で leanAtk・leanDef・leanHp・leanSpd(±0.1 まで)。装備の上限の外で、能力そのものに掛ける
+const BEAT_QUEST_GEAR_ORDER_CAP = Object.freeze({ spdFlat: 5, hateBias: 0.15 });
+const beatQuestGearOrderOf = (fx, k) => {
+  const cap = BEAT_QUEST_GEAR_ORDER_CAP[k], v = fx && fx[k];
+  return Number.isFinite(cap) && Number.isFinite(v) ? Math.max(-cap, Math.min(cap, v)) : 0;
+};
 const beatQuestLeanMul = (fx, k) => { const v = fx && fx[k]; return 1 + (Number.isFinite(v) ? Math.max(-0.1, Math.min(0.1, v)) : 0); };
 const beatQuestStatsWithFx = (s, fx = {}) => {
   const la = beatQuestLeanMul(fx, 'leanAtk'), am = beatQuestGearAtkMul(fx) * la, dm = (1 + Math.min(BEAT_QUEST_GEAR_CAP.defUp, Math.max(0, Number.isFinite(fx && fx.guardUp) ? fx.guardUp : 0))) * beatQuestLeanMul(fx, 'leanDef');
@@ -1067,7 +1072,8 @@ const beatQuestStatsWithFx = (s, fx = {}) => {
   const flat = (k) => Number.isFinite(fx && fx[k]) ? Math.max(0, fx[k]) : 0;
   const atkFlat = flat('atkFlat'), defFlat = flat('defFlat'), hpFlat = flat('hpFlat');
   const pow = Math.max(1, Math.round((s.pow + atkFlat) * am)), wise = Math.max(1, Math.round((s.wise + atkFlat) * am)), tough = Math.max(1, Math.round((s.tough + defFlat) * dm));
-  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd'))) : s.spd;
+  // 素早さの装備は固定値なので、形の割合を掛けて丸めた後に足す。
+  const spd = Number.isFinite(s.spd) ? Math.max(1, Math.round(s.spd * beatQuestLeanMul(fx, 'leanSpd')) + Math.round(beatQuestGearOrderOf(fx, 'spdFlat'))) : s.spd;
   return { ...s, pow, wise, tough, spd, hp: Math.max(1, Math.round((s.hp + hpFlat) * (1 + ((fx && fx.hp) || 0)) * beatQuestLeanMul(fx, 'leanHp'))), atk: Math.max(pow, wise), def: tough };
 };
 // 技の種類 → 使う能力の名前(ちから技 pow / かしこさ技 wise。無い・壊れた技はちから)
@@ -1163,11 +1169,12 @@ const beatQuestHateRoundEnd = (st) => {
   st.hate = st.members.map((m, i) => (m.hp > 0 ? Math.max(0, Math.min(H.cap, Math.round(((Number(st.hate[i]) || 0) * H.decay + (Number(beatQuestHateProfile(m.sp).mult) || 1) * (Number(H.action.dmgShare) || 0) * (sum > 0 ? (Number(rd[i]) || 0) / sum : 0)) * 10) / 10)) : 0));
   st.rd = st.members.map(() => 0);
 };
-// 狙いの重み(倒れた子は 0)
+// 狙いの重み(倒れた子は 0)。狙われやすさの装備は単体攻撃の重みだけに掛ける。
+// ヘイトの点数・挑発や隠れ身で増減する量・全体技・かばうは元のまま。
 const beatQuestAimWeights = (st) => {
   const bias = typeof TACTICS_TARGET_LOW_HP_BIAS === 'number' ? TACTICS_TARGET_LOW_HP_BIAS : 2;
   const hm = (i) => (typeof tacticsHateWeightMult === 'function' && Array.isArray(st.hate) ? tacticsHateWeightMult(st.hate, i) : 1);
-  return st.members.map((m, i) => (m.hp > 0 ? (1 + bias * (1 - Math.max(0, Math.min(1, m.hp / Math.max(1, m.hpMax))))) * hm(i) : 0));
+  return st.members.map((m, i) => (m.hp > 0 ? (1 + bias * (1 - Math.max(0, Math.min(1, m.hp / Math.max(1, m.hpMax))))) * hm(i) * (1 + beatQuestGearOrderOf(m.fx, 'hateBias')) : 0));
 };
 
 // ── 戦いの組み立てと進め方(純粋な関数。状態を返す) ──
@@ -1625,7 +1632,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の手甲', flat: Object.freeze({ atkFlat: 20 }), fx: { streak: 1 }, gain: `同じ技を続けるとダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.streakStep)}%ずつ(${BEAT_QUEST_GEAR_CAP.streakMax}回まで)`, cost: '別の技で戻る' }),
   Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの杖', flat: Object.freeze({ hpFlat: 30 }), fx: { hold: 1 }, gain: `長押しの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.hold - 1)}%`, cost: `タップの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.holdTap)}%` }),
   Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', flat: Object.freeze({ atkFlat: 15 }), fx: { flick: 1 }, gain: `フリックの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.flick - 1)}%`, cost: `ほかの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.flickOther)}%` }),
-  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', flat: Object.freeze({ hpFlat: 72, defFlat: 26 }), fx: { guardUp: 0.08, atk: -0.04 }, gain: '防御 +8%', cost: '攻撃 −4%' }),
+  Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', flat: Object.freeze({ hpFlat: 72, defFlat: 26, spdFlat: -2 }), fx: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gain: '防御 +8%', cost: '攻撃 −4%' }),
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '毎ラウンドのガッツ回復 1.2倍', cost: '敵の技のダメージ +6%' }),
@@ -1638,16 +1645,16 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
 // 物語・修行の章別の落とし物。従来の土台の表に混ぜず、週ボス・合成の抽選をそのままにする。
 // chapter … 初めて落ちる章。胸・腕は旧4枠の「飾り」で読めるようにし、共通5枠では各部位に分ける。
 // 固定値の効果と落とし物に書く数字を同じ表から引く。刻印・強化で伸びる割合とは別。
-const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat) => Object.freeze({
-  id, name, slot, rarity, chapter, flat: Object.freeze(flat), fx: Object.freeze({}),
-  gain: Object.entries({ hpFlat: '体力', defFlat: '防御', atkFlat: '攻撃' })
+const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
+  id, name, slot, rarity, chapter, flat: Object.freeze(flat), fx: Object.freeze(fx),
+  gain: Object.entries({ hpFlat: '体力', defFlat: '防御', atkFlat: '攻撃', spdFlat: '素早さ' })
     .filter(([key]) => Number.isFinite(flat[key]) && flat[key] > 0).map(([key, label]) => `${label} +${flat[key]}`).join('・'),
   cost: '',
 });
 const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([
   beatQuestAdventureGearBase('wood_shield', '木の盾', 'deco', 'N', 1, { hpFlat: 28, defFlat: 14 }),
   beatQuestAdventureGearBase('leather_vest', '皮の胸当て', 'deco', 'N', 1, { hpFlat: 46, defFlat: 7 }),
-  beatQuestAdventureGearBase('traveler_scarf', 'スカーフ', 'deco', 'N', 1, { hpFlat: 26, defFlat: 8, atkFlat: 8 }),
+  beatQuestAdventureGearBase('traveler_scarf', 'スカーフ', 'deco', 'N', 1, { hpFlat: 26, defFlat: 8, atkFlat: 8, spdFlat: 2 }, { hateBias: -0.06 }),
   beatQuestAdventureGearBase('sailor_vest', '船乗りの胸当て', 'deco', 'U', 2, { hpFlat: 39, defFlat: 11, atkFlat: 13 }),
   beatQuestAdventureGearBase('reef_shield', '岩礁の盾', 'deco', 'R', 2, { hpFlat: 46, defFlat: 32 }),
   beatQuestAdventureGearBase('ribbon', 'リボン', 'deco', 'N', 1, { hpFlat: 18, atkFlat: 8 }),
@@ -1915,7 +1922,7 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // 効き目のうち、重ねると足す物(ほかは付けた物の値)。共通の5枠(39-beat-gear-common.jsx の beatGearCommonFx)も同じ決まりで数える
-const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
 // 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = (loadout && loadout[memberKey]) || {};
