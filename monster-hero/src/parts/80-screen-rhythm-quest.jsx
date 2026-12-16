@@ -2199,7 +2199,34 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
   // 装備の画面は入口と同じ曲のまま(gear・39-beat-quest.jsx の BEAT_QUEST_BGM_KEEP_HUB)
   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen ? 'map' : 'home');
-  React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
+  React.useEffect(() => {
+    const song = typeof BEAT_QUEST_CARRY === 'object' && BEAT_QUEST_CARRY.audio;
+    const waiting = bgmScene === 'minion' || bgmScene === 'boss';
+    if (!song || !waiting || !song.started?.() || song.ended?.() || song.canCarry?.() === false) {
+      if (song) beatQuestCarryStop();
+      beatQuestSetBgmScene(bgmScene);
+      return;
+    }
+    // 攻撃の演出・技選択中は直前の演奏だけ。曲の自然終了・預かりの30秒を過ぎたら場面曲に戻す。
+    beatQuestSetBgmScene('carry');
+    // 技を選ぶ画面を隠した時は、預かりだけ返す。演奏本体には触れない。
+    // 止まった出力は14-audioが復帰時に作り直すが、演奏の出力が残ったままだと復帰できない。
+    const doc = typeof document !== 'undefined' ? document : null;
+    const cleanup = () => {
+      clearInterval(timer);
+      doc?.removeEventListener('visibilitychange', check);
+    };
+    const check = () => {
+      if (BEAT_QUEST_CARRY.audio === song && !doc?.hidden && !song.ended?.()) return;
+      cleanup();
+      if (BEAT_QUEST_CARRY.audio === song) beatQuestCarryStop();
+      if (!BEAT_QUEST_CARRY.audio) beatQuestSetBgmScene(bgmScene);
+    };
+    const timer = setInterval(check, 250);
+    doc?.addEventListener('visibilitychange', check);
+    check();
+    return cleanup;
+  }, [bgmScene]);
   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
   const party = st.party;
   const qLocked = beatQuestStarterLocked(st.starter), qField = new Set(beatQuestFieldParty(party, st.starter).members);

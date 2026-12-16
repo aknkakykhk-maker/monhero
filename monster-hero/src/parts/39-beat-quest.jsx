@@ -410,9 +410,10 @@ const beatQuestBgmListeners = new Set();
 //   beatQuestBgmKey が null を返し、60-app.jsx の決め方は入口と同じ表(BGM_STATE_MAP の RHYTHM_QUEST = モード選びの曲)へ進む。旧ダンジョンの装備の画面は RHYTHM_DUNGEON なので今のまま
 const BEAT_QUEST_BGM_KEEP_HUB = Object.freeze(['gear']);
 const beatQuestSetBgmScene = (scene) => {
-  const k = BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
+  const k = scene === 'carry' || BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
   if (beatQuestBgmSceneNow === k) return;
   beatQuestBgmSceneNow = k;
   beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
 };
-const beatQuestBgmKey = () => (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
+// 技を選ぶ間に演奏の続きが鳴っているときは、場面曲だけを止める。音ゲー用の出力は独立している。
+const beatQuestBgmKey = () => beatQuestBgmSceneNow === 'carry' ? '__silence_bgm__' : (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);

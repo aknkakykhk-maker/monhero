@@ -499,6 +499,34 @@ const Audio_ = (() => {
     if (ctx && ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ctx;
   };
+  // ビートクエストの技だけ。復帰直後に旧出力の resume が返らなかったり、
+  // running 表示のまま時計だけ止まる端末でも、復帰を妨げる演奏用の出力はまだ作らない。
+  // 14-audio のジェスチャ復旧（800ms）と時計の復旧（400+900ms）に先に直してもらう。
+  let questClockAfterHide = false;
+  let questEntry = null; // 番号だけ。画面や関数は共有領域に残さない。
+  const waitQuestClock = async (current) => {
+    let ctx = audioCtx, mark = ctx?.currentTime;
+    const began = Date.now();
+    let triedMuted = false;
+    while (!pageHidden && current() && Date.now() - began < 2200) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+      if (pageHidden || !current()) return false;
+      if (audioCtx !== ctx) { ctx = audioCtx; mark = ctx?.currentTime; continue; }
+      if (ctx?.state === 'running' && ctx.currentTime > mark) {
+        // 同じ出力が自力で戻れば、復帰400ms時点の「次のタップで作り直す」は取り消す。
+        questClockAfterHide = false;
+        healOnGesture = false;
+        return true;
+      }
+      // 全ミュート中は場面の復旧が止まる。技を実際に待つ間だけ、無音の時計を一度直す。
+      if (!enabled && !triedMuted && ctx && !activeRhythmGains.size && Date.now() - began >= 1300 && current()) {
+        triedMuted = true;
+        void rebuildAudioCtx();
+      }
+    }
+    if (!pageHidden && current()) healOnGesture = true;
+    return false; // 読み込みのまま止めず、同じ番でやり直せる画面へ
+  };
   const ensureAudioCtxRunning = async () => {
     const ctx = getAudioCtx();
     if (ctx && ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
@@ -648,6 +676,7 @@ const Audio_ = (() => {
     bgmSource = holder; bgmSourceKey = key;
     holder.onended = () => {
       if (bgmSource !== holder) return;
+      long.release(); // 自然に終わる曲は stopOthers を通らない。計測用の置き場からも外す
       bgmSource = null; bgmSourceKey = null;
       const o = bgmOnce;
       if (once && o && o.key === key && currentKey === key) { bgmOnce = null; try { o.onEnd && o.onEnd(); } catch (e) {} }
@@ -784,7 +813,10 @@ const Audio_ = (() => {
   const rebuildAudioCtx = async () => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx, resumeKey = currentKey;
-    ++bgmRequest; ++previewRequest;
+    // 出力の復旧自体は画面の変更ではない。失効していない準備だけ新しい番号を受け継ぐ。
+    const pendingQuest = questEntry?.request === bgmRequest ? questEntry : null;
+    const request = ++bgmRequest; ++previewRequest;
+    if (pendingQuest) pendingQuest.request = request;
     stopSource(bgmSource); bgmSource = null; bgmSourceKey = null;
     stopSource(previewSource); previewSource = null; previewKey = null;
     stopJingles();
@@ -798,10 +830,10 @@ const Audio_ = (() => {
     ctxRebuildCount++;
     // 効果音(Tone)はTone自身のAudioContextで鳴っているので、ここでは触らない。
     // 止まっていることがあるので、起こすところだけやる
-    if (Tone) { try { await Tone.start(); started = true; } catch (e) {} }
+    if (enabled && Tone) { try { await Tone.start(); started = true; } catch (e) {} }
     try { await ctx.resume(); } catch (e) {}
-    currentKey = resumeKey;
-    if (enabled && resumeKey && !pageHidden) playBGM(resumeKey);
+    // 古い出力を閉じる間に新しい曲や技へ進んだら、元の場面曲は戻さない。
+    if (ctx === audioCtx && request === bgmRequest && currentKey === resumeKey && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
     return ctx.state === 'running';
   };
   // いま出口へ実際に流れている波形の大きさ(0〜1)。鳴っていなければ0。
@@ -967,7 +999,8 @@ const Audio_ = (() => {
   };
   const longAligned = (r) => r && r.corr >= 0.97 && r.rms > 1e-3;
   // 長い曲を区切って鳴らす仕組みを用意する。曲の頭の区切りと最後の区切りを広げて、長さと区切りの置き場所を決める
-  const openLongSong = async (ctx, entry) => {
+  const questReaders = new WeakMap();
+  const openLongSong = async (ctx, entry, quest = false) => {
     const { bytes, map } = entry, n = map.offsets.length, fsec = map.spf / map.sr;
     const per = Math.max(64, Math.round(LONG_CHUNK_SEC / fsec));
     const bounds = [0]; for (let b = per; b < n - per / 4; b += per) bounds.push(b);
@@ -982,15 +1015,30 @@ const Audio_ = (() => {
     const theoryStart = (k) => (k === 0 ? 0 : (bounds[k] - LONG_PRE_FRAMES) * fsec + C);
     const seamSec = (k) => bounds[k] * fsec + C;
     const chunks = new Map(), pending = new Map();
-    liveLongChunks.add(chunks); // 落ちたときの足あとで、持っている音の量を数える(heldAudioMB)
+    let released = false;
     const getChunk = (k) => {
+      if (released) return Promise.reject(new Error('曲は停止済みです'));
       if (chunks.has(k)) return Promise.resolve(chunks.get(k));
       if (pending.has(k)) return pending.get(k);
+      // 次の技が同じ曲の同じ区切りなら、消えていく前の番の音を使う。
+      // すでに広げた AudioBuffer だけ。再生源・音量・時計・解放と読み込み中の処理は共有しない。
+      let shared = null;
+      if (quest) for (const m of liveLongChunks) {
+        const prev = questReaders.get(m);
+        if (prev && prev.entry === entry && prev.ctx === ctx && m.has(k)) { shared = m.get(k).buffer; break; }
+      }
       const [a, e] = byteRange(k);
       // 解けなかったら(スマホのメモリ不足など)、使っていない曲を手放して1回だけ解き直す。丸ごと解く曲と同じ扱い(2026-12-06 r1206-023 追記1)。
       //   解くと中身の ArrayBuffer は使えなくなるので、解き直すときは切り出し直す
-      const p = decode(ctx, bytes.slice(a, e).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(a, e).buffer); }).then((buffer) => {
-        stats.decoded++; decodedBytes += bufferBytes(buffer); decodedCount += 1;
+      const reading = shared ? Promise.resolve(shared) : decode(ctx, bytes.slice(a, e).buffer).catch((e0) => {
+        if (released) throw e0;
+        releaseIdleSongBuffers();
+        return decode(ctx, bytes.slice(a, e).buffer);
+      });
+      const p = reading.then((buffer) => {
+        if (shared) stats.reused = (stats.reused || 0) + 1;
+        else { stats.decoded++; decodedBytes += bufferBytes(buffer); decodedCount += 1; }
+        if (released) return null; // 停止が先読みより先に済んだ。区切りを戻さない
         let startSec = theoryStart(k);
         // 前の区切りが手元にあれば、つなぎ目のまわりの波形を突き合わせて置き場所を確かめる
         const prev = chunks.get(k - 1);
@@ -1009,7 +1057,7 @@ const Audio_ = (() => {
     const meta = entry.longMeta && entry.longMeta.rate === rate ? entry.longMeta : null;
     if (meta) { C = meta.C; aligned = meta.aligned; stats.probeCorr = meta.probeCorr; }
     // 区切りの頭のずれ方(C)を測る: 曲の頭の区切りの中で音のいちばん大きい所から短く広げ、頭の区切りと突き合わせる
-    {
+    if (!meta) {
       const probeLen = 48, lo = LONG_PRE_FRAMES + 8, hi = Math.min(bounds[1] || n, n) - probeLen - 8;
       let bestP = -1, bestE = 0;
       for (let p = lo; p <= hi; p += Math.max(1, Math.round(1 / fsec))) {
@@ -1017,7 +1065,7 @@ const Audio_ = (() => {
         for (let i = 0; i < seg.length; i += 4) e += seg[i] * seg[i];
         if (e > bestE) { bestE = e; bestP = p; }
       }
-      if (bestP >= 0 && !meta) {
+      if (bestP >= 0) {
         try {
           const probe = await decode(ctx, bytes.slice(map.offsets[bestP], map.offsets[bestP + probeLen]).buffer);
           const m = longAlignLag(head, probe, Math.round(8 * fsec * rate), Math.round(Math.min(0.5, 30 * fsec) * rate), Math.round(bestP * fsec * rate));
@@ -1031,6 +1079,9 @@ const Audio_ = (() => {
     let duration = meta ? meta.duration : head.duration;
     if (!meta && count > 1) { const lastRange = byteRange(count - 1); const last = await decode(ctx, bytes.slice(...lastRange).buffer).catch(() => { releaseIdleSongBuffers(); return decode(ctx, bytes.slice(...lastRange).buffer); }); stats.decoded++; duration = theoryStart(count - 1) + last.duration; }
     if (!meta) entry.longMeta = { rate, C, aligned, probeCorr: stats.probeCorr, duration };
+    // 頭・末尾を読めなければ release を呼ぶ人がいない。開けた曲だけを計測の集合に登録する
+    liveLongChunks.add(chunks);
+    if (quest) questReaders.set(chunks, { ctx, entry });
     let session = 0, live = [], timer = null, play = null;
     const chunkIndexAt = (s) => { let k = 0; while (k + 1 < count && s >= seamSec(k + 1)) k++; return k; };
     const dropLive = (x) => { stopSource(x.src); try { x.gain.disconnect(); } catch (e) {} };
@@ -1103,7 +1154,7 @@ const Audio_ = (() => {
         timer = setInterval(tick, 250); tick(); return t0;
       },
       halt,
-      release: () => { halt(); chunks.clear(); liveLongChunks.delete(chunks); },
+      release: () => { released = true; halt(); chunks.clear(); liveLongChunks.delete(chunks); if (quest) questReaders.delete(chunks); },
     };
   };
   // 音ゲーの時刻は AudioContext.currentTime と再生offsetだけを正本にする。
@@ -1112,6 +1163,8 @@ const Audio_ = (() => {
   // 音ゲー本体は、画面が組み上がるのを待ってから start() で鳴らし始める
   // (先に鳴らすと、まだノーツを置けていない間に曲だけ進んでMISSが積み上がる)。
   const startRhythmTrack = async (key,rhythmVolumePct=100,options=null) => {
+    // 設定の読込中に別画面へ移った技は、新しい場面の曲も音の記録も触らない。
+    if (options?.questCurrent && !options.questCurrent()) return null;
     const autoStart=options?.autoStart!==false;
     // 落ちたときの記録に、最後に鳴らした曲を残す(24-crash-watch.jsx・2026-12-10 r1210-027)
     try { if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key); } catch (e) {}
@@ -1122,17 +1175,25 @@ const Audio_ = (() => {
     // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
     //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
     const chunked=options?.chunked===true;
+    const questTurn=chunked&&!autoStart&&!loop;
     if(!chunked)forcedSongBytes.clear(); // ふつうの演奏・試聴へ移ったら、区切って鳴らした曲の中身を手放す
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
+    const entryMark=questEntry=questTurn?{request:bgmRequest}:null;
+    const currentTurn=()=>questEntry===entryMark&&entryMark?.request===bgmRequest&&(!options?.questCurrent||options.questCurrent());
     resumeAudioCtxNoWait();
+    if(questTurn){
+      if(!currentTurn())return null;
+      if((questClockAfterHide||audioCtx?.state!=='running')&&!await waitQuestClock(currentTurn))return null;
+      if(!currentTurn())return null;
+    }
     try {
       // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げず、区切って鳴らす(openLongSong)。
       // すでに丸ごと広げてある曲(BGMで鳴らした等)はそれを使う。丸ごと広げるのに失敗した mp3 も、区切って鳴らしに回す
       let buffer=null,long=null,dctx=null;
       if(buffers.has(track.src)||loadingBuffers.has(track.src)||typeof fetch!=='function'){
         try{buffer=await loadBuffer(track.src);}
-        catch(e){if(!e||!e.longEntry)throw e;dctx=getAudioCtx();if(!dctx)return null;long=await openLongSong(dctx,e.longEntry);}
+        catch(e){if(!e||!e.longEntry)throw e;dctx=getAudioCtx();if(!dctx)return null;long=await openLongSong(dctx,e.longEntry,chunked);}
       }
       else{
         // ★新しい曲を広げる前に、いま使っていない曲の音を手放す(2026-12-08 r1207-008 ビート部)。
@@ -1142,15 +1203,16 @@ const Audio_ = (() => {
         releaseIdleSongBuffers();
         const entry=await fetchSongBytes(track.src,chunked?0:rhythmLongSec());dctx=getAudioCtx();
         if(!dctx)return null;
-        if(entry.long)long=await openLongSong(dctx,entry);
+        if(entry.long)long=await openLongSong(dctx,entry,chunked);
         else{
           try{buffer=await loadBuffer(track.src,entry.map?entry.bytes.buffer.slice(0):entry.bytes.buffer);}
-          catch(e){if(!entry.map)throw e;long=await openLongSong(dctx,entry);}
+          catch(e){if(!entry.map)throw e;long=await openLongSong(dctx,entry,chunked);}
         }
       }
-      const ctx=await ensureAudioCtxRunning();
+      // 区切りを用意した後にもう一度裏へ回ったときも、止まった出力を待たずに返す。
+      const ctx=questTurn?audioCtx:await ensureAudioCtxRunning();
       if(buffer)rememberSongBuffer(track.src);
-      if(!ctx||(long&&ctx!==dctx)){if(long)long.release();return null;}
+      if(!ctx||(long&&ctx!==dctx)||(questTurn&&(!currentTurn()||pageHidden||questClockAfterHide||ctx.state!=='running'))){if(long)long.release();return null;}
       if(buffer)rhythmBuffersInUse.add(buffer);
       const duration=buffer?buffer.duration:long.duration;
       // outputLatencySeconds … 音が耳へ届くまでの遅れ。曲を鳴らしはじめるたびに1回だけ測って固定する
@@ -1177,9 +1239,9 @@ const Audio_ = (() => {
         if(long){
           rhythmGain.connect(masterOut||ctx.destination);
           // 曲の終わりまで鳴ったら、輪にする試聴は頭から鳴らし直す。演奏は終わりにする
-          // Android の単発演奏だけ先頭を解放。試聴・BGM の周回は頭が必要。
+          // Android の単発演奏とビートクエストの技は先頭を解放。試聴・BGM の周回は頭が必要。
           // 巻き戻しは seek / restart / resume の prepareAt が再度用意する。
-          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&androidDevice()});
+          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&(chunked||androidDevice())});
           if(t0===false){dropGainEntry();return false;}
           offsetSeconds=offset; startedAt=t0; playing=true;
           return true;
@@ -1227,12 +1289,20 @@ const Audio_ = (() => {
       // autoStart:false で atMs があるときは、その位置の区切りを先に広げておき、start() でそこから鳴らす
       // (ビートクエストの技の区間。頭から鳴らしてから seek すると、曲の頭が一瞬鳴り、区切りを広げるあいだ無音になって「飛んだ」ように聞こえた・2026-12-13)
       const startAt=!autoStart&&atSeconds>0&&atSeconds<duration?atSeconds:0;
-      if(startAt>0)await prepareAt(startAt);
+      // 初回だけは区間の読み込み失敗を画面へ返す。時計が止まったまま譜面を始めない
+      if(startAt>0&&long){try{await long.ready(startAt);}catch{long.release();return null;}}
+      if(questTurn&&!currentTurn()){if(long)long.release();if(buffer)rhythmBuffersInUse.delete(buffer);return null;}
       return {
         // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
-        start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
+        start:()=>{
+          if(playing||stopped||naturallyEnded)return playing;
+          // 案内中の割込みに備える。準備後に古くなった出力は譜面を進めず、同じ番で再試行へ。
+          if(questTurn&&(!currentTurn()||pageHidden||questClockAfterHide||ctx!==audioCtx||ctx.state!=='running'))return false;
+          return startSource(startAt);
+        },
         started:()=>playing,
+        canCarry:()=>playing&&gainEntry?.raw>0, // 音ゲーの音量0のときは無音の曲を残さず、場面曲を使う
         songTimeMs:()=>songTimeSeconds()*1000,
         // 元の時計(なめらかにする前)。診断で「止まったコマ」を数えるためだけに使う(2026-11-11。画面・判定は songTimeMs のまま)
         rawSongTimeMs:()=>rawSongTimeSeconds()*1000,
@@ -1364,7 +1434,7 @@ const Audio_ = (() => {
     };
     step(false);
   };
-  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; if (pageHidden) { if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
+  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; if (pageHidden) { questClockAfterHide = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
   const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
   const isEnabled = () => enabled;
   // いま実際に鳴っている曲を、外(検査)から見るための口。
@@ -1417,7 +1487,11 @@ const Audio_ = (() => {
     MEM_HELD.add('音・曲', () => sumOf(songBufferOrder) + sumOf(lightOrder));
     MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
     MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
-    MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・区切りの音', () => {
+      let n = 0; const seen = new Set();
+      for (const m of liveLongChunks) for (const c of m.values()) if (c && c.buffer && !seen.has(c.buffer)) { seen.add(c.buffer); n += bufferBytes(c.buffer); }
+      return n;
+    });
     MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
   } catch (e) {}
   const diagnose = () => {
