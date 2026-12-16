@@ -1,0 +1,41 @@
+# 依頼13 補足｜ビートクエストの公開初回と保存
+
+## 社長向けのまとめ
+- 試遊の記録を消さず、全員が新しい相棒を選んで第1話に入る方法を調べました。
+- 物語だけをやり直すと、前に育てた相棒や装備が残ります。進み具合は分け、今週のボスの順位と受け取り済みの報酬はそのままにするのがおすすめです。
+- 前の装備を手で使い始めてよい時期は決めたいです。別端末に移る時は、今と同じく保存したデータを復元して続ける形です。
+
+## 範囲と確認した版
+[社長の直接の言葉](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/president/20261217-0722-chappy.md)を読んだ。[依頼13](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/bq-trial-20261217-13.md)の補足。土台 main `bcd27ce127347639c11e92bdaa39db5720b3f7f7`。その後に確認した main `2e90027d04ec07864336a642aa78c246e239a29d` との差は台帳とチームの依頼一覧のみで、この調査対象のコードは同一。対象の版は公開OFF、公開される章数は既定1、装備なしの印はOFF。ここではどの印も変更しない。
+
+## 保存境界
+| 扱い | 対象 | 実際の読み書きと理由 |
+| --- | --- | --- |
+| **公開版を空から** | 相棒・加入順 `starter`、隊 `party`（経験値・控え・覚醒・技の設定・名前・染め・連れてきた個体の参照を含む）、話 `story`（始まり・勝利）、案内 `tutorial`、公開初回の到達点 | [専用相棒 L9–53](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-quest-starter.jsx#L9-L53)、[隊 L183–239](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-quest.jsx#L183-L239)、[話 L598–668](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L598-L668)、[案内 L1862–1881](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L1862-L1881)。既存の初回判定は第1話クリアの有無、選び直すかは別の相棒記録。旧物語だけ空にしても相棒選びには進まず、隊だけ残すと育成を引き継ぐ。回想の既読はほかのイベントと共通で、入口の判定には使わない。既読を一掃しない。|
+| **公開版を空から** | ビークエ専用武器・熟練・メイン/サブの持ち方、および初回で効くビークエ側の防具選択 | [保存窓口・復旧印 L43–162](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L43-L162)。相棒や武器の選択の保存先を分ける。専用の武器入手・熟練・選択は引き継がない。装備の新着・並べ替えは小さい独立項目。表示設定の引継ぎは初回判定に影響させない。|
+| **保存したまま初回で着せない** | 共通の装備・素材・図鑑・ダンジョン側の装着・移行印（`mh_gear_common_*`）、胸防具の控え（#10093 を含む構成の場合） | [共有と移行 L9–20/L273–371](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-gear-common.jsx#L273-L371)、[共通保存 L162–227](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-dungeon.jsx#L162-L227)、[装備を戦いへ L164–172/L260–275](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L164-L172)。共通袋にはダンジョンとビークエの素材が混ざり、旧のビークエ装着は同じ種の新相棒にも効く。空にせず、第1章の旧装備を自動で持たせない。公開版のビークエ側「着け方」だけを別に持つ。試遊の装着と他モードを変えない。戦闘・おすすめ装備・詳細の表示に同じ着け方を渡す。|
+| **境界の外、従来どおり** | `mh_beat_quest_weekly_v1`（覚醒の魂は週3、無限回廊の番人の石は週1）、`mh_beat_quest_best_v1` の週の勝ち数/初勝利ボーナス、`mh_beat_quest_rank_v1` とランキングの式・値・送信・相手判定 | [週ボス開始 L173–185](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L173-L185)、[精算 L383–426](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L383-L426)、[受取の式 L1679–1714](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-quest-turn.jsx#L1679-L1714)、[順位 L937–981](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L937-L981)。旧の `best.wins` は非公開の試遊でも増えるため、前回の勝ち数を残すなら週の切り替わりで再開するのが公平で最小。初回を分けることで同じ週の受け取り済み報酬が復活してはいけない。ランキング・旧の今週の最大表示の取り扱いを変えるなら別の承認。|
+| **境界の外、従来どおり** | ほかの遊びの進行、持ち物、曲の成績、プロフィール、所持マスモン、共通の回想・受取済印、端末のプレビュー印 | [旧手動初期化 L158–175](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-quest-starter.jsx#L158-L175)でも留保対象がある。旧15項目の一括初期化は週の台帳・勝ち数も消すので再利用しない。[回想共通の処理 L6064–6080](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/60-app.jsx#L6064-L6080)も触らない。|
+
+## おすすめの実装順（設計のみ）
+1. 公開版の保存先を固定する。公開OFFではいままでの試遊に、本当に公開を始める版でだけ新しい保存先へ。公開ONでは見る印の有無で振り分けない。閉じ直した時も、新しく作った進みを消したり旧の進みと混ぜたりしない。同じ体験版の再開で別の版を発行しない。見る印の試遊を続けるなら再開前か別の試験場所で行う。
+2. 相棒・隊・物語・案内・オープニングの到達点は小さな確定単位でまとめ、専用武器の大量データを毎回書き直さない。公開の保存先が無い時だけ空から。読込み中、読めない、壊れている、意味が分からない版、容量不足は「まだ始めていない」と別にする。初回の印だけを先に書かず、相棒と隊が永続的に書けたのを確認してから後半へ。失敗時は「保存できませんでした。もう一度」のように出し、3体の既定隊や別の相棒で出撃させない。
+3. 冒頭を出しただけでは進んだ扱いにしない。相棒未選択なら冒頭から、選択が確定済みなら前半と選択を飛ばして後半へ。第1話の始まり確定後に閉じた場合は第1話の遠征の初めから。現行では戦いの途中は保存しないため、一撃や譜面の途中の復元は含めない。第1話を勝って進みが確定したら通常の入口。開始・決着・第2話の相棒加入・案内の記録が必ず同じ公開版の保存先を見る。古いタブの処理待ちの鍵は新しい保存先に流用しない。
+4. 同じブラウザの2タブでは、戻る・復元・出発の途中で表示される古い操作を再び確定させない。対応ブラウザではタブをまたぐ本物の排他（既存に [カード売り場の例](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/60-app.jsx#L10208-L10210)）をとり、書く直前に同じローカルのセーブと新しい版番号かを読む。対応しない環境で普通の読取り/比較だけを排他と呼ばない。並び替え不能ならビークエの進みの更新だけを止めて既存記録を保護。着替えや名前の書きかけの操作も、切り替わった後に以前の選択を書かない。共通袋と週台帳の今ある別端末同時処理の限界はこの案では解消しない。
+5. Google連携は「保存と復元の置き場所」。ログイン名・Googleアカウントや期限切れをビークエの進み具合の正本にしない。普通の連携・解除だけで同じ端末の進行が初期化されないようにする。明示した別のプロフィールの復元では、旧控えに新記録が無いことを理由に端末上の別人の記録を採用しない。手放した方は消さず、所有者をはっきり確かめられない時はビークエの進みの選択だけ保留。別アカウントへ他人の保存を自動で預ける新規仕様は入れない。
+
+## 保存と復元の現行の境界
+- GitHub Pages では `localStorage` が通常の保存先（[24-battle-fx L1–3](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/24-battle-fx.jsx#L1-L3)）。同じブラウザでは保存を共有するが、今のビークエの順番待ちはタブ内だけ。相棒記録の準備と物語の画面は別に読み、[初回の自動出発 L2109–2120](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/80-screen-rhythm-quest.jsx#L2109-L2120) は相棒の読み込み完了を待たない。そこで保存の準備を1つにまとめてから入口を出す。
+- 共通の保存口は読めない時に既定値を返し、書けなかった値がメモリにだけ残ることがある。既存の全体プレビューで保存停止中は書かなくても成功を返す。進んだ扱いは「値を返した」ではなく永続的に確定したことを確認する。[25-storage L11–105](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/25-storage.jsx#L11-L105)
+- Google連携の自動処理は端末から預ける処理で（HOME・裏に回った時、最短90秒）、開いた時に別端末を勝手に取り込まない。最新の版が食い違えば現行どおりどちらかを選ぶ。引き継ぎコード・クラウドは新設の `mh_*` も控える（ただしクラウド自身の `mh_cloud_*` はクラウド対象外）。`mhApplyBackupRestore` は収録された値を順に上書きし、ビークエの新しいキーが控えになければ今の端末に残す。古い収録済みの控えを選ぶと戻る。別人の復元や途中失敗時に、この入口だけでは「自動同期」「一度も巻き戻らない」は保証できない。[クラウド L76–89/L269–359/L412–467](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/26-cloud-save.jsx#L269-L359)、[連携解除 L254–260](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/26-cloud-auth.jsx#L254-L260)、[復元 L20–39/L50–92](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/data/mhsave-backup.js#L50-L92)。同じローカルの遊びとGoogleの預け先は別。全端末での週上限・自動同期を望む場合は独立した保存仕様の承認が必要。
+- 先例は [作り直した譜面を別保存先にする L178–208](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/25-storage.jsx#L178-L208)（旧を消さず別の版を見る）、[共通装備の移行 L316–338](https://github.com/aknkakykhk-maker/monhero/blob/bcd27ce127347639c11e92bdaa39db5720b3f7f7/monster-hero/src/parts/39-beat-gear-common.jsx#L316-L338)（最後に記録し、途中の遊びを保留）。前者のランキング分割・後者の写し処理は流用しない。舵を切り直す時も古い版が新しい保存に書かないことは許可表で守る。サイズが増えて容量が足りない端末を古い記録の削除で直さない。
+
+## 架空の記録で12件
+Node 24 の別々の実行空間に本体の保存・相棒・物語・週報酬・復元関数の原文を入れ、架空の端末を作った。1) 物語だけ空では相棒を飛ばす、2) 旧隊で育成等を継承、3) 読込み競合で不要な相棒選びに入る、4) 2タブで片方の物語の印が消える、5) 週上限と勝ち数を引継ぐ対照と両方空にした対照、6) 壊れた台帳が既定値扱いになる、7) 手動初期化は週台帳と勝ち数まで消す、8) 新しい `mh_*` が両方の控えに入る、9) 同じ控えの移行・古い控えで新記録の欠落・別プロフィールの控えと混ざる場合、10) 旧版の書き直しが新キーに及ばない、11) 書き込み失敗・保存停止の返り値と生データの差、12) 容量不足で途中まで復元。狙った現行動作の確認・反例がすべて得られた。実装候補が合格したという意味ではない。実機、通信、アカウント、本番の生データは使っていない。
+
+## 判断してから決めるもの
+1. **おすすめ：第1章は旧装備を自動で持たせない。** 第1話は同じスタート、体験版で拾った専用武器と選んだ防具は通常どおり。旧品は持ち物に保存。旧品を手で使えるのは第1話後とするか、第1章クリア後とするか。後者が体験の差を小さくするが、共通素材まで閉じるなら別仕様。
+2. **おすすめ：端末間は今の復元を使う。** 古い控えへの明示的な差し戻しは現在どおり別の話。アカウント毎の自動同期、どの端末からも同じ週上限、別プロフィールの同居を約束するなら体験版の入口とは別に設計・承認が必要。
+
+## 取り込み判定
+現段階は調査のみ。承認後の合格条件：① 初めての人／試遊済みの人とも同じ第1話、以前の相棒・育成・専用武器は出ない、② 動作の遅い保存、悪い値、容量不足、同一ブラウザ2タブで相棒を誤確定・上書きしない、③ 第1話の前・選択後・始まり終了後・初クリアの4地点と、閉じ直して再開でも所定の続き、④ ケース毎に共通装備・ダンジョン・無限回廊・順位・旧の生データが初回処理で変更されない、週の受取済みと勝ち数が復活しない、⑤ 旧版・新旧の控え・二端末・明示した別プロフィールの復元で勝手に混ざらない。コード、既存の保存、ランキングの式と送信、公開の印、共有の台帳・土台の枝には変更を加えていない。
