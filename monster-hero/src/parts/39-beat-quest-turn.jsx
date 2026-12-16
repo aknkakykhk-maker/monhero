@@ -257,6 +257,23 @@ const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestExtraTechs(extra), names = new Set(ex.map((t) => t.name));
   return [...beatQuestOwnTechs(sp).filter((t) => !names.has(t.name)), ...ex];
 };
+// 固有と伝説が同じ段に届いた時や、サブにも同名のわざがある時は、選ぶ画面でだけ出所を区別する。
+// 武器の順はメイン → サブの装備順。強さ順に並べた後の札ではなく、戦いと同じ並びから番号を取る。
+const beatQuestTechVariant = (t, wt) => {
+  if (!t || t.from !== 'weapon' || !wt.some((x) => x.name === t.name && x.id !== t.id)) return '';
+  if (t.sub) return `サブ${wt.filter((x) => x.sub).findIndex((x) => x.id === t.id) + 1}`;
+  return t.slot === 'u' ? '固有' : t.slot === 'L' ? '伝説' : 'メイン';
+};
+const beatQuestTechDisplayName = (t, wt) => {
+  const tag = beatQuestTechVariant(t, wt);
+  return tag ? `${tag}・${t.name}` : t.name;
+};
+// 同じ子が複数本から得た、内容まで同じ通常・固有の技。名前だけでまとめず、別の熟練・型・効き目は残す。
+// 使うのは自動のおすすめだけ。手動では同じ内容でも別々に選べる(技の id ごとに譜面と熟練がある)。
+const beatQuestSameSubTech = (a, b) => (a.sub || b.sub) && a.from === 'weapon' && b.from === 'weapon'
+  && (a.slot === 'n' || a.slot === 'u') && a.slot === b.slot && a.sp === b.sp && a.stage === b.stage && a.dan === b.dan && a.role === b.role
+  && a.name === b.name && a.kind === b.kind && a.habit === b.habit && a.power === b.power && a.guts === b.guts
+  && a.rank === b.rank && a.stars === b.stars && a.rarity === b.rarity && a.fxMastery === b.fxMastery;
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
 //   (強い技は自分で選べば Lv.1 から付く。自動で付く強さは変えない = 遠征の釣り合いを変えない)。extra … 持っている専用武器の技(いつも候補)
 const beatQuestAutoTechs = (sp, lv, extra = null) => {
@@ -264,6 +281,8 @@ const beatQuestAutoTechs = (sp, lv, extra = null) => {
   const list = beatQuestLearnedTechs(sp, lv, extra).filter(fits).sort((a, b) => b.power - a.power);
   const out = []; const habits = new Set();
   for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!habits.has(t.habit)) { out.push(t); habits.add(t.habit); } }
+  // 型をそろえた後は同じ技の別の1本より、ほかの技を先に。足りない分は今までどおり埋める。
+  for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t) && !out.some((x) => beatQuestSameSubTech(x, t))) out.push(t); }
   for (const t of list) { if (out.length >= BEAT_QUEST_TECH_MAX) break; if (!out.includes(t)) out.push(t); }
   return out;
 };
@@ -276,7 +295,12 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
   const own = beatQuestTechsOf(sp);
   const read = (id) => learned.find((t) => t.id === id) || (() => { const o = own.find((t) => t.id === id); return o ? byName.get(o.name) || null : null; })();
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex((x) => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
-  if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
+  if (!picked.length) {
+    const auto = beatQuestAutoTechs(sp, lv, extra);
+    // 保存していたわざが全部使えなくなった場合も、補った札には「自動」。初めから未選択の時とは分ける。
+    const lost = Array.isArray(saved) && saved.some((id) => typeof id === 'string' && (id.startsWith('wq:') || own.some((o) => o.id === id)));
+    return lost ? auto.map((t) => ({ ...t, auto: true })) : auto;
+  }
   // もう使えないわざ(自身の3つ目から・外した武器のわざ)で空いた所は、戦いの時に自動のおすすめで埋める(窓口 12/15 Q12-4・知らないうちに弱くならないように)。
   //   保存(party.techs)は書き換えない。埋めた物は auto の印(技セットの窓に「自動」と出す)。選び直すと保存の並びが替わる
   //   空いた所 = 読めなかった保存の id の数(同じわざを自身と武器の両方で保存していた分は空きに数えない)
