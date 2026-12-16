@@ -41,7 +41,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'katana', name: '刀', n: 8, u: 8, freq: 'rare', type: 'crit', lean: BEAT_QUEST_WEAPON_LEAN(2, -10, 0, 5), f: Object.freeze({ name: '居合', habit: 'crit', role: 'flick', fx: Object.freeze(['crit', 'pierce']) }) }),
   Object.freeze({ id: 'chakram', name: '投げ輪', n: 9, u: 8, freq: 'rare', type: 'aim', lean: BEAT_QUEST_WEAPON_LEAN(2, -5, 0, 0), f: Object.freeze({ name: '返し刃', habit: 'heavy', role: 'twice', fx: Object.freeze(['multi', 'stealth']) }) }),
   Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
-  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '守護の詠唱', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
+  Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '護りの聖譜', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
   Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
 ]);
 // 型の呼び名(画面に出す)
@@ -60,7 +60,7 @@ const BEAT_QUEST_WEAPON_FREQ_W = Object.freeze({ common: 10, normal: 5, rare: 2,
 
 // ── 添えの技(④・エピック以上で初めから・ふつう/レアは改造で付け足す)。属性・全体・ガッツ・守りから1つ ──
 const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
-  Object.freeze({ id: 'el', name: '属性の一撃', habit: 'heavy', role: 'element' }),
+  Object.freeze({ id: 'el', name: 'エレメントブレイク', habit: 'heavy', role: 'element' }),
   Object.freeze({ id: 'all', name: '総攻撃', habit: 'sure', role: 'all' }),
   Object.freeze({ id: 'guts', name: '気合いの拍', habit: 'eco', role: 'guts' }),
   Object.freeze({ id: 'guard', name: '守りの構え', habit: 'sure', role: 'guard' }),

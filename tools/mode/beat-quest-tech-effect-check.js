@@ -32,6 +32,8 @@ ok('武器を持てる30種とも個性(3つ目)がある', SP.length === 30 && 
 // 2. 社長 OK の下書きと同じ並び(下書きの道具の入れ方: 自身のわざは技表の型・武器の流れのわざは同じ名前の自身のわざの型 か 通常=精密・固有=会心)
 const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/effects.json'));
 // 形のわざ(20)は台帳 r1216-001(PLAN.md §14-2)で、効果の1つ目・2つ目を形ごとの決め打ちに変えた。下書きの前の形のわざの名前は下書きと比べず、下の「形のわざ」で見る
+// 表示名を変えた添えの技も、承認済みの下書きの効果と同じものを検査する。
+const EXTRA_RENAMED = new Map([['属性の一撃', 'エレメントブレイク']]);
 const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音', '癒しの光', '狙い撃ち', '連撃', '突進', '調べ', '叩き割り', '風払い', '絡め取り', '指揮', '引き裂き', '地鳴り', '居合', '返し刃', '断ち切り', '詠唱', '刈り取り']);
 {
   const bad = [];
@@ -52,7 +54,7 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
     for (const t of self) got[t.name] = Z.beatQuestTechFxIds(t, sp);
     for (const x of Z.BEAT_QUEST_WEAPON_EXTRAS) got[x.name] = Z.beatQuestTechFxIds({ ...x, slot: 'x' }, sp);
     for (const [nm] of Z.BEAT_QUEST_NEW_TECHS[sp] || []) got[nm] = Z.beatQuestTechFxIds({ name: nm, habit: 'sure', role: 'heal' }, sp);
-    for (const nm of Object.keys(want)) { if (FORM_OLD.has(nm)) continue; n++; if (!same(want[nm], got[nm])) bad.push(`${sp}:${nm} ${want[nm]} → ${got[nm]}`); }
+    for (const nm of Object.keys(want)) { if (FORM_OLD.has(nm)) continue; n++; const actual = got[EXTRA_RENAMED.get(nm) || nm]; if (!same(want[nm], actual)) bad.push(`${sp}:${nm} ${want[nm]} → ${actual}`); }
   }
   ok(`下書き(社長 OK)の全部のわざ ${n} と同じ並び`, n > 700 && !bad.length /* 前は 1388(> 1000)。形のわざ 20 × 30種 = 600 は上の「形のわざ」の検査へ移した */, bad.slice(0, 5).join(' / '));
 }

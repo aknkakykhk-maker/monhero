@@ -675,7 +675,7 @@ const bqgWeaponEffectText = (t) => {
     wind: `全員の素早さが最大+${Math.max(s.wind, wind ? wind.v : 0)}（${BEAT_QUEST_TECH_FX.first.turns}ラウンド）`,
   }[sup];
   const fx = effects.filter((e) => e !== wind).map((e) => {
-    if (e.side === 'foe') return e.name;
+    if (e.side === 'foe') return e.id === 'elWeak' ? '属性相性を1段階有利に' : e.name;
     if (e.id === 'taunt' || e.id === 'stealth') return e.text;
     if (e.id === 'first') return `素早さ +${e.v}（${e.turns}ラウンド）`;
     if (e.id === 'guts') return `自分のガッツを${Math.round(e.v)}回復`;
@@ -701,12 +701,12 @@ const bqgWeaponPreview = (st, m, w, subIndex) => {
 };
 
 const BeatQuestWeaponSkill = ({ w, slot }) => {
-  const label = BEAT_QUEST_WEAPON_SLOT_NAME[slot], t = beatQuestWeaponTechOf(w, slot);
+  const label = slot === 'n' || slot === 'u' ? '' : BEAT_QUEST_WEAPON_SLOT_NAME[slot], t = beatQuestWeaponTechOf(w, slot);
   if (!t) {
     // 古い武器に記録がない時は、技を引き直したりレア度が足りない扱いにしたりしない。
     const first = BEAT_QUEST_RARITIES.find((r) => BEAT_QUEST_WEAPON_RARITY[r.id].slots.includes(slot));
     const missing = BEAT_QUEST_WEAPON_RARITY[w.rarity].slots.includes(slot);
-    return <div className="wd-skill locked" data-beat-quest-weapon-skill={slot}><b>{label}</b><span>{missing ? '情報なし' : `${first.name}${first.id === 'L' ? '' : '以上'}の武器で開く`}</span></div>;
+    return <div className="wd-skill locked" data-beat-quest-weapon-skill={slot}>{label && <b>{label}</b>}<span>{missing ? '情報なし' : `${first.name}${first.id === 'L' ? '' : '以上'}の武器で開く`}</span></div>;
   }
   // 使う段を下げても次の段までの熟練は覚えた最高の段で決まる。形・添えだけは熟練0から。
   const raw = w.techs.find((x) => x.slot === slot), role = slot === 'f' || slot === 'x';
@@ -714,7 +714,7 @@ const BeatQuestWeaponSkill = ({ w, slot }) => {
   const need = beatQuestMasteryNeed(role ? lv + 1 : lv), n = raw.mastery || 0;
   return (
     <div className="wd-skill" data-beat-quest-weapon-skill={slot}>
-      <div className="wd-name"><span>{label}</span><b>{t.name}</b><span>{role ? '譜面' : '技'}{role ? t.dan : t.stage}段 <strong>★{beatQuestTechStars(t)}</strong></span></div>
+      <div className="wd-name">{label && <span>{label}</span>}<b>{t.name}</b><span>{role ? '譜面' : '技'}{role ? t.dan : t.stage}段 <strong>★{beatQuestTechStars(t)}</strong></span></div>
       <p>{bqgWeaponEffectText(t)}</p>
       <div className="wd-progress">
         <span>熟練{role ? ` Lv.${lv}` : lv !== t.stage ? `（${lv}段）` : ''}</span>
@@ -758,7 +758,7 @@ const BeatQuestWeaponDetail = ({ st, w, m, subIndex = -1, onClose, onForge, onEq
                 <tr key={k}><th>{label}</th><td>{preview.now[k].toLocaleString()}</td>{after(k, preview.main)}{preview.sub ? after(k, preview.sub) : null}</tr>
               ))}</tbody>
             </table>
-            <p className="wd-note">{preview.sub ? `${preview.worn ? 'メインから外して' : ''}サブにすると、武器の攻撃補正の${bqgPct(BEAT_QUEST_SUB.stat)}%だけ有効。技は通常か固有のどちらか。` : `サブ${preview.at + 1}はLv.${BEAT_QUEST_SUB.lv[preview.at]}で開く`}</p>
+            <p className="wd-note">{preview.sub ? `${preview.worn ? 'メインから外して' : ''}サブにすると、武器の攻撃補正の${bqgPct(BEAT_QUEST_SUB.stat)}%だけ有効。技は最初の2つから1つ選べます。` : `サブ${preview.at + 1}はLv.${BEAT_QUEST_SUB.lv[preview.at]}で開く`}</p>
           </> : <p className="wd-note">{beatQuestWeaponMonName(w.sp)}を隊に入れると、強さを比べられる</p>}
         </div>
         <div>
