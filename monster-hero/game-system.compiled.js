@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7968dee94c2e8ae4
+// source-sha256: b559991c759ee537
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79903,7 +79903,7 @@ const beatQuestFightExp = (st, kinds) => {
     w = k => W[k] || W.boss;
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
-  const hits = st.log.filter(x => x.k === 'ally' && Number.isFinite(x.rate));
+  const hits = st.log.filter(x => (x.k === 'ally' || x.k === 'heal' && x.onAttack) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
@@ -80150,7 +80150,7 @@ const BEAT_QUEST_IDLE = Object.freeze({
   hp: 0.1,
   guts: 0.1
 });
-const beatQuestSupportApply = (st, i, t, p) => {
+const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   const m = st.members[i],
     sup = beatQuestSupportOf(t),
     S = BEAT_QUEST_SUPPORT;
@@ -80205,6 +80205,9 @@ const beatQuestSupportApply = (st, i, t, p) => {
   st.log.push({
     k: 'heal',
     sup,
+    ...(onAttack ? {
+      onAttack: true
+    } : {}),
     i,
     tech: t.name,
     id: t.id,
@@ -80273,7 +80276,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
-      beatQuestSupportApply(st, now.i, t, p);
+      beatQuestSupportApply(st, now.i, t, p, true);
       const kind = beatQuestKindOf(t),
         a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
@@ -80300,6 +80303,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       });
       st.log.push({
         k: 'heal',
+        onAttack: true,
         i: now.i,
         tech: t ? t.name : '',
         rate: Math.round(raw * 100),
@@ -80529,7 +80533,10 @@ const beatQuestRunPlan = ({
       songId: boss.songId,
       hp: boss.hp,
       atk: boss.atk,
-      speed: boss.speed
+      speed: boss.speed,
+      ...(Number.isFinite(boss.lv) ? {
+        lv: boss.lv
+      } : {})
     };
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind];
@@ -88849,12 +88856,14 @@ const beatQuestWeaponRollTier = ({
   const T = BEAT_QUEST_WEAPON_TIER_DROP,
     c = Math.max(1, Math.floor(Number(chapter)) || 1),
     lo = T.per * (c - 1) + 1;
-  const t = lo + beatQuestWeaponPickW((boss ? T.boss : T.w).map((w, i) => ({
+  const weights = boss ? T.boss : T.w;
+  const slot = beatQuestWeaponPickW(weights.map((w, i) => ({
     v: i,
     w
   })), rnd);
   const top = Math.floor(Number(cap)) || 0;
-  return top > 0 ? Math.max(1, Math.min(top, t)) : t;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
+  return lo + slot;
 };
 const BEAT_QUEST_CORRIDOR = Object.freeze({
   floorsPerChapter: 10,
@@ -88902,10 +88911,11 @@ const beatQuestWeaponDropRoll = ({
   })), rnd);
   const rarity = beatQuestWeaponRollRarity(rnd, first ? BEAT_QUEST_WEAPON_WEEK_FIRST_MIN : D.min);
   const x = BEAT_QUEST_WEAPON_RARITY[rarity].slots.includes('x') ? BEAT_QUEST_WEAPON_EXTRAS[Math.floor(rnd() * BEAT_QUEST_WEAPON_EXTRAS.length) % BEAT_QUEST_WEAPON_EXTRAS.length].id : '';
+  const ceiling = cap > 0 ? Math.min(cap, beatQuestWeaponTierMax(form)) : 0;
   const tier = beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({
     chapter,
     boss: foe.kind === 'boss',
-    cap
+    cap: ceiling
   }, rnd));
   return `w:${sp}:${form}:${rarity}${x ? `:${x}` : ''}:t${tier}`;
 };
@@ -141981,7 +141991,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   10: Object.freeze({
     sp: 'Golem',
     name: 'ゴーレム',
-    hp: 788,
+    hp: 833,
     atk: 1.51
   }),
   11: Object.freeze({
