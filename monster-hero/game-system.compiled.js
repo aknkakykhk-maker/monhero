@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a8f4159e304042cc
+// source-sha256: 70b127caed2d256a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74203,8 +74203,8 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
     id: 'upper',
     kind: 'dungeon',
     label: '上級',
-    range: 'MASTER だけ',
-    low: 'MASTER',
+    range: 'EXPERT〜MASTER',
+    low: 'EXPERT',
     high: 'MASTER',
     floors: 10,
     perDay: 3,
@@ -74254,6 +74254,12 @@ const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
   hell: 5
 });
 const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({
+  ...RHYTHM_DUNGEON_COURSES.upper,
+  range: 'MASTER だけ',
+  low: 'MASTER',
+  high: 'MASTER'
+});
 const RHYTHM_DUNGEON_CHOICE_COUNT = 3;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
@@ -75687,6 +75693,8 @@ const rhythmDungeonIsBossOf = (floor, total = 0) => {
 };
 const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonCourseFor = (id, total = 0) => rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id);
+const rhythmDungeonCourseShown = (id, short = false) => short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id);
 const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
   const c = rhythmDungeonCourse(courseId);
   return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors : c.floors;
@@ -75712,7 +75720,7 @@ const rhythmDungeonEndlessAs = floor => {
 const rhythmDungeonEndlessBand = courseId => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
 const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
   const t = a ? 0 : Math.floor(Number(total) || 0);
@@ -75723,7 +75731,7 @@ const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
 };
 const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   const t = a ? 0 : Math.floor(Number(total) || 0);
   return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
@@ -75767,7 +75775,7 @@ const rhythmDungeonSongBand = ({
 }) => {
   let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourse(courseId)).low;
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
     if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
@@ -76185,13 +76193,17 @@ const rhythmDungeonWeekKey = nowMs => {
 const rhythmDungeonNormalizeBestRow = row => {
   const n = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
   const r = row && typeof row === 'object' ? row : {};
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? {
+    lastRun: r.lastRun
+  } : {};
   return {
     depth: n(r.depth),
     score: n(r.score),
     week: typeof r.week === 'string' ? r.week : '',
     weekDepth: n(r.weekDepth),
     weekScore: n(r.weekScore),
-    runs: n(r.runs)
+    runs: n(r.runs),
+    ...last
   };
 };
 const rhythmDungeonNormalizeBest = raw => {
@@ -76226,11 +76238,16 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   };
   const depth = rhythmDungeonRecordDepth(run);
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
     runs: row.runs + 1,
-    clears: row.clears + (run.conquered ? 1 : 0)
+    clears: row.clears + (run.conquered ? 1 : 0),
+    ...(runId ? {
+      lastRun: runId
+    } : {})
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
@@ -139769,12 +139786,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
     today,
     load() {
       return enqueue('load', async () => {
+        let ok = false;
         try {
           state = await readAll();
+          loaded = true;
+          ok = true;
         } catch (_) {}
-        loaded = true;
         emit();
-        api.settleStale();
+        if (ok) api.settleStale();
       });
     },
     settleStale() {
@@ -139794,8 +139813,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const patch = fn(state);
         if (!patch) return;
@@ -139860,8 +139881,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const run = fn(state);
         if (!run) return;
@@ -140278,6 +140301,10 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
 .mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -140381,6 +140408,9 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
 /* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
@@ -141437,7 +141467,7 @@ const RhythmDungeonScreen = ({
     }, React.createElement("div", {
       className: `mhdg-tiers${merged ? ' five' : ''}`
     }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
-      const k = RHYTHM_DUNGEON_COURSES[id];
+      const k = rhythmDungeonCourseShown(id, shortShown);
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
       const row = bests[id] || {};
       return React.createElement("button", {
@@ -141944,7 +141974,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "B", run.floor, bossNow ? ' ボスの階' : '', " 曲を選ぶ"), React.createElement("span", {
       className: "mhdg-ey"
-    }, c.label)), React.createElement("div", {
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column'

@@ -299,7 +299,9 @@ const RHYTHM_DUNGEON_STORE = (() => {
   const api = {
     get: () => state,
     today,
-    load() { return enqueue('load', async () => { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; emit(); api.settleStale(); }); },
+    // 読めなかった時は「読めた」ことにしない(既定のままの記録 mh_rhythm_dungeon_best_v1 などで上書きさせない・ミハリ NG 2・12/17)。次の load・update でもう一度読む
+    // 前の日の潜りの片付け(settleStale)も、読めた時だけ(読めていない既定の状態から片付けない・ミハリ 12/17・#10118 と同じ直しに合わせた)
+    load() { return enqueue('load', async () => { let ok = false; try { state = await readAll(); loaded = true; ok = true; } catch (_) { /* 既定のまま・読めていない */ } emit(); if (ok) api.settleStale(); }); },
     // 4時を越えた潜りを、帰還したことにして片付ける(拾った物は持ち帰る・12/17 社長)。演奏の途中(next あり)は待つ
     settleStale() {
       return api.update((s) => {
@@ -314,7 +316,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
     update(fn) {
       let out = null;
       return enqueue('update', async () => {
-        if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
+        if (!loaded) { try { state = await readAll(); loaded = true; } catch (_) { return; } } // 読めなければ何も書かない(既定値で上書きしない)
         const patch = fn(state);
         if (!patch) return;
         const next = { ...state, ...patch };
@@ -358,7 +360,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
     buy(cost, fn) {
       let out = { ok: false, reason: 'shop' };
       return enqueue('buy', async () => {
-        if (!loaded) { try { state = await readAll(); } catch (_) { /* 既定のまま */ } loaded = true; }
+        if (!loaded) { try { state = await readAll(); loaded = true; } catch (_) { return; } } // 読めなければ何も書かない(既定値で上書きしない)
         const run = fn(state);
         if (!run) return;
         const price = Math.max(0, Math.floor(Number(cost) || 0));
@@ -675,6 +677,10 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
 .mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -784,6 +790,9 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
 /* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
@@ -1255,7 +1264,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
           <div className="mhdg-col">
             <div className={`mhdg-tiers${merged ? ' five' : ''}`}>
               {merged ? <style>{RHYTHM_DUNGEON_MARK_CSS}</style> : null}
-              {RHYTHM_DUNGEON_TIER_IDS.map((id) => { const k = RHYTHM_DUNGEON_COURSES[id]; const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id); const row = bests[id] || {}; return (
+              {RHYTHM_DUNGEON_TIER_IDS.map((id) => { const k = rhythmDungeonCourseShown(id, shortShown); const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id); const row = bests[id] || {}; return (
                 <button key={id} type="button" data-rhythm-dungeon-course={id} className={`mhdg-tier${course === id ? ' on' : ''}`} disabled={!ready[id]} onClick={() => setCourse(id)}
                   style={merged ? { '--mc': RHYTHM_DUNGEON_TIER_MARK[id].c, '--mb': RHYTHM_DUNGEON_TIER_MARK[id].bg } : undefined}>
                   <span className="nm"><b>{k.label}</b><small>{ready[id] ? k.range : merged ? <><i className="lk" aria-hidden="true" />{`${k.need} の曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲で開く`}</> : `${k.need} が開いた曲 ${RHYTHM_DUNGEON_MIN_SONGS}曲から`}</small></span>
@@ -1431,7 +1440,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const bossNow = rhythmDungeonRunBoss(run);
     return (
       <div data-mh-screen data-rhythm-dungeon="choose" className="mhdg">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor}{bossNow ? ' ボスの階' : ''} 曲を選ぶ</span><span className="mhdg-ey">{c.label}</span></div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor}{bossNow ? ' ボスの階' : ''} 曲を選ぶ</span><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body" style={{ flexDirection: 'column' }}>
           {run.room && run.room.curses && run.room.curses.length > 0 && <div className="mhdg-curse" data-rhythm-dungeon-curse={run.room.curses.join(' ')}><span className="k">呪い</span><p>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ ')}<small>どの曲にも掛かる</small></p></div>}
           <div className="mhdg-cards" data-rhythm-dungeon-choices={run.choices.length}>

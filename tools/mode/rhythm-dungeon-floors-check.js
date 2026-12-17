@@ -21,7 +21,8 @@ const writes = [];
 const ctx = {
   localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
   Math, Date, Number, JSON, Object, Array, Set, String, Promise, console,
-  storeGet: async (k, d) => (k in disk ? JSON.parse(disk[k]) : d),
+  // __failRead … 読み込みが投げる形(端末の保存が読めない)を作る(ミハリの添え書き a)
+  storeGet: (k, d) => { if (ctx.__failRead) throw new Error('読めない'); return (async () => (k in disk ? JSON.parse(disk[k]) : d))(); },
   storeSet: async (k, v) => { writes.push(k); disk[k] = JSON.stringify(v); return true; },
   __day: 'd1',
 };
@@ -63,7 +64,22 @@ ok('中級 B3(ボス)を越えると踏破・ボスのごほうび', o3.state.en
 const oe = after1({ ...newRun('endless', after, 'd'), floor: 3 }, { score: 1, cleared: true }, 800, null);
 ok('無限回廊は B3 で終わらない', !oe.state.ended && oe.state.floor === 4);
 ok('1日の回数は変えない(各3回・無限1回)', ['beginner', 'middle', 'upper', 'hell'].every((id) => g('RHYTHM_DUNGEON_COURSES')[id].perDay === 3) && g('RHYTHM_DUNGEON_COURSES').endless.perDay === 1);
-ok('上級は MASTER だけ(表示「MASTER だけ」・開く条件はそのまま)', g('RHYTHM_DUNGEON_COURSES').upper.range === 'MASTER だけ' && g('RHYTHM_DUNGEON_COURSES').upper.need === 'MASTER' && [1, 3, 5].every((f) => g('rhythmDungeonFloorDiffs')('upper', f, 5).join() === 'MASTER'));
+ok('上級は新しい形の回だけ MASTER だけ(表示「MASTER だけ」は区切りのあと・開く条件はそのまま)', g('rhythmDungeonCourseShown')('upper', true).range === 'MASTER だけ' && g('RHYTHM_DUNGEON_COURSES').upper.need === 'MASTER' && [1, 3, 5].every((f) => g('rhythmDungeonFloorDiffs')('upper', f, 5).join() === 'MASTER'));
+// ミハリの添え書き b(12/17): 区切りの前(前の形の回・total なし)は今の上級 EXPERT〜MASTER のまま。すぐには効かない
+ok('区切りの前の上級(前の形の回)は EXPERT〜MASTER のまま・入口の表示も EXPERT〜MASTER', g('rhythmDungeonFloorDiffs')('upper', 1).join() === 'EXPERT' && g('rhythmDungeonFloorDiffs')('upper', 4).join() === 'EXPERT,MASTER' && g('rhythmDungeonCourseShown')('upper', false).range === 'EXPERT〜MASTER');
+ok('区切りの前に始めた上級の回は total を持たない(MASTER だけにならない)・区切りのあとは total 5', !(g('rhythmDungeonNewRun')('upper', before, 'd').total > 0) && g('rhythmDungeonNewRun')('upper', after, 'd').total === 5);
+// ミハリの添え書き c(12/17): 片付けを二度しても回数(runs・clears)が増えない
+{
+  const mb = g('rhythmDungeonMergeBest');
+  const done = { ...g('rhythmDungeonNewRun')('middle', after, 'd'), cleared: 3, conquered: true, ended: true, score: 5 };
+  const b1 = mb(null, done, after + 1000);
+  const b2 = mb(b1, done, after + 2000);
+  const b3 = mb(g('rhythmDungeonNormalizeBest')(JSON.parse(JSON.stringify(b1))), done, after + 3000);
+  ok('同じ潜りを二度記録へ入れても runs・clears は1回分(保存して読み直した後も)', b1.middle.runs === 1 && b1.middle.clears === 1 && b2.middle.runs === 1 && b2.middle.clears === 1 && b3.middle.runs === 1 && b3.middle.clears === 1);
+  const other = { ...done, startedAt: after + 5 };
+  const b4 = mb(b1, other, after + 4000);
+  ok('別の潜り(始めた時刻が違う)はちゃんと数える', b4.middle.runs === 2 && b4.middle.clears === 2);
+}
 ok('中級の3階: B1 HARD・B2 混ぜる・B3(ボス) EXPERT', g('rhythmDungeonFloorDiffs')('middle', 1, 3).join() === 'HARD' && g('rhythmDungeonFloorDiffs')('middle', 2, 3).join() === 'HARD,EXPERT' && g('rhythmDungeonFloorDiffs')('middle', 3, 3).join() === 'EXPERT');
 
 // ===== 7: 3曲から選ぶ =====
@@ -167,6 +183,26 @@ const run = async () => {
   ok('自己ベスト: 前の形の記録(HELL 最深 B7/10)は消さず上書きしない', disk.mh_rhythm_dungeon_best_v1 === oldBest);
   const b2 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1);
   ok('自己ベスト: 新しい形の HELL 踏破は新しいキーへ(最深 5・踏破 1)', b2.hell.depth === 5 && b2.hell.clears === 1);
+  // ミハリの添え書き c(12/17): 前の日の潜りの片付けが、記録を書いたあと・持ち帰りの印の前で止まった → 次に開いてもう一度片付けても回数は増えない
+  const liveC = { ...newRun('middle', Date.now() - 7200e3, 'd3'), total: 3, v2: true, floor: 2, cleared: 1, loot: [], gear: {}, doors: [], played: 1 };
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(liveC);
+  ctx.__day = 'd4';
+  await S.load(); await S.update(() => null);
+  const runs1 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1).middle.runs;
+  const homeAfter = JSON.parse(disk.mh_rhythm_dungeon_home_v1);
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify(liveC);              // 潜りが消える前に止まった
+  disk.mh_rhythm_dungeon_home_v1 = JSON.stringify(homeAfter.filter((x) => x !== `middle:${liveC.startedAt}`)); // 持ち帰りの印も書く前に止まった
+  await S.load(); await S.update(() => null);
+  const runs2 = JSON.parse(disk.mh_rhythm_dungeon_best_short_v1).middle.runs;
+  ok('窓口: 片付けが途中で止まって二度片付けても、回数(runs)は1回分', runs1 >= 1 && runs2 === runs1 && S.get().run === null, `${runs1} → ${runs2}`);
+  // ミハリの添え書き a(12/17): 読めなかった時は「読めた」ことにせず、前の日の潜りを片付けない・何も書かない
+  disk.mh_rhythm_dungeon_run_v1 = JSON.stringify({ ...liveC, startedAt: liveC.startedAt + 1 });
+  ctx.__day = 'd5'; writes.length = 0; ctx.__failRead = true;
+  await S.load();
+  ok('窓口: 読めない時は片付け(settleStale)も書き込みもしない(既定値で上書きしない)', writes.length === 0, writes.join(' '));
+  ctx.__failRead = false;
+  await S.load(); await S.update(() => null);
+  ok('窓口: 読めるようになったら、次の load でもう一度読んで片付ける', S.get().run === null && writes.includes('mh_rhythm_dungeon_home_v1'), writes.join(' '));
 };
 
 // ===== 9: ランキングと入口 =====

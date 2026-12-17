@@ -3,7 +3,7 @@
 //
 // 社長の決めごと(2026-12-10 止め絵を見て・案2):
 //  ・曲を「階」にして潜る。1曲クリアするごとに強化を3枚から1つ選ぶ(ボスの階を越えたら2つ)。ライフは次の階へ持ち越す。強化は6種類(回復2つを含む)
-//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 MASTER だけ 10階(12/17 から・前は EXPERT〜MASTER) / HELL 10階(HELL の譜面だけ)。
+//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階(週の区切り RHYTHM_DUNGEON_SHORT_AT から MASTER だけ 5階) / HELL 10階(HELL の譜面だけ)。
 //    最後の階を越えたら踏破。段ごとに1日3回(4時に戻る・潜り始めたら1回)。ボスは5階ごと
 //    → 2026-12-17 社長: 週の区切り(RHYTHM_DUNGEON_SHORT_AT)から 初級3階・中級3階・上級5階・HELL5階、ボスは各難易度の最後の階。
 //      各階は3曲から1つ選ぶ(rhythmDungeonPickChoices)。潜りの途中は階ごとに残り、4時を越えたら帰還したことにして拾った物を持ち帰る
@@ -37,8 +37,9 @@ const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({ id: 'beginner', kind: 'dungeon', label: '初級', range: 'NORMAL〜HARD', low: 'NORMAL', high: 'HARD', floors: 5, perDay: 3, need: 'NORMAL' }),
   middle: Object.freeze({ id: 'middle', kind: 'dungeon', label: '中級', range: 'HARD〜EXPERT', low: 'HARD', high: 'EXPERT', floors: 10, perDay: 3, need: 'HARD' }),
-  // 2026-12-17 社長「上級はマスターのみにして」(r1217-006): 上級は MASTER の譜面だけ。開く条件・階の数・回数はそのまま
-  upper: Object.freeze({ id: 'upper', kind: 'dungeon', label: '上級', range: 'MASTER だけ', low: 'MASTER', high: 'MASTER', floors: 10, perDay: 3, need: 'MASTER' }),
+  // 2026-12-17 社長「上級はマスターのみにして」(r1217-006): 上級は MASTER の譜面だけ。ただし週の区切り(RHYTHM_DUNGEON_SHORT_AT)から(社長の決め「週の切り替わりから新しい形」)。
+  //   区切りより前・前の形の回(total なし)はこの EXPERT〜MASTER のまま。新しい形の回は RHYTHM_DUNGEON_UPPER_MASTER(rhythmDungeonCourseFor)
+  upper: Object.freeze({ id: 'upper', kind: 'dungeon', label: '上級', range: 'EXPERT〜MASTER', low: 'EXPERT', high: 'MASTER', floors: 10, perDay: 3, need: 'MASTER' }),
   hell: Object.freeze({ id: 'hell', kind: 'dungeon', label: 'HELL', range: 'HELL だけ', low: 'HELL', high: 'HELL', floors: 10, perDay: 3, need: 'HELL' }),
   endless: Object.freeze({ id: 'endless', kind: 'endless', label: '無限回廊', range: 'HARD→MASTER', low: 'HARD', high: 'MASTER', floors: 0, perDay: 1, need: 'HARD' }),
 });
@@ -58,6 +59,8 @@ const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
 const RHYTHM_DUNGEON_SHORT_AT = Date.parse('2026-12-20T19:00:00Z'); // 2026-12-21(月) 04:00 日本時間 = rhythmDungeonWeekKey の週の頭
 const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({ beginner: 3, middle: 3, upper: 5, hell: 5 });
 const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+// 新しい形の上級(MASTER だけ・r1217-006)。開く条件・回数は上級と同じ。新しい形の回(total あり)と、区切りのあとの入口の表示だけが使う
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({ ...RHYTHM_DUNGEON_COURSES.upper, range: 'MASTER だけ', low: 'MASTER', high: 'MASTER' });
 const RHYTHM_DUNGEON_CHOICE_COUNT = 3; // 各階で出す曲の数(社長 12/17「3曲から1つ選ぶ」)
 const RHYTHM_DUNGEON_REWARD = Object.freeze({ floor: 40, boss: 100 }); // 社長「多め」(2026-12-10)
 const RHYTHM_DUNGEON_OFFER_COUNT = 3;
@@ -710,6 +713,10 @@ const rhythmDungeonIsBossOf = (floor, total = 0) => {
 };
 const rhythmDungeonCourse = (id) => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = (id) => rhythmDungeonCourse(id).floors === 0;
+// 曲の選び方に使う段。新しい形の回(total あり・週の区切りから)の上級は MASTER だけ。前の形の回・無限回廊の帯は今のまま
+const rhythmDungeonCourseFor = (id, total = 0) => (rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id));
+// 入口に出す段(区切りのあと・新しい形を見る印のときは上級を「MASTER だけ」と出す)
+const rhythmDungeonCourseShown = (id, short = false) => (short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id));
 // これから潜る回の階の数(入口の表示・潜り始め)。週の区切りから新しい階の数。無限回廊は 0
 //   preview … デバッグの「新しい階の数を見る」の印(区切りの前でも新しい階の数)
 const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
@@ -734,7 +741,7 @@ const rhythmDungeonEndlessBand = (courseId) => RHYTHM_DUNGEON_ENDLESS_BANDS[cour
 // total … 新しい形の回の階の数(12/17)。B1 は低い方、最後の階(ボス)は上の方、そのあいだは混ぜる
 const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
   const t = a ? 0 : Math.floor(Number(total) || 0);
@@ -746,7 +753,7 @@ const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
 // 階の難しさ(0〜1)。曲の Lv. の並びのどこから選ぶか。段の最後の階で 1
 const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   const t = a ? 0 : Math.floor(Number(total) || 0);
   return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
@@ -785,7 +792,7 @@ const rhythmDungeonSongBand = ({ songs, pickableIds, courseId, floor, usedOwners
   let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   // 開いている曲が少ないとき(EXPERT・MASTER をまだ開いていない人)は、道の低い方の難易度も混ぜる
   if (new Set(pool.map((p) => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourse(courseId)).low;
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
     if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
@@ -1066,7 +1073,9 @@ const rhythmDungeonWeekKey = (nowMs) => {
 const rhythmDungeonNormalizeBestRow = (row) => {
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
   const r = row && typeof row === 'object' ? row : {};
-  return { depth: n(r.depth), score: n(r.score), week: typeof r.week === 'string' ? r.week : '', weekDepth: n(r.weekDepth), weekScore: n(r.weekScore), runs: n(r.runs) };
+  // lastRun … 最後に数えた潜りの印(`${course}:${startedAt}`・12/17 ミハリ)。同じ潜りを二度数えない(片付けの途中で止まって、次に開いた時にもう一度片付けても runs・clears が増えない)
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? { lastRun: r.lastRun } : {};
+  return { depth: n(r.depth), score: n(r.score), week: typeof r.week === 'string' ? r.week : '', weekDepth: n(r.weekDepth), weekScore: n(r.weekScore), runs: n(r.runs), ...last };
 };
 const rhythmDungeonNormalizeBest = (raw) => {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -1089,8 +1098,11 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   if (run.crossed) return all;  // 違う遊びの始まり(週の区切り)をまたいだ回も入れない(週の途中で記録の数え方が混ざらないように)
   const rowKey = run.course === 'endless' && run.geared ? 'endlessGear' : run.course;
   const row = all[rowKey] || { ...rhythmDungeonNormalizeBestRow(null), clears: 0 }; const depth = rhythmDungeonRecordDepth(run); const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  // もう数えた潜り(同じ印)なら何も足さない。記録(このキー)と印を同じ書き込みで残すので、片付けがどこで止まっても二重に数えない
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
-  const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0) };
+  const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0), ...(runId ? { lastRun: runId } : {}) };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) { next.depth = depth; next.score = score; }
   if (row.week !== week) { next.week = week; next.weekDepth = depth; next.weekScore = score; }
   else if (rhythmDungeonBetter(depth, score, row.weekDepth, row.weekScore)) { next.weekDepth = depth; next.weekScore = score; }

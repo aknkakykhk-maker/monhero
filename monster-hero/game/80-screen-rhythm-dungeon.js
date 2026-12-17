@@ -591,12 +591,14 @@ const RHYTHM_DUNGEON_STORE = (() => {
     today,
     load() {
       return enqueue('load', async () => {
+        let ok = false;
         try {
           state = await readAll();
+          loaded = true;
+          ok = true;
         } catch (_) {}
-        loaded = true;
         emit();
-        api.settleStale();
+        if (ok) api.settleStale();
       });
     },
     settleStale() {
@@ -616,8 +618,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const patch = fn(state);
         if (!patch) return;
@@ -682,8 +686,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const run = fn(state);
         if (!run) return;
@@ -1100,6 +1106,10 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
 .mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -1203,6 +1213,9 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
 /* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
@@ -2259,7 +2272,7 @@ const RhythmDungeonScreen = ({
     }, React.createElement("div", {
       className: `mhdg-tiers${merged ? ' five' : ''}`
     }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
-      const k = RHYTHM_DUNGEON_COURSES[id];
+      const k = rhythmDungeonCourseShown(id, shortShown);
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
       const row = bests[id] || {};
       return React.createElement("button", {
@@ -2766,7 +2779,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "B", run.floor, bossNow ? ' ボスの階' : '', " 曲を選ぶ"), React.createElement("span", {
       className: "mhdg-ey"
-    }, c.label)), React.createElement("div", {
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column'

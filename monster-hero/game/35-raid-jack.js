@@ -3005,8 +3005,8 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
     id: 'upper',
     kind: 'dungeon',
     label: '上級',
-    range: 'MASTER だけ',
-    low: 'MASTER',
+    range: 'EXPERT〜MASTER',
+    low: 'EXPERT',
     high: 'MASTER',
     floors: 10,
     perDay: 3,
@@ -3056,6 +3056,12 @@ const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
   hell: 5
 });
 const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({
+  ...RHYTHM_DUNGEON_COURSES.upper,
+  range: 'MASTER だけ',
+  low: 'MASTER',
+  high: 'MASTER'
+});
 const RHYTHM_DUNGEON_CHOICE_COUNT = 3;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
@@ -4489,6 +4495,8 @@ const rhythmDungeonIsBossOf = (floor, total = 0) => {
 };
 const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonCourseFor = (id, total = 0) => rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id);
+const rhythmDungeonCourseShown = (id, short = false) => short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id);
 const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
   const c = rhythmDungeonCourse(courseId);
   return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors : c.floors;
@@ -4514,7 +4522,7 @@ const rhythmDungeonEndlessAs = floor => {
 const rhythmDungeonEndlessBand = courseId => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
 const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
   const t = a ? 0 : Math.floor(Number(total) || 0);
@@ -4525,7 +4533,7 @@ const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
 };
 const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
   const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
-  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourse(courseId);
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
   const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   const t = a ? 0 : Math.floor(Number(total) || 0);
   return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
@@ -4569,7 +4577,7 @@ const rhythmDungeonSongBand = ({
 }) => {
   let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourse(courseId)).low;
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
     if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
@@ -4987,13 +4995,17 @@ const rhythmDungeonWeekKey = nowMs => {
 const rhythmDungeonNormalizeBestRow = row => {
   const n = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
   const r = row && typeof row === 'object' ? row : {};
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? {
+    lastRun: r.lastRun
+  } : {};
   return {
     depth: n(r.depth),
     score: n(r.score),
     week: typeof r.week === 'string' ? r.week : '',
     weekDepth: n(r.weekDepth),
     weekScore: n(r.weekScore),
-    runs: n(r.runs)
+    runs: n(r.runs),
+    ...last
   };
 };
 const rhythmDungeonNormalizeBest = raw => {
@@ -5028,11 +5040,16 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   };
   const depth = rhythmDungeonRecordDepth(run);
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
     runs: row.runs + 1,
-    clears: row.clears + (run.conquered ? 1 : 0)
+    clears: row.clears + (run.conquered ? 1 : 0),
+    ...(runId ? {
+      lastRun: runId
+    } : {})
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
