@@ -2510,6 +2510,7 @@ const DyeTabbedSheet = ({
   onChange,
   onCustom,
   title,
+  plainTitle = false,
   onClose,
   footer,
   note,
@@ -2537,7 +2538,7 @@ const DyeTabbedSheet = ({
     className: "flex items-center justify-between shrink-0"
   }, React.createElement("h3", {
     className: "text-sm font-black text-white"
-  }, "🎨 ", title)), React.createElement("div", {
+  }, plainTitle ? null : '🎨 ', title)), React.createElement("div", {
     className: "flex-1 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row"
   }, React.createElement("div", {
     className: "shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]"
