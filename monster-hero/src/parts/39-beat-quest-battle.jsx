@@ -544,7 +544,7 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
-  return { lo: a, hi: z, heal: lo.k === 'heal', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
+  return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
 };
 // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 const beatQuestPredictFoe = (b) => {
@@ -787,6 +787,203 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 `;
 
 // 横の形か(左右に分ける)。流れの担当の useBeatQuestWide(80-screen-rhythm-quest.jsx・端末の横と、横向きボタンで器を回した両方)をそのまま使う
+const BEAT_QUEST_CAMP_CSS = `
+/* 戦いの時だけ読む草原・布・木の部品。角は9分割で残し、技や数値は文字のまま動かす。 */
+.mhbq.bqv-camp{container:bqcamp / size;isolation:isolate;background:#3e2c1d;color:#fff4db;--bq-ink:#32271d;--bq-dim:#58462d;--bq-light:#fff2d3;--bq-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.bqv-camp .bqv-mast{flex:none;position:relative;z-index:2;padding:0 max(7px,var(--mh-sa-right,0px)) 0 max(7px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat;color:var(--bq-light)}
+.bqv-camp .bqv-mast > *{min-height:44px;margin:0;padding-top:0;padding-bottom:0;background:none;border:0;box-shadow:none}
+.bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
+.bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
+.bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
+.bqv-camp .bqv-scroll{min-width:0;min-height:0;position:relative;padding:0;gap:0;overflow-x:hidden;scrollbar-width:thin}
+.bqv-camp .bqv-R{position:relative;display:flex;flex:1 0 auto;flex-direction:column;min-width:0}
+.bqv-camp .bqv-L{display:flex;flex:none;flex-direction:column;min-width:0}
+.bqv-camp .bqv-foe{flex:1;min-height:188px;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:auto minmax(0,1fr) auto;align-content:start;gap:2px 0;padding:4px max(5px,var(--mh-sa-right,0px)) 3px max(4px,var(--mh-sa-left,0px));background:none;border:0;border-radius:0}
+.bqv-camp .bqv-foe .artbox{grid-column:2;grid-row:1 / -1;align-self:stretch;height:auto;min-height:0;margin:28px 2px 0 0;border:0;border-radius:0;background:none;overflow:visible}
+.bqv-camp .bqv-foe .artbox img.art{position:absolute;inset:auto 0 1% 0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;transform:none}
+.bqv-camp .bqv-foe .artbox img.art.hit{left:50%;right:auto;transform:translateX(-50%)}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-pbox,.bqv-camp .bqv-next,.bqv-camp .bqv-order,.bqv-camp .mhqb-log,.bqv-camp .bqv-tech,.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{border:0 solid transparent;border-radius:0;box-shadow:none}
+.bqv-camp .bqv-foe .info{grid-column:1;grid-row:1;align-self:start;gap:2px;padding:7px 9px;color:var(--bq-ink);border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-foe .nm{gap:4px}
+.bqv-camp .bqv-foe .nm b{font:900 clamp(15px,4.9cqw,21px)/1.2 var(--bq-serif)}
+.bqv-camp .bqv-foe .nm small,.bqv-camp .bqv-fst,.bqv-camp .bqv-num{color:var(--bq-dim);font-size:10px}
+.bqv-camp .bqv-num{line-height:1.25;justify-content:flex-end}
+.bqv-camp .bqv-num b,.bqv-camp .bqv-fst b,.bqv-camp .bqv-mem .st b,.bqv-camp .bqv-g .lb b{color:var(--bq-ink)}
+.bqv-camp .bqv-fst{gap:5px;flex-wrap:wrap;line-height:1.25}
+.bqv-camp .bqv-fst b{font-size:11px;margin-left:2px}
+.bqv-camp .bqv-chips{align-items:center;gap:2px;min-height:0}
+.bqv-camp .bqv-chip{height:auto;min-height:12px;line-height:1.2;border:0;border-radius:0;background:none;color:#4d4934;padding:0 1px;font-size:10px}
+.bqv-camp .bqv-chip.up,.bqv-camp .bqv-chip.good{color:#29513c}
+.bqv-camp .bqv-chip.down,.bqv-camp .bqv-chip.weak{color:#513852}
+.bqv-camp .bqv-chip.danger,.bqv-camp .bqv-chip.hate.aim{color:#7e2b20}
+.bqv-camp .bqv-chip.kill{color:#603a0c}
+.bqv-camp .bqv-low{grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);align-self:end;gap:2px;max-width:220px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off,.bqv-camp .bqv-next{color:var(--bq-light);background:none;padding:5px 9px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off{border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-next{border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-pbox small,.bqv-camp .bqv-pbox.off small,.bqv-camp .bqv-next small,.bqv-camp .bqv-next .pd{color:#ffedcb;font-size:10px;line-height:1.25}
+.bqv-camp .bqv-pbox b{font:bold clamp(15px,4cqw,20px)/1.2 var(--bq-serif);color:#fff4cd;flex-wrap:wrap}
+.bqv-camp .bqv-pbox.off b{font:700 12px/1.35 sans-serif;color:#fff4cd}
+.bqv-camp .bqv-next b{font:bold 13px/1.3 var(--bq-serif)}
+.bqv-camp .bqv-next .pd{flex-wrap:wrap;gap:0 3px;line-height:1.25}
+.bqv-camp .bqv-next .pd em,.bqv-camp .bqv-next .pd em.aim{font-size:11px;color:#fff0d4}
+.bqv-camp .bqv-order{align-items:center;justify-content:flex-end;position:absolute;top:2px;right:3px;z-index:1;padding:3px 5px 3px 8px;min-height:24px;max-width:52%;gap:2px;border-image:url('images/ui/beat-quest-battle/battle-turn-order.png') 16 fill / 8px / 0 stretch}
+.bqv-camp .bqv-order small{font-size:10px;color:var(--bq-light);margin-right:1px}
+.bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
+.bqv-camp .bqv-order img.now{border:2px solid #f4c974}
+.bqv-camp .bqv-order img.foe{border-color:#e89c79}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
+.bqv-camp .mhqb-run .step.now{border-color:#e8c780}
+.bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
+.bqv-camp .mhqb-run .step small{color:var(--bq-light);font-size:10px}
+.bqv-camp .bqv-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(38px,11.5cqh,115px);align-items:end;padding:0 2%;pointer-events:none}
+.bqv-camp .bqv-cast img{display:block;justify-self:center;width:97%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.bqv-camp .bqv-cast img.down{opacity:.45;filter:grayscale(.7)}
+.bqv-camp .bqv-party{flex:none;gap:0;align-items:start;isolation:isolate;background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;padding:4px 3px;color:var(--bq-ink)}
+.bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{border:0;border-left:1px solid #ae976d;border-radius:0;padding:2px 5px;background:none}
+.bqv-camp .bqv-mem:first-of-type{border-left-color:transparent}
+.bqv-camp .bqv-mem.now:before{content:'';position:absolute;inset:2px auto auto 0;width:3px;height:20px;background:#41624d}
+.bqv-camp .bqv-mem.down{opacity:.65}
+.bqv-camp .bqv-mem .r1{gap:3px}
+.bqv-camp .bqv-mem .r1>img{display:none}
+.bqv-camp .bqv-mem .r1>div{display:flex;align-items:baseline;justify-content:space-between;width:100%;gap:2px}
+.bqv-camp .bqv-mem .r1 b{font:900 clamp(12px,3.6cqw,16px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-mem .r1 small{font-size:10px;gap:1px;color:var(--bq-dim)}
+.bqv-camp .bqv-mem .r1 small .s2{display:none}
+.bqv-camp .bqv-mem .r1 .bqv-el,.bqv-camp .bqv-mem .r1 [data-beat-quest-element]{width:12px;height:12px;flex-basis:12px}
+.bqv-camp .bqv-mem .st,.bqv-camp .bqv-g,.bqv-camp .bqv-mem .gear,.bqv-camp .bqv-mem .gear .none{color:var(--bq-dim);line-height:1.2}
+.bqv-camp .bqv-mem{display:flex;flex-direction:column}
+.bqv-camp .bqv-mem .st{order:1;margin-top:3px;gap:3px;font-size:10px;letter-spacing:0;flex-wrap:wrap}
+.bqv-camp .bqv-mem .st b{font-size:10px}
+.bqv-camp .bqv-mem .marks{order:2;flex-wrap:wrap;height:auto;margin-top:2px}
+.bqv-camp .bqv-mem .marks .bqv-chip{height:auto;font-size:10px;padding:0 1px}
+.bqv-camp .bqv-mem .gear{order:3;height:auto;margin-top:2px;font-size:10px}
+.bqv-camp .bqv-g{margin:2px 0 0}
+.bqv-camp .bqv-bar,.bqv-camp .bqv-g .bqv-bar{height:8px;border:0;border-radius:0;background:transparent;border-image:url('images/ui/beat-quest-battle/battle-gauge-frame.png') 6 fill / 3px / 0 stretch;overflow:hidden}
+.bqv-camp .bqv-bar i{border-radius:0;inset-block:2px}
+.bqv-camp .bqv-bar i:first-child{max-width:100%;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.bqv-camp .bqv-foe .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
+.bqv-camp .bqv-g .bqv-bar:not([data-beat-quest-mem-hp]) i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-guts.png')!important;background-color:transparent!important}
+.bqv-camp [data-beat-quest-mem-hp] i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-hp.png')!important}
+.bqv-camp .bqv-L .mhqb-log{display:block;flex:none;padding:6px 12px;font-size:11px;text-align:left;line-height:1.35;color:#493526;background:none;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
+.bqv-camp .bqv-panel,.bqv-camp .bqv-wide .bqv-panel{flex:0 1 auto;min-height:0;max-height:46%;gap:5px;padding:7px max(7px,var(--mh-sa-right,0px)) max(7px,var(--mh-sa-bottom,0px)) max(7px,var(--mh-sa-left,0px));border:0;background:#493321 url('images/ui/beat-quest-battle/battle-command-desk.png') center/100% 100%;color:var(--bq-light);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-panel .head{flex:none}
+.bqv-camp .bqv-panel h3{color:#fff1ca;font:bold clamp(14px,3.9cqw,19px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-panel .head small,.bqv-camp .mhqb-num{color:#ffdf99}
+.bqv-camp .bqv-panel .warn{color:#ffcfb0;font-size:11px;line-height:1.3}
+.bqv-camp .bqv-techs{min-height:0;flex:0 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);align-content:start;gap:3px 4px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{background:none;align-self:stretch;padding:7px 10px;min-height:44px;gap:1px;justify-content:center;color:#fff0d4;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-tech.rest,.bqv-camp .bqv-tech:disabled{border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png')}
+.bqv-camp .bqv-tech[aria-pressed="true"]{border-image-source:url('images/ui/beat-quest-battle/battle-btn-selected.png')}
+.bqv-camp .bqv-tech:disabled{opacity:.7}
+.bqv-camp .bqv-tech b{align-items:center;gap:3px;color:#fff4d9;font:bold 14px/1.25 var(--bq-serif)}
+.bqv-camp .bqv-tech b svg{width:16px;height:16px;flex:0 0 16px}
+.bqv-camp .bqv-tech b i{font:700 10px/1.25 sans-serif;color:#ffda90}
+.bqv-camp .bqv-tech small,.bqv-camp .bqv-tech small.ds{font-size:10px;line-height:1.24;color:#f2e5c9}
+.bqv-camp .bqv-tech small.ds{height:auto}
+.bqv-camp .bqv-tech small em{color:#ffe2a8}
+.bqv-camp .bqv-tech .mhqb-fxs{min-height:0;gap:3px;flex-wrap:wrap}
+.bqv-camp .bqv-tech .mhqb-fxc{line-height:1.2;font-size:10px;color:#d3edc3;background:none;border:0;padding:0}
+.bqv-camp .bqv-tech .mhqb-fxc.foe{color:#efcbf5}
+.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{position:relative;flex:0 0 auto;min-height:44px;margin:0;padding:8px 14px;justify-content:center;gap:5px;background:none;color:#ffedc1;text-shadow:0 1px 1px #283626;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch}
+.bqv-camp .bqb::before,.bqv-camp .bqv-panel>.mhg-plate::before{content:none}
+.bqv-camp .bqb .md{position:static;transform:none;width:24px;height:24px;border:0;background:none;box-shadow:none}
+.bqv-camp .bqb .md svg{width:100%;height:100%;filter:none}
+.bqv-camp .bqb span,.bqv-camp .bqb.long span{margin:0;letter-spacing:.04em;font:bold clamp(16px,4.7cqw,21px)/1.25 var(--bq-serif)}
+.bqv-camp button:focus-visible{outline:2px solid #f7e39c;outline-offset:-3px}
+.bqv-camp .bqv-wide{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);column-gap:0;background-size:100% 100%}
+.bqv-camp .bqv-wide .bqv-R{grid-area:R;min-height:0;padding:0 max(3px,var(--mh-sa-right,0px)) 2px 1px;gap:0;overflow:auto}
+.bqv-camp .bqv-wide .bqv-L{grid-area:L;gap:0;min-height:0;overflow-y:auto}
+.bqv-camp .bqv-wide .bqv-panel{grid-area:P;max-height:58cqh;gap:3px;padding:3px max(5px,var(--mh-sa-left,0px)) max(4px,var(--mh-sa-bottom,0px))}
+.bqv-camp .bqv-wide .bqv-cast{height:clamp(35px,15cqh,90px)}
+.bqv-camp .bqv-wide .bqv-foe{min-height:0;grid-template-columns:minmax(0,53fr) minmax(0,47fr);padding:4px 1px}
+.bqv-camp .bqv-wide .bqv-foe .artbox{grid-row:1 / -1;height:auto;margin-top:30px}
+.bqv-camp .bqv-wide .bqv-tech{padding:5px 8px}
+.bqv-camp .bqv-wide .bqv-tech .ds{display:none}
+.bqv-camp .bqv-wide .bqv-order{right:2px;max-width:47%;flex-wrap:wrap;gap:1px}
+.bqv-camp .bqv-wide .bqv-order img{height:20px;width:20px}
+.bqv-camp .bqv-wide .bqv-order.r{display:flex}
+@container bqcamp (max-height:655px){
+ .bqv-camp .bqv-cast{height:clamp(35px,8.5cqh,55px)}
+ .bqv-camp .bqv-mem .gear,.bqv-camp .bqv-tech small.ds{display:none}
+ .bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{padding:4px 8px}
+ .bqv-camp .bqv-g,.bqv-camp .bqv-mem .st{margin-top:1px}
+ .bqv-camp .bqv-panel{gap:3px;padding-block:4px}
+ .bqv-camp .bqv-foe{min-height:161px}
+}
+@container bqcamp (max-width:360px){
+ .bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{padding-inline:3px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:wrap}
+ .bqv-camp .bqv-order img{width:17px;height:17px}
+ .bqv-camp .bqv-mem .r1 small .s2,.bqv-camp .bqv-tech .hb,.bqv-camp .bqv-pbox small i{display:none}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding-inline:6px}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+ .bqv-camp .bqv-wide .bqv-panel{max-height:52cqh;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-cast{height:32px}
+ .bqv-camp .bqv-wide .bqv-foe{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:245px}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:56%;max-width:none}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{position:absolute;inset:32px 1px 20px 56%;margin:0}
+ .bqv-camp .bqv-wide .bqv-low>div,.bqv-camp .bqv-wide .bqv-foe .info{padding-inline:6px}
+ .bqv-camp .bqv-wide .bqv-order small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.bqv-camp .bqv-tech:active,.bqv-camp .bqb:active{transform:none}}
+
+.bqv-camp .bqv-order:not(.r){display:flex}
+.bqv-camp .bqv-mast .mh-screen-head{display:grid;grid-template-columns:1fr auto 1fr;gap:2px}
+.bqv-camp .bqv-mast .mh-screen-head>button{justify-self:start}
+.bqv-camp .bqv-mast .mh-screen-head>div:last-child{justify-self:end}
+.bqv-camp .bqv-mast h2{font-style:normal;justify-content:center}
+/* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
+.bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
+.bqv-camp .bqv-mast h2{white-space:nowrap}
+.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
+.bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
+.bqv-camp .bqv-wide .bqv-low{align-self:end}
+.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
+.bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
+@container bqcamp (max-width:425px) and (max-height:675px){
+ .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
+ .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding:3px 6px}
+ .bqv-camp .bqv-foe .info{gap:1px}
+ .bqv-camp .bqv-cast{height:39px}
+ .bqv-camp .bqv-party{padding-block:2px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:nowrap}
+ .bqv-camp .bqv-mem .r1 b,.bqv-camp .bqv-mem .r1 b.long{font-size:12px}
+ .bqv-camp .bqv-tech b,.bqv-camp .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-fst{gap:0 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:450px){
+ .bqv-camp .bqv-wide .bqv-cast{height:clamp(26px,11cqh,45px)}
+ .bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .marks{margin-top:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1 small{gap:1px}
+ .bqv-camp .bqv-wide .bqv-tech{padding:2px 7px}
+ .bqv-camp .bqv-wide .bqv-tech b,.bqv-camp .bqv-wide .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-wide .bqv-techs{gap:1px 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-L{background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%}
+ .bqv-camp .bqv-wide .bqv-cast{display:none}
+ .bqv-camp .bqv-wide .bqv-party{background:transparent;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-mem .r1>img{display:block;width:23px;height:23px;flex:0 0 23px;background:transparent;border-radius:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1>div{display:block}
+ .bqv-camp .bqv-wide .bqv-mem .r1 b,.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:11px}
+ .bqv-camp .bqv-wide .bqv-g .lb{line-height:1.05}
+ .bqv-camp .bqv-wide .bqv-g .bqv-bar{height:6px}
+ .bqv-camp .bqv-wide .bqv-low{align-self:flex-start}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:57%}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low>div{padding:4px 6px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{inset:35px 1px 5px 58%}
+ .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:16px}
+ .bqv-camp .bqv-wide .bqv-techs .hb{display:none}
+}
+`;
+
 const useBeatQuestWideView = () => useBeatQuestWide();
 
 // 譜面の段 D(1〜5)の目盛り。防ぐ譜面の難しさ(社長「次の行動の札に譜面の難しさも」)
@@ -795,6 +992,8 @@ const BeatQuestDanPips = ({ d }) => {
   return <i className="bqv-dan" aria-label={`譜面の段 ${n}`}>{[1, 2, 3, 4, 5].map((k) => <span key={k} className={k <= n ? 'on' : ''} />)}</i>;
 };
 // 敵の札(絵は小さな箱・情報が主役)。pred … 選んだ技の予測 / fp … 敵の次の行動
+// 回復は生きている全員の合計。他の支援は1体分の量または次の一手の倍率。
+const beatQuestPredictionLabel = (sup) => ({ guts: 'ガッツ回復（上限前）', cheer: '全員の次の攻撃', guard: '次の攻撃への防御', wind: '素早さ（各自）' })[sup] || '体力回復（合計）';
 const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const timed = beatQuestBossTimed(b);
@@ -829,7 +1028,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
             <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b></div>
         ) : pred && pred.heal ? (
-          <div data-beat-quest-pred className="bqv-pbox"><small>全員の体力が戻る</small><b>+{pred.lo}〜{pred.hi}</b></div>
+          <div data-beat-quest-pred className="bqv-pbox"><small>{beatQuestPredictionLabel(pred.sup)}</small><b>+{pred.lo}〜{pred.hi}{pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : ''}</b></div>
         ) : (
           <div data-beat-quest-pred className="bqv-pbox off"><small>ダメージ予測</small><b>技を選ぶと出る</b></div>
         )}
@@ -903,11 +1102,13 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) =>
       <div className="bqv-scroll">
         <div className="bqv-R">
           <BeatQuestRunSteps run={b.run} />
+          {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
           {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{beatQuestOrderIcons(b)}</div> : null}
           <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} />
         </div>
         <div className="bqv-L">
-          {icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
+          {live && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
+          {!live ? <div className="bqv-cast" aria-hidden="true">{b.members.map((m, i) => <BeatQuestSceneArt key={i} m={m} className={m.hp <= 0 ? 'down' : ''} />)}</div> : null}
           <div className="bqv-party">
             {live ? null : <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />}
             {b.members.map((m, i) => <BeatQuestMemCard key={`${i}-${b.log.length}`} m={m} now={!!(now && now.who === 'ally' && now.i === i)} hurt={hurtOf(i)} foeEl={foeEl} inc={!live && fp && fp.hit.includes(i) ? fp : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!live && !!fp && fp.target !== 'all' && fp.aim === i} />)}
@@ -1478,7 +1679,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => (
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
-                <b><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 <small>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />
                 <small className="ds">{beatQuestHabitText(t.habit)}</small>
@@ -1522,8 +1723,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS}</style>
+      <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
       <BeatQuestBattleView b={b} pred={pred} panel={panel} />
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
