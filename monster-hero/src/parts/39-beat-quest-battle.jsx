@@ -178,6 +178,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .foe img.art.m-lunge{animation:mhqsLunge .75s .2s ease-in-out}
 .mhqs .painted-hit{position:absolute;left:50%;top:46%;width:min(90%,280px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/painted-strike.webp);background-size:200% 200%;opacity:0;pointer-events:none;animation:mhqsPaint .56s 1.27s steps(1,end) forwards}
 .mhqs.big .painted-hit{width:min(94%,310px)}
+@media (orientation:landscape) and (max-height:560px){.mhqs .foe .painted-hit{top:59%;width:min(83%,158px)}}
+[data-mh-view-rotation="true"] .mhqs .foe .painted-hit{top:59%;width:min(83%,158px)}
 @keyframes mhqsPaint{0%{opacity:1;background-position:0 0}25%{background-position:100% 0}50%{background-position:0 100%}75%{opacity:.8;background-position:100% 100%}100%{opacity:0;background-position:100% 100%}}
 @media(prefers-reduced-motion:reduce){.mhqs .painted-hit{animation-name:mhqsPaintStill}@keyframes mhqsPaintStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
 .mhqs .hp{height:10px;border-radius:999px;background:#2a2450;overflow:hidden;position:relative}
