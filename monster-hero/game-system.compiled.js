@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b5d4122db139b482
+// source-sha256: 1a06b0df75697982
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -76746,7 +76746,7 @@ const rhythmDungeonFloorScoreParts = (state, result) => {
       label: '装備',
       rate: gearRate
     });
-    if (g.crown > 0 && rhythmDungeonIsBoss(state.floor)) parts.push({
+    if (g.crown > 0 && rhythmDungeonRunBoss(state)) parts.push({
       id: 'crown',
       label: '王の冠(ボスの階)',
       rate: 1.5
@@ -76793,7 +76793,7 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
     parts,
     floor: Number(run.floor) || 1,
     endless: !!endless,
-    boss: rhythmDungeonIsBoss(run.floor),
+    boss: rhythmDungeonRunBoss(run),
     cleared,
     maxLife,
     lifeAtEnd,
@@ -76801,7 +76801,7 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
     heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0,
     full,
     noHeal,
-    slain: !!(run.v2 && rhythmDungeonIsBoss(run.floor) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
   };
 };
 const rhythmDungeonRateText = rate => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;

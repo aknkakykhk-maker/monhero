@@ -56,7 +56,7 @@ const rhythmDungeonFloorScoreParts = (state, result) => {
       label: '装備',
       rate: gearRate
     });
-    if (g.crown > 0 && rhythmDungeonIsBoss(state.floor)) parts.push({
+    if (g.crown > 0 && rhythmDungeonRunBoss(state)) parts.push({
       id: 'crown',
       label: '王の冠(ボスの階)',
       rate: 1.5
@@ -103,7 +103,7 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
     parts,
     floor: Number(run.floor) || 1,
     endless: !!endless,
-    boss: rhythmDungeonIsBoss(run.floor),
+    boss: rhythmDungeonRunBoss(run),
     cleared,
     maxLife,
     lifeAtEnd,
@@ -111,7 +111,7 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
     heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0,
     full,
     noHeal,
-    slain: !!(run.v2 && rhythmDungeonIsBoss(run.floor) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
   };
 };
 const rhythmDungeonRateText = rate => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;

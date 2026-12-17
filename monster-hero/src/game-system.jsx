@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9a786e9ab21c0d29
+// generated-sha256: bfe80d24a443bbe4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46151,7 +46151,7 @@ const rhythmDungeonFloorScoreParts = (state, result) => {
     const g = rhythmDungeonGearStats(state);
     const gearRate = 1 + g.score / 100 + (g.claw / 100) * Math.floor(maxCombo / 50);
     if (gearRate !== 1) parts.push({ id: 'gear', label: '装備', rate: gearRate });
-    if (g.crown > 0 && rhythmDungeonIsBoss(state.floor)) parts.push({ id: 'crown', label: '王の冠(ボスの階)', rate: 1.5 });
+    if (g.crown > 0 && rhythmDungeonRunBoss(state)) parts.push({ id: 'crown', label: '王の冠(ボスの階)', rate: 1.5 });
     const endLife = Number(result && result.dungeonEndLife);
     if (rhythmDungeonBoonCount(boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(endLife) && endLife > 0 && endLife < RHYTHM_DUNGEON_LIFE * 0.3) parts.push({ id: 'backwater', label: '背水', rate: 1.3 });
     const share = result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
@@ -46177,9 +46177,9 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
   const noHeal = !!(run.room && Array.isArray(run.room.curses) && run.room.curses.includes('noheal'));
   const full = cleared && !noHeal && rhythmDungeonBoonCount(run.boons, 'perfect') > 0 && result.fullCombo === true;
   return {
-    raw, total, parts, floor: Number(run.floor) || 1, endless: !!endless, boss: rhythmDungeonIsBoss(run.floor),
+    raw, total, parts, floor: Number(run.floor) || 1, endless: !!endless, boss: rhythmDungeonRunBoss(run),
     cleared, maxLife, lifeAtEnd, lifeNext, heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0, full, noHeal,
-    slain: !!(run.v2 && rhythmDungeonIsBoss(run.floor) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP),
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP),
   };
 };
 const rhythmDungeonRateText = (rate) => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;
