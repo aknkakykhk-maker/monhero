@@ -151,12 +151,15 @@ const MEASURE = () => {
     // 段3: サブ3に斧(w4)を持たせる → サブ1を②へ → 武器の枠で持たせる窓。保存のキーへ書けたかを見る
     await click('[data-beat-quest-gear-sub="2"]'); await page.waitForSelector('[data-beat-quest-gear-pick="sub2"]'); await shot('06-pick-sub');
     await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-weapon="w4"]'); await page.waitForTimeout(500); await shot('07-pick-sub-after');
-    await click('[data-beat-quest-gear-sub="0"]'); await page.waitForSelector('[data-beat-quest-gear-sub-flow]');
-    await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-sub-flow] button')].find((b) => /^②/.test(b.innerText.trim())).click()); await page.waitForTimeout(500); await shot('08-sub-flow');
+    // ①②の切り替えは、使える技が2つある伝説の武器の時だけ出る(依頼03・12/17)。無ければ1つ目の技のまま撮る
+    await click('[data-beat-quest-gear-sub="0"]');
+    const hasFlow = await page.waitForSelector('[data-beat-quest-gear-sub-flow]', { timeout: 3000 }).then(() => true, () => false);
+    if (hasFlow) { await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-sub-flow] button')].find((b) => /^②/.test(b.innerText.trim())).click()); await page.waitForTimeout(500); }
+    await page.waitForTimeout(300); await shot(hasFlow ? '08-sub-flow' : '08-sub-one');
     await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('09-pick-wield');
     const saved = await page.evaluate(() => ({ sub: localStorage.getItem('mh_beat_quest_wield_sub_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v2') }));
     console.log(`  保存: サブ ${saved.sub} / メイン ${saved.wield}`);
-    if (saved.sub !== JSON.stringify({ Mocchi: [{ u: 'w2', s: 'u' }, { u: 'w3', s: 'u' }, { u: 'w4', s: 'n' }] }) || saved.wield !== JSON.stringify({ Mocchi: 'w1' })) { bad += 1; console.log('  NG サブ・メインの保存が違う'); }
+    if (saved.sub !== JSON.stringify({ Mocchi: [{ u: 'w2', s: hasFlow ? 'u' : 'n' }, { u: 'w3', s: 'u' }, { u: 'w4', s: 'n' }] }) || saved.wield !== JSON.stringify({ Mocchi: 'w1' })) { bad += 1; console.log('  NG サブ・メインの保存が違う'); }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);
     // タイガー: 前の保存で武器の枠に付けていた連打の手甲は、腕の枠として読む(台帳 r1213-001・誰でも持てる武器3品は腕へ)
     await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForTimeout(300); await shot('10-tiger-arm');

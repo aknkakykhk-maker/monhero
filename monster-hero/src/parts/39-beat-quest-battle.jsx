@@ -1134,7 +1134,8 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
   );
 };
 // 倒した敵の専用武器の札(段4)。装備の札と同じ4行: 名前とレア度 / 専用武器・だれの / 通常の技 / 固有の技(技の名前と★を拾う前に見せる)
-const beatQuestWeaponDropTech = (w, slot) => { const t = beatQuestWeaponTechOf(w, slot); return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
+// 使える技だけを出す(1本1つ・伝説だけ2つ・beatQuestWeaponActiveTechs)
+const beatQuestWeaponDropTech = (t) => { return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[t.slot] || ''} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
 const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) => {
   const w = beatQuestWeaponFromDrop(id); if (!w) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0], rc = beatQuestWeaponRarityColor(w.rarity);
@@ -1142,8 +1143,7 @@ const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) =>
     <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: rc }} onClick={onClick}>
       <b><em>{beatQuestWeaponTierName(w)}</em><i style={{ color: rc }}>{r.name}</i></b>
       <small className="slot">{fresh ? '初めての武器・' : ''}{beatQuestWeaponSubName(w)}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'n')}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'u')}</small>
+      {beatQuestWeaponActiveTechs(w).map((t) => <small key={t.id} className="tech">{beatQuestWeaponDropTech(t)}</small>)}
     </button>
   );
 };
@@ -1328,10 +1328,13 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
   const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
-  const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
+  // 別の技を選び直しただけで、同名で隠れている選択を上書きしない(依頼05・11)
+  const saveIds = (list) => beatQuestTechSaveIds(m.sp, lv, party.techs && party.techs[key], wt, list);
+  const save = (list) => { const ids = saveIds(list); if (ids) void beatQuestSetTechs(key, ids); };
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
-  const full = on.length >= BEAT_QUEST_TECH_MAX;
+  const stored = saveIds(on);
+  const full = on.length >= BEAT_QUEST_TECH_MAX || !stored || stored.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void save(on.filter((x) => x !== t.id)); return; }
     if (!full) void save([...on, t.id]);
@@ -1348,7 +1351,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
           ))}
         </div>
         {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
-        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
+        <p className="cnt"><span>付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</span>{stored && stored.length > on.length ? <small>同名で非表示 {stored.length - on.length}枠</small> : null}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
             const sel = on.includes(t.id);

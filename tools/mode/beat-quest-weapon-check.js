@@ -4,6 +4,7 @@
 // 本体の部品 39-beat-quest-weapon.jsx を読み込んで、にせの武器で回す。本物の保存・Supabase には触れない。
 // 見張る事: 20の形・30種・18技が全部どこかに出る・レア度の型(枠・始まりの段・上限)・熟練のたまり方と進化・前の段を選べる・
 //   保存の形の正規化(壊れた1品だけ落とす・数を収める・新しいキーの名前が今の装備のキーと別)
+//   試遊 02(2026-12-16): 戦いで使える武器の技は N/U/R=1つ・L=2つ(L だけサブで選べる)。使わない枠の技・熟練・ID は保存に残ることも見る
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..'), read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -17,7 +18,7 @@ const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON
 vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
 this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_WEAPON_EXTRAS, HERO_ATK_NAMES, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY,
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
-  beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
+  beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponActiveTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
   beatQuestNormalizeWeapon, beatQuestNormalizeWeapons, beatQuestNormalizeWield, beatQuestWieldOf, beatQuestWeaponName, beatQuestTechDan, beatQuestTechCost,
   beatQuestTurnStart, beatQuestTurnApply, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_SUB, beatQuestNormalizeWieldSub, beatQuestSubOf, beatQuestSubSlots, beatQuestSubTech, beatQuestSubFx, beatQuestTechById, beatQuestLoadout, beatQuestTechsOf, beatQuestTechStars, BEAT_QUEST_TECH_MAX,
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
@@ -118,21 +119,29 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('持っている武器を引く', Z.beatQuestWieldOf(wield, n, 'Pixie', 'Pixie').uid === 'abc' && Z.beatQuestWieldOf(wield, n, 'Pixie', 'Golem') === null && Z.beatQuestWieldOf(wield, n, 'Ham', 'Ham') === null); }
 
 // 7. 戦い(段2): 持たせた専用武器の技を選べる・技はレベルで覚えない
-{ const w = Z.beatQuestWeaponMake({ uid: 'wb1', sp: 'Mocchi', form: 'bow', rarity: 'R', tier: 5 }, rng(7)); // 5段: 固有の流れは段3から(超モッチ砲とまとまる見本)
+//   試遊 02(2026-12-16): 戦いで使える武器の技は N=形の固有の技(u)・U=形の技(f)・R=追加技(x)の各1つ、L=伝説の技(L)と追加技(x)の2つ
+//   (beatQuestWeaponActiveTechs)。使わない枠の技・熟練・ID は保存に残す(⑦)。前の版の「R 武器の n・u・f も選べる」前提はここで新仕様に直した
+{ const w = Z.beatQuestWeaponMake({ uid: 'wb1', sp: 'Mocchi', form: 'bow', rarity: 'R', tier: 5 }, rng(7)); // 5段の R: 保存の枠は n・u(超モッチ砲)・f・x。戦いで使うのは x だけ
+  const wSaved = JSON.stringify(w);
   const weapons = Z.beatQuestNormalizeWeapons({ items: [w] }), wield = { Mocchi: 'wb1' };
+  // 前の版で付けた技セット(n と、u とまとまる自身の超モッチ砲 sk-0414 を含む)。保存の値はそのまま読む
   const party = { members: [{ sp: 'Mocchi', name: 'モッチー' }, { sp: 'Pixie' }, { sp: 'Golem' }], techs: { Mocchi: ['wq:wb1:n', 'wq:wb1:x', 'sk-0414'] } };
+  const partySaved = JSON.stringify(party);
   const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
   const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield } });
   const m = st.members[0];
-  // 自身の超モッチ砲(sk-0414)は、武器の固有のわざ(同じ名前の超モッチ砲)にまとまって読む(社長 12/14・r1213-001 追記41)
-  ok('持たせた武器の技を付けられる(同じ名前の自身のわざは武器の方にまとまる)', same(m.techs, ['wq:wb1:n', 'wq:wb1:x', 'wq:wb1:u']), m.techs.join());
-  ok('武器の技を隊員から引ける・ほかの子からは引けない', Z.beatQuestTechById('Mocchi', 'wq:wb1:n', m) && Z.beatQuestTechById('Mocchi', 'wq:wb1:n', st.members[1]) === null && Z.beatQuestTechById('Mocchi', 'wq:wb1:n') === null);
+  ok('R の武器: 保存の枠は n・u・f・x のまま全部残る(使わない枠も消さない)', same(w.techs.map((t) => t.slot), ['n', 'u', 'f', 'x']) && same(weapons.items[0].techs.map((t) => t.slot), ['n', 'u', 'f', 'x']));
+  ok('R の武器: 戦いで使える技は追加技の1つだけ', same(Object.keys(m.wt), ['wq:wb1:x']) && same(Z.beatQuestWeaponActiveTechs(w).map((t) => t.id), ['wq:wb1:x']), Object.keys(m.wt).join());
+  ok('使えない武器の技(n)・その枠とまとまる自身の大技は付かず、空いた所は自身の2つで埋める', same(m.techs, ['wq:wb1:x', ...Z.beatQuestAutoTechs('Mocchi', m.lv).map((t) => t.id)]), m.techs.join());
+  ok('技セットの保存・武器の保存は戦いを始めても書き換えない', JSON.stringify(party) === partySaved && JSON.stringify(w) === wSaved);
+  ok('武器の使える技を隊員から引ける・使わない枠の技とほかの子からは引けない', Z.beatQuestTechById('Mocchi', 'wq:wb1:x', m) && Z.beatQuestTechById('Mocchi', 'wq:wb1:n', m) === null && Z.beatQuestTechById('Mocchi', 'wq:wb1:x', st.members[1]) === null && Z.beatQuestTechById('Mocchi', 'wq:wb1:x') === null);
   ok('武器の攻撃が効く(持っていない子より強い)', m.atk > Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {} } }).members[0].atk);
-  ok('武器の★は段から(技の★の関数がそのまま使う)', Z.beatQuestTechStars(m.wt['wq:wb1:n']) === m.wt['wq:wb1:n'].stars);
+  ok('武器の★は段から(技の★の関数がそのまま使う)', Z.beatQuestTechStars(m.wt['wq:wb1:x']) === m.wt['wq:wb1:x'].stars);
   ok('戦いの状態は JSON にしても同じ(保存しない状態でも壊れない)', same(JSON.parse(JSON.stringify(st)), st));
   let s2 = st; while (s2.queue.length && s2.queue[0].who !== 'ally') s2 = Z.beatQuestTurnApply(s2, 0.9, null);
-  if (s2.queue[0] && s2.queue[0].i === 0) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.97, full: true }, 'wq:wb1:n'); const l = s3.log[s3.log.length - 1];
-    ok('武器の技で攻撃でき、記録に技の id・成績・フルコンボが残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:wb1:n' && l.v > 0 && l.rate === 97 && l.full === true, JSON.stringify(l)); }
+  ok('メインの技の確認: モッチーの番まで進めた', s2.queue[0] && s2.queue[0].who === 'ally' && s2.queue[0].i === 0);
+  if (s2.queue[0] && s2.queue[0].i === 0) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.97, full: true }, 'wq:wb1:x'); const l = s3.log[s3.log.length - 1];
+    ok('武器の技で攻撃でき、記録に技の id・成績・フルコンボが残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:wb1:x' && l.v > 0 && l.rate === 97 && l.full === true, JSON.stringify(l)); }
   const st2 = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield: {} } });
   // 自身の超モッチ砲(sk-0414)は3つ目からのわざなので、武器が無いと使えない。空いた所は自動のおすすめ(自身の2つ)で埋める(r1215-012・窓口 Q12-4)
   ok('武器を外すと武器の技は外れ、自身の2つのわざで戦う(保存は残る)', same(st2.members[0].techs, Z.beatQuestAutoTechs('Mocchi', st2.members[0].lv).map((t) => t.id)) && st2.members[0].techs.length === 2 && party.techs.Mocchi.includes('sk-0414'), st2.members[0].techs.join());
@@ -140,17 +149,22 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const eq = { gear: { items: [] }, loadout: {}, weapons, wield }, sheetWt = Z.beatQuestMemberWeaponTechs(eq, 'Mocchi', 'Mocchi');
   ok('技セットの窓: 武器のわざが戦いと同じ', same(sheetWt.map((t) => t.id), Object.keys(m.wt)), sheetWt.map((t) => t.id).join());
   ok('技セットの窓: 付けて見える4つが戦いと同じ', same(Z.beatQuestLoadout('Mocchi', m.lv, party.techs.Mocchi, sheetWt).map((t) => t.id), m.techs));
-  const wu = sheetWt.find((t) => t.id === 'wq:wb1:u'), ownU = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === wu.name);
-  ok('技セットの窓: 同じ名前の武器のわざは自身のわざの id で残す(武器を外すと自身のわざに戻る)', Z.beatQuestTechSaveId('Mocchi', sheetWt, wu) === ownU.id && Z.beatQuestTechSaveId('Mocchi', sheetWt, sheetWt.find((t) => t.id === 'wq:wb1:f')) === 'wq:wb1:f');
-  // まとめたわざの威力は高い方(r1213-001 追記42・案A)。ガッツ・ランク・譜面は武器版のまま。窓と戦いで同じ数字
-  { const raw = Z.beatQuestWeaponTechOf(w, 'u'), own = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === raw.name), bt = m.wt['wq:wb1:u'], sw = sheetWt.find((t) => t.id === 'wq:wb1:u');
+  ok('技セットの窓: まとめていない武器のわざは武器の id で残す', Z.beatQuestTechSaveId('Mocchi', sheetWt, sheetWt.find((t) => t.id === 'wq:wb1:x')) === 'wq:wb1:x');
+  ok('まとめていない武器のわざの威力は変わらない', m.wt['wq:wb1:x'].power === Z.beatQuestWeaponTechOf(w, 'x').power);
+  // まとめたわざ(r1213-001 追記42・案A)は、使える技が形の固有の技(u)になる N の武器で見る: 7段の鈴の u は超モッチ砲
+  { const wn = Z.beatQuestWeaponMake({ uid: 'wn1', sp: 'Mocchi', form: 'bell', rarity: 'N', tier: 7 }, rng(7));
+    const wsN = Z.beatQuestNormalizeWeapons({ items: [wn] }), eqN = { gear: { items: [] }, loadout: {}, weapons: wsN, wield: { Mocchi: 'wn1' } };
+    const pN = { ...party, techs: { Mocchi: ['wq:wn1:n', 'sk-0414'] } };
+    const mN = Z.beatQuestTurnStart({ party: pN, boss, tier: 3, equip: eqN }).members[0], sheetN = Z.beatQuestMemberWeaponTechs(eqN, 'Mocchi', 'Mocchi');
+    const raw = Z.beatQuestWeaponTechOf(wn, 'u'), own = Z.beatQuestTechsOf('Mocchi').find((t) => t.name === raw.name), bt = mN.wt['wq:wn1:u'], sw = sheetN.find((t) => t.id === 'wq:wn1:u');
+    ok('N の武器: 使える技は形の固有の技(u)の1つ・保存の n は残る', same(Object.keys(mN.wt), ['wq:wn1:u']) && same(wn.techs.map((t) => t.slot), ['n', 'u']), Object.keys(mN.wt).join());
+    ok('持たせた武器の技を付けられる(同じ名前の自身のわざは武器の方にまとまる)', mN.techs[0] === 'wq:wn1:u' && !mN.techs.includes('sk-0414') && !mN.techs.includes('wq:wn1:n'), mN.techs.join());
+    ok('技セットの窓: 同じ名前の武器のわざは自身のわざの id で残す(武器を外すと自身のわざに戻る)', Z.beatQuestTechSaveId('Mocchi', sheetN, sw) === own.id);
     ok('まとめたわざ: 戦いの威力は武器版と自身版の高い方', bt.power === Math.max(raw.power, own.power) && own.power > raw.power, `${raw.name} 武器${raw.power}・自身${own.power}→${bt.power}`);
     ok('まとめたわざ: 技セットの窓の威力も戦いと同じ', sw.power === bt.power);
     ok('まとめたわざ: 自身版の威力を使うときはガッツも自身版(威力とガッツは組)・使うガッツは武器のレア度の効果の分だけ重い(r1214-048 その4)', bt.guts === own.guts && Z.beatQuestTechCost(bt) >= Z.beatQuestTechCost({ ...own, habit: bt.habit }), `ガッツ ${raw.guts}→${bt.guts}・使う ${Z.beatQuestTechCost({ ...own, habit: bt.habit })}→${Z.beatQuestTechCost(bt)}`);
     ok('まとめたわざ: ランク・譜面は武器版のまま', bt.rank === raw.rank && bt.stars === raw.stars && bt.dan === raw.dan);
-    ok('まとめたわざ: 窓のガッツも戦いと同じ', sw.guts === bt.guts);
-    const rf = Z.beatQuestWeaponTechOf(w, 'f');
-    ok('まとめていない武器のわざの威力は変わらない', m.wt['wq:wb1:f'].power === rf.power); }
+    ok('まとめたわざ: 窓のガッツも戦いと同じ', sw.guts === bt.guts); }
   const lv1 = Z.beatQuestLoadout('Mocchi', 1, null), big = Z.beatQuestTechsOf('Mocchi').find((t) => t.rank === 5);
   ok('自動で付くのは今までどおりの強さ(遠征の釣り合いを変えない)', lv1.length >= 1 && lv1.every((t) => t.rank === 1), lv1.map((t) => t.name).join());
   // その子自身のわざは初めの2つだけ(r1215-012)。ほかは武器から
@@ -171,31 +185,41 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const sub = Z.beatQuestNormalizeWieldSub({ Mocchi: [{ u: 'm1', s: 'n' }, { u: 's1', s: 'u' }, { u: 'p1' }, { u: 'nai' }, { u: 's2', s: 'zz' }, { u: 's3' }, { u: 's4' }], Pixie: [{ u: 's1' }], bad: 'x' }, weapons, wield, (k) => k);
   ok('サブの正規化: メインと同じ・ほかの種族・持ち物に無い物を落とし、3本まで・わざの枠は n か u', same(sub, { Mocchi: [{ u: 's1', s: 'u' }, { u: 's2', s: 'n' }, { u: 's3', s: 'n' }] }), JSON.stringify(sub));
   ok('壊れた値は空', same(Z.beatQuestNormalizeWieldSub(null, weapons), {}) && same(Z.beatQuestNormalizeWieldSub([1], weapons), {}));
-  const t = Z.beatQuestSubTech(weapons.items[1], 'u'), t0 = Z.beatQuestWeaponTechOf(weapons.items[1], 'u');
-  ok('サブのわざは威力・段・ガッツともメインと同じ(社長 12/14 の直し)', t.power === t0.power && t.dan === t0.dan && t.guts === t0.guts && t.sub === true);
+  // 試遊 02: サブは1本につき使える技1つ。保存の s(n/u)は「使える技の何番目か」だけの意味にし、使える技が1つの武器はどちらでもその1つ。
+  //   L の武器だけ使える技が2つで、n = 1つ目(伝説の技)・u = 2つ目(追加技)を選べる。保存の s は書き換えない
+  const t = Z.beatQuestSubTech(weapons.items[1], 'u'), t0 = Z.beatQuestWeaponActiveTechs(weapons.items[1])[0];
+  ok('サブのわざは威力・段・ガッツともメインで使える技と同じ(社長 12/14 の直し)', t.id === t0.id && t.power === t0.power && t.dan === t0.dan && t.guts === t0.guts && t.sub === true, t.id);
+  ok('サブ: N・U・R の武器は保存の s が n でも u でも同じ1つの技', ['N', 'U', 'R'].every((r) => { const x = mk('sword', r, 'Mocchi', 'q' + r); return Z.beatQuestSubTech(x, 'n').id === Z.beatQuestSubTech(x, 'u').id && Z.beatQuestSubTech(x, 'n').id === Z.beatQuestWeaponActiveTechs(x)[0].id; }));
+  { const wl = mk('sword', 'L', 'Mocchi', 'qL'), al = Z.beatQuestWeaponActiveTechs(wl);
+    ok('サブ: L の武器だけ2つから選べる(n = 伝説の技・u = 追加技)', al.length === 2 && Z.beatQuestSubTech(wl, 'n').id === al[0].id && Z.beatQuestSubTech(wl, 'u').id === al[1].id && al[0].slot === 'L' && al[1].slot === 'x', al.map((x) => x.id).join()); }
   // 隊員の Lv(サブの枠はレベルで開く・r1215-013)。本体の beatQuestMemberStats は経験値から出すが、ここは m.lv をそのまま使う
   vm.runInContext('var beatQuestMemberStats = (m) => ({ sp: m.sp, lv: Number.isFinite(m.lv) ? m.lv : 1 });', ctx);
-  const party = { members: [{ sp: 'Mocchi', lv: 25 }, { sp: 'Pixie', lv: 25 }, { sp: 'Golem', lv: 25 }], techs: { Mocchi: ['wq:m1:n', 'wq:s1:u', 'wq:s2:n'] } };
+  // 使える技の id: メインの R の剣 = x・サブの U の弓 = f・サブの N の斧 = u
+  const party = { members: [{ sp: 'Mocchi', lv: 25 }, { sp: 'Pixie', lv: 25 }, { sp: 'Golem', lv: 25 }], techs: { Mocchi: ['wq:m1:x', 'wq:s1:f', 'wq:s2:u'] } };
   const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' };
   // r1215-013: 枠は初め0 → Lv で 1 → 2 → 3(1枠目は第1章のうち = Lv10 まで)。付けている保存は消さず、開いた枠の数だけ先から効く
+  ok('サブの枠: Lv5・15・25の直前と直後で開く数が変わる', same([4, 5, 14, 15, 24, 25].map((lv) => Z.beatQuestSubSlots(lv)), [0, 1, 1, 2, 2, 3]));
   ok('サブの枠: Lv1 は0枠・Lv で 1→2→3 枠・1枠目は第1章のうち(Lv10 まで)', [1, 4].every((l) => Z.beatQuestSubSlots(l) === 0) && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[0]) === 1 && Z.BEAT_QUEST_SUB.lv[0] <= 10
     && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[1]) === 2 && Z.beatQuestSubSlots(Z.BEAT_QUEST_SUB.lv[2]) === 3 && Z.beatQuestSubSlots(99) === 3 && Z.beatQuestSubSlots(NaN) === 0, JSON.stringify(Z.BEAT_QUEST_SUB.lv));
   const subAt = (lv) => Z.beatQuestTurnStart({ party: { ...party, members: party.members.map((x) => ({ ...x, lv })) }, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }).members[0];
   const s1 = subAt(1), s5 = subAt(Z.BEAT_QUEST_SUB.lv[0]), s15 = subAt(Z.BEAT_QUEST_SUB.lv[1]);
-  ok('サブの枠: 開いていない枠のサブは効かない(わざも数字も)・開いた数だけ先から効く', !s1.subs && same(s5.subs, ['s1']) && same(s15.subs, ['s1', 's2']) && !Object.keys(s1.wt).includes('wq:s1:u') && Object.keys(s5.wt).includes('wq:s1:u') && !Object.keys(s5.wt).includes('wq:s2:n'), JSON.stringify([s1.subs, s5.subs, s15.subs]));
+  ok('サブの枠: 開いていない枠のサブは効かない(わざも数字も)・開いた数だけ先から効く', !s1.subs && same(s5.subs, ['s1']) && same(s15.subs, ['s1', 's2']) && !Object.keys(s1.wt).includes('wq:s1:f') && Object.keys(s5.wt).includes('wq:s1:f') && !Object.keys(s5.wt).includes('wq:s2:u') && Object.keys(s15.wt).includes('wq:s2:u'), JSON.stringify([s1.subs, s5.subs, s15.subs]));
   ok('サブの枠: 枠より多く付けた保存も読むときに消さない(3本のまま)', Z.beatQuestNormalizeWieldSub(sub, weapons, wield, (k) => k).Mocchi.length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi').length === 3 && Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi', 1).length === 0);
   { const src = (f) => read(P + f);
     ok('サブの枠: 戦い・技セットの窓・装備の画面は Lv を渡して数える', /beatQuestMemberEquipFx\(equip, key, m\.sp, st\.lv\)/.test(src('39-beat-quest-turn.jsx')) && /beatQuestMemberWeaponTechs\(equip, key, m\.sp, lv\)/.test(src('39-beat-quest-battle.jsx'))
       && /beatQuestMemberEquipFx\(\{[^\n]*\}, key, m\.sp, lvM\)/.test(src('39-beat-quest-gear-ui.jsx'))); }
   const st = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield, sub } }), m = st.members[0];
-  ok('メインのわざとサブのわざを一緒に付けられる', same(m.techs, ['wq:m1:n', 'wq:s1:u', 'wq:s2:n']), m.techs.join());
-  ok('選べるわざ = メインの枠 + サブ1本につき1つ', Object.keys(m.wt).length === Z.beatQuestWeaponTechs(weapons.items[0]).length + 3 && same(m.subs, ['s1', 's2', 's3']));
+  ok('U の弓: 形の技は武器の id で残り、まとめていない技の威力は変わらない', Z.beatQuestTechSaveId('Mocchi', Object.values(m.wt), m.wt['wq:s1:f']) === 'wq:s1:f' && m.wt['wq:s1:f'].power === Z.beatQuestWeaponTechOf(weapons.items[1], 'f').power);
+  ok('メインのわざとサブのわざを一緒に付けられる', same(m.techs, ['wq:m1:x', 'wq:s1:f', 'wq:s2:u']), m.techs.join());
+  ok('選べるわざ = メインの使える技(R は1つ) + サブ1本につき1つ', same(Object.keys(m.wt), ['wq:m1:x', 'wq:s1:f', 'wq:s2:u', 'wq:s3:u']) && same(m.subs, ['s1', 's2', 's3']), Object.keys(m.wt).join());
+  ok('サブ: 前の版の保存(s1 を u・s2 を n で選んだ印)は読み直しても書き換えない', same(Z.beatQuestNormalizeWieldSub(sub, weapons, wield, (k) => k), sub) && same(sub.Mocchi.map((x) => x.s), ['u', 'n', 'n']));
   const noSub = Z.beatQuestTurnStart({ party, boss, tier: 3, equip: { gear: { items: [] }, loadout: {}, weapons, wield } }).members[0];
   const sf = Z.beatQuestSubFx(Z.beatQuestSubOf(sub, weapons, 'Mocchi', 'Mocchi')), whole = [1, 2, 3].reduce((n, i) => n + Z.beatQuestWeaponFx(weapons.items[i]).atk, 0);
   ok('サブの数字はその武器の 30% だけ効く', Math.abs(sf.atk - Math.round(whole * 0.3 * 1000) / 1000) < 1e-9 && m.atk > noSub.atk, `${noSub.atk} → ${m.atk}`);
   let s2 = st; while (s2.queue.length && !(s2.queue[0].who === 'ally' && s2.queue[0].i === 0)) s2 = Z.beatQuestTurnApply(s2, 0.9, s2.queue[0].who === 'ally' ? s2.members[s2.queue[0].i].techs[0] : null);
-  if (s2.queue[0]) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.95 }, 'wq:s1:u'); const l = s3.log[s3.log.length - 1];
-    ok('サブのわざで攻撃でき、記録にわざの id が残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:s1:u' && l.v > 0, JSON.stringify(l)); } }
+  ok('サブの技の確認: モッチーの番まで進めた', s2.queue[0] && s2.queue[0].who === 'ally' && s2.queue[0].i === 0);
+  if (s2.queue[0]) { const s3 = Z.beatQuestTurnApply(s2, { rate: 0.95 }, 'wq:s2:u'); const l = s3.log[s3.log.length - 1];
+    ok('サブのわざで攻撃でき、記録にわざの id が残る(熟練に使う)', l.k === 'ally' && l.id === 'wq:s2:u' && l.v > 0, JSON.stringify(l)); } }
 
 // 段3: 持たせる・サブ・熟練の保存(2026-12-14)
 { globalThis.beatQuestMemberKey = undefined;
@@ -225,6 +249,51 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('段3 熟練: たまると段が上がり、上がった事を返す', ups.length >= 1 && ups[0].uid === 'c' && ups[0].to === ups[0].from + 1, JSON.stringify(ups[0]));
   const longId = 'wq:' + 'u'.repeat(36) + ':n';
   ok('段3 技セット: 武器のわざの id は24字を超えても形が合えば残す(39-beat-quest.jsx)', Z.BEAT_QUEST_WEAPON_TECH_RE.test(longId) && /y\.length <= 24 \|\| \(typeof BEAT_QUEST_WEAPON_TECH_RE !== 'undefined' && BEAT_QUEST_WEAPON_TECH_RE\.test\(y\)\)/.test(read(P + '39-beat-quest.jsx'))); }
+
+// 旧版の保存 → 付け外し → 戦い → 保存の往復。使う枠だけではなく、隠した技の段・選んだ段・熟練と長い id も比較する。
+{ const normalizeParty = vm.runInNewContext(read(P + '39-beat-quest.jsx') + '\nbeatQuestNormalizeParty;', { BEAT_QUEST_WEAPON_TECH_RE: Z.BEAT_QUEST_WEAPON_TECH_RE });
+  const uid = 'w'.repeat(36), id = (slot) => `wq:${uid}:${slot}`, saved = ['n', 'f', 'L', 'x'].map(id);
+  const w = Z.beatQuestWeaponMake({ uid, sp: 'Mocchi', form: 'bell', rarity: 'L', tier: 3 }, rng(7));
+  w.star = 3;
+  w.techs = [{ slot: 'n', stage: 4, pick: 3, mastery: 11 }, { slot: 'u', stage: 2, pick: 1, mastery: 12 },
+    { slot: 'f', lv: 2, mastery: 13 }, { slot: 'x', id: 'el', lv: 1, mastery: 14 }, { slot: 'L', stage: 3, pick: 2, mastery: 15 }];
+  // 改造で足した枠(N は f と x、U は x)も、今使えないからといって消さない。
+  const items = ['N', 'U', 'R'].map((rarity) => ({ ...w, uid: 'old-' + rarity, rarity, techs: w.techs.slice(0, 4) })).concat(w);
+  const stored = JSON.stringify({ v: 1, items, scores: {}, plain: {} }), raw = JSON.parse(stored);
+  const party = normalizeParty({ members: [{ sp: 'Mocchi' }], techs: { Mocchi: [...saved] } });
+  ok('旧版: 隠した技を含む24字超の武器の技4つを本体の技セットで読み戻せる', same(party.techs.Mocchi, saved));
+  const boss = { id: 'old-weapon', sp: 'Golem', name: 'ゴーレム', hp: 20000, atk: 1, speed: 1, kind: 'boss' };
+  const check = (label, eq, slots, choice) => {
+    const state = Z.beatQuestWeaponState(raw, eq.wield, eq.sub, party);
+    const equip = { gear: { items: [] }, loadout: {}, weapons: state.weapons, wield: state.wield, sub: state.wsub };
+    const st = Z.beatQuestTurnStart({ party: { ...party, members: [{ ...party.members[0], lv: 25 }] }, boss, tier: 2, equip, progression: true });
+    const m = st.members[0], ids = slots.map(id), sheet = Z.beatQuestMemberWeaponTechs(equip, 'Mocchi', 'Mocchi', 25);
+    ok(`旧版のL: ${label}、技セット・戦いで選べる枠が一致し、使わない枠は引けない`,
+      same(sheet.map((t) => t.id), ids) && same(Object.keys(m.wt || {}), ids) && same(m.techs.filter((x) => x.startsWith('wq:')), ids)
+      && ['n', 'u', 'f', 'x', 'L'].every((s) => !!Z.beatQuestTechById('Mocchi', id(s), m) === slots.includes(s))
+      && (ids.length > 0 || same(m.techs, Z.beatQuestAutoTechs('Mocchi', m.lv).map((t) => t.id))));
+    if (choice) {
+      const log = Z.beatQuestTurnApply(st, { rate: 0.96, full: true }, id(slots[0])).log;
+      const gained = Z.beatQuestWeaponsAddFromLog(state.weapons, log), expected = JSON.parse(stored);
+      expected.items[3].techs.find((t) => t.slot === slots[0]).mastery += 5;
+      ok(`旧版のL: サブ${choice}で使った1つだけ熟練+5、隠れた技・ほかの武器は不変`,
+        same(state.wsub, { Mocchi: [{ u: uid, s: choice }] }) && log.length === 1 && log[0].id === ids[0]
+        && same(Z.beatQuestWeaponsForSave(gained.weapons, state.wkeep), expected));
+    }
+    ok(`旧版: ${label}の前後で4本分の保存・付けた技の順・サブの選択を維持`,
+      state.wok && !state.wkeep.length && same(state.wield, eq.wield) && same(state.wsub, eq.sub)
+      && same(party.techs.Mocchi, saved) && JSON.stringify(raw) === stored && JSON.stringify(Z.beatQuestWeaponsForSave(state.weapons, state.wkeep)) === stored);
+  };
+  const main = Z.beatQuestWieldApply({}, {}, 'Mocchi', uid);
+  check('メイン', main, ['L', 'x']);
+  const off = Z.beatQuestWieldApply(main.wield, main.sub, 'Mocchi', null);
+  check('外した時', off, []);
+  const first = Z.beatQuestSubApply(off.wield, off.sub, 'Mocchi', 0, uid, 'n');
+  check('サブの1つ目', first, ['L'], 'n');
+  const second = Z.beatQuestSubApply(first.wield, first.sub, 'Mocchi', 0, uid, 'u');
+  check('サブの2つ目', second, ['x'], 'u');
+  check('メインに戻した時', Z.beatQuestWieldApply(second.wield, second.sub, 'Mocchi', uid), ['L', 'x']);
+}
 
 // 段4 倒した敵の専用武器(設計 §4)
 {
@@ -382,6 +451,39 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('レア度の色: ふつう灰・レア青・エピック紫・伝説金', Z.beatQuestWeaponRarityColor('N') === '#9ca3af' && Z.beatQuestWeaponRarityColor('U') === '#60a5fa' && Z.beatQuestWeaponRarityColor('R') === '#c084fc' && Z.beatQuestWeaponRarityColor('L') === '#facc15');
   const ui = read(P + '39-beat-quest-gear-ui.jsx');
   ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
+}
+
+// 全種 × 各形 × レア度 × 段1〜10。保存の全枠と、戦い／技セットで使える枠を別々の期待値で確かめる。
+{ let n = 0, equipped = 0, badCount = [], badSub = [], badSave = [], badNorm = [], badBattle = [], badGutsWord = 0; const gutsNames = new Set();
+  const storedSlots = { N: 'nu', U: 'nuf', R: 'nufx', L: 'nufxL' }, activeSlots = { N: 'u', U: 'f', R: 'x', L: 'Lx' };
+  for (const sp of Z.beatQuestWeaponSpecies()) for (const form of Z.beatQuestWeaponFormsOf(sp)) for (const rarity of ['N', 'U', 'R', 'L']) for (let tier = 1; tier <= 10; tier++) {
+    const w = Z.beatQuestWeaponMake({ uid: 'main-test', sp, form, rarity, tier }, () => 0.6);
+    const saved = JSON.stringify(w), a = Z.beatQuestWeaponActiveTechs(w), tag = `${sp}/${form}/${rarity}/${tier}`;
+    const ids = (slots) => Array.from(slots, (s) => 'wq:main-test:' + s), active = ids(activeSlots[rarity]);
+    n++;
+    if (!same(a.map((t) => t.slot), [...activeSlots[rarity]]) || !same(a.map((t) => t.id), active)) badCount.push(`${tag}:${a.map((t) => t.slot).join('')}`);
+    if (a.some((t) => t.role === 'guts' && t.name.includes('拍'))) badGutsWord++;
+    const g = a.find((t) => t.slot === 'x' && t.role === 'guts'); if (g) gutsNames.add(g.name);
+    const norm = Z.beatQuestNormalizeWeapon(JSON.parse(saved));
+    if (!same(a, Z.beatQuestWeaponActiveTechs(norm)) || JSON.stringify(norm) !== saved) badNorm.push(tag);
+    const sn = Z.beatQuestSubTech(w, 'n'), su = Z.beatQuestSubTech(w, 'u');
+    if (!same(sn, { ...a[0], sub: true }) || !same(su, { ...(a[1] || a[0]), sub: true })) badSub.push(tag);
+    const foe = { id: 'local-name', sp: 'Golem', name: 'ゴーレム', hp: 20000, atk: 1, speed: 1, kind: 'boss' };
+    const eq = { gear: { items: [] }, loadout: {}, weapons: { items: [w] }, wield: { [sp]: w.uid } };
+    const st = Z.beatQuestTurnStart({ party: { members: [{ sp }], techs: { [sp]: ['wq:main-test:u', 'wq:main-test:f'] } }, boss: foe, tier: 2, equip: eq, progression: true });
+    const m = st.members[0], sheet = Z.beatQuestMemberWeaponTechs(eq, sp, sp, m.lv);
+    if (!same(Object.keys(m.wt || {}), active) || !same(sheet.map((t) => t.id), active)
+      || !same(Z.beatQuestLearnedTechs(sp, m.lv, sheet).filter((t) => t.from === 'weapon').map((t) => t.id), active)) badBattle.push(tag);
+    equipped++;
+    if (!same(w.techs.map((t) => t.slot), [...storedSlots[rarity]]) || !same(Z.beatQuestWeaponTechs(w).map((t) => t.id), ids(storedSlots[rarity]))
+      || JSON.stringify(w) !== saved) badSave.push(tag);
+  }
+  ok('全通り: 30種の計76組 × 4種類 × 10段を下回らず、全件で戦いを開始', n >= 3040 && equipped === n, `${equipped}/${n}通り`);
+  ok('使える武器の技の数: N=u・U=f・R=x の1つ、L=伝説の技と追加技の2つ', !badCount.length, `${n}通り中 ${badCount.length}${badCount.length ? ` 例 ${badCount.slice(0, 3).join(' ')}` : ''}`);
+  ok('使える武器の技: 正規化を通しても武器全体・使える技が同じ', !badNorm.length, `${n}通り中 ${badNorm.length}`);
+  ok('使える武器の技: サブは n = 1つ目・u = 2つ目(1つの武器はどちらでも1つ目)', !badSub.length, `${n}通り中 ${badSub.length}`);
+  ok('使える武器の技: 引いても武器の保存(枠・熟練・ID)を書き換えない・保存の全枠と id が一致', !badSave.length, `${n}通り中 ${badSave.length}`);
+  ok('使える武器の技: 戦い・技セットの候補が期待どおり(段1〜10)', !badBattle.length && equipped > 0, `${equipped}通り中 ${badBattle.length}`);
 }
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');

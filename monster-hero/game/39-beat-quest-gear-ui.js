@@ -2752,7 +2752,7 @@ const BeatQuestGearScreen = ({
       style: x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined
     }, shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'), React.createElement("b", {
       className: "pv"
-    }, t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''));
+    }, t && !shut ? t.name : ''));
   })) : null;
   const subsAside = !!(subsNode && wide && !pick);
   const dnum = (v, unit = '') => diff && v ? React.createElement("em", {
@@ -2898,10 +2898,10 @@ const BeatQuestGearScreen = ({
   }, React.createElement("b", null, subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'), React.createElement("span", null, "この枠は Lv.", BEAT_QUEST_SUB.lv[subIdx], " で開く。開くまでは付けていても効かない")) : subCur ? React.createElement("div", {
     className: `mhqg-now wpn r${subCur.w.rarity}`,
     "data-beat-quest-gear-sub-now": true
-  }, React.createElement("b", null, beatQuestWeaponTierName(subCur.w), React.createElement("small", null, beatQuestWeaponSubName(subCur.w))), React.createElement(SegSwitch, {
+  }, React.createElement("b", null, beatQuestWeaponTierName(subCur.w), React.createElement("small", null, beatQuestWeaponSubName(subCur.w))), beatQuestWeaponActiveTechs(subCur.w).length === 2 ? React.createElement(SegSwitch, {
     "data-beat-quest-gear-sub-flow": true,
     items: BEAT_QUEST_SUB.slots.map(f => {
-      const t = beatQuestWeaponTechOf(subCur.w, f);
+      const t = beatQuestSubTech(subCur.w, f);
       return {
         id: f,
         label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}`
@@ -2909,9 +2909,9 @@ const BeatQuestGearScreen = ({
     }),
     value: subCur.s,
     onChange: f => subTo(subCur.w.uid, f)
-  })) : React.createElement("div", {
+  }) : null) : React.createElement("div", {
     className: "mhqg-now"
-  }, React.createElement("b", null, "なし"), React.createElement("span", null, "サブのわざは①か②から1つ")), subShut ? null : myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).length ? React.createElement("div", {
+  }, React.createElement("b", null, "なし"), React.createElement("span", null, "サブの武器のわざを1つ使える")), subShut ? null : myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).length ? React.createElement("div", {
     className: "mhqg-grid"
   }, myW.filter(w => !eq.wpn || w.uid !== eq.wpn.uid).map(w => React.createElement(BeatQuestWeaponTile, {
     key: w.uid,
@@ -2951,7 +2951,7 @@ const BeatQuestGearScreen = ({
   }, React.createElement("b", null, beatQuestWeaponTierName(eq.wpn), React.createElement("small", null, beatQuestWeaponSubName(eq.wpn))), React.createElement("span", {
     className: "lean",
     "data-beat-quest-gear-lean": true
-  }, beatQuestWeaponLeanText(eq.wpn.form)), React.createElement("span", null, beatQuestWeaponTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
+  }, beatQuestWeaponLeanText(eq.wpn.form)), React.createElement("span", null, beatQuestWeaponActiveTechs(eq.wpn).map(t => t.name).join('・'))) : React.createElement("div", {
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? pickCur.gain : '—'), React.createElement("span", {
     className: "cost"
@@ -4455,6 +4455,17 @@ const beatQuestWeaponTechOf = (w, slot) => {
   };
 };
 const beatQuestWeaponTechs = w => w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map(s => beatQuestWeaponTechOf(w, s)).filter(Boolean) : [];
+const BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER = Object.freeze({
+  N: Object.freeze(['u', 'n', 'f', 'x', 'L']),
+  U: Object.freeze(['f', 'u', 'n', 'x', 'L']),
+  R: Object.freeze(['x', 'f', 'u', 'n', 'L']),
+  L: Object.freeze(['L', 'x', 'f', 'u', 'n'])
+});
+const beatQuestWeaponActiveTechs = w => {
+  if (!w) return [];
+  const order = BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER[w.rarity] || BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER.N;
+  return order.map(slot => beatQuestWeaponTechOf(w, slot)).filter(Boolean).slice(0, w.rarity === 'L' ? 2 : 1);
+};
 const beatQuestWeaponFx = w => {
   const R = w && BEAT_QUEST_WEAPON_RARITY[w.rarity];
   if (!R) return {};
@@ -4881,7 +4892,8 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   })).filter(x => x.w && (!sp || x.w.sp === sp));
 };
 const beatQuestSubTech = (w, s) => {
-  const t = beatQuestWeaponTechOf(w, s);
+  const list = beatQuestWeaponActiveTechs(w);
+  const t = (s === 'u' ? list[1] : null) || list[0];
   return t ? {
     ...t,
     sub: true
