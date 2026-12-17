@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 26cacdde42b34afe
+// source-sha256: 6e038c8bb8a67996
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -142883,86 +142883,86 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     hp: 870
   }),
   3: Object.freeze({
-    hp: 2230
+    hp: 1600
   }),
   4: Object.freeze({
-    hp: 3750,
+    hp: 2600,
     atk: 1.1
   }),
   5: Object.freeze({
-    hp: 6600,
+    hp: 3800,
     atk: 1.02,
     speedUp: 12,
     adventureTaken: 0.95
   }),
   6: Object.freeze({
-    hp: 6800
+    hp: 4600
   }),
   7: Object.freeze({
-    hp: 7000
+    hp: 5300
   }),
   8: Object.freeze({
-    hp: 7200,
+    hp: 6000,
     atk: 1.43
   }),
   9: Object.freeze({
-    hp: 7400,
+    hp: 6600,
     atk: 0.95
   }),
   10: Object.freeze({
-    hp: 8400,
+    hp: 9000,
     atk: 0.607
   }),
   11: Object.freeze({
-    hp: 8600,
+    hp: 7500,
     atk: 1.35,
     adventureTaken: 1.08,
     crowdAtkScale: 1.035
   }),
   12: Object.freeze({
-    hp: 9300,
+    hp: 8300,
     atk: 1.47,
     adventureTaken: 1.15,
     crowdAtkScale: 1.05
   }),
   13: Object.freeze({
-    hp: 10100,
+    hp: 9300,
     atk: 0.715,
     adventureTaken: 1.22,
     crowdAtkScale: 1.06
   }),
   14: Object.freeze({
-    hp: 11100,
+    hp: 10300,
     atk: 1.66,
     adventureTaken: 1.29,
     crowdAtkScale: 1.08
   }),
   15: Object.freeze({
-    hp: 12400,
+    hp: 12000,
     atk: 1.52,
     adventureTaken: 1.36,
     crowdAtkScale: 1.095
   }),
   16: Object.freeze({
-    hp: 13300,
+    hp: 11300,
     atk: 1.52,
     adventureTaken: 1.44,
     crowdAtkScale: 1.11
   }),
   17: Object.freeze({
-    hp: 15100,
+    hp: 12800,
     atk: 2.27,
     adventureTaken: 1.52,
     crowdAtkScale: 1.125
   }),
   18: Object.freeze({
-    hp: 16400,
+    hp: 14500,
     atk: 1.595,
     adventureTaken: 1.6,
     crowdAtkScale: 1.135
   }),
   19: Object.freeze({
-    hp: 17400,
+    hp: 16400,
     atk: 1.98,
     adventureTaken: 1.67,
     crowdAtkScale: 1.15
