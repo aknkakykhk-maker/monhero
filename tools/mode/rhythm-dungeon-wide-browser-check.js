@@ -15,7 +15,9 @@ let playwright;
 try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (_) { try { playwright = require('playwright'); } catch (e) { console.log('SKIP: playwright が無いので測れません'); process.exit(0); } }
 const { SEED, walk } = require('./rhythm-dungeon-wide-walk');
 let failed = 0;
-const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail && !ok ? ` — ${detail}` : ''}`); if (!ok) failed++; };
+// 通った物は数だけ。1行ずつ出すと run-checks が後ろ 6000 字しか残さず、前の NG が消える(12/17 CI で6件中2件しか見えなかった)
+let passed = 0;
+const check = (name, ok, detail = '') => { if (ok) { passed++; return; } console.log(`NG: ${name}${detail ? ` — ${detail}` : ''}`); failed++; };
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 // 画面の中を測る(ページの中で走る)
@@ -29,7 +31,18 @@ const MEASURE = () => {
   const buttons = [...root.querySelectorAll('button,[role="button"]')].filter(seen);
   const texts = [...root.querySelectorAll('*')].filter((el) => !el.closest('button,[role="button"]') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && seen(el));
   const parts = [...buttons.map((el) => ({ el, kind: 'ボタン' })), ...texts.map((el) => ({ el, kind: '字' }))];
-  const rectOf = (el) => el.getBoundingClientRect();
+  // 見えている所だけの四角。中で巻き取る欄(overflow)の外へ出た部分は画面に映らないので、欄の四角で切る
+  // (送れる札の並びの下の札が、欄の下の注意書きと「重なる」と数えていた)
+  const rectOf = (el) => {
+    const r = el.getBoundingClientRect();
+    let l = r.left, t = r.top, rt = r.right, b = r.bottom;
+    for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(auto|scroll|hidden|clip)/.test(cs.overflowX + cs.overflowY)) { const q = p.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); rt = Math.min(rt, q.right); b = Math.max(t, Math.min(b, q.bottom)); }
+    }
+    rt = Math.max(l, rt);
+    return { left: l, top: t, right: rt, bottom: b, width: rt - l, height: b - t };
+  };
   // 重なり: 同じ部品の中どうし(親と子)は除く。4px 四方より大きく重なったら崩れとみる
   const overlaps = [];
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
@@ -42,10 +55,10 @@ const MEASURE = () => {
   // 切れ: 画面(窓)の外へはみ出す。中で巻き取る欄の中の物は、その欄が窓に収まっていればよい
   const out = (r) => r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1;
   const clipped = [];
-  for (const p of parts) { const sc = scrollerOf(p.el); const r = rectOf(sc || p.el); if (out(r)) clipped.push(`${p.kind}「${name(p.el)}」${sc ? '(の欄)' : ''}`); }
+  for (const p of parts) { const sc = scrollerOf(p.el); const r = (sc || p.el).getBoundingClientRect(); if (out(r)) clipped.push(`${p.kind}「${name(p.el)}」${sc ? '(の欄)' : ''}`); }
   // 押せる大きさ
   const small = [], under44 = [];
-  for (const b of buttons) { const r = rectOf(b); const side = Math.min(r.width, r.height); const plate = b.classList.contains('mhg-plate'); if (side < (plate ? 40 : 32)) small.push(`「${name(b)}」${Math.round(r.width)}×${Math.round(r.height)}`); else if (side < 44) under44.push(`「${name(b)}」${Math.round(side)}px`); }
+  for (const b of buttons) { const r = b.getBoundingClientRect(); const side = Math.min(r.width, r.height); const plate = b.classList.contains('mhg-plate'); if (side < (plate ? 40 : 32)) small.push(`「${name(b)}」${Math.round(r.width)}×${Math.round(r.height)}`); else if (side < 44) under44.push(`「${name(b)}」${Math.round(side)}px`); }
   const turn = root.querySelector('[data-rhythm-orientation-toggle]');
   const tr = turn && turn.getBoundingClientRect();
   const wideCss = typeof RHYTHM_DUNGEON_WIDE_CSS === 'string' && [...root.querySelectorAll('style')].some((s) => s.textContent.includes(RHYTHM_DUNGEON_WIDE_CSS.slice(0, 120)));
@@ -96,8 +109,9 @@ const MEASURE = () => {
     await ctx.close();
   }
   check('ページの例外が出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
-  if (notes.length) console.log(`\n参考(落ちにはしない): 押す所が 44px 未満のボタン\n  ${notes.join('\n  ')}`);
+  if (notes.length) console.log(`\n参考(落ちにはしない): 押す所が 44px 未満のボタン\n  ${notes.slice(0, 12).join('\n  ')}${notes.length > 12 ? `\n  ほか ${notes.length - 12} 画面` : ''}`);
   await browser.close(); server.close();
-  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
+  console.log(`\nOK ${passed}件`);
+  console.log(failed ? `${failed}件 NG` : 'すべてOK');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
