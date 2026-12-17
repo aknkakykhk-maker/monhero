@@ -150,7 +150,7 @@ const BeatQuestWeaponArt = ({ w }) => {
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
-// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)。段の数字は札に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)
+// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★・右下 段のローマ数字)。「○段」の字は出さない(社長 12/16「段表示はいらない」→ 12/17「ⅡとかⅣ表示で置いとこうか」)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
 const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
@@ -160,6 +160,7 @@ const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick,
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
+    <i className="tr num">{beatQuestWeaponTierRoman(w)}</i>
     {w.lock ? BQG_LOCK : null}
   </button>
 );
@@ -307,6 +308,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
+.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 4px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
@@ -1133,7 +1135,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
               : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
             <p style={x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined}>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
-            <b className="pv">{t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
+            <b className="pv">{t && !shut ? t.name : ''}</b>
           </figure>
         );
       })}
@@ -1198,8 +1200,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開く。開くまでは付けていても効かない</span></div>
           ) : subCur ? (
             <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small>{beatQuestWeaponSubName(subCur.w)}</small></b>
-              <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestWeaponTechOf(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /></div>
-          ) : <div className="mhqg-now"><b>なし</b><span>サブのわざは①か②から1つ</span></div>}
+              {beatQuestWeaponActiveTechs(subCur.w).length === 2 ? <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestSubTech(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /> : null}</div>
+          ) : <div className="mhqg-now"><b>なし</b><span>サブの武器のわざを1つ使える</span></div>}
           {subShut ? null : myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
@@ -1212,7 +1214,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>

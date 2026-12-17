@@ -259,7 +259,10 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
   ok('形のわざは熟練の段 lv(3)', Z.beatQuestWeaponTechOf(at(s0, s0), 'f').fxMastery === 3);
   const t2 = Z.beatQuestWeaponTechOf(at(s0 + 2, s0 + 2), 'n');
   ok('効果の数字は熟練2の値(伝説 ×1.25)', Z.beatQuestTechEffects(t2).every((e) => e.mastery === 2 && e.v === Z.beatQuestFxValue(e.id, 2, 1.25)));
-  ok('サブ武器のわざも同じ熟練', Z.beatQuestSubTech(at(s0 + 2, s0 + 2), 'n').fxMastery === 2);
+  // 使える技は1本1つ・伝説だけ2つ(依頼03)。伝説のサブの②は添えの技(x)
+  const subItem = { ...w0, techs: w0.techs.map((t) => t.slot === 'x' ? { ...t, lv: 2 } : t) };
+  const subTech = Z.beatQuestSubTech(subItem, 'u');
+  ok('サブ武器のわざも同じ熟練', subTech.id === Z.beatQuestWeaponTechOf(subItem, 'x').id && subTech.fxMastery === 2);
   const up = Z.beatQuestWeaponAddMastery(w0, 'n', 999).weapon;
   ok('上手に叩いて進化すると熟練も上がる(保存する techs の形は変わらない)', Z.beatQuestWeaponTechOf(up, 'n').fxMastery >= 1 && Object.keys(up.techs.find((t) => t.slot === 'n')).sort().join() === Object.keys(w0.techs.find((t) => t.slot === 'n')).sort().join());
   const sw = Z.beatQuestWeaponMake({ uid: 'm2', sp: 'Mocchi', form: 'sword', rarity: 'N' }, () => 0.2);

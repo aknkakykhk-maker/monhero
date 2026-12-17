@@ -1955,9 +1955,8 @@ const BeatQuestGearCard = ({
     className: "cost"
   }, base.cost || '—'));
 };
-const beatQuestWeaponDropTech = (w, slot) => {
-  const t = beatQuestWeaponTechOf(w, slot);
-  return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—';
+const beatQuestWeaponDropTech = t => {
+  return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[t.slot] || ''} ${t.name} ランク${beatQuestTechRank(t)}` : '—';
 };
 const BeatQuestWeaponDropCard = ({
   id,
@@ -1984,11 +1983,10 @@ const BeatQuestWeaponDropCard = ({
     }
   }, r.name)), React.createElement("small", {
     className: "slot"
-  }, fresh ? '初めての武器・' : '', beatQuestWeaponSubName(w)), React.createElement("small", {
+  }, fresh ? '初めての武器・' : '', beatQuestWeaponSubName(w)), beatQuestWeaponActiveTechs(w).map(t => React.createElement("small", {
+    key: t.id,
     className: "tech"
-  }, beatQuestWeaponDropTech(w, 'n')), React.createElement("small", {
-    className: "tech"
-  }, beatQuestWeaponDropTech(w, 'u')));
+  }, beatQuestWeaponDropTech(t))));
 };
 const beatQuestDropName = id => BEAT_QUEST_GEAR_BY_ID[id] ? BEAT_QUEST_GEAR_BY_ID[id].name : beatQuestWeaponTierName(beatQuestWeaponFromDrop(id));
 const beatQuestWeaponFresh = (st, id) => {
@@ -2348,12 +2346,15 @@ const BeatQuestTechSheet = ({
   const autoIds = new Set(lo.filter(t => t.auto).map(t => t.id));
   const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
   const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
-  const save = list => beatQuestSetTechs(key, list.map(id => beatQuestTechSaveId(m.sp, wt, all.find(x => x.id === id) || {
-    id
-  })));
+  const saveIds = list => beatQuestTechSaveIds(m.sp, lv, party.techs && party.techs[key], wt, list);
+  const save = list => {
+    const ids = saveIds(list);
+    if (ids) void beatQuestSetTechs(key, ids);
+  };
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find(t => t.id === focusId) || all.find(t => on.includes(t.id)) || all[0];
-  const full = on.length >= BEAT_QUEST_TECH_MAX;
+  const stored = saveIds(on);
+  const full = on.length >= BEAT_QUEST_TECH_MAX || !stored || stored.length >= BEAT_QUEST_TECH_MAX;
   const toggle = t => {
     if (on.includes(t.id)) {
       if (on.length > 1) void save(on.filter(x => x !== t.id));
@@ -2392,7 +2393,7 @@ const BeatQuestTechSheet = ({
     onToggle: toggle
   }) : null, React.createElement("p", {
     className: "cnt"
-  }, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), React.createElement("div", {
+  }, React.createElement("span", null, "付けた技 ", on.length, " / ", BEAT_QUEST_TECH_MAX), stored && stored.length > on.length ? React.createElement("small", null, "同名で非表示 ", stored.length - on.length, "枠") : null), React.createElement("div", {
     className: "mhqb-techs"
   }, all.map(t => {
     const sel = on.includes(t.id);

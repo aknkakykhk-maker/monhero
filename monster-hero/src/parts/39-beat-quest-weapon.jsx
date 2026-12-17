@@ -100,6 +100,9 @@ const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIE
 // 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
 // 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
 const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
+// 段はローマ数字で札の右下にだけ出す(社長 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」・「段」の字は使わない)。11段より上は数字のまま
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ']);
+const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
 const beatQuestWeaponRarityColor = (rarity) => BEAT_QUEST_WEAPON_RARITY_COLOR[rarity] || BEAT_QUEST_WEAPON_RARITY_COLOR.N;
@@ -316,6 +319,19 @@ const beatQuestWeaponTechOf = (w, slot) => {
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
+// 使える武器の技は1本1つ・伝説だけ2つ(社長の頼み・チャッピーの依頼03・窓口が合格 12/17)。ふつう=固有(u)・レア=形の技(f)・エピック=添えの技(x)・伝説=伝説の技(L)と添えの技(x)。
+//   その枠が無い古い武器は並びの次の枠から。保存の techs(全部の枠・熟練・選んだ段)はそのまま残す(表示と戦いで使う物だけを絞る)
+const BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER = Object.freeze({
+  N: Object.freeze(['u', 'n', 'f', 'x', 'L']),
+  U: Object.freeze(['f', 'u', 'n', 'x', 'L']),
+  R: Object.freeze(['x', 'f', 'u', 'n', 'L']),
+  L: Object.freeze(['L', 'x', 'f', 'u', 'n']),
+});
+const beatQuestWeaponActiveTechs = (w) => {
+  if (!w) return [];
+  const order = BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER[w.rarity] || BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER.N;
+  return order.map((slot) => beatQuestWeaponTechOf(w, slot)).filter(Boolean).slice(0, w.rarity === 'L' ? 2 : 1);
+};
 
 // ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
@@ -564,7 +580,12 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
-const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };
+// 保存の s('n'|'u')は「何番目を選ぶか」の意味だけにする(使える技は1本1つ・伝説だけ2つ)。②は伝説の2つ目。それ以外はどちらでも1つ目
+const beatQuestSubTech = (w, s) => {
+  const list = beatQuestWeaponActiveTechs(w);
+  const t = (s === 'u' ? list[1] : null) || list[0];
+  return t ? { ...t, sub: true } : null;
+};
 // サブの数字の上乗せ { atk, … }(その武器の数字 × 30% の合計)。メインと同じ系統として装備の上限の中に入る
 //   足すのは足し算の数字(BEAT_QUEST_FX_SUM_KEYS)だけ。有る/無しの印(gamble・healer・chain など)は 30% にしない(ミハリ 12/14 の気がかり)
 const beatQuestSubSumKey = (k) => (typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : k === 'atk' || k === 'hp' || k === 'guardUp');
