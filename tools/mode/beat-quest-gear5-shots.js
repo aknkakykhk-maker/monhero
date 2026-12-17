@@ -16,6 +16,8 @@ const ALL_WEAPONS = args.includes('--all-weapons');
 const TIERS = String(argOf('--tiers', '1-4')).split('-').map(Number); // [から, まで]
 const ALL_N = 20 * (TIERS[1] - TIERS[0] + 1);
 const LONG_NAMES = args.includes('--long-names');
+//   --art … 防具の絵(チャッピーの80枚・r1217-007)を見る: 装備の枠・持ち物(全部)・重い盾の詳細と鍛冶場を撮り、防具の絵が読めたか数える
+const ART = args.includes('--art');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -135,6 +137,20 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (ART) {
+      const artCount = () => page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('img.wart')].filter((i) => /beat-quest-armor\//.test(i.src));
+        await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+        return { n: imgs.length, ok: imgs.filter((i) => i.naturalWidth === 256).length };
+      });
+      await shot('art-01-loadout'); { const a = await artCount(); console.log(`  防具の絵(装備の枠): ${a.ok}/${a.n}`); if (!a.n || a.ok !== a.n) { bad += 1; console.log('  NG 防具の絵が読めない'); } }
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await page.waitForTimeout(400);
+      await shot('art-02-inventory'); { const a = await artCount(); console.log(`  防具の絵(持ち物): ${a.ok}/${a.n}`); if (a.n < 12 || a.ok !== a.n) { bad += 1; console.log('  NG 防具の絵が読めない'); } }
+      await click('[data-beat-quest-gear-uid="gs7"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('art-03-detail');
+      await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]'); await page.waitForTimeout(400); await shot('art-04-forge');
+      { const a = await artCount(); console.log(`  防具の絵(鍛冶場): ${a.ok}/${a.n}`); if (!a.n || a.ok !== a.n) { bad += 1; console.log('  NG 鍛冶場の絵が読めない'); } }
+      await page.close(); continue;
+    }
     if (LONG_NAMES) {
       await shot('long-01-loadout');
       await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');
