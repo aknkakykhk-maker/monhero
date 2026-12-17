@@ -1187,11 +1187,11 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 /* ビートクエスト専用。共通の窓、戻る、回転中の出し先を変えず、窓の絵と並べ方だけ替える。 */
 [data-bq-adventure-sheet].mh-msheet{
   --bqs-ink:#38271d;--bqs-muted:#5e4836;--bqs-line:#78553588;
-  --bqs-paper:url(images/ui/beat-quest-battle/battle-foe-note.png);
-  --bqs-linepaper:url(images/ui/beat-quest-battle/battle-log.png);
-  --bqs-wood:url(images/ui/beat-quest-battle/battle-btn.png);
-  --bqs-green:url(images/ui/beat-quest-battle/battle-btn-act.png);
-  --bqs-disabled:url(images/ui/beat-quest-battle/battle-btn-disabled.png);
+  --bqs-paper:url('images/ui/beat-quest-battle/battle-foe-note.png');
+  --bqs-linepaper:url('images/ui/beat-quest-battle/battle-log.png');
+  --bqs-wood:url('images/ui/beat-quest-battle/battle-btn.png');
+  --bqs-green:url('images/ui/beat-quest-battle/battle-btn-act.png');
+  --bqs-disabled:url('images/ui/beat-quest-battle/battle-btn-disabled.png');
   container:bqSheet / size;
   box-sizing:border-box;
   padding:max(6px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px));
@@ -1202,7 +1202,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
   border:1px solid #6e4d30;border-radius:3px;background:#e8cc9e;color:var(--bqs-ink);box-shadow:0 7px 24px #21170d99
 }
 [data-bq-adventure-sheet] .mh-msheet-hd{
-  min-height:42px;padding:6px 12px;background:#343626 url(images/ui/beat-quest-battle/battle-header.png) center / cover;
+  min-height:42px;padding:6px 12px;background:#343626 url('images/ui/beat-quest-battle/battle-header.png') center / cover;
   border-bottom:1px solid #6e4d30;color:#fff0ce
 }
 [data-bq-adventure-sheet] .mh-msheet-hd h3{font-size:16px;letter-spacing:.06em}
@@ -1212,7 +1212,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 }
 [data-bq-adventure-sheet] .mh-msheet-ft{
   min-width:0;padding:5px 10px;border-top:1px solid #6e4d30;
-  background:#45352a url(images/ui/beat-quest-battle/battle-party-cloth.png) center / cover
+  background:#45352a url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
 }
 [data-bq-adventure-sheet] :is(.mh-msheet-btn,.mhg-plate){
   min-width:44px;min-height:44px;padding:5px 12px;border:0 solid transparent;border-radius:0;
@@ -1229,7 +1229,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 [data-bq-adventure-sheet] button:enabled:active{transform:translateY(1px);box-shadow:none}
 [data-bq-adventure-sheet] .mhqb-tsheet{min-width:0;gap:8px}
 [data-bq-adventure-sheet] .mhqb-tsheet .who{
-  gap:1px;min-width:0;padding:1px;background:#4b3b2e url(images/ui/beat-quest-battle/battle-party-cloth.png) center / cover
+  gap:1px;min-width:0;padding:1px;background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
 }
 [data-bq-adventure-sheet] .mhqb-tsheet .who button{
   min-width:44px;min-height:44px;justify-content:center;padding:4px 3px;gap:1px;box-sizing:border-box;color:#ffeed0;
@@ -1247,7 +1247,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 [data-bq-adventure-sheet] .mhqb-tsheet .cnt small{color:var(--bqs-muted);font-size:11px}
 
 /* 技の説明は紙の目立つ場所、候補は行の境界で分ける。名前・効果は収まるまで折り返す。 */
-[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{min-height:min(620px,calc(var(--mh-vh,100vh) - 160px))}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{min-height:0}
 [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
   min-width:0;padding:10px 12px;gap:7px;border:0 solid transparent;border-radius:0;background:#f4ddaf;
   border-image:var(--bqs-paper) 24 fill / 12px / 0 stretch;color:var(--bqs-ink)
@@ -1349,7 +1349,9 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
   }
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who{grid-column:1 / -1}
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{grid-area:2 / 1 / 4 / 2;padding:6px 9px;gap:4px}
-  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{font-size:11px;line-height:1.35;gap:3px 6px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{font-size:13px;line-height:1.4;gap:4px 7px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech b{font-size:13px;line-height:1.35}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech small{font-size:12px;line-height:1.3}
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet .cnt{grid-area:2 / 2 / 3 / 3}
   [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-area:3 / 2 / 4 / 3}
   [data-bq-adventure-sheet="gear"] .mhqb-tsheet{
@@ -1363,7 +1365,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 }
 
 /* 高さの足りない横では、左右の紙だけを送る。確認・付け外し・閉じるは別の行に残す。 */
-@container bqSheet (min-width:520px) and (max-height:350px){
+@container bqSheet (min-width:520px) and (max-height:430px){
   [data-bq-adventure-sheet="tech"] .mh-msheet-bd{display:flex;flex-direction:column;overflow:hidden}
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{
     flex:1 1 auto;min-height:0;grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;gap:5px 8px
@@ -1381,10 +1383,10 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{min-height:60px}
 }
 
-/* 編成: いまの子は布帯。候補は1枚の紙の上に並べ、ゲーム本来の顔・属性マークを読む。 */
+/* 編成: いまの隊員は布帯。候補は1枚の紙の上に並べ、ゲーム本来の顔・属性マークを読む。 */
 [data-bq-adventure-sheet="pick"] .mhbq-look-row{
   margin:0 0 8px;padding:4px 6px;gap:6px;box-sizing:border-box;border:0;border-radius:0;
-  background:#4b3b2e url(images/ui/beat-quest-battle/battle-party-cloth.png) center / cover;color:#fff1d1
+  background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover;color:#fff1d1
 }
 [data-bq-adventure-sheet="pick"] .mhbq-look-row b{font-size:14px;line-height:1.3;white-space:normal;color:var(--bqs-ink)}
 [data-bq-adventure-sheet="pick"] .mhbq-look-row button{
