@@ -1,4 +1,4 @@
-# ビートクエストの防具の絵(4枠 × 5形 × レア度4段 = 80枚)を、チャッピーから届いた1枚ずつの絵からゲーム用に軽くする。
+# ビートクエストの防具の絵(4枠 × 5形 × 位10 = 200枚・Ⅰ〜Ⅳ は前のレア度の4枚)を、チャッピーから届いた1枚ずつの絵からゲーム用に軽くする。
 #
 #   原本: tools/art-sources/beat-quest-armor/received/bq_armor_<枠>_<形>_<レア度>.png(1254×1254 の透過 PNG・1枚に1品)
 #         形の表: docs/progress/beat-quest-armor-forms-2026-12-17/README.md(社長 OK)・台帳 r1217-004
@@ -38,7 +38,8 @@ os.makedirs(OUT, exist_ok=True)
 n = 0
 for slot, forms in FORMS.items():
     for form in forms:
-        for r in 'NURL':
+        # Ⅰ〜Ⅳ は前の80枚(レア度の4枚 N・U・R・L)、Ⅴ〜Ⅹ は 12/17 に届いた120枚(t05〜t10・台帳 r1217-009 形 × 位)
+        for r in ['N', 'U', 'R', 'L', 't05', 't06', 't07', 't08', 't09', 't10']:
             p = os.path.join(SRC, f'bq_armor_{slot}_{form}_{r}.png')
             if not os.path.exists(p):
                 sys.exit(f'無い: {p}')
