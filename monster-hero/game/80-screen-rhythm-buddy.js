@@ -2305,7 +2305,7 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
 .mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
 .mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
-.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+.mhdg-tiers.five .mhdg-tier.on{border-color:#fde047;background:#3b0764}
 /* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
 .mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
 .mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
@@ -3117,7 +3117,8 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg.inf .mhdg-rec{color:#99f6e4}
 .mhdg-tiers{display:flex;flex-direction:column;gap:6px}
 .mhdg-tier{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
-.mhdg-tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+/* 選んだ札は枠の色と光だけで示す。枠の太さ・位置は変えない(社長 12/17「札が大きくなって隣・扉・吹き出しにかぶさる」) */
+.mhdg-tier.on{border-color:#fde047;background:#3b0764;box-shadow:inset 0 0 0 1px #fde047,inset 0 0 12px rgba(253,224,71,.45)}
 .mhdg-tier:disabled{opacity:.5}
 .mhdg-tier .nm{min-width:0;flex:1}
 .mhdg-tier .nm b{display:block;font-size:13px;font-weight:900}
@@ -3146,29 +3147,93 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-sum{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:8px 4px}
 .mhdg-sum small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (orientation:landscape){
-  .mhdg-body{flex-direction:row;overflow:hidden}
-  .mhdg-body>.mhdg-col{flex:1}
-  .mhdg-body>.mhdg-col:first-child{flex:0 0 42%}
-  .mhdg-foot{padding:6px 12px 8px}
-  .mhdg-body .mhdg-foot{padding:6px 0 8px}
-  .mhdg-floors{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 6px}
-  .mhdg-fl{height:26px}
-  .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center}
-  .mhdg-card .mhdg-boon{width:56px;height:56px}
-  .mhdg-reveal img{width:min(30vh,160px)}
-  .mhdg-dr{min-height:0}
-  .mhdg-doors{min-height:0;padding-bottom:12px}
-  .mhdg-swap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mhdg-band{margin-top:6px}
-  .mhdg-shop .mhdg-card{flex-direction:row;align-items:center;min-height:52px;padding:6px 12px}
-  .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
-  .mhdg-depth b{font-size:56px}
-  .mhdg-depth{flex-direction:row;gap:12px}
-  .mhdg-stand{max-height:300px;height:100%;width:auto}
-}
+.mhdg-hd>.mhdg-turn{margin-left:auto}
+.mhdg-hd>.mhdg-ey~.mhdg-turn{margin-left:0}
+.mhdg>.mhdg-turnfloat{position:absolute;z-index:3;top:12px;right:12px}
+.mhdg-foot>.mhdg-turn{align-self:center}
+.mhdg-rv-a,.mhdg-rv-b{display:contents}
 `;
+const RHYTHM_DUNGEON_WIDE_CSS = `
+.mhdg .mhdg-hd{min-height:48px;padding-top:2px}
+.mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
+.mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
+.mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
+.mhdg .mhdg-body.five>.mhdg-col{flex-shrink:1 !important}
+.mhdg .mhdg-foot{padding:6px 12px 8px}
+.mhdg .mhdg-body .mhdg-foot{padding:6px 0 8px}
+.mhdg .mhdg-band{margin-top:6px}
+.mhdg .mhdg-turnfloat{top:6px}
+/* 入口: 左に扉の絵と吹き出し、右に難易度の札を縦に並べる(札が入りきらない低い画面は札の所だけ送る。潜るボタンはいつも見える) */
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-body>.mhdg-col:first-child,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-body>.mhdg-col:first-child{flex:0 0 38% !important}
+.mhdg .mhdg-gate{min-height:0 !important}
+.mhdg .mhdg-tiers{flex:0 1 auto;min-height:0;overflow-y:auto;gap:4px}
+.mhdg .mhdg-tiers .mhdg-tier{min-height:44px;flex-shrink:0}
+.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:40px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-col:last-child>.mhdg-foot{margin-top:auto}
+.mhdg .mhdg-say{max-width:calc(100% - 96px)}
+/* 階の並び: 左に体力・次の階・拾った物・装備、右に階の札(B1〜)を2列 */
+.mhdg .mhdg-floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 8px}
+.mhdg .mhdg-fl{height:32px}
+/* 階の始まり: 左にジャケット・曲名・難易度、右に呪いの説明と「演奏する」 */
+.mhdg[data-rhythm-dungeon="reveal"]{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-hd{grid-column:1 / -1}
+.mhdg[data-rhythm-dungeon="reveal"] .mhdg-reveal{display:contents}
+.mhdg .mhdg-rv-a{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:0 0 8px 12px;text-align:center}
+.mhdg .mhdg-rv-a img{width:auto;height:190px;max-height:calc(100% - 64px);max-width:100%;flex-shrink:1}
+.mhdg .mhdg-rv-a b{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.mhdg .mhdg-rv-b{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;overflow-y:auto;padding:0 12px 0 0}
+.mhdg .mhdg-rv-b .mhdg-curse,.mhdg .mhdg-rv-b .mhdg-sayrow{width:100%;max-width:none}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-foot{grid-column:2;grid-row:3;padding-left:0}
+/* 強化を選ぶ: 3枚を横に並べる */
+.mhdg .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
+.mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+/* 店: 左に持っているビートP・ライフ・吹き出し、右に品物 */
+.mhdg .mhdg-shop .mhdg-card{min-height:52px;padding:6px 12px}
+.mhdg .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
+/* 番人の前室: 手放す強化を3列 */
+.mhdg .mhdg-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mhdg .mhdg-swap .mhdg-card{min-height:52px;padding:6px 10px;gap:8px}
+.mhdg .mhdg-swap .mhdg-card .mhdg-boon{width:40px;height:40px;font-size:15px}
+.mhdg .mhdg-swap .mhdg-card b{font-size:13px;white-space:normal}
+/* 分かれ道: 扉を広く */
+.mhdg[data-rhythm-dungeon="doors"] .mhdg-body>.mhdg-col:first-child{flex:0 0 58% !important}
+.mhdg .mhdg-doors{min-height:0;padding-bottom:8px}
+.mhdg .mhdg-dr{min-height:0}
+/* 結果・帰還: 左に深さと助手、右に点数とボタン */
+.mhdg .mhdg-depth{flex-direction:row;gap:12px}
+.mhdg .mhdg-depth b{font-size:56px}
+.mhdg .mhdg-stand{max-height:100%;height:100%;width:auto;flex:0 1 auto}
+/* 落とし物(宝箱): 左に絵と名前、右に効果 */
+.mhdg .mhdg-loot-art{min-height:0}
+`;
+const rhythmDungeonWideNow = () => {
+  if (typeof orientationIsLandscape === 'function') return !!orientationIsLandscape();
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(orientation: landscape)').matches;
+};
+const useRhythmDungeonWide = () => {
+  const [wide, setWide] = React.useState(rhythmDungeonWideNow);
+  React.useEffect(() => {
+    const on = () => setWide(rhythmDungeonWideNow());
+    on();
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener('change', on);else if (mql.addListener) mql.addListener(on);
+    }
+    const off = typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    return () => {
+      if (mql) {
+        if (mql.removeEventListener) mql.removeEventListener('change', on);else if (mql.removeListener) mql.removeListener(on);
+      }
+      if (typeof off === 'function') off();
+    };
+  }, []);
+  return wide;
+};
+const rhythmDungeonTurn = (cls = 'mhdg-turn') => typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, {
+  className: cls
+}) : null;
 const RhythmDungeonBoonChip = ({
   id
 }) => {
@@ -3433,7 +3498,7 @@ const RhythmDungeonGearScreen = ({
     style: {
       letterSpacing: 0
     }
-  }, "音のかけら ", rhythmDungeonNum(gear.shards), " ・ ", gear.items.length, "/", RHYTHM_DUNGEON_BAG_MAX)), React.createElement("div", {
+  }, "音のかけら ", rhythmDungeonNum(gear.shards), " ・ ", gear.items.length, "/", RHYTHM_DUNGEON_BAG_MAX), rhythmDungeonTurn()), React.createElement("div", {
     className: "mhdg-body"
   }, React.createElement("div", {
     className: "mhdg-col",
@@ -3565,6 +3630,7 @@ const RhythmDungeonScreen = ({
   rank = null
 }) => {
   const merged = true;
+  const wide = useRhythmDungeonWide();
   const [kindPick, setKindPick] = React.useState(null);
   React.useEffect(() => {
     setKindPick(null);
@@ -3853,7 +3919,7 @@ const RhythmDungeonScreen = ({
     if (rankReq.current === my) setRankList(rows);
   };
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
-  const css = React.createElement("style", null, RHYTHM_DUNGEON_CSS);
+  const css = React.createElement("style", null, wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS);
   if (gearOpen && !run && v2) return React.createElement(RhythmDungeonGearScreen, {
     st: st,
     css: css,
@@ -3873,7 +3939,7 @@ const RhythmDungeonScreen = ({
       onClick: () => setRankList(null)
     }, "← 無限回廊へ戻る"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "今週 ", weekNow.slice(5).replace('-', '/'), "〜")), React.createElement("div", {
+    }, "今週 ", weekNow.slice(5).replace('-', '/'), "〜"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column',
@@ -3926,7 +3992,7 @@ const RhythmDungeonScreen = ({
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",
       className: `mhdg${endless ? ' inf' : ''}`
-    }, css, React.createElement("div", {
+    }, css, rhythmDungeonTurn('mhdg-turnfloat'), React.createElement("div", {
       className: `mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`
     }, React.createElement("b", null, band)), React.createElement("div", {
       className: "mhdg-body",
@@ -3972,7 +4038,7 @@ const RhythmDungeonScreen = ({
       })
     }, "モード選び"), React.createElement(PlateButton, {
       onClick: closeLast
-    }, endless ? '入口へ ▶' : 'ほかの段へ ▶')))));
+    }, endless ? '入口へ ▶' : 'ほかの難易度へ ▶')))));
   }
   if (!run && kind === 'endless') {
     const gearedNow = v2 && !bareDive && Object.keys(st.loadout || {}).length > 0;
@@ -3990,7 +4056,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-back",
       "data-rhythm-dungeon-back": true,
       onClick: merged ? () => setKindPick('dungeon') : onBack
-    }, merged ? '← 段選びへ戻る' : '← モード選びへ戻る')), React.createElement("div", {
+    }, merged ? '← 難易度選びへ戻る' : '← モード選びへ戻る'), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -4059,7 +4125,7 @@ const RhythmDungeonScreen = ({
     const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
     const cc = rhythmDungeonCourse(course);
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
-    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
+    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "entry",
@@ -4070,7 +4136,7 @@ const RhythmDungeonScreen = ({
       type: "button",
       className: "mhdg-back",
       onClick: onBack
-    }, "← モード選びへ戻る")), React.createElement("div", {
+    }, "← モード選びへ戻る"), rhythmDungeonTurn()), React.createElement("div", {
       className: `mhdg-body${merged ? ' five' : ''}`
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -4195,7 +4261,7 @@ const RhythmDungeonScreen = ({
       "data-mh-screen": true,
       "data-rhythm-dungeon": "found",
       className: "mhdg"
-    }, css, React.createElement("div", {
+    }, css, rhythmDungeonTurn('mhdg-turnfloat'), React.createElement("div", {
       className: "mhdg-band"
     }, React.createElement("b", null, "落とし物を拾った")), React.createElement("div", {
       className: "mhdg-body mhdg-found"
@@ -4310,7 +4376,7 @@ const RhythmDungeonScreen = ({
       }, React.createElement("b", null, bo.name), React.createElement("small", null, bo.desc)));
     }))), React.createElement("div", {
       className: "mhdg-foot"
-    }, React.createElement(PlateButton, {
+    }, rhythmDungeonTurn(), React.createElement(PlateButton, {
       "data-rhythm-dungeon-take": true,
       disabled: !chosen || busy,
       onClick: take
@@ -4341,7 +4407,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "ビートPの店"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "B", run.cleared, " 通過")), React.createElement("div", {
+    }, "B", run.cleared, " 通過"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col"
@@ -4448,7 +4514,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "番人の前室"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "B", run.cleared, " 通過")), React.createElement("div", {
+    }, "B", run.cleared, " 通過"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column'
@@ -4584,7 +4650,7 @@ const RhythmDungeonScreen = ({
         paddingRight: 0,
         marginTop: 'auto'
       }
-    }, React.createElement(PlateButton, {
+    }, rhythmDungeonTurn(), React.createElement(PlateButton, {
       "data-rhythm-dungeon-enter": true,
       disabled: doorPick < 0 || busy,
       onClick: enterDoor
@@ -4604,14 +4670,18 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "B", run.floor, run.next.boss ? ' ボスの階' : ''), React.createElement("span", {
       className: "mhdg-ey"
-    }, c.label)), React.createElement("div", {
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-reveal"
+    }, React.createElement("div", {
+      className: "mhdg-rv-a"
     }, thumb ? React.createElement("img", {
       src: thumb,
       alt: ""
     }) : null, React.createElement("b", null, song ? typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName : ''), React.createElement("span", {
       className: "d"
-    }, run.next.diffId, " Lv.", run.next.level), run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && React.createElement("div", {
+    }, run.next.diffId, " Lv.", run.next.level)), React.createElement("div", {
+      className: "mhdg-rv-b"
+    }, run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && React.createElement("div", {
       className: "mhdg-curse boss",
       "data-rhythm-dungeon-bossfx": run.room.fx
     }, React.createElement("span", {
@@ -4627,7 +4697,7 @@ const RhythmDungeonScreen = ({
       "data-rhythm-dungeon-curse": run.room.curses.join(' ')
     }, React.createElement("span", {
       className: "k"
-    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・'))))), React.createElement("div", {
+    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・')))))), React.createElement("div", {
       className: "mhdg-foot"
     }, canRedraw && React.createElement(PlateButton, {
       thin: true,
@@ -4663,7 +4733,7 @@ const RhythmDungeonScreen = ({
     onClick: retreat
   }, "← 帰還する"), React.createElement("span", {
     className: "mhdg-ey"
-  }, c.label)), React.createElement("div", {
+  }, c.label), rhythmDungeonTurn()), React.createElement("div", {
     className: "mhdg-body"
   }, React.createElement("div", {
     className: "mhdg-col"
