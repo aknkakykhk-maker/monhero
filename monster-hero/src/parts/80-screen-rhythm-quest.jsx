@@ -783,22 +783,68 @@ const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
 //   x,y … 縦の画面の位置(%)/ wx,wy … 横の低い画面
 const BEAT_QUEST_MAP_PIC = 'images/story-bg/bq_field_gate.jpg';
 const BEAT_QUEST_MAP_CH1 = Object.freeze([
-  Object.freeze({ ep: 1, x: 20, y: 90, wx: 6, wy: 74 }), Object.freeze({ ep: 2, x: 50, y: 82, wx: 16, wy: 42 }),
-  Object.freeze({ ep: 3, x: 80, y: 73, wx: 26, wy: 70 }), Object.freeze({ ep: 4, x: 52, y: 64, wx: 36, wy: 38 }),
-  Object.freeze({ ep: 5, x: 22, y: 56, wx: 46, wy: 68 }), Object.freeze({ ep: 6, x: 46, y: 46, wx: 56, wy: 34 }),
-  Object.freeze({ ep: 7, x: 78, y: 38, wx: 66, wy: 64 }), Object.freeze({ ep: 8, x: 54, y: 28, wx: 76, wy: 30 }),
-  Object.freeze({ ep: 9, x: 24, y: 20, wx: 85, wy: 60 }), Object.freeze({ ep: 10, x: 52, y: 9, wx: 94, wy: 26 }),
-  Object.freeze({ train: 'c1_gate', x: 82, y: 91, wx: 7, wy: 20 }), Object.freeze({ train: 'c1_windmill', x: 84, y: 55, wx: 37, wy: 86 }),
-  Object.freeze({ train: 'c1_wheat', x: 12, y: 38, wx: 51, wy: 14 }), Object.freeze({ train: 'c1_cave', x: 86, y: 21, wx: 70, wy: 88 }),
+  Object.freeze({ ep: 1, x: 24, y: 91, wx: 8, wy: 87 }),
+  Object.freeze({ ep: 2, x: 38, y: 79, wx: 22, wy: 82 }),
+  Object.freeze({ ep: 3, x: 36, y: 64, wx: 35, wy: 67 }),
+  Object.freeze({ ep: 4, x: 20, y: 53, wx: 21, wy: 58 }),
+  Object.freeze({ ep: 5, x: 26, y: 36, wx: 27, wy: 34 }),
+  Object.freeze({ ep: 6, x: 40, y: 44, wx: 41, wy: 40 }),
+  Object.freeze({ ep: 7, x: 57, y: 46, wx: 55, wy: 38 }),
+  Object.freeze({ ep: 8, x: 68, y: 62, wx: 63, wy: 62 }),
+  Object.freeze({ ep: 9, x: 83, y: 70, wx: 77, wy: 44 }),
+  Object.freeze({ ep: 10, x: 89, y: 52, wx: 91, wy: 38 }),
+  Object.freeze({ train: 'c1_gate', x: 8, y: 84, wx: 8, wy: 63 }),
+  Object.freeze({ train: 'c1_windmill', x: 8, y: 37, wx: 8, wy: 33 }),
+  Object.freeze({ train: 'c1_wheat', x: 52, y: 76, wx: 49, wy: 65 }),
+  Object.freeze({ train: 'c1_cave', x: 87, y: 90, wx: 87, wy: 69 }),
 ]);
-// 第2章(2026-12-13): 並びは第1章と同じ形(話の番号は通し 11〜20)。絵はチャッピー作の港町の地図(bq2_map_harbor)
-const BEAT_QUEST_MAP_CH2 = Object.freeze(BEAT_QUEST_MAP_CH1.map((n) => Object.freeze(n.ep ? { ...n, ep: n.ep + 10 } : { ...n, train: { c1_gate: 'c2_breakwater', c1_windmill: 'c2_pier', c1_wheat: 'c2_reef', c1_cave: 'c2_undersea' }[n.train] })));
+// 港は橋から町と灯台を回り、潮の先へ。話の番号・修行のIDと解放条件は従来のまま。
+const BEAT_QUEST_MAP_CH2 = Object.freeze([
+  Object.freeze({ ep: 11, x: 23, y: 91, wx: 11, wy: 87 }),
+  Object.freeze({ ep: 12, x: 38, y: 77, wx: 25, wy: 83 }),
+  Object.freeze({ ep: 13, x: 44, y: 63, wx: 36, wy: 60 }),
+  Object.freeze({ ep: 14, x: 18, y: 52, wx: 22, wy: 57 }),
+  Object.freeze({ ep: 15, x: 53, y: 48, wx: 50, wy: 60 }),
+  Object.freeze({ ep: 16, x: 63, y: 26, wx: 65, wy: 37 }),
+  Object.freeze({ ep: 17, x: 83, y: 38, wx: 79, wy: 49 }),
+  Object.freeze({ ep: 18, x: 88, y: 57, wx: 92, wy: 61 }),
+  Object.freeze({ ep: 19, x: 74, y: 74, wx: 77, wy: 79 }),
+  Object.freeze({ ep: 20, x: 71, y: 91, wx: 63, wy: 86 }),
+  Object.freeze({ train: 'c2_breakwater', x: 8, y: 72, wx: 8, wy: 64 }),
+  Object.freeze({ train: 'c2_pier', x: 9, y: 32, wx: 8, wy: 37 }),
+  Object.freeze({ train: 'c2_reef', x: 91, y: 86, wx: 91, wy: 85 }),
+  Object.freeze({ train: 'c2_undersea', x: 53, y: 91, wx: 49, wy: 85 }),
+]);
 const BEAT_QUEST_MAPS = Object.freeze({
-  1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, nodes: BEAT_QUEST_MAP_CH1 }),
+  1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
-const beatQuestMapPath = (wide, nodes = BEAT_QUEST_MAP_CH1) => nodes.filter((n) => n.ep).map((n) => `${wide ? n.wx : n.x},${wide ? n.wy : n.y}`).join(' ');
+// 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
+const beatQuestMapPoint = (n, wide) => wide ? [n.wx, n.wy] : [n.x, n.y];
+const beatQuestMapPath = (wide, nodes) => {
+  const p = nodes.map((n) => beatQuestMapPoint(n, wide));
+  if (!p.length) return '';
+  return p.slice(1).reduce((d, b, i) => {
+    const a = p[i], prev = p[i - 1] || a, next = p[i + 2] || b;
+    const left = a.map((v, k) => v + (b[k] - prev[k]) * .12);
+    const right = b.map((v, k) => v - (next[k] - a[k]) * .12);
+    return `${d} C${left} ${right} ${b}`;
+  }, `M${p[0]}`);
+};
+const BeatQuestMapRoad = ({ map, wide, harbor }) => {
+  const route = map.nodes.filter((n) => n.ep);
+  const road = beatQuestMapPath(wide, route);
+  return <svg className={`road ${wide ? 'wide' : 'tall'}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path className="under" d={road} /><path className="trail" d={road} />
+    {harbor ? <path className="tide" d={beatQuestMapPath(wide, route.slice(-3))} /> : null}
+    {map.nodes.filter((n) => n.train).map((n) => {
+      const after = beatQuestTrainSpot(n.train)?.after;
+      const from = route.find((r) => r.ep === after);
+      return from ? <path key={n.train} className="side" d={beatQuestMapPath(wide, [from, n])} /> : null;
+    })}
+  </svg>;
+};
 // 地図の画面(クエストの画面の中で開く)。tier … クエストの画面で選んでいる段
 const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const [p, setP] = React.useState(null);
@@ -840,7 +886,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
-    <div data-beat-quest-map data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
+    <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
@@ -852,9 +898,9 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
         ) : null}
       </div>
       <div className="mhbq-map-area" data-beat-quest-map-area>
-        <img className="bg" src={typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic} alt="" draggable={false} />
-        <svg className="road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(false, map.nodes)} /></svg>
-        <svg className="road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={beatQuestMapPath(true, map.nodes)} /></svg>
+        <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
+        <BeatQuestMapRoad map={map} wide={false} harbor={ch.chapter === 2} />
+        <BeatQuestMapRoad map={map} wide harbor={ch.chapter === 2} />
         {map.nodes.map((n) => {
           const pos = { '--x': `${n.x}%`, '--y': `${n.y}%`, '--wx': `${n.wx}%`, '--wy': `${n.wy}%` };
           if (n.ep) {
@@ -918,7 +964,12 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area{position:relative;flex:1 1 auto;min-height:240px;margin:8px 16px 0;border-radius:16px;border:1px solid #3b3566;overflow:hidden;background:#173018}
 .mhbq-map-area .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.62)}
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mhbq-map-area .road polyline{fill:none;stroke:#f5e6b8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7;vector-effect:non-scaling-stroke;opacity:.85}
+.mhbq-map-area .road{pointer-events:none}
+.mhbq-map-area .road path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mhbq-map-area .road .under{stroke:#544335;stroke-width:5;opacity:.74}
+.mhbq-map-area .road .trail{stroke:#f4dca2;stroke-width:2.6}
+.mhbq-map-area .road .side{stroke:#f7e3b8;stroke-width:2.2;stroke-dasharray:1 5}
+.mhbq-map-area .road .tide{stroke:#d1eced;stroke-width:2.6;stroke-dasharray:2 4}
 .mhbq-map-area .road.wide{display:none}
 .mhbq-map-area .chs{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
 .mhbq-map-area .chs button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #3b3566;background:rgba(11,6,32,.82);font-size:11px;font-weight:900;color:#cbd5e1;box-shadow:0 2px 0 #0b0620}
@@ -1059,6 +1110,11 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .mhbh-stage{border:0;border-radius:3px;box-shadow:none}
 [data-rhythm-hub] .mhbh-stage>.camp-land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
 [data-rhythm-hub] .mhbh-title small{border-radius:1px;background:#262b22;color:#fff3d5}
+[data-rhythm-hub] .camp-lanes{position:absolute;bottom:88px;left:0;width:100%;height:34%;pointer-events:none;mask-image:linear-gradient(transparent,#000 18%)}
+[data-rhythm-hub] .camp-lanes line{stroke:#f7dfaa;vector-effect:non-scaling-stroke}
+[data-rhythm-hub] .camp-lanes .edge{stroke-width:1.4;stroke-opacity:.72}
+[data-rhythm-hub] .camp-lanes .note line{stroke-width:2.1;stroke-opacity:.9;filter:drop-shadow(0 1px 0 #5d4931)}
+[data-rhythm-hub] .camp-lanes .judge{stroke-width:2.6;stroke-opacity:.88;filter:drop-shadow(0 1px 0 #5d4931)}
 [data-rhythm-hub] .mhbh-title .trial{border:0;border-radius:0;background:#e6d9b9;color:var(--旅墨)}
 /* 横は体験版と記録をロゴ直下に並べ、相棒の頭や出撃操作にかからないようにする。 */
 [data-rhythm-hub].mhbh-wide .mhbh-title{z-index:1;pointer-events:none}
@@ -1081,6 +1137,11 @@ const BEAT_QUEST_TRAVEL_CSS = `
 }
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
 [data-rhythm-hub] .mhbh-main .mhbh-bosstile{background:#482e29;border:0;border-left:3px solid #af6756;border-radius:0;box-shadow:none}
+[data-rhythm-hub].mhbh-wide .mhbh-main{grid-template-columns:minmax(0,1.24fr) minmax(min(115px,48%),1fr)}
+[data-rhythm-hub].mhbh-wide .mhbh-bosstile{gap:4px;padding-right:4px}
+[data-rhythm-hub].mhbh-wide .mhbh-bosstile img{width:clamp(32px,6vw,44px);height:clamp(32px,6vw,44px)}
+[data-rhythm-hub].mhbh-wide .mhbh-bosstile small{white-space:nowrap}
+[data-rhythm-hub].mhbh-wide .mhbh-bosstile b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 [data-rhythm-hub] .mhbh-pics{gap:2px}
 [data-rhythm-hub] .mhbh-pic{border:0;border-radius:0;box-shadow:none}
 [data-rhythm-hub] .mhbh-pic .lb{background:#2b3028d9}
@@ -1097,7 +1158,10 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-event-story^="bq_ch"] [data-story-line-box]>span:first-child{background:#4d3e2b!important;color:#fff3d5!important;border-radius:1px}
 [data-event-story^="bq_ch"] [data-story-cast-member] .text-white,[data-event-story^="bq_ch"] [data-story-speaker]{color:#3f3222}
 .mhbq-map .mhbq-map-area{margin-top:0;border:0;border-radius:0}
-.mhbq-map .mhbq-map-area .bg{filter:brightness(.85) saturate(.86)}
+.mhbq-map .mhbq-map-area .bg{filter:brightness(.91) saturate(.89)}
+.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
+.mhbq-wide.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:center 36%}
+.mhbq-wide.mhbq-map[data-beat-quest-map-chapter="2"] .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
 .mhbq-map .mhbq-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
@@ -1109,7 +1173,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map .mhbq-map-area .node.ep.done b{background:#3d5145;border-color:#e5dbb6}
 .mhbq-map .mhbq-map-area .node.ep.lock b{background:#45463e;border-color:#878575;color:#e2dfcc}
 .mhbq-map .mhbq-map-area .node.tr img{border:2px solid #c9bb96;border-radius:2px}
-.mhbq-map .mhbq-map-area .node.tr small{background:#4a4233;color:#fff7df;border-radius:0}
+.mhbq-map .mhbq-map-area .node.tr small{position:relative;z-index:1;background:#4a4233;color:#fff7df;border-radius:0}
 .mhbq-map .mhbq-map-area .node[aria-pressed="true"] :is(b,img){outline-color:#ffefc7}
 .mhbq-map .mhbq-map-card,.mhbq-home .mhbq-diff-info{background:none;border:0;border-radius:0;border-image:var(--旅紙) 24 fill / 12px;color:var(--旅墨)}
 .mhbq-map .mhbq-map-card .txt :is(small,span),.mhbq-map .mhbq-map-card .foes small,.mhbq-home .mhbq-diff-info :is(dt,dd){color:#4c3928}
@@ -1117,7 +1181,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map .mhbq-map-card .txt b{white-space:normal;overflow-wrap:anywhere}
 .mhbq-map .mhbq-map-card .face{border:1px solid #8c7852;border-radius:2px;background:#cabc9c;color:#483b2c}
 .mhbq-map .mhbq-map-card .foes .gain{border:0;border-radius:1px;background:#465043;color:#fff7df}
-.mhbq-wide.mhbq-map{grid-template-rows:auto auto minmax(0,1fr)}
+.mhbq-wide.mhbq-map{grid-template-columns:minmax(0,1fr) min(280px,36%);grid-template-rows:auto auto minmax(0,1fr)}
 .mhbq-wide.mhbq-map .mhbq-map-toolbar{grid-column:1;grid-row:2;margin-right:0}
 .mhbq-wide.mhbq-map .mhbq-map-area{grid-column:1;grid-row:3}
 .mhbq-wide.mhbq-map .mhbq-map-card{grid-column:2;grid-row:2 / 4;max-height:calc(100% - 16px);overflow:auto}
@@ -1477,6 +1541,15 @@ const BeatStageBackdrop = ({ colors }) => (
   </span>
 );
 const beatQuestPartyColors = (party) => party.members.map((m) => BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el].color);
+// 入口の風景は差し替えず、足元に演奏の目印だけを足す。モード選びの帯と演奏本体には使わない。
+const BeatQuestTravelLanes = ({ colors }) => (
+  <svg className="camp-lanes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {colors.map((c, i) => <polygon key={i} points={`${2 + i * 32},100 ${2 + (i + 1) * 32},100 ${36 + (i + 1) * 9},0 ${36 + i * 9},0`} fill={c} fillOpacity=".17" />)}
+    {[0, 1, 2, 3].map((k) => <line className="edge" key={k} x1={2 + k * 32} y1="100" x2={36 + k * 9} y2="0" />)}
+    <g className="note">{[[35,35,4],[61,22,4],[66,42,5],[20,67,6],[74,66,7]].map(([x,y,n]) => <line key={x} x1={x} y1={y} x2={x+n} y2={y} />)}</g>
+    <line className="judge" x1="4" y1="94" x2="96" y2="94" />
+  </svg>
+);
 
 // ── 入口まとめ(モード選びの帯) ──
 // 見る印の端末だけ、RhythmDungeonModeTiles の代わりに出す(77-screen-rhythm-multi.jsx は今のまま RhythmDungeonModeTiles を呼ぶ)
@@ -1671,6 +1744,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
         <div data-rhythm-hub-stage className="mhbh-stage">
           <img className="camp-land" src={typeof mhSmallArt === 'function' ? mhSmallArt(land) : land} alt="" draggable={false} />
+          <BeatQuestTravelLanes colors={beatQuestPartyColors(q.party)} />
           <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} />{beatQuestTrialOn() ? <em className="trial" data-beat-quest-trial-badge>体験版</em> : null}<small>今週の最大 {q.best.best.toLocaleString()}</small></div>
           <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
