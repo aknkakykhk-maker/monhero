@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9973f97450b6aca5
+// source-sha256: 2fb1bd473ba3cef2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74482,8 +74482,8 @@ const RHYTHM_DUNGEON_ALTAR_COST = 300;
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
 const RHYTHM_DUNGEON_BOSS_FX = Object.freeze([Object.freeze({
   id: 'dark',
-  name: '暗がり',
-  desc: '左右どちらか半分が暗くなり、入れ替わる'
+  name: '重い足音',
+  desc: 'ときどき流れがぐっと遅くなり、すぐ元に戻る'
 }), Object.freeze({
   id: 'tempo',
   name: '揺らぎのテンポ',
@@ -74514,7 +74514,19 @@ const rhythmDungeonBossRoom = (state, rand = Math.random) => {
     curses: fx === 'second' ? rhythmDungeonPickCurses(1, rand) : []
   };
 };
+const RHYTHM_DUNGEON_STOMP = Object.freeze({
+  start: 10000,
+  every: 9000,
+  low: 0.5,
+  high: 1.2
+});
 const rhythmDungeonScrollTable = kind => {
+  if (kind === 'stomp') {
+    const s = RHYTHM_DUNGEON_STOMP,
+      out = [[0, 1]];
+    for (let t = s.start; t <= 420000; t += s.every) out.push([t, 'LERP', s.low], [t + 1200, 'LERP', s.high], [t + 2000, 1]);
+    return out;
+  }
   if (kind === 'wobble') {
     const out = [];
     for (let t = 0, i = 0; t <= 420000; t += 2000, i++) out.push([t, 'LERP', i % 2 ? 0.75 : 1.3]);
@@ -75886,9 +75898,9 @@ const rhythmDungeonPlayExtras = (state, g, curses) => {
   if (fx === 'sap') out.sap = true;
   const play = [];
   if (curses.includes('hidden')) play.push('hidden');
-  if (fx === 'dark' || fx === 'roar') play.push(fx);
+  if (fx === 'roar') play.push(fx);
   if (play.length) out.fx = play;
-  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : '';
+  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : fx === 'dark' ? 'stomp' : '';
   if (scroll) out.scroll = rhythmDungeonScrollTable(scroll);
   const buddyLane = rhythmDungeonBuddyLane(state);
   if (buddyLane !== null) out.buddyLane = buddyLane;
@@ -140106,7 +140118,7 @@ const rhythmDungeonStandSrc = (assistantId, mood) => {
   return who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood) || '';
 };
 const rhythmDungeonNum = n => (Number(n) || 0).toLocaleString('ja-JP');
-const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgDark{0%{transform:translateX(0)}50%{transform:translateX(100%)}}@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
+const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
 const RhythmDungeonPlayFx = ({
   fx = [],
   line,
@@ -140166,18 +140178,6 @@ const RhythmDungeonPlayFx = ({
       top: `${L - 30}%`,
       height: '24%',
       background: 'linear-gradient(rgba(7,3,26,0),rgba(7,3,26,.97) 22%,rgba(7,3,26,.97) 82%,rgba(7,3,26,0))'
-    }
-  }), fx.includes('dark') && React.createElement("div", {
-    "data-rhythm-dungeon-fx": "dark",
-    "aria-hidden": "true",
-    style: {
-      ...base,
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: '50%',
-      background: 'rgba(2,0,8,.8)',
-      animation: 'mhdgDark 16s steps(1,end) infinite'
     }
   }), fx.includes('roar') && React.createElement("div", {
     "data-rhythm-dungeon-fx": "roar",

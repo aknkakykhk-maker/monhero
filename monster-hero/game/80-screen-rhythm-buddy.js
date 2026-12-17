@@ -3187,7 +3187,7 @@ const rhythmDungeonStandSrc = (assistantId, mood) => {
   return who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood) || '';
 };
 const rhythmDungeonNum = n => (Number(n) || 0).toLocaleString('ja-JP');
-const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgDark{0%{transform:translateX(0)}50%{transform:translateX(100%)}}@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
+const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
 const RhythmDungeonPlayFx = ({
   fx = [],
   line,
@@ -3247,18 +3247,6 @@ const RhythmDungeonPlayFx = ({
       top: `${L - 30}%`,
       height: '24%',
       background: 'linear-gradient(rgba(7,3,26,0),rgba(7,3,26,.97) 22%,rgba(7,3,26,.97) 82%,rgba(7,3,26,0))'
-    }
-  }), fx.includes('dark') && React.createElement("div", {
-    "data-rhythm-dungeon-fx": "dark",
-    "aria-hidden": "true",
-    style: {
-      ...base,
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: '50%',
-      background: 'rgba(2,0,8,.8)',
-      animation: 'mhdgDark 16s steps(1,end) infinite'
     }
   }), fx.includes('roar') && React.createElement("div", {
     "data-rhythm-dungeon-fx": "roar",

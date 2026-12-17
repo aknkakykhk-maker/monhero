@@ -3284,8 +3284,8 @@ const RHYTHM_DUNGEON_ALTAR_COST = 300;
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
 const RHYTHM_DUNGEON_BOSS_FX = Object.freeze([Object.freeze({
   id: 'dark',
-  name: '暗がり',
-  desc: '左右どちらか半分が暗くなり、入れ替わる'
+  name: '重い足音',
+  desc: 'ときどき流れがぐっと遅くなり、すぐ元に戻る'
 }), Object.freeze({
   id: 'tempo',
   name: '揺らぎのテンポ',
@@ -3316,7 +3316,19 @@ const rhythmDungeonBossRoom = (state, rand = Math.random) => {
     curses: fx === 'second' ? rhythmDungeonPickCurses(1, rand) : []
   };
 };
+const RHYTHM_DUNGEON_STOMP = Object.freeze({
+  start: 10000,
+  every: 9000,
+  low: 0.5,
+  high: 1.2
+});
 const rhythmDungeonScrollTable = kind => {
+  if (kind === 'stomp') {
+    const s = RHYTHM_DUNGEON_STOMP,
+      out = [[0, 1]];
+    for (let t = s.start; t <= 420000; t += s.every) out.push([t, 'LERP', s.low], [t + 1200, 'LERP', s.high], [t + 2000, 1]);
+    return out;
+  }
   if (kind === 'wobble') {
     const out = [];
     for (let t = 0, i = 0; t <= 420000; t += 2000, i++) out.push([t, 'LERP', i % 2 ? 0.75 : 1.3]);
@@ -4688,9 +4700,9 @@ const rhythmDungeonPlayExtras = (state, g, curses) => {
   if (fx === 'sap') out.sap = true;
   const play = [];
   if (curses.includes('hidden')) play.push('hidden');
-  if (fx === 'dark' || fx === 'roar') play.push(fx);
+  if (fx === 'roar') play.push(fx);
   if (play.length) out.fx = play;
-  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : '';
+  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : fx === 'dark' ? 'stomp' : '';
   if (scroll) out.scroll = rhythmDungeonScrollTable(scroll);
   const buddyLane = rhythmDungeonBuddyLane(state);
   if (buddyLane !== null) out.buddyLane = buddyLane;
