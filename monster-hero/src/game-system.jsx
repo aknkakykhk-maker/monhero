@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e4164d6e369737ed
+// generated-sha256: 5fd3ca738f82b7f0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48136,7 +48136,7 @@ const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
 const beatQuestGearSeries = (id, rank, names, opt = {}) => {
   const b = BEAT_QUEST_GEAR_BY_ID[id], C = BEAT_QUEST_RANK_CURVE;
   return Object.freeze(names.map((name, i) => Object.freeze({
-    name, role: '', ...(opt.assist ? { assist: true } : {}),
+    name, role: '', ...(opt.assist ? { assist: true } : {}), ...(opt.fixedRarity ? { fixedRarity: true } : {}),
     flat: Object.freeze(Object.fromEntries(['hpFlat', 'defFlat', 'atkFlat'].filter((k) => Number.isFinite(b.flat[k]) && b.flat[k] > 0)
       .map((k) => [k, Math.max(1, Math.round(b.flat[k] / C[rank - 1] * C[i]))]))),
     fx: Object.freeze({}),
@@ -48172,6 +48172,8 @@ const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
   earring: beatQuestGearSeries('earring', 4, beatQuestRankNames('M', '耳飾り')),
   star_brooch: beatQuestGearSeries('star_brooch', 4, beatQuestRankNames('M', '星ブローチ')),
   flower_crown: beatQuestGearSeries('flower_crown', 4, beatQuestRankNames('M', '花冠', '草の花冠')),
+  // ききのリボン(r1217-008): レア度ごとに別の土台(n・u・r・l)なので、4つとも同じ名前の並びで、レア度はその土台のまま(fixedRarity)。助手の名前の品 ×1.10(r1217-010)
+  ...Object.fromEntries(['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'].map((id) => [id, beatQuestGearSeries(id, 1, beatQuestRankNames('CS', 'ききのリボン', 'ききのリボン'), { assist: true, fixedRarity: true })])),
   twin_bell: beatQuestGearSeries('twin_bell', 1, beatQuestRankNames('M', '二刀鈴', '二刀の鈴')),
   hold_staff: beatQuestGearSeries('hold_staff', 1, beatQuestRankNames('M', '長押し杖', '長押しの杖')),
   flick_wing: beatQuestGearSeries('flick_wing', 1, beatQuestRankNames('M', 'フリック羽', 'フリックの羽')),
@@ -48207,7 +48209,8 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const lo = 1 + T.tiersPerChapter * (chapter - 1);
   const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
-  const rarity = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度
   return beatQuestArmorDropMeta(base, tier, rarity);
 };
 // 刻印(r1211-038): 落とし物に付く、1品ごとに違う数字の力。**種類と数字はこの表だけから読む**(設計書 PLAN.md §A-3 の値。最終の数字が決まったらここだけ差し替える)

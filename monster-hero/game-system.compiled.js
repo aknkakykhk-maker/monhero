@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f82d8ffd59a0857f
+// source-sha256: 37cb44ade3e0c4c3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81300,6 +81300,9 @@ const beatQuestGearSeries = (id, rank, names, opt = {}) => {
     ...(opt.assist ? {
       assist: true
     } : {}),
+    ...(opt.fixedRarity ? {
+      fixedRarity: true
+    } : {}),
     flat: Object.freeze(Object.fromEntries(['hpFlat', 'defFlat', 'atkFlat'].filter(k => Number.isFinite(b.flat[k]) && b.flat[k] > 0).map(k => [k, Math.max(1, Math.round(b.flat[k] / C[rank - 1] * C[i]))]))),
     fx: Object.freeze({})
   })));
@@ -81341,6 +81344,10 @@ const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
   earring: beatQuestGearSeries('earring', 4, beatQuestRankNames('M', '耳飾り')),
   star_brooch: beatQuestGearSeries('star_brooch', 4, beatQuestRankNames('M', '星ブローチ')),
   flower_crown: beatQuestGearSeries('flower_crown', 4, beatQuestRankNames('M', '花冠', '草の花冠')),
+  ...Object.fromEntries(['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'].map(id => [id, beatQuestGearSeries(id, 1, beatQuestRankNames('CS', 'ききのリボン', 'ききのリボン'), {
+    assist: true,
+    fixedRarity: true
+  })])),
   twin_bell: beatQuestGearSeries('twin_bell', 1, beatQuestRankNames('M', '二刀鈴', '二刀の鈴')),
   hold_staff: beatQuestGearSeries('hold_staff', 1, beatQuestRankNames('M', '長押し杖', '長押しの杖')),
   flick_wing: beatQuestGearSeries('flick_wing', 1, beatQuestRankNames('M', 'フリック羽', 'フリックの羽')),
@@ -81377,7 +81384,8 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = 1 + T.tiersPerChapter * (chapter - 1);
   const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
-  const rarity = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);
 };
 const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
