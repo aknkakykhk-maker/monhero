@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e85d23989d14e07
+// source-sha256: 7a6c312df0a80ea7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84877,9 +84877,7 @@ const BeatQuestWeaponTile = ({
   className: "pl num"
 }, "+", w.plus) : null, w.star > 1 ? React.createElement("i", {
   className: "st num"
-}, "★", w.star) : null, React.createElement("i", {
-  className: "tr num"
-}, beatQuestWeaponTierOf(w), "段"), w.lock ? BQG_LOCK : null);
+}, "★", w.star) : null, w.lock ? BQG_LOCK : null);
 const BEAT_QUEST_GEAR_CSS = `
 .mhqg{--rc:#e2e8f0;--g:16px;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#eef2ff;background:#0b1024;font-weight:700}
 .mhqg .num{font-variant-numeric:tabular-nums}
@@ -85023,7 +85021,6 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
-.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
@@ -86276,7 +86273,7 @@ const BeatQuestWeaponForge = ({
   }, " ▶ +", atk({
     ...w,
     plus: plus + 1
-  }), "%"))), React.createElement("div", null, React.createElement("span", null, "強化の上限(", tier, "段)"), React.createElement("b", {
+  }), "%"))), React.createElement("div", null, React.createElement("span", null, "強化の上限"), React.createElement("b", {
     className: "num"
   }, "+", top))), max ? null : React.createElement("div", {
     className: "mhqg-rate"
@@ -88405,10 +88402,7 @@ const beatQuestWeaponTierName = w => {
   const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
   return Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1] || (f ? f.name : '');
 };
-const beatQuestWeaponSubName = w => {
-  const n = beatQuestWeaponName(w);
-  return n ? `${n}・${beatQuestWeaponTierOf(w)}段` : '';
-};
+const beatQuestWeaponSubName = w => beatQuestWeaponName(w);
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({
   N: '#9ca3af',
   U: '#60a5fa',

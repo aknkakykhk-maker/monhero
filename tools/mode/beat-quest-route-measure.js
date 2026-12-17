@@ -114,7 +114,13 @@ const INIT = () => {
   put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
   put('mh_rhythm_hell_story_seen_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true);
   if (!localStorage.getItem('mh_beat_quest_preview_proto')) localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  // 最初の相棒は選び、第1〜3話を済ませた端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)。
+  //   第1話が済んでいないと、開いた時に入口を出さず第1話の始まりへ入る(初めての人の流れ・12/15)ので、遠征の道順を測れない(夜の比べが「番0」で止まった・12/17)。
+  //   比べる元の版が 12/17 の全員1から(_v2)より前でも同じ端末にするため、_v1 と _v2 の両方に書く(測るブラウザの中だけ)
+  for (const v of ['v1', 'v2']) {
+    localStorage.setItem(`mh_beat_quest_starter_${v}`, JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }));
+    localStorage.setItem(`mh_beat_quest_story_${v}`, JSON.stringify({ v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }));
+  }
   window.__mhSupabaseStubbed = true;
   // 技の短い譜面の曲の時計: 鳴り始めた区間の頭から、本物の時間で進む時計に置き換える(turn-shots と同じ。loop にはしない)
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
