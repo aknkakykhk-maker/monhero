@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0e4dd7182216912e
+// generated-sha256: 3353f25f50d3af12
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -82085,26 +82085,27 @@ const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); retur
 // 第2章の山場はライフと、受けるダメージの倍率(adventureTaken)をそろえて調整する。
 // 装備の固定値が加わった第2章は山場の攻めに加え、道中もcrowdAtkScaleで少しずつ強くする。第1章は第5・10話の既存の手ごたえを微調整し、導入はそのまま。
 // 受ける倍率は敵ごとに固定で、手下戦・敵の攻撃・味方のLv倍率には掛からない。貫通や相性は先に計算する。
+// 山場のライフ: 12/17 並び直し(台帳 r1216-005 追記2)。第11話(第2章の始まり)と第16話で下がるのは社長の決めた形
 const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   1: Object.freeze({ hp: 420 }),
   2: Object.freeze({ hp: 870 }),
-  3: Object.freeze({ hp: 2230 }),
-  4: Object.freeze({ hp: 3750, atk: 1.1 }),
-  5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12, adventureTaken: 0.95 }),
-  6: Object.freeze({ hp: 6800 }),
-  7: Object.freeze({ hp: 7000 }),
-  8: Object.freeze({ hp: 7200, atk: 1.43 }),
-  9: Object.freeze({ hp: 7400, atk: 0.95 }),
-  10: Object.freeze({ hp: 8400, atk: 0.607 }),
-  11: Object.freeze({ hp: 8600, atk: 1.35, adventureTaken: 1.08, crowdAtkScale: 1.035 }),
-  12: Object.freeze({ hp: 9300, atk: 1.47, adventureTaken: 1.15, crowdAtkScale: 1.05 }),
-  13: Object.freeze({ hp: 10100, atk: 0.715, adventureTaken: 1.22, crowdAtkScale: 1.06 }),
-  14: Object.freeze({ hp: 11100, atk: 1.66, adventureTaken: 1.29, crowdAtkScale: 1.08 }),
-  15: Object.freeze({ hp: 12400, atk: 1.52, adventureTaken: 1.36, crowdAtkScale: 1.095 }),
-  16: Object.freeze({ hp: 13300, atk: 1.52, adventureTaken: 1.44, crowdAtkScale: 1.11 }),
-  17: Object.freeze({ hp: 15100, atk: 2.27, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
-  18: Object.freeze({ hp: 16400, atk: 1.595, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
-  19: Object.freeze({ hp: 17400, atk: 1.98, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
+  3: Object.freeze({ hp: 1600 }),
+  4: Object.freeze({ hp: 2600, atk: 1.1 }),
+  5: Object.freeze({ hp: 3800, atk: 1.02, speedUp: 12, adventureTaken: 0.95 }),
+  6: Object.freeze({ hp: 4600 }),
+  7: Object.freeze({ hp: 5300 }),
+  8: Object.freeze({ hp: 6000, atk: 1.43 }),
+  9: Object.freeze({ hp: 6600, atk: 0.95 }),
+  10: Object.freeze({ hp: 9000, atk: 0.607 }),
+  11: Object.freeze({ hp: 7500, atk: 1.35, adventureTaken: 1.08, crowdAtkScale: 1.035 }),
+  12: Object.freeze({ hp: 8300, atk: 1.47, adventureTaken: 1.15, crowdAtkScale: 1.05 }),
+  13: Object.freeze({ hp: 9300, atk: 0.715, adventureTaken: 1.22, crowdAtkScale: 1.06 }),
+  14: Object.freeze({ hp: 10300, atk: 1.66, adventureTaken: 1.29, crowdAtkScale: 1.08 }),
+  15: Object.freeze({ hp: 12000, atk: 1.52, adventureTaken: 1.36, crowdAtkScale: 1.095 }),
+  16: Object.freeze({ hp: 11300, atk: 1.52, adventureTaken: 1.44, crowdAtkScale: 1.11 }),
+  17: Object.freeze({ hp: 12800, atk: 2.27, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
+  18: Object.freeze({ hp: 14500, atk: 1.595, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
+  19: Object.freeze({ hp: 16400, atk: 1.98, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
   20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
