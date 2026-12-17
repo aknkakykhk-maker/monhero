@@ -220,8 +220,16 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s)) } : null));
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
-const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestTrainDropAdvance = (run) => {
+  const groups = run && run.trainDrops;
+  if (!Array.isArray(groups)) return null;
+  const idx = run.trainDropIndex + 1, next = groups[idx];
+  return { ...run, trainDropIndex: idx, drop: next ? next.drop : [], armorOffers: next ? next.armorOffers : [], dropTaken: '' };
+};
+const beatQuestTakeDrop = (baseId, trainDropIndex = null) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
+  if (run && Array.isArray(run.trainDrops) && trainDropIndex !== run.trainDropIndex) return null;
+  const recorded = (r) => beatQuestTrainDropAdvance(r) || r;
   // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
@@ -233,7 +241,7 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
     // その子の武器を初めて拾った(拾う前に1本も無かった)なら、結果の画面の「パーティに入れてみる」に出す(run.tryIn・戦いの状態なので保存しない)
     const fresh = !items.some((x) => x && x.sp === w.sp);
     const tryIn = [...(Array.isArray(run.tryIn) ? run.tryIn : []), ...(fresh ? [{ id: baseId, sp: w.sp, uid: w.uid }] : [])];
-    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) } } };
+    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: recorded({ ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) }) } };
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
@@ -256,12 +264,16 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   //   同じ土台を何度受け取っても取り違えないよう、札の位置にその装備の段とレアを添える(gotArmor・戦いの中だけ)
   const got = Array.isArray(run.got) ? run.got : [];
   const gotArmor = armor ? [...(Array.isArray(run.gotArmor) ? run.gotArmor : []), { at: got.length, ...armor }] : run.gotArmor;
-  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId, got: [...got, baseId], ...(gotArmor ? { gotArmor } : {}) } } };
+  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: recorded({ ...run, dropTaken: baseId, got: [...got, baseId], ...(gotArmor ? { gotArmor } : {}) }) } };
 });
 // 落とし物を受け取らずに進む
-const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
+const beatQuestSkipDrop = (trainDropIndex = null) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (!run || run.dropTaken) return null;
+  if (Array.isArray(run.trainDrops)) {
+    if (trainDropIndex !== run.trainDropIndex || !run.drop.length) return null;
+    return { battle: { ...b, run: beatQuestTrainDropAdvance(run) } };
+  }
   return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
 });
 // 装備中の判定には実際の全枠を使う(専用の袋の5枠)。旧4枠の表示では同種の装備が1品しか見えない。
@@ -721,9 +733,9 @@ const beatQuestTurnButton = () => (typeof RhythmOrientationButton === 'function'
 //   ビートクエストの画面の頭の札はどれもこれか beatQuestTurnButton を通す(tools/mode/beat-quest-turn-button-check.js が見張る)
 const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>{x}{beatQuestTurnButton()}</span> : beatQuestTurnButton());
 // ── 修行の場(2026-12-13 r1213-005 社長「物語のほうにレベル上げ用のまっぷとかないの？」→ 選択「章ごとの修行マップ(何度でも・回数の制限なし)」) ──
-// 物語の地図の上に、章ごとに何度でも遊べる場所を置く。その章の手下と3戦(手下 → 手下/エリート/ミミック → その土地の主)。
-//   経験値はふつうの遠征と同じ式(章の基準 BEAT_QUEST_EXP.runBase。レベル青天井の案 r1213-003 の A は式を変えないので、そのまま合う)。
-//   落とし物もふつうの遠征と同じ(装備を出すまでは出ない)。今週の最大ダメージ・ランキング・覚醒の魂には数えない(物語の遠征と同じ)。
+// 地図の修行場で、その土地の主と1戦。物語の会話や手下戦は入れない。
+//   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
+//   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
 //   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・保存は増やさない)。回数の制限は無い
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 推奨Lv(強さは同じ Lv の話の山場の 85%)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
@@ -743,7 +755,7 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
 const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.after));
-// 修行の3戦。主のライフと手下のライフの基準を分け、主を強くしても前2戦まで長引かせない。
+// 旧3連戦の測定用（現行の出発では使わない）。
 const beatQuestTrainPlan = (spot, seed) => {
   const rnd = beatQuestRng(seed);
   const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
@@ -767,15 +779,48 @@ const beatQuestTrainPlan = (spot, seed) => {
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
-// 修行に出る(beatQuestRunStart と同じ形で、顔ぶれだけ修行の場の物)
-const beatQuestTrainBegin = (spot, tier) => BEAT_QUEST_STORE.update((s) => {
-  const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const foes = beatQuestTrainPlan(spot, seed);
-  const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s), progression: true });
-  const ch = Number(Object.keys(BEAT_QUEST_TRAIN_SPOTS).find((k) => (BEAT_QUEST_TRAIN_SPOTS[k] || []).some((x) => x.id === spot.id))) || 1;
-  battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, ch };
-  return { battle, last: null };
-});
+// 修行場を開いた話から、その章のクリア1話につき1 Lv。別の章の進行や隊のLvでは増やさない。
+const beatQuestTrainChapter = (spot) => Object.keys(BEAT_QUEST_TRAIN_SPOTS).map(Number).find((ch) => BEAT_QUEST_TRAIN_SPOTS[ch].includes(spot)) || 0;
+const beatQuestTrainLevels = (p, spot) => {
+  if (!beatQuestTrainOpen(p, spot)) return [];
+  const end = beatQuestTrainChapter(spot) * 10;
+  const count = new Set(p.cleared.filter((n) => n >= spot.after && n <= end)).size;
+  return Array.from({ length: count }, (_, i) => spot.lv + i);
+};
+const beatQuestTrainExpScale = (lv) => 0.82 + 0.025 * (lv - 3);
+const beatQuestTrainLord = (spot, lv) => {
+  const k = (0.45 + 0.055 * (spot.lv - 1)) * 0.85;
+  // 旧ライフに掛ける [主, 道中]。城門は第2話の仲間が入る前から開き、1体・4ラウンドでも挑めるよう抑える。
+  // 風車・麦畑は短すぎる主を厚くし、夜の岩場・海底は前2戦を短く。隊の強さには追従しない。
+  const [lordScale] = {
+    c1_gate: [1.5, 2.1], c1_windmill: [2.85, 1.8], c1_wheat: [2.8, 1.8], c1_cave: [2.5, 1.3],
+    c2_breakwater: [2.2, 1.25], c2_pier: [2.1, 1.6], c2_reef: [1.95, 0.8], c2_undersea: [1.85, 0.8],
+  }[spot.id] || [2, 1];
+  const baseHp = Math.round(1250 * k);
+  const lordSp = spot.foes[spot.foes.length - 1];
+  const atk = Math.round(k * 100) / 100;
+  const lord = { kind: 'boss', id: `bq_train_${spot.id}`, sp: lordSp, name: spot.lord, songId: beatQuestMinionSongOf(lordSp), hp: Math.round(baseHp * lordScale), atk, speed: beatQuestSpeedOf(lordSp, spot.lv) };
+  const d = lv - spot.lv;
+  lord.hp = Math.round(lord.hp * (spot.id === "c1_gate" ? 1.30 : 1.48) * (1 + d * 0.08));
+  lord.atk = Math.round(atk * (spot.lordAtk || 1) * (1 + d * 0.04) * 100) / 100;
+  lord.lv = beatQuestFoeLvOf({ atk }) + d;
+  lord.speed = beatQuestSpeedOf(lordSp, lv);
+  return lord;
+};
+const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => {
+  const p = await beatQuestStoryLoad();
+  if (!beatQuestTrainLevels(p, spot).includes(lv)) return false;
+  const focus = beatQuestTrainFocusKey(target);
+  return BEAT_QUEST_STORE.update((s) => {
+    if (s.battle && !s.battle.over) return null;
+    if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || (s.battle.run.drop || []).length)) return null;
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    const foes = [beatQuestTrainLord(spot, lv)];
+    const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s), progression: true });
+    battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: spot.id, trainLv: lv, trainFocus: focus, trainExpScale: beatQuestTrainExpScale(lv), ch: beatQuestTrainChapter(spot) };
+    return { battle, last: null };
+  });
+};
 
 // ── 物語の地図(r1213-005。前は話の一覧の窓) ──
 // 第1章の草原の絵の上に、話10と修行の場4を道でつなぐ。押すと下の札にその場所が出て、札の主ボタンで出発する。
@@ -814,6 +859,7 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const wide = useBeatQuestWide();
   // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
   const [chPick, setChPick] = React.useState(null);
+  const [trainPick, setTrainPick] = React.useState({ spot: '', lv: null, target: '' });
   const chNo = chPick || beatQuestStoryCurrentChapter(p);
   const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
   const ch = at ? at.ch : null, base = at ? at.base : 0;
@@ -830,9 +876,13 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
+  const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [];
+  const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels[0];
+  const trainTarget = !beatQuestNoGear() && trainPick.spot === (spot && spot.id) ? trainPick.target : '';
+  const pickTrain = (patch) => setTrainPick({ spot: spot.id, lv: trainLv, target: trainTarget, ...patch });
   const go = () => {
     if (ep) void beatQuestStoryBegin(epNo, tier).then((ok) => { if (!ok) setFail(true); });
-    else if (spot) void beatQuestTrainBegin(spot, tier);
+    else if (spot && trainLv) void beatQuestTrainBegin(spot, tier, trainLv, trainTarget);
   };
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
@@ -899,13 +949,17 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
             <div className="txt">
               <small>修行の場・何度でも</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? lvNote(spot.lv) : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
+              <span>{spotOpen ? <>{spot.lord}と1戦</> : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
           </div>
-          <div className="foes" data-beat-quest-train-foes>
-            {spot.foes.map((sp, i) => <span key={sp} className={i === spot.foes.length - 1 ? 'lord' : ''}><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><small>{i === spot.foes.length - 1 ? '主' : '手下'}</small></span>)}
-            <em className="gain">{beatQuestNoGear() ? '経験値' : '経験値・装備'}</em>
-          </div>
+          {spotOpen ? <div className="mhbq-train-options" data-beat-quest-train-options>
+            <label>修行Lv<select aria-label="修行Lv" value={trainLv} onChange={(e) => pickTrain({ lv: Number(e.target.value) })}>
+              {trainLevels.map((lv) => <option value={lv} key={lv}>Lv.{lv}</option>)}
+            </select></label>
+            {!beatQuestNoGear() ? <label>落とし物の狙い<select aria-label="落とし物の狙い" value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
+              {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}
+            </select></label> : null}
+          </div> : null}
           <PlateButton data-beat-quest-map-go disabled={!spotOpen} onClick={go}>修行に出る ▶</PlateButton>
         </>) : null}
       </div>
@@ -913,6 +967,10 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   );
 };
 const BEAT_QUEST_MAP_CSS = `
+.mhbq-train-options{display:grid;grid-template-columns:minmax(72px,.7fr) minmax(0,1.3fr);gap:8px;width:100%;min-width:0;margin:4px 0}
+.mhbq-train-options label{display:grid;gap:3px;min-width:0;color:inherit;font-size:12px;font-weight:800}
+.mhbq-train-options select{width:100%;min-width:0;min-height:44px;color:#f6e5be;background:#332116;border:1px solid #a88951;border-radius:7px;padding:4px;font-size:16px}
+
 .mhbq-map-area{position:relative;flex:1 1 auto;min-height:240px;margin:8px 16px 0;border-radius:16px;border:1px solid #3b3566;overflow:hidden;background:#173018}
 .mhbq-map-area .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.62)}
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -1702,6 +1760,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const got = Array.isArray(run.got) ? run.got : [];
   // 結果を開いた後に選んで手に入れた札は、もうめくれている(並びが替わって札が作り直されても、裏に戻してめくり直さない・GAPS 15)
   const gotAtOpen = React.useRef(got.length);
+  const trainDropIndex = Array.isArray(run.trainDrops) ? run.trainDropIndex : null;
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   const [fought] = React.useState(() => st.party.members);
@@ -1746,10 +1805,10 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : (trainDropIndex === null ? '落とし物を1つ選ぶ' : `落とし物 ${trainDropIndex + 1}/${run.trainDrops.length}・1つ選ぶ`)) : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
-              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} off={(armorBroken && !!beatQuestRunArmorOffer(run, id)) || (beatQuestIsWeaponDrop(id) ? wFull : full)} onPick={() => { void beatQuestTakeDrop(id); }} />)}
+              {pending.map((id, i) => <BeatQuestDropFlip key={`p${trainDropIndex}:${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} off={(armorBroken && !!beatQuestRunArmorOffer(run, id)) || (beatQuestIsWeaponDrop(id) ? wFull : full)} onPick={() => { void beatQuestTakeDrop(id, trainDropIndex); }} />)}
             </div>
             {!pending.length && tryNow.length ? (
               <div className="tryin" data-beat-quest-result-tryin>
@@ -1778,8 +1837,9 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         </div>
       </div>
       <div className="mhbq-ft">
-        {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton> : null}
+        {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(trainDropIndex); }}>受け取らない</PlateButton> : null}
         {!won && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
+        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>もう一度</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}

@@ -1233,7 +1233,7 @@ const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQ
 //   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
 const BEAT_QUEST_EXP = Object.freeze({ runBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
 // kinds … この遠征の戦いの種類の並び(1戦だけの戦いは [その種類])
-const beatQuestFightExp = (st, kinds) => {
+const beatQuestFightExp = (st, kinds, scale = 1) => {
   if (!st || st.over !== 'win') return 0;
   const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
@@ -1242,7 +1242,7 @@ const beatQuestFightExp = (st, kinds) => {
   const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
-  return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+  return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * scale * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
 };
 // 隊員1体の装備の効き目 { fx, wpn, subs }。戦い(beatQuestTurnStart)と装備の画面で同じ数え方にする
 //   equip … { gear, loadout, common?, weapons?, wield?, sub? }。key … 隊員の鍵 / sp … 種族 / lv … その子の Lv(サブ武器は開いた枠の数だけ効く・r1215-013)
@@ -1584,12 +1584,60 @@ const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, prog
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
   return battle;
 };
-// 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足し、遠征が終わったかを決める
-const beatQuestRunSettle = (st) => {
-  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
-  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
-  const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
-  const last = st.run.step >= st.run.foes.length - 1;
+// 修行で狙えるのは大まかな系統。武器の種族・レア度・位は抽選済みの値を維持する。
+const BEAT_QUEST_TRAIN_FOCUS = Object.freeze({
+  '': { label: 'おまかせ' }, weapon: { label: '武器' }, armor: { label: '防具' }, accessory: { label: 'アクセ' },
+  blade: { label: '武器：剣・刃物', forms: ['sword', 'dagger', 'katana', 'greatsword', 'scythe'] },
+  magic: { label: '武器：杖・魔導書', forms: ['staff', 'tome'] },
+  ranged: { label: '武器：遠距離', forms: ['bow', 'spear', 'chakram', 'whip'] },
+  music: { label: '武器：楽器・舞具', forms: ['stick', 'bell', 'flute', 'baton', 'fan'] },
+  heavy: { label: '武器：重武器・手甲', forms: ['gauntlet', 'axe', 'claw', 'hammer'] },
+});
+const beatQuestTrainFocusKey = (x) => typeof x === 'string' && Object.hasOwn(BEAT_QUEST_TRAIN_FOCUS, x) ? x : '';
+const beatQuestTrainSharedKind = (base) => {
+  if (base.slot === 'weapon') return 'weapon';
+  return /shield|vest|scarf/.test(base.id) ? 'armor' : ['charm', 'deco'].includes(base.slot) ? 'accessory' : '';
+};
+const beatQuestTrainLegacyForms = Object.freeze({ plain_sword: 'sword', combo_gauntlet: 'gauntlet', drum_stick: 'stick' });
+const beatQuestTrainBiasDrop = (group, focus, rnd) => {
+  const cfg = BEAT_QUEST_TRAIN_FOCUS[beatQuestTrainFocusKey(focus)];
+  if (!focus || !group.drop.length || rnd() >= 0.20) return group;
+  const drop = group.drop.slice(), armorOffers = group.armorOffers.slice();
+  const matches = (base) => cfg.forms ? cfg.forms.includes(beatQuestTrainLegacyForms[base.id]) : beatQuestTrainSharedKind(base) === focus;
+  const picked = drop.flatMap((id, at) => {
+    const d = typeof beatQuestWeaponDropOf === 'function' && beatQuestWeaponDropOf(id);
+    if (d) {
+      if (!cfg.forms || cfg.forms.includes(d.form)) return [];
+      const choices = beatQuestWeaponFormsOf(d.sp).filter((form) => cfg.forms.includes(form) && beatQuestWeaponTierMax(form) >= d.tier)
+        .map((form) => `w:${d.sp}:${form}:${d.rarity}${d.x ? `:${d.x}` : ''}:t${d.tier}`)
+        .filter((w) => !drop.includes(w) && beatQuestWeaponFromDrop(w));
+      return choices.length ? [{ at, choices, offer: null }] : [];
+    }
+    const base = BEAT_QUEST_GEAR_BY_ID[id];
+    if (!base || matches(base)) return [];
+    const offer = armorOffers.find((o) => o.at === at);
+    const choices = Object.values(BEAT_QUEST_GEAR_BY_ID).filter((b) => matches(b) && !drop.includes(b.id) && b.rarity === base.rarity
+      && (!b.chapter || b.chapter <= group.chapter) && (!offer || beatQuestArmorDropMeta(b.id, offer.armorTier, offer.rarity))).map((b) => b.id);
+    return choices.length ? [{ at, choices, offer }] : [];
+  });
+  if (!picked.length) return group;
+  const { at, choices, offer } = picked[Math.floor(rnd() * picked.length)];
+  drop[at] = choices[Math.floor(rnd() * choices.length)];
+  if (offer) armorOffers[armorOffers.indexOf(offer)] = { ...offer, base: drop[at] };
+  return { ...group, drop, armorOffers };
+};
+// 抽選は旧修行の各戦と同じ条件で3組。戦っていない手下戦を勝敗・経験値・記録には数えない。
+const beatQuestTrainDropGroups = (st) => {
+  const won = st.over === 'win', run = st.run;
+  // 旧修行の乱数：手下の種族を1回引いた直後に2戦目の種類を決める。
+  const secondRng = beatQuestRng(run.seed || 1); secondRng();
+  const kinds = won ? ['minion', beatQuestRunSecondKind(secondRng()), 'boss'] : ['minion'];
+  return kinds.map((kind, step) => {
+    const group = beatQuestRunDropRoll({ ...st, foe: { ...st.foe, kind }, run: { ...run, step, weekFirst: false } });
+    return won && step === 2 ? beatQuestTrainBiasDrop({ ...group, chapter: run.ch }, run.trainFocus, beatQuestRng(((run.seed || 1) ^ 0x394ffda2) >>> 0)) : group;
+  });
+};
+const beatQuestRunDropRoll = (st) => {
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
@@ -1615,7 +1663,17 @@ const beatQuestRunSettle = (st) => {
     const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
     drop.forEach((id, at) => { const o = BEAT_QUEST_GEAR_BY_ID[id] ? beatQuestArmorOfferRoll(id, chapter, boss, rnd) : null; if (o) armorOffers.push({ at, ...o }); });
   }
-  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, ...(armorOffers.length ? { armorOffers } : {}), dropTaken: '' };
+  return { drop, armorOffers };
+};
+// 戦いが決まったとき: 経験値とボスへのダメージを遠征に足す。修行だけ1戦と3組の結果。
+const beatQuestRunSettle = (st) => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const singleTrain = !!st.run.train && Number.isFinite(st.run.trainExpScale);
+  const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind), singleTrain ? st.run.trainExpScale : 1);
+  const last = st.run.step >= st.run.foes.length - 1;
+  const groups = singleTrain ? beatQuestTrainDropGroups(st).filter((g) => g.drop.length) : null;
+  const { drop, armorOffers } = groups ? (groups[0] || { drop: [], armorOffers: [] }) : beatQuestRunDropRoll(st);
+  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, ...(armorOffers.length ? { armorOffers } : {}), ...(groups ? { trainDrops: groups, trainDropIndex: 0 } : {}), dropTaken: '' };
   return { ...st, run };
 };
 // 勝った戦いの次へ(体力は持ち越し、少し戻る)
