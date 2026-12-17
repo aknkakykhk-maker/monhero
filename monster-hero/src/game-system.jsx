@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0803c74e6a376ff1
+// generated-sha256: 8d293fda3b72156f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50402,46 +50402,48 @@ const BeatQuestGearIcon = ({ baseId, look: lookIn = null, className = '', style 
   );
 };
 
-// 防具の絵(チャッピーの80枚・台帳 r1217-004): 品の形(BEAT_QUEST_ARMOR_FORM_OF・39-beat-gear-common.jsx)× レア度で引く。
-//   images/beat-quest-armor/<枠>-<形>-<レア度>.webp(切り分け: tools/art/beat-quest-armor-cut.py・原本 tools/art-sources/beat-quest-armor/received/)
-//   形の無い品・絵が読めない時は今の SVG(BeatQuestGearIcon)に戻す。胸の防具の段の進化の絵は後で足す(今は形 × レア度)
+// 防具・アクセの絵(チャッピーの絵・台帳 r1217-004・r1217-009): 品の形(BEAT_QUEST_ARMOR_FORM_OF・39-beat-gear-common.jsx)× 位(装備ランク Ⅰ〜Ⅹ)で引く。
+//   レア度は札の枠の色と光で見せる(武器と同じ)。Ⅰ〜Ⅳ は前のレア度の4枚(ファイル名 -N・-U・-R・-L のまま)、Ⅴ〜Ⅹ は 12/17 に届いた120枚(-t05〜-t10)
+//   images/beat-quest-armor/<枠>-<形>-<N|U|R|L|t05〜t10>.webp(切り分け: tools/art/beat-quest-armor-cut.py・原本 tools/art-sources/beat-quest-armor/received/)
+//   形の無い品・絵が読めない時は今の SVG(BeatQuestGearIcon)に戻す
 const BQG_ARMOR_ART = Object.freeze({
-  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp']),
-  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp']),
-  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp']),
-  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp']),
-  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp']),
-  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp']),
-  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp']),
-  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp']),
-  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp']),
-  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp']),
-  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp']),
-  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp']),
-  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp']),
-  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp']),
-  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp']),
-  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp']),
-  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp']),
-  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp']),
-  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp']),
-  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp']),
+  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp', 'images/beat-quest-armor/arm-gauntlet-t05.webp', 'images/beat-quest-armor/arm-gauntlet-t06.webp', 'images/beat-quest-armor/arm-gauntlet-t07.webp', 'images/beat-quest-armor/arm-gauntlet-t08.webp', 'images/beat-quest-armor/arm-gauntlet-t09.webp', 'images/beat-quest-armor/arm-gauntlet-t10.webp']),
+  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp', 'images/beat-quest-armor/arm-bangle-t05.webp', 'images/beat-quest-armor/arm-bangle-t06.webp', 'images/beat-quest-armor/arm-bangle-t07.webp', 'images/beat-quest-armor/arm-bangle-t08.webp', 'images/beat-quest-armor/arm-bangle-t09.webp', 'images/beat-quest-armor/arm-bangle-t10.webp']),
+  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp', 'images/beat-quest-armor/arm-ring-t05.webp', 'images/beat-quest-armor/arm-ring-t06.webp', 'images/beat-quest-armor/arm-ring-t07.webp', 'images/beat-quest-armor/arm-ring-t08.webp', 'images/beat-quest-armor/arm-ring-t09.webp', 'images/beat-quest-armor/arm-ring-t10.webp']),
+  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp', 'images/beat-quest-armor/arm-band-t05.webp', 'images/beat-quest-armor/arm-band-t06.webp', 'images/beat-quest-armor/arm-band-t07.webp', 'images/beat-quest-armor/arm-band-t08.webp', 'images/beat-quest-armor/arm-band-t09.webp', 'images/beat-quest-armor/arm-band-t10.webp']),
+  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp', 'images/beat-quest-armor/arm-tool-t05.webp', 'images/beat-quest-armor/arm-tool-t06.webp', 'images/beat-quest-armor/arm-tool-t07.webp', 'images/beat-quest-armor/arm-tool-t08.webp', 'images/beat-quest-armor/arm-tool-t09.webp', 'images/beat-quest-armor/arm-tool-t10.webp']),
+  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp', 'images/beat-quest-armor/chest-shield-t05.webp', 'images/beat-quest-armor/chest-shield-t06.webp', 'images/beat-quest-armor/chest-shield-t07.webp', 'images/beat-quest-armor/chest-shield-t08.webp', 'images/beat-quest-armor/chest-shield-t09.webp', 'images/beat-quest-armor/chest-shield-t10.webp']),
+  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp', 'images/beat-quest-armor/chest-vest-t05.webp', 'images/beat-quest-armor/chest-vest-t06.webp', 'images/beat-quest-armor/chest-vest-t07.webp', 'images/beat-quest-armor/chest-vest-t08.webp', 'images/beat-quest-armor/chest-vest-t09.webp', 'images/beat-quest-armor/chest-vest-t10.webp']),
+  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp', 'images/beat-quest-armor/chest-mantle-t05.webp', 'images/beat-quest-armor/chest-mantle-t06.webp', 'images/beat-quest-armor/chest-mantle-t07.webp', 'images/beat-quest-armor/chest-mantle-t08.webp', 'images/beat-quest-armor/chest-mantle-t09.webp', 'images/beat-quest-armor/chest-mantle-t10.webp']),
+  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp', 'images/beat-quest-armor/chest-pendant-t05.webp', 'images/beat-quest-armor/chest-pendant-t06.webp', 'images/beat-quest-armor/chest-pendant-t07.webp', 'images/beat-quest-armor/chest-pendant-t08.webp', 'images/beat-quest-armor/chest-pendant-t09.webp', 'images/beat-quest-armor/chest-pendant-t10.webp']),
+  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp', 'images/beat-quest-armor/chest-mask-t05.webp', 'images/beat-quest-armor/chest-mask-t06.webp', 'images/beat-quest-armor/chest-mask-t07.webp', 'images/beat-quest-armor/chest-mask-t08.webp', 'images/beat-quest-armor/chest-mask-t09.webp', 'images/beat-quest-armor/chest-mask-t10.webp']),
+  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp', 'images/beat-quest-armor/charm-pouch-t05.webp', 'images/beat-quest-armor/charm-pouch-t06.webp', 'images/beat-quest-armor/charm-pouch-t07.webp', 'images/beat-quest-armor/charm-pouch-t08.webp', 'images/beat-quest-armor/charm-pouch-t09.webp', 'images/beat-quest-armor/charm-pouch-t10.webp']),
+  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp', 'images/beat-quest-armor/charm-flower-t05.webp', 'images/beat-quest-armor/charm-flower-t06.webp', 'images/beat-quest-armor/charm-flower-t07.webp', 'images/beat-quest-armor/charm-flower-t08.webp', 'images/beat-quest-armor/charm-flower-t09.webp', 'images/beat-quest-armor/charm-flower-t10.webp']),
+  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp', 'images/beat-quest-armor/charm-jewel-t05.webp', 'images/beat-quest-armor/charm-jewel-t06.webp', 'images/beat-quest-armor/charm-jewel-t07.webp', 'images/beat-quest-armor/charm-jewel-t08.webp', 'images/beat-quest-armor/charm-jewel-t09.webp', 'images/beat-quest-armor/charm-jewel-t10.webp']),
+  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp', 'images/beat-quest-armor/charm-horn-t05.webp', 'images/beat-quest-armor/charm-horn-t06.webp', 'images/beat-quest-armor/charm-horn-t07.webp', 'images/beat-quest-armor/charm-horn-t08.webp', 'images/beat-quest-armor/charm-horn-t09.webp', 'images/beat-quest-armor/charm-horn-t10.webp']),
+  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp', 'images/beat-quest-armor/charm-nut-t05.webp', 'images/beat-quest-armor/charm-nut-t06.webp', 'images/beat-quest-armor/charm-nut-t07.webp', 'images/beat-quest-armor/charm-nut-t08.webp', 'images/beat-quest-armor/charm-nut-t09.webp', 'images/beat-quest-armor/charm-nut-t10.webp']),
+  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp', 'images/beat-quest-armor/inst-bell-t05.webp', 'images/beat-quest-armor/inst-bell-t06.webp', 'images/beat-quest-armor/inst-bell-t07.webp', 'images/beat-quest-armor/inst-bell-t08.webp', 'images/beat-quest-armor/inst-bell-t09.webp', 'images/beat-quest-armor/inst-bell-t10.webp']),
+  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp', 'images/beat-quest-armor/inst-staff-t05.webp', 'images/beat-quest-armor/inst-staff-t06.webp', 'images/beat-quest-armor/inst-staff-t07.webp', 'images/beat-quest-armor/inst-staff-t08.webp', 'images/beat-quest-armor/inst-staff-t09.webp', 'images/beat-quest-armor/inst-staff-t10.webp']),
+  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp', 'images/beat-quest-armor/inst-feather-t05.webp', 'images/beat-quest-armor/inst-feather-t06.webp', 'images/beat-quest-armor/inst-feather-t07.webp', 'images/beat-quest-armor/inst-feather-t08.webp', 'images/beat-quest-armor/inst-feather-t09.webp', 'images/beat-quest-armor/inst-feather-t10.webp']),
+  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp', 'images/beat-quest-armor/inst-gear-t05.webp', 'images/beat-quest-armor/inst-gear-t06.webp', 'images/beat-quest-armor/inst-gear-t07.webp', 'images/beat-quest-armor/inst-gear-t08.webp', 'images/beat-quest-armor/inst-gear-t09.webp', 'images/beat-quest-armor/inst-gear-t10.webp']),
+  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp', 'images/beat-quest-armor/inst-drum-t05.webp', 'images/beat-quest-armor/inst-drum-t06.webp', 'images/beat-quest-armor/inst-drum-t07.webp', 'images/beat-quest-armor/inst-drum-t08.webp', 'images/beat-quest-armor/inst-drum-t09.webp', 'images/beat-quest-armor/inst-drum-t10.webp']),
 });
-// 形の表に入らない、品そのものの絵(ききのリボン・r1217-008・ダンジョンの品と同じ絵)
-const BQG_ITEM_OWN_ART = Object.freeze({
-  kiki_ribbon_n: 'images/accessory/kiki-ribbon-N.webp', kiki_ribbon_u: 'images/accessory/kiki-ribbon-U.webp',
-  kiki_ribbon_r: 'images/accessory/kiki-ribbon-R.webp', kiki_ribbon_l: 'images/accessory/kiki-ribbon-L.webp',
-});
-const bqgArmorArt = (baseId, rarity) => {
-  if (BQG_ITEM_OWN_ART[baseId]) return BQG_ITEM_OWN_ART[baseId];
-  const b = BEAT_QUEST_GEAR_BY_ID[baseId]; if (!b || typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
+// 形の表に入らない、品そのものの絵(ききのリボン・r1217-008・ダンジョンの品と同じ絵)。位の順(Ⅰ〜Ⅳ は N・U・R・L、Ⅴ〜Ⅹ は t05〜t10・tools/art/kiki-ribbon-cut.py)
+const BQG_KIKI_RIBBON_ART = Object.freeze(['images/accessory/kiki-ribbon-N.webp', 'images/accessory/kiki-ribbon-U.webp', 'images/accessory/kiki-ribbon-R.webp', 'images/accessory/kiki-ribbon-L.webp', 'images/accessory/kiki-ribbon-t05.webp', 'images/accessory/kiki-ribbon-t06.webp', 'images/accessory/kiki-ribbon-t07.webp', 'images/accessory/kiki-ribbon-t08.webp', 'images/accessory/kiki-ribbon-t09.webp', 'images/accessory/kiki-ribbon-t10.webp']);
+const BQG_ITEM_OWN_ART = Object.freeze({ kiki_ribbon_n: BQG_KIKI_RIBBON_ART, kiki_ribbon_u: BQG_KIKI_RIBBON_ART, kiki_ribbon_r: BQG_KIKI_RIBBON_ART, kiki_ribbon_l: BQG_KIKI_RIBBON_ART });
+// rank … 位(1〜10)。無ければその品が当たる位(beatQuestGearRankOf)。表に無い位はいちばん上の絵
+const bqgArmorArt = (baseId, rank = 0) => {
+  const b = BEAT_QUEST_GEAR_BY_ID[baseId]; if (!b) return '';
+  const r = Number.isInteger(rank) && rank >= 1 ? rank : (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf({ base: baseId, from: 'quest' }) : 0) || 1;
+  const pick = (set) => set[Math.min(set.length, r) - 1];
+  if (BQG_ITEM_OWN_ART[baseId]) return pick(BQG_ITEM_OWN_ART[baseId]);
+  if (typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[baseId], slot = (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[baseId]) || b.slot;
-  const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null; if (!set) return '';
-  const i = ['N', 'U', 'R', 'L'].indexOf(rarity), j = ['N', 'U', 'R', 'L'].indexOf(b.rarity);
-  return set[i >= 0 ? i : j >= 0 ? j : 0];
+  const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null;
+  return set ? pick(set) : '';
 };
-const BeatQuestItemArt = ({ baseId, rarity, className = '' }) => {
-  const src = bqgArmorArt(baseId, rarity);
+const BeatQuestItemArt = ({ baseId, rank = 0, className = '' }) => {
+  const src = bqgArmorArt(baseId, rank);
   const [bad, setBad] = React.useState(false);
   React.useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) return <BeatQuestGearIcon baseId={baseId} className={className} />;
@@ -50871,6 +50873,8 @@ const bqgInscText = (x, it) => Number(beatQuestInscBattlePct(x, it).toFixed(1));
 const bqgRealRarity = (it) => (
   (typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it)) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N'
 );
+// 絵を引く位(位の付いた品はその位・今の品はその品が当たる位)
+const bqgRank = (it) => (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf({ ...it, from: it && it.from ? it.from : 'quest' }) : 0);
 const bqgArmorTier = (it) => typeof beatQuestArmorTierOf === 'function' ? beatQuestArmorTierOf(it) : null;
 const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
 // 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防御。差が無ければ 0
@@ -50883,7 +50887,7 @@ const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false,
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], tier = bqgArmorRoman(it);
   return (
     <button type="button" {...rest} className={`mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestItemName(it) || b.name} onClick={onClick}>
-      <BeatQuestItemArt baseId={b.id} rarity={bqgRealRarity(it)} />
+      <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} />
       {owner ? <img className="own" src={beatQuestFaceSrc(owner)} alt="" draggable={false} /> : null}
       {cmp ? <i className={`cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`}>{cmp > 0 ? '▲' : '▼'}{Math.abs(cmp)}</i> : null}
       {it.plus ? <i className="pl num">+{it.plus}</i> : null}
@@ -50966,7 +50970,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
             return (
               <div key={c.id} className="mhqg-cx">
                 <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : 'まだ拾っていない装備'} onClick={() => setSel(c.id)}>
-                  {ok ? <BeatQuestItemArt baseId={c.id} rarity={c.rarity} /> : <BeatQuestGearIcon baseId={c.id} />}{ok && n > 1 ? <i className="got num">×{n}</i> : null}
+                  {ok ? <BeatQuestItemArt baseId={c.id} /> : <BeatQuestGearIcon baseId={c.id} />}{ok && n > 1 ? <i className="got num">×{n}</i> : null}
                 </button>
                 <p>{ok ? c.name : '？？？'}</p>
               </div>
@@ -50976,7 +50980,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
       </div>
       <div className={`mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`} data-beat-quest-gear-codex-hint>
         {cur ? <>
-          <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}>{curGot ? <BeatQuestItemArt baseId={cur.id} rarity={cur.rarity} /> : <BeatQuestGearIcon baseId={cur.id} />}</span>
+          <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}>{curGot ? <BeatQuestItemArt baseId={cur.id} /> : <BeatQuestGearIcon baseId={cur.id} />}</span>
           <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : slotName(cur.slot)}・{curGot && curBase ? curBase.gain : how}</span></div>
         </> : <div><b>装備の図鑑</b><span>{have}種類を拾った</span></div>}
       </div>
@@ -51117,7 +51121,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
         {armorLocked ? <p className="mhqg-note" data-beat-quest-armor-broken style={{ whiteSpace: 'normal', color: '#fca5a5' }}>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
         {<div className={`mhqg-stage${star > 1 ? ' lit' : ''}`} data-beat-quest-gear-stage>
           <p className="cap"><b>{beatQuestItemName(it)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
-          <BeatQuestItemArt baseId={b.id} rarity={rarity} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
+          <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
         </div>}
         {mode === 'plus' ? <>
@@ -51283,7 +51287,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
       <div className="mhqg-forge">
         <div className={`mhqg-stage r${made ? made.rarity : up}`} data-beat-quest-gear-stage>
           <p className="cap"><b>{made ? beatQuestItemName(made) : `${upR ? upR.name : ''}の箱`}</b><span>{made ? 'できた' : slotName(slot)}</span></p>
-          {made ? <BeatQuestItemArt baseId={made.base} rarity={made.rarity} className="pop" key={st.forge.n} /> : BQG_BOX}
+          {made ? <BeatQuestItemArt baseId={made.base} rank={bqgRank(made)} className="pop" key={st.forge.n} /> : BQG_BOX}
         </div>
         <div className="mhqg-boxes" data-beat-quest-gear-fuse-boxes>
           {Array.from({ length: need }, (_, i) => (chosen[i] ? <BeatQuestGearTile key={i} it={{ ...chosen[i], lock: false }} onClick={() => toggle(chosen[i])} /> : <span key={i} className="mhqg-tile empty" />))}
@@ -51692,13 +51696,14 @@ const BEAT_QUEST_ARMOR_FORM_OF = Object.freeze({
   bell_charm: 'pouch', feather_charm: 'pouch', moon_charm: 'pouch', flower_crown: 'flower', earring: 'jewel', star_brooch: 'jewel', acorn_charm: 'nut',
   twin_bell: 'bell', hold_staff: 'staff', flick_wing: 'feather', metronome: 'gear',
 });
-// 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<レア度>.webp)。形の無い物は ''(今の絵のまま)。
-//   絵はチャッピーの80枚が届いてから使う(まだ画面からは呼ばない)
+// 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<位>.webp・形 × 位・台帳 r1217-009)。形の無い物は ''(今の絵のまま)。
+//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜Ⅹ は -t05〜-t10。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
 const beatQuestArmorArtOf = (it) => {
   const b = beatGearBaseOf(it); if (!b || it.from === 'dungeon') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[b.id], slot = beatGearSlotOf(it);
   if (!form || !BEAT_QUEST_ARMOR_FORMS[slot] || !BEAT_QUEST_ARMOR_FORMS[slot].includes(form)) return '';
-  return `images/beat-quest-armor/${slot}-${form}-${[it.rarity, b.rarity].find((r) => BEAT_GEAR_RARITY_IDX[r] != null) || 'N'}.webp`;
+  const rank = (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : 0) || 1;
+  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(10, rank)).padStart(2, '0')}`}.webp`;
 };
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([

@@ -22,8 +22,9 @@ def shrink(im, w, h):
     return Image.fromarray((np.clip(out, 0, 1) * 255).round().astype(np.uint8), 'RGBA')
 
 os.makedirs(OUT, exist_ok=True)
-for r in 'NURL':
-    p = os.path.join(SRC, f'bq_acc_kiki_ribbon_{r}_v2.png')
+# Ⅰ〜Ⅳ は N・U・R・L の _v2、Ⅴ〜Ⅹ は 12/17 に届いた t05〜t10(台帳 r1217-009 形 × 位)
+for r in ['N', 'U', 'R', 'L', 't05', 't06', 't07', 't08', 't09', 't10']:
+    p = os.path.join(SRC, f'bq_acc_kiki_ribbon_{r}_v2.png' if len(r) == 1 else f'bq_acc_kiki_ribbon_{r}.png')
     if not os.path.exists(p):
         sys.exit(f'無い: {p}')
     im = Image.open(p).convert('RGBA')
@@ -33,4 +34,4 @@ for r in 'NURL':
     can = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     can.paste(im, ((SIZE - im.size[0]) // 2, (SIZE - im.size[1]) // 2), im)
     can.save(os.path.join(OUT, f'kiki-ribbon-{r}.webp'), 'WEBP', quality=90, method=6)
-print('OK 4 枚 → monster-hero/images/accessory/')
+print('OK 10 枚 → monster-hero/images/accessory/')
