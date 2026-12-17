@@ -982,6 +982,12 @@ const BEAT_QUEST_CAMP_CSS = `
  .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:16px}
  .bqv-camp .bqv-wide .bqv-techs .hb{display:none}
 }
+/* 低い横画面では、味方の操作欄を削らず、敵の足もとの余白に記録の紙を置く。 */
+@container bqcamp (min-width:430px) and (max-height:350px){
+ .bqv-camp .bqv-wide:has(.mhqb-log) .bqv-R{padding-bottom:37px}
+ .bqv-camp .bqv-wide:has(.mhqb-log) .bqv-foe{min-height:221px}
+ .bqv-camp .bqv-wide .bqv-L .mhqb-log{position:absolute;z-index:1;left:56%;right:0;bottom:0;margin:0;max-height:37px;overflow-y:auto;padding:3px 7px;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+}
 `;
 
 const useBeatQuestWideView = () => useBeatQuestWide();
