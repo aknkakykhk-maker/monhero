@@ -378,11 +378,13 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('鍛冶場: ★3 が上限', Z.beatQuestWeaponEvolve(s3, mats, 'f1') === null);
   const back = Z.beatQuestNormalizeWeapons(ev.weapons).items[0];
   ok('鍛冶場: 鍛えた武器は正規化を通っても plus・star・段がそのまま', back.plus === 14 && back.star === 2 && back.tier === 3);
-  ok('名前: 小さい字は「ピクシーの杖・3段」', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖・3段', Z.beatQuestWeaponSubName(base));
+  ok('名前: 小さい字は「ピクシーの杖」(段の数字は出さない・社長 12/16「段表示はいらない」)', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖' && !/段/.test(Z.beatQuestWeaponSubName(base)), Z.beatQuestWeaponSubName(base));
   ok('レア度の色: ふつう灰・レア青・エピック紫・伝説金', Z.beatQuestWeaponRarityColor('N') === '#9ca3af' && Z.beatQuestWeaponRarityColor('U') === '#60a5fa' && Z.beatQuestWeaponRarityColor('R') === '#c084fc' && Z.beatQuestWeaponRarityColor('L') === '#facc15');
   const ui = read(P + '39-beat-quest-gear-ui.jsx');
   ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
 }
 
+{ const GU = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero/src/parts/39-beat-quest-gear-ui.jsx'), 'utf8');
+  ok('段の数字を画面に出さない(札の「○段」・鍛冶場の「強化の上限(○段)」・社長 12/16「段表示はいらない」)', !/\}段</.test(GU) && !/\.mhqg-tile \.tr\{/.test(GU) && !/強化の上限\(\{/.test(GU)); }
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
