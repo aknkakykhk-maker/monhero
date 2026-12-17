@@ -1298,7 +1298,7 @@ const beatQuestStoryBegin = async (no, tier) => {
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });
     };
-    beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -4011,7 +4011,7 @@ const BEAT_QUEST_COACH_CSS = `
 @keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go{animation:none}}
 `;
-const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), React.createElement(BeatQuestLookHost, null));
+const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), typeof BeatQuestOpeningHost === 'function' ? React.createElement(BeatQuestOpeningHost, null) : null, React.createElement(BeatQuestLookHost, null));
 const BeatQuestScreenMain = ({
   onBack,
   onPlay
