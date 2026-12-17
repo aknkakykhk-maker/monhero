@@ -44,7 +44,10 @@ R.forEach((r, i) => {
   ok(`ビートクエスト: ききのリボン(${'NURL'[i]})は攻撃 +${3 + i}% と 攻撃(固定) +${6 + 2 * i}`, !!m && Number(m[1]) === 6 + 2 * i && Number(m[2]) === (3 + i) / 100);
 });
 const G = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
-ok('ビートクエスト: 絵はダンジョンと同じ4枚', R.every((r, i) => G.includes(`kiki_ribbon_${r}: 'images/accessory/kiki-ribbon-${'NURL'[i]}.webp'`)));
+// 絵は位の順(台帳 r1217-009 追記1): Ⅰ〜Ⅳ はダンジョンと同じ4枚(N・U・R・L)、Ⅴ〜Ⅹ は t05〜t10。4つの土台とも同じ並び
+ok('ビートクエスト: 絵は位の順(Ⅰ〜Ⅳ はダンジョンと同じ4枚・Ⅴ〜Ⅹ は t05〜t10)', G.includes(`const BQG_KIKI_RIBBON_ART = Object.freeze([${['N', 'U', 'R', 'L', 't05', 't06', 't07', 't08', 't09', 't10'].map((x) => `'images/accessory/kiki-ribbon-${x}.webp'`).join(', ')}]);`)
+  && R.every((r) => G.includes(`kiki_ribbon_${r}: BQG_KIKI_RIBBON_ART`))
+  && ['t05', 't06', 't07', 't08', 't09', 't10'].every((x) => fs.existsSync(path.join(root, `monster-hero/images/accessory/kiki-ribbon-${x}.webp`))));
 ok('絵の4枚があり、作り直しの _v2 から作る(旧版は使わない)', 'NURL'.split('').every((x) => fs.existsSync(path.join(root, `monster-hero/images/accessory/kiki-ribbon-${x}.webp`)))
   && /bq_acc_kiki_ribbon_\{r\}_v2\.png/.test(read('tools/art/kiki-ribbon-cut.py')));
 const all = ['39-rhythm-dungeon', '39-beat-quest-turn', '39-beat-quest-gear-ui'].map((f) => read(`monster-hero/src/parts/${f}.jsx`)).join('\n');

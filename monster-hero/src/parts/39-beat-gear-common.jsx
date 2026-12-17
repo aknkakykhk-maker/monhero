@@ -60,13 +60,14 @@ const BEAT_QUEST_ARMOR_FORM_OF = Object.freeze({
   bell_charm: 'pouch', feather_charm: 'pouch', moon_charm: 'pouch', flower_crown: 'flower', earring: 'jewel', star_brooch: 'jewel', acorn_charm: 'nut',
   twin_bell: 'bell', hold_staff: 'staff', flick_wing: 'feather', metronome: 'gear',
 });
-// 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<レア度>.webp)。形の無い物は ''(今の絵のまま)。
-//   絵はチャッピーの80枚が届いてから使う(まだ画面からは呼ばない)
+// 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<位>.webp・形 × 位・台帳 r1217-009)。形の無い物は ''(今の絵のまま)。
+//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜Ⅹ は -t05〜-t10。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
 const beatQuestArmorArtOf = (it) => {
   const b = beatGearBaseOf(it); if (!b || it.from === 'dungeon') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[b.id], slot = beatGearSlotOf(it);
   if (!form || !BEAT_QUEST_ARMOR_FORMS[slot] || !BEAT_QUEST_ARMOR_FORMS[slot].includes(form)) return '';
-  return `images/beat-quest-armor/${slot}-${form}-${[it.rarity, b.rarity].find((r) => BEAT_GEAR_RARITY_IDX[r] != null) || 'N'}.webp`;
+  const rank = (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : 0) || 1;
+  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(10, rank)).padStart(2, '0')}`}.webp`;
 };
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([
