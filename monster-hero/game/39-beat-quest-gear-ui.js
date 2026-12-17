@@ -5282,7 +5282,7 @@ const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
   t: 'まだ見ぬ景色のもとへ'
 })]);
 const BEAT_QUEST_OPENING_MS = 1700;
-const BEAT_QUEST_OPENING_TEAM = Object.freeze(['Tiger', 'Mocchi', 'Pixie']);
+const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
 const BEAT_QUEST_OPENING_ASK = (() => {
   let cb = null;
   const ls = new Set();
@@ -5317,10 +5317,14 @@ const BEAT_QUEST_OPENING_CSS = `
 .mhbqo-step i.on{background:#fde047}
 .mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
 .mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.55),rgba(5,4,12,.95) 70%)}
-.mhbqo-team{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;height:34vmin;max-height:220px}
-.mhbqo-team .art{width:26vmin;max-width:170px;height:auto;filter:brightness(0) drop-shadow(0 0 10px rgba(253,224,71,.75));animation:mhbqoHop .7s ease-out both}
-.mhbqo-team .art:nth-child(2){width:31vmin;max-width:200px;animation-delay:.12s}
-.mhbqo-team .art:nth-child(3){animation-delay:.24s}
+.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
+.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
+.mhbqo-row{gap:2%;margin-bottom:-4%}
+.mhbqo-row:last-child{margin-bottom:0}
+.mhbqo-team .art{display:block;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,224,71,.35));animation:mhbqoHop .7s ease-out both;animation-delay:calc(var(--i,0) * .07s)}
+.mhbqo-row.r0 .art{width:22%;max-width:96px}
+.mhbqo-row.r1 .art{width:26%;max-width:112px}
+.mhbqo-row.r2 .art{width:30%;max-width:132px}
 .mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
 .mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
 .mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
@@ -5404,15 +5408,25 @@ const BeatQuestOpening = ({
     "aria-hidden": "true"
   }), React.createElement("div", {
     className: "mhbqo-team",
-    "aria-hidden": "true"
-  }, BEAT_QUEST_OPENING_TEAM.map(sp => React.createElement(BeatQuestBody, {
-    key: sp,
-    m: {
-      sp
-    },
-    size: 200,
-    className: "art"
-  }))), React.createElement("p", null, "相棒と、リズムで戦え"), React.createElement("b", null, "冒険が、始まる"), React.createElement(PlateButton, {
+    "aria-hidden": "true",
+    "data-beat-quest-opening-team": true
+  }, BEAT_QUEST_OPENING_TEAM.map((row, r) => {
+    const ok = new Set(beatQuestStarterChoices());
+    return React.createElement("div", {
+      key: r,
+      className: `mhbqo-row r${r}`
+    }, row.filter(sp => ok.has(sp)).map((sp, i) => React.createElement(BeatQuestBody, {
+      key: sp,
+      m: {
+        sp
+      },
+      size: 200,
+      className: "art",
+      style: {
+        '--i': r * 3 + i
+      }
+    })));
+  })), React.createElement("p", null, "相棒と、リズムで戦え"), React.createElement("b", null, "冒険が、始まる"), React.createElement(PlateButton, {
     "data-beat-quest-opening-go": true,
     onClick: e => {
       if (e && e.stopPropagation) e.stopPropagation();

@@ -77,6 +77,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('① 締めは「冒険が、始まる」と「始める」', /冒険が、始まる/.test(text) && await page.locator('[data-beat-quest-opening-go]').count() === 1);
     check('① 題字・小包・鐘・タクト・ムーの字を出さない(台本の第1話と重ねない)', !/ビートクエスト|BEAT ?QUEST|小包|ソフト|鐘|タクト|ムー/i.test(text), text.replace(/\s+/g, ' ').slice(0, 120));
     { const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth })); check('① 横にはみ出さない', w.doc <= w.vw + 1, JSON.stringify(w)); }
+    { const t = await page.evaluate(() => { const arts = [...document.querySelectorAll('[data-beat-quest-opening-team] .art')]; return { n: arts.length, out: arts.filter((x) => { const r = x.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.top < -1; }).length, dark: arts.filter((x) => /brightness\(0\)/.test(getComputedStyle(x).filter)).length }; });
+      check('① 締めはモンスター6〜9体を色のある絵で(影にしない)・画面の外へ出ない(社長 12/17)', t.n >= 6 && t.n <= 9 && !t.out && !t.dark, JSON.stringify(t)); }
     await page.evaluate(() => document.querySelector('[data-beat-quest-opening-go]')?.click());
     check('② 「始める」で始まりの前半(相棒選びの前)へ', await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_pre"]'), 40) && await page.locator('[data-beat-quest-opening]').count() === 0);
     // 閉じて開き直すと(相棒はまだ)もう一度出て、スキップでも前半へ進む
