@@ -45,7 +45,8 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
 });
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
-const RHYTHM_DUNGEON_LIFE = 1000;          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
+const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60; // 装備で減らせる最大ライフの上限(ききのリボンの伝説 −60・お守りの枠は1つ)          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;       // ボスの階
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;     // 無限回廊: B1〜B10 は中級、B11〜B20 は上級の並び、B21 から先は MASTER のいちばん上の帯
 // 無限回廊の B11〜B20 で使う「上級の並び」。上級の段が MASTER だけになった(r1217-006)あとも、無限回廊は前の上級(EXPERT〜MASTER)のまま。
@@ -272,7 +273,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
   const boons = [...state.boons.slice(0, i), ...state.boons.slice(i + 1)];
   const next = { ...state, boons, swap: false, picksLeft: 1, offer: [] };
   // 最大ライフ +200 を手放したら上限を戻す(いまのライフは上限まで)
-  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
+  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
   return next;
 };
 const rhythmDungeonSkipSwap = (state) => (state && state.swap ? { ...state, swap: false } : state);
@@ -425,6 +426,13 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'charm_kiki', slot: 'charm', rarity: 'L', name: 'ききのお守り', art: { assistant: 'kiki' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_momosuke', slot: 'charm', rarity: 'L', name: 'もものお守り', art: { assistant: 'momosuke' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_atsu', slot: 'charm', rarity: 'L', name: 'あつのお守り', art: { assistant: 'atsu' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
+  // ききのリボン(社長 12/17・台帳 r1217-008・案A「押し切り」): おとなしいのに火力で押し切るききらしく、点数が上がるかわりに打たれ弱くなる。
+  //   レア度ごとに1つずつ(落とし物はレア度の表から引くので、名前と絵が同じ品を4つ置く)。lifeCut … 最大ライフを減らす(鍛えても増えない)。
+  //   ききのお守り(MISS を拾う)は並べて残す(案1)。ビートクエストにも同じ名前と絵の品がある(39-beat-quest-turn.jsx)
+  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-N.webp' }, fx: { score: 2 }, desc: '点数 +2%' }),
+  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-U.webp' }, fx: { score: 3, lifeCut: 20 }, desc: '点数 +3%・最大ライフ −20' }),
+  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-R.webp' }, fx: { score: 4, lifeCut: 40 }, desc: '点数 +4%・最大ライフ −40' }),
+  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-L.webp' }, fx: { score: 6, lifeCut: 60 }, desc: '点数 +6%・最大ライフ −60' }),
 ]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map((b) => [b.id, b])));
 // 刻印(ランダムな効果)。lo〜hi の整数
@@ -446,11 +454,12 @@ const rhythmDungeonEquipped = (state) => {
 };
 // 付けている物の効果を足し合わせる(鍛えた数 plus は段3。決まった効果の数字に +10%/段)
 const rhythmDungeonGearStats = (state) => {
-  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0 };
+  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0, lifeCut: 0 };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut; // ききのリボン: 最大ライフを減らす分(鍛えても増えない)
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -508,11 +517,14 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find((x) => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state), before = st0.life;
   const next = { ...state, gear: { ...(state.gear || {}), [b.slot]: uid } };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next), diff = st1.life - before;
+  // 今のライフに足すのは、増やす物(life)が増えた分だけ。ききのリボンの減らす分(lifeCut)を外しても今のライフは増えない(付け替えで回復しない)
+  const gain = (st1.life + st1.lifeCut) - (before + st0.lifeCut);
+  // 下限は始まりのライフから、付けている物の減らす分(lifeCut)を引いた所(付け外しでライフが増えない)
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 // 落とし物の説明の行(決まった効果 + 刻印)
@@ -1118,7 +1130,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
   const boons = Array.isArray(raw.boons) ? raw.boons.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE)); // ききのリボンで減った最大ライフも読み直せる
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))), cleared: Math.max(0, Math.floor(n(raw.cleared, 0))),

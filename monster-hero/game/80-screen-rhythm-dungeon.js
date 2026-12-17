@@ -406,63 +406,160 @@ const beatGearStrictIo = Object.freeze({
   get: beatGearStrictGet,
   set: async (k, v) => (await storeSet(k, v)) !== false
 });
+const beatGearArmorStrictGet = async key => {
+  try {
+    const v = await storeGet(key, BEAT_GEAR_NONE);
+    if (v !== BEAT_GEAR_NONE) return v;
+    if (typeof window === 'undefined') throw beatGearArmorError();
+    if (window.storage) {
+      const r = await window.storage.get(key);
+      if (r && r.value != null) return JSON.parse(r.value);
+    }
+    if (!window.localStorage && !window.storage) throw beatGearArmorError();
+    const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+    return raw === null ? null : JSON.parse(raw);
+  } catch (_) {
+    throw beatGearArmorError();
+  }
+};
+const beatGearArmorShellsOf = items => JSON.stringify((Array.isArray(items) ? items : []).filter(it => it && it.from === 'quest' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid)).map(it => {
+  const {
+    isNew: _n,
+    ...x
+  } = beatGearArmorShell(it);
+  return Object.entries(x).sort(([p], [q]) => p < q ? -1 : p > q ? 1 : 0);
+}).sort((x, y) => JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
 const beatGearMakeBag = (keys, own) => {
   let c = null;
   let chain = Promise.resolve();
   const listeners = new Set();
+  const armorKey = keys.armor || '';
+  let armorBroken = false;
+  let armorStuck = false;
+  let nonce = 0;
+  const armorNonce = () => `${Date.now().toString(36)}-${(++nonce).toString(36)}-${Math.floor(Math.random() * 2 ** 40).toString(36)}`;
   const readCommon = async () => {
     const [g, l, k] = [await beatGearStrictGet(keys.gear, null), await beatGearStrictGet(keys.loadout, null), await beatGearStrictGet(keys.codex, null)];
-    const gear = beatGearNormalize(g);
-    return {
+    let raw = g,
+      loadout = l,
+      codex = k,
+      saved = null,
+      meta;
+    if (armorKey) {
+      try {
+        meta = await beatGearArmorStrictGet(armorKey);
+        const r = beatGearArmorRead(g, meta);
+        raw = beatGearArmorJoin(g, r.record);
+        if (!armorStuck && !(await beatGearArmorRecover(beatGearStrictIo, r, keys))) throw beatGearArmorError();
+        saved = r;
+        if (r.replay) {
+          loadout = r.replay.loadout;
+          codex = r.replay.codex;
+          meta = {
+            v: 1,
+            current: r.record
+          };
+        } else if (r.abort) meta = r.record.seal ? {
+          v: 1,
+          current: r.record
+        } : null;
+      } catch (e) {
+        if (!e || e.code !== 'BQ_ARMOR_META') throw e;
+        saved = null;
+        raw = g;
+        loadout = l;
+        codex = k;
+      }
+      armorBroken = armorStuck || !saved;
+    }
+    const gear = beatGearNormalize(raw);
+    const state = {
       gear: {
         items: gear.items
       },
       mats: gear.mats,
-      loadout: beatGearNormalizeLoadout(l, gear),
-      codex: beatGearNormalizeCodex(k, gear)
+      loadout: beatGearNormalizeLoadout(loadout, gear),
+      codex: beatGearNormalizeCodex(codex, gear)
+    };
+    return {
+      state,
+      record: saved && !armorBroken ? saved.record : null,
+      raw: {
+        gear: g,
+        loadout,
+        codex,
+        meta
+      }
     };
   };
   const api = {
     ready() {
       const p = chain.then(async () => {
         if (own) {
-          c = await readCommon();
+          c = (await readCommon()).state;
           return c;
         }
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
         if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null;
-        c = await readCommon();
+        c = (await readCommon()).state;
         return c;
       }).catch(() => null);
       chain = p.then(() => {}, () => {});
       return p;
     },
     get: () => c,
+    armorState: () => !armorKey ? 'none' : armorBroken || armorStuck ? 'broken' : 'ok',
     apply(fn) {
       const p = chain.then(async () => {
         if (!c) return null;
-        const cur = await readCommon();
-        const n = fn(cur);
+        const read = await readCommon();
+        const cur = read.state,
+          n = fn(cur);
         if (!n) return null;
-        const writes = [[keys.gear, {
-          v: 1,
-          items: n.gear.items,
-          mats: n.gear.mats
-        }, {
-          v: 1,
-          items: cur.gear.items,
-          mats: cur.mats
-        }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
-        const done = [];
-        for (const w of writes) {
-          if (await beatGearStrictIo.set(w[0], w[1])) {
-            done.push(w);
-            continue;
+        let writes;
+        if (armorKey && read.record) {
+          const plan = beatGearArmorPlan(n, read.record, armorNonce, read.raw.gear && read.raw.gear.armorSeal || '');
+          writes = [[keys.gear, plan.gear, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
+          if (plan.pending) {
+            const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
+            if (outcome === 'uncertain') armorStuck = true;
+            if (outcome !== 'ok') return null;
+            writes = null;
           }
-          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
-          return null;
+        } else if (armorKey) {
+          if (beatGearArmorShellsOf(n.gear.items) !== beatGearArmorShellsOf(cur.gear.items) || beatGearArmorEntries(n.gear.items).length) return null;
+          const seal = read.raw.gear && typeof read.raw.gear === 'object' && Object.hasOwn(read.raw.gear, 'armorSeal') ? {
+            armorSeal: read.raw.gear.armorSeal
+          } : {};
+          writes = [[keys.gear, {
+            v: 1,
+            items: n.gear.items.map(beatGearArmorShell),
+            mats: n.gear.mats,
+            ...seal
+          }, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
+        } else {
+          writes = [[keys.gear, {
+            v: 1,
+            items: n.gear.items,
+            mats: n.gear.mats
+          }, {
+            v: 1,
+            items: cur.gear.items,
+            mats: cur.mats
+          }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
+        }
+        if (writes) {
+          const done = [];
+          for (const w of writes) {
+            if (await beatGearStrictIo.set(w[0], w[1])) {
+              done.push(w);
+              continue;
+            }
+            for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
+            return null;
+          }
         }
         c = {
           gear: {
@@ -482,15 +579,18 @@ const beatGearMakeBag = (keys, own) => {
       chain = p.then(() => {}, () => {});
       return p;
     },
-    restore(prev) {
-      return prev ? api.apply(() => ({
-        gear: {
-          items: prev.gear.items,
-          mats: prev.mats
-        },
-        loadout: prev.loadout,
-        codex: prev.codex
-      })) : Promise.resolve(null);
+    restore(prev, expected) {
+      return prev ? api.apply(cur => {
+        if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length) && JSON.stringify(cur) !== JSON.stringify(expected)) return null;
+        return {
+          gear: {
+            items: prev.gear.items,
+            mats: prev.mats
+          },
+          loadout: prev.loadout,
+          codex: prev.codex
+        };
+      }) : Promise.resolve(null);
     },
     subscribe(fn) {
       listeners.add(fn);
@@ -507,7 +607,8 @@ const BEAT_GEAR_COMMON = beatGearMakeBag({
 const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({
   gear: 'mh_beat_quest_bag_v2',
   loadout: 'mh_beat_quest_bag_loadout_v2',
-  codex: 'mh_beat_quest_bag_book_v2'
+  codex: 'mh_beat_quest_bag_book_v2',
+  armor: BEAT_QUEST_ARMOR_META_KEY
 });
 const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 const RHYTHM_DUNGEON_STORE = (() => {

@@ -16,6 +16,14 @@ const ALL_WEAPONS = args.includes('--all-weapons');
 const TIERS = String(argOf('--tiers', '1-4')).split('-').map(Number); // [から, まで]
 const ALL_N = 20 * (TIERS[1] - TIERS[0] + 1);
 const LONG_NAMES = args.includes('--long-names');
+//   --art … 防具の絵(チャッピーの80枚・r1217-007)を見る: 装備の枠・持ち物(全部)・重い盾の詳細と鍛冶場を撮り、防具の絵が読めたか数える
+const ART = args.includes('--art');
+//   --kiki … ききのリボン(r1217-008)を、ビートクエスト(持ち物のお守り・詳細)とダンジョン(装備の画面・選んだ所)で撮る
+const KIKI = args.includes('--kiki');
+//   --armor ok|broken … 胸の防具の段の品(皮の胸当ての6段・伝説・+14)を専用の袋と段の控え(mh_beat_quest_bag_armor_v2)に持たせ、詳細と鍛冶場を撮る(#10093)。
+//     broken は控えを壊して(読めない JSON)、「防具の記録が読めませんでした」の知らせと、強化のボタンが止まるのを撮る
+//   --armor rank … 腕・お守り・楽器の装備ランク(位)の品(台帳 r1217-009)も持たせ、腕・お守り・楽器の持ち物と、賭けの指輪の詳細・鍛冶場を撮る
+const ARMOR = argOf('--armor', '');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -68,6 +76,29 @@ const SEED_ALL_WEAPONS = ([t0, t1]) => {
   localStorage.setItem('mh_beat_quest_wield_v2', JSON.stringify({})); localStorage.setItem('mh_beat_quest_wield_sub_v2', JSON.stringify({}));
 };
 // 段の名前の長い物(6字が上限・NAMES.md: 猛獣使いの鞭・終曲のタクト・宝珠の十字槍・楽長のタクト・連拍の剛手甲・鎮魂歌の大鎌・刻み拍の短剣・蒼銀の魔法剣・聖騎士の大剣・鋲打ちのばち)
+const SEED_KIKI = () => {
+  const g = JSON.parse(localStorage.getItem('mh_beat_quest_bag_v2'));
+  ['n', 'u', 'r', 'l'].forEach((r, i) => g.items.unshift({ uid: `kk${i}`, base: `kiki_ribbon_${r}`, from: 'quest', rarity: 'NURL'[i], ...(r === 'l' ? { lock: true } : {}) }));
+  localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify(g));
+  const d = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l', 'charm_kiki', 'mochi_band', 'golem_plate', 'ham_pouch'];
+  localStorage.setItem('mh_rhythm_dungeon_gear_v1', JSON.stringify({ items: d.map((base, i) => ({ uid: `dkik${i}`, base, rarity: { kiki_ribbon_n: 'N', kiki_ribbon_u: 'U', kiki_ribbon_r: 'R', kiki_ribbon_l: 'L', charm_kiki: 'L', mochi_band: 'N', golem_plate: 'R', ham_pouch: 'N' }[base], affixes: [], plus: 0, floor: 3 })), shards: 40 }));
+  // 写し済みの端末はダンジョンも共通の袋(mh_gear_common_*)を読むので、同じ見本を共通の袋にも入れる(撮るブラウザの中だけ)
+  const items = d.map((base, i) => ({ uid: `dkik${i}`, base, from: 'dungeon', rarity: { kiki_ribbon_n: 'N', kiki_ribbon_u: 'U', kiki_ribbon_r: 'R', kiki_ribbon_l: 'L', charm_kiki: 'L', mochi_band: 'N', golem_plate: 'R', ham_pouch: 'N' }[base], affixes: [], floor: 3 }));
+  localStorage.setItem('mh_gear_common_v1', JSON.stringify({ v: 1, items, mats: { shard: 40, stone: 0, soul: 0, keeper: 0 } }));
+  localStorage.setItem('mh_gear_common_loadout_v1', JSON.stringify({ dungeon: {}, quest: {} }));
+  localStorage.setItem('mh_gear_common_migrated_v1', JSON.stringify({ v: 1, at: 1 }));
+};
+const SEED_ARMOR = (mode) => {
+  const g = JSON.parse(localStorage.getItem('mh_beat_quest_bag_v2'));
+  g.items.push({ uid: 'bqa-shot-01', base: 'leather_vest', from: 'quest', rarity: 'N', plus: 10 }); g.armorSeal = 'shot-seal-01';
+  // rank … 腕・お守り・楽器の位の品(控えに位・レア度・+10超の強化を持つ)
+  const more = mode === 'rank' ? [['bqa-shot-02', 'gamble_ring', 2, 'N', 12], ['bqa-shot-03', 'gamble_ring', 5, 'R', 0], ['bqa-shot-04', 'plain_charm', 3, 'U', 4], ['bqa-shot-05', 'moon_charm', 6, 'L', 0], ['bqa-shot-06', 'twin_bell', 4, 'N', 0], ['bqa-shot-07', 'metronome', 6, 'R', 16]] : [];
+  const baseRarity = { gamble_ring: 'R', plain_charm: 'N', moon_charm: 'R', twin_bell: 'U', metronome: 'U' }; // 共通の袋には今の品のレア度で写す(位のレア度は控えだけ)
+  for (const [uid, base, , , plus] of more) g.items.push({ uid, base, from: 'quest', rarity: baseRarity[base], ...(plus ? { plus: Math.min(10, plus) } : {}) });
+  localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify(g));
+  localStorage.setItem('mh_beat_quest_bag_armor_v2', mode === 'broken' ? '{' : JSON.stringify({ v: 1, current: { seal: 'shot-seal-01', items: [{ uid: 'bqa-shot-01', base: 'leather_vest', armorTier: 6, rarity: 'L', plus: 14, star: 1 },
+    ...more.map(([uid, base, armorTier, rarity, plus]) => ({ uid, base, armorTier, rarity, plus, star: 1 }))] } }));
+};
 const SEED_LONG_NAMES = () => {
   const list = [['whip', 4, 'L'], ['baton', 10, 'R'], ['spear', 5, 'U'], ['baton', 5, 'N'], ['gauntlet', 10, 'R'], ['scythe', 10, 'L'], ['dagger', 10, 'L'], ['sword', 6, 'R'], ['greatsword', 6, 'L'], ['stick', 2, 'U'], ['greatsword', 1, 'N'], ['sword', 1, 'N']];
   const items = list.map(([form, tier, rarity], i) => ({ uid: `l${i}`, sp: 'Mocchi', form, rarity, tier, plus: i === 0 ? 9 : 0 }));
@@ -106,7 +137,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -135,6 +166,71 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (KIKI) {
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^お守り/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(500);
+      await shot('kiki-01-quest-inventory');
+      const qa = await page.evaluate(() => [...document.querySelectorAll('img.wart')].filter((i) => /kiki-ribbon-/.test(i.src) && i.naturalWidth === 256).length);
+      console.log(`  ききのリボンの絵(クエスト): ${qa}`); if (qa < 4) { bad += 1; console.log('  NG ききのリボンの絵が出ない'); }
+      await click('[data-beat-quest-gear-uid="kk3"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('kiki-02-quest-detail');
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
+      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeOverlays();
+      await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+      await page.waitForSelector('[data-rhythm-mode-dungeon]', { timeout: 30000 }); await closeOverlays();
+      await click('[data-rhythm-mode-dungeon]'); await page.waitForSelector('[data-rhythm-dungeon-gear-open]', { timeout: 15000 }); await closeOverlays();
+      await click('[data-rhythm-dungeon-gear-open]'); await page.waitForSelector('[data-rhythm-dungeon-item]', { timeout: 15000 }); await page.waitForTimeout(500);
+      // ダンジョンの画面は上のクエストの崩れの物差し(MEASURE)の外なので、撮るだけ
+      const raw = async (name) => { await page.waitForTimeout(500); const file = `${name}-${tag}.png`; await page.screenshot({ path: path.join(OUT, file) }); console.log(`  ${file}`); };
+      await raw('kiki-03-dungeon-gear');
+      await click('[data-rhythm-dungeon-item="dkik3"]'); await page.waitForTimeout(500); await raw('kiki-04-dungeon-pick');
+      const dt = await page.evaluate(() => document.body.innerText.includes('点数 +6%・最大ライフ −60'));
+      console.log(`  ダンジョンの伝説の説明: ${dt}`); if (!dt) { bad += 1; console.log('  NG 伝説の説明が出ない'); }
+      await page.close(); continue;
+    }
+    if (ART) {
+      const artCount = () => page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('img.wart')].filter((i) => /beat-quest-armor\//.test(i.src));
+        await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+        return { n: imgs.length, ok: imgs.filter((i) => i.naturalWidth === 256).length };
+      });
+      await shot('art-01-loadout'); { const a = await artCount(); console.log(`  防具の絵(装備の枠): ${a.ok}/${a.n}`); if (!a.n || a.ok !== a.n) { bad += 1; console.log('  NG 防具の絵が読めない'); } }
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]'); await page.waitForTimeout(400);
+      await shot('art-02-inventory'); { const a = await artCount(); console.log(`  防具の絵(持ち物): ${a.ok}/${a.n}`); if (a.n < 12 || a.ok !== a.n) { bad += 1; console.log('  NG 防具の絵が読めない'); } }
+      await click('[data-beat-quest-gear-uid="gs7"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('art-03-detail');
+      await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]'); await page.waitForTimeout(400); await shot('art-04-forge');
+      { const a = await artCount(); console.log(`  防具の絵(鍛冶場): ${a.ok}/${a.n}`); if (!a.n || a.ok !== a.n) { bad += 1; console.log('  NG 鍛冶場の絵が読めない'); } }
+      await page.close(); continue;
+    }
+    if (ARMOR) {
+      const st = await page.evaluate(() => BEAT_QUEST_GEAR_BAG.armorState()); console.log(`  防具の控え: ${st}`);
+      if (st !== (ARMOR === 'broken' ? 'broken' : 'ok')) { bad += 1; console.log('  NG 防具の控えの読みが違う'); }
+      if (ARMOR === 'rank') {
+        await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+        let n = 1;
+        for (const tab of ['腕', 'お守り', '楽器']) {
+          await page.evaluate((t) => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => b.innerText.trim().startsWith(t))?.click(), tab); await page.waitForTimeout(400);
+          await shot(`rank-0${n++}-inventory-${{ '腕': 'arm', 'お守り': 'charm', '楽器': 'inst' }[tab]}`);
+        }
+        const tiles = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-uid] .tr')].length); console.log(`  ローマ数字の札: ${tiles}`);
+        await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => b.innerText.trim().startsWith('腕'))?.click()); await page.waitForTimeout(300);
+        await click('[data-beat-quest-gear-uid="bqa-shot-02"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot(`rank-0${n++}-detail-ring`);
+        const nm = await page.evaluate(() => (document.querySelector('[data-beat-quest-gear-detail] .nm b') || {}).innerText || ''); console.log(`  詳細の名前: ${nm}`);
+        if (nm !== '鉄の賭け指輪') { bad += 1; console.log('  NG 位の品の名前が違う'); }
+        await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]'); await shot(`rank-0${n++}-forge-ring`);
+        await page.close(); continue;
+      }
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^胸/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
+      await shot(`armor-${ARMOR}-01-inventory-chest`);
+      await click('[data-beat-quest-gear-uid="bqa-shot-01"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot(`armor-${ARMOR}-02-detail`);
+      await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]'); await shot(`armor-${ARMOR}-03-forge`);
+      const f = await page.evaluate(() => ({ note: !!document.querySelector('[data-beat-quest-armor-broken]'), off: !!(document.querySelector('[data-beat-quest-gear-enhance]') || {}).disabled }));
+      console.log(`  鍛冶場: 知らせ ${f.note} / 強化のボタン止め ${f.off}`);
+      if (f.note !== (ARMOR === 'broken') || (ARMOR === 'broken' && !f.off)) { bad += 1; console.log('  NG 控えが読めない時の知らせ・止めが違う'); }
+      await page.close(); continue;
+    }
     if (LONG_NAMES) {
       await shot('long-01-loadout');
       await click('[data-beat-quest-gear-slot="weapon"]'); await page.waitForSelector('[data-beat-quest-gear-wield-list]'); await shot('long-02-pick-wield');

@@ -3038,6 +3038,7 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
 const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
 const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
@@ -3553,7 +3554,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
     offer: []
   };
   if (boonId === 'life200') {
-    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200);
+    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200);
     next.life = Math.min(next.maxLife, state.life);
   }
   return next;
@@ -3971,6 +3972,57 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([Object.freeze({
     shield: 3
   },
   desc: '1曲に3回、MISS を GOOD に拾ってくれる'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-N.webp'
+  },
+  fx: {
+    score: 2
+  },
+  desc: '点数 +2%'
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-U.webp'
+  },
+  fx: {
+    score: 3,
+    lifeCut: 20
+  },
+  desc: '点数 +3%・最大ライフ −20'
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-R.webp'
+  },
+  fx: {
+    score: 4,
+    lifeCut: 40
+  },
+  desc: '点数 +4%・最大ライフ −40'
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-L.webp'
+  },
+  fx: {
+    score: 6,
+    lifeCut: 60
+  },
+  desc: '点数 +6%・最大ライフ −60'
 })]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map(b => [b.id, b])));
 const RHYTHM_DUNGEON_AFFIXES = Object.freeze([Object.freeze({
@@ -4024,13 +4076,15 @@ const rhythmDungeonGearStats = state => {
     reflect: 0,
     crown: 0,
     extraDoor: 0,
-    chainHeal: 0
+    chainHeal: 0,
+    lifeCut: 0
   };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
     if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut;
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -4117,7 +4171,8 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find(x => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state),
+    before = st0.life;
   const next = {
     ...state,
     gear: {
@@ -4125,9 +4180,11 @@ const rhythmDungeonEquip = (state, uid) => {
       [b.slot]: uid
     }
   };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next),
+    diff = st1.life - before;
+  const gain = st1.life + st1.lifeCut - (before + st0.lifeCut);
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 const rhythmDungeonItemLines = it => {
@@ -5080,7 +5137,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
   const boons = Array.isArray(raw.boons) ? raw.boons.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))),

@@ -47,13 +47,16 @@ const recommended = (no) => {
 const integer = (v, lo, hi, name) => assert(Number.isSafeInteger(v) && v >= lo && v <= hi, name + ' が範囲外: ' + v);
 // 4部位には別々の実物を用意。hp は前報の上限例(★3 +10 に体力刻印)。数字を直接 fx に足さない。
 const commonOf = (members, armor) => {
-  assert(['none', 'standard', 'hp'].includes(armor), '防具は none / standard / hp');
+  // r1〜r10 … standard の4品に装備ランク(位)を付ける(ふつう・+0・台帳 r1217-009)。位の無い standard と比べる
+  const rank = /^r(10|[1-9])$/.test(armor) ? Number(armor.slice(1)) : 0;
+  assert(['none', 'standard', 'hp'].includes(armor) || rank, '防具は none / standard / hp / r1〜r10');
   const items = [], quest = {};
   if (armor !== 'none') members.forEach((m, i) => {
     const slots = {};
     for (const base of ['drum_stick', 'stone_pendant', 'plain_charm', 'metronome']) {
       const it = { uid: 'a' + i + '_' + base, from: 'quest', base };
       if (armor === 'hp') Object.assign(it, { plus: 10, star: 3, insc: [{ id: 'hp', v: base === 'plain_charm' ? 17 : 22 }] });
+      if (rank) Object.assign(it, { uid: 'bqa-m' + i + '-' + base.replace(/_/g, '-'), armorTier: rank, rarity: 'N' });
       items.push(it);
       slots[Q.beatGearSlotOf(it)] = it.uid;
     }
