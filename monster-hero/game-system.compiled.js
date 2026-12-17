@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddd0eb9532a47d2b
+// source-sha256: 9d118ab44d253d54
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82475,7 +82475,7 @@ const beatQuestItemPowerScore = it => {
 };
 const beatQuestItemScore = it => it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1;
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
-  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  const items = (gear && Array.isArray(gear.items) ? gear.items : []).filter(it => !beatQuestItemFx(it).healer);
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = {
@@ -82495,7 +82495,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
         bestScore = sc;
       }
     }
-    if (best) mine[s.id] = best.uid;
+    if (best) mine[s.id] = best.uid;else delete mine[s.id];
   }
   return beatQuestNormalizeLoadout({
     ...(loadout || {}),
@@ -89813,7 +89813,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
     lo = {
       ...before
     };
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest' && !beatGearBattleFx(it).healer);
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = {
@@ -89833,7 +89833,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
         bs = sc;
       }
     }
-    if (best) mine[s] = best.uid;
+    if (best) mine[s] = best.uid;else delete mine[s];
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);
