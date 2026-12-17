@@ -22,7 +22,7 @@ const ART = args.includes('--art');
 const KIKI = args.includes('--kiki');
 //   --armor ok|broken … 胸の防具の段の品(皮の胸当ての6段・伝説・+14)を専用の袋と段の控え(mh_beat_quest_bag_armor_v2)に持たせ、詳細と鍛冶場を撮る(#10093)。
 //     broken は控えを壊して(読めない JSON)、「防具の記録が読めませんでした」の知らせと、強化のボタンが止まるのを撮る
-//   --armor rank … 腕・お守り・楽器の装備ランク(位)の品(台帳 r1217-009)も持たせ、腕・お守り・楽器の持ち物と、賭けの指輪の詳細・鍛冶場を撮る
+//   --armor rank … 腕・お守り・楽器の装備ランク(位 Ⅱ〜Ⅹ・絵は形 × 位)の品(台帳 r1217-009)も持たせ、腕・お守り・楽器の持ち物と、賭けの指輪の詳細・鍛冶場を撮る
 const ARMOR = argOf('--armor', '');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
@@ -92,8 +92,8 @@ const SEED_ARMOR = (mode) => {
   const g = JSON.parse(localStorage.getItem('mh_beat_quest_bag_v2'));
   g.items.push({ uid: 'bqa-shot-01', base: 'leather_vest', from: 'quest', rarity: 'N', plus: 10 }); g.armorSeal = 'shot-seal-01';
   // rank … 腕・お守り・楽器の位の品(控えに位・レア度・+10超の強化を持つ)
-  const more = mode === 'rank' ? [['bqa-shot-02', 'gamble_ring', 2, 'N', 12], ['bqa-shot-03', 'gamble_ring', 5, 'R', 0], ['bqa-shot-04', 'plain_charm', 3, 'U', 4], ['bqa-shot-05', 'moon_charm', 6, 'L', 0], ['bqa-shot-06', 'twin_bell', 4, 'N', 0], ['bqa-shot-07', 'metronome', 6, 'R', 16]] : [];
-  const baseRarity = { gamble_ring: 'R', plain_charm: 'N', moon_charm: 'R', twin_bell: 'U', metronome: 'U' }; // 共通の袋には今の品のレア度で写す(位のレア度は控えだけ)
+  const more = mode === 'rank' ? [['bqa-shot-02', 'gamble_ring', 2, 'N', 12], ['bqa-shot-03', 'gamble_ring', 5, 'R', 0], ['bqa-shot-04', 'plain_charm', 3, 'U', 4], ['bqa-shot-05', 'moon_charm', 6, 'L', 0], ['bqa-shot-06', 'twin_bell', 4, 'N', 0], ['bqa-shot-07', 'metronome', 6, 'R', 16], ['bqa-shot-08', 'wood_bangle', 8, 'U', 0], ['bqa-shot-09', 'combo_gauntlet', 7, 'R', 0], ['bqa-shot-10', 'acorn_charm', 10, 'L', 0], ['bqa-shot-11', 'hold_staff', 9, 'N', 0], ['bqa-shot-12', 'kiki_ribbon_n', 5, 'N', 0]] : [];
+  const baseRarity = { gamble_ring: 'R', plain_charm: 'N', moon_charm: 'R', twin_bell: 'U', metronome: 'U', wood_bangle: 'N', combo_gauntlet: 'U', acorn_charm: 'N', hold_staff: 'U', kiki_ribbon_n: 'N' }; // 共通の袋には今の品のレア度で写す(位のレア度は控えだけ)
   for (const [uid, base, , , plus] of more) g.items.push({ uid, base, from: 'quest', rarity: baseRarity[base], ...(plus ? { plus: Math.min(10, plus) } : {}) });
   localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify(g));
   localStorage.setItem('mh_beat_quest_bag_armor_v2', mode === 'broken' ? '{' : JSON.stringify({ v: 1, current: { seal: 'shot-seal-01', items: [{ uid: 'bqa-shot-01', base: 'leather_vest', armorTier: 6, rarity: 'L', plus: 14, star: 1 },

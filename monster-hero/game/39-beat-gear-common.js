@@ -101,7 +101,8 @@ const beatQuestArmorArtOf = it => {
   const form = BEAT_QUEST_ARMOR_FORM_OF[b.id],
     slot = beatGearSlotOf(it);
   if (!form || !BEAT_QUEST_ARMOR_FORMS[slot] || !BEAT_QUEST_ARMOR_FORMS[slot].includes(form)) return '';
-  return `images/beat-quest-armor/${slot}-${form}-${[it.rarity, b.rarity].find(r => BEAT_GEAR_RARITY_IDX[r] != null) || 'N'}.webp`;
+  const rank = (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : 0) || 1;
+  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(10, rank)).padStart(2, '0')}`}.webp`;
 };
 const BEAT_GEAR_RARITIES = Object.freeze([Object.freeze({
   id: 'N',
