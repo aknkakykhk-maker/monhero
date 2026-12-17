@@ -940,7 +940,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     if (!run || !run.next) return;
     const song = rhythmDungeonSongOf(run.next.songId), diff = rhythmDungeonDiffOf(run.next.diffId);
     if (!song || !diff) return;
-    const cfg = rhythmDungeonPlayConfig(run);
+    const base = rhythmDungeonPlayConfig(run);
+    // 結果の画面に、この階の点数の内わけと階を越えたときのライフの戻りを出す(2026-12-17・39-rhythm-dungeon-effects.jsx)。数字は変えない
+    const endless = rhythmDungeonIsEndless(run.course);
+    const cfg = base && typeof rhythmDungeonResultInfo === 'function' ? { ...base, endless, resultInfo: (res) => rhythmDungeonResultInfo(run, res, endless) } : base;
     // 段5: 助手が一緒に叩くときは、レーンの下に助手の顔を出す
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? { ...cfg, buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy') } : cfg);
   };

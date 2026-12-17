@@ -729,6 +729,7 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out); // ショートがある曲は原曲を外す(2026-12-17 社長・39-rhythm-dungeon-effects.jsx)
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
 
