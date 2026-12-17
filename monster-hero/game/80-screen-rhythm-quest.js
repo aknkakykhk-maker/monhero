@@ -1015,77 +1015,77 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     hp: 870
   }),
   3: Object.freeze({
-    hp: 2230
+    hp: 1600
   }),
   4: Object.freeze({
-    hp: 3750,
+    hp: 2600,
     atk: 1.1
   }),
   5: Object.freeze({
-    hp: 6600,
+    hp: 3800,
     atk: 1.02,
     speedUp: 12
   }),
   6: Object.freeze({
-    hp: 6800
+    hp: 4600
   }),
   7: Object.freeze({
-    hp: 7000
+    hp: 5300
   }),
   8: Object.freeze({
-    hp: 7200,
+    hp: 6000,
     atk: 1.43
   }),
   9: Object.freeze({
-    hp: 7400,
+    hp: 6600,
     atk: 0.95
   }),
   10: Object.freeze({
-    hp: 8400,
+    hp: 9000,
     atk: 0.58
   }),
   11: Object.freeze({
-    hp: 8600,
+    hp: 7500,
     atk: 1.21,
     adventureTaken: 1.016
   }),
   12: Object.freeze({
-    hp: 9300,
+    hp: 8300,
     atk: 1.28,
     adventureTaken: 1.047
   }),
   13: Object.freeze({
-    hp: 10100,
+    hp: 9300,
     atk: 0.61,
     adventureTaken: 1.078
   }),
   14: Object.freeze({
-    hp: 11100,
+    hp: 10300,
     atk: 1.48,
     adventureTaken: 1.15
   }),
   15: Object.freeze({
-    hp: 12400,
+    hp: 12000,
     atk: 1.32,
     adventureTaken: 1.167
   }),
   16: Object.freeze({
-    hp: 13300,
+    hp: 11300,
     atk: 1.27,
     adventureTaken: 1.197
   }),
   17: Object.freeze({
-    hp: 15100,
+    hp: 12800,
     atk: 1.9,
     adventureTaken: 1.266
   }),
   18: Object.freeze({
-    hp: 16400,
+    hp: 14500,
     atk: 1.33,
     adventureTaken: 1.315
   }),
   19: Object.freeze({
-    hp: 17400,
+    hp: 16400,
     atk: 1.46,
     adventureTaken: 1.378
   }),
