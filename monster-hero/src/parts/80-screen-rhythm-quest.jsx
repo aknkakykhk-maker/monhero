@@ -1117,7 +1117,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .camp-lanes .judge{stroke-width:3;stroke-opacity:1;filter:drop-shadow(0 1px 0 #5d4931)}
 [data-rhythm-hub] .mhbh-title .trial{border:0;border-radius:0;background:#e6d9b9;color:var(--旅墨)}
 /* 横は体験版と記録をロゴ直下に並べ、相棒の頭や出撃操作にかからないようにする。 */
-[data-rhythm-hub].mhbh-wide .mhbh-title{z-index:1;pointer-events:none}
+[data-rhythm-hub].mhbh-wide .mhbh-title{z-index:1;pointer-events:none;width:calc(50% - 27px);max-width:168px}
 [data-rhythm-hub].mhbh-wide .mhbh-title .trial{display:inline-block;margin-right:4px}
 [data-rhythm-hub] .mhbh-boss{border-radius:1px;border:1px solid #75654d;background:#302c26;color:var(--旅白)}
 [data-rhythm-hub] .mhbh-boss img{border:0;border-radius:0}
@@ -1144,10 +1144,13 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 /* 入口の2札だけ。木の上に透過の紋章と行き先の名前を置く。 */
 [data-rhythm-hub] .mhbh .mhbh-utility.mhp-tile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;justify-items:stretch;gap:4px;min-height:70px;min-width:0;padding:3px 6px}
-[data-rhythm-hub] .mhbh-utility .mhp-tile-pic{width:100%;height:64px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:brightness(1.25) saturate(1.13) drop-shadow(0 1px 1px #f6cf9277)}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-pic{width:100%;height:64px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 2px #17120f)}
 [data-rhythm-hub] .mhbh-utility .mhp-tile-pic img{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%;vertical-align:middle}
 [data-rhythm-hub] .mhbh-utility .mhp-tile-text{min-width:0;text-align:center}
-[data-rhythm-hub] .mhbh-utility .mhp-tile-text>b{color:#fff7d9;white-space:normal;overflow-wrap:anywhere;font:900 16px/1.18 serif;letter-spacing:.02em;text-shadow:0 1px 2px #22170b,0 0 1px #fff5b3}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-text>b{color:#fff7d9;white-space:normal;overflow-wrap:normal;font:900 16px/1.18 serif;letter-spacing:.02em;text-shadow:0 1px 2px #22170b,0 0 1px #fff5b3}
+[data-rhythm-hub].mhbh-wide .mhbh .mhbh-utility.mhp-tile{grid-template-columns:minmax(40px,.9fr) minmax(56px,1.1fr);gap:2px;padding-inline:3px}
+[data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-text>b{font-size:14px;letter-spacing:0}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-text>b span{white-space:nowrap}
 [data-rhythm-hub] .mhbh-utility:disabled .mhp-tile-pic{opacity:.55}
 [data-rhythm-hub] .mhbh-pics{gap:2px}
 [data-rhythm-hub] .mhbh-pic{border:0;border-radius:0;box-shadow:none}
@@ -1785,7 +1788,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </button>
         </div>
         <PlaceRow cols={2}>
-          <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={hubLocked} onClick={() => { if (!hubLocked) setPickSlot(0); }} pic={partyCrest} label="マスモン編成" />
+          <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={hubLocked} onClick={() => { if (!hubLocked) setPickSlot(0); }} pic={partyCrest} label={<><span>マスモン</span><wbr /><span>編成</span></>} />
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
           {beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function'
             ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
