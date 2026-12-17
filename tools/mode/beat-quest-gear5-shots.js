@@ -44,6 +44,13 @@ const SEED = () => {
   localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { weapon: 'gs19', charm: 'gs9', deco: 'gs10', inst: 'gs21' } }));
   localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
   localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128, stone: 5 }));
+  // #10104 からビートクエストは専用の袋(mh_beat_quest_bag_*_v2)だけを読む。上の古いキーは読まれないので、同じ見本を袋にも入れる
+  //   (共通の袋と同じ形: 5枠の付け方は quest の下)。#10090 の防具・飾り14品も1つずつ足す(持ち物と枠の候補に出す)
+  const more = ['ribbon', 'wood_bangle', 'wood_shield', 'leather_vest', 'traveler_scarf', 'sailor_vest', 'reef_shield', 'bell_charm', 'acorn_charm', 'feather_charm', 'moon_charm', 'earring', 'star_brooch', 'flower_crown'];
+  const bagItems = [...ids, ...more].map((base, i) => ({ uid: `gs${i + 1}`, base, from: 'quest', ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}), ...(INSC[i] ? { insc: INSC[i] } : {}) }));
+  localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify({ v: 1, items: bagItems, mats: { shard: 128, stone: 5 } }));
+  localStorage.setItem('mh_beat_quest_bag_loadout_v2', JSON.stringify({ dungeon: {}, quest: { Mocchi: { inst: 'gs3', charm: 'gs2', arm: 'gs8' }, Tiger: { arm: 'gs4', chest: 'gs7' }, Pixie: { arm: 'gs19', charm: 'gs9', inst: 'gs21' } } }));
+  localStorage.setItem('mh_beat_quest_bag_book_v2', JSON.stringify({ seen: {} }));
   // 専用武器(段1の形)。モッチー: メイン w1(剣・エピック)・サブ w2(①)・w3(②)。w4 はまだ持たせていない
   localStorage.setItem('mh_beat_quest_weapons_v2', JSON.stringify({ v: 1, items: [
     { uid: 'w1', sp: 'Mocchi', form: 'sword', rarity: 'R', plus: 2, tier: 3 }, { uid: 'w2', sp: 'Mocchi', form: 'bell', rarity: 'U', tier: 2 },
@@ -165,7 +172,7 @@ const MEASURE = () => {
     await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForTimeout(300); await shot('10-tiger-arm');
     { const n = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-sub-shut]').length);
       console.log(`  サブの枠(タイガー Lv1): 閉じた枠 ${n}`); if (!ALL_WEAPONS && n !== 3) { bad += 1; console.log('  NG Lv1 のサブの枠が3つとも閉じていない'); } }
-    { const t = await page.evaluate(() => ({ arm: (document.querySelector('[data-beat-quest-gear-slot="arm"]') || {}).getAttribute ? document.querySelector('[data-beat-quest-gear-slot="arm"]').getAttribute('aria-label') || '' : '', lo: JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Tiger || {}) }));
+    { const t = await page.evaluate(() => ({ arm: (document.querySelector('[data-beat-quest-gear-slot="arm"]') || {}).getAttribute ? document.querySelector('[data-beat-quest-gear-slot="arm"]').getAttribute('aria-label') || '' : '', lo: JSON.stringify(BEAT_QUEST_GEAR_BAG.get().loadout.quest.Tiger || {}) }));
       console.log(`  共通の付け方(タイガー): ${t.lo}`);
       if (!/"arm":"gs4"/.test(t.lo) || /"weapon"/.test(t.lo)) { bad += 1; console.log('  NG 連打の手甲が腕の枠に読まれていない'); } }
     await click('[data-beat-quest-gear-slot="arm"]'); await page.waitForSelector('[data-beat-quest-gear-pick="arm"]'); await shot('11-pick-arm');
@@ -178,7 +185,7 @@ const MEASURE = () => {
       console.log(`  サブの枠(ピクシー Lv6): 閉じた枠 ${n}`); if (!ALL_WEAPONS && n !== 2) { bad += 1; console.log('  NG Lv6 のサブの枠が1つだけ開いていない'); } }
     await click('[data-beat-quest-gear-slot="chest"]'); await page.waitForSelector('[data-beat-quest-gear-pick="chest"]'); await shot('03-pick-chest');
     await click('[data-beat-quest-gear-pick] [data-beat-quest-gear-item="heavy_shield"]'); await page.waitForTimeout(600); await shot('04-pick-chest-after');
-    const lo = await page.evaluate(() => JSON.stringify(BEAT_GEAR_COMMON.get().loadout.quest.Pixie));
+    const lo = await page.evaluate(() => JSON.stringify(BEAT_QUEST_GEAR_BAG.get().loadout.quest.Pixie));
     console.log(`  共通の付け方(ピクシー): ${lo}`);
     if (!/"chest":"gs7"/.test(lo) || !/"charm":"gs9"/.test(lo)) { bad += 1; console.log('  NG 胸とお守りが両方残っていない'); }
     await click('[data-beat-quest-gear-pick] .tools button:last-child'); await page.waitForTimeout(300);

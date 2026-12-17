@@ -433,10 +433,14 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
+const beatQuestWornLoadout = s => {
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
+  return (c && c.loadout ? c.loadout.quest : s.loadout) || {};
+};
 const beatQuestDiscardGear = uid => BEAT_QUEST_STORE.update(s => {
-  const used = new Set(Object.values(s.loadout).flatMap(v => Object.values(v)));
+  const used = new Set(Object.values(beatQuestWornLoadout(s)).flatMap(v => Object.values(v)));
   if (used.has(uid) || !s.gear.items.some(it => it.uid === uid && !it.lock)) return null;
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, [uid]);
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, [uid]);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return {
@@ -552,7 +556,7 @@ const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
   };
 });
 const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
-  const r = beatQuestLimitBreak(s.gear, s.loadout, uid);
+  const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return {
@@ -567,7 +571,7 @@ const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
 });
 const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const r = beatQuestFuse(s.gear, s.loadout, uids, slot, uid);
+  const r = beatQuestFuse(s.gear, beatQuestWornLoadout(s), uids, slot, uid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   const codex = beatQuestNormalizeCodex({
@@ -588,7 +592,7 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
   };
 });
 const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update(s => {
-  const r = beatQuestInherit(s.gear, s.loadout, s.mats, fromUid, inscId, toUid);
+  const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return {
@@ -618,7 +622,7 @@ const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update(s => {
   };
 });
 const beatQuestSalvageGear = uids => BEAT_QUEST_STORE.update(s => {
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids);
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, uids);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return {
@@ -1015,84 +1019,95 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     hp: 870
   }),
   3: Object.freeze({
-    hp: 2230
+    hp: 1600
   }),
   4: Object.freeze({
-    hp: 3750,
+    hp: 2600,
     atk: 1.1
   }),
   5: Object.freeze({
-    hp: 6600,
+    hp: 3800,
     atk: 1.02,
-    speedUp: 12
+    speedUp: 12,
+    adventureTaken: 0.95
   }),
   6: Object.freeze({
-    hp: 6800
+    hp: 4600
   }),
   7: Object.freeze({
-    hp: 7000
+    hp: 5300
   }),
   8: Object.freeze({
-    hp: 7200,
+    hp: 6000,
     atk: 1.43
   }),
   9: Object.freeze({
-    hp: 7400,
+    hp: 6600,
     atk: 0.95
   }),
   10: Object.freeze({
-    hp: 8400,
-    atk: 0.58
+    hp: 9000,
+    atk: 0.607
   }),
   11: Object.freeze({
-    hp: 8600,
-    atk: 1.21,
-    adventureTaken: 1.016
+    hp: 7500,
+    atk: 1.35,
+    adventureTaken: 1.08,
+    crowdAtkScale: 1.035
   }),
   12: Object.freeze({
-    hp: 9300,
-    atk: 1.28,
-    adventureTaken: 1.047
+    hp: 8300,
+    atk: 1.47,
+    adventureTaken: 1.15,
+    crowdAtkScale: 1.05
   }),
   13: Object.freeze({
-    hp: 10100,
-    atk: 0.61,
-    adventureTaken: 1.078
+    hp: 9300,
+    atk: 0.715,
+    adventureTaken: 1.22,
+    crowdAtkScale: 1.06
   }),
   14: Object.freeze({
-    hp: 11100,
-    atk: 1.48,
-    adventureTaken: 1.15
+    hp: 10300,
+    atk: 1.66,
+    adventureTaken: 1.29,
+    crowdAtkScale: 1.08
   }),
   15: Object.freeze({
-    hp: 12400,
-    atk: 1.32,
-    adventureTaken: 1.167
+    hp: 12000,
+    atk: 1.52,
+    adventureTaken: 1.36,
+    crowdAtkScale: 1.095
   }),
   16: Object.freeze({
-    hp: 13300,
-    atk: 1.27,
-    adventureTaken: 1.197
+    hp: 11300,
+    atk: 1.52,
+    adventureTaken: 1.44,
+    crowdAtkScale: 1.11
   }),
   17: Object.freeze({
-    hp: 15100,
-    atk: 1.9,
-    adventureTaken: 1.266
+    hp: 12800,
+    atk: 2.27,
+    adventureTaken: 1.52,
+    crowdAtkScale: 1.125
   }),
   18: Object.freeze({
-    hp: 16400,
-    atk: 1.33,
-    adventureTaken: 1.315
+    hp: 14500,
+    atk: 1.595,
+    adventureTaken: 1.6,
+    crowdAtkScale: 1.135
   }),
   19: Object.freeze({
-    hp: 17400,
-    atk: 1.46,
-    adventureTaken: 1.378
+    hp: 16400,
+    atk: 1.98,
+    adventureTaken: 1.67,
+    crowdAtkScale: 1.15
   }),
   20: Object.freeze({
     hp: 20000,
-    atk: 1.65,
-    adventureTaken: 1.466
+    atk: 2.29,
+    adventureTaken: 1.75,
+    crowdAtkScale: 1.16
   })
 });
 const beatQuestStoryBossBaseOf = no => {
@@ -1131,9 +1146,10 @@ const beatQuestStoryBossOf = no => {
   if (!base || !tune) return base;
   const {
     speedUp = 0,
+    crowdAtkScale = 1,
     ...stats
   } = tune;
-  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.208][no] || 2.40;
+  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
   return {
     ...base,
@@ -1144,7 +1160,7 @@ const beatQuestStoryBossOf = no => {
     }),
     crowd: {
       hp: Math.round(crowd.hp * crowdHpScale),
-      atk: crowd.atk
+      atk: crowdAtkScale === 1 ? crowd.atk : Math.round(crowd.atk * crowdAtkScale * 100) / 100
     }
   };
 };
