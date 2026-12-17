@@ -3800,7 +3800,13 @@ const RhythmDungeonScreen = ({
     const song = rhythmDungeonSongOf(run.next.songId),
       diff = rhythmDungeonDiffOf(run.next.diffId);
     if (!song || !diff) return;
-    const cfg = rhythmDungeonPlayConfig(run);
+    const base = rhythmDungeonPlayConfig(run);
+    const endless = rhythmDungeonIsEndless(run.course);
+    const cfg = base && typeof rhythmDungeonResultInfo === 'function' ? {
+      ...base,
+      endless,
+      resultInfo: res => rhythmDungeonResultInfo(run, res, endless)
+    } : base;
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? {
       ...cfg,
       buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy')

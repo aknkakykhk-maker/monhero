@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a4886dcd3ed7900e
+// generated-sha256: eb206fda73bb7ff1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -31356,7 +31356,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */
   const dungeonCursedSettings=useMemo(()=>dungeon&&Array.isArray(dungeon.curses)&&dungeon.curses.length&&typeof rhythmDungeonCurseSettings==='function'?rhythmDungeonCurseSettings(settingsIn,dungeon.curses,dungeon.coverHalf===true):settingsIn,[settingsIn,dungeon]);settingsIn=dungeonCursedSettings;
-  const dungeonRef=useRef(dungeon);dungeonRef.current=dungeon;
+  const dungeonRef=useRef(dungeon);dungeonRef.current=dungeon;/* 効き目の札の箱(39-rhythm-dungeon-effects.jsx・2026-12-17) */const dungeonPopRef=useRef(null);
   /* ビートクエスト(段1): 戦いの絵が読む、いまの曲の時刻 */const questMsGetter=useCallback(()=>{const r=runRef.current;return r&&r.audio&&typeof r.audio.songTimeMs==='function'?r.audio.songTimeMs():0;},[]);const dungeonStartLife=dungeon&&Number.isFinite(Number(dungeon.startLife))?Math.max(1,Math.min(RHYTHM_LIFE_MAX,Number(dungeon.startLife))):RHYTHM_LIFE_MAX;
   // 判定ラインの位置の合わせ(lineAdjust)は、練習と同じ扱い(ライフを減らさない・記録を送らない)。練習の説明の帯は出さない
   const tutorialProp=tutorial;tutorial=tutorial||!!lineAdjust;
@@ -32350,7 +32350,7 @@ useEffect(()=>{
     }
     return ok;
   };
-  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
+  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'盾 MISS → GOOD','guard');}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
    かくついて1コマが長いと押すのが遅れ、判定の窓を外れて MISS・BAD になりコンボが切れていた。鑑賞の成績はランキングにも自己ベストにも入れない(今までどおり) */
 if(lineAdjustRef.current&&lineAdjustRef.current.listen){deltaMs=0;judgment='MARVELOUS';}
 comboTicksRef.current(note,judgment);
@@ -32522,7 +32522,7 @@ run.life=(tutorial||calibrating)?RHYTHM_LIFE_MAX:rhythmLifeAfterWithMonsterAbili
 /* ビートダンジョン: 減りに倍率を掛ける(最大ライフ+200・点数×2)。増えるときは掛けない */
 if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonScaleLife==='function')run.life=rhythmDungeonScaleLife(lifeBefore,run.life,dungeonRef.current.damageScale,dungeonRef.current.noHeal===true);
 /* 違う遊び(段4): 癒やしの MARVELOUS・吸い取り・なぞり回復・ボスの吸い取り。回復なしの階は戻さない */
-if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonPlayGain==='function'){const dg=dungeonRef.current;const g=rhythmDungeonPlayGain(dg,run,judgment,rhythmNoteIsNodeBand(note)&&judgment!=='MISS'&&!(Array.isArray(note._rhythmNodeGrades)&&note._rhythmNodeGrades.includes('MISS')));if(g>0&&dg.noHeal!==true)run.life=Math.min(RHYTHM_LIFE_MAX,run.life+g);else if(g<0)run.life=Math.max(0,run.life+g);}
+if(!tutorial&&!calibrating&&dungeonRef.current&&typeof rhythmDungeonPlayGain==='function'){const dg=dungeonRef.current;const chainDone=rhythmNoteIsNodeBand(note)&&judgment!=='MISS'&&!(Array.isArray(note._rhythmNodeGrades)&&note._rhythmNodeGrades.includes('MISS'));const lifeBeforeGain=run.life;const g=rhythmDungeonPlayGain(dg,run,judgment,chainDone);if(g>0&&dg.noHeal!==true)run.life=Math.min(RHYTHM_LIFE_MAX,run.life+g);else if(g<0)run.life=Math.max(0,run.life+g);/* 2026-12-17 社長「コンボ数でライフ回復とか能力の効果出てない」: 回復は効いていたが見えなかった。働いたら札を出し、戻ったぶんを数える(数字は変えない・39-rhythm-dungeon-effects.jsx) */if(g>0&&typeof rhythmDungeonGainReasons==='function'){const why=rhythmDungeonGainReasons(dg,run,judgment,chainDone);const healScale=Number(dg.healScale)>0?Number(dg.healScale):1;const real=Math.round((run.life-lifeBeforeGain)/healScale);if(real>0)run.dgHealed=(run.dgHealed||0)+real;if(why.length&&typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,dg.noHeal===true?`${why[0].label}(呪いで回復なし)`:real>0?`ライフ +${real} ${why.map(w=>w.label).join('・')}`:`${why[0].label}(ライフ満タン)`,dg.noHeal===true?'none':'heal');}}
 /* ビートクエスト(2026-12-11 段1): ライフはパーティの体力に置きかえる。叩くとマスモンが攻撃し、守るノーツを落とすと傷(39-beat-quest.jsx) */
 if(!tutorial&&!calibrating&&dungeonRef.current&&dungeonRef.current.quest&&typeof beatQuestOnJudge==='function'){const q=dungeonRef.current.quest;run.life=beatQuestOnJudge(q.cfg,q.live,note,judgment,Number.isFinite(Number(note.timeMs))?Number(note.timeMs):songTimeMs);/* ターン制(r1213-001 追記8): 叩くたびに後ろの戦いの画面へ光と小さなダメージを出す(39-beat-quest-battle.jsx) */if(q.turn&&typeof beatQuestTurnOnJudge==='function')beatQuestTurnOnJudge(q,judgment,preciseHit);}
 let revived=false,abilityFlash=null;
@@ -32530,7 +32530,7 @@ let revived=false,abilityFlash=null;
 const stockRevive=rhythmConsumeKonjoStock(run.abilities,run.life);
 if(stockRevive.revived){run.life=stockRevive.life;run.abilities=stockRevive.state;revived=true;abilityFlash={monster:run.konjoOwnerName||'',ability:RHYTHM_MONSTER_ABILITIES.KONJO.name};}
 /* 違う遊びの「不屈」(ダンジョンの強化): ライフが0になったら1度だけ3割で立ち上がる */
-if(!revived&&!tutorial&&!calibrating&&run.life<=0&&dungeonRef.current&&dungeonRef.current.revive===true&&!run.dgRevived){run.dgRevived=true;run.life=Math.round(RHYTHM_LIFE_MAX*.3);revived=true;}
+if(!revived&&!tutorial&&!calibrating&&run.life<=0&&dungeonRef.current&&dungeonRef.current.revive===true&&!run.dgRevived){run.dgRevived=true;run.life=Math.round(RHYTHM_LIFE_MAX*.3);revived=true;if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'不屈 ライフ3割で立ち上がった','heal');}
 // モンスターノーツはGREAT以上で能力が出る(§3.4)。判定窓は専用に甘くしない
 const monster=monsterForNote(note);
 // モンスターノーツの前後のコマを実機の記録に残す(2026-10-16)。カットインの絵がもう用意できていたか(dec)も控える
@@ -33779,7 +33779,8 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     </div>
   </div>
   {/* 新記録のときは BEST SCORE が上の大きなスコアと同じ数字になるので出さない(前回のベストは NEW RECORD の下に出ている・2026-11-23 API総点検② V19) */}
-  {!tutorialProp&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className="mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
+  {/* ダンジョン・無限回廊は自己ベストに入らないので「BEST SCORE 0」だった。代わりにこの階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す(2026-12-17 社長の写真・39-rhythm-dungeon-effects.jsx) */}{!tutorialProp&&dungeon&&!dungeon.quest&&typeof dungeon.resultInfo==='function'&&typeof RhythmDungeonResultScore==='function'&&<RhythmDungeonResultScore info={(()=>{try{return dungeon.resultInfo(result);}catch{return null;}})()} healedInPlay={runRef.current&&runRef.current.dgHealed||0}/>}
+  {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className="mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
   {/* 次のランクまでのあと少し。その難易度の満点では届かないランクは出さない(rhythmNextRankId が止める) */}
 {!tutorialProp&&(()=>{const nextId=rhythmNextRankId(view.score,difficulty.maxScore);const next=nextId?RHYTHM_RANKS.find(item=>item.id===nextId):null;if(!next)return null;const need=next.min-view.score;if(!(need>0))return null;return <p data-rhythm-next-rank={nextId} className="mt-0.5 text-[11px] font-black tabular-nums text-slate-300">次のランク <b className={RHYTHM_RANK_COLORS[nextId]||'text-white'}>{nextId}</b> まで あと {need.toLocaleString()}</p>;})()}
 {/* 前の自己ベストとの差。更新したら「+いくつ」、届かなかったら「あといくつ」。
@@ -33907,7 +33908,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {debugPlay&&!tutorial&&!calibrating&&<RhythmChartNotePanel song={song} difficulty={difficulty} chart={chart}/>}
 </div>
 <div data-rhythm-result-actions className="relative shrink-0 border-t border-white/10 bg-slate-950/90 px-4 pt-2" style={{paddingBottom:'calc(.5rem + var(--mh-sa-bottom))'}}><RhythmResultMoreHint label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/>{/* マルチだけ、縦⇄横の切り替えを左に置く(部屋の見出しと同じ部品。2026-10-10・社長「マルチの演奏後の結果画面でも縦横切り替えボタンほしい」)。
-  ソロ・レイドの結果は今のまま。上は曲の札とランクの丸で埋まっているので、指の届く下の列へ置く */}<div className="flex items-center gap-2">{multi&&<div data-rhythm-result-orientation className="shrink-0"><RhythmOrientationButton/></div>}<RhythmResultMoreHint inline label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/><div className={multi?"grid min-w-0 flex-1 grid-cols-1 gap-2":(raidPlay?"grid min-w-0 flex-1 grid-cols-1 gap-2":"grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2")}>{!multi&&!raidPlay&&<button data-rhythm-result-retry className="mhg-plate thin" style={{minHeight:48,padding:'0 4px'}} disabled={startLockRef.current} onClick={()=>beginRun(mergeRhythmBestRecord(runRef.current?.startBest,result))}><span>もう1度プレイ</span></button>}<button data-rhythm-multi-result-back={multi?"":undefined} data-rhythm-raid-result-back={raidPlay?"":undefined} className="mhg-plate" style={{minHeight:48,padding:'0 8px'}} onClick={abort}><span>{multi&&'みんなの結果を見る'}{!multi&&raidPlay&&'レイドの結果を見る'}{!multi&&!raidPlay&&<>{debugPlay?'音ゲーデバッグへ戻る':'曲選びへ戻る'}</>}</span></button></div></div></div></div></div></main>}
+  ソロ・レイドの結果は今のまま。上は曲の札とランクの丸で埋まっているので、指の届く下の列へ置く */}<div className="flex items-center gap-2">{multi&&<div data-rhythm-result-orientation className="shrink-0"><RhythmOrientationButton/></div>}<RhythmResultMoreHint inline label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/><div className={multi?"grid min-w-0 flex-1 grid-cols-1 gap-2":(raidPlay||(dungeon&&!dungeon.quest)?"grid min-w-0 flex-1 grid-cols-1 gap-2":"grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2")}>{!multi&&!raidPlay&&!(dungeon&&!dungeon.quest)&&<button data-rhythm-result-retry className="mhg-plate thin" style={{minHeight:48,padding:'0 4px'}} disabled={startLockRef.current} onClick={()=>beginRun(mergeRhythmBestRecord(runRef.current?.startBest,result))}><span>もう1度プレイ</span></button>}<button data-rhythm-multi-result-back={multi?"":undefined} data-rhythm-raid-result-back={raidPlay?"":undefined} className="mhg-plate" style={{minHeight:48,padding:'0 8px'}} onClick={abort}><span>{multi&&'みんなの結果を見る'}{!multi&&raidPlay&&'レイドの結果を見る'}{!multi&&!raidPlay&&<>{dungeon&&!dungeon.quest?(dungeon.endless?'無限回廊へ戻る':'ダンジョンへ戻る'):<>{debugPlay?'音ゲーデバッグへ戻る':'曲選びへ戻る'}</>}</>}</span></button></div></div></div></div></div></main>}
   /* ★演奏画面そのものを器(container-type:inline-size)にして、HUDの幅や字の大きさは vw ではなく cqw で決める
      (2026-09-26・ユーザー報告「演奏中の曲名が切れてる / 時間バーが難易度に被ってる」)。
      「🔄 横」で絵を回したとき、vw は端末の縦の幅(390px)のままなので、左上の欄が109pxまで縮んで曲名が「SIX…」になり、
@@ -34065,7 +34066,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     隠すのはレーンの台形の中だけ(laneCoverStyle の clip-path)。左右の空きにあるコンボ数・マスモン・背景は隠さない。
     ノーツ(z-5)より前、判定ライン(z-6)より前(上端から伸びるので判定ラインとは重ならない)、HUD(z-30)より後ろ。
     ★隠すだけで、ノーツが流れる速さ・判定のタイミングは変わらない */}
-{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestTurnFx==='function'&&<BeatQuestTurnFx quest={dungeon.quest}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
+{laneCoverStyle&&<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&!dungeon.quest&&!tutorial&&!calibrating&&typeof RhythmDungeonLifePop==='function'&&<RhythmDungeonLifePop popRef={dungeonPopRef}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestTurnFx==='function'&&<BeatQuestTurnFx quest={dungeon.quest}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
       // 横持ち: HUDの左(スコア)と右(ライフ・ポーズ)にはさまれた上の空きへ。
       //   器を自前で回しているのでCSSの landscape: は効かない(@media が成立しない)。向きはJSで見る。
       //   ★真ん中に置かない。ライフ表示は設定で最大200%まで伸びて左へせり出すので、
@@ -45514,6 +45515,7 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out); // ショートがある曲は原曲を外す(2026-12-17 社長・39-rhythm-dungeon-effects.jsx)
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
 
@@ -45921,6 +45923,173 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
   const pool = RHYTHM_DUNGEON_STORY_MILESTONE_POOL[who];
   return { kind: 'milestone', head: `${done}階に到達`, rows: [{ who, t: fill(pool[Math.floor((n - 6) / RHYTHM_DUNGEON_STORY_MILESTONE_ORDER.length) % pool.length]) }] };
 };
+
+// ---- part: 39-rhythm-dungeon-effects.jsx ----
+// ビートダンジョン・無限回廊の効き目を、遊ぶ人に見えるようにする(2026-12-17 社長「コンボ数でライフ回復とか能力の効果出てない」)
+//   調べた表: docs/progress/rhythm-dungeon-effects-2026-12-17/README.md
+//   ★数字は変えない。点数・ライフ・ごほうびの計算は 39-rhythm-dungeon.jsx のまま(ここはその答えを読んで見せるだけ)
+//   ・原曲とショートの両方がある曲は、ダンジョン・無限回廊の候補から原曲を外す(社長「長い曲来るとやだからそこは省く」)
+//   ・結果の画面: 「BEST SCORE 0」の代わりに、この階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す
+//   ・演奏の中: ライフが戻った・盾・不屈が働いたときに、ライフの近くへ短い札を出す(描き直しはしない)
+
+// ── 原曲とショート ──────────────────────────────
+// 同じ曲の組(RHYTHM_SONG_VERSION_GROUPS)で「short ver.」の版がある組の、原曲(組の先頭)の songId → ショートの songId
+//   リミックスなど、ショートでない別の版は外さない(原曲だけを外す)
+const rhythmDungeonShortOfHead = (() => {
+  let map = null;
+  return () => {
+    if (map) return map;
+    map = new Map();
+    const groups = typeof RHYTHM_SONG_VERSION_GROUPS !== 'undefined' && Array.isArray(RHYTHM_SONG_VERSION_GROUPS) ? RHYTHM_SONG_VERSION_GROUPS : [];
+    for (const group of groups) {
+      if (!Array.isArray(group) || group.length < 2 || !Array.isArray(group[0])) continue;
+      const short = group.slice(1).find((row) => Array.isArray(row) && /short/i.test(String(row[1] || '')));
+      if (short) map.set(String(group[0][0]), String(short[0]));
+    }
+    return map;
+  };
+})();
+// 候補の札(rhythmDungeonPool の out)から、同じ難易度のショートが並んでいる原曲を外す。out をその場で詰める
+//   ショートのその難易度がまだ開いていない人は、原曲を残す(その曲がダンジョンから消えないように)
+const rhythmDungeonDropLongOriginals = (out) => {
+  if (!Array.isArray(out) || !out.length) return out;
+  const shortOf = rhythmDungeonShortOfHead();
+  const have = new Set(out.map((p) => `${p.songId}|${p.diffId}`));
+  let w = 0;
+  for (let r = 0; r < out.length; r++) {
+    const p = out[r];
+    const short = shortOf.get(p.songId);
+    if (short && have.has(`${short}|${p.diffId}`)) continue;
+    out[w++] = p;
+  }
+  out.length = w;
+  return out;
+};
+
+// ── 結果の画面: この階の点数の内わけ ─────────────────────
+// rhythmDungeonFloorScore と同じ順で、掛かった倍率を1つずつ名前つきで返す(倍率1の物は出さない)。合計は rhythmDungeonFloorScore の答え
+const rhythmDungeonFloorScoreParts = (state, result) => {
+  const parts = [];
+  if (!state) return parts;
+  const boons = state.boons;
+  const maxCombo = Number(result && result.maxCombo) || 0;
+  if (rhythmDungeonBoonCount(boons, 'x2') > 0) parts.push({ id: 'x2', label: '点数 ×2', rate: 2 });
+  const comboN = rhythmDungeonBoonCount(boons, 'combo');
+  const comboSteps = Math.floor(maxCombo / 100);
+  if (comboN > 0 && comboSteps > 0) parts.push({ id: 'combo', label: `コンボ倍率(${comboSteps * 100}コンボ)`, rate: 1 + 0.05 * comboSteps * comboN });
+  if (rhythmDungeonRoomCurses(state) > 0 && rhythmDungeonBoonCount(boons, 'cursebreak') > 0) parts.push({ id: 'cursebreak', label: '呪い返し', rate: 1.5 });
+  if (state.v2) {
+    const g = rhythmDungeonGearStats(state);
+    const gearRate = 1 + g.score / 100 + (g.claw / 100) * Math.floor(maxCombo / 50);
+    if (gearRate !== 1) parts.push({ id: 'gear', label: '装備', rate: gearRate });
+    if (g.crown > 0 && rhythmDungeonIsBoss(state.floor)) parts.push({ id: 'crown', label: '王の冠(ボスの階)', rate: 1.5 });
+    const endLife = Number(result && result.dungeonEndLife);
+    if (rhythmDungeonBoonCount(boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(endLife) && endLife > 0 && endLife < RHYTHM_DUNGEON_LIFE * 0.3) parts.push({ id: 'backwater', label: '背水', rate: 1.3 });
+    const share = result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
+    if (share > 0) parts.push({ id: 'buddy', label: '助手が叩いたぶん', rate: 1 - share / 2 });
+  }
+  return parts;
+};
+// 結果の画面に出す物。run … 演奏を始めたときの潜り(80-screen-rhythm-dungeon の play で渡す)・result … 演奏の結果
+//   heal … 階を越えたときに戻るライフ(実際のライフの単位)。full … 完璧の加護で満タン。noHeal … 呪い「回復なし」
+const rhythmDungeonResultInfo = (run, result, endless = false) => {
+  if (!run || !result) return null;
+  const raw = Math.max(0, Math.floor(Number(result.score) || 0));
+  const total = rhythmDungeonFloorScore(run, result);
+  const parts = rhythmDungeonFloorScoreParts(run, result);
+  const maxLife = Math.max(1, Number(run.maxLife) || RHYTHM_DUNGEON_LIFE);
+  const endLife = Number.isFinite(Number(result.dungeonEndLife)) ? Number(result.dungeonEndLife) : (result.cleared === false ? 0 : RHYTHM_DUNGEON_LIFE);
+  const lifeAtEnd = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, endLife)) * maxLife / RHYTHM_DUNGEON_LIFE);
+  // 階を越えたあとのライフは、本当に使う計算(rhythmDungeonAfterFloor)で見積もる。落とし物の引きは結果の見せ方に使わない
+  let after = null;
+  try { after = rhythmDungeonAfterFloor({ ...run, ended: false }, result, endLife, null, () => 0.999).state; } catch (_) { after = null; }
+  const cleared = !!(after && !after.down) && result.cleared !== false && endLife > 0;
+  const lifeNext = after && cleared ? Math.max(0, Number(after.life) || 0) : 0;
+  const noHeal = !!(run.room && Array.isArray(run.room.curses) && run.room.curses.includes('noheal'));
+  const full = cleared && !noHeal && rhythmDungeonBoonCount(run.boons, 'perfect') > 0 && result.fullCombo === true;
+  return {
+    raw, total, parts, floor: Number(run.floor) || 1, endless: !!endless, boss: rhythmDungeonIsBoss(run.floor),
+    cleared, maxLife, lifeAtEnd, lifeNext, heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0, full, noHeal,
+    slain: !!(run.v2 && rhythmDungeonIsBoss(run.floor) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP),
+  };
+};
+const rhythmDungeonRateText = (rate) => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;
+
+// ── 演奏の中: 効き目の札 ──────────────────────────
+// 演奏の中で回復が働いた理由(rhythmDungeonPlayGain のあとに呼ぶ。run.dgMarv・run.dgStreak はもう数えてある)
+//   戻り値: [{ id, label }]。数字は rhythmDungeonPlayGain と同じ決まりで、ここでは見分けるだけ
+const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
+  const out = [];
+  if (!dg || !run) return out;
+  if (dg.marvHeal > 0 && judgment === 'MARVELOUS' && run.dgMarv > 0 && run.dgMarv % 10 === 0) out.push({ id: 'marvheal', label: '癒やしの MARVELOUS' });
+  if (dg.drain > 0 && judgment && judgment !== 'BAD' && judgment !== 'MISS' && run.dgStreak > 0 && run.dgStreak % 50 === 0) out.push({ id: 'drain', label: '吸い取り' });
+  if (chainDone && dg.chainHeal > 0) out.push({ id: 'chainheal', label: 'なぞり回復' });
+  return out;
+};
+
+// ---- part: 39-rhythm-dungeon-effects-ui.jsx ----
+// ビートダンジョン・無限回廊の効き目の見た目(2026-12-17)。計算は 39-rhythm-dungeon-effects.jsx・数字は変えない
+//   ・結果の画面の札(この階の点数の内わけ・階を越えたときのライフの戻り)
+//   ・演奏の中の札(回復・盾・不屈が働いたとき)
+
+// 結果の画面の札(ダンジョン・無限回廊)。「BEST SCORE」の行の代わりに出す。healedInPlay … 演奏の中で戻ったライフ(実際の単位)
+function RhythmDungeonResultScore({ info, healedInPlay = 0 }) {
+  if (!info) return null;
+  const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
+  let lifeText = '';
+  if (!info.cleared) lifeText = '';
+  else if (info.noHeal) lifeText = '呪いでこの階はライフが戻りません';
+  else if (info.full) lifeText = '完璧の加護でライフが満タンに';
+  else if (info.heal > 0) lifeText = `階を越えるとライフ +${info.heal}`;
+  return (
+    <div data-rhythm-dungeon-result-score data-floor-score={info.total} data-raw={info.raw} className="mt-1 border-t border-white/10 pt-1 text-[11px] font-black">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="tracking-wider text-amber-200">{info.endless ? '無限回廊' : 'ダンジョン'} {info.floor}階の点数</span>
+        <b data-rhythm-dungeon-floor-score className="tabular-nums text-amber-100">{info.total.toLocaleString()}</b>
+      </div>
+      {info.parts.length > 0 && (
+        <p data-rhythm-dungeon-score-parts className="mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] font-bold leading-snug text-slate-300">
+          <span>演奏 {info.raw.toLocaleString()}</span>
+          {info.parts.map((p) => <span key={p.id} data-rhythm-dungeon-score-part={p.id} className="whitespace-nowrap text-amber-200/90">{p.label} {rhythmDungeonRateText(p.rate)}</span>)}
+        </p>
+      )}
+      {(lifeText || healed > 0 || info.slain) && (
+        <p data-rhythm-dungeon-result-life className="mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200">
+          {healed > 0 && <span data-rhythm-dungeon-healed-in-play>演奏の中でライフ +{healed}</span>}
+          {lifeText && <span data-rhythm-dungeon-floor-heal>{lifeText}</span>}
+          {info.slain && <span className="text-rose-200">番人を撃破！</span>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// 札を出す(DOM を直に書きかえる。演奏の描き直しを増やさない)。el … RhythmDungeonLifePop の箱
+const rhythmDungeonShowPop = (el, text, tone = 'heal') => {
+  if (!el || !text) return;
+  try {
+    el.textContent = text;
+    el.setAttribute('data-tone', tone);
+    el.classList.remove('mh-dg-pop-on');
+    void el.offsetWidth; // 続けて出たときも動きを最初から
+    el.classList.add('mh-dg-pop-on');
+  } catch (_) { /* 出せなくても演奏は続ける */ }
+};
+const RHYTHM_DUNGEON_POP_CSS = '[data-rhythm-dungeon-pop]{opacity:0}[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPop 1.1s ease-out both}'
+  + '[data-rhythm-dungeon-pop][data-tone="heal"]{color:#bbf7d0;border-color:rgba(74,222,128,.6);background:rgba(6,78,59,.82)}'
+  + '[data-rhythm-dungeon-pop][data-tone="guard"]{color:#bae6fd;border-color:rgba(56,189,248,.6);background:rgba(12,74,110,.82)}'
+  + '[data-rhythm-dungeon-pop][data-tone="none"]{color:#e2e8f0;border-color:rgba(148,163,184,.5);background:rgba(15,23,42,.82)}'
+  + '@keyframes mhDgPop{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}'
+  + '@media (prefers-reduced-motion:reduce){[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPopFade 1.1s linear both}@keyframes mhDgPopFade{0%,80%{opacity:1}100%{opacity:0}}}';
+// 札の箱(演奏の画面の上の方・まん中)。押せない
+function RhythmDungeonLifePop({ popRef }) {
+  return (
+    <>
+      <style>{RHYTHM_DUNGEON_POP_CSS}</style>
+      <div ref={popRef} data-rhythm-dungeon-pop aria-live="polite" className="pointer-events-none absolute left-1/2 z-30 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-black shadow-lg" style={{ top: '14%', transform: 'translate(-50%,0)' }} />
+    </>
+  );
+}
 
 // ---- part: 39-beat-quest.jsx ----
 // ==================== ビートクエスト(モンヒロビートの新しい遊び・完全ハクスラ型)の計算(2026-12-11 段1) ====================
@@ -81158,7 +81327,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     if (!run || !run.next) return;
     const song = rhythmDungeonSongOf(run.next.songId), diff = rhythmDungeonDiffOf(run.next.diffId);
     if (!song || !diff) return;
-    const cfg = rhythmDungeonPlayConfig(run);
+    const base = rhythmDungeonPlayConfig(run);
+    // 結果の画面に、この階の点数の内わけと階を越えたときのライフの戻りを出す(2026-12-17・39-rhythm-dungeon-effects.jsx)。数字は変えない
+    const endless = rhythmDungeonIsEndless(run.course);
+    const cfg = base && typeof rhythmDungeonResultInfo === 'function' ? { ...base, endless, resultInfo: (res) => rhythmDungeonResultInfo(run, res, endless) } : base;
     // 段5: 助手が一緒に叩くときは、レーンの下に助手の顔を出す
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? { ...cfg, buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy') } : cfg);
   };

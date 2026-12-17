@@ -4521,6 +4521,7 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out);
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
 const rhythmDungeonPickSong = ({

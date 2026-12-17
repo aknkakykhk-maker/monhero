@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-17 15:02", type:'update', group:'rhythm', title:'ダンジョンで、強化や装備の効き目が見えるようになりました', status:'new', helpId:'rhythm-dungeon',
+    date: "2026-12-17 15:23", type:'update', group:'rhythm', title:'ダンジョンで、強化や装備の効き目が見えるようになりました', status:'new', helpId:'rhythm-dungeon',
     items:[
       '■結果の画面',
       '1曲終えると、その階の点数(点数 ×2・コンボ倍率・装備などを掛けたもの)と、掛かった倍率が出るようになりました。',
