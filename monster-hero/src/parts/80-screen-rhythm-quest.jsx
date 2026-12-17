@@ -1142,6 +1142,13 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile img{width:clamp(32px,6vw,44px);height:clamp(32px,6vw,44px)}
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile small{white-space:nowrap}
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+/* 入口の2札だけ。木の上に透過の紋章と行き先の名前を置く。 */
+[data-rhythm-hub] .mhbh .mhbh-utility.mhp-tile{display:grid;grid-template-rows:37px auto;place-content:center;justify-items:center;gap:1px;min-height:70px;min-width:0;padding:4px 6px}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-pic{width:51px;height:37px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-pic img{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%;vertical-align:middle}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-text{min-width:0;text-align:center}
+[data-rhythm-hub] .mhbh-utility .mhp-tile-text>b{color:#fff3d3;white-space:nowrap;font:800 16px/1.22 serif;letter-spacing:.04em;text-shadow:0 1px #292218}
+[data-rhythm-hub] .mhbh-utility:disabled .mhp-tile-pic{opacity:.55}
 [data-rhythm-hub] .mhbh-pics{gap:2px}
 [data-rhythm-hub] .mhbh-pic{border:0;border-radius:0;box-shadow:none}
 [data-rhythm-hub] .mhbh-pic .lb{background:#2b3028d9}
@@ -1734,6 +1741,8 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   }, [first]);
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
+  const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-crest.png" alt="" draggable={false} />;
+  const gearCrest = <img src="images/ui/beat-quest-hub/hub-gear-crest.png" alt="" draggable={false} />;
   const closeIntro = () => { void beatQuestTutorialMark('hub-open'); setTut((t) => (t ? { ...t, seen: [...t.seen, 'hub-open'] } : t)); };
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
@@ -1774,11 +1783,11 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </button>
         </div>
         <PlaceRow cols={2}>
-          <PlaceTile data-rhythm-hub-masmon tone="navy" shape="small" disabled={hubLocked} onClick={() => { if (!hubLocked) setPickSlot(0); }} pic={<BeatQuestFace m={q.party.members[0]} size={44} />} label="マスモン" sub={hubLocked ? '3体そろってから' : '3体を選ぶ'} />
+          <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={hubLocked} onClick={() => { if (!hubLocked) setPickSlot(0); }} pic={partyCrest} label="マスモン編成" />
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
           {beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function'
-            ? <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" disabled className="is-soon" label="装備" sub="準備中" />
-            : <PlaceTile data-rhythm-hub-gear tone="navy" shape="small" onClick={() => go('gear')} pic={<BeatQuestGearIcon look={['sword', 'silver', 'violet']} style={{ width: 44, height: 44 }} />} label="装備" sub="付け替え・鍛冶場" />}
+            ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
+            : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={gearCrest} label="装備工房" />}
         </PlaceRow>
         <div className="mhbh-pics">
           {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
