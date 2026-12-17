@@ -48,7 +48,7 @@ const STORY_BG_MONSUC_HOME = "images/success/scenes/home-autumn-day.png?v=a1663d
 const STORY_BG_MONSUC_WATERFALL = "images/success/scenes/training-waterfall.png?v=a5dd08d94443"; // 修行の大滝
 const STORY_BG_MONSUC_DEBUT = "images/success/scenes/venue-debut.png?v=d2380d73411c";            // デビュー戦の会場
 const STORY_BG_MONSUC_ARENA = "images/success/arena/arena-hero.png?v=cb3d50e8c8de";              // 闘技場(横長。縦長の画面では左右が切れる)
-// ビートクエスト第1章の劇中の背景(2026-12-12 r1212-002 社長「体験版の背景は新しく描く」・チャッピー作。原本 tools/art-sources/beat-quest/received/backgrounds/bq_bg_*.png 1254四方→1080四方の JPEG)
+// ビートクエスト第1章の背景（r1212-002、原本は tools/art-sources/beat-quest/received/）。
 const STORY_BG_BQ_ROOM = "images/story-bg/bq_room.jpg?v=b9573ba845d4"; // {name}の部屋(朝)
 const STORY_BG_BQ_CASTLE_HALL = "images/story-bg/bq_castle_hall.jpg?v=d60766faa7fd"; // ハーモニア城 王様の間
 const STORY_BG_BQ_TOWN_SHOP = "images/story-bg/bq_town_shop.jpg?v=fb4dc34aa2cd"; // 城下町の道具屋
@@ -121,6 +121,7 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_lighthouse_day: STORY_BG_BQ2_LIGHTHOUSE_DAY,
   bq2_lighthouse_night: STORY_BG_BQ2_LIGHTHOUSE_NIGHT,
   bq2_harbor_inn: STORY_BG_BQ2_HARBOR_INN,
+  bq2_harbor_clear: "images/story-bg/bq2_bg_harbor_clear.webp",
   bq2_pier: STORY_BG_BQ2_PIER,
   bq2_library: STORY_BG_BQ2_LIBRARY,
   bq2_inn_room_night: STORY_BG_BQ2_INN_ROOM_NIGHT,
