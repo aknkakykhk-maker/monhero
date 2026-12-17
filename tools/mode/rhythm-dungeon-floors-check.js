@@ -42,7 +42,8 @@ const allOpen = () => true;
 // ===== 5・6: 階の数とボス =====
 const SHORT_AT = g('RHYTHM_DUNGEON_SHORT_AT');
 const before = SHORT_AT - 1; const after = SHORT_AT + 1;
-ok('週の区切りは 2026-12-21(月) 4:00 日本時間 = 週の頭(1か所の印)', SHORT_AT === Date.parse('2026-12-20T19:00:00Z') && g('rhythmDungeonWeekKey')(after) === '2026-12-21' && g('rhythmDungeonWeekKey')(before) === '2026-12-14' && (src.match(/RHYTHM_DUNGEON_SHORT_AT = /g) || []).length === 1);
+ok('区切りは外した(社長 12/17「アプデ後からでもいい」): 更新が入った時点から新しい形(RHYTHM_DUNGEON_SHORT_AT = 0・1か所の印)', SHORT_AT === 0 && g('rhythmDungeonShortOn')(Date.now()) && (src.match(/RHYTHM_DUNGEON_SHORT_AT = /g) || []).length === 1);
+ok('いま始める回は新しい形(中級 total 3)', g('rhythmDungeonNewRun')('middle', Date.now(), 'd').total === 3);
 const floorsOf = g('rhythmDungeonFloorsOf');
 ok('区切りの前は今の形(初級5・中級10・上級10・HELL10)', ['beginner', 'middle', 'upper', 'hell'].map((id) => floorsOf(id, before)).join() === '5,10,10,10');
 ok('区切りから 初級3・中級3・上級5・HELL5', ['beginner', 'middle', 'upper', 'hell'].map((id) => floorsOf(id, after)).join() === '3,3,5,5');

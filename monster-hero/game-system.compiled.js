@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 70b127caed2d256a
+// source-sha256: 939cf63481f6b04f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74246,7 +74246,7 @@ const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
     floors: 10
   })
 });
-const RHYTHM_DUNGEON_SHORT_AT = Date.parse('2026-12-20T19:00:00Z');
+const RHYTHM_DUNGEON_SHORT_AT = 0;
 const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
   beginner: 3,
   middle: 3,
@@ -76208,16 +76208,23 @@ const rhythmDungeonNormalizeBestRow = row => {
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
-    ...rhythmDungeonNormalizeBestRow(src[id]),
-    clears: rhythmDungeonNormalizeBestRow({
-      depth: src[id] && src[id].clears
-    }).depth
-  }]));
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = {
-    ...rhythmDungeonNormalizeBestRow(src.endlessGear),
-    clears: 0
+  const withClears = (row, clears) => {
+    const {
+      lastRun,
+      ...r
+    } = rhythmDungeonNormalizeBestRow(row);
+    return {
+      ...r,
+      clears,
+      ...(lastRun ? {
+        lastRun
+      } : {})
+    };
   };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({
+    depth: src[id] && src[id].clears
+  }).depth)]));
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? {
     ...rows,
     k: src.k

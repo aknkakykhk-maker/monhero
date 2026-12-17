@@ -137,12 +137,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       check(`④ ${label}`, expect ? (!!el && expect.test(txt)) : !el, txt.slice(0, 80));
       return o;
     };
-    { const o = await band('middle', { floor: 5, cleared: 4 }, '中級B5(ボスの階の前)に、もものひとこと', /ここの主、さっきより大きい音/); await shot(o.page, '3-boss');
+    // 新しい階の数(12/17・更新から): 中級は3階で、ボスは最後の B3。最後のボスの前の言葉を出す
+    { const o = await band('middle', { floor: 3, cleared: 2 }, '中級B3(最後のボスの階)に、ひとこと', /奥から、重い音/); await shot(o.page, '3-boss');
       await o.page.evaluate(() => document.querySelector('[data-rhythm-dungeon-story-band]')?.click()); await o.page.waitForTimeout(300);
       check('④ 帯をタップすると消える', !(await o.page.$('[data-rhythm-dungeon-story-band]')));
       check('④ 実行時エラーが無い', o.errors.length === 0, o.errors.join(' / ').slice(0, 200)); await o.ctx.close(); }
     { const o = await band('endless', { floor: 11, cleared: 10 }, '無限回廊の次が11階(10階に到達)に、ききのひとこと', /10階に到達.*もう10階でつ/); await shot(o.page, '4-endless'); await o.ctx.close(); }
-    { const o = await band('middle', { floor: 3, cleared: 2 }, '中級B3(ふつうの階)には出ない', null); await o.ctx.close(); }
+    { const o = await band('middle', { floor: 2, cleared: 1 }, '中級B2(ふつうの階)には出ない', null); await o.ctx.close(); }
     { const o = await band('endless', { floor: 101, cleared: 100 }, '無限回廊の次が101階(100階に到達)に、4人そろう', /100階に到達.*100階でつ.*100階だって.*100階笑.*全員そろって100階/); await o.ctx.close(); }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `NG ${failed}件` : 'すべてOK');

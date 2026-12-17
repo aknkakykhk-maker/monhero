@@ -26,7 +26,7 @@ function RhythmDungeonV2PreviewSwitch() {
       <button type="button" data-rhythm-dungeon-v2-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
     </div></div>;
 }
-// 新しい階の数(12/17 社長: 初級3・中級3・上級5・HELL5・各階3曲から選ぶ)。週の区切り(RHYTHM_DUNGEON_SHORT_AT)から。
+// 新しい階の数(12/17 社長: 初級3・中級3・上級5・HELL5・各階3曲から選ぶ)。更新が入った時点から(RHYTHM_DUNGEON_SHORT_AT=0・社長 12/17 の変更)。
 //   区切りの前は、デバッグの「新しい階の数を見る」の印(端末だけ)を入れた人だけ。その回は preview の印で記録・ランキングに入れない
 const RHYTHM_DUNGEON_SHORT_PREVIEW_KEY = 'mh_rhythm_dungeon_short_preview_proto';
 const rhythmDungeonShortPreviewOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY) === '1'; } catch { return false; } };
@@ -1241,7 +1241,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
 
   // ── 入口(ダンジョン・段を選ぶ) ──
   if (!run) {
-    // 新しい階の数(12/17): 週の区切りから、自己ベストは新しいキー(best2)で、階の数は新しい数で出す(前の記録は読まない)
+    // 新しい階の数(12/17): 更新のあとは、自己ベストは新しいキー(best2)で、階の数は新しい数で出す(前の記録は読まない)
     const shortShown = rhythmDungeonShortShown();
     const bests = shortShown ? (st.best2 || {}) : st.best;
     const b = bests[course] || rhythmDungeonNormalizeBestRow(null);

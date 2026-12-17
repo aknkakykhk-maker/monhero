@@ -56,7 +56,9 @@ let seed = 7; const rand = () => { seed = (seed * 16807) % 2147483647; return se
 const avg = (course, floor) => { let s = 0; for (let i = 0; i < 60; i++) s += D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: course, floor, rand }).level; return s / 60; };
 const a1 = avg('endless', 6), a2 = avg('endless', 18);
 ok('深くなるほど Lv. が上がる(無限回廊 B6 → B18)', a2 > a1, `${a1.toFixed(1)} → ${a2.toFixed(1)}`);
-let run = D.rhythmDungeonNewRun('middle', 0, 'd');
+// 前の形の回(12/17 の更新の前に始めて、階の数 total を持たずに保存された回)。更新のあとも前の形の10階のまま閉じる
+const oldFormRun = (c) => { const r = { ...D.rhythmDungeonNewRun(c, 0, 'd') }; delete r.total; return r; };
+let run = oldFormRun('middle');
 const seen = new Set(); let dup = 0;
 for (let f = 1; f <= 30; f++) { const p = D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: 'endless', floor: f, usedOwners: [...seen], rand }); if (!p) { dup = -1; break; } if (seen.has(p.owner)) dup++; seen.add(p.owner); }
 ok('30階潜っても同じ曲が出ない', dup === 0, `重なり ${dup}`);
@@ -120,7 +122,7 @@ const hellOwners = new Set(D.rhythmDungeonPool(songs, ids, ['HELL']).map((p) => 
 ok('HELL の段の10階を、別々の曲で組める(HELL の譜面がある曲が10曲以上)', hellOwners >= 10, `${hellOwners}曲`);
 ok('HELL の段で出るのは HELL の譜面だけ', (() => { for (let f = 1; f <= 10; f++) { const p = D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: 'hell', floor: f, rand }); if (!p || p.diffId !== 'HELL') return false; } return true; })());
 // 踏破
-let r10 = { ...D.rhythmDungeonNewRun('middle', 0, 'd'), floor: 10 };
+let r10 = { ...oldFormRun('middle'), floor: 10 };
 const fin = D.rhythmDungeonAfterFloor(r10, { score: 5, maxCombo: 0, cleared: true }, 500);
 ok('最後の階を越えたら踏破(潜りは終わり・強化は選ばない・ボスのごほうび)', fin.state.ended && fin.state.conquered && !fin.state.down && fin.state.cleared === 10 && fin.state.picksLeft === 0 && fin.reward === 100);
 ok('踏破の印は初めてのときだけ', D.rhythmDungeonNewTitles({}, fin.state).join() === 'clear' && D.rhythmDungeonNewTitles({ middle: ['clear'] }, fin.state).length === 0);

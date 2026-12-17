@@ -3,9 +3,9 @@
 //
 // 社長の決めごと(2026-12-10 止め絵を見て・案2):
 //  ・曲を「階」にして潜る。1曲クリアするごとに強化を3枚から1つ選ぶ(ボスの階を越えたら2つ)。ライフは次の階へ持ち越す。強化は6種類(回復2つを含む)
-//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階(週の区切り RHYTHM_DUNGEON_SHORT_AT から MASTER だけ 5階) / HELL 10階(HELL の譜面だけ)。
+//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階(12/17 の更新から MASTER だけ 5階。更新の前に始めた回は前のまま) / HELL 10階(HELL の譜面だけ)。
 //    最後の階を越えたら踏破。段ごとに1日3回(4時に戻る・潜り始めたら1回)。ボスは5階ごと
-//    → 2026-12-17 社長: 週の区切り(RHYTHM_DUNGEON_SHORT_AT)から 初級3階・中級3階・上級5階・HELL5階、ボスは各難易度の最後の階。
+//    → 2026-12-17 社長: 更新が入った時点から(12/17 の変更で週の区切りは待たない) 初級3階・中級3階・上級5階・HELL5階、ボスは各難易度の最後の階。
 //      各階は3曲から1つ選ぶ(rhythmDungeonPickChoices)。潜りの途中は階ごとに残り、4時を越えたら帰還したことにして拾った物を持ち帰る
 //  ・**無限回廊**はダンジョンとは別の遊び方。終わりなく潜り、深くなるほど難しい。1日1回。深さを週間ランキングで競う
 //  ・ごほうびはどちらも「多め」: 越えた階ごとにビートP +40、ボスの階は +100。**力尽きても全部もらえる**(越えた階ごとにその場で渡す)
@@ -37,7 +37,7 @@ const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({ id: 'beginner', kind: 'dungeon', label: '初級', range: 'NORMAL〜HARD', low: 'NORMAL', high: 'HARD', floors: 5, perDay: 3, need: 'NORMAL' }),
   middle: Object.freeze({ id: 'middle', kind: 'dungeon', label: '中級', range: 'HARD〜EXPERT', low: 'HARD', high: 'EXPERT', floors: 10, perDay: 3, need: 'HARD' }),
-  // 2026-12-17 社長「上級はマスターのみにして」(r1217-006): 上級は MASTER の譜面だけ。ただし週の区切り(RHYTHM_DUNGEON_SHORT_AT)から(社長の決め「週の切り替わりから新しい形」)。
+  // 2026-12-17 社長「上級はマスターのみにして」(r1217-006): 上級は MASTER の譜面だけ。新しい形の回(更新のあとに始めた回)だけ(社長 12/17「アプデ後からでもいい」)。
   //   区切りより前・前の形の回(total なし)はこの EXPERT〜MASTER のまま。新しい形の回は RHYTHM_DUNGEON_UPPER_MASTER(rhythmDungeonCourseFor)
   upper: Object.freeze({ id: 'upper', kind: 'dungeon', label: '上級', range: 'EXPERT〜MASTER', low: 'EXPERT', high: 'MASTER', floors: 10, perDay: 3, need: 'MASTER' }),
   hell: Object.freeze({ id: 'hell', kind: 'dungeon', label: 'HELL', range: 'HELL だけ', low: 'HELL', high: 'HELL', floors: 10, perDay: 3, need: 'HELL' }),
@@ -54,9 +54,11 @@ const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
   upper: Object.freeze({ id: 'upper', low: 'EXPERT', high: 'MASTER', floors: 10 }),
 });
 // 2026-12-17 社長「階の数」: 初級3階・中級3階・上級5階・HELL5階。ボスは各難易度の最後の階(無限回廊は今のまま5階ごと・終わりなし)。
-// 切り替えは週の区切り(月曜4時・日本時間)。この時刻より前に始めた回は前の形のまま(今の週の記録も前の形で最後まで)。
+// 切り替えは更新が入った時点(下の 0)。更新の前に始めた回は前の形のまま閉じる。
 // 切り替える週はここ1か所: 階の数・ボスの階・自己ベストのキー(BEST_SHORT_KEY)・入口の表示が全部これを見る。公開が週をまたいだら、この時刻だけ次の月曜4時へ動かす
-const RHYTHM_DUNGEON_SHORT_AT = Date.parse('2026-12-20T19:00:00Z'); // 2026-12-21(月) 04:00 日本時間 = rhythmDungeonWeekKey の週の頭
+// 2026-12-17 社長の変更「これはアプデ後からでもいいや。ランキングはまだそこまで機能してないしいいでしょ」: 週の区切り(12/21 4時)を待たず、更新が入った時点から新しい形。
+//   区切りの時刻は 0(いつでも新しい形)にした。更新の前に前の形で始めた回は total を持たないので、前の形の階の数・前の上級の並び・前の記録(best)のまま閉じる
+const RHYTHM_DUNGEON_SHORT_AT = 0;
 const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({ beginner: 3, middle: 3, upper: 5, hell: 5 });
 const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
 // 新しい形の上級(MASTER だけ・r1217-006)。開く条件・回数は上級と同じ。新しい形の回(total あり)と、区切りのあとの入口の表示だけが使う
@@ -713,11 +715,11 @@ const rhythmDungeonIsBossOf = (floor, total = 0) => {
 };
 const rhythmDungeonCourse = (id) => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = (id) => rhythmDungeonCourse(id).floors === 0;
-// 曲の選び方に使う段。新しい形の回(total あり・週の区切りから)の上級は MASTER だけ。前の形の回・無限回廊の帯は今のまま
+// 曲の選び方に使う段。新しい形の回(total あり・更新のあとに始めた回)の上級は MASTER だけ。前の形の回・無限回廊の帯は今のまま
 const rhythmDungeonCourseFor = (id, total = 0) => (rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id));
 // 入口に出す段(区切りのあと・新しい形を見る印のときは上級を「MASTER だけ」と出す)
 const rhythmDungeonCourseShown = (id, short = false) => (short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id));
-// これから潜る回の階の数(入口の表示・潜り始め)。週の区切りから新しい階の数。無限回廊は 0
+// これから潜る回の階の数(入口の表示・潜り始め)。更新のあとは新しい階の数。無限回廊は 0
 //   preview … デバッグの「新しい階の数を見る」の印(区切りの前でも新しい階の数)
 const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
   const c = rhythmDungeonCourse(courseId);
@@ -885,7 +887,7 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 
 // 潜り始めの状態
 // v2 … 違う遊び(分かれ道・呪い・新しい強化)で潜るか。潜り始めに決め、途中で変えない
-// total … 階の数(新しい形の回だけ持つ・12/17)。週の区切り(RHYTHM_DUNGEON_SHORT_AT)より後に始めた 初級〜HELL の回に入れる
+// total … 階の数(新しい形の回だけ持つ・12/17)。更新のあと(RHYTHM_DUNGEON_SHORT_AT=0)に始めた 初級〜HELL の回に入れる
 //   shortPreview … 区切りの前に、デバッグの「新しい階の数を見る」の印で潜った回。新しい形で潜るが preview の印を付ける(記録・ランキングに入れない)
 const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false, shortPreview = false) => ({
   ...(RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id] && (rhythmDungeonShortOn(nowMs) || shortPreview === true)
@@ -1079,9 +1081,11 @@ const rhythmDungeonNormalizeBestRow = (row) => {
 };
 const rhythmDungeonNormalizeBest = (raw) => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, { ...rhythmDungeonNormalizeBestRow(src[id]), clears: rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth }]));
+  // 項目の並びはいつも …runs, clears, lastRun(読み直しても書き直しても同じ形の文字になる)
+  const withClears = (row, clears) => { const { lastRun, ...r } = rhythmDungeonNormalizeBestRow(row); return { ...r, clears, ...(lastRun ? { lastRun } : {}) }; };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth)]));
   // 無限回廊の装備あり(違う遊び 段3・週間ランキングを分ける)。endless は素潜り(今までの記録はこちらのまま)
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = { ...rhythmDungeonNormalizeBestRow(src.endlessGear), clears: 0 };
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   // k … 週間ランキング(無限回廊)へ書くときの持ち主の鍵(端末で作る・24〜128字)。無い・形が違うときは持たない
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? { ...rows, k: src.k } : rows;
 };
