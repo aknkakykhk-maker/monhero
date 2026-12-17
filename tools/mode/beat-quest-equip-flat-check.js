@@ -48,11 +48,12 @@ const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dung
     const form = Q.BEAT_QUEST_ARMOR_FORM_OF[b.id];
     assert(form && Q.BEAT_QUEST_ARMOR_FORMS[slot].includes(form), `防具の形: ${b.id}(${slot}) に形が無い・枠の5形に無い(${form})`);
     assert.equal(Q.beatQuestArmorArtOf(it), `images/beat-quest-armor/${slot}-${form}-${b.rarity}.webp`, `防具の絵の置き場所: ${b.id}`);
+    assert(fs.existsSync(path.join(root, 'monster-hero', Q.beatQuestArmorArtOf(it))), `防具の絵が無い: ${Q.beatQuestArmorArtOf(it)}(tools/art/beat-quest-armor-cut.py)`);
     formed.push(b.id);
   }
   assert.equal(Q.beatQuestArmorArtOf({ uid: 'd', base: Q.RHYTHM_DUNGEON_GEAR_BASES[0].id, from: 'dungeon', rarity: 'N' }), '', 'ダンジョンの品は形の表を使わない');
   for (const id of Object.keys(Q.BEAT_QUEST_ARMOR_FORM_OF)) assert(formed.includes(id), `防具の形の表に、無い品・腕胸お守り楽器でない品がある: ${id}`);
-  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入る(絵は 枠×形×レア度)`);
+  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×レア度)がある`);
 }
 const mkItem = (from, b, plus = 0) => ({ uid: from + b.id.replace(/_/g, ''), from, base: b.id, rarity: b.rarity, plus });
 const verifyFixed = (fx, id) => {
