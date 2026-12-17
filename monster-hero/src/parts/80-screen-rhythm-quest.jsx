@@ -1940,7 +1940,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-body{padding:0 max(8px,var(--mh-sa-right,0px)) 8px max(8px,var(--mh-sa-left,0px));gap:6px;overflow:auto;overscroll-behavior:contain;background:#3e2c1d}
 .mhbq-result .mhbq-body > :not(.col){flex:none}
 .mhbq-result .col{display:contents}
-.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(100dvh - 440px),405px);max-height:min(54dvh,455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
+.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
 .mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
 .mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
 .mhbq-result .stage .mon:nth-child(2){z-index:1}
@@ -2012,7 +2012,7 @@ const BEAT_QUEST_RESULT_CSS = `
 @keyframes mhbqrBack{from{transform:rotateY(0);visibility:visible}99%{visibility:visible}to{transform:rotateY(180deg);visibility:hidden}}
 @keyframes mhbqrFace{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
 /* 落とし物の絵を大きくしても、縦は仲間・経験値と3枚の札を同じ画面で見せる。 */
-.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops) .stage{height:clamp(130px,calc(100dvh - 480px),385px)}
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops) .stage{height:clamp(130px,calc(var(--mh-vh) - 480px),385px)}
 @media(max-width:360px){.mhbq-result:not(.mhbq-wide) .drops{--bqr-drop-art:64px}}
 /* 横・縦横ボタンの時は右を空き任せにしない。はみ出す分は本文だけが送れる。 */
 .mhbq-wide.mhbq-result .mhbq-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(min-content,1fr);align-items:start;gap:7px;padding-top:6px}
