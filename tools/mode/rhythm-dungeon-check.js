@@ -43,7 +43,9 @@ ok('ごほうびは「多め」 1階 +40・ボス +100', D.RHYTHM_DUNGEON_REWARD
 ok('ボスは5階ごと(終わりなし)', [5, 10, 15, 50].every(D.rhythmDungeonIsBoss) && ![1, 4, 6, 11].some(D.rhythmDungeonIsBoss));
 const C = D.RHYTHM_DUNGEON_COURSES;
 ok('段は4つ: 初級5階・中級10階・上級10階・HELL10階(社長の答え)', D.RHYTHM_DUNGEON_TIER_IDS.join() === 'beginner,middle,upper,hell' && [C.beginner.floors, C.middle.floors, C.upper.floors, C.hell.floors].join() === '5,10,10,10');
-ok('段の難易度: 初級 NORMAL〜HARD・中級 HARD〜EXPERT・上級 EXPERT〜MASTER・HELL は HELL だけ', `${C.beginner.low}-${C.beginner.high} ${C.middle.low}-${C.middle.high} ${C.upper.low}-${C.upper.high} ${C.hell.low}-${C.hell.high}` === 'NORMAL-HARD HARD-EXPERT EXPERT-MASTER HELL-HELL');
+ok('段の難易度: 初級 NORMAL〜HARD・中級 HARD〜EXPERT・上級は MASTER だけ(社長 12/17 r1217-006)・HELL は HELL だけ', `${C.beginner.low}-${C.beginner.high} ${C.middle.low}-${C.middle.high} ${C.upper.low}-${C.upper.high} ${C.hell.low}-${C.hell.high}` === 'NORMAL-HARD HARD-EXPERT MASTER-MASTER HELL-HELL' && C.upper.range === 'MASTER だけ');
+ok('上級の段はどの階も MASTER だけ・開く条件は MASTER のまま', [1, 3, 4, 5, 10].every((f) => D.rhythmDungeonFloorDiffs('upper', f).join() === 'MASTER') && C.upper.need === 'MASTER' && C.upper.floors === 10 && C.upper.perDay === 3);
+ok('無限回廊の B11〜B20 は前の上級の並び(EXPERT〜MASTER)のまま: B11 は EXPERT・B14 は混ぜる・B15 から MASTER', D.rhythmDungeonFloorDiffs('endless', 11).join() === 'EXPERT' && D.rhythmDungeonFloorDiffs('endless', 13).join() === 'EXPERT' && D.rhythmDungeonFloorDiffs('endless', 14).join() === 'EXPERT,MASTER' && D.rhythmDungeonFloorDiffs('endless', 15).join() === 'MASTER' && D.rhythmDungeonFloorDiffs('endless', 20).join() === 'MASTER');
 ok('1日の回数: ダンジョン各3回・無限回廊1回', D.RHYTHM_DUNGEON_TIER_IDS.every((id) => C[id].perDay === 3) && C.endless.perDay === 1 && C.endless.floors === 0);
 ok('中級 B1 は HARD・B5 から EXPERT', D.rhythmDungeonFloorDiffs('middle', 1).join() === 'HARD' && D.rhythmDungeonFloorDiffs('middle', 5).join() === 'EXPERT');
 ok('HELL の段はどの階も HELL だけ', [1, 4, 5, 10].every((f) => D.rhythmDungeonFloorDiffs('hell', f).join() === 'HELL'));

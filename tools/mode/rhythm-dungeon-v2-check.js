@@ -28,7 +28,7 @@ ok('始まりをまたいだ回は crossed(記録・週間ランキングに入�
   && D.rhythmDungeonMergeBest(null, { course: 'endless', cleared: 5, score: 9, crossed: true }, T0 + 1).endless.runs === 0);
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 ok('違う遊びは 公開の印 か デバッグの見る印(端末だけ)のときだけ', /const rhythmDungeonV2On = \(\) => rhythmDungeonV2Released\(\) \|\| rhythmDungeonV2PreviewOn\(\);/.test(screen) && screen.includes("'mh_rhythm_dungeon_v2_preview_proto'"));
-ok('潜り始めに印を読んで run に入れる(途中で変えない)', /rhythmDungeonNewRun\(course, Date\.now\(\), day, rhythmDungeonV2On\(\)\)/.test(screen));
+ok('潜り始めに印を読んで run に入れる(途中で変えない)', /rhythmDungeonNewRun\(course, Date\.now\(\), day, rhythmDungeonV2On\(\)(, rhythmDungeonShortPreviewOn\(\))?\)/.test(screen));
 
 // 印を入れずに始めた潜り(今と同じ)
 const old = D.rhythmDungeonNewRun('middle', 0, 'd');
@@ -113,7 +113,7 @@ const n1 = D.rhythmDungeonNormalizeRun({ ...cursed, day: 'd', doors: [{ kind: 'c
 ok('保存: 知らない扉・知らない呪いは捨てる・謎の中身が壊れていたら普通', n1.v2 === true && n1.doors.length === 2 && n1.doors[0].curses.join() === 'mirror' && n1.doors[1].inner === 'normal' && !('note' in n1));
 ok('保存: 部屋の呪いを持ち越す', n1.room.kind === 'curse' && n1.room.curses.join() === 'mirror');
 ok('保存: 今の潜り(v2 なし)は項目を足さない', !('v2' in D.rhythmDungeonNormalizeRun({ ...old, day: 'd' }, 'd')));
-ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つ(段3)と図鑑 mh_rhythm_dungeon_collection_v1(ハクスラの追加 r1211-012)だけ', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && /RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 7);
+ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つ(段3)と図鑑 mh_rhythm_dungeon_collection_v1(ハクスラの追加 r1211-012)と、新しい階の数の自己ベスト mh_rhythm_dungeon_best_short_v1・持ち帰りの印 mh_rhythm_dungeon_home_v1(12/17)だけ', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && /RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1'/.test(src) && /RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1'/.test(src) && /RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 9);
 
 // 演奏の口
 const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
