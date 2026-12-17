@@ -238,7 +238,7 @@ function RhythmSongSelectScreen({
   }, React.createElement("b", {
     className: "text-sm font-black text-amber-200"
   }, "周回を終えています…")), React.createElement("header", {
-    className: "z-10 flex shrink-0 items-center gap-1 border-b border-cyan-400/15 bg-slate-950/95 px-2 py-1",
+    className: "z-10 flex shrink-0 items-center gap-1 border-b border-cyan-400/15 bg-slate-950/95 px-2 max-[359px]:px-1.5 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
     }
