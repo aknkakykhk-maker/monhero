@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cdde265f7f42c17b
+// generated-sha256: 8432205b8e394aae
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46604,9 +46604,31 @@ const beatQuestOwnTechs = (sp) => {
   }
   return all.filter((t) => BEAT_QUEST_OWN_TECH_IDS[sp].includes(t.id));
 };
+// 同じ名前の武器の技は、候補だけを1つに絞る。武器・熟練・技IDは変更しない。
+const beatQuestWeaponTechChoices = (extra) => {
+  const list = beatQuestExtraTechs(extra), best = new Map(), used = new Set();
+  const power = (t) => Number.isFinite(t.power) ? t.power : 0;
+  const stage = (t) => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
+  const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
+  // 完全同点は先にある方。元の並びはメイン、サブ1、サブ2、サブ3(beatQuestWeaponTechsFor)。
+  for (const t of list) { const key = t.name || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
+  return list.filter((t) => {
+    if (best.get(t.name || t.id) !== t || used.has(t.id)) return false;
+    used.add(t.id); return true;
+  });
+};
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
-  const ex = beatQuestExtraTechs(extra), names = new Set(ex.map((t) => t.name));
+  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => t.name));
   return [...beatQuestOwnTechs(sp).filter((t) => !names.has(t.name)), ...ex];
+};
+// いま装備していて同名で隠れた技だけ、使う時に代表へ読み替える。外した武器の技は従来どおり読まない。
+const beatQuestTechSelection = (sp, lv, extra) => {
+  const choices = beatQuestLearnedTechs(sp, lv, extra);
+  const byId = new Map(choices.map((t) => [t.id, t]));
+  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [t.name, t]));
+  const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map((t) => [t.id, t]));
+  const read = (id) => byId.get(id) || weaponsByName.get(original.get(id)?.name) || null;
+  return { byId, read };
 };
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
 //   (強い技は自分で選べば Lv.1 から付く。自動で付く強さは変えない = 遠征の釣り合いを変えない)。extra … 持っている専用武器の技(いつも候補)
@@ -46621,16 +46643,12 @@ const beatQuestAutoTechs = (sp, lv, extra = null) => {
 // 付けた技(②)。保存した4つのうち、いま覚えている物だけ。1つも無ければ自動で選ぶ
 //   技は「その子自身の技」と「持っている専用武器の技」(extra)の両方から選ぶ(r1213-001 追記1)。持ち替えて無くなった武器の技は外れる
 const beatQuestLoadout = (sp, lv, saved, extra = null) => {
-  const learned = beatQuestLearnedTechs(sp, lv, extra);
-  // 保存した4つに、武器のわざにまとめて隠れた自身のわざがあったら、捨てずに同じ名前の武器のわざとして読む(保存の値はそのまま)。同じわざは1回だけ
-  const byName = new Map(beatQuestExtraTechs(extra).map((t) => [t.name, t]));
-  const own = beatQuestTechsOf(sp);
-  const read = (id) => learned.find((t) => t.id === id) || (() => { const o = own.find((t) => t.id === id); return o ? byName.get(o.name) || null : null; })();
+  const { read } = beatQuestTechSelection(sp, lv, extra);
   const picked = Array.isArray(saved) ? saved.map(read).filter((t, i, a) => t && a.findIndex((x) => x && x.id === t.id) === i).slice(0, BEAT_QUEST_TECH_MAX) : [];
   if (!picked.length) return beatQuestAutoTechs(sp, lv, extra);
   // もう使えないわざ(自身の3つ目から・外した武器のわざ)で空いた所は、戦いの時に自動のおすすめで埋める(窓口 12/15 Q12-4・知らないうちに弱くならないように)。
   //   保存(party.techs)は書き換えない。埋めた物は auto の印(技セットの窓に「自動」と出す)。選び直すと保存の並びが替わる
-  //   空いた所 = 読めなかった保存の id の数(同じわざを自身と武器の両方で保存していた分は空きに数えない)
+  //   空いた所 = 読めなかった保存の id の数(同名のわざを複数保存していた分は空きに数えない)
   const want = Math.min(BEAT_QUEST_TECH_MAX, picked.length + new Set(saved.filter((id) => typeof id === 'string' && !read(id))).size);
   if (picked.length >= want) return picked;
   const ids = new Set(picked.map((t) => t.id));
@@ -47570,7 +47588,7 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
 };
 // 持っている武器のわざ(メインの全部 + サブ1本につき選んだ1つ)。戦い(beatQuestTurnStart)と技セットの窓(BeatQuestTechSheet)で同じ物を使う
 //   (窓と戦いで候補がずれないように・#9983 の残り)
-const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
 // 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
 const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
 const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp, lv); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
@@ -47580,6 +47598,21 @@ const beatQuestTechSaveId = (sp, extra, t) => {
   if (beatQuestExtraTechs(extra).filter((x) => x.name === t.name).length !== 1) return t.id;
   const o = beatQuestTechsOf(sp).find((x) => x.name === t.name);
   return o ? o.id : t.id;
+};
+// 別の技を付け外ししても、同名で隠れていた選択は元のIDと順序で残す(依頼05・11・窓口が合格 12/17)。
+// 同名の技そのものを「外す」ときだけ選択を外す。品物・熟練には触れない。
+const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
+  const { byId, read } = beatQuestTechSelection(sp, lv, extra);
+  const next = new Set(ids.filter((id) => byId.has(id))), kept = new Set(), out = new Set();
+  for (const id of Array.isArray(saved) ? saved : []) {
+    const t = read(id);
+    if (t && next.has(t.id)) { kept.add(t.id); out.add(id); }
+  }
+  for (const id of next) {
+    if (!kept.has(id)) out.add(beatQuestTechSaveId(sp, extra, byId.get(id)));
+  }
+  // 選んであったIDを押し出して消さない。古い同名2枠で埋まっているときは、別の技を外してから付ける。
+  return out.size <= BEAT_QUEST_TECH_MAX ? [...out] : null;
 };
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
 const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false }) => {
@@ -49419,7 +49452,8 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
   );
 };
 // 倒した敵の専用武器の札(段4)。装備の札と同じ4行: 名前とレア度 / 専用武器・だれの / 通常の技 / 固有の技(技の名前と★を拾う前に見せる)
-const beatQuestWeaponDropTech = (w, slot) => { const t = beatQuestWeaponTechOf(w, slot); return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[slot]} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
+// 使える技だけを出す(1本1つ・伝説だけ2つ・beatQuestWeaponActiveTechs)
+const beatQuestWeaponDropTech = (t) => { return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[t.slot] || ''} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
 const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) => {
   const w = beatQuestWeaponFromDrop(id); if (!w) return null;
   const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0], rc = beatQuestWeaponRarityColor(w.rarity);
@@ -49427,8 +49461,7 @@ const BeatQuestWeaponDropCard = ({ id, fresh = false, off = false, onClick }) =>
     <button type="button" data-beat-quest-drop-weapon={id} className="mhqb-gear drop wpn" disabled={off} style={{ borderLeftColor: rc }} onClick={onClick}>
       <b><em>{beatQuestWeaponTierName(w)}</em><i style={{ color: rc }}>{r.name}</i></b>
       <small className="slot">{fresh ? '初めての武器・' : ''}{beatQuestWeaponSubName(w)}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'n')}</small>
-      <small className="tech">{beatQuestWeaponDropTech(w, 'u')}</small>
+      {beatQuestWeaponActiveTechs(w).map((t) => <small key={t.id} className="tech">{beatQuestWeaponDropTech(t)}</small>)}
     </button>
   );
 };
@@ -49613,10 +49646,13 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   const lost = beatQuestLostTechs(m.sp, lv, party.techs && party.techs[key], wt);
   const all = [...beatQuestLearnedTechs(m.sp, lv, wt)].sort((a, b) => a.rank - b.rank || a.power - b.power);
   // 保存は今までの形のまま(技の id の並び)。同じ名前の自身のわざがある武器のわざは、自身のわざの id で残す
-  const save = (list) => beatQuestSetTechs(key, list.map((id) => beatQuestTechSaveId(m.sp, wt, all.find((x) => x.id === id) || { id })));
+  // 別の技を選び直しただけで、同名で隠れている選択を上書きしない(依頼05・11)
+  const saveIds = (list) => beatQuestTechSaveIds(m.sp, lv, party.techs && party.techs[key], wt, list);
+  const save = (list) => { const ids = saveIds(list); if (ids) void beatQuestSetTechs(key, ids); };
   const [focusId, setFocusId] = React.useState(null);
   const focus = all.find((t) => t.id === focusId) || all.find((t) => on.includes(t.id)) || all[0];
-  const full = on.length >= BEAT_QUEST_TECH_MAX;
+  const stored = saveIds(on);
+  const full = on.length >= BEAT_QUEST_TECH_MAX || !stored || stored.length >= BEAT_QUEST_TECH_MAX;
   const toggle = (t) => {
     if (on.includes(t.id)) { if (on.length > 1) void save(on.filter((x) => x !== t.id)); return; }
     if (!full) void save([...on, t.id]);
@@ -49633,7 +49669,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
           ))}
         </div>
         {focus ? <BeatQuestTechInfo t={focus} sp={m.sp} lv={lv} on={on} full={full} onToggle={toggle} /> : null}
-        <p className="cnt">付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</p>
+        <p className="cnt"><span>付けた技 {on.length} / {BEAT_QUEST_TECH_MAX}</span>{stored && stored.length > on.length ? <small>同名で非表示 {stored.length - on.length}枠</small> : null}</p>
         <div className="mhqb-techs">
           {all.map((t) => {
             const sel = on.includes(t.id);
@@ -49967,7 +50003,7 @@ const BeatQuestWeaponArt = ({ w }) => {
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
-// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)。段の数字は札に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)
+// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★・右下 段のローマ数字)。「○段」の字は出さない(社長 12/16「段表示はいらない」→ 12/17「ⅡとかⅣ表示で置いとこうか」)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
 const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
@@ -49977,6 +50013,7 @@ const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick,
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
+    <i className="tr num">{beatQuestWeaponTierRoman(w)}</i>
     {w.lock ? BQG_LOCK : null}
   </button>
 );
@@ -50124,6 +50161,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
+.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 4px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
@@ -50950,7 +50988,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {x ? <BeatQuestWeaponTile data-beat-quest-gear-sub={i} w={x.w} on={pick === `sub${i}`} onClick={() => pickSlot(`sub${i}`)} />
               : <button type="button" className="mhqg-tile empty" data-beat-quest-gear-sub={i} aria-pressed={pick === `sub${i}`} aria-label={`サブ${i + 1}を選ぶ`} onClick={() => pickSlot(`sub${i}`)} />}
             <p style={x && !shut ? bqgNameFit(beatQuestWeaponTierName(x.w)) : undefined}>{shut ? `Lv.${need}で開く` : x ? beatQuestWeaponTierName(x.w) : 'なし'}</p>
-            <b className="pv">{t && !shut ? `${x.s === 'u' ? '②' : '①'}${t.name}` : ''}</b>
+            <b className="pv">{t && !shut ? t.name : ''}</b>
           </figure>
         );
       })}
@@ -51015,8 +51053,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開く。開くまでは付けていても効かない</span></div>
           ) : subCur ? (
             <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small>{beatQuestWeaponSubName(subCur.w)}</small></b>
-              <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestWeaponTechOf(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /></div>
-          ) : <div className="mhqg-now"><b>なし</b><span>サブのわざは①か②から1つ</span></div>}
+              {beatQuestWeaponActiveTechs(subCur.w).length === 2 ? <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestSubTech(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /> : null}</div>
+          ) : <div className="mhqg-now"><b>なし</b><span>サブの武器のわざを1つ使える</span></div>}
           {subShut ? null : myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
@@ -51029,7 +51067,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>
@@ -51594,6 +51632,9 @@ const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIE
 // 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
 // 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
 const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
+// 段はローマ数字で札の右下にだけ出す(社長 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」・「段」の字は使わない)。11段より上は数字のまま
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ']);
+const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
 const beatQuestWeaponRarityColor = (rarity) => BEAT_QUEST_WEAPON_RARITY_COLOR[rarity] || BEAT_QUEST_WEAPON_RARITY_COLOR.N;
@@ -51810,6 +51851,19 @@ const beatQuestWeaponTechOf = (w, slot) => {
 };
 // 武器の技の全部(枠の順)
 const beatQuestWeaponTechs = (w) => (w && Array.isArray(w.techs) ? BEAT_QUEST_WEAPON_SLOTS.map((s) => beatQuestWeaponTechOf(w, s)).filter(Boolean) : []);
+// 使える武器の技は1本1つ・伝説だけ2つ(社長の頼み・チャッピーの依頼03・窓口が合格 12/17)。ふつう=固有(u)・レア=形の技(f)・エピック=添えの技(x)・伝説=伝説の技(L)と添えの技(x)。
+//   その枠が無い古い武器は並びの次の枠から。保存の techs(全部の枠・熟練・選んだ段)はそのまま残す(表示と戦いで使う物だけを絞る)
+const BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER = Object.freeze({
+  N: Object.freeze(['u', 'n', 'f', 'x', 'L']),
+  U: Object.freeze(['f', 'u', 'n', 'x', 'L']),
+  R: Object.freeze(['x', 'f', 'u', 'n', 'L']),
+  L: Object.freeze(['L', 'x', 'f', 'u', 'n']),
+});
+const beatQuestWeaponActiveTechs = (w) => {
+  if (!w) return [];
+  const order = BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER[w.rarity] || BEAT_QUEST_ACTIVE_WEAPON_TECH_ORDER.N;
+  return order.map((slot) => beatQuestWeaponTechOf(w, slot)).filter(Boolean).slice(0, w.rarity === 'L' ? 2 : 1);
+};
 
 // ── 武器の戦いの数字(レア度 + 段 + 強化 × ★・r1215-010 ④・BEAT_QUEST_WEAPON_POWER)。強化の上限は段で決まる ──
 const beatQuestWeaponFx = (w) => {
@@ -52058,7 +52112,12 @@ const beatQuestSubOf = (sub, weapons, memberKey, sp, lv) => {
   return list.slice(0, lv === undefined ? BEAT_QUEST_SUB.max : beatQuestSubSlots(lv)).map((x) => ({ w: x && byUid.get(x.u), s: x && BEAT_QUEST_SUB.slots.includes(x.s) ? x.s : 'n' })).filter((x) => x.w && (!sp || x.w.sp === sp));
 };
 // サブのわざ(sub の印だけ)。威力・譜面の段・ガッツはメインで持つときと同じ(強いわざは難しいまま)
-const beatQuestSubTech = (w, s) => { const t = beatQuestWeaponTechOf(w, s); return t ? { ...t, sub: true } : null; };
+// 保存の s('n'|'u')は「何番目を選ぶか」の意味だけにする(使える技は1本1つ・伝説だけ2つ)。②は伝説の2つ目。それ以外はどちらでも1つ目
+const beatQuestSubTech = (w, s) => {
+  const list = beatQuestWeaponActiveTechs(w);
+  const t = (s === 'u' ? list[1] : null) || list[0];
+  return t ? { ...t, sub: true } : null;
+};
 // サブの数字の上乗せ { atk, … }(その武器の数字 × 30% の合計)。メインと同じ系統として装備の上限の中に入る
 //   足すのは足し算の数字(BEAT_QUEST_FX_SUM_KEYS)だけ。有る/無しの印(gamble・healer・chain など)は 30% にしない(ミハリ 12/14 の気がかり)
 const beatQuestSubSumKey = (k) => (typeof BEAT_QUEST_FX_SUM_KEYS !== 'undefined' ? BEAT_QUEST_FX_SUM_KEYS.includes(k) : k === 'atk' || k === 'hp' || k === 'guardUp');
