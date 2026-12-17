@@ -254,6 +254,15 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     assert(!await packed.beatQuestTakeDrop('leather_vest')); assert(!Object.hasOwn(packed.disk,KEY.meta));
     console.log('OK 本物の受領→共通保存→再読込・同じ報酬の二重取り阻止・共通120上限で受領前停止（見本だけ公開印を模擬）');
   } else console.log('NOTE 取得経路はシリーズのデータパッチと合わせて検査');
+  { // 社長 12/17「段は武器と同じく札の右下にローマ数字」: 防具の段を「○段」の字で出さない(持ち物の札・詳細・鍛冶場・落とし物の札)
+    const GU=part(ROOT,'39-beat-quest-gear-ui'), QS=part(ROOT,'80-screen-rhythm-quest');
+    const code=(t)=>t.replace(/^\s*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
+    assert(!/armorTier\}段/.test(code(GU)) && !/armorTier\}段/.test(code(QS)),'防具の段を「○段」の字で出している');
+    assert(/\{tier \? <i className="tr num">\{bqgArmorRoman\(it\)\}<\/i> : null\}/.test(GU),'防具の札の右下にローマ数字が無い');
+    const T=box(ROOT); const roman=(t)=>vm.runInNewContext(`BEAT_QUEST_WEAPON_ROMAN[${t}]`,T.context);
+    assert.deepEqual(Array.from({length:10},(_,k)=>roman(k+1)),['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ','Ⅹ']);
+    assert(/armorLocked \? null : !can \?/.test(GU),'控えが読めない時に「鍛えて伸びる数字を持っていない」を出している');
+    console.log('OK 防具の段は札の右下のローマ数字だけ(「○段」の字は出さない)・控えが読めない鍛冶場は知らせだけ'); }
   // ── ミハリ NG の再現(12/17) ──
   const brokenDisk = () => { const d=clone(rollbackCopy); d[KEY.meta]='{'; d[KEY.common]=JSON.stringify({v:1,items:clone(oldDungeon),mats:{shard:7,stone:0,soul:0,keeper:0}}); d[KEY.mark]=JSON.stringify({v:1,at:1}); d[KEY.dBest]=JSON.stringify({ easy:{ floor:9 } }); return d; };
   { // ① ダンジョンの共通の袋は、ビートクエストの防具の控えが壊れていても投げず、読めたことになる(書かない)

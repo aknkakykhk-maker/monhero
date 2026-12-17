@@ -3234,7 +3234,7 @@ const BeatQuestDropFlip = ({
     ...original,
     rarity: armor.rarity,
     name: a.name,
-    gain: `${armor.armorTier}段・体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
+    gain: `体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
   } : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
     r = w ? {

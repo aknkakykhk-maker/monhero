@@ -1673,7 +1673,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
   // 胸の防具の段の品(#10093): 名前は段の名前、効き目は段・体力・防御
   const a = armor && armor.base === baseId && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(baseId, armor.armorTier) : null;
   const flat = a ? beatQuestItemFx({ base: baseId, armorTier: armor.armorTier, rarity: armor.rarity, plus: 0, star: 1 }) : null;
-  const base = a ? { ...original, rarity: armor.rarity, name: a.name, gain: `${armor.armorTier}段・体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}` } : original;
+  const base = a ? { ...original, rarity: armor.rarity, name: a.name, gain: `体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}` } /* 段は名前と札のローマ数字で見せる(「○段」の字は出さない) */ : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0], r = w ? { ...r0, color: beatQuestWeaponRarityColor(w.rarity) } : r0; // 武器はレア度を枠の色で(伝説は金)
   return (
     <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}

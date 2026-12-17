@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 009e278a0405c924
+// source-sha256: 39930c6fd73a3f94
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -85325,6 +85325,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
 .mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
+.mhqg-tile .cmp.hi{bottom:18px}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -85727,6 +85728,10 @@ const bqgCmp = (it, curIt) => {
   }
   return 0;
 };
+const bqgArmorRoman = it => {
+  const t = bqgArmorTier(it);
+  return t ? BEAT_QUEST_WEAPON_ROMAN[t] || String(t) : '';
+};
 const BeatQuestGearTile = ({
   it,
   on = false,
@@ -85738,7 +85743,8 @@ const BeatQuestGearTile = ({
   onClick,
   ...rest
 }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+  const b = BEAT_QUEST_GEAR_BY_ID[it.base],
+    tier = bqgArmorTier(it);
   return React.createElement("button", _extends({
     type: "button"
   }, rest, {
@@ -85754,12 +85760,14 @@ const BeatQuestGearTile = ({
     alt: "",
     draggable: false
   }) : null, cmp ? React.createElement("i", {
-    className: `cmp num ${cmp > 0 ? 'up' : 'down'}`
+    className: `cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`
   }, cmp > 0 ? '▲' : '▼', Math.abs(cmp)) : null, it.plus ? React.createElement("i", {
     className: "pl num"
   }, "+", it.plus) : null, it.star > 1 ? React.createElement("i", {
     className: "st num"
-  }, "★", it.star) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
+  }, "★", it.star) : null, tier ? React.createElement("i", {
+    className: "tr num"
+  }, bqgArmorRoman(it)) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
     className: "dot"
   }) : null, chk ? React.createElement("i", {
     className: "chk"
@@ -86121,7 +86129,7 @@ const BeatQuestGearDetail = ({
     }
   }), React.createElement("div", {
     className: "nm"
-  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, "・", slot ? slot.name : '', armorTier ? `・${armorTier}段` : '', it.star > 1 ? `・★${it.star}` : '', it.plus ? `・+${it.plus}` : '', it.lb ? '・限界突破' : ''), React.createElement("span", null, owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'), setDef ? React.createElement("span", {
+  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, "・", slot ? slot.name : '', it.star > 1 ? `・★${it.star}` : '', it.plus ? `・+${it.plus}` : '', it.lb ? '・限界突破' : ''), React.createElement("span", null, owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'), setDef ? React.createElement("span", {
     className: "set",
     "data-beat-quest-gear-set-row": setDef.id
   }, React.createElement("b", null, setDef.name, " ", React.createElement("em", {
@@ -86363,7 +86371,7 @@ const BeatQuestGearForge = ({
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
     className: "cap"
-  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, armorTier ? `・${armorTier}段` : '', star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestGearIcon, {
+  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestGearIcon, {
     baseId: b.id,
     className: result && result !== 'fail' ? 'pop' : '',
     key: flash ? flash.n : 0
@@ -86391,7 +86399,7 @@ const BeatQuestGearForge = ({
     className: "num"
   }, "+", bqgPct(now[k]), "%", max ? null : React.createElement("em", {
     className: "up"
-  }, " ▶ +", bqgPct(next[k]), "%")))) : bqgFlatRows(now, next).length ? null : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), !can ? React.createElement("p", {
+  }, " ▶ +", bqgPct(next[k]), "%")))) : bqgFlatRows(now, next).length ? null : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), armorLocked ? null : !can ? React.createElement("p", {
     className: "mhqg-warn"
   }, "この装備は、鍛えて伸びる数字を持っていない") : max ? null : React.createElement("div", {
     className: "mhqg-rate"
@@ -145430,7 +145438,7 @@ const BeatQuestDropFlip = ({
     ...original,
     rarity: armor.rarity,
     name: a.name,
-    gain: `${armor.armorTier}段・体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
+    gain: `体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
   } : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
     r = w ? {
