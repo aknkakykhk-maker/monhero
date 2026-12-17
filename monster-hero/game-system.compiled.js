@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: aa4dbda4292ad959
+// source-sha256: 6742bcc176b306b6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -139634,6 +139634,15 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-tiers{flex:0 1 auto;min-height:0;overflow-y:auto;gap:4px}
 .mhdg .mhdg-tiers .mhdg-tier{min-height:44px;flex-shrink:0}
 .mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:40px}
+/* 低い横画面(高さ320など)でも5段目(無限)が隠れないよう、札は高さを分け合って縮む(字の2行ぶんより小さくはしない) */
+.mhdg .mhdg-tiers{flex:1 1 auto}
+.mhdg .mhdg-tiers,.mhdg .mhdg-tiers.five{gap:2px}
+.mhdg .mhdg-tiers .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:34px;max-height:52px;flex:1 1 0}
+.mhdg .mhdg-tiers .mhdg-tier .nm b{font-size:12px;line-height:1.2}
+.mhdg .mhdg-tiers .mhdg-tier .nm small{font-size:10px;line-height:1.25}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-note{margin:0;font-size:10px;line-height:1.2}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child{gap:4px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot{padding-top:2px}
 .mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-col:last-child>.mhdg-foot{margin-top:auto}
 .mhdg .mhdg-say{max-width:calc(100% - 96px)}
 /* 階の並び: 左に体力・次の階・拾った物・装備、右に階の札(B1〜)を2列 */
@@ -139654,13 +139663,18 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
-/* 店: 左に持っているビートP・ライフ・吹き出し、右に品物 */
+/* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:last-child{display:contents}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-shop{grid-column:2;grid-row:1 / 3;padding-bottom:8px}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body .mhdg-foot{grid-column:1;grid-row:2}
 .mhdg .mhdg-shop .mhdg-card{min-height:52px;padding:6px 12px}
 .mhdg .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
 /* 番人の前室: 手放す強化を3列 */
 .mhdg .mhdg-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mhdg .mhdg-swap .mhdg-card{min-height:52px;padding:6px 10px;gap:8px}
-.mhdg .mhdg-swap .mhdg-card .mhdg-boon{width:40px;height:40px;font-size:15px}
+.mhdg .mhdg-swap .mhdg-card .mhdg-boon{width:44px;height:40px;font-size:12px;padding:0 3px;flex-shrink:0}
 .mhdg .mhdg-swap .mhdg-card b{font-size:13px;white-space:normal}
 /* 分かれ道: 扉を広く */
 .mhdg[data-rhythm-dungeon="doors"] .mhdg-body>.mhdg-col:first-child{flex:0 0 58% !important}
@@ -139669,7 +139683,12 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 /* 結果・帰還: 左に深さと助手、右に点数とボタン */
 .mhdg .mhdg-depth{flex-direction:row;gap:12px}
 .mhdg .mhdg-depth b{font-size:56px}
-.mhdg .mhdg-stand{max-height:100%;height:100%;width:auto;flex:0 1 auto}
+/* 立ち絵は残りの幅に収める(狭い横画面で深さの字を左へ押し出さない) */
+.mhdg .mhdg-stand{max-height:100%;height:100%;width:0;min-width:0;flex:1 1 0;object-fit:contain;object-position:50% 100%}
+.mhdg .mhdg-depth-n{max-width:45%;text-align:center}
+/* 体力: 狭いときは「/ 1000」をまとめて次の行へ(「/」だけ残さない) */
+.mhdg .mhdg-hero b{white-space:normal}
+.mhdg .mhdg-hero b small{display:inline-block;white-space:nowrap}
 /* 落とし物(宝箱): 左に絵と名前、右に効果 */
 .mhdg .mhdg-loot-art{min-height:0}
 `;
