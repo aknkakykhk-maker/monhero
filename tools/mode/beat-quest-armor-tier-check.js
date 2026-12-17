@@ -54,7 +54,7 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } =
       beatQuestTakeDrop, beatQuestRankScore, beatQuestGearOrderOf, beatQuestRankCondOk, beatQuestNormalizeRank, beatQuestNormalizeGear, beatQuestItemFx, beatQuestItemName,
       beatGearNormalize, beatGearQuestView, beatGearQuestApply, beatGearQuestEquip5, beatGearQuestAuto5, beatGearDungeonView, beatGearDungeonApply, beatGearPlayFx, beatGearCommonFx,
       beatQuestEnhance, beatQuestEvolve, beatQuestLimitBreak, beatQuestFuse, beatQuestSalvage, beatQuestInscBattlePct, beatQuestGearBaseFxMul, beatQuestStatsWithFx,
-      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
+      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestGearRankOf, beatQuestArmorProfileOf, beatQuestArmorOfferRoll, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_BASE_RANK, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
     };`];
   vm.runInNewContext(sources.join('\n;\n'),context,{filename:old?'旧コード':'候補コード'});
   return { ...context.Q, disk, writes, context };
@@ -82,7 +82,9 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     const k={uid:'g_plain_'+id,from:'quest',base:id,rarity:b.rarity,plus,star,insc:[{id:'hp',v:20}]};
     const n=Q.beatQuestNormalizeGear({items:[k]}).items[0];
     assert.equal(Q.beatQuestGearPlusMaxOf(n),10); assert.equal(Q.beatQuestArmorTierOf(n),0);
-    assert.equal(Q.beatQuestItemName(n),`${star===3?'極・':star===2?'真・':''}${b.name}`);
+    // 位の項目が無い今の品は、その品が当たる位の品の名前で出す(台帳 r1217-009)。数字・保存は旧品のまま(下の B と比べる)
+    const rk=Q.beatQuestGearRankOf(n), shown=rk?Q.beatQuestArmorProfileOf(id,rk).name:b.name;
+    assert.equal(Q.beatQuestItemName(n),`${star===3?'極・':star===2?'真・':''}${shown}`);
     if(B){same(n,B.beatQuestNormalizeGear({items:[k]}).items[0]);same(Q.beatQuestItemFx(n),B.beatQuestItemFx(n));}
     sides++;
   }
@@ -111,12 +113,37 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     }
     if(t>1) assert(Q.beatQuestItemFx(mk(t-1)).hpFlat<=low.hpFlat && Q.beatQuestItemFx(mk(t-1)).defFlat<=low.defFlat);
   }
-  assert(!Q.beatQuestArmorDropMeta('cursed_mask',10,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',11,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',1,'__proto__'));
+  assert(!Q.beatQuestArmorDropMeta('no_such_base',10,'L') && Q.beatQuestArmorDropMeta('cursed_mask',10,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',11,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',1,'__proto__'));
   for(const [p,c,r] of [[0,2,1],[9,20,.4],[10,22,.4],[14,30,.4],[15,32,.35],[19,40,.35],[20,42,.3],[27,56,.3],[28,0,0]]){
     const quote=Q.beatQuestGearForgeQuote({base:'heavy_shield',armorTier:10,plus:p});
     same(quote,{plus:p,max:28,cost:c,rate:r});
   }
   console.log('OK 6種・10段・4色・各強化と★',variants,'固定値だけ成長、既存割合と演奏は不変');
+  // 防具・アクセの22系統(台帳 r1217-009): 位で体力・防御・攻撃の固定値が伸び、効き目(割合・特殊効果)・演奏は変わらない
+  const CURVE=[1,1.22,1.46,1.72,2.01,2.32,2.66,3.01,3.40,3.81], chestSix=['wood_shield','leather_vest','traveler_scarf','sailor_vest','reef_shield','heavy_shield'];
+  const accBases=Q.BEAT_QUEST_ARMOR_BASE_IDS.filter(b=>!chestSix.includes(b));
+  assert.equal(accBases.length,26); assert.equal(Q.BEAT_QUEST_ARMOR_BASE_IDS.length,Object.keys(baseProfile).length,'位の無い防具・アクセが残っている');
+  // ききのリボンはレア度ごとに別の土台(4つ)で、同じ名前の並びを分け合う。ほかは系統ごとに名前が重ならない
+  const kiki=accBases.filter(b=>/^kiki_ribbon_/.test(b)); assert.equal(kiki.length,4);
+  const allNames=new Set(); let accN=0;
+  for(const base of Q.BEAT_QUEST_ARMOR_BASE_IDS.filter(b=>!kiki.slice(1).includes(b))) for(let t=1;t<=10;t++){ const nm=Q.beatQuestArmorProfileOf(base,t).name; assert(!allNames.has(nm),'同じ名前の品: '+nm); allNames.add(nm); }
+  for(const base of kiki) for(let t=1;t<=10;t++) assert.equal(Q.beatQuestArmorProfileOf(base,t).name,Q.beatQuestArmorProfileOf(kiki[0],t).name);
+  for(const base of accBases){
+    const br=Q.BEAT_QUEST_GEAR_BASE_RANK[base]||1, b=baseProfile[base];
+    assert.equal(Q.beatQuestGearRankOf({uid:'x',from:'quest',base,rarity:b.rarity}),br);
+    for(const k of ['hpFlat','defFlat','atkFlat']) if(b.flat[k]>0) assert.equal(Q.beatQuestArmorProfileOf(base,br).flat[k],b.flat[k],'今の品の数字と、その位の品の数字が違う: '+base);
+    for(let t=1;t<=10;t++) for(const rarity of ['N','U','R','L']) for(const [plus,star] of [[0,1],[10,1],[8+2*t,3]]){
+      const it={uid:'v',from:'quest',...Q.beatQuestArmorDropMeta(base,t,rarity),plus,star}, fx=Q.beatQuestItemFx(it);
+      const mul=1+.02*plus+.15*(star-1)+.03*'NURL'.indexOf(rarity);
+      const assist=kiki.includes(base)?1.10:1; // 助手の名前の品は ×1.10(r1217-010)
+      for(const k of ['hpFlat','defFlat','atkFlat']) if(b.flat[k]>0) assert.equal(fx[k],Math.round(Math.max(1,Math.round(b.flat[k]/CURVE[br-1]*CURVE[t-1]))*mul*assist),base+k+t);
+      for(const [k,v] of Object.entries(b.fx)) if(!['hp','atk','guardUp'].includes(k)) assert.equal(fx[k],Q.beatQuestItemFx({base,plus:Math.min(plus,10),star})[k],'効き目が位で変わった: '+base+k);
+      same({...Q.beatGearPlayFx(it)}, {...Q.beatGearPlayFx({uid:'legacy',from:'quest',base,rarity:b.rarity,plus:Math.min(plus,10)})});
+      accN++;
+    }
+  }
+  for(const base of kiki) for(let i=0;i<20;i++){ const o=Q.beatQuestArmorOfferRoll(base,2,i%2===0,()=>((i*0.137)%1)); assert.equal(o.rarity,baseProfile[base].rarity,'ききのリボンのレア度が土台と違う'); }
+  console.log('OK 防具・アクセの26土台(ききのリボン4つ)・10位・4色',accN,'固定値だけ位で伸び、助手の品は×1.10、効き目・演奏・今の品の数字は不変・名前は重ならない');
   await Q.BEAT_QUEST_GEAR_BAG.ready(); assert(Q.BEAT_QUEST_GEAR_BAG.get());
   assert.equal(Q.writes.length,0);
   const added=await addArmor(Q,armor); assert(added);
@@ -253,12 +280,19 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     await packed.BEAT_QUEST_STORE.update(()=>({battle:preset}));
     assert(!await packed.beatQuestTakeDrop('leather_vest')); assert(!Object.hasOwn(packed.disk,KEY.meta));
     console.log('OK 本物の受領→共通保存→再読込・同じ報酬の二重取り阻止・共通120上限で受領前停止（見本だけ公開印を模擬）');
+    // 候補ごとに位を添える新しい形(armorOffers)で、アクセも位とレア度のまま受け取る(台帳 r1217-009)
+    const many=box(ROOT,{enable:true}); await many.BEAT_QUEST_STORE.load();
+    await many.BEAT_QUEST_STORE.update(()=>({battle:{run:{drop:['plain_charm','gamble_ring'],dropTaken:'',armorOffers:[{at:0,base:'plain_charm',armorTier:3,rarity:'U'},{at:1,base:'gamble_ring',armorTier:2,rarity:'N'}]}}}));
+    assert(await many.beatQuestTakeDrop('gamble_ring'));
+    const ring=many.BEAT_QUEST_STORE.get().gear.items.find(it=>it.base==='gamble_ring'); assert(ring);
+    assert.equal(ring.armorTier,2); assert.equal(ring.rarity,'N'); assert.equal(many.beatQuestItemName(ring),'鉄の賭け指輪');
+    console.log('OK 候補ごとの位(armorOffers)で、アクセを位とレア度のまま受け取る(賭けの指輪 → 鉄の賭け指輪 Ⅱ・ふつう)');
   } else console.log('NOTE 取得経路はシリーズのデータパッチと合わせて検査');
   { // 社長 12/17「段は武器と同じく札の右下にローマ数字」: 防具の段を「○段」の字で出さない(持ち物の札・詳細・鍛冶場・落とし物の札)
     const GU=part(ROOT,'39-beat-quest-gear-ui'), QS=part(ROOT,'80-screen-rhythm-quest');
     const code=(t)=>t.replace(/^\s*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
     assert(!/armorTier\}段/.test(code(GU)) && !/armorTier\}段/.test(code(QS)),'防具の段を「○段」の字で出している');
-    assert(/\{tier \? <i className="tr num">\{bqgArmorRoman\(it\)\}<\/i> : null\}/.test(GU),'防具の札の右下にローマ数字が無い');
+    assert(/tier = bqgArmorRoman\(it\)/.test(GU) && /\{tier \? <i className="tr num">\{tier\}<\/i> : null\}/.test(GU),'防具の札の右下にローマ数字が無い');
     const T=box(ROOT); const roman=(t)=>vm.runInNewContext(`BEAT_QUEST_WEAPON_ROMAN[${t}]`,T.context);
     assert.deepEqual(Array.from({length:10},(_,k)=>roman(k+1)),['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ','Ⅹ']);
     assert(/armorLocked \? null : !can \?/.test(GU),'控えが読めない時に「鍛えて伸びる数字を持っていない」を出している');

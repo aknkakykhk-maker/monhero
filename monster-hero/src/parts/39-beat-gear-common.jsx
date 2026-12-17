@@ -221,7 +221,8 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const mine = { ...(lo[memberKey] || {}) };
   for (const s of BEAT_GEAR_SLOT_IDS) {
     const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
-    const defense = s === 'chest' && candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    // 位の付いた品がある枠は、レア度でなく数字の強さで比べる(位の高いふつうの品が、位の低い伝説より強いことがある)
+    const defense = candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
     for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }

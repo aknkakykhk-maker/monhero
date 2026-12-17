@@ -22,6 +22,7 @@ const ART = args.includes('--art');
 const KIKI = args.includes('--kiki');
 //   --armor ok|broken … 胸の防具の段の品(皮の胸当ての6段・伝説・+14)を専用の袋と段の控え(mh_beat_quest_bag_armor_v2)に持たせ、詳細と鍛冶場を撮る(#10093)。
 //     broken は控えを壊して(読めない JSON)、「防具の記録が読めませんでした」の知らせと、強化のボタンが止まるのを撮る
+//   --armor rank … 腕・お守り・楽器の装備ランク(位)の品(台帳 r1217-009)も持たせ、腕・お守り・楽器の持ち物と、賭けの指輪の詳細・鍛冶場を撮る
 const ARMOR = argOf('--armor', '');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
@@ -90,8 +91,13 @@ const SEED_KIKI = () => {
 const SEED_ARMOR = (mode) => {
   const g = JSON.parse(localStorage.getItem('mh_beat_quest_bag_v2'));
   g.items.push({ uid: 'bqa-shot-01', base: 'leather_vest', from: 'quest', rarity: 'N', plus: 10 }); g.armorSeal = 'shot-seal-01';
+  // rank … 腕・お守り・楽器の位の品(控えに位・レア度・+10超の強化を持つ)
+  const more = mode === 'rank' ? [['bqa-shot-02', 'gamble_ring', 2, 'N', 12], ['bqa-shot-03', 'gamble_ring', 5, 'R', 0], ['bqa-shot-04', 'plain_charm', 3, 'U', 4], ['bqa-shot-05', 'moon_charm', 6, 'L', 0], ['bqa-shot-06', 'twin_bell', 4, 'N', 0], ['bqa-shot-07', 'metronome', 6, 'R', 16]] : [];
+  const baseRarity = { gamble_ring: 'R', plain_charm: 'N', moon_charm: 'R', twin_bell: 'U', metronome: 'U' }; // 共通の袋には今の品のレア度で写す(位のレア度は控えだけ)
+  for (const [uid, base, , , plus] of more) g.items.push({ uid, base, from: 'quest', rarity: baseRarity[base], ...(plus ? { plus: Math.min(10, plus) } : {}) });
   localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify(g));
-  localStorage.setItem('mh_beat_quest_bag_armor_v2', mode === 'broken' ? '{' : JSON.stringify({ v: 1, current: { seal: 'shot-seal-01', items: [{ uid: 'bqa-shot-01', base: 'leather_vest', armorTier: 6, rarity: 'L', plus: 14, star: 1 }] } }));
+  localStorage.setItem('mh_beat_quest_bag_armor_v2', mode === 'broken' ? '{' : JSON.stringify({ v: 1, current: { seal: 'shot-seal-01', items: [{ uid: 'bqa-shot-01', base: 'leather_vest', armorTier: 6, rarity: 'L', plus: 14, star: 1 },
+    ...more.map(([uid, base, armorTier, rarity, plus]) => ({ uid, base, armorTier, rarity, plus, star: 1 }))] } }));
 };
 const SEED_LONG_NAMES = () => {
   const list = [['whip', 4, 'L'], ['baton', 10, 'R'], ['spear', 5, 'U'], ['baton', 5, 'N'], ['gauntlet', 10, 'R'], ['scythe', 10, 'L'], ['dagger', 10, 'L'], ['sword', 6, 'R'], ['greatsword', 6, 'L'], ['stick', 2, 'U'], ['greatsword', 1, 'N'], ['sword', 1, 'N']];
@@ -200,6 +206,21 @@ const MEASURE = () => {
     if (ARMOR) {
       const st = await page.evaluate(() => BEAT_QUEST_GEAR_BAG.armorState()); console.log(`  防具の控え: ${st}`);
       if (st !== (ARMOR === 'broken' ? 'broken' : 'ok')) { bad += 1; console.log('  NG 防具の控えの読みが違う'); }
+      if (ARMOR === 'rank') {
+        await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+        let n = 1;
+        for (const tab of ['腕', 'お守り', '楽器']) {
+          await page.evaluate((t) => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => b.innerText.trim().startsWith(t))?.click(), tab); await page.waitForTimeout(400);
+          await shot(`rank-0${n++}-inventory-${{ '腕': 'arm', 'お守り': 'charm', '楽器': 'inst' }[tab]}`);
+        }
+        const tiles = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-uid] .tr')].length); console.log(`  ローマ数字の札: ${tiles}`);
+        await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => b.innerText.trim().startsWith('腕'))?.click()); await page.waitForTimeout(300);
+        await click('[data-beat-quest-gear-uid="bqa-shot-02"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot(`rank-0${n++}-detail-ring`);
+        const nm = await page.evaluate(() => (document.querySelector('[data-beat-quest-gear-detail] .nm b') || {}).innerText || ''); console.log(`  詳細の名前: ${nm}`);
+        if (nm !== '鉄の賭け指輪') { bad += 1; console.log('  NG 位の品の名前が違う'); }
+        await click('[data-beat-quest-gear-forge-open]'); await page.waitForSelector('[data-beat-quest-gear="forge"]'); await shot(`rank-0${n++}-forge-ring`);
+        await page.close(); continue;
+      }
       await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^胸/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(400);
       await shot(`armor-${ARMOR}-01-inventory-chest`);

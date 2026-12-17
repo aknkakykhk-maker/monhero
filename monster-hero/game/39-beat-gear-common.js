@@ -375,7 +375,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   };
   for (const s of BEAT_GEAR_SLOT_IDS) {
     const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
-    const defense = s === 'chest' && candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const defense = candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = it => defense ? beatQuestItemPowerScore(it) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
     const cur = byUid.get(mine[s]);
     let best = cur || null,
