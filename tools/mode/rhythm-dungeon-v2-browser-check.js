@@ -247,8 +247,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await shot(page, 'v2-13-reveal-boss');
   await click(page, '[data-rhythm-dungeon-play]');
   await page.waitForTimeout(3000);
-  check('暗がり: 演奏の上に暗い半分が重なる', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-fx="dark"]')));
-  await shot(page, 'v2-14-play-dark');
+  check('重い足音: 演奏の上に何も重ならず、流れの速さの表が入る', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-fx="dark"]') && typeof RHYTHM_SCROLL !== 'undefined' && Array.isArray(RHYTHM_SCROLL.points) && RHYTHM_SCROLL.points.length > 10));
+  await shot(page, 'v2-14-play-stomp');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 950000, maxCombo: 300, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, found: null, picksLeft: 0, offer: [], room: { kind: 'curse', curses: ['hidden'] }, next: { songId: s.run.used[0], owner: s.run.used[0], diffId: 'HARD', level: 10, boss: false } } })); });
   await openModeSelect(page);

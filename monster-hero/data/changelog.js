@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-17 15:18", type:'update', group:'rhythm', title:'ダンジョンのボスの仕掛け「暗がり」が「重い足音」に変わりました', status:'new', helpId:'rhythm-dungeon',
+    items:[
+      'ビートダンジョンのボスの階で、レーンの左右半分が暗くなる「暗がり」をやめました。ノーツの色と形は、いつでも見えます。',
+      'かわりに番人の仕掛け「重い足音」が出ます。ときどきノーツの流れがぐっと遅くなり、すぐ元に戻ります。',
+      '流れが変わっても、叩く時刻は変わりません。途中で中断していた「暗がり」のボスの階は、「重い足音」で遊べます。',
+    ],
+  },
+  {
     // 2026-12-16 再開用の下書き(日時は仮・再開の日が決まったら窓口が入れる)。出すのは公開の印(RELEASE_FLAGS.beatQuestTrial=BEAT_QUEST_RELEASE と BEAT_QUEST_TRIAL_NOTICE_RELEASE が両方真)になってから。敵の数字・第2章より先は書かない
     date: "2026-12-16 08:10", type:'update', group:'rhythm', title:'ビートクエスト体験版が、新しくなって戻ってきました', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     items:[

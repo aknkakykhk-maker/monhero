@@ -219,17 +219,26 @@ ok('なぞり回復: 帯をなぞり切ったときだけ', D.rhythmDungeonPlayG
 ok('ボスの吸い取り: 判定ごとに −1.5', D.rhythmDungeonPlayGain({ sap: true }, {}, 'GREAT') === -1.5);
 ok('今の潜りには入口の値が入らない', !('marvHeal' in D.rhythmDungeonPlayConfig({ ...old, boons: ['marvheal'] })) && !('fx' in oldCfg) && !('scroll' in oldCfg));
 const kinds4 = new Set(); for (let i = 0; i < 100; i++) kinds4.add(D.rhythmDungeonBossRoom({ ...run, floor: 5 }, rand).fx);
-ok('ボスの仕掛けは5つ(暗がり・揺らぎ・咆哮・吸い取り・第2形態)', kinds4.size === 5 && D.RHYTHM_DUNGEON_BOSS_FX.length === 5);
+ok('ボスの仕掛けは5つ(重い足音・揺らぎ・咆哮・吸い取り・第2形態)', kinds4.size === 5 && D.RHYTHM_DUNGEON_BOSS_FX.length === 5);
 ok('ボスの部屋はボスの階で違う遊びの潜りだけ', D.rhythmDungeonBossRoom({ ...run, floor: 4 }, rand) === null && D.rhythmDungeonBossRoom({ ...old, floor: 5 }, rand) === null);
 const sec = D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'second', curses: ['mirror'] } });
 ok('第2形態: 呪いが1つかかる', sec.curses.join() === 'mirror');
-ok('暗がり・咆哮は演奏の上の絵(fx)・揺らぎのテンポは速さの表', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: [] } }).fx.join() === 'dark' && Array.isArray(D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'tempo', curses: [] } }).scroll));
+ok('咆哮は演奏の上の絵(fx)・揺らぎのテンポは速さの表', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'roar', curses: [] } }).fx.join() === 'roar' && Array.isArray(D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'tempo', curses: [] } }).scroll));
 ok('消えるノーツ・速さが揺れる(呪い)', D.rhythmDungeonPlayConfig({ ...run, room: { kind: 'curse', curses: ['hidden', 'wobble'] } }).fx.join() === 'hidden' && D.rhythmDungeonScrollTable('wobble').length > 100 && D.rhythmDungeonScrollTable('wobble')[1][1] === 'LERP');
 const slay = D.rhythmDungeonAfterFloor({ ...run, floor: 5 }, { score: D.RHYTHM_DUNGEON_GUARD_HP, cleared: true }, 500, null, () => 0.99);
 const noSlay = D.rhythmDungeonAfterFloor({ ...run, floor: 5 }, { score: D.RHYTHM_DUNGEON_GUARD_HP - 1, cleared: true }, 500, null, () => 0.99);
 ok('番人の体力: 90万点で撃破(ビートP +60・一言)', slay.reward === 160 && noSlay.reward === 100 && /撃破/.test(slay.state.note) && slay.state.slainCount === 1);
 ok('背水: ライフ3割未満で越えると点数 +30%', D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 250 }) === 1300 && D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 400 }) === 1000);
 ok('ピクシーの羽飾りも落ちるようになった', Array.from({ length: 3000 }, () => D.rhythmDungeonRollItem(v2run, rand).base).includes('pixie_feather'));
+// 重い足音(ボスの仕掛け 'dark'・もとの「暗がり」を 2026-12-17 に作り替え): 色も形も隠さない・流れの速さだけが動く
+const stompCfg = D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: [] } });
+const stomp = stompCfg.scroll || [];
+const stompVals = stomp.map((e) => Number(e[e.length - 1]));
+ok('重い足音: 名前と説明が新しい物・id は dark のまま(途中セーブを壊さない)', D.RHYTHM_DUNGEON_BOSS_FX.some((x) => x.id === 'dark' && x.name === '重い足音' && !/暗/.test(x.desc)));
+ok('重い足音: 演奏の上に何も重ねない(ノーツの色と形を隠さない)', !('fx' in stompCfg) && !/data-rhythm-dungeon-fx="dark"|mhdgDark/.test(read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx')));
+ok('重い足音: 速さの表で流れが動く(遅くなって戻るのを何度もくり返す)', Array.isArray(stompCfg.scroll) && stomp.length > 40 && stompVals.filter((v) => v === 0.5).length > 10 && stompVals.filter((v) => v === 1).length > 10);
+ok('重い足音: 流れは止まらない・戻らない(0.5 より遅くしない・1.2 より速くしない)', stompVals.every((v) => Number.isFinite(v) && v >= 0.5 && v <= 1.2) && stomp.every((e, i) => i === 0 || e[0] > stomp[i - 1][0]));
+ok('重い足音: 呪い「速さが揺れる」とは重ねない(揺れるほうを使う)', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: ['wobble'] } }).scroll[1][1] === 'LERP' && D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: ['wobble'] } }).scroll.length === D.rhythmDungeonScrollTable('wobble').length);
 ok('保存: ボスの部屋を持ち越す・知らない仕掛けは捨てる', D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'dark', curses: [] } }, 'd').room.fx === 'dark' && D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'xx' } }, 'd').room === null);
 ok('演奏: 速さの表は譜面に無いときだけ・回復の入口・仕掛けの絵は dungeon のときだけ', /rawChart\?\.scrollChanges\|\|\(dungeon&&Array\.isArray\(dungeon\.scroll\)\?dungeon\.scroll:null\)/.test(play) && /dungeonRef\.current&&typeof rhythmDungeonPlayGain==='function'/.test(play) && /dungeon&&\(\(Array\.isArray\(dungeon\.fx\)&&dungeon\.fx\.length>0\)\|\|dungeonBuddyLane!==null\)&&typeof RhythmDungeonPlayFx==='function'/.test(play));
 

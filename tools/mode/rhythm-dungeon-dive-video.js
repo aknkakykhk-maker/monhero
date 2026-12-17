@@ -312,7 +312,7 @@ const caption = (page, text) => page.evaluate((t) => {
   await screenIs(page, 'reveal');
   await update(page, "return { run: { ...s.run, room: { kind: 'boss', fx: 'dark', curses: [] } } };");
   await page.waitForTimeout(400);
-  await still(page, 'B10 最後のボス: 番人の仕掛け「暗がり」', 3);
+  await still(page, 'B10 最後のボス: 番人の仕掛け「重い足音」', 3);
   missTotal += Math.max(0, await playClip('ボスの階を演奏'));
   await finish(page);
   // 結果は保存しない(読み直すと消える)ので、開いたままの画面で結果を待つ
