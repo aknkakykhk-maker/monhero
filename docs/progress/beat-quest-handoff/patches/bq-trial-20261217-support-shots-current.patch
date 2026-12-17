@@ -1,0 +1,165 @@
+diff --git a/tools/mode/beat-quest-turn-shots.js b/tools/mode/beat-quest-turn-shots.js
+index ce1f20e022720fec709cfd12c91044174ab1c777..cabd7df2ada24080bd783c01a6e8a811ef2e7621 100644
+--- a/tools/mode/beat-quest-turn-shots.js
++++ b/tools/mode/beat-quest-turn-shots.js
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env node
+ // ビートクエストのターン制の戦い(T1・r1211-026)を、見る印の端末で実際に遊んで止め絵(と音つき動画)に撮る。
+ //   node tools/mode/beat-quest-turn-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--turns 4] [--video] [--fps 20] [--run] [--boss --tier 3 --habits crit,heavy,drain --foe-big]
++// --support … 追い風の舞と清めの鈴の予測・演出・結果を撮る（プレイの判定だけ成績90%に固定。動画・ほかの場面指定は併用しない）
+ // --sheet … 始める前にクエストの画面と技の付け替えの窓を撮る
+ // --run … 遠征(3戦)を入口から最後まで通す(勝ったら「次の戦いへ」を押す)。動画は縮める: 演奏を全部入れるのは
+ //   各戦いの最初の2番と決着の番だけ。ほかの番は結果の止め絵を一瞬だけ入れる(遠征 約5分 → 動画 約2分)
+@@ -13,6 +14,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
+ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+ const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9416)), FPS = Number(argOf('--fps', 20));
+ const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
++const SUPPORT = args.includes('--support');
++if (SUPPORT && args.some((a) => a.startsWith('--') && !['--support', '--out', '--port', '--sizes'].includes(a))) throw Error('--support は --out・--port・--sizes だけと併用できます');
+ const SCENE = args.includes('--scene'); // 戻ってからの攻撃の場面を動画に入れる(演出の前後を比べる)
+ const RANK = args.includes('--rank'); // ランキングの窓を撮る(見本の順位を返す)
+ const DROPFULL = args.includes('--drop-full'); // 持ち物60個で落とし物の画面を撮る(いっぱいのときの扱い)
+@@ -48,6 +51,7 @@ const INIT = () => {
+   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
+   put('mh_rhythm_dungeon_intro_seen_v1', true);
+   localStorage.setItem('mh_beat_quest_preview_proto', '1');
++  put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }); // 第1話に戻らず、3体そろった入口から撮る
+   localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+   if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+@@ -67,6 +71,81 @@ const INIT = () => {
+   };
+ };
+ 
++// 戦闘中の技表を直接書き換えない。扇か鈴を持たせ、読み直した後の「使える技」で確認する。
++const supportBattle = async ({ form, name, sup }) => {
++  const sp = 'Kyubi', uid = 'shot-' + form;
++  if (!beatQuestWeaponFormsOf(sp).includes(form)) throw Error('このマスモンが持てない武器: ' + form);
++  const w = beatQuestWeaponMake({ uid, sp, form, rarity: 'U', tier: 2 }, () => 0);
++  const tech = beatQuestWeaponActiveTechs(w).find((t) => t.name === name && beatQuestSupportOf(t) === sup);
++  if (!tech) throw Error('使える技に無い: ' + name);
++  const exp = Array.from({ length: 11 }, (_, i) => beatQuestExpToNext(i + 1)).reduce((n, x) => n + x, 0);
++  const party = beatQuestNormalizeParty({ members: [sp, 'Mocchi', 'Golem'].map((x) => ({ sp: x, exp })),
++    techs: { [sp]: [...beatQuestOwnTechs(sp).map((t) => t.id), tech.id] } });
++  const ok = await BEAT_QUEST_STORE.update(() => ({ party, weapons: beatQuestNormalizeWeapons({ items: [w] }), wield: { [sp]: uid } }));
++  if (!ok) throw Error('撮影用の隊を準備できない');
++  await BEAT_QUEST_STORE.load();
++  const s = BEAT_QUEST_STORE.get();
++  // 同じ相手・同じ条件で比べる。全員の体力とガッツが減った場面から始める。
++  const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), equip: beatQuestEquipOf(s), tier: 2,
++    boss: BEAT_QUEST_TURN_BOSSES.find((x) => x.id === 'pandora') });
++  const turn = beatQuestTurnNow(battle), m = battle.members[0];
++  if (battle.members.length !== 3 || battle.members.some((x) => x.lv !== 12) || m.sp !== sp) throw Error('隊かレベルが違う');
++  if (turn.who !== 'ally' || turn.i !== 0 || m.wuid !== uid || !m.techs.includes(tech.id) ||
++      beatQuestTechById(m.sp, tech.id, m)?.name !== name) throw Error('戦闘で選べない: ' + name);
++  for (const x of battle.members) { x.hp = Math.round(x.hpMax * 0.65); x.guts = 65; }
++  if (!await BEAT_QUEST_STORE.update(() => ({ battle }))) throw Error('撮影用の戦闘に入れない');
++  return tech.id;
++};
++
++// 画面上で技を選び、演奏の判定だけを固定する。効果の計算・記録・描画には本体をそのまま使う。
++const shootSupport = async (page, target, tag) => {
++  const techId = await page.evaluate(supportBattle, target);
++  const tech = page.locator('[data-beat-quest-techs] button').filter({ hasText: target.name });
++  await tech.click({ timeout: 8000 });
++  await page.waitForFunction((name) => document.querySelector('[data-beat-quest-attack]')?.innerText.includes(name), target.name, { timeout: 5000 });
++  const take = async (phase, selector) => {
++    const panel = page.locator(selector);
++    await panel.waitFor({ state: 'visible', timeout: 6000 });
++    await page.waitForFunction(() => {
++      const images = [...document.querySelectorAll('[data-beat-quest] img')];
++      return images.length > 0 && images.every((img) => img.complete && img.naturalWidth > 0);
++    }, null, { timeout: 4000 });
++    const label = (await panel.innerText()).replace(/\s+/g, ' ').trim();
++    const png = path.join(TMP, 'support-' + target.sup + '-' + phase + '-' + tag + '.png');
++    await page.screenshot({ path: png, timeout: 5000 });
++    if (!await panel.isVisible()) throw Error('撮影中に画面が移った: ' + phase);
++    console.log('  ' + tag + ' ' + target.name + ' ' + phase + ': ' + label);
++    return png;
++  };
++  await page.waitForTimeout(450);
++  const pre = await take('prediction', '[data-beat-quest-pred]');
++  const measured = await page.evaluate(async ({ techId, target }) => {
++    const before = BEAT_QUEST_STORE.get().battle;
++    const actor = before.members[0], tech = beatQuestTechById(actor.sp, techId, actor);
++    const fee = beatQuestTechCost(tech);
++    await beatQuestTurnDone({ judgments: { MARVELOUS: 9, MISS: 1 }, cleared: true }, { turn: true, techId });
++    const b = BEAT_QUEST_STORE.get().battle, log = b.log[b.log.length - 1];
++    if (!log || log.id !== techId || log.sup !== target.sup || log.tech !== target.name || log.rate !== 90 || !(log.v > 0)) throw Error('支援の結果が違う: ' + target.name);
++    const delta = (key) => b.members.map((m, i) => m[key] - before.members[i][key]);
++    const first = b.members.map((m) => beatQuestFxNum(m, 'first'));
++    const hp = delta('hp'), guts = delta('guts');
++    if (target.sup === 'wind' && !first.every((v) => v === log.v)) throw Error('全員に追い風が付いていない');
++    if (target.sup === 'mend' && (!hp.every((v) => v > 0) || !guts.slice(1).every((v) => v > 0))) throw Error('鈴で体力・ガッツが戻っていない');
++    return { value: '+' + log.v.toLocaleString(), hp, guts, fee, first, dmg: before.foe.hp - b.foe.hp };
++  }, { techId, target });
++  const amount = measured.value;
++  console.log('  ' + tag + ' ' + target.name + ' 実測: 主効果 ' + amount + ' 体力差 ' + measured.hp + ' ガッツ差 ' + measured.guts + '（消費 ' + measured.fee + ' 込み） 素早さ追加 ' + measured.first + ' 与ダメージ ' + measured.dmg);
++  const scene = '[data-beat-quest-scene="heal"]', total = '[data-beat-quest-total="heal"]';
++  await page.waitForFunction(([sel, value]) => document.querySelector(sel + ' .party .num')?.textContent === value, [scene, amount], { timeout: 5000 });
++  await page.waitForTimeout(240); // 数え上げた数字が落ち着いてから、次の札に移る前に撮る
++  const effect = await take('effect', scene);
++  await page.waitForSelector(total, { timeout: 5000 });
++  await page.waitForTimeout(350);
++  if (!(await page.locator(total).innerText()).includes(target.name) || (await page.locator(total + ' .sum').innerText()) !== amount) throw Error('結果の数値か技名が違う: ' + target.name);
++  const result = await take('result', total);
++  for (const png of [pre, effect, result]) ff(['-i', png, '-quality', '90', path.join(OUT, path.basename(png, '.png') + '.webp')]);
++};
++
+ const HANDS = ([from, notesIn]) => {
+   const f = window.__mhFrozen; f.base = f.t; f.p0 = performance.now(); f.song = from;
+   const songNow = () => f.song * 1000 + (performance.now() - f.p0);
+@@ -112,17 +191,22 @@ const HANDS = ([from, notesIn]) => {
+     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream';
+     res.writeHead(200, { 'Content-Type': t }); fs.createReadStream(f).pipe(res);
+-  }).listen(PORT);
++  }).listen(PORT, 'localhost');
+   const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
+-  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
++  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+   const errors = [];
+   for (const [W, H] of SIZES) {
+     const tag = `${W}x${H}`, first = SIZES[0][0] === W && SIZES[0][1] === H, clips = []; let clipNo = 0;
+     let battle = null, missTotal = 0, audioFile = '';
+     // 1ページでクエストの画面(戦い)まで開く。battle があれば、その戦いの続きを入れる
+     const openBattle = async (state, replay = false) => {
+-      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
++      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, ...(SUPPORT ? { serviceWorkers: 'block' } : {}) });
+       page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
++      if (SUPPORT) {
++        // 個人の端末を使わない。撮影用ブラウザは手元のゲーム以外と通信しない。
++        await page.route('**/*', (r) => new URL(r.request().url()).origin === 'http://localhost:' + PORT ? r.continue() : r.abort());
++        await page.routeWebSocket('**/*', (ws) => ws.close());
++      }
+       await page.route(/supabase\.co/, (r) => r.abort());
+       if (RANK) await page.route(/beat_quest_rank_boss/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([['ゆうき', ['Mocchi', 'Tiger', 'Pixie'], 15513], ['みお', ['Jack', 'Pandora', 'Kyubi'], 12387], ['テスト', ['Golem', 'Suezo', 'Ham'], 9870], ['名前がとても長いブリーダーさん', ['Mocchi', 'Pixie', 'Golem'], 6420], ['', ['Tiger'], 3012]].map(([n, p, sc], k) => ({ place: k + 1, user_name: n, party: p, score: sc, boss_id: 'undine' }))) })); // 見本の順位(撮るブラウザの中だけ・後から足した経路が先に効く)
+       await page.addInitScript(INIT);
+@@ -161,6 +245,7 @@ const HANDS = ([from, notesIn]) => {
+       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
+       await page.waitForSelector('[data-beat-quest]', { timeout: 15000 });
+       if (!state && RUN) await shot(page, 'entry-quest', 2.4);
++      if (SUPPORT) return page;
+       if (!state && SHEET) {
+         await shot(page, 'quest', 0);
+         if (SHEETW) await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(), m = s.party.members[0], key = beatQuestMemberKey(m);
+@@ -322,6 +407,13 @@ const HANDS = ([from, notesIn]) => {
+       ff(['-i', png, '-quality', '82', path.join(OUT, `${name}-${tag}.webp`)]); console.log(`  ${name}-${tag}`);
+       if (VIDEO && first && sec > 0) { const mp4 = path.join(TMP, `c${String(clipNo++).padStart(3, '0')}.mp4`); ff(['-loop', '1', '-framerate', String(FPS), '-t', String(sec), '-i', png, '-f', 'lavfi', '-t', String(sec), '-i', 'anullsrc=r=44100:cl=stereo', '-map', '0:v', '-map', '1:a', ...VOUT, '-shortest', mp4]); clips.push(mp4); }
+     };
++    if (SUPPORT) {
++      for (const target of [{ form: 'fan', name: '追い風の舞', sup: 'wind' }, { form: 'bell', name: '清めの鈴', sup: 'mend' }]) {
++        const page = await openBattle(null);
++        try { await shootSupport(page, target, tag); } finally { await page.close(); }
++      }
++      continue;
++    }
+     let stepAt = -1, tib = 0; // いまの戦い(遠征の何戦目)と、その戦いで何番目か
+     for (let k = 0; k < TURNS; k++) {
+       const page = await openBattle(battle);
+@@ -458,4 +550,5 @@ const HANDS = ([from, notesIn]) => {
+   }
+   if (errors.length) { console.log('ページのエラー:'); errors.slice(0, 10).forEach((e) => console.log('  ' + e)); }
+   await browser.close(); server.close();
++  if (SUPPORT && errors.length) process.exitCode = 1;
+ })().catch((e) => { console.error(String((e && e.stack) || e)); process.exit(1); });
