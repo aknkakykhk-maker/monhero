@@ -247,11 +247,16 @@ const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
   if (!run || run.dropTaken) return null;
   return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
 });
+// 装備中の判定には実際の全枠を使う(専用の袋の5枠)。旧4枠の表示では同種の装備が1品しか見えない。
+const beatQuestWornLoadout = (s) => {
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
+  return (c && c.loadout ? c.loadout.quest : s.loadout) || {};
+};
 // 持ち物を捨てる(付けている物は捨てない)
 const beatQuestDiscardGear = (uid) => BEAT_QUEST_STORE.update((s) => {
-  const used = new Set(Object.values(s.loadout).flatMap((v) => Object.values(v)));
+  const used = new Set(Object.values(beatQuestWornLoadout(s)).flatMap((v) => Object.values(v)));
   if (used.has(uid) || !s.gear.items.some((it) => it.uid === uid && !it.lock)) return null; // 鍵を掛けた物は捨てない
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, [uid]); if (!r) return null; // 捨てた物はかけらになる(分解と同じ)
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, [uid]); if (!r) return null; // 捨てた物はかけらになる(分解と同じ)
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
@@ -309,21 +314,21 @@ const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
 });
 // 限界突破(同じ土台を1つ重ねる)
 const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestLimitBreak(s.gear, s.loadout, uid); if (!r) return null;
+  const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'limit', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 合成(同じレア度3つ → 1つ上の物)。できた物は図鑑にも数える
 const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update((s) => {
   const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const r = beatQuestFuse(s.gear, s.loadout, uids, slot, uid); if (!r) return null;
+  const r = beatQuestFuse(s.gear, beatQuestWornLoadout(s), uids, slot, uid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   const codex = beatQuestNormalizeCodex({ got: { ...s.codex.got, [r.base]: (s.codex.got[r.base] || 0) + 1 } });
   return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'fuse', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 継承(刻印1つを移す・渡す装備は消える)
 const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestInherit(s.gear, s.loadout, s.mats, fromUid, inscId, toUid); if (!r) return null;
+  const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: beatQuestNormalizeMats(r.mats), loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid: toUid, result: 'inherit', made: inscId, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
@@ -334,7 +339,7 @@ const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update((s) => {
 });
 // まとめて分解(付けている物・鍵のある物は残る)
 const beatQuestSalvageGear = (uids) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestSalvage(s.gear, s.loadout, s.mats, uids); if (!r) return null;
+  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, uids); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
 });
@@ -512,28 +517,29 @@ const beatQuestStoryEpisode = (no) => { const a = beatQuestStoryAt(no); return a
 const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); return a ? `bq_ch${a.ch.chapter}_ep${a.ep.no}${part ? `_${part}` : ''}` : ''; };
 // 物語の山場の固定ライフ・攻撃。隊の装備や経験値には追従させない。今週のボスは別。
 // 第2章の山場はライフと、受けるダメージの倍率(adventureTaken)をそろえて調整する。
+// 装備の固定値が加わった第2章は山場の攻めに加え、道中もcrowdAtkScaleで少しずつ強くする。第1章は第5・10話の既存の手ごたえを微調整し、導入はそのまま。
 // 受ける倍率は敵ごとに固定で、手下戦・敵の攻撃・味方のLv倍率には掛からない。貫通や相性は先に計算する。
 const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   1: Object.freeze({ hp: 420 }),
   2: Object.freeze({ hp: 870 }),
   3: Object.freeze({ hp: 2230 }),
   4: Object.freeze({ hp: 3750, atk: 1.1 }),
-  5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12 }),
+  5: Object.freeze({ hp: 6600, atk: 1.02, speedUp: 12, adventureTaken: 0.95 }),
   6: Object.freeze({ hp: 6800 }),
   7: Object.freeze({ hp: 7000 }),
   8: Object.freeze({ hp: 7200, atk: 1.43 }),
   9: Object.freeze({ hp: 7400, atk: 0.95 }),
-  10: Object.freeze({ hp: 8400, atk: 0.58 }),
-  11: Object.freeze({ hp: 8600, atk: 1.21, adventureTaken: 1.016 }),
-  12: Object.freeze({ hp: 9300, atk: 1.28, adventureTaken: 1.047 }),
-  13: Object.freeze({ hp: 10100, atk: 0.61, adventureTaken: 1.078 }),
-  14: Object.freeze({ hp: 11100, atk: 1.48, adventureTaken: 1.15 }),
-  15: Object.freeze({ hp: 12400, atk: 1.32, adventureTaken: 1.167 }),
-  16: Object.freeze({ hp: 13300, atk: 1.27, adventureTaken: 1.197 }),
-  17: Object.freeze({ hp: 15100, atk: 1.9, adventureTaken: 1.266 }),
-  18: Object.freeze({ hp: 16400, atk: 1.33, adventureTaken: 1.315 }),
-  19: Object.freeze({ hp: 17400, atk: 1.46, adventureTaken: 1.378 }),
-  20: Object.freeze({ hp: 20000, atk: 1.65, adventureTaken: 1.466 }),
+  10: Object.freeze({ hp: 8400, atk: 0.607 }),
+  11: Object.freeze({ hp: 8600, atk: 1.35, adventureTaken: 1.08, crowdAtkScale: 1.035 }),
+  12: Object.freeze({ hp: 9300, atk: 1.47, adventureTaken: 1.15, crowdAtkScale: 1.05 }),
+  13: Object.freeze({ hp: 10100, atk: 0.715, adventureTaken: 1.22, crowdAtkScale: 1.06 }),
+  14: Object.freeze({ hp: 11100, atk: 1.66, adventureTaken: 1.29, crowdAtkScale: 1.08 }),
+  15: Object.freeze({ hp: 12400, atk: 1.52, adventureTaken: 1.36, crowdAtkScale: 1.095 }),
+  16: Object.freeze({ hp: 13300, atk: 1.52, adventureTaken: 1.44, crowdAtkScale: 1.11 }),
+  17: Object.freeze({ hp: 15100, atk: 2.27, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
+  18: Object.freeze({ hp: 16400, atk: 1.595, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
+  19: Object.freeze({ hp: 17400, atk: 1.98, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
+  20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
@@ -546,13 +552,13 @@ const beatQuestStoryBossBaseOf = (no) => {
 const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
   if (!base || !tune) return base;
-  const { speedUp = 0, ...stats } = tune;
+  const { speedUp = 0, crowdAtkScale = 1, ...stats } = tune;
   // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
-  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.208][no] || 2.40;
+  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
   return { ...base, ...stats, speed: base.speed + speedUp,
     ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),
-    crowd: { hp: Math.round(crowd.hp * crowdHpScale), atk: crowd.atk } };
+    crowd: { hp: Math.round(crowd.hp * crowdHpScale), atk: crowdAtkScale === 1 ? crowd.atk : Math.round(crowd.atk * crowdAtkScale * 100) / 100 } };
 };
 // 開いている話: 第1話は初めから。ほかは前の話の山場に勝ったら
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
