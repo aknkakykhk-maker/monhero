@@ -1,0 +1,37 @@
+diff --git a/tools/mode/rhythm-debug-short-check.js b/tools/mode/rhythm-debug-short-check.js
+--- a/tools/mode/rhythm-debug-short-check.js
++++ b/tools/mode/rhythm-debug-short-check.js
+@@ -47,5 +47,6 @@
+ // 2026-10-10 曲が始まる前に曲名とジャケットを出す幕(#2643)が、表示を戻す所と音を用意する所の間に入った(約930文字・10行)。
+ // 見張りたいのは「表示を初期値へ戻してから、鳴らし始めない形で音を用意する」順番なので、間の長さだけ広げる(順番の確かめ方は変えない)
+-&&/hudRef\.current\.set\(rhythmHudInitial\(\)\);[\s\S]{0,1500}?const audio=await Audio_\.startRhythmTrack\(song\.bgmTrackId,settings\.bgmVolume,\{autoStart:false,chunked:song\.chunkAudio===true(?:,\.\.\.\(questAtMs>0\?\{atMs:questAtMs\}:\{\}\))?\}\)/.test(game));
++// 区間を先に渡す条件に加え、離れた画面・前の回の読み込みが新しい曲を止めない条件も必須。
++&&/hudRef\.current\.set\(rhythmHudInitial\(\)\);[\s\S]{0,1500}?const audio=await Audio_\.startRhythmTrack\(song\.bgmTrackId,settings\.bgmVolume,\{autoStart:false,chunked:song\.chunkAudio===true,\.\.\.\(questAtMs>0\?\{atMs:questAtMs\}:\{\}\),\.\.\.\(dungeon\?\.quest\?\.turn\?\{questCurrent:\(\)=>mountedRef\.current&&generation===generationRef\.current\}:\{\}\)\}\)/.test(game));
+ // どこから始めたプレイかを from で持つようにしたので 'debug' が付く(2026-09-05)。
+ // 2026-10-11 古い縦の一覧を外し、デバッグの演奏は全解放の曲えらびの「決定」から始める(from:'proto'・戻り先つき)。
+diff --git a/tools/mode/rhythm-options-step1-check.js b/tools/mode/rhythm-options-step1-check.js
+--- a/tools/mode/rhythm-options-step1-check.js
++++ b/tools/mode/rhythm-options-step1-check.js
+@@ -78,5 +78,6 @@
+   // 音量が専用gainへ渡るところは変わっていない
+   // 2026-12-13: ビートクエストのターン制は技の区間の位置(atMs)も用意のときに渡す(ふつうの演奏は渡さない)
+-  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})})'));
++  // 技の演奏だけは画面と回の確認も必須。音量は従来どおり第2引数。
++  &&game.includes('Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{}),...(dungeon?.quest?.turn?{questCurrent:()=>mountedRef.current&&generation===generationRef.current}:{})})'));
+ 
+ const speedBlock=game.match(/const RHYTHM_NOTE_TRAVEL_BASE_MS=2150;[\s\S]*?const rhythmTravelMsForSpeed=value=>\{[\s\S]*?\n\};/);
+diff --git a/tools/mode/beat-quest-turn-check.js b/tools/mode/beat-quest-turn-check.js
+--- a/tools/mode/beat-quest-turn-check.js
++++ b/tools/mode/beat-quest-turn-check.js
+@@ -98,5 +98,10 @@
+ ok('演奏画面: ターン制のときだけ、ボスの曲の区間から鳴らす', play.includes("const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;") && play.includes("...(questAtMs>0?{atMs:questAtMs}:{})") && !/quest\.turn&&Number\(dungeonRef\.current\.quest\.atMs\)>0&&typeof audio\.seek/.test(play));
+ // 区間は用意のときに広げ、start() でそこから鳴らす(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13)
+-ok('音: autoStart:false でも atMs の位置を先に広げ、start() でそこから鳴らす', read('monster-hero/src/parts/14-audio.jsx').includes("start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);}"));
++const audio = read('monster-hero/src/parts/14-audio.jsx');
++ok('音: autoStart:false でも atMs の位置を先に広げ、start() でそこから鳴らす',
++  audio.includes('const startAt=!autoStart&&atSeconds>0&&atSeconds<duration?atSeconds:0;')
++  && audio.includes('if(startAt>0&&long){try{await long.ready(startAt);}catch{long.release();return null;}}')
++  // 二重起動を断ることに加え、準備中に別の回・別の画面になった場合も再生を開始しない。
++  && /start:\(\)=>\{\s*if\(playing\|\|stopped\|\|naturallyEnded\)return playing;\s*(?:\/\/[^\n]*\n\s*)?if\(questTurn&&\(!currentTurn\(\)\|\|pageHidden\|\|questClockAfterHide\|\|ctx!==audioCtx\|\|ctx\.state!=='running'\)\)return false;\s*return startSource\(startAt\);\s*\}/.test(audio));
+ ok('演奏画面: 預かっていた曲は短く消してから止める', play.includes("beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS)"));
+ ok('演奏画面: ターン制のときだけ、曲名の幕を出さない', play.includes("const introMs=tutorial||calibrating||(dungeon&&dungeon.quest&&dungeon.quest.turn)?0:"));
