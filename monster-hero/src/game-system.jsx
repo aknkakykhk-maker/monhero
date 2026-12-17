@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: deae623b758ee506
+// generated-sha256: 398db2d6ab4b5d44
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10856,7 +10856,7 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥'];
 // 以前は小さな窓の中に、直径92pxの丸い顔アイコンと、全部位の色のボタン(29個×部位の数)が縦に積まれていて、
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, onClose, footer, note, 'aria-label': ariaLabel }) => {
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCount(baseId);
   const current = Math.min(region, Math.max(0, regionCount - 1));
@@ -10866,7 +10866,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
       role="dialog" aria-modal="true" aria-label={ariaLabel || title}>
       <div className="w-full max-w-md [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
         <div className="flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-black text-white">🎨 {title}</h3>
+          <h3 className="text-sm font-black text-white">{plainTitle ? null : '🎨 '}{title}</h3>
         </div>
         {/* 横向きの低い画面では、左に全身・右にタブと色のボタンを並べる(縦に積むと色が1段しか見えない) */}
         <div className="flex-1 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row">
@@ -48877,7 +48877,8 @@ const beatQuestItemPowerScore = (it) => {
 const beatQuestItemScore = (it) => (it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1);
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
-  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  // 攻撃を回復に変える装備は手で選ぶ。おすすめを全員に使っても攻め手を失わないようにする。
+  const items = (gear && Array.isArray(gear.items) ? gear.items : []).filter((it) => !beatQuestItemFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
@@ -48885,7 +48886,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
-    if (best) mine[s.id] = best.uid;
+    if (best) mine[s.id] = best.uid; else delete mine[s.id];
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };
@@ -49454,7 +49455,7 @@ const beatQuestFxShort = (fx) => {
   const p = (v) => `${Math.round(v * 100)}%`, out = [];
   if (!fx) return out;
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
-  if (fx.hp) out.push(`体力+${p(fx.hp)}`);
+  if (fx.hp) out.push(`ライフ+${p(fx.hp)}`);
   if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
   if (fx.streak) out.push('連打の手甲');
   if (fx.gamble) out.push('賭けの指輪');
@@ -49479,7 +49480,7 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
-  return { lo: a, hi: z, heal: lo.k === 'heal', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
+  return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
 };
 // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 const beatQuestPredictFoe = (b) => {
@@ -49694,7 +49695,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{animation:bqvGone .4s ease-out both}
 @keyframes bqvGone{0%{opacity:1}100%{opacity:0}}
 /* 演奏中の札(社長 12/15「相手のライフでノーツを隠すのは完全アウト」)。レーンの台形の外だけに置く:
-   左上の空き = 敵の札(顔・名前・ターン・体力の棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
+   左上の空き = 敵の札(顔・名前・ターン・ライフの棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
    幅はレーンの左右のふちから毎回測って決める(beatQuestLaneFit・道の幅の設定・縦横・横向きボタンで回した器のどれでも外へ収まる) */
 .bqv-lstack{position:absolute;z-index:7;left:calc(6px + var(--mh-sa-left,0px));top:calc(6px + var(--mh-sa-top,0px));width:44%;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .bqv-band{width:100%;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
@@ -49722,6 +49723,354 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 `;
 
 // 横の形か(左右に分ける)。流れの担当の useBeatQuestWide(80-screen-rhythm-quest.jsx・端末の横と、横向きボタンで器を回した両方)をそのまま使う
+const BEAT_QUEST_CAMP_CSS = `
+/* 戦いの時だけ読む草原・布・木の部品。角は9分割で残し、技や数値は文字のまま動かす。 */
+.mhbq.bqv-camp{container:bqcamp / size;isolation:isolate;background:#3e2c1d;color:#fff4db;--bq-ink:#32271d;--bq-dim:#58462d;--bq-light:#fff2d3;--bq-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.bqv-camp .bqv-mast{flex:none;position:relative;z-index:2;padding:0 max(7px,var(--mh-sa-right,0px)) 0 max(7px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat;color:var(--bq-light)}
+.bqv-camp .bqv-mast > *{min-height:44px;margin:0;padding-top:0;padding-bottom:0;background:none;border:0;box-shadow:none}
+.bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
+.bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
+.bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
+.bqv-camp .bqv-scroll{min-width:0;min-height:0;position:relative;padding:0;gap:0;overflow-x:hidden;scrollbar-width:thin}
+.bqv-camp .bqv-R{position:relative;display:flex;flex:1 0 auto;flex-direction:column;min-width:0}
+.bqv-camp .bqv-L{display:flex;flex:none;flex-direction:column;min-width:0}
+.bqv-camp .bqv-foe{flex:1;min-height:188px;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:auto minmax(0,1fr) auto;align-content:start;gap:2px 0;padding:4px max(5px,var(--mh-sa-right,0px)) 3px max(4px,var(--mh-sa-left,0px));background:none;border:0;border-radius:0}
+.bqv-camp .bqv-foe .artbox{grid-column:2;grid-row:1 / -1;align-self:stretch;height:auto;min-height:0;margin:28px 2px 0 0;border:0;border-radius:0;background:none;overflow:visible}
+.bqv-camp .bqv-foe .artbox img.art{position:absolute;inset:auto 0 1% 0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;transform:none}
+.bqv-camp .bqv-foe .artbox img.art.hit{left:50%;right:auto;transform:translateX(-50%)}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-pbox,.bqv-camp .bqv-next,.bqv-camp .bqv-order,.bqv-camp .mhqb-log,.bqv-camp .bqv-tech,.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{border:0 solid transparent;border-radius:0;box-shadow:none}
+.bqv-camp .bqv-foe .info{grid-column:1;grid-row:1;align-self:start;gap:2px;padding:7px 9px;color:var(--bq-ink);border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-foe .nm{gap:4px}
+.bqv-camp .bqv-foe .nm b{font:900 clamp(15px,4.9cqw,21px)/1.2 var(--bq-serif)}
+.bqv-camp .bqv-foe .nm small,.bqv-camp .bqv-fst,.bqv-camp .bqv-num{color:var(--bq-dim);font-size:10px}
+.bqv-camp .bqv-num{line-height:1.25;justify-content:flex-end}
+.bqv-camp .bqv-num b,.bqv-camp .bqv-fst b,.bqv-camp .bqv-mem .st b,.bqv-camp .bqv-g .lb b{color:var(--bq-ink)}
+.bqv-camp .bqv-fst{gap:5px;flex-wrap:wrap;line-height:1.25}
+.bqv-camp .bqv-fst b{font-size:11px;margin-left:2px}
+.bqv-camp .bqv-chips{align-items:center;gap:2px;min-height:0}
+.bqv-camp .bqv-chip{height:auto;min-height:12px;line-height:1.2;border:0;border-radius:0;background:none;color:#4d4934;padding:0 1px;font-size:10px}
+.bqv-camp .bqv-chip.up,.bqv-camp .bqv-chip.good{color:#29513c}
+.bqv-camp .bqv-chip.down,.bqv-camp .bqv-chip.weak{color:#513852}
+.bqv-camp .bqv-chip.danger,.bqv-camp .bqv-chip.hate.aim{color:#7e2b20}
+.bqv-camp .bqv-chip.kill{color:#603a0c}
+.bqv-camp .bqv-low{grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);align-self:end;gap:2px;max-width:220px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off,.bqv-camp .bqv-next{color:var(--bq-light);background:none;padding:5px 9px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off{border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-next{border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-pbox small,.bqv-camp .bqv-pbox.off small,.bqv-camp .bqv-next small,.bqv-camp .bqv-next .pd{color:#ffedcb;font-size:10px;line-height:1.25}
+.bqv-camp .bqv-pbox b{font:bold clamp(15px,4cqw,20px)/1.2 var(--bq-serif);color:#fff4cd;flex-wrap:wrap}
+.bqv-camp .bqv-pbox.off b{font:700 12px/1.35 sans-serif;color:#fff4cd}
+.bqv-camp .bqv-next b{font:bold 13px/1.3 var(--bq-serif)}
+.bqv-camp .bqv-next .pd{flex-wrap:wrap;gap:0 3px;line-height:1.25}
+.bqv-camp .bqv-next .pd em,.bqv-camp .bqv-next .pd em.aim{font-size:11px;color:#fff0d4}
+.bqv-camp .bqv-order{align-items:center;justify-content:flex-end;position:absolute;top:2px;right:3px;z-index:1;padding:3px 5px 3px 8px;min-height:24px;max-width:52%;gap:2px;border-image:url('images/ui/beat-quest-battle/battle-turn-order.png') 16 fill / 8px / 0 stretch}
+.bqv-camp .bqv-order small{font-size:10px;color:var(--bq-light);margin-right:1px}
+.bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
+.bqv-camp .bqv-order img.now{border:2px solid #f4c974}
+.bqv-camp .bqv-order img.foe{border-color:#e89c79}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
+.bqv-camp .mhqb-run .step.now{border-color:#e8c780}
+.bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
+.bqv-camp .mhqb-run .step small{color:var(--bq-light);font-size:10px}
+.bqv-camp .bqv-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(38px,11.5cqh,115px);align-items:end;padding:0 2%;pointer-events:none}
+.bqv-camp .bqv-cast img{display:block;justify-self:center;width:97%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.bqv-camp .bqv-cast img.down{opacity:.45;filter:grayscale(.7)}
+.bqv-camp .bqv-party{flex:none;gap:0;align-items:start;isolation:isolate;background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;padding:4px 3px;color:var(--bq-ink)}
+.bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{border:0;border-left:1px solid #ae976d;border-radius:0;padding:2px 5px;background:none}
+.bqv-camp .bqv-mem:first-of-type{border-left-color:transparent}
+.bqv-camp .bqv-mem.now:before{content:'';position:absolute;inset:2px auto auto 0;width:3px;height:20px;background:#41624d}
+.bqv-camp .bqv-mem.down{opacity:.65}
+.bqv-camp .bqv-mem .r1{gap:3px}
+.bqv-camp .bqv-mem .r1>img{display:none}
+.bqv-camp .bqv-mem .r1>div{display:flex;align-items:baseline;justify-content:space-between;width:100%;gap:2px}
+.bqv-camp .bqv-mem .r1 b{font:900 clamp(12px,3.6cqw,16px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-mem .r1 small{font-size:10px;gap:1px;color:var(--bq-dim)}
+.bqv-camp .bqv-mem .r1 small .s2{display:none}
+.bqv-camp .bqv-mem .r1 .bqv-el,.bqv-camp .bqv-mem .r1 [data-beat-quest-element]{width:12px;height:12px;flex-basis:12px}
+.bqv-camp .bqv-mem .st,.bqv-camp .bqv-g,.bqv-camp .bqv-mem .gear,.bqv-camp .bqv-mem .gear .none{color:var(--bq-dim);line-height:1.2}
+.bqv-camp .bqv-mem{display:flex;flex-direction:column}
+.bqv-camp .bqv-mem .st{order:1;margin-top:3px;gap:3px;font-size:10px;letter-spacing:0;flex-wrap:wrap}
+.bqv-camp .bqv-mem .st b{font-size:10px}
+.bqv-camp .bqv-mem .marks{order:2;flex-wrap:wrap;height:auto;margin-top:2px}
+.bqv-camp .bqv-mem .marks .bqv-chip{height:auto;font-size:10px;padding:0 1px}
+.bqv-camp .bqv-mem .gear{order:3;height:auto;margin-top:2px;font-size:10px}
+.bqv-camp .bqv-g{margin:2px 0 0}
+.bqv-camp .bqv-bar,.bqv-camp .bqv-g .bqv-bar{height:8px;border:0;border-radius:0;background:transparent;border-image:url('images/ui/beat-quest-battle/battle-gauge-frame.png') 6 fill / 3px / 0 stretch;overflow:hidden}
+.bqv-camp .bqv-bar i{border-radius:0;inset-block:2px}
+.bqv-camp .bqv-bar i:first-child{max-width:100%;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.bqv-camp .bqv-foe .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
+.bqv-camp .bqv-g .bqv-bar:not([data-beat-quest-mem-hp]) i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-guts.png')!important;background-color:transparent!important}
+.bqv-camp [data-beat-quest-mem-hp] i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-hp.png')!important}
+.bqv-camp .bqv-L .mhqb-log{display:block;flex:none;padding:6px 12px;font-size:11px;text-align:left;line-height:1.35;color:#493526;background:none;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
+.bqv-camp .bqv-panel,.bqv-camp .bqv-wide .bqv-panel{flex:0 1 auto;min-height:0;max-height:46%;gap:5px;padding:7px max(7px,var(--mh-sa-right,0px)) max(7px,var(--mh-sa-bottom,0px)) max(7px,var(--mh-sa-left,0px));border:0;background:#493321 url('images/ui/beat-quest-battle/battle-command-desk.png') center/100% 100%;color:var(--bq-light);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-panel .head{flex:none}
+.bqv-camp .bqv-panel h3{color:#fff1ca;font:bold clamp(14px,3.9cqw,19px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-panel .head small,.bqv-camp .mhqb-num{color:#ffdf99}
+.bqv-camp .bqv-panel .warn{color:#ffcfb0;font-size:11px;line-height:1.3}
+.bqv-camp .bqv-techs{min-height:0;flex:0 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);align-content:start;gap:3px 4px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{background:none;align-self:stretch;padding:7px 10px;min-height:44px;gap:1px;justify-content:center;color:#fff0d4;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-tech.rest,.bqv-camp .bqv-tech:disabled{border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png')}
+.bqv-camp .bqv-tech[aria-pressed="true"]{border-image-source:url('images/ui/beat-quest-battle/battle-btn-selected.png')}
+.bqv-camp .bqv-tech:disabled{opacity:.7}
+.bqv-camp .bqv-tech b{align-items:center;gap:3px;color:#fff4d9;font:bold 14px/1.25 var(--bq-serif)}
+.bqv-camp .bqv-tech b svg{width:16px;height:16px;flex:0 0 16px}
+.bqv-camp .bqv-tech b i{font:700 10px/1.25 sans-serif;color:#ffda90}
+.bqv-camp .bqv-tech small,.bqv-camp .bqv-tech small.ds{font-size:10px;line-height:1.24;color:#f2e5c9}
+.bqv-camp .bqv-tech small.ds{height:auto}
+.bqv-camp .bqv-tech small em{color:#ffe2a8}
+.bqv-camp .bqv-tech .mhqb-fxs{min-height:0;gap:3px;flex-wrap:wrap}
+.bqv-camp .bqv-tech .mhqb-fxc{line-height:1.2;font-size:10px;color:#d3edc3;background:none;border:0;padding:0}
+.bqv-camp .bqv-tech .mhqb-fxc.foe{color:#efcbf5}
+.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{position:relative;flex:0 0 auto;min-height:44px;margin:0;padding:8px 14px;justify-content:center;gap:5px;background:none;color:#ffedc1;text-shadow:0 1px 1px #283626;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch}
+.bqv-camp .bqb::before,.bqv-camp .bqv-panel>.mhg-plate::before{content:none}
+.bqv-camp .bqb .md{position:static;transform:none;width:24px;height:24px;border:0;background:none;box-shadow:none}
+.bqv-camp .bqb .md svg{width:100%;height:100%;filter:none}
+.bqv-camp .bqb span,.bqv-camp .bqb.long span{margin:0;letter-spacing:.04em;font:bold clamp(16px,4.7cqw,21px)/1.25 var(--bq-serif)}
+.bqv-camp button:focus-visible{outline:2px solid #f7e39c;outline-offset:-3px}
+.bqv-camp .bqv-wide{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);column-gap:0;background-size:100% 100%}
+.bqv-camp .bqv-wide .bqv-R{grid-area:R;min-height:0;padding:0 max(3px,var(--mh-sa-right,0px)) 2px 1px;gap:0;overflow:auto}
+.bqv-camp .bqv-wide .bqv-L{grid-area:L;gap:0;min-height:0;overflow-y:auto}
+.bqv-camp .bqv-wide .bqv-panel{grid-area:P;max-height:58cqh;gap:3px;padding:3px max(5px,var(--mh-sa-left,0px)) max(4px,var(--mh-sa-bottom,0px))}
+.bqv-camp .bqv-wide .bqv-cast{height:clamp(35px,15cqh,90px)}
+.bqv-camp .bqv-wide .bqv-foe{min-height:0;grid-template-columns:minmax(0,53fr) minmax(0,47fr);padding:4px 1px}
+.bqv-camp .bqv-wide .bqv-foe .artbox{grid-row:1 / -1;height:auto;margin-top:30px}
+.bqv-camp .bqv-wide .bqv-tech{padding:5px 8px}
+.bqv-camp .bqv-wide .bqv-tech .ds{display:none}
+.bqv-camp .bqv-wide .bqv-order{right:2px;max-width:47%;flex-wrap:wrap;gap:1px}
+.bqv-camp .bqv-wide .bqv-order img{height:20px;width:20px}
+.bqv-camp .bqv-wide .bqv-order.r{display:flex}
+@container bqcamp (max-height:655px){
+ .bqv-camp .bqv-cast{height:clamp(35px,8.5cqh,55px)}
+ .bqv-camp .bqv-mem .gear,.bqv-camp .bqv-tech small.ds{display:none}
+ .bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{padding:4px 8px}
+ .bqv-camp .bqv-g,.bqv-camp .bqv-mem .st{margin-top:1px}
+ .bqv-camp .bqv-panel{gap:3px;padding-block:4px}
+ .bqv-camp .bqv-foe{min-height:161px}
+}
+@container bqcamp (max-width:360px){
+ .bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{padding-inline:3px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:wrap}
+ .bqv-camp .bqv-order img{width:17px;height:17px}
+ .bqv-camp .bqv-mem .r1 small .s2,.bqv-camp .bqv-tech .hb,.bqv-camp .bqv-pbox small i{display:none}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding-inline:6px}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+ .bqv-camp .bqv-wide .bqv-panel{max-height:52cqh;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-cast{height:32px}
+ .bqv-camp .bqv-wide .bqv-foe{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:245px}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:56%;max-width:none}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{position:absolute;inset:32px 1px 20px 56%;margin:0}
+ .bqv-camp .bqv-wide .bqv-low>div,.bqv-camp .bqv-wide .bqv-foe .info{padding-inline:6px}
+ .bqv-camp .bqv-wide .bqv-order small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.bqv-camp .bqv-tech:active,.bqv-camp .bqb:active{transform:none}}
+
+.bqv-camp .bqv-order:not(.r){display:flex}
+.bqv-camp .bqv-mast .mh-screen-head{display:grid;grid-template-columns:1fr auto 1fr;gap:2px}
+.bqv-camp .bqv-mast .mh-screen-head>button{justify-self:start}
+.bqv-camp .bqv-mast .mh-screen-head>div:last-child{justify-self:end}
+.bqv-camp .bqv-mast h2{font-style:normal;justify-content:center}
+/* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
+.bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
+.bqv-camp .bqv-mast h2{white-space:nowrap}
+.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
+.bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
+.bqv-camp .bqv-wide .bqv-low{align-self:end}
+.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
+.bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
+@container bqcamp (max-width:425px) and (max-height:675px){
+ .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
+ .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding:3px 6px}
+ .bqv-camp .bqv-foe .info{gap:1px}
+ .bqv-camp .bqv-cast{height:39px}
+ .bqv-camp .bqv-party{padding-block:2px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:nowrap}
+ .bqv-camp .bqv-mem .r1 b,.bqv-camp .bqv-mem .r1 b.long{font-size:12px}
+ .bqv-camp .bqv-tech b,.bqv-camp .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-fst{gap:0 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:450px){
+ .bqv-camp .bqv-wide .bqv-cast{height:clamp(26px,11cqh,45px)}
+ .bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .marks{margin-top:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1 small{gap:1px}
+ .bqv-camp .bqv-wide .bqv-tech{padding:2px 7px}
+ .bqv-camp .bqv-wide .bqv-tech b,.bqv-camp .bqv-wide .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-wide .bqv-techs{gap:1px 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-L{background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%}
+ .bqv-camp .bqv-wide .bqv-cast{display:none}
+ .bqv-camp .bqv-wide .bqv-party{background:transparent;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-mem .r1>img{display:block;width:23px;height:23px;flex:0 0 23px;background:transparent;border-radius:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1>div{display:block}
+ .bqv-camp .bqv-wide .bqv-mem .r1 b,.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:11px}
+ .bqv-camp .bqv-wide .bqv-g .lb{line-height:1.05}
+ .bqv-camp .bqv-wide .bqv-g .bqv-bar{height:6px}
+ .bqv-camp .bqv-wide .bqv-low{align-self:flex-start}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:57%}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low>div{padding:4px 6px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{inset:35px 1px 5px 58%}
+ .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:16px}
+ .bqv-camp .bqv-wide .bqv-techs .hb{display:none}
+}
+/* ターンの案内は表示だけ。操作面を隠さず、演奏やフィニッシュ中は出さない。 */
+.bqv-camp .bqv-turn-cue{position:absolute;z-index:3;inset:32% auto auto 50%;width:max-content;max-width:calc(100% - 28px);padding:7px 15px;border:1px solid #ecc57d;border-inline-width:3px;background:#2d503e;color:#fff2cc;font:bold clamp(15px,4.2cqw,20px)/1.25 var(--bq-serif);text-align:center;overflow-wrap:anywhere;transform:translateX(-50%);pointer-events:none;animation:bqvTurnCue 1.1s ease-out both}
+.bqv-camp .bqv-turn-cue.foe{background:#732f2a;border-color:#f6ba9e;color:#fff1db}
+@keyframes bqvTurnCue{0%{opacity:0;transform:translate(-50%,4px)}12%,77%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ .bqv-camp .bqv-turn-cue{animation-timing-function:steps(1,end)}
+ @keyframes bqvTurnCue{0%,95%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
+}
+.bqv-camp .bqv-order .bqv-order-icon{position:relative;display:flex;flex:none}
+.bqv-camp .bqv-order .bqv-order-icon.now::after{content:'';position:absolute;left:calc(50% - 3px);top:-2px;width:6px;height:6px;transform:rotate(45deg);background:#ffe2a1;border:1px solid #644625}
+.bqv-camp .bqv-order .bqv-order-icon.foe.now::after{background:#ffc5ac;border-color:#6d271d}
+.bqv-camp .bqv-order img.foe.now{border-color:#ffbb9f}
+.bqv-camp .bqv-mem.now{box-shadow:inset 0 0 0 2px #9c6a25;background:#fff4ce85;z-index:1}
+.bqv-camp .bqv-mem.now::before{display:none}
+.bqv-camp .bqv-cast{grid-template-rows:minmax(0,1fr);align-items:stretch}
+.bqv-camp .bqv-cast-figure{position:relative;isolation:isolate;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;padding:6px 2px 2px}
+.bqv-camp .bqv-cast-figure img{position:relative;z-index:1;opacity:.76}
+.bqv-camp .bqv-cast-figure img.down{opacity:.38}
+.bqv-camp .bqv-cast-figure.now{padding-top:2px;padding-bottom:4px;z-index:1}
+.bqv-camp .bqv-cast-figure.now img{opacity:1}
+.bqv-camp .bqv-cast-figure.now::after{content:'';position:absolute;z-index:0;inset:auto 10% 2px;height:11%;min-height:5px;border:2px solid #fff1ae;box-shadow:0 0 6px 2px #edaa47,inset 0 0 4px #ffd887;border-radius:50%}
+.bqv-camp [data-bq-turn="foe"] .bqv-foe .artbox::before{content:'';position:absolute;inset:auto 9% 2%;height:14%;border:2px solid #ffd1ab;box-shadow:0 0 8px 3px #b95034,inset 0 0 4px #d78966;border-radius:50%;pointer-events:none}
+.bqv-camp [data-bq-turn="foe"] .bqv-next{box-shadow:inset 0 0 0 2px #fac09d}
+.bqv-camp [data-bq-turn="foe"] .bqv-next small{font-weight:900;color:#ffdfbb}
+.bqv-camp [data-bq-turn="foe"] .bqv-panel{box-shadow:inset 0 2px #b65d45}
+.bqv-camp .mhqb-run .step{min-height:21px;padding-inline:4px;gap:2px}
+.bqv-camp .mhqb-run .step small{font-size:12px;line-height:1.2;font-weight:800;color:#fff2ce;white-space:nowrap}
+.bqv-camp .mhqb-run .step i{color:#fff2ce;font-size:11px}
+.bqv-camp .bqv-R .bqv-field{position:relative;min-height:0;flex:1 1 auto;display:flex;flex-direction:column}
+.bqv-camp .mhqb-log:focus-visible{outline:2px solid #825225;outline-offset:-2px}
+/* 横だけ、敵が奥・味方が手前の戦場を左に集め、右は行動専用にする。 */
+.bqv-camp .bqv-wide{--bq-field-share:65.5%;grid-template-columns:minmax(0,var(--bq-field-share)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"R P" "L P" "H P";background-position:left top;background-size:var(--bq-field-share) 100%}
+.bqv-camp .bqv-wide .bqv-R{grid-area:R;min-height:0;overflow:hidden;padding:0}
+.bqv-camp .bqv-wide .bqv-field{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-wide .bqv-L{grid-area:L;min-height:0;overflow:visible;background:none}
+.bqv-camp .bqv-wide .bqv-cast{display:grid;height:clamp(50px,19cqh,105px);flex:none;min-height:0;grid-template-rows:minmax(0,1fr)}
+.bqv-camp .bqv-wide .bqv-mem .r1>img{display:none}
+.bqv-camp .bqv-wide .bqv-mem .r1>div{display:flex}
+.bqv-camp .bqv-wide .bqv-party{background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;padding-block:2px}
+.bqv-camp .bqv-wide .bqv-mem .marks{margin-top:0;min-height:0}
+.bqv-camp .bqv-wide .bqv-mem .st{margin-top:1px}
+.bqv-camp .bqv-wide .bqv-g{margin-top:1px}
+.bqv-camp .bqv-wide .bqv-g .lb{line-height:1.05}
+.bqv-camp .bqv-wide .bqv-g .bqv-bar{height:6px}
+.bqv-camp .bqv-wide .bqv-foe{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;gap:1px 4px;min-height:148px;padding:3px 5px}
+.bqv-camp .bqv-wide .bqv-foe .artbox{position:relative;inset:auto;grid-column:2;grid-row:1/-1;align-self:stretch;height:auto;min-height:0;margin:17px 0 0}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:100%;max-width:none}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low>div{padding:3px 6px}
+.bqv-camp .bqv-wide .bqv-foe .info{gap:1px}
+.bqv-camp .bqv-wide .bqv-foe .nm b{font-size:18px}
+.bqv-camp .bqv-wide .bqv-low{align-self:end;gap:2px}
+.bqv-camp .bqv-wide .bqv-pbox{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px}
+.bqv-camp .bqv-wide .bqv-pbox b{font-size:14px}
+.bqv-camp .bqv-wide .bqv-order{right:4px;top:3px;max-width:58%}
+.bqv-camp .bqv-wide>.mhqb-log{grid-area:H;display:block;min-height:0;margin:0;max-height:42px;padding:4px 8px;font-size:11px;line-height:1.35;color:#493526;text-align:left;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
+.bqv-camp .bqv-wide .bqv-panel{align-self:stretch;min-height:0;max-height:none;gap:4px;padding:7px max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) 6px;border-left:2px solid #886540}
+.bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
+.bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
+.bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
+.bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:5px 7px}
+.bqv-camp .bqv-wide .bqv-tech b{max-width:100%;white-space:normal;flex-wrap:wrap}
+.bqv-camp .bqv-wide .bqv-tech small{white-space:normal;overflow-wrap:anywhere}
+.bqv-camp .bqv-wide .bqv-tech b em{white-space:normal;overflow-wrap:anywhere}
+.bqv-camp .bqv-wide .bqv-turn-cue{left:calc(var(--bq-field-share) / 2);max-width:calc(var(--bq-field-share) - 14px)}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{--bq-field-share:60%}
+ .bqv-camp .bqv-wide .bqv-cast{height:clamp(35px,14cqh,57px)}
+ .bqv-camp .bqv-wide .bqv-foe{min-height:126px;grid-template-columns:minmax(0,48fr) minmax(0,52fr);padding-inline:3px;gap:0 2px}
+ .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:15px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{margin-top:18px}
+ .bqv-camp .bqv-wide .bqv-low>div,.bqv-camp .bqv-wide .bqv-foe .info{padding:2px 5px}
+ .bqv-camp .bqv-wide .bqv-pbox b,.bqv-camp .bqv-wide .bqv-next b{font-size:11px}
+ .bqv-camp .bqv-wide .bqv-pbox small,.bqv-camp .bqv-wide .bqv-next small,.bqv-camp .bqv-wide .bqv-next .pd{font-size:10px;line-height:1.1}
+ .bqv-camp .bqv-wide .bqv-party{padding:2px 1px}
+ .bqv-camp .bqv-wide .bqv-mem,.bqv-camp .bqv-wide .bqv-mem.now{padding:2px 3px}
+ .bqv-camp .bqv-wide>.mhqb-log{padding-block:3px;max-height:30px}
+ .bqv-camp .bqv-wide .bqv-panel{padding-top:5px;gap:3px}
+ .bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:4px 6px}
+}
+/* 予告の狙いと範囲まで戦場に収める。技名・ランクは同じ行で押し合わない。 */
+.bqv-camp .bqv-wide .bqv-foe .info .bqv-bar{height:6px}
+.bqv-camp .bqv-wide .bqv-num{line-height:1.1;justify-content:space-between}
+.bqv-camp .bqv-wide .bqv-fst{line-height:1.1}
+.bqv-camp .bqv-wide .bqv-g .bqv-bar{height:5px;margin-top:0}
+.bqv-camp .bqv-wide .bqv-g .lb b{font-size:10px}
+.bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .marks{line-height:1.05}
+.bqv-camp .bqv-wide .bqv-mem .marks .bqv-chip{min-height:10px;line-height:1.05}
+.bqv-camp .bqv-wide .bqv-pbox,.bqv-camp .bqv-wide .bqv-next{padding-block:2px}
+.bqv-camp .bqv-wide .bqv-next b,.bqv-camp .bqv-wide .bqv-next .pd,.bqv-camp .bqv-wide .bqv-pbox b,.bqv-camp .bqv-wide .bqv-pbox.off b{line-height:1.12}
+.bqv-camp .bqv-wide .bqv-panel .head h3{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.bqv-camp .bqv-wide .bqv-tech b{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-areas:"icon name" ". rank";gap:0 3px;line-height:1.18}
+.bqv-camp .bqv-wide .bqv-tech b:not(:has(svg)){grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "rank"}
+.bqv-camp .bqv-wide .bqv-tech b svg{grid-area:icon}
+.bqv-camp .bqv-wide .bqv-tech b em{grid-area:name}
+.bqv-camp .bqv-wide .bqv-tech b i{grid-area:rank;justify-self:end}
+@container bqcamp (min-height:351px){
+ .bqv-camp .bqv-wide:has(>.mhqb-log) .bqv-cast{height:clamp(53px,17cqh,87px)}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-foe{grid-template-columns:minmax(0,36fr) minmax(0,37fr) minmax(0,27fr);min-height:100px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{grid-column:3;margin-top:25px}
+ .bqv-camp .bqv-wide .bqv-low{grid-column:2;grid-row:1/-1;align-self:end}
+ .bqv-camp .bqv-wide .bqv-foe .nm,.bqv-camp .bqv-wide .bqv-fst{flex-wrap:wrap;gap:1px 2px}
+ .bqv-camp .bqv-wide .bqv-next b{white-space:normal;overflow-wrap:anywhere}
+ .bqv-camp .bqv-wide .bqv-next .pd{line-height:1.1;gap:2px}
+ .bqv-camp .bqv-wide .bqv-dan{gap:1px}
+ .bqv-camp .bqv-wide .bqv-dan span{width:2px}
+}
+/* 横の長い記録も専用の段で中だけスクロール。予告の高さを保つ。 */
+.bqv-camp .bqv-wide>.mhqb-log{max-height:30px}
+@container bqcamp (min-width:670px) and (min-height:351px){
+ .bqv-camp .bqv-wide:has(>.mhqb-log) .bqv-cast{height:clamp(52px,16.4cqh,87px)}
+ .bqv-camp .bqv-wide .mhqb-run{position:absolute;top:3px;left:39%;margin:0;z-index:1}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-tech b:has(svg){grid-template-areas:"name name" "icon rank"}
+}
+/* 小さい横では番の帯を戦場と別の段に置く。記録の全文は「戦いの記録」で読む。 */
+.bqv-camp .bqv-cue-slot{display:contents}
+.bqv-camp .bqv-wide .bqv-mem .r1 small,.bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .st b,.bqv-camp .bqv-wide .bqv-g .lb,.bqv-camp .bqv-wide .bqv-g .lb b,.bqv-camp .bqv-wide .bqv-tech b i{font-size:10px}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{grid-template-rows:21px minmax(0,1fr) auto auto;grid-template-areas:"C P" "R P" "L P" "H P"}
+ .bqv-camp .bqv-wide>.bqv-cue-slot{display:grid;grid-area:C;min-width:0;place-items:center;background:#273b29}
+ .bqv-camp .bqv-wide>.bqv-cue-slot .bqv-turn-cue{position:static;transform:none;box-sizing:border-box;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;font-size:13px;line-height:16px}
+ .bqv-camp .bqv-wide>.mhqb-log{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bqv-camp .bqv-wide .bqv-pbox small i{display:none}
+}
+/* 実行は大きな色板のまま。見るだけの操作は脇の木札に分ける。 */
+.bqv-camp .bqv-battle-lock{display:contents}
+.bqv-camp .bqv-panel .head.bqv-noted-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+.bqv-camp .bqv-noted-head>div{min-width:0}
+.bqv-camp .bqv-noted-head>div>small{display:block}
+.bqv-camp .bqv-options{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4px;flex:none}
+.bqv-camp .bqv-wide .bqv-options{margin-top:auto}
+.bqv-camp .bqv-options:not(:has(.bqv-notes-btn)){grid-template-columns:minmax(0,1fr)}
+.bqv-camp .bqv-options>.bqb,.bqv-camp .bqv-options>.mhg-plate{position:relative;min-width:0;min-height:44px;justify-content:center;margin:0;padding:5px 8px}
+.bqv-camp .bqv-options>.mhg-plate{color:#fff4db;background:#49402f;border:1px solid #94754e}
+.bqv-camp .bqv-notes-btn{min-width:44px;min-height:44px;padding:3px 7px;border:0;border-radius:0;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff2d3;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.bqv-camp .bqv-notes-btn:focus-visible,.bqv-camp .bqv-notes-body:focus-visible{outline:2px solid #d8b979;outline-offset:-2px}
+.bqv-camp .bqv-notes-dimmer{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:#130e0abb;padding:max(8px,var(--mh-sa-top,0px)) max(8px,var(--mh-sa-right,0px)) max(8px,var(--mh-sa-bottom,0px)) max(8px,var(--mh-sa-left,0px))}
+.bqv-camp .bqv-notes-sheet{display:flex;flex-direction:column;width:min(100%,420px);max-height:100%;min-height:0;padding:8px 13px;background:none;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;color:#35271b}
+.bqv-camp .bqv-notes-sheet header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;padding-bottom:3px;border-bottom:1px solid #8d6e49}
+.bqv-camp .bqv-notes-sheet h3{margin:0;font:900 18px/1.3 var(--bq-serif);overflow-wrap:anywhere}
+.bqv-camp .bqv-notes-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.bqv-camp .bqv-notes-body p{margin:7px 0}
+.bqv-camp .bqv-notes-body .nm{font-size:15px;font-weight:800}
+.bqv-camp .bqv-notes-body :is(ol,ul){margin:0;padding-inline-start:22px}
+.bqv-camp .bqv-notes-body li{padding:5px 0;border-bottom:1px solid #9f815f80}
+.bqv-camp .bqv-notes-body li:last-child{border-bottom:0}
+.bqv-camp .bqv-notes-body li span{display:block;color:#5b4028}
+@container bqcamp (max-height:350px){.bqv-camp .bqv-noted-head .bqv-notes-btn{font-size:11px;padding-inline:5px}}
+`;
+
 const useBeatQuestWideView = () => useBeatQuestWide();
 
 // 譜面の段 D(1〜5)の目盛り。防ぐ譜面の難しさ(社長「次の行動の札に譜面の難しさも」)
@@ -49730,7 +50079,9 @@ const BeatQuestDanPips = ({ d }) => {
   return <i className="bqv-dan" aria-label={`譜面の段 ${n}`}>{[1, 2, 3, 4, 5].map((k) => <span key={k} className={k <= n ? 'on' : ''} />)}</i>;
 };
 // 敵の札(絵は小さな箱・情報が主役)。pred … 選んだ技の予測 / fp … 敵の次の行動
-const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
+// 回復は生きている全員の合計。他の支援は1体分の量または次の一手の倍率。
+const beatQuestPredictionLabel = (sup) => ({ guts: 'ガッツ回復（上限前）', cheer: '全員の次の攻撃', guard: '次の攻撃への防御', wind: '素早さ（各自）' })[sup] || 'ライフ回復（合計）';
+const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const timed = beatQuestBossTimed(b);
   const el = beatQuestElOf(b.foe.sp); const weak = beatQuestElWeak(el);
@@ -49750,7 +50101,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
         </div>
-        <div className="bqv-num"><span><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b> / {max.toLocaleString()}</span></div>
+        <div className="bqv-num"><span>ライフ</span><span><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b> / {max.toLocaleString()}</span></div>
         <div data-beat-quest-foe-stats className="bqv-fst"><span>攻撃<b>{b.foe.atk}</b></span><span>防御<b>{b.foe.def}</b></span><span>素早さ<b>{b.foe.speed}</b></span></div>
         <div className="bqv-chips">
           {weak.length ? <span className="bqv-chip weak">苦手 {weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
@@ -49764,11 +50115,11 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live }) => {
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
             <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b></div>
         ) : pred && pred.heal ? (
-          <div data-beat-quest-pred className="bqv-pbox"><small>全員の体力が戻る</small><b>+{pred.lo}〜{pred.hi}</b></div>
+          <div data-beat-quest-pred className="bqv-pbox"><small>{beatQuestPredictionLabel(pred.sup)}</small><b>+{pred.lo}〜{pred.hi}{pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : ''}</b></div>
         ) : (
-          <div data-beat-quest-pred className="bqv-pbox off"><small>ダメージ予測</small><b>技を選ぶと出る</b></div>
+          <div data-beat-quest-pred className="bqv-pbox off"><small>{active ? '味方の攻撃' : 'ダメージ予測'}</small><b>{active ? '味方のターンまで待つ' : '技を選ぶと出る'}</b></div>
         )}
-        <div data-beat-quest-foe-next className="bqv-next"><small>次の行動</small>
+        <div data-beat-quest-foe-next className="bqv-next"><small>{active ? '敵のターン' : '次の行動'}</small>
           {fp ? <><b>{fp.t.name}<BeatQuestDanPips d={fp.dan} /></b><div className="pd"><span data-beat-quest-aim>{fp.target === 'all' ? '全員に' : <>狙い <em className="aim">{b.members[fp.aim] ? b.members[fp.aim].name || beatQuestMonName(b.members[fp.aim].sp) : ''}</em></>}</span><span>−<em>{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</em>{fp.target === 'all' ? 'ずつ' : ''}</span></div></>
             : <><b>—</b><div className="pd"><span>{b.over ? '戦いは終わり' : 'なし'}</span></div></>}
         </div>
@@ -49795,7 +50146,7 @@ const BeatQuestMemCard = ({ m, now, hurt, foeEl, inc = null, hate = 0, aimed = f
         <div><b className={name.length > 4 ? 'long' : ''}>{name}</b><small>Lv.{m.lv}<BeatQuestEl el={el} s /><span className="s2">攻{m.atk} 防{Number.isFinite(m.def) ? m.def : 0} 速{m.speed}</span></small></div>
       </div>
       <div className="st"><span>攻 <b>{m.atk}</b></span><span>防 <b>{Number.isFinite(m.def) ? m.def : 0}</b></span><span>速 <b>{m.speed}</b></span></div>
-      <div className="bqv-g"><div className="lb">体力<b>{m.hp}/{m.hpMax}</b></div><div className="bqv-bar" data-beat-quest-mem-hp><i style={{ width: pct(m.hp, m.hpMax), background: '#34d399' }} />{inc && m.hp > 0 ? <><i className="pred" style={{ left: pct(Math.max(0, m.hp - inc.v), m.hpMax), width: pct(Math.min(m.hp, inc.v) - Math.min(m.hp, inc.lo), m.hpMax) }} /><i className="pred lo" style={{ left: pct(Math.max(0, m.hp - inc.lo), m.hpMax), width: pct(Math.min(m.hp, inc.lo), m.hpMax) }} /></> : null}</div></div>
+      <div className="bqv-g"><div className="lb">ライフ<b>{m.hp}/{m.hpMax}</b></div><div className="bqv-bar" data-beat-quest-mem-hp><i style={{ width: pct(m.hp, m.hpMax), background: '#34d399' }} />{inc && m.hp > 0 ? <><i className="pred" style={{ left: pct(Math.max(0, m.hp - inc.v), m.hpMax), width: pct(Math.min(m.hp, inc.v) - Math.min(m.hp, inc.lo), m.hpMax) }} /><i className="pred lo" style={{ left: pct(Math.max(0, m.hp - inc.lo), m.hpMax), width: pct(Math.min(m.hp, inc.lo), m.hpMax) }} /></> : null}</div></div>
       <div className="bqv-g"><div className="lb">ガッツ<b>{g}</b></div><div className="bqv-bar"><i style={{ width: pct(g, BEAT_QUEST_GUTS_MAX), background: '#facc15' }} /></div></div>
       <div className="marks">{hl ? <span data-beat-quest-hate className={`bqv-chip hate${aimed ? ' aim' : ''}`}>ヘイト<BeatQuestFlames n={hl} /></span> : null}{marks.length ? marks.map((x, k) => <span key={k} className={`bqv-chip ${x.k}`}>{x.t}</span>) : hl ? null : <span className="bqv-chip none">強化なし</span>}</div>
       <div className="gear">{fx.length ? fx.slice(0, 2).map((t, k) => <div key={k}>{k === 1 && fx.length > 2 ? `${t} ほか${fx.length - 2}` : t}</div>) : <div className="none">装備なし</div>}</div>
@@ -49803,9 +50154,18 @@ const BeatQuestMemCard = ({ m, now, hurt, foeEl, inc = null, hate = 0, aimed = f
   );
 };
 
-const beatQuestOrderIcons = (b) => (b.over ? [] : b.queue).map((q, k) => (q.who === 'foe'
-  ? <img key={`f${k}`} className={`foe${k === 0 ? ' now' : ''}`} src={beatQuestFaceSrc(b.foe.sp)} alt="" />
-  : (typeof BeatQuestFace === 'function' ? <BeatQuestFace key={`a${k}`} m={b.members[q.i]} size={32} className={k === 0 ? 'now' : ''} /> : <img key={`a${k}`} className={k === 0 ? 'now' : ''} src={beatQuestFaceSrc(b.members[q.i].sp)} alt="" />)));
+// 先頭は現在の番。演奏の奥は今までの絵だけを使う。
+const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q, k) => {
+  const foe = q.who === 'foe', first = k === 0;
+  const m = foe ? b.foe : b.members[q.i];
+  const key = `${foe ? 'f' : 'a'}${k}`;
+  const cls = `${foe ? 'foe' : ''}${first ? ' now' : ''}`;
+  const face = !foe && typeof BeatQuestFace === 'function'
+    ? <BeatQuestFace key={key} m={m} size={32} className={cls} />
+    : <img key={key} className={cls} src={beatQuestFaceSrc(m.sp)} alt="" />;
+  return mark ? <span key={key} className={`bqv-order-icon ${cls}`} role="img" aria-current={first ? 'step' : undefined}
+    aria-label={foe ? `敵・${m.name}` : m.name || beatQuestMonName(m.sp)}>{face}</span> : face;
+});
 
 // 遠征の3戦の並び(手下・?・ボス)
 const BeatQuestRunSteps = ({ run }) => (run ? (
@@ -49823,41 +50183,68 @@ const BeatQuestRunSteps = ({ run }) => (run ? (
   </div>
 ) : null);
 
+// 同じ番で技を選び直しても出し直さない。演奏結果が出ている間の番は、戻った時に見せる。
+const BeatQuestTurnCue = ({ token, label, foe, paused }) => {
+  const seen = React.useRef(paused ? '' : token);
+  const [shown, setShown] = React.useState('');
+  React.useEffect(() => {
+    if (paused || seen.current === token) return;
+    seen.current = token;
+    setShown(token);
+  }, [paused, token]);
+  return !paused && token && shown === token
+    ? <p key={token} data-beat-quest-turn-cue className={`bqv-turn-cue${foe ? ' foe' : ''}`} aria-hidden="true">{label}</p> : null;
+};
+
 // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null }) => {
+const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false }) => {
   const wide = useBeatQuestWideView();
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
   const fp = beatQuestPredictFoe(b);
   const foeEl = beatQuestElOf(b.foe.sp);
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
-  const icons = beatQuestOrderIcons(b);
+  const icons = beatQuestOrderIcons(b, !live);
+  const active = !live && now ? now : null;
+  const foeTurn = active && active.who === 'foe';
+  const turnToken = active ? `${beatQuestSceneKey(b)}|${b.round}|${active.who}|${active.i}` : '';
+  const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
+  const foeView = (<>
+          <BeatQuestRunSteps run={b.run} />
+          {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
+          {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{icons}</div> : null}
+          <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} active={foeTurn} />
+  </>);
+  const log = showLog && last ? (
+    <div key={beatQuestSceneKey(b)} data-beat-quest-log className={`mhqb-log ${last.k}`} role="region" aria-label="戦いの記録" tabIndex={wide ? 0 : undefined}>
+      {beatQuestBattleLogText(last, b, true)}
+    </div>
+  ) : null;
   return (
-    <div className={`bqv-main${wide ? ' bqv-wide' : ''}`}>
+    <div className={`bqv-main${wide ? ' bqv-wide' : ''}`} data-bq-turn={active ? active.who : undefined}>
+      <div className="bqv-cue-slot">{!live ? <BeatQuestTurnCue token={turnToken} label={turnLabel} foe={foeTurn} paused={cuePaused} /> : null}</div>
       <div className="bqv-scroll">
         <div className="bqv-R">
-          <BeatQuestRunSteps run={b.run} />
-          {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{beatQuestOrderIcons(b)}</div> : null}
-          <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} />
+          {live ? foeView : <div className="bqv-field">{foeView}</div>}
         </div>
         <div className="bqv-L">
-          {icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
+          {live && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
+          {!live ? <div className="bqv-cast" aria-hidden="true">
+            {b.members.map((m, i) => (
+              <div key={i} className={`bqv-cast-figure${active && active.who === 'ally' && active.i === i ? ' now' : ''}`}>
+                <BeatQuestSceneArt m={m} className={m.hp <= 0 ? 'down' : ''} />
+              </div>
+            ))}
+          </div> : null}
           <div className="bqv-party">
             {live ? null : <BeatQuestFoeAct key={`fact${b.log.length}`} log={last} aim={last && last.k === 'foe' ? last.aim : -1} />}
             {b.members.map((m, i) => <BeatQuestMemCard key={`${i}-${b.log.length}`} m={m} now={!!(now && now.who === 'ally' && now.i === i)} hurt={hurtOf(i)} foeEl={foeEl} inc={!live && fp && fp.hit.includes(i) ? fp : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!live && !!fp && fp.target !== 'all' && fp.aim === i} />)}
           </div>
-          {showLog && last ? (
-            <p data-beat-quest-log className={`mhqb-log ${last.k}`}>
-              {last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})`
-                : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}${beatQuestFxLogText(last)}${last.burn ? `・火傷 ${last.burn}` : ''}`
-                : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${beatQuestFxLogText(last)}${last.streak ? `・連打 ${last.streak}` : ''}${last.burn ? `・火傷 ${last.burn}` : ''}`
-                  : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた`
-                  : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた${last.burn ? `・火傷 ${last.burn}` : ''}`}
-            </p>
-          ) : null}
+          {!wide || live ? log : null}
         </div>
       </div>
+      {wide && !live ? log : null}
       {panel}
     </div>
   );
@@ -49985,7 +50372,7 @@ const BeatQuestPlayFront = ({ quest }) => {
   if (!b) return null;
   return (
     <div ref={rootRef} data-beat-quest-front aria-hidden="true" className="bqv-front">
-      {/* 左上の空き: 敵の札(顔・名前・ターン・体力の棒)と、その下にだれの何の技か。叩いたときの玉は敵の絵(奥の舞台)へ飛ぶ。
+      {/* 左上の空き: 敵の札(顔・名前・ターン・ライフの棒)と、その下にだれの何の技か。叩いたときの玉は敵の絵(奥の舞台)へ飛ぶ。
           レーンの台形には重ねない(幅は beatQuestLaneFit が左のふちから測る・社長 12/15) */}
       <div data-lane-fit="left" className="bqv-lstack">
         <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}`}>
@@ -50021,7 +50408,7 @@ const BeatQuestTotal = ({ b, log, onDone }) => {
     <div data-beat-quest-total={log.k} className="bqv-total" onClick={onDone}>
       <div className="card">
         <small>{nm}の「{log.tech}」</small>
-        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員の体力' : '合計ダメージ'}</small>
+        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員のライフ' : '合計ダメージ'}</small>
         <b className="sum">{log.k === 'heal' ? '+' : ''}{(log.v || 0).toLocaleString()}</b>
         <div className="rows">
           {log.k === 'ally' ? <><div><small>ノーツ{sp.n ? ` ${sp.n}回` : ''}</small><b>{sp.notes.toLocaleString()}</b></div><div><small>フィニッシュ</small><b>{sp.fin.toLocaleString()}</b></div><div><small>成績</small><b>{log.rate}%</b></div></>
@@ -50089,16 +50476,16 @@ const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); 
 // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
 // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
 // 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
-const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`);
+const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : l.sup === 'wind' ? `全員の素早さ +${l.v}` : `全員のライフ +${l.v}`);
 // 防ぐ番の別の行動(敵の記録の1つ前)の文
 const beatQuestPreLogText = (log) => {
   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
-  if (p && p.k === 'idle') return `何もしない → 全員の体力 +${p.v}・ガッツ +${p.g}`;
+  if (p && p.k === 'idle') return `何もしない → 全員のライフ +${p.v}・ガッツ +${p.g}`;
   if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
   return '';
 };
 // 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
-const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員の体力 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
+const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
@@ -50118,6 +50505,268 @@ const BeatQuestActButton = ({ tone = 'atk', label, ...rest }) => (
   </button>
 );
 
+const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
+/* ビートクエスト専用。共通の窓、戻る、回転中の出し先を変えず、窓の絵と並べ方だけ替える。 */
+[data-bq-adventure-sheet].mh-msheet{
+  --bqs-ink:#38271d;--bqs-muted:#5e4836;--bqs-line:#78553588;
+  --bqs-paper:url('images/ui/beat-quest-battle/battle-foe-note.png');
+  --bqs-linepaper:url('images/ui/beat-quest-battle/battle-log.png');
+  --bqs-wood:url('images/ui/beat-quest-battle/battle-btn.png');
+  --bqs-green:url('images/ui/beat-quest-battle/battle-btn-act.png');
+  --bqs-disabled:url('images/ui/beat-quest-battle/battle-btn-disabled.png');
+  container:bqSheet / size;
+  box-sizing:border-box;
+  padding:max(6px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px));
+  background:rgba(24,16,10,.72)
+}
+[data-bq-adventure-sheet] .mh-msheet-box{
+  box-sizing:border-box;width:100%;min-width:0;min-height:0;max-width:460px;max-height:100%;
+  border:1px solid #6e4d30;border-radius:3px;background:#e8cc9e;color:var(--bqs-ink);box-shadow:0 7px 24px #21170d99
+}
+[data-bq-adventure-sheet] .mh-msheet-hd{
+  min-height:42px;padding:6px 12px;background:#343626 url('images/ui/beat-quest-battle/battle-header.png') center / cover;
+  border-bottom:1px solid #6e4d30;color:#fff0ce
+}
+[data-bq-adventure-sheet] .mh-msheet-hd h3{font-size:16px;letter-spacing:.06em}
+[data-bq-adventure-sheet] .mh-msheet-bd{
+  min-width:0;padding:10px;background:#ead2ab;border:6px solid transparent;border-image:var(--bqs-paper) 24 fill / 6px / 0 stretch;
+  box-sizing:border-box;overscroll-behavior:contain
+}
+[data-bq-adventure-sheet] .mh-msheet-ft{
+  min-width:0;padding:5px 10px;border-top:1px solid #6e4d30;
+  background:#45352a url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
+}
+[data-bq-adventure-sheet] :is(.mh-msheet-btn,.mhg-plate){
+  min-width:44px;min-height:44px;padding:5px 12px;border:0 solid transparent;border-radius:0;
+  background:transparent;border-image:var(--bqs-wood) 24 fill / 12px / 0 stretch;
+  color:#fff1d0;font-size:13px;font-weight:800;line-height:1.3;box-shadow:none;text-shadow:0 1px 2px #251407
+}
+[data-bq-adventure-sheet] .mhg-plate[data-beat-quest-tech-toggle]:enabled{
+  border-image:var(--bqs-green) 32 fill / 16px / 0 stretch
+}
+[data-bq-adventure-sheet] .mhg-plate:disabled{
+  border-image:var(--bqs-disabled) 24 fill / 12px / 0 stretch;opacity:1;color:#f5e8d1
+}
+[data-bq-adventure-sheet] button:focus-visible{outline:2px solid #69492a;outline-offset:1px}
+[data-bq-adventure-sheet] button:enabled:active{transform:translateY(1px);box-shadow:none}
+[data-bq-adventure-sheet] .mhqb-tsheet{min-width:0;gap:8px}
+[data-bq-adventure-sheet] .mhqb-tsheet .who{
+  gap:1px;min-width:0;padding:1px;background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button{
+  min-width:44px;min-height:44px;justify-content:center;padding:4px 3px;gap:1px;box-sizing:border-box;color:#ffeed0;
+  border:1px solid transparent;border-radius:0;background:#33251875
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button[aria-pressed="true"]{
+  border-color:#c8a476;background:#301f15;text-decoration:underline;text-decoration-color:#c8a476;text-underline-offset:2px
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button img{border-radius:1px}
+[data-bq-adventure-sheet] .mhqb-tsheet .who b{
+  color:inherit;font-size:12px;max-width:100%;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who b.eq{color:#f6dfbe;font-size:11px}
+[data-bq-adventure-sheet] .mhqb-tsheet .cnt{margin:0;color:var(--bqs-ink);font-size:12px;flex-wrap:wrap}
+[data-bq-adventure-sheet] .mhqb-tsheet .cnt small{color:var(--bqs-muted);font-size:11px}
+
+/* 技の説明は紙の目立つ場所、候補は行の境界で分ける。名前・効果は収まるまで折り返す。 */
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{min-height:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
+  min-width:0;padding:10px 12px;gap:7px;border:0 solid transparent;border-radius:0;background:#f4ddaf;
+  border-image:var(--bqs-paper) 24 fill / 12px / 0 stretch;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm{flex-wrap:wrap;gap:2px 8px;margin:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm i{color:var(--bqs-muted);font-size:12px}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{gap:4px 6px;font-size:12px;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info :is(dt,dd){min-width:0;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dt{color:var(--bqs-muted);white-space:normal}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dd b{color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dd b.dots{color:#684122}
+[data-bq-adventure-sheet="tech"] .mhqb-techs{gap:0 6px;min-width:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{
+  min-width:44px;min-height:44px;box-sizing:border-box;padding:6px 5px;
+  border:0;border-bottom:1px solid var(--bqs-line);border-radius:0;background:transparent;box-shadow:none;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech.look{
+  background:#d9bb8b;box-shadow:inset 3px 0 #6e4e35
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech[aria-pressed="true"]{
+  border-top:1px solid #947451;border-bottom-color:#947451
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech b{height:auto;min-height:2.6em;overflow:visible;max-width:100%;white-space:normal}
+[data-bq-adventure-sheet="tech"] .mhqb-tech small{font-size:11px;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tech small span{color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech .mhqb-tech small :is(i,.gt){color:#60401e}
+[data-bq-adventure-sheet="tech"] .mhqb-fxs{display:flex;flex-wrap:wrap;overflow:visible}
+[data-bq-adventure-sheet="tech"] .mhqb-fxc{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="tech"] .mhqb-tech.lost{opacity:.72}
+
+/* 番付は一列。細い幅では顔を名前の下へ置き、長い名前・大きな点も隠さない。 */
+[data-bq-adventure-sheet="rank"] .rank-h{
+  min-width:0;margin-bottom:3px;padding:5px 9px;border:0 solid transparent;
+  border-image:var(--bqs-linepaper) 12 fill / 6px / 0 stretch
+}
+[data-bq-adventure-sheet="rank"] .rank-h :is(b,small){white-space:normal;overflow:visible;overflow-wrap:anywhere;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="rank"] .rank-h b{font-size:15px}
+[data-bq-adventure-sheet="rank"] .mh-msheet-bd .mhqb-rank{display:flex;flex-direction:column;gap:0;min-width:0}
+[data-bq-adventure-sheet="rank"] .mhqb-rank li{
+  grid-template-columns:32px minmax(0,1fr) auto auto;grid-template-areas:"place name faces score";
+  column-gap:7px;row-gap:1px;min-width:0;padding:5px 3px;border:0;border-bottom:1px solid var(--bqs-line);border-radius:0;background:none
+}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .pl{grid-area:place;color:#633a23}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .nm{
+  grid-area:name;color:var(--bqs-ink);white-space:normal;overflow:visible;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .faces{grid-area:faces}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .faces img{border-radius:2px}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .sc{grid-area:score;color:#603a20;text-align:right}
+@container bqSheet (max-width:420px){
+  [data-bq-adventure-sheet="rank"] .mhqb-rank li{
+    grid-template-columns:25px minmax(0,1fr) auto;grid-template-areas:"place name score" "place faces score"
+  }
+}
+
+/* 満杯のときだけ開く装備。木の枠、紙の明細。通常の装備画面にはかけない。 */
+[data-bq-adventure-sheet="gear"] .mh-msheet-bd{display:flex;flex-direction:column}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet{min-height:0;flex:1 1 auto}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet :is(.who,.cnt,.mhg-plate){flex:none}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet .mhqb-drops{
+  min-height:44px;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-color:#705137 #dabc8d
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who{
+  grid-template-columns:repeat(4,minmax(0,1fr));padding:0 0 1px;background:none;border-bottom:1px solid var(--bqs-line)
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button{
+  background:transparent;border-bottom:2px solid transparent;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button[aria-pressed="true"]{
+  background:#d9bb8b;border-color:transparent;border-bottom-color:#6e4e35;text-decoration:none
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button .eq{color:var(--bqs-muted)}
+[data-bq-adventure-sheet="gear"] .mhqb-drops{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;grid-auto-rows:max-content;min-width:0
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear{
+  min-width:44px;min-height:72px;padding:6px 5px;border:0;border-bottom:1px solid var(--bqs-line);border-left:2px solid;
+  border-radius:0;background:transparent;color:var(--bqs-ink);box-shadow:none
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear[aria-pressed="true"]{background:#d9bb8b}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b{flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b em{overflow:visible}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b i{
+  align-self:flex-start;padding:1px 3px;background:#312820;color:inherit;line-height:1.4;white-space:nowrap
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear small{color:var(--bqs-muted)}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear.drop{
+  background:#ecd0ae;border-bottom-color:#884b2e
+}
+[data-bq-adventure-sheet="gear"] .mhg-plate.danger{outline:1px solid #8c452c;outline-offset:-3px}
+
+/* 回された窓の寸法に合わせる。端末の向きを表す media 条件には依存しない。 */
+@container bqSheet (min-width:540px) and (max-height:480px){
+  [data-bq-adventure-sheet] .mh-msheet-box,[data-bq-adventure-sheet] .mh-msheet-box:has(.mhqb-rank){max-width:680px}
+  [data-bq-adventure-sheet] .mh-msheet-bd{padding:6px 8px;border-width:4px}
+  [data-bq-adventure-sheet] .mh-msheet-hd{min-height:36px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{
+    min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;align-items:start
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who{grid-column:1 / -1}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{grid-area:2 / 1 / 4 / 2;padding:6px 9px;gap:4px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{font-size:13px;line-height:1.4;gap:4px 7px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech b{font-size:13px;line-height:1.35}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech small{font-size:12px;line-height:1.3}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .cnt{grid-area:2 / 2 / 3 / 3}
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-area:3 / 2 / 4 / 3}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto
+  }
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who{grid-area:1 / 1 / 2 / 2}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who{grid-area:2 / 1 / 3 / 2}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > :is(.mhqb-drops,.cnt:not(:nth-last-child(2))){grid-area:1 / 2 / 5 / 3}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .cnt:nth-last-child(2){grid-area:3 / 1 / 4 / 2;align-content:start}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .mhg-plate{grid-area:4 / 1 / 5 / 2}
+}
+
+/* 高さの足りない横では、左右の紙だけを送る。確認・付け外し・閉じるは別の行に残す。 */
+@container bqSheet (min-width:520px) and (max-height:430px){
+  [data-bq-adventure-sheet="tech"] .mh-msheet-bd{display:flex;flex-direction:column;overflow:hidden}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{
+    flex:1 1 auto;min-height:0;grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;gap:5px 8px
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who button{flex-direction:row;gap:4px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who button img{width:26px;height:26px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{min-height:0;overflow:hidden}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info > :is(.nm,.mhg-plate){flex:none}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl,
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{
+    min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-color:#705137 #dabc8d
+  }
+  /* 小さい横画面: 操作は技名の横。説明の紙に重ねない。 */
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+    align-items:start
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm{grid-area:1 / 1;align-self:center}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info > .mhg-plate{
+    grid-area:1 / 2;width:auto;max-width:102px;padding-inline:8px;white-space:normal;line-height:1.25
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{grid-area:2 / 1 / 3 / -1;align-self:stretch;scrollbar-gutter:stable}
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-auto-rows:max-content}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{min-height:60px}
+}
+
+/* 編成: いまの隊員は布帯。候補は1枚の紙の上に並べ、ゲーム本来の顔・属性マークを読む。 */
+[data-bq-adventure-sheet="pick"] .mhbq-look-row{
+  margin:0 0 8px;padding:4px 6px;gap:6px;box-sizing:border-box;border:0;border-radius:0;
+  background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover;color:#fff1d1
+}
+[data-bq-adventure-sheet="pick"] .mhbq-look-row b{font-size:14px;line-height:1.3;white-space:normal;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="pick"] .mhbq-look-row button{
+  min-width:44px;min-height:44px;padding:3px 8px;border:0 solid transparent;border-radius:0;
+  background:transparent;border-image:var(--bqs-wood) 24 fill / 12px / 0 stretch;
+  color:#fff1d1;font-size:12px;white-space:nowrap
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;max-width:none;
+  border:0;border-bottom:1px solid var(--bqs-line);box-shadow:none;background:transparent
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]>button{
+  min-width:44px;min-height:44px;padding:0 2px;margin:0;box-sizing:border-box;border:0;
+  border-bottom:2px solid transparent;border-radius:0!important;box-shadow:none;background:transparent;color:var(--bqs-ink);
+  font-size:11px;white-space:nowrap
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]>button[aria-pressed="true"]{
+  border-bottom-color:#715033;background:#d9bb8b
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick-h{
+  margin:8px 0 4px;color:var(--bqs-muted);font-size:12px;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet="pick"] .mh-msheet-bd .mhbq-pick{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick .mhbq-mem{
+  min-width:44px;min-height:44px;padding:6px 3px;border:1px solid transparent!important;
+  border-bottom-color:var(--bqs-line)!important;border-radius:0;box-shadow:none;background:transparent;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick .mhbq-mem[aria-pressed="true"]{
+  border-color:#765534!important;background:#d9bb8b
+}
+[data-bq-adventure-sheet="pick"] .mhbq-mem b{
+  max-width:100%;white-space:normal;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:12px
+}
+[data-bq-adventure-sheet="pick"] .mhbq-mem small{color:var(--bqs-muted);font-size:11px}
+[data-bq-adventure-sheet="pick"] .mhbq-art{background:#ddc19b;border-width:1px;border-radius:2px;box-sizing:content-box}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-stats] i{color:var(--bqs-muted)!important}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-stats] em{color:var(--bqs-ink)!important}
+@container bqSheet (max-width:340px){
+  [data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:1px}
+}
+@container bqSheet (min-width:540px) and (max-height:480px){
+  [data-bq-adventure-sheet="pick"] .mh-msheet-box:has(.mhbq-pick){max-width:680px}
+  [data-bq-adventure-sheet="pick"] .mh-msheet-bd .mhbq-pick{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+}
+/* 初めての武器で「パーティに入れてみる」は窓の外枠だけ。中の3体の表示・選択は結果の画面が担当。 */
+`;
+
 // 装備の窓(③)。上で3体を選び、枠を選び、持ち物から付ける(もう一度押すと外す)
 const BeatQuestGearSheet = ({ st, onClose }) => {
   const [slot, setSlot] = React.useState(0);
@@ -50128,8 +50777,8 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
   const ownerOf = (uid) => { const k = Object.keys(st.loadout || {}).find((x) => Object.values(st.loadout[x]).includes(uid)); if (!k || k === key) return ''; const mm = party.members.find((x) => beatQuestMemberKey(x) === k); return mm ? (mm.name || beatQuestMonName(mm.sp)) : 'ほかのマスモン'; };
   const items = st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base] && BEAT_QUEST_GEAR_BY_ID[it.base].slot === part);
   return (
-    <ModalSheet title="装備" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="装備" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'gear' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-gear-sheet className="mhqb-tsheet">
         <div className="who">
           {party.members.map((x, i) => (
@@ -50174,8 +50823,8 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
   const boss = beatQuestTurnWeeklyBoss();
   const unit = tab === 'depth' ? '階' : '';
   return (
-    <ModalSheet title="ランキング" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="ランキング" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'rank' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-rank className="mhqb-tsheet">
         {BEAT_QUEST_RANK_NO_DEPTH ? null : (
           <div className="who two" data-beat-quest-rank-tabs>
@@ -50275,8 +50924,8 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
     if (!full) void save([...on, t.id]);
   };
   return (
-    <ModalSheet title="技セット" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="技セット" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'tech' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-tech-sheet className="mhqb-tsheet tech">
         <div className="who">
           {party.members.map((x, i) => (
@@ -50310,6 +50959,108 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   );
 };
 
+// 履歴はその戦いの記録だけを読む。何もしない・支援が敵の攻撃の直前にある場合も、一覧には別の行として出す。
+const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
+  const burn = l.burn ? `・火傷 ${l.burn}` : '';
+  if (l.k === 'rest') {
+    const m = b.members[l.i];
+    return `${m ? m.name || beatQuestMonName(m.sp) : '味方'}はガッツをためた(+${l.v})`;
+  }
+  if (l.k === 'idle') return `何もしない → 全員のライフ +${l.v}・ガッツ +${l.g}`;
+  if (l.k === 'heal') {
+    const main = beatQuestSupportLogText(l);
+    const damage = !linkPrevious && l.dmg > 0 ? `・${l.dmg.toLocaleString()} ダメージ` : '';
+    return `「${l.tech}」 成績 ${l.rate}% → ${main}${damage}${beatQuestFxLogText(l)}${burn}`;
+  }
+  if (l.k === 'ally') return `${l.crit ? '会心! ' : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}`;
+  if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
+  return `${l.drained ? '弱った' : ''}「${l.tech}」を ${l.rate}% 防いだ → ${l.v} ダメージを受けた${burn}`;
+};
+
+// 戦いの表を読むだけの窓。盤面は閉じるまでポインターもキーボードも操作できなくし、閉じたら元の札に戻す。
+const BeatQuestBattleNotes = ({ info, b, onClose }) => {
+  const log = info.kind === 'log';
+  const body = React.useRef(null), close = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (log && body.current) body.current.scrollTop = body.current.scrollHeight;
+    if (close.current) close.current.focus({ preventScroll: true });
+  }, [log]);
+  const keydown = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const next = e.target === close.current ? body.current : close.current;
+      if (next) next.focus();
+    }
+  };
+  return <div className="bqv-notes-dimmer" data-bq-notes-sheet role="dialog" aria-modal="true" aria-label={log ? '戦いの記録' : '効果'} onKeyDown={keydown} onPointerDown={(e) => { if (e.target === e.currentTarget) e.preventDefault(); }}>
+    <section className="bqv-notes-sheet">
+      <header><h3>{log ? '戦いの記録' : '効果'}</h3><button ref={close} type="button" data-mh-back className="bqv-notes-btn" onClick={onClose}>閉じる</button></header>
+      <div ref={body} className="bqv-notes-body" tabIndex={0} role="region" aria-label={log ? 'この戦いの記録を読む' : '効果の説明を読む'}>
+        {log ? b.log.length ? <ol>{b.log.map((l, i) => <li key={i}>{beatQuestBattleLogText(l, b)}</li>)}</ol> : <p>まだ記録はありません。</p>
+          : <BeatQuestBattleEffect info={info} b={b} />}
+      </div>
+    </section>
+  </div>;
+};
+
+const BeatQuestBattleEffect = ({ info, b }) => {
+  const { mode, t, m, fp, pred } = info;
+  const sup = t && m ? beatQuestSupportOf(t) : '';
+  // 支援技には攻撃時の上乗せが付かない。守る番の回復・支援では敵にダメージを与えないので吸収も対象外。
+  const fx = t && m ? beatQuestTechEffects(t, { sp: m.sp }).filter((e) =>
+    (!sup || !['crit', 'pierce', 'multi'].includes(e.id)) && (mode !== 'support' || e.id !== 'drain')) : [];
+  const allyName = (x) => x.name || beatQuestMonName(x.sp);
+  const support = BEAT_QUEST_SUPPORT;
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const isBoss = beatQuestFoeIsBoss(b.foe);
+  const R = BEAT_QUEST_FX_RULE;
+  const side = info.mode === 'support' ? '敵の攻撃は防御せずに受ける' : '';
+  const supportRows = {
+    heal: ['ライフ回復', `生きている味方のライフをそれぞれ最大${pct(support.heal)}回復`],
+    guts: ['ガッツ回復', `生きている味方のガッツをそれぞれ最大${support.guts}回復`],
+    mend: ['ライフとガッツの回復', `生きている味方のライフをそれぞれ最大${pct(support.mend.heal)}、ガッツを最大${support.mend.guts}回復`],
+    cheer: ['攻撃アップ', `生きている味方それぞれの次の攻撃が最大${pct(support.cheer)}強くなる`],
+    guard: ['防御アップ', `次に受ける攻撃に対して防御が最大${1 + support.guard}倍`],
+    wind: ['素早さアップ', `生きている味方の素早さが最大${support.wind}上がる・${BEAT_QUEST_TECH_FX.first.turns}ラウンド`],
+  };
+  if (!m) return mode === 'guard' ? <>
+    <p className="nm">防御</p><p>この攻撃を叩いた成績に応じて防ぐ。</p>
+    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象。ダメージの目安：{fp.lo}（成績85%）／{fp.v}（防御なし）{fp.target === 'all' ? '・1体あたりの平均' : ''}。</p> : null}
+  </> : <><p className="nm">何もしない</p><p>このターンに、生きている味方のライフとガッツを最大値の{pct(BEAT_QUEST_IDLE.hp)}と{pct(BEAT_QUEST_IDLE.guts)}ずつ回復。敵の攻撃は防御せずに受ける。</p></>;
+  if (!t) return <><p className="nm">ガッツをためる</p><p>このターンは攻撃せず、{allyName(m)}のガッツを最大{BEAT_QUEST_GUTS_REST}回復。</p></>;
+
+  // 癒しの花による置き換えでは、技の追加効果をかける処理に入らない。
+  const replaced = !sup && mode === 'ally' && m.fx && m.fx.healer;
+  return <>
+    <p className="nm">{t.name}</p>
+    <p>{allyName(m)}・ガッツ {beatQuestTechCost(t)}</p>
+    {side ? <p>{side}。</p> : null}
+    {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わる。{mode === 'ally' ? ' 攻める番では敵にもダメージ。' : ''}</p>
+      : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。</p>
+      : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''}</p>}
+    {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
+    {!replaced && fx.length ? <>
+      <p><b>追加効果</b>：成績{pct(R.at)}以上で発生。続く長さは下の説明。</p>
+      <ul>{fx.map((e) => {
+        const weak = e.id === 'elWeak', bossEffect = e.side === 'foe' && isBoss;
+        const value = bossEffect && !weak ? Math.round(e.v * R.bossMul * 10) / 10 : e.v;
+        const rawTurns = weak ? Math.floor(value) : e.turns;
+        const span = (n) => bossEffect ? Math.max(1, n - R.bossCut) : n;
+        const turns = rawTurns ? span(rawTurns) : 0, long = rawTurns ? span(rawTurns + 1) : 0;
+        const unit = BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) ? '回の敵の行動' : 'ラウンド';
+        const target = e.side === 'foe' ? b.foe.name : e.side === 'ally' || (e.id === 'first' && t.role === 'wind') ? '生きている味方全員' : allyName(m);
+        if (e.id === 'slow' && bossEffect) return <li key={e.id}><b>{e.name}：このボスには効かない</b><span>ボスの素早さと行動順は変わらない。</span></li>;
+        const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）'
+          : e.id === 'crit' ? `会心はMARVELOUSの割合が${Math.round(Math.max(0, (t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) * 100 - value) * 10) / 10}%以上`
+          : e.text.replace(/体力/g, 'ライフ');
+        return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
+      })}</ul>
+      {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは全員の番がひと回りするまで。</p> : null}
+    </> : !replaced ? <p>追加効果なし。</p> : null}
+  </>;
+};
+
 const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const b = st.battle;
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
@@ -50317,6 +51068,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
   const [pick, setPick] = React.useState(0);
+  const [note, setNote] = React.useState(null);
+  const boardRef = React.useRef(null), openerRef = React.useRef(null), wasOpenRef = React.useRef(false);
   const [gPick, setGPick] = React.useState('guard'); // 防ぐ番の行動: 'guard'(防御)/ 'idle'(何もしない)/ 'i:わざの id'(支援・回復のわざ)
   const mem0 = now && now.who === 'ally' ? b.members[now.i] : null;
   const gutsOf = (m) => (Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX);
@@ -50386,6 +51139,21 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
+  const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;
+  const opened = notesReady && note && note.token === noteToken ? note : null;
+  React.useLayoutEffect(() => {
+    if (boardRef.current) boardRef.current.inert = !!opened;
+    if (!opened && wasOpenRef.current && openerRef.current && openerRef.current.isConnected) openerRef.current.focus({ preventScroll: true });
+    wasOpenRef.current = !!opened;
+  }, [opened]);
+  const showNote = (e, info) => {
+    if (!notesReady || opened) return;
+    openerRef.current = e.currentTarget;
+    setNote({ ...info, token: noteToken });
+  };
+  const logKnob = notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-history aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'log' })}>戦いの記録</button> : null;
+  const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
   const panel = (
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
@@ -50402,18 +51170,18 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
           </div> : null}
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
-          <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前に体力が少し戻る</p>
+          <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
           <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem ? (<>
-          <div className="head"><h3>{nameOf(mem)}の行動</h3><small>ガッツ {gutsOf(mem)}</small></div>
+          <div className="head bqv-noted-head"><div><h3>{nameOf(mem)}の行動</h3><small>ガッツ {gutsOf(mem)}</small></div>{logKnob}</div>
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => (
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
-                <b><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 <small>威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />
                 <small className="ds">{beatQuestHabitText(t.habit)}</small>
@@ -50425,11 +51193,14 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
               <small className="ds">このターンは攻撃しない</small>
             </button>
           </div>
-          {resting ? <PlateButton data-beat-quest-rest onClick={() => { void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
-            : picked && canUse(mem, picked) ? <BeatQuestActButton data-beat-quest-attack tone={beatQuestActTone(picked)} label={picked.name} onClick={() => play(picked, false)} />
-              : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
+          <div className="bqv-options">
+            {(resting || picked) ? effectKnob({ mode: 'ally', t: picked, m: mem, pred }) : null}
+            {resting ? <PlateButton data-beat-quest-rest onClick={() => { void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
+              : picked && canUse(mem, picked) ? <BeatQuestActButton data-beat-quest-attack tone={beatQuestActTone(picked)} label={picked.name} onClick={() => play(picked, false)} />
+                : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
+          </div>
         </>) : foeTech ? (<>
-          <div className="head"><h3>{b.foe.name}の「{foeTech.name}」</h3></div>
+          <div className="head bqv-noted-head"><div><h3>{b.foe.name}の「{foeTech.name}」</h3></div>{logKnob}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
             <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>
@@ -50447,19 +51218,25 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => setGPick('idle')}>
               <b><em>何もしない</em></b>
               <small><em>演奏なし</em></small>
-              <small className="ds">全員の体力とガッツ +10%</small>
+              <small className="ds">全員のライフとガッツ +10%</small>
             </button>
           </div>
-          {gPick === 'idle' ? <PlateButton data-beat-quest-idle onClick={() => { void beatQuestTurnIdle(); }}>何もしない</PlateButton>
-            : gAct ? <BeatQuestActButton data-beat-quest-guard-act tone={beatQuestActTone(gAct.t)} label={gAct.t.name} onClick={() => play(gAct.t, false, gAct.i)} />
-              : <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />}
+          <div className="bqv-options">
+            {effectKnob(gPick === 'idle' ? { mode: 'idle' } : gAct ? { mode: 'support', t: gAct.t, m: b.members[gAct.i] } : { mode: 'guard', fp })}
+            {gPick === 'idle' ? <PlateButton data-beat-quest-idle onClick={() => { void beatQuestTurnIdle(); }}>何もしない</PlateButton>
+              : gAct ? <BeatQuestActButton data-beat-quest-guard-act tone={beatQuestActTone(gAct.t)} label={gAct.t.name} onClick={() => play(gAct.t, false, gAct.i)} />
+                : <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />}
+          </div>
         </>) : null}
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS}</style>
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
-      <BeatQuestBattleView b={b} pred={pred} panel={panel} />
+    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS}</style>
+      <div className="bqv-battle-lock" ref={boardRef}>
+        <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
+        <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+      </div>
+      {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {scene && sceneLog ? <BeatQuestScene key={sceneKey} b={b} onDone={sceneDone} /> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
@@ -50671,7 +51448,7 @@ const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity]
 // 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★・右下 段のローマ数字)。「○段」の字は出さない(社長 12/16「段表示はいらない」→ 12/17「ⅡとかⅣ表示で置いとこうか」)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
-const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
+const bqgNameFit = (name) => ({ fontSize: `clamp(10px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
 const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick, ...rest }) => (
   <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={`${beatQuestWeaponTierName(w)}(${beatQuestWeaponSubName(w)})`} onClick={onClick}>
     <BeatQuestWeaponArt w={w} />
@@ -50989,6 +51766,81 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg .mhqg-cx p{white-space:normal;height:auto;overflow-wrap:anywhere}
 .mhqg[data-beat-quest-gear="codex"] .mhqg-list{margin-right:20%}
 .mhqg[data-beat-quest-gear="codex"] .mhqg-hint{width:32%}
+/* 横の鍛冶台は左に品を置き、右の説明をひと続きの縦の紙面にする。 */
+.mhqg :is(.mhqg-forge.two-pane){grid-template-rows:minmax(0,1fr);align-content:stretch;overflow:hidden}
+.mhqg .mhqg-forge.two-pane .mhqg-stage{grid-area:1/1;min-height:0}
+.mhqg .mhqg-forge.two-pane>.mhqg-forge-info{grid-area:1/2;align-self:stretch;display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px;overflow-y:auto;overscroll-behavior:contain}
+.mhqg .mhqg-forge-info>*{flex-shrink:0}
+.mhqg .mhqg-forge.two-pane:has(>[data-beat-quest-armor-broken]){grid-template-rows:auto minmax(0,1fr)}
+.mhqg .mhqg-forge.two-pane>[data-beat-quest-armor-broken]{grid-area:1/1/2/3}
+.mhqg .two-pane:has(>[data-beat-quest-armor-broken]) :is(.mhqg-stage,.mhqg-forge-info){grid-row:2}
+`;
+const BEAT_QUEST_WORKSHOP_CSS = `
+/* 冒険の装備台。戦いと同じ木、味方の布、説明の紙を使う。装備の絵と位の色は元のまま。 */
+:where(.mhqg,[data-beat-quest-gear-detail],[data-beat-quest-gear-filter]){
+ --gw-header:url("images/ui/beat-quest-battle/battle-header.png");--gw-desk:url("images/ui/beat-quest-battle/battle-command-desk.png");
+ --gw-cloth:url("images/ui/beat-quest-battle/battle-party-cloth.png");--gw-paper:url("images/ui/beat-quest-battle/battle-foe-note.png");
+ --gw-button:url("images/ui/beat-quest-battle/battle-btn.png");--gw-selected:url("images/ui/beat-quest-battle/battle-btn-selected.png");
+ --gw-disabled:url("images/ui/beat-quest-battle/battle-btn-disabled.png");--gw-act:url("images/ui/beat-quest-battle/battle-btn-act.png");
+ --gw-cream:#ffefd7;--gw-muted:#ebd6b8;--gw-ink:#302215;--gw-rule:#826441
+}
+.mhqg{background:#30291e var(--gw-desk) center/cover;color:var(--gw-cream);isolation:isolate}
+.mhqg .mhqg-hd{background:#26342a var(--gw-header) center/cover}
+.mhqg .mh-screen-head{margin:0;border:0;min-height:46px}.mhqg .mh-screen-head h2{color:#fff4d6;font-style:normal;letter-spacing:.035em}
+.mhqg .mh-screen-head>button[aria-label]{background:none;border:0;color:var(--gw-cream);min-height:44px;padding-inline:5px;box-shadow:none}
+.mhqg :is(.mhqg-tabs,.mhqg-who){gap:2px;background:#28251d}
+.mhqg :is(.mhqg-tabs,.mhqg-who)>button,.mhqg .mhg-chip,.mhqg .mhqg-chips button,:is([data-beat-quest-gear-filter],[data-beat-quest-gear-detail]) :is(.mhg-chip,.mh-msheet-btn){
+ min-height:44px;box-shadow:none;background:transparent;border:1px solid transparent;border-image:var(--gw-button) 24 fill / 11px stretch;border-radius:0;color:var(--gw-cream)
+}
+.mhqg :is(.mhqg-tabs,.mhqg-who)>button[aria-pressed="true"],.mhqg .mhg-chip.on,.mhqg .mhqg-chips button[aria-pressed="true"],[data-beat-quest-gear-filter] .mhg-chip[aria-pressed="true"]{border-image-source:var(--gw-selected);color:#fff3cb}
+.mhqg .mhqg-tabs small,.mhqg .mhqg-who small{color:var(--gw-muted)}
+.mhqg .mhqg-who img{background:transparent;border-radius:0}.mhqg .mhqg-who button{gap:3px}
+.mhqg .mhqg-hero{border:0;border-radius:0;margin-inline:0}
+.mhqg .mhqg-hero .bg{filter:brightness(.84)}.mhqg .mhqg-hero.a2::after{content:none}.mhqg .mhqg-hero.a2 .mon>*,.mhqg .mhqg-hero.a1 .mon>*{filter:drop-shadow(0 1px 2px #241c14)}
+.mhqg .mhqg-hero :is(.awk,.type){margin:0;border-color:#c6a16f;border-radius:2px;background:#292419e6}
+.mhqg .mhqg-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#d7b582 var(--gw-cloth) center/cover;color:var(--gw-ink);padding-block:5px}
+.mhqg .mhqg-stats div{border:0;border-inline-end:1px solid #8a6c42;border-radius:0;background:none}.mhqg .mhqg-stats div:last-child{border:0}
+.mhqg .mhqg-stats span{color:#4c3823}.mhqg .mhqg-stats b{font-size:18px;line-height:22px}.mhqg .mhqg-stats em:empty{display:none}
+.mhqg .mhqg-stats .up,.mhqg .mhqg-rows .up,.mhqg-d .tbl .up{color:#285537}.mhqg .mhqg-stats .down,.mhqg .mhqg-rows .down,.mhqg-d .tbl .down{color:#8c311c}
+.mhqg :is(.mhqg-forge,.mhqg-quick,.mhqg-active,.mhqg-list,.mhqg-pick){background:transparent}
+.mhqg :is(.mhqg-quick,.mhqg-active,.mhqg-pick){background-color:#26231c}.mhqg .mhqg-active{overflow-x:auto}
+.mhqg :is(.mhqg-slots,.mhqg-subs) figcaption,.mhqg :is(.mhqg-cx p,.mhqg-hint span,.mhqg-note,.mhqg-none,.mhqg-set,.mhqg-quick .note,.mhqg-active .cnt,.mhqg-step small,.mhqg-recv small,.mhqg-line small,.mhqg-pair small){color:var(--gw-muted)}
+.mhqg :is(.mhqg-tile,.mhqg-tile.wpn),[data-beat-quest-gear-detail] .mhqg-tile{box-shadow:none;border:0;border-bottom:2px solid var(--rc);border-radius:0;background:rgba(24,19,15,.48)}
+.mhqg .mhqg-tile.rL::before,[data-beat-quest-gear-detail] .mhqg-tile.rL::before{content:none}
+.mhqg .mhqg-tile.empty,.mhqg .mhqg-tile.unk{border:0;border-bottom:1px dashed #ab9377;background:#241e1880}
+.mhqg .mhqg-tile.empty::after,.mhqg .mhqg-tile.unk::after{color:#ddc4a0}
+.mhqg .mhqg-tile:focus-visible,.mhqg button:focus-visible,.mhqg .mhqg-tile[aria-pressed="true"]{outline:2px solid #ffe7a4;outline-offset:-2px}
+.mhqg .mhqg-slots figure.set .mhqg-tile{box-shadow:inset 0 0 0 2px #e8bc62}
+.mhqg .mhqg-ft,.mhqg .mhqg-hint{border-top:1px solid var(--gw-rule);background:#283229 var(--gw-header) center/cover}
+.mhqg .mhg-plate,[data-beat-quest-gear-detail] .mhg-plate{box-shadow:none;border:1px solid transparent;border-image:var(--gw-act) 32 fill / 15px stretch;border-radius:0;background:transparent;color:#fff0d7;min-height:44px}
+.mhqg .mhg-plate.danger{border-image-source:var(--gw-button)}.mhqg .mhg-plate:disabled,.mhqg button.mhg-chip:disabled{border-image-source:var(--gw-disabled);color:#d2c8b8}
+.mhqg .mhg-seg{background:transparent;border:0;box-shadow:none;min-width:0}.mhqg .mhg-seg>button{min-height:44px;border:0;border-bottom:1px solid var(--gw-rule);border-radius:0;background:transparent;color:var(--gw-muted);box-shadow:none}
+.mhqg .mhg-seg>button[aria-pressed="true"]{color:#fff0c4;border-bottom:2px solid #e9c884;background:rgba(20,14,11,.4);box-shadow:none}
+.mhqg .mhqg-now,.mhqg .mhqg-list.inner,.mhqg .mhqg-mats>div,.mhqg .mhqg-chips span{border-color:var(--gw-rule);border-radius:2px;background:#302a21}
+.mhqg .mhqg-stage,.mhqg .mhqg-stage.wpn{overflow:hidden;border:0;border-bottom:2px solid var(--rc);border-radius:0;background:#3a3227 var(--gw-desk) center/cover;box-shadow:none}
+.mhqg .mhqg-stage::before{background:#19150d66}
+.mhqg .mhqg-stage :is(.cap,.sub,.lean){z-index:1;background:#28271edb;line-height:16px;white-space:normal;overflow-wrap:anywhere;padding-inline:4px}
+.mhqg .mhqg-stage .cap{top:0;padding-top:4px}.mhqg .mhqg-stage .sub{top:20px}.mhqg .mhqg-stage .lean{top:36px}
+.mhqg .mhqg-stage :is(.sub,.lean,.cap span),.mhqg .mhqg-now :is(.lean,small),.mhqg .mhqg-mats small{color:var(--gw-muted)}
+.mhqg .mhqg-stage>.go,.mhqg .mhqg-stage>.res{z-index:2}
+.mhqg .mhqg-rows,.mhqg-d .tbl,.mhqg-d .fx,.mhqg .mhqg-rate{border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch;border-radius:0;background:transparent;color:var(--gw-ink);padding:4px 6px}
+.mhqg .mhqg-rows :is(button,div),.mhqg-d .tbl div{border-color:#aa906c}
+.mhqg .mhqg-rows span,.mhqg-d .tbl span:first-child,.mhqg-d .tbl div:first-child,.mhqg-d .fx i,.mhqg .mhqg-rate span{color:#503d2b}
+.mhqg .mhqg-rate b,.mhqg .mhqg-rows button.hot b{color:#4d341c}
+.mhqg-d .tbl div:first-child{background:transparent}.mhqg-d .fx .cost{color:#89351d}
+.mhqg .mhqg-rows.pick button[aria-pressed="true"]{background:#dac596;outline:1px solid #80613e}
+:is([data-beat-quest-gear-detail],[data-beat-quest-gear-filter]) .mh-msheet-box{background:#30291e var(--gw-desk) center/cover;border:1px solid #a18458;border-radius:4px;color:var(--gw-cream)}
+:is([data-beat-quest-gear-detail],[data-beat-quest-gear-filter]) :is(.mh-msheet-hd,.mh-msheet-ft){background:#25342a var(--gw-header) center/cover;border-color:var(--gw-rule)}
+.mhqg-d .nm :is(span,small),.mhqg-d .insc i,.mhqg-f h4{color:var(--gw-muted)}
+.mhqg-d .insc span{border-radius:2px;background:#28221b}
+.mhqg-d .nm b{white-space:normal;overflow:visible}
+.mhqg .mhqg-quick .mhg-seg>button{min-width:44px;padding-inline:5px}
+.mhqg-forge-info{display:contents}
+.mhqg .mhqg-note,.mhqg .mhqg-warn{white-space:normal}
+.mhqg .mhqg-cx p{height:auto;min-height:14px;white-space:normal;overflow-wrap:anywhere}
+.mhqg .mhqg-forge{overflow-y:auto;overscroll-behavior:contain}
+[data-beat-quest-gear-filter] .mhqg-f .mhg-chip.rc{color:var(--rc)}
+.mhqg .mhqg-hd [data-rhythm-orientation-toggle]{border:1px solid transparent;border-image:var(--gw-button) 24 fill / 9px stretch;border-radius:0;background:transparent;color:var(--gw-cream)}
 `;
 const useBqgWide = () => {
   const read = () => typeof orientationIsLandscape === 'function' && orientationIsLandscape();
@@ -51012,7 +51864,7 @@ const useBqgWide = () => {
 const beatQuestGearHeadRight = (x = null) => (typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x);
 const BeatQuestGearStyle = () => {
   const wide = useBqgWide();
-  return <style>{BEAT_QUEST_GEAR_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : null}</style>;
+  return <style>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : null}</style>;
 };
 
 const BQG_LOCK = (
@@ -51034,7 +51886,9 @@ const BQG_BOX = (
   <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
 );
 // 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', '体力'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
+// 表示の言葉だけを統一。技・装備の固有名や保存済みの刻印IDは変更しない。
+const bqgStatCaption = (text) => typeof text === 'string' ? text.replace(/体力/g, 'ライフ') : text;
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', 'ライフ'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
 // 固定ステータスは割合の効果とは別に表示する(最大ライフは戦いの数)。
 const BQG_FLAT_FX = Object.freeze([['atkFlat', '攻撃'], ['hpFlat', '最大ライフ'], ['defFlat', '防御'], ['spdFlat', '素早さ']]);
 const bqgFlatVal = (v) => Math.round(Number(v) || 0);
@@ -51113,7 +51967,7 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
         <h4>レア度</h4>
         <div className="cs">{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} data-beat-quest-gear-filter-rar={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog(r.id)}>{r.name}</ChipButton>)}</div>
         <h4>刻印</h4>
-        <div className="cs">{BEAT_QUEST_INSCS.filter((x) => x.live).map((x) => <ChipButton key={x.id} data-beat-quest-gear-filter-insc={x.id} aria-pressed={f.insc.includes(x.id)} onClick={() => setF({ ...f, insc: f.insc.includes(x.id) ? f.insc.filter((y) => y !== x.id) : [...f.insc, x.id] })}>{x.name}</ChipButton>)}</div>
+        <div className="cs">{BEAT_QUEST_INSCS.filter((x) => x.live).map((x) => <ChipButton key={x.id} data-beat-quest-gear-filter-insc={x.id} aria-pressed={f.insc.includes(x.id)} onClick={() => setF({ ...f, insc: f.insc.includes(x.id) ? f.insc.filter((y) => y !== x.id) : [...f.insc, x.id] })}>{bqgStatCaption(x.name)}</ChipButton>)}</div>
         <h4>そのほか</h4>
         <div className="cs" style={{ marginBottom: 0 }}>{BQG_FILTER_FLAGS.map(([k, label]) => <ChipButton key={k} data-beat-quest-gear-filter-flag={k} aria-pressed={!!f[k]} onClick={() => setF({ ...f, [k]: !f[k] })}>{label}</ChipButton>)}</div>
       </div>
@@ -51156,7 +52010,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
       <div className={`mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`} data-beat-quest-gear-codex-hint>
         {cur ? <>
           <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}>{curGot ? <BeatQuestItemArt baseId={cur.id} /> : <BeatQuestGearIcon baseId={cur.id} />}</span>
-          <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : slotName(cur.slot)}・{curGot && curBase ? curBase.gain : how}</span></div>
+          <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : slotName(cur.slot)}・{curGot && curBase ? bqgStatCaption(curBase.gain) : how}</span></div>
         </> : <div><b>装備の図鑑</b><span>{have}種類を拾った</span></div>}
       </div>
     </div>
@@ -51209,7 +52063,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
         <div className="top">
           <BeatQuestGearTile it={{ ...it, lock: false }} />
           <div className="nm"><b>{beatQuestItemName(it)}</b><span>{r.name}・{slot ? slot.name : ''}{it.star > 1 ? `・★${it.star}` : ''}{it.plus ? `・+${it.plus}` : ''}{it.lb ? '・限界突破' : ''}</span><span>{owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない'}</span>
-            {setDef ? <span className="set" data-beat-quest-gear-set-row={setDef.id}><b>{setDef.name} <em className="num">{setNow}/{setDef.bases.length}{setAfter !== setNow ? ` → ${setAfter}` : ''}</em></b><small>2つ {setDef.twoShort}</small><small>3つ {setDef.threeShort}</small></span> : null}</div>
+            {setDef ? <span className="set" data-beat-quest-gear-set-row={setDef.id}><b>{setDef.name} <em className="num">{setNow}/{setDef.bases.length}{setAfter !== setNow ? ` → ${setAfter}` : ''}</em></b><small>2つ {bqgStatCaption(setDef.twoShort)}</small><small>3つ {bqgStatCaption(setDef.threeShort)}</small></span> : null}</div>
           <div className="ops">
             {onForge ? <ChipButton data-beat-quest-gear-forge-open onClick={() => { onClose(); onForge(it.uid); }}>鍛冶場</ChipButton> : null}
             <ChipButton data-beat-quest-gear-lock className={it.lock ? 'on' : ''} aria-pressed={!!it.lock} onClick={() => void beatQuestSetGearLock(it.uid, !it.lock)}>鍵</ChipButton>
@@ -51234,10 +52088,10 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
         </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
           <i>刻印</i>
-          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{d.name} +{bqgInscText(x, it)}%</span> : <span key={i} className="none">—</span>; })}
+          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{bqgStatCaption(d.name)} +{bqgInscText(x, it)}%</span> : <span key={i} className="none">—</span>; })}
         </div>
-        {!armorTier || !b.chapter ? <div className="fx"><p><i>力</i><span>{b.gain}</span></p><p><i>引き換え</i><span className="cost">{b.cost || '—'}</span></p></div> : null}
-        {cur ? <div className="fx cur"><p><i>今の物</i><span>{beatQuestItemName(curIt) || cur.name}</span></p>{bqgArmorTier(curIt) && cur.chapter ? null : <><p><i>力</i><span>{cur.gain || '—'}</span></p><p><i>引き換え</i><span className="cost">{cur.cost || '—'}</span></p></>}</div> : null}
+        {!armorTier || !b.chapter ? <div className="fx"><p><i>力</i><span>{bqgStatCaption(b.gain)}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(b.cost) || '—'}</span></p></div> : null}
+        {cur ? <div className="fx cur"><p><i>今の物</i><span>{beatQuestItemName(curIt) || cur.name}</span></p>{bqgArmorTier(curIt) && cur.chapter ? null : <><p><i>力</i><span>{bqgStatCaption(cur.gain) || '—'}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(cur.cost) || '—'}</span></p></>}</div> : null}
       </div>
     </ModalSheet>
   );
@@ -51283,7 +52137,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
   const giveOk = (x) => free && !insc.some((y) => y.id === x.id);
   const inhCost = donor ? beatQuestRerollCost(donor) : 0, inhOk = !!give && giveOk({ id: give }) && st.mats.shard >= inhCost;
   const reCost = beatQuestRerollCost(it), rePick = insc.some((x) => x.id === reId) ? reId : '', reOk = !!rePick && st.mats.shard >= reCost;
-  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? d.name : ''} +{bqgInscText(x, it)}%</span>; };
+  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? bqgStatCaption(d.name) : ''} +{bqgInscText(x, it)}%</span>; };
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   return (
     <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${rarity}`}><BeatQuestGearStyle />
@@ -51291,7 +52145,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
       <div className="mhqg-tabs" data-beat-quest-gear-forge-tabs>
         {[['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => <button key={id} type="button" data-beat-quest-gear-forge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
       </div>
-      <div className="mhqg-forge">
+      <div className="mhqg-forge two-pane">
         {/* 防具の段の控えが読めない間は、段の品の強化だけを止める(書き換えは袋の窓口が断る・ほかの記録は守られている) */}
         {armorLocked ? <p className="mhqg-note" data-beat-quest-armor-broken style={{ whiteSpace: 'normal', color: '#fca5a5' }}>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
         {<div className={`mhqg-stage${star > 1 ? ' lit' : ''}`} data-beat-quest-gear-stage>
@@ -51299,6 +52153,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
           <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
         </div>}
+        <div className="mhqg-forge-info">
         {mode === 'plus' ? <>
           <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{!can ? null : max ? <span className="to">これ以上は鍛えられない</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
@@ -51334,21 +52189,22 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
             <p className="mhqg-chips">{insc.map((x) => inscChip(x, { hot: result === 'inherit' && flash.made === x.id }))}{give && giveOk({ id: give }) ? inscChip(donor.insc.find((x) => x.id === give), { hot: true }) : null}{Array.from({ length: Math.max(0, slotsN - insc.length - (give && giveOk({ id: give }) ? 1 : 0)) }, (_, i) => <span key={`e${i}`} className="none">—</span>)}</p></div>
           {!free ? <p className="mhqg-warn">刻印の空き枠が無い(限界突破で1つ増える)</p> : donor ? (
             <div className="mhqg-pair" data-beat-quest-gear-inherit-from><BeatQuestGearTile it={donor} onClick={() => { setDonorUid(''); setGiveId(''); }} /><div><small>渡す装備 ・ 移す刻印を選ぶ</small><b>{beatQuestItemName(donor)}</b>
-              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? d.name : ''} +{bqgInscText(x, donor)}%</button>; })}</p></div></div>
+              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? bqgStatCaption(d.name) : ''} +{bqgInscText(x, donor)}%</button>; })}</p></div></div>
           ) : <p className="mhqg-note">渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)</p>}
           {free && donor ? <p className="mhqg-warn">渡す装備「{beatQuestItemName(donor)}」は消える</p> : null}
           {free && donor ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)}</div> : null}
           {free ? <div className="mhqg-list inner fit">{donors.length ? <div className="mhqg-grid">{donors.map((x) => <BeatQuestGearTile key={x.uid} data-beat-quest-gear-uid={x.uid} it={x} on={donorUid === x.uid} onClick={() => { setDonorUid(x.uid); setGiveId(''); }} />)}</div> : <p className="mhqg-none">渡せる装備が無い</p>}</div> : null}
         </> : <>
-          <div className="mhqg-step"><small>作り直し</small><span className="to">{rePick ? `${BEAT_QUEST_INSC_BY_ID[rePick].name} を別の刻印へ` : '刻印を1つ選ぶ'}</span></div>
+          <div className="mhqg-step"><small>作り直し</small><span className="to">{rePick ? `${bqgStatCaption(BEAT_QUEST_INSC_BY_ID[rePick].name)} を別の刻印へ` : '刻印を1つ選ぶ'}</span></div>
           {insc.length ? (
             <div className="mhqg-rows pick" data-beat-quest-gear-reroll-rows>
-              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? d.name : ''}</span><b className="num">+{bqgInscText(x, it)}%</b></button>; })}
+              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? bqgStatCaption(d.name) : ''}</span><b className="num">+{bqgInscText(x, it)}%</b></button>; })}
             </div>
           ) : <p className="mhqg-warn">この装備は刻印を持っていない</p>}
           {insc.length ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, reCost)}</div> : null}
           {rePick ? <p className="mhqg-warn">選んだ刻印は消え、別の種類が付く(前には戻せない)</p> : null}
         </>}
+        </div>
       </div>
       <div className="mhqg-ft">
         {mode === 'plus' ? <PlateButton data-beat-quest-gear-enhance disabled={!ok || armorLocked} onPointerDown={press} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceGear(it.uid); } }}>鍛える</PlateButton>
@@ -51395,15 +52251,16 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
       <div className="mhqg-tabs" data-beat-quest-wforge-tabs>
         {[['plus', '強化'], ['star', '進化']].map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
       </div>
-      <div className="mhqg-forge">
+      <div className="mhqg-forge two-pane">
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <p className="sub">{beatQuestWeaponSubName(w)}</p>
-          <p className="lean" data-beat-quest-wforge-lean>{beatQuestWeaponLeanText(w.form)}</p>
+          <p className="lean" data-beat-quest-wforge-lean>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
         </div>
+        <div className="mhqg-forge-info">
         {mode === 'plus' ? <>
           <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{max ? <span className="to">この段の上限</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
@@ -51426,6 +52283,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
           {!starMax && ecost ? <div className="mhqg-mats">{mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone)}{mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)}</div> : null}
           {starMax ? null : !max ? <p className="mhqg-warn">+{top} まで鍛えると進化できる(いま +{plus})</p> : !evOk ? <p className="mhqg-warn">素材が足りない(進化の石はボスが落とす)</p> : null}
         </>}
+        </div>
       </div>
       <div className="mhqg-ft">
         {mode === 'plus' ? <PlateButton data-beat-quest-wforge-enhance disabled={!ok} onPointerDown={press} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ok) void beatQuestEnhanceWeapon(w.uid); } }}>鍛える</PlateButton>
@@ -51521,7 +52379,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
         <div className="mhqg-rows">
           <div><span>今の Lv</span><b className="num">{c.cost ? `${c.lv}(覚醒は Lv${c.need} から)` : c.lv}</b></div>
           <div><span>攻撃</span><b className="num">{now.atk.toLocaleString()}{next ? <em className="up"> ▶ {next.atk.toLocaleString()}</em> : null}</b></div>
-          <div><span>体力</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
+          <div><span>ライフ</span><b className="num">{now.hp.toLocaleString()}{next ? <em className="up"> ▶ {next.hp.toLocaleString()}</em> : null}</b></div>
         </div>
         {c.cost ? <div className="mhqg-mats" data-beat-quest-awake-mats>{mat(BQG_SOUL, '覚醒の魂', st.mats.soul, c.cost.soul, 'soul', 'ボス')}{mat(BQG_KEEPER, '番人の石', st.mats.keeper, c.cost.keeper, 'keeper', '回廊')}</div> : null}
         <p className={c.why === 'lv' || c.why === 'mats' ? 'mhqg-warn' : 'mhqg-note'} data-beat-quest-awake-why={c.why}>{c.why === 'max' ? '覚醒の段はここまで' : c.why === 'lv' ? `Lv.${c.need} になると覚醒できる` : c.why === 'mats' ? '素材が足りない(魂は今週のボス・石は無限回廊の20階)' : sure ? '素材は戻らない。もう一度押すと覚醒する' : '素材を使って全部の能力を上げる'}</p>
@@ -51643,7 +52501,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         </div>
         {fCount ? (
           <div className="mhqg-active" data-beat-quest-gear-filter-active>
-            {filter.insc.length ? <ChipButton onClick={() => setFilter({ ...filter, insc: [] })}>{BEAT_QUEST_INSCS.filter((x) => filter.insc.includes(x.id)).map((x) => x.name).join('・')}<span className="x">✕</span></ChipButton> : null}
+            {filter.insc.length ? <ChipButton onClick={() => setFilter({ ...filter, insc: [] })}>{BEAT_QUEST_INSCS.filter((x) => filter.insc.includes(x.id)).map((x) => bqgStatCaption(x.name)).join('・')}<span className="x">✕</span></ChipButton> : null}
             {filter.rar.length ? <ChipButton onClick={() => setFilter({ ...filter, rar: [] })}>{BEAT_QUEST_RARITIES.filter((r) => filter.rar.includes(r.id)).map((r) => r.name).join('・')}<span className="x">✕</span></ChipButton> : null}
             {BQG_FILTER_FLAGS.filter(([k]) => filter[k]).map(([k, label]) => <ChipButton key={k} onClick={() => setFilter({ ...filter, [k]: false })}>{label}<span className="x">✕</span></ChipButton>)}
             <span className="cnt num">{list.length}個</span>
@@ -51734,7 +52592,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       <div className="mhqg-stats" data-beat-quest-gear-stats>
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>防御</span><b className="num">{stats.def.toLocaleString()}</b>{dnum(diff && diff.def)}</div>
-        <div><span>体力</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
+        <div><span>ライフ</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
       </div>
       <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
@@ -51787,8 +52645,8 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>鍛える</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
-          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{beatQuestWeaponLeanText(eq.wpn.form)}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
-            : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? pickCur.gain : '—'}</span><span className="cost">{pickCur && pickCur.cost ? pickCur.cost : ''}</span></div>}
+          {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{bqgStatCaption(beatQuestWeaponLeanText(eq.wpn.form))}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
+            : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? bqgStatCaption(pickCur.gain) : '—'}</span><span className="cost">{pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : ''}</span></div>}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>
               {myW.map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
@@ -52027,7 +52885,8 @@ const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
 // おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
 const beatGearQuestAuto5 = (c, memberKey) => {
   const before = beatGearQuestLoadoutOf(c), lo = { ...before };
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
+  // 攻撃を回復に変える装備は、旧4枠と同じく手で選ぶ。今付けている物も同じ条件で比べる。
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest' && !beatGearBattleFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...(lo[memberKey] || {}) };
@@ -52038,7 +52897,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
     const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
     for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
-    if (best) mine[s] = best.uid;
+    if (best) mine[s] = best.uid; else delete mine[s];
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);
@@ -53215,31 +54074,50 @@ const BEAT_QUEST_STARTER_ASK = (() => {
 // err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「やめる」も出る(別の隊で戦わせず、選び直すかやめるか)
 const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
-.mhbqs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0b0a14;color:#fff;padding:calc(var(--mh-sa-top,0px) + 12px) 12px 0}
-.mhbqs-bg{position:absolute;inset:0;background:url(images/story-bg/bq_castle_hall.jpg) center/cover;filter:brightness(.3) saturate(.5);pointer-events:none}
-.mhbqs>*{position:relative}
-.mhbqs-hd{display:flex;align-items:center;gap:8px}
-.mhbqs-hd img{width:44px;height:44px;border-radius:50%;border:2px solid #fde68a;background:#2a2340;flex:none}
-.mhbqs-hd p{flex:1;background:#fffdf5;color:#2b2536;border-radius:12px;padding:7px 10px;font-size:13px;line-height:1.45;margin:0}
-.mhbqs-hd p i{display:block;font-style:normal;font-size:10px;color:#a16207;font-weight:700}
-.mhbqs h2{font-size:19px;font-weight:900;letter-spacing:.12em;text-align:center;margin:10px 0 8px}
-.mhbqs-list{flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-bottom:8px}
-.mhbqs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.mhbqs-card{position:relative;border-radius:12px;background:rgba(22,20,42,.9);border:2px solid rgba(255,255,255,.12);padding:4px 4px 6px;text-align:center;color:#fff}
-.mhbqs-card .art{width:100%;aspect-ratio:1;display:block;object-fit:contain}
-.mhbqs-card b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbqs-card .el{position:absolute;top:5px;left:5px}
-.mhbqs-card[aria-pressed="true"]{border-color:#fde047;background:rgba(60,48,12,.92)}
-.mhbqs-card[aria-pressed="true"] b{color:#fde047}
-.mhbqs-ft{margin:0 -12px;padding:10px 12px calc(var(--mh-sa-bottom,0px) + 14px);background:rgba(12,11,24,.97);border-top:1px solid rgba(255,255,255,.14)}
-.mhbqs-sel{display:flex;align-items:center;gap:10px;min-height:58px}
-.mhbqs-sel .art{width:58px;height:58px;flex:none}
-.mhbqs-sel .t{flex:1;min-width:0}
-.mhbqs-sel .n{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
-.mhbqs-sel .n small{font-size:11px;font-weight:400;color:#cbd5e1;margin-left:auto;white-space:nowrap}
-.mhbqs-sel .none{font-size:13px;color:#a8a3c4}
-.mhbqs-ft .mhg-plate{width:100%;margin-top:10px}
-@media (max-height:600px){.mhbqs-hd img{width:36px;height:36px}.mhbqs h2{font-size:16px;margin:6px 0}.mhbqs-sel .art{width:46px;height:46px}.mhbqs-ft{padding-top:8px}}
+.mhbqs{position:fixed;inset:0;z-index:90;container:starter/size;overflow:hidden;background:#31291b;color:#302519}
+.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq_castle_hall.jpg) center 37%/cover no-repeat;pointer-events:none}
+.mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
+.mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
+.mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
+.mhbqs-hd img{width:43px;height:45px;object-fit:contain;flex:none}
+.mhbqs-hd p{margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
+.mhbqs-hd i{display:block;font:700 10px/1.4 sans-serif;color:#694e29}
+.mhbqs-roster{grid-area:roster;min-width:0;min-height:0;display:flex;flex-direction:column;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbqs .mhg-seg{flex:none;display:flex;gap:0;padding:0 0 3px;border:0;border-bottom:1px solid #a88a5c;border-radius:0;background:none;box-shadow:none}
+.mhbqs .mhg-seg button{position:relative;flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#3d301e;box-shadow:none;text-shadow:none;font-size:12px}
+.mhbqs .mhg-seg button[aria-pressed=true]{color:#231b10;background:rgba(120,87,38,.13);box-shadow:inset 0 -3px #70512d}
+.mhbqs-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}
+.mhbqs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px}
+.mhbqs-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:44px;padding:2px 2px 5px;background:transparent;border:0;border-bottom:1px solid #bda378;border-radius:0;color:#34291b}
+.mhbqs-card .art{width:100%;height:clamp(54px,18cqw,84px);display:block;object-fit:contain}
+.mhbqs-card b{width:100%;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.mhbqs-card .el{position:absolute;top:3px;left:2px}.mhbqs-card .el img{display:block}
+.mhbqs-card[aria-pressed=true]{background-color:rgba(132,91,29,.13);outline:2px solid #805d32;outline-offset:-2px}
+.mhbqs button:focus-visible{outline:2px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 5px #41311b}
+.mhbqs-ft{grid-area:choice;min-width:0;align-self:end;padding:7px 10px;background:#d5bd94 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;border-block:1px solid #9b7e54}
+.mhbqs-sel{display:flex;align-items:center;min-width:0;gap:6px;min-height:52px}
+.mhbqs-sel .art{width:56px;height:56px;object-fit:contain;flex:none}
+.mhbqs-sel .t{min-width:0;flex:1}
+.mhbqs-sel .n{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font:800 16px/1.35 serif}
+.mhbqs-sel .n small{font:700 11px/1.35 sans-serif;color:#493720}
+.mhbqs-sel [data-beat-quest-stats]{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:unset!important;text-align:left!important;margin-top:4px}
+.mhbqs-sel [data-beat-quest-stats] i{color:#574328!important}.mhbqs-sel [data-beat-quest-stats] em{color:#2b2117!important;font-size:13px!important}
+.mhbqs-sel .none{margin:0;font-size:13px;color:#52412b}
+.mhbqs-ft .mhg-plate{width:100%;margin:4px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
+.mhbqs-ft .mhg-plate:disabled{color:#c0bbaa;text-shadow:none;opacity:1;border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png');border-image-slice:24 fill}
+.mhbqs-quit{display:block;min-height:44px;margin:2px auto 0;padding:0 18px;border:0;background:none;color:#47341d;text-decoration:underline;font-size:13px}
+.mhbqs-ft .mhg-plate::before{display:none}
+@container starter (max-width:345px){.mhbqs .mhg-seg{width:calc(100% + 28px)!important;margin-inline:-14px}.mhbqs .mhg-seg button{margin:0!important;transform:none}}
+@container starter (max-aspect-ratio: 1/1){
+.mhbqs-card .art{height:auto;aspect-ratio:1}
+.mhbqs-sel .art{width:clamp(64px,19cqw,76px);height:clamp(64px,19cqw,76px)}
+}
+@container starter (min-aspect-ratio: 6/5){
+.mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
+.mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .art{height:clamp(41px,15cqh,67px)}
+.mhbqs-hd{width:100%}.mhbqs-hd img{width:34px;height:36px}.mhbqs-hd p{font-size:12px}
+.mhbqs-ft{align-self:center;min-width:0;padding:8px 12px}.mhbqs-sel{flex-direction:column;gap:2px}.mhbqs-sel .art{width:100%;height:clamp(54px,28cqh,124px)}.mhbqs-sel .t{width:100%}.mhbqs-sel .none{padding:14px 0}.mhbqs-sel .n small{display:block}
+}
 `;
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
@@ -53262,8 +54140,10 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
     <div data-beat-quest-starter className="mhbqs" role="dialog" aria-label="相棒を選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <div className="mhbqs-layout">
       <h2>相棒を選ぶ</h2>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <div className="mhbqs-roster">
       <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
       <div ref={listRef} className="mhbqs-list">
         <div className="mhbqs-grid">
@@ -53276,6 +54156,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           ))}
         </div>
       </div>
+      </div>
       <div className="mhbqs-ft">
         <div data-beat-quest-starter-sel className="mhbqs-sel">
           {sp ? <BeatQuestBody m={{ sp: sel }} size={120} className="art" /> : null}
@@ -53287,7 +54168,8 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           ) : <p className="none">まだ選んでいません</p>}
         </div>
         <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
-        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} style={{ display: 'block', margin: '8px auto 0', padding: '6px 14px', fontSize: 12, fontWeight: 700, color: '#cbd5e1', background: 'none', border: 0 }}>やめる</button> : null}
+        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">やめる</button> : null}
+      </div>
       </div>
     </div>
   );
@@ -53317,35 +54199,31 @@ const BEAT_QUEST_OPENING_ASK = (() => {
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
 const beatQuestOpeningPlay = (after) => { if (typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true)) { if (after) after(); return; } BEAT_QUEST_OPENING_ASK.set(after || (() => {})); };
 const BEAT_QUEST_OPENING_CSS = `
-.mhbqo{position:fixed;inset:0;z-index:95;overflow:hidden;background:#05040c;color:#fff;user-select:none;-webkit-user-select:none}
-.mhbqo-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mhbqoPan 2.2s ease-out both}
-.mhbqo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.55) 0%,rgba(5,4,12,0) 30%,rgba(5,4,12,0) 55%,rgba(5,4,12,.85) 100%)}
-.mhbqo-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:mhbqoFlash .45s ease-out both;pointer-events:none}
-.mhbqo-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:3px solid rgba(253,224,71,.8);opacity:0;animation:mhbqoRing .9s ease-out both;pointer-events:none}
-.mhbqo-cap{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 18%);padding:0 24px;text-align:center;font-size:24px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:mhbqoCap .6s cubic-bezier(.2,.9,.3,1.2) both}
-.mhbqo-step{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 12%);display:flex;justify-content:center;gap:6px}
-.mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
-.mhbqo-step i.on{background:#fde047}
-.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
-.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
-.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
-.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
-.mhbqo-row{gap:2%;margin-bottom:-4%}
-.mhbqo-row:last-child{margin-bottom:0}
-.mhbqo-team .art{display:block;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,224,71,.35));animation:mhbqoHop .7s ease-out both;animation-delay:calc(var(--i,0) * .07s)}
-.mhbqo-row.r0 .art{width:22%;max-width:96px}
-.mhbqo-row.r1 .art{width:26%;max-width:112px}
-.mhbqo-row.r2 .art{width:30%;max-width:132px}
-.mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
-.mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
-.mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
-@media (max-height:600px){.mhbqo-cap{font-size:20px}.mhbqo-end b{font-size:24px}.mhbqo-end{gap:10px}}
-@keyframes mhbqoPan{from{transform:scale(1.12) translateX(2%)}to{transform:scale(1) translateX(0)}}
-@keyframes mhbqoFlash{from{opacity:.55}to{opacity:0}}
-@keyframes mhbqoRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
-@keyframes mhbqoCap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes mhbqoHop{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
+.mhbqo{position:fixed;inset:0;z-index:95;container:opening/size;overflow:hidden;background:#171711;color:#fff8e6;user-select:none;-webkit-user-select:none}
+.mhbqo-bg,.mhbqo-end{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.mhbqo-bg{animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-caption{position:absolute;left:50%;bottom:calc(var(--mh-sa-bottom,0px) + 10%);width:max-content;max-width:90%;transform:translateX(-50%);text-align:center}
+.mhbqo-cap{margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
+.mhbqo-step{display:flex;justify-content:center;margin-top:10px;gap:6px}.mhbqo-step i{width:17px;height:3px;background:#544935;border:1px solid #f4e3be}.mhbqo-step i.on{background:#f4e3be}
+.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px));min-height:44px;padding:0 8px;border:9px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;background:none;color:#fff6dc;font:bold 13px/1.2 sans-serif}
+.mhbqo-end{display:grid;grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:12px;padding:calc(var(--mh-sa-top,0px) + 12px) max(12px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 12px) max(12px,var(--mh-sa-left,0px))}
+.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:min(100%,410px,81cqh)}
+.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%;gap:2%;margin-bottom:-3%}.mhbqo-row:last-child{margin-bottom:0}
+.mhbqo-team .art{display:block;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #20302066);animation:mhbqoHop .58s ease-out both;animation-delay:calc(var(--i,0) * .06s)}
+.mhbqo-row.r0 .art{width:22%}.mhbqo-row.r1 .art{width:26%}.mhbqo-row.r2 .art{width:30%}
+.mhbqo-actions{width:min(100%,314px);text-align:center;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px;color:#322717;padding:2px 6px 0}
+.mhbqo-actions p{margin:0;font:700 13px/1.5 sans-serif;letter-spacing:.08em}.mhbqo-actions b{display:block;font:900 clamp(23px,7cqw,31px)/1.4 serif;letter-spacing:.07em}
+.mhbqo-actions .mhg-plate{width:100%;margin:5px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
+.mhbqo-actions .mhg-plate::before{display:none}
+.mhbqo button:focus-visible{outline:2px solid white;outline-offset:-4px}
+@container opening (min-aspect-ratio:6/5){
+.mhbqo-bg,.mhbqo-end{background-position:center 54%}.mhbqo-end{grid-template-rows:1fr;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:2cqw;padding-inline:4cqw}
+.mhbqo-team{width:min(100%,112cqh,410px)}.mhbqo-actions{width:min(100%,300px)}
+}
+@keyframes mhbqoPan{from{transform:scale(1.035)}to{transform:scale(1)}}
+@keyframes mhbqoCap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes mhbqoHop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
 const BeatQuestOpeningHost = () => {
   const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_OPENING_ASK.get() }));
@@ -53370,23 +54248,24 @@ const BeatQuestOpening = ({ onDone }) => {
       {cut ? (
         <React.Fragment key={i}>
           <div className="mhbqo-bg" style={{ backgroundImage: `url(${cut.bg})` }} aria-hidden="true" />
-          <div className="mhbqo-flash" aria-hidden="true" />
-          <div className="mhbqo-ring" aria-hidden="true" />
+          <div className="mhbqo-caption">
           <p className="mhbqo-cap">{cut.t}</p>
           <div className="mhbqo-step" aria-hidden="true">{BEAT_QUEST_OPENING_CUTS.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+          </div>
         </React.Fragment>
       ) : (
-        <div className="mhbqo-end" key="end" style={{ backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})` }}>
-          <div className="mhbqo-ring" aria-hidden="true" />
+        <div className="mhbqo-end" key="end" style={{ backgroundImage: `url(${BEAT_QUEST_OPENING_NIGHT})` }}>
           <div className="mhbqo-team" aria-hidden="true" data-beat-quest-opening-team>
             {BEAT_QUEST_OPENING_TEAM.map((row, r) => {
               const ok = new Set(beatQuestStarterChoices());
               return <div key={r} className={`mhbqo-row r${r}`}>{row.filter((sp) => ok.has(sp)).map((sp, i) => <BeatQuestBody key={sp} m={{ sp }} size={200} className="art" style={{ '--i': r * 3 + i }} />)}</div>;
             })}
           </div>
+          <div className="mhbqo-actions">
           <p>相棒と、リズムで戦え</p>
           <b>冒険が、始まる</b>
           <PlateButton data-beat-quest-opening-go onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); finish(); }}>始める</PlateButton>
+          </div>
         </div>
       )}
       {i < n ? <button type="button" data-beat-quest-opening-skip className="mhbqo-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>スキップ</button> : null}
@@ -53462,21 +54341,47 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
   return { party: beatQuestNormalizeParty({ ...s.party, look }) };
 });
 const BEAT_QUEST_LOOK_CSS = `
-.mhbql{position:fixed;inset:0;z-index:31500;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 16px) 16px calc(var(--mh-sa-bottom,0px) + 16px);background:rgba(5,3,16,.88);color:#fff}
-.mhbql .box{width:min(360px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;border:2px solid #fde047;background:#1e1a36;box-shadow:0 4px 0 #0e0a20}
-.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:8px}.mhbql .hd img{width:44px;height:44px;flex:none}.mhbql .hd p{margin:0;font-size:15px;font-weight:800;line-height:1.45}.mhbql .hd i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#fde047}
-.mhbql h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.08em}
-.mhbql .art{width:150px;height:150px;object-fit:contain}
-.mhbql input{width:100%;min-height:48px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,.5);padding:10px;text-align:center;font-size:17px;font-weight:800;color:#fff;outline:none}
-.mhbql input:focus{border-color:#fcd34d}
-.mhbql .cnt{align-self:flex-end;margin-top:-6px;font-size:10px;font-weight:700;color:#94a3b8}
-.mhbql .note{margin:0;font-size:11px;font-weight:700;color:#a5b4fc;text-align:center}
-.mhbql .row{align-self:stretch;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
-.mhbql-skip{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#cbd5e1;font-size:14px;font-weight:900}
-@media (orientation:landscape) and (max-height:500px){.mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}.mhbql h2{display:none}}
-body.mhbq-wide-sheets .mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}body.mhbq-wide-sheets .mhbql .box>*{grid-column:2}body.mhbq-wide-sheets .mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}body.mhbq-wide-sheets .mhbql h2{display:none}
-.mhbql-dye-ft{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex:none}
-.mhbql-dye-lead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff}.mhbql-dye-lead img{width:32px;height:32px}
+.mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:#504235 url(images/story-bg/bq_castle_hall.jpg) center/cover;color:#342919}
+.mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:5px 7px;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}
+.mhbql h2{margin:0;font:900 20px/1.4 serif}.mhbql .art{width:100%;height:clamp(76px,24cqh,166px);object-fit:contain}
+.mhbql input{width:100%;min-height:48px;border:1px solid #92764e;border-bottom:2px solid #654c2f;border-radius:1px;background:#fff8e5;padding:7px;text-align:center;font:800 17px/1.4 sans-serif;color:#302619}
+.mhbql input:focus-visible{outline:2px solid #594125;outline-offset:-3px}
+.mhbql .cnt{align-self:flex-end;margin-top:-5px;font-size:11px;color:#5b4529;font-variant-numeric:tabular-nums}.mhbql .note{margin:0;font-size:12px;line-height:1.4;color:#52432d;text-align:center}
+.mhbql .row,.mhbql-dye-ft{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;flex:none}
+.mhbql-skip,.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button{min-height:44px;padding:1px 4px;min-width:0;border:10px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;border-radius:0;background:transparent;box-shadow:none;color:#fff9e6;text-shadow:0 1px #302619;font:bold 13px/1.35 sans-serif}
+.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child{border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px}
+.mhbql .mhg-plate:disabled{border-image:url('images/ui/beat-quest-battle/battle-btn-disabled.png') 24 fill/12px;color:#b5ad9a;opacity:1}.mhbql .mhg-plate::before,.mhbql-dye-ft .mhg-plate::before{display:none}
+.mhbql-dye [data-dye-sheet]{container:dye/size;background:#503c28 url(images/story-bg/bq_castle_hall.jpg) center/cover;padding:max(5px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px))!important;color:#392c1c}
+.mhbql-dye [data-dye-sheet]>div{width:min(100%,520px);max-width:none;background:#dfc89f url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;padding:6px 9px;gap:5px;min-width:0}
+.mhbql-dye h3{color:#332817;font:900 19px/1.4 serif}
+.mhbql-dye [data-dye-stage]{border:0;border-radius:0;background:none;box-shadow:none}
+.mhbql-dye [data-dye-tabs]{gap:0;border-bottom:1px solid #9e845b}.mhbql-dye [role=tab]{min-height:44px;border:0;border-radius:0;background:transparent;color:#58412b}.mhbql-dye [aria-selected=true]{background:#695237;color:#fff5dc;box-shadow:inset 0 -3px #2f2415}
+.mhbql-dye .mh-scroll{overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}.mhbql-dye .mh-scroll .space-y-2>div{color:#3d301e;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;background:transparent;border-radius:0;padding:1px 3px}
+.mhbql-dye .mh-scroll .space-y-2>div>div:first-child,.mhbql-dye .mh-scroll .flex>span{font-size:11px;color:#493620}
+.mhbql-dye .grid-cols-5>button{min-height:48px;background:transparent;color:#342b20;border:1px solid transparent;border-bottom-color:#a68b65;border-radius:0;box-shadow:none}.mhbql-dye .grid-cols-5>button[class~="ring-2"]{border-color:#6d4d28;background-color:#e4d3b2;outline:1px solid #6d4d28;outline-offset:-2px}.mhbql-dye .grid-cols-5>button>span:last-child{font-size:11px}
+.mhbql-dye input[type=range]{accent-color:#705331}.mhbql-dye [data-dye-alpha-step],[data-beat-quest-look-custom] [data-custom-color-step]{min-height:44px;color:#fff8e3;background:#5c4832;border:1px solid #947b58;border-radius:3px}
+.mhbql-dye-lead{display:flex;align-items:center;gap:3px;padding:0 6px;color:#38301f;font-size:12px;line-height:1.35}.mhbql-dye-lead img{width:32px;height:32px;object-fit:contain}
+[data-beat-quest-look-custom] .mhbql-custom-sheet{background:#d4be98 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;border:1px solid #867251;color:#312718;border-radius:0}
+[data-beat-quest-look-custom] .mhbql-custom-sheet h3,[data-beat-quest-look-custom] [data-custom-color-numbers] b,[data-beat-quest-look-custom] [data-custom-color-numbers] small,[data-beat-quest-look-custom] [data-custom-color-steppers] span{color:#33271b}
+[data-beat-quest-look-custom] [data-custom-color-numbers]{border-color:#9e835b;background:#eee1c5;border-radius:0}[data-beat-quest-look-custom] [data-custom-color-numbers] small{font-size:10px}
+@container look (min-aspect-ratio:6/5){
+.mhbql .box{width:min(690px,100%);display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.25fr);gap:4px 12px;align-items:center}
+.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 7;height:clamp(80px,42cqh,176px);align-self:center}
+}
+@container dye (min-aspect-ratio:6/5){
+.mhbql-dye [data-dye-sheet]>div{width:min(100%,850px)}.mhbql-dye [data-dye-sheet]>div>div:nth-child(2){flex-direction:row}
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:100%;width:36%}.mhbql-dye-ft{width:min(470px,100%);align-self:end}
+}
+[data-beat-quest-look-custom]{container:custom/size}
+@container custom (min-aspect-ratio:6/5){
+[data-beat-quest-look-custom] .mhbql-custom-sheet{width:min(658px,100%);max-width:none;padding:8px 12px}
+.mhbql-custom-sheet>.flex-col{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;align-items:center;gap:4px 12px}
+.mhbql-custom-sheet>.flex-col>.aspect-square{grid-area:1/1/3/2;width:min(100%,38cqh)!important}
+.mhbql-custom-sheet>.flex-col>.h-6{grid-area:3/1/4/2}
+.mhbql-custom-sheet [data-custom-color-numbers]{grid-area:1/2/2/3}
+.mhbql-custom-sheet [data-custom-color-steppers]{grid-area:2/2/4/3}
+}
 `;
 const BeatQuestLookHost = () => {
   const [opts, setOpts] = React.useState(() => BEAT_QUEST_LOOK_ASK.get());
@@ -53523,7 +54428,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const nm = beatQuestLookName(name) || now;
   return (<>
     <style>{BEAT_QUEST_LOOK_CSS}</style>
-    <DyeTabbedSheet baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
+    <div className="mhbql-dye">
+    <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
       note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
@@ -53531,12 +54437,13 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
         <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
         <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
       </div>} />
+    </div>
     {custom && typeof CustomColorPicker === 'function' ? (
       <div data-beat-quest-look-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
-        <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+        <div className="mhbql-custom-sheet p-4 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-2">
           <h3 className="text-sm font-black text-white">カスタムカラー</h3>
           <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))} />
-          <div className="flex gap-2 mt-1 shrink-0">
+          <div className="mhbql-custom-acts flex gap-2 mt-1 shrink-0">
             <button type="button" onClick={() => setCustom(null)} className="flex-1 bg-slate-800 text-slate-400 py-3 rounded-xl font-black text-xs">キャンセル</button>
             <button type="button" onClick={() => { setColors((prev) => { const n = [...prev]; n[custom.idx] = withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(prev[custom.idx])); return n; }); setCustom(null); }} className="flex-1 py-3 rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95">この色に決定</button>
           </div>
@@ -84188,7 +85095,8 @@ const BeatQuestPickSheet = ({ slot, party, onClose, lookOnly = false }) => {
   const masuShown = masu.filter((x) => elOk(x.sp));
   const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return (
-    <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose}>
+    <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'pick' }}>
+      <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       {/* 名前と染め(⑦)。押したら窓を閉じてから開く(染めの画面は窓より奥に出るため) */}
       {cur ? (
         <div data-beat-quest-look-row className="mhbq-look-row">
@@ -84368,29 +85276,161 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
     </div>
   );
 };
-// 落とし物の札(裏 → 表へめくれる。色はレア度・伝説は光る)
-//   shown … 初めから表(めくる動きを付けない。結果の画面で選んで手に入れた札)
-const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = false, off = false, shown = false, onPick }) => {
-  // 倒した敵の専用武器(段4)は、名前と「専用武器」(技の名前は戦いの画面の札で見せる・この札は狭く、長い技の名前が途中で折れる)
+// 落とし物の札と窓は、同じ品・名前・レア度・元絵を読む。刻印など、受け取ってから決まる物は出さない。
+const beatQuestResultDropInfo = (baseId, armor = null, fresh = false) => {
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
   const original = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? { rarity: w.rarity, name: beatQuestWeaponTierName(w), gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w) } : null);
   if (!original) return null;
-  // 位の付いた防具・アクセ(台帳 r1217-009): 名前はその位の品の名前、効き目は系統の効き目に、その位の固定値を添える
   const a = armor && armor.base === baseId && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(baseId, armor.armorTier) : null;
-  const flat = a ? beatQuestItemFx({ base: baseId, armorTier: armor.armorTier, rarity: armor.rarity, plus: 0, star: 1 }) : null;
-  const flatText = flat ? [['atkFlat', '攻撃'], ['hpFlat', '体力'], ['defFlat', '防御']].filter(([k]) => flat[k] > 0).map(([k, l]) => `${l}+${flat[k]}`).join('・') : '';
-  const base = a ? { ...original, rarity: armor.rarity, name: a.name, gain: original.chapter ? flatText : original.gain || flatText } /* 位は名前と札のローマ数字で見せる */ : original;
-  const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0], r = w ? { ...r0, color: beatQuestWeaponRarityColor(w.rarity) } : r0; // 武器はレア度を枠の色で(伝説は金)
+  const item = w ? null : { base: baseId, from: 'quest', rarity: a ? armor.rarity : original.rarity, ...(a ? { armorTier: armor.armorTier } : {}), plus: 0, star: 1 };
+  const fx = w ? beatQuestWeaponFx(w) : beatQuestItemFx(item);
+  const flatText = a ? [['atkFlat', '攻撃'], ['hpFlat', 'ライフ'], ['defFlat', '防御']].filter(([k]) => fx[k] > 0).map(([k, l]) => l + '+' + fx[k]).join('・') : '';
+  const base = a ? { ...original, rarity: armor.rarity, name: a.name, gain: original.chapter ? flatText : original.gain || flatText } : original;
+  const rarity = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
+  return { baseId, base, original, rarity, w, item, fx, artRank: a ? armor.armorTier : 0 };
+};
+const BeatQuestResultDropArt = ({ info }) => info.w ? <BeatQuestWeaponArt w={info.w} /> : <BeatQuestItemArt baseId={info.baseId} rank={info.artRank} />;
+// 落とし物の札は内側の絵だけめくる。結果の画面で拾った札は初めから表。取得前は札を押すと詳しい窓だけ開く。
+const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = false, shown = false, onPick }) => {
+  const info = beatQuestResultDropInfo(baseId, armor, fresh);
+  if (!info) return null;
+  const { base, rarity } = info;
   return (
-    <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={off || taken || !onPick}
-      className={`flip${base.rarity === 'L' ? ' legend' : ''}${taken ? ' taken' : ''}${shown ? ' shown' : ''}`} style={{ '--rc': r.color, '--d': `${900 + i * 380}ms` }} onClick={onPick}>
+    <button type="button" data-beat-quest-result-drop={baseId} data-rarity={base.rarity} disabled={taken || !onPick} aria-haspopup={onPick ? 'dialog' : undefined}
+      className={['flip', taken && 'taken', shown && 'shown'].filter(Boolean).join(' ')} style={{ '--d': (900 + i * 380) + 'ms' }} onClick={onPick}>
       <span className="in">
         <span className="back" aria-hidden="true" />
-        <span className="face"><i>{r.name}</i><b>{base.name}</b><small>{base.gain}</small>{taken ? <em>手に入れた</em> : null}</span>
+        <span className="face">
+          <i>{rarity.name}</i>
+          <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
+          <b>{base.name}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>手に入れた</em> : null}
+        </span>
       </span>
     </button>
   );
 };
+const beatQuestResultWorn = (equip, member, slotId, legacySlot) => {
+  if (!member) return null;
+  const key = beatQuestMemberKey(member);
+  const weapon = slotId === 'weapon' && beatQuestWieldOf(equip.wield, equip.weapons, key, member.sp);
+  if (weapon) return { name: beatQuestWeaponTierName(weapon), rarity: weapon.rarity, plus: weapon.plus, fx: beatQuestWeaponFx(weapon), w: weapon };
+  const common = equip.common;
+  const load = common ? common.loadout.quest : equip.loadout;
+  const bag = common ? common.gear : equip.gear;
+  const id = common ? slotId : legacySlot;
+  const worn = id && bag?.items?.find((x) => x.uid === load?.[key]?.[id]);
+  if (!worn) return null;
+  const it = common ? worn : { ...worn, from: 'quest' };
+  const base = beatGearBaseOf(it);
+  if (!base || (common && beatGearSlotOf(it) !== slotId)) return null;
+  return { name: (it.from === 'quest' && beatQuestItemName(it)) || base.name,
+    rarity: it.rarity || base.rarity, plus: it.plus, note: base.gain, fx: common ? beatGearBattleFx(it) : beatQuestItemFx(it),
+    art: it.from === 'quest' ? { baseId: it.base, artRank: bqgRank(it) } : null };
+};
+const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, onClose, onTake }) => {
+  const ref = React.useRef(null);
+  const { base, original, rarity, w, item, fx } = info;
+  const name = w ? beatQuestMonName(w.sp) : '';
+  const owns = w && party.some((m) => m.sp === w.sp);
+  const rank = w ? beatQuestWeaponTierRoman(w) : bqgArmorRoman(item);
+  const slot = item && BEAT_GEAR_SLOTS.find((x) => x.id === beatGearSlotOf(item));
+  const signed = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
+  const life = (s) => String(s || '').replace(/体力/g, 'ライフ');
+  const flats = bqgFlatRows(fx).map(([key, label]) => ({ key, label, value: signed(bqgFlatVal(fx[key])) }));
+  const percent = (v) => signed(Number((v * 100).toFixed(1))) + '%';
+  const shares = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']].filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, label]) => ({ key, label: life(label), value: percent(fx[key]) }));
+  const eligible = w ? party.filter((m) => m.sp === w.sp) : party;
+  const [memberIndex, setMemberIndex] = React.useState(0);
+  const member = eligible[memberIndex];
+  const worn = beatQuestResultWorn(equip, member, w ? 'weapon' : slot?.id, original.slot);
+  const rows = bqgFlatRows(worn?.fx || {}, fx);
+  const comparedEffects = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']]
+    .filter(([key]) => worn?.fx[key] || fx[key]);
+  const val = (v, reformat) => v ? reformat(v) : '—';
+  const lean = w ? beatQuestWeaponLeanOf(w.form) : null;
+  const form = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
+  const leanRows = lean ? [['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['spd', '素早さ']].filter(([key]) => lean[key]).map(([key, label]) => ({ key, label, value: percent(lean[key]) })) : [];
+  const techs = w ? beatQuestWeaponActiveTechs(w) : [];
+  const norm = (v) => life(v).replace(/\s/g, '').replace(/−/g, '-');
+  const sameNote = shares.some(({ label, value }) => norm(label + value) === norm(original.gain));
+  const notes = item && (!info.artRank || !original.chapter) ? [['効果', sameNote ? '' : original.gain], ['引き換え', original.cost]].filter(([, text]) => text && text !== '—') : [];
+  const section = (label, rows, marker) => rows.length ? (
+    <section className="bqr-detail-block" data-bqr-detail-values={marker}><h4>{label}</h4><dl className="bqr-detail-values">
+      {rows.map((row) => <div key={row.key} data-bqr-detail-value={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+    </dl></section>
+  ) : null;
+  React.useLayoutEffect(() => {
+    const note = ref.current && ref.current.querySelector('.mh-msheet-bd');
+    if (note) note.tabIndex = 0;
+    ref.current?.querySelector('[data-beat-quest-drop-back]')?.focus({ preventScroll: true });
+  }, []);
+  const keyboard = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(ref.current?.querySelectorAll('[tabindex="0"], button:not([disabled])') || []);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1], at = document.activeElement;
+    if (!els.includes(at) || at === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  };
+  return (
+    <ModalSheet title="落とし物の詳細" onClose={onClose} dataProps={{ ref, onKeyDown: keyboard, 'data-beat-quest-drop-detail': info.baseId, 'data-rarity': base.rarity }}
+      footer={<div className="bqr-detail-foot">
+        {blocked || failed ? <p role="status" data-beat-quest-drop-note>{blocked || failed}</p> : null}
+        <div className="bqr-detail-actions">
+          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>閉じる</ModalSheetButton>
+          <ModalSheetButton kind="go" data-beat-quest-drop-confirm disabled={!!blocked || busy} onClick={onTake}>{busy ? '受け取り中…' : '受け取る'}</ModalSheetButton>
+        </div>
+      </div>}>
+      <div className="bqr-detail-paper">
+        <div className="bqr-detail-hero">
+          <div className="bqr-detail-art" aria-hidden="true"><BeatQuestResultDropArt info={info} /></div>
+          <div className="bqr-detail-names">
+            <p className="r">{rarity.name}{rank ? <span>装備ランク {rank}</span> : null}</p>
+            <h4 data-beat-quest-drop-detail-name>{base.name}</h4>
+            {w ? <p data-beat-quest-drop-owner>装備できるマスモン：{name}{owns ? '' : '（パーティにいない）'}</p> : slot ? <p>装備する場所：{slot.name}</p> : null}
+            {form ? <p>{form.name}{BEAT_QUEST_WEAPON_TYPE_NAME[form.type] ? '・' + BEAT_QUEST_WEAPON_TYPE_NAME[form.type] + '型' : ''}</p> : null}
+          </div>
+        </div>
+        <div className="bqr-detail-facts">
+          <section className="bqr-detail-block bqr-compare" data-bqr-drop-compare>
+            <h4>今の装備と見比べる</h4>
+            {!member ? <p>{w ? '装備できるマスモンがパーティにいません。' : 'パーティにマスモンがいません。'}</p> : <>
+              {eligible.length > 1 ? <div className="bqr-compare-party" role="group" aria-label="見比べるマスモン">
+                {eligible.map((m, i) => <button type="button" key={beatQuestMemberKey(m)} data-bqr-compare-member={i}
+                  aria-pressed={i === memberIndex} onClick={() => setMemberIndex(i)}>{m.name || beatQuestMonName(m.sp)}</button>)}
+              </div> : <p>{member.name || beatQuestMonName(member.sp)} ・ {w ? 'メイン武器' : slot?.name}</p>}
+              <div className="bqr-compare-names">
+                <div data-bqr-current><small>今の装備</small>{worn?.w ? <BeatQuestWeaponArt w={worn.w} /> : worn?.art ? <BeatQuestResultDropArt info={worn.art} /> : null}
+                  <b>{worn ? worn.name : 'なし'}{worn?.plus > 0 ? ' +' + worn.plus : ''}</b>
+                  {worn && BEAT_QUEST_RARITY_BY_ID[worn.rarity] ? <small>{BEAT_QUEST_RARITY_BY_ID[worn.rarity].name}</small> : null}
+                  {worn?.w ? <span>{beatQuestWeaponActiveTechs(worn.w).map((t) => t.name).join('・')}</span> : worn?.note ? <span>{life(worn.note)}</span> : null}</div>
+                <div><small>落とし物</small><BeatQuestResultDropArt info={info} /><b>{base.name}</b><small>{rarity.name}</small>{techs.length ? <span>{techs.map((t) => t.name).join('・')}</span> : item && original.gain ? <span>{life(base.gain)}</span> : null}</div>
+              </div>
+              {rows.length || comparedEffects.length ? <table><thead><tr><th scope="col">ステータス</th><th scope="col">今の装備</th><th scope="col">落とし物</th></tr></thead><tbody>
+                {rows.map(([key, label]) => <tr key={key}><th scope="row">{label}（固定）</th><td>{val(bqgFlatVal(worn?.fx[key]), signed)}</td><td>{val(bqgFlatVal(fx[key]), signed)}</td></tr>)}
+                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{life(label)}（%）</th><td>{val(worn?.fx[key], percent)}</td><td>{val(fx[key], percent)}</td></tr>)}
+              </tbody></table> : null}
+              <p>装備1つずつの効果です。受け取っても自動では装備しません。</p>
+            </>}
+          </section>
+          {section('固定ステータス', flats, 'fixed')}
+          {section('装備の効果', shares, 'effect')}
+          {section('武器の特殊効果', leanRows, 'weapon')}
+          {notes.map(([title, text]) => <section className="bqr-detail-block" key={title}><h4>{title}</h4><p data-bqr-original-note>{life(text)}</p></section>)}
+          {techs.length ? <section className="bqr-detail-block"><h4>使える技</h4>
+            {techs.map((t) => <article className="bqr-detail-tech" key={t.id} data-bqr-drop-tech={t.id}>
+              <h5>{t.name}</h5>
+              <p>ランク{beatQuestTechRank(t)} ・ 威力 {t.power} ・ ガッツ {beatQuestTechCost(t)}</p>
+              {beatQuestHabitText(t.habit) ? <p>{life(beatQuestHabitText(t.habit))}</p> : null}
+              <ul>{beatQuestTechEffects(t, { sp: w.sp }).map((e) => <li key={e.id}><b>{life(e.name)} {beatQuestFxNumText(e)}</b>{e.turns ? ' ・ ' + e.turns + 'ラウンド' : ''}<br />{life(e.text)}</li>)}</ul>
+            </article>)}
+          </section> : null}
+        </div>
+      </div>
+    </ModalSheet>
+  );
+};
+
 const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const wide = useBeatQuestWide();
   const b = st.battle, run = b.run, last = st.last || { won: b.over === 'win', dealt: 0, exp: 0 };
@@ -84417,6 +85457,58 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  const resultRef = React.useRef(null), focusAfterDrop = React.useRef(null), takeInFlight = React.useRef(false);
+  const [dropView, setDropView] = React.useState('');
+  const [dropBusy, setDropBusy] = React.useState(false);
+  const [dropFailure, setDropFailure] = React.useState('');
+  const [fromDrop, setFromDrop] = React.useState(null);
+  const armorOffer = dropView ? beatQuestRunArmorOffer(run, dropView) : null;
+  const dropInfo = dropView ? beatQuestResultDropInfo(dropView, armorOffer) : null;
+  const dropBlocked = !dropInfo ? '' : !pending.includes(dropView) ? 'この落とし物はもう選べません。'
+    : armorBroken && armorOffer ? BEAT_QUEST_ARMOR_BROKEN_NOTE
+    : dropInfo.w ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : wFull ? '武器の持ち物がいっぱいです。' : '')
+    : full ? '持ち物がいっぱいです。' : '';
+  const openDrop = (id, button) => {
+    if (takeInFlight.current || !pending.includes(id)) return;
+    setFromDrop(button); setDropFailure(''); setDropView(id);
+  };
+  const dismissDrop = (received = false) => {
+    focusAfterDrop.current = { received, fromDrop };
+    setDropView(''); setDropFailure(''); setFromDrop(null);
+  };
+  const closeDrop = () => { if (!takeInFlight.current) dismissDrop(); };
+  const takeDrop = async () => {
+    if (takeInFlight.current || !dropInfo || dropBlocked) return;
+    takeInFlight.current = true;
+    setDropBusy(true); setDropFailure('');
+    try {
+      const ok = await beatQuestTakeDrop(dropView);
+      if (ok && BEAT_QUEST_STORE.get().battle?.run?.dropTaken === dropView) dismissDrop(true);
+      else setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
+    } catch (_) {
+      setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
+    } finally {
+      takeInFlight.current = false; setDropBusy(false);
+    }
+  };
+  React.useLayoutEffect(() => {
+    const root = resultRef.current;
+    if (!root) return undefined;
+    if (dropInfo) {
+      // 回転に対応する既存の窓は結果画面の外へ出る。その間、裏の札とボタンにはフォーカスを移さない。
+      const covered = Array.from(root.children).filter((e) => e.matches('header,.mhbq-body,.mhbq-ft'));
+      for (const el of covered) el.inert = true;
+      return () => { for (const el of covered) el.inert = false; };
+    }
+    const focus = focusAfterDrop.current;
+    focusAfterDrop.current = null;
+    if (focus) {
+      const el = focus.received ? root.querySelector('[data-beat-quest-close]') : focus.fromDrop;
+      if (el && el.isConnected && !el.disabled) el.focus({ preventScroll: true });
+    }
+    return undefined;
+  }, [!!dropInfo]);
+
   const close = (after) => {
     const story = won && kind === 'story' ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -84424,11 +85516,12 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   };
   const fromMap = kind !== 'boss';
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
-      {/* 横向きボタン(社長 12/13「全画面」)。結果の画面は頭の札が無いので右上に置く */}
-      <div data-beat-quest-result-turn style={{ position: 'absolute', zIndex: 3, top: 'calc(8px + var(--mh-sa-top,0px))', right: 'calc(8px + var(--mh-sa-right,0px))' }}>{beatQuestTurnButton()}</div>
-      <div className="mhbq-body overflow-y-auto">
+    <div ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
+      <header className="bqr-head">
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
+        <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
+      </header>
+      <div className="mhbq-body overflow-y-auto">
         <div className="col l">
         <div className="stage" aria-hidden="true">
           {fought.map((m, i) => (
@@ -84452,7 +85545,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
             <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
-              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} off={(armorBroken && !!beatQuestRunArmorOffer(run, id)) || (beatQuestIsWeaponDrop(id) ? wFull : full)} onPick={() => { void beatQuestTakeDrop(id); }} />)}
+              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
             </div>
             {!pending.length && tryNow.length ? (
               <div className="tryin" data-beat-quest-result-tryin>
@@ -84465,7 +85558,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           </div>
         ) : null}
         {swap ? (
-          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)}>
+          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)} dataProps={{ 'data-bq-adventure-sheet': 'try-in' }}>
+            <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
             <div className="mhbq-swap" data-beat-quest-tryin-sheet>
               {st.party.members.map((m, i) => (
                 <button key={i} type="button" data-beat-quest-tryin-slot={i} onClick={() => { void beatQuestTryInParty(i, swap.sp, swap.uid).then((ok) => { if (ok) setJoined(swap.sp); setSwap(null); }); }}>
@@ -84487,86 +85581,184 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
       </div>
+      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} equip={beatQuestEquipOf(st)} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
   );
 };
 const BEAT_QUEST_RESULT_CSS = `
-.mhbq-result .mhbq-body{padding-top:12px;gap:12px}
-/* 中身が短いときは上下の真ん中に寄せる(下だけが空かない)。長いときは0に縮むので上が切れない */
-.mhbq-result .mhbq-body::before,.mhbq-result .mhbq-body::after{content:'';flex:1 1 0;min-height:0}
-.mhbq-result .mhbq-body::before{order:-1}.mhbq-result .mhbq-body::after{order:99}
-.mhbq-wide.mhbq-result .mhbq-body::before,.mhbq-wide.mhbq-result .mhbq-body::after{display:none}
-.mhbq-result .band{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:#3b0d0d;border:2px solid #fde047;animation:mhbqrBand .45s cubic-bezier(.2,1.4,.4,1) both}
-.mhbq-result.lose .band{background:#1e1a36;border-color:#64748b}
-.mhbq-result .band b{font-size:24px;font-weight:900;line-height:1.3;color:#fde047;text-shadow:0 2px 0 #7c2d12}
-.mhbq-result.lose .band b{color:#e2e8f0;text-shadow:none}
-/* 「第1話」の数字は太い字の中で細く詰まって見えるので、少し大きくして前後に間を空ける(窓口 12/14「番号が抜けて見える」) */
-.mhbq-result .band b .no{display:inline-block;margin:0 .12em;font-size:1.15em;font-variant-numeric:tabular-nums;line-height:1}
-.mhbq-result .band small{font-size:13px;font-weight:700;color:#e2e8f0}
-.mhbq-result .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;flex:0 0 auto;height:clamp(160px,28vh,260px);padding:0 4px;border-radius:16px;background:radial-gradient(80% 70% at 50% 100%,rgba(253,224,71,.22),transparent 70%),#140f2a;border:1px solid #3b3566;overflow:hidden}
-.mhbq-result.lose .stage{background:#140f2a}
-.mhbq-result .stage .mon{display:flex;justify-content:center;align-items:flex-end;height:100%;min-width:0;margin:0 -5%}
-.mhbq-result .stage .mon:nth-child(2){position:relative;z-index:1}
-.mhbq-result .stage .art{display:block;width:auto;height:90%;max-width:112%;object-fit:contain;transform-origin:50% 100%}
+/* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
+.mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
+.mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
+.mhbq-result .bqr-orient{display:flex;align-items:center;min-width:44px;min-height:44px}
+.mhbq-result .bqr-orient button{min-width:44px;min-height:44px;border:1px solid #a28e62;border-radius:2px;background:transparent;box-shadow:none;color:#fff2d3}
+.mhbq-result .band{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}
+.mhbq-result .band b{color:#fff0c4;font:900 clamp(20px,6vw,25px)/1.13 var(--bqr-serif);overflow-wrap:anywhere;text-shadow:0 1px #1d2118}
+.mhbq-result.lose .band b{color:#f2dec1}
+.mhbq-result .band b .no{display:inline-block;margin:0 .1em;font-size:1.09em;font-variant-numeric:tabular-nums;line-height:1}
+.mhbq-result .band small{color:#fff2d3;font-size:11px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mhbq-result .mhbq-body{padding:0 max(8px,var(--mh-sa-right,0px)) 8px max(8px,var(--mh-sa-left,0px));gap:6px;overflow:auto;overscroll-behavior:contain;background:#3e2c1d}
+.mhbq-result .mhbq-body > :not(.col){flex:none}
+.mhbq-result .col{display:contents}
+.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
+.mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
+.mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
+.mhbq-result .stage .mon:nth-child(2){z-index:1}
+.mhbq-result .stage .art{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;transform-origin:50% 100%}
 .mhbq-result.win .stage .art{animation:mhbqrJump .9s ease-in-out var(--d) 3 both}
 .mhbq-result.lose .stage .art{animation:mhbqrDroop .8s ease-out var(--d) both;filter:saturate(.6) brightness(.8)}
-.mhbq-result .show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border-radius:14px;border:2px solid #fde047;background:rgba(253,224,71,.08)}
-.mhbq-result.lose .show{border:1px solid #3b3566;background:#1e1a36}
-.mhbq-result .show div{display:flex;flex-direction:column;align-items:center;min-width:0}
-.mhbq-result .show small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.mhbq-result .show b{font-size:24px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mhbq-result .stamp{align-self:center;margin:-4px 0 0;padding:2px 12px;border-radius:8px;border:2px solid #f87171;color:#fecaca;font-size:13px;font-weight:900;transform:rotate(-4deg);animation:mhbqrStamp .4s cubic-bezier(.2,1.6,.4,1) 1.1s both}
-.mhbq-result .exps{display:grid;gap:6px}
-.mhbq-result .exp{display:grid;grid-template-columns:28px minmax(0,1fr) auto minmax(0,1.4fr) 48px;align-items:center;gap:6px}
-.mhbq-result .exp img{width:28px;height:28px;border-radius:8px;background:#0f0b22;object-fit:contain}
-.mhbq-result .exp .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbq-result .exp .lv{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums}
-.mhbq-result .exp .bar{height:8px;border-radius:999px;background:#2a2340;overflow:hidden}
-.mhbq-result .exp .bar i{display:block;height:100%;background:#a78bfa;transition:width .8s ease-out}
-.mhbq-result .exp .up{font-style:normal;font-size:11px;font-weight:900;color:#fde047;text-align:center;opacity:0;transform:scale(.4);transition:opacity .2s .7s,transform .3s cubic-bezier(.2,1.6,.4,1) .7s}
+.mhbq-result .show,.mhbq-result .exps,.mhbq-result .next{min-width:0;border:0 solid transparent;color:var(--bqr-ink)}
+.mhbq-result .show{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding:7px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;background:#e1cda1}
+.mhbq-result .show div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0 3px;text-align:center}
+.mhbq-result .show div+div{border-left:1px solid #aa8c61}
+.mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+.mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
+.mhbq-result .exps{order:4;display:grid;gap:1px;padding:3px 7px;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;background:#c8b38c}
+.mhbq-result .exp{display:grid;grid-template-columns:23px minmax(0,1fr) auto minmax(16px,.8fr) 32px;align-items:center;gap:4px;min-width:0;min-height:24px}
+.mhbq-result .exp+.exp{border-top:1px solid #a88f66}
+.mhbq-result .exp img{width:23px;height:23px;object-fit:contain}
+.mhbq-result .exp .nm{font-size:12px;font-weight:900;line-height:1.12;overflow-wrap:anywhere}
+.mhbq-result .exp .lv{font-size:10px;font-weight:800;color:var(--bqr-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mhbq-result .exp .bar{height:6px;background:#6e624b;border:1px solid #524633;overflow:hidden}
+.mhbq-result .exp .bar i{display:block;height:100%;background:#e2ca98;transition:width .8s ease-out}
+.mhbq-result .exp .up{font-style:normal;font-size:10px;line-height:1.1;font-weight:900;color:#4b3422;text-align:center;opacity:0;transform:scale(.7);transition:opacity .2s .7s,transform .3s ease-out .7s}
 .mhbq-result .exp .up.on{opacity:1;transform:scale(1)}
 .mhbq-result .exp .up.none{visibility:hidden}
-.mhbq-result .drops .h{margin:0 0 6px;font-size:13px;font-weight:900;color:#e2e8f0}
-.mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhbq-result .drops .tryin{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.mhbq-result .drops .joined{margin:8px 0 0;font-size:13px;font-weight:900;color:#a7f3d0;text-align:center}
-.mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mhbq-swap button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:44px;padding:12px 4px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;box-shadow:0 3px 0 #0b0820}
-.mhbq-swap button:active{transform:translateY(3px);box-shadow:none}
-.mhbq-swap b{max-width:100%;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbq-swap small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.mhbq-result .flip{position:relative;min-height:96px;padding:0;border:0;background:none;perspective:600px;color:#fff;text-align:left}
-/* 拾った札は名前が2行に折れても「初めての武器」「手に入れた」と重ならない高さ(320 幅で重なっていた) */
-.mhbq-result .flip.taken{min-height:112px}
-.mhbq-result .flip .in{position:absolute;inset:0;transform-style:preserve-3d;animation:mhbqrFlip .5s ease-out var(--d) both}
-.mhbq-result .flip.shown .in{animation:none;transform:rotateY(180deg)}
-.mhbq-result .flip .back,.mhbq-result .flip .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
-.mhbq-result .flip .back{background:repeating-linear-gradient(45deg,#2e1065 0 8px,#1e1a36 8px 16px);border:2px solid #4c1d95}
-.mhbq-result .flip .face{display:flex;flex-direction:column;gap:2px;padding:8px;transform:rotateY(180deg);background:#1e1a36;border:2px solid var(--rc);box-shadow:0 3px 0 #0e0a20}
-.mhbq-result .flip.legend .face{background:#3b1d06;box-shadow:0 0 16px rgba(251,146,60,.65),0 3px 0 #0e0a20}
-.mhbq-result .flip .face i{font-style:normal;font-size:11px;font-weight:900;color:var(--rc)}
-.mhbq-result .flip .face b{font-size:13px;font-weight:900;line-height:1.3}
-.mhbq-result .flip .face small{font-size:10px;font-weight:700;color:#cbd5e1;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.mhbq-result .flip .face em{margin-top:auto;font-style:normal;font-size:10px;font-weight:900;color:#a7f3d0}
-.mhbq-result .flip:not(:disabled):active .face{transform:rotateY(180deg) translateY(2px);box-shadow:none}
-.mhbq-result .next{margin:0;padding:8px 12px;border-radius:12px;background:#1e1a36;border:1px solid #3b3566;font-size:13px;font-weight:700;color:#e2e8f0;text-align:center}
-@keyframes mhbqrBand{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes mhbqrJump{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(0) scale(1.06,.92)}55%{transform:translateY(-14%) scale(.96,1.05)}80%{transform:translateY(0) scale(1.04,.96)}}
-@keyframes mhbqrDroop{from{transform:translateY(0) rotate(0)}to{transform:translateY(4%) rotate(-4deg) scale(.96)}}
-@keyframes mhbqrStamp{from{transform:rotate(-4deg) scale(2.2);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
-@keyframes mhbqrFlip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
-/* 縦は2つの列を解いて1列に並べ直す(全身 → 数字 → 判子 → 経験値 → 落とし物 → 次の行き先) */
-.mhbq-result .col{display:contents}
-.mhbq-result .band{order:0}.mhbq-result .stage{order:1}.mhbq-result .show{order:2}.mhbq-result .stamp{order:3}.mhbq-result .exps{order:4}.mhbq-result .drops{order:5}.mhbq-result .next{order:6}
-.mhbq-wide.mhbq-result .col{display:flex;flex-direction:column;min-width:0;min-height:0}
-/* 横の低い画面: 左に全身と経験値・右に数字と落とし物(下へ送らずに見える) */
-.mhbq-wide.mhbq-result .mhbq-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:8px}
-.mhbq-wide.mhbq-result .band{grid-column:1 / 3;flex-direction:row;justify-content:center;gap:12px;padding:4px 12px}
-.mhbq-wide.mhbq-result .col{gap:8px}
-.mhbq-wide.mhbq-result .stage{flex:1 1 auto;min-height:96px;max-height:none}
-.mhbq-wide.mhbq-result .show b{font-size:20px}
-.mhbq-wide.mhbq-result .flip{min-height:84px}
+.mhbq-result .drops{order:5;min-width:0;color:#fff2d3;--bqr-drop-art:84px}
+.mhbq-result .drops .h{margin:0 0 4px;padding:2px 1px 3px;border-bottom:1px solid #9e825d;font:900 15px/1.2 var(--bqr-serif)}
+.mhbq-result .drops .h[data-beat-quest-armor-broken]{font:700 11px/1.35 sans-serif}
+.mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px}
+.mhbq-result .drops .tryin{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.mhbq-result .drops .joined{margin:5px 0 0;text-align:center;font-size:12px;font-weight:900}
+.mhbq-result .flip{min-width:0;padding:0;border:0;background:none;color:var(--bqr-ink);text-align:left;touch-action:manipulation;isolation:isolate;--rarity-ink:#403c35;--rarity-edge:#746757}
+.mhbq-result .flip[data-rarity="U"]{--rarity-ink:#183f70;--rarity-edge:#3d6892}
+.mhbq-result .flip[data-rarity="R"]{--rarity-ink:#542e70;--rarity-edge:#785086}
+.mhbq-result .flip[data-rarity="L"]{--rarity-ink:#653b08;--rarity-edge:#9d701e}
+.mhbq-result .flip:not(:disabled){cursor:pointer}
+.mhbq-result .flip:focus-visible{outline:2px solid #fff0bd;outline-offset:1px}
+.mhbq-result .flip:not(.taken):disabled{opacity:.72}
+.mhbq-result .flip .in{display:grid;height:100%;min-width:0;perspective:550px;pointer-events:none}
+.mhbq-result .flip .back,.mhbq-result .flip .face{grid-area:1 / 1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:0 solid transparent}
+.mhbq-result .flip .back{background:#55442e;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;animation:mhbqrBack .5s ease-out var(--d) both}
+.mhbq-result .flip .face{position:relative;display:grid;grid-template-rows:auto var(--bqr-drop-art) auto 1fr auto;align-content:start;gap:2px;padding:5px 5px 4px;background:#e1cda1;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 10px / 0 stretch;animation:mhbqrFace .5s ease-out var(--d) both}
+.mhbq-result .flip.shown .back{visibility:hidden;animation:none}
+.mhbq-result .flip.shown .face{animation:none;transform:none}
+.mhbq-result .flip .face::before{content:'';position:absolute;inset:3px;border:1px solid var(--rarity-edge)}
+.mhbq-result .flip .face::after{content:'';display:none;position:absolute;right:3px;bottom:3px;width:9px;height:9px;background:var(--rarity-edge);clip-path:polygon(0 100%,100% 0,100% 100%)}
+.mhbq-result .flip:not(:disabled) .face::after{display:block}
+.mhbq-result .flip .pic{display:grid;place-items:center;height:var(--bqr-drop-art);min-width:0}
+.mhbq-result .flip .pic>*{display:block;width:min(var(--bqr-drop-art),100%);height:100%;object-fit:contain}
+.mhbq-result .flip .face i,.mhbq-result .flip .face b{color:var(--rarity-ink);font-weight:900;overflow-wrap:anywhere}
+.mhbq-result .flip .face i{font-style:normal;font-size:10px;line-height:1.05}
+.mhbq-result .flip .face b{font-size:12px;line-height:1.16}
+.mhbq-result .flip .face small{color:var(--bqr-muted);font-size:10px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.mhbq-result .flip .face em{font-style:normal;font-size:10px;line-height:1.15;font-weight:900;color:var(--bqr-muted)}
+.mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
+.mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
+.mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
+.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate,.mhbq-swap button{min-width:44px;min-height:44px;padding:4px 8px;border:0 solid transparent;border-radius:0;background:#53402c;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;color:#fff2d3;font-size:13px;font-weight:900;box-shadow:none;text-shadow:none;touch-action:manipulation}
+.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::before,.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::after{display:none}
+.mhbq-result .mhbq-ft [data-beat-quest-close]{background:#6e512d;border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png')}
+.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate:active,.mhbq-swap button:active{transform:translateY(2px)}
+.mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mhbq-swap button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px}
+.mhbq-swap button>img{width:64px;max-width:100%;object-fit:contain}
+.mhbq-swap b{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.mhbq-swap small{font-size:10px;color:#fff2d3;font-weight:700;text-align:center}
+@keyframes mhbqrJump{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(0) scale(1.06,.92)}55%{transform:translateY(-10%) scale(.96,1.05)}80%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes mhbqrDroop{from{transform:translateY(0) rotate(0)}to{transform:translateY(3%) rotate(-3deg) scale(.96)}}
+@keyframes mhbqrStamp{from{opacity:0}to{opacity:1}}
+@keyframes mhbqrBack{from{transform:rotateY(0);visibility:visible}99%{visibility:visible}to{transform:rotateY(180deg);visibility:hidden}}
+@keyframes mhbqrFace{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+/* 落とし物の絵を大きくしても、縦は仲間・経験値と3枚の札を同じ画面で見せる。 */
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops) .stage{height:clamp(130px,calc(var(--mh-vh) - 480px),385px)}
+@media(max-width:360px){.mhbq-result:not(.mhbq-wide) .drops{--bqr-drop-art:64px}}
+/* 横・縦横ボタンの時は右を空き任せにしない。はみ出す分は本文だけが送れる。 */
+.mhbq-wide.mhbq-result .mhbq-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(min-content,1fr);align-items:start;gap:7px;padding-top:6px}
+.mhbq-wide.mhbq-result .col{display:flex;flex-direction:column;min-width:0;gap:5px}
+.mhbq-wide.mhbq-result .band{flex-direction:row;gap:9px;align-items:baseline;flex-wrap:wrap}
+.mhbq-wide.mhbq-result .band b{font-size:21px}
+.mhbq-wide.mhbq-result .col.l{align-self:stretch}
+.mhbq-wide.mhbq-result .stage{margin-inline:0;flex:1 1 145px;min-height:113px;height:auto;max-height:none;padding:11px 4.5% 4px}
+.mhbq-wide.mhbq-result .show{padding:5px 8px}
+.mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}
+.mhbq-wide.mhbq-result .flip{min-height:96px}
+
+/* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
+.mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
+@container bqr-result-main (max-width:610px){
+  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
+  .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
+  .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
+  .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
+}
+
+/* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
+[data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
+[data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
+[data-beat-quest-drop-detail][data-rarity="R"]{--bqr-rarity-ink:#542e70}
+[data-beat-quest-drop-detail][data-rarity="L"]{--bqr-rarity-ink:#653b08}
+[data-beat-quest-drop-detail]>.mh-msheet-box{width:min(100%,510px);max-width:100%;height:auto;max-height:100%;padding:0;border:1px solid #9e805b;border-radius:4px;background:#dfcba4;color:#34291c;box-shadow:0 5px 0 #2b2118}
+[data-beat-quest-drop-detail] .mh-msheet-hd{min-height:37px;padding:5px 10px;border:0;background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat;color:#fff2d3}
+[data-beat-quest-drop-detail] .mh-msheet-hd h3{font:900 16px/1.2 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+[data-beat-quest-drop-detail] .mh-msheet-bd{padding:0;overflow:auto;color:#34291c}
+[data-beat-quest-drop-detail] .bqr-detail-paper{min-width:0;padding:8px 10px;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-detail-facts{min-width:0}
+[data-beat-quest-drop-detail] .bqr-detail-hero{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;padding:6px 8px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
+[data-beat-quest-drop-detail] .bqr-detail-art{width:92px;height:92px;display:grid;place-items:center}
+[data-beat-quest-drop-detail] .bqr-detail-art>*{width:100%;height:100%;object-fit:contain}
+[data-beat-quest-drop-detail] .bqr-detail-names p{margin:2px 0;font-size:12px;line-height:1.4}
+[data-beat-quest-drop-detail] .bqr-detail-names .r{color:var(--bqr-rarity-ink);font-weight:900}
+[data-beat-quest-drop-detail] .bqr-detail-names .r span{display:inline-block;margin-left:8px}
+[data-beat-quest-drop-detail] .bqr-detail-names h4{margin:3px 0;font:900 19px/1.25 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:var(--bqr-rarity-ink)}
+[data-beat-quest-drop-detail] .bqr-detail-block{margin-top:7px;padding:4px 1px 0;border-top:1px solid #977b53;min-width:0}
+[data-beat-quest-drop-detail] .bqr-detail-block h4,[data-beat-quest-drop-detail] .bqr-detail-tech h5{margin:0;font-size:13px;line-height:1.3;font-weight:900}
+[data-beat-quest-drop-detail] .bqr-detail-block p,[data-beat-quest-drop-detail] .bqr-detail-tech li{margin:2px 0;font-size:12px;line-height:1.4}
+[data-beat-quest-drop-detail] .bqr-detail-values{display:flex;flex-wrap:wrap;gap:3px 12px;margin:2px 0}
+[data-beat-quest-drop-detail] .bqr-detail-values>div{display:flex;gap:3px;align-items:baseline;font-size:12px;line-height:1.4}
+[data-beat-quest-drop-detail] .bqr-detail-values dd{margin:0;font-weight:900;font-variant-numeric:tabular-nums}
+[data-beat-quest-drop-detail] .bqr-compare-party{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+[data-beat-quest-drop-detail] .bqr-compare-party button{min-width:44px;min-height:44px;max-width:100%;padding:4px 7px;border:1px solid #846339;border-radius:2px;background:#e1cda5;color:#34291c;font:inherit;font-size:12px;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-compare-party button[aria-pressed="true"]{background:#3c4c37;color:#fff4d4}
+[data-beat-quest-drop-detail] .bqr-compare-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+[data-beat-quest-drop-detail] .bqr-compare-names>div{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;padding:4px;background:#e2cca2;border-top:1px solid #a88b5c;text-align:center;font-size:12px}
+[data-beat-quest-drop-detail] .bqr-compare-names>div+div{background:#f1ddb5}
+[data-beat-quest-drop-detail] .bqr-compare-names img,[data-beat-quest-drop-detail] .bqr-compare-names svg{width:36px;height:36px;object-fit:contain}
+[data-beat-quest-drop-detail] .bqr-compare table{width:100%;table-layout:fixed;font-size:12px;line-height:1.35;border-collapse:collapse;margin:3px 0}
+[data-beat-quest-drop-detail] .bqr-compare :is(th,td){padding:3px;border-bottom:1px solid #ae946d;text-align:center;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-compare th{text-align:left}
+[data-beat-quest-drop-detail] .bqr-detail-tech{padding:4px 0}
+[data-beat-quest-drop-detail] .bqr-detail-tech+.bqr-detail-tech{border-top:1px solid #ac9168}
+[data-beat-quest-drop-detail] .bqr-detail-tech ul{margin:2px 0;padding:0 0 0 15px;list-style:disc}
+[data-beat-quest-drop-detail] .bqr-detail-tech ul:empty{display:none}
+[data-beat-quest-drop-detail] .mh-msheet-ft{display:block;padding:5px 8px;background:#403423;border:0}
+[data-beat-quest-drop-detail] .bqr-detail-foot p{margin:1px 0 4px;color:#fff2d3;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-detail-actions{display:flex;gap:6px}
+[data-beat-quest-drop-detail] .bqr-detail-actions button{flex:1 1 0;min-width:44px;min-height:44px;padding:4px 6px;border:0 solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;box-shadow:none;background:#53402c;color:#fff2d3;text-shadow:none}
+[data-beat-quest-drop-detail] .bqr-detail-actions button.go{border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png')}
+[data-beat-quest-drop-detail] .bqr-detail-actions button:disabled{border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png');opacity:.8}
+[data-beat-quest-drop-detail] :is(.mh-msheet-bd,.mh-msheet-btn):focus-visible{outline:2px solid #a36b2f;outline-offset:-4px}
+@container bqr-drop (min-width:510px) and (max-height:450px){
+  [data-beat-quest-drop-detail]>.mh-msheet-box{width:min(100%,620px)}
+  [data-beat-quest-drop-detail] .bqr-detail-paper{display:grid;grid-template-columns:minmax(142px,.43fr) minmax(0,1fr);align-items:start;gap:8px}
+  [data-beat-quest-drop-detail] .bqr-detail-hero{position:sticky;top:0;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  [data-beat-quest-drop-detail] .bqr-detail-art{align-self:center}
+  [data-beat-quest-drop-detail] .bqr-detail-facts>.bqr-detail-block:first-child{margin-top:0;border-top:0}
+}
+@container bqr-drop (max-height:350px){
+  [data-beat-quest-drop-detail]>.mh-msheet-box{width:min(100%,620px)}
+  [data-beat-quest-drop-detail] .bqr-detail-paper{padding:5px 8px}
+  [data-beat-quest-drop-detail] .bqr-detail-hero{grid-template-columns:72px minmax(0,1fr)}
+  [data-beat-quest-drop-detail] .bqr-detail-art{width:72px;height:72px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .mhbq-result .flip .back{display:none;animation:none}
+  .mhbq-result .flip .face,.mhbq-result .stage .art,.mhbq-result .stamp{animation:none!important;transform:none}
+  .mhbq-result .exp :is(.bar i,.up){transition:none}
+}
 `;
+
 // 60-app.jsx が使う(ビートクエストの画面の曲の場面が替わったら BGM の effect を走り直させる・r1213-005。場面は 39-beat-quest.jsx の beatQuestSetBgmScene)
 const useBeatQuestBgmScene = () => {
   const [scene, setScene] = React.useState(beatQuestBgmSceneNow);

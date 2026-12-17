@@ -1485,7 +1485,8 @@ const BeatQuestPickSheet = ({ slot, party, onClose, lookOnly = false }) => {
   const masuShown = masu.filter((x) => elOk(x.sp));
   const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return (
-    <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose}>
+    <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'pick' }}>
+      <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       {/* 名前と染め(⑦)。押したら窓を閉じてから開く(染めの画面は窓より奥に出るため) */}
       {cur ? (
         <div data-beat-quest-look-row className="mhbq-look-row">
@@ -1947,7 +1948,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           </div>
         ) : null}
         {swap ? (
-          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)}>
+          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)} dataProps={{ 'data-bq-adventure-sheet': 'try-in' }}>
+            <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
             <div className="mhbq-swap" data-beat-quest-tryin-sheet>
               {st.party.members.map((m, i) => (
                 <button key={i} type="button" data-beat-quest-tryin-slot={i} onClick={() => { void beatQuestTryInParty(i, swap.sp, swap.uid).then((ok) => { if (ok) setJoined(swap.sp); setSwap(null); }); }}>
