@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 601a9462752143e0
+// generated-sha256: 86b102723756e636
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10856,7 +10856,7 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥'];
 // 以前は小さな窓の中に、直径92pxの丸い顔アイコンと、全部位の色のボタン(29個×部位の数)が縦に積まれていて、
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, onClose, footer, note, 'aria-label': ariaLabel }) => {
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCount(baseId);
   const current = Math.min(region, Math.max(0, regionCount - 1));
@@ -10866,7 +10866,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
       role="dialog" aria-modal="true" aria-label={ariaLabel || title}>
       <div className="w-full max-w-md [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
         <div className="flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-black text-white">🎨 {title}</h3>
+          <h3 className="text-sm font-black text-white">{plainTitle ? null : '🎨 '}{title}</h3>
         </div>
         {/* 横向きの低い画面では、左に全身・右にタブと色のボタンを並べる(縦に積むと色が1段しか見えない) */}
         <div className="flex-1 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row">
@@ -53729,31 +53729,50 @@ const BEAT_QUEST_STARTER_ASK = (() => {
 // err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「やめる」も出る(別の隊で戦わせず、選び直すかやめるか)
 const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
-.mhbqs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0b0a14;color:#fff;padding:calc(var(--mh-sa-top,0px) + 12px) 12px 0}
-.mhbqs-bg{position:absolute;inset:0;background:url(images/story-bg/bq_castle_hall.jpg) center/cover;filter:brightness(.3) saturate(.5);pointer-events:none}
-.mhbqs>*{position:relative}
-.mhbqs-hd{display:flex;align-items:center;gap:8px}
-.mhbqs-hd img{width:44px;height:44px;border-radius:50%;border:2px solid #fde68a;background:#2a2340;flex:none}
-.mhbqs-hd p{flex:1;background:#fffdf5;color:#2b2536;border-radius:12px;padding:7px 10px;font-size:13px;line-height:1.45;margin:0}
-.mhbqs-hd p i{display:block;font-style:normal;font-size:10px;color:#a16207;font-weight:700}
-.mhbqs h2{font-size:19px;font-weight:900;letter-spacing:.12em;text-align:center;margin:10px 0 8px}
-.mhbqs-list{flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-bottom:8px}
-.mhbqs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.mhbqs-card{position:relative;border-radius:12px;background:rgba(22,20,42,.9);border:2px solid rgba(255,255,255,.12);padding:4px 4px 6px;text-align:center;color:#fff}
-.mhbqs-card .art{width:100%;aspect-ratio:1;display:block;object-fit:contain}
-.mhbqs-card b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbqs-card .el{position:absolute;top:5px;left:5px}
-.mhbqs-card[aria-pressed="true"]{border-color:#fde047;background:rgba(60,48,12,.92)}
-.mhbqs-card[aria-pressed="true"] b{color:#fde047}
-.mhbqs-ft{margin:0 -12px;padding:10px 12px calc(var(--mh-sa-bottom,0px) + 14px);background:rgba(12,11,24,.97);border-top:1px solid rgba(255,255,255,.14)}
-.mhbqs-sel{display:flex;align-items:center;gap:10px;min-height:58px}
-.mhbqs-sel .art{width:58px;height:58px;flex:none}
-.mhbqs-sel .t{flex:1;min-width:0}
-.mhbqs-sel .n{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
-.mhbqs-sel .n small{font-size:11px;font-weight:400;color:#cbd5e1;margin-left:auto;white-space:nowrap}
-.mhbqs-sel .none{font-size:13px;color:#a8a3c4}
-.mhbqs-ft .mhg-plate{width:100%;margin-top:10px}
-@media (max-height:600px){.mhbqs-hd img{width:36px;height:36px}.mhbqs h2{font-size:16px;margin:6px 0}.mhbqs-sel .art{width:46px;height:46px}.mhbqs-ft{padding-top:8px}}
+.mhbqs{position:fixed;inset:0;z-index:90;container:starter/size;overflow:hidden;background:#31291b;color:#302519}
+.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq_castle_hall.jpg) center 37%/cover no-repeat;pointer-events:none}
+.mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
+.mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
+.mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
+.mhbqs-hd img{width:43px;height:45px;object-fit:contain;flex:none}
+.mhbqs-hd p{margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
+.mhbqs-hd i{display:block;font:700 10px/1.4 sans-serif;color:#694e29}
+.mhbqs-roster{grid-area:roster;min-width:0;min-height:0;display:flex;flex-direction:column;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbqs .mhg-seg{flex:none;display:flex;gap:0;padding:0 0 3px;border:0;border-bottom:1px solid #a88a5c;border-radius:0;background:none;box-shadow:none}
+.mhbqs .mhg-seg button{position:relative;flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#3d301e;box-shadow:none;text-shadow:none;font-size:12px}
+.mhbqs .mhg-seg button[aria-pressed=true]{color:#231b10;background:rgba(120,87,38,.13);box-shadow:inset 0 -3px #70512d}
+.mhbqs-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}
+.mhbqs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px}
+.mhbqs-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:44px;padding:2px 2px 5px;background:transparent;border:0;border-bottom:1px solid #bda378;border-radius:0;color:#34291b}
+.mhbqs-card .art{width:100%;height:clamp(54px,18cqw,84px);display:block;object-fit:contain}
+.mhbqs-card b{width:100%;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.mhbqs-card .el{position:absolute;top:3px;left:2px}.mhbqs-card .el img{display:block}
+.mhbqs-card[aria-pressed=true]{background-color:rgba(132,91,29,.13);outline:2px solid #805d32;outline-offset:-2px}
+.mhbqs button:focus-visible{outline:2px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 5px #41311b}
+.mhbqs-ft{grid-area:choice;min-width:0;align-self:end;padding:7px 10px;background:#d5bd94 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;border-block:1px solid #9b7e54}
+.mhbqs-sel{display:flex;align-items:center;min-width:0;gap:6px;min-height:52px}
+.mhbqs-sel .art{width:56px;height:56px;object-fit:contain;flex:none}
+.mhbqs-sel .t{min-width:0;flex:1}
+.mhbqs-sel .n{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font:800 16px/1.35 serif}
+.mhbqs-sel .n small{font:700 11px/1.35 sans-serif;color:#493720}
+.mhbqs-sel [data-beat-quest-stats]{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:unset!important;text-align:left!important;margin-top:4px}
+.mhbqs-sel [data-beat-quest-stats] i{color:#574328!important}.mhbqs-sel [data-beat-quest-stats] em{color:#2b2117!important;font-size:13px!important}
+.mhbqs-sel .none{margin:0;font-size:13px;color:#52412b}
+.mhbqs-ft .mhg-plate{width:100%;margin:4px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
+.mhbqs-ft .mhg-plate:disabled{color:#c0bbaa;text-shadow:none;opacity:1;border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png');border-image-slice:24 fill}
+.mhbqs-quit{display:block;min-height:44px;margin:2px auto 0;padding:0 18px;border:0;background:none;color:#47341d;text-decoration:underline;font-size:13px}
+.mhbqs-ft .mhg-plate::before{display:none}
+@container starter (max-width:345px){.mhbqs .mhg-seg{width:calc(100% + 28px)!important;margin-inline:-14px}.mhbqs .mhg-seg button{margin:0!important;transform:none}}
+@container starter (max-aspect-ratio: 1/1){
+.mhbqs-card .art{height:auto;aspect-ratio:1}
+.mhbqs-sel .art{width:clamp(64px,19cqw,76px);height:clamp(64px,19cqw,76px)}
+}
+@container starter (min-aspect-ratio: 6/5){
+.mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
+.mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .art{height:clamp(41px,15cqh,67px)}
+.mhbqs-hd{width:100%}.mhbqs-hd img{width:34px;height:36px}.mhbqs-hd p{font-size:12px}
+.mhbqs-ft{align-self:center;min-width:0;padding:8px 12px}.mhbqs-sel{flex-direction:column;gap:2px}.mhbqs-sel .art{width:100%;height:clamp(54px,28cqh,124px)}.mhbqs-sel .t{width:100%}.mhbqs-sel .none{padding:14px 0}.mhbqs-sel .n small{display:block}
+}
 `;
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
@@ -53776,8 +53795,10 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
     <div data-beat-quest-starter className="mhbqs" role="dialog" aria-label="相棒を選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <div className="mhbqs-layout">
       <h2>相棒を選ぶ</h2>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <div className="mhbqs-roster">
       <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
       <div ref={listRef} className="mhbqs-list">
         <div className="mhbqs-grid">
@@ -53790,6 +53811,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           ))}
         </div>
       </div>
+      </div>
       <div className="mhbqs-ft">
         <div data-beat-quest-starter-sel className="mhbqs-sel">
           {sp ? <BeatQuestBody m={{ sp: sel }} size={120} className="art" /> : null}
@@ -53801,7 +53823,8 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           ) : <p className="none">まだ選んでいません</p>}
         </div>
         <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
-        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} style={{ display: 'block', margin: '8px auto 0', padding: '6px 14px', fontSize: 12, fontWeight: 700, color: '#cbd5e1', background: 'none', border: 0 }}>やめる</button> : null}
+        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">やめる</button> : null}
+      </div>
       </div>
     </div>
   );
@@ -53831,35 +53854,31 @@ const BEAT_QUEST_OPENING_ASK = (() => {
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
 const beatQuestOpeningPlay = (after) => { if (typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true)) { if (after) after(); return; } BEAT_QUEST_OPENING_ASK.set(after || (() => {})); };
 const BEAT_QUEST_OPENING_CSS = `
-.mhbqo{position:fixed;inset:0;z-index:95;overflow:hidden;background:#05040c;color:#fff;user-select:none;-webkit-user-select:none}
-.mhbqo-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mhbqoPan 2.2s ease-out both}
-.mhbqo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.55) 0%,rgba(5,4,12,0) 30%,rgba(5,4,12,0) 55%,rgba(5,4,12,.85) 100%)}
-.mhbqo-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:mhbqoFlash .45s ease-out both;pointer-events:none}
-.mhbqo-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:3px solid rgba(253,224,71,.8);opacity:0;animation:mhbqoRing .9s ease-out both;pointer-events:none}
-.mhbqo-cap{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 18%);padding:0 24px;text-align:center;font-size:24px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:mhbqoCap .6s cubic-bezier(.2,.9,.3,1.2) both}
-.mhbqo-step{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 12%);display:flex;justify-content:center;gap:6px}
-.mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
-.mhbqo-step i.on{background:#fde047}
-.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
-.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
-.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
-.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
-.mhbqo-row{gap:2%;margin-bottom:-4%}
-.mhbqo-row:last-child{margin-bottom:0}
-.mhbqo-team .art{display:block;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,224,71,.35));animation:mhbqoHop .7s ease-out both;animation-delay:calc(var(--i,0) * .07s)}
-.mhbqo-row.r0 .art{width:22%;max-width:96px}
-.mhbqo-row.r1 .art{width:26%;max-width:112px}
-.mhbqo-row.r2 .art{width:30%;max-width:132px}
-.mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
-.mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
-.mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
-@media (max-height:600px){.mhbqo-cap{font-size:20px}.mhbqo-end b{font-size:24px}.mhbqo-end{gap:10px}}
-@keyframes mhbqoPan{from{transform:scale(1.12) translateX(2%)}to{transform:scale(1) translateX(0)}}
-@keyframes mhbqoFlash{from{opacity:.55}to{opacity:0}}
-@keyframes mhbqoRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
-@keyframes mhbqoCap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes mhbqoHop{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
+.mhbqo{position:fixed;inset:0;z-index:95;container:opening/size;overflow:hidden;background:#171711;color:#fff8e6;user-select:none;-webkit-user-select:none}
+.mhbqo-bg,.mhbqo-end{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.mhbqo-bg{animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-caption{position:absolute;left:50%;bottom:calc(var(--mh-sa-bottom,0px) + 10%);width:max-content;max-width:90%;transform:translateX(-50%);text-align:center}
+.mhbqo-cap{margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
+.mhbqo-step{display:flex;justify-content:center;margin-top:10px;gap:6px}.mhbqo-step i{width:17px;height:3px;background:#544935;border:1px solid #f4e3be}.mhbqo-step i.on{background:#f4e3be}
+.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px));min-height:44px;padding:0 8px;border:9px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;background:none;color:#fff6dc;font:bold 13px/1.2 sans-serif}
+.mhbqo-end{display:grid;grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:12px;padding:calc(var(--mh-sa-top,0px) + 12px) max(12px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 12px) max(12px,var(--mh-sa-left,0px))}
+.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:min(100%,410px,81cqh)}
+.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%;gap:2%;margin-bottom:-3%}.mhbqo-row:last-child{margin-bottom:0}
+.mhbqo-team .art{display:block;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #20302066);animation:mhbqoHop .58s ease-out both;animation-delay:calc(var(--i,0) * .06s)}
+.mhbqo-row.r0 .art{width:22%}.mhbqo-row.r1 .art{width:26%}.mhbqo-row.r2 .art{width:30%}
+.mhbqo-actions{width:min(100%,314px);text-align:center;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px;color:#322717;padding:2px 6px 0}
+.mhbqo-actions p{margin:0;font:700 13px/1.5 sans-serif;letter-spacing:.08em}.mhbqo-actions b{display:block;font:900 clamp(23px,7cqw,31px)/1.4 serif;letter-spacing:.07em}
+.mhbqo-actions .mhg-plate{width:100%;margin:5px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
+.mhbqo-actions .mhg-plate::before{display:none}
+.mhbqo button:focus-visible{outline:2px solid white;outline-offset:-4px}
+@container opening (min-aspect-ratio:6/5){
+.mhbqo-bg,.mhbqo-end{background-position:center 54%}.mhbqo-end{grid-template-rows:1fr;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:2cqw;padding-inline:4cqw}
+.mhbqo-team{width:min(100%,112cqh,410px)}.mhbqo-actions{width:min(100%,300px)}
+}
+@keyframes mhbqoPan{from{transform:scale(1.035)}to{transform:scale(1)}}
+@keyframes mhbqoCap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes mhbqoHop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
 const BeatQuestOpeningHost = () => {
   const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_OPENING_ASK.get() }));
@@ -53884,23 +53903,24 @@ const BeatQuestOpening = ({ onDone }) => {
       {cut ? (
         <React.Fragment key={i}>
           <div className="mhbqo-bg" style={{ backgroundImage: `url(${cut.bg})` }} aria-hidden="true" />
-          <div className="mhbqo-flash" aria-hidden="true" />
-          <div className="mhbqo-ring" aria-hidden="true" />
+          <div className="mhbqo-caption">
           <p className="mhbqo-cap">{cut.t}</p>
           <div className="mhbqo-step" aria-hidden="true">{BEAT_QUEST_OPENING_CUTS.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+          </div>
         </React.Fragment>
       ) : (
-        <div className="mhbqo-end" key="end" style={{ backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})` }}>
-          <div className="mhbqo-ring" aria-hidden="true" />
+        <div className="mhbqo-end" key="end" style={{ backgroundImage: `url(${BEAT_QUEST_OPENING_NIGHT})` }}>
           <div className="mhbqo-team" aria-hidden="true" data-beat-quest-opening-team>
             {BEAT_QUEST_OPENING_TEAM.map((row, r) => {
               const ok = new Set(beatQuestStarterChoices());
               return <div key={r} className={`mhbqo-row r${r}`}>{row.filter((sp) => ok.has(sp)).map((sp, i) => <BeatQuestBody key={sp} m={{ sp }} size={200} className="art" style={{ '--i': r * 3 + i }} />)}</div>;
             })}
           </div>
+          <div className="mhbqo-actions">
           <p>相棒と、リズムで戦え</p>
           <b>冒険が、始まる</b>
           <PlateButton data-beat-quest-opening-go onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); finish(); }}>始める</PlateButton>
+          </div>
         </div>
       )}
       {i < n ? <button type="button" data-beat-quest-opening-skip className="mhbqo-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>スキップ</button> : null}
@@ -53976,21 +53996,47 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
   return { party: beatQuestNormalizeParty({ ...s.party, look }) };
 });
 const BEAT_QUEST_LOOK_CSS = `
-.mhbql{position:fixed;inset:0;z-index:31500;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 16px) 16px calc(var(--mh-sa-bottom,0px) + 16px);background:rgba(5,3,16,.88);color:#fff}
-.mhbql .box{width:min(360px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;border:2px solid #fde047;background:#1e1a36;box-shadow:0 4px 0 #0e0a20}
-.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:8px}.mhbql .hd img{width:44px;height:44px;flex:none}.mhbql .hd p{margin:0;font-size:15px;font-weight:800;line-height:1.45}.mhbql .hd i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#fde047}
-.mhbql h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.08em}
-.mhbql .art{width:150px;height:150px;object-fit:contain}
-.mhbql input{width:100%;min-height:48px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,.5);padding:10px;text-align:center;font-size:17px;font-weight:800;color:#fff;outline:none}
-.mhbql input:focus{border-color:#fcd34d}
-.mhbql .cnt{align-self:flex-end;margin-top:-6px;font-size:10px;font-weight:700;color:#94a3b8}
-.mhbql .note{margin:0;font-size:11px;font-weight:700;color:#a5b4fc;text-align:center}
-.mhbql .row{align-self:stretch;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
-.mhbql-skip{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#cbd5e1;font-size:14px;font-weight:900}
-@media (orientation:landscape) and (max-height:500px){.mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}.mhbql h2{display:none}}
-body.mhbq-wide-sheets .mhbql .box{width:min(680px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:center}body.mhbq-wide-sheets .mhbql .box>*{grid-column:2}body.mhbq-wide-sheets .mhbql .box>.art{grid-column:1;grid-row:1 / span 6;width:190px;height:190px;justify-self:center}body.mhbq-wide-sheets .mhbql h2{display:none}
-.mhbql-dye-ft{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex:none}
-.mhbql-dye-lead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff}.mhbql-dye-lead img{width:32px;height:32px}
+.mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:#504235 url(images/story-bg/bq_castle_hall.jpg) center/cover;color:#342919}
+.mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:5px 7px;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}
+.mhbql h2{margin:0;font:900 20px/1.4 serif}.mhbql .art{width:100%;height:clamp(76px,24cqh,166px);object-fit:contain}
+.mhbql input{width:100%;min-height:48px;border:1px solid #92764e;border-bottom:2px solid #654c2f;border-radius:1px;background:#fff8e5;padding:7px;text-align:center;font:800 17px/1.4 sans-serif;color:#302619}
+.mhbql input:focus-visible{outline:2px solid #594125;outline-offset:-3px}
+.mhbql .cnt{align-self:flex-end;margin-top:-5px;font-size:11px;color:#5b4529;font-variant-numeric:tabular-nums}.mhbql .note{margin:0;font-size:12px;line-height:1.4;color:#52432d;text-align:center}
+.mhbql .row,.mhbql-dye-ft{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;flex:none}
+.mhbql-skip,.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button{min-height:44px;padding:1px 4px;min-width:0;border:10px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;border-radius:0;background:transparent;box-shadow:none;color:#fff9e6;text-shadow:0 1px #302619;font:bold 13px/1.35 sans-serif}
+.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child{border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px}
+.mhbql .mhg-plate:disabled{border-image:url('images/ui/beat-quest-battle/battle-btn-disabled.png') 24 fill/12px;color:#b5ad9a;opacity:1}.mhbql .mhg-plate::before,.mhbql-dye-ft .mhg-plate::before{display:none}
+.mhbql-dye [data-dye-sheet]{container:dye/size;background:#503c28 url(images/story-bg/bq_castle_hall.jpg) center/cover;padding:max(5px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px))!important;color:#392c1c}
+.mhbql-dye [data-dye-sheet]>div{width:min(100%,520px);max-width:none;background:#dfc89f url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;padding:6px 9px;gap:5px;min-width:0}
+.mhbql-dye h3{color:#332817;font:900 19px/1.4 serif}
+.mhbql-dye [data-dye-stage]{border:0;border-radius:0;background:none;box-shadow:none}
+.mhbql-dye [data-dye-tabs]{gap:0;border-bottom:1px solid #9e845b}.mhbql-dye [role=tab]{min-height:44px;border:0;border-radius:0;background:transparent;color:#58412b}.mhbql-dye [aria-selected=true]{background:#695237;color:#fff5dc;box-shadow:inset 0 -3px #2f2415}
+.mhbql-dye .mh-scroll{overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}.mhbql-dye .mh-scroll .space-y-2>div{color:#3d301e;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;background:transparent;border-radius:0;padding:1px 3px}
+.mhbql-dye .mh-scroll .space-y-2>div>div:first-child,.mhbql-dye .mh-scroll .flex>span{font-size:11px;color:#493620}
+.mhbql-dye .grid-cols-5>button{min-height:48px;background:transparent;color:#342b20;border:1px solid transparent;border-bottom-color:#a68b65;border-radius:0;box-shadow:none}.mhbql-dye .grid-cols-5>button[class~="ring-2"]{border-color:#6d4d28;background-color:#e4d3b2;outline:1px solid #6d4d28;outline-offset:-2px}.mhbql-dye .grid-cols-5>button>span:last-child{font-size:11px}
+.mhbql-dye input[type=range]{accent-color:#705331}.mhbql-dye [data-dye-alpha-step],[data-beat-quest-look-custom] [data-custom-color-step]{min-height:44px;color:#fff8e3;background:#5c4832;border:1px solid #947b58;border-radius:3px}
+.mhbql-dye-lead{display:flex;align-items:center;gap:3px;padding:0 6px;color:#38301f;font-size:12px;line-height:1.35}.mhbql-dye-lead img{width:32px;height:32px;object-fit:contain}
+[data-beat-quest-look-custom] .mhbql-custom-sheet{background:#d4be98 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;border:1px solid #867251;color:#312718;border-radius:0}
+[data-beat-quest-look-custom] .mhbql-custom-sheet h3,[data-beat-quest-look-custom] [data-custom-color-numbers] b,[data-beat-quest-look-custom] [data-custom-color-numbers] small,[data-beat-quest-look-custom] [data-custom-color-steppers] span{color:#33271b}
+[data-beat-quest-look-custom] [data-custom-color-numbers]{border-color:#9e835b;background:#eee1c5;border-radius:0}[data-beat-quest-look-custom] [data-custom-color-numbers] small{font-size:10px}
+@container look (min-aspect-ratio:6/5){
+.mhbql .box{width:min(690px,100%);display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.25fr);gap:4px 12px;align-items:center}
+.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 7;height:clamp(80px,42cqh,176px);align-self:center}
+}
+@container dye (min-aspect-ratio:6/5){
+.mhbql-dye [data-dye-sheet]>div{width:min(100%,850px)}.mhbql-dye [data-dye-sheet]>div>div:nth-child(2){flex-direction:row}
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:100%;width:36%}.mhbql-dye-ft{width:min(470px,100%);align-self:end}
+}
+[data-beat-quest-look-custom]{container:custom/size}
+@container custom (min-aspect-ratio:6/5){
+[data-beat-quest-look-custom] .mhbql-custom-sheet{width:min(658px,100%);max-width:none;padding:8px 12px}
+.mhbql-custom-sheet>.flex-col{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;align-items:center;gap:4px 12px}
+.mhbql-custom-sheet>.flex-col>.aspect-square{grid-area:1/1/3/2;width:min(100%,38cqh)!important}
+.mhbql-custom-sheet>.flex-col>.h-6{grid-area:3/1/4/2}
+.mhbql-custom-sheet [data-custom-color-numbers]{grid-area:1/2/2/3}
+.mhbql-custom-sheet [data-custom-color-steppers]{grid-area:2/2/4/3}
+}
 `;
 const BeatQuestLookHost = () => {
   const [opts, setOpts] = React.useState(() => BEAT_QUEST_LOOK_ASK.get());
@@ -54037,7 +54083,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const nm = beatQuestLookName(name) || now;
   return (<>
     <style>{BEAT_QUEST_LOOK_CSS}</style>
-    <DyeTabbedSheet baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
+    <div className="mhbql-dye">
+    <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
       note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
@@ -54045,12 +54092,13 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
         <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
         <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
       </div>} />
+    </div>
     {custom && typeof CustomColorPicker === 'function' ? (
       <div data-beat-quest-look-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
-        <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+        <div className="mhbql-custom-sheet p-4 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-2">
           <h3 className="text-sm font-black text-white">カスタムカラー</h3>
           <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))} />
-          <div className="flex gap-2 mt-1 shrink-0">
+          <div className="mhbql-custom-acts flex gap-2 mt-1 shrink-0">
             <button type="button" onClick={() => setCustom(null)} className="flex-1 bg-slate-800 text-slate-400 py-3 rounded-xl font-black text-xs">キャンセル</button>
             <button type="button" onClick={() => { setColors((prev) => { const n = [...prev]; n[custom.idx] = withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(prev[custom.idx])); return n; }); setCustom(null); }} className="flex-1 py-3 rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95">この色に決定</button>
           </div>
