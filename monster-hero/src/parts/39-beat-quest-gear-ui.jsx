@@ -536,10 +536,11 @@ const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
 // 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防御。差が無ければ 0
 const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQuestItemFx(curIt) : {}; for (const [k] of BQG_NUM_FX) { const d = bqgPct(a[k]) - bqgPct(c[k]); if (d) return d; } return 0; };
 // 装備の札。どの札も同じ項目(左下 付けている子の顔・右下 比べ・下の真ん中 鍵・左上の外 新着の点)。無い物は空ける
-// 胸の防具の段の品は、武器と同じく札の右下にローマ数字(Ⅰ〜Ⅹ)だけを出す。「○段」の字は出さない(社長 12/17・r1217-002 と同じ)
-const bqgArmorRoman = (it) => { const t = bqgArmorTier(it); return t ? (BEAT_QUEST_WEAPON_ROMAN[t] || String(t)) : ''; };
+// 防具・アクセの装備ランクは、武器と同じく札の右下にローマ数字(Ⅰ〜Ⅹ)だけを出す。「○段」の字は出さない(社長 12/17・r1217-002 と同じ)
+//   位の項目が無い今の品も、その品が当たる位で出す(beatQuestGearRankOf・台帳 r1217-009)
+const bqgArmorRoman = (it) => { const t = typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : bqgArmorTier(it); return t ? (BEAT_QUEST_WEAPON_ROMAN[t] || String(t)) : ''; };
 const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base], tier = bqgArmorTier(it);
+  const b = BEAT_QUEST_GEAR_BY_ID[it.base], tier = bqgArmorRoman(it);
   return (
     <button type="button" {...rest} className={`mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestItemName(it) || b.name} onClick={onClick}>
       <BeatQuestGearIcon baseId={b.id} />
@@ -547,7 +548,7 @@ const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false,
       {cmp ? <i className={`cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`}>{cmp > 0 ? '▲' : '▼'}{Math.abs(cmp)}</i> : null}
       {it.plus ? <i className="pl num">+{it.plus}</i> : null}
       {it.star > 1 ? <i className="st num">★{it.star}</i> : null}
-      {tier ? <i className="tr num">{bqgArmorRoman(it)}</i> : null}
+      {tier ? <i className="tr num">{tier}</i> : null}
       {it.lock ? BQG_LOCK : null}
       {isNew ? <i className="dot" /> : null}
       {chk ? <i className="chk">✓</i> : null}

@@ -389,7 +389,7 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
-  const offer = run.armorOffer && run.armorOffer.base === baseId ? run.armorOffer : null;
+  const offer = typeof beatQuestRunArmorOffer === 'function' ? beatQuestRunArmorOffer(run, baseId) : null;
   const armor = offer && typeof beatQuestArmorDropMeta === 'function' ? beatQuestArmorDropMeta(baseId, offer.armorTier, offer.rarity) : null;
   if (offer && (!armor || typeof beatQuestArmorNewDropsOn !== 'function' || !beatQuestArmorNewDropsOn() || typeof beatQuestArmorUidOf !== 'function')) return null;
   const seedUid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -3230,11 +3230,12 @@ const BeatQuestDropFlip = ({
     plus: 0,
     star: 1
   }) : null;
+  const flatText = flat ? [['atkFlat', '攻撃'], ['hpFlat', '体力'], ['defFlat', '防御']].filter(([k]) => flat[k] > 0).map(([k, l]) => `${l}+${flat[k]}`).join('・') : '';
   const base = a ? {
     ...original,
     rarity: armor.rarity,
     name: a.name,
-    gain: `体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
+    gain: original.chapter ? flatText : original.gain || flatText
   } : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
     r = w ? {
@@ -3390,8 +3391,8 @@ const BeatQuestRunResult = ({
     key: `p${id}`,
     baseId: id,
     i: got.length + i,
-    armor: run.armorOffer,
-    off: armorBroken && run.armorOffer && run.armorOffer.base === id || (beatQuestIsWeaponDrop(id) ? wFull : full),
+    armor: beatQuestRunArmorOffer(run, id),
+    off: armorBroken && !!beatQuestRunArmorOffer(run, id) || (beatQuestIsWeaponDrop(id) ? wFull : full),
     onPick: () => {
       void beatQuestTakeDrop(id);
     }

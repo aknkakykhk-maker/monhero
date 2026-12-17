@@ -1061,7 +1061,7 @@ const bqgCmp = (it, curIt) => {
   return 0;
 };
 const bqgArmorRoman = it => {
-  const t = bqgArmorTier(it);
+  const t = typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : bqgArmorTier(it);
   return t ? BEAT_QUEST_WEAPON_ROMAN[t] || String(t) : '';
 };
 const BeatQuestGearTile = ({
@@ -1076,7 +1076,7 @@ const BeatQuestGearTile = ({
   ...rest
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
-    tier = bqgArmorTier(it);
+    tier = bqgArmorRoman(it);
   return React.createElement("button", _extends({
     type: "button"
   }, rest, {
@@ -1099,7 +1099,7 @@ const BeatQuestGearTile = ({
     className: "st num"
   }, "★", it.star) : null, tier ? React.createElement("i", {
     className: "tr num"
-  }, bqgArmorRoman(it)) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
+  }, tier) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
     className: "dot"
   }) : null, chk ? React.createElement("i", {
     className: "chk"
