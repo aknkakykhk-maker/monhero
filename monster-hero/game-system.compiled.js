@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 090e197fd0c500c6
+// source-sha256: 883abd4a9ac20603
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74234,6 +74234,7 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
 const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
@@ -74726,7 +74727,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
     offer: []
   };
   if (boonId === 'life200') {
-    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200);
+    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200);
     next.life = Math.min(next.maxLife, state.life);
   }
   return next;
@@ -75144,6 +75145,57 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([Object.freeze({
     shield: 3
   },
   desc: '1曲に3回、MISS を GOOD に拾ってくれる'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-N.webp'
+  },
+  fx: {
+    score: 2
+  },
+  desc: '点数 +2%'
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-U.webp'
+  },
+  fx: {
+    score: 3,
+    lifeCut: 20
+  },
+  desc: '点数 +3%・最大ライフ −20'
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-R.webp'
+  },
+  fx: {
+    score: 4,
+    lifeCut: 40
+  },
+  desc: '点数 +4%・最大ライフ −40'
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-L.webp'
+  },
+  fx: {
+    score: 6,
+    lifeCut: 60
+  },
+  desc: '点数 +6%・最大ライフ −60'
 })]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map(b => [b.id, b])));
 const RHYTHM_DUNGEON_AFFIXES = Object.freeze([Object.freeze({
@@ -75197,13 +75249,15 @@ const rhythmDungeonGearStats = state => {
     reflect: 0,
     crown: 0,
     extraDoor: 0,
-    chainHeal: 0
+    chainHeal: 0,
+    lifeCut: 0
   };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
     if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut;
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -75289,7 +75343,8 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find(x => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state),
+    before = st0.life;
   const next = {
     ...state,
     gear: {
@@ -75297,9 +75352,11 @@ const rhythmDungeonEquip = (state, uid) => {
       [b.slot]: uid
     }
   };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next),
+    diff = st1.life - before;
+  const gain = st1.life + st1.lifeCut - (before + st0.lifeCut);
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 const rhythmDungeonItemLines = it => {
@@ -76134,7 +76191,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
   const boons = Array.isArray(raw.boons) ? raw.boons.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))),
@@ -81043,6 +81100,58 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
   gain: '攻撃 +3%',
   cost: '',
   set: 'perc'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 6
+  }),
+  fx: {
+    atk: 0.03
+  },
+  gain: '攻撃 +3%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 8
+  }),
+  fx: {
+    atk: 0.04
+  },
+  gain: '攻撃 +4%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 10
+  }),
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 12
+  }),
+  fx: {
+    atk: 0.06
+  },
+  gain: '攻撃 +6%',
+  cost: ''
 })]);
 const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
   id,
@@ -84900,6 +85009,10 @@ const BEAT_QUEST_GEAR_LOOKS = Object.freeze({
   conductor_baton: ['baton', 'silver', 'gold'],
   reverse_glass: ['glass', 'gold', 'violet'],
   metronome: ['metronome', 'wood', 'red'],
+  kiki_ribbon_n: ['ribbon', 'pink', 'white'],
+  kiki_ribbon_u: ['ribbon', 'pink', 'sky'],
+  kiki_ribbon_r: ['ribbon', 'pink', 'violet'],
+  kiki_ribbon_l: ['ribbon', 'pink', 'gold'],
   score_mark: ['bookmark', 'bone', 'red'],
   grass_flute: ['leafflute', 'leaf', 'gold'],
   small_drum: ['drum', 'red', 'gold'],
@@ -85009,7 +85122,14 @@ const BQG_ARMOR_ART = Object.freeze({
   'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp']),
   'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp'])
 });
+const BQG_ITEM_OWN_ART = Object.freeze({
+  kiki_ribbon_n: 'images/accessory/kiki-ribbon-N.webp',
+  kiki_ribbon_u: 'images/accessory/kiki-ribbon-U.webp',
+  kiki_ribbon_r: 'images/accessory/kiki-ribbon-R.webp',
+  kiki_ribbon_l: 'images/accessory/kiki-ribbon-L.webp'
+});
 const bqgArmorArt = (baseId, rarity) => {
+  if (BQG_ITEM_OWN_ART[baseId]) return BQG_ITEM_OWN_ART[baseId];
   const b = BEAT_QUEST_GEAR_BY_ID[baseId];
   if (!b || typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[baseId],
@@ -87854,6 +87974,18 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   }),
   charm_atsu: Object.freeze({
     defFlat: 22
+  }),
+  kiki_ribbon_n: Object.freeze({
+    atkFlat: 6
+  }),
+  kiki_ribbon_u: Object.freeze({
+    atkFlat: 8
+  }),
+  kiki_ribbon_r: Object.freeze({
+    atkFlat: 10
+  }),
+  kiki_ribbon_l: Object.freeze({
+    atkFlat: 12
   })
 });
 const BEAT_GEAR_PLAY_FACE = Object.freeze({

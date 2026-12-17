@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-17 15:59", type:'update', group:'rhythm', title:'ダンジョンに「ききのリボン」が落ちるようになりました', status:'new', helpId:'rhythm-dungeon',
+    items:[
+      'ダンジョンと無限回廊の落とし物に、お守りの「ききのリボン」が入りました。',
+      '付けると点数が上がるかわりに、最大ライフが減ります。レア度が高いほど、どちらも大きくなります(ふつうは最大ライフが減りません)。',
+      'レア度の低い順に、点数は +2%・+3%・+4%・+6%、最大ライフは 0・−20・−40・−60 です。',
+      'これまでの「ききのお守り」もそのまま落ちます。',
+    ],
+  },
+  {
     // 2026-12-16 再開用の下書き(日時は仮・再開の日が決まったら窓口が入れる)。出すのは公開の印(RELEASE_FLAGS.beatQuestTrial=BEAT_QUEST_RELEASE と BEAT_QUEST_TRIAL_NOTICE_RELEASE が両方真)になってから。敵の数字・第2章より先は書かない
     date: "2026-12-16 08:10", type:'update', group:'rhythm', title:'ビートクエスト体験版が、新しくなって戻ってきました', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     items:[

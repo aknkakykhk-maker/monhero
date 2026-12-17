@@ -18,6 +18,8 @@ const ALL_N = 20 * (TIERS[1] - TIERS[0] + 1);
 const LONG_NAMES = args.includes('--long-names');
 //   --art … 防具の絵(チャッピーの80枚・r1217-007)を見る: 装備の枠・持ち物(全部)・重い盾の詳細と鍛冶場を撮り、防具の絵が読めたか数える
 const ART = args.includes('--art');
+//   --kiki … ききのリボン(r1217-008)を、ビートクエスト(持ち物のお守り・詳細)とダンジョン(装備の画面・選んだ所)で撮る
+const KIKI = args.includes('--kiki');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -70,6 +72,18 @@ const SEED_ALL_WEAPONS = ([t0, t1]) => {
   localStorage.setItem('mh_beat_quest_wield_v2', JSON.stringify({})); localStorage.setItem('mh_beat_quest_wield_sub_v2', JSON.stringify({}));
 };
 // 段の名前の長い物(6字が上限・NAMES.md: 猛獣使いの鞭・終曲のタクト・宝珠の十字槍・楽長のタクト・連拍の剛手甲・鎮魂歌の大鎌・刻み拍の短剣・蒼銀の魔法剣・聖騎士の大剣・鋲打ちのばち)
+const SEED_KIKI = () => {
+  const g = JSON.parse(localStorage.getItem('mh_beat_quest_bag_v2'));
+  ['n', 'u', 'r', 'l'].forEach((r, i) => g.items.unshift({ uid: `kk${i}`, base: `kiki_ribbon_${r}`, from: 'quest', rarity: 'NURL'[i], ...(r === 'l' ? { lock: true } : {}) }));
+  localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify(g));
+  const d = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l', 'charm_kiki', 'mochi_band', 'golem_plate', 'ham_pouch'];
+  localStorage.setItem('mh_rhythm_dungeon_gear_v1', JSON.stringify({ items: d.map((base, i) => ({ uid: `dkik${i}`, base, rarity: { kiki_ribbon_n: 'N', kiki_ribbon_u: 'U', kiki_ribbon_r: 'R', kiki_ribbon_l: 'L', charm_kiki: 'L', mochi_band: 'N', golem_plate: 'R', ham_pouch: 'N' }[base], affixes: [], plus: 0, floor: 3 })), shards: 40 }));
+  // 写し済みの端末はダンジョンも共通の袋(mh_gear_common_*)を読むので、同じ見本を共通の袋にも入れる(撮るブラウザの中だけ)
+  const items = d.map((base, i) => ({ uid: `dkik${i}`, base, from: 'dungeon', rarity: { kiki_ribbon_n: 'N', kiki_ribbon_u: 'U', kiki_ribbon_r: 'R', kiki_ribbon_l: 'L', charm_kiki: 'L', mochi_band: 'N', golem_plate: 'R', ham_pouch: 'N' }[base], affixes: [], floor: 3 }));
+  localStorage.setItem('mh_gear_common_v1', JSON.stringify({ v: 1, items, mats: { shard: 40, stone: 0, soul: 0, keeper: 0 } }));
+  localStorage.setItem('mh_gear_common_loadout_v1', JSON.stringify({ dungeon: {}, quest: {} }));
+  localStorage.setItem('mh_gear_common_migrated_v1', JSON.stringify({ v: 1, at: 1 }));
+};
 const SEED_LONG_NAMES = () => {
   const list = [['whip', 4, 'L'], ['baton', 10, 'R'], ['spear', 5, 'U'], ['baton', 5, 'N'], ['gauntlet', 10, 'R'], ['scythe', 10, 'L'], ['dagger', 10, 'L'], ['sword', 6, 'R'], ['greatsword', 6, 'L'], ['stick', 2, 'U'], ['greatsword', 1, 'N'], ['sword', 1, 'N']];
   const items = list.map(([form, tier, rarity], i) => ({ uid: `l${i}`, sp: 'Mocchi', form, rarity, tier, plus: i === 0 ? 9 : 0 }));
@@ -108,7 +122,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -137,6 +151,29 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (KIKI) {
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+      await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^お守り/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(500);
+      await shot('kiki-01-quest-inventory');
+      const qa = await page.evaluate(() => [...document.querySelectorAll('img.wart')].filter((i) => /kiki-ribbon-/.test(i.src) && i.naturalWidth === 256).length);
+      console.log(`  ききのリボンの絵(クエスト): ${qa}`); if (qa < 4) { bad += 1; console.log('  NG ききのリボンの絵が出ない'); }
+      await click('[data-beat-quest-gear-uid="kk3"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('kiki-02-quest-detail');
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
+      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeOverlays();
+      await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+      await page.waitForSelector('[data-rhythm-mode-dungeon]', { timeout: 30000 }); await closeOverlays();
+      await click('[data-rhythm-mode-dungeon]'); await page.waitForSelector('[data-rhythm-dungeon-gear-open]', { timeout: 15000 }); await closeOverlays();
+      await click('[data-rhythm-dungeon-gear-open]'); await page.waitForSelector('[data-rhythm-dungeon-item]', { timeout: 15000 }); await page.waitForTimeout(500);
+      // ダンジョンの画面は上のクエストの崩れの物差し(MEASURE)の外なので、撮るだけ
+      const raw = async (name) => { await page.waitForTimeout(500); const file = `${name}-${tag}.png`; await page.screenshot({ path: path.join(OUT, file) }); console.log(`  ${file}`); };
+      await raw('kiki-03-dungeon-gear');
+      await click('[data-rhythm-dungeon-item="dkik3"]'); await page.waitForTimeout(500); await raw('kiki-04-dungeon-pick');
+      const dt = await page.evaluate(() => document.body.innerText.includes('点数 +6%・最大ライフ −60'));
+      console.log(`  ダンジョンの伝説の説明: ${dt}`); if (!dt) { bad += 1; console.log('  NG 伝説の説明が出ない'); }
+      await page.close(); continue;
+    }
     if (ART) {
       const artCount = () => page.evaluate(async () => {
         const imgs = [...document.querySelectorAll('img.wart')].filter((i) => /beat-quest-armor\//.test(i.src));
