@@ -1,0 +1,169 @@
+diff --git a/tools/audio/beat-quest-audio-contract-check.js b/tools/audio/beat-quest-audio-contract-check.js
+new file mode 100644
+--- /dev/null
++++ b/tools/audio/beat-quest-audio-contract-check.js
+@@ -0,0 +1,164 @@
++#!/usr/bin/env node
++// モンヒロビートの再挑戦・音量とビートクエストの区間・古い回の取り消しを、実際のMP3とWeb Audioで確かめる。
++// CHROMIUM=<実行ファイル> node tools/audio/beat-quest-audio-contract-check.js
++// 画面全体や実機の試験ではない。設定の読み込みを任意に保留する。保存・外部への送信は行わない。
++'use strict';
++const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
++const { chromium } = require('playwright-core');
++const game = path.resolve(__dirname, '../../monster-hero');
++const read = name => fs.readFileSync(path.join(game, 'src/parts', name + '.jsx'), 'utf8');
++const chart = read('30-rhythm-play');
++function part(from, to) {
++  const i = chart.indexOf(from), j = chart.indexOf(to, i);
++  assert(i >= 0 && j > i, '演奏の処理が見つからない: ' + from);
++  return chart.slice(i, j);
++}
++const cleanup = part('const disposeRun=useCallback(', '/* プレイエリアが');
++const begin = part('const beginRun=async startBestValue=>{', 'const startBest=normalizeRhythmBestRecord(startBestValue)');
++const restart = part('const restart=()=>{const startBest=', '\n');
++const tracks = Object.fromEntries(['thunderbolt','sheriruth','senjou_no_shippuu'].map(id => [id, {
++  id, src: 'audio/bgm-' + id.replaceAll('_','-') + '.mp3', gain: id === 'thunderbolt' ? 0.75 : 1,
++}]));
++const script = [
++  'const BGM_TRACK_BY_ID=' + JSON.stringify(tracks) + ', BGM_TRACK_BY_KEY={}, RHYTHM_VOLUME_MAX=200;',
++  'const rhythmTouchFixOn=()=>false, rhythmAudioOutputLatencyMs=()=>0, RHYTHM_LANE_COUNT=6;',
++  'const RHYTHM_SONGS=Object.keys(BGM_TRACK_BY_ID).map(k=>({songId:k,bgmTrackId:k,artwork:""}));',
++  // 実際の接続先・区間の先頭・場面の曲の所有者を読む。鳴らし方は本体そのまま。
++  `const routes=new WeakMap(), connect=AudioNode.prototype.connect;
++    AudioNode.prototype.connect=function(dest){
++      const result=connect.apply(this,arguments);
++      const outputs=routes.get(this)||new Set();outputs.add(dest);routes.set(this,outputs);return result;
++    };`,
++  read('14-audio').replace('let enabled = false;', 'let enabled = true;')
++    .replace('return { nvAmbient,', `return {
++      inspect:()=>({ currentKey, bgmSourceKey, request:bgmRequest, chunks:liveLongChunks.size,
++        gains:Array.from(activeRhythmGains, g=>g.node.gain.value) }),
++      direct:()=>Array.from(activeRhythmGains,g=>{
++        const out=routes.get(g.node);
++        return !!out && out.size===1 && out.has(masterOut||audioCtx.destination) && !out.has(bgmGain);
++      }),
++      fromSec:buffer=>{for(const map of liveLongChunks)for(const c of map.values())if(c.buffer===buffer)return c.startSec;return 0;},
++      nvAmbient,`),
++  `window.fixture=(quest, delayed)=>{
++    const starts=[], resets=[], fresh={score:87654}, nop=()=>{};
++    const start=AudioBufferSourceNode.prototype.start;
++    AudioBufferSourceNode.prototype.start=function(when,offset=0){
++      // 再生時刻の申告だけでなく、出力した音の先頭が元の曲の何秒かを数える。
++      if(this.buffer?.duration>1)starts.push(Math.round((Audio_.fromSec(this.buffer)+offset)*1000));
++      return start.apply(this,arguments);
++    };
++    const settings={bgmVolume:37}, song={songId:'thunderbolt',bgmTrackId:'thunderbolt',chunkAudio:quest};
++    const dungeon=quest?{quest:{turn:true,atMs:41000}}:null, difficulty={id:'HARD'};
++    const useCallback=f=>f, runRef={current:null}, startLockRef={current:false}, songIntroRef={current:null};
++    const mountedRef={current:true},generationRef={current:0},tutorial=false,calibrating=false,multi=false;
++    let rhythmSongIntroHolds=null,rhythmSongIntroLastKey=null,release;
++    const RHYTHM_SONG_INTRO_RETRY_MS=0,RHYTHM_SONG_INTRO_MS=0,RHYTHM_SONG_INTRO_MAX_MS=1000;
++    const rhythmSongIntroVisible=()=>false,rhythmSongIntroNow=()=>0;
++    const setSongIntro=nop,rhythmSongPrepSignal=nop,rhythmSongPlaySignal=nop,stopFrame=nop;
++    const RHYTHM_NOTE_SE_RUNTIME={holdStopAll:nop},clearJudgmentTimer=nop,clearAbilityTimer=nop,clearCountdown=nop;
++    const RHYTHM_GESTURE_RUNTIME={clear:nop},rhythmFloatingNotesClear=nop,setPressedLanes=nop;
++    const setLifeDownCount=n=>resets.push(n),initialView=()=>({}),setView=v=>resets.push(v.status);
++    const hudRef={current:{set:h=>resets.push(h.score)}},rhythmHudInitial=()=>({score:0});
++    const RHYTHM_TOUCH_DIAG_KEY='test',rhythmTouchFixAutoSet=nop,rhythmTouchFixAutoFrom=nop,RHYTHM_VISUAL_CLOCK={reset:nop};
++    const storeGet=()=>delayed?new Promise(r=>{release=r;}):Promise.resolve([]);
++    ${cleanup}
++    let pending;
++    const launch=(()=>{
++      ${begin}
++      // ここから先の譜面構築や成績処理には進まず、再挑戦で片付ける項目だけを持たせる。
++      const inputs=Array.from({length:5},()=>new Set([1]));
++      const [activePointers,standbyPointers,activeTouchInputs,outsideStartInputs,inputFeedbackState]=inputs;
++      startLockRef.current=false;
++      return runRef.current={audio,startBest:startBestValue,inputs,activePointers,standbyPointers,
++          activeTouchInputs,outsideStartInputs,inputFeedbackState};
++      };
++      return beginRun;
++    })();
++    const beginRun=x=>pending=launch(x);
++    ${restart}
++    return {starts,resets,fresh,runRef,generationRef,mountedRef,restart,disposeRun,
++      begin:()=>beginRun(fresh), release:()=>release([]), pending:()=>pending};
++  };`,
++].join('\n');
++const origin = 'http://localhost:48528';
++async function check(browser, name) {
++  const page = await browser.newPage();
++  const errors = [];
++  page.on('pageerror', e=>errors.push(e.message));
++  await page.route('**/*', route=>{
++    const url = new URL(route.request().url());
++    if (url.origin!==origin) return route.abort();
++    if (url.pathname==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><title>音の検査</title>'});
++    const track = Object.values(tracks).find(t=>'/'+t.src===url.pathname);
++    return track ? route.fulfill({path:path.join(game, track.src),contentType:'audio/mpeg'}) : route.abort();
++  });
++  try {
++    await page.goto(origin);
++    await page.addScriptTag({content:script});
++    assert.deepEqual(errors, []);
++    const result = await page.evaluate(async name=>{
++      const eq = (actual, expected) => {
++        if (JSON.stringify(actual)!==JSON.stringify(expected)) throw Error(name+': '+JSON.stringify(actual)+' ≠ '+JSON.stringify(expected));
++      };
++      const delayed=name.startsWith('settings-'), quest=name!=='solo';
++      Audio_.setBgmVolume(80);
++      const f=fixture(quest,delayed);
++      function noOutput(){eq(Audio_.inspect().gains,[]);eq(Audio_.inspect().chunks,0);}
++      function invalidate(){
++        if (name.includes('-screen')) f.mountedRef.current=false;
++        else f.generationRef.current++;
++      }
++      if (delayed) {
++        const old=f.begin(); invalidate();
++        const next=name.endsWith('-song')
++          ? await Audio_.startRhythmTrack('sheriruth',100,{chunked:true,autoStart:false,atMs:41000})
++          : await Audio_.playBGM('senjou_no_shippuu');
++        const before=Audio_.inspect();
++        if(!name.endsWith('-song')) eq(before.bgmSourceKey,'senjou_no_shippuu');
++        f.release(); await old;
++        eq(f.runRef.current,null);eq(Audio_.inspect(),before);
++        if(name.endsWith('-song')){eq(next.start(),true);eq(f.starts[0],41000);next.stop();}
++        else Audio_.stopBGM();
++      } else if (name.startsWith('intro-')) {
++        const old=await f.begin();
++        if(name!=='intro-scene') invalidate();
++        else await Audio_.playBGM('senjou_no_shippuu');
++        const before=Audio_.inspect();
++        if(name==='intro-scene')eq(before.bgmSourceKey,'senjou_no_shippuu');
++        eq(old.audio.start(),false); eq(Audio_.inspect(),before);
++        f.disposeRun();Audio_.stopBGM();
++      } else {
++        const expected=quest?41000:0;
++        function play(run) {
++          eq(run.startBest===f.fresh,true);eq(run.audio.started(),false);
++          eq(Audio_.inspect().gains,[]);const count=f.starts.length;
++          eq(run.audio.start(),true);eq(f.starts[count],expected);
++          eq(Math.abs(run.audio.rawSongTimeMs()-expected)<100,true);
++          eq(run.audio.start(),true);eq(f.starts.length,count+1);
++          eq(Audio_.direct(),[true]);
++          const [gain]=Audio_.inspect().gains;
++          eq(Math.abs(gain-0.37*0.75)<1e-6,true);
++          Audio_.setBgmVolume(0);eq(Audio_.inspect().gains,[gain]);
++        }
++        const old=await f.begin();eq(f.starts,[]);play(old);
++        f.resets.length=0; f.restart(); const next=await f.pending();
++        eq(f.resets,[0,'loading',0]);eq(f.generationRef.current,2);
++        eq(next!==old&&next.audio!==old.audio,true);eq(old.finished&&old.paused,true);
++        eq(old.inputs.map(s=>s.size),[0,0,0,0,0]);eq(old.audio.start(),false);
++        eq(f.starts,[expected]);play(next);f.disposeRun();
++      }
++      noOutput();return {case:name,startsMs:f.starts};
++    },name);
++    assert.deepEqual(errors, []);
++    console.log(JSON.stringify(result));
++  } finally { await page.close(); }
++}
++(async()=>{
++  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||
++    (fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined),
++    args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
++  try {
++    for(const name of ['quest','solo','settings-screen','settings-generation','settings-screen-song','settings-generation-song',
++        'intro-screen','intro-generation','intro-scene']) await check(browser,name);
++  } finally { await browser.close(); }
++})().catch(error=>{ console.error(error); process.exitCode=1; });
