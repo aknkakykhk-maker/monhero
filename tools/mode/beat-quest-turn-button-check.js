@@ -28,7 +28,8 @@ for (const f of files) {
   }
 }
 const play = fs.readFileSync(path.join(DIR, '30-rhythm-play.jsx'), 'utf8');
-check('演奏中(ポーズの窓)に横向きボタン(ビートクエストのとき)', /dungeon&&dungeon\.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation/.test(play));
+// ダンジョン・無限回廊の演奏中にも出す(社長 12/17)ので、条件は dungeon(ビートクエストも dungeon を渡す)。ビートクエストだけの条件でもよい
+check('演奏中(ポーズの窓)に横向きボタン(ビートクエストのとき)', /dungeon&&(dungeon\.quest&&)?typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation/.test(play));
 check('頭の札と画面の根を見つけた', heads >= 8 && roots >= 8, `頭の札 ${heads}・画面 ${roots}`);
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
