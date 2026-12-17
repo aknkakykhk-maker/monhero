@@ -1378,7 +1378,16 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
   [data-bq-adventure-sheet="tech"] .mhqb-techs{
     min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-color:#705137 #dabc8d
   }
-  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{flex:1 1 auto}
+  /* 小さい横画面: 操作は技名の横。説明の紙に重ねない。 */
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+    align-items:start
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm{grid-area:1 / 1;align-self:center}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info > .mhg-plate{
+    grid-area:1 / 2;width:auto;max-width:102px;padding-inline:8px;white-space:normal;line-height:1.25
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{grid-area:2 / 1 / 3 / -1;align-self:stretch;scrollbar-gutter:stable}
   [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-auto-rows:max-content}
   [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{min-height:60px}
 }
