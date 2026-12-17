@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c1c4e983d18a3d45
+// source-sha256: bee6ad05fec54471
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -89530,6 +89530,166 @@ const BeatQuestStarterPick = ({
     }
   }, "この相棒と行く")));
 };
+const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
+  bg: 'bq_field_gate',
+  t: '地図の外へ、道は続く'
+}), Object.freeze({
+  bg: 'bq_windmill_hill',
+  t: '風の丘を越えて'
+}), Object.freeze({
+  bg: 'bq_whisper_cave',
+  t: '暗い洞窟を抜けて'
+}), Object.freeze({
+  bg: 'bq_great_rock',
+  t: 'まだ見ぬ景色のもとへ'
+})]);
+const BEAT_QUEST_OPENING_MS = 1700;
+const BEAT_QUEST_OPENING_TEAM = Object.freeze(['Tiger', 'Mocchi', 'Pixie']);
+const BEAT_QUEST_OPENING_ASK = (() => {
+  let cb = null;
+  const ls = new Set();
+  return {
+    get: () => cb,
+    set: f => {
+      cb = f;
+      ls.forEach(fn => fn(cb));
+    },
+    subscribe: fn => {
+      ls.add(fn);
+      return () => ls.delete(fn);
+    }
+  };
+})();
+const beatQuestOpeningPlay = after => {
+  if (typeof document === 'undefined' || typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true) {
+    if (after) after();
+    return;
+  }
+  BEAT_QUEST_OPENING_ASK.set(after || (() => {}));
+};
+const BEAT_QUEST_OPENING_CSS = `
+.mhbqo{position:fixed;inset:0;z-index:95;overflow:hidden;background:#05040c;color:#fff;user-select:none;-webkit-user-select:none}
+.mhbqo-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.55) 0%,rgba(5,4,12,0) 30%,rgba(5,4,12,0) 55%,rgba(5,4,12,.85) 100%)}
+.mhbqo-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:mhbqoFlash .45s ease-out both;pointer-events:none}
+.mhbqo-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:3px solid rgba(253,224,71,.8);opacity:0;animation:mhbqoRing .9s ease-out both;pointer-events:none}
+.mhbqo-cap{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 18%);padding:0 24px;text-align:center;font-size:24px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:mhbqoCap .6s cubic-bezier(.2,.9,.3,1.2) both}
+.mhbqo-step{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 12%);display:flex;justify-content:center;gap:6px}
+.mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.mhbqo-step i.on{background:#fde047}
+.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
+.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.55),rgba(5,4,12,.95) 70%)}
+.mhbqo-team{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;height:34vmin;max-height:220px}
+.mhbqo-team .art{width:26vmin;max-width:170px;height:auto;filter:brightness(0) drop-shadow(0 0 10px rgba(253,224,71,.75));animation:mhbqoHop .7s ease-out both}
+.mhbqo-team .art:nth-child(2){width:31vmin;max-width:200px;animation-delay:.12s}
+.mhbqo-team .art:nth-child(3){animation-delay:.24s}
+.mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
+.mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
+.mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
+@media (max-height:600px){.mhbqo-cap{font-size:20px}.mhbqo-end b{font-size:24px}.mhbqo-end{gap:10px}}
+@keyframes mhbqoPan{from{transform:scale(1.12) translateX(2%)}to{transform:scale(1) translateX(0)}}
+@keyframes mhbqoFlash{from{opacity:.55}to{opacity:0}}
+@keyframes mhbqoRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+@keyframes mhbqoCap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mhbqoHop{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
+`;
+const BeatQuestOpeningHost = () => {
+  const [box, setBox] = React.useState(() => ({
+    cb: BEAT_QUEST_OPENING_ASK.get()
+  }));
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(f => setBox({
+    cb: f
+  })), []);
+  const cb = box.cb;
+  return cb ? React.createElement(BeatQuestOpening, {
+    onDone: () => {
+      BEAT_QUEST_OPENING_ASK.set(null);
+      try {
+        cb();
+      } catch (_) {}
+    }
+  }) : null;
+};
+const BeatQuestOpening = ({
+  onDone
+}) => {
+  const n = BEAT_QUEST_OPENING_CUTS.length;
+  const [i, setI] = React.useState(0);
+  const done = React.useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  React.useEffect(() => {
+    if (i >= n) return undefined;
+    const t = setTimeout(() => setI(x => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS);
+    return () => clearTimeout(t);
+  }, [i, n]);
+  const cut = BEAT_QUEST_OPENING_CUTS[i];
+  return React.createElement("div", {
+    "data-beat-quest-opening": i < n ? `cut${i + 1}` : 'end',
+    className: "mhbqo",
+    role: "dialog",
+    "aria-label": "ビートクエストのはじまり",
+    onClick: () => {
+      if (i < n) setI(i + 1);
+    }
+  }, React.createElement("style", null, BEAT_QUEST_OPENING_CSS), cut ? React.createElement(React.Fragment, {
+    key: i
+  }, React.createElement("div", {
+    className: "mhbqo-bg",
+    style: {
+      backgroundImage: `url(images/story-bg/${cut.bg}.jpg)`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-flash",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("p", {
+    className: "mhbqo-cap"
+  }, cut.t), React.createElement("div", {
+    className: "mhbqo-step",
+    "aria-hidden": "true"
+  }, BEAT_QUEST_OPENING_CUTS.map((_, k) => React.createElement("i", {
+    key: k,
+    className: k <= i ? 'on' : ''
+  })))) : React.createElement("div", {
+    className: "mhbqo-end",
+    key: "end"
+  }, React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-team",
+    "aria-hidden": "true"
+  }, BEAT_QUEST_OPENING_TEAM.map(sp => React.createElement(BeatQuestBody, {
+    key: sp,
+    m: {
+      sp
+    },
+    size: 200,
+    className: "art"
+  }))), React.createElement("p", null, "相棒と、リズムで戦え"), React.createElement("b", null, "冒険が、始まる"), React.createElement(PlateButton, {
+    "data-beat-quest-opening-go": true,
+    onClick: e => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      finish();
+    }
+  }, "始める")), i < n ? React.createElement("button", {
+    type: "button",
+    "data-beat-quest-opening-skip": true,
+    className: "mhbqo-skip",
+    onClick: e => {
+      e.stopPropagation();
+      finish();
+    }
+  }, "スキップ") : null);
+};
 const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v1', 'mh_beat_quest_best_v1', 'mh_beat_quest_story_v1', 'mh_beat_quest_tutorial_v1', 'mh_beat_quest_starter_v1', 'mh_beat_quest_weapons_v1', 'mh_beat_quest_wield_v1', 'mh_beat_quest_wield_sub_v1', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_ui_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_tx_v1']);
 const beatQuestResetSave = async () => {
   let ok = true;
@@ -142422,9 +142582,9 @@ const beatQuestStoryBegin = async (no, tier) => {
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go());
   };
   if (no === 1 && !starter) {
-    beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(sp => {
+    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(sp => {
       void beatQuestStarterSave(sp).catch(() => false).then(() => beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started)));
-    }));
+    })));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -145137,7 +145297,7 @@ const BEAT_QUEST_COACH_CSS = `
 @keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go{animation:none}}
 `;
-const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), React.createElement(BeatQuestLookHost, null));
+const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), typeof BeatQuestOpeningHost === 'function' ? React.createElement(BeatQuestOpeningHost, null) : null, React.createElement(BeatQuestLookHost, null));
 const BeatQuestScreenMain = ({
   onBack,
   onPlay

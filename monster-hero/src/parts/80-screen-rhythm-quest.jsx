@@ -635,10 +635,11 @@ const beatQuestStoryBegin = async (no, tier) => {
   // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v1 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。書けなかった時も後半と戦いには進む(次に第1話を始めた時にもう一度選ぶ)
   if (no === 1 && !starter) {
-    beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk((sp) => {
+    // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
+    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk((sp) => {
       // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
       void beatQuestStarterSave(sp).catch(() => false).then(() => beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started)));
-    }));
+    })));
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -2063,6 +2064,7 @@ const BeatQuestScreen = (props) => (
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
     <BeatQuestStarterHost />
+    {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
     <BeatQuestLookHost />
   </>
 );
