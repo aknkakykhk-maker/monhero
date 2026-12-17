@@ -2339,7 +2339,7 @@ const BeatQuestGearScreen = ({
   const party = st.party,
     m = party.members[slot] || party.members[0],
     key = beatQuestMemberKey(m);
-  const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const slotDefs = gc ? BEAT_GEAR_SLOTS : BEAT_QUEST_GEAR_SLOTS;
   const loQ = gc ? beatGearQuestLoadoutOf(gc) : st.loadout || {};
   const mine = loQ[key] || {};
@@ -3725,8 +3725,8 @@ const beatGearDungeonApply = (c, before, patch) => {
     codex: beatGearNormalizeCodex(codex, gear)
   };
 };
-const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
-const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v2';
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v2';
 const BEAT_QUEST_WEAPON_BAG_MAX = 120;
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5;
@@ -4835,7 +4835,7 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
   const w = (weapons && weapons.items || []).find(x => x.uid === uid) || null;
   return w && (!sp || w.sp === sp) ? w : null;
 };
-const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v2';
 const BEAT_QUEST_SUB = Object.freeze({
   max: 3,
   stat: 0.3,
@@ -4989,7 +4989,7 @@ const beatQuestWeaponsAddFromLog = (weapons, logs) => {
     ups
   };
 };
-const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v1';
+const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2';
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 const BEAT_QUEST_FEW_MUL = Object.freeze({
   1: 0.45,
@@ -5095,11 +5095,14 @@ const beatQuestStarterApply = lines => {
 };
 const BEAT_QUEST_STARTER_ASK = (() => {
   let cb = null;
+  let err = '';
   const ls = new Set();
   return {
     get: () => cb,
-    set: f => {
+    err: () => err,
+    set: (f, e = '') => {
       cb = f;
+      err = f ? String(e || '') : '';
       ls.forEach(fn => fn(cb));
     },
     subscribe: fn => {
@@ -5108,7 +5111,7 @@ const BEAT_QUEST_STARTER_ASK = (() => {
     }
   };
 })();
-const beatQuestStarterAsk = onPick => BEAT_QUEST_STARTER_ASK.set(onPick);
+const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0b0a14;color:#fff;padding:calc(var(--mh-sa-top,0px) + 12px) 12px 0}
 .mhbqs-bg{position:absolute;inset:0;background:url(images/story-bg/bq_castle_hall.jpg) center/cover;filter:brightness(.3) saturate(.5);pointer-events:none}
@@ -5138,21 +5141,27 @@ const BEAT_QUEST_STARTER_CSS = `
 `;
 const BeatQuestStarterHost = () => {
   const [box, setBox] = React.useState(() => ({
-    cb: BEAT_QUEST_STARTER_ASK.get()
+    cb: BEAT_QUEST_STARTER_ASK.get(),
+    err: BEAT_QUEST_STARTER_ASK.err()
   }));
   React.useEffect(() => BEAT_QUEST_STARTER_ASK.subscribe(f => setBox({
-    cb: f
+    cb: f,
+    err: BEAT_QUEST_STARTER_ASK.err()
   })), []);
   const cb = box.cb;
   return cb ? React.createElement(BeatQuestStarterPick, {
+    err: box.err,
     onPick: sp => {
       BEAT_QUEST_STARTER_ASK.set(null);
       cb(sp);
-    }
+    },
+    onQuit: () => BEAT_QUEST_STARTER_ASK.set(null)
   }) : null;
 };
 const BeatQuestStarterPick = ({
-  onPick
+  onPick,
+  err = '',
+  onQuit
 }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
@@ -5181,7 +5190,9 @@ const BeatQuestStarterPick = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("p", null, React.createElement("i", null, "タクト"), "いっしょに行く1体を、好きに選んでください")), React.createElement("h2", null, "相棒を選ぶ"), React.createElement(SegSwitch, {
+  }), React.createElement("p", {
+    "data-beat-quest-starter-err": err ? '' : undefined
+  }, React.createElement("i", null, "タクト"), err || 'いっしょに行く1体を、好きに選んでください')), React.createElement("h2", null, "相棒を選ぶ"), React.createElement(SegSwitch, {
     "data-beat-quest-starter-el": true,
     items: beatQuestPickElItems(),
     value: el,
@@ -5241,7 +5252,21 @@ const BeatQuestStarterPick = ({
     onClick: () => {
       if (sel) onPick(sel);
     }
-  }, "この相棒と行く")));
+  }, "この相棒と行く"), err && onQuit ? React.createElement("button", {
+    type: "button",
+    "data-beat-quest-starter-quit": true,
+    onClick: onQuit,
+    style: {
+      display: 'block',
+      margin: '8px auto 0',
+      padding: '6px 14px',
+      fontSize: 12,
+      fontWeight: 700,
+      color: '#cbd5e1',
+      background: 'none',
+      border: 0
+    }
+  }, "やめる") : null));
 };
 const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
   bg: 'bq_field_gate',
@@ -5403,7 +5428,7 @@ const BeatQuestOpening = ({
     }
   }, "スキップ") : null);
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v1', 'mh_beat_quest_best_v1', 'mh_beat_quest_story_v1', 'mh_beat_quest_tutorial_v1', 'mh_beat_quest_starter_v1', 'mh_beat_quest_weapons_v1', 'mh_beat_quest_wield_v1', 'mh_beat_quest_wield_sub_v1', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_ui_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_tx_v1']);
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
@@ -5422,7 +5447,7 @@ const BeatQuestResetDebug = () => {
   const [busy, setBusy] = React.useState(false);
   const run = async () => {
     if (busy) return;
-    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・案内の見た印・相棒など)を消します。共通の装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
+    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・ビートクエストの装備・案内の見た印・相棒など)を消します。ダンジョンの装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
     setBusy(true);
     const ok = await beatQuestResetSave();
     window.alert(ok ? 'ビートクエストのセーブを消しました。読み込み直します' : '一部を消せませんでした。読み込み直します');

@@ -122,7 +122,7 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   put('mh_day_reset_20261107_v1', true);
   if (localStorage.getItem('mh_quick_guide_seen_v1') === null) put('mh_quick_guide_seen_v1', { v: 1, seen: ${JSON.stringify(quickGuideIds())} });
   if (localStorage.getItem('mh_quick_nudge_v1') === null) put('mh_quick_nudge_v1', { v: 1, n: 3, day: '' });
-  if (localStorage.getItem('mh_beat_quest_tutorial_v1') === null) put('mh_beat_quest_tutorial_v1', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
+  if (localStorage.getItem('mh_beat_quest_tutorial_v2') === null) put('mh_beat_quest_tutorial_v2', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
   // ビートクエストのオープニング(39-beat-quest-starter.jsx・12/17)は検査では飛ばす(保存を持たないので印でなく窓の旗。見るのは beat-quest-opening-check.js)
   window.__mhBeatQuestSkipOpening = true;

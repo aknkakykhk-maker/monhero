@@ -48,9 +48,9 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
-  // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
   { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => cb(performance.now())); }
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
   Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
@@ -126,11 +126,11 @@ const HANDS = ([from, notesIn]) => {
       await page.route(/supabase\.co/, (r) => r.abort());
       if (RANK) await page.route(/beat_quest_rank_boss/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([['ゆうき', ['Mocchi', 'Tiger', 'Pixie'], 15513], ['みお', ['Jack', 'Pandora', 'Kyubi'], 12387], ['テスト', ['Golem', 'Suezo', 'Ham'], 9870], ['名前がとても長いブリーダーさん', ['Mocchi', 'Pixie', 'Golem'], 6420], ['', ['Tiger'], 3012]].map(([n, p, sc], k) => ({ place: k + 1, user_name: n, party: p, score: sc, boss_id: 'undine' }))) })); // 見本の順位(撮るブラウザの中だけ・後から足した経路が先に効く)
       await page.addInitScript(INIT);
-      if (SHEETWS) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['tech-wpn'] })); }); // 窓の見た目だけを撮る(案内の吹き出しは beat-quest-guide-shots.js で撮る)
+      if (SHEETWS) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['tech-wpn'] })); }); // 窓の見た目だけを撮る(案内の吹き出しは beat-quest-guide-shots.js で撮る)
       if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
       if (DROPFULL) await page.addInitScript(() => { const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'heavy_shield', 'mu_horn']; localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: Array.from({ length: 60 }, (_, k) => ({ uid: `full${k}`, base: ids[k % ids.length] })) })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'full0' } })); });
       if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
-      if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
+      if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v2', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
       page.closeOverlays = async () => {
         for (let i = 0; i < 24; i++) {

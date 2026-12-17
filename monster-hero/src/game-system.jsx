@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5bd3bf43617b7967
+// generated-sha256: c30aa07357013f9d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -45944,8 +45944,13 @@ const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
-const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
-const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
+// BEAT_QUEST_FRESH_NOTE ── 体験版の再開で全員1から(社長 12/17「みんな最初からで1からのスタート」・台帳 r1217 ビート部)
+//   ビートクエストの進みのキーを _v1 から _v2 へ分けた(隊・経験値・物語・案内・相棒・専用武器と持ち方・今週の受け取り数・自己ベスト・画面の覚え・確定の印)。
+//   試遊した人も初めての人も、_v2 が無いので第1話の相棒選びから始まる。_v1 は端末に残したまま読まない・書かない・消さない(保存の決まり⑦)。
+//   一度きりの写しはしない(写す物が無い)ので専用の印も要らない。装備は専用の袋 BEAT_QUEST_GEAR_BAG(80-screen-rhythm-dungeon.jsx)。
+//   変えないもの: ランキングの控え mh_beat_quest_rank_v1 と送信・点の式、共通の装備 mh_gear_common_*(ダンジョンではそのまま使う)、見る印
+const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
 // このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍
@@ -47912,7 +47917,7 @@ const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 // 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
-const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 図鑑(新しいキー・r1211-038): { got: { [土台の id]: 拾った数 } }。今のダンジョンの図鑑 mh_rhythm_dungeon_collection_v1 とは混ぜない。
 // 知らない id も残す(後の章で足す土台を、古い版で開いても消さない)。壊れた値は落とす
 const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
@@ -48034,7 +48039,7 @@ const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({ soul: 3, keeper: 1, keeperDepth:
 const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
 // 週ごとに受け取った数(新しいキー): { v:1, week, soul, keeper }。週が替わったら 0 から。
 //   値が無い時は「今週はまだ 0」。値はあるのに読めない(壊れている)時は「今週は受け取り済み」側に倒す(二重に受け取れないように)
-const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestNormalizeWeekly = (raw, week) => {
   const fresh = { v: 1, week, soul: 0, keeper: 0 };
   if (raw === null || raw === undefined) return fresh;
@@ -50740,7 +50745,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const now = beatQuestMemberStats({ ...m, aw: c.aw }), next = c.cost ? beatQuestMemberStats({ ...m, aw: c.aw + 1 }) : null;
   const pct = (aw) => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
-  // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
+  // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v2)
   const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
   const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
   const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
@@ -50787,7 +50792,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const wide = useBqgWide();
   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
   // まとめた形(共通の装備キー)のときは共通の5枠(武器・腕・胸・お守り・楽器)で見せて付ける。戦いと同じ数え方(beatQuestMemberEquipFx)
-  const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const slotDefs = gc ? BEAT_GEAR_SLOTS : BEAT_QUEST_GEAR_SLOTS;
   const loQ = gc ? beatGearQuestLoadoutOf(gc) : (st.loadout || {});
   const mine = loQ[key] || {};
@@ -51494,11 +51499,11 @@ const beatGearDungeonApply = (c, before, patch) => {
 //   持ち替えで技が変わる・上手に叩いて熟練がたまるとその武器の上で技が次の段へ進化・同じ武器がどのレア度でも落ちる)。
 // 案: docs/progress/beat-quest-design-2026-12-11/LEVEL-AND-TECH-PLAN.md(§1〜3・§5・§6・§10)。決めてほしい事 Q1〜Q7 は先頭(推奨)で作る。
 // ここは計算と形だけ(画面・保存の読み書きを持たない)。戦いで使うのは段2・熟練を書くのは段3・落とすのは段4。
-// 新しいキー(読み書きは段3から): mh_beat_quest_weapons_v1(専用武器の持ち物と熟練)・mh_beat_quest_wield_v1(隊員ごとの持っている武器)。
+// 新しいキー(読み書きは段3から): mh_beat_quest_weapons_v2(専用武器の持ち物と熟練)・mh_beat_quest_wield_v2(隊員ごとの持っている武器)。
 //   今の装備のキー(mh_beat_quest_gear_v1・mh_gear_common_*_v1)は消さない・書き換えない。今の武器の枠の3品は「ふつうの武器」として読む(§6)。
 
-const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
-const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_WEAPON_BAG_MAX = 120;
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトルの9段)
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)
@@ -52018,11 +52023,11 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 // メインの1本のほかに3本まで。サブ1本につき、その武器の ①通常 か ②固有 のどちらか選んだ方のわざを1つ(威力はメインと同じ)。
 // 社長 12/14「サブのわざの威力は変えずに、装備したときのステータスへの影響を変えたほうが良さそう」: 差はステータスの上乗せで付ける。
 // サブ1本の数字(攻撃・あとで足す体力や刻印の数字も)は、その武器の数字の 30% だけ効く(stat)。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
-// 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
-const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+// 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v2 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v2 は変えない
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 枠はレベルで開く(r1215-013・社長 12/15「レベルで3枠まで増やす」): 初め0枠 → lv の Lv で1枠ずつ(1枠目は第1章のうち・推奨Lv は第n話で Lv n)。
 //   Lv の数字は測る道具で決めた(tools/mode/beat-quest-run-length.js --story の「サブ1本」の列・PLAN.md §13)
-//   保存(mh_beat_quest_wield_sub_v1)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
+//   保存(mh_beat_quest_wield_sub_v2)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
 const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']), lv: Object.freeze([5, 15, 25]) });
 // その Lv で開いているサブの枠の数(0〜3)
 const beatQuestSubSlots = (lv) => { const v = Number(lv); const l = Number.isFinite(v) ? v : 1; return BEAT_QUEST_SUB.lv.filter((x) => l >= x).length; };
@@ -52123,11 +52128,11 @@ const beatQuestWeaponsAddFromLog = (weapons, logs) => {
 // 第1話の始まりの途中で、武器を持てる30種から相棒を1体選ぶ。第2話・第3話で物語の仲間が1体ずつ入り、3体そろう。
 //   仲間は中庭にいたライガー(水)・スエゾー(風)・モッチー(火)から、相棒と同じ属性の子を外し、この並びで先から2体
 //   3体そろうまでは、戦いに出るのは入った子だけ・敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)・隊の入れ替えは閉じる
-// 保存は新しいキー mh_beat_quest_starter_v1 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
+// 保存は新しいキー mh_beat_quest_starter_v2 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
 //   キーが無い端末は、だれでも第1話の相棒選びから(窓口の判断 12/14・公開の印の中なので遊ぶのは社長だけ)
 //   下書き: docs/progress/beat-quest-starter-2026-12-15/DRAFT.md
 // このファイルは 39-beat-quest.jsx より先に読まれるので、上の段でほかのファイルの定数を使わない(関数の中だけで使う)
-const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v1';
+const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
 // 選べる子: 武器を持てる子(技の名前が両方そろっている子)のうち、このモードの種族の表にいる子。表の並びのまま
@@ -52194,10 +52199,11 @@ const beatQuestStarterApply = (lines) => {
 // ── 相棒を選ぶ画面(物語の途中に重ねる1画面・止め絵 DRAFT.md ①) ──
 // 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒と行く」だけ(札を押しただけでは決まらない)
 const BEAT_QUEST_STARTER_ASK = (() => {
-  let cb = null; const ls = new Set();
-  return { get: () => cb, set: (f) => { cb = f; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+  let cb = null; let err = ''; const ls = new Set();
+  return { get: () => cb, err: () => err, set: (f, e = '') => { cb = f; err = f ? String(e || '') : ''; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
-const beatQuestStarterAsk = (onPick) => BEAT_QUEST_STARTER_ASK.set(onPick);
+// err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「やめる」も出る(別の隊で戦わせず、選び直すかやめるか)
+const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0b0a14;color:#fff;padding:calc(var(--mh-sa-top,0px) + 12px) 12px 0}
 .mhbqs-bg{position:absolute;inset:0;background:url(images/story-bg/bq_castle_hall.jpg) center/cover;filter:brightness(.3) saturate(.5);pointer-events:none}
@@ -52227,12 +52233,12 @@ const BEAT_QUEST_STARTER_CSS = `
 `;
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
-  const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get() }));
-  React.useEffect(() => BEAT_QUEST_STARTER_ASK.subscribe((f) => setBox({ cb: f })), []);
+  const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get(), err: BEAT_QUEST_STARTER_ASK.err() }));
+  React.useEffect(() => BEAT_QUEST_STARTER_ASK.subscribe((f) => setBox({ cb: f, err: BEAT_QUEST_STARTER_ASK.err() })), []);
   const cb = box.cb;
-  return cb ? <BeatQuestStarterPick onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} /> : null;
+  return cb ? <BeatQuestStarterPick err={box.err} onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} onQuit={() => BEAT_QUEST_STARTER_ASK.set(null)} /> : null;
 };
-const BeatQuestStarterPick = ({ onPick }) => {
+const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const listRef = React.useRef(null);
@@ -52246,7 +52252,7 @@ const BeatQuestStarterPick = ({ onPick }) => {
     <div data-beat-quest-starter className="mhbqs" role="dialog" aria-label="相棒を選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>いっしょに行く1体を、好きに選んでください</p></div>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
       <h2>相棒を選ぶ</h2>
       <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
       <div ref={listRef} className="mhbqs-list">
@@ -52271,6 +52277,7 @@ const BeatQuestStarterPick = ({ onPick }) => {
           ) : <p className="none">まだ選んでいません</p>}
         </div>
         <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
+        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} style={{ display: 'block', margin: '8px auto 0', padding: '6px 14px', fontSize: 12, fontWeight: 700, color: '#cbd5e1', background: 'none', border: 0 }}>やめる</button> : null}
       </div>
     </div>
   );
@@ -52368,11 +52375,12 @@ const BeatQuestOpening = ({ onDone }) => {
 // 消すのはビートクエストだけのキー(この一覧に固定で書く。mh_beat_quest_ の前方一致では消さない)。
 //   消さない: 共通の装備 mh_gear_common_*(公開中のダンジョンと共有)・ランキングの控え mh_beat_quest_rank_v1・見る印 mh_beat_quest_preview_proto・
 //   ダンジョン・無限回廊・ほかの遊びのキー。自動では消さない(押した時だけ)
+//   12/17 体験版の再開で、今読んでいるキー(_v2 と専用の装備の袋)だけを消す形にした。前の _v1 は読んでいないので消さない(BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_RESET_KEYS = Object.freeze([
-  'mh_beat_quest_party_v1', 'mh_beat_quest_best_v1', 'mh_beat_quest_story_v1', 'mh_beat_quest_tutorial_v1', 'mh_beat_quest_starter_v1',
-  'mh_beat_quest_weapons_v1', 'mh_beat_quest_wield_v1', 'mh_beat_quest_wield_sub_v1',
-  'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1',
-  'mh_beat_quest_ui_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_tx_v1',
+  'mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2',
+  'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
+  'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2',
+  'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2',
 ]);
 const beatQuestResetSave = async () => {
   let ok = true;
@@ -52386,7 +52394,7 @@ const BeatQuestResetDebug = () => {
   const [busy, setBusy] = React.useState(false);
   const run = async () => {
     if (busy) return;
-    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・案内の見た印・相棒など)を消します。共通の装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
+    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・ビートクエストの装備・案内の見た印・相棒など)を消します。ダンジョンの装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
     setBusy(true);
     const ok = await beatQuestResetSave();
     window.alert(ok ? 'ビートクエストのセーブを消しました。読み込み直します' : '一部を消せませんでした。読み込み直します');
@@ -80224,10 +80232,11 @@ const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, 
 
 // ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
 // 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
-const BEAT_GEAR_COMMON = (() => {
+// keys … { gear, loadout, codex }(保存キー)。own … ビートクエスト専用の袋(写しをせず、無ければ空から始める・下の BEAT_QUEST_GEAR_BAG)
+const beatGearMakeBag = (keys, own) => {
   let c = null; let chain = Promise.resolve(); const listeners = new Set();
   const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const [g, l, k] = [await beatGearStrictGet(keys.gear, null), await beatGearStrictGet(keys.loadout, null), await beatGearStrictGet(keys.codex, null)];
     const gear = beatGearNormalize(g);
     return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
   };
@@ -80235,6 +80244,7 @@ const BEAT_GEAR_COMMON = (() => {
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
     ready() {
       const p = chain.then(async () => {
+        if (own) { c = await readCommon(); return c; } // 専用の袋: 写さない・印も見ない(読めなければ投げて null)
         // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
         //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
@@ -80254,7 +80264,7 @@ const BEAT_GEAR_COMMON = (() => {
         if (!c) return null;
         const cur = await readCommon(); // 書く直前に読み直す
         const n = fn(cur); if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const writes = [[keys.gear, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
         const done = [];
         for (const w of writes) {
           if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
@@ -80273,7 +80283,13 @@ const BEAT_GEAR_COMMON = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;
-})();
+};
+const BEAT_GEAR_COMMON = beatGearMakeBag({ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY }, false);
+// ビートクエスト専用の装備の袋(体験版の再開・社長 12/17「ダンジョンの共通の装備はビークエでは使わせない」)。
+//   形は共通の袋と同じ(5枠・素材・図鑑)だが別のキー。ダンジョンの共通の袋(mh_gear_common_*)は読まない・書かない(ダンジョンではそのまま使える)。
+//   前のビートクエストの装備のキー(mh_beat_quest_gear_v1 など)も読まない(消さない・BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2' });
+const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
 const RHYTHM_DUNGEON_STORE = (() => {
@@ -81386,7 +81402,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
 //   見る印(mh_beat_quest_preview_proto)の端末だけ。印が無い端末は今の2枚のまま(12/14 4時のダンジョン v2 の見え方は変えない)
 // ・ビートクエストの画面(BeatQuestScreen): 3体のパーティ・今週のボス・難易度・始める・前の戦いの結果
 // ・演奏の上の絵(BeatQuestPlayFx): ボスの絵はレーンの奥(ノーツの下の層)、パーティ・字幕・倍率は判定線の下。ノーツと判定の上には札を重ねない
-// 保存は新しいキー2つ(mh_beat_quest_party_v1・mh_beat_quest_best_v1)だけ。今の自己ベスト・全国ランキング・バトルのマスモンには書かない
+// 保存は新しいキー2つ(mh_beat_quest_party_v2・mh_beat_quest_best_v2)だけ。今の自己ベスト・全国ランキング・バトルのマスモンには書かない
 // 2026-12-12 ランキングの直し(指摘3・9): ランキング用の記録を新しいキー mh_beat_quest_rank_v1 に分けた(BEAT_QUEST_RANK_KEY)
 
 // 公開の印(BEAT_QUEST_RELEASE・39-beat-quest.jsx)か、デバッグの見る印を入れた端末だけ開く
@@ -81397,7 +81413,7 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 //   (2026-12-13 総点検 AUDIT.md #1・窓口の判断「社長が装備・図鑑・鍛冶場・覚醒にたどり着けない」)。鍵の無い端末は今のまま
 const beatQuestNoGear = () => (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && !beatQuestPreviewOn();
 
-// ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_best_v1)とは別の新しいキー ──
+// ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_best_v2)とは別の新しいキー ──
 // 段・今週のボス・週は遠征を始めたときに固定し(run.cond)、終わりに照合する
 // 形 { week, bossId, best(その週・決まった段の最大), sent(送れたと分かっている最大), party:[種族×3] }。best > sent は「まだ送れていない」
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
@@ -81424,11 +81440,12 @@ const beatQuestRankCondOk = (cond, battle) => {
 };
 // ── 保存の確定(複数のキーを1つの印でまとめて確定する・2026-12-12) ──
 // 分解(装備が減る + かけらが増える)のように2つ以上のキーを書く更新は、途中で止まると片方だけ残る。
-//   先に「これから書く中身」を印 mh_beat_quest_tx_v1(新しいキー)へ書き、全部書けたら印を消す。
+//   先に「これから書く中身」を印 mh_beat_quest_tx_v2(新しいキー)へ書き、全部書けたら印を消す。
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
-const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v1';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, gear: BEAT_QUEST_GEAR_KEY, loadout: BEAT_QUEST_LOADOUT_KEY, ui: BEAT_QUEST_UI_KEY, codex: BEAT_QUEST_CODEX_KEY, mats: BEAT_QUEST_MATS_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
+const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+// 装備の4つ(gear・loadout・codex・mats)はここに無い: 専用の袋 BEAT_QUEST_GEAR_BAG だけへ書く(前のキー mh_beat_quest_gear_v1 などへは書かない・12/17)
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -81468,17 +81485,14 @@ const BEAT_QUEST_STORE = (() => {
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v) };
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
-  if (typeof BEAT_GEAR_COMMON !== 'undefined') BEAT_GEAR_COMMON.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = { ...state, ...v }; emit(); });
+  if (typeof BEAT_QUEST_GEAR_BAG !== 'undefined') BEAT_QUEST_GEAR_BAG.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = { ...state, ...v }; emit(); });
   const readAll = async () => {
     await beatQuestSaveReplay(io);
-    const [party, best, gearRaw, loadoutRaw, uiRaw, codexRaw, matsRaw, rankRaw, weeklyRaw] = await Promise.all([
+    // 前の装備のキー(mh_beat_quest_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1)は読まない(装備は専用の袋・12/17)
+    const [party, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([
       storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
-      storeGet(BEAT_QUEST_GEAR_KEY, null).catch(() => null),
-      storeGet(BEAT_QUEST_LOADOUT_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null),
-      storeGet(BEAT_QUEST_CODEX_KEY, null).catch(() => null),
-      storeGet(BEAT_QUEST_MATS_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),
       // 週ごとの覚醒の素材の数。読めなかった時は「壊れている」と同じ扱い(受け取り済み側)にするため、null ではなく印を置く
       storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
@@ -81490,12 +81504,11 @@ const BEAT_QUEST_STORE = (() => {
     let wReadOk = true; const wFail = () => { wReadOk = false; return null; };
     const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
     const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
-    // まとめた形(公開の印・見る印)のときは、装備・付け方・図鑑・素材を共通のキーから読む(古いキーは読むだけで書かない・39-beat-gear-common.jsx)
-    const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
+    // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
+    const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
     if (gc) { const v = beatGearQuestView(gc); common = v; return { starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
-    common = null;
-    const gear = beatQuestNormalizeGear(gearRaw);
-    return { starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), gear, loadout: beatQuestNormalizeLoadout(loadoutRaw, gear), ui: beatQuestNormalizeUi(uiRaw), codex: beatQuestNormalizeCodex(codexRaw), mats: beatQuestNormalizeMats(matsRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst };
+    // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
+    throw new Error('beat quest bag unreadable');
   };
   return {
     get: () => state,
@@ -81514,21 +81527,22 @@ const BEAT_QUEST_STORE = (() => {
         const patch = fn(state);
         if (!patch) return false;
         // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
+        if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
         const gcBefore = common;
         let gcPrev = null;
         if (gcPatch && Object.keys(gcPatch).length) {
-          gcPrev = BEAT_GEAR_COMMON.get();
-          const c = await BEAT_GEAR_COMMON.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
+          gcPrev = BEAT_QUEST_GEAR_BAG.get();
+          const c = await BEAT_QUEST_GEAR_BAG.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
           if (!c) { emit(); return false; }
         }
         // 武器の3つは、読めた時だけ書く(wok)。武器は今は読めない物(wkeep)を後ろへ戻して書く
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         const saveVal = (f, v) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
-        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_GEAR_COMMON.restore(gcPrev); emit(); return false; }
+        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev); emit(); return false; }
         state = { ...state, ...patch };
-        if (gcPatch && Object.keys(gcPatch).length && BEAT_GEAR_COMMON.get()) { const v = beatGearQuestView(BEAT_GEAR_COMMON.get()); common = v; state = { ...state, ...v }; }
+        if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
         emit();
         return true;
       }).catch(() => false);
@@ -81549,7 +81563,7 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT'
 //   まとめた形(共通の装備キー)のときは common に共通の持ち物と付け方を添え、戦いは5枠で数える(段2後半・39-beat-gear-common.jsx の beatGearCommonFx)
 const beatQuestEquipOf = (s) => {
   if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
-  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
   return { gear: s.gear, loadout: s.loadout, weapons: s.weapons, wield: s.wield, sub: s.wsub, ...(c && c.gear && c.loadout ? { common: c } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -81559,7 +81573,7 @@ const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
-  // 今週の記録(mh_beat_quest_best_v1 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
+  // 今週の記録(mh_beat_quest_best_v2 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
   const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = { ...battle.run, cond: beatQuestRankCond(tier, boss, now) };
   if (battle.run) battle.run.ch = Math.max(1, Math.floor(Number(ch)) || 1);
@@ -81648,11 +81662,11 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
 });
 // 5枠で付ける・外す(まとめた形のときの装備の画面)。共通の付け方から全員分を組み直して渡す(4枠の見え方で畳まれた物を落とさない)
 const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
-  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; if (!c) return null;
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
   return { loadout: beatGearQuestEquip5(c, key, slot, uid) };
 });
 const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update(() => {
-  const c = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null; if (!c) return null;
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
   return { loadout: beatGearQuestAuto5(c, key) };
 });
 // 専用武器を持たせる・外す(メイン)。サブ武器を替える。どれも、その子が持てる種族の武器だけ(画面が絞る・正規化でも落とす)
@@ -81824,9 +81838,9 @@ const beatQuestTurnAfter = () => {
 // ── 物語(体験版・2026-12-12 r1212-002 社長の決め A): 物語の札 → 話の一覧 → 題の札 → 始まり → その話の山場の敵との遠征 → 勝つと終わり → 次の話が開く ──
 // 台本は data/assistants.js の BEAT_QUEST_STORY_CH1(台本の正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md)。
 // 今週のボスの遠征・今週の最大ダメージ・ランキングには触れない(物語の遠征は別に数える)。
-// 進み具合は新しいキー mh_beat_quest_story_v1 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
+// 進み具合は新しいキー mh_beat_quest_story_v2 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
 //   話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20 = 第2章の第1〜10話。2026-12-13 第2章を足したとき。キーも形も変えず番号を足すだけ)
-const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v1';
+const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestStoryNormalize = (raw) => {
   const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
   const o = raw && typeof raw === 'object' ? raw : {};
@@ -82014,14 +82028,19 @@ const beatQuestStoryBegin = async (no, tier) => {
   if (!p) return false;
   const starter = BEAT_QUEST_STORE.get().starter;
   const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); };
-  // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v1 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
-  //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。書けなかった時も後半と戦いには進む(次に第1話を始めた時にもう一度選ぶ)
+  // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
+  //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
+  //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
+    const pick = (sp) => {
+      void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
+        if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください'); return; }
+        // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
+        beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
+      });
+    };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
-    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk((sp) => {
-      // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
-      void beatQuestStarterSave(sp).catch(() => false).then(() => beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started)));
-    })));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -82079,7 +82098,7 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 // 物語の地図の上に、章ごとに何度でも遊べる場所を置く。その章の手下と3戦(手下 → 手下/エリート/ミミック → その土地の主)。
 //   経験値はふつうの遠征と同じ式(章の基準 BEAT_QUEST_EXP.runBase。レベル青天井の案 r1213-003 の A は式を変えないので、そのまま合う)。
 //   落とし物もふつうの遠征と同じ(装備を出すまでは出ない)。今週の最大ダメージ・ランキング・覚醒の魂には数えない(物語の遠征と同じ)。
-//   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v1 を読むだけ・保存は増やさない)。回数の制限は無い
+//   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・保存は増やさない)。回数の制限は無い
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 推奨Lv(強さは同じ Lv の話の山場の 85%)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
@@ -83245,8 +83264,8 @@ const beatQuestDiffReward = (d) => {
 // ── 遊び方の案内(r1213-001 追記13 社長「いきなりすぎるから1話めの流れからチュートリアルいれたほうがいい」) ──
 // 物語の流れの中で、短い台詞の吹き出しと、指す物を光らせる枠で教える。押すのは本物のボタン(案内用のボタンは作らない)。演奏は止めない。
 // 場面の表: docs/progress/beat-quest-tutorial-2026-12-13/README.md。目印は戦いの画面の担当と合わせた名前(12/13)。
-// 見た案内は新しいキー mh_beat_quest_tutorial_v1 = { v: 1, seen: [id…] } に足す(ほかのキーは触らない・壊れた値は空として読む)
-const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v1';
+// 見た案内は新しいキー mh_beat_quest_tutorial_v2 = { v: 1, seen: [id…] } に足す(ほかのキーは触らない・壊れた値は空として読む)
+const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestTutorialNormalize = (raw) => {
   const seen = raw && typeof raw === 'object' && Array.isArray(raw.seen) ? raw.seen.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x)) : [];
   return { v: 1, seen: [...new Set(seen)].slice(0, 64) };
@@ -83303,7 +83322,7 @@ const beatQuestTutorialTarget = (sel) => {
 };
 // 演奏の頭の説明(社長 12/15「説明中にノーツが流れてくる。まず説明して、そのあとに『叩いてみて』」・攻め・守り・わざとガッツ、説明が出るたび同じ)。
 //   演奏の部品は曲を鳴らす直前に beatQuestPlayGate(quest) を呼び、Promise が返ったら済むまで曲もノーツも始めない(30-rhythm-play.jsx)。
-//   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_tutorial_v1 の seen)。
+//   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_tutorial_v2 の seen)。
 //   物語の頭(第1〜3話)だけで出す(もう先へ進んでいる人には出さない)
 const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
 const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());

@@ -176,10 +176,11 @@ const beatGearStrictIo = Object.freeze({ get: beatGearStrictGet, set: async (k, 
 
 // ── 共通の持ち物の窓口(2つの画面の保存の窓口が、まとめた形のときだけ使う) ──
 // 写しが済んだら共通のキーを読む。読み書きは1本の列に並べ、書いたら両方の窓口へ知らせる(片方の古い控えで上書きしない)
-const BEAT_GEAR_COMMON = (() => {
+// keys … { gear, loadout, codex }(保存キー)。own … ビートクエスト専用の袋(写しをせず、無ければ空から始める・下の BEAT_QUEST_GEAR_BAG)
+const beatGearMakeBag = (keys, own) => {
   let c = null; let chain = Promise.resolve(); const listeners = new Set();
   const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const [g, l, k] = [await beatGearStrictGet(keys.gear, null), await beatGearStrictGet(keys.loadout, null), await beatGearStrictGet(keys.codex, null)];
     const gear = beatGearNormalize(g);
     return { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(l, gear), codex: beatGearNormalizeCodex(k, gear) };
   };
@@ -187,6 +188,7 @@ const BEAT_GEAR_COMMON = (() => {
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)
     ready() {
       const p = chain.then(async () => {
+        if (own) { c = await readCommon(); return c; } // 専用の袋: 写さない・印も見ない(読めなければ投げて null)
         // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
         //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
@@ -206,7 +208,7 @@ const BEAT_GEAR_COMMON = (() => {
         if (!c) return null;
         const cur = await readCommon(); // 書く直前に読み直す
         const n = fn(cur); if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        const writes = [[keys.gear, { v: 1, items: n.gear.items, mats: n.gear.mats }, { v: 1, items: cur.gear.items, mats: cur.mats }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
         const done = [];
         for (const w of writes) {
           if (await beatGearStrictIo.set(w[0], w[1])) { done.push(w); continue; }
@@ -225,7 +227,13 @@ const BEAT_GEAR_COMMON = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;
-})();
+};
+const BEAT_GEAR_COMMON = beatGearMakeBag({ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY }, false);
+// ビートクエスト専用の装備の袋(体験版の再開・社長 12/17「ダンジョンの共通の装備はビークエでは使わせない」)。
+//   形は共通の袋と同じ(5枠・素材・図鑑)だが別のキー。ダンジョンの共通の袋(mh_gear_common_*)は読まない・書かない(ダンジョンではそのまま使える)。
+//   前のビートクエストの装備のキー(mh_beat_quest_gear_v1 など)も読まない(消さない・BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2' });
+const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
 const RHYTHM_DUNGEON_STORE = (() => {

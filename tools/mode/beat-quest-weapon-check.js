@@ -37,7 +37,7 @@ ok('形は20', Z.BEAT_QUEST_WEAPON_FORMS.length === 20);
 const SP = Z.beatQuestWeaponSpecies();
 ok('専用武器を持てる子は30種', SP.length === 30, SP.length);
 ok('30種とも通常9段・固有9段の名前がある', SP.every((sp) => { const x = Z.beatQuestWeaponNamesOf(sp); return x && x.n.slice(0, 9).every((s) => typeof s === 'string' && s) && x.u.slice(0, 9).every((s) => typeof s === 'string' && s); }));
-ok('新しいキーは今の装備のキーと別', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v1' && Z.BEAT_QUEST_WIELD_KEY === 'mh_beat_quest_wield_v1' && ![Z.BEAT_QUEST_GEAR_KEY, Z.BEAT_QUEST_LOADOUT_KEY].includes(Z.BEAT_QUEST_WEAPONS_KEY));
+ok('新しいキーは今の装備のキーと別', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v2' && Z.BEAT_QUEST_WIELD_KEY === 'mh_beat_quest_wield_v2' && ![Z.BEAT_QUEST_GEAR_KEY, Z.BEAT_QUEST_LOADOUT_KEY].includes(Z.BEAT_QUEST_WEAPONS_KEY));
 
 // 2. 段 → 譜面の段・威力
 ok('通常の段 → 譜面の段(1・2→1 … 9→5)', same([1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => Z.beatQuestWeaponDanOf('n', s)), [1, 1, 2, 2, 3, 3, 4, 4, 5]));
@@ -166,7 +166,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
 // 8. サブ武器(社長 12/14 案A)
 { const ws = [mk('sword', 'R', 'Mocchi', 'm1'), mk('bow', 'U', 'Mocchi', 's1'), mk('axe', 'N', 'Mocchi', 's2'), mk('spear', 'N', 'Mocchi', 's3'), mk('fan', 'N', 'Mocchi', 's4'), mk('staff', 'N', 'Pixie', 'p1')];
   const weapons = Z.beatQuestNormalizeWeapons({ items: ws }), wield = { Mocchi: 'm1' };
-  ok('サブの新しいキーは別の名前', Z.BEAT_QUEST_WIELD_SUB_KEY === 'mh_beat_quest_wield_sub_v1' && Z.BEAT_QUEST_WIELD_SUB_KEY !== Z.BEAT_QUEST_WIELD_KEY);
+  ok('サブの新しいキーは別の名前', Z.BEAT_QUEST_WIELD_SUB_KEY === 'mh_beat_quest_wield_sub_v2' && Z.BEAT_QUEST_WIELD_SUB_KEY !== Z.BEAT_QUEST_WIELD_KEY);
   ok('サブは3本・数字はその武器の 30%', Z.BEAT_QUEST_SUB.max === 3 && Z.BEAT_QUEST_SUB.stat === 0.3 && !('power' in Z.BEAT_QUEST_SUB));
   const sub = Z.beatQuestNormalizeWieldSub({ Mocchi: [{ u: 'm1', s: 'n' }, { u: 's1', s: 'u' }, { u: 'p1' }, { u: 'nai' }, { u: 's2', s: 'zz' }, { u: 's3' }, { u: 's4' }], Pixie: [{ u: 's1' }], bad: 'x' }, weapons, wield, (k) => k);
   ok('サブの正規化: メインと同じ・ほかの種族・持ち物に無い物を落とし、3本まで・わざの枠は n か u', same(sub, { Mocchi: [{ u: 's1', s: 'u' }, { u: 's2', s: 'n' }, { u: 's3', s: 'n' }] }), JSON.stringify(sub));
@@ -338,7 +338,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('保存: 大きすぎる段はその形のいちばん上', Z.beatQuestNormalizeWeapon({ ...base, tier: 999 }).tier === Z.beatQuestWeaponTierMax('staff'));
   ok('保存: 強化は段の上限まで(1段の +15 は +10・3段は +14 まで)', Z.beatQuestNormalizeWeapon({ ...base, plus: 15 }).plus === 10 && Z.beatQuestNormalizeWeapon({ ...base, tier: 3, plus: 15 }).plus === 14 && Z.beatQuestNormalizeWeapon({ ...base, tier: 10, plus: 28 }).plus === 28);
   ok('保存: 今の項目(uid・種族・形・レア度・★・技)は変えない', n0.uid === 't1' && n0.sp === 'Pixie' && n0.form === 'staff' && n0.rarity === 'N' && n0.star === 1);
-  ok('保存: 新しいキーは作らない(武器のキーのまま)', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v1');
+  ok('保存: 新しいキーは作らない(武器のキーのまま)', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v2');
   // 強さ: 段1つ +4%・強化 +1 で +2%・★は強化の分だけ・上限
   const fx = (o) => Z.beatQuestWeaponFx({ ...base, ...o }).atk;
   ok('強さ: 段1つで攻撃 +4%', Math.abs(fx({ tier: 2 }) - fx({}) - 0.04) < 1e-9 && Math.abs(fx({ tier: 10 }) - fx({}) - 0.36) < 1e-9);

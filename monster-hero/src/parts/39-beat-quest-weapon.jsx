@@ -3,11 +3,11 @@
 //   持ち替えで技が変わる・上手に叩いて熟練がたまるとその武器の上で技が次の段へ進化・同じ武器がどのレア度でも落ちる)。
 // 案: docs/progress/beat-quest-design-2026-12-11/LEVEL-AND-TECH-PLAN.md(§1〜3・§5・§6・§10)。決めてほしい事 Q1〜Q7 は先頭(推奨)で作る。
 // ここは計算と形だけ(画面・保存の読み書きを持たない)。戦いで使うのは段2・熟練を書くのは段3・落とすのは段4。
-// 新しいキー(読み書きは段3から): mh_beat_quest_weapons_v1(専用武器の持ち物と熟練)・mh_beat_quest_wield_v1(隊員ごとの持っている武器)。
+// 新しいキー(読み書きは段3から): mh_beat_quest_weapons_v2(専用武器の持ち物と熟練)・mh_beat_quest_wield_v2(隊員ごとの持っている武器)。
 //   今の装備のキー(mh_beat_quest_gear_v1・mh_gear_common_*_v1)は消さない・書き換えない。今の武器の枠の3品は「ふつうの武器」として読む(§6)。
 
-const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v1';
-const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v1';
+const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_weapons_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_wield_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_WEAPON_BAG_MAX = 120;
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトルの9段)
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)
@@ -527,11 +527,11 @@ const beatQuestWieldOf = (wield, weapons, memberKey, sp) => {
 // メインの1本のほかに3本まで。サブ1本につき、その武器の ①通常 か ②固有 のどちらか選んだ方のわざを1つ(威力はメインと同じ)。
 // 社長 12/14「サブのわざの威力は変えずに、装備したときのステータスへの影響を変えたほうが良さそう」: 差はステータスの上乗せで付ける。
 // サブ1本の数字(攻撃・あとで足す体力や刻印の数字も)は、その武器の数字の 30% だけ効く(stat)。熟練はサブで使ったわざにもたまる(わざの id がメインと同じ形なので段3の書き方がそのまま効く)。
-// 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v1 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v1 は変えない
-const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v1';
+// 新しいキー(読み書きは段3から): mh_beat_quest_wield_sub_v2 { 隊員の鍵: [{ u: 武器の uid, s: 'n'|'u' }] }。メインの持ち方 mh_beat_quest_wield_v2 は変えない
+const BEAT_QUEST_WIELD_SUB_KEY = 'mh_beat_quest_wield_sub_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 枠はレベルで開く(r1215-013・社長 12/15「レベルで3枠まで増やす」): 初め0枠 → lv の Lv で1枠ずつ(1枠目は第1章のうち・推奨Lv は第n話で Lv n)。
 //   Lv の数字は測る道具で決めた(tools/mode/beat-quest-run-length.js --story の「サブ1本」の列・PLAN.md §13)
-//   保存(mh_beat_quest_wield_sub_v1)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
+//   保存(mh_beat_quest_wield_sub_v2)は枠より多く付けていても消さない。並びの先から枠の数だけ効き、残りは枠が開くまで付けたまま効かない
 const BEAT_QUEST_SUB = Object.freeze({ max: 3, stat: 0.3, slots: Object.freeze(['n', 'u']), lv: Object.freeze([5, 15, 25]) });
 // その Lv で開いているサブの枠の数(0〜3)
 const beatQuestSubSlots = (lv) => { const v = Number(lv); const l = Number.isFinite(v) ? v : 1; return BEAT_QUEST_SUB.lv.filter((x) => l >= x).length; };

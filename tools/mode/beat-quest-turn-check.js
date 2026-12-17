@@ -304,7 +304,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const ga = Q.beatQuestNormalizeGear({ items: [{ uid: 'w1', base: 'plain_sword' }, { uid: 'w2', base: 'combo_gauntlet' }, { uid: 'c1', base: 'plain_charm' }, { uid: 'c2', base: 'heavy_shield' }, { uid: 'i1', base: 'twin_bell' }] });
   const au = Q.beatQuestAutoEquip({ Tiger: { weapon: 'w2' }, Mocchi: { charm: 'c1' } }, ga, 'Mocchi');
   ok('おすすめで付ける: ほかの子の物は取らず、空きと弱い枠にいちばん強い物を入れる', JSON.stringify(au) === JSON.stringify({ Tiger: { weapon: 'w2' }, Mocchi: { charm: 'c2', weapon: 'w1', inst: 'i1' } }) || JSON.stringify(au.Mocchi) === JSON.stringify({ weapon: 'w1', charm: 'c2', inst: 'i1' }) && au.Tiger.weapon === 'w2');
-  ok('画面の覚え: 新しいキー・壊れた値は既定値', Q.BEAT_QUEST_UI_KEY === 'mh_beat_quest_ui_v1' && JSON.stringify(Q.beatQuestNormalizeUi({ sort: 'x', seen: ['a', 5, 'bad uid', 'a'] })) === '{"sort":"new","seen":["a"]}' && JSON.stringify(Q.beatQuestNormalizeUi(null)) === '{"sort":"new","seen":[]}');
+  ok('画面の覚え: 新しいキー・壊れた値は既定値', Q.BEAT_QUEST_UI_KEY === 'mh_beat_quest_ui_v2' && JSON.stringify(Q.beatQuestNormalizeUi({ sort: 'x', seen: ['a', 5, 'bad uid', 'a'] })) === '{"sort":"new","seen":["a"]}' && JSON.stringify(Q.beatQuestNormalizeUi(null)) === '{"sort":"new","seen":[]}');
   ok('図鑑: 新しいキー・壊れた値は落とし、知らない id は残す(後の章の土台を消さない)', Q.BEAT_QUEST_CODEX_KEY === 'mh_beat_quest_gear_book_v1' && JSON.stringify(Q.beatQuestNormalizeCodex({ got: { plain_sword: 2.9, later_base: 1, 'bad id': 3, mu_horn: 'x', heal_flower: 0 } })) === '{"got":{"plain_sword":2,"later_base":1}}' && JSON.stringify(Q.beatQuestNormalizeCodex(null)) === '{"got":{}}' && JSON.stringify(Q.beatQuestNormalizeCodex({ got: [1] })) === '{"got":{}}');
   ok('図鑑: いま持っている物も載る(図鑑のキーを足す前に拾った物)', [...Q.beatQuestCodexGot({ got: { plain_sword: 1 } }, { items: [{ uid: 'a', base: 'mu_horn' }] })].sort().join() === 'mu_horn,plain_sword');
   // 強化と分解(r1211-038・数字は BEAT_QUEST_FORGE の表だけ)
@@ -327,7 +327,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   {
     // 覚醒の素材の受け取り(2026-12-12 社長の選択: 魂 週3・石 週1・石は無限回廊)
     const W = Q.BEAT_QUEST_AWAKE_WEEKLY, wk = '2026-12-14', m0 = { shard: 5, stone: 1, soul: 0, keeper: 0 };
-    ok('覚醒の素材: 新しいキー・週3と週1・石は演奏した階20', Q.BEAT_QUEST_WEEKLY_KEY === 'mh_beat_quest_weekly_v1' && W.soul === 3 && W.keeper === 1 && W.keeperDepth === 20);
+    ok('覚醒の素材: 新しいキー・週3と週1・石は演奏した階20', Q.BEAT_QUEST_WEEKLY_KEY === 'mh_beat_quest_weekly_v2' && W.soul === 3 && W.keeper === 1 && W.keeperDepth === 20);
     ok('覚醒の素材: 印が切れている間(体験版・公開前)は渡さない', Q.beatQuestAwakeMatsOn() === false);
     let mats = m0, weekly = null, got = 0;
     for (let i = 0; i < 5; i += 1) { const g = Q.beatQuestAwakeGrant(mats, weekly, wk, 'soul'); if (g && g.got) { mats = g.mats; weekly = g.weekly; got += 1; } }
