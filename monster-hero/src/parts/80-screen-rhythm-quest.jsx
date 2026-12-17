@@ -1698,7 +1698,25 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
     </button>
   );
 };
-const BeatQuestResultDropDetail = ({ info, party, busy, blocked, failed, onClose, onTake }) => {
+const beatQuestResultWorn = (equip, member, slotId, legacySlot) => {
+  if (!member) return null;
+  const key = beatQuestMemberKey(member);
+  const weapon = slotId === 'weapon' && beatQuestWieldOf(equip.wield, equip.weapons, key, member.sp);
+  if (weapon) return { name: beatQuestWeaponTierName(weapon), rarity: weapon.rarity, plus: weapon.plus, fx: beatQuestWeaponFx(weapon), w: weapon };
+  const common = equip.common;
+  const load = common ? common.loadout.quest : equip.loadout;
+  const bag = common ? common.gear : equip.gear;
+  const id = common ? slotId : legacySlot;
+  const worn = id && bag?.items?.find((x) => x.uid === load?.[key]?.[id]);
+  if (!worn) return null;
+  const it = common ? worn : { ...worn, from: 'quest' };
+  const base = beatGearBaseOf(it);
+  if (!base || (common && beatGearSlotOf(it) !== slotId)) return null;
+  return { name: (it.from === 'quest' && beatQuestItemName(it)) || base.name,
+    rarity: it.rarity || base.rarity, plus: it.plus, note: base.gain, fx: common ? beatGearBattleFx(it) : beatQuestItemFx(it),
+    art: it.from === 'quest' ? { baseId: it.base, artRank: bqgRank(it) } : null };
+};
+const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, onClose, onTake }) => {
   const ref = React.useRef(null);
   const { base, original, rarity, w, item, fx } = info;
   const name = w ? beatQuestMonName(w.sp) : '';
@@ -1710,6 +1728,14 @@ const BeatQuestResultDropDetail = ({ info, party, busy, blocked, failed, onClose
   const flats = bqgFlatRows(fx).map(([key, label]) => ({ key, label, value: signed(bqgFlatVal(fx[key])) }));
   const percent = (v) => signed(Number((v * 100).toFixed(1))) + '%';
   const shares = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']].filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, label]) => ({ key, label: life(label), value: percent(fx[key]) }));
+  const eligible = w ? party.filter((m) => m.sp === w.sp) : party;
+  const [memberIndex, setMemberIndex] = React.useState(0);
+  const member = eligible[memberIndex];
+  const worn = beatQuestResultWorn(equip, member, w ? 'weapon' : slot?.id, original.slot);
+  const rows = bqgFlatRows(worn?.fx || {}, fx);
+  const comparedEffects = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']]
+    .filter(([key]) => worn?.fx[key] || fx[key]);
+  const val = (v, reformat) => v ? reformat(v) : '—';
   const lean = w ? beatQuestWeaponLeanOf(w.form) : null;
   const form = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form];
   const leanRows = lean ? [['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['spd', '素早さ']].filter(([key]) => lean[key]).map(([key, label]) => ({ key, label, value: percent(lean[key]) })) : [];
@@ -1755,6 +1781,27 @@ const BeatQuestResultDropDetail = ({ info, party, busy, blocked, failed, onClose
           </div>
         </div>
         <div className="bqr-detail-facts">
+          <section className="bqr-detail-block bqr-compare" data-bqr-drop-compare>
+            <h4>今の装備と見比べる</h4>
+            {!member ? <p>{w ? '装備できるマスモンがパーティにいません。' : 'パーティにマスモンがいません。'}</p> : <>
+              {eligible.length > 1 ? <div className="bqr-compare-party" role="group" aria-label="見比べるマスモン">
+                {eligible.map((m, i) => <button type="button" key={beatQuestMemberKey(m)} data-bqr-compare-member={i}
+                  aria-pressed={i === memberIndex} onClick={() => setMemberIndex(i)}>{m.name || beatQuestMonName(m.sp)}</button>)}
+              </div> : <p>{member.name || beatQuestMonName(member.sp)} ・ {w ? 'メイン武器' : slot?.name}</p>}
+              <div className="bqr-compare-names">
+                <div data-bqr-current><small>今の装備</small>{worn?.w ? <BeatQuestWeaponArt w={worn.w} /> : worn?.art ? <BeatQuestResultDropArt info={worn.art} /> : null}
+                  <b>{worn ? worn.name : 'なし'}{worn?.plus > 0 ? ' +' + worn.plus : ''}</b>
+                  {worn && BEAT_QUEST_RARITY_BY_ID[worn.rarity] ? <small>{BEAT_QUEST_RARITY_BY_ID[worn.rarity].name}</small> : null}
+                  {worn?.w ? <span>{beatQuestWeaponActiveTechs(worn.w).map((t) => t.name).join('・')}</span> : worn?.note ? <span>{life(worn.note)}</span> : null}</div>
+                <div><small>落とし物</small><BeatQuestResultDropArt info={info} /><b>{base.name}</b><small>{rarity.name}</small>{techs.length ? <span>{techs.map((t) => t.name).join('・')}</span> : item && original.gain ? <span>{life(base.gain)}</span> : null}</div>
+              </div>
+              {rows.length || comparedEffects.length ? <table><thead><tr><th scope="col">ステータス</th><th scope="col">今の装備</th><th scope="col">落とし物</th></tr></thead><tbody>
+                {rows.map(([key, label]) => <tr key={key}><th scope="row">{label}（固定）</th><td>{val(bqgFlatVal(worn?.fx[key]), signed)}</td><td>{val(bqgFlatVal(fx[key]), signed)}</td></tr>)}
+                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{life(label)}（%）</th><td>{val(worn?.fx[key], percent)}</td><td>{val(fx[key], percent)}</td></tr>)}
+              </tbody></table> : null}
+              <p>装備1つずつの効果です。受け取っても自動では装備しません。</p>
+            </>}
+          </section>
           {section('固定ステータス', flats, 'fixed')}
           {section('装備の効果', shares, 'effect')}
           {section('武器の特殊効果', leanRows, 'weapon')}
@@ -1922,7 +1969,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
       </div>
-      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
+      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} equip={beatQuestEquipOf(st)} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
   );
 };
@@ -2058,6 +2105,16 @@ const BEAT_QUEST_RESULT_CSS = `
 [data-beat-quest-drop-detail] .bqr-detail-values{display:flex;flex-wrap:wrap;gap:3px 12px;margin:2px 0}
 [data-beat-quest-drop-detail] .bqr-detail-values>div{display:flex;gap:3px;align-items:baseline;font-size:12px;line-height:1.4}
 [data-beat-quest-drop-detail] .bqr-detail-values dd{margin:0;font-weight:900;font-variant-numeric:tabular-nums}
+[data-beat-quest-drop-detail] .bqr-compare-party{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+[data-beat-quest-drop-detail] .bqr-compare-party button{min-width:44px;min-height:44px;max-width:100%;padding:4px 7px;border:1px solid #846339;border-radius:2px;background:#e1cda5;color:#34291c;font:inherit;font-size:12px;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-compare-party button[aria-pressed="true"]{background:#3c4c37;color:#fff4d4}
+[data-beat-quest-drop-detail] .bqr-compare-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+[data-beat-quest-drop-detail] .bqr-compare-names>div{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;padding:4px;background:#e2cca2;border-top:1px solid #a88b5c;text-align:center;font-size:12px}
+[data-beat-quest-drop-detail] .bqr-compare-names>div+div{background:#f1ddb5}
+[data-beat-quest-drop-detail] .bqr-compare-names img,[data-beat-quest-drop-detail] .bqr-compare-names svg{width:36px;height:36px;object-fit:contain}
+[data-beat-quest-drop-detail] .bqr-compare table{width:100%;table-layout:fixed;font-size:12px;line-height:1.35;border-collapse:collapse;margin:3px 0}
+[data-beat-quest-drop-detail] .bqr-compare :is(th,td){padding:3px;border-bottom:1px solid #ae946d;text-align:center;overflow-wrap:anywhere}
+[data-beat-quest-drop-detail] .bqr-compare th{text-align:left}
 [data-beat-quest-drop-detail] .bqr-detail-tech{padding:4px 0}
 [data-beat-quest-drop-detail] .bqr-detail-tech+.bqr-detail-tech{border-top:1px solid #ac9168}
 [data-beat-quest-drop-detail] .bqr-detail-tech ul{margin:2px 0;padding:0 0 0 15px;list-style:disc}
