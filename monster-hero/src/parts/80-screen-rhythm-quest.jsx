@@ -1831,13 +1831,13 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .exp .up{font-style:normal;font-size:10px;line-height:1.1;font-weight:900;color:#4b3422;text-align:center;opacity:0;transform:scale(.7);transition:opacity .2s .7s,transform .3s ease-out .7s}
 .mhbq-result .exp .up.on{opacity:1;transform:scale(1)}
 .mhbq-result .exp .up.none{visibility:hidden}
-.mhbq-result .drops{order:5;min-width:0;color:#fff2d3}
+.mhbq-result .drops{order:5;min-width:0;color:#fff2d3;--bqr-drop-art:84px}
 .mhbq-result .drops .h{margin:0 0 4px;padding:2px 1px 3px;border-bottom:1px solid #9e825d;font:900 15px/1.2 var(--bqr-serif)}
 .mhbq-result .drops .h[data-beat-quest-armor-broken]{font:700 11px/1.35 sans-serif}
 .mhbq-result .drops .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px}
 .mhbq-result .drops .tryin{display:flex;flex-direction:column;gap:4px;margin-top:5px}
 .mhbq-result .drops .joined{margin:5px 0 0;text-align:center;font-size:12px;font-weight:900}
-.mhbq-result .flip{min-width:0;min-height:109px;padding:0;border:0;background:none;color:var(--bqr-ink);text-align:left;touch-action:manipulation;isolation:isolate;--rarity-ink:#403c35;--rarity-edge:#746757}
+.mhbq-result .flip{min-width:0;padding:0;border:0;background:none;color:var(--bqr-ink);text-align:left;touch-action:manipulation;isolation:isolate;--rarity-ink:#403c35;--rarity-edge:#746757}
 .mhbq-result .flip[data-rarity="U"]{--rarity-ink:#183f70;--rarity-edge:#3d6892}
 .mhbq-result .flip[data-rarity="R"]{--rarity-ink:#542e70;--rarity-edge:#785086}
 .mhbq-result .flip[data-rarity="L"]{--rarity-ink:#653b08;--rarity-edge:#9d701e}
@@ -1847,14 +1847,14 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip .in{display:grid;height:100%;min-width:0;perspective:550px;pointer-events:none}
 .mhbq-result .flip .back,.mhbq-result .flip .face{grid-area:1 / 1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:0 solid transparent}
 .mhbq-result .flip .back{background:#55442e;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;animation:mhbqrBack .5s ease-out var(--d) both}
-.mhbq-result .flip .face{position:relative;display:grid;grid-template-rows:auto clamp(29px,9vw,36px) auto 1fr auto;align-content:start;gap:1px;padding:5px 5px 4px;background:#e1cda1;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 10px / 0 stretch;animation:mhbqrFace .5s ease-out var(--d) both}
+.mhbq-result .flip .face{position:relative;display:grid;grid-template-rows:auto var(--bqr-drop-art) auto 1fr auto;align-content:start;gap:2px;padding:5px 5px 4px;background:#e1cda1;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 10px / 0 stretch;animation:mhbqrFace .5s ease-out var(--d) both}
 .mhbq-result .flip.shown .back{visibility:hidden;animation:none}
 .mhbq-result .flip.shown .face{animation:none;transform:none}
 .mhbq-result .flip .face::before{content:'';position:absolute;inset:3px;border:1px solid var(--rarity-edge)}
 .mhbq-result .flip .face::after{content:'';display:none;position:absolute;right:3px;bottom:3px;width:9px;height:9px;background:var(--rarity-edge);clip-path:polygon(0 100%,100% 0,100% 100%)}
 .mhbq-result .flip:not(:disabled) .face::after{display:block}
-.mhbq-result .flip .pic{display:grid;place-items:center;height:clamp(29px,9vw,36px);min-width:0}
-.mhbq-result .flip .pic>*{display:block;width:clamp(29px,9vw,36px);height:clamp(29px,9vw,36px);object-fit:contain}
+.mhbq-result .flip .pic{display:grid;place-items:center;height:var(--bqr-drop-art);min-width:0}
+.mhbq-result .flip .pic>*{display:block;width:min(var(--bqr-drop-art),100%);height:100%;object-fit:contain}
 .mhbq-result .flip .face i,.mhbq-result .flip .face b{color:var(--rarity-ink);font-weight:900;overflow-wrap:anywhere}
 .mhbq-result .flip .face i{font-style:normal;font-size:10px;line-height:1.05}
 .mhbq-result .flip .face b{font-size:12px;line-height:1.16}
@@ -1877,6 +1877,9 @@ const BEAT_QUEST_RESULT_CSS = `
 @keyframes mhbqrStamp{from{opacity:0}to{opacity:1}}
 @keyframes mhbqrBack{from{transform:rotateY(0);visibility:visible}99%{visibility:visible}to{transform:rotateY(180deg);visibility:hidden}}
 @keyframes mhbqrFace{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+/* 落とし物の絵を大きくしても、縦は仲間・経験値と3枚の札を同じ画面で見せる。 */
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops) .stage{height:clamp(130px,calc(100dvh - 480px),385px)}
+@media(max-width:360px){.mhbq-result:not(.mhbq-wide) .drops{--bqr-drop-art:64px}}
 /* 横・縦横ボタンの時は右を空き任せにしない。はみ出す分は本文だけが送れる。 */
 .mhbq-wide.mhbq-result .mhbq-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(min-content,1fr);align-items:start;gap:7px;padding-top:6px}
 .mhbq-wide.mhbq-result .col{display:flex;flex-direction:column;min-width:0;gap:5px}
@@ -1887,12 +1890,11 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .show{padding:5px 8px}
 .mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}
 .mhbq-wide.mhbq-result .flip{min-height:96px}
-.mhbq-wide.mhbq-result .flip .face{grid-template-rows:auto 24px auto 1fr auto}
-.mhbq-wide.mhbq-result .flip .pic,.mhbq-wide.mhbq-result .flip .pic>*{width:28px;height:24px}
 
 /* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
 .mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
 @container bqr-result-main (max-width:610px){
+  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
   .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
