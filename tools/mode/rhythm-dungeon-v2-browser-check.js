@@ -260,6 +260,8 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await page.waitForTimeout(3000);
   check('重い足音: 演奏の上に何も重ならず、流れの速さの表が入る', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-fx="dark"]') && typeof RHYTHM_SCROLL !== 'undefined' && Array.isArray(RHYTHM_SCROLL.points) && RHYTHM_SCROLL.points.length > 10));
   await shot(page, 'v2-14-play-stomp');
+  // 止め絵を撮るときだけ: 足音で流れが変わる前後も見えるよう、数え読みが終わってから4秒おきにあと3枚(確かめる項目は変えない)
+  if (SHOT_DIR) { for (const k of ['b', 'c', 'd']) { await page.waitForTimeout(4000); await shot(page, `v2-14${k}-play-stomp`); } }
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 950000, maxCombo: 300, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, found: null, picksLeft: 0, offer: [], room: { kind: 'curse', curses: ['hidden'] }, next: { songId: s.run.used[0], owner: s.run.used[0], diffId: 'HARD', level: 10, boss: false } } })); });
   await openModeSelect(page);
