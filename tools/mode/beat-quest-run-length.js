@@ -145,7 +145,9 @@ for (const [name, boss, lv, tier, eqNo, storyNo = 0] of cases) [1, 0.8, 0.5].for
   const [turns0, left0] = BEFORE[name];
   const bad = [];
   if (Math.abs(t - turns0[mi]) > turns0[mi] * 0.15) bad.push(`番 ${t.toFixed(1)}(前 ${turns0[mi]})`);
-  if (mean === 0.8 && tier >= 2 && (t * 8 / 60 < 1.5 || t * 8 / 60 > 3.3)) bad.push(`見込み ${(t * 8 / 60).toFixed(1)}分`);
+  // 第5話は短めの山場として、見込みの下限(1.5分)だけを外す(台帳 r1216-005 追記2・社長 12/17「第5話だけ時間の下限を外す」)。上限 3.3分・幅・ほかの話は変えない
+  const noFloor = name === '第5話の山場(HARD・Lv5)';
+  if (mean === 0.8 && tier >= 2 && ((!noFloor && t * 8 / 60 < 1.5) || t * 8 / 60 > 3.3)) bad.push(`見込み ${(t * 8 / 60).toFixed(1)}分`);
   if (mean === 0.8 && Math.abs(left - left0) > 10) bad.push(`残りの体力 ${left}%(前 ${left0}%)`);
   if (mean === 1 && win < 1) bad.push('成績100%で負けた');
   if (bad.length) { ng++; console.log(`NG ${name} ${Math.round(mean * 100)}%: ${bad.join('・')}`); }
