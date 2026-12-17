@@ -25,7 +25,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestOwnTechs, beatQuestLostTechs, beatQuestAutoTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
   BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
   beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK,
-  beatQuestWeaponSubName, beatQuestWeaponRarityColor, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestWeaponEnhance, beatQuestWeaponEvolve, beatQuestWeaponEvolveCost, BEAT_QUEST_FORGE };`, ctx);
+  beatQuestWeaponSubName, beatQuestWeaponTierRoman, beatQuestWeaponRarityColor, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestWeaponEnhance, beatQuestWeaponEvolve, beatQuestWeaponEvolveCost, BEAT_QUEST_FORGE };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -447,7 +447,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('鍛冶場: ★3 が上限', Z.beatQuestWeaponEvolve(s3, mats, 'f1') === null);
   const back = Z.beatQuestNormalizeWeapons(ev.weapons).items[0];
   ok('鍛冶場: 鍛えた武器は正規化を通っても plus・star・段がそのまま', back.plus === 14 && back.star === 2 && back.tier === 3);
-  ok('名前: 小さい字は「ピクシーの杖・3段」', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖・3段', Z.beatQuestWeaponSubName(base));
+  ok('名前: 小さい字は「ピクシーの杖」(段の数字は出さない・社長 12/16「段表示はいらない」)', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖' && !/段/.test(Z.beatQuestWeaponSubName(base)), Z.beatQuestWeaponSubName(base));
   ok('レア度の色: ふつう灰・レア青・エピック紫・伝説金', Z.beatQuestWeaponRarityColor('N') === '#9ca3af' && Z.beatQuestWeaponRarityColor('U') === '#60a5fa' && Z.beatQuestWeaponRarityColor('R') === '#c084fc' && Z.beatQuestWeaponRarityColor('L') === '#facc15');
   const ui = read(P + '39-beat-quest-gear-ui.jsx');
   ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
@@ -486,5 +486,10 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('使える武器の技: 戦い・技セットの候補が期待どおり(段1〜10)', !badBattle.length && equipped > 0, `${equipped}通り中 ${badBattle.length}`);
 }
 
+{ const GU = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero/src/parts/39-beat-quest-gear-ui.jsx'), 'utf8');
+  // 社長 12/16「段表示はいらない」→ 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」: 「○段」の字は出さない・札の右下はローマ数字だけ
+  ok('段の字を画面に出さない(札の「○段」・鍛冶場の「強化の上限(○段)」)', !/\}段</.test(GU) && !/強化の上限\(\{/.test(GU));
+  ok('札の右下の段はローマ数字(Ⅰ〜Ⅹ)', /<i className="tr num">\{beatQuestWeaponTierRoman\(w\)\}<\/i>/.test(GU)
+    && ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'].every((r, k) => Z.beatQuestWeaponTierRoman({ ...Z.beatQuestWeaponMake({ uid: 'roman', sp: 'Pixie', form: 'staff', rarity: 'N', tier: k + 1 }, () => 0.5) }) === r)); }
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);

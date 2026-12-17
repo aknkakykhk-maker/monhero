@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 137ad8add4fe72be
+// generated-sha256: d5ef23dbef346a22
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50003,7 +50003,7 @@ const BeatQuestWeaponArt = ({ w }) => {
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
 const bqgWeaponsSorted = (ws) => ws.slice().sort((a, b) => (BQG_W_RANK[b.rarity] || 0) - (BQG_W_RANK[a.rarity] || 0) || (b.star || 0) - (a.star || 0) || (b.plus || 0) - (a.plus || 0) || String(a.sp).localeCompare(String(b.sp)));
-// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★)
+// 専用武器の札(装備の札と同じ形・右上 +強化・左上 ★・右下 段のローマ数字)。「○段」の字は出さない(社長 12/16「段表示はいらない」→ 12/17「ⅡとかⅣ表示で置いとこうか」)
 //   who … 持てる子の顔を左下に出す(持ち物の「武器」タブ・武器は血統の専用)/ dim … 隊にいない子の武器
 // 武器の段の名前(最長8字・NAMES.md)を枠の幅に収める。短い名前は今の大きさのまま、長い名前だけ字を詰める(切らない)
 const bqgNameFit = (name) => ({ fontSize: `clamp(9px, calc((100cqi - 2px) / ${Math.max(1, String(name || '').length)}), 11px)`, textOverflow: 'clip' });
@@ -50013,7 +50013,7 @@ const BeatQuestWeaponTile = ({ w, on = false, who = false, dim = false, onClick,
     {who ? <img className="own sp" src={beatQuestFaceSrc(w.sp)} alt="" draggable={false} /> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.star > 1 ? <i className="st num">★{w.star}</i> : null}
-    <i className="tr num">{beatQuestWeaponTierOf(w)}段</i>
+    <i className="tr num">{beatQuestWeaponTierRoman(w)}</i>
     {w.lock ? BQG_LOCK : null}
   </button>
 );
@@ -50161,7 +50161,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hint b{display:block;font-size:13px;font-weight:900;line-height:18px;color:var(--rc);white-space:nowrap}
 .mhqg-hint span{display:block;font-size:11px;line-height:16px;color:#9aa6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-tile .pl{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
-.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
+.mhqg-tile .tr{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 4px;border-radius:6px;background:rgba(5,7,15,.85);color:var(--rc)}
 .mhqg-tile .chk{position:absolute;inset:0;border-radius:10px;background:rgba(127,29,29,.6);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff}
 .mhqg .shard{width:20px;height:20px;flex:none}
 .mhqg-mat{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
@@ -50690,7 +50690,7 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
           <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{max ? <span className="to">この段の上限</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
             <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
-            <div><span>強化の上限({tier}段)</span><b className="num">+{top}</b></div>
+            <div><span>強化の上限</span><b className="num">+{top}</b></div>
           </div>
           {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
           {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
@@ -51630,7 +51630,11 @@ const beatQuestWeaponTierOf = (w) => beatQuestWeaponTierClamp(w && w.form, w && 
 // 段の名前(札の大きい名前)。表に無い形は形の名前
 const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIERS[w.form]; const f = w && BEAT_QUEST_WEAPON_FORM_BY_ID[w.form]; return (Array.isArray(list) && list[beatQuestWeaponTierOf(w) - 1]) || (f ? f.name : ''); };
 // 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
-const beatQuestWeaponSubName = (w) => { const n = beatQuestWeaponName(w); return n ? `${n}・${beatQuestWeaponTierOf(w)}段` : ''; };
+// 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
+const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
+// 段はローマ数字で札の右下にだけ出す(社長 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」・「段」の字は使わない)。11段より上は数字のまま
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ']);
+const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
 const beatQuestWeaponRarityColor = (rarity) => BEAT_QUEST_WEAPON_RARITY_COLOR[rarity] || BEAT_QUEST_WEAPON_RARITY_COLOR.N;
