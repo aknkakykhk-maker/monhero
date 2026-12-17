@@ -988,7 +988,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, onBack }) => {
           <div className="row" data-beat-quest-train-card>
             <img className="face spot" src={typeof mhSmallArt === 'function' ? mhSmallArt(spot.pic) : spot.pic} alt="" draggable={false} />
             <div className="txt">
-              <small>修行の場・何度でも</small>
+              <small>修行の場・1日5回まで</small>
               <b>{spot.name}</b>
               <span>{spotOpen ? <>{spot.lord}と1戦・残り{trainLeft}/5回</> : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
