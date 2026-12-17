@@ -51,9 +51,9 @@ const SCENES = {
           put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
           put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
           localStorage.setItem('mh_beat_quest_preview_proto', '1');
-          if (q.story) put('mh_beat_quest_story_v1', q.story);
-          if (q.starter) put('mh_beat_quest_starter_v1', q.starter);
-          if (q.tutorial) put('mh_beat_quest_tutorial_v1', q.tutorial);
+          if (q.story) put('mh_beat_quest_story_v2', q.story);
+          if (q.starter) put('mh_beat_quest_starter_v2', q.starter);
+          if (q.tutorial) put('mh_beat_quest_tutorial_v2', q.tutorial);
         }, sc);
         await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
         await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
@@ -97,7 +97,7 @@ const SCENES = {
           await page.waitForTimeout(900); await shot('look-2-dye');
           await page.evaluate(() => document.querySelector('[data-dye-sheet] [data-beat-quest-look-ok]')?.click());
           await page.waitForTimeout(800);
-          const look = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_party_v1') || 'null'));
+          const look = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_party_v2') || 'null'));
           const lp = look && look.look && look.look.Pixie;
           check(`${tag} 名前と染めが隊の保存の look に入る`, !!lp && lp.name === 'モモ' && Array.isArray(lp.colors) && lp.colors.some(Boolean), JSON.stringify(lp));
           for (let i = 0; i < 50 && !(await page.locator('[data-beat-quest-battle]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /スキップ/.test(x.innerText || x.getAttribute('aria-label') || '')); if (b) b.click(); }); await page.waitForTimeout(400); }

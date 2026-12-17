@@ -41,8 +41,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      localStorage.removeItem('mh_beat_quest_starter_v1'); // 相棒をまだ選んでいない端末
-      localStorage.removeItem('mh_beat_quest_story_v1');
+      localStorage.removeItem('mh_beat_quest_starter_v2'); // 相棒をまだ選んでいない端末
+      localStorage.removeItem('mh_beat_quest_story_v2');
     });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
@@ -89,7 +89,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Undine"]')?.click());
     await page.waitForTimeout(300);
     check('② 札を押すと下の欄にその子(名前・必殺・強さ)が出て、ボタンが押せる', await page.evaluate(() => /ウンディーネ/.test(document.querySelector('[data-beat-quest-starter-sel]').innerText) && /必殺/.test(document.querySelector('[data-beat-quest-starter-sel]').innerText) && !document.querySelector('[data-beat-quest-starter-go]').disabled));
-    check('② 札を押しただけでは決まらない(まだ書かない)', await page.evaluate(() => !localStorage.getItem('mh_beat_quest_starter_v1') && !BEAT_QUEST_STORE.get().starter));
+    check('② 札を押しただけでは決まらない(まだ書かない)', await page.evaluate(() => !localStorage.getItem('mh_beat_quest_starter_v2') && !BEAT_QUEST_STORE.get().starter));
     await shot(page, '3-pick-water');
     { const w = await page.evaluate(() => { const g = document.querySelector('[data-beat-quest-starter]'); return { sw: g.scrollWidth, cw: g.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
       check('② 横にはみ出さない', w.sw <= w.cw + 1 && w.doc <= w.vw + 1, JSON.stringify(w)); }
@@ -103,7 +103,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('③ 後半の頭に背景と曲が付いている', !!(post[0] && post[0].bg && post[0].bgm), JSON.stringify({ bg: post[0] && post[0].bg, bgm: post[0] && post[0].bgm }));
     check('③ 中庭に残った子は ライガー・スエゾー・モッチー', post.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
     await shot(page, '4-post');
-    const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_starter_v1') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_party_v1') || 'null') || { members: [] }).members.map((m) => m.sp) }));
+    const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_starter_v2') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_party_v2') || 'null') || { members: [] }).members.map((m) => m.sp) }));
     check('③ 新しいキーに相棒が残る', !!saved1.st && saved1.st.v === 1 && saved1.st.pick === 'Undine' && saved1.st.joined.length === 0, JSON.stringify(saved1.st));
     check('③ 隊は 相棒・スエゾー・モッチー(水の相棒なので水のライガーは入らない)', saved1.party.join(',') === 'Undine,Suezo,Mocchi', saved1.party.join(','));
     await skipStory();
@@ -163,14 +163,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const reset = await page.evaluate(async () => {
       const keep = { mh_gear_common_v1: '{"v":1,"items":[]}', mh_gear_common_loadout_v1: '{"v":1}', mh_gear_common_book_v1: '{"v":1}', mh_gear_common_migrated_v1: 'true', mh_beat_quest_rank_v1: '{"week":"x"}', mh_beat_quest_preview_proto: '1', mh_rhythm_dungeon_v1: '{"x":1}' };
       Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v));
-      localStorage.setItem('mh_beat_quest_weapons_v1', '{"items":[]}');
+      localStorage.setItem('mh_beat_quest_weapons_v2', '{"items":[]}');
       const before = BEAT_QUEST_RESET_KEYS.filter((k) => localStorage.getItem(k) !== null && localStorage.getItem(k) !== 'null');
       const ok = await beatQuestResetSave();
       const left = BEAT_QUEST_RESET_KEYS.filter((k) => localStorage.getItem(k) !== null && localStorage.getItem(k) !== 'null');
       const kept = Object.entries(keep).filter(([k, v]) => localStorage.getItem(k) === v).map(([k]) => k);
       return { ok, before, left, kept, keepN: Object.keys(keep).length };
     });
-    check('⑨ 消す前はビートクエストのキーがある', reset.before.includes('mh_beat_quest_starter_v1') && reset.before.includes('mh_beat_quest_party_v1') && reset.before.includes('mh_beat_quest_story_v1'), reset.before.join(' '));
+    check('⑨ 消す前はビートクエストのキーがある', reset.before.includes('mh_beat_quest_starter_v2') && reset.before.includes('mh_beat_quest_party_v2') && reset.before.includes('mh_beat_quest_story_v2'), reset.before.join(' '));
     check('⑨ ビートクエストだけのキーは全部消える', reset.ok && reset.left.length === 0, reset.left.join(' '));
     check('⑨ 共通の装備・ランキングの控え・見る印・ダンジョンのキーは残る', reset.kept.length === reset.keepN, reset.kept.join(' '));
     // デバッグの設定の札(止め絵)。上に残った窓は閉じてから、いちばん手前に描く。

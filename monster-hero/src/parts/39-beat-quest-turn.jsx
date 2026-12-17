@@ -1566,7 +1566,7 @@ const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
 // 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
-const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 図鑑(新しいキー・r1211-038): { got: { [土台の id]: 拾った数 } }。今のダンジョンの図鑑 mh_rhythm_dungeon_collection_v1 とは混ぜない。
 // 知らない id も残す(後の章で足す土台を、古い版で開いても消さない)。壊れた値は落とす
 const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
@@ -1688,7 +1688,7 @@ const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({ soul: 3, keeper: 1, keeperDepth:
 const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
 // 週ごとに受け取った数(新しいキー): { v:1, week, soul, keeper }。週が替わったら 0 から。
 //   値が無い時は「今週はまだ 0」。値はあるのに読めない(壊れている)時は「今週は受け取り済み」側に倒す(二重に受け取れないように)
-const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestNormalizeWeekly = (raw, week) => {
   const fresh = { v: 1, week, soul: 0, keeper: 0 };
   if (raw === null || raw === undefined) return fresh;

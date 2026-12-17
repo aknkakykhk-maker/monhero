@@ -2,11 +2,11 @@
 // 第1話の始まりの途中で、武器を持てる30種から相棒を1体選ぶ。第2話・第3話で物語の仲間が1体ずつ入り、3体そろう。
 //   仲間は中庭にいたライガー(水)・スエゾー(風)・モッチー(火)から、相棒と同じ属性の子を外し、この並びで先から2体
 //   3体そろうまでは、戦いに出るのは入った子だけ・敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)・隊の入れ替えは閉じる
-// 保存は新しいキー mh_beat_quest_starter_v1 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
+// 保存は新しいキー mh_beat_quest_starter_v2 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
 //   キーが無い端末は、だれでも第1話の相棒選びから(窓口の判断 12/14・公開の印の中なので遊ぶのは社長だけ)
 //   下書き: docs/progress/beat-quest-starter-2026-12-15/DRAFT.md
 // このファイルは 39-beat-quest.jsx より先に読まれるので、上の段でほかのファイルの定数を使わない(関数の中だけで使う)
-const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v1';
+const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
 // 選べる子: 武器を持てる子(技の名前が両方そろっている子)のうち、このモードの種族の表にいる子。表の並びのまま
@@ -73,10 +73,11 @@ const beatQuestStarterApply = (lines) => {
 // ── 相棒を選ぶ画面(物語の途中に重ねる1画面・止め絵 DRAFT.md ①) ──
 // 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒と行く」だけ(札を押しただけでは決まらない)
 const BEAT_QUEST_STARTER_ASK = (() => {
-  let cb = null; const ls = new Set();
-  return { get: () => cb, set: (f) => { cb = f; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+  let cb = null; let err = ''; const ls = new Set();
+  return { get: () => cb, err: () => err, set: (f, e = '') => { cb = f; err = f ? String(e || '') : ''; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
-const beatQuestStarterAsk = (onPick) => BEAT_QUEST_STARTER_ASK.set(onPick);
+// err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「やめる」も出る(別の隊で戦わせず、選び直すかやめるか)
+const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0b0a14;color:#fff;padding:calc(var(--mh-sa-top,0px) + 12px) 12px 0}
 .mhbqs-bg{position:absolute;inset:0;background:url(images/story-bg/bq_castle_hall.jpg) center/cover;filter:brightness(.3) saturate(.5);pointer-events:none}
@@ -106,12 +107,12 @@ const BEAT_QUEST_STARTER_CSS = `
 `;
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
-  const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get() }));
-  React.useEffect(() => BEAT_QUEST_STARTER_ASK.subscribe((f) => setBox({ cb: f })), []);
+  const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get(), err: BEAT_QUEST_STARTER_ASK.err() }));
+  React.useEffect(() => BEAT_QUEST_STARTER_ASK.subscribe((f) => setBox({ cb: f, err: BEAT_QUEST_STARTER_ASK.err() })), []);
   const cb = box.cb;
-  return cb ? <BeatQuestStarterPick onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} /> : null;
+  return cb ? <BeatQuestStarterPick err={box.err} onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} onQuit={() => BEAT_QUEST_STARTER_ASK.set(null)} /> : null;
 };
-const BeatQuestStarterPick = ({ onPick }) => {
+const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const listRef = React.useRef(null);
@@ -125,7 +126,7 @@ const BeatQuestStarterPick = ({ onPick }) => {
     <div data-beat-quest-starter className="mhbqs" role="dialog" aria-label="相棒を選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>いっしょに行く1体を、好きに選んでください</p></div>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
       <h2>相棒を選ぶ</h2>
       <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
       <div ref={listRef} className="mhbqs-list">
@@ -150,6 +151,7 @@ const BeatQuestStarterPick = ({ onPick }) => {
           ) : <p className="none">まだ選んでいません</p>}
         </div>
         <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
+        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} style={{ display: 'block', margin: '8px auto 0', padding: '6px 14px', fontSize: 12, fontWeight: 700, color: '#cbd5e1', background: 'none', border: 0 }}>やめる</button> : null}
       </div>
     </div>
   );
@@ -159,11 +161,12 @@ const BeatQuestStarterPick = ({ onPick }) => {
 // 消すのはビートクエストだけのキー(この一覧に固定で書く。mh_beat_quest_ の前方一致では消さない)。
 //   消さない: 共通の装備 mh_gear_common_*(公開中のダンジョンと共有)・ランキングの控え mh_beat_quest_rank_v1・見る印 mh_beat_quest_preview_proto・
 //   ダンジョン・無限回廊・ほかの遊びのキー。自動では消さない(押した時だけ)
+//   12/17 体験版の再開で、今読んでいるキー(_v2 と専用の装備の袋)だけを消す形にした。前の _v1 は読んでいないので消さない(BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_RESET_KEYS = Object.freeze([
-  'mh_beat_quest_party_v1', 'mh_beat_quest_best_v1', 'mh_beat_quest_story_v1', 'mh_beat_quest_tutorial_v1', 'mh_beat_quest_starter_v1',
-  'mh_beat_quest_weapons_v1', 'mh_beat_quest_wield_v1', 'mh_beat_quest_wield_sub_v1',
-  'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1',
-  'mh_beat_quest_ui_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_tx_v1',
+  'mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2',
+  'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
+  'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2',
+  'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2',
 ]);
 const beatQuestResetSave = async () => {
   let ok = true;
@@ -177,7 +180,7 @@ const BeatQuestResetDebug = () => {
   const [busy, setBusy] = React.useState(false);
   const run = async () => {
     if (busy) return;
-    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・案内の見た印・相棒など)を消します。共通の装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
+    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・ビートクエストの装備・案内の見た印・相棒など)を消します。ダンジョンの装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
     setBusy(true);
     const ok = await beatQuestResetSave();
     window.alert(ok ? 'ビートクエストのセーブを消しました。読み込み直します' : '一部を消せませんでした。読み込み直します');

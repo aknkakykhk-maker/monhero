@@ -2440,12 +2440,12 @@ const beatGearStrictIo = Object.freeze({
   get: beatGearStrictGet,
   set: async (k, v) => (await storeSet(k, v)) !== false
 });
-const BEAT_GEAR_COMMON = (() => {
+const beatGearMakeBag = (keys, own) => {
   let c = null;
   let chain = Promise.resolve();
   const listeners = new Set();
   const readCommon = async () => {
-    const [g, l, k] = [await beatGearStrictGet(BEAT_GEAR_COMMON_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_LOADOUT_KEY, null), await beatGearStrictGet(BEAT_GEAR_COMMON_CODEX_KEY, null)];
+    const [g, l, k] = [await beatGearStrictGet(keys.gear, null), await beatGearStrictGet(keys.loadout, null), await beatGearStrictGet(keys.codex, null)];
     const gear = beatGearNormalize(g);
     return {
       gear: {
@@ -2459,6 +2459,10 @@ const BEAT_GEAR_COMMON = (() => {
   const api = {
     ready() {
       const p = chain.then(async () => {
+        if (own) {
+          c = await readCommon();
+          return c;
+        }
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
         if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
         const r = await beatGearMigrate(beatGearStrictIo);
@@ -2476,7 +2480,7 @@ const BEAT_GEAR_COMMON = (() => {
         const cur = await readCommon();
         const n = fn(cur);
         if (!n) return null;
-        const writes = [[BEAT_GEAR_COMMON_KEY, {
+        const writes = [[keys.gear, {
           v: 1,
           items: n.gear.items,
           mats: n.gear.mats
@@ -2484,7 +2488,7 @@ const BEAT_GEAR_COMMON = (() => {
           v: 1,
           items: cur.gear.items,
           mats: cur.mats
-        }], [BEAT_GEAR_COMMON_LOADOUT_KEY, n.loadout, cur.loadout], [BEAT_GEAR_COMMON_CODEX_KEY, n.codex, cur.codex]];
+        }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
         const done = [];
         for (const w of writes) {
           if (await beatGearStrictIo.set(w[0], w[1])) {
@@ -2528,7 +2532,18 @@ const BEAT_GEAR_COMMON = (() => {
     }
   };
   return api;
-})();
+};
+const BEAT_GEAR_COMMON = beatGearMakeBag({
+  gear: BEAT_GEAR_COMMON_KEY,
+  loadout: BEAT_GEAR_COMMON_LOADOUT_KEY,
+  codex: BEAT_GEAR_COMMON_CODEX_KEY
+}, false);
+const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({
+  gear: 'mh_beat_quest_bag_v2',
+  loadout: 'mh_beat_quest_bag_loadout_v2',
+  codex: 'mh_beat_quest_bag_book_v2'
+});
+const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),

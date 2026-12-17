@@ -36,9 +36,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+      localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
       // 第1章を全部クリアした端末(話の番号は通し・第2章は 11〜20)
-      put('mh_beat_quest_story_v1', { v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
+      put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
     });
     // 体験版は第2章を閉じている(BEAT_QUEST_TRIAL_LAST_CHAPTER)。この道具だけ全部の章を開ける
     await page.addInitScript(() => { window.__mhBeatQuestAllChapters = true; });
@@ -111,14 +111,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('⑤ 勝つと終わりのお話(bq_ch2_ep1_end)が流れる', await page.locator('[data-event-story="bq_ch2_ep1_end"]').count() === 1);
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
     await page.waitForTimeout(800);
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v1') || 'null'));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'));
     check('⑥ 進み具合は同じキーに番号 11 を足すだけ(第1章の印は残る)', !!saved && saved.v === 1 && saved.started.includes(11) && saved.cleared.includes(11) && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((n) => saved.cleared.includes(n)), JSON.stringify(saved));
     const seen = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_event_story_v1') || '[]').filter((x) => /^bq_/.test(x)));
     check('⑥ 回想の第2章第1話が開く(見た印 bq_ch2_ep1)', seen.includes('bq_ch2_ep1'), seen.join(','));
     // 章のボス(第10話 グジラ)の戦いの絵: 始まりを見た印を付けた端末で、3戦目の状態を置く
     await page.evaluate(() => beatQuestTurnClose());
     await page.waitForTimeout(600);
-    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('mh_beat_quest_story_v1')); p.started.push(20); localStorage.setItem('mh_beat_quest_story_v1', JSON.stringify(p)); });
+    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('mh_beat_quest_story_v2')); p.started.push(20); localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify(p)); });
     await page.evaluate(() => beatQuestStoryBegin(20, BEAT_QUEST_STORE.get().tier || 'HARD'));
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!(BEAT_QUEST_STORE.get().battle))); i++) await page.waitForTimeout(200);
     await page.evaluate(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; const nb = beatQuestTurnStart({ party: s.party, boss: b.run.foes[2], tier: b.tier }); nb.run = { ...b.run, step: 2 }; return { battle: nb }; }));
