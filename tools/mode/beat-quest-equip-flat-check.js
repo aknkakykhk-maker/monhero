@@ -46,17 +46,24 @@ const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dung
     const slot = Q.beatGearSlotOf(it);
     if (!Q.BEAT_QUEST_ARMOR_FORMS[slot]) continue;
     // 品そのものの絵を持つ品(ききのリボン・r1217-008)は形の表の外。絵があることだけを見る
-    const own = /^kiki_ribbon_[nurl]$/.test(b.id) ? `images/accessory/kiki-ribbon-${b.rarity}.webp` : '';
-    if (own) { assert(fs.existsSync(path.join(root, 'monster-hero', own)), `ききのリボンの絵が無い: ${own}`); assert(!Q.BEAT_QUEST_ARMOR_FORM_OF[b.id]); continue; }
+    // 絵は形 × 位(台帳 r1217-009)。位 Ⅰ〜Ⅳ は -N・-U・-R・-L、Ⅴ〜Ⅹ は -t05〜-t10 で、10位とも絵がある
+    const SUF = ['N', 'U', 'R', 'L', 't05', 't06', 't07', 't08', 't09', 't10'];
+    if (/^kiki_ribbon_[nurl]$/.test(b.id)) {
+      for (const x of SUF) { const own = `images/accessory/kiki-ribbon-${x}.webp`; assert(fs.existsSync(path.join(root, 'monster-hero', own)), `ききのリボンの絵が無い: ${own}`); }
+      assert(!Q.BEAT_QUEST_ARMOR_FORM_OF[b.id]); continue;
+    }
     const form = Q.BEAT_QUEST_ARMOR_FORM_OF[b.id];
     assert(form && Q.BEAT_QUEST_ARMOR_FORMS[slot].includes(form), `防具の形: ${b.id}(${slot}) に形が無い・枠の5形に無い(${form})`);
-    assert.equal(Q.beatQuestArmorArtOf(it), `images/beat-quest-armor/${slot}-${form}-${b.rarity}.webp`, `防具の絵の置き場所: ${b.id}`);
-    assert(fs.existsSync(path.join(root, 'monster-hero', Q.beatQuestArmorArtOf(it))), `防具の絵が無い: ${Q.beatQuestArmorArtOf(it)}(tools/art/beat-quest-armor-cut.py)`);
+    for (let t = 1; t <= 10; t++) {
+      const at = Q.beatQuestArmorArtOf({ ...it, uid: 'bqa-f-' + t, armorTier: t, rarity: 'N' });
+      assert.equal(at, `images/beat-quest-armor/${slot}-${form}-${SUF[t - 1]}.webp`, `防具の絵の置き場所: ${b.id} の位 ${t}`);
+      assert(fs.existsSync(path.join(root, 'monster-hero', at)), `防具の絵が無い: ${at}(tools/art/beat-quest-armor-cut.py)`);
+    }
     formed.push(b.id);
   }
   assert.equal(Q.beatQuestArmorArtOf({ uid: 'd', base: Q.RHYTHM_DUNGEON_GEAR_BASES[0].id, from: 'dungeon', rarity: 'N' }), '', 'ダンジョンの品は形の表を使わない');
   for (const id of Object.keys(Q.BEAT_QUEST_ARMOR_FORM_OF)) assert(formed.includes(id), `防具の形の表に、無い品・腕胸お守り楽器でない品がある: ${id}`);
-  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×レア度)がある`);
+  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×位 Ⅰ〜Ⅹ)がある`);
 }
 const mkItem = (from, b, plus = 0) => ({ uid: from + b.id.replace(/_/g, ''), from, base: b.id, rarity: b.rarity, plus });
 const verifyFixed = (fx, id) => {
