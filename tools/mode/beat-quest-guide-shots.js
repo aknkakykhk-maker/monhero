@@ -23,11 +23,11 @@ const INIT = ([cl, seen]) => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   // 物語の進み具合は場面ごとに決める(addInitScript の引数)。案内は見ていないことにする
-  if (!localStorage.getItem('mh_beat_quest_story_v1') && cl.length) put('mh_beat_quest_story_v1', { v: 1, started: cl, cleared: cl });
+  if (!localStorage.getItem('mh_beat_quest_story_v2') && cl.length) put('mh_beat_quest_story_v2', { v: 1, started: cl, cleared: cl });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // その進み具合の子なら見終わっているはずの案内は見たことにする
-  if (seen.length && !localStorage.getItem('mh_beat_quest_tutorial_v1')) put('mh_beat_quest_tutorial_v1', { v: 1, seen });
+  if (seen.length && !localStorage.getItem('mh_beat_quest_tutorial_v2')) put('mh_beat_quest_tutorial_v2', { v: 1, seen });
 };
 
 
@@ -127,7 +127,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
     p2.on('pageerror', (e) => errors.push(`${tag} ${String(e && e.message || e).slice(0, 200)}`));
     await p2.route(/supabase\.co/, (r) => r.abort());
     await p2.addInitScript(INIT, [[1, 2], [...OLD, 'gear-slots', 'gear-sub', 'wpn-up', 'forge', 'tech-wpn']]);
-    await p2.addInitScript(() => { localStorage.setItem('mh_beat_quest_party_v1', JSON.stringify({ members: ['Mocchi', 'Tiger', 'Pixie'].map((x) => ({ sp: x, exp: 0 })), bank: {} })); });
+    await p2.addInitScript(() => { localStorage.setItem('mh_beat_quest_party_v2', JSON.stringify({ members: ['Mocchi', 'Tiger', 'Pixie'].map((x) => ({ sp: x, exp: 0 })), bank: {} })); });
     await boot(p2);
     await p2.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
     await p2.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });

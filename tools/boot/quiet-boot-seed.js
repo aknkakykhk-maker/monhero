@@ -122,7 +122,7 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   put('mh_day_reset_20261107_v1', true);
   if (localStorage.getItem('mh_quick_guide_seen_v1') === null) put('mh_quick_guide_seen_v1', { v: 1, seen: ${JSON.stringify(quickGuideIds())} });
   if (localStorage.getItem('mh_quick_nudge_v1') === null) put('mh_quick_nudge_v1', { v: 1, n: 3, day: '' });
-  if (localStorage.getItem('mh_beat_quest_tutorial_v1') === null) put('mh_beat_quest_tutorial_v1', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
+  if (localStorage.getItem('mh_beat_quest_tutorial_v2') === null) put('mh_beat_quest_tutorial_v2', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
   // HOME で1回だけ出る「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip・2026-12-11)。検査の途中に開いて画面を覆うので、出したことにする
   if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) put('mh_cloud_link_tip_seen_v1', { v: 1, at: 1 });

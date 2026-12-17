@@ -80,12 +80,12 @@ const MEASURE = (sel) => {
           put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
           put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
           localStorage.setItem('mh_beat_quest_preview_proto', '1');
-          put('mh_beat_quest_story_v1', { v: 1, started: [1, 2, 3], cleared: [1, 2] }); put('mh_beat_quest_starter_v1', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-          put('mh_beat_quest_tutorial_v1', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly'] });
+          put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2] }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+          put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly'] });
         });
         await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
         await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
-        if (GATE) await page.addInitScript(() => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'drops', 'gear', 'element', 'train', 'weekly'] })); });
+        if (GATE) await page.addInitScript(() => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'drops', 'gear', 'element', 'train', 'weekly'] })); });
         await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
         const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });

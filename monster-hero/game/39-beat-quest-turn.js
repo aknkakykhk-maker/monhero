@@ -3434,7 +3434,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
 const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
-const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v1';
+const BEAT_QUEST_UI_KEY = 'mh_beat_quest_ui_v2';
 const BEAT_QUEST_CODEX_KEY = 'mh_beat_quest_gear_book_v1';
 const beatQuestNormalizeCodex = raw => {
   const got = {};
@@ -3796,7 +3796,7 @@ const BEAT_QUEST_AWAKE_WEEKLY = Object.freeze({
   keeperDepth: 20
 });
 const beatQuestAwakeMatsOn = () => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR);
-const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v1';
+const BEAT_QUEST_WEEKLY_KEY = 'mh_beat_quest_weekly_v2';
 const beatQuestNormalizeWeekly = (raw, week) => {
   const fresh = {
     v: 1,

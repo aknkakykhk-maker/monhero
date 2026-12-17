@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエストの遊び方の案内(mh_beat_quest_tutorial_v1・BEAT_QUEST_TUTORIAL_STEPS)の止め絵を撮る(見る印 mh_beat_quest_preview_proto を入れたブラウザで)。
+// ビートクエストの遊び方の案内(mh_beat_quest_tutorial_v2・BEAT_QUEST_TUTORIAL_STEPS)の止め絵を撮る(見る印 mh_beat_quest_preview_proto を入れたブラウザで)。
 //   node tools/mode/beat-quest-tutorial-shots.js --out <フォルダ> [--sizes 390x844,844x390] [--battle-sec 60]
 // 【撮る物】 物語の進み具合を場面ごとに変えて、案内の吹き出し(data-beat-quest-coach)が出たら1枚ずつ撮る
 //   ・まっさら: クエストの画面 → 地図 → 第1話 → お話を送って戦い(技を選ぶ・防ぐ・…)。出た案内を順に撮り、指した物を押して進める
@@ -23,11 +23,11 @@ const INIT = ([cl, seen]) => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   // 物語の進み具合は場面ごとに決める(addInitScript の引数)。案内は見ていないことにする
-  if (!localStorage.getItem('mh_beat_quest_story_v1') && cl.length) put('mh_beat_quest_story_v1', { v: 1, started: cl, cleared: cl });
+  if (!localStorage.getItem('mh_beat_quest_story_v2') && cl.length) put('mh_beat_quest_story_v2', { v: 1, started: cl, cleared: cl });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // その進み具合の子なら見終わっているはずの案内は見たことにする
-  if (seen.length && !localStorage.getItem('mh_beat_quest_tutorial_v1')) put('mh_beat_quest_tutorial_v1', { v: 1, seen });
+  if (seen.length && !localStorage.getItem('mh_beat_quest_tutorial_v2')) put('mh_beat_quest_tutorial_v2', { v: 1, seen });
 };
 
 const coachNow = () => { const el = document.querySelector('[data-beat-quest-coach]'); return el ? el.getAttribute('data-beat-quest-coach') : ''; };

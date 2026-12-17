@@ -9,10 +9,11 @@ let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log
 const U = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx'), T = read('monster-hero/src/parts/39-beat-quest-turn.jsx'), G = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
 const a = U.indexOf('const BEAT_QUEST_TX_KEY'), b = U.indexOf('// ── 保存の窓口');
 ok('保存の確定の部品が本体にある', a > 0 && b > a);
-const ctx = { console, BEAT_QUEST_STARTER_KEY: 'mh_beat_quest_starter_v1', BEAT_QUEST_PARTY_KEY: 'mh_beat_quest_party_v1', BEAT_QUEST_BEST_KEY: 'mh_beat_quest_best_v1', BEAT_QUEST_RANK_KEY: 'mh_beat_quest_rank_v1', BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1' };
+const ctx = { console, BEAT_QUEST_STARTER_KEY: 'mh_beat_quest_starter_v2', BEAT_QUEST_PARTY_KEY: 'mh_beat_quest_party_v2', BEAT_QUEST_BEST_KEY: 'mh_beat_quest_best_v2', BEAT_QUEST_RANK_KEY: 'mh_beat_quest_rank_v1', BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v2', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v2', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v2' };
 vm.createContext(ctx);
 vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${T}\n${U.slice(a, b)}\nthis.Q={BEAT_QUEST_TX_KEY,BEAT_QUEST_SAVE_KEYS,beatQuestSaveKeys,beatQuestSaveReplay,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_MATS_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestItemScore,beatQuestAutoEquip,beatQuestNormalizeGear,BEAT_QUEST_GEAR_BASES};`, ctx);
-const Q = ctx.Q, TX = Q.BEAT_QUEST_TX_KEY, GK = Q.BEAT_QUEST_GEAR_KEY, MK = Q.BEAT_QUEST_MATS_KEY, LK = Q.BEAT_QUEST_LOADOUT_KEY;
+// 2つのキーの確定の試しは、表にある2つ(隊・自己ベスト)で回す(12/17 から装備の4つは専用の袋へ書き、この表には無い)
+const Q = ctx.Q, TX = Q.BEAT_QUEST_TX_KEY, GK = Q.BEAT_QUEST_PARTY_KEY || ctx.BEAT_QUEST_PARTY_KEY, MK = ctx.BEAT_QUEST_BEST_KEY, LK = Q.BEAT_QUEST_LOADOUT_KEY;
 // にせの保存。fail(key, 何回目の書き込みか) が真なら書けない。crashAt 回目の書き込みの前で落ちる(投げる)
 const mkIo = (init = {}, { fail = () => false, crashAt = 0, throwOn = '' } = {}) => {
   const disk = JSON.parse(JSON.stringify(init)); let n = 0; const log = [];
@@ -22,7 +23,7 @@ const mkIo = (init = {}, { fail = () => false, crashAt = 0, throwOn = '' } = {})
 const g0 = { items: [{ uid: 'a', base: 'plain_sword' }, { uid: 'b', base: 'plain_charm' }] }, g1 = { items: [{ uid: 'a', base: 'plain_sword' }] }, m0 = { shard: 5 }, m1 = { shard: 7 };
 const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 (async () => {
-  ok('保存のキー: 新しい印は mh_beat_quest_tx_v1・今までのキー(装備まわり7つ + ランキング用の記録 + 週ごとの覚醒の素材 + 専用武器の3つ・段3 + 最初の相棒 12/14)の名前は変わらない', TX === 'mh_beat_quest_tx_v1' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_party_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_starter_v1', 'mh_beat_quest_ui_v1', 'mh_beat_quest_weapons_v1', 'mh_beat_quest_weekly_v1', 'mh_beat_quest_wield_sub_v1', 'mh_beat_quest_wield_v1']));
+  ok('保存のキー: 新しい印は mh_beat_quest_tx_v2・進みのキーは _v2(12/17 全員1から)・装備の4つは専用の袋へ書くので表に無い・ランキング用の記録は _v1 のまま', TX === 'mh_beat_quest_tx_v2' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v2', 'mh_beat_quest_party_v2', 'mh_beat_quest_rank_v1', 'mh_beat_quest_starter_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_wield_v2']));
   { const io = mkIo({ [GK]: g0, [MK]: m0 }); const r = await Q.beatQuestSaveKeys(writes, io);
     ok('2つのキー: 全部書けたら true・両方が新しい値・印は消える', r === true && same(io.disk[GK], g1) && same(io.disk[MK], m1) && io.disk[TX] === null && io.log[0] === TX); }
   { const io = mkIo({ [GK]: g0, [MK]: m0 }, { fail: (k) => k === MK }); const r = await Q.beatQuestSaveKeys(writes, io);
@@ -49,7 +50,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   // 保存の窓口: 1つの失敗で後ろの更新を止めない・書けなかった更新は状態に入れない・読めていない時は既定値を書かない
   const S = U.slice(b, U.indexOf('const useBeatQuestStore'));
   ok('保存の窓口: 読む物(readAll)と書く物(BEAT_QUEST_SAVE_KEYS)が同じキー(足したキーを表に入れ忘れると、書かれないまま画面だけ進む)', same([...S.slice(S.indexOf('const readAll'), S.indexOf('return {')).matchAll(/(?:storeGet|beatGearStrictGet)\((BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort(), [...U.slice(a, b).match(/BEAT_QUEST_SAVE_KEYS = Object\.freeze\(\{([^}]*)\}/)[1].matchAll(/(BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort()));
-  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_GEAR_COMMON\.restore\(gcPrev\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
+  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_(?:GEAR_COMMON|QUEST_GEAR_BAG)\.restore\(gcPrev\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
   ok('保存の窓口: 1つの失敗で列を止めない(update・load の列に catch がある)', (S.match(/\}\)\.catch\(\(\) => (false|\{\})\)/g) || []).length >= 2);
   ok('保存の窓口: 読めていない時は「読めた」にしない(既定のままの状態を保存へ書かない)', /try \{ state = await readAll\(\); loaded = true; \} catch/.test(S) && /if \(!loaded\) \{ state = await readAll\(\); loaded = true; \}/.test(S) && /await beatQuestSaveReplay\(io\);/.test(S));
   // 強さの物差し(並べ替えの「強さ」と「おすすめで付ける」は同じ beatQuestItemScore)
@@ -65,7 +66,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   const line = (U.match(/    let wReadOk = true;[^\n]*\n    const \[wRaw, wieldRaw, subRaw\] = [^\n]*\n/) || [''])[0];
   ok('段3 読む: 武器の3つは beatGearStrictGet で読む', /beatGearStrictGet\(BEAT_QUEST_WEAPONS_KEY, null\)\.catch\(wFail\)/.test(line) && /beatGearStrictGet\(BEAT_QUEST_WIELD_KEY, null\)\.catch\(wFail\)/.test(line) && /beatGearStrictGet\(BEAT_QUEST_WIELD_SUB_KEY, null\)\.catch\(wFail\)/.test(line));
   const run = (lsBroken) => {
-    const c2 = { BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v1', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v1', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v1',
+    const c2 = { BEAT_QUEST_WEAPONS_KEY: 'mh_beat_quest_weapons_v2', BEAT_QUEST_WIELD_KEY: 'mh_beat_quest_wield_v2', BEAT_QUEST_WIELD_SUB_KEY: 'mh_beat_quest_wield_sub_v2',
       window: { localStorage: { getItem: () => { if (lsBroken) throw new Error('読めない'); return null; } } },
       storeGet: async (k, def) => { try { const raw = c2.window.localStorage.getItem(k); return raw !== null ? JSON.parse(raw) : def; } catch (_) { return def; } } }; // 本物と同じく例外を出さない
     vm.createContext(c2);
@@ -73,6 +74,18 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   };
   Promise.all([run(true), run(false)]).then(([broken, fine]) => {
     ok('段3 読む: localStorage が読めない端末では wok を下ろす(書かない)・無いだけなら書いてよい', broken === false && fine === true, `${broken}/${fine}`);
+    // 12/17 体験版の再開・全員1から(社長「みんな最初からで1からのスタート」「ダンジョンの共通の装備はビークエでは使わせない」)
+    { const P = 'monster-hero/src/parts/', all = fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx')).map((f) => read(P + f)).join('\n');
+      const D = read(P + '80-screen-rhythm-dungeon.jsx'), GU = read(P + '39-beat-quest-gear-ui.jsx');
+      const prog = ['party', 'best', 'story', 'tutorial', 'starter', 'weapons', 'wield', 'wield_sub', 'ui', 'weekly', 'tx'];
+      ok('全員1から: 進みのキー11個は _v2 で定義し、_v1 の名前を本体が書かない', prog.every((k) => all.includes(`'mh_beat_quest_${k}_v2'`) && !all.includes(`'mh_beat_quest_${k}_v1'`)), prog.filter((k) => !all.includes(`'mh_beat_quest_${k}_v2'`)).join(' '));
+      ok('全員1から: ランキングの控えは mh_beat_quest_rank_v1 のまま(送信・点の式は変えない)', /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(U));
+      ok('全員1から: 装備は専用の袋(共通の袋と同じ形・別のキー・写しをしない)', /const BEAT_QUEST_GEAR_BAG = beatGearMakeBag\(BEAT_QUEST_GEAR_BAG_KEYS, true\)/.test(D) && /const BEAT_GEAR_COMMON = beatGearMakeBag\(\{ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY \}, false\)/.test(D)
+        && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2'/.test(D) && /if \(own\) \{ c = await readCommon\(\); return c; \}/.test(D));
+      ok('全員1から: ビートクエストの画面・戦い・装備の画面は共通の袋(BEAT_GEAR_COMMON)を読まない・書かない', !/BEAT_GEAR_COMMON\b/.test(U.replace(/^\s*\/\/.*$/gm, '')) && !/BEAT_GEAR_COMMON\b/.test(GU.replace(/^\s*\/\/.*$/gm, '')));
+      ok('全員1から: 前の装備のキー(_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1)を画面の窓口が読まない・書かない', !/storeGet\(BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U) && !/(gear|loadout|codex|mats): BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U));
+      ok('全員1から: 袋が読めない時は「読めた」にしない(前のキーへ戻らない)・袋が無いのに装備を書かない', /throw new Error\('beat quest bag unreadable'\)/.test(U) && /if \(!common && GC_FIELDS\.some\(\(f\) => f in patch\)\) \{ emit\(\); return false; \}/.test(U));
+      ok('全員1から: 一度きりの写しをしない(前のキーを新しいキーへ写す処理が無い)', !/mh_beat_quest_[a-z_]+_v1['"][^\n]*_v2/.test(all)); }
     console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK'); process.exit(ng ? 1 : 0);
   });
 }

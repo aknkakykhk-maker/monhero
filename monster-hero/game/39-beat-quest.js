@@ -2,8 +2,8 @@ const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
-const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
-const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
+const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v2';
+const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v2';
 const BEAT_QUEST_SLOTS = 3;
 const BEAT_QUEST_ELEMENTS = Object.freeze({
   fire: Object.freeze({
