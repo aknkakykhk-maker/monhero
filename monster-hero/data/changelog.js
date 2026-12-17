@@ -54,7 +54,7 @@ const CHANGELOG = [
   },
   {
     // 2026-12-17 社長の直し 1〜4(横画面・縦横ボタン・難易度の札)と、効き目の見え方(結果の内わけ・演奏の中の札・「もう1度プレイ」を外す・ショートがある曲は原曲を出さない)をまとめた。同じ日・同じジャンルを3件にしない
-    date: "2026-12-17 15:23", seenAliases:['update-fffk1s'], type:'update', group:'rhythm', title:'ダンジョンの横画面と、強化や装備の効き目が見やすくなりました', status:'new', helpId:'rhythm-dungeon',
+    date: "2026-12-17 19:18", seenAliases:['update-fffk1s'], type:'update', group:'rhythm', title:'ダンジョンの横画面と、強化や装備の効き目が見やすくなりました', status:'new', helpId:'rhythm-dungeon',
     items:[
       '■横画面が見やすくなりました',
       'ダンジョンと無限回廊の横画面を、左右に分けた並べ方にしました。入口は扉の絵と吹き出しが左、難易度が右に並びます。',
