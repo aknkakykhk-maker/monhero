@@ -95,6 +95,7 @@ const beatQuestSaveReplay = async io => {
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
+const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています';
 const BEAT_QUEST_OPEN_AT = {
   v: ''
 };
@@ -197,29 +198,30 @@ const BEAT_QUEST_STORE = (() => {
         }
         const patch = fn(state);
         if (!patch) return false;
+        if (!state.wok && ['weapons', 'wield', 'wsub'].some(f => f in patch)) {
+          emit();
+          return false;
+        }
         if (!common && GC_FIELDS.some(f => f in patch)) {
           emit();
           return false;
         }
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter(f => f in patch).map(f => [f, patch[f]])) : null;
         const gcBefore = common;
-        let gcPrev = null;
+        let gcPrev = null,
+          gcAfter = null;
         if (gcPatch && Object.keys(gcPatch).length) {
           gcPrev = BEAT_QUEST_GEAR_BAG.get();
-          const c = await BEAT_QUEST_GEAR_BAG.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
-          if (!c) {
+          gcAfter = await BEAT_QUEST_GEAR_BAG.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!gcAfter) {
             emit();
             return false;
           }
         }
-        if (!state.wok && ['weapons', 'wield', 'wsub'].some(f => f in patch)) {
-          emit();
-          return false;
-        }
         const saveVal = (f, v) => f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v;
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
         if (!(await beatQuestSaveKeys(writes, io))) {
-          if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev);
+          if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter);
           emit();
           return false;
         }
@@ -387,24 +389,39 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
-  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const offer = run.armorOffer && run.armorOffer.base === baseId ? run.armorOffer : null;
+  const armor = offer && typeof beatQuestArmorDropMeta === 'function' ? beatQuestArmorDropMeta(baseId, offer.armorTier, offer.rarity) : null;
+  if (offer && (!armor || typeof beatQuestArmorNewDropsOn !== 'function' || !beatQuestArmorNewDropsOn() || typeof beatQuestArmorUidOf !== 'function')) return null;
+  const seedUid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const uid = armor ? beatQuestArmorUidOf(seedUid) : seedUid;
+  if (!uid) return null;
+  const rarity = armor ? armor.rarity : BEAT_QUEST_GEAR_BY_ID[baseId].rarity;
+  const item = {
+    uid,
+    base: baseId,
+    rarity,
+    ...(armor || {}),
+    insc: beatQuestRollInsc(rarity),
+    ...(rarity === 'L' ? {
+      lock: true
+    } : {})
+  };
   const gear = beatQuestNormalizeGear({
-    items: [...s.gear.items, {
-      uid,
-      base: baseId,
-      rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity,
-      insc: beatQuestRollInsc(BEAT_QUEST_GEAR_BY_ID[baseId].rarity),
-      ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? {
-        lock: true
-      } : {})
-    }]
+    items: [...s.gear.items, item]
   });
+  const received = gear.items.find(x => x.uid === uid);
+  if (armor && (!received || received.armorTier !== armor.armorTier || received.rarity !== rarity)) return null;
   const codex = beatQuestNormalizeCodex({
     got: {
       ...s.codex.got,
       [baseId]: (s.codex.got[baseId] || 0) + 1
     }
   });
+  const got = Array.isArray(run.got) ? run.got : [];
+  const gotArmor = armor ? [...(Array.isArray(run.gotArmor) ? run.gotArmor : []), {
+    at: got.length,
+    ...armor
+  }] : run.gotArmor;
   return {
     gear,
     codex,
@@ -414,7 +431,10 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       run: {
         ...run,
         dropTaken: baseId,
-        got: [...(Array.isArray(run.got) ? run.got : []), baseId]
+        got: [...got, baseId],
+        ...(gotArmor ? {
+          gotArmor
+        } : {})
       }
     }
   };
@@ -3188,6 +3208,7 @@ const BeatQuestExpRow = ({
 const BeatQuestDropFlip = ({
   baseId,
   i,
+  armor = null,
   taken = false,
   fresh = false,
   off = false,
@@ -3195,12 +3216,26 @@ const BeatQuestDropFlip = ({
   onPick
 }) => {
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
+  const original = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
     name: beatQuestWeaponTierName(w),
     gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w)
   } : null);
-  if (!base) return null;
+  if (!original) return null;
+  const a = armor && armor.base === baseId && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(baseId, armor.armorTier) : null;
+  const flat = a ? beatQuestItemFx({
+    base: baseId,
+    armorTier: armor.armorTier,
+    rarity: armor.rarity,
+    plus: 0,
+    star: 1
+  }) : null;
+  const base = a ? {
+    ...original,
+    rarity: armor.rarity,
+    name: a.name,
+    gain: `${armor.armorTier}段・体力+${flat.hpFlat || 0}・防御+${flat.defFlat || 0}`
+  } : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
     r = w ? {
       ...r0,
@@ -3253,6 +3288,7 @@ const BeatQuestRunResult = ({
   const tryNow = tryIn.filter(x => got.includes(x.id) && !st.party.members.some(m => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null);
   const [joined, setJoined] = React.useState('');
+  const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = after => {
@@ -3335,7 +3371,10 @@ const BeatQuestRunResult = ({
   }, "今週の最大を更新") : null, got.length || pending.length ? React.createElement("div", {
     className: "drops",
     "data-beat-quest-result-drops": true
-  }, React.createElement("p", {
+  }, armorBroken ? React.createElement("p", {
+    className: "h",
+    "data-beat-quest-armor-broken": true
+  }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
   }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
     className: "cards"
@@ -3343,6 +3382,7 @@ const BeatQuestRunResult = ({
     key: `g${i}`,
     baseId: id,
     i: i,
+    armor: (run.gotArmor || []).find(x => x.at === i && x.base === id),
     taken: true,
     shown: i >= gotAtOpen.current,
     fresh: tryIn.some(x => x.id === id)
@@ -3350,7 +3390,8 @@ const BeatQuestRunResult = ({
     key: `p${id}`,
     baseId: id,
     i: got.length + i,
-    off: beatQuestIsWeaponDrop(id) ? wFull : full,
+    armor: run.armorOffer,
+    off: armorBroken && run.armorOffer && run.armorOffer.base === id || (beatQuestIsWeaponDrop(id) ? wFull : full),
     onPick: () => {
       void beatQuestTakeDrop(id);
     }

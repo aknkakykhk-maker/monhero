@@ -2,6 +2,7 @@ const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
 const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
 const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_bag_armor_v2';
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1',
   dLoadout: 'mh_rhythm_dungeon_loadout_v1',
@@ -357,16 +358,17 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const score = it => typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
   const mine = {
     ...(lo[memberKey] || {})
   };
   for (const s of BEAT_GEAR_SLOT_IDS) {
+    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    const defense = s === 'chest' && candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const score = it => defense ? beatQuestItemPowerScore(it) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
     const cur = byUid.get(mine[s]);
     let best = cur || null,
       bs = cur ? score(cur) : -1;
-    for (const it of items) {
-      if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue;
+    for (const it of candidates) {
       const sc = score(it);
       if (sc > bs) {
         best = it;
@@ -391,7 +393,8 @@ const beatGearPlayFx = it => {
   }
   const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)];
   if (!face) return out;
-  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  const rarity = typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it) ? b.rarity : it.rarity;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[rarity] || 0] * beatGearPlayPlusMul(it.plus));
   return out;
 };
 const BEAT_GEAR_PLAY_CAP = Object.freeze({
@@ -409,6 +412,221 @@ const beatGearPlayStats = items => {
   }
   for (const [k, cap] of Object.entries(BEAT_GEAR_PLAY_CAP)) out[k] = Math.min(cap, out[k]);
   return out;
+};
+const BEAT_GEAR_ARMOR_EMPTY = Object.freeze({
+  seal: '',
+  items: Object.freeze([])
+});
+const beatGearArmorError = () => Object.assign(new Error('防具の段の保存を照合できない'), {
+  code: 'BQ_ARMOR_META'
+});
+const beatGearArmorShell = it => {
+  if (!it || it.from !== 'quest') return it;
+  const {
+    armorTier,
+    ...out
+  } = it;
+  if (Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, out.base)) out.rarity = BEAT_QUEST_GEAR_BY_ID[out.base].rarity;
+  if (Number.isFinite(out.plus) && out.plus > BEAT_QUEST_FORGE.plusMax) out.plus = BEAT_QUEST_FORGE.plusMax;
+  return out;
+};
+const beatGearArmorEntry = it => {
+  const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
+  if (!tier) return null;
+  return {
+    uid: it.uid,
+    base: it.base,
+    armorTier: tier,
+    rarity: beatQuestArmorRarityOf(it),
+    plus: beatQuestGearForgeQuote(it).plus,
+    star: it.star || 1
+  };
+};
+const beatGearArmorEntries = items => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+const beatGearArmorSealOk = seal => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
+const beatGearArmorReadRecord = raw => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
+  let previous = '';
+  const items = raw.items.map(it => {
+    if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity) || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it) || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
+    previous = it.uid;
+    return {
+      uid: it.uid,
+      base: it.base,
+      armorTier: it.armorTier,
+      rarity: it.rarity,
+      plus: it.plus,
+      star: it.star
+    };
+  });
+  return {
+    seal: raw.seal,
+    items
+  };
+};
+const beatGearArmorRead = (gear, raw) => {
+  const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
+  const seal = hasSeal ? gear.armorSeal : '';
+  if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
+  if (raw == null) {
+    if (hasSeal || gear && Array.isArray(gear.items) && gear.items.some(it => it && it.from === 'quest' && beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+    return {
+      record: BEAT_GEAR_ARMOR_EMPTY,
+      replay: null
+    };
+  }
+  if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
+  const record = beatGearArmorReadRecord(raw.current);
+  if (Object.hasOwn(raw, 'pending')) {
+    const p = raw.pending;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
+    const next = beatGearArmorReadRecord(p.next);
+    if (!next.seal || next.seal === record.seal || p.beforeSeal !== '' && p.beforeSeal !== record.seal || seal !== next.seal && seal !== p.beforeSeal) throw beatGearArmorError();
+    if (seal === next.seal) return {
+      record: next,
+      replay: {
+        loadout: p.loadout,
+        codex: p.codex
+      }
+    };
+    return {
+      record,
+      replay: null,
+      abort: true
+    };
+  }
+  if (hasSeal && seal !== record.seal) throw beatGearArmorError();
+  return {
+    record,
+    replay: null
+  };
+};
+const beatGearArmorJoin = (gear, record) => {
+  if (!gear || !Array.isArray(gear.items)) return gear;
+  const byUid = new Map(record.items.map(it => [it.uid, it]));
+  const used = new Set();
+  const items = gear.items.map(it => {
+    const a = it && byUid.get(it.uid);
+    if (!a) {
+      if (it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)) throw beatGearArmorError();
+      return beatGearArmorShell(it);
+    }
+    if (used.has(it.uid) || it.from !== 'quest' || it.base !== a.base || (it.plus || 0) !== Math.min(BEAT_QUEST_FORGE.plusMax, a.plus) || (it.star || 1) !== a.star || it.rarity !== BEAT_QUEST_GEAR_BY_ID[a.base].rarity) throw beatGearArmorError();
+    used.add(it.uid);
+    return {
+      ...it,
+      armorTier: a.armorTier,
+      rarity: a.rarity,
+      plus: a.plus,
+      star: a.star
+    };
+  });
+  return {
+    ...gear,
+    items
+  };
+};
+const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
+  const items = beatGearArmorEntries(n.gear.items);
+  if (items.some(it => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+  const changed = JSON.stringify(items) !== JSON.stringify(before.items);
+  const seal = changed ? typeof nonce === 'function' ? nonce() : nonce : before.seal;
+  if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+  const gear = {
+    v: 1,
+    items: n.gear.items.map(beatGearArmorShell),
+    mats: n.gear.mats,
+    ...(seal ? {
+      armorSeal: seal
+    } : {})
+  };
+  const current = changed ? {
+    seal,
+    items
+  } : before;
+  const pending = changed ? {
+    v: 1,
+    current: before,
+    pending: {
+      beforeSeal,
+      next: current,
+      loadout: n.loadout,
+      codex: n.codex
+    }
+  } : null;
+  return {
+    gear,
+    pending,
+    final: {
+      v: 1,
+      current
+    }
+  };
+};
+const beatGearArmorWrite = async (io, plan, writes, oldMeta) => {
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (!(await set(BEAT_QUEST_ARMOR_META_KEY, plan.pending))) {
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  const attempted = [];
+  for (const w of writes) {
+    attempted.push(w);
+    if (await set(w[0], w[1])) continue;
+    for (const d of attempted.reverse()) if (!(await set(d[0], d[2]))) return 'uncertain';
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  await set(BEAT_QUEST_ARMOR_META_KEY, plan.final);
+  return 'ok';
+};
+const beatGearArmorRecover = async (io, read, keys) => {
+  if (!read.replay && !read.abort) return true;
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (read.replay) {
+    if (!(await set(keys.loadout, read.replay.loadout)) || !(await set(keys.codex, read.replay.codex))) return false;
+  }
+  return set(BEAT_QUEST_ARMOR_META_KEY, read.record.seal ? {
+    v: 1,
+    current: read.record
+  } : null);
+};
+const beatGearArmorProgress = it => it && beatQuestArmorTierOf(it) ? [it.base, beatQuestArmorTierOf(it), it.rarity, it.plus || 0, it.star || 1] : null;
+const beatGearArmorSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const beatGearArmorMergeQuest = (before, current, offered) => {
+  const prev = new Map((before && before.gear && Array.isArray(before.gear.items) ? before.gear.items : []).map(it => [it.uid, it]));
+  const kept = new Map(offered.map(it => [it.uid, it]));
+  const live = new Map(current.map(it => [it.uid, it]));
+  for (const [uid, old] of prev) {
+    const now = live.get(uid),
+      next = kept.get(uid);
+    if (!beatGearArmorProgress(old) && !beatGearArmorProgress(now) && !beatGearArmorProgress(next)) continue;
+    const comparable = it => {
+      if (!it) return null;
+      const {
+        from: _from,
+        isNew: _new,
+        ...rest
+      } = it;
+      return Object.entries(rest).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    };
+    if (beatGearArmorSame(comparable(old), comparable(now))) continue;
+    if (!next || !beatGearArmorSame(comparable(old), comparable(next))) return null;
+    if (now) kept.set(uid, now);else kept.delete(uid);
+  }
+  for (const [uid, it] of kept) if (!prev.has(uid) && live.has(uid) && (beatGearArmorProgress(it) || beatGearArmorProgress(live.get(uid)))) return null;
+  return [...kept.values()];
 };
 const beatGearNormalizeItem = raw => {
   if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
@@ -731,21 +949,26 @@ const beatGearQuestApply = (c, before, patch) => {
   if ('gear' in patch) {
     const shown = beatGearViewUids(before);
     const old = new Map(items.map(it => [it.uid, it]));
-    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
+    const offered = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
       ...it,
       from: 'quest',
       ...(old.get(it.uid) && old.get(it.uid).isNew ? {
         isNew: true
       } : {})
     }));
+    const next = beatGearArmorMergeQuest(before, items, offered);
+    if (!next) return null;
     const nextUids = new Set(next.map(it => it.uid));
     items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+    if (items.length > BEAT_GEAR_BAG_MAX && next.some(it => beatGearArmorProgress(it) && !old.has(it.uid))) return null;
   }
   let mats = c.mats;
   if ('mats' in patch) {
     const b = before && before.mats ? before.mats : {};
     const p = patch.mats || {};
-    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+    const delta = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum(p[k]) - beatGearMatNum(b[k])]));
+    if (Object.entries(delta).some(([k, v]) => (c.mats[k] || 0) + v < 0) && !beatGearArmorSame(beatGearArmorEntries(items), beatGearArmorEntries(c.gear.items))) return null;
+    mats = Object.fromEntries(Object.entries(delta).map(([k, v]) => [k, beatGearMatNum((c.mats[k] || 0) + v)]));
   }
   const gear = beatGearNormalize({
     items,
@@ -2495,7 +2718,7 @@ const BeatQuestStarterPick = ({
     }
   }, "やめる") : null));
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
