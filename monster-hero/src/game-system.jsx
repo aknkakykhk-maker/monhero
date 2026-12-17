@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ea897336de446de1
+// generated-sha256: e4164d6e369737ed
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44821,7 +44821,8 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
 });
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
-const RHYTHM_DUNGEON_LIFE = 1000;          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
+const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60; // 装備で減らせる最大ライフの上限(ききのリボンの伝説 −60・お守りの枠は1つ)          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;       // ボスの階
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;     // 無限回廊: B1〜B10 は中級、B11〜B20 は上級の並び、B21 から先は MASTER のいちばん上の帯
 const RHYTHM_DUNGEON_REWARD = Object.freeze({ floor: 40, boss: 100 }); // 社長「多め」(2026-12-10)
@@ -45032,7 +45033,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
   const boons = [...state.boons.slice(0, i), ...state.boons.slice(i + 1)];
   const next = { ...state, boons, swap: false, picksLeft: 1, offer: [] };
   // 最大ライフ +200 を手放したら上限を戻す(いまのライフは上限まで)
-  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
+  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
   return next;
 };
 const rhythmDungeonSkipSwap = (state) => (state && state.swap ? { ...state, swap: false } : state);
@@ -45185,6 +45186,13 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'charm_kiki', slot: 'charm', rarity: 'L', name: 'ききのお守り', art: { assistant: 'kiki' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_momosuke', slot: 'charm', rarity: 'L', name: 'もものお守り', art: { assistant: 'momosuke' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_atsu', slot: 'charm', rarity: 'L', name: 'あつのお守り', art: { assistant: 'atsu' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
+  // ききのリボン(社長 12/17・台帳 r1217-008・案A「押し切り」): おとなしいのに火力で押し切るききらしく、点数が上がるかわりに打たれ弱くなる。
+  //   レア度ごとに1つずつ(落とし物はレア度の表から引くので、名前と絵が同じ品を4つ置く)。lifeCut … 最大ライフを減らす(鍛えても増えない)。
+  //   ききのお守り(MISS を拾う)は並べて残す(案1)。ビートクエストにも同じ名前と絵の品がある(39-beat-quest-turn.jsx)
+  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-N.webp' }, fx: { score: 2 }, desc: '点数 +2%' }),
+  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-U.webp' }, fx: { score: 3, lifeCut: 20 }, desc: '点数 +3%・最大ライフ −20' }),
+  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-R.webp' }, fx: { score: 4, lifeCut: 40 }, desc: '点数 +4%・最大ライフ −40' }),
+  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-L.webp' }, fx: { score: 6, lifeCut: 60 }, desc: '点数 +6%・最大ライフ −60' }),
 ]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map((b) => [b.id, b])));
 // 刻印(ランダムな効果)。lo〜hi の整数
@@ -45206,11 +45214,12 @@ const rhythmDungeonEquipped = (state) => {
 };
 // 付けている物の効果を足し合わせる(鍛えた数 plus は段3。決まった効果の数字に +10%/段)
 const rhythmDungeonGearStats = (state) => {
-  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0 };
+  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0, lifeCut: 0 };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut; // ききのリボン: 最大ライフを減らす分(鍛えても増えない)
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -45266,11 +45275,14 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find((x) => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state), before = st0.life;
   const next = { ...state, gear: { ...(state.gear || {}), [b.slot]: uid } };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next), diff = st1.life - before;
+  // 今のライフに足すのは、増やす物(life)が増えた分だけ。ききのリボンの減らす分(lifeCut)を外しても今のライフは増えない(付け替えで回復しない)
+  const gain = (st1.life + st1.lifeCut) - (before + st0.lifeCut);
+  // 下限は始まりのライフから、付けている物の減らす分(lifeCut)を引いた所(付け外しでライフが増えない)
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 // 落とし物の説明の行(決まった効果 + 刻印)
@@ -45785,7 +45797,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
   const boons = Array.isArray(raw.boons) ? raw.boons.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE)); // ききのリボンで減った最大ライフも読み直せる
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))), cleared: Math.max(0, Math.floor(n(raw.cleared, 0))),
@@ -48038,6 +48050,12 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
   Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', flat: Object.freeze({ hpFlat: 52, defFlat: 16 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
   Object.freeze({ id: 'metronome', slot: 'inst', rarity: 'U', name: 'メトロノーム', flat: Object.freeze({ atkFlat: 8, hpFlat: 18 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
+  // ききのリボン(社長 12/17・台帳 r1217-008・案b「割合と固定」): お守りの枠の攻めの品。レア度ごとに1つずつ(名前と絵が同じ・絵は images/accessory/kiki-ribbon-*.webp)。
+  //   ダンジョンにも同じ名前と絵の品がある(39-rhythm-dungeon.jsx・点数が上がる)
+  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 6 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 8 }), fx: { atk: 0.04 }, gain: '攻撃 +4%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 10 }), fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.06 }, gain: '攻撃 +6%', cost: '' }),
 ]);
 // 物語・修行の章別の落とし物。従来の土台の表に混ぜず、週ボス・合成の抽選をそのままにする。
 // chapter … 初めて落ちる章。胸・腕は旧4枠の「飾り」で読めるようにし、共通5枠では各部位に分ける。
@@ -50195,7 +50213,7 @@ const BEAT_QUEST_GEAR_LOOKS = Object.freeze({
   gamble_ring: ['ring', 'gold', 'red'], mu_horn: ['horn', 'dark', 'violet'], cursed_mask: ['mask', 'bone', 'violet'], ribbon: ['ribbon', 'red', 'gold'], earring: ['earring', 'sky', 'gold'],
   crown_shard: ['crown', 'gold', 'red'], flower_crown: ['wreath', 'pink', 'white'], traveler_scarf: ['scarf', 'orange', 'white'], wood_bangle: ['bangle', 'wood', 'green'], star_brooch: ['brooch', 'gold', 'blue'],
   twin_bell: ['twinbell', 'gold', 'red'], hold_staff: ['notestaff', 'wood', 'blue'], flick_wing: ['wing', 'sky', 'white'], conductor_baton: ['baton', 'silver', 'gold'], reverse_glass: ['glass', 'gold', 'violet'],
-  metronome: ['metronome', 'wood', 'red'], score_mark: ['bookmark', 'bone', 'red'], grass_flute: ['leafflute', 'leaf', 'gold'], small_drum: ['drum', 'red', 'gold'], castanet: ['castanet', 'red', 'blue'],
+  metronome: ['metronome', 'wood', 'red'], kiki_ribbon_n: ['ribbon', 'pink', 'white'], kiki_ribbon_u: ['ribbon', 'pink', 'sky'], kiki_ribbon_r: ['ribbon', 'pink', 'violet'], kiki_ribbon_l: ['ribbon', 'pink', 'gold'], score_mark: ['bookmark', 'bone', 'red'], grass_flute: ['leafflute', 'leaf', 'gold'], small_drum: ['drum', 'red', 'gold'], castanet: ['castanet', 'red', 'blue'],
 });
 const bqgShape = (sh, i, pal) => {
   const fill = sh.f === 'k' ? BQG_INK : sh.f === 'w' ? '#f7f4ec' : sh.f === 'g' ? '#58b45a' : pal[sh.f] || pal.a;
@@ -50249,7 +50267,13 @@ const BQG_ARMOR_ART = Object.freeze({
   'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp']),
   'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp']),
 });
+// 形の表に入らない、品そのものの絵(ききのリボン・r1217-008・ダンジョンの品と同じ絵)
+const BQG_ITEM_OWN_ART = Object.freeze({
+  kiki_ribbon_n: 'images/accessory/kiki-ribbon-N.webp', kiki_ribbon_u: 'images/accessory/kiki-ribbon-U.webp',
+  kiki_ribbon_r: 'images/accessory/kiki-ribbon-R.webp', kiki_ribbon_l: 'images/accessory/kiki-ribbon-L.webp',
+});
 const bqgArmorArt = (baseId, rarity) => {
+  if (BQG_ITEM_OWN_ART[baseId]) return BQG_ITEM_OWN_ART[baseId];
   const b = BEAT_QUEST_GEAR_BY_ID[baseId]; if (!b || typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[baseId], slot = (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[baseId]) || b.slot;
   const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null; if (!set) return '';
@@ -51569,6 +51593,8 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   charm_kiki: Object.freeze({ atkFlat: 22 }),
   charm_momosuke: Object.freeze({ hpFlat: 34, defFlat: 8 }),
   charm_atsu: Object.freeze({ defFlat: 22 }),
+  // ききのリボン(r1217-008): ビートクエストの同じ名前の品と同じ攻撃(固定)
+  kiki_ribbon_n: Object.freeze({ atkFlat: 6 }), kiki_ribbon_u: Object.freeze({ atkFlat: 8 }), kiki_ribbon_r: Object.freeze({ atkFlat: 10 }), kiki_ribbon_l: Object.freeze({ atkFlat: 12 }),
 });
 // ビートクエストで生まれた物に足す「演奏の顔」。武器と楽器は演奏の顔を持たない
 const BEAT_GEAR_PLAY_FACE = Object.freeze({

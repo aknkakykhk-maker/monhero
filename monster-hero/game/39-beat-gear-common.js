@@ -216,6 +216,18 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   }),
   charm_atsu: Object.freeze({
     defFlat: 22
+  }),
+  kiki_ribbon_n: Object.freeze({
+    atkFlat: 6
+  }),
+  kiki_ribbon_u: Object.freeze({
+    atkFlat: 8
+  }),
+  kiki_ribbon_r: Object.freeze({
+    atkFlat: 10
+  }),
+  kiki_ribbon_l: Object.freeze({
+    atkFlat: 12
   })
 });
 const BEAT_GEAR_PLAY_FACE = Object.freeze({

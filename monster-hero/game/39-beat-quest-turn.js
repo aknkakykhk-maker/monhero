@@ -3792,6 +3792,58 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
   gain: '攻撃 +3%',
   cost: '',
   set: 'perc'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 6
+  }),
+  fx: {
+    atk: 0.03
+  },
+  gain: '攻撃 +3%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 8
+  }),
+  fx: {
+    atk: 0.04
+  },
+  gain: '攻撃 +4%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 10
+  }),
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 12
+  }),
+  fx: {
+    atk: 0.06
+  },
+  gain: '攻撃 +6%',
+  cost: ''
 })]);
 const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
   id,
