@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5fd3ca738f82b7f0
+// generated-sha256: f64f5edd6a12ca04
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -33907,7 +33907,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {debugPlay&&!tutorial&&!calibrating&&<RhythmChartNotePanel song={song} difficulty={difficulty} chart={chart}/>}
 </div>
 <div data-rhythm-result-actions className="relative shrink-0 border-t border-white/10 bg-slate-950/90 px-4 pt-2" style={{paddingBottom:'calc(.5rem + var(--mh-sa-bottom))'}}><RhythmResultMoreHint label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/>{/* マルチだけ、縦⇄横の切り替えを左に置く(部屋の見出しと同じ部品。2026-10-10・社長「マルチの演奏後の結果画面でも縦横切り替えボタンほしい」)。
-  ソロ・レイドの結果は今のまま。上は曲の札とランクの丸で埋まっているので、指の届く下の列へ置く */}<div className="flex items-center gap-2">{multi&&<div data-rhythm-result-orientation className="shrink-0"><RhythmOrientationButton/></div>}<RhythmResultMoreHint inline label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/><div className={multi?"grid min-w-0 flex-1 grid-cols-1 gap-2":(raidPlay?"grid min-w-0 flex-1 grid-cols-1 gap-2":"grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2")}>{!multi&&!raidPlay&&<button data-rhythm-result-retry className="mhg-plate thin" style={{minHeight:48,padding:'0 4px'}} disabled={startLockRef.current} onClick={()=>beginRun(mergeRhythmBestRecord(runRef.current?.startBest,result))}><span>もう1度プレイ</span></button>}<button data-rhythm-multi-result-back={multi?"":undefined} data-rhythm-raid-result-back={raidPlay?"":undefined} className="mhg-plate" style={{minHeight:48,padding:'0 8px'}} onClick={abort}><span>{multi&&'みんなの結果を見る'}{!multi&&raidPlay&&'レイドの結果を見る'}{!multi&&!raidPlay&&<>{debugPlay?'音ゲーデバッグへ戻る':'曲選びへ戻る'}</>}</span></button></div></div></div></div></div></main>}
+  ダンジョン・無限回廊の階のあとの結果にも置く(社長 12/17「演奏の前後にも」)。ソロ・レイドの結果は今のまま。上は曲の札とランクの丸で埋まっているので、指の届く下の列へ置く */}<div className="flex items-center gap-2">{(multi||(dungeon&&!dungeon.quest))&&<div data-rhythm-result-orientation className="shrink-0"><RhythmOrientationButton/></div>}<RhythmResultMoreHint inline label={[result.eventPointAward&&result.eventPointAward.amount>0?'ビートP':null,Array.isArray(result.liveLog)&&result.liveLog.some(section=>section.total>0)?'ライブログ':null].filter(Boolean).join('・')||'続き'}/><div className={multi?"grid min-w-0 flex-1 grid-cols-1 gap-2":(raidPlay?"grid min-w-0 flex-1 grid-cols-1 gap-2":"grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2")}>{!multi&&!raidPlay&&<button data-rhythm-result-retry className="mhg-plate thin" style={{minHeight:48,padding:'0 4px'}} disabled={startLockRef.current} onClick={()=>beginRun(mergeRhythmBestRecord(runRef.current?.startBest,result))}><span>もう1度プレイ</span></button>}<button data-rhythm-multi-result-back={multi?"":undefined} data-rhythm-raid-result-back={raidPlay?"":undefined} className="mhg-plate" style={{minHeight:48,padding:'0 8px'}} onClick={abort}><span>{multi&&'みんなの結果を見る'}{!multi&&raidPlay&&'レイドの結果を見る'}{!multi&&!raidPlay&&<>{debugPlay?'音ゲーデバッグへ戻る':'曲選びへ戻る'}</>}</span></button></div></div></div></div></div></main>}
   /* ★演奏画面そのものを器(container-type:inline-size)にして、HUDの幅や字の大きさは vw ではなく cqw で決める
      (2026-09-26・ユーザー報告「演奏中の曲名が切れてる / 時間バーが難易度に被ってる」)。
      「🔄 横」で絵を回したとき、vw は端末の縦の幅(390px)のままなので、左上の欄が109pxまで縮んで曲名が「SIX…」になり、
@@ -34082,7 +34082,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{dungeon&&dungeon.quest&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
 };
 
 // ---- part: 30-rhythm-preview-hands.jsx ----
@@ -61202,7 +61202,8 @@ function RhythmSongSelectScreen({
           className="absolute inset-0 z-[90000] flex items-center justify-center bg-slate-950/60 px-6 text-center">
           <b className="text-sm font-black text-amber-200">周回を終えています…</b>
         </div>}
-        <header className="z-10 flex shrink-0 items-center gap-1 border-b border-cyan-400/15 bg-slate-950/95 px-2 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
+        {/* 幅360px未満(320px など)は左右の余白を2px詰める。縦横ボタンを押しやすく幅44pxにしたぶん、題名「曲選び」が「曲…」と切れていた(2026-12-17) */}
+        <header className="z-10 flex shrink-0 items-center gap-1 border-b border-cyan-400/15 bg-slate-950/95 px-2 max-[359px]:px-1.5 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           {/* ★裏でクイック∞周回が回っていても、ここからHOMEへ戻れる
               (2026-09-13・ユーザー指摘「止めないでもホームに戻れて自動的に周回も
                終わるようにしたい」)。それまでは「⚔ バトルへ戻る」しかできず、
@@ -80836,7 +80837,7 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
 .mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
 .mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
-.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+.mhdg-tiers.five .mhdg-tier.on{border-color:#fde047;background:#3b0764}
 /* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
 .mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
 .mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
@@ -81469,7 +81470,8 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg.inf .mhdg-rec{color:#99f6e4}
 .mhdg-tiers{display:flex;flex-direction:column;gap:6px}
 .mhdg-tier{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
-.mhdg-tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+/* 選んだ札は枠の色と光だけで示す。枠の太さ・位置は変えない(社長 12/17「札が大きくなって隣・扉・吹き出しにかぶさる」) */
+.mhdg-tier.on{border-color:#fde047;background:#3b0764;box-shadow:inset 0 0 0 1px #fde047,inset 0 0 12px rgba(253,224,71,.45)}
 .mhdg-tier:disabled{opacity:.5}
 .mhdg-tier .nm{min-width:0;flex:1}
 .mhdg-tier .nm b{display:block;font-size:13px;font-weight:900}
@@ -81498,29 +81500,114 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-sum{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:8px 4px}
 .mhdg-sum small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (orientation:landscape){
-  .mhdg-body{flex-direction:row;overflow:hidden}
-  .mhdg-body>.mhdg-col{flex:1}
-  .mhdg-body>.mhdg-col:first-child{flex:0 0 42%}
-  .mhdg-foot{padding:6px 12px 8px}
-  .mhdg-body .mhdg-foot{padding:6px 0 8px}
-  .mhdg-floors{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 6px}
-  .mhdg-fl{height:26px}
-  .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center}
-  .mhdg-card .mhdg-boon{width:56px;height:56px}
-  .mhdg-reveal img{width:min(30vh,160px)}
-  .mhdg-dr{min-height:0}
-  .mhdg-doors{min-height:0;padding-bottom:12px}
-  .mhdg-swap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mhdg-band{margin-top:6px}
-  .mhdg-shop .mhdg-card{flex-direction:row;align-items:center;min-height:52px;padding:6px 12px}
-  .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
-  .mhdg-depth b{font-size:56px}
-  .mhdg-depth{flex-direction:row;gap:12px}
-  .mhdg-stand{max-height:300px;height:100%;width:auto}
-}
+.mhdg-hd>.mhdg-turn{margin-left:auto}
+.mhdg-hd>.mhdg-ey~.mhdg-turn{margin-left:0}
+.mhdg>.mhdg-turnfloat{position:absolute;z-index:3;top:12px;right:12px}
+.mhdg-foot>.mhdg-turn{align-self:center}
+.mhdg-rv-a,.mhdg-rv-b{display:contents}
 `;
+
+// ── 横画面(2026-12-17 社長「横画面めちゃくちゃみにくい」「まじでちゃんと見直して」) ──
+// 縦横ボタンで画面の表示を回したときは端末が縦のままなので、CSS の (orientation:landscape) が効かない。
+// それで縦の並びがそのまま横に寝て、札が縦長の帯・字が切れる・重なる、になっていた。
+// 見えている向き(orientationIsLandscape: 端末の向きと表示の回転の両方)で決め、横のときだけ下の CSS を足す。
+// 先頭の .mhdg で、札の印の CSS(RHYTHM_DUNGEON_MARK_CSS)より強くしてある。vw・vh は回したとき端末の大きさを指すので使わない
+const RHYTHM_DUNGEON_WIDE_CSS = `
+.mhdg .mhdg-hd{min-height:48px;padding-top:2px}
+.mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
+.mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
+.mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
+.mhdg .mhdg-body.five>.mhdg-col{flex-shrink:1 !important}
+.mhdg .mhdg-foot{padding:6px 12px 8px}
+.mhdg .mhdg-body .mhdg-foot{padding:6px 0 8px}
+.mhdg .mhdg-band{margin-top:6px}
+.mhdg .mhdg-turnfloat{top:6px}
+/* 入口: 左に扉の絵と吹き出し、右に難易度の札を縦に並べる(札が入りきらない低い画面は札の所だけ送る。潜るボタンはいつも見える) */
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-body>.mhdg-col:first-child,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-body>.mhdg-col:first-child{flex:0 0 38% !important}
+.mhdg .mhdg-gate{min-height:0 !important}
+.mhdg .mhdg-tiers{flex:0 1 auto;min-height:0;overflow-y:auto;gap:4px}
+.mhdg .mhdg-tiers .mhdg-tier{min-height:44px;flex-shrink:0}
+.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:40px}
+/* 低い横画面(高さ320など)でも5段目(無限)が隠れないよう、札は高さを分け合って縮む(字の2行ぶんより小さくはしない) */
+.mhdg .mhdg-tiers{flex:1 1 auto}
+.mhdg .mhdg-tiers,.mhdg .mhdg-tiers.five{gap:2px}
+.mhdg .mhdg-tiers .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:34px;max-height:52px;flex:1 1 0}
+.mhdg .mhdg-tiers .mhdg-tier .nm b{font-size:12px;line-height:1.2}
+.mhdg .mhdg-tiers .mhdg-tier .nm small{font-size:10px;line-height:1.25}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-note{margin:0;font-size:10px;line-height:1.2}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child{gap:4px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot{padding-top:2px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-col:last-child>.mhdg-foot{margin-top:auto}
+.mhdg .mhdg-say{max-width:calc(100% - 96px)}
+/* 階の並び: 左に体力・次の階・拾った物・装備、右に階の札(B1〜)を2列 */
+.mhdg .mhdg-floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 8px}
+.mhdg .mhdg-fl{height:32px}
+/* 階の始まり: 左にジャケット・曲名・難易度、右に呪いの説明と「演奏する」 */
+.mhdg[data-rhythm-dungeon="reveal"]{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-hd{grid-column:1 / -1}
+.mhdg[data-rhythm-dungeon="reveal"] .mhdg-reveal{display:contents}
+.mhdg .mhdg-rv-a{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:0 0 8px 12px;text-align:center}
+.mhdg .mhdg-rv-a img{width:auto;height:190px;max-height:calc(100% - 64px);max-width:100%;flex-shrink:1}
+.mhdg .mhdg-rv-a b{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.mhdg .mhdg-rv-b{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;overflow-y:auto;padding:0 12px 0 0}
+.mhdg .mhdg-rv-b .mhdg-curse,.mhdg .mhdg-rv-b .mhdg-sayrow{width:100%;max-width:none}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-foot{grid-column:2;grid-row:3;padding-left:0}
+/* 強化を選ぶ: 3枚を横に並べる */
+.mhdg .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
+.mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+/* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:last-child{display:contents}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-shop{grid-column:2;grid-row:1 / 3;padding-bottom:8px}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body .mhdg-foot{grid-column:1;grid-row:2}
+.mhdg .mhdg-shop .mhdg-card{min-height:52px;padding:6px 12px}
+.mhdg .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
+/* 番人の前室: 手放す強化を3列 */
+.mhdg .mhdg-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mhdg .mhdg-swap .mhdg-card{min-height:52px;padding:6px 10px;gap:8px}
+.mhdg .mhdg-swap .mhdg-card .mhdg-boon{width:44px;height:40px;font-size:12px;padding:0 3px;flex-shrink:0}
+.mhdg .mhdg-swap .mhdg-card b{font-size:13px;white-space:normal}
+/* 分かれ道: 扉を広く */
+.mhdg[data-rhythm-dungeon="doors"] .mhdg-body>.mhdg-col:first-child{flex:0 0 58% !important}
+.mhdg .mhdg-doors{min-height:0;padding-bottom:8px}
+.mhdg .mhdg-dr{min-height:0}
+/* 結果・帰還: 左に深さと助手、右に点数とボタン */
+.mhdg .mhdg-depth{flex-direction:row;gap:12px}
+.mhdg .mhdg-depth b{font-size:56px}
+/* 立ち絵は残りの幅に収める(狭い横画面で深さの字を左へ押し出さない) */
+.mhdg .mhdg-stand{max-height:100%;height:100%;width:0;min-width:0;flex:1 1 0;object-fit:contain;object-position:50% 100%}
+.mhdg .mhdg-depth-n{max-width:45%;text-align:center}
+/* 体力: 狭いときは「/ 1000」をまとめて次の行へ(「/」だけ残さない) */
+.mhdg .mhdg-hero b{white-space:normal}
+.mhdg .mhdg-hero b small{display:inline-block;white-space:nowrap}
+/* 落とし物(宝箱): 左に絵と名前、右に効果 */
+.mhdg .mhdg-loot-art{min-height:0}
+`;
+// 見えている向きが横か。端末を回したとき(matchMedia)と、表示を回したとき(RHYTHM_VIEW_ROTATION)の両方で測り直す
+const rhythmDungeonWideNow = () => {
+  if (typeof orientationIsLandscape === 'function') return !!orientationIsLandscape();
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(orientation: landscape)').matches;
+};
+const useRhythmDungeonWide = () => {
+  const [wide, setWide] = React.useState(rhythmDungeonWideNow);
+  React.useEffect(() => {
+    const on = () => setWide(rhythmDungeonWideNow());
+    on();
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) { if (mql.addEventListener) mql.addEventListener('change', on); else if (mql.addListener) mql.addListener(on); }
+    const off = typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    return () => {
+      if (mql) { if (mql.removeEventListener) mql.removeEventListener('change', on); else if (mql.removeListener) mql.removeListener(on); }
+      if (typeof off === 'function') off();
+    };
+  }, []);
+  return wide;
+};
+// 縦横の切り替え(社長 12/17「全部の画面にいつでも」)。PC では部品のほうが出さない
+const rhythmDungeonTurn = (cls = 'mhdg-turn') => (typeof RhythmOrientationButton === 'function' ? <RhythmOrientationButton className={cls} /> : null);
 
 const RhythmDungeonBoonChip = ({ id }) => { const b = RHYTHM_DUNGEON_BOON_BY_ID[id]; return b ? <span className={`mhdg-boon ${id}${b.mark.length >= 3 ? ' long' : ''}`}>{b.mark}</span> : null; };
 // 助手の絵は data/assistants.js の取り出し方を使う(パスを直に書かない)
@@ -81598,7 +81685,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
   const choose = (uid) => { setPick(uid); setSalvageArm(''); const it = gear.items.find((x) => x.uid === uid); if (it && it.isNew) RHYTHM_DUNGEON_STORE.update((s0) => ({ gear: rhythmDungeonSeeItem(s0.gear, uid) })); };
   return (
     <div data-mh-screen data-rhythm-dungeon="gear" className={`mhdg${endless ? ' inf' : ''}`}>{css}
-      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)} ・ {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span></div>
+      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)} ・ {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span>{rhythmDungeonTurn()}</div>
       <div className="mhdg-body">
         <div className="mhdg-col" style={{ flex: 1 }}>
           <div className="mhdg-slots">
@@ -81642,6 +81729,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
   // 社長 12/15 選択「今の本番もまとめる」: 印の有無にかかわらず、無限回廊はダンジョンの段の5つ目「無限」から入る
   const merged = true;
+  const wide = useRhythmDungeonWide(); // 横画面の並べ方(見えている向きで決める)
   const [kindPick, setKindPick] = React.useState(null); // 段選びから「無限」を選んだ(null … 入口の kind のまま)
   React.useEffect(() => { setKindPick(null); }, [kindIn]);
   const kind = (merged && kindPick) || kindIn;
@@ -81784,7 +81872,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   };
 
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
-  const css = <style>{RHYTHM_DUNGEON_CSS}</style>;
+  const css = <style>{wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS}</style>;
 
   // ── 装備(違う遊び 段3) ──
   if (gearOpen && !run && v2) return <RhythmDungeonGearScreen st={st} css={css} endless={kind === 'endless'} onBack={() => setGearOpen(false)} />;
@@ -81793,7 +81881,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   if (rankList !== null && !run) {
     return (
       <div data-mh-screen data-rhythm-dungeon="ranking" className="mhdg inf">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={() => setRankList(null)}>← 無限回廊へ戻る</button><span className="mhdg-ey">今週 {weekNow.slice(5).replace('-', '/')}〜</span></div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={() => setRankList(null)}>← 無限回廊へ戻る</button><span className="mhdg-ey">今週 {weekNow.slice(5).replace('-', '/')}〜</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body" style={{ flexDirection: 'column', overflowY: 'auto' }}>
           <h1 className="mhdg-h1">今週の深さ</h1>
           {v2 && <div className="mhdg-seg" data-rhythm-dungeon-rank-kind>{[[false, '素潜り'], [true, '装備あり']].map(([g, lb]) => <button key={lb} type="button" className={rankGeared === g ? 'on' : ''} onClick={() => openRank(g)}><b>{lb}</b></button>)}</div>}
@@ -81826,7 +81914,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
       : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}`
       : '越えた階のビートPは全部もらえます';
     return (
-      <div data-mh-screen data-rhythm-dungeon="result" className={`mhdg${endless ? ' inf' : ''}`}>{css}
+      <div data-mh-screen data-rhythm-dungeon="result" className={`mhdg${endless ? ' inf' : ''}`}>{css}{rhythmDungeonTurn('mhdg-turnfloat')}
         <div className={`mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`}><b>{band}</b></div>
         <div className="mhdg-body" style={{ paddingTop: 8 }}>
           <div className="mhdg-col" style={{ flex: 1 }}><div className="mhdg-depth"><span className="mhdg-depth-n">{last.conquered && <span className="mhdg-stamp">踏破</span>}<small>{playedOnly ? `演奏した階(B${last.cleared || 0} まで)` : endless ? '到達した階' : lc.label}</small><b>{depthText}</b></span>
@@ -81841,7 +81929,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
-              <PlateButton onClick={closeLast}>{endless ? '入口へ ▶' : 'ほかの段へ ▶'}</PlateButton>
+              <PlateButton onClick={closeLast}>{endless ? '入口へ ▶' : 'ほかの難易度へ ▶'}</PlateButton>
             </div>
           </div>
         </div>
@@ -81857,7 +81945,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
     return (
       <div data-mh-screen data-rhythm-dungeon="entry-endless" className="mhdg inf">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-back onClick={merged ? () => setKindPick('dungeon') : onBack}>{merged ? '← 段選びへ戻る' : '← モード選びへ戻る'}</button></div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-back onClick={merged ? () => setKindPick('dungeon') : onBack}>{merged ? '← 難易度選びへ戻る' : '← モード選びへ戻る'}</button>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body">
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">{merged ? 'ダンジョン 無限' : '無限回廊'}</h1>
@@ -81890,10 +81978,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
     const cc = rhythmDungeonCourse(course);
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
-    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
+    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return (
       <div data-mh-screen data-rhythm-dungeon="entry" className="mhdg">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← モード選びへ戻る</button></div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← モード選びへ戻る</button>{rhythmDungeonTurn()}</div>
         <div className={`mhdg-body${merged ? ' five' : ''}`}>
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">ダンジョン</h1>
@@ -81942,7 +82030,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const nowUid = run.gear && run.gear[b.slot]; const now = nowUid ? (run.loot || []).find((x) => x.uid === nowUid) : null;
     const nowName = now ? RHYTHM_DUNGEON_GEAR_BY_ID[now.base].name : '';
     return (
-      <div data-mh-screen data-rhythm-dungeon="found" className="mhdg">{css}
+      <div data-mh-screen data-rhythm-dungeon="found" className="mhdg">{css}{rhythmDungeonTurn('mhdg-turnfloat')}
         <div className="mhdg-band"><b>落とし物を拾った</b></div>
         <div className="mhdg-body mhdg-found">
           <div className="mhdg-col" style={{ flex: 1, alignItems: 'center' }}>
@@ -81977,7 +82065,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 {bo.heal && <span className="kind">回復</span>}<RhythmDungeonBoonChip id={id} /><span style={{ minWidth: 0 }}><b>{bo.name}</b><small>{bo.desc}</small></span></button>); })}
           </div>
         </div>
-        <div className="mhdg-foot"><PlateButton data-rhythm-dungeon-take disabled={!chosen || busy} onClick={take}>{run.picksLeft > 1 ? 'これにする ▶' : `これで B${run.floor} へ ▶`}</PlateButton></div>
+        <div className="mhdg-foot">{rhythmDungeonTurn()}<PlateButton data-rhythm-dungeon-take disabled={!chosen || busy} onClick={take}>{run.picksLeft > 1 ? 'これにする ▶' : `これで B${run.floor} へ ▶`}</PlateButton></div>
       </div>
     );
   }
@@ -81993,7 +82081,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const say = shopMsg || (what === 'heal' ? `ライフが ${RHYTHM_DUNGEON_SHOP_HEAL} 戻るよ` : what === 'item' ? 'これ、なかなかの品ぢゃん！' : what === 'boon' ? 'その強化、買っちゃう？' : 'いらっしゃい！ 何を買う？');
     return (
       <div data-mh-screen data-rhythm-dungeon="shop" className="mhdg">{css}
-        <div className="mhdg-hd"><h1 className="mhdg-h1">ビートPの店</h1><span className="mhdg-ey">B{run.cleared} 通過</span></div>
+        <div className="mhdg-hd"><h1 className="mhdg-h1">ビートPの店</h1><span className="mhdg-ey">B{run.cleared} 通過</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body">
           <div className="mhdg-col">
             <div className="mhdg-wallet" data-rhythm-dungeon-wallet>持っているビートP<b>{shopPoints === null ? '…' : rhythmDungeonNum(shopPoints)}</b></div>
@@ -82025,7 +82113,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   if (run.swap) {
     return (
       <div data-mh-screen data-rhythm-dungeon="ante" className="mhdg">{css}
-        <div className="mhdg-hd"><h1 className="mhdg-h1">番人の前室</h1><span className="mhdg-ey">B{run.cleared} 通過</span></div>
+        <div className="mhdg-hd"><h1 className="mhdg-h1">番人の前室</h1><span className="mhdg-ey">B{run.cleared} 通過</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body" style={{ flexDirection: 'column' }}>
           <p className="mhdg-note">手放す強化を1つ選ぶと、3枚から選び直せる</p>
           <div className="mhdg-swap">
@@ -82069,7 +82157,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             {selCurses.length > 0 && <div className="mhdg-curse"><span className="k">呪い</span><p>{selCurses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ ')}<small>{selCurses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・')}</small></p></div>}
             <div className="mhdg-sayrow">{rhythmDungeonFaceSrc(assistantId, 'wink') ? <img src={rhythmDungeonFaceSrc(assistantId, 'wink')} alt="" /> : null}<p>{say}</p></div>
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0, marginTop: 'auto' }}>
-              <PlateButton data-rhythm-dungeon-enter disabled={doorPick < 0 || busy} onClick={enterDoor}>この部屋へ ▶</PlateButton>
+              {rhythmDungeonTurn()}<PlateButton data-rhythm-dungeon-enter disabled={doorPick < 0 || busy} onClick={enterDoor}>この部屋へ ▶</PlateButton>
             </div>
           </div>
         </div>
@@ -82084,14 +82172,19 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
     return (
       <div data-mh-screen data-rhythm-dungeon="reveal" className="mhdg">{css}
-        <div className="mhdg-hd"><span className="mhdg-h1">B{run.floor}{run.next.boss ? ' ボスの階' : ''}</span><span className="mhdg-ey">{c.label}</span></div>
+        <div className="mhdg-hd"><span className="mhdg-h1">B{run.floor}{run.next.boss ? ' ボスの階' : ''}</span><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-reveal">
+          {/* 横画面では左(ジャケット・曲名・難易度)と右(番人・助手・呪い)に分ける。縦では包みが無いのと同じ(display:contents) */}
+          <div className="mhdg-rv-a">
           {thumb ? <img src={thumb} alt="" /> : null}
           <b>{song ? (typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName) : ''}</b>
           <span className="d">{run.next.diffId} Lv.{run.next.level}</span>
+          </div>
+          <div className="mhdg-rv-b">
           {run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && <div className="mhdg-curse boss" data-rhythm-dungeon-bossfx={run.room.fx}><span className="k">番人</span><p>{RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx].name}<small>{RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx].desc}・{rhythmDungeonNum(RHYTHM_DUNGEON_GUARD_HP)}点で撃破</small></p></div>}
           {rhythmDungeonBuddyLane(run) !== null && <div className="mhdg-sayrow" data-rhythm-dungeon-buddy={rhythmDungeonBuddyLane(run)}>{rhythmDungeonFaceSrc(assistantId, 'happy') ? <img src={rhythmDungeonFaceSrc(assistantId, 'happy')} alt="" /> : null}<p>左から{rhythmDungeonBuddyLane(run) + 1}番目のレーンは、わたしが叩くね！</p></div>}
           {run.room && run.room.curses && run.room.curses.length > 0 && <div className="mhdg-curse" data-rhythm-dungeon-curse={run.room.curses.join(' ')}><span className="k">呪い</span><p>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ ')}<small>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・')}</small></p></div>}
+          </div>
         </div>
         <div className="mhdg-foot">
           {canRedraw && <PlateButton thin data-rhythm-dungeon-redraw disabled={busy} onClick={redraw}>引き直す</PlateButton>}
@@ -82114,7 +82207,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   const storyKey = `${run.course}:${run.floor}`;
   return (
     <div data-mh-screen data-rhythm-dungeon="map" className="mhdg">{css}
-      <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-ey">{c.label}</span></div>
+      <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
       <div className="mhdg-body">
         <div className="mhdg-col">
           <div className="mhdg-top">
