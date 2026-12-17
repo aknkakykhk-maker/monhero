@@ -928,7 +928,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
   const now = beatQuestMemberStats({ ...m, aw: c.aw }), next = c.cost ? beatQuestMemberStats({ ...m, aw: c.aw + 1 }) : null;
   const pct = (aw) => Math.round(BEAT_QUEST_AWAKE.up * aw * 100);
   const go = () => { if (!c.ok) return; if (!sure) { setSure(true); return; } setSure(false); void beatQuestAwakenMember(key); };
-  // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v1)
+  // 今週あと何個受け取れるか(魂は今週のボスを倒すたび・石は無限回廊で演奏した階20。週の数は mh_beat_quest_weekly_v2)
   const wk = beatQuestNormalizeWeekly(st.weekly, beatQuestWeekKey());
   const left = (k) => Math.max(0, BEAT_QUEST_AWAKE_WEEKLY[k] - wk[k]);
   const mat = (icon, name, have, need, k, from) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small><small className="wk" data-beat-quest-awake-week={k}>{left(k) > 0 ? `今週あと${left(k)}(${from})` : '今週の分は受け取り済み'}</small></span></div>;
@@ -975,7 +975,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const wide = useBqgWide();
   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
   // まとめた形(共通の装備キー)のときは共通の5枠(武器・腕・胸・お守り・楽器)で見せて付ける。戦いと同じ数え方(beatQuestMemberEquipFx)
-  const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? BEAT_GEAR_COMMON.get() : null;
+  const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const slotDefs = gc ? BEAT_GEAR_SLOTS : BEAT_QUEST_GEAR_SLOTS;
   const loQ = gc ? beatGearQuestLoadoutOf(gc) : (st.loadout || {});
   const mine = loQ[key] || {};

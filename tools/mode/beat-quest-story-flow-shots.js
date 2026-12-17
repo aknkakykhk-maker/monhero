@@ -3,7 +3,7 @@
 //   物語の札 → 話の一覧(第1話だけ開く) → 第1話の始まり(届いたソフト・題の札) → 遠征 → 山場の戦い → 勝って終わりのお話 → 次の話(第2話)が開く → 第2話の題の札
 //   node tools/mode/beat-quest-story-flow-shots.js                    … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-story-flow-shots.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
-//   山場の戦いと勝ちは、譜面を叩かずに遊びの状態を置いて作る(物語の流れを見るため)。進み具合のキー mh_beat_quest_story_v1 は、試しの端末の中だけで書く
+//   山場の戦いと勝ちは、譜面を叩かずに遊びの状態を置いて作る(物語の流れを見るため)。進み具合のキー mh_beat_quest_story_v2 は、試しの端末の中だけで書く
 //   共有の合計(Supabase)は空の返事にしてある(本番の表には触らない)
 //   後半は点検係の指摘3件の確かめ(A: 最後の番が「ためる」でも遠征が終わる / B: 体験版は装備を戦いに使わない / C: 進み具合を読めないときは書かない)
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -41,8 +41,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
-      localStorage.removeItem('mh_beat_quest_story_v1');
+      localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+      localStorage.removeItem('mh_beat_quest_story_v2');
     });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
@@ -102,7 +102,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
     await page.waitForTimeout(800);
     check('⑥ 物語の遠征は今週の最大ダメージに数えない', bestBefore === await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().best)));
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v1') || 'null'));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'));
     check('⑦ 進み具合が新しいキーに残る(始まりを見た・山場に勝った)', !!saved && saved.v === 1 && saved.started.includes(1) && saved.cleared.includes(1), JSON.stringify(saved));
     const seen = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_event_story_v1') || '[]').filter((x) => /^bq_/.test(x)));
     check('⑦ 終わりを見たら回想の第1話が開く(見た印 bq_ch1_ep1)', seen.includes('bq_ch1_ep1'), seen.join(','));
@@ -136,7 +136,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await beatQuestTurnRest();
       await new Promise((r) => setTimeout(r, 1500));
       const b = BEAT_QUEST_STORE.get().battle;
-      return { over: b && b.over, ended: !!(b && b.run && b.run.ended), settled: b && b.run && b.run.settled, last: BEAT_QUEST_STORE.get().last, saved: JSON.parse(localStorage.getItem('mh_beat_quest_story_v1') || 'null') };
+      return { over: b && b.over, ended: !!(b && b.run && b.run.ended), settled: b && b.run && b.run.settled, last: BEAT_QUEST_STORE.get().last, saved: JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null') };
     });
     check('A. 最後の番が「ためる」でも遠征が終わる(勝ち・精算は1回)', rest.over === 'win' && rest.ended && rest.settled === 2, JSON.stringify({ over: rest.over, ended: rest.ended, settled: rest.settled }));
     check('A. 「ためる」で終わっても次の話(第3話)が開く', !!rest.saved && rest.saved.cleared.includes(2), JSON.stringify(rest.saved));
@@ -177,17 +177,17 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => beatQuestTurnClose());
     // C. 進み具合を読めなかったときは書かない(前の記録を空で上書きしない)・書けなくても戦いには進む
     const keep = await page.evaluate(async () => {
-      const before = localStorage.getItem('mh_beat_quest_story_v1');
+      const before = localStorage.getItem('mh_beat_quest_story_v2');
       const gi = Storage.prototype.getItem; let failRead = true;
-      try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v1; } catch (_) { /* 無ければよい */ }
-      Storage.prototype.getItem = function (k) { if (failRead && k === 'mh_beat_quest_story_v1') throw new Error('read'); return gi.call(this, k); };
+      try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v2; } catch (_) { /* 無ければよい */ }
+      Storage.prototype.getItem = function (k) { if (failRead && k === 'mh_beat_quest_story_v2') throw new Error('read'); return gi.call(this, k); };
       let loaded, marked, began;
       try { loaded = await beatQuestStoryLoad(); marked = await beatQuestStoryMark('cleared', 9); began = await beatQuestStoryBegin(3, 1); }
       finally { failRead = false; Storage.prototype.getItem = gi; }
-      const unchanged = localStorage.getItem('mh_beat_quest_story_v1') === before;
+      const unchanged = localStorage.getItem('mh_beat_quest_story_v2') === before;
       // 書けないとき: 印は書けないが戦いには進む
       const si = Storage.prototype.setItem; const ws = window.storage;
-      Storage.prototype.setItem = function (k, v) { if (k === 'mh_beat_quest_story_v1') throw new Error('write'); return si.call(this, k, v); };
+      Storage.prototype.setItem = function (k, v) { if (k === 'mh_beat_quest_story_v2') throw new Error('write'); return si.call(this, k, v); };
       let went = false;
       try {
         await BEAT_QUEST_STORE.update(() => ({ battle: null }));
@@ -201,7 +201,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('C. 読めなかったときは null で、書かずに始めない', keep.loaded === null && keep.marked === null && keep.began === false && keep.unchanged, JSON.stringify(keep));
     check('C. 書くのに失敗しても止まらない', keep.went === true);
     // 一覧の窓のやり直しの表示
-    await page.evaluate(() => { try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v1; } catch (_) { /* 無ければよい */ } const gi = Storage.prototype.getItem; window.__gi = gi; Storage.prototype.getItem = function (k) { if (k === 'mh_beat_quest_story_v1') throw new Error('read'); return gi.call(this, k); }; });
+    await page.evaluate(() => { try { if (typeof _memStore !== 'undefined') delete _memStore.mh_beat_quest_story_v2; } catch (_) { /* 無ければよい */ } const gi = Storage.prototype.getItem; window.__gi = gi; Storage.prototype.getItem = function (k) { if (k === 'mh_beat_quest_story_v2') throw new Error('read'); return gi.call(this, k); }; });
     // 地図(r1213-005)は開いたままなので、一度クエストの画面へ戻ってから開き直す(開くときに読む)
     await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-map] button')].find((x) => /クエストへ/.test(x.innerText || x.getAttribute('aria-label') || ''))?.click());
     await page.waitForTimeout(500);

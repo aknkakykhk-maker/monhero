@@ -19,8 +19,13 @@ const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
-const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v1';
-const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v1';
+// BEAT_QUEST_FRESH_NOTE ── 体験版の再開で全員1から(社長 12/17「みんな最初からで1からのスタート」・台帳 r1217 ビート部)
+//   ビートクエストの進みのキーを _v1 から _v2 へ分けた(隊・経験値・物語・案内・相棒・専用武器と持ち方・今週の受け取り数・自己ベスト・画面の覚え・確定の印)。
+//   試遊した人も初めての人も、_v2 が無いので第1話の相棒選びから始まる。_v1 は端末に残したまま読まない・書かない・消さない(保存の決まり⑦)。
+//   一度きりの写しはしない(写す物が無い)ので専用の印も要らない。装備は専用の袋 BEAT_QUEST_GEAR_BAG(80-screen-rhythm-dungeon.jsx)。
+//   変えないもの: ランキングの控え mh_beat_quest_rank_v1 と送信・点の式、共通の装備 mh_gear_common_*(ダンジョンではそのまま使う)、見る印
+const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
 // このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍

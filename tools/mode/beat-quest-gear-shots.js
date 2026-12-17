@@ -21,9 +21,9 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v1', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
-  // 遊び方の案内(mh_beat_quest_tutorial_v1)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v1')) localStorage.setItem('mh_beat_quest_tutorial_v1', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
@@ -34,7 +34,7 @@ const SEED = () => {
   localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs3', charm: 'gs2', deco: 'gs8' }, Tiger: { weapon: 'gs4', charm: 'gs7' }, Pixie: { weapon: 'gs19', charm: 'gs9', deco: 'gs10', inst: 'gs21' } }));
   localStorage.setItem('mh_beat_quest_gear_book_v1', JSON.stringify({ got: { plain_sword: 5, plain_charm: 3, drum_stick: 1, future_base_ch2: 2, 'bad id': 9, twin_bell: 'x' } }));
   localStorage.setItem('mh_beat_quest_mats_v1', JSON.stringify({ shard: 128, stone: 5 }));
-  localStorage.setItem('mh_beat_quest_ui_v1', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
+  localStorage.setItem('mh_beat_quest_ui_v2', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
 };
 const MEASURE = () => {
   const out = [];
@@ -190,7 +190,7 @@ const MEASURE = () => {
     const a0 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { soul: s.mats.soul, keeper: s.mats.keeper, shard: s.mats.shard, lv: beatQuestMemberStats(s.party.members[0]).lv }; });
     await click('[data-beat-quest-awake-go]'); await shot('34-awake-sure');
     await click('[data-beat-quest-awake-go]'); await page.waitForSelector('[data-beat-quest-awake-result]'); await page.waitForTimeout(900); await shot('35-awake-after');
-    const a1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { soul: s.mats.soul, keeper: s.mats.keeper, shard: s.mats.shard, aw: s.party.awake.Mocchi, lv: beatQuestMemberStats(s.party.members[0]).lv, saved: JSON.parse(localStorage.getItem('mh_beat_quest_party_v1')).awake.Mocchi }; });
+    const a1 = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { soul: s.mats.soul, keeper: s.mats.keeper, shard: s.mats.shard, aw: s.party.awake.Mocchi, lv: beatQuestMemberStats(s.party.members[0]).lv, saved: JSON.parse(localStorage.getItem('mh_beat_quest_party_v2')).awake.Mocchi }; });
     console.log(`  覚醒: 魂 ${a0.soul} → ${a1.soul}・番人の石 ${a0.keeper} → ${a1.keeper}・段 ${a1.aw}・Lv ${a0.lv} → ${a1.lv}`);
     if (a1.soul !== a0.soul - 3 || a1.keeper !== a0.keeper - 1 || a1.shard !== a0.shard || a1.aw !== 1 || a1.saved !== 1 || a0.lv !== 50 || a1.lv <= 50) { bad += 1; console.log('  NG 覚醒の後の数が合わない'); }
     await click('[data-beat-quest-gear-who] button:nth-child(2)'); await page.waitForSelector('[data-beat-quest-awake-why="max"]'); await shot('36-awake-max');
