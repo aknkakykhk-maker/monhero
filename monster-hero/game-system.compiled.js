@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e5268503cdb98825
+// source-sha256: c1c744101988d9d8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -52444,6 +52444,7 @@ const RhythmTapTest = ({
   settingsIn = dungeonCursedSettings;
   const dungeonRef = useRef(dungeon);
   dungeonRef.current = dungeon;
+  const dungeonPopRef = useRef(null);
   const questMsGetter = useCallback(() => {
     const r = runRef.current;
     return r && r.audio && typeof r.audio.songTimeMs === 'function' ? r.audio.songTimeMs() : 0;
@@ -54118,6 +54119,7 @@ const RhythmTapTest = ({
       if (dg && dg.shield > 0 && judgment === 'MISS' && (run.dgShieldUsed || 0) < dg.shield) {
         run.dgShieldUsed = (run.dgShieldUsed || 0) + 1;
         judgment = 'GOOD';
+        if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '盾 MISS → GOOD', 'guard');
       }
     }
     if (lineAdjustRef.current && lineAdjustRef.current.listen) {
@@ -54365,8 +54367,17 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonScaleLife === 'function') run.life = rhythmDungeonScaleLife(lifeBefore, run.life, dungeonRef.current.damageScale, dungeonRef.current.noHeal === true);
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonPlayGain === 'function') {
       const dg = dungeonRef.current;
-      const g = rhythmDungeonPlayGain(dg, run, judgment, rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS')));
+      const chainDone = rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS'));
+      const lifeBeforeGain = run.life;
+      const g = rhythmDungeonPlayGain(dg, run, judgment, chainDone);
       if (g > 0 && dg.noHeal !== true) run.life = Math.min(RHYTHM_LIFE_MAX, run.life + g);else if (g < 0) run.life = Math.max(0, run.life + g);
+      if (g > 0 && typeof rhythmDungeonGainReasons === 'function') {
+        const why = rhythmDungeonGainReasons(dg, run, judgment, chainDone);
+        const healScale = Number(dg.healScale) > 0 ? Number(dg.healScale) : 1;
+        const real = Math.round((run.life - lifeBeforeGain) / healScale);
+        if (real > 0) run.dgHealed = (run.dgHealed || 0) + real;
+        if (why.length && typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, dg.noHeal === true ? `${why[0].label}(呪いで回復なし)` : real > 0 ? `ライフ +${real} ${why.map(w => w.label).join('・')}` : `${why[0].label}(ライフ満タン)`, dg.noHeal === true ? 'none' : 'heal');
+      }
     }
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
@@ -54389,6 +54400,7 @@ const RhythmTapTest = ({
       run.dgRevived = true;
       run.life = Math.round(RHYTHM_LIFE_MAX * .3);
       revived = true;
+      if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '不屈 ライフ3割で立ち上がった', 'heal');
     }
     const monster = monsterForNote(note);
     if (monster) {
@@ -57466,7 +57478,16 @@ const RhythmTapTest = ({
       }, failed ? 'FAILED' : 'CLEAR'), React.createElement("small", {
         className: "min-w-0 break-keep text-[9px] font-black leading-snug"
       }, failed ? React.createElement(React.Fragment, null, "ライフが0に", React.createElement("wbr", null), "なったまま", React.createElement("wbr", null), "曲が", React.createElement("wbr", null), "終わりました", React.createElement("wbr", null), "（DOWN）") : React.createElement(React.Fragment, null, "ライフを", React.createElement("wbr", null), "残して", React.createElement("wbr", null), "最後まで", React.createElement("wbr", null), "演奏しました")));
-    })())), !tutorialProp && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
+    })())), !tutorialProp && dungeon && !dungeon.quest && typeof dungeon.resultInfo === 'function' && typeof RhythmDungeonResultScore === 'function' && React.createElement(RhythmDungeonResultScore, {
+      info: (() => {
+        try {
+          return dungeon.resultInfo(result);
+        } catch {
+          return null;
+        }
+      })(),
+      healedInPlay: runRef.current && runRef.current.dgHealed || 0
+    }), !tutorialProp && !(dungeon && !dungeon.quest) && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
       className: "mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"
     }, React.createElement("span", {
       className: "tracking-wider text-slate-400"
@@ -57892,8 +57913,8 @@ const RhythmTapTest = ({
       inline: true,
       label: [result.eventPointAward && result.eventPointAward.amount > 0 ? 'ビートP' : null, Array.isArray(result.liveLog) && result.liveLog.some(section => section.total > 0) ? 'ライブログ' : null].filter(Boolean).join('・') || '続き'
     }), React.createElement("div", {
-      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
-    }, !multi && !raidPlay && React.createElement("button", {
+      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay || dungeon && !dungeon.quest ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
+    }, !multi && !raidPlay && !(dungeon && !dungeon.quest) && React.createElement("button", {
       "data-rhythm-result-retry": true,
       className: "mhg-plate thin",
       style: {
@@ -57911,7 +57932,7 @@ const RhythmTapTest = ({
         padding: '0 8px'
       },
       onClick: abort
-    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る')))))))));
+    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, dungeon && !dungeon.quest ? dungeon.endless ? '無限回廊へ戻る' : 'ダンジョンへ戻る' : React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る'))))))))));
   }
   return React.createElement("main", _extends({
     "data-rhythm-tap-test": true,
@@ -58685,6 +58706,8 @@ const RhythmTapTest = ({
     line: RHYTHM_JUDGMENT_LINE_Y.ratio,
     buddyLane: dungeonBuddyLane,
     buddyFace: dungeon.buddyFace || ''
+  }), dungeon && !dungeon.quest && !tutorial && !calibrating && typeof RhythmDungeonLifePop === 'function' && React.createElement(RhythmDungeonLifePop, {
+    popRef: dungeonPopRef
   }), dungeon && dungeon.quest && !tutorial && !calibrating && typeof BeatQuestPlayFx === 'function' && React.createElement(BeatQuestPlayFx, {
     quest: dungeon.quest,
     getMs: questMsGetter,
@@ -74174,6 +74197,8 @@ const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
 const RHYTHM_DUNGEON_DAILY_KEY = 'mh_rhythm_dungeon_daily_v1';
 const RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1';
 const RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1';
+const RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1';
+const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({
     id: 'beginner',
@@ -74237,6 +74262,29 @@ const RHYTHM_DUNGEON_LIFE = 1000;
 const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
+const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
+  upper: Object.freeze({
+    id: 'upper',
+    low: 'EXPERT',
+    high: 'MASTER',
+    floors: 10
+  })
+});
+const RHYTHM_DUNGEON_SHORT_AT = 0;
+const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
+  beginner: 3,
+  middle: 3,
+  upper: 5,
+  hell: 5
+});
+const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({
+  ...RHYTHM_DUNGEON_COURSES.upper,
+  range: 'MASTER だけ',
+  low: 'MASTER',
+  high: 'MASTER'
+});
+const RHYTHM_DUNGEON_CHOICE_COUNT = 3;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
   boss: 100
@@ -74483,8 +74531,8 @@ const RHYTHM_DUNGEON_ALTAR_COST = 300;
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
 const RHYTHM_DUNGEON_BOSS_FX = Object.freeze([Object.freeze({
   id: 'dark',
-  name: '暗がり',
-  desc: '左右どちらか半分が暗くなり、入れ替わる'
+  name: '重い足音',
+  desc: 'ときどき流れがぐっと遅くなり、すぐ元に戻る'
 }), Object.freeze({
   id: 'tempo',
   name: '揺らぎのテンポ',
@@ -74507,7 +74555,7 @@ const RHYTHM_DUNGEON_GUARD_HP = 900000;
 const RHYTHM_DUNGEON_GUARD_BONUS = 60;
 const RHYTHM_DUNGEON_SAP = 1.5;
 const rhythmDungeonBossRoom = (state, rand = Math.random) => {
-  if (!state || !state.v2 || !rhythmDungeonIsBoss(state.floor)) return null;
+  if (!state || !state.v2 || !rhythmDungeonRunBoss(state)) return null;
   const fx = RHYTHM_DUNGEON_BOSS_FX[rhythmDungeonRandIndex(rand, RHYTHM_DUNGEON_BOSS_FX.length)].id;
   return {
     kind: 'boss',
@@ -74515,7 +74563,19 @@ const rhythmDungeonBossRoom = (state, rand = Math.random) => {
     curses: fx === 'second' ? rhythmDungeonPickCurses(1, rand) : []
   };
 };
+const RHYTHM_DUNGEON_STOMP = Object.freeze({
+  start: 10000,
+  every: 9000,
+  low: 0.5,
+  high: 1.2
+});
 const rhythmDungeonScrollTable = kind => {
+  if (kind === 'stomp') {
+    const s = RHYTHM_DUNGEON_STOMP,
+      out = [[0, 1]];
+    for (let t = s.start; t <= 420000; t += s.every) out.push([t, 'LERP', s.low], [t + 1200, 'LERP', s.high], [t + 2000, 1]);
+    return out;
+  }
   if (kind === 'wobble') {
     const out = [];
     for (let t = 0, i = 0; t <= 420000; t += 2000, i++) out.push([t, 'LERP', i % 2 ? 0.75 : 1.3]);
@@ -74540,7 +74600,7 @@ const rhythmDungeonPlayGain = (dg, run, judgment, chainDone = false) => {
   const sap = dg.sap === true && judgment ? RHYTHM_DUNGEON_SAP : 0;
   return gain * scale - sap;
 };
-const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonIsBoss(state.floor));
+const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonRunBoss(state));
 const rhythmDungeonRandIndex = (rand, n) => {
   const r = Number(rand());
   return Math.min(n - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * n)));
@@ -74557,7 +74617,7 @@ const rhythmDungeonDoorChoices = (state, rand = Math.random, pickSong = null) =>
   const f = Number(state.floor) || 1;
   const kinds = ['normal'];
   const extra = ['curse', 'curse', 'rest', 'mystery', 'treasure', 'treasure'];
-  if (rhythmDungeonIsBoss(f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
+  if (rhythmDungeonRunBoss(state, f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
   if (Number(state.life) > RHYTHM_DUNGEON_ALTAR_COST + 100) extra.push('altar');
   if (!state.shopDone && f >= 3) extra.push('shop');
   if (!state.buddyNext) extra.push('helper');
@@ -75314,8 +75374,9 @@ const rhythmDungeonRollItem = (state, rand = Math.random, opts = {}) => {
 const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
   if (!state || !state.v2) return null;
   const room = state.room ? state.room.kind : 'normal';
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const cursed = rhythmDungeonRoomCurses(state) > 0;
+  const deepBoss = boss && (Number(state.floor) >= 10 || rhythmDungeonRunTotal(state) > 0 && state.course !== 'beginner');
   const g = rhythmDungeonGearStats(state);
   if (!(boss || room === 'treasure')) {
     const v = Number(rand());
@@ -75325,7 +75386,7 @@ const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
     minRarity: boss ? 'R' : 'N',
     up: cursed || state.slainNow === true ? 0.5 : 0,
     boss,
-    legendChance: boss && state.floor >= 10 ? 0.25 : undefined
+    legendChance: deepBoss ? 0.25 : undefined
   });
 };
 const rhythmDungeonAddLoot = (state, item) => {
@@ -75712,9 +75773,27 @@ const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
   }
   return out;
 };
-const rhythmDungeonIsBoss = floor => Number.isFinite(Number(floor)) && Number(floor) > 0 && Number(floor) % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+const rhythmDungeonIsBoss = floor => {
+  const f = Number(floor);
+  return Number.isFinite(f) && f > 0 && f % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+};
+const rhythmDungeonIsBossOf = (floor, total = 0) => {
+  const f = Number(floor);
+  const t = Math.floor(Number(total) || 0);
+  if (!Number.isFinite(f) || f <= 0) return false;
+  return t > 0 ? f === t : rhythmDungeonIsBoss(f);
+};
 const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonCourseFor = (id, total = 0) => rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id);
+const rhythmDungeonCourseShown = (id, short = false) => short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id);
+const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
+  const c = rhythmDungeonCourse(courseId);
+  return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors : c.floors;
+};
+const rhythmDungeonRunTotal = run => run && Number(run.total) > 0 ? Math.floor(Number(run.total)) : 0;
+const rhythmDungeonRunFloors = run => rhythmDungeonRunTotal(run) || rhythmDungeonCourse(run && run.course).floors;
+const rhythmDungeonRunBoss = (run, floor = run && run.floor) => rhythmDungeonIsBossOf(floor, rhythmDungeonRunTotal(run));
 const rhythmDungeonEndlessAs = floor => {
   const f = Math.max(1, Math.floor(Number(floor) || 1));
   if (f <= 10) return {
@@ -75730,26 +75809,24 @@ const rhythmDungeonEndlessAs = floor => {
     floor: 10
   };
 };
-const rhythmDungeonFloorDiffs = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDiffs(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
+const rhythmDungeonEndlessBand = courseId => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
+const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  if (t > 0) return f <= 1 ? [c.low] : f >= t ? [c.high] : [c.low, c.high];
   if (f <= 3) return [c.low];
   if (f === 4) return [c.low, c.high];
   return [c.high];
 };
-const rhythmDungeonFloorDepth = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDepth(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
-  return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
+const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
 const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level);
@@ -75776,30 +75853,31 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out);
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
-const rhythmDungeonPickSong = ({
+const rhythmDungeonSongBand = ({
   songs,
   pickableIds,
   courseId,
   floor,
   usedOwners = [],
   unlocked = null,
-  rand = Math.random,
-  short = false
+  short = false,
+  total = 0
 }) => {
-  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
+  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
-    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
+    if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
   const used = new Set(usedOwners);
   const fresh = pool.filter(p => !used.has(p.owner));
   const list = fresh.length ? fresh : pool;
   const n = list.length;
-  const depth = rhythmDungeonFloorDepth(courseId, floor);
-  const boss = rhythmDungeonIsBoss(floor);
+  const depth = rhythmDungeonFloorDepth(courseId, floor, total);
+  const boss = rhythmDungeonIsBossOf(floor, rhythmDungeonIsEndless(courseId) ? 0 : total);
   let lo = Math.floor(n * Math.max(0, depth - 0.2));
   let hi = Math.ceil(n * Math.min(1, depth + 0.15));
   if (boss) {
@@ -75817,15 +75895,88 @@ const rhythmDungeonPickSong = ({
     const byLen = [...band].sort((a, b) => a.durationMs - b.durationMs);
     band = byLen.slice(0, Math.max(3, Math.ceil(byLen.length / 2)));
   }
-  const r = Number(rand());
-  const i = Math.min(band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * band.length)));
-  const pick = band[i];
   return {
-    songId: pick.songId,
-    owner: pick.owner,
-    diffId: pick.diffId,
-    level: pick.level,
+    band,
+    list,
+    lo,
+    hi,
     boss
+  };
+};
+const rhythmDungeonPickOf = (p, boss) => ({
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: p.level,
+  boss
+});
+const rhythmDungeonPickSong = args => {
+  const b = rhythmDungeonSongBand(args || {});
+  if (!b || !b.band.length) return null;
+  const rand = args && typeof args.rand === 'function' ? args.rand : Math.random;
+  const r = Number(rand());
+  const i = Math.min(b.band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * b.band.length)));
+  return rhythmDungeonPickOf(b.band[i], b.boss);
+};
+const rhythmDungeonPickChoices = args => {
+  const a = args || {};
+  const rand = typeof a.rand === 'function' ? a.rand : Math.random;
+  const count = Math.max(1, Math.floor(Number(a.count) || RHYTHM_DUNGEON_CHOICE_COUNT));
+  const used = Array.isArray(a.usedOwners) ? a.usedOwners : [];
+  const avoid = Array.isArray(a.avoidOwners) ? a.avoidOwners : [];
+  const keep = a.keep && typeof a.keep.songId === 'string' ? a.keep : null;
+  const out = keep ? [{
+    ...keep
+  }] : [];
+  const have = new Set(out.map(p => p.owner));
+  let b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...avoid, ...have]
+  });
+  const distinct = list => new Set((list || []).filter(p => !have.has(p.owner)).map(p => p.owner)).size;
+  if (!b || distinct(b.list) < count - out.length) b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...have]
+  }) || b;
+  if (!b) return out;
+  const take = cands => {
+    const pool = cands.filter(p => !have.has(p.owner));
+    while (out.length < count && pool.length) {
+      const p = pool.splice(rhythmDungeonRandIndex(rand, pool.length), 1)[0];
+      if (have.has(p.owner)) continue;
+      have.add(p.owner);
+      out.push(rhythmDungeonPickOf(p, b.boss));
+    }
+  };
+  take(b.band);
+  if (out.length < count) {
+    const mid = (b.lo + b.hi) / 2;
+    const near = b.list.map((p, i) => ({
+      p,
+      d: b.boss ? b.list.length - i : Math.abs(i - mid)
+    })).sort((x, y) => x.d - y.d).map(x => x.p);
+    for (const p of near) {
+      if (out.length >= count) break;
+      if (!have.has(p.owner)) {
+        have.add(p.owner);
+        out.push(rhythmDungeonPickOf(p, b.boss));
+      }
+    }
+  }
+  return out;
+};
+const rhythmDungeonChooseSong = (state, index) => {
+  const list = state && Array.isArray(state.choices) ? state.choices : [];
+  const p = list[index];
+  if (!state || state.ended || state.next || !p || typeof p.songId !== 'string') return state;
+  return {
+    ...state,
+    next: {
+      ...p
+    },
+    used: [...(Array.isArray(state.used) ? state.used : []), p.owner],
+    choices: null,
+    offered: list.map(x => x.owner)
   };
 };
 const rhythmDungeonBoonCount = (boons, id) => Array.isArray(boons) ? boons.filter(b => b === id).length : 0;
@@ -75841,7 +75992,13 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
   }
   return out;
 };
-const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
+const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false, shortPreview = false) => ({
+  ...(RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id] && (rhythmDungeonShortOn(nowMs) || shortPreview === true) ? {
+    total: RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id],
+    ...(rhythmDungeonShortOn(nowMs) ? {} : {
+      preview: true
+    })
+  } : {}),
   ...(v2 ? {
     v2: true,
     doors: [],
@@ -75900,7 +76057,7 @@ const rhythmDungeonPlayConfig = state => {
   let curses = state.room && Array.isArray(state.room.curses) ? state.room.curses.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]) : [];
   if (g && g.reflect > 0) curses = curses.slice(Math.min(curses.length, g.reflect));
   if (g && g.heavyImmune > 0) curses = curses.filter(c => c !== 'heavy');
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const heavy = curses.includes('heavy') ? RHYTHM_DUNGEON_CURSE_HEAVY : 1;
   const guard = boss && rhythmDungeonBoonCount(state.boons, 'bossguard') > 0 ? 0.5 : 1;
   const bossGear = g && boss ? (1 - g.boss / 100) * (g.crown > 0 ? 1.25 : 1) : 1;
@@ -75943,9 +76100,9 @@ const rhythmDungeonPlayExtras = (state, g, curses) => {
   if (fx === 'sap') out.sap = true;
   const play = [];
   if (curses.includes('hidden')) play.push('hidden');
-  if (fx === 'dark' || fx === 'roar') play.push(fx);
+  if (fx === 'roar') play.push(fx);
   if (play.length) out.fx = play;
-  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : '';
+  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : fx === 'dark' ? 'stomp' : '';
   if (scroll) out.scroll = rhythmDungeonScrollTable(scroll);
   const buddyLane = rhythmDungeonBuddyLane(state);
   if (buddyLane !== null) out.buddyLane = buddyLane;
@@ -75963,7 +76120,7 @@ const rhythmDungeonScaleLife = (before, after, scale, noHeal = false) => {
   if (!Number.isFinite(s) || s === 1 || !(after < before)) return after;
   return Math.max(0, before - (before - after) * s);
 };
-const rhythmDungeonFloorReward = floor => rhythmDungeonIsBoss(floor) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
+const rhythmDungeonFloorReward = (floor, total = 0) => rhythmDungeonIsBossOf(floor, total) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
 const rhythmDungeonRoomCurses = state => state && state.room && Array.isArray(state.room.curses) ? state.room.curses.length : 0;
 const rhythmDungeonCurseRewardRate = state => {
   const n = rhythmDungeonRoomCurses(state);
@@ -75980,7 +76137,7 @@ const rhythmDungeonFloorScore = (state, result) => {
   let gear = 1;
   if (state && state.v2) {
     const g = rhythmDungeonGearStats(state);
-    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonIsBoss(state.floor) ? 1.5 : 1);
+    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonRunBoss(state) ? 1.5 : 1);
   }
   const low = state && state.v2 && rhythmDungeonBoonCount(state.boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(Number(result.dungeonEndLife)) && Number(result.dungeonEndLife) > 0 && Number(result.dungeonEndLife) < RHYTHM_DUNGEON_LIFE * 0.3 ? 1.3 : 1;
   const share = state && state.v2 && result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
@@ -76020,6 +76177,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     score: state.score + floorScore,
     floors: [...state.floors, row],
     next: null,
+    choices: null,
     ...(state.v2 ? {
       room: null,
       doors: [],
@@ -76049,8 +76207,9 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     const i = boons.indexOf('revive');
     if (i >= 0) boons = [...boons.slice(0, i), ...boons.slice(i + 1)];
   }
-  const slain = !!(state.v2 && rhythmDungeonIsBoss(state.floor) && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
-  const reward = Math.round(rhythmDungeonFloorReward(state.floor) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
+  const bossNow = rhythmDungeonRunBoss(state);
+  const slain = !!(state.v2 && bossNow && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
+  const reward = Math.round(rhythmDungeonFloorReward(state.floor, rhythmDungeonRunTotal(state)) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
   const loot = state.v2 ? rhythmDungeonAddLoot(state, rhythmDungeonFloorDrop(slain ? {
     ...state,
     slainNow: true
@@ -76059,7 +76218,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     base.slainCount = (Number(state.slainCount) || 0) + 1;
     base.note = `番人を撃破！ ビートP +${RHYTHM_DUNGEON_GUARD_BONUS}`;
   }
-  const floors = rhythmDungeonCourse(state.course).floors;
+  const floors = rhythmDungeonRunFloors(state);
   if (floors > 0 && state.floor >= floors) return {
     state: {
       ...base,
@@ -76079,8 +76238,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     reward,
     cleared: true
   };
-  const zan = g && g.zanBoss > 0 && rhythmDungeonIsBoss(state.floor) && result && result.fullCombo === true ? 1 : 0;
-  const picks = (rhythmDungeonIsBoss(state.floor) ? 2 : 1) + zan;
+  const zan = g && g.zanBoss > 0 && bossNow && result && result.fullCombo === true ? 1 : 0;
+  const picks = (bossNow ? 2 : 1) + zan;
   return {
     state: {
       ...base,
@@ -76102,10 +76261,15 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
 const rhythmDungeonUseRedraw = state => {
   if (!state || rhythmDungeonBoonCount(state.boons, 'redraw') < 1) return state;
   const i = state.boons.indexOf('redraw');
+  const shown = Array.isArray(state.choices) ? state.choices.map(x => x && x.owner).filter(o => typeof o === 'string') : [];
   return {
     ...state,
     boons: [...state.boons.slice(0, i), ...state.boons.slice(i + 1)],
-    next: null
+    next: null,
+    choices: null,
+    ...(shown.length ? {
+      offered: shown
+    } : {})
   };
 };
 const rhythmDungeonRetreat = state => state && !state.ended ? {
@@ -76122,27 +76286,38 @@ const rhythmDungeonWeekKey = nowMs => {
 const rhythmDungeonNormalizeBestRow = row => {
   const n = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
   const r = row && typeof row === 'object' ? row : {};
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? {
+    lastRun: r.lastRun
+  } : {};
   return {
     depth: n(r.depth),
     score: n(r.score),
     week: typeof r.week === 'string' ? r.week : '',
     weekDepth: n(r.weekDepth),
     weekScore: n(r.weekScore),
-    runs: n(r.runs)
+    runs: n(r.runs),
+    ...last
   };
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
-    ...rhythmDungeonNormalizeBestRow(src[id]),
-    clears: rhythmDungeonNormalizeBestRow({
-      depth: src[id] && src[id].clears
-    }).depth
-  }]));
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = {
-    ...rhythmDungeonNormalizeBestRow(src.endlessGear),
-    clears: 0
+  const withClears = (row, clears) => {
+    const {
+      lastRun,
+      ...r
+    } = rhythmDungeonNormalizeBestRow(row);
+    return {
+      ...r,
+      clears,
+      ...(lastRun ? {
+        lastRun
+      } : {})
+    };
   };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({
+    depth: src[id] && src[id].clears
+  }).depth)]));
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? {
     ...rows,
     k: src.k
@@ -76163,11 +76338,16 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   };
   const depth = rhythmDungeonRecordDepth(run);
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
     runs: row.runs + 1,
-    clears: row.clears + (run.conquered ? 1 : 0)
+    clears: row.clears + (run.conquered ? 1 : 0),
+    ...(runId ? {
+      lastRun: runId
+    } : {})
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
@@ -76207,8 +76387,67 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     points: Math.max(0, Math.floor(n(raw.points, 0))),
     assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
-    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {})
+    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {}),
+    ...rhythmDungeonNormalizeShort(raw)
   };
+};
+const rhythmDungeonNormalizePick = p => p && typeof p === 'object' && typeof p.songId === 'string' && typeof p.diffId === 'string' && typeof p.owner === 'string' ? {
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: Number.isFinite(Number(p.level)) ? Number(p.level) : 0,
+  boss: p.boss === true
+} : null;
+const rhythmDungeonNormalizeShort = raw => {
+  const want = RHYTHM_DUNGEON_SHORT_FLOORS[raw.course];
+  const total = want && Number(raw.total) === want ? want : 0;
+  const choices = (Array.isArray(raw.choices) ? raw.choices : []).map(rhythmDungeonNormalizePick).filter(Boolean).slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  const offered = (Array.isArray(raw.offered) ? raw.offered : []).filter(o => typeof o === 'string').slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  return {
+    total: total || undefined,
+    ...(choices.length && !(raw.next && typeof raw.next === 'object') ? {
+      choices
+    } : {
+      choices: null
+    }),
+    ...(offered.length ? {
+      offered
+    } : {}),
+    ...(raw.preview === true ? {
+      preview: true
+    } : {})
+  };
+};
+const rhythmDungeonStaleRun = (raw, dayKey, nowMs = Date.now()) => {
+  if (!raw || typeof raw !== 'object' || !dayKey || !raw.day || raw.day === dayKey) return null;
+  const run = rhythmDungeonNormalizeRun(raw, '');
+  if (!run) return null;
+  const crossed = rhythmDungeonWeekKey(Number(run.startedAt) || 0) !== rhythmDungeonWeekKey(nowMs);
+  return {
+    ...rhythmDungeonRetreat({
+      ...run,
+      next: null,
+      choices: null,
+      picksLeft: 0,
+      offer: []
+    }),
+    stale: true,
+    ...(crossed ? {
+      crossed: true
+    } : {})
+  };
+};
+const RHYTHM_DUNGEON_HOME_MAX = 20;
+const rhythmDungeonRunId = run => run && RHYTHM_DUNGEON_COURSES[run.course] && Number(run.startedAt) > 0 ? `${run.course}:${Math.floor(Number(run.startedAt))}` : '';
+const rhythmDungeonNormalizeHome = raw => Array.isArray(raw) ? raw.filter(s => typeof s === 'string' && /^[a-z]+:\d+$/.test(s)).slice(0, RHYTHM_DUNGEON_HOME_MAX) : [];
+const rhythmDungeonMarkHome = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  const list = rhythmDungeonNormalizeHome(home);
+  return id ? [id, ...list.filter(x => x !== id)].slice(0, RHYTHM_DUNGEON_HOME_MAX) : list;
+};
+const rhythmDungeonHomeHas = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  return !!id && rhythmDungeonNormalizeHome(home).includes(id);
 };
 const rhythmDungeonNormalizeCurses = list => Array.isArray(list) ? list.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : [];
 const rhythmDungeonNormalizeV2 = raw => {
@@ -76327,6 +76566,13 @@ const rhythmDungeonStoryNextId = (seen, best) => {
   const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
   return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
 };
+const rhythmDungeonStoryBest = (best, best2) => {
+  const a = best && typeof best === 'object' ? best : {};
+  const b = best2 && typeof best2 === 'object' ? best2 : {};
+  return Object.fromEntries(RHYTHM_DUNGEON_TIER_IDS.map(id => [id, {
+    clears: (Number(a[id] && a[id].clears) || 0) + (Number(b[id] && b[id].clears) || 0)
+  }]));
+};
 const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
   'beginner:5': {
     who: 'atsu',
@@ -76412,12 +76658,13 @@ const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([{
   who: 'mua',
   t: '全員そろって{f}階ぢゃん！ いえーい！'
 }]);
-const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+const rhythmDungeonStoryBand = (courseId, nextFloor, total = 0) => {
   const c = RHYTHM_DUNGEON_COURSES[courseId];
   const f = Math.floor(Number(nextFloor));
   if (!c || !Number.isFinite(f) || f < 1) return null;
-  if (rhythmDungeonIsBoss(f)) {
-    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+  const t = c.kind === 'endless' ? 0 : Math.max(0, Math.floor(Number(total) || 0));
+  if (rhythmDungeonIsBossOf(f, t)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${t > 0 ? c.floors : f}`];
     return row ? {
       kind: 'boss',
       head: '',
@@ -76453,6 +76700,203 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
     }]
   };
 };
+const rhythmDungeonShortOfHead = (() => {
+  let map = null;
+  return () => {
+    if (map) return map;
+    map = new Map();
+    const groups = typeof RHYTHM_SONG_VERSION_GROUPS !== 'undefined' && Array.isArray(RHYTHM_SONG_VERSION_GROUPS) ? RHYTHM_SONG_VERSION_GROUPS : [];
+    for (const group of groups) {
+      if (!Array.isArray(group) || group.length < 2 || !Array.isArray(group[0])) continue;
+      const short = group.slice(1).find(row => Array.isArray(row) && /short/i.test(String(row[1] || '')));
+      if (short) map.set(String(group[0][0]), String(short[0]));
+    }
+    return map;
+  };
+})();
+const rhythmDungeonDropLongOriginals = out => {
+  if (!Array.isArray(out) || !out.length) return out;
+  const shortOf = rhythmDungeonShortOfHead();
+  const have = new Set(out.map(p => `${p.songId}|${p.diffId}`));
+  let w = 0;
+  for (let r = 0; r < out.length; r++) {
+    const p = out[r];
+    const short = shortOf.get(p.songId);
+    if (short && have.has(`${short}|${p.diffId}`)) continue;
+    out[w++] = p;
+  }
+  out.length = w;
+  return out;
+};
+const rhythmDungeonFloorScoreParts = (state, result) => {
+  const parts = [];
+  if (!state) return parts;
+  const boons = state.boons;
+  const maxCombo = Number(result && result.maxCombo) || 0;
+  if (rhythmDungeonBoonCount(boons, 'x2') > 0) parts.push({
+    id: 'x2',
+    label: '点数 ×2',
+    rate: 2
+  });
+  const comboN = rhythmDungeonBoonCount(boons, 'combo');
+  const comboSteps = Math.floor(maxCombo / 100);
+  if (comboN > 0 && comboSteps > 0) parts.push({
+    id: 'combo',
+    label: `コンボ倍率(${comboSteps * 100}コンボ)`,
+    rate: 1 + 0.05 * comboSteps * comboN
+  });
+  if (rhythmDungeonRoomCurses(state) > 0 && rhythmDungeonBoonCount(boons, 'cursebreak') > 0) parts.push({
+    id: 'cursebreak',
+    label: '呪い返し',
+    rate: 1.5
+  });
+  if (state.v2) {
+    const g = rhythmDungeonGearStats(state);
+    const gearRate = 1 + g.score / 100 + g.claw / 100 * Math.floor(maxCombo / 50);
+    if (gearRate !== 1) parts.push({
+      id: 'gear',
+      label: '装備',
+      rate: gearRate
+    });
+    if (g.crown > 0 && rhythmDungeonRunBoss(state)) parts.push({
+      id: 'crown',
+      label: '王の冠(ボスの階)',
+      rate: 1.5
+    });
+    const endLife = Number(result && result.dungeonEndLife);
+    if (rhythmDungeonBoonCount(boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(endLife) && endLife > 0 && endLife < RHYTHM_DUNGEON_LIFE * 0.3) parts.push({
+      id: 'backwater',
+      label: '背水',
+      rate: 1.3
+    });
+    const share = result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
+    if (share > 0) parts.push({
+      id: 'buddy',
+      label: '助手が叩いたぶん',
+      rate: 1 - share / 2
+    });
+  }
+  return parts;
+};
+const rhythmDungeonResultInfo = (run, result, endless = false) => {
+  if (!run || !result) return null;
+  const raw = Math.max(0, Math.floor(Number(result.score) || 0));
+  const total = rhythmDungeonFloorScore(run, result);
+  const parts = rhythmDungeonFloorScoreParts(run, result);
+  const maxLife = Math.max(1, Number(run.maxLife) || RHYTHM_DUNGEON_LIFE);
+  const endLife = Number.isFinite(Number(result.dungeonEndLife)) ? Number(result.dungeonEndLife) : result.cleared === false ? 0 : RHYTHM_DUNGEON_LIFE;
+  const lifeAtEnd = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, endLife)) * maxLife / RHYTHM_DUNGEON_LIFE);
+  let after = null;
+  try {
+    after = rhythmDungeonAfterFloor({
+      ...run,
+      ended: false
+    }, result, endLife, null, () => 0.999).state;
+  } catch (_) {
+    after = null;
+  }
+  const cleared = !!(after && !after.down) && result.cleared !== false && endLife > 0;
+  const lifeNext = after && cleared ? Math.max(0, Number(after.life) || 0) : 0;
+  const noHeal = !!(run.room && Array.isArray(run.room.curses) && run.room.curses.includes('noheal'));
+  const full = cleared && !noHeal && rhythmDungeonBoonCount(run.boons, 'perfect') > 0 && result.fullCombo === true;
+  return {
+    raw,
+    total,
+    parts,
+    floor: Number(run.floor) || 1,
+    endless: !!endless,
+    boss: rhythmDungeonRunBoss(run),
+    cleared,
+    maxLife,
+    lifeAtEnd,
+    lifeNext,
+    heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0,
+    full,
+    noHeal,
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
+  };
+};
+const rhythmDungeonRateText = rate => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;
+const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
+  const out = [];
+  if (!dg || !run) return out;
+  if (dg.marvHeal > 0 && judgment === 'MARVELOUS' && run.dgMarv > 0 && run.dgMarv % 10 === 0) out.push({
+    id: 'marvheal',
+    label: '癒やしの MARVELOUS'
+  });
+  if (dg.drain > 0 && judgment && judgment !== 'BAD' && judgment !== 'MISS' && run.dgStreak > 0 && run.dgStreak % 50 === 0) out.push({
+    id: 'drain',
+    label: '吸い取り'
+  });
+  if (chainDone && dg.chainHeal > 0) out.push({
+    id: 'chainheal',
+    label: 'なぞり回復'
+  });
+  return out;
+};
+function RhythmDungeonResultScore({
+  info,
+  healedInPlay = 0
+}) {
+  if (!info) return null;
+  const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
+  let lifeText = '';
+  if (!info.cleared) lifeText = '';else if (info.noHeal) lifeText = '呪いでこの階はライフが戻りません';else if (info.full) lifeText = '完璧の加護でライフが満タンに';else if (info.heal > 0) lifeText = `階を越えるとライフ +${info.heal}`;
+  return React.createElement("div", {
+    "data-rhythm-dungeon-result-score": true,
+    "data-floor-score": info.total,
+    "data-raw": info.raw,
+    className: "mt-1 border-t border-white/10 pt-1 text-[11px] font-black"
+  }, React.createElement("div", {
+    className: "flex items-baseline justify-between gap-2"
+  }, React.createElement("span", {
+    className: "tracking-wider text-amber-200"
+  }, info.endless ? '無限回廊' : 'ダンジョン', " ", info.floor, "階の点数"), React.createElement("b", {
+    "data-rhythm-dungeon-floor-score": true,
+    className: "tabular-nums text-amber-100"
+  }, info.total.toLocaleString())), info.parts.length > 0 && React.createElement("p", {
+    "data-rhythm-dungeon-score-parts": true,
+    className: "mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] font-bold leading-snug text-slate-300"
+  }, React.createElement("span", null, "演奏 ", info.raw.toLocaleString()), info.parts.map(p => React.createElement("span", {
+    key: p.id,
+    "data-rhythm-dungeon-score-part": p.id,
+    className: "whitespace-nowrap text-amber-200/90"
+  }, p.label, " ", rhythmDungeonRateText(p.rate)))), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
+    "data-rhythm-dungeon-result-life": true,
+    className: "mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200"
+  }, healed > 0 && React.createElement("span", {
+    "data-rhythm-dungeon-healed-in-play": true
+  }, "演奏の中でライフ +", healed), lifeText && React.createElement("span", {
+    "data-rhythm-dungeon-floor-heal": true
+  }, lifeText), info.slain && React.createElement("span", {
+    className: "text-rose-200"
+  }, "番人を撃破！")));
+}
+const rhythmDungeonShowPop = (el, text, tone = 'heal') => {
+  if (!el || !text) return;
+  try {
+    el.textContent = text;
+    el.setAttribute('data-tone', tone);
+    el.classList.remove('mh-dg-pop-on');
+    void el.offsetWidth;
+    el.classList.add('mh-dg-pop-on');
+  } catch (_) {}
+};
+const RHYTHM_DUNGEON_POP_CSS = '[data-rhythm-dungeon-pop]{opacity:0}[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPop 1.1s ease-out both}' + '[data-rhythm-dungeon-pop][data-tone="heal"]{color:#bbf7d0;border-color:rgba(74,222,128,.6);background:rgba(6,78,59,.82)}' + '[data-rhythm-dungeon-pop][data-tone="guard"]{color:#bae6fd;border-color:rgba(56,189,248,.6);background:rgba(12,74,110,.82)}' + '[data-rhythm-dungeon-pop][data-tone="none"]{color:#e2e8f0;border-color:rgba(148,163,184,.5);background:rgba(15,23,42,.82)}' + '@keyframes mhDgPop{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}' + '@media (prefers-reduced-motion:reduce){[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPopFade 1.1s linear both}@keyframes mhDgPopFade{0%,80%{opacity:1}100%{opacity:0}}}';
+function RhythmDungeonLifePop({
+  popRef
+}) {
+  return React.createElement(React.Fragment, null, React.createElement("style", null, RHYTHM_DUNGEON_POP_CSS), React.createElement("div", {
+    ref: popRef,
+    "data-rhythm-dungeon-pop": true,
+    "aria-live": "polite",
+    className: "pointer-events-none absolute left-1/2 z-30 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-black shadow-lg",
+    style: {
+      top: '14%',
+      transform: 'translate(-50%,0)'
+    }
+  }));
+}
 const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
@@ -139917,6 +140361,44 @@ function RhythmDungeonV2PreviewSwitch() {
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")));
 }
+const RHYTHM_DUNGEON_SHORT_PREVIEW_KEY = 'mh_rhythm_dungeon_short_preview_proto';
+const rhythmDungeonShortPreviewOn = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const rhythmDungeonShortShown = () => rhythmDungeonShortOn(Date.now()) || rhythmDungeonShortPreviewOn();
+function RhythmDungeonShortPreviewSwitch() {
+  const [on, setOn] = React.useState(() => rhythmDungeonShortPreviewOn());
+  const set = v => {
+    try {
+      if (v) localStorage.setItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY, '1');else localStorage.removeItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY);
+    } catch (e) {}
+    setOn(v);
+  };
+  return React.createElement("div", {
+    "data-rhythm-dungeon-short-preview": true,
+    className: "mt-3 border-t border-violet-400/30 pt-2"
+  }, React.createElement("p", {
+    className: "text-[10px] font-bold text-violet-200/90"
+  }, "ダンジョンの新しい階の数を見る(週の区切りの前・この端末だけ)。入にしてから潜り始めると、初級3・中級3・上級5・HELL5階で、各階3曲から選びます(記録とランキングには入りません)。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "off",
+    "aria-pressed": !on,
+    onClick: () => set(false),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "切"), React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "on",
+    "aria-pressed": on,
+    onClick: () => set(true),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "入")));
+}
 const RHYTHM_DUNGEON_CODEX_RELEASE = false;
 const RHYTHM_DUNGEON_HS_PREVIEW_KEY = 'mh_rhythm_dungeon_hs_preview_proto';
 const rhythmDungeonHsPreviewOn = () => {
@@ -140045,7 +140527,7 @@ function RhythmDungeonPreviewSwitch({
     "aria-pressed": on,
     onClick: () => set(true),
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
-  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null));
+  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null), !rhythmDungeonShortOn(Date.now()) && React.createElement(RhythmDungeonShortPreviewSwitch, null));
 }
 const RHYTHM_DUNGEON_MARK_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell', 'endless']);
 const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
@@ -140438,6 +140920,8 @@ const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
+    best2: rhythmDungeonNormalizeBest(null),
+    home: [],
     run: null,
     titles: rhythmDungeonNormalizeTitles(null),
     daily: rhythmDungeonNormalizeDaily(null, ''),
@@ -140475,12 +140959,20 @@ const RHYTHM_DUNGEON_STORE = (() => {
     };
     emit();
   });
+  let staleRun = null;
   const readAll = async () => {
-    const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
+    const [best, run0, titles, daily, gearRaw, loadoutRaw, codexRaw, best2Raw, homeRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_BEST_SHORT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_HOME_KEY, null).catch(() => null)]);
+    const home = rhythmDungeonNormalizeHome(homeRaw);
+    const done = run0 && typeof run0 === 'object' && rhythmDungeonHomeHas(home, run0);
+    const run = done ? null : run0;
+    staleRun = run ? rhythmDungeonStaleRun(run, today(), Date.now()) : null;
+    const best2 = rhythmDungeonNormalizeBest(best2Raw);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     common = gc ? beatGearDungeonView(gc) : null;
     if (common) return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -140490,6 +140982,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -140504,11 +140998,25 @@ const RHYTHM_DUNGEON_STORE = (() => {
     today,
     load() {
       return enqueue('load', async () => {
+        let ok = false;
         try {
           state = await readAll();
           loaded = true;
+          ok = true;
         } catch (_) {}
         emit();
+        if (ok) api.settleStale();
+      });
+    },
+    settleStale() {
+      return api.update(s => {
+        const stale = staleRun || (s.run && !s.run.next ? rhythmDungeonStaleRun(s.run, today(), Date.now()) : null);
+        staleRun = null;
+        if (!stale || s.run && s.run.next) return null;
+        if (rhythmDungeonHomeHas(s.home, stale)) return {
+          run: null
+        };
+        return rhythmDungeonCloseRun(s, stale);
       });
     },
     update(fn) {
@@ -140531,6 +141039,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         const runVal = 'run' in patch ? patch.run && !patch.run.ended ? patch.run : null : undefined;
         if (runVal) await storeSet(RHYTHM_DUNGEON_RUN_KEY, runVal);
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
+        if ('best2' in patch) await storeSet(RHYTHM_DUNGEON_BEST_SHORT_KEY, patch.best2);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         let viewNow = null;
@@ -140548,6 +141057,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
           if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
           if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
         }
+        if ('home' in patch) await storeSet(RHYTHM_DUNGEON_HOME_KEY, patch.home);
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
         state = viewNow ? {
           ...next,
@@ -140690,7 +141200,10 @@ const useRhythmDungeonStore = () => {
   React.useEffect(() => {
     const check = () => {
       const d = RHYTHM_DUNGEON_STORE.today();
-      setDay(d0 => d0 === d ? d0 : d);
+      setDay(d0 => {
+        if (d0 !== d) RHYTHM_DUNGEON_STORE.settleStale();
+        return d0 === d ? d0 : d;
+      });
     };
     const t = setInterval(check, 30000);
     const onVis = () => {
@@ -140722,7 +141235,15 @@ const rhythmDungeonCloseRun = (st, run0) => {
     ...run0,
     crossed: true
   } : run0;
-  const best = rhythmDungeonMergeBest(st.best, run, Date.now());
+  const short = rhythmDungeonRunTotal(run) > 0;
+  const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? {
+    best2: rhythmDungeonMergeBest(st.best2, run, Date.now())
+  } : {
+    best
+  };
+  const homeMarks = rhythmDungeonMarkHome(st.home, run);
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? {
     ...st.titles,
@@ -140732,8 +141253,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
     const home = rhythmDungeonBringHome(st.gear, run);
     return {
       run: null,
-      best,
+      ...recs,
       titles,
+      home: homeMarks,
       gear: home.gear,
       codex: rhythmDungeonNormalizeCodex(rhythmDungeonCodexAddRun(st.codex, run), home.gear),
       last: {
@@ -140746,8 +141268,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
   }
   return {
     run: null,
-    best,
+    ...recs,
     titles,
+    home: homeMarks,
     last: {
       ...run,
       newMarks
@@ -140990,6 +141513,11 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.78);box-shadow:0 3px 0 rgba(0,0,0,.45);text-align:left;min-height:64px}
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
+.mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -141093,6 +141621,9 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
 /* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
@@ -141166,7 +141697,7 @@ const rhythmDungeonStandSrc = (assistantId, mood) => {
   return who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood) || '';
 };
 const rhythmDungeonNum = n => (Number(n) || 0).toLocaleString('ja-JP');
-const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgDark{0%{transform:translateX(0)}50%{transform:translateX(100%)}}@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
+const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
 const RhythmDungeonPlayFx = ({
   fx = [],
   line,
@@ -141226,18 +141757,6 @@ const RhythmDungeonPlayFx = ({
       top: `${L - 30}%`,
       height: '24%',
       background: 'linear-gradient(rgba(7,3,26,0),rgba(7,3,26,.97) 22%,rgba(7,3,26,.97) 82%,rgba(7,3,26,0))'
-    }
-  }), fx.includes('dark') && React.createElement("div", {
-    "data-rhythm-dungeon-fx": "dark",
-    "aria-hidden": "true",
-    style: {
-      ...base,
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: '50%',
-      background: 'rgba(2,0,8,.8)',
-      animation: 'mhdgDark 16s steps(1,end) infinite'
     }
   }), fx.includes('roar') && React.createElement("div", {
     "data-rhythm-dungeon-fx": "roar",
@@ -141607,6 +142126,29 @@ const RhythmDungeonScreen = ({
   React.useEffect(() => {
     setChosen('');
   }, [run && run.picksLeft, run && run.floor]);
+  const startedHere = React.useRef(false);
+  const choicesFor = (r, keep = null) => rhythmDungeonPickChoices({
+    songs: RHYTHM_SONGS,
+    pickableIds: pickable,
+    courseId: r.course,
+    floor: r.floor,
+    usedOwners: r.used,
+    avoidOwners: Array.isArray(r.offered) ? r.offered : [],
+    unlocked,
+    short: !!(r.room && r.room.short),
+    total: rhythmDungeonRunTotal(r),
+    keep
+  });
+  const [songPick, setSongPick] = React.useState(-1);
+  React.useEffect(() => {
+    setSongPick(-1);
+  }, [run && run.floor, run && run.choices && run.choices.map(x => x.owner).join()]);
+  const chooseSong = act(async () => {
+    if (songPick < 0) return;
+    await RHYTHM_DUNGEON_STORE.update(s => s.run && Array.isArray(s.run.choices) && s.run.choices[songPick] && !s.run.next ? {
+      run: rhythmDungeonChooseSong(s.run, songPick)
+    } : null);
+  });
   const start = act(async () => {
     if (!ready[course]) return;
     markIntro();
@@ -141614,7 +142156,8 @@ const RhythmDungeonScreen = ({
       const day = RHYTHM_DUNGEON_STORE.today();
       const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
       if (rhythmDungeonLeft(daily, course) <= 0) return null;
-      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On());
+      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On(), rhythmDungeonShortPreviewOn());
+      startedHere.current = true;
       return {
         run: fresh.v2 ? rhythmDungeonCarryIn(fresh, s.gear, s.loadout, course === 'endless' && bareDive) : fresh,
         daily: rhythmDungeonUseOne(daily, course),
@@ -141625,6 +142168,20 @@ const RhythmDungeonScreen = ({
   const reveal = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
       if (!s.run || s.run.next) return null;
+      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (Array.isArray(s.run.choices) && s.run.choices.length) return null;
+        const choices = choicesFor(s.run);
+        return choices.length ? {
+          run: {
+            ...s.run,
+            choices,
+            ...(bossRoom ? {
+              room: bossRoom
+            } : {})
+          }
+        } : null;
+      }
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
         pickableIds: pickable,
@@ -141633,7 +142190,6 @@ const RhythmDungeonScreen = ({
         usedOwners: s.run.used,
         unlocked
       });
-      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
       return p ? {
         run: {
           ...s.run,
@@ -141648,7 +142204,19 @@ const RhythmDungeonScreen = ({
   });
   const redraw = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
-      if (!s.run || !s.run.next || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (!s.run || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (s.run.next || !(Array.isArray(s.run.choices) && s.run.choices.length)) return null;
+        const r2 = rhythmDungeonUseRedraw(s.run);
+        const choices = choicesFor(r2);
+        return choices.length ? {
+          run: {
+            ...r2,
+            choices
+          }
+        } : null;
+      }
+      if (!s.run.next) return null;
       const r = rhythmDungeonUseRedraw(s.run);
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
@@ -141716,7 +142284,8 @@ const RhythmDungeonScreen = ({
     floor: s.floor,
     usedOwners: s.used,
     unlocked,
-    short
+    short,
+    total: rhythmDungeonRunTotal(s)
   });
   const openDoors = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => s.run && rhythmDungeonNeedsDoors(s.run) && !(s.run.doors && s.run.doors.length) ? {
@@ -141738,7 +142307,19 @@ const RhythmDungeonScreen = ({
         ...out.state,
         note: out.note || ''
       };
-      if (r.room && !r.next) {
+      if (r.room && rhythmDungeonRunTotal(r) > 0) {
+        const keep = r.next || null;
+        const base = keep ? {
+          ...r,
+          next: null,
+          used: r.used.filter(o => o !== keep.owner)
+        } : r;
+        const choices = choicesFor(base, keep);
+        if (choices.length) r = {
+          ...base,
+          choices
+        };
+      } else if (r.room && !r.next) {
         const p = pickFor(r, r.room.short === true);
         if (p) r = {
           ...r,
@@ -141780,7 +142361,13 @@ const RhythmDungeonScreen = ({
     const song = rhythmDungeonSongOf(run.next.songId),
       diff = rhythmDungeonDiffOf(run.next.diffId);
     if (!song || !diff) return;
-    const cfg = rhythmDungeonPlayConfig(run);
+    const base = rhythmDungeonPlayConfig(run);
+    const endless = rhythmDungeonIsEndless(run.course);
+    const cfg = base && typeof rhythmDungeonResultInfo === 'function' ? {
+      ...base,
+      endless,
+      resultInfo: res => rhythmDungeonResultInfo(run, res, endless)
+    } : base;
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? {
       ...cfg,
       buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy')
@@ -141901,7 +142488,7 @@ const RhythmDungeonScreen = ({
     const depthText = playedOnly ? last.played > 0 ? `${last.played}階` : '—' : last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), last.course), "回"));
-    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.stale ? `4時を過ぎたので、帰還したことにしました${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",
@@ -142036,8 +142623,13 @@ const RhythmDungeonScreen = ({
     }, left > 0 ? '潜る ▶' : '今日は潜りました')))));
   }
   if (!run) {
-    const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
-    const cc = rhythmDungeonCourse(course);
+    const shortShown = rhythmDungeonShortShown();
+    const bests = shortShown ? st.best2 || {} : st.best;
+    const b = bests[course] || rhythmDungeonNormalizeBestRow(null);
+    const cc = {
+      ...rhythmDungeonCourse(course),
+      floors: rhythmDungeonFloorsOf(course, Date.now(), shortShown)
+    };
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
     const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return React.createElement("div", {
@@ -142082,9 +142674,9 @@ const RhythmDungeonScreen = ({
     }, React.createElement("div", {
       className: `mhdg-tiers${merged ? ' five' : ''}`
     }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
-      const k = RHYTHM_DUNGEON_COURSES[id];
+      const k = rhythmDungeonCourseShown(id, shortShown);
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
-      const row = st.best[id] || {};
+      const row = bests[id] || {};
       return React.createElement("button", {
         key: id,
         type: "button",
@@ -142105,7 +142697,7 @@ const RhythmDungeonScreen = ({
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
-      }, k.floors, "階"), React.createElement("span", {
+      }, rhythmDungeonFloorsOf(id, Date.now(), shortShown), "階"), React.createElement("span", {
         className: "left",
         "aria-label": `今日あと${left}回`
       }, Array.from({
@@ -142147,7 +142739,7 @@ const RhythmDungeonScreen = ({
       })));
     })() : null), React.createElement("p", {
       className: "mhdg-note"
-    }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
+    }, "1日に各", cc.perDay, "回(4時に戻る)・", shortShown ? 'ボスは最後の階・各階3曲から選ぶ' : 'ボスは5階ごと'), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -142570,10 +143162,72 @@ const RhythmDungeonScreen = ({
       onClick: enterDoor
     }, "この部屋へ ▶")))));
   }
+  if (!run.next && Array.isArray(run.choices) && run.choices.length) {
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const bossNow = rhythmDungeonRunBoss(run);
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-rhythm-dungeon": "choose",
+      className: "mhdg"
+    }, css, React.createElement("div", {
+      className: "mhdg-hd"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mhdg-back",
+      "data-rhythm-dungeon-retreat": true,
+      disabled: busy,
+      onClick: retreat
+    }, "← 帰還する"), React.createElement("span", {
+      className: "mhdg-h1"
+    }, "B", run.floor, bossNow ? ' ボスの階' : '', " 曲を選ぶ"), React.createElement("span", {
+      className: "mhdg-ey"
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
+      className: "mhdg-body",
+      style: {
+        flexDirection: 'column'
+      }
+    }, run.room && run.room.curses && run.room.curses.length > 0 && React.createElement("div", {
+      className: "mhdg-curse",
+      "data-rhythm-dungeon-curse": run.room.curses.join(' ')
+    }, React.createElement("span", {
+      className: "k"
+    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, "どの曲にも掛かる"))), React.createElement("div", {
+      className: "mhdg-cards",
+      "data-rhythm-dungeon-choices": run.choices.length
+    }, run.choices.map((p, i) => {
+      const song = rhythmDungeonSongOf(p.songId);
+      const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
+      return React.createElement("button", {
+        key: p.owner,
+        type: "button",
+        "data-rhythm-dungeon-song": p.owner,
+        className: `mhdg-card song${songPick === i ? ' on' : ''}`,
+        onClick: () => setSongPick(i)
+      }, thumb ? React.createElement("img", {
+        src: thumb,
+        alt: ""
+      }) : null, React.createElement("span", {
+        style: {
+          minWidth: 0
+        }
+      }, React.createElement("b", null, song ? typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName : p.songId), React.createElement("small", null, p.diffId, " Lv.", p.level)));
+    }))), React.createElement("div", {
+      className: "mhdg-foot"
+    }, canRedraw && React.createElement(PlateButton, {
+      thin: true,
+      "data-rhythm-dungeon-redraw": true,
+      disabled: busy,
+      onClick: redraw
+    }, "引き直す"), React.createElement(PlateButton, {
+      "data-rhythm-dungeon-choose": true,
+      disabled: songPick < 0 || busy,
+      onClick: chooseSong
+    }, "この曲で ▶")));
+  }
   if (run.next) {
     const song = rhythmDungeonSongOf(run.next.songId);
     const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
-    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0 && !(rhythmDungeonRunTotal(run) > 0);
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "reveal",
@@ -142623,15 +143277,15 @@ const RhythmDungeonScreen = ({
       onClick: play
     }, "演奏する ▶")));
   }
-  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor) : null;
+  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor, rhythmDungeonRunTotal(run)) : null;
   const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
-  const last = c.floors > 0 ? c.floors : Infinity;
+  const last = rhythmDungeonRunFloors(run) > 0 ? rhythmDungeonRunFloors(run) : Infinity;
   const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
   const rows = [];
   for (let f = from2; f < from2 + shownRows && f <= last; f++) rows.push(f);
   const byFloor = Object.fromEntries(run.floors.map(r => [r.floor, r]));
-  const boss = rhythmDungeonIsBoss(run.floor);
+  const boss = rhythmDungeonRunBoss(run);
   const storyKey = `${run.course}:${run.floor}`;
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -142673,7 +143327,10 @@ const RhythmDungeonScreen = ({
   }, "?"), React.createElement("b", null, "次は B", run.floor), boss && React.createElement("small", null, "ボスの階"))), run.note ? React.createElement("p", {
     className: "mhdg-note",
     "data-rhythm-dungeon-note": true
-  }, run.note) : null, run.v2 ? React.createElement("div", {
+  }, run.note) : null, !startedHere.current && run.floors.length > 0 ? React.createElement("p", {
+    className: "mhdg-note",
+    "data-rhythm-dungeon-resume": true
+  }, "続きから B", run.floor, "(4時を過ぎると帰還したことになります)") : null, run.v2 ? React.createElement("div", {
     className: "mhdg-boons",
     "data-rhythm-dungeon-gear": true
   }, "装備", RHYTHM_DUNGEON_SLOTS.map(sl => {
@@ -142726,7 +143383,7 @@ const RhythmDungeonScreen = ({
       alt: ""
     }) : null, React.createElement("span", {
       className: "s"
-    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonIsBoss(f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonIsBoss(f) && React.createElement("span", {
+    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonRunBoss(run, f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonRunBoss(run, f) && React.createElement("span", {
       className: "tag"
     }, "BOSS"));
   })), React.createElement("div", {
@@ -368747,7 +369404,7 @@ function MonsterHeroGame() {
     let cancelled = false;
     RHYTHM_DUNGEON_STORE.load().then(() => {
       if (cancelled) return;
-      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, typeof rhythmDungeonStoryBest === 'function' ? rhythmDungeonStoryBest(RHYTHM_DUNGEON_STORE.get().best, RHYTHM_DUNGEON_STORE.get().best2) : RHYTHM_DUNGEON_STORE.get().best);
       if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
       setRhythmEventStoryPending(prev => prev || next);
     }).catch(() => {});

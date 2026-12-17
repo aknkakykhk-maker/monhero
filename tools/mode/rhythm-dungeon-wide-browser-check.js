@@ -105,7 +105,7 @@ const MEASURE = () => {
       check(`${at}: ボタンが指で押せる大きさ`, m.small.length === 0, m.small.join(' / '));
       if (m.under44.length) notes.push(`${at}: 44px 未満 ${m.under44.join(' ')}`);
     } });
-    check(`${j.label}: 全部の画面を開けた(装備を除いて14画面)`, seenScreens.filter((x) => x !== '11-gear').length >= 14, seenScreens.join(','));
+    check(`${j.label}: 全部の画面を開けた(装備を除いて、曲の3択を入れて15画面)`, seenScreens.filter((x) => x !== '11-gear').length >= 15 && seenScreens.includes('03-choose'), seenScreens.join(','));
     await ctx.close();
   }
   check('ページの例外が出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
