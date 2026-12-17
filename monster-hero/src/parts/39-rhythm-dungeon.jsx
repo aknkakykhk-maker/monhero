@@ -3,8 +3,10 @@
 //
 // 社長の決めごと(2026-12-10 止め絵を見て・案2):
 //  ・曲を「階」にして潜る。1曲クリアするごとに強化を3枚から1つ選ぶ(ボスの階を越えたら2つ)。ライフは次の階へ持ち越す。強化は6種類(回復2つを含む)
-//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階 / HELL 10階(HELL の譜面だけ)。
+//  ・**ダンジョン**は難しさの段4つ: 初級 NORMAL〜HARD 5階 / 中級 HARD〜EXPERT 10階 / 上級 EXPERT〜MASTER 10階(12/17 の更新から MASTER だけ 5階。更新の前に始めた回は前のまま) / HELL 10階(HELL の譜面だけ)。
 //    最後の階を越えたら踏破。段ごとに1日3回(4時に戻る・潜り始めたら1回)。ボスは5階ごと
+//    → 2026-12-17 社長: 更新が入った時点から(12/17 の変更で週の区切りは待たない) 初級3階・中級3階・上級5階・HELL5階、ボスは各難易度の最後の階。
+//      各階は3曲から1つ選ぶ(rhythmDungeonPickChoices)。潜りの途中は階ごとに残り、4時を越えたら帰還したことにして拾った物を持ち帰る
 //  ・**無限回廊**はダンジョンとは別の遊び方。終わりなく潜り、深くなるほど難しい。1日1回。深さを週間ランキングで競う
 //  ・ごほうびはどちらも「多め」: 越えた階ごとにビートP +40、ボスの階は +100。**力尽きても全部もらえる**(越えた階ごとにその場で渡す)
 //  ・今の全国ランキング・曲ごとの自己ベストには入れない・上書きしない(CLAUDE.md ⑦)。記録は新しいキーだけ
@@ -25,20 +27,44 @@ const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1'; // 初めて踏
 const RHYTHM_DUNGEON_DAILY_KEY = 'mh_rhythm_dungeon_daily_v1';   // 今日潜った回数(段ごと・4時に戻る)
 const RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1';     // 違う遊び(段3): 持ち帰った落とし物と音のかけら
 const RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'; // 違う遊び(段3): 付けている3つ(枠 → uid)
+// 2026-12-17 社長(階の数を変える): 新しい階の数の自己ベスト(初級〜HELL の段ごと)。前の形(5・10・10・10階)の記録は BEST_KEY に残し、上書きしない・読まないだけ。
+// 無限回廊の記録と週間ランキングの鍵(k)は今までどおり BEST_KEY
+const RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1';
+// 持ち帰った回の印(潜りの id を最近の20回ぶん)。持ち帰りを書いたあと、潜りを消す前に止まっても、次に開いたとき二重に持ち帰らない
+const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 
 // 段(ダンジョン4つ + 無限回廊)。floors … 階の数(0 は終わりなし)・perDay … 1日の回数・need … 開くのに要る難易度(開いた曲が10曲)
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({ id: 'beginner', kind: 'dungeon', label: '初級', range: 'NORMAL〜HARD', low: 'NORMAL', high: 'HARD', floors: 5, perDay: 3, need: 'NORMAL' }),
   middle: Object.freeze({ id: 'middle', kind: 'dungeon', label: '中級', range: 'HARD〜EXPERT', low: 'HARD', high: 'EXPERT', floors: 10, perDay: 3, need: 'HARD' }),
+  // 2026-12-17 社長「上級はマスターのみにして」(r1217-006): 上級は MASTER の譜面だけ。新しい形の回(更新のあとに始めた回)だけ(社長 12/17「アプデ後からでもいい」)。
+  //   区切りより前・前の形の回(total なし)はこの EXPERT〜MASTER のまま。新しい形の回は RHYTHM_DUNGEON_UPPER_MASTER(rhythmDungeonCourseFor)
   upper: Object.freeze({ id: 'upper', kind: 'dungeon', label: '上級', range: 'EXPERT〜MASTER', low: 'EXPERT', high: 'MASTER', floors: 10, perDay: 3, need: 'MASTER' }),
   hell: Object.freeze({ id: 'hell', kind: 'dungeon', label: 'HELL', range: 'HELL だけ', low: 'HELL', high: 'HELL', floors: 10, perDay: 3, need: 'HELL' }),
   endless: Object.freeze({ id: 'endless', kind: 'endless', label: '無限回廊', range: 'HARD→MASTER', low: 'HARD', high: 'MASTER', floors: 0, perDay: 1, need: 'HARD' }),
 });
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
-const RHYTHM_DUNGEON_LIFE = 1000;          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
+const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60; // 装備で減らせる最大ライフの上限(ききのリボンの伝説 −60・お守りの枠は1つ)          // 始まりのライフ・最大ライフ(ふつうの演奏と同じ)
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;       // ボスの階
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;     // 無限回廊: B1〜B10 は中級、B11〜B20 は上級の並び、B21 から先は MASTER のいちばん上の帯
+// 無限回廊の B11〜B20 で使う「上級の並び」。上級の段が MASTER だけになった(r1217-006)あとも、無限回廊は前の上級(EXPERT〜MASTER)のまま。
+// 段の一覧(RHYTHM_DUNGEON_COURSES)には入れない(選べる段・保存・ランキングには出ない。曲の選び方にだけ使う)
+const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
+  upper: Object.freeze({ id: 'upper', low: 'EXPERT', high: 'MASTER', floors: 10 }),
+});
+// 2026-12-17 社長「階の数」: 初級3階・中級3階・上級5階・HELL5階。ボスは各難易度の最後の階(無限回廊は今のまま5階ごと・終わりなし)。
+// 切り替えは更新が入った時点(下の 0)。更新の前に始めた回は前の形のまま閉じる。
+// 切り替える週はここ1か所: 階の数・ボスの階・自己ベストのキー(BEST_SHORT_KEY)・入口の表示が全部これを見る。公開が週をまたいだら、この時刻だけ次の月曜4時へ動かす
+// 2026-12-17 社長の変更「これはアプデ後からでもいいや。ランキングはまだそこまで機能してないしいいでしょ」: 週の区切り(12/21 4時)を待たず、更新が入った時点から新しい形。
+//   区切りの時刻は 0(いつでも新しい形)にした。更新の前に前の形で始めた回は total を持たないので、前の形の階の数・前の上級の並び・前の記録(best)のまま閉じる
+const RHYTHM_DUNGEON_SHORT_AT = 0;
+const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({ beginner: 3, middle: 3, upper: 5, hell: 5 });
+const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+// 新しい形の上級(MASTER だけ・r1217-006)。開く条件・回数は上級と同じ。新しい形の回(total あり)と、区切りのあとの入口の表示だけが使う
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({ ...RHYTHM_DUNGEON_COURSES.upper, range: 'MASTER だけ', low: 'MASTER', high: 'MASTER' });
+const RHYTHM_DUNGEON_CHOICE_COUNT = 3; // 各階で出す曲の数(社長 12/17「3曲から1つ選ぶ」)
 const RHYTHM_DUNGEON_REWARD = Object.freeze({ floor: 40, boss: 100 }); // 社長「多め」(2026-12-10)
 const RHYTHM_DUNGEON_OFFER_COUNT = 3;
 
@@ -133,7 +159,7 @@ const RHYTHM_DUNGEON_GUARD_BONUS = 60;      // 撃破のビートP
 const RHYTHM_DUNGEON_SAP = 1.5;             // 吸い取り: ノーツごとに減るライフ(演奏の中の 0〜1000)
 // ボスの階の仕掛けを決める(曲をめくるとき)。第2形態は呪いを1つ足す
 const rhythmDungeonBossRoom = (state, rand = Math.random) => {
-  if (!state || !state.v2 || !rhythmDungeonIsBoss(state.floor)) return null;
+  if (!state || !state.v2 || !rhythmDungeonRunBoss(state)) return null;
   const fx = RHYTHM_DUNGEON_BOSS_FX[rhythmDungeonRandIndex(rand, RHYTHM_DUNGEON_BOSS_FX.length)].id;
   return { kind: 'boss', fx, curses: fx === 'second' ? rhythmDungeonPickCurses(1, rand) : [] };
 };
@@ -160,7 +186,7 @@ const rhythmDungeonPlayGain = (dg, run, judgment, chainDone = false) => {
 };
 // 分かれ道が出る階: 違う遊びの潜りで、B2 から。ボスの階は1本道(番人の前に扉は無い)
 const rhythmDungeonNeedsDoors = (state) => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop
-  && Number(state.floor) >= 2 && !rhythmDungeonIsBoss(state.floor));
+  && Number(state.floor) >= 2 && !rhythmDungeonRunBoss(state));
 // 呪いを n 個選ぶ(重ならないように)
 const rhythmDungeonRandIndex = (rand, n) => { const r = Number(rand()); return Math.min(n - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * n))); };
 const rhythmDungeonPickCurses = (n, rand = Math.random, avoid = []) => {
@@ -177,7 +203,7 @@ const rhythmDungeonDoorChoices = (state, rand = Math.random, pickSong = null) =>
   const f = Number(state.floor) || 1;
   const kinds = ['normal'];
   const extra = ['curse', 'curse', 'rest', 'mystery', 'treasure', 'treasure'];
-  if (rhythmDungeonIsBoss(f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
+  if (rhythmDungeonRunBoss(state, f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
   if (Number(state.life) > RHYTHM_DUNGEON_ALTAR_COST + 100) extra.push('altar');
   // 段5: 店は1回の潜りで1回(B3 から)・助手の部屋は「次の階を一緒に」がまだ付いていないとき
   if (!state.shopDone && f >= 3) extra.push('shop');
@@ -253,7 +279,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
   const boons = [...state.boons.slice(0, i), ...state.boons.slice(i + 1)];
   const next = { ...state, boons, swap: false, picksLeft: 1, offer: [] };
   // 最大ライフ +200 を手放したら上限を戻す(いまのライフは上限まで)
-  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
+  if (boonId === 'life200') { next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200); next.life = Math.min(next.maxLife, state.life); }
   return next;
 };
 const rhythmDungeonSkipSwap = (state) => (state && state.swap ? { ...state, swap: false } : state);
@@ -406,6 +432,13 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'charm_kiki', slot: 'charm', rarity: 'L', name: 'ききのお守り', art: { assistant: 'kiki' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_momosuke', slot: 'charm', rarity: 'L', name: 'もものお守り', art: { assistant: 'momosuke' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
   Object.freeze({ id: 'charm_atsu', slot: 'charm', rarity: 'L', name: 'あつのお守り', art: { assistant: 'atsu' }, fx: { shield: 3 }, desc: '1曲に3回、MISS を GOOD に拾ってくれる' }),
+  // ききのリボン(社長 12/17・台帳 r1217-008・案A「押し切り」): おとなしいのに火力で押し切るききらしく、点数が上がるかわりに打たれ弱くなる。
+  //   レア度ごとに1つずつ(落とし物はレア度の表から引くので、名前と絵が同じ品を4つ置く)。lifeCut … 最大ライフを減らす(鍛えても増えない)。
+  //   ききのお守り(MISS を拾う)は並べて残す(案1)。ビートクエストにも同じ名前と絵の品がある(39-beat-quest-turn.jsx)
+  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-N.webp' }, fx: { score: 2 }, desc: '点数 +2%' }),
+  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-U.webp' }, fx: { score: 3, lifeCut: 20 }, desc: '点数 +3%・最大ライフ −20' }),
+  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-R.webp' }, fx: { score: 4, lifeCut: 40 }, desc: '点数 +4%・最大ライフ −40' }),
+  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', art: { src: 'images/accessory/kiki-ribbon-L.webp' }, fx: { score: 6, lifeCut: 60 }, desc: '点数 +6%・最大ライフ −60' }),
 ]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map((b) => [b.id, b])));
 // 刻印(ランダムな効果)。lo〜hi の整数
@@ -427,11 +460,12 @@ const rhythmDungeonEquipped = (state) => {
 };
 // 付けている物の効果を足し合わせる(鍛えた数 plus は段3。決まった効果の数字に +10%/段)
 const rhythmDungeonGearStats = (state) => {
-  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0 };
+  const out = { life: 0, heal: 0, score: 0, boss: 0, curse: 0, drop: 0, shield: 0, coverHalf: 0, heavyImmune: 0, claw: 0, marvHeal: 0, zanBoss: 0, reflect: 0, crown: 0, extraDoor: 0, chainHeal: 0, lifeCut: 0 };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut; // ききのリボン: 最大ライフを減らす分(鍛えても増えない)
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -470,11 +504,13 @@ const rhythmDungeonRollItem = (state, rand = Math.random, opts = {}) => {
 const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
   if (!state || !state.v2) return null;
   const room = state.room ? state.room.kind : 'normal';
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const cursed = rhythmDungeonRoomCurses(state) > 0;
+  // 伝説の見込み: 前の形は B10 から(中級・上級・HELL の最後のボスと無限回廊の深い階)。新しい形はその段の最後のボス(初級は前と同じく無し)
+  const deepBoss = boss && (Number(state.floor) >= 10 || (rhythmDungeonRunTotal(state) > 0 && state.course !== 'beginner'));
   const g = rhythmDungeonGearStats(state);
   if (!(boss || room === 'treasure')) { const v = Number(rand()); if (!((Number.isFinite(v) ? v : 1) * 100 < RHYTHM_DUNGEON_DROP_BASE + g.drop)) return null; }
-  return rhythmDungeonRollItem(state, rand, { minRarity: boss ? 'R' : 'N', up: cursed || state.slainNow === true ? 0.5 : 0, boss, legendChance: boss && state.floor >= 10 ? 0.25 : undefined });
+  return rhythmDungeonRollItem(state, rand, { minRarity: boss ? 'R' : 'N', up: cursed || state.slainNow === true ? 0.5 : 0, boss, legendChance: deepBoss ? 0.25 : undefined });
 };
 // 拾った物を潜りの持ち物へ(上限を超えたら拾わない)。戻り値は state に足す項目
 const rhythmDungeonAddLoot = (state, item) => {
@@ -487,11 +523,14 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find((x) => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state), before = st0.life;
   const next = { ...state, gear: { ...(state.gear || {}), [b.slot]: uid } };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next), diff = st1.life - before;
+  // 今のライフに足すのは、増やす物(life)が増えた分だけ。ききのリボンの減らす分(lifeCut)を外しても今のライフは増えない(付け替えで回復しない)
+  const gain = (st1.life + st1.lifeCut) - (before + st0.lifeCut);
+  // 下限は始まりのライフから、付けている物の減らす分(lifeCut)を引いた所(付け外しでライフが増えない)
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 // 落とし物の説明の行(決まった効果 + 刻印)
@@ -684,9 +723,30 @@ const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
   return out;
 };
 
-const rhythmDungeonIsBoss = (floor) => Number.isFinite(Number(floor)) && Number(floor) > 0 && Number(floor) % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+// ボスの階(前の形・無限回廊は5階ごと)。引数は階だけ(配列の every などに渡しても2つ目の引数を読まない)
+const rhythmDungeonIsBoss = (floor) => { const f = Number(floor); return Number.isFinite(f) && f > 0 && f % RHYTHM_DUNGEON_BOSS_EVERY === 0; };
+// total … 新しい形の回の階の数(最後の階がボス・12/17)。0 は前の形
+const rhythmDungeonIsBossOf = (floor, total = 0) => {
+  const f = Number(floor); const t = Math.floor(Number(total) || 0);
+  if (!Number.isFinite(f) || f <= 0) return false;
+  return t > 0 ? f === t : rhythmDungeonIsBoss(f);
+};
 const rhythmDungeonCourse = (id) => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = (id) => rhythmDungeonCourse(id).floors === 0;
+// 曲の選び方に使う段。新しい形の回(total あり・更新のあとに始めた回)の上級は MASTER だけ。前の形の回・無限回廊の帯は今のまま
+const rhythmDungeonCourseFor = (id, total = 0) => (rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id));
+// 入口に出す段(区切りのあと・新しい形を見る印のときは上級を「MASTER だけ」と出す)
+const rhythmDungeonCourseShown = (id, short = false) => (short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id));
+// これから潜る回の階の数(入口の表示・潜り始め)。更新のあとは新しい階の数。無限回廊は 0
+//   preview … デバッグの「新しい階の数を見る」の印(区切りの前でも新しい階の数)
+const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
+  const c = rhythmDungeonCourse(courseId);
+  return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? (RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors) : c.floors;
+};
+// 潜りの階の数。total は潜り始めに決めて保存する(新しい形の回だけ)。無い回は前の形(段の表の階の数)
+const rhythmDungeonRunTotal = (run) => (run && Number(run.total) > 0 ? Math.floor(Number(run.total)) : 0);
+const rhythmDungeonRunFloors = (run) => rhythmDungeonRunTotal(run) || rhythmDungeonCourse(run && run.course).floors;
+const rhythmDungeonRunBoss = (run, floor = run && run.floor) => rhythmDungeonIsBossOf(floor, rhythmDungeonRunTotal(run));
 
 // 無限回廊の階を、どの段の何階目として選ぶか(B1〜10 → 中級、B11〜20 → 上級、B21〜 → 上級の最後の階のまま)
 const rhythmDungeonEndlessAs = (floor) => {
@@ -695,22 +755,28 @@ const rhythmDungeonEndlessAs = (floor) => {
   if (f < RHYTHM_DUNGEON_ENDLESS_TOP) return { courseId: 'upper', floor: f - 10 };
   return { courseId: 'upper', floor: 10 };
 };
+// 無限回廊の階で使う段の並び(上級だけは無限回廊用の EXPERT〜MASTER。中級は段と同じ)
+const rhythmDungeonEndlessBand = (courseId) => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
 // 階ごとの難易度。B1〜B3 は低い方、B4 は混ぜる、B5 から上の方(HELL の段はいつも HELL)
-const rhythmDungeonFloorDiffs = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) { const a = rhythmDungeonEndlessAs(floor); return rhythmDungeonFloorDiffs(a.courseId, a.floor); }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
+// total … 新しい形の回の階の数(12/17)。B1 は低い方、最後の階(ボス)は上の方、そのあいだは混ぜる
+const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  if (t > 0) return f <= 1 ? [c.low] : f >= t ? [c.high] : [c.low, c.high];
   if (f <= 3) return [c.low];
   if (f === 4) return [c.low, c.high];
   return [c.high];
 };
 // 階の難しさ(0〜1)。曲の Lv. の並びのどこから選ぶか。段の最後の階で 1
-const rhythmDungeonFloorDepth = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) { const a = rhythmDungeonEndlessAs(floor); return rhythmDungeonFloorDepth(a.courseId, a.floor); }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
-  return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
+const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 
 // 曲を並べる Lv.(2026-12-10 社長の決定 r1210-090): 表示の Lv. を刻みとスライドの動きも数える測り方に付け直した。
@@ -735,26 +801,28 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out); // ショートがある曲は原曲を外す(2026-12-17 社長・39-rhythm-dungeon-effects.jsx)
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
 
-// 次の階の曲を選ぶ。usedOwners … この潜りで出た曲(短い版も同じ曲として数える)。rand … 0〜1 を返す関数
+// 次の階の曲を選ぶ帯。usedOwners … この潜りで出た曲(短い版も同じ曲として数える)。rand … 0〜1 を返す関数
 // 並びの中の位置で選ぶ: ふつうの階は depth のまわり、ボスの階はそれより上の帯で長い曲を優先
-// short … 宝箱の部屋(違う遊び)。選ぶ帯の中で短い方の半分から
-const rhythmDungeonPickSong = ({ songs, pickableIds, courseId, floor, usedOwners = [], unlocked = null, rand = Math.random, short = false }) => {
-  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
+// short … 宝箱の部屋(違う遊び)。選ぶ帯の中で短い方の半分から / total … 新しい形の回の階の数(12/17・最後の階がボス)
+//   戻り値 { band, list, boss } … band は選ぶ帯、list は帯を切り出した元の並び(出た曲を除いた物)
+const rhythmDungeonSongBand = ({ songs, pickableIds, courseId, floor, usedOwners = [], unlocked = null, short = false, total = 0 }) => {
+  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   // 開いている曲が少ないとき(EXPERT・MASTER をまだ開いていない人)は、道の低い方の難易度も混ぜる
   if (new Set(pool.map((p) => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
-    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
+    if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
   const used = new Set(usedOwners);
   const fresh = pool.filter((p) => !used.has(p.owner));
   const list = fresh.length ? fresh : pool; // 全部出きったら、また最初から
   const n = list.length;
-  const depth = rhythmDungeonFloorDepth(courseId, floor);
-  const boss = rhythmDungeonIsBoss(floor);
+  const depth = rhythmDungeonFloorDepth(courseId, floor, total);
+  const boss = rhythmDungeonIsBossOf(floor, rhythmDungeonIsEndless(courseId) ? 0 : total);
   let lo = Math.floor(n * Math.max(0, depth - 0.2));
   let hi = Math.ceil(n * Math.min(1, depth + 0.15));
   if (boss) { lo = Math.floor(n * Math.max(0.6, depth)); hi = n; }
@@ -769,9 +837,57 @@ const rhythmDungeonPickSong = ({ songs, pickableIds, courseId, floor, usedOwners
     const byLen = [...band].sort((a, b) => a.durationMs - b.durationMs);
     band = byLen.slice(0, Math.max(3, Math.ceil(byLen.length / 2)));
   }
-  const r = Number(rand()); const i = Math.min(band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * band.length)));
-  const pick = band[i];
-  return { songId: pick.songId, owner: pick.owner, diffId: pick.diffId, level: pick.level, boss };
+  return { band, list, lo, hi, boss };
+};
+const rhythmDungeonPickOf = (p, boss) => ({ songId: p.songId, owner: p.owner, diffId: p.diffId, level: p.level, boss });
+// 次の階の曲を1つ選ぶ(予知の扉・前の形の潜りの続き)
+const rhythmDungeonPickSong = (args) => {
+  const b = rhythmDungeonSongBand(args || {});
+  if (!b || !b.band.length) return null;
+  const rand = (args && typeof args.rand === 'function') ? args.rand : Math.random;
+  const r = Number(rand()); const i = Math.min(b.band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * b.band.length)));
+  return rhythmDungeonPickOf(b.band[i], b.boss);
+};
+// 2026-12-17 社長「各階で、その難易度の範囲から3曲を出して1つ選ぶ」。呪い・祝福は今のまま(選んだ曲に掛かる)。
+//   同じ回で同じ曲は出さない: 演奏した曲(usedOwners)と、1つ前に出した3曲(avoidOwners)を避ける。足りないときは1つ前の3曲だけ戻す。
+//   ボスの階は、ボスの帯(上の方の長い曲)から3曲。帯に3曲ないときは、帯のまわりから近い順に足す(同じ曲は2つ出さない)
+//   keep … 先に決まっている1曲(予知で扉に見えていた曲)。3曲のいちばん前に入れる
+const rhythmDungeonPickChoices = (args) => {
+  const a = args || {};
+  const rand = typeof a.rand === 'function' ? a.rand : Math.random;
+  const count = Math.max(1, Math.floor(Number(a.count) || RHYTHM_DUNGEON_CHOICE_COUNT));
+  const used = Array.isArray(a.usedOwners) ? a.usedOwners : [];
+  const avoid = Array.isArray(a.avoidOwners) ? a.avoidOwners : [];
+  const keep = a.keep && typeof a.keep.songId === 'string' ? a.keep : null;
+  const out = keep ? [{ ...keep }] : [];
+  const have = new Set(out.map((p) => p.owner));
+  let b = rhythmDungeonSongBand({ ...a, usedOwners: [...used, ...avoid, ...have] });
+  const distinct = (list) => new Set((list || []).filter((p) => !have.has(p.owner)).map((p) => p.owner)).size;
+  if (!b || distinct(b.list) < count - out.length) b = rhythmDungeonSongBand({ ...a, usedOwners: [...used, ...have] }) || b;
+  if (!b) return out;
+  const take = (cands) => {
+    const pool = cands.filter((p) => !have.has(p.owner));
+    while (out.length < count && pool.length) {
+      const p = pool.splice(rhythmDungeonRandIndex(rand, pool.length), 1)[0];
+      if (have.has(p.owner)) continue;
+      have.add(p.owner); out.push(rhythmDungeonPickOf(p, b.boss));
+    }
+  };
+  take(b.band);
+  if (out.length < count) {
+    // 帯のまわりから近い順(ボスの階は上の方から)
+    const mid = (b.lo + b.hi) / 2;
+    const near = b.list.map((p, i) => ({ p, d: b.boss ? b.list.length - i : Math.abs(i - mid) })).sort((x, y) => x.d - y.d).map((x) => x.p);
+    for (const p of near) { if (out.length >= count) break; if (!have.has(p.owner)) { have.add(p.owner); out.push(rhythmDungeonPickOf(p, b.boss)); } }
+  }
+  return out;
+};
+// 3曲から1つ選ぶ(選んだ曲を次の階の曲にし、出た曲として数える)
+const rhythmDungeonChooseSong = (state, index) => {
+  const list = state && Array.isArray(state.choices) ? state.choices : [];
+  const p = list[index];
+  if (!state || state.ended || state.next || !p || typeof p.songId !== 'string') return state;
+  return { ...state, next: { ...p }, used: [...(Array.isArray(state.used) ? state.used : []), p.owner], choices: null, offered: list.map((x) => x.owner) };
 };
 
 // 強化の数を数える
@@ -790,7 +906,11 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
 
 // 潜り始めの状態
 // v2 … 違う遊び(分かれ道・呪い・新しい強化)で潜るか。潜り始めに決め、途中で変えない
-const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
+// total … 階の数(新しい形の回だけ持つ・12/17)。更新のあと(RHYTHM_DUNGEON_SHORT_AT=0)に始めた 初級〜HELL の回に入れる
+//   shortPreview … 区切りの前に、デバッグの「新しい階の数を見る」の印で潜った回。新しい形で潜るが preview の印を付ける(記録・ランキングに入れない)
+const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false, shortPreview = false) => ({
+  ...(RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id] && (rhythmDungeonShortOn(nowMs) || shortPreview === true)
+    ? { total: RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id], ...(rhythmDungeonShortOn(nowMs) ? {} : { preview: true }) } : {}),
   // played … 演奏した階の数(歌わない部屋は数えない)。preview … 公開の印の前にデバッグの見る印で潜った回(記録・週間ランキングに入れない・ミハリの指摘)
   ...(v2 ? { v2: true, doors: [], room: null, swap: false, loot: [], gear: {}, found: null, played: 0, ...(rhythmDungeonV2Released(nowMs) ? {} : { preview: true }) } : {}),
   v: 1, course: rhythmDungeonCourse(courseId).id, startedAt: nowMs, day: String(dayKey || ''),
@@ -821,7 +941,7 @@ const rhythmDungeonPlayConfig = (state) => {
   let curses = state.room && Array.isArray(state.room.curses) ? state.room.curses.filter((c) => RHYTHM_DUNGEON_CURSE_BY_ID[c]) : [];
   if (g && g.reflect > 0) curses = curses.slice(Math.min(curses.length, g.reflect));
   if (g && g.heavyImmune > 0) curses = curses.filter((c) => c !== 'heavy');
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const heavy = curses.includes('heavy') ? RHYTHM_DUNGEON_CURSE_HEAVY : 1;
   const guard = boss && rhythmDungeonBoonCount(state.boons, 'bossguard') > 0 ? 0.5 : 1;
   const bossGear = g && boss ? (1 - g.boss / 100) * (g.crown > 0 ? 1.25 : 1) : 1;
@@ -874,7 +994,8 @@ const rhythmDungeonScaleLife = (before, after, scale, noHeal = false) => {
 };
 
 // 階のごほうび(越えた1階ぶん)
-const rhythmDungeonFloorReward = (floor) => (rhythmDungeonIsBoss(floor) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor);
+// total … 新しい形の回の階の数(最後の階がボス・12/17)。0 は前の形(5階ごと)
+const rhythmDungeonFloorReward = (floor, total = 0) => (rhythmDungeonIsBossOf(floor, total) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor);
 // 呪いの数(いまの階)。呪い1つにつきビートP ×1.5 ぶん(呪い返しで ×2 ぶん)
 const rhythmDungeonRoomCurses = (state) => (state && state.room && Array.isArray(state.room.curses) ? state.room.curses.length : 0);
 const rhythmDungeonCurseRewardRate = (state) => {
@@ -894,7 +1015,7 @@ const rhythmDungeonFloorScore = (state, result) => {
   let gear = 1;
   if (state && state.v2) {
     const g = rhythmDungeonGearStats(state);
-    gear = (1 + g.score / 100 + (g.claw / 100) * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonIsBoss(state.floor) ? 1.5 : 1);
+    gear = (1 + g.score / 100 + (g.claw / 100) * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonRunBoss(state) ? 1.5 : 1);
   }
   // 背水(段4): ライフ3割未満で越えたら +30%
   const low = state && state.v2 && rhythmDungeonBoonCount(state.boons, 'backwater') > 0 && result && result.cleared !== false
@@ -924,7 +1045,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
   const row = { floor: state.floor, songId: pick && pick.songId || '', diffId: pick && pick.diffId || '', level: pick && pick.level || 0, score: floorScore, cleared,
     ...(state.room ? { room: state.room.kind, ...(state.room.curses && state.room.curses.length ? { curses: [...state.room.curses] } : {}) } : {}) };
   // アシストモードで遊んだ階が1つでもあれば、その回に印(assisted)。ごほうびは入るが、記録・称号・週間ランキングには入れない(社長 2026-12-10・ふつうの曲と同じ考え)
-  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null, ...(state.v2 ? { room: null, doors: [], note: '', buddyNext: false } : {}), assisted: !!state.assisted || (!!result && result.assist === true) };
+  const base = { ...state, score: state.score + floorScore, floors: [...state.floors, row], next: null, choices: null, ...(state.v2 ? { room: null, doors: [], note: '', buddyNext: false } : {}), assisted: !!state.assisted || (!!result && result.assist === true) };
   if (!cleared) return { state: { ...base, life: 0, ended: true, down: true }, reward: 0, cleared: false };
   const maxLife = state.maxLife;
   let life = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, Number(endLife))) * maxLife / RHYTHM_DUNGEON_LIFE);
@@ -939,22 +1060,25 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
   if (result && result.dungeonRevived === true) { const i = boons.indexOf('revive'); if (i >= 0) boons = [...boons.slice(0, i), ...boons.slice(i + 1)]; }
   // 落とし物(違う遊び)
   // 番人の体力(段4): ボスの階を点数で削り切ったら撃破(ビートP +60・落とし物のレア度が上がりやすい)
-  const slain = !!(state.v2 && rhythmDungeonIsBoss(state.floor) && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
-  const reward = Math.round(rhythmDungeonFloorReward(state.floor) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
+  const bossNow = rhythmDungeonRunBoss(state);
+  const slain = !!(state.v2 && bossNow && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
+  const reward = Math.round(rhythmDungeonFloorReward(state.floor, rhythmDungeonRunTotal(state)) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
   const loot = state.v2 ? rhythmDungeonAddLoot(state, rhythmDungeonFloorDrop(slain ? { ...state, slainNow: true } : state, rand)) : null;
   if (slain) { base.slainCount = (Number(state.slainCount) || 0) + 1; base.note = `番人を撃破！ ビートP +${RHYTHM_DUNGEON_GUARD_BONUS}`; }
-  const floors = rhythmDungeonCourse(state.course).floors;
+  const floors = rhythmDungeonRunFloors(state);
   // 段の最後の階を越えたら踏破(潜りは終わり・強化は選ばない)
   if (floors > 0 && state.floor >= floors) return { state: { ...base, ...(loot || {}), life: Math.max(1, life), boons, cleared: state.floor, picksLeft: 0, points: state.points + reward, ended: true, down: false, conquered: true, ...(state.v2 ? { played: (Number(state.played) || 0) + 1 } : {}) }, reward, cleared: true };
-  const zan = g && g.zanBoss > 0 && rhythmDungeonIsBoss(state.floor) && result && result.fullCombo === true ? 1 : 0;
-  const picks = (rhythmDungeonIsBoss(state.floor) ? 2 : 1) + zan;
+  const zan = g && g.zanBoss > 0 && bossNow && result && result.fullCombo === true ? 1 : 0;
+  const picks = (bossNow ? 2 : 1) + zan;
   return { state: { ...base, ...(loot || {}), life: Math.max(1, life), boons, cleared: state.floor, floor: state.floor + 1, picksLeft: picks, points: state.points + reward, ...(state.v2 ? { played: (Number(state.played) || 0) + 1 } : {}) }, reward, cleared: true };
 };
 // 引き直しを使う(次の階の曲を別の曲に)
 const rhythmDungeonUseRedraw = (state) => {
   if (!state || rhythmDungeonBoonCount(state.boons, 'redraw') < 1) return state;
   const i = state.boons.indexOf('redraw');
-  return { ...state, boons: [...state.boons.slice(0, i), ...state.boons.slice(i + 1)], next: null };
+  // 3曲から選ぶ形(12/17)は、出ている3曲を出し直す(いま出ていた3曲は、次の3曲に出さない)
+  const shown = Array.isArray(state.choices) ? state.choices.map((x) => x && x.owner).filter((o) => typeof o === 'string') : [];
+  return { ...state, boons: [...state.boons.slice(0, i), ...state.boons.slice(i + 1)], next: null, choices: null, ...(shown.length ? { offered: shown } : {}) };
 };
 // 帰還
 const rhythmDungeonRetreat = (state) => (state && !state.ended ? { ...state, ended: true, down: false } : state);
@@ -970,13 +1094,17 @@ const rhythmDungeonWeekKey = (nowMs) => {
 const rhythmDungeonNormalizeBestRow = (row) => {
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
   const r = row && typeof row === 'object' ? row : {};
-  return { depth: n(r.depth), score: n(r.score), week: typeof r.week === 'string' ? r.week : '', weekDepth: n(r.weekDepth), weekScore: n(r.weekScore), runs: n(r.runs) };
+  // lastRun … 最後に数えた潜りの印(`${course}:${startedAt}`・12/17 ミハリ)。同じ潜りを二度数えない(片付けの途中で止まって、次に開いた時にもう一度片付けても runs・clears が増えない)
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? { lastRun: r.lastRun } : {};
+  return { depth: n(r.depth), score: n(r.score), week: typeof r.week === 'string' ? r.week : '', weekDepth: n(r.weekDepth), weekScore: n(r.weekScore), runs: n(r.runs), ...last };
 };
 const rhythmDungeonNormalizeBest = (raw) => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, { ...rhythmDungeonNormalizeBestRow(src[id]), clears: rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth }]));
+  // 項目の並びはいつも …runs, clears, lastRun(読み直しても書き直しても同じ形の文字になる)
+  const withClears = (row, clears) => { const { lastRun, ...r } = rhythmDungeonNormalizeBestRow(row); return { ...r, clears, ...(lastRun ? { lastRun } : {}) }; };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({ depth: src[id] && src[id].clears }).depth)]));
   // 無限回廊の装備あり(違う遊び 段3・週間ランキングを分ける)。endless は素潜り(今までの記録はこちらのまま)
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = { ...rhythmDungeonNormalizeBestRow(src.endlessGear), clears: 0 };
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   // k … 週間ランキング(無限回廊)へ書くときの持ち主の鍵(端末で作る・24〜128字)。無い・形が違うときは持たない
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? { ...rows, k: src.k } : rows;
 };
@@ -993,8 +1121,11 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   if (run.crossed) return all;  // 違う遊びの始まり(週の区切り)をまたいだ回も入れない(週の途中で記録の数え方が混ざらないように)
   const rowKey = run.course === 'endless' && run.geared ? 'endlessGear' : run.course;
   const row = all[rowKey] || { ...rhythmDungeonNormalizeBestRow(null), clears: 0 }; const depth = rhythmDungeonRecordDepth(run); const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  // もう数えた潜り(同じ印)なら何も足さない。記録(このキー)と印を同じ書き込みで残すので、片付けがどこで止まっても二重に数えない
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
-  const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0) };
+  const next = { ...row, runs: row.runs + 1, clears: row.clears + (run.conquered ? 1 : 0), ...(runId ? { lastRun: runId } : {}) };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) { next.depth = depth; next.score = score; }
   if (row.week !== week) { next.week = week; next.weekDepth = depth; next.weekScore = score; }
   else if (rhythmDungeonBetter(depth, score, row.weekDepth, row.weekScore)) { next.weekDepth = depth; next.weekScore = score; }
@@ -1006,7 +1137,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
   const boons = Array.isArray(raw.boons) ? raw.boons.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE)); // ききのリボンで減った最大ライフも読み直せる
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))), cleared: Math.max(0, Math.floor(n(raw.cleared, 0))),
@@ -1019,8 +1150,40 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
     ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {}),
+    ...rhythmDungeonNormalizeShort(raw),
   };
 };
+// 新しい形(12/17)の項目。階の数は保存の値をそのまま使う(区切りの前に始めた回は前の形のまま・時刻で決め直さない)
+//   total … その段の新しい階の数と同じときだけ / choices … 出ている3曲 / offered … 1つ前に出した3曲(次の3曲に出さない)/ preview … 見る印の回
+const rhythmDungeonNormalizePick = (p) => (p && typeof p === 'object' && typeof p.songId === 'string' && typeof p.diffId === 'string' && typeof p.owner === 'string'
+  ? { songId: p.songId, owner: p.owner, diffId: p.diffId, level: Number.isFinite(Number(p.level)) ? Number(p.level) : 0, boss: p.boss === true } : null);
+const rhythmDungeonNormalizeShort = (raw) => {
+  const want = RHYTHM_DUNGEON_SHORT_FLOORS[raw.course];
+  const total = want && Number(raw.total) === want ? want : 0;
+  const choices = (Array.isArray(raw.choices) ? raw.choices : []).map(rhythmDungeonNormalizePick).filter(Boolean).slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  const offered = (Array.isArray(raw.offered) ? raw.offered : []).filter((o) => typeof o === 'string').slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  return {
+    total: total || undefined,
+    ...(choices.length && !(raw.next && typeof raw.next === 'object') ? { choices } : { choices: null }),
+    ...(offered.length ? { offered } : {}),
+    ...(raw.preview === true ? { preview: true } : {}),
+  };
+};
+// 4時を越えた潜り(12/17 社長「帰還したことにして、拾った物は持ち帰る」)。保存の日と今日が違う潜りを、帰還で終えた形にして返す
+//   週も変わっていたら crossed の印(記録・ランキングに入れない・週の途中で数え方が混ざらないように)。形が壊れていたら null(続きからを出さない)
+const rhythmDungeonStaleRun = (raw, dayKey, nowMs = Date.now()) => {
+  if (!raw || typeof raw !== 'object' || !dayKey || !raw.day || raw.day === dayKey) return null;
+  const run = rhythmDungeonNormalizeRun(raw, '');
+  if (!run) return null;
+  const crossed = rhythmDungeonWeekKey(Number(run.startedAt) || 0) !== rhythmDungeonWeekKey(nowMs);
+  return { ...rhythmDungeonRetreat({ ...run, next: null, choices: null, picksLeft: 0, offer: [] }), stale: true, ...(crossed ? { crossed: true } : {}) };
+};
+// 持ち帰りの印(二重に持ち帰らない)。終えた潜りの印 `${course}:${startedAt}` を新しい順に20まで
+const RHYTHM_DUNGEON_HOME_MAX = 20;
+const rhythmDungeonRunId = (run) => (run && RHYTHM_DUNGEON_COURSES[run.course] && Number(run.startedAt) > 0 ? `${run.course}:${Math.floor(Number(run.startedAt))}` : '');
+const rhythmDungeonNormalizeHome = (raw) => (Array.isArray(raw) ? raw.filter((s) => typeof s === 'string' && /^[a-z]+:\d+$/.test(s)).slice(0, RHYTHM_DUNGEON_HOME_MAX) : []);
+const rhythmDungeonMarkHome = (home, run) => { const id = rhythmDungeonRunId(run); const list = rhythmDungeonNormalizeHome(home); return id ? [id, ...list.filter((x) => x !== id)].slice(0, RHYTHM_DUNGEON_HOME_MAX) : list; };
+const rhythmDungeonHomeHas = (home, run) => { const id = rhythmDungeonRunId(run); return !!id && rhythmDungeonNormalizeHome(home).includes(id); };
 // 違う遊びの項目(扉・いまの部屋・前室)。形が違う物は捨てる
 const rhythmDungeonNormalizeCurses = (list) => (Array.isArray(list) ? list.filter((c) => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : []);
 const rhythmDungeonNormalizeV2 = (raw) => {
@@ -1086,6 +1249,11 @@ const rhythmDungeonStoryNextId = (seen, best) => {
   const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
   return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
 };
+// お話の開き方に使う「踏破した回数」。前の形の記録(best)と新しい階の数の記録(best2・12/17)を足す(どちらかで踏破していれば次の話)
+const rhythmDungeonStoryBest = (best, best2) => {
+  const a = best && typeof best === 'object' ? best : {}; const b = best2 && typeof best2 === 'object' ? best2 : {};
+  return Object.fromEntries(RHYTHM_DUNGEON_TIER_IDS.map((id) => [id, { clears: (Number(a[id] && a[id].clears) || 0) + (Number(b[id] && b[id].clears) || 0) }]));
+};
 // ③ ボスの階の前の1行(ダンジョンは段と階で決まった1行・無限回廊は5階ごとに4人が順に)
 const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
   'beginner:5': { who: 'atsu', t: '次はボスだね笑 部屋の主、出てくるかも笑' },
@@ -1124,11 +1292,13 @@ const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([
   { who: 'mua', t: '全員そろって{f}階ぢゃん！ いえーい！' },
 ]);
 // 地図の上に出す帯。nextFloor … これから潜る階。返すのは { kind:'boss'|'milestone', head, rows:[{who,t}] } か null
-const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+// total … 新しい形の回の階の数(12/17)。最後の階のボスは、前の形の最後のボスの言葉(例: 中級3階 → 'middle:10')
+const rhythmDungeonStoryBand = (courseId, nextFloor, total = 0) => {
   const c = RHYTHM_DUNGEON_COURSES[courseId]; const f = Math.floor(Number(nextFloor));
   if (!c || !Number.isFinite(f) || f < 1) return null;
-  if (rhythmDungeonIsBoss(f)) {
-    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+  const t = c.kind === 'endless' ? 0 : Math.max(0, Math.floor(Number(total) || 0));
+  if (rhythmDungeonIsBossOf(f, t)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${t > 0 ? c.floors : f}`];
     return row ? { kind: 'boss', head: '', rows: [row] } : null;
   }
   const done = f - 1;

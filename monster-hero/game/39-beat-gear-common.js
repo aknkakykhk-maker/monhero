@@ -2,6 +2,7 @@ const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
 const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
 const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_bag_armor_v2';
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1',
   dLoadout: 'mh_rhythm_dungeon_loadout_v1',
@@ -215,6 +216,18 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   }),
   charm_atsu: Object.freeze({
     defFlat: 22
+  }),
+  kiki_ribbon_n: Object.freeze({
+    atkFlat: 6
+  }),
+  kiki_ribbon_u: Object.freeze({
+    atkFlat: 8
+  }),
+  kiki_ribbon_r: Object.freeze({
+    atkFlat: 10
+  }),
+  kiki_ribbon_l: Object.freeze({
+    atkFlat: 12
   })
 });
 const BEAT_GEAR_PLAY_FACE = Object.freeze({
@@ -357,16 +370,17 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const score = it => typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
   const mine = {
     ...(lo[memberKey] || {})
   };
   for (const s of BEAT_GEAR_SLOT_IDS) {
+    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    const defense = candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const score = it => defense ? beatQuestItemPowerScore(it) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
     const cur = byUid.get(mine[s]);
     let best = cur || null,
       bs = cur ? score(cur) : -1;
-    for (const it of items) {
-      if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue;
+    for (const it of candidates) {
       const sc = score(it);
       if (sc > bs) {
         best = it;
@@ -391,7 +405,8 @@ const beatGearPlayFx = it => {
   }
   const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)];
   if (!face) return out;
-  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  const rarity = typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it) ? b.rarity : it.rarity;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[rarity] || 0] * beatGearPlayPlusMul(it.plus));
   return out;
 };
 const BEAT_GEAR_PLAY_CAP = Object.freeze({
@@ -409,6 +424,221 @@ const beatGearPlayStats = items => {
   }
   for (const [k, cap] of Object.entries(BEAT_GEAR_PLAY_CAP)) out[k] = Math.min(cap, out[k]);
   return out;
+};
+const BEAT_GEAR_ARMOR_EMPTY = Object.freeze({
+  seal: '',
+  items: Object.freeze([])
+});
+const beatGearArmorError = () => Object.assign(new Error('防具の段の保存を照合できない'), {
+  code: 'BQ_ARMOR_META'
+});
+const beatGearArmorShell = it => {
+  if (!it || it.from !== 'quest') return it;
+  const {
+    armorTier,
+    ...out
+  } = it;
+  if (Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, out.base)) out.rarity = BEAT_QUEST_GEAR_BY_ID[out.base].rarity;
+  if (Number.isFinite(out.plus) && out.plus > BEAT_QUEST_FORGE.plusMax) out.plus = BEAT_QUEST_FORGE.plusMax;
+  return out;
+};
+const beatGearArmorEntry = it => {
+  const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
+  if (!tier) return null;
+  return {
+    uid: it.uid,
+    base: it.base,
+    armorTier: tier,
+    rarity: beatQuestArmorRarityOf(it),
+    plus: beatQuestGearForgeQuote(it).plus,
+    star: it.star || 1
+  };
+};
+const beatGearArmorEntries = items => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+const beatGearArmorSealOk = seal => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
+const beatGearArmorReadRecord = raw => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
+  let previous = '';
+  const items = raw.items.map(it => {
+    if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity) || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it) || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
+    previous = it.uid;
+    return {
+      uid: it.uid,
+      base: it.base,
+      armorTier: it.armorTier,
+      rarity: it.rarity,
+      plus: it.plus,
+      star: it.star
+    };
+  });
+  return {
+    seal: raw.seal,
+    items
+  };
+};
+const beatGearArmorRead = (gear, raw) => {
+  const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
+  const seal = hasSeal ? gear.armorSeal : '';
+  if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
+  if (raw == null) {
+    if (hasSeal || gear && Array.isArray(gear.items) && gear.items.some(it => it && it.from === 'quest' && beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+    return {
+      record: BEAT_GEAR_ARMOR_EMPTY,
+      replay: null
+    };
+  }
+  if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
+  const record = beatGearArmorReadRecord(raw.current);
+  if (Object.hasOwn(raw, 'pending')) {
+    const p = raw.pending;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
+    const next = beatGearArmorReadRecord(p.next);
+    if (!next.seal || next.seal === record.seal || p.beforeSeal !== '' && p.beforeSeal !== record.seal || seal !== next.seal && seal !== p.beforeSeal) throw beatGearArmorError();
+    if (seal === next.seal) return {
+      record: next,
+      replay: {
+        loadout: p.loadout,
+        codex: p.codex
+      }
+    };
+    return {
+      record,
+      replay: null,
+      abort: true
+    };
+  }
+  if (hasSeal && seal !== record.seal) throw beatGearArmorError();
+  return {
+    record,
+    replay: null
+  };
+};
+const beatGearArmorJoin = (gear, record) => {
+  if (!gear || !Array.isArray(gear.items)) return gear;
+  const byUid = new Map(record.items.map(it => [it.uid, it]));
+  const used = new Set();
+  const items = gear.items.map(it => {
+    const a = it && byUid.get(it.uid);
+    if (!a) {
+      if (it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)) throw beatGearArmorError();
+      return beatGearArmorShell(it);
+    }
+    if (used.has(it.uid) || it.from !== 'quest' || it.base !== a.base || (it.plus || 0) !== Math.min(BEAT_QUEST_FORGE.plusMax, a.plus) || (it.star || 1) !== a.star || it.rarity !== BEAT_QUEST_GEAR_BY_ID[a.base].rarity) throw beatGearArmorError();
+    used.add(it.uid);
+    return {
+      ...it,
+      armorTier: a.armorTier,
+      rarity: a.rarity,
+      plus: a.plus,
+      star: a.star
+    };
+  });
+  return {
+    ...gear,
+    items
+  };
+};
+const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
+  const items = beatGearArmorEntries(n.gear.items);
+  if (items.some(it => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+  const changed = JSON.stringify(items) !== JSON.stringify(before.items);
+  const seal = changed ? typeof nonce === 'function' ? nonce() : nonce : before.seal;
+  if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+  const gear = {
+    v: 1,
+    items: n.gear.items.map(beatGearArmorShell),
+    mats: n.gear.mats,
+    ...(seal ? {
+      armorSeal: seal
+    } : {})
+  };
+  const current = changed ? {
+    seal,
+    items
+  } : before;
+  const pending = changed ? {
+    v: 1,
+    current: before,
+    pending: {
+      beforeSeal,
+      next: current,
+      loadout: n.loadout,
+      codex: n.codex
+    }
+  } : null;
+  return {
+    gear,
+    pending,
+    final: {
+      v: 1,
+      current
+    }
+  };
+};
+const beatGearArmorWrite = async (io, plan, writes, oldMeta) => {
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (!(await set(BEAT_QUEST_ARMOR_META_KEY, plan.pending))) {
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  const attempted = [];
+  for (const w of writes) {
+    attempted.push(w);
+    if (await set(w[0], w[1])) continue;
+    for (const d of attempted.reverse()) if (!(await set(d[0], d[2]))) return 'uncertain';
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  await set(BEAT_QUEST_ARMOR_META_KEY, plan.final);
+  return 'ok';
+};
+const beatGearArmorRecover = async (io, read, keys) => {
+  if (!read.replay && !read.abort) return true;
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (read.replay) {
+    if (!(await set(keys.loadout, read.replay.loadout)) || !(await set(keys.codex, read.replay.codex))) return false;
+  }
+  return set(BEAT_QUEST_ARMOR_META_KEY, read.record.seal ? {
+    v: 1,
+    current: read.record
+  } : null);
+};
+const beatGearArmorProgress = it => it && beatQuestArmorTierOf(it) ? [it.base, beatQuestArmorTierOf(it), it.rarity, it.plus || 0, it.star || 1] : null;
+const beatGearArmorSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const beatGearArmorMergeQuest = (before, current, offered) => {
+  const prev = new Map((before && before.gear && Array.isArray(before.gear.items) ? before.gear.items : []).map(it => [it.uid, it]));
+  const kept = new Map(offered.map(it => [it.uid, it]));
+  const live = new Map(current.map(it => [it.uid, it]));
+  for (const [uid, old] of prev) {
+    const now = live.get(uid),
+      next = kept.get(uid);
+    if (!beatGearArmorProgress(old) && !beatGearArmorProgress(now) && !beatGearArmorProgress(next)) continue;
+    const comparable = it => {
+      if (!it) return null;
+      const {
+        from: _from,
+        isNew: _new,
+        ...rest
+      } = it;
+      return Object.entries(rest).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    };
+    if (beatGearArmorSame(comparable(old), comparable(now))) continue;
+    if (!next || !beatGearArmorSame(comparable(old), comparable(next))) return null;
+    if (now) kept.set(uid, now);else kept.delete(uid);
+  }
+  for (const [uid, it] of kept) if (!prev.has(uid) && live.has(uid) && (beatGearArmorProgress(it) || beatGearArmorProgress(live.get(uid)))) return null;
+  return [...kept.values()];
 };
 const beatGearNormalizeItem = raw => {
   if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
@@ -731,21 +961,26 @@ const beatGearQuestApply = (c, before, patch) => {
   if ('gear' in patch) {
     const shown = beatGearViewUids(before);
     const old = new Map(items.map(it => [it.uid, it]));
-    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
+    const offered = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
       ...it,
       from: 'quest',
       ...(old.get(it.uid) && old.get(it.uid).isNew ? {
         isNew: true
       } : {})
     }));
+    const next = beatGearArmorMergeQuest(before, items, offered);
+    if (!next) return null;
     const nextUids = new Set(next.map(it => it.uid));
     items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+    if (items.length > BEAT_GEAR_BAG_MAX && next.some(it => beatGearArmorProgress(it) && !old.has(it.uid))) return null;
   }
   let mats = c.mats;
   if ('mats' in patch) {
     const b = before && before.mats ? before.mats : {};
     const p = patch.mats || {};
-    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+    const delta = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum(p[k]) - beatGearMatNum(b[k])]));
+    if (Object.entries(delta).some(([k, v]) => (c.mats[k] || 0) + v < 0) && !beatGearArmorSame(beatGearArmorEntries(items), beatGearArmorEntries(c.gear.items))) return null;
+    mats = Object.fromEntries(Object.entries(delta).map(([k, v]) => [k, beatGearMatNum((c.mats[k] || 0) + v)]));
   }
   const gear = beatGearNormalize({
     items,
@@ -2495,7 +2730,185 @@ const BeatQuestStarterPick = ({
     }
   }, "やめる") : null));
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
+const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
+  bg: 'images/story-bg/bq_op_01_field.jpg',
+  t: '地図の外へ、道は続く'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_02_windmill.jpg',
+  t: '風の丘を越えて'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_03_cave.jpg',
+  t: '暗い洞窟を抜けて'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_04_rock.jpg',
+  t: 'まだ見ぬ景色のもとへ'
+})]);
+const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg';
+const BEAT_QUEST_OPENING_MS = 1700;
+const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
+const BEAT_QUEST_OPENING_ASK = (() => {
+  let cb = null;
+  const ls = new Set();
+  return {
+    get: () => cb,
+    set: f => {
+      cb = f;
+      ls.forEach(fn => fn(cb));
+    },
+    subscribe: fn => {
+      ls.add(fn);
+      return () => ls.delete(fn);
+    }
+  };
+})();
+const beatQuestOpeningPlay = after => {
+  if (typeof document === 'undefined' || typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true) {
+    if (after) after();
+    return;
+  }
+  BEAT_QUEST_OPENING_ASK.set(after || (() => {}));
+};
+const BEAT_QUEST_OPENING_CSS = `
+.mhbqo{position:fixed;inset:0;z-index:95;overflow:hidden;background:#05040c;color:#fff;user-select:none;-webkit-user-select:none}
+.mhbqo-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.55) 0%,rgba(5,4,12,0) 30%,rgba(5,4,12,0) 55%,rgba(5,4,12,.85) 100%)}
+.mhbqo-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:mhbqoFlash .45s ease-out both;pointer-events:none}
+.mhbqo-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:3px solid rgba(253,224,71,.8);opacity:0;animation:mhbqoRing .9s ease-out both;pointer-events:none}
+.mhbqo-cap{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 18%);padding:0 24px;text-align:center;font-size:24px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:mhbqoCap .6s cubic-bezier(.2,.9,.3,1.2) both}
+.mhbqo-step{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 12%);display:flex;justify-content:center;gap:6px}
+.mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.mhbqo-step i.on{background:#fde047}
+.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
+.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
+.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
+.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
+.mhbqo-row{gap:2%;margin-bottom:-4%}
+.mhbqo-row:last-child{margin-bottom:0}
+.mhbqo-team .art{display:block;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,224,71,.35));animation:mhbqoHop .7s ease-out both;animation-delay:calc(var(--i,0) * .07s)}
+.mhbqo-row.r0 .art{width:22%;max-width:96px}
+.mhbqo-row.r1 .art{width:26%;max-width:112px}
+.mhbqo-row.r2 .art{width:30%;max-width:132px}
+.mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
+.mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
+.mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
+@media (max-height:600px){.mhbqo-cap{font-size:20px}.mhbqo-end b{font-size:24px}.mhbqo-end{gap:10px}}
+@keyframes mhbqoPan{from{transform:scale(1.12) translateX(2%)}to{transform:scale(1) translateX(0)}}
+@keyframes mhbqoFlash{from{opacity:.55}to{opacity:0}}
+@keyframes mhbqoRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+@keyframes mhbqoCap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mhbqoHop{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
+`;
+const BeatQuestOpeningHost = () => {
+  const [box, setBox] = React.useState(() => ({
+    cb: BEAT_QUEST_OPENING_ASK.get()
+  }));
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(f => setBox({
+    cb: f
+  })), []);
+  const cb = box.cb;
+  return cb ? React.createElement(BeatQuestOpening, {
+    onDone: () => {
+      BEAT_QUEST_OPENING_ASK.set(null);
+      try {
+        cb();
+      } catch (_) {}
+    }
+  }) : null;
+};
+const BeatQuestOpening = ({
+  onDone
+}) => {
+  const n = BEAT_QUEST_OPENING_CUTS.length;
+  const [i, setI] = React.useState(0);
+  const done = React.useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  React.useEffect(() => {
+    if (i >= n) return undefined;
+    const t = setTimeout(() => setI(x => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS);
+    return () => clearTimeout(t);
+  }, [i, n]);
+  const cut = BEAT_QUEST_OPENING_CUTS[i];
+  return React.createElement("div", {
+    "data-beat-quest-opening": i < n ? `cut${i + 1}` : 'end',
+    className: "mhbqo",
+    role: "dialog",
+    "aria-label": "ビートクエストのはじまり",
+    onClick: () => {
+      if (i < n) setI(i + 1);
+    }
+  }, React.createElement("style", null, BEAT_QUEST_OPENING_CSS), cut ? React.createElement(React.Fragment, {
+    key: i
+  }, React.createElement("div", {
+    className: "mhbqo-bg",
+    style: {
+      backgroundImage: `url(${cut.bg})`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-flash",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("p", {
+    className: "mhbqo-cap"
+  }, cut.t), React.createElement("div", {
+    className: "mhbqo-step",
+    "aria-hidden": "true"
+  }, BEAT_QUEST_OPENING_CUTS.map((_, k) => React.createElement("i", {
+    key: k,
+    className: k <= i ? 'on' : ''
+  })))) : React.createElement("div", {
+    className: "mhbqo-end",
+    key: "end",
+    style: {
+      backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})`
+    }
+  }, React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-team",
+    "aria-hidden": "true",
+    "data-beat-quest-opening-team": true
+  }, BEAT_QUEST_OPENING_TEAM.map((row, r) => {
+    const ok = new Set(beatQuestStarterChoices());
+    return React.createElement("div", {
+      key: r,
+      className: `mhbqo-row r${r}`
+    }, row.filter(sp => ok.has(sp)).map((sp, i) => React.createElement(BeatQuestBody, {
+      key: sp,
+      m: {
+        sp
+      },
+      size: 200,
+      className: "art",
+      style: {
+        '--i': r * 3 + i
+      }
+    })));
+  })), React.createElement("p", null, "相棒と、リズムで戦え"), React.createElement("b", null, "冒険が、始まる"), React.createElement(PlateButton, {
+    "data-beat-quest-opening-go": true,
+    onClick: e => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      finish();
+    }
+  }, "始める")), i < n ? React.createElement("button", {
+    type: "button",
+    "data-beat-quest-opening-skip": true,
+    className: "mhbqo-skip",
+    onClick: e => {
+      e.stopPropagation();
+      finish();
+    }
+  }, "スキップ") : null);
+};
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {

@@ -3474,6 +3474,19 @@ const beatQuestRunSettle = st => {
     }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
+  const armorOffers = [];
+  if (drop.length && (st.run.story || st.run.train) && typeof beatQuestArmorNewDropsOn === 'function' && beatQuestArmorNewDropsOn()) {
+    const chapter = st.run.ch || 1,
+      boss = st.foe.kind === 'boss';
+    const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
+    drop.forEach((id, at) => {
+      const o = BEAT_QUEST_GEAR_BY_ID[id] ? beatQuestArmorOfferRoll(id, chapter, boss, rnd) : null;
+      if (o) armorOffers.push({
+        at,
+        ...o
+      });
+    });
+  }
   const run = {
     ...st.run,
     exp: st.run.exp + gained,
@@ -3482,6 +3495,9 @@ const beatQuestRunSettle = st => {
     ended: st.over === 'lose' || last,
     settled: st.run.step,
     drop,
+    ...(armorOffers.length ? {
+      armorOffers
+    } : {}),
     dropTaken: ''
   };
   return {
@@ -3503,8 +3519,13 @@ const beatQuestRunNext = (st, party, equip = null) => {
     equip,
     progression: !!(run.story || run.train)
   });
+  const {
+    armorOffer: _armorOffer,
+    armorOffers: _armorOffers,
+    ...before
+  } = run;
   next.run = {
-    ...run,
+    ...before,
     step: run.step + 1,
     gained: 0,
     drop: [],
@@ -3771,6 +3792,58 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
   gain: '攻撃 +3%',
   cost: '',
   set: 'perc'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 6
+  }),
+  fx: {
+    atk: 0.03
+  },
+  gain: '攻撃 +3%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 8
+  }),
+  fx: {
+    atk: 0.04
+  },
+  gain: '攻撃 +4%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 10
+  }),
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 12
+  }),
+  fx: {
+    atk: 0.06
+  },
+  gain: '攻撃 +6%',
+  cost: ''
 })]);
 const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
   id,
@@ -3834,6 +3907,24 @@ const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([beatQuestAdventureGearBas
   hpFlat: 53
 })]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map(b => [b.id, b])));
+const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+const beatQuestArmorUidOk = uid => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
+const beatQuestArmorUidOf = seedUid => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
+const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false;
+const beatQuestArmorTierOf = it => it && it.from !== 'dungeon' && BEAT_QUEST_ARMOR_BASE_IDS.includes(it.base) && Number.isInteger(it.armorTier) && it.armorTier >= 1 && it.armorTier <= BEAT_QUEST_ARMOR_TIER_MAX ? it.armorTier : 0;
+const beatQuestArmorRarityOf = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, it.rarity) ? it.rarity : b ? b.rarity : it && it.rarity || 'N';
+};
+const beatQuestArmorDropMeta = (base, tier, rarity) => {
+  const it = {
+    base,
+    armorTier: tier,
+    rarity
+  };
+  return beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, rarity) ? it : null;
+};
+const beatQuestArmorNewDropsOn = () => BEAT_QUEST_ARMOR_PROGRESS_RELEASE && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && !!BEAT_QUEST_GEAR_BAG.get() && BEAT_QUEST_GEAR_BAG.armorState() === 'ok';
 const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
   const n = choices.length - 1;
   if (n < 1 || !Number.isInteger(chapter) || chapter < 1 || rnd() >= 0.40) return null;
@@ -3848,6 +3939,125 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
     at,
     id: pool[Math.floor(rnd() * pool.length) % pool.length].id
   };
+};
+const BEAT_QUEST_RANK_MATS = Object.freeze({
+  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響']),
+  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
+  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響'])
+});
+const beatQuestRankNames = (mats, noun, first = '') => BEAT_QUEST_RANK_MATS[mats].map((m, i) => i === 0 && first ? first : `${m}の${noun}`);
+const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpFlat, defFlat, spdFlat, hateBias], i) => Object.freeze({
+  name: names[i],
+  role,
+  flat: Object.freeze({
+    hpFlat,
+    defFlat,
+    ...(Number.isFinite(spdFlat) ? {
+      spdFlat
+    } : {})
+  }),
+  fx: Object.freeze(Number.isFinite(hateBias) ? {
+    hateBias
+  } : {})
+})));
+const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81]);
+const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
+const beatQuestGearSeries = (id, rank, names, opt = {}) => {
+  const b = BEAT_QUEST_GEAR_BY_ID[id],
+    C = BEAT_QUEST_RANK_CURVE;
+  return Object.freeze(names.map((name, i) => Object.freeze({
+    name,
+    role: '',
+    ...(opt.assist ? {
+      assist: true
+    } : {}),
+    ...(opt.fixedRarity ? {
+      fixedRarity: true
+    } : {}),
+    flat: Object.freeze(Object.fromEntries(['hpFlat', 'defFlat', 'atkFlat'].filter(k => Number.isFinite(b.flat[k]) && b.flat[k] > 0).map(k => [k, Math.max(1, Math.round(b.flat[k] / C[rank - 1] * C[i]))]))),
+    fx: Object.freeze({})
+  })));
+};
+const BEAT_QUEST_GEAR_BASE_RANK = Object.freeze({
+  wood_shield: 1,
+  leather_vest: 1,
+  traveler_scarf: 1,
+  sailor_vest: 4,
+  reef_shield: 5,
+  heavy_shield: 3,
+  moon_charm: 4,
+  earring: 4,
+  star_brooch: 4,
+  flower_crown: 4
+});
+const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
+  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53]]),
+  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33]]),
+  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12]]),
+  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39]]),
+  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08]]),
+  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15]]),
+  stone_pendant: beatQuestGearSeries('stone_pendant', 1, beatQuestRankNames('M', '胸飾り', '石の胸飾り')),
+  cursed_mask: beatQuestGearSeries('cursed_mask', 1, beatQuestRankNames('M', '呪い仮面', '呪いの仮面')),
+  plain_sword: beatQuestGearSeries('plain_sword', 1, beatQuestRankNames('M', '剣')),
+  combo_gauntlet: beatQuestGearSeries('combo_gauntlet', 1, beatQuestRankNames('M', '連打手甲', '連打の手甲')),
+  drum_stick: beatQuestGearSeries('drum_stick', 1, beatQuestRankNames('M', '太鼓ばち', '太鼓のばち')),
+  gamble_ring: beatQuestGearSeries('gamble_ring', 1, beatQuestRankNames('M', '賭け指輪', '賭けの指輪')),
+  ribbon: beatQuestGearSeries('ribbon', 1, beatQuestRankNames('CS', 'リボン')),
+  wood_bangle: beatQuestGearSeries('wood_bangle', 1, beatQuestRankNames('M', '腕輪')),
+  plain_charm: beatQuestGearSeries('plain_charm', 1, beatQuestRankNames('M', 'お守り', '草のお守り')),
+  heal_flower: beatQuestGearSeries('heal_flower', 1, beatQuestRankNames('M', '癒し花', '癒しの花')),
+  mu_horn: beatQuestGearSeries('mu_horn', 1, beatQuestRankNames('M', 'ムー角笛', 'ムーの角笛')),
+  bell_charm: beatQuestGearSeries('bell_charm', 1, beatQuestRankNames('M', '鈴守り', '鈴のお守り')),
+  acorn_charm: beatQuestGearSeries('acorn_charm', 1, beatQuestRankNames('M', 'どんぐり', 'どんぐり')),
+  feather_charm: beatQuestGearSeries('feather_charm', 1, beatQuestRankNames('M', '羽守り', '羽根のお守り')),
+  moon_charm: beatQuestGearSeries('moon_charm', 4, beatQuestRankNames('M', '月守り')),
+  earring: beatQuestGearSeries('earring', 4, beatQuestRankNames('M', '耳飾り')),
+  star_brooch: beatQuestGearSeries('star_brooch', 4, beatQuestRankNames('M', '星ブローチ')),
+  flower_crown: beatQuestGearSeries('flower_crown', 4, beatQuestRankNames('M', '花冠', '草の花冠')),
+  ...Object.fromEntries(['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'].map(id => [id, beatQuestGearSeries(id, 1, beatQuestRankNames('CS', 'ききのリボン', 'ききのリボン'), {
+    assist: true,
+    fixedRarity: true
+  })])),
+  twin_bell: beatQuestGearSeries('twin_bell', 1, beatQuestRankNames('M', '二刀鈴', '二刀の鈴')),
+  hold_staff: beatQuestGearSeries('hold_staff', 1, beatQuestRankNames('M', '長押し杖', '長押しの杖')),
+  flick_wing: beatQuestGearSeries('flick_wing', 1, beatQuestRankNames('M', 'フリック羽', 'フリックの羽')),
+  metronome: beatQuestGearSeries('metronome', 1, beatQuestRankNames('M', 'メトロノーム'))
+});
+const BEAT_QUEST_ARMOR_BASE_IDS = Object.freeze(Object.keys(BEAT_QUEST_ARMOR_SERIES));
+const beatQuestArmorProfileOf = (base, tier) => {
+  if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
+  return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
+};
+const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
+  maxChapter: 2,
+  tiersPerChapter: 3,
+  road: Object.freeze([50, 33, 15, 1.5, 0.5]),
+  boss: Object.freeze([30, 40, 26, 3, 1]),
+  rarityRoad: Object.freeze([60, 28, 10, 2]),
+  rarityBoss: Object.freeze([38, 40, 18, 4])
+});
+const beatQuestRunArmorOffer = (run, baseId) => {
+  if (!run) return null;
+  const list = Array.isArray(run.armorOffers) ? run.armorOffers : [];
+  return list.find(x => x && x.base === baseId) || (run.armorOffer && run.armorOffer.base === baseId ? run.armorOffer : null);
+};
+const beatQuestArmorOfferSlot = (weights, roll) => {
+  let rest = Math.max(0, Math.min(1, roll)) * 100;
+  for (let i = 0; i < weights.length; i++) {
+    if (rest < weights[i]) return i;
+    rest -= weights[i];
+  }
+  return weights.length - 1;
+};
+const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
+  const T = BEAT_QUEST_ARMOR_DROP_TABLE;
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = 1 + T.tiersPerChapter * (chapter - 1);
+  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
+  return beatQuestArmorDropMeta(base, tier, rarity);
 };
 const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
   id: 'atk',
@@ -3991,6 +4201,67 @@ const BEAT_QUEST_FORGE = Object.freeze({
   }),
   rerollMul: 3
 });
+const BEAT_QUEST_ARMOR_FIXED_GROWTH = Object.freeze({
+  plus: 0.02,
+  star: 0.15,
+  stepFallback: 0.08,
+  rarity: Object.freeze({
+    N: 0,
+    U: 0.03,
+    R: 0.06,
+    L: 0.09
+  })
+});
+const beatQuestGearPlusMaxOf = it => beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) : BEAT_QUEST_FORGE.plusMax;
+const beatQuestGearForgeQuote = it => {
+  const max = beatQuestGearPlusMaxOf(it);
+  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(max, Math.floor(it.plus))) : 0;
+  if (plus >= max) return {
+    plus,
+    max,
+    cost: 0,
+    rate: 0
+  };
+  const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
+  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
+  return {
+    plus,
+    max,
+    cost,
+    rate
+  };
+};
+const beatQuestArmorProfileFor = it => {
+  const tier = beatQuestArmorTierOf(it);
+  return tier && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(it.base, tier) : null;
+};
+const beatQuestArmorFlatOf = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return {};
+  const tier = beatQuestArmorTierOf(it);
+  if (!tier) return {
+    ...b.flat
+  };
+  const profile = beatQuestArmorProfileFor(it);
+  const G = BEAT_QUEST_ARMOR_FIXED_GROWTH,
+    {
+      plus
+    } = beatQuestGearForgeQuote(it);
+  const star = Number.isInteger(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, it.star)) : 1;
+  const mul = 1 + G.plus * plus + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)];
+  const out = {
+      ...b.flat
+    },
+    assist = profile && profile.assist ? BEAT_QUEST_RANK_ASSIST_MUL : 1;
+  for (const k of ['hpFlat', 'defFlat', 'atkFlat']) {
+    const has = profile && profile.flat && Number.isFinite(profile.flat[k]);
+    if (!has && k === 'atkFlat') continue;
+    const v = has ? profile.flat[k] : (b.flat[k] || 0) * (1 + G.stepFallback * (tier - 1));
+    if (v || has) out[k] = Math.round(v * mul * assist);
+  }
+  if (profile && profile.flat && Number.isInteger(profile.flat.spdFlat)) out.spdFlat = beatQuestGearOrderOf(profile.flat, 'spdFlat');
+  return out;
+};
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
 const beatQuestNormalizeMats = raw => ({
@@ -4079,10 +4350,10 @@ const beatQuestItemFx = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return {};
   const mul = beatQuestGearBaseFxMul(it),
-    fx = {
-      ...b.flat
-    };
+    fx = beatQuestArmorFlatOf(it);
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
+  const profile = beatQuestArmorProfileFor(it);
+  if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) fx.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
   for (const x of Array.isArray(it.insc) ? it.insc : []) {
     const d = BEAT_QUEST_INSC_BY_ID[x.id];
     if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + beatQuestInscBattlePct(x, it) / 100) * 1000) / 1000;
@@ -4091,16 +4362,19 @@ const beatQuestItemFx = it => {
 };
 const beatQuestCanEnhance = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
-  return !!b && (BEAT_QUEST_PLUS_KEYS.some(k => b.fx[k] > 0) || Array.isArray(it.insc) && it.insc.some(x => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx));
+  return !!b && (beatQuestArmorTierOf(it) > 0 || BEAT_QUEST_PLUS_KEYS.some(k => b.fx[k] > 0) || Array.isArray(it.insc) && it.insc.some(x => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx));
 };
 const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
   const it = gear.items.find(x => x.uid === uid);
   if (!it || !beatQuestCanEnhance(it)) return null;
-  const plus = it.plus || 0;
-  if (plus >= BEAT_QUEST_FORGE.plusMax) return null;
-  const cost = BEAT_QUEST_FORGE.cost[plus];
-  if (mats.shard < cost) return null;
-  const ok = rnd() < BEAT_QUEST_FORGE.rate[plus];
+  const {
+    plus,
+    max,
+    cost,
+    rate
+  } = beatQuestGearForgeQuote(it);
+  if (plus >= max || mats.shard < cost) return null;
+  const ok = rnd() < rate;
   return {
     gear: ok ? {
       items: gear.items.map(x => x.uid === uid ? {
@@ -4135,28 +4409,36 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
     count: gone.length
   };
 };
+const beatQuestGearRankOf = it => {
+  if (!it || it.from === 'dungeon' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, it.base)) return 0;
+  return beatQuestArmorTierOf(it) || BEAT_QUEST_GEAR_BASE_RANK[it.base] || 1;
+};
 const beatQuestItemName = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
-  return b ? `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${b.name}` : '';
+  if (!b) return '';
+  const rank = beatQuestGearRankOf(it),
+    profile = rank ? beatQuestArmorProfileOf(it.base, rank) : null;
+  return `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${profile && profile.name || b.name}`;
 };
 const beatQuestEvolveCost = it => it ? BEAT_QUEST_FORGE.evolve[(it.star || 1) - 1] || null : null;
 const beatQuestEvolve = (gear, mats, uid) => {
   const it = gear.items.find(x => x.uid === uid),
     cost = beatQuestEvolveCost(it);
-  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < BEAT_QUEST_FORGE.plusMax || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < beatQuestGearPlusMaxOf(it) || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  const items = gear.items.map(x => {
+    if (x.uid !== uid) return x;
+    const {
+      plus: _plus,
+      ...rest
+    } = x;
+    return {
+      ...(beatQuestArmorTierOf(x) ? x : rest),
+      star: (x.star || 1) + 1
+    };
+  });
   return {
     gear: {
-      items: gear.items.map(x => {
-        if (x.uid !== uid) return x;
-        const {
-          plus,
-          ...rest
-        } = x;
-        return {
-          ...rest,
-          star: (x.star || 1) + 1
-        };
-      })
+      items
     },
     mats: {
       ...mats,
@@ -4169,7 +4451,8 @@ const beatQuestLimitFodder = (gear, loadout, uid) => {
   const it = gear.items.find(x => x.uid === uid);
   if (!it || it.lb) return null;
   const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
-  const pool = gear.items.filter(x => x.uid !== uid && x.base === it.base && !x.lock && !worn.has(x.uid) && !x.lb);
+  const same = x => x.base === it.base && beatQuestArmorTierOf(x) === beatQuestArmorTierOf(it) && x.rarity === it.rarity;
+  const pool = gear.items.filter(x => x.uid !== uid && same(x) && !x.lock && !worn.has(x.uid) && !x.lb);
   pool.sort((a, c) => (a.star || 1) - (c.star || 1) || (a.plus || 0) - (c.plus || 0));
   return pool[0] || null;
 };
@@ -4194,7 +4477,7 @@ const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => 
   const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
   const ids = [...new Set(uids)],
     src = ids.map(u => gear.items.find(x => x.uid === u));
-  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid)) || !src.every(x => x.rarity === src[0].rarity)) return null;
+  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid) || beatQuestArmorTierOf(x)) || !src.every(x => x.rarity === src[0].rarity)) return null;
   const up = BEAT_QUEST_FORGE.fuseUp[src[0].rarity],
     pool = BEAT_QUEST_GEAR_BASES.filter(b => b.rarity === up && b.slot === slot);
   if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some(x => x.uid === newUid)) return null;
@@ -4280,14 +4563,20 @@ const beatQuestNormalizeGear = raw => {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base];
     if (!b) continue;
-    const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    const {
+        plus
+      } = beatQuestGearForgeQuote(it),
+      armorTier = beatQuestArmorTierOf(it);
     const insc = beatQuestNormalizeInsc(it.insc, it.lb === true);
     const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
     seen.add(it.uid);
     items.push({
       uid: it.uid,
       base: b.id,
-      rarity: b.rarity,
+      rarity: beatQuestArmorRarityOf(it),
+      ...(armorTier ? {
+        armorTier
+      } : {}),
       ...(it.lock === true ? {
         lock: true
       } : {}),
@@ -4402,14 +4691,15 @@ const BEAT_QUEST_RARITY_RANK = Object.freeze({
   L: 3
 });
 const beatQuestGearScore = base => base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1;
-const beatQuestItemScore = it => {
+const beatQuestItemPowerScore = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return -1;
   const fx = beatQuestItemFx(it),
     n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
   const flatScore = n('atkFlat') / 500 + n('hpFlat') / 1300 + n('defFlat') / 450;
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
+  return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
+const beatQuestItemScore = it => it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1;
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map(it => [it.uid, it]));

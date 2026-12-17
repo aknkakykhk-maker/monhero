@@ -45,14 +45,18 @@ const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dung
     const it = { uid: 'f_' + b.id, base: b.id, from: 'quest', rarity: b.rarity, plus: 0 };
     const slot = Q.beatGearSlotOf(it);
     if (!Q.BEAT_QUEST_ARMOR_FORMS[slot]) continue;
+    // 品そのものの絵を持つ品(ききのリボン・r1217-008)は形の表の外。絵があることだけを見る
+    const own = /^kiki_ribbon_[nurl]$/.test(b.id) ? `images/accessory/kiki-ribbon-${b.rarity}.webp` : '';
+    if (own) { assert(fs.existsSync(path.join(root, 'monster-hero', own)), `ききのリボンの絵が無い: ${own}`); assert(!Q.BEAT_QUEST_ARMOR_FORM_OF[b.id]); continue; }
     const form = Q.BEAT_QUEST_ARMOR_FORM_OF[b.id];
     assert(form && Q.BEAT_QUEST_ARMOR_FORMS[slot].includes(form), `防具の形: ${b.id}(${slot}) に形が無い・枠の5形に無い(${form})`);
     assert.equal(Q.beatQuestArmorArtOf(it), `images/beat-quest-armor/${slot}-${form}-${b.rarity}.webp`, `防具の絵の置き場所: ${b.id}`);
+    assert(fs.existsSync(path.join(root, 'monster-hero', Q.beatQuestArmorArtOf(it))), `防具の絵が無い: ${Q.beatQuestArmorArtOf(it)}(tools/art/beat-quest-armor-cut.py)`);
     formed.push(b.id);
   }
   assert.equal(Q.beatQuestArmorArtOf({ uid: 'd', base: Q.RHYTHM_DUNGEON_GEAR_BASES[0].id, from: 'dungeon', rarity: 'N' }), '', 'ダンジョンの品は形の表を使わない');
   for (const id of Object.keys(Q.BEAT_QUEST_ARMOR_FORM_OF)) assert(formed.includes(id), `防具の形の表に、無い品・腕胸お守り楽器でない品がある: ${id}`);
-  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入る(絵は 枠×形×レア度)`);
+  console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×レア度)がある`);
 }
 const mkItem = (from, b, plus = 0) => ({ uid: from + b.id.replace(/_/g, ''), from, base: b.id, rarity: b.rarity, plus });
 const verifyFixed = (fx, id) => {
@@ -106,7 +110,12 @@ for (const [from, bases] of all) for (const b of bases) {
   matrix.push([from, b.id, ...fixed(fx)]);
 }
 assert.equal(knownCount, 14, 'Questの既存14種が残る');
-assert.equal(Q.RHYTHM_DUNGEON_GEAR_BASES.length, 16, 'Dungeonの既存16種が残る');
+{ // 既存16種は残り、増えたのはききのリボン4つだけ(r1217-008・社長 12/17)
+  const KIKI = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'];
+  const old16 = Q.RHYTHM_DUNGEON_GEAR_BASES.filter((b) => !KIKI.includes(b.id));
+  assert.equal(old16.length, 16, 'Dungeonの既存16種が残る');
+  assert.deepEqual(plain(Q.RHYTHM_DUNGEON_GEAR_BASES.filter((b) => KIKI.includes(b.id)).map((b) => b.id + ':' + b.rarity)), ['kiki_ribbon_n:N', 'kiki_ribbon_u:U', 'kiki_ribbon_r:R', 'kiki_ribbon_l:L'], 'ききのリボンはレア度ごとに1つ');
+  assert.equal(Q.RHYTHM_DUNGEON_GEAR_BASES.length, 20); }
 const itemCount = matrix.length;
 const maxPct = (id, v) => Q.beatQuestInscBattlePct({ id, v }, { plus: 10, star: 3 });
 assert.deepEqual([maxPct('atk',25), maxPct('hp',30), maxPct('guard',15), maxPct('marv',40), maxPct('full',50)], [9, 10.8, 5.4, 14.4, 18]);

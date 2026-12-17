@@ -34,6 +34,8 @@ const writes = [...code.matchAll(/storeSet\(\s*([A-Za-z_'"0-9]+)/g)].map(m => m[
 check('書く保存のキーは mh_assistant_masmon_battle_v1 だけ(ブリーダーの名前・アイコンは読むだけ)', writes.length > 0 && writes.every(k => k === 'ASSISTANT_MASMON_BATTLE_KEY') && keys.every(k => ['mh_assistant_masmon_battle_v1', 'mh_breeder_name', 'mh_breeder_icon'].includes(k)), writes.join(',') + ' / ' + keys.join(','));
 check('育成・修行・マスモンの保存に書かない(set を呼ばない)', !/(AMG_STORE|AMGT_STORE|ASSISTANT_MASMON_STORE)\.set\(|amgSave\(|amgtSave\(/.test(code));
 check('通信を直に書かない(サーバはタイセンの口だけ)', !/supabase|fetch\(/.test(code));
+// ②の「確かめでは保存が変わらない」で mh_ranking_cache を比べる対象から外す根拠(外したキーに対戦 β が触れないこと)
+check('ランキングの控え(mh_ranking_cache)に触れない(読み書き・取り直しを呼ばない)', !/mh_ranking_cache|RANKING_CACHE_KEY|saveRankingCache|loadRankings|hydrateRankingCache/.test(code));
 const pvpCalls = (t) => t.split(/masmonPvp(?:Register|Challenge|Friends|Ratings|Unregister)\(/).length - 1;
 check('サーバの口を呼ぶのは、印 assistantMasmonBattlePvp の後ろ(フレンドの欄・ランキング)か、デバッグの「フレンド対戦を試す」だけ',
   /const ambbPvpOn = \(\) => ambbOn\(\) && [^\n]*assistantMasmonBattlePvp === true/.test(code) && /const pvp = \(ambbPvpOn\(\) && !preview\) \|\| \(!!tryPvp && /.test(code) && /const tryPvp = o\.from === 'debug' && o\.tryPvp === true/.test(code)
@@ -80,6 +82,24 @@ const seed = () => {
     }, sel);
     const clickText = (re) => page.evaluate((pattern) => { const b = [...document.querySelectorAll('button')].find(x => new RegExp(pattern).test(x.textContent)); if (b) b.click(); return !!b; }, re);
     const clickSel = (sel) => page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sel);
+    // 手動の試合で「技を選ぶ帯」(data-msxm="act")が出るまで待つ。試合の種は時刻から作るので、自分の番が来る前に
+    //   相手の技で先頭の子が倒れ、最初の帯が「次に出すモンスター」(data-msxm="enter")になることがある
+    //   (手元で手動の試合を40回始めて3回。CI の NG {"bar":true,"barCards":0,...,"pos":5} もこれ)。そのときは次の子を選んで、技の帯を待ち直す。
+    //   時間で待たず、帯の状態を見て進める。測る中身(帯・4枚・枠の色)は呼んだ側でそのまま確かめる
+    const waitManualAct = async () => {
+      for (let k = 0; k < 6; k++) {
+        await page.waitForFunction(() => !!document.querySelector('[data-ambb-manual] [data-msxm="act"]') || !!document.querySelector('[data-ambb-manual] [data-msxm="enter"] button:not([disabled])') || !!document.querySelector('[data-ambb-review]'), { timeout: 30000 }).catch(() => {});
+        const st = await page.evaluate(() => {
+          if (document.querySelector('[data-ambb-manual] [data-msxm="act"]')) return 'act';
+          const b = document.querySelector('[data-ambb-manual] [data-msxm="enter"] button:not([disabled])');
+          if (b) { b.click(); return 'enter'; }
+          return 'other';
+        });
+        if (st !== 'enter') return st;
+        await page.waitForFunction(() => !document.querySelector('[data-ambb-manual] [data-msxm="enter"]'), { timeout: 5000 }).catch(() => {});
+      }
+      return 'other';
+    };
     const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(shotDir, `beta-${name}.png`), fullPage: false }); };
 
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
@@ -106,7 +126,13 @@ const seed = () => {
     check('印が偽のあいだ、口は何もしない', await page.evaluate(() => assistantMasmonBattleRowInfo('mua') === null && assistantMasmonBattleOpen({ assistantId: 'mua', from: 'room' }) === false && !document.querySelector('[data-ambb-root]')));
 
     // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き・カードの検査と同じく除く)
-    const snap = () => page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'mh_screen_trail_v1' && k !== 'mhdev_session_marker_v1' && k !== 'mh_crash_watch_v1').sort().map(k => [k, localStorage.getItem(k)]));
+    // mh_ranking_cache … 本編のスコア・ブリーダーLv・絆Lvのランキングの控え。書くのは本編のランキングの処理(60-app.jsx の
+    //   saveRankingCache・控えを軽くする整理)と容量の整理だけで、ふだんは起動の裏読み(loadRankings を setTimeout で順に始める)が
+    //   Supabase から一覧を受け取った時に書く。通信が通る CI では
+    //   その返事がこの確かめの最中に届いて変わることがあった(2026-12-17 run 49969007159)。対戦 β はこのキーを読み書きしない
+    //   (上の①「書く保存のキーは mh_assistant_masmon_battle_v1 だけ」と、下の「ランキングの控えに触れない」で作りを確かめる)ので比べる対象から外す
+    const SNAP_SKIP = new Set(['mh_screen_trail_v1', 'mhdev_session_marker_v1', 'mh_crash_watch_v1', 'mh_ranking_cache']);
+    const snap = () => page.evaluate((skip) => Object.keys(localStorage).filter(k => !skip.includes(k)).sort().map(k => [k, localStorage.getItem(k)]), [...SNAP_SKIP]);
     const diffKeys = (a, b) => { const bm = new Map(a); return b.filter(([k, v]) => bm.get(k) !== v).map(([k]) => k).concat(a.filter(([k]) => !b.some(x => x[0] === k)).map(([k]) => k)); };
     // 確かめ(デバッグから・印は偽): 開けて、対戦まで進めても何も保存しない
     const before = await snap();
@@ -253,7 +279,7 @@ const seed = () => {
     await clickSel('[data-ambb-set="ctl:manual"]');
     await page.waitForTimeout(150);
     await clickSel('[data-ambb-start]');
-    await page.waitForFunction(() => !!document.querySelector('[data-ambb-manual] [data-msxm="act"]'), { timeout: 30000 }).catch(() => {});
+    await waitManualAct();
     // 帯が出た直後は札がまだ描き直しの途中(0枚)のことがある(main でも 1/5〜1/6 で落ちた)。帯と上の欄の札がそろうまで待ってから測る。測る条件は下のまま
     await page.waitForFunction(() => document.querySelectorAll('[data-msa-dc="manual"] [data-msa-dc-card]').length === 4 && !!document.querySelector('[data-msa-dc="manual"] [data-msa-dc-card].now'), { timeout: 5000 }).catch(() => {});
     // 段3の作り直し(2026-11-13 社長): 技の札は間合いごとの4枚・押したら必ずその間合いの一覧(いちばん上が代表)・「☆ 代表にする」
@@ -352,7 +378,7 @@ const seed = () => {
       await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(200);
       await clickSel('[data-ambb-start]');
-      await page.waitForFunction(() => !!document.querySelector('[data-ambb-manual] [data-msxm="act"]'), { timeout: 30000 }).catch(() => {});
+      await waitManualAct();
       await page.waitForTimeout(500);
       const lay = await page.evaluate(() => {
         const st = document.querySelector('[data-msa-stage]'), bar = document.querySelector('[data-ambb-manual]');

@@ -81,7 +81,7 @@ const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
 const KEEP = ['mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
-ok('消す一覧は固定で14個', RESET.length === 14, RESET.length);
+ok('消す一覧は固定で15個(12/17 防具の段の控え mh_beat_quest_bag_armor_v2 を足した)', RESET.length === 15, RESET.length);
 ok('消す一覧は今読んでいるキー(_v2・専用の袋)だけ・前の _v1 は消さない', RESET.every((k) => /_v2$/.test(k)), RESET.filter((k) => !/_v2$/.test(k)).join(' '));
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));

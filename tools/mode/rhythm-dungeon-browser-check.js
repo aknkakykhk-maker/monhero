@@ -64,6 +64,9 @@ const openModeSelect = async (page) => {
 const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOT_DIR, `${name}-${TAG}.png`) }); };
 const screenIs = (page, id) => page.waitForSelector(`[data-rhythm-dungeon="${id}"]`, { timeout: 8000 }).then(() => true).catch(() => false);
 const click = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
+// 新しい階の数(12/17・更新から): 潜ると先に曲の3択が出る。1曲目を選んで曲の始まりへ(前の形の回ならそのまま)
+const chooseIfAsked = async (page) => { await page.waitForTimeout(400); if (!(await page.$('[data-rhythm-dungeon="choose"]'))) return false; await click(page, '[data-rhythm-dungeon-song]'); await page.waitForTimeout(150); await click(page, '[data-rhythm-dungeon-choose]'); await page.waitForTimeout(300); return true; };
+const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); await chooseIfAsked(page); };
 
 (async () => {
   // 手元の Playwright の版と Chromium がずれていても動くよう、ある方を使う(ほかの検査と同じ)
@@ -114,8 +117,8 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const dly = await page.evaluate(async () => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_daily_v1') || 'null'));
   check('潜り始めたら今日の回数を1つ使う(mh_rhythm_dungeon_daily_v1)', !!dly && dly.counts && dly.counts.middle === 1, JSON.stringify(dly));
   await shot(page, '3-map');
-  await click(page, '[data-rhythm-dungeon-dive]');
-  check('B1 へ潜るで曲がめくれる', await screenIs(page, 'reveal'));
+  await dive(page);
+  check('B1 へ潜る(3曲から選ぶ)で曲がめくれる', await screenIs(page, 'reveal'));
   await shot(page, '4-reveal');
   await click(page, '[data-rhythm-dungeon-play]');
   await page.waitForTimeout(2500);
@@ -139,13 +142,15 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-boon]')?.click());
   await shot(page, '6-pick');
   await click(page, '[data-rhythm-dungeon-take]');
-  check('選ぶと B2 の地図', await screenIs(page, 'map') && await page.evaluate(() => /B2 へ潜る/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
+  check('選ぶと B2 の地図', await screenIs(page, 'map') && await page.evaluate(() => /B2/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
   await shot(page, '7-map2');
   await click(page, '[data-rhythm-dungeon-retreat]');
   check('帰還で結果', await screenIs(page, 'result'));
   await shot(page, '8-result');
-  const best = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_best_v1') || 'null'));
-  check('記録は mh_rhythm_dungeon_best_v1 に B1', !!best && best.middle && best.middle.depth === 1, JSON.stringify(best && best.middle));
+  // 新しい階の数の回(更新のあと)は新しいキー mh_rhythm_dungeon_best_short_v1 へ(前の mh_rhythm_dungeon_best_v1 の段の記録は書かない)
+  const best = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_rhythm_dungeon_best_short_v1') || 'null'));
+  check('記録は mh_rhythm_dungeon_best_short_v1 に B1', !!best && best.middle && best.middle.depth === 1, JSON.stringify(best && best.middle));
+  check('前の形の記録(mh_rhythm_dungeon_best_v1)の中級は書かない', await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('mh_rhythm_dungeon_best_v1') || 'null'); return !b || !b.middle || !(b.middle.runs > 0); }));
   // 踏破: 初級の最後の階(B5)を越えた所を呼ぶ
   await click(page, '[data-rhythm-dungeon="result"] .mhg-plate:not(.thin)');
   await screenIs(page, 'entry');
@@ -173,7 +178,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-start]');
   check('無限回廊も潜れる(1日1回)', await screenIs(page, 'map'));
   // 1階越えてから帰還 → 週間ランキングへ送る
-  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await dive(page); await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 100, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
   await screenIs(page, 'map');
@@ -190,7 +195,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const bestBeforeAssist = await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'));
   await click(page, '[data-rhythm-dungeon-start]');
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await dive(page); await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 500000, maxCombo: 50, cleared: true, assist: true, dungeonEndLife: 800 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, picksLeft: 0, offer: [] } } : null)); });
   await screenIs(page, 'map');
@@ -198,7 +203,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await screenIs(page, 'result');
   await page.waitForTimeout(1500);
   check('アシストを使った無限回廊は週間ランキングへ送らない', puts.length === putsBefore, `${putsBefore} → ${puts.length}`);
-  check('アシストを使った回は記録(mh_rhythm_dungeon_best_v1)を変えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1'))) === bestBeforeAssist);
+  { const bestAfterAssist = await page.evaluate(() => localStorage.getItem('mh_rhythm_dungeon_best_v1')); check('アシストを使った回は記録(mh_rhythm_dungeon_best_v1)を変えない', bestAfterAssist === bestBeforeAssist, `${bestBeforeAssist} → ${bestAfterAssist}`); }
   check('アシストの回は結果にその旨を出す', await page.evaluate(() => /アシストを使った回は記録とランキングに入りません/.test(document.querySelector('[data-rhythm-dungeon="result"]')?.innerText || '')));
   await shot(page, '13-assist-result');
   check('今の自己ベスト(mh_rhythm_best_v1)は書き換えない', (await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'))) === bestBefore);

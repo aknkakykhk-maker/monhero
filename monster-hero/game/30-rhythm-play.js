@@ -3375,6 +3375,7 @@ const RhythmTapTest = ({
   settingsIn = dungeonCursedSettings;
   const dungeonRef = useRef(dungeon);
   dungeonRef.current = dungeon;
+  const dungeonPopRef = useRef(null);
   const questMsGetter = useCallback(() => {
     const r = runRef.current;
     return r && r.audio && typeof r.audio.songTimeMs === 'function' ? r.audio.songTimeMs() : 0;
@@ -5049,6 +5050,7 @@ const RhythmTapTest = ({
       if (dg && dg.shield > 0 && judgment === 'MISS' && (run.dgShieldUsed || 0) < dg.shield) {
         run.dgShieldUsed = (run.dgShieldUsed || 0) + 1;
         judgment = 'GOOD';
+        if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '盾 MISS → GOOD', 'guard');
       }
     }
     if (lineAdjustRef.current && lineAdjustRef.current.listen) {
@@ -5296,8 +5298,17 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonScaleLife === 'function') run.life = rhythmDungeonScaleLife(lifeBefore, run.life, dungeonRef.current.damageScale, dungeonRef.current.noHeal === true);
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonPlayGain === 'function') {
       const dg = dungeonRef.current;
-      const g = rhythmDungeonPlayGain(dg, run, judgment, rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS')));
+      const chainDone = rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS'));
+      const lifeBeforeGain = run.life;
+      const g = rhythmDungeonPlayGain(dg, run, judgment, chainDone);
       if (g > 0 && dg.noHeal !== true) run.life = Math.min(RHYTHM_LIFE_MAX, run.life + g);else if (g < 0) run.life = Math.max(0, run.life + g);
+      if (g > 0 && typeof rhythmDungeonGainReasons === 'function') {
+        const why = rhythmDungeonGainReasons(dg, run, judgment, chainDone);
+        const healScale = Number(dg.healScale) > 0 ? Number(dg.healScale) : 1;
+        const real = Math.round((run.life - lifeBeforeGain) / healScale);
+        if (real > 0) run.dgHealed = (run.dgHealed || 0) + real;
+        if (why.length && typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, dg.noHeal === true ? `${why[0].label}(呪いで回復なし)` : real > 0 ? `ライフ +${real} ${why.map(w => w.label).join('・')}` : `${why[0].label}(ライフ満タン)`, dg.noHeal === true ? 'none' : 'heal');
+      }
     }
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
@@ -5320,6 +5331,7 @@ const RhythmTapTest = ({
       run.dgRevived = true;
       run.life = Math.round(RHYTHM_LIFE_MAX * .3);
       revived = true;
+      if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '不屈 ライフ3割で立ち上がった', 'heal');
     }
     const monster = monsterForNote(note);
     if (monster) {
@@ -8397,7 +8409,16 @@ const RhythmTapTest = ({
       }, failed ? 'FAILED' : 'CLEAR'), React.createElement("small", {
         className: "min-w-0 break-keep text-[9px] font-black leading-snug"
       }, failed ? React.createElement(React.Fragment, null, "ライフが0に", React.createElement("wbr", null), "なったまま", React.createElement("wbr", null), "曲が", React.createElement("wbr", null), "終わりました", React.createElement("wbr", null), "（DOWN）") : React.createElement(React.Fragment, null, "ライフを", React.createElement("wbr", null), "残して", React.createElement("wbr", null), "最後まで", React.createElement("wbr", null), "演奏しました")));
-    })())), !tutorialProp && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
+    })())), !tutorialProp && dungeon && !dungeon.quest && typeof dungeon.resultInfo === 'function' && typeof RhythmDungeonResultScore === 'function' && React.createElement(RhythmDungeonResultScore, {
+      info: (() => {
+        try {
+          return dungeon.resultInfo(result);
+        } catch {
+          return null;
+        }
+      })(),
+      healedInPlay: runRef.current && runRef.current.dgHealed || 0
+    }), !tutorialProp && !(dungeon && !dungeon.quest) && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
       className: "mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"
     }, React.createElement("span", {
       className: "tracking-wider text-slate-400"
@@ -8816,15 +8837,15 @@ const RhythmTapTest = ({
       label: [result.eventPointAward && result.eventPointAward.amount > 0 ? 'ビートP' : null, Array.isArray(result.liveLog) && result.liveLog.some(section => section.total > 0) ? 'ライブログ' : null].filter(Boolean).join('・') || '続き'
     }), React.createElement("div", {
       className: "flex items-center gap-2"
-    }, multi && React.createElement("div", {
+    }, (multi || dungeon && !dungeon.quest) && React.createElement("div", {
       "data-rhythm-result-orientation": true,
       className: "shrink-0"
     }, React.createElement(RhythmOrientationButton, null)), React.createElement(RhythmResultMoreHint, {
       inline: true,
       label: [result.eventPointAward && result.eventPointAward.amount > 0 ? 'ビートP' : null, Array.isArray(result.liveLog) && result.liveLog.some(section => section.total > 0) ? 'ライブログ' : null].filter(Boolean).join('・') || '続き'
     }), React.createElement("div", {
-      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
-    }, !multi && !raidPlay && React.createElement("button", {
+      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay || dungeon && !dungeon.quest ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
+    }, !multi && !raidPlay && !(dungeon && !dungeon.quest) && React.createElement("button", {
       "data-rhythm-result-retry": true,
       className: "mhg-plate thin",
       style: {
@@ -8842,7 +8863,7 @@ const RhythmTapTest = ({
         padding: '0 8px'
       },
       onClick: abort
-    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る')))))))));
+    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, dungeon && !dungeon.quest ? dungeon.endless ? '無限回廊へ戻る' : 'ダンジョンへ戻る' : React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る'))))))))));
   }
   return React.createElement("main", _extends({
     "data-rhythm-tap-test": true,
@@ -9616,6 +9637,8 @@ const RhythmTapTest = ({
     line: RHYTHM_JUDGMENT_LINE_Y.ratio,
     buddyLane: dungeonBuddyLane,
     buddyFace: dungeon.buddyFace || ''
+  }), dungeon && !dungeon.quest && !tutorial && !calibrating && typeof RhythmDungeonLifePop === 'function' && React.createElement(RhythmDungeonLifePop, {
+    popRef: dungeonPopRef
   }), dungeon && dungeon.quest && !tutorial && !calibrating && typeof BeatQuestPlayFx === 'function' && React.createElement(BeatQuestPlayFx, {
     quest: dungeon.quest,
     getMs: questMsGetter,
@@ -9718,7 +9741,7 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
     "data-rhythm-pause-orientation": true,
     className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
   }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
