@@ -931,7 +931,8 @@ const rhythmDungeonCloseRun = (st, run0) => {
   } : run0;
   const short = rhythmDungeonRunTotal(run) > 0;
   const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
-  const recs = short ? {
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? {
     best2: rhythmDungeonMergeBest(st.best2, run, Date.now())
   } : {
     best

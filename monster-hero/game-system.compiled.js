@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 01dc6bd8679fbbc6
+// source-sha256: 967cbc05d867a8ba
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -140997,7 +140997,8 @@ const rhythmDungeonCloseRun = (st, run0) => {
   } : run0;
   const short = rhythmDungeonRunTotal(run) > 0;
   const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
-  const recs = short ? {
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? {
     best2: rhythmDungeonMergeBest(st.best2, run, Date.now())
   } : {
     best

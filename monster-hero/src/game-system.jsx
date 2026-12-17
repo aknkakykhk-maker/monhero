@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fda3e83849b06a9c
+// generated-sha256: 1f1e2d0903a39d44
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81406,7 +81406,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
   // 新しい階の数の回(total あり・12/17)は新しいキーの自己ベストへ。前の形の記録(best)には書かない(消さず上書きせず、読まないだけ)
   const short = rhythmDungeonRunTotal(run) > 0;
   const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
-  const recs = short ? { best2: rhythmDungeonMergeBest(st.best2, run, Date.now()) } : { best };
+  // 記録に入れない回(アシスト・見る印・週をまたいだ)は、記録のキーを書かない(読み直した形で書き直さない・ミハリ 12/17 のおすすめ (b))
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? { best2: rhythmDungeonMergeBest(st.best2, run, Date.now()) } : { best };
   const homeMarks = rhythmDungeonMarkHome(st.home, run);
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? { ...st.titles, [run.course]: [...st.titles[run.course], ...newMarks] } : st.titles;

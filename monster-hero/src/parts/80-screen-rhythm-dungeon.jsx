@@ -507,7 +507,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
   // 新しい階の数の回(total あり・12/17)は新しいキーの自己ベストへ。前の形の記録(best)には書かない(消さず上書きせず、読まないだけ)
   const short = rhythmDungeonRunTotal(run) > 0;
   const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
-  const recs = short ? { best2: rhythmDungeonMergeBest(st.best2, run, Date.now()) } : { best };
+  // 記録に入れない回(アシスト・見る印・週をまたいだ)は、記録のキーを書かない(読み直した形で書き直さない・ミハリ 12/17 のおすすめ (b))
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? { best2: rhythmDungeonMergeBest(st.best2, run, Date.now()) } : { best };
   const homeMarks = rhythmDungeonMarkHome(st.home, run);
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? { ...st.titles, [run.course]: [...st.titles[run.course], ...newMarks] } : st.titles;
