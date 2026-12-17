@@ -16,7 +16,7 @@ this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_C
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
   rhythmDungeonGearStats, RHYTHM_DUNGEON_GEAR_BASES, BEAT_QUEST_GEAR_BASES, BEAT_QUEST_GEAR_BY_ID, rhythmDungeonNormalizeGear,
-  beatGearQuestView, beatGearQuestApply, beatGearDungeonView, beatGearDungeonApply, beatGearCommonFx, beatGearPassiveOf, beatQuestGearFx, beatQuestTurnStart };`, ctx);
+  beatGearQuestView, beatGearQuestApply, beatGearQuestEquip5, beatGearQuestAuto5, beatGearDungeonView, beatGearDungeonApply, beatGearCommonFx, beatGearPassiveOf, beatQuestGearFx, beatQuestTurnStart };`, ctx);
 const Z = ctx.Z, K = Z.BEAT_GEAR_OLD_KEYS;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y), clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -116,9 +116,9 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   ok('演奏の顔: ビートクエストの物(腕 エピック・胸 伝説・お守り ふつう)', Z.beatGearPlayFx({ from: 'quest', base: 'gamble_ring', rarity: 'R' }).score === 2 && Z.beatGearPlayFx({ from: 'quest', base: 'cursed_mask', rarity: 'L' }).life === 80 && Z.beatGearPlayFx({ from: 'quest', base: 'plain_charm', rarity: 'N' }).heal === 10
     && Z.beatGearPlayFx({ from: 'quest', base: 'cursed_mask', rarity: 'L', plus: 10 }).life === 120);
   ok('演奏の顔: 楽器は持たない・腕へ読み替えた木の剣は腕の顔', same(Z.beatGearPlayFx({ from: 'quest', base: 'twin_bell', rarity: 'U' }), {}) && Z.beatGearPlayFx({ from: 'quest', base: 'plain_sword', rarity: 'N' }).score === 1);
-  ok('戦いの顔: ダンジョンの物(腕 ふつう 攻撃4%・胸 エピック 体力10%・お守り 伝説 守り8%)', Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N' }).atk === 0.04 && Z.beatGearBattleFx({ from: 'dungeon', base: 'golem_plate', rarity: 'R' }).hp === 0.1 && Z.beatGearBattleFx({ from: 'dungeon', base: 'charm_mua', rarity: 'L' }).guardUp === 0.08
-    && Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N', plus: 10 }).atk === 0.072);
-  ok('戦いの顔: ビートクエストの物は今の効き目のまま', Z.beatGearBattleFx(renamed).atk > 0.08);
+  ok('戦いの顔: ダンジョンの物(腕 ふつう 攻撃3%・胸 エピック 体力6%・お守り 伝説 守り5%)', Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N' }).atk === 0.03 && Z.beatGearBattleFx({ from: 'dungeon', base: 'golem_plate', rarity: 'R' }).hp === 0.06 && Z.beatGearBattleFx({ from: 'dungeon', base: 'charm_mua', rarity: 'L' }).guardUp === 0.05
+    && Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N', plus: 10 }).atk === 0.045);
+  ok('戦いの顔: ビートクエストの物は鍛えた木の剣の効果と固定攻撃', Z.beatGearBattleFx(renamed).atk === 0.056 && Z.beatGearBattleFx(renamed).atkFlat === 18);
   // 上限: 伝説 +10 を3つ・刻印の強い物を並べても、今の最大を超えない
   const strong = [{ uid: 'm1', from: 'dungeon', base: 'mochi_band', rarity: 'L', plus: 10, affixes: [{ k: 'life', v: 80 }, { k: 'heal', v: 30 }] },
     { uid: 'm2', from: 'quest', base: 'cursed_mask', rarity: 'L', plus: 10 }, { uid: 'm3', from: 'dungeon', base: 'charm_mua', rarity: 'L', plus: 10, affixes: [{ k: 'life', v: 80 }, { k: 'score', v: 3 }] }];
@@ -200,9 +200,9 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
       && Z.BEAT_QUEST_GEAR_BASES.every((b) => Z.beatGearSlotOf({ from: 'quest', base: b.id }) !== 'weapon'));
     ok('土台の表の枠は変えない(今の4枠の保存はそのまま読める)', ['plain_sword', 'combo_gauntlet', 'drum_stick'].every((b) => Z.BEAT_QUEST_GEAR_BY_ID[b].slot === 'weapon'));
     const fx = Z.beatGearCommonFx(c, 'Mocchi');
-    ok('4枠が効く(腕の木の剣の攻撃・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.08 - 0.2)) < 1e-9 && fx.guardUp === 0.4 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
+    ok('4枠が効く(腕の木の剣の攻撃・胸の守りと引き換え・お守りの癒し・楽器のフリック)', Math.abs(fx.atk - (0.03 - 0.04)) < 1e-9 && fx.guardUp === 0.08 && fx.atkFlat === 33 && fx.hpFlat === 124 && fx.defFlat === 38 && fx.healer === 1 && fx.flick === 1, JSON.stringify(fx));
     ok('腕の賭けの指輪が効く', Z.beatGearCommonFx(c, 'Suezo').gamble === 1);
-    ok('武器を持っても腕の木の剣は効く(武器の枠の物ではない)', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - (0.08 - 0.2)) < 1e-9);
+    ok('武器を持っても腕の木の剣は効く(武器の枠の物ではない)', Math.abs(Z.beatGearCommonFx(c, 'Mocchi', true).atk - (0.03 - 0.04)) < 1e-9);
     // 読み替え: 前の保存で武器の枠に付けていた3品は、腕が空いていれば腕として読む。空いていなければ外れて持ち物に残る。保存の値は書き換えない
     { const g3 = { items: [{ uid: 'p1', base: 'plain_sword', from: 'quest', rarity: 'N' }, { uid: 'p2', base: 'combo_gauntlet', from: 'quest', rarity: 'U' }, { uid: 'p3', base: 'drum_stick', from: 'quest', rarity: 'U' },
         { uid: 'r1', base: 'gamble_ring', from: 'quest', rarity: 'R' }, { uid: 's2', base: 'stone_pendant', from: 'quest', rarity: 'U' }, { uid: 'm3', base: 'metronome', from: 'quest', rarity: 'U' }] };
@@ -219,7 +219,39 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     ok('戦いの始まりが共通の5枠を読む', st.members[0].fx && st.members[0].fx.healer === 1 && st.members[1].fx && st.members[1].fx.atk > 0);
     const pn = (u) => { const r = Z.beatGearPassiveOf(items.find((x) => x.uid === u)); return r ? r.name : null; };
     ok('付けているだけで効く力: 賭け・守り・癒し・成績の数え方。武器とダンジョン生まれは無し', pn('q_ring') === '賭け' && pn('q_shield') === '守り' && pn('q_flower') === '癒し' && pn('q_wing') === '成績の数え方' && pn('q_w') === null && pn('d_band') === null);
-    ok('力の説明は今の得と引き換えの字', /95%/.test(Z.beatGearPassiveOf(items[1]).text) && /半分/.test(Z.beatGearPassiveOf(items[1]).text)); }
+    ok('力の説明は今の得と引き換えの字', /95%/.test(Z.beatGearPassiveOf(items[1]).text) && /−12%/.test(Z.beatGearPassiveOf(items[1]).text)); }
+
+  // 4枠の見え方で同じ「お守り」に畳まれる胸とお守りを、一緒に保存しても離さない。
+  { const items = [
+      { uid: 'drum', base: 'drum_stick', from: 'quest' }, { uid: 'shield', base: 'heavy_shield', from: 'quest' },
+      { uid: 'grass', base: 'plain_charm', from: 'quest' }, { uid: 'flower', base: 'heal_flower', from: 'quest' }, { uid: 'stone', base: 'stone_pendant', from: 'quest' },
+      { uid: 'mirr', base: 'monol_mirror', from: 'dungeon', rarity: 'L' },
+    ];
+    const gear = Z.beatGearNormalize({ items, mats: { shard: 100 } });
+    const saved = { gear, loadout: Z.beatGearNormalizeLoadout({ dungeon: { charm: 'mirr' }, quest: { Mocchi: { arm: 'drum', chest: 'shield', charm: 'grass' }, Suezo: { charm: 'mirr' } } }, gear), codex: { seen: {} }, mats: gear.mats };
+    const view = Z.beatGearQuestView(saved), original = clone(saved.loadout.quest), apply = (patch) => Z.beatGearQuestApply(saved, view, patch);
+    ok('5枠への戻し: 胸の重い盾と草のお守りは古い画面では1品だけに畳まれる', same(view.loadout.Mocchi, { weapon: 'drum', charm: 'shield' }), JSON.stringify(view.loadout));
+    const picked = { gear: { items: [...view.gear.items, { uid: 'newDrop', base: 'hold_staff' }] }, loadout: view.loadout, codex: { got: { hold_staff: 1 } } };
+    const pickedOut = apply(picked);
+    ok('5枠への戻し: 拾得と図鑑更新でも、元の5枠が装着されたまま', same(pickedOut.loadout.quest, original) && pickedOut.gear.items.some((it) => it.uid === 'newDrop') && pickedOut.codex.seen['q:hold_staff'] === 1 && same(pickedOut.loadout.dungeon, saved.loadout.dungeon));
+    ok('5枠への戻し: ただ並び替える・鍛えるだけなら装着はそのまま', [apply({ loadout: { Mocchi: { charm: 'shield', weapon: 'drum' } } }), apply({ gear: { items: view.gear.items.map((it) => it.uid === 'shield' ? { ...it, plus: 2 } : it) } })].every((out) => same(out.loadout.quest, original)));
+    const removed = apply({ loadout: { Mocchi: { weapon: 'drum' } } });
+    ok('5枠への戻し: 旧画面で外した物だけ外す。畳まれたお守りと他の子は変更なし', !removed.loadout.quest.Mocchi.chest && removed.loadout.quest.Mocchi.charm === 'grass' && removed.loadout.quest.Suezo.charm === 'mirr');
+    const replaced = apply({ loadout: { Mocchi: { ...view.loadout.Mocchi, charm: 'stone' } } });
+    ok('5枠への戻し: 旧画面で見えていた胸だけ差し替える', replaced.loadout.quest.Mocchi.chest === 'stone' && replaced.loadout.quest.Mocchi.charm === 'grass');
+    const unapplied = apply({ loadout: { Mocchi: { ...view.loadout.Mocchi, charm: 'flower' } } });
+    ok('5枠への戻し: 旧画面から見えない別の枠へ置き換えるときは安全に見送る', same(unapplied.loadout.quest, original));
+    const full = apply({ loadout: Z.beatGearQuestEquip5(saved, 'Mocchi', 'charm', null) });
+    const move = apply({ loadout: Z.beatGearQuestEquip5(saved, 'Tiger', 'charm', 'grass') });
+    const auto = apply({ loadout: Z.beatGearQuestAuto5(saved, 'Mocchi') });
+    ok('5枠画面: 畳まれる側だけ明示的に外す・別の子に渡す・おすすめでも関係ない枠は残る',
+      !full.loadout.quest.Mocchi.charm && full.loadout.quest.Mocchi.chest === 'shield' && !move.loadout.quest.Mocchi.charm && move.loadout.quest.Tiger.charm === 'grass' && auto.loadout.quest.Mocchi.chest === 'shield' && auto.loadout.quest.Mocchi.charm === 'flower' && auto.loadout.quest.Suezo.charm === 'mirr');
+    const lone = { ...saved, loadout: { ...saved.loadout, quest: { Mocchi: { charm: 'grass' }, Suezo: { charm: 'mirr' } } } };
+    const toEmpty = Z.beatGearQuestApply(lone, Z.beatGearQuestView(lone), { loadout: Z.beatGearQuestEquip5(lone, 'Mocchi', 'charm', null) });
+    ok('5枠画面: 空の変更も明示的なら外せる・印は保存へ漏れない', !toEmpty.loadout.quest.Mocchi && toEmpty.loadout.quest.Suezo.charm === 'mirr' && Object.getOwnPropertySymbols(toEmpty.loadout.quest).length === 0);
+    const discarded = apply({ gear: { items: view.gear.items.filter((it) => it.uid !== 'shield') }, loadout: { Mocchi: { weapon: 'drum' } }, mats: { shard: 108 } });
+    ok('5枠への戻し: 持ち物から消えた物だけ外す。畳まれた残りは保存し直しても残る', !discarded.gear.items.some((it) => it.uid === 'shield') && !discarded.loadout.quest.Mocchi.chest && discarded.loadout.quest.Mocchi.charm === 'grass' && discarded.gear.mats.shard === 108);
+  }
 
   console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
   process.exit(ng ? 1 : 0);
