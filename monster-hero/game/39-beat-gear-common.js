@@ -368,7 +368,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
     lo = {
       ...before
     };
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest' && !beatGearBattleFx(it).healer);
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = {
@@ -388,7 +388,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
         bs = sc;
       }
     }
-    if (best) mine[s] = best.uid;
+    if (best) mine[s] = best.uid;else delete mine[s];
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);

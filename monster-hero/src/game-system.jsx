@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 650d3e9403e9cfc6
+// generated-sha256: aa7933c33edf24dc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48877,7 +48877,8 @@ const beatQuestItemPowerScore = (it) => {
 const beatQuestItemScore = (it) => (it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1);
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
-  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  // 攻撃を回復に変える装備は手で選ぶ。おすすめを全員に使っても攻め手を失わないようにする。
+  const items = (gear && Array.isArray(gear.items) ? gear.items : []).filter((it) => !beatQuestItemFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
@@ -48885,7 +48886,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
-    if (best) mine[s.id] = best.uid;
+    if (best) mine[s.id] = best.uid; else delete mine[s.id];
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };
@@ -52884,7 +52885,8 @@ const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
 // おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
 const beatGearQuestAuto5 = (c, memberKey) => {
   const before = beatGearQuestLoadoutOf(c), lo = { ...before };
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
+  // 攻撃を回復に変える装備は、旧4枠と同じく手で選ぶ。今付けている物も同じ条件で比べる。
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest' && !beatGearBattleFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...(lo[memberKey] || {}) };
@@ -52895,7 +52897,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
     const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
     for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
-    if (best) mine[s] = best.uid;
+    if (best) mine[s] = best.uid; else delete mine[s];
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);
