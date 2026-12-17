@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e5268503cdb98825
+// source-sha256: 1e8679a4ab48525b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -52444,6 +52444,7 @@ const RhythmTapTest = ({
   settingsIn = dungeonCursedSettings;
   const dungeonRef = useRef(dungeon);
   dungeonRef.current = dungeon;
+  const dungeonPopRef = useRef(null);
   const questMsGetter = useCallback(() => {
     const r = runRef.current;
     return r && r.audio && typeof r.audio.songTimeMs === 'function' ? r.audio.songTimeMs() : 0;
@@ -54118,6 +54119,7 @@ const RhythmTapTest = ({
       if (dg && dg.shield > 0 && judgment === 'MISS' && (run.dgShieldUsed || 0) < dg.shield) {
         run.dgShieldUsed = (run.dgShieldUsed || 0) + 1;
         judgment = 'GOOD';
+        if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '盾 MISS → GOOD', 'guard');
       }
     }
     if (lineAdjustRef.current && lineAdjustRef.current.listen) {
@@ -54365,8 +54367,17 @@ const RhythmTapTest = ({
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonScaleLife === 'function') run.life = rhythmDungeonScaleLife(lifeBefore, run.life, dungeonRef.current.damageScale, dungeonRef.current.noHeal === true);
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonPlayGain === 'function') {
       const dg = dungeonRef.current;
-      const g = rhythmDungeonPlayGain(dg, run, judgment, rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS')));
+      const chainDone = rhythmNoteIsNodeBand(note) && judgment !== 'MISS' && !(Array.isArray(note._rhythmNodeGrades) && note._rhythmNodeGrades.includes('MISS'));
+      const lifeBeforeGain = run.life;
+      const g = rhythmDungeonPlayGain(dg, run, judgment, chainDone);
       if (g > 0 && dg.noHeal !== true) run.life = Math.min(RHYTHM_LIFE_MAX, run.life + g);else if (g < 0) run.life = Math.max(0, run.life + g);
+      if (g > 0 && typeof rhythmDungeonGainReasons === 'function') {
+        const why = rhythmDungeonGainReasons(dg, run, judgment, chainDone);
+        const healScale = Number(dg.healScale) > 0 ? Number(dg.healScale) : 1;
+        const real = Math.round((run.life - lifeBeforeGain) / healScale);
+        if (real > 0) run.dgHealed = (run.dgHealed || 0) + real;
+        if (why.length && typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, dg.noHeal === true ? `${why[0].label}(呪いで回復なし)` : real > 0 ? `ライフ +${real} ${why.map(w => w.label).join('・')}` : `${why[0].label}(ライフ満タン)`, dg.noHeal === true ? 'none' : 'heal');
+      }
     }
     if (!tutorial && !calibrating && dungeonRef.current && dungeonRef.current.quest && typeof beatQuestOnJudge === 'function') {
       const q = dungeonRef.current.quest;
@@ -54389,6 +54400,7 @@ const RhythmTapTest = ({
       run.dgRevived = true;
       run.life = Math.round(RHYTHM_LIFE_MAX * .3);
       revived = true;
+      if (typeof rhythmDungeonShowPop === 'function') rhythmDungeonShowPop(dungeonPopRef.current, '不屈 ライフ3割で立ち上がった', 'heal');
     }
     const monster = monsterForNote(note);
     if (monster) {
@@ -57466,7 +57478,16 @@ const RhythmTapTest = ({
       }, failed ? 'FAILED' : 'CLEAR'), React.createElement("small", {
         className: "min-w-0 break-keep text-[9px] font-black leading-snug"
       }, failed ? React.createElement(React.Fragment, null, "ライフが0に", React.createElement("wbr", null), "なったまま", React.createElement("wbr", null), "曲が", React.createElement("wbr", null), "終わりました", React.createElement("wbr", null), "（DOWN）") : React.createElement(React.Fragment, null, "ライフを", React.createElement("wbr", null), "残して", React.createElement("wbr", null), "最後まで", React.createElement("wbr", null), "演奏しました")));
-    })())), !tutorialProp && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
+    })())), !tutorialProp && dungeon && !dungeon.quest && typeof dungeon.resultInfo === 'function' && typeof RhythmDungeonResultScore === 'function' && React.createElement(RhythmDungeonResultScore, {
+      info: (() => {
+        try {
+          return dungeon.resultInfo(result);
+        } catch {
+          return null;
+        }
+      })(),
+      healedInPlay: runRef.current && runRef.current.dgHealed || 0
+    }), !tutorialProp && !(dungeon && !dungeon.quest) && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
       className: "mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"
     }, React.createElement("span", {
       className: "tracking-wider text-slate-400"
@@ -57892,8 +57913,8 @@ const RhythmTapTest = ({
       inline: true,
       label: [result.eventPointAward && result.eventPointAward.amount > 0 ? 'ビートP' : null, Array.isArray(result.liveLog) && result.liveLog.some(section => section.total > 0) ? 'ライブログ' : null].filter(Boolean).join('・') || '続き'
     }), React.createElement("div", {
-      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
-    }, !multi && !raidPlay && React.createElement("button", {
+      className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay || dungeon && !dungeon.quest ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
+    }, !multi && !raidPlay && !(dungeon && !dungeon.quest) && React.createElement("button", {
       "data-rhythm-result-retry": true,
       className: "mhg-plate thin",
       style: {
@@ -57911,7 +57932,7 @@ const RhythmTapTest = ({
         padding: '0 8px'
       },
       onClick: abort
-    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る')))))))));
+    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, dungeon && !dungeon.quest ? dungeon.endless ? '無限回廊へ戻る' : 'ダンジョンへ戻る' : React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る'))))))))));
   }
   return React.createElement("main", _extends({
     "data-rhythm-tap-test": true,
@@ -58685,6 +58706,8 @@ const RhythmTapTest = ({
     line: RHYTHM_JUDGMENT_LINE_Y.ratio,
     buddyLane: dungeonBuddyLane,
     buddyFace: dungeon.buddyFace || ''
+  }), dungeon && !dungeon.quest && !tutorial && !calibrating && typeof RhythmDungeonLifePop === 'function' && React.createElement(RhythmDungeonLifePop, {
+    popRef: dungeonPopRef
   }), dungeon && dungeon.quest && !tutorial && !calibrating && typeof BeatQuestPlayFx === 'function' && React.createElement(BeatQuestPlayFx, {
     quest: dungeon.quest,
     getMs: questMsGetter,
@@ -74174,6 +74197,8 @@ const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
 const RHYTHM_DUNGEON_DAILY_KEY = 'mh_rhythm_dungeon_daily_v1';
 const RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1';
 const RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1';
+const RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1';
+const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({
     id: 'beginner',
@@ -74237,6 +74262,29 @@ const RHYTHM_DUNGEON_LIFE = 1000;
 const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
+const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
+  upper: Object.freeze({
+    id: 'upper',
+    low: 'EXPERT',
+    high: 'MASTER',
+    floors: 10
+  })
+});
+const RHYTHM_DUNGEON_SHORT_AT = 0;
+const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
+  beginner: 3,
+  middle: 3,
+  upper: 5,
+  hell: 5
+});
+const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({
+  ...RHYTHM_DUNGEON_COURSES.upper,
+  range: 'MASTER だけ',
+  low: 'MASTER',
+  high: 'MASTER'
+});
+const RHYTHM_DUNGEON_CHOICE_COUNT = 3;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
   boss: 100
@@ -74483,8 +74531,8 @@ const RHYTHM_DUNGEON_ALTAR_COST = 300;
 const RHYTHM_DUNGEON_SINGING_ROOMS = Object.freeze(['normal', 'curse', 'treasure']);
 const RHYTHM_DUNGEON_BOSS_FX = Object.freeze([Object.freeze({
   id: 'dark',
-  name: '暗がり',
-  desc: '左右どちらか半分が暗くなり、入れ替わる'
+  name: '重い足音',
+  desc: 'ときどき流れがぐっと遅くなり、すぐ元に戻る'
 }), Object.freeze({
   id: 'tempo',
   name: '揺らぎのテンポ',
@@ -74507,7 +74555,7 @@ const RHYTHM_DUNGEON_GUARD_HP = 900000;
 const RHYTHM_DUNGEON_GUARD_BONUS = 60;
 const RHYTHM_DUNGEON_SAP = 1.5;
 const rhythmDungeonBossRoom = (state, rand = Math.random) => {
-  if (!state || !state.v2 || !rhythmDungeonIsBoss(state.floor)) return null;
+  if (!state || !state.v2 || !rhythmDungeonRunBoss(state)) return null;
   const fx = RHYTHM_DUNGEON_BOSS_FX[rhythmDungeonRandIndex(rand, RHYTHM_DUNGEON_BOSS_FX.length)].id;
   return {
     kind: 'boss',
@@ -74515,7 +74563,19 @@ const rhythmDungeonBossRoom = (state, rand = Math.random) => {
     curses: fx === 'second' ? rhythmDungeonPickCurses(1, rand) : []
   };
 };
+const RHYTHM_DUNGEON_STOMP = Object.freeze({
+  start: 10000,
+  every: 9000,
+  low: 0.5,
+  high: 1.2
+});
 const rhythmDungeonScrollTable = kind => {
+  if (kind === 'stomp') {
+    const s = RHYTHM_DUNGEON_STOMP,
+      out = [[0, 1]];
+    for (let t = s.start; t <= 420000; t += s.every) out.push([t, 'LERP', s.low], [t + 1200, 'LERP', s.high], [t + 2000, 1]);
+    return out;
+  }
   if (kind === 'wobble') {
     const out = [];
     for (let t = 0, i = 0; t <= 420000; t += 2000, i++) out.push([t, 'LERP', i % 2 ? 0.75 : 1.3]);
@@ -74540,7 +74600,7 @@ const rhythmDungeonPlayGain = (dg, run, judgment, chainDone = false) => {
   const sap = dg.sap === true && judgment ? RHYTHM_DUNGEON_SAP : 0;
   return gain * scale - sap;
 };
-const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonIsBoss(state.floor));
+const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonRunBoss(state));
 const rhythmDungeonRandIndex = (rand, n) => {
   const r = Number(rand());
   return Math.min(n - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * n)));
@@ -74557,7 +74617,7 @@ const rhythmDungeonDoorChoices = (state, rand = Math.random, pickSong = null) =>
   const f = Number(state.floor) || 1;
   const kinds = ['normal'];
   const extra = ['curse', 'curse', 'rest', 'mystery', 'treasure', 'treasure'];
-  if (rhythmDungeonIsBoss(f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
+  if (rhythmDungeonRunBoss(state, f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
   if (Number(state.life) > RHYTHM_DUNGEON_ALTAR_COST + 100) extra.push('altar');
   if (!state.shopDone && f >= 3) extra.push('shop');
   if (!state.buddyNext) extra.push('helper');
@@ -75314,8 +75374,9 @@ const rhythmDungeonRollItem = (state, rand = Math.random, opts = {}) => {
 const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
   if (!state || !state.v2) return null;
   const room = state.room ? state.room.kind : 'normal';
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const cursed = rhythmDungeonRoomCurses(state) > 0;
+  const deepBoss = boss && (Number(state.floor) >= 10 || rhythmDungeonRunTotal(state) > 0 && state.course !== 'beginner');
   const g = rhythmDungeonGearStats(state);
   if (!(boss || room === 'treasure')) {
     const v = Number(rand());
@@ -75325,7 +75386,7 @@ const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
     minRarity: boss ? 'R' : 'N',
     up: cursed || state.slainNow === true ? 0.5 : 0,
     boss,
-    legendChance: boss && state.floor >= 10 ? 0.25 : undefined
+    legendChance: deepBoss ? 0.25 : undefined
   });
 };
 const rhythmDungeonAddLoot = (state, item) => {
@@ -75712,9 +75773,27 @@ const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
   }
   return out;
 };
-const rhythmDungeonIsBoss = floor => Number.isFinite(Number(floor)) && Number(floor) > 0 && Number(floor) % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+const rhythmDungeonIsBoss = floor => {
+  const f = Number(floor);
+  return Number.isFinite(f) && f > 0 && f % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+};
+const rhythmDungeonIsBossOf = (floor, total = 0) => {
+  const f = Number(floor);
+  const t = Math.floor(Number(total) || 0);
+  if (!Number.isFinite(f) || f <= 0) return false;
+  return t > 0 ? f === t : rhythmDungeonIsBoss(f);
+};
 const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonCourseFor = (id, total = 0) => rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id);
+const rhythmDungeonCourseShown = (id, short = false) => short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id);
+const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
+  const c = rhythmDungeonCourse(courseId);
+  return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors : c.floors;
+};
+const rhythmDungeonRunTotal = run => run && Number(run.total) > 0 ? Math.floor(Number(run.total)) : 0;
+const rhythmDungeonRunFloors = run => rhythmDungeonRunTotal(run) || rhythmDungeonCourse(run && run.course).floors;
+const rhythmDungeonRunBoss = (run, floor = run && run.floor) => rhythmDungeonIsBossOf(floor, rhythmDungeonRunTotal(run));
 const rhythmDungeonEndlessAs = floor => {
   const f = Math.max(1, Math.floor(Number(floor) || 1));
   if (f <= 10) return {
@@ -75730,26 +75809,24 @@ const rhythmDungeonEndlessAs = floor => {
     floor: 10
   };
 };
-const rhythmDungeonFloorDiffs = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDiffs(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
+const rhythmDungeonEndlessBand = courseId => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
+const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  if (t > 0) return f <= 1 ? [c.low] : f >= t ? [c.high] : [c.low, c.high];
   if (f <= 3) return [c.low];
   if (f === 4) return [c.low, c.high];
   return [c.high];
 };
-const rhythmDungeonFloorDepth = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDepth(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
-  return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
+const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
 const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level);
@@ -75776,30 +75853,31 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       });
     }
   }
+  if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out);
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
-const rhythmDungeonPickSong = ({
+const rhythmDungeonSongBand = ({
   songs,
   pickableIds,
   courseId,
   floor,
   usedOwners = [],
   unlocked = null,
-  rand = Math.random,
-  short = false
+  short = false,
+  total = 0
 }) => {
-  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
+  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
-    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
+    if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
   const used = new Set(usedOwners);
   const fresh = pool.filter(p => !used.has(p.owner));
   const list = fresh.length ? fresh : pool;
   const n = list.length;
-  const depth = rhythmDungeonFloorDepth(courseId, floor);
-  const boss = rhythmDungeonIsBoss(floor);
+  const depth = rhythmDungeonFloorDepth(courseId, floor, total);
+  const boss = rhythmDungeonIsBossOf(floor, rhythmDungeonIsEndless(courseId) ? 0 : total);
   let lo = Math.floor(n * Math.max(0, depth - 0.2));
   let hi = Math.ceil(n * Math.min(1, depth + 0.15));
   if (boss) {
@@ -75817,15 +75895,88 @@ const rhythmDungeonPickSong = ({
     const byLen = [...band].sort((a, b) => a.durationMs - b.durationMs);
     band = byLen.slice(0, Math.max(3, Math.ceil(byLen.length / 2)));
   }
-  const r = Number(rand());
-  const i = Math.min(band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * band.length)));
-  const pick = band[i];
   return {
-    songId: pick.songId,
-    owner: pick.owner,
-    diffId: pick.diffId,
-    level: pick.level,
+    band,
+    list,
+    lo,
+    hi,
     boss
+  };
+};
+const rhythmDungeonPickOf = (p, boss) => ({
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: p.level,
+  boss
+});
+const rhythmDungeonPickSong = args => {
+  const b = rhythmDungeonSongBand(args || {});
+  if (!b || !b.band.length) return null;
+  const rand = args && typeof args.rand === 'function' ? args.rand : Math.random;
+  const r = Number(rand());
+  const i = Math.min(b.band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * b.band.length)));
+  return rhythmDungeonPickOf(b.band[i], b.boss);
+};
+const rhythmDungeonPickChoices = args => {
+  const a = args || {};
+  const rand = typeof a.rand === 'function' ? a.rand : Math.random;
+  const count = Math.max(1, Math.floor(Number(a.count) || RHYTHM_DUNGEON_CHOICE_COUNT));
+  const used = Array.isArray(a.usedOwners) ? a.usedOwners : [];
+  const avoid = Array.isArray(a.avoidOwners) ? a.avoidOwners : [];
+  const keep = a.keep && typeof a.keep.songId === 'string' ? a.keep : null;
+  const out = keep ? [{
+    ...keep
+  }] : [];
+  const have = new Set(out.map(p => p.owner));
+  let b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...avoid, ...have]
+  });
+  const distinct = list => new Set((list || []).filter(p => !have.has(p.owner)).map(p => p.owner)).size;
+  if (!b || distinct(b.list) < count - out.length) b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...have]
+  }) || b;
+  if (!b) return out;
+  const take = cands => {
+    const pool = cands.filter(p => !have.has(p.owner));
+    while (out.length < count && pool.length) {
+      const p = pool.splice(rhythmDungeonRandIndex(rand, pool.length), 1)[0];
+      if (have.has(p.owner)) continue;
+      have.add(p.owner);
+      out.push(rhythmDungeonPickOf(p, b.boss));
+    }
+  };
+  take(b.band);
+  if (out.length < count) {
+    const mid = (b.lo + b.hi) / 2;
+    const near = b.list.map((p, i) => ({
+      p,
+      d: b.boss ? b.list.length - i : Math.abs(i - mid)
+    })).sort((x, y) => x.d - y.d).map(x => x.p);
+    for (const p of near) {
+      if (out.length >= count) break;
+      if (!have.has(p.owner)) {
+        have.add(p.owner);
+        out.push(rhythmDungeonPickOf(p, b.boss));
+      }
+    }
+  }
+  return out;
+};
+const rhythmDungeonChooseSong = (state, index) => {
+  const list = state && Array.isArray(state.choices) ? state.choices : [];
+  const p = list[index];
+  if (!state || state.ended || state.next || !p || typeof p.songId !== 'string') return state;
+  return {
+    ...state,
+    next: {
+      ...p
+    },
+    used: [...(Array.isArray(state.used) ? state.used : []), p.owner],
+    choices: null,
+    offered: list.map(x => x.owner)
   };
 };
 const rhythmDungeonBoonCount = (boons, id) => Array.isArray(boons) ? boons.filter(b => b === id).length : 0;
@@ -75841,7 +75992,13 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
   }
   return out;
 };
-const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
+const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false, shortPreview = false) => ({
+  ...(RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id] && (rhythmDungeonShortOn(nowMs) || shortPreview === true) ? {
+    total: RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id],
+    ...(rhythmDungeonShortOn(nowMs) ? {} : {
+      preview: true
+    })
+  } : {}),
   ...(v2 ? {
     v2: true,
     doors: [],
@@ -75900,7 +76057,7 @@ const rhythmDungeonPlayConfig = state => {
   let curses = state.room && Array.isArray(state.room.curses) ? state.room.curses.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]) : [];
   if (g && g.reflect > 0) curses = curses.slice(Math.min(curses.length, g.reflect));
   if (g && g.heavyImmune > 0) curses = curses.filter(c => c !== 'heavy');
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const heavy = curses.includes('heavy') ? RHYTHM_DUNGEON_CURSE_HEAVY : 1;
   const guard = boss && rhythmDungeonBoonCount(state.boons, 'bossguard') > 0 ? 0.5 : 1;
   const bossGear = g && boss ? (1 - g.boss / 100) * (g.crown > 0 ? 1.25 : 1) : 1;
@@ -75943,9 +76100,9 @@ const rhythmDungeonPlayExtras = (state, g, curses) => {
   if (fx === 'sap') out.sap = true;
   const play = [];
   if (curses.includes('hidden')) play.push('hidden');
-  if (fx === 'dark' || fx === 'roar') play.push(fx);
+  if (fx === 'roar') play.push(fx);
   if (play.length) out.fx = play;
-  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : '';
+  const scroll = curses.includes('wobble') ? 'wobble' : fx === 'tempo' ? 'tempo' : fx === 'dark' ? 'stomp' : '';
   if (scroll) out.scroll = rhythmDungeonScrollTable(scroll);
   const buddyLane = rhythmDungeonBuddyLane(state);
   if (buddyLane !== null) out.buddyLane = buddyLane;
@@ -75963,7 +76120,7 @@ const rhythmDungeonScaleLife = (before, after, scale, noHeal = false) => {
   if (!Number.isFinite(s) || s === 1 || !(after < before)) return after;
   return Math.max(0, before - (before - after) * s);
 };
-const rhythmDungeonFloorReward = floor => rhythmDungeonIsBoss(floor) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
+const rhythmDungeonFloorReward = (floor, total = 0) => rhythmDungeonIsBossOf(floor, total) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
 const rhythmDungeonRoomCurses = state => state && state.room && Array.isArray(state.room.curses) ? state.room.curses.length : 0;
 const rhythmDungeonCurseRewardRate = state => {
   const n = rhythmDungeonRoomCurses(state);
@@ -75980,7 +76137,7 @@ const rhythmDungeonFloorScore = (state, result) => {
   let gear = 1;
   if (state && state.v2) {
     const g = rhythmDungeonGearStats(state);
-    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonIsBoss(state.floor) ? 1.5 : 1);
+    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonRunBoss(state) ? 1.5 : 1);
   }
   const low = state && state.v2 && rhythmDungeonBoonCount(state.boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(Number(result.dungeonEndLife)) && Number(result.dungeonEndLife) > 0 && Number(result.dungeonEndLife) < RHYTHM_DUNGEON_LIFE * 0.3 ? 1.3 : 1;
   const share = state && state.v2 && result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
@@ -76020,6 +76177,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     score: state.score + floorScore,
     floors: [...state.floors, row],
     next: null,
+    choices: null,
     ...(state.v2 ? {
       room: null,
       doors: [],
@@ -76049,8 +76207,9 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     const i = boons.indexOf('revive');
     if (i >= 0) boons = [...boons.slice(0, i), ...boons.slice(i + 1)];
   }
-  const slain = !!(state.v2 && rhythmDungeonIsBoss(state.floor) && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
-  const reward = Math.round(rhythmDungeonFloorReward(state.floor) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
+  const bossNow = rhythmDungeonRunBoss(state);
+  const slain = !!(state.v2 && bossNow && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
+  const reward = Math.round(rhythmDungeonFloorReward(state.floor, rhythmDungeonRunTotal(state)) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
   const loot = state.v2 ? rhythmDungeonAddLoot(state, rhythmDungeonFloorDrop(slain ? {
     ...state,
     slainNow: true
@@ -76059,7 +76218,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     base.slainCount = (Number(state.slainCount) || 0) + 1;
     base.note = `番人を撃破！ ビートP +${RHYTHM_DUNGEON_GUARD_BONUS}`;
   }
-  const floors = rhythmDungeonCourse(state.course).floors;
+  const floors = rhythmDungeonRunFloors(state);
   if (floors > 0 && state.floor >= floors) return {
     state: {
       ...base,
@@ -76079,8 +76238,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     reward,
     cleared: true
   };
-  const zan = g && g.zanBoss > 0 && rhythmDungeonIsBoss(state.floor) && result && result.fullCombo === true ? 1 : 0;
-  const picks = (rhythmDungeonIsBoss(state.floor) ? 2 : 1) + zan;
+  const zan = g && g.zanBoss > 0 && bossNow && result && result.fullCombo === true ? 1 : 0;
+  const picks = (bossNow ? 2 : 1) + zan;
   return {
     state: {
       ...base,
@@ -76102,10 +76261,15 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
 const rhythmDungeonUseRedraw = state => {
   if (!state || rhythmDungeonBoonCount(state.boons, 'redraw') < 1) return state;
   const i = state.boons.indexOf('redraw');
+  const shown = Array.isArray(state.choices) ? state.choices.map(x => x && x.owner).filter(o => typeof o === 'string') : [];
   return {
     ...state,
     boons: [...state.boons.slice(0, i), ...state.boons.slice(i + 1)],
-    next: null
+    next: null,
+    choices: null,
+    ...(shown.length ? {
+      offered: shown
+    } : {})
   };
 };
 const rhythmDungeonRetreat = state => state && !state.ended ? {
@@ -76122,27 +76286,38 @@ const rhythmDungeonWeekKey = nowMs => {
 const rhythmDungeonNormalizeBestRow = row => {
   const n = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
   const r = row && typeof row === 'object' ? row : {};
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? {
+    lastRun: r.lastRun
+  } : {};
   return {
     depth: n(r.depth),
     score: n(r.score),
     week: typeof r.week === 'string' ? r.week : '',
     weekDepth: n(r.weekDepth),
     weekScore: n(r.weekScore),
-    runs: n(r.runs)
+    runs: n(r.runs),
+    ...last
   };
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
-    ...rhythmDungeonNormalizeBestRow(src[id]),
-    clears: rhythmDungeonNormalizeBestRow({
-      depth: src[id] && src[id].clears
-    }).depth
-  }]));
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = {
-    ...rhythmDungeonNormalizeBestRow(src.endlessGear),
-    clears: 0
+  const withClears = (row, clears) => {
+    const {
+      lastRun,
+      ...r
+    } = rhythmDungeonNormalizeBestRow(row);
+    return {
+      ...r,
+      clears,
+      ...(lastRun ? {
+        lastRun
+      } : {})
+    };
   };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({
+    depth: src[id] && src[id].clears
+  }).depth)]));
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? {
     ...rows,
     k: src.k
@@ -76163,11 +76338,16 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   };
   const depth = rhythmDungeonRecordDepth(run);
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
     runs: row.runs + 1,
-    clears: row.clears + (run.conquered ? 1 : 0)
+    clears: row.clears + (run.conquered ? 1 : 0),
+    ...(runId ? {
+      lastRun: runId
+    } : {})
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
@@ -76207,8 +76387,67 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     points: Math.max(0, Math.floor(n(raw.points, 0))),
     assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
-    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {})
+    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {}),
+    ...rhythmDungeonNormalizeShort(raw)
   };
+};
+const rhythmDungeonNormalizePick = p => p && typeof p === 'object' && typeof p.songId === 'string' && typeof p.diffId === 'string' && typeof p.owner === 'string' ? {
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: Number.isFinite(Number(p.level)) ? Number(p.level) : 0,
+  boss: p.boss === true
+} : null;
+const rhythmDungeonNormalizeShort = raw => {
+  const want = RHYTHM_DUNGEON_SHORT_FLOORS[raw.course];
+  const total = want && Number(raw.total) === want ? want : 0;
+  const choices = (Array.isArray(raw.choices) ? raw.choices : []).map(rhythmDungeonNormalizePick).filter(Boolean).slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  const offered = (Array.isArray(raw.offered) ? raw.offered : []).filter(o => typeof o === 'string').slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  return {
+    total: total || undefined,
+    ...(choices.length && !(raw.next && typeof raw.next === 'object') ? {
+      choices
+    } : {
+      choices: null
+    }),
+    ...(offered.length ? {
+      offered
+    } : {}),
+    ...(raw.preview === true ? {
+      preview: true
+    } : {})
+  };
+};
+const rhythmDungeonStaleRun = (raw, dayKey, nowMs = Date.now()) => {
+  if (!raw || typeof raw !== 'object' || !dayKey || !raw.day || raw.day === dayKey) return null;
+  const run = rhythmDungeonNormalizeRun(raw, '');
+  if (!run) return null;
+  const crossed = rhythmDungeonWeekKey(Number(run.startedAt) || 0) !== rhythmDungeonWeekKey(nowMs);
+  return {
+    ...rhythmDungeonRetreat({
+      ...run,
+      next: null,
+      choices: null,
+      picksLeft: 0,
+      offer: []
+    }),
+    stale: true,
+    ...(crossed ? {
+      crossed: true
+    } : {})
+  };
+};
+const RHYTHM_DUNGEON_HOME_MAX = 20;
+const rhythmDungeonRunId = run => run && RHYTHM_DUNGEON_COURSES[run.course] && Number(run.startedAt) > 0 ? `${run.course}:${Math.floor(Number(run.startedAt))}` : '';
+const rhythmDungeonNormalizeHome = raw => Array.isArray(raw) ? raw.filter(s => typeof s === 'string' && /^[a-z]+:\d+$/.test(s)).slice(0, RHYTHM_DUNGEON_HOME_MAX) : [];
+const rhythmDungeonMarkHome = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  const list = rhythmDungeonNormalizeHome(home);
+  return id ? [id, ...list.filter(x => x !== id)].slice(0, RHYTHM_DUNGEON_HOME_MAX) : list;
+};
+const rhythmDungeonHomeHas = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  return !!id && rhythmDungeonNormalizeHome(home).includes(id);
 };
 const rhythmDungeonNormalizeCurses = list => Array.isArray(list) ? list.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : [];
 const rhythmDungeonNormalizeV2 = raw => {
@@ -76327,6 +76566,13 @@ const rhythmDungeonStoryNextId = (seen, best) => {
   const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
   return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
 };
+const rhythmDungeonStoryBest = (best, best2) => {
+  const a = best && typeof best === 'object' ? best : {};
+  const b = best2 && typeof best2 === 'object' ? best2 : {};
+  return Object.fromEntries(RHYTHM_DUNGEON_TIER_IDS.map(id => [id, {
+    clears: (Number(a[id] && a[id].clears) || 0) + (Number(b[id] && b[id].clears) || 0)
+  }]));
+};
 const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
   'beginner:5': {
     who: 'atsu',
@@ -76412,12 +76658,13 @@ const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([{
   who: 'mua',
   t: '全員そろって{f}階ぢゃん！ いえーい！'
 }]);
-const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+const rhythmDungeonStoryBand = (courseId, nextFloor, total = 0) => {
   const c = RHYTHM_DUNGEON_COURSES[courseId];
   const f = Math.floor(Number(nextFloor));
   if (!c || !Number.isFinite(f) || f < 1) return null;
-  if (rhythmDungeonIsBoss(f)) {
-    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+  const t = c.kind === 'endless' ? 0 : Math.max(0, Math.floor(Number(total) || 0));
+  if (rhythmDungeonIsBossOf(f, t)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${t > 0 ? c.floors : f}`];
     return row ? {
       kind: 'boss',
       head: '',
@@ -76453,6 +76700,203 @@ const rhythmDungeonStoryBand = (courseId, nextFloor) => {
     }]
   };
 };
+const rhythmDungeonShortOfHead = (() => {
+  let map = null;
+  return () => {
+    if (map) return map;
+    map = new Map();
+    const groups = typeof RHYTHM_SONG_VERSION_GROUPS !== 'undefined' && Array.isArray(RHYTHM_SONG_VERSION_GROUPS) ? RHYTHM_SONG_VERSION_GROUPS : [];
+    for (const group of groups) {
+      if (!Array.isArray(group) || group.length < 2 || !Array.isArray(group[0])) continue;
+      const short = group.slice(1).find(row => Array.isArray(row) && /short/i.test(String(row[1] || '')));
+      if (short) map.set(String(group[0][0]), String(short[0]));
+    }
+    return map;
+  };
+})();
+const rhythmDungeonDropLongOriginals = out => {
+  if (!Array.isArray(out) || !out.length) return out;
+  const shortOf = rhythmDungeonShortOfHead();
+  const have = new Set(out.map(p => `${p.songId}|${p.diffId}`));
+  let w = 0;
+  for (let r = 0; r < out.length; r++) {
+    const p = out[r];
+    const short = shortOf.get(p.songId);
+    if (short && have.has(`${short}|${p.diffId}`)) continue;
+    out[w++] = p;
+  }
+  out.length = w;
+  return out;
+};
+const rhythmDungeonFloorScoreParts = (state, result) => {
+  const parts = [];
+  if (!state) return parts;
+  const boons = state.boons;
+  const maxCombo = Number(result && result.maxCombo) || 0;
+  if (rhythmDungeonBoonCount(boons, 'x2') > 0) parts.push({
+    id: 'x2',
+    label: '点数 ×2',
+    rate: 2
+  });
+  const comboN = rhythmDungeonBoonCount(boons, 'combo');
+  const comboSteps = Math.floor(maxCombo / 100);
+  if (comboN > 0 && comboSteps > 0) parts.push({
+    id: 'combo',
+    label: `コンボ倍率(${comboSteps * 100}コンボ)`,
+    rate: 1 + 0.05 * comboSteps * comboN
+  });
+  if (rhythmDungeonRoomCurses(state) > 0 && rhythmDungeonBoonCount(boons, 'cursebreak') > 0) parts.push({
+    id: 'cursebreak',
+    label: '呪い返し',
+    rate: 1.5
+  });
+  if (state.v2) {
+    const g = rhythmDungeonGearStats(state);
+    const gearRate = 1 + g.score / 100 + g.claw / 100 * Math.floor(maxCombo / 50);
+    if (gearRate !== 1) parts.push({
+      id: 'gear',
+      label: '装備',
+      rate: gearRate
+    });
+    if (g.crown > 0 && rhythmDungeonRunBoss(state)) parts.push({
+      id: 'crown',
+      label: '王の冠(ボスの階)',
+      rate: 1.5
+    });
+    const endLife = Number(result && result.dungeonEndLife);
+    if (rhythmDungeonBoonCount(boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(endLife) && endLife > 0 && endLife < RHYTHM_DUNGEON_LIFE * 0.3) parts.push({
+      id: 'backwater',
+      label: '背水',
+      rate: 1.3
+    });
+    const share = result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
+    if (share > 0) parts.push({
+      id: 'buddy',
+      label: '助手が叩いたぶん',
+      rate: 1 - share / 2
+    });
+  }
+  return parts;
+};
+const rhythmDungeonResultInfo = (run, result, endless = false) => {
+  if (!run || !result) return null;
+  const raw = Math.max(0, Math.floor(Number(result.score) || 0));
+  const total = rhythmDungeonFloorScore(run, result);
+  const parts = rhythmDungeonFloorScoreParts(run, result);
+  const maxLife = Math.max(1, Number(run.maxLife) || RHYTHM_DUNGEON_LIFE);
+  const endLife = Number.isFinite(Number(result.dungeonEndLife)) ? Number(result.dungeonEndLife) : result.cleared === false ? 0 : RHYTHM_DUNGEON_LIFE;
+  const lifeAtEnd = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, endLife)) * maxLife / RHYTHM_DUNGEON_LIFE);
+  let after = null;
+  try {
+    after = rhythmDungeonAfterFloor({
+      ...run,
+      ended: false
+    }, result, endLife, null, () => 0.999).state;
+  } catch (_) {
+    after = null;
+  }
+  const cleared = !!(after && !after.down) && result.cleared !== false && endLife > 0;
+  const lifeNext = after && cleared ? Math.max(0, Number(after.life) || 0) : 0;
+  const noHeal = !!(run.room && Array.isArray(run.room.curses) && run.room.curses.includes('noheal'));
+  const full = cleared && !noHeal && rhythmDungeonBoonCount(run.boons, 'perfect') > 0 && result.fullCombo === true;
+  return {
+    raw,
+    total,
+    parts,
+    floor: Number(run.floor) || 1,
+    endless: !!endless,
+    boss: rhythmDungeonRunBoss(run),
+    cleared,
+    maxLife,
+    lifeAtEnd,
+    lifeNext,
+    heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0,
+    full,
+    noHeal,
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP)
+  };
+};
+const rhythmDungeonRateText = rate => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;
+const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
+  const out = [];
+  if (!dg || !run) return out;
+  if (dg.marvHeal > 0 && judgment === 'MARVELOUS' && run.dgMarv > 0 && run.dgMarv % 10 === 0) out.push({
+    id: 'marvheal',
+    label: '癒やしの MARVELOUS'
+  });
+  if (dg.drain > 0 && judgment && judgment !== 'BAD' && judgment !== 'MISS' && run.dgStreak > 0 && run.dgStreak % 50 === 0) out.push({
+    id: 'drain',
+    label: '吸い取り'
+  });
+  if (chainDone && dg.chainHeal > 0) out.push({
+    id: 'chainheal',
+    label: 'なぞり回復'
+  });
+  return out;
+};
+function RhythmDungeonResultScore({
+  info,
+  healedInPlay = 0
+}) {
+  if (!info) return null;
+  const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
+  let lifeText = '';
+  if (!info.cleared) lifeText = '';else if (info.noHeal) lifeText = '呪いでこの階はライフが戻りません';else if (info.full) lifeText = '完璧の加護でライフが満タンに';else if (info.heal > 0) lifeText = `階を越えるとライフ +${info.heal}`;
+  return React.createElement("div", {
+    "data-rhythm-dungeon-result-score": true,
+    "data-floor-score": info.total,
+    "data-raw": info.raw,
+    className: "mt-1 border-t border-white/10 pt-1 text-[11px] font-black"
+  }, React.createElement("div", {
+    className: "flex items-baseline justify-between gap-2"
+  }, React.createElement("span", {
+    className: "tracking-wider text-amber-200"
+  }, info.endless ? '無限回廊' : 'ダンジョン', " ", info.floor, "階の点数"), React.createElement("b", {
+    "data-rhythm-dungeon-floor-score": true,
+    className: "tabular-nums text-amber-100"
+  }, info.total.toLocaleString())), info.parts.length > 0 && React.createElement("p", {
+    "data-rhythm-dungeon-score-parts": true,
+    className: "mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] font-bold leading-snug text-slate-300"
+  }, React.createElement("span", null, "演奏 ", info.raw.toLocaleString()), info.parts.map(p => React.createElement("span", {
+    key: p.id,
+    "data-rhythm-dungeon-score-part": p.id,
+    className: "whitespace-nowrap text-amber-200/90"
+  }, p.label, " ", rhythmDungeonRateText(p.rate)))), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
+    "data-rhythm-dungeon-result-life": true,
+    className: "mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200"
+  }, healed > 0 && React.createElement("span", {
+    "data-rhythm-dungeon-healed-in-play": true
+  }, "演奏の中でライフ +", healed), lifeText && React.createElement("span", {
+    "data-rhythm-dungeon-floor-heal": true
+  }, lifeText), info.slain && React.createElement("span", {
+    className: "text-rose-200"
+  }, "番人を撃破！")));
+}
+const rhythmDungeonShowPop = (el, text, tone = 'heal') => {
+  if (!el || !text) return;
+  try {
+    el.textContent = text;
+    el.setAttribute('data-tone', tone);
+    el.classList.remove('mh-dg-pop-on');
+    void el.offsetWidth;
+    el.classList.add('mh-dg-pop-on');
+  } catch (_) {}
+};
+const RHYTHM_DUNGEON_POP_CSS = '[data-rhythm-dungeon-pop]{opacity:0}[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPop 1.1s ease-out both}' + '[data-rhythm-dungeon-pop][data-tone="heal"]{color:#bbf7d0;border-color:rgba(74,222,128,.6);background:rgba(6,78,59,.82)}' + '[data-rhythm-dungeon-pop][data-tone="guard"]{color:#bae6fd;border-color:rgba(56,189,248,.6);background:rgba(12,74,110,.82)}' + '[data-rhythm-dungeon-pop][data-tone="none"]{color:#e2e8f0;border-color:rgba(148,163,184,.5);background:rgba(15,23,42,.82)}' + '@keyframes mhDgPop{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}' + '@media (prefers-reduced-motion:reduce){[data-rhythm-dungeon-pop].mh-dg-pop-on{animation:mhDgPopFade 1.1s linear both}@keyframes mhDgPopFade{0%,80%{opacity:1}100%{opacity:0}}}';
+function RhythmDungeonLifePop({
+  popRef
+}) {
+  return React.createElement(React.Fragment, null, React.createElement("style", null, RHYTHM_DUNGEON_POP_CSS), React.createElement("div", {
+    ref: popRef,
+    "data-rhythm-dungeon-pop": true,
+    "aria-live": "polite",
+    className: "pointer-events-none absolute left-1/2 z-30 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-black shadow-lg",
+    style: {
+      top: '14%',
+      transform: 'translate(-50%,0)'
+    }
+  }));
+}
 const BEAT_QUEST_RELEASE = false;
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
@@ -83006,7 +83450,7 @@ const beatQuestFxShort = fx => {
     out = [];
   if (!fx) return out;
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
-  if (fx.hp) out.push(`体力+${p(fx.hp)}`);
+  if (fx.hp) out.push(`ライフ+${p(fx.hp)}`);
   if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
   if (fx.streak) out.push('連打の手甲');
   if (fx.gamble) out.push('賭けの指輪');
@@ -83054,6 +83498,7 @@ const beatQuestPredictAlly = (b, i, tech) => {
     lo: a,
     hi: z,
     heal: lo.k === 'heal',
+    sup: lo.sup || '',
     kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp,
     maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp
   };
@@ -83308,7 +83753,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-back .bqv-mem .st,.bqv-back .bqv-mem .marks,.bqv-back .bqv-mem .gear,.bqv-back .bqv-mem .r1 small,.bqv-back .bqv-mem .r1 b,.bqv-back .bqv-g .lb,.bqv-back .bqv-g+.bqv-g,.bqv-back .bqv-order,.bqv-back .bqv-foe .info,.bqv-back .bqv-low{animation:bqvGone .4s ease-out both}
 @keyframes bqvGone{0%{opacity:1}100%{opacity:0}}
 /* 演奏中の札(社長 12/15「相手のライフでノーツを隠すのは完全アウト」)。レーンの台形の外だけに置く:
-   左上の空き = 敵の札(顔・名前・ターン・体力の棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
+   左上の空き = 敵の札(顔・名前・ターン・ライフの棒)とその下の技の札 / 右上の空き(ポーズの左)= ここまでのダメージ。
    幅はレーンの左右のふちから毎回測って決める(beatQuestLaneFit・道の幅の設定・縦横・横向きボタンで回した器のどれでも外へ収まる) */
 .bqv-lstack{position:absolute;z-index:7;left:calc(6px + var(--mh-sa-left,0px));top:calc(6px + var(--mh-sa-top,0px));width:44%;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .bqv-band{width:100%;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:1px solid #ef4444;background:rgba(15,12,34,.88)}
@@ -83334,6 +83779,353 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-run b{display:block;font-size:18px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
+const BEAT_QUEST_CAMP_CSS = `
+/* 戦いの時だけ読む草原・布・木の部品。角は9分割で残し、技や数値は文字のまま動かす。 */
+.mhbq.bqv-camp{container:bqcamp / size;isolation:isolate;background:#3e2c1d;color:#fff4db;--bq-ink:#32271d;--bq-dim:#58462d;--bq-light:#fff2d3;--bq-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.bqv-camp .bqv-mast{flex:none;position:relative;z-index:2;padding:0 max(7px,var(--mh-sa-right,0px)) 0 max(7px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat;color:var(--bq-light)}
+.bqv-camp .bqv-mast > *{min-height:44px;margin:0;padding-top:0;padding-bottom:0;background:none;border:0;box-shadow:none}
+.bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
+.bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
+.bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
+.bqv-camp .bqv-scroll{min-width:0;min-height:0;position:relative;padding:0;gap:0;overflow-x:hidden;scrollbar-width:thin}
+.bqv-camp .bqv-R{position:relative;display:flex;flex:1 0 auto;flex-direction:column;min-width:0}
+.bqv-camp .bqv-L{display:flex;flex:none;flex-direction:column;min-width:0}
+.bqv-camp .bqv-foe{flex:1;min-height:188px;display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:auto minmax(0,1fr) auto;align-content:start;gap:2px 0;padding:4px max(5px,var(--mh-sa-right,0px)) 3px max(4px,var(--mh-sa-left,0px));background:none;border:0;border-radius:0}
+.bqv-camp .bqv-foe .artbox{grid-column:2;grid-row:1 / -1;align-self:stretch;height:auto;min-height:0;margin:28px 2px 0 0;border:0;border-radius:0;background:none;overflow:visible}
+.bqv-camp .bqv-foe .artbox img.art{position:absolute;inset:auto 0 1% 0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;transform:none}
+.bqv-camp .bqv-foe .artbox img.art.hit{left:50%;right:auto;transform:translateX(-50%)}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-pbox,.bqv-camp .bqv-next,.bqv-camp .bqv-order,.bqv-camp .mhqb-log,.bqv-camp .bqv-tech,.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{border:0 solid transparent;border-radius:0;box-shadow:none}
+.bqv-camp .bqv-foe .info{grid-column:1;grid-row:1;align-self:start;gap:2px;padding:7px 9px;color:var(--bq-ink);border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-foe .nm{gap:4px}
+.bqv-camp .bqv-foe .nm b{font:900 clamp(15px,4.9cqw,21px)/1.2 var(--bq-serif)}
+.bqv-camp .bqv-foe .nm small,.bqv-camp .bqv-fst,.bqv-camp .bqv-num{color:var(--bq-dim);font-size:10px}
+.bqv-camp .bqv-num{line-height:1.25;justify-content:flex-end}
+.bqv-camp .bqv-num b,.bqv-camp .bqv-fst b,.bqv-camp .bqv-mem .st b,.bqv-camp .bqv-g .lb b{color:var(--bq-ink)}
+.bqv-camp .bqv-fst{gap:5px;flex-wrap:wrap;line-height:1.25}
+.bqv-camp .bqv-fst b{font-size:11px;margin-left:2px}
+.bqv-camp .bqv-chips{align-items:center;gap:2px;min-height:0}
+.bqv-camp .bqv-chip{height:auto;min-height:12px;line-height:1.2;border:0;border-radius:0;background:none;color:#4d4934;padding:0 1px;font-size:10px}
+.bqv-camp .bqv-chip.up,.bqv-camp .bqv-chip.good{color:#29513c}
+.bqv-camp .bqv-chip.down,.bqv-camp .bqv-chip.weak{color:#513852}
+.bqv-camp .bqv-chip.danger,.bqv-camp .bqv-chip.hate.aim{color:#7e2b20}
+.bqv-camp .bqv-chip.kill{color:#603a0c}
+.bqv-camp .bqv-low{grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);align-self:end;gap:2px;max-width:220px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off,.bqv-camp .bqv-next{color:var(--bq-light);background:none;padding:5px 9px}
+.bqv-camp .bqv-pbox,.bqv-camp .bqv-pbox.off{border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-next{border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-pbox small,.bqv-camp .bqv-pbox.off small,.bqv-camp .bqv-next small,.bqv-camp .bqv-next .pd{color:#ffedcb;font-size:10px;line-height:1.25}
+.bqv-camp .bqv-pbox b{font:bold clamp(15px,4cqw,20px)/1.2 var(--bq-serif);color:#fff4cd;flex-wrap:wrap}
+.bqv-camp .bqv-pbox.off b{font:700 12px/1.35 sans-serif;color:#fff4cd}
+.bqv-camp .bqv-next b{font:bold 13px/1.3 var(--bq-serif)}
+.bqv-camp .bqv-next .pd{flex-wrap:wrap;gap:0 3px;line-height:1.25}
+.bqv-camp .bqv-next .pd em,.bqv-camp .bqv-next .pd em.aim{font-size:11px;color:#fff0d4}
+.bqv-camp .bqv-order{align-items:center;justify-content:flex-end;position:absolute;top:2px;right:3px;z-index:1;padding:3px 5px 3px 8px;min-height:24px;max-width:52%;gap:2px;border-image:url('images/ui/beat-quest-battle/battle-turn-order.png') 16 fill / 8px / 0 stretch}
+.bqv-camp .bqv-order small{font-size:10px;color:var(--bq-light);margin-right:1px}
+.bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
+.bqv-camp .bqv-order img.now{border:2px solid #f4c974}
+.bqv-camp .bqv-order img.foe{border-color:#e89c79}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
+.bqv-camp .mhqb-run .step.now{border-color:#e8c780}
+.bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
+.bqv-camp .mhqb-run .step small{color:var(--bq-light);font-size:10px}
+.bqv-camp .bqv-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(38px,11.5cqh,115px);align-items:end;padding:0 2%;pointer-events:none}
+.bqv-camp .bqv-cast img{display:block;justify-self:center;width:97%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.bqv-camp .bqv-cast img.down{opacity:.45;filter:grayscale(.7)}
+.bqv-camp .bqv-party{flex:none;gap:0;align-items:start;isolation:isolate;background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;padding:4px 3px;color:var(--bq-ink)}
+.bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{border:0;border-left:1px solid #ae976d;border-radius:0;padding:2px 5px;background:none}
+.bqv-camp .bqv-mem:first-of-type{border-left-color:transparent}
+.bqv-camp .bqv-mem.now:before{content:'';position:absolute;inset:2px auto auto 0;width:3px;height:20px;background:#41624d}
+.bqv-camp .bqv-mem.down{opacity:.65}
+.bqv-camp .bqv-mem .r1{gap:3px}
+.bqv-camp .bqv-mem .r1>img{display:none}
+.bqv-camp .bqv-mem .r1>div{display:flex;align-items:baseline;justify-content:space-between;width:100%;gap:2px}
+.bqv-camp .bqv-mem .r1 b{font:900 clamp(12px,3.6cqw,16px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-mem .r1 small{font-size:10px;gap:1px;color:var(--bq-dim)}
+.bqv-camp .bqv-mem .r1 small .s2{display:none}
+.bqv-camp .bqv-mem .r1 .bqv-el,.bqv-camp .bqv-mem .r1 [data-beat-quest-element]{width:12px;height:12px;flex-basis:12px}
+.bqv-camp .bqv-mem .st,.bqv-camp .bqv-g,.bqv-camp .bqv-mem .gear,.bqv-camp .bqv-mem .gear .none{color:var(--bq-dim);line-height:1.2}
+.bqv-camp .bqv-mem{display:flex;flex-direction:column}
+.bqv-camp .bqv-mem .st{order:1;margin-top:3px;gap:3px;font-size:10px;letter-spacing:0;flex-wrap:wrap}
+.bqv-camp .bqv-mem .st b{font-size:10px}
+.bqv-camp .bqv-mem .marks{order:2;flex-wrap:wrap;height:auto;margin-top:2px}
+.bqv-camp .bqv-mem .marks .bqv-chip{height:auto;font-size:10px;padding:0 1px}
+.bqv-camp .bqv-mem .gear{order:3;height:auto;margin-top:2px;font-size:10px}
+.bqv-camp .bqv-g{margin:2px 0 0}
+.bqv-camp .bqv-bar,.bqv-camp .bqv-g .bqv-bar{height:8px;border:0;border-radius:0;background:transparent;border-image:url('images/ui/beat-quest-battle/battle-gauge-frame.png') 6 fill / 3px / 0 stretch;overflow:hidden}
+.bqv-camp .bqv-bar i{border-radius:0;inset-block:2px}
+.bqv-camp .bqv-bar i:first-child{max-width:100%;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.bqv-camp .bqv-foe .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
+.bqv-camp .bqv-g .bqv-bar:not([data-beat-quest-mem-hp]) i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-guts.png')!important;background-color:transparent!important}
+.bqv-camp [data-beat-quest-mem-hp] i:first-child{background-image:url('images/ui/beat-quest-battle/battle-gauge-hp.png')!important}
+.bqv-camp .bqv-L .mhqb-log{display:block;flex:none;padding:6px 12px;font-size:11px;text-align:left;line-height:1.35;color:#493526;background:none;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
+.bqv-camp .bqv-panel,.bqv-camp .bqv-wide .bqv-panel{flex:0 1 auto;min-height:0;max-height:46%;gap:5px;padding:7px max(7px,var(--mh-sa-right,0px)) max(7px,var(--mh-sa-bottom,0px)) max(7px,var(--mh-sa-left,0px));border:0;background:#493321 url('images/ui/beat-quest-battle/battle-command-desk.png') center/100% 100%;color:var(--bq-light);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-panel .head{flex:none}
+.bqv-camp .bqv-panel h3{color:#fff1ca;font:bold clamp(14px,3.9cqw,19px)/1.3 var(--bq-serif)}
+.bqv-camp .bqv-panel .head small,.bqv-camp .mhqb-num{color:#ffdf99}
+.bqv-camp .bqv-panel .warn{color:#ffcfb0;font-size:11px;line-height:1.3}
+.bqv-camp .bqv-techs{min-height:0;flex:0 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);align-content:start;gap:3px 4px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{background:none;align-self:stretch;padding:7px 10px;min-height:44px;gap:1px;justify-content:center;color:#fff0d4;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch}
+.bqv-camp .bqv-tech.rest,.bqv-camp .bqv-tech:disabled{border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png')}
+.bqv-camp .bqv-tech[aria-pressed="true"]{border-image-source:url('images/ui/beat-quest-battle/battle-btn-selected.png')}
+.bqv-camp .bqv-tech:disabled{opacity:.7}
+.bqv-camp .bqv-tech b{align-items:center;gap:3px;color:#fff4d9;font:bold 14px/1.25 var(--bq-serif)}
+.bqv-camp .bqv-tech b svg{width:16px;height:16px;flex:0 0 16px}
+.bqv-camp .bqv-tech b i{font:700 10px/1.25 sans-serif;color:#ffda90}
+.bqv-camp .bqv-tech small,.bqv-camp .bqv-tech small.ds{font-size:10px;line-height:1.24;color:#f2e5c9}
+.bqv-camp .bqv-tech small.ds{height:auto}
+.bqv-camp .bqv-tech small em{color:#ffe2a8}
+.bqv-camp .bqv-tech .mhqb-fxs{min-height:0;gap:3px;flex-wrap:wrap}
+.bqv-camp .bqv-tech .mhqb-fxc{line-height:1.2;font-size:10px;color:#d3edc3;background:none;border:0;padding:0}
+.bqv-camp .bqv-tech .mhqb-fxc.foe{color:#efcbf5}
+.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{position:relative;flex:0 0 auto;min-height:44px;margin:0;padding:8px 14px;justify-content:center;gap:5px;background:none;color:#ffedc1;text-shadow:0 1px 1px #283626;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch}
+.bqv-camp .bqb::before,.bqv-camp .bqv-panel>.mhg-plate::before{content:none}
+.bqv-camp .bqb .md{position:static;transform:none;width:24px;height:24px;border:0;background:none;box-shadow:none}
+.bqv-camp .bqb .md svg{width:100%;height:100%;filter:none}
+.bqv-camp .bqb span,.bqv-camp .bqb.long span{margin:0;letter-spacing:.04em;font:bold clamp(16px,4.7cqw,21px)/1.25 var(--bq-serif)}
+.bqv-camp button:focus-visible{outline:2px solid #f7e39c;outline-offset:-3px}
+.bqv-camp .bqv-wide{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);column-gap:0;background-size:100% 100%}
+.bqv-camp .bqv-wide .bqv-R{grid-area:R;min-height:0;padding:0 max(3px,var(--mh-sa-right,0px)) 2px 1px;gap:0;overflow:auto}
+.bqv-camp .bqv-wide .bqv-L{grid-area:L;gap:0;min-height:0;overflow-y:auto}
+.bqv-camp .bqv-wide .bqv-panel{grid-area:P;max-height:58cqh;gap:3px;padding:3px max(5px,var(--mh-sa-left,0px)) max(4px,var(--mh-sa-bottom,0px))}
+.bqv-camp .bqv-wide .bqv-cast{height:clamp(35px,15cqh,90px)}
+.bqv-camp .bqv-wide .bqv-foe{min-height:0;grid-template-columns:minmax(0,53fr) minmax(0,47fr);padding:4px 1px}
+.bqv-camp .bqv-wide .bqv-foe .artbox{grid-row:1 / -1;height:auto;margin-top:30px}
+.bqv-camp .bqv-wide .bqv-tech{padding:5px 8px}
+.bqv-camp .bqv-wide .bqv-tech .ds{display:none}
+.bqv-camp .bqv-wide .bqv-order{right:2px;max-width:47%;flex-wrap:wrap;gap:1px}
+.bqv-camp .bqv-wide .bqv-order img{height:20px;width:20px}
+.bqv-camp .bqv-wide .bqv-order.r{display:flex}
+@container bqcamp (max-height:655px){
+ .bqv-camp .bqv-cast{height:clamp(35px,8.5cqh,55px)}
+ .bqv-camp .bqv-mem .gear,.bqv-camp .bqv-tech small.ds{display:none}
+ .bqv-camp .bqv-tech,.bqv-camp .bqv-tech[aria-pressed="true"]{padding:4px 8px}
+ .bqv-camp .bqv-g,.bqv-camp .bqv-mem .st{margin-top:1px}
+ .bqv-camp .bqv-panel{gap:3px;padding-block:4px}
+ .bqv-camp .bqv-foe{min-height:161px}
+}
+@container bqcamp (max-width:360px){
+ .bqv-camp .bqv-mem,.bqv-camp .bqv-mem.now{padding-inline:3px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:wrap}
+ .bqv-camp .bqv-order img{width:17px;height:17px}
+ .bqv-camp .bqv-mem .r1 small .s2,.bqv-camp .bqv-tech .hb,.bqv-camp .bqv-pbox small i{display:none}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding-inline:6px}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+ .bqv-camp .bqv-wide .bqv-panel{max-height:52cqh;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-cast{height:32px}
+ .bqv-camp .bqv-wide .bqv-foe{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:245px}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:56%;max-width:none}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{position:absolute;inset:32px 1px 20px 56%;margin:0}
+ .bqv-camp .bqv-wide .bqv-low>div,.bqv-camp .bqv-wide .bqv-foe .info{padding-inline:6px}
+ .bqv-camp .bqv-wide .bqv-order small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.bqv-camp .bqv-tech:active,.bqv-camp .bqb:active{transform:none}}
+
+.bqv-camp .bqv-order:not(.r){display:flex}
+.bqv-camp .bqv-mast .mh-screen-head{display:grid;grid-template-columns:1fr auto 1fr;gap:2px}
+.bqv-camp .bqv-mast .mh-screen-head>button{justify-self:start}
+.bqv-camp .bqv-mast .mh-screen-head>div:last-child{justify-self:end}
+.bqv-camp .bqv-mast h2{font-style:normal;justify-content:center}
+/* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
+.bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
+.bqv-camp .bqv-mast h2{white-space:nowrap}
+.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
+.bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
+.bqv-camp .bqv-wide .bqv-low{align-self:end}
+.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
+.bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
+@container bqcamp (max-width:425px) and (max-height:675px){
+ .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
+ .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
+ .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low>div{padding:3px 6px}
+ .bqv-camp .bqv-foe .info{gap:1px}
+ .bqv-camp .bqv-cast{height:39px}
+ .bqv-camp .bqv-party{padding-block:2px}
+ .bqv-camp .bqv-mem .r1>div{flex-wrap:nowrap}
+ .bqv-camp .bqv-mem .r1 b,.bqv-camp .bqv-mem .r1 b.long{font-size:12px}
+ .bqv-camp .bqv-tech b,.bqv-camp .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-fst{gap:0 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:450px){
+ .bqv-camp .bqv-wide .bqv-cast{height:clamp(26px,11cqh,45px)}
+ .bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .marks{margin-top:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1 small{gap:1px}
+ .bqv-camp .bqv-wide .bqv-tech{padding:2px 7px}
+ .bqv-camp .bqv-wide .bqv-tech b,.bqv-camp .bqv-wide .bqv-next b{font-size:12px}
+ .bqv-camp .bqv-wide .bqv-techs{gap:1px 3px}
+}
+@container bqcamp (min-width:430px) and (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-L{background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%}
+ .bqv-camp .bqv-wide .bqv-cast{display:none}
+ .bqv-camp .bqv-wide .bqv-party{background:transparent;padding-block:2px}
+ .bqv-camp .bqv-wide .bqv-mem .r1>img{display:block;width:23px;height:23px;flex:0 0 23px;background:transparent;border-radius:0}
+ .bqv-camp .bqv-wide .bqv-mem .r1>div{display:block}
+ .bqv-camp .bqv-wide .bqv-mem .r1 b,.bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:11px}
+ .bqv-camp .bqv-wide .bqv-g .lb{line-height:1.05}
+ .bqv-camp .bqv-wide .bqv-g .bqv-bar{height:6px}
+ .bqv-camp .bqv-wide .bqv-low{align-self:flex-start}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:57%}
+ .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low>div{padding:4px 6px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{inset:35px 1px 5px 58%}
+ .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:16px}
+ .bqv-camp .bqv-wide .bqv-techs .hb{display:none}
+}
+/* ターンの案内は表示だけ。操作面を隠さず、演奏やフィニッシュ中は出さない。 */
+.bqv-camp .bqv-turn-cue{position:absolute;z-index:3;inset:32% auto auto 50%;width:max-content;max-width:calc(100% - 28px);padding:7px 15px;border:1px solid #ecc57d;border-inline-width:3px;background:#2d503e;color:#fff2cc;font:bold clamp(15px,4.2cqw,20px)/1.25 var(--bq-serif);text-align:center;overflow-wrap:anywhere;transform:translateX(-50%);pointer-events:none;animation:bqvTurnCue 1.1s ease-out both}
+.bqv-camp .bqv-turn-cue.foe{background:#732f2a;border-color:#f6ba9e;color:#fff1db}
+@keyframes bqvTurnCue{0%{opacity:0;transform:translate(-50%,4px)}12%,77%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ .bqv-camp .bqv-turn-cue{animation-timing-function:steps(1,end)}
+ @keyframes bqvTurnCue{0%,95%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
+}
+.bqv-camp .bqv-order .bqv-order-icon{position:relative;display:flex;flex:none}
+.bqv-camp .bqv-order .bqv-order-icon.now::after{content:'';position:absolute;left:calc(50% - 3px);top:-2px;width:6px;height:6px;transform:rotate(45deg);background:#ffe2a1;border:1px solid #644625}
+.bqv-camp .bqv-order .bqv-order-icon.foe.now::after{background:#ffc5ac;border-color:#6d271d}
+.bqv-camp .bqv-order img.foe.now{border-color:#ffbb9f}
+.bqv-camp .bqv-mem.now{box-shadow:inset 0 0 0 2px #9c6a25;background:#fff4ce85;z-index:1}
+.bqv-camp .bqv-mem.now::before{display:none}
+.bqv-camp .bqv-cast{grid-template-rows:minmax(0,1fr);align-items:stretch}
+.bqv-camp .bqv-cast-figure{position:relative;isolation:isolate;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;padding:6px 2px 2px}
+.bqv-camp .bqv-cast-figure img{position:relative;z-index:1;opacity:.76}
+.bqv-camp .bqv-cast-figure img.down{opacity:.38}
+.bqv-camp .bqv-cast-figure.now{padding-top:2px;padding-bottom:4px;z-index:1}
+.bqv-camp .bqv-cast-figure.now img{opacity:1}
+.bqv-camp .bqv-cast-figure.now::after{content:'';position:absolute;z-index:0;inset:auto 10% 2px;height:11%;min-height:5px;border:2px solid #fff1ae;box-shadow:0 0 6px 2px #edaa47,inset 0 0 4px #ffd887;border-radius:50%}
+.bqv-camp [data-bq-turn="foe"] .bqv-foe .artbox::before{content:'';position:absolute;inset:auto 9% 2%;height:14%;border:2px solid #ffd1ab;box-shadow:0 0 8px 3px #b95034,inset 0 0 4px #d78966;border-radius:50%;pointer-events:none}
+.bqv-camp [data-bq-turn="foe"] .bqv-next{box-shadow:inset 0 0 0 2px #fac09d}
+.bqv-camp [data-bq-turn="foe"] .bqv-next small{font-weight:900;color:#ffdfbb}
+.bqv-camp [data-bq-turn="foe"] .bqv-panel{box-shadow:inset 0 2px #b65d45}
+.bqv-camp .mhqb-run .step{min-height:21px;padding-inline:4px;gap:2px}
+.bqv-camp .mhqb-run .step small{font-size:12px;line-height:1.2;font-weight:800;color:#fff2ce;white-space:nowrap}
+.bqv-camp .mhqb-run .step i{color:#fff2ce;font-size:11px}
+.bqv-camp .bqv-R .bqv-field{position:relative;min-height:0;flex:1 1 auto;display:flex;flex-direction:column}
+.bqv-camp .mhqb-log:focus-visible{outline:2px solid #825225;outline-offset:-2px}
+/* 横だけ、敵が奥・味方が手前の戦場を左に集め、右は行動専用にする。 */
+.bqv-camp .bqv-wide{--bq-field-share:65.5%;grid-template-columns:minmax(0,var(--bq-field-share)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"R P" "L P" "H P";background-position:left top;background-size:var(--bq-field-share) 100%}
+.bqv-camp .bqv-wide .bqv-R{grid-area:R;min-height:0;overflow:hidden;padding:0}
+.bqv-camp .bqv-wide .bqv-field{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bqv-camp .bqv-wide .bqv-L{grid-area:L;min-height:0;overflow:visible;background:none}
+.bqv-camp .bqv-wide .bqv-cast{display:grid;height:clamp(50px,19cqh,105px);flex:none;min-height:0;grid-template-rows:minmax(0,1fr)}
+.bqv-camp .bqv-wide .bqv-mem .r1>img{display:none}
+.bqv-camp .bqv-wide .bqv-mem .r1>div{display:flex}
+.bqv-camp .bqv-wide .bqv-party{background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;padding-block:2px}
+.bqv-camp .bqv-wide .bqv-mem .marks{margin-top:0;min-height:0}
+.bqv-camp .bqv-wide .bqv-mem .st{margin-top:1px}
+.bqv-camp .bqv-wide .bqv-g{margin-top:1px}
+.bqv-camp .bqv-wide .bqv-g .lb{line-height:1.05}
+.bqv-camp .bqv-wide .bqv-g .bqv-bar{height:6px}
+.bqv-camp .bqv-wide .bqv-foe{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;gap:1px 4px;min-height:148px;padding:3px 5px}
+.bqv-camp .bqv-wide .bqv-foe .artbox{position:relative;inset:auto;grid-column:2;grid-row:1/-1;align-self:stretch;height:auto;min-height:0;margin:17px 0 0}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{width:100%;max-width:none}
+.bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low>div{padding:3px 6px}
+.bqv-camp .bqv-wide .bqv-foe .info{gap:1px}
+.bqv-camp .bqv-wide .bqv-foe .nm b{font-size:18px}
+.bqv-camp .bqv-wide .bqv-low{align-self:end;gap:2px}
+.bqv-camp .bqv-wide .bqv-pbox{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px}
+.bqv-camp .bqv-wide .bqv-pbox b{font-size:14px}
+.bqv-camp .bqv-wide .bqv-order{right:4px;top:3px;max-width:58%}
+.bqv-camp .bqv-wide>.mhqb-log{grid-area:H;display:block;min-height:0;margin:0;max-height:42px;padding:4px 8px;font-size:11px;line-height:1.35;color:#493526;text-align:left;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
+.bqv-camp .bqv-wide .bqv-panel{align-self:stretch;min-height:0;max-height:none;gap:4px;padding:7px max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) 6px;border-left:2px solid #886540}
+.bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
+.bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
+.bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
+.bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:5px 7px}
+.bqv-camp .bqv-wide .bqv-tech b{max-width:100%;white-space:normal;flex-wrap:wrap}
+.bqv-camp .bqv-wide .bqv-tech small{white-space:normal;overflow-wrap:anywhere}
+.bqv-camp .bqv-wide .bqv-tech b em{white-space:normal;overflow-wrap:anywhere}
+.bqv-camp .bqv-wide .bqv-turn-cue{left:calc(var(--bq-field-share) / 2);max-width:calc(var(--bq-field-share) - 14px)}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{--bq-field-share:60%}
+ .bqv-camp .bqv-wide .bqv-cast{height:clamp(35px,14cqh,57px)}
+ .bqv-camp .bqv-wide .bqv-foe{min-height:126px;grid-template-columns:minmax(0,48fr) minmax(0,52fr);padding-inline:3px;gap:0 2px}
+ .bqv-camp .bqv-wide .bqv-foe .nm b{font-size:15px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{margin-top:18px}
+ .bqv-camp .bqv-wide .bqv-low>div,.bqv-camp .bqv-wide .bqv-foe .info{padding:2px 5px}
+ .bqv-camp .bqv-wide .bqv-pbox b,.bqv-camp .bqv-wide .bqv-next b{font-size:11px}
+ .bqv-camp .bqv-wide .bqv-pbox small,.bqv-camp .bqv-wide .bqv-next small,.bqv-camp .bqv-wide .bqv-next .pd{font-size:10px;line-height:1.1}
+ .bqv-camp .bqv-wide .bqv-party{padding:2px 1px}
+ .bqv-camp .bqv-wide .bqv-mem,.bqv-camp .bqv-wide .bqv-mem.now{padding:2px 3px}
+ .bqv-camp .bqv-wide>.mhqb-log{padding-block:3px;max-height:30px}
+ .bqv-camp .bqv-wide .bqv-panel{padding-top:5px;gap:3px}
+ .bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:4px 6px}
+}
+/* 予告の狙いと範囲まで戦場に収める。技名・ランクは同じ行で押し合わない。 */
+.bqv-camp .bqv-wide .bqv-foe .info .bqv-bar{height:6px}
+.bqv-camp .bqv-wide .bqv-num{line-height:1.1;justify-content:space-between}
+.bqv-camp .bqv-wide .bqv-fst{line-height:1.1}
+.bqv-camp .bqv-wide .bqv-g .bqv-bar{height:5px;margin-top:0}
+.bqv-camp .bqv-wide .bqv-g .lb b{font-size:10px}
+.bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .marks{line-height:1.05}
+.bqv-camp .bqv-wide .bqv-mem .marks .bqv-chip{min-height:10px;line-height:1.05}
+.bqv-camp .bqv-wide .bqv-pbox,.bqv-camp .bqv-wide .bqv-next{padding-block:2px}
+.bqv-camp .bqv-wide .bqv-next b,.bqv-camp .bqv-wide .bqv-next .pd,.bqv-camp .bqv-wide .bqv-pbox b,.bqv-camp .bqv-wide .bqv-pbox.off b{line-height:1.12}
+.bqv-camp .bqv-wide .bqv-panel .head h3{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.bqv-camp .bqv-wide .bqv-tech b{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-areas:"icon name" ". rank";gap:0 3px;line-height:1.18}
+.bqv-camp .bqv-wide .bqv-tech b:not(:has(svg)){grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "rank"}
+.bqv-camp .bqv-wide .bqv-tech b svg{grid-area:icon}
+.bqv-camp .bqv-wide .bqv-tech b em{grid-area:name}
+.bqv-camp .bqv-wide .bqv-tech b i{grid-area:rank;justify-self:end}
+@container bqcamp (min-height:351px){
+ .bqv-camp .bqv-wide:has(>.mhqb-log) .bqv-cast{height:clamp(53px,17cqh,87px)}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-foe{grid-template-columns:minmax(0,36fr) minmax(0,37fr) minmax(0,27fr);min-height:100px}
+ .bqv-camp .bqv-wide .bqv-foe .artbox{grid-column:3;margin-top:25px}
+ .bqv-camp .bqv-wide .bqv-low{grid-column:2;grid-row:1/-1;align-self:end}
+ .bqv-camp .bqv-wide .bqv-foe .nm,.bqv-camp .bqv-wide .bqv-fst{flex-wrap:wrap;gap:1px 2px}
+ .bqv-camp .bqv-wide .bqv-next b{white-space:normal;overflow-wrap:anywhere}
+ .bqv-camp .bqv-wide .bqv-next .pd{line-height:1.1;gap:2px}
+ .bqv-camp .bqv-wide .bqv-dan{gap:1px}
+ .bqv-camp .bqv-wide .bqv-dan span{width:2px}
+}
+/* 横の長い記録も専用の段で中だけスクロール。予告の高さを保つ。 */
+.bqv-camp .bqv-wide>.mhqb-log{max-height:30px}
+@container bqcamp (min-width:670px) and (min-height:351px){
+ .bqv-camp .bqv-wide:has(>.mhqb-log) .bqv-cast{height:clamp(52px,16.4cqh,87px)}
+ .bqv-camp .bqv-wide .mhqb-run{position:absolute;top:3px;left:39%;margin:0;z-index:1}
+}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide .bqv-tech b:has(svg){grid-template-areas:"name name" "icon rank"}
+}
+/* 小さい横では番の帯を戦場と別の段に置く。記録の全文は「戦いの記録」で読む。 */
+.bqv-camp .bqv-cue-slot{display:contents}
+.bqv-camp .bqv-wide .bqv-mem .r1 small,.bqv-camp .bqv-wide .bqv-mem .st,.bqv-camp .bqv-wide .bqv-mem .st b,.bqv-camp .bqv-wide .bqv-g .lb,.bqv-camp .bqv-wide .bqv-g .lb b,.bqv-camp .bqv-wide .bqv-tech b i{font-size:10px}
+@container bqcamp (max-height:350px){
+ .bqv-camp .bqv-wide{grid-template-rows:21px minmax(0,1fr) auto auto;grid-template-areas:"C P" "R P" "L P" "H P"}
+ .bqv-camp .bqv-wide>.bqv-cue-slot{display:grid;grid-area:C;min-width:0;place-items:center;background:#273b29}
+ .bqv-camp .bqv-wide>.bqv-cue-slot .bqv-turn-cue{position:static;transform:none;box-sizing:border-box;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;font-size:13px;line-height:16px}
+ .bqv-camp .bqv-wide>.mhqb-log{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bqv-camp .bqv-wide .bqv-pbox small i{display:none}
+}
+/* 実行は大きな色板のまま。見るだけの操作は脇の木札に分ける。 */
+.bqv-camp .bqv-battle-lock{display:contents}
+.bqv-camp .bqv-panel .head.bqv-noted-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+.bqv-camp .bqv-noted-head>div{min-width:0}
+.bqv-camp .bqv-noted-head>div>small{display:block}
+.bqv-camp .bqv-options{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4px;flex:none}
+.bqv-camp .bqv-wide .bqv-options{margin-top:auto}
+.bqv-camp .bqv-options:not(:has(.bqv-notes-btn)){grid-template-columns:minmax(0,1fr)}
+.bqv-camp .bqv-options>.bqb,.bqv-camp .bqv-options>.mhg-plate{position:relative;min-width:0;min-height:44px;justify-content:center;margin:0;padding:5px 8px}
+.bqv-camp .bqv-options>.mhg-plate{color:#fff4db;background:#49402f;border:1px solid #94754e}
+.bqv-camp .bqv-notes-btn{min-width:44px;min-height:44px;padding:3px 7px;border:0;border-radius:0;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff2d3;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.bqv-camp .bqv-notes-btn:focus-visible,.bqv-camp .bqv-notes-body:focus-visible{outline:2px solid #d8b979;outline-offset:-2px}
+.bqv-camp .bqv-notes-dimmer{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:#130e0abb;padding:max(8px,var(--mh-sa-top,0px)) max(8px,var(--mh-sa-right,0px)) max(8px,var(--mh-sa-bottom,0px)) max(8px,var(--mh-sa-left,0px))}
+.bqv-camp .bqv-notes-sheet{display:flex;flex-direction:column;width:min(100%,420px);max-height:100%;min-height:0;padding:8px 13px;background:none;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;color:#35271b}
+.bqv-camp .bqv-notes-sheet header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;padding-bottom:3px;border-bottom:1px solid #8d6e49}
+.bqv-camp .bqv-notes-sheet h3{margin:0;font:900 18px/1.3 var(--bq-serif);overflow-wrap:anywhere}
+.bqv-camp .bqv-notes-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.bqv-camp .bqv-notes-body p{margin:7px 0}
+.bqv-camp .bqv-notes-body .nm{font-size:15px;font-weight:800}
+.bqv-camp .bqv-notes-body :is(ol,ul){margin:0;padding-inline-start:22px}
+.bqv-camp .bqv-notes-body li{padding:5px 0;border-bottom:1px solid #9f815f80}
+.bqv-camp .bqv-notes-body li:last-child{border-bottom:0}
+.bqv-camp .bqv-notes-body li span{display:block;color:#5b4028}
+@container bqcamp (max-height:350px){.bqv-camp .bqv-noted-head .bqv-notes-btn{font-size:11px;padding-inline:5px}}
+`;
 const useBeatQuestWideView = () => useBeatQuestWide();
 const BeatQuestDanPips = ({
   d
@@ -83347,12 +84139,19 @@ const BeatQuestDanPips = ({
     className: k <= n ? 'on' : ''
   })));
 };
+const beatQuestPredictionLabel = sup => ({
+  guts: 'ガッツ回復（上限前）',
+  cheer: '全員の次の攻撃',
+  guard: '次の攻撃への防御',
+  wind: '素早さ（各自）'
+})[sup] || 'ライフ回復（合計）';
 const BeatQuestFoeCard = ({
   b,
   pred,
   fp,
   hit,
-  live
+  live,
+  active
 }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const timed = beatQuestBossTimed(b);
@@ -83406,7 +84205,7 @@ const BeatQuestFoeCard = ({
     }
   })) : null), React.createElement("div", {
     className: "bqv-num"
-  }, React.createElement("span", null, React.createElement("b", {
+  }, React.createElement("span", null, "ライフ"), React.createElement("span", null, React.createElement("b", {
     "data-beat-quest-foe-hp-num": true
   }, hp.toLocaleString()), " / ", max.toLocaleString())), React.createElement("div", {
     "data-beat-quest-foe-stats": true,
@@ -83441,13 +84240,13 @@ const BeatQuestFoeCard = ({
   }, "倒せる?") : null)) : pred && pred.heal ? React.createElement("div", {
     "data-beat-quest-pred": true,
     className: "bqv-pbox"
-  }, React.createElement("small", null, "全員の体力が戻る"), React.createElement("b", null, "+", pred.lo, "〜", pred.hi)) : React.createElement("div", {
+  }, React.createElement("small", null, beatQuestPredictionLabel(pred.sup)), React.createElement("b", null, "+", pred.lo, "〜", pred.hi, pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : '')) : React.createElement("div", {
     "data-beat-quest-pred": true,
     className: "bqv-pbox off"
-  }, React.createElement("small", null, "ダメージ予測"), React.createElement("b", null, "技を選ぶと出る")), React.createElement("div", {
+  }, React.createElement("small", null, active ? '味方の攻撃' : 'ダメージ予測'), React.createElement("b", null, active ? '味方のターンまで待つ' : '技を選ぶと出る')), React.createElement("div", {
     "data-beat-quest-foe-next": true,
     className: "bqv-next"
-  }, React.createElement("small", null, "次の行動"), fp ? React.createElement(React.Fragment, null, React.createElement("b", null, fp.t.name, React.createElement(BeatQuestDanPips, {
+  }, React.createElement("small", null, active ? '敵のターン' : '次の行動'), fp ? React.createElement(React.Fragment, null, React.createElement("b", null, fp.t.name, React.createElement(BeatQuestDanPips, {
     d: fp.dan
   })), React.createElement("div", {
     className: "pd"
@@ -83513,7 +84312,7 @@ const BeatQuestMemCard = ({
     className: "bqv-g"
   }, React.createElement("div", {
     className: "lb"
-  }, "体力", React.createElement("b", null, m.hp, "/", m.hpMax)), React.createElement("div", {
+  }, "ライフ", React.createElement("b", null, m.hp, "/", m.hpMax)), React.createElement("div", {
     className: "bqv-bar",
     "data-beat-quest-mem-hp": true
   }, React.createElement("i", {
@@ -83564,22 +84363,31 @@ const BeatQuestMemCard = ({
     className: "none"
   }, "装備なし")));
 };
-const beatQuestOrderIcons = b => (b.over ? [] : b.queue).map((q, k) => q.who === 'foe' ? React.createElement("img", {
-  key: `f${k}`,
-  className: `foe${k === 0 ? ' now' : ''}`,
-  src: beatQuestFaceSrc(b.foe.sp),
-  alt: ""
-}) : typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
-  key: `a${k}`,
-  m: b.members[q.i],
-  size: 32,
-  className: k === 0 ? 'now' : ''
-}) : React.createElement("img", {
-  key: `a${k}`,
-  className: k === 0 ? 'now' : '',
-  src: beatQuestFaceSrc(b.members[q.i].sp),
-  alt: ""
-}));
+const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q, k) => {
+  const foe = q.who === 'foe',
+    first = k === 0;
+  const m = foe ? b.foe : b.members[q.i];
+  const key = `${foe ? 'f' : 'a'}${k}`;
+  const cls = `${foe ? 'foe' : ''}${first ? ' now' : ''}`;
+  const face = !foe && typeof BeatQuestFace === 'function' ? React.createElement(BeatQuestFace, {
+    key: key,
+    m: m,
+    size: 32,
+    className: cls
+  }) : React.createElement("img", {
+    key: key,
+    className: cls,
+    src: beatQuestFaceSrc(m.sp),
+    alt: ""
+  });
+  return mark ? React.createElement("span", {
+    key: key,
+    className: `bqv-order-icon ${cls}`,
+    role: "img",
+    "aria-current": first ? 'step' : undefined,
+    "aria-label": foe ? `敵・${m.name}` : m.name || beatQuestMonName(m.sp)
+  }, face) : face;
+});
 const BeatQuestRunSteps = ({
   run
 }) => run ? React.createElement("div", {
@@ -83597,12 +84405,33 @@ const BeatQuestRunSteps = ({
     draggable: false
   }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
 })) : null;
+const BeatQuestTurnCue = ({
+  token,
+  label,
+  foe,
+  paused
+}) => {
+  const seen = React.useRef(paused ? '' : token);
+  const [shown, setShown] = React.useState('');
+  React.useEffect(() => {
+    if (paused || seen.current === token) return;
+    seen.current = token;
+    setShown(token);
+  }, [paused, token]);
+  return !paused && token && shown === token ? React.createElement("p", {
+    key: token,
+    "data-beat-quest-turn-cue": true,
+    className: `bqv-turn-cue${foe ? ' foe' : ''}`,
+    "aria-hidden": "true"
+  }, label) : null;
+};
 const BeatQuestBattleView = ({
   b,
   pred,
   live,
   showLog = true,
-  panel = null
+  panel = null,
+  cuePaused = false
 }) => {
   const wide = useBeatQuestWideView();
   const now = beatQuestTurnNow(b);
@@ -83610,31 +84439,67 @@ const BeatQuestBattleView = ({
   const fp = beatQuestPredictFoe(b);
   const foeEl = beatQuestElOf(b.foe.sp);
   const nameOf = m => m.name || beatQuestMonName(m.sp);
-  const icons = beatQuestOrderIcons(b);
+  const icons = beatQuestOrderIcons(b, !live);
+  const active = !live && now ? now : null;
+  const foeTurn = active && active.who === 'foe';
+  const turnToken = active ? `${beatQuestSceneKey(b)}|${b.round}|${active.who}|${active.i}` : '';
+  const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = i => !live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
-  return React.createElement("div", {
-    className: `bqv-main${wide ? ' bqv-wide' : ''}`
-  }, React.createElement("div", {
-    className: "bqv-scroll"
-  }, React.createElement("div", {
-    className: "bqv-R"
-  }, React.createElement(BeatQuestRunSteps, {
+  const foeView = React.createElement(React.Fragment, null, React.createElement(BeatQuestRunSteps, {
     run: b.run
-  }), icons.length ? React.createElement("div", {
+  }), !live && !wide && icons.length ? React.createElement("div", {
+    "data-beat-quest-order": true,
+    className: "bqv-order"
+  }, React.createElement("small", null, "行動の順"), icons) : null, icons.length ? React.createElement("div", {
     "data-beat-quest-order-wide": true,
     className: "bqv-order r"
-  }, React.createElement("small", null, "行動の順"), beatQuestOrderIcons(b)) : null, React.createElement(BeatQuestFoeCard, {
+  }, React.createElement("small", null, "行動の順"), icons) : null, React.createElement(BeatQuestFoeCard, {
     b: b,
     pred: pred,
     fp: fp,
     hit: !live && last && last.k === 'ally',
-    live: live
-  })), React.createElement("div", {
+    live: live,
+    active: foeTurn
+  }));
+  const log = showLog && last ? React.createElement("div", {
+    key: beatQuestSceneKey(b),
+    "data-beat-quest-log": true,
+    className: `mhqb-log ${last.k}`,
+    role: "region",
+    "aria-label": "戦いの記録",
+    tabIndex: wide ? 0 : undefined
+  }, beatQuestBattleLogText(last, b, true)) : null;
+  return React.createElement("div", {
+    className: `bqv-main${wide ? ' bqv-wide' : ''}`,
+    "data-bq-turn": active ? active.who : undefined
+  }, React.createElement("div", {
+    className: "bqv-cue-slot"
+  }, !live ? React.createElement(BeatQuestTurnCue, {
+    token: turnToken,
+    label: turnLabel,
+    foe: foeTurn,
+    paused: cuePaused
+  }) : null), React.createElement("div", {
+    className: "bqv-scroll"
+  }, React.createElement("div", {
+    className: "bqv-R"
+  }, live ? foeView : React.createElement("div", {
+    className: "bqv-field"
+  }, foeView)), React.createElement("div", {
     className: "bqv-L"
-  }, icons.length ? React.createElement("div", {
+  }, live && icons.length ? React.createElement("div", {
     "data-beat-quest-order": true,
     className: "bqv-order"
-  }, React.createElement("small", null, "行動の順"), icons) : null, React.createElement("div", {
+  }, React.createElement("small", null, "行動の順"), icons) : null, !live ? React.createElement("div", {
+    className: "bqv-cast",
+    "aria-hidden": "true"
+  }, b.members.map((m, i) => React.createElement("div", {
+    key: i,
+    className: `bqv-cast-figure${active && active.who === 'ally' && active.i === i ? ' now' : ''}`
+  }, React.createElement(BeatQuestSceneArt, {
+    m: m,
+    className: m.hp <= 0 ? 'down' : ''
+  })))) : null, React.createElement("div", {
     className: "bqv-party"
   }, live ? null : React.createElement(BeatQuestFoeAct, {
     key: `fact${b.log.length}`,
@@ -83649,10 +84514,7 @@ const BeatQuestBattleView = ({
     inc: !live && fp && fp.hit.includes(i) ? fp : null,
     hate: Array.isArray(b.hate) ? b.hate[i] : 0,
     aimed: !live && !!fp && fp.target !== 'all' && fp.aim === i
-  }))), showLog && last ? React.createElement("p", {
-    "data-beat-quest-log": true,
-    className: `mhqb-log ${last.k}`
-  }, last.k === 'rest' ? `${nameOf(b.members[last.i])}はガッツをためた(+${last.v})` : last.k === 'heal' ? `「${last.tech}」 成績 ${last.rate}% → ${beatQuestSupportLogText(last)}${beatQuestFxLogText(last)}${last.burn ? `・火傷 ${last.burn}` : ''}` : last.k === 'ally' ? `${last.crit ? '会心! ' : ''}「${last.tech}」 成績 ${last.rate}% → ${last.v.toLocaleString()} ダメージ${beatQuestFxLogText(last)}${last.streak ? `・連打 ${last.streak}` : ''}${last.burn ? `・火傷 ${last.burn}` : ''}` : last.pre ? `${beatQuestPreLogText(b.log)}・防御せずに「${last.tech}」で ${last.v} ダメージを受けた` : `${last.drained ? '弱った' : ''}「${last.tech}」を ${last.rate}% 防いだ → ${last.v} ダメージを受けた${last.burn ? `・火傷 ${last.burn}` : ''}`) : null)), panel);
+  }))), !wide || live ? log : null)), wide && !live ? log : null, panel);
 };
 const BEAT_QUEST_BACK_ORBS = 6,
   BEAT_QUEST_BACK_NUMS = 4;
@@ -84003,7 +84865,7 @@ const BeatQuestTotal = ({
     className: "card"
   }, React.createElement("small", null, nm, "の「", log.tech, "」"), React.createElement("small", {
     className: "h"
-  }, log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員の体力' : '合計ダメージ'), React.createElement("b", {
+  }, log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員のライフ' : '合計ダメージ'), React.createElement("b", {
     className: "sum"
   }, log.k === 'heal' ? '+' : '', (log.v || 0).toLocaleString()), React.createElement("div", {
     className: "rows"
@@ -84103,15 +84965,15 @@ const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
-const beatQuestSupportLogText = l => l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : `全員の体力 +${l.v}`;
+const beatQuestSupportLogText = l => l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : l.sup === 'wind' ? `全員の素早さ +${l.v}` : `全員のライフ +${l.v}`;
 const beatQuestPreLogText = log => {
   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
-  if (p && p.k === 'idle') return `何もしない → 全員の体力 +${p.v}・ガッツ +${p.g}`;
+  if (p && p.k === 'idle') return `何もしない → 全員のライフ +${p.v}・ガッツ +${p.g}`;
   if (p && p.k === 'heal') return `「${p.tech}」 成績 ${p.rate}% → ${beatQuestSupportLogText(p)}`;
   return '';
 };
 const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({
-  heal: '全員の体力 最大+30%',
+  heal: '全員のライフ 最大+30%',
   guts: '全員のガッツ 最大+40',
   cheer: '全員の次の攻撃 最大+30%',
   guard: '次に受ける攻撃の防御 最大×2'
@@ -84533,6 +85395,138 @@ const BeatQuestTechSheet = ({
     className: "wp lost"
   }, "使えない")), React.createElement("small", null, React.createElement("i", null, `ランク${beatQuestTechRank(t)}`), React.createElement("span", null, "武器から覚えるわざ")))))));
 };
+const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
+  const burn = l.burn ? `・火傷 ${l.burn}` : '';
+  if (l.k === 'rest') {
+    const m = b.members[l.i];
+    return `${m ? m.name || beatQuestMonName(m.sp) : '味方'}はガッツをためた(+${l.v})`;
+  }
+  if (l.k === 'idle') return `何もしない → 全員のライフ +${l.v}・ガッツ +${l.g}`;
+  if (l.k === 'heal') {
+    const main = beatQuestSupportLogText(l);
+    const damage = !linkPrevious && l.dmg > 0 ? `・${l.dmg.toLocaleString()} ダメージ` : '';
+    return `「${l.tech}」 成績 ${l.rate}% → ${main}${damage}${beatQuestFxLogText(l)}${burn}`;
+  }
+  if (l.k === 'ally') return `${l.crit ? '会心! ' : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}`;
+  if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
+  return `${l.drained ? '弱った' : ''}「${l.tech}」を ${l.rate}% 防いだ → ${l.v} ダメージを受けた${burn}`;
+};
+const BeatQuestBattleNotes = ({
+  info,
+  b,
+  onClose
+}) => {
+  const log = info.kind === 'log';
+  const body = React.useRef(null),
+    close = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (log && body.current) body.current.scrollTop = body.current.scrollHeight;
+    if (close.current) close.current.focus({
+      preventScroll: true
+    });
+  }, [log]);
+  const keydown = e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const next = e.target === close.current ? body.current : close.current;
+      if (next) next.focus();
+    }
+  };
+  return React.createElement("div", {
+    className: "bqv-notes-dimmer",
+    "data-bq-notes-sheet": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": log ? '戦いの記録' : '効果',
+    onKeyDown: keydown,
+    onPointerDown: e => {
+      if (e.target === e.currentTarget) e.preventDefault();
+    }
+  }, React.createElement("section", {
+    className: "bqv-notes-sheet"
+  }, React.createElement("header", null, React.createElement("h3", null, log ? '戦いの記録' : '効果'), React.createElement("button", {
+    ref: close,
+    type: "button",
+    "data-mh-back": true,
+    className: "bqv-notes-btn",
+    onClick: onClose
+  }, "閉じる")), React.createElement("div", {
+    ref: body,
+    className: "bqv-notes-body",
+    tabIndex: 0,
+    role: "region",
+    "aria-label": log ? 'この戦いの記録を読む' : '効果の説明を読む'
+  }, log ? b.log.length ? React.createElement("ol", null, b.log.map((l, i) => React.createElement("li", {
+    key: i
+  }, beatQuestBattleLogText(l, b)))) : React.createElement("p", null, "まだ記録はありません。") : React.createElement(BeatQuestBattleEffect, {
+    info: info,
+    b: b
+  }))));
+};
+const BeatQuestBattleEffect = ({
+  info,
+  b
+}) => {
+  const {
+    mode,
+    t,
+    m,
+    fp,
+    pred
+  } = info;
+  const sup = t && m ? beatQuestSupportOf(t) : '';
+  const fx = t && m ? beatQuestTechEffects(t, {
+    sp: m.sp
+  }).filter(e => (!sup || !['crit', 'pierce', 'multi'].includes(e.id)) && (mode !== 'support' || e.id !== 'drain')) : [];
+  const allyName = x => x.name || beatQuestMonName(x.sp);
+  const support = BEAT_QUEST_SUPPORT;
+  const pct = x => `${Math.round(x * 100)}%`;
+  const isBoss = beatQuestFoeIsBoss(b.foe);
+  const R = BEAT_QUEST_FX_RULE;
+  const side = info.mode === 'support' ? '敵の攻撃は防御せずに受ける' : '';
+  const supportRows = {
+    heal: ['ライフ回復', `生きている味方のライフをそれぞれ最大${pct(support.heal)}回復`],
+    guts: ['ガッツ回復', `生きている味方のガッツをそれぞれ最大${support.guts}回復`],
+    mend: ['ライフとガッツの回復', `生きている味方のライフをそれぞれ最大${pct(support.mend.heal)}、ガッツを最大${support.mend.guts}回復`],
+    cheer: ['攻撃アップ', `生きている味方それぞれの次の攻撃が最大${pct(support.cheer)}強くなる`],
+    guard: ['防御アップ', `次に受ける攻撃に対して防御が最大${1 + support.guard}倍`],
+    wind: ['素早さアップ', `生きている味方の素早さが最大${support.wind}上がる・${BEAT_QUEST_TECH_FX.first.turns}ラウンド`]
+  };
+  if (!m) return mode === 'guard' ? React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "nm"
+  }, "防御"), React.createElement("p", null, "この攻撃を叩いた成績に応じて防ぐ。"), fp ? React.createElement("p", null, fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方', "が対象。ダメージの目安：", fp.lo, "（成績85%）／", fp.v, "（防御なし）", fp.target === 'all' ? '・1体あたりの平均' : '', "。") : null) : React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "nm"
+  }, "何もしない"), React.createElement("p", null, "このターンに、生きている味方のライフとガッツを最大値の", pct(BEAT_QUEST_IDLE.hp), "と", pct(BEAT_QUEST_IDLE.guts), "ずつ回復。敵の攻撃は防御せずに受ける。"));
+  if (!t) return React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "nm"
+  }, "ガッツをためる"), React.createElement("p", null, "このターンは攻撃せず、", allyName(m), "のガッツを最大", BEAT_QUEST_GUTS_REST, "回復。"));
+  const replaced = !sup && mode === 'ally' && m.fx && m.fx.healer;
+  return React.createElement(React.Fragment, null, React.createElement("p", {
+    className: "nm"
+  }, t.name), React.createElement("p", null, allyName(m), "・ガッツ ", beatQuestTechCost(t)), side ? React.createElement("p", null, side, "。") : null, sup && supportRows[sup] ? React.createElement("p", null, React.createElement("b", null, supportRows[sup][0], "："), supportRows[sup][1], "。回復量や強さは成績で変わる。", mode === 'ally' ? ' 攻める番では敵にもダメージ。' : '') : replaced ? React.createElement("p", null, "「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。") : React.createElement("p", null, "対象：", b.foe.name, "。", pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''), !sup && !replaced && beatQuestHabitText(t.habit) ? React.createElement("p", null, React.createElement("b", null, "技の型：", BEAT_QUEST_HABIT_NAME[t.habit] || 'なし', "。"), " ", beatQuestHabitText(t.habit), "。") : null, !replaced && fx.length ? React.createElement(React.Fragment, null, React.createElement("p", null, React.createElement("b", null, "追加効果"), "：成績", pct(R.at), "以上で発生。続く長さは下の説明。"), React.createElement("ul", null, fx.map(e => {
+    const weak = e.id === 'elWeak',
+      bossEffect = e.side === 'foe' && isBoss;
+    const value = bossEffect && !weak ? Math.round(e.v * R.bossMul * 10) / 10 : e.v;
+    const rawTurns = weak ? Math.floor(value) : e.turns;
+    const span = n => bossEffect ? Math.max(1, n - R.bossCut) : n;
+    const turns = rawTurns ? span(rawTurns) : 0,
+      long = rawTurns ? span(rawTurns + 1) : 0;
+    const unit = BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) ? '回の敵の行動' : 'ラウンド';
+    const target = e.side === 'foe' ? b.foe.name : e.side === 'ally' || e.id === 'first' && t.role === 'wind' ? '生きている味方全員' : allyName(m);
+    if (e.id === 'slow' && bossEffect) return React.createElement("li", {
+      key: e.id
+    }, React.createElement("b", null, e.name, "：このボスには効かない"), React.createElement("span", null, "ボスの素早さと行動順は変わらない。"));
+    const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）' : e.id === 'crit' ? `会心はMARVELOUSの割合が${Math.round(Math.max(0, (t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) * 100 - value) * 10) / 10}%以上` : e.text.replace(/体力/g, 'ライフ');
+    return React.createElement("li", {
+      key: e.id
+    }, React.createElement("b", null, e.name, "：", !weak ? `${value}${e.u}` : '相性1段', turns ? `・${turns}${unit}` : '・その場のみ'), React.createElement("span", null, "対象：", target, "。", desc, "。", long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''));
+  })), fx.some(e => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? React.createElement("p", null, "1ラウンドは全員の番がひと回りするまで。") : null) : !replaced ? React.createElement("p", null, "追加効果なし。") : null);
+};
 const BeatQuestBattle = ({
   st,
   onBack,
@@ -84547,6 +85541,10 @@ const BeatQuestBattle = ({
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
   const [pick, setPick] = React.useState(0);
+  const [note, setNote] = React.useState(null);
+  const boardRef = React.useRef(null),
+    openerRef = React.useRef(null),
+    wasOpenRef = React.useRef(false);
   const [gPick, setGPick] = React.useState('guard');
   const mem0 = now && now.who === 'ally' ? b.members[now.i] : null;
   const gutsOf = m => Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
@@ -84666,6 +85664,43 @@ const BeatQuestBattle = ({
       setEntering(true);
     }
   };
+  const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;
+  const opened = notesReady && note && note.token === noteToken ? note : null;
+  React.useLayoutEffect(() => {
+    if (boardRef.current) boardRef.current.inert = !!opened;
+    if (!opened && wasOpenRef.current && openerRef.current && openerRef.current.isConnected) openerRef.current.focus({
+      preventScroll: true
+    });
+    wasOpenRef.current = !!opened;
+  }, [opened]);
+  const showNote = (e, info) => {
+    if (!notesReady || opened) return;
+    openerRef.current = e.currentTarget;
+    setNote({
+      ...info,
+      token: noteToken
+    });
+  };
+  const logKnob = notesReady ? React.createElement("button", {
+    type: "button",
+    className: "bqv-notes-btn",
+    "data-bq-battle-history": true,
+    "aria-haspopup": "dialog",
+    onClick: e => showNote(e, {
+      kind: 'log'
+    })
+  }, "戦いの記録") : null;
+  const effectKnob = info => notesReady ? React.createElement("button", {
+    type: "button",
+    className: "bqv-notes-btn",
+    "data-bq-battle-effect": true,
+    "aria-haspopup": "dialog",
+    onClick: e => showNote(e, {
+      kind: 'effect',
+      ...info
+    })
+  }, "効果") : null;
   const panel = React.createElement("div", {
     className: "bqv-panel"
   }, b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? React.createElement(React.Fragment, null, React.createElement("h3", {
@@ -84706,7 +85741,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.foe.name, " 撃破!"), React.createElement("p", {
     className: "mhqb-num"
-  }, run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前に体力が少し戻る"), React.createElement(PlateButton, {
+  }, run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : '', "経験値 +", run.gained, "・次の戦いの前にライフが少し戻る"), React.createElement(PlateButton, {
     "data-beat-quest-next": true,
     onClick: () => {
       void beatQuestRunAdvance();
@@ -84722,8 +85757,8 @@ const BeatQuestBattle = ({
       void beatQuestTurnClose();
     }
   }, "戻る")) : mem ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "head"
-  }, React.createElement("h3", null, nameOf(mem), "の行動"), React.createElement("small", null, "ガッツ ", gutsOf(mem))), React.createElement("div", {
+    className: "head bqv-noted-head"
+  }, React.createElement("div", null, React.createElement("h3", null, nameOf(mem), "の行動"), React.createElement("small", null, "ガッツ ", gutsOf(mem))), logKnob), React.createElement("div", {
     "data-beat-quest-techs": true,
     className: "bqv-techs"
   }, techs.map((t, k) => React.createElement("button", {
@@ -84733,7 +85768,11 @@ const BeatQuestBattle = ({
     "aria-pressed": pick === k,
     disabled: !canUse(mem, t),
     onClick: () => setPick(k)
-  }, React.createElement("b", null, React.createElement("em", null, t.name), React.createElement("i", null, `ランク${beatQuestTechRank(t)}`)), React.createElement("small", null, "威力 ", t.power, React.createElement("span", {
+  }, React.createElement("b", null, React.createElement("svg", {
+    viewBox: "0 0 32 32",
+    "aria-hidden": "true",
+    focusable: "false"
+  }, BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]), React.createElement("em", null, t.name), React.createElement("i", null, `ランク${beatQuestTechRank(t)}`)), React.createElement("small", null, "威力 ", t.power, React.createElement("span", {
     className: "hb"
   }, "・", BEAT_QUEST_HABIT_NAME[t.habit] || ''), "・", React.createElement("em", null, "ガッツ ", beatQuestTechCost(t)), React.createElement("span", {
     className: "fl"
@@ -84754,7 +85793,14 @@ const BeatQuestBattle = ({
     onClick: () => setPick(restK)
   }, React.createElement("b", null, React.createElement("em", null, "ガッツをためる")), React.createElement("small", null, "ガッツ +", BEAT_QUEST_GUTS_REST, "・", React.createElement("em", null, "演奏なし")), React.createElement("small", {
     className: "ds"
-  }, "このターンは攻撃しない"))), resting ? React.createElement(PlateButton, {
+  }, "このターンは攻撃しない"))), React.createElement("div", {
+    className: "bqv-options"
+  }, resting || picked ? effectKnob({
+    mode: 'ally',
+    t: picked,
+    m: mem,
+    pred
+  }) : null, resting ? React.createElement(PlateButton, {
     "data-beat-quest-rest": true,
     onClick: () => {
       void beatQuestTurnRest();
@@ -84767,9 +85813,9 @@ const BeatQuestBattle = ({
   }) : React.createElement(PlateButton, {
     "data-beat-quest-attack": true,
     disabled: true
-  }, "技を選ぶ")) : foeTech ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "head"
-  }, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」")), React.createElement("p", {
+  }, "技を選ぶ"))) : foeTech ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "head bqv-noted-head"
+  }, React.createElement("div", null, React.createElement("h3", null, b.foe.name, "の「", foeTech.name, "」")), logKnob), React.createElement("p", {
     className: "warn"
   }, fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : '', "・", gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'), React.createElement("div", {
     "data-beat-quest-guard-acts": true,
@@ -84802,7 +85848,18 @@ const BeatQuestBattle = ({
     onClick: () => setGPick('idle')
   }, React.createElement("b", null, React.createElement("em", null, "何もしない")), React.createElement("small", null, React.createElement("em", null, "演奏なし")), React.createElement("small", {
     className: "ds"
-  }, "全員の体力とガッツ +10%"))), gPick === 'idle' ? React.createElement(PlateButton, {
+  }, "全員のライフとガッツ +10%"))), React.createElement("div", {
+    className: "bqv-options"
+  }, effectKnob(gPick === 'idle' ? {
+    mode: 'idle'
+  } : gAct ? {
+    mode: 'support',
+    t: gAct.t,
+    m: b.members[gAct.i]
+  } : {
+    mode: 'guard',
+    fp
+  }), gPick === 'idle' ? React.createElement(PlateButton, {
     "data-beat-quest-idle": true,
     onClick: () => {
       void beatQuestTurnIdle();
@@ -84817,16 +85874,17 @@ const BeatQuestBattle = ({
     tone: "def",
     label: "防御",
     onClick: () => play(foeTech, true)
-  })) : null);
+  }))) : null);
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest": true,
     "data-beat-quest-battle": true,
-    className: `mhbq${entering ? ' bqv-entering' : ''}`
-  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS), React.createElement("div", {
-    style: {
-      padding: '8px 16px 0'
-    }
+    className: `mhbq bqv-camp${entering ? ' bqv-entering' : ''}`
+  }, React.createElement("style", null, BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS), React.createElement("div", {
+    className: "bqv-battle-lock",
+    ref: boardRef
+  }, React.createElement("div", {
+    className: "bqv-mast"
   }, React.createElement(ScreenHead, {
     title: "ビートクエスト",
     onBack: back,
@@ -84836,8 +85894,13 @@ const BeatQuestBattle = ({
   })), React.createElement(BeatQuestBattleView, {
     b: b,
     pred: pred,
-    panel: panel
-  }), scene && sceneLog ? React.createElement(BeatQuestScene, {
+    panel: panel,
+    cuePaused: sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')
+  })), opened ? React.createElement(BeatQuestBattleNotes, {
+    info: opened,
+    b: b,
+    onClose: () => setNote(null)
+  }) : null, scene && sceneLog ? React.createElement(BeatQuestScene, {
     key: sceneKey,
     b: b,
     onDone: sceneDone
@@ -139917,6 +140980,44 @@ function RhythmDungeonV2PreviewSwitch() {
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")));
 }
+const RHYTHM_DUNGEON_SHORT_PREVIEW_KEY = 'mh_rhythm_dungeon_short_preview_proto';
+const rhythmDungeonShortPreviewOn = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const rhythmDungeonShortShown = () => rhythmDungeonShortOn(Date.now()) || rhythmDungeonShortPreviewOn();
+function RhythmDungeonShortPreviewSwitch() {
+  const [on, setOn] = React.useState(() => rhythmDungeonShortPreviewOn());
+  const set = v => {
+    try {
+      if (v) localStorage.setItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY, '1');else localStorage.removeItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY);
+    } catch (e) {}
+    setOn(v);
+  };
+  return React.createElement("div", {
+    "data-rhythm-dungeon-short-preview": true,
+    className: "mt-3 border-t border-violet-400/30 pt-2"
+  }, React.createElement("p", {
+    className: "text-[10px] font-bold text-violet-200/90"
+  }, "ダンジョンの新しい階の数を見る(週の区切りの前・この端末だけ)。入にしてから潜り始めると、初級3・中級3・上級5・HELL5階で、各階3曲から選びます(記録とランキングには入りません)。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "off",
+    "aria-pressed": !on,
+    onClick: () => set(false),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "切"), React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "on",
+    "aria-pressed": on,
+    onClick: () => set(true),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "入")));
+}
 const RHYTHM_DUNGEON_CODEX_RELEASE = false;
 const RHYTHM_DUNGEON_HS_PREVIEW_KEY = 'mh_rhythm_dungeon_hs_preview_proto';
 const rhythmDungeonHsPreviewOn = () => {
@@ -140045,7 +141146,7 @@ function RhythmDungeonPreviewSwitch({
     "aria-pressed": on,
     onClick: () => set(true),
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
-  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null));
+  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null), !rhythmDungeonShortOn(Date.now()) && React.createElement(RhythmDungeonShortPreviewSwitch, null));
 }
 const RHYTHM_DUNGEON_MARK_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell', 'endless']);
 const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
@@ -140438,6 +141539,8 @@ const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
+    best2: rhythmDungeonNormalizeBest(null),
+    home: [],
     run: null,
     titles: rhythmDungeonNormalizeTitles(null),
     daily: rhythmDungeonNormalizeDaily(null, ''),
@@ -140475,12 +141578,20 @@ const RHYTHM_DUNGEON_STORE = (() => {
     };
     emit();
   });
+  let staleRun = null;
   const readAll = async () => {
-    const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
+    const [best, run0, titles, daily, gearRaw, loadoutRaw, codexRaw, best2Raw, homeRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_BEST_SHORT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_HOME_KEY, null).catch(() => null)]);
+    const home = rhythmDungeonNormalizeHome(homeRaw);
+    const done = run0 && typeof run0 === 'object' && rhythmDungeonHomeHas(home, run0);
+    const run = done ? null : run0;
+    staleRun = run ? rhythmDungeonStaleRun(run, today(), Date.now()) : null;
+    const best2 = rhythmDungeonNormalizeBest(best2Raw);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     common = gc ? beatGearDungeonView(gc) : null;
     if (common) return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -140490,6 +141601,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -140504,11 +141617,25 @@ const RHYTHM_DUNGEON_STORE = (() => {
     today,
     load() {
       return enqueue('load', async () => {
+        let ok = false;
         try {
           state = await readAll();
           loaded = true;
+          ok = true;
         } catch (_) {}
         emit();
+        if (ok) api.settleStale();
+      });
+    },
+    settleStale() {
+      return api.update(s => {
+        const stale = staleRun || (s.run && !s.run.next ? rhythmDungeonStaleRun(s.run, today(), Date.now()) : null);
+        staleRun = null;
+        if (!stale || s.run && s.run.next) return null;
+        if (rhythmDungeonHomeHas(s.home, stale)) return {
+          run: null
+        };
+        return rhythmDungeonCloseRun(s, stale);
       });
     },
     update(fn) {
@@ -140531,6 +141658,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         const runVal = 'run' in patch ? patch.run && !patch.run.ended ? patch.run : null : undefined;
         if (runVal) await storeSet(RHYTHM_DUNGEON_RUN_KEY, runVal);
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
+        if ('best2' in patch) await storeSet(RHYTHM_DUNGEON_BEST_SHORT_KEY, patch.best2);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         let viewNow = null;
@@ -140548,6 +141676,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
           if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
           if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
         }
+        if ('home' in patch) await storeSet(RHYTHM_DUNGEON_HOME_KEY, patch.home);
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
         state = viewNow ? {
           ...next,
@@ -140690,7 +141819,10 @@ const useRhythmDungeonStore = () => {
   React.useEffect(() => {
     const check = () => {
       const d = RHYTHM_DUNGEON_STORE.today();
-      setDay(d0 => d0 === d ? d0 : d);
+      setDay(d0 => {
+        if (d0 !== d) RHYTHM_DUNGEON_STORE.settleStale();
+        return d0 === d ? d0 : d;
+      });
     };
     const t = setInterval(check, 30000);
     const onVis = () => {
@@ -140722,7 +141854,15 @@ const rhythmDungeonCloseRun = (st, run0) => {
     ...run0,
     crossed: true
   } : run0;
-  const best = rhythmDungeonMergeBest(st.best, run, Date.now());
+  const short = rhythmDungeonRunTotal(run) > 0;
+  const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? {
+    best2: rhythmDungeonMergeBest(st.best2, run, Date.now())
+  } : {
+    best
+  };
+  const homeMarks = rhythmDungeonMarkHome(st.home, run);
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? {
     ...st.titles,
@@ -140732,8 +141872,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
     const home = rhythmDungeonBringHome(st.gear, run);
     return {
       run: null,
-      best,
+      ...recs,
       titles,
+      home: homeMarks,
       gear: home.gear,
       codex: rhythmDungeonNormalizeCodex(rhythmDungeonCodexAddRun(st.codex, run), home.gear),
       last: {
@@ -140746,8 +141887,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
   }
   return {
     run: null,
-    best,
+    ...recs,
     titles,
+    home: homeMarks,
     last: {
       ...run,
       newMarks
@@ -140990,6 +142132,11 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.78);box-shadow:0 3px 0 rgba(0,0,0,.45);text-align:left;min-height:64px}
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
+.mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -141093,6 +142240,9 @@ const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
 .mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
 .mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
 /* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
 .mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
@@ -141166,7 +142316,7 @@ const rhythmDungeonStandSrc = (assistantId, mood) => {
   return who && typeof assistantStandArt === 'function' && assistantStandArt(who, mood) || '';
 };
 const rhythmDungeonNum = n => (Number(n) || 0).toLocaleString('ja-JP');
-const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgDark{0%{transform:translateX(0)}50%{transform:translateX(100%)}}@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
+const RHYTHM_DUNGEON_PLAYFX_CSS = '@keyframes mhdgRoar{0%,68%{opacity:0}73%,90%{opacity:1}95%,100%{opacity:0}}';
 const RhythmDungeonPlayFx = ({
   fx = [],
   line,
@@ -141226,18 +142376,6 @@ const RhythmDungeonPlayFx = ({
       top: `${L - 30}%`,
       height: '24%',
       background: 'linear-gradient(rgba(7,3,26,0),rgba(7,3,26,.97) 22%,rgba(7,3,26,.97) 82%,rgba(7,3,26,0))'
-    }
-  }), fx.includes('dark') && React.createElement("div", {
-    "data-rhythm-dungeon-fx": "dark",
-    "aria-hidden": "true",
-    style: {
-      ...base,
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: '50%',
-      background: 'rgba(2,0,8,.8)',
-      animation: 'mhdgDark 16s steps(1,end) infinite'
     }
   }), fx.includes('roar') && React.createElement("div", {
     "data-rhythm-dungeon-fx": "roar",
@@ -141607,6 +142745,29 @@ const RhythmDungeonScreen = ({
   React.useEffect(() => {
     setChosen('');
   }, [run && run.picksLeft, run && run.floor]);
+  const startedHere = React.useRef(false);
+  const choicesFor = (r, keep = null) => rhythmDungeonPickChoices({
+    songs: RHYTHM_SONGS,
+    pickableIds: pickable,
+    courseId: r.course,
+    floor: r.floor,
+    usedOwners: r.used,
+    avoidOwners: Array.isArray(r.offered) ? r.offered : [],
+    unlocked,
+    short: !!(r.room && r.room.short),
+    total: rhythmDungeonRunTotal(r),
+    keep
+  });
+  const [songPick, setSongPick] = React.useState(-1);
+  React.useEffect(() => {
+    setSongPick(-1);
+  }, [run && run.floor, run && run.choices && run.choices.map(x => x.owner).join()]);
+  const chooseSong = act(async () => {
+    if (songPick < 0) return;
+    await RHYTHM_DUNGEON_STORE.update(s => s.run && Array.isArray(s.run.choices) && s.run.choices[songPick] && !s.run.next ? {
+      run: rhythmDungeonChooseSong(s.run, songPick)
+    } : null);
+  });
   const start = act(async () => {
     if (!ready[course]) return;
     markIntro();
@@ -141614,7 +142775,8 @@ const RhythmDungeonScreen = ({
       const day = RHYTHM_DUNGEON_STORE.today();
       const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
       if (rhythmDungeonLeft(daily, course) <= 0) return null;
-      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On());
+      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On(), rhythmDungeonShortPreviewOn());
+      startedHere.current = true;
       return {
         run: fresh.v2 ? rhythmDungeonCarryIn(fresh, s.gear, s.loadout, course === 'endless' && bareDive) : fresh,
         daily: rhythmDungeonUseOne(daily, course),
@@ -141625,6 +142787,20 @@ const RhythmDungeonScreen = ({
   const reveal = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
       if (!s.run || s.run.next) return null;
+      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (Array.isArray(s.run.choices) && s.run.choices.length) return null;
+        const choices = choicesFor(s.run);
+        return choices.length ? {
+          run: {
+            ...s.run,
+            choices,
+            ...(bossRoom ? {
+              room: bossRoom
+            } : {})
+          }
+        } : null;
+      }
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
         pickableIds: pickable,
@@ -141633,7 +142809,6 @@ const RhythmDungeonScreen = ({
         usedOwners: s.run.used,
         unlocked
       });
-      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
       return p ? {
         run: {
           ...s.run,
@@ -141648,7 +142823,19 @@ const RhythmDungeonScreen = ({
   });
   const redraw = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
-      if (!s.run || !s.run.next || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (!s.run || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (s.run.next || !(Array.isArray(s.run.choices) && s.run.choices.length)) return null;
+        const r2 = rhythmDungeonUseRedraw(s.run);
+        const choices = choicesFor(r2);
+        return choices.length ? {
+          run: {
+            ...r2,
+            choices
+          }
+        } : null;
+      }
+      if (!s.run.next) return null;
       const r = rhythmDungeonUseRedraw(s.run);
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
@@ -141716,7 +142903,8 @@ const RhythmDungeonScreen = ({
     floor: s.floor,
     usedOwners: s.used,
     unlocked,
-    short
+    short,
+    total: rhythmDungeonRunTotal(s)
   });
   const openDoors = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => s.run && rhythmDungeonNeedsDoors(s.run) && !(s.run.doors && s.run.doors.length) ? {
@@ -141738,7 +142926,19 @@ const RhythmDungeonScreen = ({
         ...out.state,
         note: out.note || ''
       };
-      if (r.room && !r.next) {
+      if (r.room && rhythmDungeonRunTotal(r) > 0) {
+        const keep = r.next || null;
+        const base = keep ? {
+          ...r,
+          next: null,
+          used: r.used.filter(o => o !== keep.owner)
+        } : r;
+        const choices = choicesFor(base, keep);
+        if (choices.length) r = {
+          ...base,
+          choices
+        };
+      } else if (r.room && !r.next) {
         const p = pickFor(r, r.room.short === true);
         if (p) r = {
           ...r,
@@ -141780,7 +142980,13 @@ const RhythmDungeonScreen = ({
     const song = rhythmDungeonSongOf(run.next.songId),
       diff = rhythmDungeonDiffOf(run.next.diffId);
     if (!song || !diff) return;
-    const cfg = rhythmDungeonPlayConfig(run);
+    const base = rhythmDungeonPlayConfig(run);
+    const endless = rhythmDungeonIsEndless(run.course);
+    const cfg = base && typeof rhythmDungeonResultInfo === 'function' ? {
+      ...base,
+      endless,
+      resultInfo: res => rhythmDungeonResultInfo(run, res, endless)
+    } : base;
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? {
       ...cfg,
       buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy')
@@ -141901,7 +143107,7 @@ const RhythmDungeonScreen = ({
     const depthText = playedOnly ? last.played > 0 ? `${last.played}階` : '—' : last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), last.course), "回"));
-    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.stale ? `4時を過ぎたので、帰還したことにしました${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",
@@ -142036,8 +143242,13 @@ const RhythmDungeonScreen = ({
     }, left > 0 ? '潜る ▶' : '今日は潜りました')))));
   }
   if (!run) {
-    const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
-    const cc = rhythmDungeonCourse(course);
+    const shortShown = rhythmDungeonShortShown();
+    const bests = shortShown ? st.best2 || {} : st.best;
+    const b = bests[course] || rhythmDungeonNormalizeBestRow(null);
+    const cc = {
+      ...rhythmDungeonCourse(course),
+      floors: rhythmDungeonFloorsOf(course, Date.now(), shortShown)
+    };
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
     const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return React.createElement("div", {
@@ -142082,9 +143293,9 @@ const RhythmDungeonScreen = ({
     }, React.createElement("div", {
       className: `mhdg-tiers${merged ? ' five' : ''}`
     }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
-      const k = RHYTHM_DUNGEON_COURSES[id];
+      const k = rhythmDungeonCourseShown(id, shortShown);
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
-      const row = st.best[id] || {};
+      const row = bests[id] || {};
       return React.createElement("button", {
         key: id,
         type: "button",
@@ -142105,7 +143316,7 @@ const RhythmDungeonScreen = ({
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
-      }, k.floors, "階"), React.createElement("span", {
+      }, rhythmDungeonFloorsOf(id, Date.now(), shortShown), "階"), React.createElement("span", {
         className: "left",
         "aria-label": `今日あと${left}回`
       }, Array.from({
@@ -142147,7 +143358,7 @@ const RhythmDungeonScreen = ({
       })));
     })() : null), React.createElement("p", {
       className: "mhdg-note"
-    }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
+    }, "1日に各", cc.perDay, "回(4時に戻る)・", shortShown ? 'ボスは最後の階・各階3曲から選ぶ' : 'ボスは5階ごと'), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -142570,10 +143781,72 @@ const RhythmDungeonScreen = ({
       onClick: enterDoor
     }, "この部屋へ ▶")))));
   }
+  if (!run.next && Array.isArray(run.choices) && run.choices.length) {
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const bossNow = rhythmDungeonRunBoss(run);
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-rhythm-dungeon": "choose",
+      className: "mhdg"
+    }, css, React.createElement("div", {
+      className: "mhdg-hd"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mhdg-back",
+      "data-rhythm-dungeon-retreat": true,
+      disabled: busy,
+      onClick: retreat
+    }, "← 帰還する"), React.createElement("span", {
+      className: "mhdg-h1"
+    }, "B", run.floor, bossNow ? ' ボスの階' : '', " 曲を選ぶ"), React.createElement("span", {
+      className: "mhdg-ey"
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
+      className: "mhdg-body",
+      style: {
+        flexDirection: 'column'
+      }
+    }, run.room && run.room.curses && run.room.curses.length > 0 && React.createElement("div", {
+      className: "mhdg-curse",
+      "data-rhythm-dungeon-curse": run.room.curses.join(' ')
+    }, React.createElement("span", {
+      className: "k"
+    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, "どの曲にも掛かる"))), React.createElement("div", {
+      className: "mhdg-cards",
+      "data-rhythm-dungeon-choices": run.choices.length
+    }, run.choices.map((p, i) => {
+      const song = rhythmDungeonSongOf(p.songId);
+      const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
+      return React.createElement("button", {
+        key: p.owner,
+        type: "button",
+        "data-rhythm-dungeon-song": p.owner,
+        className: `mhdg-card song${songPick === i ? ' on' : ''}`,
+        onClick: () => setSongPick(i)
+      }, thumb ? React.createElement("img", {
+        src: thumb,
+        alt: ""
+      }) : null, React.createElement("span", {
+        style: {
+          minWidth: 0
+        }
+      }, React.createElement("b", null, song ? typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName : p.songId), React.createElement("small", null, p.diffId, " Lv.", p.level)));
+    }))), React.createElement("div", {
+      className: "mhdg-foot"
+    }, canRedraw && React.createElement(PlateButton, {
+      thin: true,
+      "data-rhythm-dungeon-redraw": true,
+      disabled: busy,
+      onClick: redraw
+    }, "引き直す"), React.createElement(PlateButton, {
+      "data-rhythm-dungeon-choose": true,
+      disabled: songPick < 0 || busy,
+      onClick: chooseSong
+    }, "この曲で ▶")));
+  }
   if (run.next) {
     const song = rhythmDungeonSongOf(run.next.songId);
     const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
-    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0 && !(rhythmDungeonRunTotal(run) > 0);
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "reveal",
@@ -142623,15 +143896,15 @@ const RhythmDungeonScreen = ({
       onClick: play
     }, "演奏する ▶")));
   }
-  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor) : null;
+  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor, rhythmDungeonRunTotal(run)) : null;
   const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
-  const last = c.floors > 0 ? c.floors : Infinity;
+  const last = rhythmDungeonRunFloors(run) > 0 ? rhythmDungeonRunFloors(run) : Infinity;
   const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
   const rows = [];
   for (let f = from2; f < from2 + shownRows && f <= last; f++) rows.push(f);
   const byFloor = Object.fromEntries(run.floors.map(r => [r.floor, r]));
-  const boss = rhythmDungeonIsBoss(run.floor);
+  const boss = rhythmDungeonRunBoss(run);
   const storyKey = `${run.course}:${run.floor}`;
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -142673,7 +143946,10 @@ const RhythmDungeonScreen = ({
   }, "?"), React.createElement("b", null, "次は B", run.floor), boss && React.createElement("small", null, "ボスの階"))), run.note ? React.createElement("p", {
     className: "mhdg-note",
     "data-rhythm-dungeon-note": true
-  }, run.note) : null, run.v2 ? React.createElement("div", {
+  }, run.note) : null, !startedHere.current && run.floors.length > 0 ? React.createElement("p", {
+    className: "mhdg-note",
+    "data-rhythm-dungeon-resume": true
+  }, "続きから B", run.floor, "(4時を過ぎると帰還したことになります)") : null, run.v2 ? React.createElement("div", {
     className: "mhdg-boons",
     "data-rhythm-dungeon-gear": true
   }, "装備", RHYTHM_DUNGEON_SLOTS.map(sl => {
@@ -142726,7 +144002,7 @@ const RhythmDungeonScreen = ({
       alt: ""
     }) : null, React.createElement("span", {
       className: "s"
-    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonIsBoss(f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonIsBoss(f) && React.createElement("span", {
+    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonRunBoss(run, f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonRunBoss(run, f) && React.createElement("span", {
       className: "tag"
     }, "BOSS"));
   })), React.createElement("div", {
@@ -368747,7 +370023,7 @@ function MonsterHeroGame() {
     let cancelled = false;
     RHYTHM_DUNGEON_STORE.load().then(() => {
       if (cancelled) return;
-      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, typeof rhythmDungeonStoryBest === 'function' ? rhythmDungeonStoryBest(RHYTHM_DUNGEON_STORE.get().best, RHYTHM_DUNGEON_STORE.get().best2) : RHYTHM_DUNGEON_STORE.get().best);
       if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
       setRhythmEventStoryPending(prev => prev || next);
     }).catch(() => {});

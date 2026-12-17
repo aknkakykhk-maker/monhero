@@ -28,10 +28,12 @@ ok('始まりをまたいだ回は crossed(記録・週間ランキングに入�
   && D.rhythmDungeonMergeBest(null, { course: 'endless', cleared: 5, score: 9, crossed: true }, T0 + 1).endless.runs === 0);
 const screen = read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx');
 ok('違う遊びは 公開の印 か デバッグの見る印(端末だけ)のときだけ', /const rhythmDungeonV2On = \(\) => rhythmDungeonV2Released\(\) \|\| rhythmDungeonV2PreviewOn\(\);/.test(screen) && screen.includes("'mh_rhythm_dungeon_v2_preview_proto'"));
-ok('潜り始めに印を読んで run に入れる(途中で変えない)', /rhythmDungeonNewRun\(course, Date\.now\(\), day, rhythmDungeonV2On\(\)\)/.test(screen));
+ok('潜り始めに印を読んで run に入れる(途中で変えない)', /rhythmDungeonNewRun\(course, Date\.now\(\), day, rhythmDungeonV2On\(\)(, rhythmDungeonShortPreviewOn\(\))?\)/.test(screen));
 
 // 印を入れずに始めた潜り(今と同じ)
-const old = D.rhythmDungeonNewRun('middle', 0, 'd');
+// 前の形の段の回(12/17 の更新の前に始めて、階の数 total を持たずに保存された回)。この検査は前の形の10階の扉・部屋を確かめる
+const oldFormNew = (...a) => { const r = { ...D.rhythmDungeonNewRun(...a) }; delete r.total; return r; };
+const old = oldFormNew('middle', 0, 'd');
 ok('今の潜りには v2 の項目が無い', !('v2' in old) && !('doors' in old) && !('room' in old));
 ok('今の潜りには扉が出ない', !D.rhythmDungeonNeedsDoors({ ...old, floor: 3 }));
 let ch = new Set(); for (let i = 0; i < 40; i++) D.rhythmDungeonBoonChoices(old, rand).forEach((b) => ch.add(b));
@@ -40,7 +42,7 @@ const oldCfg = D.rhythmDungeonPlayConfig(old);
 ok('今の潜りの演奏の値は今と同じ(呪いの項目なし)', !('curses' in oldCfg) && !('noHeal' in oldCfg) && oldCfg.damageScale === 1);
 
 // 違う遊びの潜り
-let run = D.rhythmDungeonNewRun('middle', 0, 'd', true);
+let run = oldFormNew('middle', 0, 'd', true);
 ok('v2 の潜りは印と空の扉を持つ', run.v2 === true && Array.isArray(run.doors) && run.room === null);
 ch = new Set(); for (let i = 0; i < 80; i++) D.rhythmDungeonBoonChoices(run, rand).forEach((b) => ch.add(b));
 ok('v2 の潜りには新しい強化(ボス殺し・予知・呪い返し・完璧の加護)も出る', ['bossguard', 'foresight', 'cursebreak', 'perfect'].every((id) => ch.has(id)));
@@ -113,7 +115,7 @@ const n1 = D.rhythmDungeonNormalizeRun({ ...cursed, day: 'd', doors: [{ kind: 'c
 ok('保存: 知らない扉・知らない呪いは捨てる・謎の中身が壊れていたら普通', n1.v2 === true && n1.doors.length === 2 && n1.doors[0].curses.join() === 'mirror' && n1.doors[1].inner === 'normal' && !('note' in n1));
 ok('保存: 部屋の呪いを持ち越す', n1.room.kind === 'curse' && n1.room.curses.join() === 'mirror');
 ok('保存: 今の潜り(v2 なし)は項目を足さない', !('v2' in D.rhythmDungeonNormalizeRun({ ...old, day: 'd' }, 'd')));
-ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つ(段3)と図鑑 mh_rhythm_dungeon_collection_v1(ハクスラの追加 r1211-012)だけ', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && /RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 7);
+ok('保存: 新しい保存キーは mh_rhythm_dungeon_gear_v1・mh_rhythm_dungeon_loadout_v1 の2つ(段3)と図鑑 mh_rhythm_dungeon_collection_v1(ハクスラの追加 r1211-012)と、新しい階の数の自己ベスト mh_rhythm_dungeon_best_short_v1・持ち帰りの印 mh_rhythm_dungeon_home_v1(12/17)だけ', /RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1'/.test(src) && /RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1'/.test(src) && /RHYTHM_DUNGEON_CODEX_KEY = 'mh_rhythm_dungeon_collection_v1'/.test(src) && /RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1'/.test(src) && /RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1'/.test(src) && (src.match(/_KEY = 'mh_/g) || []).length === 9);
 
 // 演奏の口
 const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
@@ -207,7 +209,7 @@ ok('演奏: 盾は dungeon の shield があるときだけ', /if\(dg&&dg\.shiel
 ok('演奏: 不屈は dungeon の revive があるときだけ・1度だけ', /dungeonRef\.current\.revive===true&&!run\.dgRevived/.test(play));
 
 // ===== 段4: 演奏の中の回復・ボスの仕掛け・消えるノーツ・速さが揺れる =====
-const r4 = { ...D.rhythmDungeonNewRun('middle', 0, 'd', true), floor: 3, boons: ['marvheal', 'drain', 'chainheal'], maxLife: 1250, life: 900 };
+const r4 = { ...oldFormNew('middle', 0, 'd', true), floor: 3, boons: ['marvheal', 'drain', 'chainheal'], maxLife: 1250, life: 900 };
 const c4 = D.rhythmDungeonPlayConfig(r4);
 ok('演奏へ: 癒やし・吸い取り・なぞりと、実際の最大ライフに合わせた倍率', c4.marvHeal === 1 && c4.drain === 1 && c4.chainHeal === 20 && Math.abs(c4.healScale - 0.8) < 1e-9);
 const prun = {};
@@ -219,17 +221,26 @@ ok('なぞり回復: 帯をなぞり切ったときだけ', D.rhythmDungeonPlayG
 ok('ボスの吸い取り: 判定ごとに −1.5', D.rhythmDungeonPlayGain({ sap: true }, {}, 'GREAT') === -1.5);
 ok('今の潜りには入口の値が入らない', !('marvHeal' in D.rhythmDungeonPlayConfig({ ...old, boons: ['marvheal'] })) && !('fx' in oldCfg) && !('scroll' in oldCfg));
 const kinds4 = new Set(); for (let i = 0; i < 100; i++) kinds4.add(D.rhythmDungeonBossRoom({ ...run, floor: 5 }, rand).fx);
-ok('ボスの仕掛けは5つ(暗がり・揺らぎ・咆哮・吸い取り・第2形態)', kinds4.size === 5 && D.RHYTHM_DUNGEON_BOSS_FX.length === 5);
+ok('ボスの仕掛けは5つ(重い足音・揺らぎ・咆哮・吸い取り・第2形態)', kinds4.size === 5 && D.RHYTHM_DUNGEON_BOSS_FX.length === 5);
 ok('ボスの部屋はボスの階で違う遊びの潜りだけ', D.rhythmDungeonBossRoom({ ...run, floor: 4 }, rand) === null && D.rhythmDungeonBossRoom({ ...old, floor: 5 }, rand) === null);
 const sec = D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'second', curses: ['mirror'] } });
 ok('第2形態: 呪いが1つかかる', sec.curses.join() === 'mirror');
-ok('暗がり・咆哮は演奏の上の絵(fx)・揺らぎのテンポは速さの表', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: [] } }).fx.join() === 'dark' && Array.isArray(D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'tempo', curses: [] } }).scroll));
+ok('咆哮は演奏の上の絵(fx)・揺らぎのテンポは速さの表', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'roar', curses: [] } }).fx.join() === 'roar' && Array.isArray(D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'tempo', curses: [] } }).scroll));
 ok('消えるノーツ・速さが揺れる(呪い)', D.rhythmDungeonPlayConfig({ ...run, room: { kind: 'curse', curses: ['hidden', 'wobble'] } }).fx.join() === 'hidden' && D.rhythmDungeonScrollTable('wobble').length > 100 && D.rhythmDungeonScrollTable('wobble')[1][1] === 'LERP');
 const slay = D.rhythmDungeonAfterFloor({ ...run, floor: 5 }, { score: D.RHYTHM_DUNGEON_GUARD_HP, cleared: true }, 500, null, () => 0.99);
 const noSlay = D.rhythmDungeonAfterFloor({ ...run, floor: 5 }, { score: D.RHYTHM_DUNGEON_GUARD_HP - 1, cleared: true }, 500, null, () => 0.99);
 ok('番人の体力: 90万点で撃破(ビートP +60・一言)', slay.reward === 160 && noSlay.reward === 100 && /撃破/.test(slay.state.note) && slay.state.slainCount === 1);
 ok('背水: ライフ3割未満で越えると点数 +30%', D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 250 }) === 1300 && D.rhythmDungeonFloorScore({ ...run, boons: ['backwater'] }, { score: 1000, cleared: true, dungeonEndLife: 400 }) === 1000);
 ok('ピクシーの羽飾りも落ちるようになった', Array.from({ length: 3000 }, () => D.rhythmDungeonRollItem(v2run, rand).base).includes('pixie_feather'));
+// 重い足音(ボスの仕掛け 'dark'・もとの「暗がり」を 2026-12-17 に作り替え): 色も形も隠さない・流れの速さだけが動く
+const stompCfg = D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: [] } });
+const stomp = stompCfg.scroll || [];
+const stompVals = stomp.map((e) => Number(e[e.length - 1]));
+ok('重い足音: 名前と説明が新しい物・id は dark のまま(途中セーブを壊さない)', D.RHYTHM_DUNGEON_BOSS_FX.some((x) => x.id === 'dark' && x.name === '重い足音' && !/暗/.test(x.desc)));
+ok('重い足音: 演奏の上に何も重ねない(ノーツの色と形を隠さない)', !('fx' in stompCfg) && !/data-rhythm-dungeon-fx="dark"|mhdgDark/.test(read('monster-hero/src/parts/80-screen-rhythm-dungeon.jsx')));
+ok('重い足音: 速さの表で流れが動く(遅くなって戻るのを何度もくり返す)', Array.isArray(stompCfg.scroll) && stomp.length > 40 && stompVals.filter((v) => v === 0.5).length > 10 && stompVals.filter((v) => v === 1).length > 10);
+ok('重い足音: 流れは止まらない・戻らない(0.5 より遅くしない・1.2 より速くしない)', stompVals.every((v) => Number.isFinite(v) && v >= 0.5 && v <= 1.2) && stomp.every((e, i) => i === 0 || e[0] > stomp[i - 1][0]));
+ok('重い足音: 呪い「速さが揺れる」とは重ねない(揺れるほうを使う)', D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: ['wobble'] } }).scroll[1][1] === 'LERP' && D.rhythmDungeonPlayConfig({ ...run, floor: 5, room: { kind: 'boss', fx: 'dark', curses: ['wobble'] } }).scroll.length === D.rhythmDungeonScrollTable('wobble').length);
 ok('保存: ボスの部屋を持ち越す・知らない仕掛けは捨てる', D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'dark', curses: [] } }, 'd').room.fx === 'dark' && D.rhythmDungeonNormalizeRun({ ...run, day: 'd', room: { kind: 'boss', fx: 'xx' } }, 'd').room === null);
 ok('演奏: 速さの表は譜面に無いときだけ・回復の入口・仕掛けの絵は dungeon のときだけ', /rawChart\?\.scrollChanges\|\|\(dungeon&&Array\.isArray\(dungeon\.scroll\)\?dungeon\.scroll:null\)/.test(play) && /dungeonRef\.current&&typeof rhythmDungeonPlayGain==='function'/.test(play) && /dungeon&&\(\(Array\.isArray\(dungeon\.fx\)&&dungeon\.fx\.length>0\)\|\|dungeonBuddyLane!==null\)&&typeof RhythmDungeonPlayFx==='function'/.test(play));
 
@@ -259,7 +270,7 @@ ok('分解: 付けている物・鍵をかけた物は分解しない', D.rhythm
 const fg = D.rhythmDungeonForge(gearA, 'gggg1');
 ok('鍛える: ふつう +1 はかけら 4・+2 は 8', fg.items[0].plus === 1 && fg.shards === 26 && D.rhythmDungeonForgeCost(fg.items[0]) === 8);
 ok('鍛える: かけらが足りなければ何もしない・+5 まで', D.rhythmDungeonForge({ ...gearA, shards: 3 }, 'gggg1').items[0].plus === 0 && D.rhythmDungeonForgeCost(mk('a1aa', 'mochi_band', 'N', { plus: 5 })) === 0);
-const plusRun = { ...D.rhythmDungeonNewRun('middle', 0, 'd', true), loot: [mk('pppp1', 'mochi_band', 'N', { plus: 3 })], gear: { arm: 'pppp1' } };
+const plusRun = { ...oldFormNew('middle', 0, 'd', true), loot: [mk('pppp1', 'mochi_band', 'N', { plus: 3 })], gear: { arm: 'pppp1' } };
 ok('鍛えた数: 決まった効果の数字が +10%/段(もち肌 +3 → 130)', D.rhythmDungeonGearStats(plusRun).life === 130);
 const lo2 = D.rhythmDungeonSetLoadout(gearA, { arm: 'gggg1' }, 'gggg1');
 ok('付ける・外す: 付けている物を選ぶと外す・別の物は同じ枠へ', !lo2.arm && D.rhythmDungeonSetLoadout(gearA, {}, 'gggg2').chest === 'gggg2');
@@ -283,7 +294,7 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
 
 // ===== 段5: ビートPの店・助手が一緒に叩く・助手の部屋・レーン入れ替え・片手だけ =====
 {
-  const r5 = D.rhythmDungeonNewRun('middle', 0, 'd', true);
+  const r5 = oldFormNew('middle', 0, 'd', true);
   let shopSeen = false, shopAt2 = false, helperSeen = false, shopAfterDone = false, quietOnly = false;
   for (let i = 0; i < 400; i++) {
     const f = 2 + (i % 12);
@@ -350,7 +361,7 @@ ok('本体: 装備ありの回は endlessGear を装備ありの表へ送る', /
   ok('段5 画面: 店はビートPを払ってから潜りを保存・保存できなければ戻す', /rhythmEventPointsQueue = pay\.catch/.test(screen) && /await addRhythmEventPoints\(price\)/.test(screen) && /data-rhythm-dungeon="shop"/.test(screen));
   ok('段5 演奏: 作り変えはダンジョンの呪いのときだけ・助手の手は決めたレーンのノーツだけ', /if\(!dungeonChartCurses\|\|typeof rhythmDungeonTransformChart!=='function'\)return base;/.test(play) && /rhythmPreviewHandsStart\(playAreaRef\.current,\{notes:dungeonBuddyNotes\}\)/.test(play) && /dungeonBuddyShare:dungeonBuddyShareRef\.current/.test(play));
 }
-ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...D.rhythmDungeonNewRun('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
+ok('保存: 扉が4つ(緑の影のかけら)でも読み直して4つ(ミハリの指摘)', D.rhythmDungeonNormalizeRun({ ...oldFormNew('middle', 0, 'd', true), day: 'd', doors: [{ kind: 'normal' }, { kind: 'rest' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'treasure' }] }, 'd').doors.length === 4);
 ok('演奏: ライフの数字と減った量は整数で出す(ダンジョンの倍率で端数が出るため・中の値は変えない)', /const life=useRhythmHudPick\(hud,h=>Math\.ceil\(Number\(h\.life\)\|\|0\)\)/.test(play) && /rhythmSetText\(lifeDamage,String\(Math\.min\(-1,Math\.round\(lifeDelta\)\)\)\)/.test(play));
 ok('店の値段は社長の「高め」(100/150/250・r1211-006)', D.RHYTHM_DUNGEON_SHOP_PRICES.heal === 100 && D.RHYTHM_DUNGEON_SHOP_PRICES.boon === 150 && D.RHYTHM_DUNGEON_SHOP_PRICES.item === 250);
 ok('始まりをまたいだ回は送らない・結果に理由を出す', /!patch\.last\.crossed && submitter/.test(screen) && /last\.crossed \? '週の区切り/.test(screen));

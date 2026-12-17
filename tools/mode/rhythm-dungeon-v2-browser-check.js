@@ -63,6 +63,10 @@ const openModeSelect = async (page) => {
 const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOT_DIR, `${name}-${TAG}.png`) }); };
 const screenIs = (page, id) => page.waitForSelector(`[data-rhythm-dungeon="${id}"]`, { timeout: 8000 }).then(() => true).catch(() => false);
 const click = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
+// 新しい階の数(12/17・更新から): 曲の階に入ると先に曲の3択が出る(無限回廊も)。出たら1曲目を選んで曲の始まりへ(前の形の回ならそのまま)
+const chooseIfAsked = async (page) => { await page.waitForTimeout(400); if (!(await page.$('[data-rhythm-dungeon="choose"]'))) return false; await click(page, '[data-rhythm-dungeon-song]'); await page.waitForTimeout(150); await click(page, '[data-rhythm-dungeon-choose]'); await page.waitForTimeout(300); return true; };
+const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); await chooseIfAsked(page); };
+const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]'); await chooseIfAsked(page); };
 
 (async () => {
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -83,8 +87,15 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-start]');
   check('潜るで B1 の地図', await screenIs(page, 'map'));
   check('潜りに違う遊びの印(v2)', await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run?.v2 === true));
+  // この検査は前の形(10階・5階ごとにボス)の部屋の仕組みを確かめる。12/17 の更新で新しく始める回は短い形(中級3階・3曲から選ぶ)になったので、
+  // 「更新の前に始めて途中の回」(階の数 total を持たない)にして続ける。前の形の回も更新のあと最後まで遊べることの確かめにもなる。新しい形の画面は rhythm-dungeon-wide-browser-check が通す
+  check('いま始めた回は新しい形(中級 total 3)', await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run?.total === 3));
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { if (!s.run) return null; const { total, ...r } = s.run; return { run: r }; }); });
+  await openModeSelect(page);
+  await click(page, '[data-rhythm-mode-dungeon]');
+  check('前の形の回(total なし)として続きから B1 の地図', await screenIs(page, 'map') && await page.evaluate(() => !(RHYTHM_DUNGEON_STORE.get().run?.total > 0)));
   check('B1 は扉なしで潜る', await page.evaluate(() => /B1 へ潜る/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.found ? { run: { ...s.run, found: null } } : null)); }); // 落とし物は運しだいなので、ここでは拾った画面を飛ばす(段2の画面は後で見る)
@@ -94,7 +105,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-boon]')?.click());
   await click(page, '[data-rhythm-dungeon-take]');
   check('B2 の地図は「分かれ道へ」', await screenIs(page, 'map') && await page.evaluate(() => /B2 の分かれ道へ/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   check('分かれ道の画面(B2 は扉2つ・普通の部屋が1つ)', await screenIs(page, 'doors') && await page.evaluate(() => { const d = [...document.querySelectorAll('[data-rhythm-dungeon-door]')].map((b) => b.dataset.rhythmDungeonDoor); return d.length === 2 && d.includes('normal'); }));
   check('扉を選ぶまで「この部屋へ」は押せない', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-enter]')?.disabled));
   // 止め絵のため3つの扉(宝箱は段2)に差し替える: 普通・呪い(左右反転)・休憩所
@@ -103,7 +114,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-door="curse"]');
   check('呪いの扉を選ぶと呪いの中身が出る', await page.evaluate(() => /左右反転/.test(document.querySelector('[data-rhythm-dungeon="doors"]')?.innerText || '')));
   await shot(page, 'v2-1-doors');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('呪いの部屋に入ると曲がめくれて呪いの印が出る', await screenIs(page, 'reveal') && await page.evaluate(() => document.querySelector('[data-rhythm-dungeon-curse]')?.dataset.rhythmDungeonCurse === 'mirror'));
   await shot(page, 'v2-2-reveal-curse');
   const cfg = await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return rhythmDungeonPlayConfig(r); });
@@ -127,10 +138,10 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await screenIs(page, 'map');
   // 休憩所
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, life: 300, doors: [{ kind: 'rest' }, { kind: 'normal' }] } })); });
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="rest"]');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('休憩所: ライフ +300 で1階進み、地図に一言', await screenIs(page, 'map') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.life === 600 && r.floor === 5 && /休憩所でライフ \+300/.test(document.querySelector('[data-rhythm-dungeon-note]')?.innerText || ''); }));
   check('B5(ボスの階)は扉なし', await page.evaluate(() => /B5 へ潜る/.test(document.querySelector('[data-rhythm-dungeon-dive]')?.innerText || '')));
   await shot(page, 'v2-4-map-rest');
@@ -139,7 +150,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.evaluate(() => { [...document.querySelectorAll('button')].find((b) => /分かれ道へ/.test(b.innerText || ''))?.click(); });
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="ante"]');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('番人の前室: 手放す強化を選ぶ画面', await screenIs(page, 'ante') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-swap]').length === 2));
   await click(page, '[data-rhythm-dungeon-swap="heal80"]');
   await shot(page, 'v2-5-ante');
@@ -155,12 +166,12 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], floor: 7, cleared: 6, next: null, room: null, swap: false, note: '', life: 900, doors: [{ kind: 'treasure' }, { kind: 'altar' }, { kind: 'normal' }] } })); });
   check('地図に装備の列', await screenIs(page, 'map') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-gear] .mhdg-gic').length === 3));
   await shot(page, 'v2-7-map-gear');
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="treasure"]');
   await shot(page, 'v2-8-doors-treasure');
   await click(page, '[data-rhythm-dungeon-door="altar"]');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('祭壇: ライフ −300 で落とし物の画面', await screenIs(page, 'found') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.life === 600 && r.floor === 8 && ['R', 'L'].includes(r.found.rarity); }));
   // ── 段3: 装備の画面・持ち込み・持ち帰り・ランキングを分ける ──
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...s.run, next: null })) : null)); await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); });
@@ -215,7 +226,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   // 記録とランキングを見るため、この回は公開した後と同じ扱いにする(見る印の回は記録に入らない・別に確かめる)
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, preview: false } })); });
   check('装備で潜ると持ち込み(最大ライフ 1000 + 130 + 60)', await screenIs(page, 'map') && await page.evaluate(() => { const r = RHYTHM_DUNGEON_STORE.get().run; return r.geared === true && r.loot.length === 3 && r.maxLife === 1190; }));
-  await click(page, '[data-rhythm-dungeon-dive]'); await screenIs(page, 'reveal');
+  await dive(page); await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 800 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, picksLeft: 0, offer: [], found: null, loot: [...s.run.loot.filter((x) => s.run.carried.includes(x.uid)), { uid: 'homeclaw01', base: 'tiger_claw', rarity: 'U', affixes: [{ k: 'boss', v: 9 }], plus: 0, floor: 1, isNew: true }] } })); });
   await screenIs(page, 'map');
@@ -239,16 +250,18 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await click(page, '[data-rhythm-dungeon-course="middle"]');
   await click(page, '[data-rhythm-dungeon-start]');
   await screenIs(page, 'map');
-  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, floor: 5, cleared: 4, room: null, doors: [] } })); });
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { const { total, ...r } = s.run; return { run: { ...r, floor: 5, cleared: 4, room: null, doors: [] } }; }); /* 前の形の回(total なし)で B5 のボス */ });
+  await dive(page);
   check('ボスの階をめくると番人の仕掛けが出る', await screenIs(page, 'reveal') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-bossfx]') && /90万|900,000/.test(document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '')));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, room: { kind: 'boss', fx: 'dark', curses: [] } } })); });
   await page.waitForTimeout(300);
   await shot(page, 'v2-13-reveal-boss');
   await click(page, '[data-rhythm-dungeon-play]');
   await page.waitForTimeout(3000);
-  check('暗がり: 演奏の上に暗い半分が重なる', await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-fx="dark"]')));
-  await shot(page, 'v2-14-play-dark');
+  check('重い足音: 演奏の上に何も重ならず、流れの速さの表が入る', await page.evaluate(() => !document.querySelector('[data-rhythm-dungeon-fx="dark"]') && typeof RHYTHM_SCROLL !== 'undefined' && Array.isArray(RHYTHM_SCROLL.points) && RHYTHM_SCROLL.points.length > 10));
+  await shot(page, 'v2-14-play-stomp');
+  // 止め絵を撮るときだけ: 足音で流れが変わる前後も見えるよう、数え読みが終わってから4秒おきにあと3枚(確かめる項目は変えない)
+  if (SHOT_DIR) { for (const k of ['b', 'c', 'd']) { await page.waitForTimeout(4000); await shot(page, `v2-14${k}-play-stomp`); } }
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 950000, maxCombo: 300, cleared: true, dungeonEndLife: 700 }); });
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, found: null, picksLeft: 0, offer: [], room: { kind: 'curse', curses: ['hidden'] }, next: { songId: s.run.used[0], owner: s.run.used[0], diffId: 'HARD', level: 10, boss: false } } })); });
   await openModeSelect(page);
@@ -264,11 +277,11 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   await openModeSelect(page);
   await click(page, '[data-rhythm-mode-dungeon]');
   await screenIs(page, 'map');
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="shop"]');
   await shot(page, 'v2-16-doors-shop');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('店: 品物は回復・強化3枚・落とし物', await screenIs(page, 'shop') && await page.evaluate(() => document.querySelectorAll('[data-rhythm-dungeon-shop]').length === 5));
   check('店: 持っているビートPを出す', await page.waitForFunction(() => /1,000/.test(document.querySelector('[data-rhythm-dungeon-wallet]')?.innerText || ''), null, { timeout: 4000 }).then(() => true).catch(() => false));
   await click(page, '[data-rhythm-dungeon-shop="heal"]');
@@ -290,16 +303,16 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   check('店を出ると地図(行に「ビートPの店」・次の階)', await screenIs(page, 'map') && await page.evaluate(() => /ビートPの店/.test(document.querySelector('[data-rhythm-dungeon="map"]')?.innerText || '') && RHYTHM_DUNGEON_STORE.get().run.floor === 9 && RHYTHM_DUNGEON_STORE.get().run.played > 0));
   // 助手の部屋
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, floor: 6, cleared: 5, doors: [{ kind: 'helper' }, { kind: 'normal' }, { kind: 'rest' }] } })); });
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="helper"]');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('助手の部屋: 次の階に助手が付く(地図に一言)', await screenIs(page, 'map') && await page.evaluate(() => RHYTHM_DUNGEON_STORE.get().run.buddyNext === true && /一緒に叩いて/.test(document.querySelector('[data-rhythm-dungeon-note]')?.innerText || '')));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, doors: [{ kind: 'normal' }, { kind: 'rest' }] } })); });
-  await click(page, '[data-rhythm-dungeon-dive]');
+  await dive(page);
   await screenIs(page, 'doors');
   await click(page, '[data-rhythm-dungeon-door="normal"]');
-  await click(page, '[data-rhythm-dungeon-enter]');
+  await enter(page);
   check('曲の画面に「わたしが叩くね」', await screenIs(page, 'reveal') && !!(await page.$('[data-rhythm-dungeon-buddy]')));
   await shot(page, 'v2-18-reveal-buddy');
   await click(page, '[data-rhythm-dungeon-play]');

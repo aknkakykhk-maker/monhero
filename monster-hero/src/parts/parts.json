@@ -259,6 +259,15 @@
       "pure": true
     },
     {
+      "file": "39-rhythm-dungeon-effects.jsx",
+      "role": "ビートダンジョン・無限回廊の効き目を見せる(2026-12-17)。ショートがある曲の原曲を候補から外す・結果の画面に出す点数の内わけと階を越えたときのライフの戻りの計算・演奏の中で回復が働いた理由。数字は変えない(計算は 39-rhythm-dungeon.jsx)",
+      "pure": true
+    },
+    {
+      "file": "39-rhythm-dungeon-effects-ui.jsx",
+      "role": "ビートダンジョン・無限回廊の効き目の見た目(2026-12-17)。結果の画面の札(この階の点数の内わけ・階を越えたときのライフの戻り)と、演奏の中の回復/盾/不屈の札"
+    },
+    {
       "file": "39-beat-quest.jsx",
       "role": "ビートクエスト(モンヒロビートの新しい遊び・ノーツを叩くとマスモンが攻撃する)の計算だけ。種族・属性・ボス(週替わり)・レベル・戦いの組み立て(守るノーツの時間・本気)・判定ごとの戦い・保存の形(mh_beat_quest_party_v1・best_v1)。公開の印 BEAT_QUEST_RELEASE(偽)・見る印 mh_beat_quest_preview_proto",
       "pure": true

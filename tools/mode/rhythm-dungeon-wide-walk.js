@@ -30,6 +30,15 @@ const closeOverlays = async (page) => {
 };
 const screenIs = (page, id) => page.waitForSelector(`[data-rhythm-dungeon="${id}"]`, { timeout: 8000 }).then(() => true).catch(() => false);
 const click = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
+// 新しい階の数(12/17・更新から)は、潜ると先に曲の3択が出る。1曲目を選んで曲の始まりへ進む
+const chooseSong = async (page) => {
+  if (!(await page.$('[data-rhythm-dungeon="choose"]'))) return false;
+  await click(page, '[data-rhythm-dungeon-song]');
+  await page.waitForTimeout(200);
+  await click(page, '[data-rhythm-dungeon-choose]');
+  await page.waitForTimeout(400);
+  return true;
+};
 const setRun = (page, patch) => page.evaluate(async (p) => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: { ...s.run, ...p } } : null)); }, patch);
 
 // 縦横ボタンで横にする(もう横なら何もしない)。出た案内(持ち替えてください)はタップで閉じる
@@ -80,6 +89,8 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await click(page, '[data-rhythm-dungeon-start]');
   await at('map', '02-map');
   await click(page, '[data-rhythm-dungeon-dive]');
+  // 新しい階の数: 曲の3択(12/17)
+  if (await screenIs(page, 'choose')) { await at('choose', '03-choose'); await chooseSong(page); }
   await at('reveal', '03-reveal');
   // 1階を越えたことにする(演奏の結果)。強化を選ぶ画面へ
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 700 }); });
@@ -91,7 +102,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await go();
   await at('found', '05-found');
   // 分かれ道(扉を選ぶ)。呪いの扉を選んだところ
-  await setRun(page, { found: null, picksLeft: 0, offer: [], next: null, room: null, swap: false, note: '', floor: 3, cleared: 2, life: 700, doors: [{ kind: 'normal' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'rest' }] });
+  await setRun(page, { found: null, picksLeft: 0, offer: [], next: null, room: null, swap: false, note: '', floor: 2, cleared: 1, life: 700, doors: [{ kind: 'normal' }, { kind: 'curse', curses: ['mirror'] }, { kind: 'rest' }] });
   await go();
   await click(page, '[data-rhythm-dungeon-dive]');
   await page.waitForTimeout(300);
@@ -99,7 +110,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await at('doors', '06-doors');
   // 店
   await page.evaluate(async () => { await storeSet('mh_rhythm_event_points_v1', 1000, false); });
-  await setRun(page, { next: null, room: null, floor: 4, cleared: 3, shopDone: false, doors: [{ kind: 'shop' }, { kind: 'normal' }] });
+  await setRun(page, { next: null, room: null, floor: 2, cleared: 1, shopDone: false, doors: [{ kind: 'shop' }, { kind: 'normal' }] });
   await go();
   await click(page, '[data-rhythm-dungeon-dive]');
   await page.waitForTimeout(300);
@@ -110,7 +121,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await at('shop', '07-shop');
   await click(page, '[data-rhythm-dungeon-shop-leave]');
   // 番人の前室
-  await setRun(page, { shop: null, next: null, room: null, floor: 4, cleared: 3, boons: ['life200', 'heal80'], doors: [{ kind: 'ante' }, { kind: 'normal' }] });
+  await setRun(page, { shop: null, next: null, room: null, floor: 2, cleared: 1, boons: ['life200', 'heal80'], doors: [{ kind: 'ante' }, { kind: 'normal' }] });
   await go();
   await click(page, '[data-rhythm-dungeon-dive]');
   await page.waitForTimeout(300);
@@ -120,9 +131,10 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await click(page, '[data-rhythm-dungeon-swap="heal80"]');
   await at('ante', '08-ante');
   // ボスの階の始まり(曲をめくった所)
-  await setRun(page, { swap: false, picksLeft: 0, offer: [], doors: null, floor: 5, cleared: 4, next: null, room: null });
+  await setRun(page, { swap: false, picksLeft: 0, offer: [], doors: null, floor: 3, cleared: 2, next: null, room: null, choices: null });
   await go();
   await click(page, '[data-rhythm-dungeon-dive]');
+  await chooseSong(page);
   await at('reveal', '09-reveal-boss');
   // 帰還(結果)
   await setRun(page, { next: null });
@@ -142,6 +154,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await at('map', '13-endless-map');
   await click(page, '[data-rhythm-dungeon-dive]');
   if (await click(page, '[data-rhythm-dungeon-door]')) { await page.waitForTimeout(300); await click(page, '[data-rhythm-dungeon-enter]'); }
+  await chooseSong(page);
   await at('reveal', '14-endless-reveal');
   await setRun(page, { next: null, picksLeft: 0, offer: [], found: null });
   await go();
@@ -149,4 +162,4 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await at('result', '15-endless-result');
 };
 
-module.exports = { SEED, walk, openDungeon, turnWide, screenIs, click, setRun, closeOverlays };
+module.exports = { SEED, walk, openDungeon, turnWide, screenIs, click, setRun, closeOverlays, chooseSong };
