@@ -724,6 +724,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
 .mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
+.mhqg-tile .cmp.hi{bottom:18px}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -1114,6 +1115,8 @@ const BeatQuestFlatForgeRows = ({
   }, " ▶ ", bqgFlatText(b)) : null));
 });
 const bqgInscText = (x, it) => Number(beatQuestInscBattlePct(x, it).toFixed(1));
+const bqgRealRarity = it => typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N';
+const bqgArmorTier = it => typeof beatQuestArmorTierOf === 'function' ? beatQuestArmorTierOf(it) : null;
 const bqgPct = v => Math.round((Number(v) || 0) * 100);
 const bqgCmp = (it, curIt) => {
   const a = beatQuestItemFx(it),
@@ -1123,6 +1126,10 @@ const bqgCmp = (it, curIt) => {
     if (d) return d;
   }
   return 0;
+};
+const bqgArmorRoman = it => {
+  const t = bqgArmorTier(it);
+  return t ? BEAT_QUEST_WEAPON_ROMAN[t] || String(t) : '';
 };
 const BeatQuestGearTile = ({
   it,
@@ -1135,29 +1142,32 @@ const BeatQuestGearTile = ({
   onClick,
   ...rest
 }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+  const b = BEAT_QUEST_GEAR_BY_ID[it.base],
+    tier = bqgArmorTier(it);
   return React.createElement("button", _extends({
     type: "button"
   }, rest, {
-    className: `mhqg-tile r${b.rarity}${dim ? ' dim' : ''}`,
+    className: `mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`,
     "aria-pressed": on,
-    "aria-label": b.name,
+    "aria-label": beatQuestItemName(it) || b.name,
     onClick: onClick
   }), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
-    rarity: it.rarity || b.rarity
+    rarity: bqgRealRarity(it)
   }), owner ? React.createElement("img", {
     className: "own",
     src: beatQuestFaceSrc(owner),
     alt: "",
     draggable: false
   }) : null, cmp ? React.createElement("i", {
-    className: `cmp num ${cmp > 0 ? 'up' : 'down'}`
+    className: `cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`
   }, cmp > 0 ? '▲' : '▼', Math.abs(cmp)) : null, it.plus ? React.createElement("i", {
     className: "pl num"
   }, "+", it.plus) : null, it.star > 1 ? React.createElement("i", {
     className: "st num"
-  }, "★", it.star) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
+  }, "★", it.star) : null, tier ? React.createElement("i", {
+    className: "tr num"
+  }, bqgArmorRoman(it)) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
     className: "dot"
   }) : null, chk ? React.createElement("i", {
     className: "chk"
@@ -1250,7 +1260,7 @@ const BQG_FILTER_NONE = Object.freeze({
   open: false
 });
 const bqgFilterCount = f => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
-const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.insc.length || (it.insc || []).some(x => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
+const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(bqgRealRarity(it))) && (!f.insc.length || (it.insc || []).some(x => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
 const BQG_FILTER_FLAGS = Object.freeze([['free', '付けていない物'], ['fresh', '新着'], ['open', '鍵なし']]);
 const BeatQuestGearFilter = ({
   value,
@@ -1439,7 +1449,7 @@ const bqgSorted = (items, sort) => {
     i,
     b: BEAT_QUEST_GEAR_BY_ID[it.base]
   }));
-  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
+  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[bqgRealRarity(y.it)] - BEAT_QUEST_RARITY_RANK[bqgRealRarity(x.it)] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
   return list.map(x => x.it);
 };
 const BeatQuestGearDetail = ({
@@ -1453,7 +1463,9 @@ const BeatQuestGearDetail = ({
 }) => {
   const [sure, setSure] = React.useState(false);
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
-    r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
+    rarity = bqgRealRarity(it),
+    r = BEAT_QUEST_RARITY_BY_ID[rarity],
+    armorTier = bqgArmorTier(it);
   const slotId = gc ? beatGearSlotOf({
     ...it,
     from: 'quest'
@@ -1509,7 +1521,7 @@ const BeatQuestGearDetail = ({
       }
     }, worn ? '外す' : `${name}に付ける`))
   }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
-    className: `mhqg mhqg-d r${b.rarity}`,
+    className: `mhqg mhqg-d r${rarity}`,
     style: {
       height: 'auto',
       background: 'none'
@@ -1597,15 +1609,15 @@ const BeatQuestGearDetail = ({
       key: i,
       className: "none"
     }, "—");
-  })), React.createElement("div", {
+  })), !armorTier || !b.chapter ? React.createElement("div", {
     className: "fx"
   }, React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, b.gain)), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
     className: "cost"
-  }, b.cost || '—'))), cur ? React.createElement("div", {
+  }, b.cost || '—'))) : null, cur ? React.createElement("div", {
     className: "fx cur"
-  }, React.createElement("p", null, React.createElement("i", null, "今の物"), React.createElement("span", null, cur.name)), React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, cur.gain || '—')), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
+  }, React.createElement("p", null, React.createElement("i", null, "今の物"), React.createElement("span", null, beatQuestItemName(curIt) || cur.name)), bqgArmorTier(curIt) && cur.chapter ? null : React.createElement(React.Fragment, null, React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, cur.gain || '—')), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
     className: "cost"
-  }, cur.cost || '—'))) : null));
+  }, cur.cost || '—')))) : null));
 };
 const BeatQuestGearForge = ({
   st,
@@ -1613,12 +1625,17 @@ const BeatQuestGearForge = ({
   onBack
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
-    r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
+    rarity = bqgRealRarity(it),
+    r = BEAT_QUEST_RARITY_BY_ID[rarity],
+    armorTier = bqgArmorTier(it);
+  const armorLocked = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid);
   const plus = it.plus || 0,
-    max = plus >= BEAT_QUEST_FORGE.plusMax,
+    top = typeof beatQuestGearPlusMaxOf === 'function' ? beatQuestGearPlusMaxOf(it) : BEAT_QUEST_FORGE.plusMax;
+  const max = plus >= top,
     can = beatQuestCanEnhance(it);
-  const cost = max ? 0 : BEAT_QUEST_FORGE.cost[plus],
-    rate = max ? 0 : BEAT_QUEST_FORGE.rate[plus],
+  const quote = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it) : null;
+  const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus],
+    rate = max ? 0 : quote ? quote.rate : BEAT_QUEST_FORGE.rate[plus],
     lack = st.mats.shard < cost;
   const now = beatQuestItemFx(it),
     next = beatQuestItemFx({
@@ -1665,12 +1682,17 @@ const BeatQuestGearForge = ({
   const star = it.star || 1,
     starMax = star >= BEAT_QUEST_FORGE.starMax,
     ecost = beatQuestEvolveCost(it);
+  const evPlus = armorTier ? plus : 0;
+  const evNow = armorTier ? now : beatQuestItemFx({
+    ...it,
+    plus: 0
+  });
   const evNext = beatQuestItemFx({
     ...it,
-    plus: 0,
+    plus: evPlus,
     star: star + 1
   });
-  const evOk = can && !starMax && plus >= BEAT_QUEST_FORGE.plusMax && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
+  const evOk = can && !starMax && plus >= top && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
   const fodder = beatQuestLimitFodder(st.gear, beatQuestWornLoadout(st), it.uid);
   const stamp = {
     ok: '成功',
@@ -1713,7 +1735,7 @@ const BeatQuestGearForge = ({
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "forge",
-    className: `mhqg r${b.rarity}`
+    className: `mhqg r${rarity}`
   }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
@@ -1743,14 +1765,21 @@ const BeatQuestGearForge = ({
     }
   }, name))), React.createElement("div", {
     className: "mhqg-forge"
-  }, React.createElement("div", {
+  }, armorLocked ? React.createElement("p", {
+    className: "mhqg-note",
+    "data-beat-quest-armor-broken": true,
+    style: {
+      whiteSpace: 'normal',
+      color: '#fca5a5'
+    }
+  }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("div", {
     className: `mhqg-stage${star > 1 ? ' lit' : ''}`,
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
     className: "cap"
   }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
-    rarity: it.rarity || b.rarity,
+    rarity: rarity,
     className: result && result !== 'fail' ? 'pop' : '',
     key: flash ? flash.n : 0
   }), stamp ? React.createElement("i", {
@@ -1769,13 +1798,15 @@ const BeatQuestGearForge = ({
   }, React.createElement(BeatQuestFlatForgeRows, {
     now: now,
     next: max ? null : next
-  }), rows.length ? rows.map(([k, label]) => React.createElement("div", {
+  }), armorTier ? React.createElement("div", null, React.createElement("span", null, "強化の上限"), React.createElement("b", {
+    className: "num"
+  }, "+", top)) : null, rows.length ? rows.map(([k, label]) => React.createElement("div", {
     key: k
   }, React.createElement("span", null, label), React.createElement("b", {
     className: "num"
   }, "+", bqgPct(now[k]), "%", max ? null : React.createElement("em", {
     className: "up"
-  }, " ▶ +", bqgPct(next[k]), "%")))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), !can ? React.createElement("p", {
+  }, " ▶ +", bqgPct(next[k]), "%")))) : bqgFlatRows(now, next).length ? null : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), armorLocked ? null : !can ? React.createElement("p", {
     className: "mhqg-warn"
   }, "この装備は、鍛えて伸びる数字を持っていない") : max ? null : React.createElement("div", {
     className: "mhqg-rate"
@@ -1800,22 +1831,19 @@ const BeatQuestGearForge = ({
     next: evNext
   }), rows.map(([k, label]) => React.createElement("div", {
     key: k
-  }, React.createElement("span", null, label, "(+0 の時)"), React.createElement("b", {
+  }, React.createElement("span", null, label, armorTier ? '' : '(+0 の時)'), React.createElement("b", {
     className: "num"
-  }, "+", bqgPct(beatQuestItemFx({
-    ...it,
-    plus: 0
-  })[k]), "%", React.createElement("em", {
+  }, "+", bqgPct(evNow[k]), "%", React.createElement("em", {
     className: "up"
   }, " ▶ +", bqgPct(evNext[k]), "%")))), React.createElement("div", null, React.createElement("span", null, "強化"), React.createElement("b", {
     className: "num"
-  }, "+", plus, React.createElement("em", null, " ▶ +0(鍛え直せる)")))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
+  }, "+", plus, React.createElement("em", null, armorTier ? ' そのまま' : ' ▶ +0(鍛え直せる)')))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
     className: "mhqg-mats"
   }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, !can ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < BEAT_QUEST_FORGE.plusMax ? React.createElement("p", {
+  }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < top ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "+", BEAT_QUEST_FORGE.plusMax, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+  }, "+", top, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
     className: "mhqg-warn"
   }, "素材が足りない(進化の石はボスが落とす)") : null) : mode === 'limit' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhqg-step"
@@ -1936,7 +1964,7 @@ const BeatQuestGearForge = ({
     className: "mhqg-ft"
   }, mode === 'plus' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-enhance": true,
-    disabled: !ok,
+    disabled: !ok || armorLocked,
     onPointerDown: press,
     onPointerUp: stop,
     onPointerLeave: stop,
@@ -1949,7 +1977,7 @@ const BeatQuestGearForge = ({
     }
   }, "鍛える") : mode === 'star' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-evolve": true,
-    disabled: !evOk,
+    disabled: !evOk || armorLocked,
     onClick: () => void beatQuestEvolveGear(it.uid)
   }, "進化する") : mode === 'limit' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-limit": true,
