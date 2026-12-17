@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6105f34665df6384
+// source-sha256: 9a00f5218927c801
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -89616,18 +89616,19 @@ const BeatQuestStarterPick = ({
   }, "やめる") : null));
 };
 const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
-  bg: 'bq_field_gate',
+  bg: 'images/story-bg/bq_op_01_field.jpg',
   t: '地図の外へ、道は続く'
 }), Object.freeze({
-  bg: 'bq_windmill_hill',
+  bg: 'images/story-bg/bq_op_02_windmill.jpg',
   t: '風の丘を越えて'
 }), Object.freeze({
-  bg: 'bq_whisper_cave',
+  bg: 'images/story-bg/bq_op_03_cave.jpg',
   t: '暗い洞窟を抜けて'
 }), Object.freeze({
-  bg: 'bq_great_rock',
+  bg: 'images/story-bg/bq_op_04_rock.jpg',
   t: 'まだ見ぬ景色のもとへ'
 })]);
+const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg';
 const BEAT_QUEST_OPENING_MS = 1700;
 const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
 const BEAT_QUEST_OPENING_ASK = (() => {
@@ -89663,7 +89664,7 @@ const BEAT_QUEST_OPENING_CSS = `
 .mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
 .mhbqo-step i.on{background:#fde047}
 .mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
-.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.55),rgba(5,4,12,.95) 70%)}
+.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
 .mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
 .mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
 .mhbqo-row{gap:2%;margin-bottom:-4%}
@@ -89730,7 +89731,7 @@ const BeatQuestOpening = ({
   }, React.createElement("div", {
     className: "mhbqo-bg",
     style: {
-      backgroundImage: `url(images/story-bg/${cut.bg}.jpg)`
+      backgroundImage: `url(${cut.bg})`
     },
     "aria-hidden": "true"
   }), React.createElement("div", {
@@ -89749,7 +89750,10 @@ const BeatQuestOpening = ({
     className: k <= i ? 'on' : ''
   })))) : React.createElement("div", {
     className: "mhbqo-end",
-    key: "end"
+    key: "end",
+    style: {
+      backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})`
+    }
   }, React.createElement("div", {
     className: "mhbqo-ring",
     "aria-hidden": "true"

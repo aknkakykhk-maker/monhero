@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8432205b8e394aae
+// generated-sha256: 859bb6701a3ed8fb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -52345,12 +52345,14 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
 // 相棒をまだ選んでいない時に第1話を始めると、始まりのお話(前半)の前に1回流す(約8秒・どこを押しても次へ・右上のスキップで飛ばす)。
 //   相棒を選んだ後は出ない。保存は増やさない(出しただけでは進んだ扱いにしない・相棒が決まるまでは開くたびに流れる)。
 //   台本の第1話(届いたソフト・題字・鐘・タクト)と重ねない: 題字・小包・鐘・タクトは出さず、第1章の土地の絵と「仲間とリズムで戦う」だけ。ムーの声・名前は出さない
+// 絵はチャッピーの生成画像5枚(社長 12/17「オープニング画面に使われる画像は生成画像使いたい」・元絵 tools/art-sources/beat-quest-opening/received/・縦 1080×1920)。5枚目は締めの夜空
 const BEAT_QUEST_OPENING_CUTS = Object.freeze([
-  Object.freeze({ bg: 'bq_field_gate', t: '地図の外へ、道は続く' }),
-  Object.freeze({ bg: 'bq_windmill_hill', t: '風の丘を越えて' }),
-  Object.freeze({ bg: 'bq_whisper_cave', t: '暗い洞窟を抜けて' }),
-  Object.freeze({ bg: 'bq_great_rock', t: 'まだ見ぬ景色のもとへ' }),
+  Object.freeze({ bg: 'images/story-bg/bq_op_01_field.jpg', t: '地図の外へ、道は続く' }),
+  Object.freeze({ bg: 'images/story-bg/bq_op_02_windmill.jpg', t: '風の丘を越えて' }),
+  Object.freeze({ bg: 'images/story-bg/bq_op_03_cave.jpg', t: '暗い洞窟を抜けて' }),
+  Object.freeze({ bg: 'images/story-bg/bq_op_04_rock.jpg', t: 'まだ見ぬ景色のもとへ' }),
 ]);
+const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg'; // 締めの夜空(5枚目)
 const BEAT_QUEST_OPENING_MS = 1700; // 1枚の長さ(4枚 + 締め)
 // 締めに並ぶ相棒の候補(社長 12/17「もっと色んなモンスター出しても良さそう」「シルエットにしなくてもいい」)。色のある本来の絵で、奥から3体ずつの3列(奥ほど小さく)。
 //   相棒選び(beatQuestStarterChoices)に居ない子は出さない。だれと行くかはこの後で選ぶ
@@ -52373,7 +52375,7 @@ const BEAT_QUEST_OPENING_CSS = `
 .mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
 .mhbqo-step i.on{background:#fde047}
 .mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
-.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.55),rgba(5,4,12,.95) 70%)}
+.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
 .mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
 .mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
 .mhbqo-row{gap:2%;margin-bottom:-4%}
@@ -52415,14 +52417,14 @@ const BeatQuestOpening = ({ onDone }) => {
       <style>{BEAT_QUEST_OPENING_CSS}</style>
       {cut ? (
         <React.Fragment key={i}>
-          <div className="mhbqo-bg" style={{ backgroundImage: `url(images/story-bg/${cut.bg}.jpg)` }} aria-hidden="true" />
+          <div className="mhbqo-bg" style={{ backgroundImage: `url(${cut.bg})` }} aria-hidden="true" />
           <div className="mhbqo-flash" aria-hidden="true" />
           <div className="mhbqo-ring" aria-hidden="true" />
           <p className="mhbqo-cap">{cut.t}</p>
           <div className="mhbqo-step" aria-hidden="true">{BEAT_QUEST_OPENING_CUTS.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
         </React.Fragment>
       ) : (
-        <div className="mhbqo-end" key="end">
+        <div className="mhbqo-end" key="end" style={{ backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})` }}>
           <div className="mhbqo-ring" aria-hidden="true" />
           <div className="mhbqo-team" aria-hidden="true" data-beat-quest-opening-team>
             {BEAT_QUEST_OPENING_TEAM.map((row, r) => {
