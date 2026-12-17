@@ -279,7 +279,9 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
 // ③ 装備と落とし物
 {
   ok('装備の保存は新しいキー2つだけ', Q.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && Q.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
-  ok('装備は14品(11品 + 打楽器の組3品)・どれも得が書いてあり、数字だけの物は「ふつう」かセットの物だけ', Q.BEAT_QUEST_GEAR_BASES.length === 14 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set)));
+  // 12/17 ききのリボン4品(r1217-008・社長の選択 案b「割合と固定」)を足した。引き換えの無い攻めの品として、ききのリボンだけを名指しで外す
+  { const KIKI = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'];
+    ok('装備は18品(11品 + 打楽器の組3品 + ききのリボン4品)・どれも得が書いてあり、数字だけの物は「ふつう」かセットの物・ききのリボンだけ', Q.BEAT_QUEST_GEAR_BASES.length === 18 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set || KIKI.includes(b.id)))); }
   {
     // セット(設計書 §A-5 打楽器の組・r1211-038 追記13)
     const S = Q.BEAT_QUEST_SETS, perc = S.find((x) => x.id === 'perc');

@@ -394,6 +394,10 @@ const BEAT_QUEST_GEAR_LOOKS = Object.freeze({
   conductor_baton: ['baton', 'silver', 'gold'],
   reverse_glass: ['glass', 'gold', 'violet'],
   metronome: ['metronome', 'wood', 'red'],
+  kiki_ribbon_n: ['ribbon', 'pink', 'white'],
+  kiki_ribbon_u: ['ribbon', 'pink', 'sky'],
+  kiki_ribbon_r: ['ribbon', 'pink', 'violet'],
+  kiki_ribbon_l: ['ribbon', 'pink', 'gold'],
   score_mark: ['bookmark', 'bone', 'red'],
   grass_flute: ['leafflute', 'leaf', 'gold'],
   small_drum: ['drum', 'red', 'gold'],
@@ -503,7 +507,14 @@ const BQG_ARMOR_ART = Object.freeze({
   'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp']),
   'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp'])
 });
+const BQG_ITEM_OWN_ART = Object.freeze({
+  kiki_ribbon_n: 'images/accessory/kiki-ribbon-N.webp',
+  kiki_ribbon_u: 'images/accessory/kiki-ribbon-U.webp',
+  kiki_ribbon_r: 'images/accessory/kiki-ribbon-R.webp',
+  kiki_ribbon_l: 'images/accessory/kiki-ribbon-L.webp'
+});
 const bqgArmorArt = (baseId, rarity) => {
+  if (BQG_ITEM_OWN_ART[baseId]) return BQG_ITEM_OWN_ART[baseId];
   const b = BEAT_QUEST_GEAR_BY_ID[baseId];
   if (!b || typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[baseId],

@@ -121,6 +121,8 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   charm_kiki: Object.freeze({ atkFlat: 22 }),
   charm_momosuke: Object.freeze({ hpFlat: 34, defFlat: 8 }),
   charm_atsu: Object.freeze({ defFlat: 22 }),
+  // ききのリボン(r1217-008): ビートクエストの同じ名前の品と同じ攻撃(固定)
+  kiki_ribbon_n: Object.freeze({ atkFlat: 6 }), kiki_ribbon_u: Object.freeze({ atkFlat: 8 }), kiki_ribbon_r: Object.freeze({ atkFlat: 10 }), kiki_ribbon_l: Object.freeze({ atkFlat: 12 }),
 });
 // ビートクエストで生まれた物に足す「演奏の顔」。武器と楽器は演奏の顔を持たない
 const BEAT_GEAR_PLAY_FACE = Object.freeze({
