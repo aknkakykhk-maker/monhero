@@ -225,3 +225,10 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
   画面で鳴らして測る所(`novel/xmas-novel-se-level-check.js` の③など)が「Tone.js が読めないので飛ばす」で測らずに OK になっていた。
   同じ版の `tone` を道具の依存に入れ、`tools/repo/tone-path.js` が場所を `TONE_JS` に入れる(`run-checks.js` と、その検査自身が読む)。
   ゲームの版と違うときは渡さない。ゲームの Tone.js の版を上げたら `tools/package.json` の `tone` も同じ版にする
+
+### 揺れる検査を一覧にする道具(2026-12-17・社長「揺れる検査を自動で一覧にする道具を作る」)
+
+- `node tools/ci/flaky-checks.js [--days 14] [--top 10] [--json]`: compiled-check の直近の run とジョブのログを gh api(REST)で読み、
+  「同じ sha で一度 NG になった検査が、回し直しや同じ sha の別の run の同じ台で OK になった」ものを、回数の多い順に上位だけ出す
+- **見回り用。CI の必須の検査ではない**(検査を消す・緩める道具でもない)。API は `--max-api`(既定 400)か上限で止まり、そこまでの結果を出す
+- 何度も上位に出る検査は、検査側(待ち方・決め打ちの時間)を直す。上の「検査を書くとき・直すときの決めごと」を見る
