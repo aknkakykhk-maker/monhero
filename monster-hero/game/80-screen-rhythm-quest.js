@@ -2799,8 +2799,11 @@ const BeatQuestPickSheet = ({
   const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
   return React.createElement(ModalSheet, {
     title: `${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`,
-    onClose: onClose
-  }, cur ? React.createElement("div", {
+    onClose: onClose,
+    dataProps: {
+      'data-bq-adventure-sheet': 'pick'
+    }
+  }, React.createElement("style", null, BEAT_QUEST_ADVENTURE_SHEET_CSS), cur ? React.createElement("div", {
     "data-beat-quest-look-row": true,
     className: "mhbq-look-row"
   }, React.createElement(BeatQuestFace, {
@@ -3417,8 +3420,11 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-joined": true
   }, beatQuestMonName(joined), "が仲間に入った") : null) : null, swap ? React.createElement(ModalSheet, {
     title: `${beatQuestMonName(swap.sp)}と入れ替える仲間`,
-    onClose: () => setSwap(null)
-  }, React.createElement("div", {
+    onClose: () => setSwap(null),
+    dataProps: {
+      'data-bq-adventure-sheet': 'try-in'
+    }
+  }, React.createElement("style", null, BEAT_QUEST_ADVENTURE_SHEET_CSS), React.createElement("div", {
     className: "mhbq-swap",
     "data-beat-quest-tryin-sheet": true
   }, st.party.members.map((m, i) => React.createElement("button", {

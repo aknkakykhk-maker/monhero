@@ -1569,6 +1569,268 @@ const BeatQuestActButton = ({ tone = 'atk', label, ...rest }) => (
   </button>
 );
 
+const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
+/* ビートクエスト専用。共通の窓、戻る、回転中の出し先を変えず、窓の絵と並べ方だけ替える。 */
+[data-bq-adventure-sheet].mh-msheet{
+  --bqs-ink:#38271d;--bqs-muted:#5e4836;--bqs-line:#78553588;
+  --bqs-paper:url('images/ui/beat-quest-battle/battle-foe-note.png');
+  --bqs-linepaper:url('images/ui/beat-quest-battle/battle-log.png');
+  --bqs-wood:url('images/ui/beat-quest-battle/battle-btn.png');
+  --bqs-green:url('images/ui/beat-quest-battle/battle-btn-act.png');
+  --bqs-disabled:url('images/ui/beat-quest-battle/battle-btn-disabled.png');
+  container:bqSheet / size;
+  box-sizing:border-box;
+  padding:max(6px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px));
+  background:rgba(24,16,10,.72)
+}
+[data-bq-adventure-sheet] .mh-msheet-box{
+  box-sizing:border-box;width:100%;min-width:0;min-height:0;max-width:460px;max-height:100%;
+  border:1px solid #6e4d30;border-radius:3px;background:#e8cc9e;color:var(--bqs-ink);box-shadow:0 7px 24px #21170d99
+}
+[data-bq-adventure-sheet] .mh-msheet-hd{
+  min-height:42px;padding:6px 12px;background:#343626 url('images/ui/beat-quest-battle/battle-header.png') center / cover;
+  border-bottom:1px solid #6e4d30;color:#fff0ce
+}
+[data-bq-adventure-sheet] .mh-msheet-hd h3{font-size:16px;letter-spacing:.06em}
+[data-bq-adventure-sheet] .mh-msheet-bd{
+  min-width:0;padding:10px;background:#ead2ab;border:6px solid transparent;border-image:var(--bqs-paper) 24 fill / 6px / 0 stretch;
+  box-sizing:border-box;overscroll-behavior:contain
+}
+[data-bq-adventure-sheet] .mh-msheet-ft{
+  min-width:0;padding:5px 10px;border-top:1px solid #6e4d30;
+  background:#45352a url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
+}
+[data-bq-adventure-sheet] :is(.mh-msheet-btn,.mhg-plate){
+  min-width:44px;min-height:44px;padding:5px 12px;border:0 solid transparent;border-radius:0;
+  background:transparent;border-image:var(--bqs-wood) 24 fill / 12px / 0 stretch;
+  color:#fff1d0;font-size:13px;font-weight:800;line-height:1.3;box-shadow:none;text-shadow:0 1px 2px #251407
+}
+[data-bq-adventure-sheet] .mhg-plate[data-beat-quest-tech-toggle]:enabled{
+  border-image:var(--bqs-green) 32 fill / 16px / 0 stretch
+}
+[data-bq-adventure-sheet] .mhg-plate:disabled{
+  border-image:var(--bqs-disabled) 24 fill / 12px / 0 stretch;opacity:1;color:#f5e8d1
+}
+[data-bq-adventure-sheet] button:focus-visible{outline:2px solid #69492a;outline-offset:1px}
+[data-bq-adventure-sheet] button:enabled:active{transform:translateY(1px);box-shadow:none}
+[data-bq-adventure-sheet] .mhqb-tsheet{min-width:0;gap:8px}
+[data-bq-adventure-sheet] .mhqb-tsheet .who{
+  gap:1px;min-width:0;padding:1px;background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button{
+  min-width:44px;min-height:44px;justify-content:center;padding:4px 3px;gap:1px;box-sizing:border-box;color:#ffeed0;
+  border:1px solid transparent;border-radius:0;background:#33251875
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button[aria-pressed="true"]{
+  border-color:#c8a476;background:#301f15;text-decoration:underline;text-decoration-color:#c8a476;text-underline-offset:2px
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who button img{border-radius:1px}
+[data-bq-adventure-sheet] .mhqb-tsheet .who b{
+  color:inherit;font-size:12px;max-width:100%;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet] .mhqb-tsheet .who b.eq{color:#f6dfbe;font-size:11px}
+[data-bq-adventure-sheet] .mhqb-tsheet .cnt{margin:0;color:var(--bqs-ink);font-size:12px;flex-wrap:wrap}
+[data-bq-adventure-sheet] .mhqb-tsheet .cnt small{color:var(--bqs-muted);font-size:11px}
+
+/* 技の説明は紙の目立つ場所、候補は行の境界で分ける。名前・効果は収まるまで折り返す。 */
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{min-height:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
+  min-width:0;padding:10px 12px;gap:7px;border:0 solid transparent;border-radius:0;background:#f4ddaf;
+  border-image:var(--bqs-paper) 24 fill / 12px / 0 stretch;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm{flex-wrap:wrap;gap:2px 8px;margin:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm i{color:var(--bqs-muted);font-size:12px}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{gap:4px 6px;font-size:12px;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info :is(dt,dd){min-width:0;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dt{color:var(--bqs-muted);white-space:normal}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dd b{color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dd b.dots{color:#684122}
+[data-bq-adventure-sheet="tech"] .mhqb-techs{gap:0 6px;min-width:0}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{
+  min-width:44px;min-height:44px;box-sizing:border-box;padding:6px 5px;
+  border:0;border-bottom:1px solid var(--bqs-line);border-radius:0;background:transparent;box-shadow:none;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech.look{
+  background:#d9bb8b;box-shadow:inset 3px 0 #6e4e35
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech[aria-pressed="true"]{
+  border-top:1px solid #947451;border-bottom-color:#947451
+}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech b{height:auto;min-height:2.6em;overflow:visible;max-width:100%;white-space:normal}
+[data-bq-adventure-sheet="tech"] .mhqb-tech small{font-size:11px;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tech small span{color:var(--bqs-ink)}
+[data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech .mhqb-tech small :is(i,.gt){color:#60401e}
+[data-bq-adventure-sheet="tech"] .mhqb-fxs{display:flex;flex-wrap:wrap;overflow:visible}
+[data-bq-adventure-sheet="tech"] .mhqb-fxc{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="tech"] .mhqb-tech.lost{opacity:.72}
+
+/* 番付は一列。細い幅では顔を名前の下へ置き、長い名前・大きな点も隠さない。 */
+[data-bq-adventure-sheet="rank"] .rank-h{
+  min-width:0;margin-bottom:3px;padding:5px 9px;border:0 solid transparent;
+  border-image:var(--bqs-linepaper) 12 fill / 6px / 0 stretch
+}
+[data-bq-adventure-sheet="rank"] .rank-h :is(b,small){white-space:normal;overflow:visible;overflow-wrap:anywhere;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="rank"] .rank-h b{font-size:15px}
+[data-bq-adventure-sheet="rank"] .mh-msheet-bd .mhqb-rank{display:flex;flex-direction:column;gap:0;min-width:0}
+[data-bq-adventure-sheet="rank"] .mhqb-rank li{
+  grid-template-columns:32px minmax(0,1fr) auto auto;grid-template-areas:"place name faces score";
+  column-gap:7px;row-gap:1px;min-width:0;padding:5px 3px;border:0;border-bottom:1px solid var(--bqs-line);border-radius:0;background:none
+}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .pl{grid-area:place;color:#633a23}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .nm{
+  grid-area:name;color:var(--bqs-ink);white-space:normal;overflow:visible;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .faces{grid-area:faces}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .faces img{border-radius:2px}
+[data-bq-adventure-sheet="rank"] .mhqb-rank .sc{grid-area:score;color:#603a20;text-align:right}
+@container bqSheet (max-width:420px){
+  [data-bq-adventure-sheet="rank"] .mhqb-rank li{
+    grid-template-columns:25px minmax(0,1fr) auto;grid-template-areas:"place name score" "place faces score"
+  }
+}
+
+/* 満杯のときだけ開く装備。木の枠、紙の明細。通常の装備画面にはかけない。 */
+[data-bq-adventure-sheet="gear"] .mh-msheet-bd{display:flex;flex-direction:column}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet{min-height:0;flex:1 1 auto}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet :is(.who,.cnt,.mhg-plate){flex:none}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet .mhqb-drops{
+  min-height:44px;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-color:#705137 #dabc8d
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who{
+  grid-template-columns:repeat(4,minmax(0,1fr));padding:0 0 1px;background:none;border-bottom:1px solid var(--bqs-line)
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button{
+  background:transparent;border-bottom:2px solid transparent;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button[aria-pressed="true"]{
+  background:#d9bb8b;border-color:transparent;border-bottom-color:#6e4e35;text-decoration:none
+}
+[data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who button .eq{color:var(--bqs-muted)}
+[data-bq-adventure-sheet="gear"] .mhqb-drops{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;grid-auto-rows:max-content;min-width:0
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear{
+  min-width:44px;min-height:72px;padding:6px 5px;border:0;border-bottom:1px solid var(--bqs-line);border-left:2px solid;
+  border-radius:0;background:transparent;color:var(--bqs-ink);box-shadow:none
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear[aria-pressed="true"]{background:#d9bb8b}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b{flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b em{overflow:visible}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear b i{
+  align-self:flex-start;padding:1px 3px;background:#312820;color:inherit;line-height:1.4;white-space:nowrap
+}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear small{color:var(--bqs-muted)}
+[data-bq-adventure-sheet="gear"] .mhqb-drops .mhqb-gear.drop{
+  background:#ecd0ae;border-bottom-color:#884b2e
+}
+[data-bq-adventure-sheet="gear"] .mhg-plate.danger{outline:1px solid #8c452c;outline-offset:-3px}
+
+/* 回された窓の寸法に合わせる。端末の向きを表す media 条件には依存しない。 */
+@container bqSheet (min-width:540px) and (max-height:480px){
+  [data-bq-adventure-sheet] .mh-msheet-box,[data-bq-adventure-sheet] .mh-msheet-box:has(.mhqb-rank){max-width:680px}
+  [data-bq-adventure-sheet] .mh-msheet-bd{padding:6px 8px;border-width:4px}
+  [data-bq-adventure-sheet] .mh-msheet-hd{min-height:36px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{
+    min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;align-items:start
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who{grid-column:1 / -1}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{grid-area:2 / 1 / 4 / 2;padding:6px 9px;gap:4px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{font-size:13px;line-height:1.4;gap:4px 7px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech b{font-size:13px;line-height:1.35}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech small{font-size:12px;line-height:1.3}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .cnt{grid-area:2 / 2 / 3 / 3}
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-area:3 / 2 / 4 / 3}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto
+  }
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who{grid-area:1 / 1 / 2 / 2}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .who + .who{grid-area:2 / 1 / 3 / 2}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > :is(.mhqb-drops,.cnt:not(:nth-last-child(2))){grid-area:1 / 2 / 5 / 3}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .cnt:nth-last-child(2){grid-area:3 / 1 / 4 / 2;align-content:start}
+  [data-bq-adventure-sheet="gear"] .mhqb-tsheet > .mhg-plate{grid-area:4 / 1 / 5 / 2}
+}
+
+/* 高さの足りない横では、左右の紙だけを送る。確認・付け外し・閉じるは別の行に残す。 */
+@container bqSheet (min-width:520px) and (max-height:430px){
+  [data-bq-adventure-sheet="tech"] .mh-msheet-bd{display:flex;flex-direction:column;overflow:hidden}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet.tech{
+    flex:1 1 auto;min-height:0;grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;gap:5px 8px
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who button{flex-direction:row;gap:4px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .who button img{width:26px;height:26px}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{min-height:0;overflow:hidden}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info > :is(.nm,.mhg-plate){flex:none}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl,
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{
+    min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-color:#705137 #dabc8d
+  }
+  /* 小さい横画面: 操作は技名の横。説明の紙に重ねない。 */
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+    align-items:start
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info .nm{grid-area:1 / 1;align-self:center}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info > .mhg-plate{
+    grid-area:1 / 2;width:auto;max-width:102px;padding-inline:8px;white-space:normal;line-height:1.25
+  }
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .info dl{grid-area:2 / 1 / 3 / -1;align-self:stretch;scrollbar-gutter:stable}
+  [data-bq-adventure-sheet="tech"] .mhqb-techs{grid-auto-rows:max-content}
+  [data-bq-adventure-sheet="tech"] .mhqb-tsheet .mhqb-tech{min-height:60px}
+}
+
+/* 編成: いまの隊員は布帯。候補は1枚の紙の上に並べ、ゲーム本来の顔・属性マークを読む。 */
+[data-bq-adventure-sheet="pick"] .mhbq-look-row{
+  margin:0 0 8px;padding:4px 6px;gap:6px;box-sizing:border-box;border:0;border-radius:0;
+  background:#4b3b2e url('images/ui/beat-quest-battle/battle-party-cloth.png') center / cover;color:#fff1d1
+}
+[data-bq-adventure-sheet="pick"] .mhbq-look-row b{font-size:14px;line-height:1.3;white-space:normal;color:var(--bqs-ink)}
+[data-bq-adventure-sheet="pick"] .mhbq-look-row button{
+  min-width:44px;min-height:44px;padding:3px 8px;border:0 solid transparent;border-radius:0;
+  background:transparent;border-image:var(--bqs-wood) 24 fill / 12px / 0 stretch;
+  color:#fff1d1;font-size:12px;white-space:nowrap
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;max-width:none;
+  border:0;border-bottom:1px solid var(--bqs-line);box-shadow:none;background:transparent
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]>button{
+  min-width:44px;min-height:44px;padding:0 2px;margin:0;box-sizing:border-box;border:0;
+  border-bottom:2px solid transparent;border-radius:0!important;box-shadow:none;background:transparent;color:var(--bqs-ink);
+  font-size:11px;white-space:nowrap
+}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]>button[aria-pressed="true"]{
+  border-bottom-color:#715033;background:#d9bb8b
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick-h{
+  margin:8px 0 4px;color:var(--bqs-muted);font-size:12px;overflow-wrap:anywhere
+}
+[data-bq-adventure-sheet="pick"] .mh-msheet-bd .mhbq-pick{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick .mhbq-mem{
+  min-width:44px;min-height:44px;padding:6px 3px;border:1px solid transparent!important;
+  border-bottom-color:var(--bqs-line)!important;border-radius:0;box-shadow:none;background:transparent;color:var(--bqs-ink)
+}
+[data-bq-adventure-sheet="pick"] .mhbq-pick .mhbq-mem[aria-pressed="true"]{
+  border-color:#765534!important;background:#d9bb8b
+}
+[data-bq-adventure-sheet="pick"] .mhbq-mem b{
+  max-width:100%;white-space:normal;text-align:center;overflow:visible;overflow-wrap:anywhere;font-size:12px
+}
+[data-bq-adventure-sheet="pick"] .mhbq-mem small{color:var(--bqs-muted);font-size:11px}
+[data-bq-adventure-sheet="pick"] .mhbq-art{background:#ddc19b;border-width:1px;border-radius:2px;box-sizing:content-box}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-stats] i{color:var(--bqs-muted)!important}
+[data-bq-adventure-sheet="pick"] [data-beat-quest-stats] em{color:var(--bqs-ink)!important}
+@container bqSheet (max-width:340px){
+  [data-bq-adventure-sheet="pick"] [data-beat-quest-pick-el]{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:1px}
+}
+@container bqSheet (min-width:540px) and (max-height:480px){
+  [data-bq-adventure-sheet="pick"] .mh-msheet-box:has(.mhbq-pick){max-width:680px}
+  [data-bq-adventure-sheet="pick"] .mh-msheet-bd .mhbq-pick{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+}
+/* 初めての武器で「パーティに入れてみる」は窓の外枠だけ。中の3体の表示・選択は結果の画面が担当。 */
+`;
+
 // 装備の窓(③)。上で3体を選び、枠を選び、持ち物から付ける(もう一度押すと外す)
 const BeatQuestGearSheet = ({ st, onClose }) => {
   const [slot, setSlot] = React.useState(0);
@@ -1579,8 +1841,8 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
   const ownerOf = (uid) => { const k = Object.keys(st.loadout || {}).find((x) => Object.values(st.loadout[x]).includes(uid)); if (!k || k === key) return ''; const mm = party.members.find((x) => beatQuestMemberKey(x) === k); return mm ? (mm.name || beatQuestMonName(mm.sp)) : 'ほかのマスモン'; };
   const items = st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base] && BEAT_QUEST_GEAR_BY_ID[it.base].slot === part);
   return (
-    <ModalSheet title="装備" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="装備" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'gear' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-gear-sheet className="mhqb-tsheet">
         <div className="who">
           {party.members.map((x, i) => (
@@ -1625,8 +1887,8 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
   const boss = beatQuestTurnWeeklyBoss();
   const unit = tab === 'depth' ? '階' : '';
   return (
-    <ModalSheet title="ランキング" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="ランキング" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'rank' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-rank className="mhqb-tsheet">
         {BEAT_QUEST_RANK_NO_DEPTH ? null : (
           <div className="who two" data-beat-quest-rank-tabs>
@@ -1726,8 +1988,8 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
     if (!full) void save([...on, t.id]);
   };
   return (
-    <ModalSheet title="技セット" onClose={onClose}>
-      <style>{BEAT_QUEST_BATTLE_CSS}</style>
+    <ModalSheet title="技セット" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'tech' }}>
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
       <div data-beat-quest-tech-sheet className="mhqb-tsheet tech">
         <div className="who">
           {party.members.map((x, i) => (
