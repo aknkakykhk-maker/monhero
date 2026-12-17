@@ -18,7 +18,7 @@ const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), se
 vm.createContext(ctx);
 const songsSrc = read('monster-hero/data/rhythm-mode.js');
 vm.runInContext(`${songsSrc}\nthis.__songs=RHYTHM_SONGS;this.__ids=RHYTHM_DEMO_SONG_IDS;`, ctx);
-vm.runInContext(`${src}\nthis.D={RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonPool};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonCourseShown,RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonPool};`, ctx);
 const D = ctx.D;
 
 // 公開の印
@@ -43,7 +43,9 @@ ok('ごほうびは「多め」 1階 +40・ボス +100', D.RHYTHM_DUNGEON_REWARD
 ok('ボスは5階ごと(終わりなし)', [5, 10, 15, 50].every(D.rhythmDungeonIsBoss) && ![1, 4, 6, 11].some(D.rhythmDungeonIsBoss));
 const C = D.RHYTHM_DUNGEON_COURSES;
 ok('段は4つ: 初級5階・中級10階・上級10階・HELL10階(社長の答え)', D.RHYTHM_DUNGEON_TIER_IDS.join() === 'beginner,middle,upper,hell' && [C.beginner.floors, C.middle.floors, C.upper.floors, C.hell.floors].join() === '5,10,10,10');
-ok('段の難易度: 初級 NORMAL〜HARD・中級 HARD〜EXPERT・上級 EXPERT〜MASTER・HELL は HELL だけ', `${C.beginner.low}-${C.beginner.high} ${C.middle.low}-${C.middle.high} ${C.upper.low}-${C.upper.high} ${C.hell.low}-${C.hell.high}` === 'NORMAL-HARD HARD-EXPERT EXPERT-MASTER HELL-HELL');
+ok('段の難易度: 初級 NORMAL〜HARD・中級 HARD〜EXPERT・上級 EXPERT〜MASTER(前の形の回)・HELL は HELL だけ', `${C.beginner.low}-${C.beginner.high} ${C.middle.low}-${C.middle.high} ${C.upper.low}-${C.upper.high} ${C.hell.low}-${C.hell.high}` === 'NORMAL-HARD HARD-EXPERT EXPERT-MASTER HELL-HELL' && C.upper.range === 'EXPERT〜MASTER');
+ok('上級は新しい形の回(total あり・週の区切り 12/21 4時から)だけ MASTER だけ(社長 12/17 r1217-006「週の切り替わりから新しい形」)・前の形の回は今の並び・開く条件は MASTER のまま', [1, 3, 4, 5].every((f) => D.rhythmDungeonFloorDiffs('upper', f, 5).join() === 'MASTER') && D.rhythmDungeonFloorDiffs('upper', 1).join() === 'EXPERT' && D.rhythmDungeonFloorDiffs('upper', 5).join() === 'MASTER' && D.rhythmDungeonCourseShown('upper', true).range === 'MASTER だけ' && D.rhythmDungeonCourseShown('upper', false).range === 'EXPERT〜MASTER' && C.upper.need === 'MASTER' && C.upper.floors === 10 && C.upper.perDay === 3);
+ok('無限回廊の B11〜B20 は前の上級の並び(EXPERT〜MASTER)のまま: B11 は EXPERT・B14 は混ぜる・B15 から MASTER', D.rhythmDungeonFloorDiffs('endless', 11).join() === 'EXPERT' && D.rhythmDungeonFloorDiffs('endless', 13).join() === 'EXPERT' && D.rhythmDungeonFloorDiffs('endless', 14).join() === 'EXPERT,MASTER' && D.rhythmDungeonFloorDiffs('endless', 15).join() === 'MASTER' && D.rhythmDungeonFloorDiffs('endless', 20).join() === 'MASTER');
 ok('1日の回数: ダンジョン各3回・無限回廊1回', D.RHYTHM_DUNGEON_TIER_IDS.every((id) => C[id].perDay === 3) && C.endless.perDay === 1 && C.endless.floors === 0);
 ok('中級 B1 は HARD・B5 から EXPERT', D.rhythmDungeonFloorDiffs('middle', 1).join() === 'HARD' && D.rhythmDungeonFloorDiffs('middle', 5).join() === 'EXPERT');
 ok('HELL の段はどの階も HELL だけ', [1, 4, 5, 10].every((f) => D.rhythmDungeonFloorDiffs('hell', f).join() === 'HELL'));
@@ -54,7 +56,9 @@ let seed = 7; const rand = () => { seed = (seed * 16807) % 2147483647; return se
 const avg = (course, floor) => { let s = 0; for (let i = 0; i < 60; i++) s += D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: course, floor, rand }).level; return s / 60; };
 const a1 = avg('endless', 6), a2 = avg('endless', 18);
 ok('深くなるほど Lv. が上がる(無限回廊 B6 → B18)', a2 > a1, `${a1.toFixed(1)} → ${a2.toFixed(1)}`);
-let run = D.rhythmDungeonNewRun('middle', 0, 'd');
+// 前の形の回(12/17 の更新の前に始めて、階の数 total を持たずに保存された回)。更新のあとも前の形の10階のまま閉じる
+const oldFormRun = (c) => { const r = { ...D.rhythmDungeonNewRun(c, 0, 'd') }; delete r.total; return r; };
+let run = oldFormRun('middle');
 const seen = new Set(); let dup = 0;
 for (let f = 1; f <= 30; f++) { const p = D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: 'endless', floor: f, usedOwners: [...seen], rand }); if (!p) { dup = -1; break; } if (seen.has(p.owner)) dup++; seen.add(p.owner); }
 ok('30階潜っても同じ曲が出ない', dup === 0, `重なり ${dup}`);
@@ -118,7 +122,7 @@ const hellOwners = new Set(D.rhythmDungeonPool(songs, ids, ['HELL']).map((p) => 
 ok('HELL の段の10階を、別々の曲で組める(HELL の譜面がある曲が10曲以上)', hellOwners >= 10, `${hellOwners}曲`);
 ok('HELL の段で出るのは HELL の譜面だけ', (() => { for (let f = 1; f <= 10; f++) { const p = D.rhythmDungeonPickSong({ songs, pickableIds: ids, courseId: 'hell', floor: f, rand }); if (!p || p.diffId !== 'HELL') return false; } return true; })());
 // 踏破
-let r10 = { ...D.rhythmDungeonNewRun('middle', 0, 'd'), floor: 10 };
+let r10 = { ...oldFormRun('middle'), floor: 10 };
 const fin = D.rhythmDungeonAfterFloor(r10, { score: 5, maxCombo: 0, cleared: true }, 500);
 ok('最後の階を越えたら踏破(潜りは終わり・強化は選ばない・ボスのごほうび)', fin.state.ended && fin.state.conquered && !fin.state.down && fin.state.cleared === 10 && fin.state.picksLeft === 0 && fin.reward === 100);
 ok('踏破の印は初めてのときだけ', D.rhythmDungeonNewTitles({}, fin.state).join() === 'clear' && D.rhythmDungeonNewTitles({ middle: ['clear'] }, fin.state).length === 0);

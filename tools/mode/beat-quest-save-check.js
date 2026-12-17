@@ -50,7 +50,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   // 保存の窓口: 1つの失敗で後ろの更新を止めない・書けなかった更新は状態に入れない・読めていない時は既定値を書かない
   const S = U.slice(b, U.indexOf('const useBeatQuestStore'));
   ok('保存の窓口: 読む物(readAll)と書く物(BEAT_QUEST_SAVE_KEYS)が同じキー(足したキーを表に入れ忘れると、書かれないまま画面だけ進む)', same([...S.slice(S.indexOf('const readAll'), S.indexOf('return {')).matchAll(/(?:storeGet|beatGearStrictGet)\((BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort(), [...U.slice(a, b).match(/BEAT_QUEST_SAVE_KEYS = Object\.freeze\(\{([^}]*)\}/)[1].matchAll(/(BEAT_QUEST_[A-Z_]+_KEY)/g)].map((m) => m[1]).sort()));
-  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_(?:GEAR_COMMON|QUEST_GEAR_BAG)\.restore\(gcPrev\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
+  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_(?:GEAR_COMMON|QUEST_GEAR_BAG)\.restore\(gcPrev(?:, gcAfter)?\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
   ok('保存の窓口: 1つの失敗で列を止めない(update・load の列に catch がある)', (S.match(/\}\)\.catch\(\(\) => (false|\{\})\)/g) || []).length >= 2);
   ok('保存の窓口: 読めていない時は「読めた」にしない(既定のままの状態を保存へ書かない)', /try \{ state = await readAll\(\); loaded = true; \} catch/.test(S) && /if \(!loaded\) \{ state = await readAll\(\); loaded = true; \}/.test(S) && /await beatQuestSaveReplay\(io\);/.test(S));
   // 強さの物差し(並べ替えの「強さ」と「おすすめで付ける」は同じ beatQuestItemScore)
@@ -81,7 +81,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
       ok('全員1から: 進みのキー11個は _v2 で定義し、_v1 の名前を本体が書かない', prog.every((k) => all.includes(`'mh_beat_quest_${k}_v2'`) && !all.includes(`'mh_beat_quest_${k}_v1'`)), prog.filter((k) => !all.includes(`'mh_beat_quest_${k}_v2'`)).join(' '));
       ok('全員1から: ランキングの控えは mh_beat_quest_rank_v1 のまま(送信・点の式は変えない)', /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(U));
       ok('全員1から: 装備は専用の袋(共通の袋と同じ形・別のキー・写しをしない)', /const BEAT_QUEST_GEAR_BAG = beatGearMakeBag\(BEAT_QUEST_GEAR_BAG_KEYS, true\)/.test(D) && /const BEAT_GEAR_COMMON = beatGearMakeBag\(\{ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY \}, false\)/.test(D)
-        && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2'/.test(D) && /if \(own\) \{ c = await readCommon\(\); return c; \}/.test(D));
+        && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY \}/.test(D) && /if \(own\) \{ c = \(await readCommon\(\)\)\.state; return c; \}/.test(D));
       ok('全員1から: ビートクエストの画面・戦い・装備の画面は共通の袋(BEAT_GEAR_COMMON)を読まない・書かない', !/BEAT_GEAR_COMMON\b/.test(U.replace(/^\s*\/\/.*$/gm, '')) && !/BEAT_GEAR_COMMON\b/.test(GU.replace(/^\s*\/\/.*$/gm, '')));
       ok('全員1から: 前の装備のキー(_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1)を画面の窓口が読まない・書かない', !/storeGet\(BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U) && !/(gear|loadout|codex|mats): BEAT_QUEST_(GEAR|LOADOUT|CODEX|MATS)_KEY/.test(U));
       ok('全員1から: 袋が読めない時は「読めた」にしない(前のキーへ戻らない)・袋が無いのに装備を書かない', /throw new Error\('beat quest bag unreadable'\)/.test(U) && /if \(!common && GC_FIELDS\.some\(\(f\) => f in patch\)\) \{ emit\(\); return false; \}/.test(U));

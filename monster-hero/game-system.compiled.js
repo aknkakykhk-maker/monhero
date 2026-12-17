@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d6ffa3becd8f2967
+// source-sha256: b5d4122db139b482
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -57906,7 +57906,7 @@ const RhythmTapTest = ({
       label: [result.eventPointAward && result.eventPointAward.amount > 0 ? 'ビートP' : null, Array.isArray(result.liveLog) && result.liveLog.some(section => section.total > 0) ? 'ライブログ' : null].filter(Boolean).join('・') || '続き'
     }), React.createElement("div", {
       className: "flex items-center gap-2"
-    }, multi && React.createElement("div", {
+    }, (multi || dungeon && !dungeon.quest) && React.createElement("div", {
       "data-rhythm-result-orientation": true,
       className: "shrink-0"
     }, React.createElement(RhythmOrientationButton, null)), React.createElement(RhythmResultMoreHint, {
@@ -58810,7 +58810,7 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && dungeon.quest && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
     "data-rhythm-pause-orientation": true,
     className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
   }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));
@@ -74197,6 +74197,8 @@ const RHYTHM_DUNGEON_TITLES_KEY = 'mh_rhythm_dungeon_titles_v1';
 const RHYTHM_DUNGEON_DAILY_KEY = 'mh_rhythm_dungeon_daily_v1';
 const RHYTHM_DUNGEON_GEAR_KEY = 'mh_rhythm_dungeon_gear_v1';
 const RHYTHM_DUNGEON_LOADOUT_KEY = 'mh_rhythm_dungeon_loadout_v1';
+const RHYTHM_DUNGEON_BEST_SHORT_KEY = 'mh_rhythm_dungeon_best_short_v1';
+const RHYTHM_DUNGEON_HOME_KEY = 'mh_rhythm_dungeon_home_v1';
 const RHYTHM_DUNGEON_COURSES = Object.freeze({
   beginner: Object.freeze({
     id: 'beginner',
@@ -74257,8 +74259,32 @@ const RHYTHM_DUNGEON_COURSES = Object.freeze({
 const RHYTHM_DUNGEON_TIER_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell']);
 const RHYTHM_DUNGEON_COURSE_IDS = Object.freeze(Object.keys(RHYTHM_DUNGEON_COURSES));
 const RHYTHM_DUNGEON_LIFE = 1000;
+const RHYTHM_DUNGEON_LIFE_CUT_MAX = 60;
 const RHYTHM_DUNGEON_BOSS_EVERY = 5;
 const RHYTHM_DUNGEON_ENDLESS_TOP = 21;
+const RHYTHM_DUNGEON_ENDLESS_BANDS = Object.freeze({
+  upper: Object.freeze({
+    id: 'upper',
+    low: 'EXPERT',
+    high: 'MASTER',
+    floors: 10
+  })
+});
+const RHYTHM_DUNGEON_SHORT_AT = 0;
+const RHYTHM_DUNGEON_SHORT_FLOORS = Object.freeze({
+  beginner: 3,
+  middle: 3,
+  upper: 5,
+  hell: 5
+});
+const rhythmDungeonShortOn = (nowMs = Date.now()) => Number(nowMs) >= RHYTHM_DUNGEON_SHORT_AT;
+const RHYTHM_DUNGEON_UPPER_MASTER = Object.freeze({
+  ...RHYTHM_DUNGEON_COURSES.upper,
+  range: 'MASTER だけ',
+  low: 'MASTER',
+  high: 'MASTER'
+});
+const RHYTHM_DUNGEON_CHOICE_COUNT = 3;
 const RHYTHM_DUNGEON_REWARD = Object.freeze({
   floor: 40,
   boss: 100
@@ -74529,7 +74555,7 @@ const RHYTHM_DUNGEON_GUARD_HP = 900000;
 const RHYTHM_DUNGEON_GUARD_BONUS = 60;
 const RHYTHM_DUNGEON_SAP = 1.5;
 const rhythmDungeonBossRoom = (state, rand = Math.random) => {
-  if (!state || !state.v2 || !rhythmDungeonIsBoss(state.floor)) return null;
+  if (!state || !state.v2 || !rhythmDungeonRunBoss(state)) return null;
   const fx = RHYTHM_DUNGEON_BOSS_FX[rhythmDungeonRandIndex(rand, RHYTHM_DUNGEON_BOSS_FX.length)].id;
   return {
     kind: 'boss',
@@ -74562,7 +74588,7 @@ const rhythmDungeonPlayGain = (dg, run, judgment, chainDone = false) => {
   const sap = dg.sap === true && judgment ? RHYTHM_DUNGEON_SAP : 0;
   return gain * scale - sap;
 };
-const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonIsBoss(state.floor));
+const rhythmDungeonNeedsDoors = state => !!(state && state.v2 && !state.ended && !state.room && !state.next && !(state.picksLeft > 0) && !state.swap && !state.shop && Number(state.floor) >= 2 && !rhythmDungeonRunBoss(state));
 const rhythmDungeonRandIndex = (rand, n) => {
   const r = Number(rand());
   return Math.min(n - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * n)));
@@ -74579,7 +74605,7 @@ const rhythmDungeonDoorChoices = (state, rand = Math.random, pickSong = null) =>
   const f = Number(state.floor) || 1;
   const kinds = ['normal'];
   const extra = ['curse', 'curse', 'rest', 'mystery', 'treasure', 'treasure'];
-  if (rhythmDungeonIsBoss(f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
+  if (rhythmDungeonRunBoss(state, f + 1) && Array.isArray(state.boons) && state.boons.length > 0) extra.push('ante', 'ante');
   if (Number(state.life) > RHYTHM_DUNGEON_ALTAR_COST + 100) extra.push('altar');
   if (!state.shopDone && f >= 3) extra.push('shop');
   if (!state.buddyNext) extra.push('helper');
@@ -74749,7 +74775,7 @@ const rhythmDungeonSwapBoon = (state, boonId) => {
     offer: []
   };
   if (boonId === 'life200') {
-    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife - 200);
+    next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(state).lifeCut, state.maxLife - 200);
     next.life = Math.min(next.maxLife, state.life);
   }
   return next;
@@ -75167,6 +75193,57 @@ const RHYTHM_DUNGEON_GEAR_BASES = Object.freeze([Object.freeze({
     shield: 3
   },
   desc: '1曲に3回、MISS を GOOD に拾ってくれる'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-N.webp'
+  },
+  fx: {
+    score: 2
+  },
+  desc: '点数 +2%'
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-U.webp'
+  },
+  fx: {
+    score: 3,
+    lifeCut: 20
+  },
+  desc: '点数 +3%・最大ライフ −20'
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-R.webp'
+  },
+  fx: {
+    score: 4,
+    lifeCut: 40
+  },
+  desc: '点数 +4%・最大ライフ −40'
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  art: {
+    src: 'images/accessory/kiki-ribbon-L.webp'
+  },
+  fx: {
+    score: 6,
+    lifeCut: 60
+  },
+  desc: '点数 +6%・最大ライフ −60'
 })]);
 const RHYTHM_DUNGEON_GEAR_BY_ID = Object.freeze(Object.fromEntries(RHYTHM_DUNGEON_GEAR_BASES.map(b => [b.id, b])));
 const RHYTHM_DUNGEON_AFFIXES = Object.freeze([Object.freeze({
@@ -75220,13 +75297,15 @@ const rhythmDungeonGearStats = state => {
     reflect: 0,
     crown: 0,
     extraDoor: 0,
-    chainHeal: 0
+    chainHeal: 0,
+    lifeCut: 0
   };
   for (const it of rhythmDungeonEquipped(state)) {
     const b = RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
     if (!b) continue;
     const up = 1 + 0.1 * Math.max(0, Math.min(5, Number(it.plus) || 0));
     for (const [k, v] of Object.entries(b.fx)) out[k] = (out[k] || 0) + (['life', 'drop', 'claw', 'marvHeal', 'chainHeal'].includes(k) ? Math.round(v * up) : v);
+    if (b.fx.lifeCut > 0) out.life -= b.fx.lifeCut;
     for (const a of Array.isArray(it.affixes) ? it.affixes : []) if (a && RHYTHM_DUNGEON_AFFIX_BY_K[a.k] && Number.isFinite(Number(a.v))) out[a.k] += Number(a.v);
   }
   out.boss = Math.min(60, out.boss);
@@ -75283,8 +75362,9 @@ const rhythmDungeonRollItem = (state, rand = Math.random, opts = {}) => {
 const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
   if (!state || !state.v2) return null;
   const room = state.room ? state.room.kind : 'normal';
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const cursed = rhythmDungeonRoomCurses(state) > 0;
+  const deepBoss = boss && (Number(state.floor) >= 10 || rhythmDungeonRunTotal(state) > 0 && state.course !== 'beginner');
   const g = rhythmDungeonGearStats(state);
   if (!(boss || room === 'treasure')) {
     const v = Number(rand());
@@ -75294,7 +75374,7 @@ const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
     minRarity: boss ? 'R' : 'N',
     up: cursed || state.slainNow === true ? 0.5 : 0,
     boss,
-    legendChance: boss && state.floor >= 10 ? 0.25 : undefined
+    legendChance: deepBoss ? 0.25 : undefined
   });
 };
 const rhythmDungeonAddLoot = (state, item) => {
@@ -75312,7 +75392,8 @@ const rhythmDungeonEquip = (state, uid) => {
   const it = (Array.isArray(state && state.loot) ? state.loot : []).find(x => x && x.uid === uid);
   const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base];
   if (!b) return state;
-  const before = rhythmDungeonGearStats(state).life;
+  const st0 = rhythmDungeonGearStats(state),
+    before = st0.life;
   const next = {
     ...state,
     gear: {
@@ -75320,9 +75401,11 @@ const rhythmDungeonEquip = (state, uid) => {
       [b.slot]: uid
     }
   };
-  const diff = rhythmDungeonGearStats(next).life - before;
-  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE, state.maxLife + diff);
-  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, diff)));
+  const st1 = rhythmDungeonGearStats(next),
+    diff = st1.life - before;
+  const gain = st1.life + st1.lifeCut - (before + st0.lifeCut);
+  next.maxLife = Math.max(RHYTHM_DUNGEON_LIFE - rhythmDungeonGearStats(next).lifeCut, state.maxLife + diff);
+  next.life = Math.max(1, Math.min(next.maxLife, state.life + Math.max(0, Math.min(diff, gain))));
   return next;
 };
 const rhythmDungeonItemLines = it => {
@@ -75678,9 +75761,27 @@ const rhythmDungeonCurseSettings = (settings, curses, coverHalf = false) => {
   }
   return out;
 };
-const rhythmDungeonIsBoss = floor => Number.isFinite(Number(floor)) && Number(floor) > 0 && Number(floor) % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+const rhythmDungeonIsBoss = floor => {
+  const f = Number(floor);
+  return Number.isFinite(f) && f > 0 && f % RHYTHM_DUNGEON_BOSS_EVERY === 0;
+};
+const rhythmDungeonIsBossOf = (floor, total = 0) => {
+  const f = Number(floor);
+  const t = Math.floor(Number(total) || 0);
+  if (!Number.isFinite(f) || f <= 0) return false;
+  return t > 0 ? f === t : rhythmDungeonIsBoss(f);
+};
 const rhythmDungeonCourse = id => RHYTHM_DUNGEON_COURSES[id] || RHYTHM_DUNGEON_COURSES.middle;
 const rhythmDungeonIsEndless = id => rhythmDungeonCourse(id).floors === 0;
+const rhythmDungeonCourseFor = (id, total = 0) => rhythmDungeonCourse(id).id === 'upper' && Math.floor(Number(total) || 0) > 0 ? RHYTHM_DUNGEON_UPPER_MASTER : rhythmDungeonCourse(id);
+const rhythmDungeonCourseShown = (id, short = false) => short ? rhythmDungeonCourseFor(id, 1) : rhythmDungeonCourse(id);
+const rhythmDungeonFloorsOf = (courseId, nowMs = Date.now(), preview = false) => {
+  const c = rhythmDungeonCourse(courseId);
+  return c.floors > 0 && (rhythmDungeonShortOn(nowMs) || preview === true) ? RHYTHM_DUNGEON_SHORT_FLOORS[c.id] || c.floors : c.floors;
+};
+const rhythmDungeonRunTotal = run => run && Number(run.total) > 0 ? Math.floor(Number(run.total)) : 0;
+const rhythmDungeonRunFloors = run => rhythmDungeonRunTotal(run) || rhythmDungeonCourse(run && run.course).floors;
+const rhythmDungeonRunBoss = (run, floor = run && run.floor) => rhythmDungeonIsBossOf(floor, rhythmDungeonRunTotal(run));
 const rhythmDungeonEndlessAs = floor => {
   const f = Math.max(1, Math.floor(Number(floor) || 1));
   if (f <= 10) return {
@@ -75696,26 +75797,24 @@ const rhythmDungeonEndlessAs = floor => {
     floor: 10
   };
 };
-const rhythmDungeonFloorDiffs = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDiffs(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
+const rhythmDungeonEndlessBand = courseId => RHYTHM_DUNGEON_ENDLESS_BANDS[courseId] || rhythmDungeonCourse(courseId);
+const rhythmDungeonFloorDiffs = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
   if (c.low === c.high) return [c.high];
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  if (t > 0) return f <= 1 ? [c.low] : f >= t ? [c.high] : [c.low, c.high];
   if (f <= 3) return [c.low];
   if (f === 4) return [c.low, c.high];
   return [c.high];
 };
-const rhythmDungeonFloorDepth = (courseId, floor) => {
-  if (rhythmDungeonIsEndless(courseId)) {
-    const a = rhythmDungeonEndlessAs(floor);
-    return rhythmDungeonFloorDepth(a.courseId, a.floor);
-  }
-  const c = rhythmDungeonCourse(courseId);
-  const f = Math.max(1, Math.floor(Number(floor) || 1));
-  return Math.min(1, (f - 1) / Math.max(1, c.floors - 1));
+const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
+  const a = rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor) : null;
+  const c = a ? rhythmDungeonEndlessBand(a.courseId) : rhythmDungeonCourseFor(courseId, total);
+  const f = Math.max(1, Math.floor(Number(a ? a.floor : floor) || 1));
+  const t = a ? 0 : Math.floor(Number(total) || 0);
+  return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
 const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level);
@@ -75745,28 +75844,28 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
   if (typeof rhythmDungeonDropLongOriginals === 'function') rhythmDungeonDropLongOriginals(out);
   return out.sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
 };
-const rhythmDungeonPickSong = ({
+const rhythmDungeonSongBand = ({
   songs,
   pickableIds,
   courseId,
   floor,
   usedOwners = [],
   unlocked = null,
-  rand = Math.random,
-  short = false
+  short = false,
+  total = 0
 }) => {
-  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor), unlocked);
+  let pool = rhythmDungeonPool(songs, pickableIds, rhythmDungeonFloorDiffs(courseId, floor, total), unlocked);
   if (new Set(pool.map(p => p.owner)).size < RHYTHM_DUNGEON_MIN_SONGS) {
-    const low = rhythmDungeonCourse(rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessAs(floor).courseId : courseId).low;
-    if (!rhythmDungeonFloorDiffs(courseId, floor).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
+    const low = (rhythmDungeonIsEndless(courseId) ? rhythmDungeonEndlessBand(rhythmDungeonEndlessAs(floor).courseId) : rhythmDungeonCourseFor(courseId, total)).low;
+    if (!rhythmDungeonFloorDiffs(courseId, floor, total).includes(low)) pool = [...pool, ...rhythmDungeonPool(songs, pickableIds, [low], unlocked)].sort((a, b) => a.order - b.order || a.songId.localeCompare(b.songId) || a.diffId.localeCompare(b.diffId));
   }
   if (!pool.length) return null;
   const used = new Set(usedOwners);
   const fresh = pool.filter(p => !used.has(p.owner));
   const list = fresh.length ? fresh : pool;
   const n = list.length;
-  const depth = rhythmDungeonFloorDepth(courseId, floor);
-  const boss = rhythmDungeonIsBoss(floor);
+  const depth = rhythmDungeonFloorDepth(courseId, floor, total);
+  const boss = rhythmDungeonIsBossOf(floor, rhythmDungeonIsEndless(courseId) ? 0 : total);
   let lo = Math.floor(n * Math.max(0, depth - 0.2));
   let hi = Math.ceil(n * Math.min(1, depth + 0.15));
   if (boss) {
@@ -75784,15 +75883,88 @@ const rhythmDungeonPickSong = ({
     const byLen = [...band].sort((a, b) => a.durationMs - b.durationMs);
     band = byLen.slice(0, Math.max(3, Math.ceil(byLen.length / 2)));
   }
-  const r = Number(rand());
-  const i = Math.min(band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * band.length)));
-  const pick = band[i];
   return {
-    songId: pick.songId,
-    owner: pick.owner,
-    diffId: pick.diffId,
-    level: pick.level,
+    band,
+    list,
+    lo,
+    hi,
     boss
+  };
+};
+const rhythmDungeonPickOf = (p, boss) => ({
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: p.level,
+  boss
+});
+const rhythmDungeonPickSong = args => {
+  const b = rhythmDungeonSongBand(args || {});
+  if (!b || !b.band.length) return null;
+  const rand = args && typeof args.rand === 'function' ? args.rand : Math.random;
+  const r = Number(rand());
+  const i = Math.min(b.band.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * b.band.length)));
+  return rhythmDungeonPickOf(b.band[i], b.boss);
+};
+const rhythmDungeonPickChoices = args => {
+  const a = args || {};
+  const rand = typeof a.rand === 'function' ? a.rand : Math.random;
+  const count = Math.max(1, Math.floor(Number(a.count) || RHYTHM_DUNGEON_CHOICE_COUNT));
+  const used = Array.isArray(a.usedOwners) ? a.usedOwners : [];
+  const avoid = Array.isArray(a.avoidOwners) ? a.avoidOwners : [];
+  const keep = a.keep && typeof a.keep.songId === 'string' ? a.keep : null;
+  const out = keep ? [{
+    ...keep
+  }] : [];
+  const have = new Set(out.map(p => p.owner));
+  let b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...avoid, ...have]
+  });
+  const distinct = list => new Set((list || []).filter(p => !have.has(p.owner)).map(p => p.owner)).size;
+  if (!b || distinct(b.list) < count - out.length) b = rhythmDungeonSongBand({
+    ...a,
+    usedOwners: [...used, ...have]
+  }) || b;
+  if (!b) return out;
+  const take = cands => {
+    const pool = cands.filter(p => !have.has(p.owner));
+    while (out.length < count && pool.length) {
+      const p = pool.splice(rhythmDungeonRandIndex(rand, pool.length), 1)[0];
+      if (have.has(p.owner)) continue;
+      have.add(p.owner);
+      out.push(rhythmDungeonPickOf(p, b.boss));
+    }
+  };
+  take(b.band);
+  if (out.length < count) {
+    const mid = (b.lo + b.hi) / 2;
+    const near = b.list.map((p, i) => ({
+      p,
+      d: b.boss ? b.list.length - i : Math.abs(i - mid)
+    })).sort((x, y) => x.d - y.d).map(x => x.p);
+    for (const p of near) {
+      if (out.length >= count) break;
+      if (!have.has(p.owner)) {
+        have.add(p.owner);
+        out.push(rhythmDungeonPickOf(p, b.boss));
+      }
+    }
+  }
+  return out;
+};
+const rhythmDungeonChooseSong = (state, index) => {
+  const list = state && Array.isArray(state.choices) ? state.choices : [];
+  const p = list[index];
+  if (!state || state.ended || state.next || !p || typeof p.songId !== 'string') return state;
+  return {
+    ...state,
+    next: {
+      ...p
+    },
+    used: [...(Array.isArray(state.used) ? state.used : []), p.owner],
+    choices: null,
+    offered: list.map(x => x.owner)
   };
 };
 const rhythmDungeonBoonCount = (boons, id) => Array.isArray(boons) ? boons.filter(b => b === id).length : 0;
@@ -75808,7 +75980,13 @@ const rhythmDungeonBoonChoices = (state, rand = Math.random) => {
   }
   return out;
 };
-const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false) => ({
+const rhythmDungeonNewRun = (courseId, nowMs = Date.now(), dayKey = '', v2 = false, shortPreview = false) => ({
+  ...(RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id] && (rhythmDungeonShortOn(nowMs) || shortPreview === true) ? {
+    total: RHYTHM_DUNGEON_SHORT_FLOORS[rhythmDungeonCourse(courseId).id],
+    ...(rhythmDungeonShortOn(nowMs) ? {} : {
+      preview: true
+    })
+  } : {}),
   ...(v2 ? {
     v2: true,
     doors: [],
@@ -75867,7 +76045,7 @@ const rhythmDungeonPlayConfig = state => {
   let curses = state.room && Array.isArray(state.room.curses) ? state.room.curses.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]) : [];
   if (g && g.reflect > 0) curses = curses.slice(Math.min(curses.length, g.reflect));
   if (g && g.heavyImmune > 0) curses = curses.filter(c => c !== 'heavy');
-  const boss = rhythmDungeonIsBoss(state.floor);
+  const boss = rhythmDungeonRunBoss(state);
   const heavy = curses.includes('heavy') ? RHYTHM_DUNGEON_CURSE_HEAVY : 1;
   const guard = boss && rhythmDungeonBoonCount(state.boons, 'bossguard') > 0 ? 0.5 : 1;
   const bossGear = g && boss ? (1 - g.boss / 100) * (g.crown > 0 ? 1.25 : 1) : 1;
@@ -75930,7 +76108,7 @@ const rhythmDungeonScaleLife = (before, after, scale, noHeal = false) => {
   if (!Number.isFinite(s) || s === 1 || !(after < before)) return after;
   return Math.max(0, before - (before - after) * s);
 };
-const rhythmDungeonFloorReward = floor => rhythmDungeonIsBoss(floor) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
+const rhythmDungeonFloorReward = (floor, total = 0) => rhythmDungeonIsBossOf(floor, total) ? RHYTHM_DUNGEON_REWARD.boss : RHYTHM_DUNGEON_REWARD.floor;
 const rhythmDungeonRoomCurses = state => state && state.room && Array.isArray(state.room.curses) ? state.room.curses.length : 0;
 const rhythmDungeonCurseRewardRate = state => {
   const n = rhythmDungeonRoomCurses(state);
@@ -75947,7 +76125,7 @@ const rhythmDungeonFloorScore = (state, result) => {
   let gear = 1;
   if (state && state.v2) {
     const g = rhythmDungeonGearStats(state);
-    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonIsBoss(state.floor) ? 1.5 : 1);
+    gear = (1 + g.score / 100 + g.claw / 100 * Math.floor((Number(result && result.maxCombo) || 0) / 50)) * (g.crown > 0 && rhythmDungeonRunBoss(state) ? 1.5 : 1);
   }
   const low = state && state.v2 && rhythmDungeonBoonCount(state.boons, 'backwater') > 0 && result && result.cleared !== false && Number.isFinite(Number(result.dungeonEndLife)) && Number(result.dungeonEndLife) > 0 && Number(result.dungeonEndLife) < RHYTHM_DUNGEON_LIFE * 0.3 ? 1.3 : 1;
   const share = state && state.v2 && result && Number.isFinite(Number(result.dungeonBuddyShare)) ? Math.max(0, Math.min(1, Number(result.dungeonBuddyShare))) : 0;
@@ -75987,6 +76165,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     score: state.score + floorScore,
     floors: [...state.floors, row],
     next: null,
+    choices: null,
     ...(state.v2 ? {
       room: null,
       doors: [],
@@ -76016,8 +76195,9 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     const i = boons.indexOf('revive');
     if (i >= 0) boons = [...boons.slice(0, i), ...boons.slice(i + 1)];
   }
-  const slain = !!(state.v2 && rhythmDungeonIsBoss(state.floor) && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
-  const reward = Math.round(rhythmDungeonFloorReward(state.floor) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
+  const bossNow = rhythmDungeonRunBoss(state);
+  const slain = !!(state.v2 && bossNow && result && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP);
+  const reward = Math.round(rhythmDungeonFloorReward(state.floor, rhythmDungeonRunTotal(state)) * rhythmDungeonCurseRewardRate(state)) + (slain ? RHYTHM_DUNGEON_GUARD_BONUS : 0);
   const loot = state.v2 ? rhythmDungeonAddLoot(state, rhythmDungeonFloorDrop(slain ? {
     ...state,
     slainNow: true
@@ -76026,7 +76206,7 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     base.slainCount = (Number(state.slainCount) || 0) + 1;
     base.note = `番人を撃破！ ビートP +${RHYTHM_DUNGEON_GUARD_BONUS}`;
   }
-  const floors = rhythmDungeonCourse(state.course).floors;
+  const floors = rhythmDungeonRunFloors(state);
   if (floors > 0 && state.floor >= floors) return {
     state: {
       ...base,
@@ -76046,8 +76226,8 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
     reward,
     cleared: true
   };
-  const zan = g && g.zanBoss > 0 && rhythmDungeonIsBoss(state.floor) && result && result.fullCombo === true ? 1 : 0;
-  const picks = (rhythmDungeonIsBoss(state.floor) ? 2 : 1) + zan;
+  const zan = g && g.zanBoss > 0 && bossNow && result && result.fullCombo === true ? 1 : 0;
+  const picks = (bossNow ? 2 : 1) + zan;
   return {
     state: {
       ...base,
@@ -76069,10 +76249,15 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
 const rhythmDungeonUseRedraw = state => {
   if (!state || rhythmDungeonBoonCount(state.boons, 'redraw') < 1) return state;
   const i = state.boons.indexOf('redraw');
+  const shown = Array.isArray(state.choices) ? state.choices.map(x => x && x.owner).filter(o => typeof o === 'string') : [];
   return {
     ...state,
     boons: [...state.boons.slice(0, i), ...state.boons.slice(i + 1)],
-    next: null
+    next: null,
+    choices: null,
+    ...(shown.length ? {
+      offered: shown
+    } : {})
   };
 };
 const rhythmDungeonRetreat = state => state && !state.ended ? {
@@ -76089,27 +76274,38 @@ const rhythmDungeonWeekKey = nowMs => {
 const rhythmDungeonNormalizeBestRow = row => {
   const n = v => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
   const r = row && typeof row === 'object' ? row : {};
+  const last = typeof r.lastRun === 'string' && /^[a-z]+:\d+$/.test(r.lastRun) ? {
+    lastRun: r.lastRun
+  } : {};
   return {
     depth: n(r.depth),
     score: n(r.score),
     week: typeof r.week === 'string' ? r.week : '',
     weekDepth: n(r.weekDepth),
     weekScore: n(r.weekScore),
-    runs: n(r.runs)
+    runs: n(r.runs),
+    ...last
   };
 };
 const rhythmDungeonNormalizeBest = raw => {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, {
-    ...rhythmDungeonNormalizeBestRow(src[id]),
-    clears: rhythmDungeonNormalizeBestRow({
-      depth: src[id] && src[id].clears
-    }).depth
-  }]));
-  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = {
-    ...rhythmDungeonNormalizeBestRow(src.endlessGear),
-    clears: 0
+  const withClears = (row, clears) => {
+    const {
+      lastRun,
+      ...r
+    } = rhythmDungeonNormalizeBestRow(row);
+    return {
+      ...r,
+      clears,
+      ...(lastRun ? {
+        lastRun
+      } : {})
+    };
   };
+  const rows = Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map(id => [id, withClears(src[id], rhythmDungeonNormalizeBestRow({
+    depth: src[id] && src[id].clears
+  }).depth)]));
+  if (src.endlessGear && typeof src.endlessGear === 'object') rows.endlessGear = withClears(src.endlessGear, 0);
   return typeof src.k === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(src.k) ? {
     ...rows,
     k: src.k
@@ -76130,11 +76326,16 @@ const rhythmDungeonMergeBest = (best, run, nowMs = Date.now()) => {
   };
   const depth = rhythmDungeonRecordDepth(run);
   const score = Math.max(0, Math.floor(Number(run.score) || 0));
+  const runId = rhythmDungeonRunId(run);
+  if (runId && row.lastRun === runId) return all;
   const week = rhythmDungeonWeekKey(nowMs);
   const next = {
     ...row,
     runs: row.runs + 1,
-    clears: row.clears + (run.conquered ? 1 : 0)
+    clears: row.clears + (run.conquered ? 1 : 0),
+    ...(runId ? {
+      lastRun: runId
+    } : {})
   };
   if (rhythmDungeonBetter(depth, score, row.depth, row.score)) {
     next.depth = depth;
@@ -76158,7 +76359,7 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
   if (dayKey && raw.day && raw.day !== dayKey) return null;
   const n = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
   const boons = Array.isArray(raw.boons) ? raw.boons.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]) : [];
-  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
+  const maxLife = Math.max(RHYTHM_DUNGEON_LIFE - RHYTHM_DUNGEON_LIFE_CUT_MAX, n(raw.maxLife, RHYTHM_DUNGEON_LIFE));
   return {
     ...rhythmDungeonNewRun(raw.course, n(raw.startedAt, 0), raw.day),
     floor: Math.max(1, Math.floor(n(raw.floor, 1))),
@@ -76174,8 +76375,67 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     points: Math.max(0, Math.floor(n(raw.points, 0))),
     assisted: raw.assisted === true,
     offer: Array.isArray(raw.offer) ? raw.offer.filter(b => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
-    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {})
+    ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {}),
+    ...rhythmDungeonNormalizeShort(raw)
   };
+};
+const rhythmDungeonNormalizePick = p => p && typeof p === 'object' && typeof p.songId === 'string' && typeof p.diffId === 'string' && typeof p.owner === 'string' ? {
+  songId: p.songId,
+  owner: p.owner,
+  diffId: p.diffId,
+  level: Number.isFinite(Number(p.level)) ? Number(p.level) : 0,
+  boss: p.boss === true
+} : null;
+const rhythmDungeonNormalizeShort = raw => {
+  const want = RHYTHM_DUNGEON_SHORT_FLOORS[raw.course];
+  const total = want && Number(raw.total) === want ? want : 0;
+  const choices = (Array.isArray(raw.choices) ? raw.choices : []).map(rhythmDungeonNormalizePick).filter(Boolean).slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  const offered = (Array.isArray(raw.offered) ? raw.offered : []).filter(o => typeof o === 'string').slice(0, RHYTHM_DUNGEON_CHOICE_COUNT);
+  return {
+    total: total || undefined,
+    ...(choices.length && !(raw.next && typeof raw.next === 'object') ? {
+      choices
+    } : {
+      choices: null
+    }),
+    ...(offered.length ? {
+      offered
+    } : {}),
+    ...(raw.preview === true ? {
+      preview: true
+    } : {})
+  };
+};
+const rhythmDungeonStaleRun = (raw, dayKey, nowMs = Date.now()) => {
+  if (!raw || typeof raw !== 'object' || !dayKey || !raw.day || raw.day === dayKey) return null;
+  const run = rhythmDungeonNormalizeRun(raw, '');
+  if (!run) return null;
+  const crossed = rhythmDungeonWeekKey(Number(run.startedAt) || 0) !== rhythmDungeonWeekKey(nowMs);
+  return {
+    ...rhythmDungeonRetreat({
+      ...run,
+      next: null,
+      choices: null,
+      picksLeft: 0,
+      offer: []
+    }),
+    stale: true,
+    ...(crossed ? {
+      crossed: true
+    } : {})
+  };
+};
+const RHYTHM_DUNGEON_HOME_MAX = 20;
+const rhythmDungeonRunId = run => run && RHYTHM_DUNGEON_COURSES[run.course] && Number(run.startedAt) > 0 ? `${run.course}:${Math.floor(Number(run.startedAt))}` : '';
+const rhythmDungeonNormalizeHome = raw => Array.isArray(raw) ? raw.filter(s => typeof s === 'string' && /^[a-z]+:\d+$/.test(s)).slice(0, RHYTHM_DUNGEON_HOME_MAX) : [];
+const rhythmDungeonMarkHome = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  const list = rhythmDungeonNormalizeHome(home);
+  return id ? [id, ...list.filter(x => x !== id)].slice(0, RHYTHM_DUNGEON_HOME_MAX) : list;
+};
+const rhythmDungeonHomeHas = (home, run) => {
+  const id = rhythmDungeonRunId(run);
+  return !!id && rhythmDungeonNormalizeHome(home).includes(id);
 };
 const rhythmDungeonNormalizeCurses = list => Array.isArray(list) ? list.filter(c => RHYTHM_DUNGEON_CURSE_BY_ID[c]).slice(0, 2) : [];
 const rhythmDungeonNormalizeV2 = raw => {
@@ -76294,6 +76554,13 @@ const rhythmDungeonStoryNextId = (seen, best) => {
   const row = best && typeof best === 'object' ? best[RHYTHM_DUNGEON_TIER_IDS[idx - 1]] : null;
   return row && Number.isFinite(Number(row.clears)) && Number(row.clears) > 0 ? RHYTHM_DUNGEON_STORY_ID_LIST[idx] : null;
 };
+const rhythmDungeonStoryBest = (best, best2) => {
+  const a = best && typeof best === 'object' ? best : {};
+  const b = best2 && typeof best2 === 'object' ? best2 : {};
+  return Object.fromEntries(RHYTHM_DUNGEON_TIER_IDS.map(id => [id, {
+    clears: (Number(a[id] && a[id].clears) || 0) + (Number(b[id] && b[id].clears) || 0)
+  }]));
+};
 const RHYTHM_DUNGEON_STORY_BOSS_LINES = Object.freeze({
   'beginner:5': {
     who: 'atsu',
@@ -76379,12 +76646,13 @@ const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([{
   who: 'mua',
   t: '全員そろって{f}階ぢゃん！ いえーい！'
 }]);
-const rhythmDungeonStoryBand = (courseId, nextFloor) => {
+const rhythmDungeonStoryBand = (courseId, nextFloor, total = 0) => {
   const c = RHYTHM_DUNGEON_COURSES[courseId];
   const f = Math.floor(Number(nextFloor));
   if (!c || !Number.isFinite(f) || f < 1) return null;
-  if (rhythmDungeonIsBoss(f)) {
-    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${f}`];
+  const t = c.kind === 'endless' ? 0 : Math.max(0, Math.floor(Number(total) || 0));
+  if (rhythmDungeonIsBossOf(f, t)) {
+    const row = c.kind === 'endless' ? RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES[(f / RHYTHM_DUNGEON_BOSS_EVERY - 1) % RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES.length] : RHYTHM_DUNGEON_STORY_BOSS_LINES[`${courseId}:${t > 0 ? c.floors : f}`];
     return row ? {
       kind: 'boss',
       head: '',
@@ -80967,6 +81235,19 @@ const beatQuestRunSettle = st => {
     }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
+  const armorOffers = [];
+  if (drop.length && (st.run.story || st.run.train) && typeof beatQuestArmorNewDropsOn === 'function' && beatQuestArmorNewDropsOn()) {
+    const chapter = st.run.ch || 1,
+      boss = st.foe.kind === 'boss';
+    const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
+    drop.forEach((id, at) => {
+      const o = BEAT_QUEST_GEAR_BY_ID[id] ? beatQuestArmorOfferRoll(id, chapter, boss, rnd) : null;
+      if (o) armorOffers.push({
+        at,
+        ...o
+      });
+    });
+  }
   const run = {
     ...st.run,
     exp: st.run.exp + gained,
@@ -80975,6 +81256,9 @@ const beatQuestRunSettle = st => {
     ended: st.over === 'lose' || last,
     settled: st.run.step,
     drop,
+    ...(armorOffers.length ? {
+      armorOffers
+    } : {}),
     dropTaken: ''
   };
   return {
@@ -80996,8 +81280,13 @@ const beatQuestRunNext = (st, party, equip = null) => {
     equip,
     progression: !!(run.story || run.train)
   });
+  const {
+    armorOffer: _armorOffer,
+    armorOffers: _armorOffers,
+    ...before
+  } = run;
   next.run = {
-    ...run,
+    ...before,
     step: run.step + 1,
     gained: 0,
     drop: [],
@@ -81264,6 +81553,58 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
   gain: '攻撃 +3%',
   cost: '',
   set: 'perc'
+}), Object.freeze({
+  id: 'kiki_ribbon_n',
+  slot: 'charm',
+  rarity: 'N',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 6
+  }),
+  fx: {
+    atk: 0.03
+  },
+  gain: '攻撃 +3%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_u',
+  slot: 'charm',
+  rarity: 'U',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 8
+  }),
+  fx: {
+    atk: 0.04
+  },
+  gain: '攻撃 +4%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_r',
+  slot: 'charm',
+  rarity: 'R',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 10
+  }),
+  fx: {
+    atk: 0.05
+  },
+  gain: '攻撃 +5%',
+  cost: ''
+}), Object.freeze({
+  id: 'kiki_ribbon_l',
+  slot: 'charm',
+  rarity: 'L',
+  name: 'ききのリボン',
+  flat: Object.freeze({
+    atkFlat: 12
+  }),
+  fx: {
+    atk: 0.06
+  },
+  gain: '攻撃 +6%',
+  cost: ''
 })]);
 const beatQuestAdventureGearBase = (id, name, slot, rarity, chapter, flat, fx = {}) => Object.freeze({
   id,
@@ -81327,6 +81668,24 @@ const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([beatQuestAdventureGearBas
   hpFlat: 53
 })]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map(b => [b.id, b])));
+const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+const beatQuestArmorUidOk = uid => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
+const beatQuestArmorUidOf = seedUid => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
+const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false;
+const beatQuestArmorTierOf = it => it && it.from !== 'dungeon' && BEAT_QUEST_ARMOR_BASE_IDS.includes(it.base) && Number.isInteger(it.armorTier) && it.armorTier >= 1 && it.armorTier <= BEAT_QUEST_ARMOR_TIER_MAX ? it.armorTier : 0;
+const beatQuestArmorRarityOf = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  return beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, it.rarity) ? it.rarity : b ? b.rarity : it && it.rarity || 'N';
+};
+const beatQuestArmorDropMeta = (base, tier, rarity) => {
+  const it = {
+    base,
+    armorTier: tier,
+    rarity
+  };
+  return beatQuestArmorTierOf(it) && Object.hasOwn(BEAT_QUEST_RARITY_BY_ID, rarity) ? it : null;
+};
+const beatQuestArmorNewDropsOn = () => BEAT_QUEST_ARMOR_PROGRESS_RELEASE && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true && !(typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && !!BEAT_QUEST_GEAR_BAG.get() && BEAT_QUEST_GEAR_BAG.armorState() === 'ok';
 const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
   const n = choices.length - 1;
   if (n < 1 || !Number.isInteger(chapter) || chapter < 1 || rnd() >= 0.40) return null;
@@ -81341,6 +81700,125 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
     at,
     id: pool[Math.floor(rnd() * pool.length) % pool.length].id
   };
+};
+const BEAT_QUEST_RANK_MATS = Object.freeze({
+  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響']),
+  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
+  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響'])
+});
+const beatQuestRankNames = (mats, noun, first = '') => BEAT_QUEST_RANK_MATS[mats].map((m, i) => i === 0 && first ? first : `${m}の${noun}`);
+const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpFlat, defFlat, spdFlat, hateBias], i) => Object.freeze({
+  name: names[i],
+  role,
+  flat: Object.freeze({
+    hpFlat,
+    defFlat,
+    ...(Number.isFinite(spdFlat) ? {
+      spdFlat
+    } : {})
+  }),
+  fx: Object.freeze(Number.isFinite(hateBias) ? {
+    hateBias
+  } : {})
+})));
+const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81]);
+const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
+const beatQuestGearSeries = (id, rank, names, opt = {}) => {
+  const b = BEAT_QUEST_GEAR_BY_ID[id],
+    C = BEAT_QUEST_RANK_CURVE;
+  return Object.freeze(names.map((name, i) => Object.freeze({
+    name,
+    role: '',
+    ...(opt.assist ? {
+      assist: true
+    } : {}),
+    ...(opt.fixedRarity ? {
+      fixedRarity: true
+    } : {}),
+    flat: Object.freeze(Object.fromEntries(['hpFlat', 'defFlat', 'atkFlat'].filter(k => Number.isFinite(b.flat[k]) && b.flat[k] > 0).map(k => [k, Math.max(1, Math.round(b.flat[k] / C[rank - 1] * C[i]))]))),
+    fx: Object.freeze({})
+  })));
+};
+const BEAT_QUEST_GEAR_BASE_RANK = Object.freeze({
+  wood_shield: 1,
+  leather_vest: 1,
+  traveler_scarf: 1,
+  sailor_vest: 4,
+  reef_shield: 5,
+  heavy_shield: 3,
+  moon_charm: 4,
+  earring: 4,
+  star_brooch: 4,
+  flower_crown: 4
+});
+const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
+  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53]]),
+  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33]]),
+  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12]]),
+  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39]]),
+  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08]]),
+  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15]]),
+  stone_pendant: beatQuestGearSeries('stone_pendant', 1, beatQuestRankNames('M', '胸飾り', '石の胸飾り')),
+  cursed_mask: beatQuestGearSeries('cursed_mask', 1, beatQuestRankNames('M', '呪い仮面', '呪いの仮面')),
+  plain_sword: beatQuestGearSeries('plain_sword', 1, beatQuestRankNames('M', '剣')),
+  combo_gauntlet: beatQuestGearSeries('combo_gauntlet', 1, beatQuestRankNames('M', '連打手甲', '連打の手甲')),
+  drum_stick: beatQuestGearSeries('drum_stick', 1, beatQuestRankNames('M', '太鼓ばち', '太鼓のばち')),
+  gamble_ring: beatQuestGearSeries('gamble_ring', 1, beatQuestRankNames('M', '賭け指輪', '賭けの指輪')),
+  ribbon: beatQuestGearSeries('ribbon', 1, beatQuestRankNames('CS', 'リボン')),
+  wood_bangle: beatQuestGearSeries('wood_bangle', 1, beatQuestRankNames('M', '腕輪')),
+  plain_charm: beatQuestGearSeries('plain_charm', 1, beatQuestRankNames('M', 'お守り', '草のお守り')),
+  heal_flower: beatQuestGearSeries('heal_flower', 1, beatQuestRankNames('M', '癒し花', '癒しの花')),
+  mu_horn: beatQuestGearSeries('mu_horn', 1, beatQuestRankNames('M', 'ムー角笛', 'ムーの角笛')),
+  bell_charm: beatQuestGearSeries('bell_charm', 1, beatQuestRankNames('M', '鈴守り', '鈴のお守り')),
+  acorn_charm: beatQuestGearSeries('acorn_charm', 1, beatQuestRankNames('M', 'どんぐり', 'どんぐり')),
+  feather_charm: beatQuestGearSeries('feather_charm', 1, beatQuestRankNames('M', '羽守り', '羽根のお守り')),
+  moon_charm: beatQuestGearSeries('moon_charm', 4, beatQuestRankNames('M', '月守り')),
+  earring: beatQuestGearSeries('earring', 4, beatQuestRankNames('M', '耳飾り')),
+  star_brooch: beatQuestGearSeries('star_brooch', 4, beatQuestRankNames('M', '星ブローチ')),
+  flower_crown: beatQuestGearSeries('flower_crown', 4, beatQuestRankNames('M', '花冠', '草の花冠')),
+  ...Object.fromEntries(['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'].map(id => [id, beatQuestGearSeries(id, 1, beatQuestRankNames('CS', 'ききのリボン', 'ききのリボン'), {
+    assist: true,
+    fixedRarity: true
+  })])),
+  twin_bell: beatQuestGearSeries('twin_bell', 1, beatQuestRankNames('M', '二刀鈴', '二刀の鈴')),
+  hold_staff: beatQuestGearSeries('hold_staff', 1, beatQuestRankNames('M', '長押し杖', '長押しの杖')),
+  flick_wing: beatQuestGearSeries('flick_wing', 1, beatQuestRankNames('M', 'フリック羽', 'フリックの羽')),
+  metronome: beatQuestGearSeries('metronome', 1, beatQuestRankNames('M', 'メトロノーム'))
+});
+const BEAT_QUEST_ARMOR_BASE_IDS = Object.freeze(Object.keys(BEAT_QUEST_ARMOR_SERIES));
+const beatQuestArmorProfileOf = (base, tier) => {
+  if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
+  return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
+};
+const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
+  maxChapter: 2,
+  tiersPerChapter: 3,
+  road: Object.freeze([50, 33, 15, 1.5, 0.5]),
+  boss: Object.freeze([30, 40, 26, 3, 1]),
+  rarityRoad: Object.freeze([60, 28, 10, 2]),
+  rarityBoss: Object.freeze([38, 40, 18, 4])
+});
+const beatQuestRunArmorOffer = (run, baseId) => {
+  if (!run) return null;
+  const list = Array.isArray(run.armorOffers) ? run.armorOffers : [];
+  return list.find(x => x && x.base === baseId) || (run.armorOffer && run.armorOffer.base === baseId ? run.armorOffer : null);
+};
+const beatQuestArmorOfferSlot = (weights, roll) => {
+  let rest = Math.max(0, Math.min(1, roll)) * 100;
+  for (let i = 0; i < weights.length; i++) {
+    if (rest < weights[i]) return i;
+    rest -= weights[i];
+  }
+  return weights.length - 1;
+};
+const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
+  const T = BEAT_QUEST_ARMOR_DROP_TABLE;
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = 1 + T.tiersPerChapter * (chapter - 1);
+  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
+  const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
+  return beatQuestArmorDropMeta(base, tier, rarity);
 };
 const BEAT_QUEST_INSCS = Object.freeze([Object.freeze({
   id: 'atk',
@@ -81484,6 +81962,67 @@ const BEAT_QUEST_FORGE = Object.freeze({
   }),
   rerollMul: 3
 });
+const BEAT_QUEST_ARMOR_FIXED_GROWTH = Object.freeze({
+  plus: 0.02,
+  star: 0.15,
+  stepFallback: 0.08,
+  rarity: Object.freeze({
+    N: 0,
+    U: 0.03,
+    R: 0.06,
+    L: 0.09
+  })
+});
+const beatQuestGearPlusMaxOf = it => beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) : BEAT_QUEST_FORGE.plusMax;
+const beatQuestGearForgeQuote = it => {
+  const max = beatQuestGearPlusMaxOf(it);
+  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(max, Math.floor(it.plus))) : 0;
+  if (plus >= max) return {
+    plus,
+    max,
+    cost: 0,
+    rate: 0
+  };
+  const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
+  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
+  return {
+    plus,
+    max,
+    cost,
+    rate
+  };
+};
+const beatQuestArmorProfileFor = it => {
+  const tier = beatQuestArmorTierOf(it);
+  return tier && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(it.base, tier) : null;
+};
+const beatQuestArmorFlatOf = it => {
+  const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
+  if (!b) return {};
+  const tier = beatQuestArmorTierOf(it);
+  if (!tier) return {
+    ...b.flat
+  };
+  const profile = beatQuestArmorProfileFor(it);
+  const G = BEAT_QUEST_ARMOR_FIXED_GROWTH,
+    {
+      plus
+    } = beatQuestGearForgeQuote(it);
+  const star = Number.isInteger(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, it.star)) : 1;
+  const mul = 1 + G.plus * plus + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)];
+  const out = {
+      ...b.flat
+    },
+    assist = profile && profile.assist ? BEAT_QUEST_RANK_ASSIST_MUL : 1;
+  for (const k of ['hpFlat', 'defFlat', 'atkFlat']) {
+    const has = profile && profile.flat && Number.isFinite(profile.flat[k]);
+    if (!has && k === 'atkFlat') continue;
+    const v = has ? profile.flat[k] : (b.flat[k] || 0) * (1 + G.stepFallback * (tier - 1));
+    if (v || has) out[k] = Math.round(v * mul * assist);
+  }
+  if (profile && profile.flat && Number.isInteger(profile.flat.spdFlat)) out.spdFlat = beatQuestGearOrderOf(profile.flat, 'spdFlat');
+  return out;
+};
 const BEAT_QUEST_MATS_KEY = 'mh_beat_quest_mats_v1';
 const beatQuestMatNum = v => Number.isFinite(v) ? Math.max(0, Math.min(9999999, Math.floor(v))) : 0;
 const beatQuestNormalizeMats = raw => ({
@@ -81572,10 +82111,10 @@ const beatQuestItemFx = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return {};
   const mul = beatQuestGearBaseFxMul(it),
-    fx = {
-      ...b.flat
-    };
+    fx = beatQuestArmorFlatOf(it);
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
+  const profile = beatQuestArmorProfileFor(it);
+  if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) fx.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
   for (const x of Array.isArray(it.insc) ? it.insc : []) {
     const d = BEAT_QUEST_INSC_BY_ID[x.id];
     if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + beatQuestInscBattlePct(x, it) / 100) * 1000) / 1000;
@@ -81584,16 +82123,19 @@ const beatQuestItemFx = it => {
 };
 const beatQuestCanEnhance = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
-  return !!b && (BEAT_QUEST_PLUS_KEYS.some(k => b.fx[k] > 0) || Array.isArray(it.insc) && it.insc.some(x => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx));
+  return !!b && (beatQuestArmorTierOf(it) > 0 || BEAT_QUEST_PLUS_KEYS.some(k => b.fx[k] > 0) || Array.isArray(it.insc) && it.insc.some(x => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx));
 };
 const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
   const it = gear.items.find(x => x.uid === uid);
   if (!it || !beatQuestCanEnhance(it)) return null;
-  const plus = it.plus || 0;
-  if (plus >= BEAT_QUEST_FORGE.plusMax) return null;
-  const cost = BEAT_QUEST_FORGE.cost[plus];
-  if (mats.shard < cost) return null;
-  const ok = rnd() < BEAT_QUEST_FORGE.rate[plus];
+  const {
+    plus,
+    max,
+    cost,
+    rate
+  } = beatQuestGearForgeQuote(it);
+  if (plus >= max || mats.shard < cost) return null;
+  const ok = rnd() < rate;
   return {
     gear: ok ? {
       items: gear.items.map(x => x.uid === uid ? {
@@ -81628,28 +82170,36 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
     count: gone.length
   };
 };
+const beatQuestGearRankOf = it => {
+  if (!it || it.from === 'dungeon' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, it.base)) return 0;
+  return beatQuestArmorTierOf(it) || BEAT_QUEST_GEAR_BASE_RANK[it.base] || 1;
+};
 const beatQuestItemName = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
-  return b ? `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${b.name}` : '';
+  if (!b) return '';
+  const rank = beatQuestGearRankOf(it),
+    profile = rank ? beatQuestArmorProfileOf(it.base, rank) : null;
+  return `${it.star === 3 ? '極・' : it.star === 2 ? '真・' : ''}${profile && profile.name || b.name}`;
 };
 const beatQuestEvolveCost = it => it ? BEAT_QUEST_FORGE.evolve[(it.star || 1) - 1] || null : null;
 const beatQuestEvolve = (gear, mats, uid) => {
   const it = gear.items.find(x => x.uid === uid),
     cost = beatQuestEvolveCost(it);
-  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < BEAT_QUEST_FORGE.plusMax || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  if (!it || !cost || !beatQuestCanEnhance(it) || (it.plus || 0) < beatQuestGearPlusMaxOf(it) || mats.stone < cost.stone || mats.shard < cost.shard) return null;
+  const items = gear.items.map(x => {
+    if (x.uid !== uid) return x;
+    const {
+      plus: _plus,
+      ...rest
+    } = x;
+    return {
+      ...(beatQuestArmorTierOf(x) ? x : rest),
+      star: (x.star || 1) + 1
+    };
+  });
   return {
     gear: {
-      items: gear.items.map(x => {
-        if (x.uid !== uid) return x;
-        const {
-          plus,
-          ...rest
-        } = x;
-        return {
-          ...rest,
-          star: (x.star || 1) + 1
-        };
-      })
+      items
     },
     mats: {
       ...mats,
@@ -81662,7 +82212,8 @@ const beatQuestLimitFodder = (gear, loadout, uid) => {
   const it = gear.items.find(x => x.uid === uid);
   if (!it || it.lb) return null;
   const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
-  const pool = gear.items.filter(x => x.uid !== uid && x.base === it.base && !x.lock && !worn.has(x.uid) && !x.lb);
+  const same = x => x.base === it.base && beatQuestArmorTierOf(x) === beatQuestArmorTierOf(it) && x.rarity === it.rarity;
+  const pool = gear.items.filter(x => x.uid !== uid && same(x) && !x.lock && !worn.has(x.uid) && !x.lb);
   pool.sort((a, c) => (a.star || 1) - (c.star || 1) || (a.plus || 0) - (c.plus || 0));
   return pool[0] || null;
 };
@@ -81687,7 +82238,7 @@ const beatQuestFuse = (gear, loadout, uids, slot, newUid, rnd = Math.random) => 
   const worn = new Set(Object.values(loadout || {}).flatMap(v => Object.values(v)));
   const ids = [...new Set(uids)],
     src = ids.map(u => gear.items.find(x => x.uid === u));
-  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid)) || !src.every(x => x.rarity === src[0].rarity)) return null;
+  if (ids.length !== BEAT_QUEST_FORGE.fuseNeed || src.some(x => !x || x.lock || worn.has(x.uid) || beatQuestArmorTierOf(x)) || !src.every(x => x.rarity === src[0].rarity)) return null;
   const up = BEAT_QUEST_FORGE.fuseUp[src[0].rarity],
     pool = BEAT_QUEST_GEAR_BASES.filter(b => b.rarity === up && b.slot === slot);
   if (!up || !pool.length || typeof newUid !== 'string' || !BEAT_QUEST_UID_RE.test(newUid) || gear.items.some(x => x.uid === newUid)) return null;
@@ -81773,14 +82324,20 @@ const beatQuestNormalizeGear = raw => {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base];
     if (!b) continue;
-    const plus = Number.isFinite(it.plus) ? Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
+    const {
+        plus
+      } = beatQuestGearForgeQuote(it),
+      armorTier = beatQuestArmorTierOf(it);
     const insc = beatQuestNormalizeInsc(it.insc, it.lb === true);
     const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
     seen.add(it.uid);
     items.push({
       uid: it.uid,
       base: b.id,
-      rarity: b.rarity,
+      rarity: beatQuestArmorRarityOf(it),
+      ...(armorTier ? {
+        armorTier
+      } : {}),
       ...(it.lock === true ? {
         lock: true
       } : {}),
@@ -81895,14 +82452,15 @@ const BEAT_QUEST_RARITY_RANK = Object.freeze({
   L: 3
 });
 const beatQuestGearScore = base => base ? (BEAT_QUEST_RARITY_RANK[base.rarity] || 0) * 100 + Math.round(((base.fx.atk || 0) + (base.fx.hp || 0) * 0.5 + (base.fx.guardUp || 0) * 0.5) * 100) : -1;
-const beatQuestItemScore = it => {
+const beatQuestItemPowerScore = it => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return -1;
   const fx = beatQuestItemFx(it),
     n = k => Number.isFinite(fx[k]) ? fx[k] : 0;
   const flatScore = n('atkFlat') / 500 + n('hpFlat') / 1300 + n('defFlat') / 450;
-  return (BEAT_QUEST_RARITY_RANK[b.rarity] || 0) * 1000 + Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
+  return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
+const beatQuestItemScore = it => it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1;
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
   const items = gear && Array.isArray(gear.items) ? gear.items : [];
   const byUid = new Map(items.map(it => [it.uid, it]));
@@ -85121,6 +85679,10 @@ const BEAT_QUEST_GEAR_LOOKS = Object.freeze({
   conductor_baton: ['baton', 'silver', 'gold'],
   reverse_glass: ['glass', 'gold', 'violet'],
   metronome: ['metronome', 'wood', 'red'],
+  kiki_ribbon_n: ['ribbon', 'pink', 'white'],
+  kiki_ribbon_u: ['ribbon', 'pink', 'sky'],
+  kiki_ribbon_r: ['ribbon', 'pink', 'violet'],
+  kiki_ribbon_l: ['ribbon', 'pink', 'gold'],
   score_mark: ['bookmark', 'bone', 'red'],
   grass_flute: ['leafflute', 'leaf', 'gold'],
   small_drum: ['drum', 'red', 'gold'],
@@ -85207,6 +85769,69 @@ const BeatQuestGearIcon = ({
   }, React.createElement("g", {
     transform: form.rot ? BQG_ROT : undefined
   }, form.s.map((sh, i) => bqgShape(sh, i, pal))));
+};
+const BQG_ARMOR_ART = Object.freeze({
+  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp']),
+  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp']),
+  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp']),
+  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp']),
+  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp']),
+  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp']),
+  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp']),
+  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp']),
+  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp']),
+  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp']),
+  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp']),
+  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp']),
+  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp']),
+  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp']),
+  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp']),
+  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp']),
+  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp']),
+  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp']),
+  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp']),
+  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp'])
+});
+const BQG_ITEM_OWN_ART = Object.freeze({
+  kiki_ribbon_n: 'images/accessory/kiki-ribbon-N.webp',
+  kiki_ribbon_u: 'images/accessory/kiki-ribbon-U.webp',
+  kiki_ribbon_r: 'images/accessory/kiki-ribbon-R.webp',
+  kiki_ribbon_l: 'images/accessory/kiki-ribbon-L.webp'
+});
+const bqgArmorArt = (baseId, rarity) => {
+  if (BQG_ITEM_OWN_ART[baseId]) return BQG_ITEM_OWN_ART[baseId];
+  const b = BEAT_QUEST_GEAR_BY_ID[baseId];
+  if (!b || typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
+  const form = BEAT_QUEST_ARMOR_FORM_OF[baseId],
+    slot = typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[baseId] || b.slot;
+  const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null;
+  if (!set) return '';
+  const i = ['N', 'U', 'R', 'L'].indexOf(rarity),
+    j = ['N', 'U', 'R', 'L'].indexOf(b.rarity);
+  return set[i >= 0 ? i : j >= 0 ? j : 0];
+};
+const BeatQuestItemArt = ({
+  baseId,
+  rarity,
+  className = ''
+}) => {
+  const src = bqgArmorArt(baseId, rarity);
+  const [bad, setBad] = React.useState(false);
+  React.useEffect(() => {
+    setBad(false);
+  }, [src]);
+  if (!src || bad) return React.createElement(BeatQuestGearIcon, {
+    baseId: baseId,
+    className: className
+  });
+  return React.createElement("img", {
+    className: `wart${className ? ` ${className}` : ''}`,
+    src: src,
+    alt: "",
+    draggable: false,
+    decoding: "async",
+    onError: () => setBad(true)
+  });
 };
 const BQG_WEAPON_FORM_LOOK = Object.freeze({
   sword: 'sword',
@@ -85384,6 +86009,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-tile.dim{opacity:.4}
 .mhqg-tile .own{position:absolute;left:2px;bottom:2px;width:20px;height:20px;border-radius:999px;border:1px solid #fff;background:#1b2340;object-fit:cover}
 .mhqg-tile .own.sp{width:24px;height:24px;border-radius:8px;border-color:#e8bc62}
+.mhqg-tile .cmp.hi{bottom:18px}
 .mhqg-tile .cmp{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85)}
 .mhqg-tile .lk{position:absolute;left:50%;bottom:2px;width:14px;height:14px;margin-left:-7px}
 .mhqg-tile .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:999px;background:#ef4444;border:2px solid #0b1024}
@@ -85774,6 +86400,8 @@ const BeatQuestFlatForgeRows = ({
   }, " ▶ ", bqgFlatText(b)) : null));
 });
 const bqgInscText = (x, it) => Number(beatQuestInscBattlePct(x, it).toFixed(1));
+const bqgRealRarity = it => typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N';
+const bqgArmorTier = it => typeof beatQuestArmorTierOf === 'function' ? beatQuestArmorTierOf(it) : null;
 const bqgPct = v => Math.round((Number(v) || 0) * 100);
 const bqgCmp = (it, curIt) => {
   const a = beatQuestItemFx(it),
@@ -85783,6 +86411,10 @@ const bqgCmp = (it, curIt) => {
     if (d) return d;
   }
   return 0;
+};
+const bqgArmorRoman = it => {
+  const t = typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : bqgArmorTier(it);
+  return t ? BEAT_QUEST_WEAPON_ROMAN[t] || String(t) : '';
 };
 const BeatQuestGearTile = ({
   it,
@@ -85795,28 +86427,32 @@ const BeatQuestGearTile = ({
   onClick,
   ...rest
 }) => {
-  const b = BEAT_QUEST_GEAR_BY_ID[it.base];
+  const b = BEAT_QUEST_GEAR_BY_ID[it.base],
+    tier = bqgArmorRoman(it);
   return React.createElement("button", _extends({
     type: "button"
   }, rest, {
-    className: `mhqg-tile r${b.rarity}${dim ? ' dim' : ''}`,
+    className: `mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`,
     "aria-pressed": on,
-    "aria-label": b.name,
+    "aria-label": beatQuestItemName(it) || b.name,
     onClick: onClick
-  }), React.createElement(BeatQuestGearIcon, {
-    baseId: b.id
+  }), React.createElement(BeatQuestItemArt, {
+    baseId: b.id,
+    rarity: bqgRealRarity(it)
   }), owner ? React.createElement("img", {
     className: "own",
     src: beatQuestFaceSrc(owner),
     alt: "",
     draggable: false
   }) : null, cmp ? React.createElement("i", {
-    className: `cmp num ${cmp > 0 ? 'up' : 'down'}`
+    className: `cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`
   }, cmp > 0 ? '▲' : '▼', Math.abs(cmp)) : null, it.plus ? React.createElement("i", {
     className: "pl num"
   }, "+", it.plus) : null, it.star > 1 ? React.createElement("i", {
     className: "st num"
-  }, "★", it.star) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
+  }, "★", it.star) : null, tier ? React.createElement("i", {
+    className: "tr num"
+  }, tier) : null, it.lock ? BQG_LOCK : null, isNew ? React.createElement("i", {
     className: "dot"
   }) : null, chk ? React.createElement("i", {
     className: "chk"
@@ -85909,7 +86545,7 @@ const BQG_FILTER_NONE = Object.freeze({
   open: false
 });
 const bqgFilterCount = f => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
-const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(BEAT_QUEST_GEAR_BY_ID[it.base].rarity)) && (!f.insc.length || (it.insc || []).some(x => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
+const bqgFilterHit = (f, it, worn, seen) => (!f.rar.length || f.rar.includes(bqgRealRarity(it))) && (!f.insc.length || (it.insc || []).some(x => f.insc.includes(x.id))) && (!f.free || !worn.has(it.uid)) && (!f.fresh || !seen.has(it.uid)) && (!f.open || !it.lock);
 const BQG_FILTER_FLAGS = Object.freeze([['free', '付けていない物'], ['fresh', '新着'], ['open', '鍵なし']]);
 const BeatQuestGearFilter = ({
   value,
@@ -86059,7 +86695,10 @@ const BeatQuestGearCodex = ({
       "aria-pressed": sel === c.id,
       "aria-label": ok ? c.name : 'まだ拾っていない装備',
       onClick: () => setSel(c.id)
-    }, React.createElement(BeatQuestGearIcon, {
+    }, ok ? React.createElement(BeatQuestItemArt, {
+      baseId: c.id,
+      rarity: c.rarity
+    }) : React.createElement(BeatQuestGearIcon, {
       baseId: c.id
     }), ok && n > 1 ? React.createElement("i", {
       className: "got num"
@@ -86072,7 +86711,10 @@ const BeatQuestGearCodex = ({
     style: {
       display: 'block'
     }
-  }, React.createElement(BeatQuestGearIcon, {
+  }, curGot ? React.createElement(BeatQuestItemArt, {
+    baseId: cur.id,
+    rarity: cur.rarity
+  }) : React.createElement(BeatQuestGearIcon, {
     baseId: cur.id
   })), React.createElement("div", null, React.createElement("b", null, curGot ? cur.name : '？？？'), React.createElement("span", null, realSlot ? realSlot.name : slotName(cur.slot), "・", curGot && curBase ? curBase.gain : how))) : React.createElement("div", null, React.createElement("b", null, "装備の図鑑"), React.createElement("span", null, have, "種類を拾った"))));
 };
@@ -86092,7 +86734,7 @@ const bqgSorted = (items, sort) => {
     i,
     b: BEAT_QUEST_GEAR_BY_ID[it.base]
   }));
-  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[y.b.rarity] - BEAT_QUEST_RARITY_RANK[x.b.rarity] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
+  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[bqgRealRarity(y.it)] - BEAT_QUEST_RARITY_RANK[bqgRealRarity(x.it)] || y.i - x.i);else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);else list.sort((x, y) => y.i - x.i);
   return list.map(x => x.it);
 };
 const BeatQuestGearDetail = ({
@@ -86106,7 +86748,9 @@ const BeatQuestGearDetail = ({
 }) => {
   const [sure, setSure] = React.useState(false);
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
-    r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
+    rarity = bqgRealRarity(it),
+    r = BEAT_QUEST_RARITY_BY_ID[rarity],
+    armorTier = bqgArmorTier(it);
   const slotId = gc ? beatGearSlotOf({
     ...it,
     from: 'quest'
@@ -86162,7 +86806,7 @@ const BeatQuestGearDetail = ({
       }
     }, worn ? '外す' : `${name}に付ける`))
   }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
-    className: `mhqg mhqg-d r${b.rarity}`,
+    className: `mhqg mhqg-d r${rarity}`,
     style: {
       height: 'auto',
       background: 'none'
@@ -86250,15 +86894,15 @@ const BeatQuestGearDetail = ({
       key: i,
       className: "none"
     }, "—");
-  })), React.createElement("div", {
+  })), !armorTier || !b.chapter ? React.createElement("div", {
     className: "fx"
   }, React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, b.gain)), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
     className: "cost"
-  }, b.cost || '—'))), cur ? React.createElement("div", {
+  }, b.cost || '—'))) : null, cur ? React.createElement("div", {
     className: "fx cur"
-  }, React.createElement("p", null, React.createElement("i", null, "今の物"), React.createElement("span", null, cur.name)), React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, cur.gain || '—')), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
+  }, React.createElement("p", null, React.createElement("i", null, "今の物"), React.createElement("span", null, beatQuestItemName(curIt) || cur.name)), bqgArmorTier(curIt) && cur.chapter ? null : React.createElement(React.Fragment, null, React.createElement("p", null, React.createElement("i", null, "力"), React.createElement("span", null, cur.gain || '—')), React.createElement("p", null, React.createElement("i", null, "引き換え"), React.createElement("span", {
     className: "cost"
-  }, cur.cost || '—'))) : null));
+  }, cur.cost || '—')))) : null));
 };
 const BeatQuestGearForge = ({
   st,
@@ -86266,12 +86910,17 @@ const BeatQuestGearForge = ({
   onBack
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
-    r = BEAT_QUEST_RARITY_BY_ID[b.rarity];
+    rarity = bqgRealRarity(it),
+    r = BEAT_QUEST_RARITY_BY_ID[rarity],
+    armorTier = bqgArmorTier(it);
+  const armorLocked = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid);
   const plus = it.plus || 0,
-    max = plus >= BEAT_QUEST_FORGE.plusMax,
+    top = typeof beatQuestGearPlusMaxOf === 'function' ? beatQuestGearPlusMaxOf(it) : BEAT_QUEST_FORGE.plusMax;
+  const max = plus >= top,
     can = beatQuestCanEnhance(it);
-  const cost = max ? 0 : BEAT_QUEST_FORGE.cost[plus],
-    rate = max ? 0 : BEAT_QUEST_FORGE.rate[plus],
+  const quote = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it) : null;
+  const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus],
+    rate = max ? 0 : quote ? quote.rate : BEAT_QUEST_FORGE.rate[plus],
     lack = st.mats.shard < cost;
   const now = beatQuestItemFx(it),
     next = beatQuestItemFx({
@@ -86318,12 +86967,17 @@ const BeatQuestGearForge = ({
   const star = it.star || 1,
     starMax = star >= BEAT_QUEST_FORGE.starMax,
     ecost = beatQuestEvolveCost(it);
+  const evPlus = armorTier ? plus : 0;
+  const evNow = armorTier ? now : beatQuestItemFx({
+    ...it,
+    plus: 0
+  });
   const evNext = beatQuestItemFx({
     ...it,
-    plus: 0,
+    plus: evPlus,
     star: star + 1
   });
-  const evOk = can && !starMax && plus >= BEAT_QUEST_FORGE.plusMax && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
+  const evOk = can && !starMax && plus >= top && ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
   const fodder = beatQuestLimitFodder(st.gear, beatQuestWornLoadout(st), it.uid);
   const stamp = {
     ok: '成功',
@@ -86366,7 +87020,7 @@ const BeatQuestGearForge = ({
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "forge",
-    className: `mhqg r${b.rarity}`
+    className: `mhqg r${rarity}`
   }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
     className: "mhqg-hd"
   }, React.createElement(ScreenHead, {
@@ -86396,13 +87050,21 @@ const BeatQuestGearForge = ({
     }
   }, name))), React.createElement("div", {
     className: "mhqg-forge"
-  }, React.createElement("div", {
+  }, armorLocked ? React.createElement("p", {
+    className: "mhqg-note",
+    "data-beat-quest-armor-broken": true,
+    style: {
+      whiteSpace: 'normal',
+      color: '#fca5a5'
+    }
+  }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("div", {
     className: `mhqg-stage${star > 1 ? ' lit' : ''}`,
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
     className: "cap"
-  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestGearIcon, {
+  }, React.createElement("b", null, beatQuestItemName(it)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
+    rarity: rarity,
     className: result && result !== 'fail' ? 'pop' : '',
     key: flash ? flash.n : 0
   }), stamp ? React.createElement("i", {
@@ -86421,13 +87083,15 @@ const BeatQuestGearForge = ({
   }, React.createElement(BeatQuestFlatForgeRows, {
     now: now,
     next: max ? null : next
-  }), rows.length ? rows.map(([k, label]) => React.createElement("div", {
+  }), armorTier ? React.createElement("div", null, React.createElement("span", null, "強化の上限"), React.createElement("b", {
+    className: "num"
+  }, "+", top)) : null, rows.length ? rows.map(([k, label]) => React.createElement("div", {
     key: k
   }, React.createElement("span", null, label), React.createElement("b", {
     className: "num"
   }, "+", bqgPct(now[k]), "%", max ? null : React.createElement("em", {
     className: "up"
-  }, " ▶ +", bqgPct(next[k]), "%")))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), !can ? React.createElement("p", {
+  }, " ▶ +", bqgPct(next[k]), "%")))) : bqgFlatRows(now, next).length ? null : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), armorLocked ? null : !can ? React.createElement("p", {
     className: "mhqg-warn"
   }, "この装備は、鍛えて伸びる数字を持っていない") : max ? null : React.createElement("div", {
     className: "mhqg-rate"
@@ -86452,22 +87116,19 @@ const BeatQuestGearForge = ({
     next: evNext
   }), rows.map(([k, label]) => React.createElement("div", {
     key: k
-  }, React.createElement("span", null, label, "(+0 の時)"), React.createElement("b", {
+  }, React.createElement("span", null, label, armorTier ? '' : '(+0 の時)'), React.createElement("b", {
     className: "num"
-  }, "+", bqgPct(beatQuestItemFx({
-    ...it,
-    plus: 0
-  })[k]), "%", React.createElement("em", {
+  }, "+", bqgPct(evNow[k]), "%", React.createElement("em", {
     className: "up"
   }, " ▶ +", bqgPct(evNext[k]), "%")))), React.createElement("div", null, React.createElement("span", null, "強化"), React.createElement("b", {
     className: "num"
-  }, "+", plus, React.createElement("em", null, " ▶ +0(鍛え直せる)")))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
+  }, "+", plus, React.createElement("em", null, armorTier ? ' そのまま' : ' ▶ +0(鍛え直せる)')))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
     className: "mhqg-mats"
   }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, !can ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < BEAT_QUEST_FORGE.plusMax ? React.createElement("p", {
+  }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < top ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "+", BEAT_QUEST_FORGE.plusMax, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+  }, "+", top, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
     className: "mhqg-warn"
   }, "素材が足りない(進化の石はボスが落とす)") : null) : mode === 'limit' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhqg-step"
@@ -86588,7 +87249,7 @@ const BeatQuestGearForge = ({
     className: "mhqg-ft"
   }, mode === 'plus' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-enhance": true,
-    disabled: !ok,
+    disabled: !ok || armorLocked,
     onPointerDown: press,
     onPointerUp: stop,
     onPointerLeave: stop,
@@ -86601,7 +87262,7 @@ const BeatQuestGearForge = ({
     }
   }, "鍛える") : mode === 'star' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-evolve": true,
-    disabled: !evOk,
+    disabled: !evOk || armorLocked,
     onClick: () => void beatQuestEvolveGear(it.uid)
   }, "進化する") : mode === 'limit' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-limit": true,
@@ -86902,8 +87563,9 @@ const BeatQuestGearFuse = ({
     "data-beat-quest-gear-stage": true
   }, React.createElement("p", {
     className: "cap"
-  }, React.createElement("b", null, made ? beatQuestItemName(made) : `${upR ? upR.name : ''}の箱`), React.createElement("span", null, made ? 'できた' : slotName(slot))), made ? React.createElement(BeatQuestGearIcon, {
+  }, React.createElement("b", null, made ? beatQuestItemName(made) : `${upR ? upR.name : ''}の箱`), React.createElement("span", null, made ? 'できた' : slotName(slot))), made ? React.createElement(BeatQuestItemArt, {
     baseId: made.base,
+    rarity: made.rarity,
     className: "pop",
     key: st.forge.n
   }) : BQG_BOX), React.createElement("div", {
@@ -87797,6 +88459,7 @@ const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
 const BEAT_GEAR_COMMON_CODEX_KEY = 'mh_gear_common_book_v1';
 const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_bag_armor_v2';
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1',
   dLoadout: 'mh_rhythm_dungeon_loadout_v1',
@@ -88010,6 +88673,18 @@ const BEAT_GEAR_DUNGEON_BATTLE_FLAT = Object.freeze({
   }),
   charm_atsu: Object.freeze({
     defFlat: 22
+  }),
+  kiki_ribbon_n: Object.freeze({
+    atkFlat: 6
+  }),
+  kiki_ribbon_u: Object.freeze({
+    atkFlat: 8
+  }),
+  kiki_ribbon_r: Object.freeze({
+    atkFlat: 10
+  }),
+  kiki_ribbon_l: Object.freeze({
+    atkFlat: 12
   })
 });
 const BEAT_GEAR_PLAY_FACE = Object.freeze({
@@ -88152,16 +88827,17 @@ const beatGearQuestAuto5 = (c, memberKey) => {
   const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter(it => it.from === 'quest');
   const byUid = new Map(items.map(it => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const score = it => typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
   const mine = {
     ...(lo[memberKey] || {})
   };
   for (const s of BEAT_GEAR_SLOT_IDS) {
+    const candidates = items.filter(it => !others.has(it.uid) && beatGearSlotOf(it) === s);
+    const defense = candidates.some(it => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
+    const score = it => defense ? beatQuestItemPowerScore(it) : typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0;
     const cur = byUid.get(mine[s]);
     let best = cur || null,
       bs = cur ? score(cur) : -1;
-    for (const it of items) {
-      if (others.has(it.uid) || beatGearSlotOf(it) !== s) continue;
+    for (const it of candidates) {
       const sc = score(it);
       if (sc > bs) {
         best = it;
@@ -88186,7 +88862,8 @@ const beatGearPlayFx = it => {
   }
   const face = BEAT_GEAR_PLAY_FACE[beatGearSlotOf(it)];
   if (!face) return out;
-  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0] * beatGearPlayPlusMul(it.plus));
+  const rarity = typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it) ? b.rarity : it.rarity;
+  out[face.fx] = Math.round(face.v[BEAT_GEAR_RARITY_IDX[rarity] || 0] * beatGearPlayPlusMul(it.plus));
   return out;
 };
 const BEAT_GEAR_PLAY_CAP = Object.freeze({
@@ -88204,6 +88881,221 @@ const beatGearPlayStats = items => {
   }
   for (const [k, cap] of Object.entries(BEAT_GEAR_PLAY_CAP)) out[k] = Math.min(cap, out[k]);
   return out;
+};
+const BEAT_GEAR_ARMOR_EMPTY = Object.freeze({
+  seal: '',
+  items: Object.freeze([])
+});
+const beatGearArmorError = () => Object.assign(new Error('防具の段の保存を照合できない'), {
+  code: 'BQ_ARMOR_META'
+});
+const beatGearArmorShell = it => {
+  if (!it || it.from !== 'quest') return it;
+  const {
+    armorTier,
+    ...out
+  } = it;
+  if (Object.hasOwn(BEAT_QUEST_GEAR_BY_ID, out.base)) out.rarity = BEAT_QUEST_GEAR_BY_ID[out.base].rarity;
+  if (Number.isFinite(out.plus) && out.plus > BEAT_QUEST_FORGE.plusMax) out.plus = BEAT_QUEST_FORGE.plusMax;
+  return out;
+};
+const beatGearArmorEntry = it => {
+  const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
+  if (!tier) return null;
+  return {
+    uid: it.uid,
+    base: it.base,
+    armorTier: tier,
+    rarity: beatQuestArmorRarityOf(it),
+    plus: beatQuestGearForgeQuote(it).plus,
+    star: it.star || 1
+  };
+};
+const beatGearArmorEntries = items => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+const beatGearArmorSealOk = seal => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
+const beatGearArmorReadRecord = raw => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
+  let previous = '';
+  const items = raw.items.map(it => {
+    if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity) || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it) || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
+    previous = it.uid;
+    return {
+      uid: it.uid,
+      base: it.base,
+      armorTier: it.armorTier,
+      rarity: it.rarity,
+      plus: it.plus,
+      star: it.star
+    };
+  });
+  return {
+    seal: raw.seal,
+    items
+  };
+};
+const beatGearArmorRead = (gear, raw) => {
+  const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
+  const seal = hasSeal ? gear.armorSeal : '';
+  if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
+  if (raw == null) {
+    if (hasSeal || gear && Array.isArray(gear.items) && gear.items.some(it => it && it.from === 'quest' && beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+    return {
+      record: BEAT_GEAR_ARMOR_EMPTY,
+      replay: null
+    };
+  }
+  if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
+  const record = beatGearArmorReadRecord(raw.current);
+  if (Object.hasOwn(raw, 'pending')) {
+    const p = raw.pending;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
+    const next = beatGearArmorReadRecord(p.next);
+    if (!next.seal || next.seal === record.seal || p.beforeSeal !== '' && p.beforeSeal !== record.seal || seal !== next.seal && seal !== p.beforeSeal) throw beatGearArmorError();
+    if (seal === next.seal) return {
+      record: next,
+      replay: {
+        loadout: p.loadout,
+        codex: p.codex
+      }
+    };
+    return {
+      record,
+      replay: null,
+      abort: true
+    };
+  }
+  if (hasSeal && seal !== record.seal) throw beatGearArmorError();
+  return {
+    record,
+    replay: null
+  };
+};
+const beatGearArmorJoin = (gear, record) => {
+  if (!gear || !Array.isArray(gear.items)) return gear;
+  const byUid = new Map(record.items.map(it => [it.uid, it]));
+  const used = new Set();
+  const items = gear.items.map(it => {
+    const a = it && byUid.get(it.uid);
+    if (!a) {
+      if (it && it.from === 'quest' && beatQuestArmorUidOk(it.uid)) throw beatGearArmorError();
+      return beatGearArmorShell(it);
+    }
+    if (used.has(it.uid) || it.from !== 'quest' || it.base !== a.base || (it.plus || 0) !== Math.min(BEAT_QUEST_FORGE.plusMax, a.plus) || (it.star || 1) !== a.star || it.rarity !== BEAT_QUEST_GEAR_BY_ID[a.base].rarity) throw beatGearArmorError();
+    used.add(it.uid);
+    return {
+      ...it,
+      armorTier: a.armorTier,
+      rarity: a.rarity,
+      plus: a.plus,
+      star: a.star
+    };
+  });
+  return {
+    ...gear,
+    items
+  };
+};
+const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
+  const items = beatGearArmorEntries(n.gear.items);
+  if (items.some(it => !beatQuestArmorUidOk(it.uid))) throw beatGearArmorError();
+  const changed = JSON.stringify(items) !== JSON.stringify(before.items);
+  const seal = changed ? typeof nonce === 'function' ? nonce() : nonce : before.seal;
+  if (changed && (!beatGearArmorSealOk(seal) || seal === before.seal)) throw beatGearArmorError();
+  const gear = {
+    v: 1,
+    items: n.gear.items.map(beatGearArmorShell),
+    mats: n.gear.mats,
+    ...(seal ? {
+      armorSeal: seal
+    } : {})
+  };
+  const current = changed ? {
+    seal,
+    items
+  } : before;
+  const pending = changed ? {
+    v: 1,
+    current: before,
+    pending: {
+      beforeSeal,
+      next: current,
+      loadout: n.loadout,
+      codex: n.codex
+    }
+  } : null;
+  return {
+    gear,
+    pending,
+    final: {
+      v: 1,
+      current
+    }
+  };
+};
+const beatGearArmorWrite = async (io, plan, writes, oldMeta) => {
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (!(await set(BEAT_QUEST_ARMOR_META_KEY, plan.pending))) {
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  const attempted = [];
+  for (const w of writes) {
+    attempted.push(w);
+    if (await set(w[0], w[1])) continue;
+    for (const d of attempted.reverse()) if (!(await set(d[0], d[2]))) return 'uncertain';
+    return (await set(BEAT_QUEST_ARMOR_META_KEY, oldMeta)) ? 'rolled-back' : 'uncertain';
+  }
+  await set(BEAT_QUEST_ARMOR_META_KEY, plan.final);
+  return 'ok';
+};
+const beatGearArmorRecover = async (io, read, keys) => {
+  if (!read.replay && !read.abort) return true;
+  const set = async (k, v) => {
+    try {
+      return (await io.set(k, v)) !== false;
+    } catch (_) {
+      return false;
+    }
+  };
+  if (read.replay) {
+    if (!(await set(keys.loadout, read.replay.loadout)) || !(await set(keys.codex, read.replay.codex))) return false;
+  }
+  return set(BEAT_QUEST_ARMOR_META_KEY, read.record.seal ? {
+    v: 1,
+    current: read.record
+  } : null);
+};
+const beatGearArmorProgress = it => it && beatQuestArmorTierOf(it) ? [it.base, beatQuestArmorTierOf(it), it.rarity, it.plus || 0, it.star || 1] : null;
+const beatGearArmorSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const beatGearArmorMergeQuest = (before, current, offered) => {
+  const prev = new Map((before && before.gear && Array.isArray(before.gear.items) ? before.gear.items : []).map(it => [it.uid, it]));
+  const kept = new Map(offered.map(it => [it.uid, it]));
+  const live = new Map(current.map(it => [it.uid, it]));
+  for (const [uid, old] of prev) {
+    const now = live.get(uid),
+      next = kept.get(uid);
+    if (!beatGearArmorProgress(old) && !beatGearArmorProgress(now) && !beatGearArmorProgress(next)) continue;
+    const comparable = it => {
+      if (!it) return null;
+      const {
+        from: _from,
+        isNew: _new,
+        ...rest
+      } = it;
+      return Object.entries(rest).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    };
+    if (beatGearArmorSame(comparable(old), comparable(now))) continue;
+    if (!next || !beatGearArmorSame(comparable(old), comparable(next))) return null;
+    if (now) kept.set(uid, now);else kept.delete(uid);
+  }
+  for (const [uid, it] of kept) if (!prev.has(uid) && live.has(uid) && (beatGearArmorProgress(it) || beatGearArmorProgress(live.get(uid)))) return null;
+  return [...kept.values()];
 };
 const beatGearNormalizeItem = raw => {
   if (!raw || typeof raw !== 'object' || typeof raw.uid !== 'string' || !BEAT_GEAR_UID_RE.test(raw.uid)) return null;
@@ -88526,21 +89418,26 @@ const beatGearQuestApply = (c, before, patch) => {
   if ('gear' in patch) {
     const shown = beatGearViewUids(before);
     const old = new Map(items.map(it => [it.uid, it]));
-    const next = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
+    const offered = (patch.gear && Array.isArray(patch.gear.items) ? patch.gear.items : []).map(it => ({
       ...it,
       from: 'quest',
       ...(old.get(it.uid) && old.get(it.uid).isNew ? {
         isNew: true
       } : {})
     }));
+    const next = beatGearArmorMergeQuest(before, items, offered);
+    if (!next) return null;
     const nextUids = new Set(next.map(it => it.uid));
     items = [...items.filter(it => !nextUids.has(it.uid) && !(it.from === 'quest' && shown.has(it.uid))), ...next];
+    if (items.length > BEAT_GEAR_BAG_MAX && next.some(it => beatGearArmorProgress(it) && !old.has(it.uid))) return null;
   }
   let mats = c.mats;
   if ('mats' in patch) {
     const b = before && before.mats ? before.mats : {};
     const p = patch.mats || {};
-    mats = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum((c.mats[k] || 0) + (beatGearMatNum(p[k]) - beatGearMatNum(b[k])))]));
+    const delta = Object.fromEntries(['shard', 'stone', 'soul', 'keeper'].map(k => [k, beatGearMatNum(p[k]) - beatGearMatNum(b[k])]));
+    if (Object.entries(delta).some(([k, v]) => (c.mats[k] || 0) + v < 0) && !beatGearArmorSame(beatGearArmorEntries(items), beatGearArmorEntries(c.gear.items))) return null;
+    mats = Object.fromEntries(Object.entries(delta).map(([k, v]) => [k, beatGearMatNum((c.mats[k] || 0) + v)]));
   }
   const gear = beatGearNormalize({
     items,
@@ -90290,7 +91187,185 @@ const BeatQuestStarterPick = ({
     }
   }, "やめる") : null));
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
+const BEAT_QUEST_OPENING_CUTS = Object.freeze([Object.freeze({
+  bg: 'images/story-bg/bq_op_01_field.jpg',
+  t: '地図の外へ、道は続く'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_02_windmill.jpg',
+  t: '風の丘を越えて'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_03_cave.jpg',
+  t: '暗い洞窟を抜けて'
+}), Object.freeze({
+  bg: 'images/story-bg/bq_op_04_rock.jpg',
+  t: 'まだ見ぬ景色のもとへ'
+})]);
+const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg';
+const BEAT_QUEST_OPENING_MS = 1700;
+const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
+const BEAT_QUEST_OPENING_ASK = (() => {
+  let cb = null;
+  const ls = new Set();
+  return {
+    get: () => cb,
+    set: f => {
+      cb = f;
+      ls.forEach(fn => fn(cb));
+    },
+    subscribe: fn => {
+      ls.add(fn);
+      return () => ls.delete(fn);
+    }
+  };
+})();
+const beatQuestOpeningPlay = after => {
+  if (typeof document === 'undefined' || typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true) {
+    if (after) after();
+    return;
+  }
+  BEAT_QUEST_OPENING_ASK.set(after || (() => {}));
+};
+const BEAT_QUEST_OPENING_CSS = `
+.mhbqo{position:fixed;inset:0;z-index:95;overflow:hidden;background:#05040c;color:#fff;user-select:none;-webkit-user-select:none}
+.mhbqo-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.55) 0%,rgba(5,4,12,0) 30%,rgba(5,4,12,0) 55%,rgba(5,4,12,.85) 100%)}
+.mhbqo-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:mhbqoFlash .45s ease-out both;pointer-events:none}
+.mhbqo-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:3px solid rgba(253,224,71,.8);opacity:0;animation:mhbqoRing .9s ease-out both;pointer-events:none}
+.mhbqo-cap{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 18%);padding:0 24px;text-align:center;font-size:24px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:mhbqoCap .6s cubic-bezier(.2,.9,.3,1.2) both}
+.mhbqo-step{position:absolute;left:0;right:0;bottom:calc(var(--mh-sa-bottom,0px) + 12%);display:flex;justify-content:center;gap:6px}
+.mhbqo-step i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.mhbqo-step i.on{background:#fde047}
+.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 12px);right:12px;z-index:2;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(5,4,12,.6);color:#fff;font-size:13px;font-weight:800}
+.mhbqo-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 20px calc(var(--mh-sa-bottom,0px) + 24px);background:radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),#05040c;background-size:cover;background-position:center}
+.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
+.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%}
+.mhbqo-row{gap:2%;margin-bottom:-4%}
+.mhbqo-row:last-child{margin-bottom:0}
+.mhbqo-team .art{display:block;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,224,71,.35));animation:mhbqoHop .7s ease-out both;animation-delay:calc(var(--i,0) * .07s)}
+.mhbqo-row.r0 .art{width:22%;max-width:96px}
+.mhbqo-row.r1 .art{width:26%;max-width:112px}
+.mhbqo-row.r2 .art{width:30%;max-width:132px}
+.mhbqo-end p{margin:0;font-size:15px;font-weight:800;color:#e9d5ff;letter-spacing:.1em;animation:mhbqoCap .6s .3s both}
+.mhbqo-end b{display:block;font-size:30px;font-weight:900;letter-spacing:.14em;color:#fde047;text-shadow:0 0 18px rgba(253,224,71,.55);animation:mhbqoCap .7s .5s cubic-bezier(.2,.9,.3,1.3) both}
+.mhbqo-end .mhg-plate{width:min(320px,100%);margin-top:6px;animation:mhbqoCap .6s .8s both}
+@media (max-height:600px){.mhbqo-cap{font-size:20px}.mhbqo-end b{font-size:24px}.mhbqo-end{gap:10px}}
+@keyframes mhbqoPan{from{transform:scale(1.12) translateX(2%)}to{transform:scale(1) translateX(0)}}
+@keyframes mhbqoFlash{from{opacity:.55}to{opacity:0}}
+@keyframes mhbqoRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+@keyframes mhbqoCap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mhbqoHop{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
+`;
+const BeatQuestOpeningHost = () => {
+  const [box, setBox] = React.useState(() => ({
+    cb: BEAT_QUEST_OPENING_ASK.get()
+  }));
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(f => setBox({
+    cb: f
+  })), []);
+  const cb = box.cb;
+  return cb ? React.createElement(BeatQuestOpening, {
+    onDone: () => {
+      BEAT_QUEST_OPENING_ASK.set(null);
+      try {
+        cb();
+      } catch (_) {}
+    }
+  }) : null;
+};
+const BeatQuestOpening = ({
+  onDone
+}) => {
+  const n = BEAT_QUEST_OPENING_CUTS.length;
+  const [i, setI] = React.useState(0);
+  const done = React.useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  React.useEffect(() => {
+    if (i >= n) return undefined;
+    const t = setTimeout(() => setI(x => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS);
+    return () => clearTimeout(t);
+  }, [i, n]);
+  const cut = BEAT_QUEST_OPENING_CUTS[i];
+  return React.createElement("div", {
+    "data-beat-quest-opening": i < n ? `cut${i + 1}` : 'end',
+    className: "mhbqo",
+    role: "dialog",
+    "aria-label": "ビートクエストのはじまり",
+    onClick: () => {
+      if (i < n) setI(i + 1);
+    }
+  }, React.createElement("style", null, BEAT_QUEST_OPENING_CSS), cut ? React.createElement(React.Fragment, {
+    key: i
+  }, React.createElement("div", {
+    className: "mhbqo-bg",
+    style: {
+      backgroundImage: `url(${cut.bg})`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-flash",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("p", {
+    className: "mhbqo-cap"
+  }, cut.t), React.createElement("div", {
+    className: "mhbqo-step",
+    "aria-hidden": "true"
+  }, BEAT_QUEST_OPENING_CUTS.map((_, k) => React.createElement("i", {
+    key: k,
+    className: k <= i ? 'on' : ''
+  })))) : React.createElement("div", {
+    className: "mhbqo-end",
+    key: "end",
+    style: {
+      backgroundImage: `radial-gradient(circle at 50% 42%,rgba(91,33,182,.25),rgba(5,4,12,.7) 75%),url(${BEAT_QUEST_OPENING_NIGHT})`
+    }
+  }, React.createElement("div", {
+    className: "mhbqo-ring",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhbqo-team",
+    "aria-hidden": "true",
+    "data-beat-quest-opening-team": true
+  }, BEAT_QUEST_OPENING_TEAM.map((row, r) => {
+    const ok = new Set(beatQuestStarterChoices());
+    return React.createElement("div", {
+      key: r,
+      className: `mhbqo-row r${r}`
+    }, row.filter(sp => ok.has(sp)).map((sp, i) => React.createElement(BeatQuestBody, {
+      key: sp,
+      m: {
+        sp
+      },
+      size: 200,
+      className: "art",
+      style: {
+        '--i': r * 3 + i
+      }
+    })));
+  })), React.createElement("p", null, "相棒と、リズムで戦え"), React.createElement("b", null, "冒険が、始まる"), React.createElement(PlateButton, {
+    "data-beat-quest-opening-go": true,
+    onClick: e => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      finish();
+    }
+  }, "始める")), i < n ? React.createElement("button", {
+    type: "button",
+    "data-beat-quest-opening-skip": true,
+    className: "mhbqo-skip",
+    onClick: e => {
+      e.stopPropagation();
+      finish();
+    }
+  }, "スキップ") : null);
+};
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
@@ -139267,6 +140342,44 @@ function RhythmDungeonV2PreviewSwitch() {
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
   }, "入")));
 }
+const RHYTHM_DUNGEON_SHORT_PREVIEW_KEY = 'mh_rhythm_dungeon_short_preview_proto';
+const rhythmDungeonShortPreviewOn = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const rhythmDungeonShortShown = () => rhythmDungeonShortOn(Date.now()) || rhythmDungeonShortPreviewOn();
+function RhythmDungeonShortPreviewSwitch() {
+  const [on, setOn] = React.useState(() => rhythmDungeonShortPreviewOn());
+  const set = v => {
+    try {
+      if (v) localStorage.setItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY, '1');else localStorage.removeItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY);
+    } catch (e) {}
+    setOn(v);
+  };
+  return React.createElement("div", {
+    "data-rhythm-dungeon-short-preview": true,
+    className: "mt-3 border-t border-violet-400/30 pt-2"
+  }, React.createElement("p", {
+    className: "text-[10px] font-bold text-violet-200/90"
+  }, "ダンジョンの新しい階の数を見る(週の区切りの前・この端末だけ)。入にしてから潜り始めると、初級3・中級3・上級5・HELL5階で、各階3曲から選びます(記録とランキングには入りません)。"), React.createElement("div", {
+    className: "mt-2 grid grid-cols-2 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "off",
+    "aria-pressed": !on,
+    onClick: () => set(false),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "切"), React.createElement("button", {
+    type: "button",
+    "data-rhythm-dungeon-short-preview-pick": "on",
+    "aria-pressed": on,
+    onClick: () => set(true),
+    className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
+  }, "入")));
+}
 const RHYTHM_DUNGEON_CODEX_RELEASE = false;
 const RHYTHM_DUNGEON_HS_PREVIEW_KEY = 'mh_rhythm_dungeon_hs_preview_proto';
 const rhythmDungeonHsPreviewOn = () => {
@@ -139395,7 +140508,7 @@ function RhythmDungeonPreviewSwitch({
     "aria-pressed": on,
     onClick: () => set(true),
     className: `min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`
-  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null));
+  }, "入")), !rhythmDungeonV2Released() && React.createElement(RhythmDungeonV2PreviewSwitch, null), !RHYTHM_DUNGEON_CODEX_RELEASE && React.createElement(RhythmDungeonHsPreviewSwitch, null), !rhythmDungeonShortOn(Date.now()) && React.createElement(RhythmDungeonShortPreviewSwitch, null));
 }
 const RHYTHM_DUNGEON_MARK_IDS = Object.freeze(['beginner', 'middle', 'upper', 'hell', 'endless']);
 const RHYTHM_DUNGEON_TIER_MARK = Object.freeze({
@@ -139445,7 +140558,7 @@ const RHYTHM_DUNGEON_MARK_CSS = `
 .mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}
 .mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}
 .mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}
-.mhdg-tiers.five .mhdg-tier.on{border:2px solid #fde047;border-left:6px solid #fde047;background:#3b0764}
+.mhdg-tiers.five .mhdg-tier.on{border-color:#fde047;background:#3b0764}
 /* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */
 .mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}
 .mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}
@@ -139580,63 +140693,160 @@ const beatGearStrictIo = Object.freeze({
   get: beatGearStrictGet,
   set: async (k, v) => (await storeSet(k, v)) !== false
 });
+const beatGearArmorStrictGet = async key => {
+  try {
+    const v = await storeGet(key, BEAT_GEAR_NONE);
+    if (v !== BEAT_GEAR_NONE) return v;
+    if (typeof window === 'undefined') throw beatGearArmorError();
+    if (window.storage) {
+      const r = await window.storage.get(key);
+      if (r && r.value != null) return JSON.parse(r.value);
+    }
+    if (!window.localStorage && !window.storage) throw beatGearArmorError();
+    const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+    return raw === null ? null : JSON.parse(raw);
+  } catch (_) {
+    throw beatGearArmorError();
+  }
+};
+const beatGearArmorShellsOf = items => JSON.stringify((Array.isArray(items) ? items : []).filter(it => it && it.from === 'quest' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid)).map(it => {
+  const {
+    isNew: _n,
+    ...x
+  } = beatGearArmorShell(it);
+  return Object.entries(x).sort(([p], [q]) => p < q ? -1 : p > q ? 1 : 0);
+}).sort((x, y) => JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
 const beatGearMakeBag = (keys, own) => {
   let c = null;
   let chain = Promise.resolve();
   const listeners = new Set();
+  const armorKey = keys.armor || '';
+  let armorBroken = false;
+  let armorStuck = false;
+  let nonce = 0;
+  const armorNonce = () => `${Date.now().toString(36)}-${(++nonce).toString(36)}-${Math.floor(Math.random() * 2 ** 40).toString(36)}`;
   const readCommon = async () => {
     const [g, l, k] = [await beatGearStrictGet(keys.gear, null), await beatGearStrictGet(keys.loadout, null), await beatGearStrictGet(keys.codex, null)];
-    const gear = beatGearNormalize(g);
-    return {
+    let raw = g,
+      loadout = l,
+      codex = k,
+      saved = null,
+      meta;
+    if (armorKey) {
+      try {
+        meta = await beatGearArmorStrictGet(armorKey);
+        const r = beatGearArmorRead(g, meta);
+        raw = beatGearArmorJoin(g, r.record);
+        if (!armorStuck && !(await beatGearArmorRecover(beatGearStrictIo, r, keys))) throw beatGearArmorError();
+        saved = r;
+        if (r.replay) {
+          loadout = r.replay.loadout;
+          codex = r.replay.codex;
+          meta = {
+            v: 1,
+            current: r.record
+          };
+        } else if (r.abort) meta = r.record.seal ? {
+          v: 1,
+          current: r.record
+        } : null;
+      } catch (e) {
+        if (!e || e.code !== 'BQ_ARMOR_META') throw e;
+        saved = null;
+        raw = g;
+        loadout = l;
+        codex = k;
+      }
+      armorBroken = armorStuck || !saved;
+    }
+    const gear = beatGearNormalize(raw);
+    const state = {
       gear: {
         items: gear.items
       },
       mats: gear.mats,
-      loadout: beatGearNormalizeLoadout(l, gear),
-      codex: beatGearNormalizeCodex(k, gear)
+      loadout: beatGearNormalizeLoadout(loadout, gear),
+      codex: beatGearNormalizeCodex(codex, gear)
+    };
+    return {
+      state,
+      record: saved && !armorBroken ? saved.record : null,
+      raw: {
+        gear: g,
+        loadout,
+        codex,
+        meta
+      }
     };
   };
   const api = {
     ready() {
       const p = chain.then(async () => {
         if (own) {
-          c = await readCommon();
+          c = (await readCommon()).state;
           return c;
         }
         const mark = await beatGearStrictGet(BEAT_GEAR_COMMON_MIGRATED_KEY, null);
         if (!(mark && typeof mark === 'object' && mark.v === 1) && !beatGearCommonOn()) return null;
         const r = await beatGearMigrate(beatGearStrictIo);
         if (r !== 'done' && r !== 'copied') return null;
-        c = await readCommon();
+        c = (await readCommon()).state;
         return c;
       }).catch(() => null);
       chain = p.then(() => {}, () => {});
       return p;
     },
     get: () => c,
+    armorState: () => !armorKey ? 'none' : armorBroken || armorStuck ? 'broken' : 'ok',
     apply(fn) {
       const p = chain.then(async () => {
         if (!c) return null;
-        const cur = await readCommon();
-        const n = fn(cur);
+        const read = await readCommon();
+        const cur = read.state,
+          n = fn(cur);
         if (!n) return null;
-        const writes = [[keys.gear, {
-          v: 1,
-          items: n.gear.items,
-          mats: n.gear.mats
-        }, {
-          v: 1,
-          items: cur.gear.items,
-          mats: cur.mats
-        }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
-        const done = [];
-        for (const w of writes) {
-          if (await beatGearStrictIo.set(w[0], w[1])) {
-            done.push(w);
-            continue;
+        let writes;
+        if (armorKey && read.record) {
+          const plan = beatGearArmorPlan(n, read.record, armorNonce, read.raw.gear && read.raw.gear.armorSeal || '');
+          writes = [[keys.gear, plan.gear, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
+          if (plan.pending) {
+            const outcome = await beatGearArmorWrite(beatGearStrictIo, plan, writes, read.raw.meta);
+            if (outcome === 'uncertain') armorStuck = true;
+            if (outcome !== 'ok') return null;
+            writes = null;
           }
-          for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
-          return null;
+        } else if (armorKey) {
+          if (beatGearArmorShellsOf(n.gear.items) !== beatGearArmorShellsOf(cur.gear.items) || beatGearArmorEntries(n.gear.items).length) return null;
+          const seal = read.raw.gear && typeof read.raw.gear === 'object' && Object.hasOwn(read.raw.gear, 'armorSeal') ? {
+            armorSeal: read.raw.gear.armorSeal
+          } : {};
+          writes = [[keys.gear, {
+            v: 1,
+            items: n.gear.items.map(beatGearArmorShell),
+            mats: n.gear.mats,
+            ...seal
+          }, read.raw.gear], [keys.loadout, n.loadout, read.raw.loadout], [keys.codex, n.codex, read.raw.codex]];
+        } else {
+          writes = [[keys.gear, {
+            v: 1,
+            items: n.gear.items,
+            mats: n.gear.mats
+          }, {
+            v: 1,
+            items: cur.gear.items,
+            mats: cur.mats
+          }], [keys.loadout, n.loadout, cur.loadout], [keys.codex, n.codex, cur.codex]];
+        }
+        if (writes) {
+          const done = [];
+          for (const w of writes) {
+            if (await beatGearStrictIo.set(w[0], w[1])) {
+              done.push(w);
+              continue;
+            }
+            for (const d of done) await beatGearStrictIo.set(d[0], d[2]);
+            return null;
+          }
         }
         c = {
           gear: {
@@ -139656,15 +140866,18 @@ const beatGearMakeBag = (keys, own) => {
       chain = p.then(() => {}, () => {});
       return p;
     },
-    restore(prev) {
-      return prev ? api.apply(() => ({
-        gear: {
-          items: prev.gear.items,
-          mats: prev.mats
-        },
-        loadout: prev.loadout,
-        codex: prev.codex
-      })) : Promise.resolve(null);
+    restore(prev, expected) {
+      return prev ? api.apply(cur => {
+        if (expected && (beatGearArmorEntries(prev.gear.items).length || beatGearArmorEntries(expected.gear.items).length) && JSON.stringify(cur) !== JSON.stringify(expected)) return null;
+        return {
+          gear: {
+            items: prev.gear.items,
+            mats: prev.mats
+          },
+          loadout: prev.loadout,
+          codex: prev.codex
+        };
+      }) : Promise.resolve(null);
     },
     subscribe(fn) {
       listeners.add(fn);
@@ -139681,12 +140894,15 @@ const BEAT_GEAR_COMMON = beatGearMakeBag({
 const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({
   gear: 'mh_beat_quest_bag_v2',
   loadout: 'mh_beat_quest_bag_loadout_v2',
-  codex: 'mh_beat_quest_bag_book_v2'
+  codex: 'mh_beat_quest_bag_book_v2',
+  armor: BEAT_QUEST_ARMOR_META_KEY
 });
 const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 const RHYTHM_DUNGEON_STORE = (() => {
   let state = {
     best: rhythmDungeonNormalizeBest(null),
+    best2: rhythmDungeonNormalizeBest(null),
+    home: [],
     run: null,
     titles: rhythmDungeonNormalizeTitles(null),
     daily: rhythmDungeonNormalizeDaily(null, ''),
@@ -139724,12 +140940,20 @@ const RHYTHM_DUNGEON_STORE = (() => {
     };
     emit();
   });
+  let staleRun = null;
   const readAll = async () => {
-    const [best, run, titles, daily, gearRaw, loadoutRaw, codexRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null)]);
+    const [best, run0, titles, daily, gearRaw, loadoutRaw, codexRaw, best2Raw, homeRaw] = await Promise.all([storeGet(RHYTHM_DUNGEON_BEST_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_RUN_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_TITLES_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_DAILY_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_GEAR_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_LOADOUT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_CODEX_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_BEST_SHORT_KEY, null).catch(() => null), storeGet(RHYTHM_DUNGEON_HOME_KEY, null).catch(() => null)]);
+    const home = rhythmDungeonNormalizeHome(homeRaw);
+    const done = run0 && typeof run0 === 'object' && rhythmDungeonHomeHas(home, run0);
+    const run = done ? null : run0;
+    staleRun = run ? rhythmDungeonStaleRun(run, today(), Date.now()) : null;
+    const best2 = rhythmDungeonNormalizeBest(best2Raw);
     const gc = typeof BEAT_GEAR_COMMON !== 'undefined' ? await BEAT_GEAR_COMMON.ready() : null;
     common = gc ? beatGearDungeonView(gc) : null;
     if (common) return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -139739,6 +140963,8 @@ const RHYTHM_DUNGEON_STORE = (() => {
     const gear = rhythmDungeonNormalizeGear(gearRaw);
     return {
       best: rhythmDungeonNormalizeBest(best),
+      best2,
+      home,
       run: rhythmDungeonNormalizeRun(run, today()),
       titles: rhythmDungeonNormalizeTitles(titles),
       daily: rhythmDungeonNormalizeDaily(daily, today()),
@@ -139753,11 +140979,25 @@ const RHYTHM_DUNGEON_STORE = (() => {
     today,
     load() {
       return enqueue('load', async () => {
+        let ok = false;
         try {
           state = await readAll();
+          loaded = true;
+          ok = true;
         } catch (_) {}
-        loaded = true;
         emit();
+        if (ok) api.settleStale();
+      });
+    },
+    settleStale() {
+      return api.update(s => {
+        const stale = staleRun || (s.run && !s.run.next ? rhythmDungeonStaleRun(s.run, today(), Date.now()) : null);
+        staleRun = null;
+        if (!stale || s.run && s.run.next) return null;
+        if (rhythmDungeonHomeHas(s.home, stale)) return {
+          run: null
+        };
+        return rhythmDungeonCloseRun(s, stale);
       });
     },
     update(fn) {
@@ -139766,8 +141006,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const patch = fn(state);
         if (!patch) return;
@@ -139778,6 +141020,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
         const runVal = 'run' in patch ? patch.run && !patch.run.ended ? patch.run : null : undefined;
         if (runVal) await storeSet(RHYTHM_DUNGEON_RUN_KEY, runVal);
         if ('best' in patch) await storeSet(RHYTHM_DUNGEON_BEST_KEY, patch.best);
+        if ('best2' in patch) await storeSet(RHYTHM_DUNGEON_BEST_SHORT_KEY, patch.best2);
         if ('titles' in patch) await storeSet(RHYTHM_DUNGEON_TITLES_KEY, patch.titles);
         if ('daily' in patch) await storeSet(RHYTHM_DUNGEON_DAILY_KEY, patch.daily);
         let viewNow = null;
@@ -139795,6 +141038,7 @@ const RHYTHM_DUNGEON_STORE = (() => {
           if ('loadout' in patch) await storeSet(RHYTHM_DUNGEON_LOADOUT_KEY, patch.loadout);
           if ('codex' in patch) await storeSet(RHYTHM_DUNGEON_CODEX_KEY, patch.codex);
         }
+        if ('home' in patch) await storeSet(RHYTHM_DUNGEON_HOME_KEY, patch.home);
         if (runVal === null) await storeSet(RHYTHM_DUNGEON_RUN_KEY, null);
         state = viewNow ? {
           ...next,
@@ -139830,8 +141074,10 @@ const RHYTHM_DUNGEON_STORE = (() => {
         if (!loaded) {
           try {
             state = await readAll();
-          } catch (_) {}
-          loaded = true;
+            loaded = true;
+          } catch (_) {
+            return;
+          }
         }
         const run = fn(state);
         if (!run) return;
@@ -139935,7 +141181,10 @@ const useRhythmDungeonStore = () => {
   React.useEffect(() => {
     const check = () => {
       const d = RHYTHM_DUNGEON_STORE.today();
-      setDay(d0 => d0 === d ? d0 : d);
+      setDay(d0 => {
+        if (d0 !== d) RHYTHM_DUNGEON_STORE.settleStale();
+        return d0 === d ? d0 : d;
+      });
     };
     const t = setInterval(check, 30000);
     const onVis = () => {
@@ -139967,7 +141216,15 @@ const rhythmDungeonCloseRun = (st, run0) => {
     ...run0,
     crossed: true
   } : run0;
-  const best = rhythmDungeonMergeBest(st.best, run, Date.now());
+  const short = rhythmDungeonRunTotal(run) > 0;
+  const best = short ? st.best : rhythmDungeonMergeBest(st.best, run, Date.now());
+  const noRecord = !!(run && (run.assisted || run.preview || run.crossed));
+  const recs = noRecord ? {} : short ? {
+    best2: rhythmDungeonMergeBest(st.best2, run, Date.now())
+  } : {
+    best
+  };
+  const homeMarks = rhythmDungeonMarkHome(st.home, run);
   const newMarks = rhythmDungeonNewTitles(st.titles, run);
   const titles = newMarks.length ? {
     ...st.titles,
@@ -139977,8 +141234,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
     const home = rhythmDungeonBringHome(st.gear, run);
     return {
       run: null,
-      best,
+      ...recs,
       titles,
+      home: homeMarks,
       gear: home.gear,
       codex: rhythmDungeonNormalizeCodex(rhythmDungeonCodexAddRun(st.codex, run), home.gear),
       last: {
@@ -139991,8 +141249,9 @@ const rhythmDungeonCloseRun = (st, run0) => {
   }
   return {
     run: null,
-    best,
+    ...recs,
     titles,
+    home: homeMarks,
     last: {
       ...run,
       newMarks
@@ -140235,6 +141494,11 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-card{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(18,10,44,.78);box-shadow:0 3px 0 rgba(0,0,0,.45);text-align:left;min-height:64px}
 .mhdg-card::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,transparent 50%,#fbbf24 50%)}
 .mhdg-card:active{transform:translateY(3px);box-shadow:none}
+.mhdg-card.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0}
+/* 曲の3択(12/17): ジャケットを大きく・長い曲名は折り返す(札が画面の外へ伸びない) */
+.mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:minmax(0,1fr)}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:84px;height:84px;border-radius:12px}
+.mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{white-space:normal;overflow-wrap:anywhere}
 .mhdg-card.on{border:2px solid #fde047;background:rgba(66,32,6,.7);transform:translateY(3px);box-shadow:none}
 .mhdg-card .mhdg-boon{width:64px;height:64px;font-size:20px;font-style:italic;border-width:2px;border-radius:12px;flex-shrink:0}
 .mhdg-card .mhdg-boon.long{font-size:15px}
@@ -140257,7 +141521,8 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg.inf .mhdg-rec{color:#99f6e4}
 .mhdg-tiers{display:flex;flex-direction:column;gap:6px}
 .mhdg-tier{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 10px;border-radius:12px;border:1px solid #475569;background:linear-gradient(#334155 0 50%,#1e293b 50% 100%);box-shadow:0 2px 0 #0f172a;text-align:left}
-.mhdg-tier.on{border:2px solid #fde047;background:#3b0764;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transform:translateY(2px)}
+/* 選んだ札は枠の色と光だけで示す。枠の太さ・位置は変えない(社長 12/17「札が大きくなって隣・扉・吹き出しにかぶさる」) */
+.mhdg-tier.on{border-color:#fde047;background:#3b0764;box-shadow:inset 0 0 0 1px #fde047,inset 0 0 12px rgba(253,224,71,.45)}
 .mhdg-tier:disabled{opacity:.5}
 .mhdg-tier .nm{min-width:0;flex:1}
 .mhdg-tier .nm b{display:block;font-size:13px;font-weight:900}
@@ -140286,29 +141551,115 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-sum{border:2px solid #fde047;border-radius:16px;background:rgba(66,32,6,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:8px 4px}
 .mhdg-sum small{display:block;font-size:11px;font-weight:700;color:#fde68a}
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (orientation:landscape){
-  .mhdg-body{flex-direction:row;overflow:hidden}
-  .mhdg-body>.mhdg-col{flex:1}
-  .mhdg-body>.mhdg-col:first-child{flex:0 0 42%}
-  .mhdg-foot{padding:6px 12px 8px}
-  .mhdg-body .mhdg-foot{padding:6px 0 8px}
-  .mhdg-floors{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 6px}
-  .mhdg-fl{height:26px}
-  .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center}
-  .mhdg-card .mhdg-boon{width:56px;height:56px}
-  .mhdg-reveal img{width:min(30vh,160px)}
-  .mhdg-dr{min-height:0}
-  .mhdg-doors{min-height:0;padding-bottom:12px}
-  .mhdg-swap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mhdg-band{margin-top:6px}
-  .mhdg-shop .mhdg-card{flex-direction:row;align-items:center;min-height:52px;padding:6px 12px}
-  .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
-  .mhdg-depth b{font-size:56px}
-  .mhdg-depth{flex-direction:row;gap:12px}
-  .mhdg-stand{max-height:300px;height:100%;width:auto}
-}
+.mhdg-hd>.mhdg-turn{margin-left:auto}
+.mhdg-hd>.mhdg-ey~.mhdg-turn{margin-left:0}
+.mhdg>.mhdg-turnfloat{position:absolute;z-index:3;top:12px;right:12px}
+.mhdg-foot>.mhdg-turn{align-self:center}
+.mhdg-rv-a,.mhdg-rv-b{display:contents}
 `;
+const RHYTHM_DUNGEON_WIDE_CSS = `
+.mhdg .mhdg-hd{min-height:48px;padding-top:2px}
+.mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
+.mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
+.mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
+.mhdg .mhdg-body.five>.mhdg-col{flex-shrink:1 !important}
+.mhdg .mhdg-foot{padding:6px 12px 8px}
+.mhdg .mhdg-body .mhdg-foot{padding:6px 0 8px}
+.mhdg .mhdg-band{margin-top:6px}
+.mhdg .mhdg-turnfloat{top:6px}
+/* 入口: 左に扉の絵と吹き出し、右に難易度の札を縦に並べる(札が入りきらない低い画面は札の所だけ送る。潜るボタンはいつも見える) */
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-body>.mhdg-col:first-child,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-body>.mhdg-col:first-child{flex:0 0 38% !important}
+.mhdg .mhdg-gate{min-height:0 !important}
+.mhdg .mhdg-tiers{flex:0 1 auto;min-height:0;overflow-y:auto;gap:4px}
+.mhdg .mhdg-tiers .mhdg-tier{min-height:44px;flex-shrink:0}
+.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:40px}
+/* 低い横画面(高さ320など)でも5段目(無限)が隠れないよう、札は高さを分け合って縮む(字の2行ぶんより小さくはしない) */
+.mhdg .mhdg-tiers{flex:1 1 auto}
+.mhdg .mhdg-tiers,.mhdg .mhdg-tiers.five{gap:2px}
+.mhdg .mhdg-tiers .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier,.mhdg .mhdg-tiers.five .mhdg-tier.inf{min-height:34px;max-height:52px;flex:1 1 0}
+.mhdg .mhdg-tiers .mhdg-tier .nm b{font-size:12px;line-height:1.2}
+.mhdg .mhdg-tiers .mhdg-tier .nm small{font-size:10px;line-height:1.25}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-note{margin:0;font-size:10px;line-height:1.2}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child{gap:4px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot{padding-top:2px}
+.mhdg[data-rhythm-dungeon="entry"] .mhdg-col:last-child>.mhdg-foot,.mhdg[data-rhythm-dungeon="entry-endless"] .mhdg-col:last-child>.mhdg-foot{margin-top:auto}
+.mhdg .mhdg-say{max-width:calc(100% - 96px)}
+/* 階の並び: 左に体力・次の階・拾った物・装備、右に階の札(B1〜)を2列 */
+.mhdg .mhdg-floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:4px 8px}
+.mhdg .mhdg-fl{height:32px}
+/* 階の始まり: 左にジャケット・曲名・難易度、右に呪いの説明と「演奏する」 */
+.mhdg[data-rhythm-dungeon="reveal"]{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-hd{grid-column:1 / -1}
+.mhdg[data-rhythm-dungeon="reveal"] .mhdg-reveal{display:contents}
+.mhdg .mhdg-rv-a{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:0 0 8px 12px;text-align:center}
+.mhdg .mhdg-rv-a img{width:auto;height:190px;max-height:calc(100% - 64px);max-width:100%;flex-shrink:1}
+.mhdg .mhdg-rv-a b{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.mhdg .mhdg-rv-b{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;overflow-y:auto;padding:0 12px 0 0}
+.mhdg .mhdg-rv-b .mhdg-curse,.mhdg .mhdg-rv-b .mhdg-sayrow{width:100%;max-width:none}
+.mhdg[data-rhythm-dungeon="reveal"]>.mhdg-foot{grid-column:2;grid-row:3;padding-left:0}
+/* 強化を選ぶ: 3枚を横に並べる */
+.mhdg .mhdg-cards{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards .mhdg-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.mhdg .mhdg-cards .mhdg-card .mhdg-boon{width:52px;height:52px}
+.mhdg .mhdg-cards .mhdg-card b{white-space:normal}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card.song img{width:min(100%,112px);height:auto;aspect-ratio:1;flex-shrink:1;min-height:0}
+.mhdg .mhdg-cards[data-rhythm-dungeon-choices] .mhdg-card b{font-size:14px;line-height:1.25}
+/* 店: 左に持っているビートP・ライフ・吹き出しと「店を出る」「買う」、右に品物を縦いっぱい(品物の欄を送っても下のボタンに重ならない) */
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:first-child{grid-column:1;grid-row:1;overflow-y:auto}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body>.mhdg-col:last-child{display:contents}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-shop{grid-column:2;grid-row:1 / 3;padding-bottom:8px}
+.mhdg[data-rhythm-dungeon="shop"] .mhdg-body .mhdg-foot{grid-column:1;grid-row:2}
+.mhdg .mhdg-shop .mhdg-card{min-height:52px;padding:6px 12px}
+.mhdg .mhdg-shop .mhdg-card .mhdg-boon{width:40px;height:40px}
+/* 番人の前室: 手放す強化を3列 */
+.mhdg .mhdg-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mhdg .mhdg-swap .mhdg-card{min-height:52px;padding:6px 10px;gap:8px}
+.mhdg .mhdg-swap .mhdg-card .mhdg-boon{width:44px;height:40px;font-size:12px;padding:0 3px;flex-shrink:0}
+.mhdg .mhdg-swap .mhdg-card b{font-size:13px;white-space:normal}
+/* 分かれ道: 扉を広く */
+.mhdg[data-rhythm-dungeon="doors"] .mhdg-body>.mhdg-col:first-child{flex:0 0 58% !important}
+.mhdg .mhdg-doors{min-height:0;padding-bottom:8px}
+.mhdg .mhdg-dr{min-height:0}
+/* 結果・帰還: 左に深さと助手、右に点数とボタン */
+.mhdg .mhdg-depth{flex-direction:row;gap:12px}
+.mhdg .mhdg-depth b{font-size:56px}
+/* 立ち絵は残りの幅に収める(狭い横画面で深さの字を左へ押し出さない) */
+.mhdg .mhdg-stand{max-height:100%;height:100%;width:0;min-width:0;flex:1 1 0;object-fit:contain;object-position:50% 100%}
+.mhdg .mhdg-depth-n{max-width:45%;text-align:center}
+/* 体力: 狭いときは「/ 1000」をまとめて次の行へ(「/」だけ残さない) */
+.mhdg .mhdg-hero b{white-space:normal}
+.mhdg .mhdg-hero b small{display:inline-block;white-space:nowrap}
+/* 落とし物(宝箱): 左に絵と名前、右に効果 */
+.mhdg .mhdg-loot-art{min-height:0}
+`;
+const rhythmDungeonWideNow = () => {
+  if (typeof orientationIsLandscape === 'function') return !!orientationIsLandscape();
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(orientation: landscape)').matches;
+};
+const useRhythmDungeonWide = () => {
+  const [wide, setWide] = React.useState(rhythmDungeonWideNow);
+  React.useEffect(() => {
+    const on = () => setWide(rhythmDungeonWideNow());
+    on();
+    const mql = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: landscape)') : null;
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener('change', on);else if (mql.addListener) mql.addListener(on);
+    }
+    const off = typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.subscribe === 'function' ? RHYTHM_VIEW_ROTATION.subscribe(on) : null;
+    return () => {
+      if (mql) {
+        if (mql.removeEventListener) mql.removeEventListener('change', on);else if (mql.removeListener) mql.removeListener(on);
+      }
+      if (typeof off === 'function') off();
+    };
+  }, []);
+  return wide;
+};
+const rhythmDungeonTurn = (cls = 'mhdg-turn') => typeof RhythmOrientationButton === 'function' ? React.createElement(RhythmOrientationButton, {
+  className: cls
+}) : null;
 const RhythmDungeonBoonChip = ({
   id
 }) => {
@@ -140573,7 +141924,7 @@ const RhythmDungeonGearScreen = ({
     style: {
       letterSpacing: 0
     }
-  }, "音のかけら ", rhythmDungeonNum(gear.shards), " ・ ", gear.items.length, "/", RHYTHM_DUNGEON_BAG_MAX)), React.createElement("div", {
+  }, "音のかけら ", rhythmDungeonNum(gear.shards), " ・ ", gear.items.length, "/", RHYTHM_DUNGEON_BAG_MAX), rhythmDungeonTurn()), React.createElement("div", {
     className: "mhdg-body"
   }, React.createElement("div", {
     className: "mhdg-col",
@@ -140705,6 +142056,7 @@ const RhythmDungeonScreen = ({
   rank = null
 }) => {
   const merged = true;
+  const wide = useRhythmDungeonWide();
   const [kindPick, setKindPick] = React.useState(null);
   React.useEffect(() => {
     setKindPick(null);
@@ -140767,6 +142119,29 @@ const RhythmDungeonScreen = ({
   React.useEffect(() => {
     setChosen('');
   }, [run && run.picksLeft, run && run.floor]);
+  const startedHere = React.useRef(false);
+  const choicesFor = (r, keep = null) => rhythmDungeonPickChoices({
+    songs: RHYTHM_SONGS,
+    pickableIds: pickable,
+    courseId: r.course,
+    floor: r.floor,
+    usedOwners: r.used,
+    avoidOwners: Array.isArray(r.offered) ? r.offered : [],
+    unlocked,
+    short: !!(r.room && r.room.short),
+    total: rhythmDungeonRunTotal(r),
+    keep
+  });
+  const [songPick, setSongPick] = React.useState(-1);
+  React.useEffect(() => {
+    setSongPick(-1);
+  }, [run && run.floor, run && run.choices && run.choices.map(x => x.owner).join()]);
+  const chooseSong = act(async () => {
+    if (songPick < 0) return;
+    await RHYTHM_DUNGEON_STORE.update(s => s.run && Array.isArray(s.run.choices) && s.run.choices[songPick] && !s.run.next ? {
+      run: rhythmDungeonChooseSong(s.run, songPick)
+    } : null);
+  });
   const start = act(async () => {
     if (!ready[course]) return;
     markIntro();
@@ -140774,7 +142149,8 @@ const RhythmDungeonScreen = ({
       const day = RHYTHM_DUNGEON_STORE.today();
       const daily = s.daily && s.daily.day === day ? s.daily : rhythmDungeonNormalizeDaily(null, day);
       if (rhythmDungeonLeft(daily, course) <= 0) return null;
-      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On());
+      const fresh = rhythmDungeonNewRun(course, Date.now(), day, rhythmDungeonV2On(), rhythmDungeonShortPreviewOn());
+      startedHere.current = true;
       return {
         run: fresh.v2 ? rhythmDungeonCarryIn(fresh, s.gear, s.loadout, course === 'endless' && bareDive) : fresh,
         daily: rhythmDungeonUseOne(daily, course),
@@ -140785,6 +142161,20 @@ const RhythmDungeonScreen = ({
   const reveal = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
       if (!s.run || s.run.next) return null;
+      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (Array.isArray(s.run.choices) && s.run.choices.length) return null;
+        const choices = choicesFor(s.run);
+        return choices.length ? {
+          run: {
+            ...s.run,
+            choices,
+            ...(bossRoom ? {
+              room: bossRoom
+            } : {})
+          }
+        } : null;
+      }
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
         pickableIds: pickable,
@@ -140793,7 +142183,6 @@ const RhythmDungeonScreen = ({
         usedOwners: s.run.used,
         unlocked
       });
-      const bossRoom = s.run.v2 && !s.run.room ? rhythmDungeonBossRoom(s.run) : null;
       return p ? {
         run: {
           ...s.run,
@@ -140808,7 +142197,19 @@ const RhythmDungeonScreen = ({
   });
   const redraw = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => {
-      if (!s.run || !s.run.next || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (!s.run || rhythmDungeonBoonCount(s.run.boons, 'redraw') < 1) return null;
+      if (rhythmDungeonRunTotal(s.run) > 0) {
+        if (s.run.next || !(Array.isArray(s.run.choices) && s.run.choices.length)) return null;
+        const r2 = rhythmDungeonUseRedraw(s.run);
+        const choices = choicesFor(r2);
+        return choices.length ? {
+          run: {
+            ...r2,
+            choices
+          }
+        } : null;
+      }
+      if (!s.run.next) return null;
       const r = rhythmDungeonUseRedraw(s.run);
       const p = rhythmDungeonPickSong({
         songs: RHYTHM_SONGS,
@@ -140876,7 +142277,8 @@ const RhythmDungeonScreen = ({
     floor: s.floor,
     usedOwners: s.used,
     unlocked,
-    short
+    short,
+    total: rhythmDungeonRunTotal(s)
   });
   const openDoors = act(async () => {
     await RHYTHM_DUNGEON_STORE.update(s => s.run && rhythmDungeonNeedsDoors(s.run) && !(s.run.doors && s.run.doors.length) ? {
@@ -140898,7 +142300,19 @@ const RhythmDungeonScreen = ({
         ...out.state,
         note: out.note || ''
       };
-      if (r.room && !r.next) {
+      if (r.room && rhythmDungeonRunTotal(r) > 0) {
+        const keep = r.next || null;
+        const base = keep ? {
+          ...r,
+          next: null,
+          used: r.used.filter(o => o !== keep.owner)
+        } : r;
+        const choices = choicesFor(base, keep);
+        if (choices.length) r = {
+          ...base,
+          choices
+        };
+      } else if (r.room && !r.next) {
         const p = pickFor(r, r.room.short === true);
         if (p) r = {
           ...r,
@@ -140999,7 +142413,7 @@ const RhythmDungeonScreen = ({
     if (rankReq.current === my) setRankList(rows);
   };
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
-  const css = React.createElement("style", null, RHYTHM_DUNGEON_CSS);
+  const css = React.createElement("style", null, wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS);
   if (gearOpen && !run && v2) return React.createElement(RhythmDungeonGearScreen, {
     st: st,
     css: css,
@@ -141019,7 +142433,7 @@ const RhythmDungeonScreen = ({
       onClick: () => setRankList(null)
     }, "← 無限回廊へ戻る"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "今週 ", weekNow.slice(5).replace('-', '/'), "〜")), React.createElement("div", {
+    }, "今週 ", weekNow.slice(5).replace('-', '/'), "〜"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column',
@@ -141067,12 +142481,12 @@ const RhythmDungeonScreen = ({
     const depthText = playedOnly ? last.played > 0 ? `${last.played}階` : '—' : last.cleared > 0 ? `B${last.cleared}` : '—';
     const lb = st.best[last.course] || rhythmDungeonNormalizeBestRow(null);
     const third = endless ? React.createElement("div", null, React.createElement("small", null, "今週の順位"), React.createElement("b", null, rankPlace ? `${rankPlace}位` : '—')) : React.createElement("div", null, React.createElement("small", null, "今日の残り"), React.createElement("b", null, rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), last.course), "回"));
-    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
+    const note = last.newMarks && last.newMarks.length ? last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました` : last.stale ? `4時を過ぎたので、帰還したことにしました${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}` : last.assisted ? 'アシストを使った回は記録とランキングに入りません' : last.preview ? '公開前の見る印の回は記録とランキングに入りません' : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません' : last.v2 && last.brought > 0 ? `拾った物を ${last.brought}個 持ち帰った${last.overflow ? `(入りきらない ${last.overflow}個は音のかけらに)` : ''}` : '越えた階のビートPは全部もらえます';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "result",
       className: `mhdg${endless ? ' inf' : ''}`
-    }, css, React.createElement("div", {
+    }, css, rhythmDungeonTurn('mhdg-turnfloat'), React.createElement("div", {
       className: `mhdg-band${last.conquered ? ' clear' : down ? ' down' : ''}`
     }, React.createElement("b", null, band)), React.createElement("div", {
       className: "mhdg-body",
@@ -141118,7 +142532,7 @@ const RhythmDungeonScreen = ({
       })
     }, "モード選び"), React.createElement(PlateButton, {
       onClick: closeLast
-    }, endless ? '入口へ ▶' : 'ほかの段へ ▶')))));
+    }, endless ? '入口へ ▶' : 'ほかの難易度へ ▶')))));
   }
   if (!run && kind === 'endless') {
     const gearedNow = v2 && !bareDive && Object.keys(st.loadout || {}).length > 0;
@@ -141136,7 +142550,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-back",
       "data-rhythm-dungeon-back": true,
       onClick: merged ? () => setKindPick('dungeon') : onBack
-    }, merged ? '← 段選びへ戻る' : '← モード選びへ戻る')), React.createElement("div", {
+    }, merged ? '← 難易度選びへ戻る' : '← モード選びへ戻る'), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -141202,10 +142616,15 @@ const RhythmDungeonScreen = ({
     }, left > 0 ? '潜る ▶' : '今日は潜りました')))));
   }
   if (!run) {
-    const b = st.best[course] || rhythmDungeonNormalizeBestRow(null);
-    const cc = rhythmDungeonCourse(course);
+    const shortShown = rhythmDungeonShortShown();
+    const bests = shortShown ? st.best2 || {} : st.best;
+    const b = bests[course] || rhythmDungeonNormalizeBestRow(null);
+    const cc = {
+      ...rhythmDungeonCourse(course),
+      floors: rhythmDungeonFloorsOf(course, Date.now(), shortShown)
+    };
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
-    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの段に潜る？';
+    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "entry",
@@ -141216,7 +142635,7 @@ const RhythmDungeonScreen = ({
       type: "button",
       className: "mhdg-back",
       onClick: onBack
-    }, "← モード選びへ戻る")), React.createElement("div", {
+    }, "← モード選びへ戻る"), rhythmDungeonTurn()), React.createElement("div", {
       className: `mhdg-body${merged ? ' five' : ''}`
     }, React.createElement("div", {
       className: "mhdg-col",
@@ -141248,9 +142667,9 @@ const RhythmDungeonScreen = ({
     }, React.createElement("div", {
       className: `mhdg-tiers${merged ? ' five' : ''}`
     }, merged ? React.createElement("style", null, RHYTHM_DUNGEON_MARK_CSS) : null, RHYTHM_DUNGEON_TIER_IDS.map(id => {
-      const k = RHYTHM_DUNGEON_COURSES[id];
+      const k = rhythmDungeonCourseShown(id, shortShown);
       const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id);
-      const row = st.best[id] || {};
+      const row = bests[id] || {};
       return React.createElement("button", {
         key: id,
         type: "button",
@@ -141271,7 +142690,7 @@ const RhythmDungeonScreen = ({
         className: "clr"
       }, "踏破"), React.createElement("span", {
         className: "fl2"
-      }, k.floors, "階"), React.createElement("span", {
+      }, rhythmDungeonFloorsOf(id, Date.now(), shortShown), "階"), React.createElement("span", {
         className: "left",
         "aria-label": `今日あと${left}回`
       }, Array.from({
@@ -141313,7 +142732,7 @@ const RhythmDungeonScreen = ({
       })));
     })() : null), React.createElement("p", {
       className: "mhdg-note"
-    }, "1日に各", cc.perDay, "回(4時に戻る)・ボスは5階ごと"), React.createElement("div", {
+    }, "1日に各", cc.perDay, "回(4時に戻る)・", shortShown ? 'ボスは最後の階・各階3曲から選ぶ' : 'ボスは5階ごと'), React.createElement("div", {
       className: "mhdg-foot",
       style: {
         paddingLeft: 0,
@@ -141341,7 +142760,7 @@ const RhythmDungeonScreen = ({
       "data-mh-screen": true,
       "data-rhythm-dungeon": "found",
       className: "mhdg"
-    }, css, React.createElement("div", {
+    }, css, rhythmDungeonTurn('mhdg-turnfloat'), React.createElement("div", {
       className: "mhdg-band"
     }, React.createElement("b", null, "落とし物を拾った")), React.createElement("div", {
       className: "mhdg-body mhdg-found"
@@ -141456,7 +142875,7 @@ const RhythmDungeonScreen = ({
       }, React.createElement("b", null, bo.name), React.createElement("small", null, bo.desc)));
     }))), React.createElement("div", {
       className: "mhdg-foot"
-    }, React.createElement(PlateButton, {
+    }, rhythmDungeonTurn(), React.createElement(PlateButton, {
       "data-rhythm-dungeon-take": true,
       disabled: !chosen || busy,
       onClick: take
@@ -141487,7 +142906,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "ビートPの店"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "B", run.cleared, " 通過")), React.createElement("div", {
+    }, "B", run.cleared, " 通過"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body"
     }, React.createElement("div", {
       className: "mhdg-col"
@@ -141594,7 +143013,7 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "番人の前室"), React.createElement("span", {
       className: "mhdg-ey"
-    }, "B", run.cleared, " 通過")), React.createElement("div", {
+    }, "B", run.cleared, " 通過"), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-body",
       style: {
         flexDirection: 'column'
@@ -141730,16 +143149,78 @@ const RhythmDungeonScreen = ({
         paddingRight: 0,
         marginTop: 'auto'
       }
-    }, React.createElement(PlateButton, {
+    }, rhythmDungeonTurn(), React.createElement(PlateButton, {
       "data-rhythm-dungeon-enter": true,
       disabled: doorPick < 0 || busy,
       onClick: enterDoor
     }, "この部屋へ ▶")))));
   }
+  if (!run.next && Array.isArray(run.choices) && run.choices.length) {
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const bossNow = rhythmDungeonRunBoss(run);
+    return React.createElement("div", {
+      "data-mh-screen": true,
+      "data-rhythm-dungeon": "choose",
+      className: "mhdg"
+    }, css, React.createElement("div", {
+      className: "mhdg-hd"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mhdg-back",
+      "data-rhythm-dungeon-retreat": true,
+      disabled: busy,
+      onClick: retreat
+    }, "← 帰還する"), React.createElement("span", {
+      className: "mhdg-h1"
+    }, "B", run.floor, bossNow ? ' ボスの階' : '', " 曲を選ぶ"), React.createElement("span", {
+      className: "mhdg-ey"
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
+      className: "mhdg-body",
+      style: {
+        flexDirection: 'column'
+      }
+    }, run.room && run.room.curses && run.room.curses.length > 0 && React.createElement("div", {
+      className: "mhdg-curse",
+      "data-rhythm-dungeon-curse": run.room.curses.join(' ')
+    }, React.createElement("span", {
+      className: "k"
+    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, "どの曲にも掛かる"))), React.createElement("div", {
+      className: "mhdg-cards",
+      "data-rhythm-dungeon-choices": run.choices.length
+    }, run.choices.map((p, i) => {
+      const song = rhythmDungeonSongOf(p.songId);
+      const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
+      return React.createElement("button", {
+        key: p.owner,
+        type: "button",
+        "data-rhythm-dungeon-song": p.owner,
+        className: `mhdg-card song${songPick === i ? ' on' : ''}`,
+        onClick: () => setSongPick(i)
+      }, thumb ? React.createElement("img", {
+        src: thumb,
+        alt: ""
+      }) : null, React.createElement("span", {
+        style: {
+          minWidth: 0
+        }
+      }, React.createElement("b", null, song ? typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName : p.songId), React.createElement("small", null, p.diffId, " Lv.", p.level)));
+    }))), React.createElement("div", {
+      className: "mhdg-foot"
+    }, canRedraw && React.createElement(PlateButton, {
+      thin: true,
+      "data-rhythm-dungeon-redraw": true,
+      disabled: busy,
+      onClick: redraw
+    }, "引き直す"), React.createElement(PlateButton, {
+      "data-rhythm-dungeon-choose": true,
+      disabled: songPick < 0 || busy,
+      onClick: chooseSong
+    }, "この曲で ▶")));
+  }
   if (run.next) {
     const song = rhythmDungeonSongOf(run.next.songId);
     const thumb = song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
-    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
+    const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0 && !(rhythmDungeonRunTotal(run) > 0);
     return React.createElement("div", {
       "data-mh-screen": true,
       "data-rhythm-dungeon": "reveal",
@@ -141750,14 +143231,18 @@ const RhythmDungeonScreen = ({
       className: "mhdg-h1"
     }, "B", run.floor, run.next.boss ? ' ボスの階' : ''), React.createElement("span", {
       className: "mhdg-ey"
-    }, c.label)), React.createElement("div", {
+    }, c.label), rhythmDungeonTurn()), React.createElement("div", {
       className: "mhdg-reveal"
+    }, React.createElement("div", {
+      className: "mhdg-rv-a"
     }, thumb ? React.createElement("img", {
       src: thumb,
       alt: ""
     }) : null, React.createElement("b", null, song ? typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName : ''), React.createElement("span", {
       className: "d"
-    }, run.next.diffId, " Lv.", run.next.level), run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && React.createElement("div", {
+    }, run.next.diffId, " Lv.", run.next.level)), React.createElement("div", {
+      className: "mhdg-rv-b"
+    }, run.room && run.room.kind === 'boss' && RHYTHM_DUNGEON_BOSS_FX_BY_ID[run.room.fx] && React.createElement("div", {
       className: "mhdg-curse boss",
       "data-rhythm-dungeon-bossfx": run.room.fx
     }, React.createElement("span", {
@@ -141773,7 +143258,7 @@ const RhythmDungeonScreen = ({
       "data-rhythm-dungeon-curse": run.room.curses.join(' ')
     }, React.createElement("span", {
       className: "k"
-    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・'))))), React.createElement("div", {
+    }, "呪い"), React.createElement("p", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ '), React.createElement("small", null, run.room.curses.map(id => RHYTHM_DUNGEON_CURSE_BY_ID[id].desc).join('・')))))), React.createElement("div", {
       className: "mhdg-foot"
     }, canRedraw && React.createElement(PlateButton, {
       thin: true,
@@ -141785,15 +143270,15 @@ const RhythmDungeonScreen = ({
       onClick: play
     }, "演奏する ▶")));
   }
-  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor) : null;
+  const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor, rhythmDungeonRunTotal(run)) : null;
   const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
-  const last = c.floors > 0 ? c.floors : Infinity;
+  const last = rhythmDungeonRunFloors(run) > 0 ? rhythmDungeonRunFloors(run) : Infinity;
   const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
   const rows = [];
   for (let f = from2; f < from2 + shownRows && f <= last; f++) rows.push(f);
   const byFloor = Object.fromEntries(run.floors.map(r => [r.floor, r]));
-  const boss = rhythmDungeonIsBoss(run.floor);
+  const boss = rhythmDungeonRunBoss(run);
   const storyKey = `${run.course}:${run.floor}`;
   return React.createElement("div", {
     "data-mh-screen": true,
@@ -141809,7 +143294,7 @@ const RhythmDungeonScreen = ({
     onClick: retreat
   }, "← 帰還する"), React.createElement("span", {
     className: "mhdg-ey"
-  }, c.label)), React.createElement("div", {
+  }, c.label), rhythmDungeonTurn()), React.createElement("div", {
     className: "mhdg-body"
   }, React.createElement("div", {
     className: "mhdg-col"
@@ -141835,7 +143320,10 @@ const RhythmDungeonScreen = ({
   }, "?"), React.createElement("b", null, "次は B", run.floor), boss && React.createElement("small", null, "ボスの階"))), run.note ? React.createElement("p", {
     className: "mhdg-note",
     "data-rhythm-dungeon-note": true
-  }, run.note) : null, run.v2 ? React.createElement("div", {
+  }, run.note) : null, !startedHere.current && run.floors.length > 0 ? React.createElement("p", {
+    className: "mhdg-note",
+    "data-rhythm-dungeon-resume": true
+  }, "続きから B", run.floor, "(4時を過ぎると帰還したことになります)") : null, run.v2 ? React.createElement("div", {
     className: "mhdg-boons",
     "data-rhythm-dungeon-gear": true
   }, "装備", RHYTHM_DUNGEON_SLOTS.map(sl => {
@@ -141888,7 +143376,7 @@ const RhythmDungeonScreen = ({
       alt: ""
     }) : null, React.createElement("span", {
       className: "s"
-    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonIsBoss(f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonIsBoss(f) && React.createElement("span", {
+    }, r ? RHYTHM_DUNGEON_QUIET_ROOMS.includes(r.room) && RHYTHM_DUNGEON_ROOMS[r.room] ? RHYTHM_DUNGEON_ROOMS[r.room].name : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}` : f === run.floor ? rhythmDungeonRunBoss(run, f) ? 'ボスの階' : '次の階' : '？'), rhythmDungeonRunBoss(run, f) && React.createElement("span", {
       className: "tag"
     }, "BOSS"));
   })), React.createElement("div", {
@@ -142008,6 +143496,7 @@ const beatQuestSaveReplay = async io => {
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
+const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています';
 const BEAT_QUEST_OPEN_AT = {
   v: ''
 };
@@ -142110,29 +143599,30 @@ const BEAT_QUEST_STORE = (() => {
         }
         const patch = fn(state);
         if (!patch) return false;
+        if (!state.wok && ['weapons', 'wield', 'wsub'].some(f => f in patch)) {
+          emit();
+          return false;
+        }
         if (!common && GC_FIELDS.some(f => f in patch)) {
           emit();
           return false;
         }
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter(f => f in patch).map(f => [f, patch[f]])) : null;
         const gcBefore = common;
-        let gcPrev = null;
+        let gcPrev = null,
+          gcAfter = null;
         if (gcPatch && Object.keys(gcPatch).length) {
           gcPrev = BEAT_QUEST_GEAR_BAG.get();
-          const c = await BEAT_QUEST_GEAR_BAG.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
-          if (!c) {
+          gcAfter = await BEAT_QUEST_GEAR_BAG.apply(cur => beatGearQuestApply(cur, gcBefore, gcPatch));
+          if (!gcAfter) {
             emit();
             return false;
           }
         }
-        if (!state.wok && ['weapons', 'wield', 'wsub'].some(f => f in patch)) {
-          emit();
-          return false;
-        }
         const saveVal = (f, v) => f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v;
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, state[f])]);
         if (!(await beatQuestSaveKeys(writes, io))) {
-          if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev);
+          if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter);
           emit();
           return false;
         }
@@ -142300,24 +143790,39 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
-  const uid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const offer = typeof beatQuestRunArmorOffer === 'function' ? beatQuestRunArmorOffer(run, baseId) : null;
+  const armor = offer && typeof beatQuestArmorDropMeta === 'function' ? beatQuestArmorDropMeta(baseId, offer.armorTier, offer.rarity) : null;
+  if (offer && (!armor || typeof beatQuestArmorNewDropsOn !== 'function' || !beatQuestArmorNewDropsOn() || typeof beatQuestArmorUidOf !== 'function')) return null;
+  const seedUid = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const uid = armor ? beatQuestArmorUidOf(seedUid) : seedUid;
+  if (!uid) return null;
+  const rarity = armor ? armor.rarity : BEAT_QUEST_GEAR_BY_ID[baseId].rarity;
+  const item = {
+    uid,
+    base: baseId,
+    rarity,
+    ...(armor || {}),
+    insc: beatQuestRollInsc(rarity),
+    ...(rarity === 'L' ? {
+      lock: true
+    } : {})
+  };
   const gear = beatQuestNormalizeGear({
-    items: [...s.gear.items, {
-      uid,
-      base: baseId,
-      rarity: BEAT_QUEST_GEAR_BY_ID[baseId].rarity,
-      insc: beatQuestRollInsc(BEAT_QUEST_GEAR_BY_ID[baseId].rarity),
-      ...(BEAT_QUEST_GEAR_BY_ID[baseId].rarity === 'L' ? {
-        lock: true
-      } : {})
-    }]
+    items: [...s.gear.items, item]
   });
+  const received = gear.items.find(x => x.uid === uid);
+  if (armor && (!received || received.armorTier !== armor.armorTier || received.rarity !== rarity)) return null;
   const codex = beatQuestNormalizeCodex({
     got: {
       ...s.codex.got,
       [baseId]: (s.codex.got[baseId] || 0) + 1
     }
   });
+  const got = Array.isArray(run.got) ? run.got : [];
+  const gotArmor = armor ? [...(Array.isArray(run.gotArmor) ? run.gotArmor : []), {
+    at: got.length,
+    ...armor
+  }] : run.gotArmor;
   return {
     gear,
     codex,
@@ -142327,7 +143832,10 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       run: {
         ...run,
         dropTaken: baseId,
-        got: [...(Array.isArray(run.got) ? run.got : []), baseId]
+        got: [...got, baseId],
+        ...(gotArmor ? {
+          gotArmor
+        } : {})
       }
     }
   };
@@ -143211,7 +144719,7 @@ const beatQuestStoryBegin = async (no, tier) => {
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });
     };
-    beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -145101,6 +146609,7 @@ const BeatQuestExpRow = ({
 const BeatQuestDropFlip = ({
   baseId,
   i,
+  armor = null,
   taken = false,
   fresh = false,
   off = false,
@@ -145108,12 +146617,27 @@ const BeatQuestDropFlip = ({
   onPick
 }) => {
   const w = !BEAT_QUEST_GEAR_BY_ID[baseId] && typeof beatQuestWeaponFromDrop === 'function' ? beatQuestWeaponFromDrop(baseId) : null;
-  const base = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
+  const original = BEAT_QUEST_GEAR_BY_ID[baseId] || (w ? {
     rarity: w.rarity,
     name: beatQuestWeaponTierName(w),
     gain: fresh ? '初めての武器' : beatQuestWeaponSubName(w)
   } : null);
-  if (!base) return null;
+  if (!original) return null;
+  const a = armor && armor.base === baseId && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(baseId, armor.armorTier) : null;
+  const flat = a ? beatQuestItemFx({
+    base: baseId,
+    armorTier: armor.armorTier,
+    rarity: armor.rarity,
+    plus: 0,
+    star: 1
+  }) : null;
+  const flatText = flat ? [['atkFlat', '攻撃'], ['hpFlat', '体力'], ['defFlat', '防御']].filter(([k]) => flat[k] > 0).map(([k, l]) => `${l}+${flat[k]}`).join('・') : '';
+  const base = a ? {
+    ...original,
+    rarity: armor.rarity,
+    name: a.name,
+    gain: original.chapter ? flatText : original.gain || flatText
+  } : original;
   const r0 = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0],
     r = w ? {
       ...r0,
@@ -145166,6 +146690,7 @@ const BeatQuestRunResult = ({
   const tryNow = tryIn.filter(x => got.includes(x.id) && !st.party.members.some(m => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null);
   const [joined, setJoined] = React.useState('');
+  const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const close = after => {
@@ -145248,7 +146773,10 @@ const BeatQuestRunResult = ({
   }, "今週の最大を更新") : null, got.length || pending.length ? React.createElement("div", {
     className: "drops",
     "data-beat-quest-result-drops": true
-  }, React.createElement("p", {
+  }, armorBroken ? React.createElement("p", {
+    className: "h",
+    "data-beat-quest-armor-broken": true
+  }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
   }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
     className: "cards"
@@ -145256,6 +146784,7 @@ const BeatQuestRunResult = ({
     key: `g${i}`,
     baseId: id,
     i: i,
+    armor: (run.gotArmor || []).find(x => x.at === i && x.base === id),
     taken: true,
     shown: i >= gotAtOpen.current,
     fresh: tryIn.some(x => x.id === id)
@@ -145263,7 +146792,8 @@ const BeatQuestRunResult = ({
     key: `p${id}`,
     baseId: id,
     i: got.length + i,
-    off: beatQuestIsWeaponDrop(id) ? wFull : full,
+    armor: beatQuestRunArmorOffer(run, id),
+    off: armorBroken && !!beatQuestRunArmorOffer(run, id) || (beatQuestIsWeaponDrop(id) ? wFull : full),
     onPick: () => {
       void beatQuestTakeDrop(id);
     }
@@ -145924,7 +147454,7 @@ const BEAT_QUEST_COACH_CSS = `
 @keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go{animation:none}}
 `;
-const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), React.createElement(BeatQuestLookHost, null));
+const BeatQuestScreen = props => React.createElement(React.Fragment, null, React.createElement(BeatQuestScreenMain, props), React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement(BeatQuestCoach, null), React.createElement(BeatQuestStarterHost, null), typeof BeatQuestOpeningHost === 'function' ? React.createElement(BeatQuestOpeningHost, null) : null, React.createElement(BeatQuestLookHost, null));
 const BeatQuestScreenMain = ({
   onBack,
   onPlay
@@ -367867,7 +369397,7 @@ function MonsterHeroGame() {
     let cancelled = false;
     RHYTHM_DUNGEON_STORE.load().then(() => {
       if (cancelled) return;
-      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, typeof rhythmDungeonStoryBest === 'function' ? rhythmDungeonStoryBest(RHYTHM_DUNGEON_STORE.get().best, RHYTHM_DUNGEON_STORE.get().best2) : RHYTHM_DUNGEON_STORE.get().best);
       if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
       setRhythmEventStoryPending(prev => prev || next);
     }).catch(() => {});

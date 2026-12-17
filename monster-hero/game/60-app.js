@@ -6605,7 +6605,7 @@ function MonsterHeroGame() {
     let cancelled = false;
     RHYTHM_DUNGEON_STORE.load().then(() => {
       if (cancelled) return;
-      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, RHYTHM_DUNGEON_STORE.get().best);
+      const next = rhythmDungeonStoryNextId(rhythmEventStorySeen, typeof rhythmDungeonStoryBest === 'function' ? rhythmDungeonStoryBest(RHYTHM_DUNGEON_STORE.get().best, RHYTHM_DUNGEON_STORE.get().best2) : RHYTHM_DUNGEON_STORE.get().best);
       if (!next || rhythmEventStoryStartedRef.current.includes(next)) return;
       setRhythmEventStoryPending(prev => prev || next);
     }).catch(() => {});
