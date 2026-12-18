@@ -421,7 +421,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
           <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
             onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
-          {opts.lead ? <p className="note">あとから入口でモンスターを押すと変えられます</p> : null}
+          {opts.lead ? <p className="note">あとから装備の画面でも変えられます</p> : null}
           <div className="row">
             <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'やめる'}</button>
             <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前にする</PlateButton>
