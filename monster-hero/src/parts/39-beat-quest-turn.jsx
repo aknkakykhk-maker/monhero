@@ -395,7 +395,7 @@ const beatQuestTechSort = (t) => {
 // わざのランク(社長 12/14・案R1)。技表のわざは技表のランク(モンヒロサクセスと同じ 1〜5)・武器のわざは段から(家族で上がる所は上げた値が t.rank に入る)
 const beatQuestTechRank = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
 // 型の呼び名
-const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: '会心', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
+const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: 'クリティカル', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
 const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.dist) && t.dist.includes(3))) ? 'all' : 'one');
 
@@ -410,7 +410,7 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
   slow: Object.freeze({ name: '鈍足', s: '鈍足', side: 'foe', v: [10, 30], u: '', turns: 2, w: 4, text: '敵の素早さが下がる' }),
   pierce: Object.freeze({ name: '防御無視', s: '貫通', side: 'self', v: [20, 40], u: '%', turns: 0, w: 5, text: '敵の防御の一部を無視する' }),
   multi: Object.freeze({ name: '連撃', s: '連撃', side: 'self', v: [10, 20], u: '%', turns: 0, w: 6, text: '2回に分けて当たり、合計が増える' }),
-  crit: Object.freeze({ name: '会心アップ', s: '会心', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: '会心になりやすい' }),
+  crit: Object.freeze({ name: 'クリ率アップ', s: 'クリ率', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: 'クリティカルが出やすい' }),
   drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与えたダメージの一部で体力が戻る' }),
   first: Object.freeze({ name: '先制', s: '先制', side: 'self', v: [10, 30], u: '', turns: 2, w: 3, text: '素早さが上がり、先に動ける' }),
   atkUp: Object.freeze({ name: '攻撃アップ', s: '攻↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 8, text: '味方全員の与えるダメージが増える' }),
@@ -618,7 +618,6 @@ const beatQuestFoeFxRoundEnd = (st) => {
 //   ダメージが増える物(攻撃アップ・連撃・防御無視)は、装備の攻撃と同じ足し算で装備の上限の内側(beatQuestGearAtkMul)
 const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']); // 自分だけにかかる数ラウンドの物(扇の追い風の先制だけは味方全員)
-const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95; // 会心の型でないわざに「会心アップ」が付いたときの、会心になる MARVELOUS の割合の始まり
 // そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), out = {};
@@ -629,13 +628,6 @@ const beatQuestSelfFxOf = (st, i, t, p) => {
 };
 // 防御無視の上乗せ(敵の防御を v% 無視したときのダメージの増え分。足し算に入れる)
 const beatQuestPierceAdd = (foe, kind, v) => (v > 0 ? Math.max(0, beatQuestDefFrac(foe, kind, 1 - Math.min(100, v) / 100) / Math.max(1e-6, beatQuestDefFrac(foe, kind)) - 1) : 0);
-// 会心になるか(型の会心 p.crit か、会心アップで線が下がった所を MARVELOUS の割合が超えたか)
-const beatQuestCritHit = (t, p, critV) => {
-  if (p && p.crit) return true;
-  if (!(critV > 0)) return false;
-  const line = (t && t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) - critV / 100;
-  return Number(p && p.marv) >= line;
-};
 // その場の後の物と、数ラウンドの物をかける(dmg … 当てたダメージ・吸収の元)。返すのはかけた効果の id
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
@@ -1030,7 +1022,60 @@ const beatQuestPerfOf = (result, habit) => {
   //   ホールド・スライドの刻み(押さえているだけで JUST になる run.tickJust)は judgments にも precise にも入らないので、割合は叩いたノーツだけで数える。
   //   必死で MARVELOUS に繰り上がった判定は、ずれが ±20ms に入ったときだけ precise になる(30-rhythm-play.jsx の rhythmJudgmentIsPrecise)
   const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
-  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, just: n > 0 ? Math.min(1, just / n) : 0, full };
+  // クリティカル(台帳 r1218-002)の数え: mJ … MARVELOUS の数・nJ … 6種の判定の数(どちらも整数)/ done … 終わりまで叩いた /
+  //   allMarv … 演奏の結果に ALL MARVELOUS の称号が付いた(ホールドの刻みの取りこぼし・アシストでは付かない)
+  const mJ = Math.floor(marv), nJ = Object.keys(BEAT_QUEST_RATE_W).reduce((a, k) => a + Math.max(0, Math.floor(Number(j[k]) || 0)), 0);
+  const done = !!result && result.cleared !== false;
+  return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, just: n > 0 ? Math.min(1, just / n) : 0, full, mJ, nJ, done, allMarv: done && result.allMarvelous === true };
+};
+// ── クリティカル(台帳 r1218-002・社長 12/18 10:49〜10:57)。物語・修行・今週のボスの攻撃技(社長 12/18「今週のボスにも入れる」) ──
+//   普通の攻撃技でも出る。MARVELOUS の割合 50% から抽選・95% 以上は確定・オール MARVELOUS(結果の称号)はスーパークリティカル確定。
+//   倍率は 1.3・スーパーは 1.8。当選率 = 10 + 90 ×((割合 − 50)÷ 45)²(社長 12/18「50%を10%として95%を100%で曲線推移で上がるようにして」・80%→50%)。
+//   試算は docs/progress/beat-quest-critical-2026-12-18/
+//   クリ率 … クリティカルの型の技・技の「クリ率アップ」・装備(fx.critRate・合計の上限あり)が抽選の当選率に足す(95% 未満は cap まで)。
+//   クリダメ … クリティカルの型の技・装備(fx.critDmg)が 1.3 に足す。スーパーには足さない。
+//   抽選は手番ごとに1回きり(遠征の種・話・何戦目・ラウンド・だれ・記録の長さから決める。戦利品などの乱数は進めない)。ダメージ予測は抽選しない(critForce)
+const BEAT_QUEST_CRIT = Object.freeze({
+  mul: 1.3, superMul: 1.8,
+  from: 50, sure: 95, // MARVELOUS の割合(%)
+  p50: 10, cap: 99, // 当選率(%)= p50 + (100 − p50) ×((割合 − from)÷(sure − from))²。上乗せがあっても 95% 未満は cap まで
+  habitRate: 10, habitDmg: 0.1, // クリティカルの型の技(仮)
+  gearRateMax: 5, gearDmgMax: 0.05, // 装備の合計の上限(仮)
+});
+// 抽選の当選率(%)。pct … MARVELOUS の割合(%)・bonus … クリ率の上乗せ(ポイント)
+const beatQuestCritChance = (pct, bonus = 0) => {
+  const C = BEAT_QUEST_CRIT, x = Number(pct) || 0;
+  if (x < C.from) return 0;
+  if (x >= C.sure) return 100;
+  const base = C.p50 + (100 - C.p50) * Math.pow((x - C.from) / (C.sure - C.from), 2);
+  return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
+};
+// その技のクリ率・クリダメの上乗せ(fxV … 技の「クリ率アップ」・m … 装備の fx を持つ子)
+const beatQuestCritBonus = (t, m, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT, fx = (m && m.fx) || {}, own = !!(t && t.habit === 'crit');
+  const gr = Math.max(0, Math.min(C.gearRateMax, Number(fx.critRate) || 0)), gd = Math.max(0, Math.min(C.gearDmgMax, Number(fx.critDmg) || 0));
+  return { rate: (own ? C.habitRate : 0) + Math.max(0, Number(fxV) || 0) + gr, dmg: (own ? C.habitDmg : 0) + gd };
+};
+// k … 0 なし・1 クリティカル・2 スーパークリティカル / mul … ダメージの倍率 / chance … 当選率(%)
+const beatQuestCritOf = (st, i, m, t, p, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT, bonus = beatQuestCritBonus(t, m, fxV);
+  let k = 0, chance = 0;
+  if (p && Number.isInteger(p.critForce)) k = Math.max(0, Math.min(2, p.critForce));
+  else {
+    const mm = p && p.mJ, nn = p && p.nJ;
+    if (p && p.done === true && Number.isSafeInteger(mm) && Number.isSafeInteger(nn) && nn > 0 && mm >= 0 && mm <= nn && 2 * mm >= nn) {
+      if (mm === nn && p.allMarv === true) k = 2;
+      else if (100 * mm >= C.sure * nn) k = 1;
+      else {
+        chance = beatQuestCritChance((100 * mm) / nn, bonus.rate);
+        const run = st.run || {};
+        const roll = (beatQuestHash(`crit|${run.seed || 0}|${run.story || ''}|${run.train || ''}|${run.step || 0}|${st.round || 0}|${i}|${st.log.length}`) % 10000) / 100;
+        k = roll < chance ? 1 : 0;
+      }
+    }
+  }
+  if (k === 2) chance = 100; else if (k === 1 && !chance) chance = 100;
+  return { k, chance, mul: k === 2 ? C.superMul : k === 1 ? Math.round((C.mul + bonus.dmg) * 1000) / 1000 : 1 };
 };
 
 // ── 属性の相性(§13)。計算の側に置く(戦いの画面 39-beat-quest-battle.jsx と検査の道具が読む) ──
@@ -1054,7 +1099,7 @@ const beatQuestTechElOf = (t, el) => (!t || !el ? '' : t.from === 'weapon' && (t
 // 式はモンサクバトル(data/assistant-masmon-battle.js の rawDamage・maxHpOf・CRIT_MULT)。命中と間合いは使わない(演奏の成績がその代わり)。
 //   攻撃の値 = (20 + 能力 × 0.6) × 1.3 / 受ける割合 = 300 ÷ (300 + 丈夫さ × 0.9 + 受ける技と同じ種類の能力 × 0.45) / 体力 = 100 + ライフ × 1.5
 //   ダメージ = 攻撃の値 × 受ける割合 × 威力 ÷ 20 × 釣り合いの数(allyK・foeK)× 演奏の補正 …
-//   攻める番の補正 = ★の曲線の倍率(0.05〜1.5)+ 冴え / 防ぐ番の補正は受ける側の (丈夫さ・同じ種類の能力) に (0.3 + 2.7 × 効き目) をかける。会心は ×1.5
+//   攻める番の補正 = ★の曲線の倍率(0.05〜1.5)+ 冴え / 防ぐ番の補正は受ける側の (丈夫さ・同じ種類の能力) に (0.3 + 2.7 × 効き目) をかける。クリティカルは BEAT_QUEST_CRIT(下の crit はモンサクバトルの CRIT_MULT を照らすための写し)
 //   モンサクバトルの数字は tools/mode/beat-quest-formula-check.js が本物の rawDamage と照らす(二重に持つのはこの表だけ)
 const BEAT_QUEST_FORMULA = Object.freeze({
   atkBase: 20, atkStat: 0.6, dmgAll: 1.3, defRef: 300, defTough: 0.9, defSame: 0.45, hpBase: 100, hpLife: 1.5, crit: 1.5,
@@ -1470,13 +1515,15 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
-    // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。会心アップは会心の線を下げる
+    // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。クリ率アップはクリティカルの当選率に足す(beatQuestCritOf)
     const sf = t && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    const critHit = beatQuestCritHit(t, p, num(sf.crit));
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit ? BEAT_QUEST_FORMULA.crit : 1);
+    // クリティカル(倍率はダメージが決まった後に掛ける)。物語・修行・今週のボスで同じ。前の会心(型の技だけ・MARVELOUS 55% で ×1.5)はやめた
+    const crit2 = t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
+    const critHit = !!(crit2 && crit2.k > 0);
+    const habitMul = t && t.habit === 'heavy' ? 1.2 : 1;
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
@@ -1501,7 +1548,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
+      const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
@@ -1509,7 +1558,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const foeFx = beatQuestFoeFxApply(st, now.i, t, p, dmg);
       const fxs = [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
       const drain = foeFx.includes('atkDown') || foeFx.includes('para');
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
   } else {
