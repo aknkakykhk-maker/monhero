@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c4de93af5cf48f74
+// generated-sha256: 834f0ca7cc9b7cf6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49456,11 +49456,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSuperReadout{0%{opacity:1;transform:scale(.74)}60%{transform:scale(1.16)}100%{opacity:1;transform:none}}
 /* 技の形が敵の胴へ届いたところで数字を打つ。斜体の数字は10文字＋桁区切りだけの自作書体。 */
 @font-face{font-family:BqImpactDigits;src:url(data:font/woff;base64,d09GRgABAAAAAAV4AAoAAAAABpQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAAC4AAABgRrpDuGNtYXAAAAGsAAAANQAAADwAWQCEZ2x5ZgAAAgAAAAKiAAADBqUmgVVoZWFkAAAA9AAAADYAAAA2JkAPMWhoZWEAAAEsAAAAHgAAACQFEgFuaG10eAAAAZQAAAAWAAAAMBceAFhsb2NhAAAB5AAAABoAAAAaBOsEGW1heHAAAAFMAAAAGAAAACAAEAAgbmFtZQAABKQAAACPAAAA/G8ZcRVwb3N0AAAFNAAAAEIAAACApK7oMQABAAAAAQAAFr4pC18PPPUAAQPoAAAAAOJ/ZgAAAAAA4n9mAAAI/5UCJAK8AAAAAwACAAAAAAAAeJxjYGRgYPrxPwxI8jJw/P/HxM8AFEEBPAB0ggSDAAB4nGNgZGBg4GGQY2BmAAEmBjQAAATYADF4nGNgZnzL3MLAysDCQBgwInPsgQBI6TBYMv34H8bAwPSDYRWaegUGBgAZNAb3AAB4nGN8xcDAxMvAQQxm2MTAAQBDXgKMAAB4nGNgYGBiYGBgBmIRIMkIplkYNIA0G5BmBMrqMFj+/w/k6zAY/P////7/i2BVQAAAjMgI1wAAAAAAAAAAIQA5AF0AjQCpAM4A+wESAUYBcwGDAAB4nGNgYpBjYGASZ9rDwM7Az8BgLmyuKM7MrmgubmwurK7MLqeRxyjlqZv977mzSqmmklyuxTTG+e0p/zQbV+saMOYomTIwMDJ4AYmtTLsYuBgYhM2NmY2B2o2F2UPmrDHzl/+3RSFeqYbx1oO/B6urGVMdQOqB9jCJAW0UAak3NxbnZ1ZkV7RnAVrH7uMU8iCEL/CePaO90r8InrA7puzyeTrSTDwlNuFT41Z719SWrrNxkVUxB5mjBDRHAGiODNQcdnYgUlZXNxcFut5cXdkcTLKzO7sFPwoS8rQTqvgSyDRNJUaTS7VAJkmdQ7xIQ5iJqcEqbK+7/b7UsEglayn1eLkm5QhFbS2g0QzKQEveAs3nYuAF2iAM8pkyu7I5yFz9/3O0/RQtebp4ntWWijHKMc7751TX0FD3CuYuEaA+YaAuoM/YQS5TVDc3Fwc7S7GDsUfp31/FC5Fief/++LJOYlSO0eCU+feMaU/95OCHZaGRkoYSWvEqIBcAfcbECzRJkEES5kd1kI/MoUZC/MnuFJp+wl3FRaXYkctgfTjQ2L9hE5ULlLlk4y0Zf9c7Ocbyi/omyIW+K8ix1dLOVFMAutEOaLIK0GROsBsZlRnNgV6LYzym9O/xUkZJ8WX8tUx7pv29xSSiasXADHYHG1A1L4Mogyw4liGBDfKVujjUFTDXhOR8ChF0dRLM/fcnRMDfIkc+W5VTNktTUilemV0qRY3JNz9qi3vAqtz0Nb7WX9RVElTUL6ip+CipMUDSoiDCv8bApAiMUEjAgRkQG7zLf4Sr+yef8VMI1Ciy5jZZG9EnmWTDJZ+lz2RXl/wvvdTbJ0ZEwrlUI8xfQyNZSx/oX47/UxnmM/QzsAHTuDE7KBb1C7j87PVF+5OnlwAA7DSyGwAAeJxtirEKgzAURY8apC0USqF76NjVtVPoLuIXCBYJhghBHPvtTWIoGfrgPc697wAnPhSEKTjGG6ZE+LRzxY1zYpE5NQfu/luIYF55JC59/0xc+faVWGROzQWrOtmvTs9vtZjxF2Tr9KTtYOTWqG7vUHRIelYcmpnQLBjGPx9JG3nyaxm8Jdloopl5X6WMIPIAeJx9xbkNgDAABMFbA+aVaAXz0w8Sck7/IricSUZB/waJQEFJRaSmoaWj1xjv/OR3csnNbnGr29zuDne66wNHcRdcAAA=) format('woff');font-weight:900;font-display:swap;unicode-range:U+002C,U+0030-0039}
-.mhqs .foe .tech-mark{position:absolute;z-index:1;left:50%;top:57%;width:min(117%,470px);height:auto;overflow:visible;transform:translate(-68%,-57%);pointer-events:none;--brim:#b54b28;--core:#ffeac0;--echo:#fff0ad}
-.mhqs .tech-mark[data-bq-finish-mark=claw],.mhqs .tech-mark[data-bq-finish-mark=blade]{--brim:#258eae;--core:#e0fbff;--echo:#ffe8a7}
-.mhqs .tech-mark[data-bq-finish-mark=cannon],.mhqs .tech-mark[data-bq-finish-mark=beam]{--brim:#2293bd;--core:#eaffff;--echo:#a2f1ff}
-.mhqs .tech-mark[data-bq-finish-mark=thunder],.mhqs .tech-mark[data-bq-finish-mark=chain]{--brim:#7e64c8;--core:#fcf3b1;--echo:#e0c3ff}
-.mhqs .tech-mark[data-bq-finish-mark=siphon]{--brim:#309673;--core:#d0ffda;--echo:#aeffce}
+.mhqs .foe .tech-mark{position:absolute;z-index:1;left:50%;top:57%;width:min(117%,470px);height:auto;overflow:visible;transform:translate(-68%,-57%);pointer-events:none;--brim:#6b3d16;--core:#ffdf54;--echo:#ffe89b}
+.mhqs-ally.bqsuper .tech-mark{--brim:#352143;--core:#6cecff;--echo:#e3a5ff}
 .mhqs .tech-mark .mark-once,.mhqs .tech-mark .mark-echo,.mhqs .tech-mark .mark-tip{opacity:0;transform-origin:150px 66px}
 .mhqs .tech-mark .mark-once{animation:bqStrikeCut .48s 1.24s both}
 .mhqs .tech-mark .mark-echo{animation:bqStrikeAnswer .55s 1.39s both}
@@ -49496,11 +49493,20 @@ const BEAT_QUEST_BATTLE_CSS = `
 [data-mh-view-rotation="true"] .mhqs-ally .hit-readout[data-wide-face]{left:38%}
 /* 数字の中の色で区別できるようにする。通常は白、クリティカルは金、スーパーは橙から黄・緑・水色・紫・桃色。 */
 .mhqs-ally:not(.bqcrit) .hit-readout .num{color:#fffaf1}
-.mhqs.bqcrit .hit-readout .num{color:#ffbd3c;-webkit-text-stroke:2.5px #2c1930;text-shadow:0 2px 0 #985723,0 3px 0 #221625}
+.mhqs.bqcrit .hit-readout .num{color:#ffe343;-webkit-text-stroke:2.5px #2c1930;text-shadow:0 2px 0 #985723,0 3px 0 #221625}
 .mhqs.bqcrit.bqsuper .hit-readout .num{color:#71edff;-webkit-text-stroke:3px #261b40;text-shadow:0 2px 0 #47264f,0 4px 0 #171527}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
   .mhqs.bqcrit.bqsuper .hit-readout .num{background-image:linear-gradient(95deg,#ff9148 0% 10%,#ffec56 21% 29%,#adff77 36% 45%,#55eaff 52% 61%,#909fff 70%,#c99bff 77% 80%,#ff80ce 90% 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #613167) drop-shadow(0 2px 0 #251b38)}
 }
+
+/* 普通のクリティカルの見出しだけを右上がりに。数字とスーパーには同じ傾きをかけない。 */
+.mhqs .critlbl.n b{font-size:15px;line-height:13px;letter-spacing:.035em;color:#ffe75b;-webkit-text-stroke:2px #322018;text-shadow:0 1px 0 #984d1f;transform:rotate(-8deg);transform-origin:left bottom}
+
+/* 数字の傾きは、既存の当たりの動きとは分けて扱う。 */
+.mhqs.bqcrit .hit-readout .num{rotate:-4deg}
+
+/* スーパーは2行の見出しを一緒に傾ける。文字の出方・虹の塗りは以前と同じ。 */
+.mhqs.bqsuper .critlbl.s{rotate:-8deg;transform-origin:left bottom}
 
 
 .mhqs-foe .party .num{top:-30px;color:#fca5a5}
@@ -49673,10 +49679,17 @@ const BEAT_QUEST_FINISH_MARKS = Object.freeze({ __proto__: null,
   siphon: ['M147 54Q95 42 45 87Q81 49 123 48Q147 47 156 60Z M154 62Q117 62 86 83Q124 51 154 56Z','M158 69Q95 123 23 91Q91 107 147 69Z M148 45L160 35L164 48L183 54L167 62L163 78L151 66L134 61L151 56Z']
 });
 const BeatQuestFinishMark = ({ mark, superHit }) => {
+  const spectrumId = 'bq-strike-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const paths = BEAT_QUEST_FINISH_MARKS[mark]; if (!paths) return null;
+  // 軌跡の形と発動の色を分ける。スーパーの芯と余波で同じ虹を使う。
+  const paint = superHit ? { fill: 'url(#' + spectrumId + ')' } : undefined;
   return <svg className="tech-mark" data-bq-finish-mark={mark} viewBox="0 0 220 115" aria-hidden="true" focusable="false">
-    <g className="mark-once"><path className="mark-edge" d={paths[0]}/><path className="mark-ink" d={paths[0]}/></g>
-    {superHit ? <g className="mark-echo"><path className="mark-edge" d={paths[1]}/><path className="mark-ink" d={paths[1]}/></g> : null}
+    {superHit ? <defs><linearGradient id={spectrumId} x1="0%" y1="0%" x2="100%" y2={(mark === 'cannon' || mark === 'beam') ? '0%' : '65%'}>
+      <stop offset="0%" stopColor="#ff7247"/><stop offset="18%" stopColor="#ffe45c"/><stop offset="35%" stopColor="#aeff79"/>
+      <stop offset="53%" stopColor="#5beaff"/><stop offset="71%" stopColor="#8ba8ff"/><stop offset="83%" stopColor="#c693ff"/><stop offset="100%" stopColor="#ff70cc"/>
+    </linearGradient></defs> : null}
+    <g className="mark-once"><path className="mark-edge" d={paths[0]}/><path className="mark-ink" style={paint} d={paths[0]}/></g>
+    {superHit ? <g className="mark-echo"><path className="mark-edge" d={paths[1]}/><path className="mark-ink" style={paint} d={paths[1]}/></g> : null}
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
@@ -87597,9 +87610,9 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカル(台帳 r1218-002・社長 12/18 10:52「最初のバトルチュートリアルでクリティカルとかスーパークリティカルの仕組みは教えてほしい」)。
   //   第1話の2回目の攻撃の頭(1回目は ep1-notes)。どの攻撃のわざでも出るので、相棒がクリティカルの型のわざを持たなくても出す
-  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が半分を超えると、クリティカルが出ることがあります。多いほど出やすく、95%以上なら必ず出てダメージが1.3倍', '全部 MARVELOUS なら、もっと強いスーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
+  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が|半分を超えると、|クリティカルが|出ることがあります。|多いほど|出やすく、|95%以上なら|必ず出て|ダメージが1.3倍', '全部 MARVELOUS なら、|もっと強い|スーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
-  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
+  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, quest, resolve }
@@ -87635,7 +87648,7 @@ const BeatQuestPlayGateView = () => {
         <div className="mhbq-gate">
           <div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">
             <small>{BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''}</small>
-            {lines.map((t, i) => <b key={i}>{t}</b>)}
+            {lines.map((t, i) => <b key={i}>{String(t).split('|').map((x, k) => <span key={k} style={{ display: 'inline-block' }}>{x}</span>)}</b>)}
             <p className="hint">曲は止まっています</p>
             <PlateButton data-beat-quest-play-gate-next onClick={next}>次へ</PlateButton>
           </div>
