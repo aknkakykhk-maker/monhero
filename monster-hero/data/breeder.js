@@ -68,6 +68,7 @@ const STORY_BG_BQ2_FOG_BRIDGE = "images/story-bg/bq2_bg_fog_bridge.jpg?v=cf602cc
 const STORY_BG_BQ2_LIGHTHOUSE_DAY = "images/story-bg/bq2_bg_lighthouse_day.jpg?v=de6e48f0bd70";
 const STORY_BG_BQ2_LIGHTHOUSE_NIGHT = "images/story-bg/bq2_bg_lighthouse_night.jpg?v=395a8f32ce5f";
 const STORY_BG_BQ2_HARBOR_INN = "images/story-bg/bq2_bg_harbor_inn.jpg?v=108866efd6f5";
+const STORY_BG_BQ2_HARBOR_CLEAR = "images/story-bg/bq2_bg_harbor_clear.webp?v=5fb81db404e1";
 const STORY_BG_BQ2_PIER = "images/story-bg/bq2_bg_pier.jpg?v=9ab4cc055947";
 const STORY_BG_BQ2_LIBRARY = "images/story-bg/bq2_bg_library.jpg?v=5219c03958c6";
 const STORY_BG_BQ2_INN_ROOM_NIGHT = "images/story-bg/bq2_bg_inn_room_night.jpg?v=04cff4906f58";
@@ -121,7 +122,7 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_lighthouse_day: STORY_BG_BQ2_LIGHTHOUSE_DAY,
   bq2_lighthouse_night: STORY_BG_BQ2_LIGHTHOUSE_NIGHT,
   bq2_harbor_inn: STORY_BG_BQ2_HARBOR_INN,
-  bq2_harbor_clear: "images/story-bg/bq2_bg_harbor_clear.webp",
+  bq2_harbor_clear: STORY_BG_BQ2_HARBOR_CLEAR,
   bq2_pier: STORY_BG_BQ2_PIER,
   bq2_library: STORY_BG_BQ2_LIBRARY,
   bq2_inn_room_night: STORY_BG_BQ2_INN_ROOM_NIGHT,

@@ -639,9 +639,10 @@ const BEAT_QUEST_EXP_HEAVY = Object.freeze({
   from: 50,
   step: 0.04
 });
+const beatQuestAdventureBaseExp = enemyLv => 29 * (enemyLv + 1);
 const beatQuestExpToNext = lv => {
   const L = Math.max(1, Math.floor(Number(lv) || 1)),
-    b = Math.round(40 + 18 * Math.pow(L, 1.35));
+    b = Math.round(beatQuestAdventureBaseExp(L) * (1 + Math.pow(L - 1, 0.75)));
   return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
 };
 const BEAT_QUEST_LEVEL_LOOP = 100000;

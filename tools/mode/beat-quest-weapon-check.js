@@ -24,7 +24,7 @@ this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS
   beatQuestWeaponState, beatQuestWeaponsForSave, beatQuestWieldApply, beatQuestSubApply, beatQuestWeaponsAddFromLog, BEAT_QUEST_WEAPON_TECH_RE,
   BEAT_QUEST_WEAPON_DROP, beatQuestLearnedTechs, beatQuestOwnTechs, beatQuestLostTechs, beatQuestAutoTechs, beatQuestWeaponRankOf, beatQuestWeaponStem, BEAT_QUEST_TECH_KINDS, BEAT_QUEST_NEW_TECHS, beatQuestTechSort, beatQuestTechRank, beatQuestSupportOf, beatQuestWeaponDropOf, beatQuestIsWeaponDrop, beatQuestWeaponDropRoll, beatQuestWeaponFromDrop, beatQuestMemberWeaponTechs, beatQuestTechSaveId,
   BEAT_QUEST_WEAPON_TIERS, BEAT_QUEST_WEAPON_FORMS_OF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_TIER_DROP, beatQuestWeaponTierMax, beatQuestWeaponTierOf, beatQuestWeaponTierName, beatQuestWeaponFormsOf, beatQuestWeaponPlusMax, beatQuestWeaponRollTier,
-  beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK,
+  beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestCorridorFoeK, beatQuestRunReward, beatQuestRng,
   beatQuestWeaponSubName, beatQuestWeaponTierRoman, beatQuestWeaponRarityColor, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestWeaponEnhance, beatQuestWeaponEvolve, beatQuestWeaponEvolveCost, BEAT_QUEST_FORGE };`, ctx);
 const Z = ctx.Z;
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -427,7 +427,25 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章 +2段・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 8 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
   // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
   const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
-  ok('遠征の章: 物語・修行の場・今週のボスで run.ch を入れ、落とし物に渡す', /story: no, ch: at \? at\.ch\.chapter : 1/.test(scr) && /train: spot\.id, ch \}/.test(scr) && /battle\.run\.ch = Math\.max\(1, Math\.floor\(Number\(ch\)\) \|\| 1\)/.test(scr) && /chapter: st\.run\.ch \|\| 1/.test(turn));
+  ok('遠征の章: 物語・修行の場・今週のボスで run.ch を入れ、落とし物に渡す', /story: no, ch: at \? at\.ch\.chapter : 1/.test(scr) && /train: spot\.id, ch \}/.test(scr) && /battle\.run\.ch = Math\.max\(1, Math\.floor\(Number\(ch\)\) \|\| 1\)/.test(scr) && /chapter: rewardChapter/.test(turn));
+  // 抽選へ渡った章を、同じ種の実際の専用武器と照合する。場所より上の装備を出さず、週ボスは従来の章を使う。
+  const rewardFoe = { kind: 'boss', sp: 'Mocchi' };
+  for (const [name, info, chapter] of [
+    ['物語1話', { story: 1, ch: 1 }, 1], ['物語11話', { story: 11, ch: 2 }, 2],
+    ['港の修行Lv10', { train: 'test', ch: 2, trainLv: 10 }, 1], ['港の修行Lv11', { train: 'test', ch: 2, trainLv: 11 }, 2],
+    ['港の修行Lv22', { train: 'test', ch: 2, trainLv: 22 }, 2], ['週ボス', { ch: 3, weekFirst: true }, 3], ['章なしの週ボス', {}, 1],
+  ]) {
+    let hits = 0, sameDrop = true;
+    for (let seed = 1; seed <= 128; seed++) {
+      const run = { ...info, seed, step: 0 };
+      const reward = Z.beatQuestRunReward({ run, foe: rewardFoe, members: [], over: 'win', tier: 2 }, false);
+      const expect = Z.beatQuestWeaponDropRoll({ foe: rewardFoe, chapter, won: true, weekFirst: !!run.weekFirst }, Z.beatQuestRng((seed ^ (7 * 2246822519)) >>> 0));
+      const actual = reward.drop.at(-1);
+      if (expect) hits++;
+      if (expect ? actual !== expect : Z.beatQuestIsWeaponDrop(actual)) sameDrop = false;
+    }
+    ok('遠征の章: ' + name + 'の武器候補128組が該当章と一致', sameDrop && hits > 0, hits);
+  }
 }
 
 // 武器の鍛冶場(r1215-010 ④・2本目): 上限は段から・+11〜の費用と成功率・進化は段の上限から・強化は戻さない・保存は plus と star だけ
