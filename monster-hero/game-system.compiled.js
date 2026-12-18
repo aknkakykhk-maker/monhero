@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: af74dca2adc7b696
+// source-sha256: 073d8eaa9ff8fcdd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -148868,7 +148868,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
   p.then(url => {
-    if (url) beatQuestArtDone.set(key, url);else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key);
+    if (beatQuestArtCache.get(key) !== p) return;
+    if (url) beatQuestArtDone.set(key, url);else beatQuestArtCache.delete(key);
   });
   beatQuestArtCache.set(key, p);
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
