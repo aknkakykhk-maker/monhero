@@ -80,7 +80,20 @@ const STORY_BG_BQ2_UNDERSEA_HALL = "images/story-bg/bq2_bg_undersea_hall.jpg?v=0
 //   正方形は更新情報の絵と同じファイルを指す(写しは作らない)
 const STORY_STILL_BQ_TRIAL_NOTICE = "images/events/beat-quest-trial-notice-wide.jpg?v=eb2d0a696aa5";
 const STORY_STILL_BQ_TRIAL_NOTICE_TATE = "images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e";
+// 第0章の背景。台本は既存の章と同じく場所の名前だけを使う。
+const STORY_BG_BQ0_TOWN_MORNING = "images/story-bg/bq0_town_morning.jpg?v=81f7a20f0747";
+const STORY_BG_BQ0_BELL_TOWER = "images/story-bg/bq0_bell_tower.jpg?v=caa93bad152f";
+const STORY_BG_BQ0_MUA_ROOM = "images/story-bg/bq0_mua_room.jpg?v=5796e59cfbaf";
+const STORY_BG_BQ0_MOTHER_SONG = "images/story-bg/bq0_mother_song.jpg?v=5588482e6528";
+const STORY_BG_BQ0_BIRTHDAY_DOOR = "images/story-bg/bq0_birthday_door.jpg?v=ecc2e44a403a";
+const STORY_BG_BQ0_TOWN_SILENT = "images/story-bg/bq0_town_silent.jpg?v=e74301805ac4";
 const STORY_SCENE_IMAGES = Object.freeze({
+  bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
+  bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
+  bq0_mua_room: STORY_BG_BQ0_MUA_ROOM,
+  bq0_mother_song: STORY_BG_BQ0_MOTHER_SONG,
+  bq0_birthday_door: STORY_BG_BQ0_BIRTHDAY_DOOR,
+  bq0_town_silent: STORY_BG_BQ0_TOWN_SILENT,
   bq_trial_notice: STORY_STILL_BQ_TRIAL_NOTICE,
   bq_trial_notice_tate: STORY_STILL_BQ_TRIAL_NOTICE_TATE,
   monsuc_gate: STORY_BG_MONSUC_GATE,
