@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c13c33ceb19e9b43
+// generated-sha256: 4c8526e628374182
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8549,7 +8549,7 @@ const Audio_ = (() => {
         corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
-        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft-'],
+        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)
       const NV_AMB_REC = {
@@ -87463,7 +87463,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
         ) : null}
-        {!won ? <p className="next" data-beat-quest-result-next>{beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
+        {!won ? <p className="next" data-beat-quest-result-next>{kind === 'train' ? (beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度') : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
         </div>
       </div>
       <div className="mhbq-ft">

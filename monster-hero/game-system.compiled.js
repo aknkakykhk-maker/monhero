@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 43517b8392e7aeda
+// source-sha256: 52582a3b7c4141c9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -13170,7 +13170,7 @@ const Audio_ = (() => {
         hallWarmClock: ['clock', 'rec:fire-'],
         snowMorning: ['rec:windSoft'],
         bq0Out: ['rec:windSoft'],
-        bq0Room: ['rec:draft-']
+        bq0Room: ['rec:draft']
       };
       const NV_AMB_REC = {
         fire: 'audio/nv-amb-fire.mp3',
@@ -151459,7 +151459,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,

@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// ビートクエスト体験版の公開の印を「真にした時」に正しく出るかを、配る JS の中だけ印を真にしたブラウザで確かめる(ファイルは書き換えない)。
+//   公開の印は2つ: BEAT_QUEST_RELEASE(39-beat-quest.jsx)と BEAT_QUEST_TRIAL_NOTICE_RELEASE(10-core.jsx)。必ず一緒に切り替える
+//   (片方だけ真だと、お知らせの一覧を作る時に食い違う・10-core.jsx の注)。見る印(mh_beat_quest_preview_proto)は入れない。
+//   node tools/mode/beat-quest-release-flip-check.js [--shots <フォルダ>] [--sizes 390x844,320x568,844x390]
+// 見る場面(端末ごとに新しいブラウザ):
+//   off      … 今の配る形(両方偽): モード選びにビートクエストのまとめ入口が無い・お知らせの印 beatQuestTrial が偽
+//   fresh    … 両方真・初めての人: 帯に「体験版」・帯を押すと入口を通らず第1章第1話の物語から(#10051)
+//   old      … 両方真・前の体験版の記録(古いキー *_v1)だけある人: 初めての人と同じく第1話から。古い記録を消さない・書き換えない
+//   cleared  … 両方真・第1章を全部クリアした人: ロゴの下に「体験版」・「第2章につづく」・地図は第1章の10話だけ・第11話に出発できない
+// 保存データ(mh_*)は撮るブラウザの中だけ。Supabase へは送らない(空の返事)
+'use strict';
+const http = require('http'), path = require('path'), fs = require('fs');
+const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const ROOT = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const SHOT_DIR = argOf('--shots', '') ? path.resolve(argOf('--shots', '')) : '';
+const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
+const PORT = 8600 + Math.floor(Math.random() * 300);
+const FLAGS = ['const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;'];
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${String(detail).slice(0, 160)}` : ''}`); if (!ok) failed++; };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
+let flip = false; const seen = new Set(); // 真にした印(配った JS の中で見つけて差し替えた物)
+const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  if (path.extname(f) === '.js') {
+    let src = fs.readFileSync(f, 'utf8');
+    if (flip) for (const k of FLAGS) if (src.includes(k)) { src = src.split(k).join(k.replace('false', 'true')); seen.add(k); }
+    res.writeHead(200, { 'Content-Type': TYPES['.js'] }); res.end(src); return;
+  }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+const BASE = () => {
+  if (sessionStorage.getItem('mh_check_seeded')) return;
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+  put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
+  put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
+  put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+};
+// 前の体験版(12/15)の記録の形: 古いキー(*_v1)だけ。新しい進み(*_v2)は無い
+const OLD = { mh_beat_quest_party_v1: '{"members":[{"sp":"Mocchi","exp":1200},{"sp":"Tiger","exp":300}]}', mh_beat_quest_story_v1: '{"v":1,"started":[1,2],"cleared":[1]}', mh_beat_quest_gear_v1: '{"items":[{"uid":"o1","base":"plain_sword"}]}' };
+const SEEDS = {
+  off: () => {}, fresh: () => {},
+  old: (old) => { if (sessionStorage.getItem('mh_check_seeded')) return; for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); },
+  cleared: () => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })); },
+};
+(async () => {
+  let chromium;
+  try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { try { ({ chromium } = require('playwright')); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
+  const server = await serve();
+  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  if (SHOT_DIR) fs.mkdirSync(SHOT_DIR, { recursive: true });
+  try {
+    for (const [W, H] of SIZES) for (const scene of ['off', 'fresh', 'old', 'cleared']) {
+      const tag = `${scene} ${W}x${H}`;
+      flip = scene !== 'off';
+      const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 600, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      await page.addInitScript(BASE); await page.addInitScript(SEEDS[scene], OLD);
+      await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
+      await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+      await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
+      const shot = async (name) => { if (!SHOT_DIR) return; await page.waitForTimeout(700); await page.screenshot({ path: path.join(SHOT_DIR, `${scene}-${name}-${W}x${H}.png`) }); };
+      const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
+      const text = (sel) => page.evaluate((s) => (document.querySelector(s)?.innerText || '').replace(/\s+/g, ' '), sel);
+      const waitFor = async (sel, n = 30) => { for (let i = 0; i < n && !(await page.locator(sel).count()); i++) await page.waitForTimeout(300); return page.locator(sel).count(); };
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+      for (let i = 0; i < 80; i++) {
+        if (await page.locator('.mh-home-player').count()) break;
+        await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {});
+        await page.waitForTimeout(500);
+      }
+      for (let i = 0; i < 16; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|次へ|とじる|今は見ない|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
+      const flag = await page.evaluate(() => (typeof RELEASE_FLAGS !== 'undefined' ? RELEASE_FLAGS.beatQuestTrial : 'none'));
+      check(`${tag}: お知らせ・ヘルプの印 beatQuestTrial が ${flip ? '真' : '偽'}`, flag === flip, String(flag));
+      await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
+      await waitFor('[data-rhythm-mode-grid]'); await page.waitForTimeout(800);
+      if (scene === 'off') {
+        check(`${tag}: モード選びにビートクエストのまとめ入口が無い`, (await page.locator('[data-rhythm-mode-hub]').count()) === 0);
+        await shot('mode');
+      } else {
+        const band = await text('[data-rhythm-mode-hub]');
+        check(`${tag}: モード選びの帯に「体験版」の札`, /体験版/.test(band) && !/NEW/.test(band), band);
+        await shot('mode');
+        await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
+        if (scene !== 'cleared') {
+          // 初めての人(新しい進み *_v2 が無い人)は入口を出さずに第1話の物語へ入る(#10051)。前の体験版の記録だけの人も同じ
+          await page.waitForTimeout(2500);
+          const story = await page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
+          check(`${tag}: 入口を通らず第1章第1話の物語から始まる`, /第1章 第1話/.test(story), story.slice(0, 80));
+          check(`${tag}: 第2章の話は出ない`, !/第2章 第1[1-9]話|第11話/.test(story));
+          await shot('enter');
+          if (scene === 'old') {
+            const kept = await page.evaluate((old) => Object.entries(old).filter(([k, v]) => localStorage.getItem(k) !== v).map(([k]) => k), OLD);
+            check(`${tag}: 前の体験版の記録(古いキー)を消さない・書き換えない`, kept.length === 0, kept.join(' '));
+          }
+          check(`${tag}: 画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
+          await ctx.close(); continue;
+        }
+        await waitFor('[data-rhythm-hub-quest]'); await page.waitForTimeout(800);
+        check(`${tag}: 入口のロゴの下に「体験版」の札`, (await page.locator('.mhbh-title [data-beat-quest-trial-badge]').count()) === 1);
+        if (scene === 'cleared') {
+          const hub = await text('[data-rhythm-hub-story]');
+          check(`${tag}: 入口の物語の札が「第2章につづく」`, /第2章につづく/.test(hub), hub);
+        }
+        await shot('hub');
+        await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+        await page.waitForTimeout(1500);
+        if (scene === 'cleared') {
+          await waitFor('[data-beat-quest-story-open]');
+          await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click()); await page.waitForTimeout(900);
+          const nodes = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => Number(b.getAttribute('data-beat-quest-story-ep'))));
+          check(`${tag}: 地図は第1章の10話だけ(章のタブ無し)`, nodes.length === 10 && Math.max(...nodes) === 10 && (await page.locator('[data-beat-quest-map-chapters]').count()) === 0, nodes.join(','));
+          check(`${tag}: 地図に「第2章につづく」の札`, /第2章につづく/.test(await text('[data-beat-quest-map-continue]')));
+          const can = await page.evaluate(() => (typeof beatQuestStoryEpisode === 'function' ? !!beatQuestStoryEpisode(11) : 'no-fn'));
+          check(`${tag}: 第11話は物語の表から引けない(出発できない)`, can === false, String(can));
+          await shot('map');
+        }
+      }
+      check(`${tag}: 画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
+      await ctx.close();
+    }
+    check('印2つとも配る JS の中で見つけて真にできた(印の名前・形が変わっていない)', FLAGS.every((k) => seen.has(k)), [...seen].join(' / '));
+  } finally { await browser.close(); server.close(); }
+  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})();
