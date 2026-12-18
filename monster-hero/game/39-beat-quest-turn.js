@@ -2751,7 +2751,7 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
       weapon: ''
     }
   } : equip && equip.loadout;
-  const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+  const fx = equip?.storyEquip && equip.common && typeof beatQuestStoryEquipFx === 'function' ? beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, !!wpn) : equip && equip.common && typeof beatGearCommonFx === 'function' ? {
     ...beatGearCommonFx(equip.common, key, !!wpn)
   } : equip ? {
     ...beatQuestGearFx(lo, equip.gear, key)
