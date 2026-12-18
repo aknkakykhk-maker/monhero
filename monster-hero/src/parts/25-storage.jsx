@@ -25,7 +25,17 @@ const stashCorruptStoreValue = (key, raw) => {
 const parseStoredOrStash = (key, raw) => {
   try { return JSON.parse(raw); } catch (error) { stashCorruptStoreValue(key, raw); throw error; }
 };
-const storeGet = async (key, def, shared=false) => {
+const storeGet = async (key, def, shared=false, inspectOnly=false) => {
+  // 古い記録の有無だけ調べる場合は、試し書き・壊れた値の退避・メモリへの保存を行わない。
+  // 無いときだけ既定値。読めないときは呼び元が安全な入口を選べるよう例外を返す。
+  if (inspectOnly) {
+    if (hasWinStorage()) {
+      const row = await window.storage.get(key, shared);
+      return row == null || row.value == null ? def : JSON.parse(row.value);
+    }
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? def : JSON.parse(raw);
+  }
   try {
     if (hasWinStorage()) {
       const r = await window.storage.get(key, shared);
