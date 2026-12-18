@@ -1697,12 +1697,12 @@ const Audio_ = (() => {
     const keep = (nvAmb && nvAmb.recSrcs) || [];
     old.recSrcs.forEach((src) => { if (!keep.includes(src) && !loadingBuffers.has(src)) buffers.delete(src); });
   };
-  const nvAmbient = async (kindIn, immediate = false) => {
+  const nvAmbient = async (kindIn) => {
     const kind = kindIn || 'none';
     nvAmbWant = kind;
     if (kind === nvAmb.kind) return;
     const prev = nvAmb; const me = { kind, stop: null }; nvAmb = me;
-    if (prev.stop) { try { prev.stop(immediate); } catch (e) {} }
+    if (prev.stop) { try { prev.stop(); } catch (e) {} }
     if (kind === 'none') return;
     if (!enabled) { nvAmb = { kind: 'none', stop: null }; return; } // 音がまだ使えない: 鳴らせなかったので「鳴っていない」に戻す(あとで鳴らし直せるように)
     await ensure();
@@ -1858,12 +1858,13 @@ const Audio_ = (() => {
       me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
       // 録音の層の音。場所が変わったら手放す(dropNvAmbRecs)
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
-      me.stop = (now = false) => {
+      me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
-        const dispose = () => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); dropNvAmbRecs(me); };
-        if (now) { dispose(); return; } // 第0章で音が消えるとき、残響まで切る
+        const disposeNode = (x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} };
+        // 即座に消すのは第0章自身の音だけ。事件簿の環境音は今までどおり余韻を残す。
+        if (kind === 'bq0Out' || kind === 'bq0Room') { nodes.forEach(disposeNode); dropNvAmbRecs(me); return; }
         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
-        setTimeout(dispose, 1400);
+        setTimeout(() => { nodes.forEach(disposeNode); dropNvAmbRecs(me); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };

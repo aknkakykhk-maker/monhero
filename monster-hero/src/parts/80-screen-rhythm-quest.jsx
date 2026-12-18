@@ -674,14 +674,16 @@ const beatQuestStoryMark = async (field, no) => {
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
 // 試遊版の保存は引き継がないが、当時すでに第1話を進めていた人を初参加にはしない。
-const beatQuestPrologueFirstVisit = (p, starter, replay) => {
+const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
   if (!p || starter || replay || p.started.length || p.cleared.length) return false;
   if (typeof window === 'undefined') return false;
   try {
-    const raw = window.localStorage.getItem('mh_beat_quest_story_v1');
-    if (raw === null) return true;
-    const old = beatQuestStoryNormalize(JSON.parse(raw));
-    return !old.started.length && !old.cleared.length;
+    const none = {};
+    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
+    if (raw === none) return true;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
+    // 途中で壊れた話番号も、遊んだ形跡。正規化で捨てて初参加と誤らない。
+    return raw.started.length === 0 && raw.cleared.length === 0;
   } catch (_) { return false; } // 読めないときは既存の入口へ。保存は何も書かない
 };
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
@@ -719,7 +721,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
     // 第0章を初めての冒険にだけ差し込む。回想・記録・クリア済みの話は従来どおり。
-    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && beatQuestPrologueFirstVisit(p, starter, replayStory) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
+    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && await beatQuestPrologueFirstVisit(p, starter, replayStory) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください'); return; }

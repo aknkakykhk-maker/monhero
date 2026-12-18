@@ -11582,18 +11582,12 @@ const ASSISTANT_HALLOWEEN_NIGHT_COSTUMES = Object.freeze({ mua:'mua_halloween_20
 // 素のぱんぷきん(第1.5部のふくれる前・第6部以降)は、別の話し手 pumpkin(やさしい目の顔アイコン)
 
 // 第0章の話し手と一枚絵。通常の助手の仲良し度・編成には入らない。
-const beatQuestPrologueActor = (id, name, accent) => ({
+const beatQuestPrologueActor = (id, name, accent, image) => ({
   id: 'bq0_' + id, name, accent, role: 'ゲスト', speakBottom: true,
-  image: 'images/story-guests/bq0_' + id + '.webp', storyFigure: 'images/story-guests/bq0_' + id + '.webp',
+  image, storyFigure: image,
   expressions: [], defaultExpression: 'normal',
 });
 const STORY_GUEST_SPEAKERS = [
-  beatQuestPrologueActor('young_mua', 'みゅあ', '#f5a6ab'),
-  beatQuestPrologueActor('father', 'お父さん', '#eac47d'),
-  beatQuestPrologueActor('mother', 'お母さん', '#dfb1a1'),
-  beatQuestPrologueActor('neighbor', '近所の人', '#c2c1a2'),
-  beatQuestPrologueActor('baker', 'パン屋さん', '#e4c097'),
-  { id:'bq0_mochimaru', name:'もちまる', role:'ゲスト', speakBottom:true, accent:'#fca5a5', image:'images/monster-icons/face/mocchi.png', storyFigure:'images/monsters/mocchi.png', expressions:[], defaultExpression:'normal' },
   { id: 'jack', name: 'ジャック', role: 'ゲスト', emoji: '🎃', accent: '#fb923c', image: (typeof JACK_ICON_IMG !== 'undefined' ? JACK_ICON_IMG : null), expressions: [], defaultExpression: 'normal' },
   { id: 'pumpkin', name: 'ぱんぷきん', role: 'ゲスト', emoji: '🎃', accent: '#fdba74', image: (typeof PUMPKIN_ICON_IMG !== 'undefined' ? PUMPKIN_ICON_IMG : null), expressions: [], defaultExpression: 'normal' },
   // きゅうこの加入のお話(2026-10-22)に出る新モンスター2体。絵は data/images/images-ally.js の全身の絵(本体の実装はクラフトくん)
@@ -11652,6 +11646,12 @@ const STORY_GUEST_SPEAKERS = [
   //   ハム・黒いサンタも下の欄で話す(上の段に別の枠で出て、後ろの画面と重なっていた・r1126-090 追記1)
   { id: 'ham', name: 'ハム', role: 'ゲスト', speakBottom: true, emoji: '🐰', accent: '#d6a36b', image: (typeof HAM_FACE_ICON !== 'undefined' ? HAM_FACE_ICON : (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null)), storyFigure: (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null), storyFigureSlot: 'ham', expressions: [], defaultExpression: 'normal' },
   { id: 'xmas_kurosanta', name: '黒いサンタ', role: 'ゲスト', speakBottom: true, emoji: '🎅', accent: '#7f1d1d', image: (typeof RAID_XMAS_BOSS_FACE_ICON !== 'undefined' ? RAID_XMAS_BOSS_FACE_ICON : (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null)), storyFigure: (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null), storyFigureSlot: 'santa', expressions: [], defaultExpression: 'normal' },
+  beatQuestPrologueActor('young_mua', 'みゅあ', '#f5a6ab', 'images/story-guests/bq0_young_mua.webp'),
+  beatQuestPrologueActor('father', 'お父さん', '#eac47d', 'images/story-guests/bq0_father.webp'),
+  beatQuestPrologueActor('mother', 'お母さん', '#dfb1a1', 'images/story-guests/bq0_mother.webp'),
+  beatQuestPrologueActor('neighbor', '近所の人', '#c2c1a2', 'images/story-guests/bq0_neighbor.webp'),
+  beatQuestPrologueActor('baker', 'パン屋さん', '#e4c097', 'images/story-guests/bq0_baker.webp'),
+  { id:'bq0_mochimaru', name:'もちまる', role:'ゲスト', speakBottom:true, accent:'#fca5a5', image:'images/monster-icons/face/mocchi.png', storyFigure:'images/monsters/mocchi.png', expressions:[], defaultExpression:'normal' },
 ];
 
 // ===== ぱんぷきん×ジャックのストーリー(第1.5部〜終章) =====
@@ -13994,6 +13994,8 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
   { band:true, fxText:'あとになって、城から町へ知らせが届いた。「ムーという者が、世界から音を奪った」', bq0Amb:"none" },
   { bg:'bq_room', band:true, fxText:'時が流れた。ある朝、背の伸びたみゅあが、{name}の家の戸をたたく' },
 ]);
+// 試遊版を遊んだ端末かを確かめるだけ。引き継ぎ・書き込み・初期化には使わない。
+const BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY = 'mh_beat_quest_story_v1';
 const BEAT_QUEST_STORY_PROLOGUE_ID = 'bq_ch1_ep1_prologue';
 
 // <beat-quest-story-ch1>

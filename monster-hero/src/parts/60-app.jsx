@@ -6876,10 +6876,10 @@ function MonsterHeroGame() {
       ? EVENT_BGM_SCENES.momosuke_intro
       : (eventReplay ? (EVENT_BGM_SCENES[eventReplay.id] || null) : null);
   // 第0章入場のときだけ使う行の音。飛ばす・閉じる・次の話へ進むと必ずここを抜ける。
-  const bq0Route = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
-  const bq0Step = bq0Route ? eventReplay.step : -1;
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
   const bq0Sound = (() => {
-    if (!bq0Route) return null;
+    if (!bq0AudioRoute) return null;
     const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
     if (bq0Step < 0 || bq0Step >= rows.length) return null;
     let music = null, amb = 'none';
@@ -6892,14 +6892,14 @@ function MonsterHeroGame() {
   })();
   const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues;
   useEffect(() => {
-    if (!bq0Route || typeof Audio_ === 'undefined') return;
-    const set = () => { void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb, true); };
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => { void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb); };
     set();
     document.addEventListener('visibilitychange', set);
-    return () => { document.removeEventListener('visibilitychange', set); void Audio_.nvAmbient('none', true); };
-  }, [bq0Route, bq0Amb, audioOn]);
+    return () => { document.removeEventListener('visibilitychange', set); void Audio_.nvAmbient('none'); };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
   useEffect(() => {
-    if (!bq0Route || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
     let live = true;
     const stops = [], timers = [];
     const wanted = () => live && !document.hidden;
@@ -6933,7 +6933,7 @@ function MonsterHeroGame() {
     const hidden = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', hidden);
     return () => { document.removeEventListener('visibilitychange', hidden); stop(); };
-  }, [bq0Route, bq0Step, bq0Cues, audioOn]);
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
   // 会話イベントの台本の行に bgm:'<曲id>' があれば、その行から曲を替える(無いお話は今までどおり)
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
@@ -26012,6 +26012,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const storyOpening=!!event&&storyOpeningStyle!=='none'&&!eventReplay.opened&&step===0&&!eventReplay.ending;
         // シークレットのお話(titleSecret・2026-11-05 えるびん)は、HOME で初めて流れるあいだ題名を伏せる(幕開けの題字・上の見出し)。
         //   終わりの札で本当の題名を見せる。回想は見たあとにしか開けないので、いつも本当の題名
+        const bq0Route=typeof BEAT_QUEST_STORY_PROLOGUE_ID!=='undefined'&&eventReplay.id===BEAT_QUEST_STORY_PROLOGUE_ID;
         const bq0Reading=bq0Route&&BEAT_QUEST_STORY_PROLOGUE.includes(line);
         const storyTitleNow=bq0Reading?'ビートクエスト 第0章 ～朝の鐘が鳴ったら～':event?.titleSecret&&eventReplay.live?event.titleSecret:event?.title;
         // 場面の背景(台本の行の bg:'名前'。次に bg を書いた行まで続き、bg:'none' で消す。2026-11-05 共通の背景)
@@ -26060,11 +26061,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 下の欄で話すお客さん(speakBottom・クリスマスのハム・サンタ・謎の客など)は、顔の絵があれば助手と同じく顔の列にも並べる(r1126-090 追記2)
         const cast=storyCastOf(script).filter(who=>who.role!=='ゲスト'||(who.speakBottom&&!who.noFace&&!!who.image))
           .filter(who=>!hiddenUntil.includes(who.id)||script.slice(0,step+1).some(l=>l&&storyBase(l.who)===who.id))
+          // 同じ人の別の姿(storyFigureSlot が同じ・赤と黒のサンタ)は、いまの行までで最後に話したほうだけ
+          .filter((who,_,all)=>{if(!who.storyFigureSlot)return true;let lastId=null;for(let i=Math.min(step,script.length-1);i>=0&&!lastId;i--){const w=script[i]&&script[i].who&&assistantById(script[i].who);if(w&&w.storyFigureSlot===who.storyFigureSlot)lastId=w.id;}return lastId?lastId===who.id:all.find(x=>x.storyFigureSlot===who.storyFigureSlot)===who;})
+          // 第0章の人だけは、初登場前や第1話に切り替わった後の顔の列に残さない。
           .filter(who=>!bq0Route||(bq0Reading
             ? who.id.startsWith('bq0_')&&script.slice(0,step+1).some(l=>l&&l.who===who.id)
-            : !who.id.startsWith('bq0_')))
-          // 同じ人の別の姿(storyFigureSlot が同じ・赤と黒のサンタ)は、いまの行までで最後に話したほうだけ
-          .filter((who,_,all)=>{if(!who.storyFigureSlot)return true;let lastId=null;for(let i=Math.min(step,script.length-1);i>=0&&!lastId;i--){const w=script[i]&&script[i].who&&assistantById(script[i].who);if(w&&w.storyFigureSlot===who.storyFigureSlot)lastId=w.id;}return lastId?lastId===who.id:all.find(x=>x.storyFigureSlot===who.storyFigureSlot)===who;});
+            : !who.id.startsWith('bq0_')));
         let stageIdx=-1;
         // 顔を出さない話し手(noFace・クリスマスのワトソンくん)は、話している行だけ上に出す(ジャックのように残し続けない)
         for(let i=step;i>=0;i--){const l=script[i];if(l.stage==='none'){stageIdx=-1;break;}if(l.stage||isGuestWho(l.who)){stageIdx=(i<step&&!l.stage&&assistantById(l.who).noFace)?-1:i;break;}}
@@ -26083,7 +26085,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         let assistIdx=-1;
         for(let i=step;i>=0;i--){if(!isGuestWho(script[i].who)&&!script[i].band){assistIdx=i;break;}}
         // ジャックが話しているあいだ、下の箱には直前の助手の台詞を薄く残す(流れが分かる)。まだ助手が話していなければ案内を出す
-        const bottomLine=dimBottom?(assistIdx>=0?script[assistIdx]:null):line;
+        const previousLine=assistIdx>=0?script[assistIdx]:null;
+        // 第0章の地の文と第1話へ戻る幕では、前の話し手の顔を台詞欄に残さない。
+        const proseOnly=bq0Route&&!line.who&&(bq0Reading||(previousLine&&BEAT_QUEST_STORY_PROLOGUE.includes(previousLine)));
+        const bottomLine=proseOnly?null:dimBottom?previousLine:line;
         const bottomSpeaker=bottomLine?assistantById(bottomLine.who):speaker;
         const fx=(storyZones&&storySub>0)?null:(line.fx||null);
         // ★お話の真ん中に出すモンスター(2026-10-27 社長「推しに会える夜」)。台本の行の monsters:[{ id, pose }] は、次に monsters を書いた行まで続く(monsters:[] で消す)。

@@ -16,6 +16,7 @@ const range = (s, from, to) => { const a=s.indexOf(from), b=s.indexOf(to,a+from.
 const scope = { window: { localStorage: { getItem: () => null } } };
 vm.createContext(scope);
 vm.runInContext([
+ range(read('monster-hero/src/parts/25-storage.jsx'), 'const _memStore =', '// 初回プレイのプレビュー'),
  range(data,'const BEAT_QUEST_STORY_PROLOGUE =','// <beat-quest-story-ch1>'),
  range(data,'const BEAT_QUEST_STORY_CH1 =','// </beat-quest-story-ch1>'),
  range(data,'const BEAT_QUEST_STORY_CH2 =','// </beat-quest-story-ch2>'),
@@ -63,14 +64,38 @@ assert.ok(silent>pro.findIndex(l=>l.bq0Motion==='silence'));
 assert.ok(!pro.slice(silent).some(l=>l.bq0Se||l.bgm));
 assert.ok(!pro.slice(silent).some(l=>l.fxText?.includes('鍵を回した')));
 assert.ok(app.includes("if (bq0Sound?.music === '__silence_bgm__')")&&app.includes("eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID"));
+// 本物の読み口で調べる。旧キーや別名の控えに試し書き・退避もしない。
+(async () => {
+let writes=0;
+scope.window.localStorage.setItem=scope.window.localStorage.removeItem=()=>{writes++;throw Error('書いてはいけない')};
 const fresh='beatQuestPrologueFirstVisit({started:[],cleared:[]},null,false)';
-assert.ok(check(fresh));
-assert.ok(!check('beatQuestPrologueFirstVisit({started:[1],cleared:[]},null,false)'));
-assert.ok(!check('beatQuestPrologueFirstVisit({started:[],cleared:[1]},null,false)'));
-assert.ok(!check('beatQuestPrologueFirstVisit({started:[],cleared:[]},{pick:"Mocchi"},false)'));
-assert.ok(!check('beatQuestPrologueFirstVisit({started:[],cleared:[]},null,true)'));
+assert.ok(await check(fresh));
+assert.ok(!await check('beatQuestPrologueFirstVisit({started:[1],cleared:[]},null,false)'));
+assert.ok(!await check('beatQuestPrologueFirstVisit({started:[],cleared:[1]},null,false)'));
+assert.ok(!await check('beatQuestPrologueFirstVisit({started:[],cleared:[]},{pick:"Mocchi"},false)'));
+assert.ok(!await check('beatQuestPrologueFirstVisit({started:[],cleared:[]},null,true)'));
 scope.window.localStorage.getItem=()=>JSON.stringify({started:[1],cleared:[1]});
-assert.ok(!check(fresh),'試遊版の記録を削除も上書きもしない');
+assert.ok(!await check(fresh),'試遊版の記録を削除も上書きもしない');
 scope.window.localStorage.getItem=()=>'{壊れている';
-assert.ok(!check(fresh),'読めない記録に触らず旧入口を使う');
+assert.ok(!await check(fresh),'読めない記録に触らず旧入口を使う');
+scope.window.localStorage.getItem=()=>{throw Error('読めない')};
+assert.ok(!await check(fresh),'読み込み不能でも新規としない');
+for (const raw of ['null','[]','{}']) { scope.window.localStorage.getItem=()=>raw;assert.ok(!await check(fresh),'形が違う記録も新規としない'); }
+const keys=[];
+scope.window.storage={get:async(k,shared)=>{keys.push([k,shared]);return {value:JSON.stringify({started:[1],cleared:[]})}},set:()=>{writes++;}};
+assert.ok(!await check(fresh),'第1話を始めている共有でない記録も読む');
+assert.deepEqual(keys,[['mh_beat_quest_story_v1',false]]);
+scope.window.storage.get=async()=>null;
+assert.ok(await check(fresh),'旧記録がない端末だけを初めての入口へ');
+// どちらの読み口でも、両方とも明示的に空のときだけ初参加。壊れた話番号も保存の跡として扱う。
+for (const host of [false,true]) {
+  for (const [started,cleared,expected] of [[[],[],true],[['wrong'],[],false],[[],[null],false],[[0],[],false]]) {
+    const raw=JSON.stringify({v:1,started,cleared});
+    scope.window.localStorage.getItem=()=>raw;
+    scope.window.storage=host?{get:async()=>({value:raw}),set:()=>{writes++},delete:()=>{writes++}}:null;
+    assert.equal(await check(fresh),expected,'旧記録の配列は空かだけで判断: '+raw);
+  }
+}
+assert.equal(writes,0,'旧記録・控え・試し書きのすべてが0回');
 console.log(`第0章${pro.length}行・最初の入口・既存データ・声の順番・無音・第1話接続 OK`);
+})().catch(err=>{console.error(err);process.exitCode=1});
