@@ -1,0 +1,59 @@
+{
+  "posters": [
+    {
+      "name": "notice-wide.jpg",
+      "w": 1000,
+      "h": 500,
+      "sha256": "e80b21cd11791f73d73942e0b56aa7f057bc7c40d608a48db1e6a7fd8935a51e"
+    },
+    {
+      "name": "notice-square.jpg",
+      "w": 880,
+      "h": 880,
+      "sha256": "bf0e07a48ac2be976072062cfaee3415d74df7027055a3704a3e685dca41bc43"
+    },
+    {
+      "name": "source/notice-wide.png",
+      "w": 1774,
+      "h": 887,
+      "sha256": "8b9a43b8a612e452ce0c09994796daf8acddbc2e4e82b19a7098680baef6709b"
+    },
+    {
+      "name": "source/notice-square.png",
+      "w": 1254,
+      "h": 1254,
+      "sha256": "c1a11cc2395097fb5faa5988841ec06454439c48bfe3cf09cc384411a489d9af"
+    }
+  ],
+  "movies": [
+    {
+      "name": "xmas-special-30s-silent.mp4",
+      "bytes": 8827969,
+      "sha256": "3a24ce469919bed6c38c3c3354801bc48d630530f4d52fc27242f68f06921dfe",
+      "videoSHA256": "20079b7069bb773e430f7aa39256958f19c0777191643f4402407238f5088582",
+      "frames": 900,
+      "seconds": 30,
+      "meanLumaRange": [
+        40,
+        205
+      ],
+      "decoded": 900
+    },
+    {
+      "name": "xmas-special-30s.mp4",
+      "bytes": 9575767,
+      "sha256": "8fc7b8a35174ce0a01600be9cf206c775a62e9e17e658d4369682efaed6a1db3",
+      "videoSHA256": "20079b7069bb773e430f7aa39256958f19c0777191643f4402407238f5088582",
+      "frames": 900,
+      "seconds": 30,
+      "audio": {
+        "seconds": 30,
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2,
+        "peakDbFS": -5.54
+      }
+    }
+  ],
+  "quotes": 8
+}
