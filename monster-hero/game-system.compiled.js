@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9e17563f200837a6
+// source-sha256: 91be542b5d85e365
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -88296,6 +88296,7 @@ const BeatQuestGearDetail = ({
 const BeatQuestGearForge = ({
   st,
   it,
+  story,
   onBack
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
@@ -88428,7 +88429,7 @@ const BeatQuestGearForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
-  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-gear-forge-tab": id,
@@ -88684,6 +88685,7 @@ const BeatQuestGearForge = ({
 const BeatQuestWeaponForge = ({
   st,
   w,
+  story,
   onBack,
   backLabel = '持ち物へ',
   onWield = null
@@ -88748,6 +88750,42 @@ const BeatQuestWeaponForge = ({
   }, React.createElement("b", {
     className: have < need ? 'down' : ''
   }, have.toLocaleString()), " / ", need)));
+  if (!beatQuestChapterForgeOpen(story, 'plus')) return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "weapon-detail",
+    className: `mhqg wpn r${w.rarity}`
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "武器の詳細",
+    onBack: onBack,
+    backLabel: backLabel,
+    compact: true,
+    right: beatQuestGearHeadRight(null)
+  })), React.createElement("div", {
+    className: "mhqg-forge two-pane"
+  }, React.createElement("div", {
+    className: `mhqg-stage wpn r${w.rarity}`
+  }, React.createElement("p", {
+    className: "cap"
+  }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name)), React.createElement("img", {
+    className: "wart",
+    src: bqgWeaponArt(w),
+    alt: "",
+    draggable: false
+  })), React.createElement("div", {
+    className: "mhqg-forge-info"
+  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement(BeatQuestFlatForgeRows, {
+    now: beatQuestWeaponFx(w),
+    next: null
+  })), React.createElement("p", null, "使える技：", beatQuestWeaponActiveTechs(w).map(t => t.name).join('・')))), onWield ? React.createElement("div", {
+    className: "mhqg-ft"
+  }, React.createElement(PlateButton, {
+    "data-beat-quest-wforge-wield": true,
+    onClick: onWield
+  }, "持たせる")) : null);
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "wforge",
@@ -88773,7 +88811,7 @@ const BeatQuestWeaponForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-wforge-tabs": true
-  }, [['plus', '強化'], ['star', '進化']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-wforge-tab": id,
@@ -89176,6 +89214,7 @@ const BeatQuestAwakeScreen = ({
 };
 const BeatQuestGearScreen = ({
   st,
+  story,
   onBack
 }) => {
   const [equipMode, setEquipMode] = React.useState('adventure');
@@ -89191,6 +89230,7 @@ const BeatQuestGearScreen = ({
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState('');
+  const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null);
   const [salv, setSalv] = React.useState(null);
   const [salvSure, setSalvSure] = React.useState(false);
@@ -89199,6 +89239,8 @@ const BeatQuestGearScreen = ({
   const party = st.party,
     m = party.members[slot] || party.members[0],
     key = beatQuestMemberKey(m);
+  const partyInField = beatQuestFieldParty(party, st.starter).members;
+  const forgeOpen = beatQuestChapterForgeOpen(story, 'plus');
   const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const useAdventure = equipMode === 'adventure' && !!gc;
   const storyLayout = useAdventure ? beatQuestStoryEquipRead(st.storyEquipRaw, gc) : null;
@@ -89315,7 +89357,7 @@ const BeatQuestGearScreen = ({
   const who = React.createElement("div", {
     className: "mhqg-who",
     "data-beat-quest-gear-who": true
-  }, party.members.map((x, i) => React.createElement("button", {
+  }, party.members.map((x, i) => partyInField.includes(x) && React.createElement("button", {
     key: i,
     type: "button",
     "aria-pressed": i === slot,
@@ -89337,17 +89379,18 @@ const BeatQuestGearScreen = ({
     gc: gc,
     gcByUid: gcByUid,
     onClose: () => setDetail(''),
-    onForge: view === 'inv' ? uid => {
+    onForge: forgeOpen && view === 'inv' ? uid => {
       setForge(uid);
       setView('forge');
     } : null
   }) : null;
   const wfW = wforge ? (st.weapons && st.weapons.items || []).find(x => x.uid === wforge.uid) : null;
   if (view === 'wforge' && wfW) {
-    const at = party.members.findIndex(x => x.sp === wfW.sp);
+    const at = party.members.findIndex(x => x.sp === wfW.sp && partyInField.includes(x));
     const back = () => setView(wforge.from);
     return React.createElement(BeatQuestWeaponForge, {
       st: st,
+      story: story,
       w: wfW,
       backLabel: wforge.from === 'inv' ? '持ち物へ' : '装備へ',
       onBack: back,
@@ -89362,8 +89405,9 @@ const BeatQuestGearScreen = ({
       } : null
     });
   }
-  if (view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
+  if (forgeOpen && view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
     st: st,
+    story: story,
     it: byUid.get(forge),
     onBack: () => setView('inv')
   });
@@ -89518,7 +89562,7 @@ const BeatQuestGearScreen = ({
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
     }, bqgWeaponsSorted(allW).map(w => {
-      const at = party.members.findIndex(x => x.sp === w.sp);
+      const at = party.members.findIndex(x => x.sp === w.sp && partyInField.includes(x));
       return React.createElement(BeatQuestWeaponTile, {
         key: w.uid,
         "data-beat-quest-gear-inv-weapon": w.uid,
@@ -89537,7 +89581,7 @@ const BeatQuestGearScreen = ({
     })) : null, tab === 'weapon' && allW.length && !salv ? React.createElement("p", {
       className: "mhqg-none",
       "data-beat-quest-gear-inv-weapon-note": true
-    }, "押すと鍛冶場へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
+    }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
     }, list.map(it => React.createElement(BeatQuestGearTile, {
       key: it.uid,
@@ -89997,7 +90041,7 @@ const BeatQuestGearScreen = ({
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
     className: "tools"
-  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
+  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn && forgeOpen ? React.createElement(ChipButton, {
     "data-beat-quest-gear-wforge": true,
     onClick: () => {
       setWforge({
@@ -90026,7 +90070,12 @@ const BeatQuestGearScreen = ({
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? bqgStatCaption(pickCur.gain) : '—'), React.createElement("span", {
     className: "cost"
-  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && gc && myW.length ? React.createElement("div", {
+  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? React.createElement("div", {
+    className: "tools"
+  }, React.createElement(ChipButton, {
+    "data-beat-quest-gear-tech-set": true,
+    onClick: () => setWeaponTechOpen(true)
+  }, "技セット"), React.createElement("small", null, "武器の技を選んで戦いに持っていこう")) : null, pick === 'weapon' && gc && myW.length ? React.createElement("div", {
     className: "mhqg-grid",
     "data-beat-quest-gear-wield-list": true
   }, myW.map(w => React.createElement(BeatQuestWeaponTile, {
@@ -90062,7 +90111,14 @@ const BeatQuestGearScreen = ({
       };
       void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key));
     }
-  }, "おすすめで付ける"))), detailNode);
+  }, "おすすめで付ける"))), detailNode, weaponTechOpen && eq.wpn ? React.createElement(BeatQuestTechSheet, {
+    party: {
+      ...party,
+      members: [m]
+    },
+    equip: beatQuestEquipOf(st),
+    onClose: () => setWeaponTechOpen(false)
+  }) : null);
 };
 const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
@@ -145796,7 +145852,16 @@ const beatQuestWieldPatch = (s, r) => {
 };
 const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
 const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
-const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
+const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({
+  plus: 4,
+  star: 5,
+  limit: 6,
+  inherit: 7,
+  reroll: 8
+});
+const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
+const beatQuestEnhanceGear = uid => beatQuestForgeApply('plus', s => {
   const r = beatQuestEnhance(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145809,7 +145874,7 @@ const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveGear = uid => beatQuestForgeApply('star', s => {
   const r = beatQuestEvolve(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145822,7 +145887,7 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEnhanceWeapon = uid => beatQuestForgeApply('plus', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145836,7 +145901,7 @@ const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveWeapon = uid => beatQuestForgeApply('star', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145863,7 +145928,7 @@ const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestLimitGear = uid => beatQuestForgeApply('limit', s => {
   const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145899,7 +145964,7 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update(s => {
+const beatQuestInheritGear = (fromUid, inscId, toUid) => beatQuestForgeApply('inherit', s => {
   const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145915,7 +145980,7 @@ const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update
     }
   };
 });
-const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update(s => {
+const beatQuestRerollGear = (uid, inscId) => beatQuestForgeApply('reroll', s => {
   const r = beatQuestReroll(s.gear, s.mats, uid, inscId);
   if (!r) return null;
   return {
@@ -147209,6 +147274,79 @@ const BeatQuestMapRoad = ({
 };
 const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_train_intro_v1';
 let beatQuestTrainIntroSeen = false;
+const BEAT_QUEST_UNLOCK_SCENE_CSS = `
+.mh-msheet[data-bq-unlock-scene]{container-type:inline-size;container-name:bq-unlock}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 22px),440px);max-height:calc(100% - 18px);border:1px solid #a88b58;border-radius:8px;background:#253024;box-shadow:0 5px 18px #100f0bb0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-bd{padding:10px 10px 0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft{padding:8px 10px 11px}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft button{min-width:140px;min-height:44px}
+.mhbq-unlock-layout{display:grid;gap:10px;align-items:center;color:#fff0cd}
+.mhbq-unlock-picture{position:relative;margin:0;overflow:hidden;border:2px solid #997d4d;border-radius:3px;background:#54482e}
+.mhbq-unlock-picture::after{position:absolute;inset:0;pointer-events:none;content:"";background:#f0be68;animation:mhbq-unlock-light .58s ease-out both}
+@keyframes mhbq-unlock-light{from{opacity:.24}to{opacity:0}}
+.mhbq-unlock-picture img{display:block;width:100%;height:clamp(170px,calc(var(--mh-vh,100svh) * .32),266px);object-fit:cover}
+.mhbq-unlock-sign{position:absolute;top:0;left:0;right:0;text-align:center}
+.mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
+@keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mhbq-unlock-sign span{animation:none}.mhbq-unlock-picture::after{display:none}}
+.mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
+.mhbq-unlock-copy{text-align:center;min-width:0}
+.mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
+.mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
+.mhbq-unlock-nowrap{white-space:nowrap}
+/* 縦持ちから横へ回した小型画面は、外枠の安全な余白を残し、窓の内側で高さを二重に引かない。 */
+@media(orientation:portrait) and (max-width:360px){
+ [data-mh-view-rotation="true"] .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{max-height:100%}
+}
+@container bq-unlock (min-width:500px){
+ .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 24px),660px);max-width:min(640px,100%)}
+ .mhbq-unlock-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .mhbq-unlock-picture img{height:clamp(140px,calc(var(--mh-vh,100svh) * .53),222px)}
+}
+`;
+const beatQuestUnlockText = text => String(text).split('\n').map((line, index) => React.createElement(React.Fragment, {
+  key: index
+}, index ? React.createElement("br", null) : null, line.split('|').map((part, k) => React.createElement("span", {
+  key: k,
+  className: "mhbq-unlock-nowrap"
+}, part))));
+const BeatQuestUnlockScene = ({
+  title,
+  picture,
+  label,
+  badge = '解放',
+  lines,
+  step = 0,
+  onNext,
+  dataProps,
+  nextProps
+}) => React.createElement(ModalSheet, {
+  label: label || `${title}が解放されました`,
+  dataProps: {
+    ...dataProps,
+    'data-bq-unlock-scene': ''
+  },
+  footer: React.createElement(PlateButton, _extends({}, nextProps, {
+    onClick: onNext
+  }), step < lines.length - 1 ? '次へ' : '分かった')
+}, React.createElement("style", null, BEAT_QUEST_UNLOCK_SCENE_CSS), React.createElement("div", {
+  className: "mhbq-unlock-layout"
+}, React.createElement("p", {
+  className: "mhbq-unlock-notice",
+  "aria-hidden": "true"
+}, label || `${title}が解放されました`), React.createElement("figure", {
+  className: "mhbq-unlock-picture"
+}, React.createElement("img", {
+  src: picture,
+  alt: "",
+  decoding: "async"
+}), React.createElement("figcaption", {
+  className: "mhbq-unlock-sign"
+}, React.createElement("span", null, badge))), React.createElement("div", {
+  className: "mhbq-unlock-copy"
+}, React.createElement("h3", null, title), React.createElement("p", {
+  "aria-live": "polite"
+}, lines[step]))));
 const BeatQuestTrainIntro = () => {
   const [step, setStep] = React.useState(-1);
   React.useEffect(() => {
@@ -147221,7 +147359,13 @@ const BeatQuestTrainIntro = () => {
       alive = false;
     };
   }, []);
-  const lines = ['修行は土地の主と1戦。経験値を稼げます。1日5回までです。', '隊に合う推奨Lvを選びましょう。まだ届かないLvは赤く表示します。', beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '戦利品の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
+  const lines = [React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "主と1戦。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "経験値を獲得。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "1日5回まで。")), beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'), beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) {
       setStep(step + 1);
@@ -147232,22 +147376,21 @@ const BeatQuestTrainIntro = () => {
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
-  return React.createElement(ModalSheet, {
-    title: "「城門の外の草原」の修行が解放されました",
+  return React.createElement(BeatQuestUnlockScene, {
+    title: "城門の外の草原",
+    label: "「城門の外の草原」の修行が解放されました",
+    badge: "修行 解放",
+    picture: "images/ui/beat-quest-unlock/unlock-training.webp",
+    lines: lines,
+    step: step,
+    onNext: next,
     dataProps: {
       'data-beat-quest-train-intro': step
     },
-    footer: React.createElement(PlateButton, {
-      "data-beat-quest-train-intro-next": true,
-      onClick: next
-    }, step < lines.length - 1 ? '次へ' : '分かった')
-  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
-    className: "mhbq-coach-bubble",
-    style: {
-      position: 'relative',
-      width: '100%'
+    nextProps: {
+      'data-beat-quest-train-intro-next': ''
     }
-  }, React.createElement("small", null, "タクト"), React.createElement("b", null, lines[step])));
+  });
 };
 const BeatQuestMapScreen = ({
   tier,
@@ -149043,7 +149186,7 @@ const RhythmBeatHubScreen = ({
     },
     pic: partyCrest,
     label: React.createElement(React.Fragment, null, React.createElement("span", null, "マスモン"), React.createElement("wbr", null), React.createElement("span", null, "編成"))
-  }), beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
+  }), beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
     "data-rhythm-hub-gear": true,
     tone: "wood",
     shape: "small",
@@ -149101,7 +149244,13 @@ const RhythmBeatHubScreen = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。"), React.createElement(PlateButton, {
+  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。"), !beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0) ? React.createElement(PlateButton, {
+    "data-rhythm-hub-intro-equip": true,
+    onClick: () => {
+      closeIntro();
+      go('gear');
+    }
+  }, "装備工房へ") : null, React.createElement(PlateButton, {
     "data-rhythm-hub-intro-ok": true,
     onClick: closeIntro
   }, "分かった"))) : null);
@@ -149515,6 +149664,25 @@ const BeatQuestResultDropDetail = ({
     key: e.id
   }, React.createElement("b", null, life(e.name), " ", beatQuestFxNumText(e)), e.turns ? ' ・ ' + e.turns + 'ラウンド' : '', React.createElement("br", null), life(e.text))))))) : null)));
 };
+const BEAT_QUEST_CH1_COACH = Object.freeze({
+  1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
+  4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
+  5: ['進化', 'forge', '進化で|装備の★を|上げられます。'],
+  6: ['限界突破', 'forge', '同じ装備で|刻印枠を増やせます。'],
+  7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
+  8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
+});
+const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
+  equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
+  forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
+});
+const beatQuestChapterResultCoach = (battle, noGear) => {
+  const run = battle?.run;
+  if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || run.drop?.length && !run.dropTaken) return null;
+  if (run.story === 1 && !run.got?.length) return null;
+  return BEAT_QUEST_CH1_COACH[run.story] || null;
+};
 const BeatQuestRunResult = ({
   st,
   onMap,
@@ -149592,10 +149760,13 @@ const BeatQuestRunResult = ({
       setDropBusy(false);
     }
   };
+  const [closedCoach, setClosedCoach] = React.useState('');
+  const coachKey = String(run.story) + ':' + String(run.seed);
+  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
-    if (dropInfo) {
+    if (dropInfo || coach) {
       const covered = Array.from(root.children).filter(e => e.matches('header,.mhbq-body,.mhbq-ft'));
       for (const el of covered) el.inert = true;
       return () => {
@@ -149611,7 +149782,7 @@ const BeatQuestRunResult = ({
       });
     }
     return undefined;
-  }, [!!dropInfo]);
+  }, [!!dropInfo, !!coach]);
   const close = after => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -149781,7 +149952,7 @@ const BeatQuestRunResult = ({
     onClick: () => {
       void beatQuestSkipDrop(run.replayDropIndex, run.seed);
     }
-  }, "受け取らない") : null, !won && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
+  }, "受け取らない") : null, !won && onGear && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-gear": true,
     onClick: () => close(onGear)
@@ -149806,7 +149977,17 @@ const BeatQuestRunResult = ({
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(onMap)
-  }, "修行の場へ ▶") : null), dropInfo ? React.createElement(BeatQuestResultDropDetail, {
+  }, "修行の場へ ▶") : null), coach ? React.createElement(BeatQuestUnlockScene, {
+    title: coach[0],
+    label: run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`,
+    badge: run.story === 1 ? '装備 解放' : '鍛冶場 解放',
+    picture: BEAT_QUEST_CH1_COACH_ART[coach[1]],
+    lines: [beatQuestUnlockText(coach[2])],
+    dataProps: {
+      'data-bq-ch1-unlock': run.story
+    },
+    onNext: () => setClosedCoach(coachKey)
+  }) : null, dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
     party: beatQuestFieldParty(st.party, st.starter).members,
@@ -150173,7 +150354,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'gear-sub',
   who: 'takt',
   t: 'サブ武器の技も、1本につき1つ戦いで使えます',
-  sel: '[data-beat-quest-gear-subs]',
+  sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]',
   when: c => !c.noGear && c.seen.includes('gear-slots')
 }, {
   id: 'tech-wpn',
@@ -150190,8 +150371,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'forge',
   who: 'takt',
-  t: '強化で数字が上がり、限界突破で刻印の枠が増えます',
-  sel: '[data-beat-quest-gear-forge-tabs]',
+  t: 'かけらを使うと、選んだ装備が強くなります',
+  sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]',
   when: c => !c.noGear
 }]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
@@ -150607,10 +150788,10 @@ const BeatQuestScreenMain = ({
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
     onMap: () => setMapOpen(true),
-    onGear: () => {
+    onGear: story?.cleared.includes(1) ? () => {
       setMapOpen(false);
       setGearOpen(true);
-    }
+    } : null
   });
   if (st.battle && typeof BeatQuestBattle === 'function') return React.createElement(BeatQuestBattle, {
     st: st,
@@ -150652,8 +150833,9 @@ const BeatQuestScreenMain = ({
     setMapOpen(false);
     if (openAt === 'map') onBack();
   };
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
+    story: story,
     onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
@@ -150809,7 +150991,7 @@ const BeatQuestScreenMain = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技セット"), beatQuestNoGear() ? null : React.createElement(PlateButton, {
+  }, "技セット"), beatQuestNoGear() || !story?.cleared.includes(1) ? null : React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-gear-open": true,
     onClick: () => setGearOpen(true)
