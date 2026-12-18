@@ -307,6 +307,9 @@ const BEAT_QUEST_BATTLE_CSS = `
   .mhqs.bqcrit.bqsuper .hit-readout .num{background-image:linear-gradient(95deg,#ff9148 0% 10%,#ffec56 21% 29%,#adff77 36% 45%,#55eaff 52% 61%,#909fff 70%,#c99bff 77% 80%,#ff80ce 90% 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #613167) drop-shadow(0 2px 0 #251b38)}
 }
 
+/* 普通のクリティカルの見出しだけを右上がりに。数字とスーパーには同じ傾きをかけない。 */
+.mhqs .critlbl.n b{font-size:15px;line-height:13px;letter-spacing:.035em;color:#ffd067;-webkit-text-stroke:2px #322018;text-shadow:0 1px 0 #984d1f;transform:rotate(-8deg);transform-origin:left bottom}
+
 
 .mhqs-foe .party .num{top:-30px;color:#fca5a5}
 .mhqs-heal .party .num{top:-30px;color:#a7f3d0}
