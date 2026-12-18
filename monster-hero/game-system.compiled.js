@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e21f62b890fae92
+// source-sha256: 1b2fdb3eff76f194
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -150751,6 +150751,9 @@ const BeatQuestRunResult = ({
     alt: "",
     draggable: false
   })))), React.createElement("div", {
+    className: "bqr-exp-coach",
+    "data-beat-quest-result-exp-coach": true
+  }), React.createElement("div", {
     className: "exps"
   }, fought.map((m, i) => React.createElement(BeatQuestExpRow, {
     key: i,
@@ -150918,6 +150921,12 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
+/* 初めての経験値の案内は、成績やボタンに重ねず経験値の札の上に置く。 */
+.mhbq-result .bqr-exp-coach{order:4;flex:none;min-width:0}
+.mhbq-result .bqr-exp-coach:empty{display:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble{position:static;flex-flow:row wrap;align-items:baseline;gap:0 7px;min-width:0;padding:4px 9px;pointer-events:none;animation:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble b{font-size:13px;line-height:1.35}
+.mhbq-result .bqr-exp-coach:not(:empty)+.exps{outline:1px solid #f4dda0;outline-offset:-1px}
 .mhbq-result .exps{order:4;display:grid;gap:1px;padding:3px 7px;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;background:#c8b38c}
 .mhbq-result .exp{display:grid;grid-template-columns:23px minmax(0,1fr) auto minmax(16px,.8fr) 32px;align-items:center;gap:4px;min-width:0;min-height:24px}
 .mhbq-result .exp+.exp{border-top:1px solid #a88f66}
@@ -150994,6 +151003,9 @@ const BEAT_QUEST_RESULT_CSS = `
 @container bqr-result-main (max-width:610px){
   .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
+  /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)) .stage{flex-basis:92px;min-height:92px}
   .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
@@ -151543,6 +151555,13 @@ const BeatQuestCoach = () => {
     } = show,
     vh = typeof window !== 'undefined' ? window.innerHeight : 800,
     vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+  const expSeat = step.id === 'ep1-exp' && document.querySelector('[data-beat-quest-result-exp-coach]');
+  if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite"
+  }, React.createElement("div", {
+    className: "mhbq-coach-bubble"
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
@@ -411935,6 +411954,15 @@ const createAnimationStyle = () => {
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
     [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
+    /* 第0章の縦: 地の文が2行でも名札とページ番号を収める。横・ほかの物語は今までどおり。 */
+    @media (orientation:portrait){
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-cast-tiny]{margin-bottom:0}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-bq0-prose="with-line"]{padding-block:2px;margin-bottom:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]{min-width:92px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]>span:first-child{width:max-content;margin-inline:auto;zoom:.8}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker-row] [data-story-line-box]{height:auto;min-height:84px;padding-block:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-body]>p:last-child{margin-top:2px;line-height:14px}
+    }
     [data-bq0-active] [data-story-banner][data-story-banner-sfx] *{white-space:nowrap}
     [data-bq0-active] [data-story-banner][data-story-banner-sfx]{top:max(40px,calc((100% - var(--story-sheet-h,50%)) * .2)) !important;width:auto !important;padding:0 !important;font-size:clamp(22px,7.5vw,30px) !important;letter-spacing:.12em;white-space:nowrap;background:none !important;border:0 !important;box-shadow:none !important;color:#fff7dc !important;text-shadow:0 0 3px #3a2410,0 2px 4px rgba(40,20,6,.9),0 0 14px rgba(255,214,140,.8) !important}
     @media(orientation:portrait){
