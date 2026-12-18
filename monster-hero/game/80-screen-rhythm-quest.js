@@ -3849,7 +3849,7 @@ const BeatQuestResultDropDetail = ({
     }
   };
   return React.createElement(ModalSheet, {
-    title: "落とし物の詳細",
+    title: "戦利品の詳細",
     onClose: onClose,
     dataProps: {
       ref,
@@ -3915,7 +3915,7 @@ const BeatQuestResultDropDetail = ({
     w: worn.w
   }) : worn?.art ? React.createElement(BeatQuestResultDropArt, {
     info: worn.art
-  }) : null, React.createElement("b", null, worn ? worn.name : 'なし', worn?.plus > 0 ? ' +' + worn.plus : ''), worn && BEAT_QUEST_RARITY_BY_ID[worn.rarity] ? React.createElement("small", null, BEAT_QUEST_RARITY_BY_ID[worn.rarity].name) : null, worn?.w ? React.createElement("span", null, beatQuestWeaponActiveTechs(worn.w).map(t => t.name).join('・')) : worn?.note ? React.createElement("span", null, life(worn.note)) : null), React.createElement("div", null, React.createElement("small", null, "落とし物"), React.createElement(BeatQuestResultDropArt, {
+  }) : null, React.createElement("b", null, worn ? worn.name : 'なし', worn?.plus > 0 ? ' +' + worn.plus : ''), worn && BEAT_QUEST_RARITY_BY_ID[worn.rarity] ? React.createElement("small", null, BEAT_QUEST_RARITY_BY_ID[worn.rarity].name) : null, worn?.w ? React.createElement("span", null, beatQuestWeaponActiveTechs(worn.w).map(t => t.name).join('・')) : worn?.note ? React.createElement("span", null, life(worn.note)) : null), React.createElement("div", null, React.createElement("small", null, "戦利品"), React.createElement(BeatQuestResultDropArt, {
     info: info
   }), React.createElement("b", null, base.name), React.createElement("small", null, rarity.name), techs.length ? React.createElement("span", null, techs.map(t => t.name).join('・')) : item && original.gain ? React.createElement("span", null, life(base.gain)) : null)), rows.length || comparedEffects.length ? React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", {
     scope: "col"
@@ -3923,7 +3923,7 @@ const BeatQuestResultDropDetail = ({
     scope: "col"
   }, "今の装備"), React.createElement("th", {
     scope: "col"
-  }, "落とし物"))), React.createElement("tbody", null, rows.map(([key, label]) => React.createElement("tr", {
+  }, "戦利品"))), React.createElement("tbody", null, rows.map(([key, label]) => React.createElement("tr", {
     key: key
   }, React.createElement("th", {
     scope: "row"
@@ -3987,7 +3987,7 @@ const BeatQuestRunResult = ({
   const [fromDrop, setFromDrop] = React.useState(null);
   const armorOffer = dropView ? beatQuestRunArmorOffer(run, dropView) : null;
   const dropInfo = dropView ? beatQuestResultDropInfo(dropView, armorOffer) : null;
-  const dropBlocked = !dropInfo ? '' : !pending.includes(dropView) ? 'この落とし物はもう選べません。' : armorBroken && armorOffer ? BEAT_QUEST_ARMOR_BROKEN_NOTE : dropInfo.w ? !st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : wFull ? '武器の持ち物がいっぱいです。' : '' : full ? '持ち物がいっぱいです。' : '';
+  const dropBlocked = !dropInfo ? '' : !pending.includes(dropView) ? 'この戦利品はもう選べません。' : armorBroken && armorOffer ? BEAT_QUEST_ARMOR_BROKEN_NOTE : dropInfo.w ? !st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : wFull ? '武器の持ち物がいっぱいです。' : '' : full ? '持ち物がいっぱいです。' : '';
   const openDrop = (id, button) => {
     if (takeInFlight.current || !pending.includes(id)) return;
     setFromDrop(button);
@@ -4140,7 +4140,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `落とし物を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '落とし物を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -4467,7 +4467,7 @@ const beatQuestDiffReward = d => {
     P = typeof BEAT_QUEST_TIER_POWER === 'object' ? BEAT_QUEST_TIER_POWER : null;
   const exp = P ? P.exp[T] : 1,
     rare = P ? P.rare[T] * P.legend[T] : 1;
-  return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '落とし物 控えめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`].filter(Boolean).join('・');
+  return [`経験値 ×${exp}`, rare >= 3 ? '伝説が出やすい' : rare >= 1.5 ? 'レア以上が出やすい' : rare > 1 ? 'レア以上が少し出やすい' : rare < 1 ? '戦利品は少なめ' : '', typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂' : '', `ランキング ×${BEAT_QUEST_RANK_MUL[T] || 1}`].filter(Boolean).join('・');
 };
 const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v2';
 const beatQuestTutorialNormalize = raw => {

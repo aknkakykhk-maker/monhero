@@ -1864,7 +1864,7 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
               return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn && !it.lock} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
             })}
           </div>
-        ) : <p className="cnt"><small>この枠の装備はまだ無い。クエストの落とし物で手に入る</small></p>}
+        ) : <p className="cnt"><small>この枠の装備はまだ無い。クエストの戦利品で手に入る</small></p>}
         <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てる(付けている物は捨てない)' : ''}</small></p>
         <PlateButton thin tone={discard ? 'danger' : undefined} data-beat-quest-discard onClick={() => setDiscard(!discard)}>{discard ? '捨てるのをやめる' : '捨てる物を選ぶ'}</PlateButton>
       </div>
@@ -2222,7 +2222,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
-          <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'}</p>
+          <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '戦利品を1つ選ぶ'}</p>
           <div data-beat-quest-drops className="mhqb-drops">
             {run.drop.map((id) => (beatQuestIsWeaponDrop(id)
               ? <BeatQuestWeaponDropCard key={id} id={id} fresh={beatQuestWeaponFresh(st, id)} off={wFull} onClick={() => { if (!wFull) void beatQuestTakeDrop(id); }} />

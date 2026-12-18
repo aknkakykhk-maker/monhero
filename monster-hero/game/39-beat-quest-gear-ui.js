@@ -679,6 +679,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-who small{display:block;font-size:10px;font-weight:700;color:#9aa6c8}
 .mhqg-hero{flex:1 1 0;min-height:100px;position:relative;margin:0 var(--g);border:1px solid #343e66;border-radius:16px;overflow:hidden;background:#0a0f20}
 .mhqg-hero.short{min-height:0}
+[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short){flex:0 0 clamp(108px,18dvh,154px);min-height:0}
+@media(max-width:340px){[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short){flex-basis:100px}[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:62%}}
 .mhqg-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45) saturate(.8)}
 .mhqg-hero .mon{position:absolute;left:0;bottom:0;width:100%;height:92%;display:flex;align-items:flex-end;justify-content:center}
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
@@ -914,6 +916,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg .mhqg-hero{grid-area:2/1/4/2;min-height:0;margin-bottom:calc(10px + var(--mh-sa-bottom,0px))}
 .mhqg .mhqg-ft{grid-area:3/2;margin-top:0}
 .mhqg[data-beat-quest-gear="loadout"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:49%;bottom:12%}
 .mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
 .mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
 .mhqg .mhqg-slots .mhqg-tile{max-width:106px;margin:auto}
@@ -2931,7 +2934,7 @@ const BeatQuestGearScreen = ({
       }
     }))) : tab === 'weapon' && allW.length ? null : React.createElement("p", {
       className: "mhqg-none"
-    }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの落とし物で手に入る')), salv ? React.createElement("div", {
+    }, fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの戦利品で手に入る')), salv ? React.createElement("div", {
       className: "mhqg-ft two",
       "data-beat-quest-gear-salv-ft": true
     }, React.createElement("span", {
@@ -3186,7 +3189,7 @@ const BeatQuestGearScreen = ({
     onClick: () => subTo(w.uid, subCur ? subCur.s : 'n')
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "このモンスターの武器はまだ無い。クエストの落とし物で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
+  }, "このモンスターの武器はまだ無い。クエストの戦利品で手に入る")) : pick && pickSlotDef ? React.createElement("div", {
     className: "mhqg-pick",
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
@@ -3242,7 +3245,7 @@ const BeatQuestGearScreen = ({
     onClick: () => equip(it.uid)
   }))) : React.createElement("p", {
     className: "mhqg-none"
-  }, "この枠の装備はまだ無い。クエストの落とし物で手に入る")) : React.createElement("div", {
+  }, "この枠の装備はまだ無い。クエストの戦利品で手に入る")) : React.createElement("div", {
     className: "mhqg-ft"
   }, React.createElement(PlateButton, {
     "data-beat-quest-gear-auto": true,

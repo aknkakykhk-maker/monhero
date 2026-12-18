@@ -2881,7 +2881,7 @@ const BeatQuestGearSheet = ({
     });
   })) : React.createElement("p", {
     className: "cnt"
-  }, React.createElement("small", null, "この枠の装備はまだ無い。クエストの落とし物で手に入る")), React.createElement("p", {
+  }, React.createElement("small", null, "この枠の装備はまだ無い。クエストの戦利品で手に入る")), React.createElement("p", {
     className: "cnt"
   }, "持ち物 ", st.gear.items.length, " / ", BEAT_QUEST_GEAR_MAX, React.createElement("small", null, discard ? '押すと捨てる(付けている物は捨てない)' : '')), React.createElement(PlateButton, {
     thin: true,
@@ -3427,7 +3427,7 @@ const BeatQuestBattle = ({
     "data-beat-quest-over": true
   }, b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`), React.createElement("p", {
     className: "mhqb-num"
-  }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '落とし物を1つ選ぶ'), React.createElement("div", {
+  }, full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '戦利品を1つ選ぶ'), React.createElement("div", {
     "data-beat-quest-drops": true,
     className: "mhqb-drops"
   }, run.drop.map(id => beatQuestIsWeaponDrop(id) ? React.createElement(BeatQuestWeaponDropCard, {
