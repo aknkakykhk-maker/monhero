@@ -1,3 +1,4 @@
+// ビートクエストの技譜面を候補曲ごとに作り、全5ランクの配置・間隔・ギミックの安全性を点検する。
 'use strict';
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const path = require('node:path');
