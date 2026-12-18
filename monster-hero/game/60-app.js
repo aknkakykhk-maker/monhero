@@ -30790,6 +30790,17 @@ function MonsterHeroGame() {
               } catch {}
             }
           }
+          if (result?.dungeonBare && result?.assist !== true && typeof saveRhythmDungeonBareBest === 'function') {
+            try {
+              const records = await saveRhythmDungeonBareBest(rhythmPlay.song.songId, rhythmPlay.difficulty.id, result.dungeonBare, result.dungeonBare.scoreVersion === 2 ? 2 : 1);
+              setRhythmBestRecords(records);
+              void recordRhythmAchievements(records, {
+                initialRecords: rhythmBestRecords
+              });
+            } catch (e) {
+              console.error('[rhythm-dungeon] bare best save failed:', e && e.message ? e.message : e);
+            }
+          }
           if (typeof rhythmDungeonFinishFloor === 'function') await rhythmDungeonFinishFloor(result);
           return;
         }

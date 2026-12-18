@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5ea850a8a9ca6d80
+// generated-sha256: 57e5052b24450b8e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5465,6 +5465,61 @@ const rhythmBestRecordsWithLegacyMarks = (current,legacy) => {
 };
 // 曲えらびで、その曲・難易度の自己ベストが旧の数え方の記録かどうか
 const rhythmBestShowsLegacy = (songId,difficultyId) => RHYTHM_BEST_LEGACY_SHOWN.has(`${songId}|${difficultyId}`);
+// ===== ビートダンジョン・無限回廊の「装備・強化を除いた点」(2026-12-19 社長 案A・称号と解放も数える・docs/progress/beat-dungeon-hiscore-2026-12-18/) =====
+//   演奏の中で、強化(判定の幅＋・盾)で持ち上げる前の判定と、ふつうのライフで並べて数えた点(30-rhythm-play.jsx の run.bare)を、新しいキーにだけ残す。
+//   ★mh_rhythm_best_v1 / _v2 には書かない(CLAUDE.md ⑦)。見せるとき(loadRhythmBestRecordsNow)だけ、いつもの記録と「高い方」を重ね、
+//     クリア・FULL COMBO などの印は「どちらかで取れていれば」立てる(次の難易度・HELL が開く・実績にも数える)。全国ランキングには送らない。
+//   形: { v1: { 曲: { 難易度: 1件の記録 } }, v2: {…} }。v1/v2 は点の物差しの版(いつもの記録と同じ分け方)。
+//   1件の記録は normalizeRhythmBestRecord の形 + chart(作り直した譜面の版の印。今の版と違えば重ねない)。壊れた値は捨てて空から
+const RHYTHM_DUNGEON_BARE_BEST_KEY = 'mh_rhythm_dungeon_bare_best_v1';
+const RHYTHM_DUNGEON_BARE_SHOWN = new Set();
+const rhythmDungeonBareChartTag = (songId,difficultyId) => {const tag=typeof rhythmChartResetTag==='function'?rhythmChartResetTag(songId,difficultyId):'';return typeof tag==='string'?tag:'';};
+const normalizeRhythmDungeonBareBest = value => {
+  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  const out={v1:{},v2:{}};
+  for(const ver of ['v1','v2']){
+    const songs=source[ver]&&typeof source[ver]==='object'&&!Array.isArray(source[ver])?source[ver]:{};
+    for(const [songId,byDiff] of Object.entries(songs)){
+      if(!songId||songId.length>80||!byDiff||typeof byDiff!=='object'||Array.isArray(byDiff))continue;
+      for(const [diff,rec] of Object.entries(byDiff)){
+        if(!/^[A-Z][A-Z0-9_]{0,23}$/.test(diff)||!rec||typeof rec!=='object'||Array.isArray(rec))continue;
+        const n=normalizeRhythmBestRecord(rec);if(!n.played)continue;
+        (out[ver][songId]||(out[ver][songId]={}))[diff]={...n,chart:typeof rec.chart==='string'?rec.chart.slice(0,40):''};
+      }
+    }
+  }
+  return out;
+};
+// 1階ぶんの素の点を足す(高ければ上書き・印はどちらかで取れていれば)。同じ結果を2回通しても値は増えない。元の値は書き換えず新しい物を返す
+const rhythmDungeonBareBestMerge = (store,version,songId,difficultyId,bare) => {
+  const next=normalizeRhythmDungeonBareBest(store);
+  if(!bare||typeof bare!=='object'||typeof songId!=='string'||typeof difficultyId!=='string')return next;
+  const ver=version===2?'v2':'v1',tag=rhythmDungeonBareChartTag(songId,difficultyId);
+  const prev=next[ver]?.[songId]?.[difficultyId];
+  const base=prev&&prev.chart===tag?prev:null;/* 譜面を作り直したあとは、前の版の点と比べない */
+  (next[ver][songId]||(next[ver][songId]={}))[difficultyId]={...mergeRhythmBestRecord(base,bare),chart:tag};
+  return next;
+};
+// 見せる記録へ重ねる(loadRhythmBestRecordsNow の最後)。records は書き換えず新しい物を返す。素の点が高い曲・難易度は RHYTHM_DUNGEON_BARE_SHOWN に覚える(曲えらびの「ダンジョン」の印)
+const rhythmBestRecordsWithDungeonBare = (records,store,version) => {
+  const now=normalizeRhythmBestRecords(records),bare=normalizeRhythmDungeonBareBest(store)[version===2?'v2':'v1'];
+  RHYTHM_DUNGEON_BARE_SHOWN.clear();
+  for(const songId of Object.keys(now)){
+    for(const diff of Object.keys(now[songId]||{})){
+      const a=now[songId][diff],b=bare?.[songId]?.[diff];
+      if(!a||!b||b.chart!==rhythmDungeonBareChartTag(songId,diff))continue;
+      const marks={played:true,clear:a.clear||b.clear===true,fullCombo:a.fullCombo||b.fullCombo===true,allExcellent:a.allExcellent||b.allExcellent===true,allMarvelous:a.allMarvelous||b.allMarvelous===true};
+      if(Number(b.bestScore)>Number(a.bestScore)){
+        const {chart,...rec}=b;
+        now[songId][diff]={...rec,...marks,maxCombo:Math.max(Number(a.maxCombo)||0,Number(b.maxCombo)||0)};
+        RHYTHM_DUNGEON_BARE_SHOWN.add(`${songId}|${diff}`);RHYTHM_BEST_LEGACY_SHOWN.delete(`${songId}|${diff}`);
+      }else now[songId][diff]={...a,...marks};
+    }
+  }
+  return now;
+};
+// 曲えらびで、その曲・難易度のベストがダンジョン(装備・強化を除いた点)の記録かどうか
+const rhythmBestShowsDungeon = (songId,difficultyId) => RHYTHM_DUNGEON_BARE_SHOWN.has(`${songId}|${difficultyId}`);
 // 全国ランキングへの送信に失敗したときだけ退避する専用キー(2026-09-04)。
 // 既存のBEST記録(RHYTHM_BEST_RECORDS_KEY)とは別で、自動の再送はしない
 // (端末内に「送れなかった記録が残っている」という手がかりを残すだけ)。
@@ -22574,11 +22629,23 @@ const saveRhythmBestRecord = async (records,songId,difficultyId,value,version=1)
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version===2?RHYTHM_BEST_RECORDS_V2_KEY:RHYTHM_BEST_RECORDS_KEY,{},false)),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
 // いまの数え方で見る自己ベスト。切り替えの時刻(と確認待ちの試作)を見て、新しい数え方なら v2 に旧の印(クリア・称号)を重ねて返す。
 // 切り替え前は今までどおり v1 をそのまま返す
+// ビートダンジョンの「装備・強化を除いた点」(mh_rhythm_dungeon_bare_best_v1・2026-12-19)は、最後に「高い方」で重ねて見せるだけ(保存値はどれも書き換えない)
 const loadRhythmBestRecordsNow = async () => {
   const legacy=await loadRhythmBestRecordsOf(1);
-  if(!(typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive()))return legacy;
+  const tick=typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive();
   // 旧の記録の印を重ねたあとも、作り直した曲・難易度は作り直したあとの記録だけにする(旧の点・印を混ぜない)
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  const shown=!tick?legacy:rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  if(typeof rhythmBestRecordsWithDungeonBare!=='function')return shown;
+  let bare=null;try{bare=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);}catch(_){bare=null;}
+  return rhythmBestRecordsWithDungeonBare(shown,bare,tick?2:1);
+};
+// ビートダンジョンの1階ぶんの素の点を残す(新しいキーだけ)。version … 点の物差しの版。返すのは見せる記録(loadRhythmBestRecordsNow)
+const saveRhythmDungeonBareBest = async (songId,difficultyId,bare,version=1) => {
+  const song=RHYTHM_SONGS.find(item=>item.songId===songId);
+  if(!song||!rhythmSongDifficultyDefs(song).some(item=>item.id===difficultyId))return loadRhythmBestRecordsNow();
+  const store=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY,rhythmDungeonBareBestMerge(store,version,songId,difficultyId,bare),false);
+  return loadRhythmBestRecordsNow();
 };
 // <rhythm-achievement-io>
 // ===== モンヒロビートの実績の台帳(2026-10-05)。定義と計算は 13-bgm-and-rhythm-settings.jsx。仕様: docs/spec/RHYTHM_ACHIEVEMENTS.md =====
@@ -28865,7 +28932,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 端末の字(iPhone の太字の数字)は検査の端末より幅が広く、決め打ちの22pxでは「954,0…」と切れていた。
                 この列を器(container)にして、100cqw ÷ (文字数×0.72) を上限22pxで使う。cqw が使えない端末では22pxのまま */}
             <div className="min-w-0 [container-type:inline-size]">
-              <small className="block whitespace-nowrap text-[10px] font-black text-slate-400">ベスト{/* 旧の数え方(刻みを数える前)の記録を出しているときの印(2026-10-17) */}{best&&difficulty&&rhythmBestShowsLegacy(song.songId,difficulty.id)&&<span data-rhythm-demo-legacy-best className="ml-1 rounded bg-slate-500/30 px-1 tracking-normal text-slate-200">旧</span>}{best&&best.played&&!best.clear&&<span data-rhythm-demo-uncleared className="ml-1 tracking-normal text-rose-300">未クリア</span>}</small>
+              <small className="block whitespace-nowrap text-[10px] font-black text-slate-400">ベスト{/* 旧の数え方(刻みを数える前)の記録を出しているときの印(2026-10-17) */}{best&&difficulty&&rhythmBestShowsLegacy(song.songId,difficulty.id)&&<span data-rhythm-demo-legacy-best className="ml-1 rounded bg-slate-500/30 px-1 tracking-normal text-slate-200">旧</span>}{/* ダンジョンで出した、装備・強化を除いた点がベストのときの印(2026-12-19) */}{best&&difficulty&&typeof rhythmBestShowsDungeon==='function'&&rhythmBestShowsDungeon(song.songId,difficulty.id)&&<span data-rhythm-demo-dungeon-best className="ml-1 rounded bg-violet-500/30 px-1 tracking-normal text-violet-100">ダンジョン</span>}{best&&best.played&&!best.clear&&<span data-rhythm-demo-uncleared className="ml-1 tracking-normal text-rose-300">未クリア</span>}</small>
               {/* まだ遊んでいない難易度は「—」だけにする。一覧の「未プレイ」と同じことを別の言葉で2か所に出していた
                   (2026-11-23 API総点検② V8。前は「まだ遊んでいません」で、小さい横では2行に折れて札が高くなり、下の難易度の札が決定の段に隠れていた・V3・V4) */}
               <b data-rhythm-demo-best data-unplayed={best&&best.played?undefined:'1'} aria-label={best&&best.played?undefined:'未プレイ'} className={`block font-black tabular-nums ${best&&best.played?'truncate text-[22px] leading-tight text-amber-100':'py-px text-[15px] leading-none text-slate-500'}`}
@@ -32374,6 +32441,7 @@ useEffect(()=>{
   // judgment を渡すと押し終わりの清算: まだ通っていない残りの刻みを、GOOD 以上なら取った・BAD/MISS なら落としたとして片付ける
   // (押さえずに終わった帯・指の処理を通らない入力でも、刻みの数が必ずそろう)。
   // 判定の数(run.counts)・遊んだ記録・端末の記録には入れない(社長の決定「遊んだ記録・週次の学習・異変の報告には刻みを入れない」)
+  const bareScoreArgs=run=>({tickRules:!!run.tickRules,tickJust:run.tickJust,nodeLoss:Number(run.nodeLoss)||0,tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes)),totalNotes:chart.totalNotes,maxScore:difficulty.maxScore});
   const tickScoreOf=run=>Math.floor(rhythmCalculateScoreTicks({judgments:run.counts,maxCombo:run.maxCombo,totalNotes:chart.totalNotes,maxScore:difficulty.maxScore,tickJust:run.tickJust-(Number(run.nodeLoss)||0),tickTotal:run.tickTotal??(run.tickTotal=rhythmComboTickTotal(run.notes))})*(assistOn?RHYTHM_ASSIST_SCORE_RATE:1));
   const comboTicksRef=useRef(null);
   comboTicksRef.current=(note,judgment=null)=>{
@@ -32383,7 +32451,7 @@ useEffect(()=>{
     // 曲の鑑賞では、外れて通った刻みも通ったとして数える(2026-11-28 台帳 r1126-100 追記1 社長「鑑賞でかくついたときにコンボが切れた。鑑賞なのに切れるのおかしい」)。
     // 自動の手はコマごとに帯をなぞるので、コマが大きく飛ぶと帯から外れて見えることがある。鑑賞の成績はどこにも残さない(今までどおり)
     if(lineAdjustRef.current&&lineAdjustRef.current.listen){const d=dropNow();if(d>0){note._rhythmComboOk=okNow()+d;note._rhythmComboDrop=0;}if(judgment)judgment='MARVELOUS';}
-    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;
+    if(judgment){const rest=ticks.length-okNow()-dropNow();if(rest>0){if(run.bare&&note._rhythmBareJ)rhythmDungeonBareRest(run.bare,rest,judgment,note._rhythmBareJ,rhythmNoteIsNodeBand(note));if(judgment==='BAD'||judgment==='MISS')note._rhythmComboDrop=dropNow()+rest;else note._rhythmComboOk=okNow()+rest;
       // CHAIN SLIDE: 清算した残りの節も、帯の判定と同じ段階で数える
       if(rhythmNoteIsNodeBand(note))for(let i=0;i<rest;i++)rhythmNodeGradePush(note,judgment==='BAD'||judgment==='MISS'?'MISS':judgment);}note._rhythmComboIdx=ticks.length;}
     // CHAIN SLIDE(r1209-017): 通った節の段階を読む。MARVELOUS より下の段は点を少し減らし(run.nodeLoss・ノーツの点の割合と同じ)、
@@ -32402,7 +32470,7 @@ useEffect(()=>{
     if(!(ok>0)&&!(drop>0))return 0;
     note._rhythmComboSeenOk=okNow();note._rhythmComboSeenDrop=dropNow();
     // 同じコマに両方あるときは、落としてから通った順(外れて戻った)として数える
-    if(drop>0){run.tickMiss+=drop;if(run.tickRules)hudRef.current.set({tickBroken:true});if(!(run.combo>0&&rhythmItazuraKeepsCombo(run.abilities,'MISS',run.audio?.songTimeMs?.()??0)))run.combo=0;}
+    if(run.bare)rhythmDungeonBareTicks(run.bare,ok,drop,drop>0&&rhythmItazuraKeepsCombo(run.abilities,'MISS',run.audio?.songTimeMs?.()??0));if(drop>0){run.tickMiss+=drop;if(run.tickRules)hudRef.current.set({tickBroken:true});if(!(run.combo>0&&rhythmItazuraKeepsCombo(run.abilities,'MISS',run.audio?.songTimeMs?.()??0)))run.combo=0;}
     if(ok>0){run.tickJust+=ok;run.combo+=ok;run.maxCombo=Math.max(run.maxCombo,run.combo);}
     if(!judgment){
       // 押さえている間はここでスコアと表示を書く(押し終わりは判定の処理がまとめて書く)
@@ -32414,9 +32482,10 @@ useEffect(()=>{
     }
     return ok;
   };
-  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'盾 MISS → GOOD','guard');}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
+  const applyJudgment=useCallback((note,judgment,deltaMs)=>{const _judgeT0=RHYTHM_PERF.enabled&&typeof performance!=='undefined'?performance.now():0;const run=runRef.current;if(!run||run.finished||run.paused||note.done)return;const bareRaw=judgment;/* ビートダンジョンの「判定の幅 ＋」: 出た判定を1段上げる(MISS は上げない) */{const dg=dungeonRef.current;if(dg&&dg.judgeLift>0&&typeof rhythmDungeonLiftJudgment==='function')judgment=rhythmDungeonLiftJudgment(judgment,dg.judgeLift);/* 違う遊びの「盾」(強化・装備): MISS を決まった回数だけ GOOD に */if(dg&&dg.shield>0&&judgment==='MISS'&&(run.dgShieldUsed||0)<dg.shield){run.dgShieldUsed=(run.dgShieldUsed||0)+1;judgment='GOOD';if(typeof rhythmDungeonShowPop==='function')rhythmDungeonShowPop(dungeonPopRef.current,'盾 MISS → GOOD','guard');}}/* 曲の鑑賞では、自動の手がいつも時刻どおりに取った扱いにする(2026-11-28 r1126-100 追記1)。自動の手はコマが来たときに押すので、
    かくついて1コマが長いと押すのが遅れ、判定の窓を外れて MISS・BAD になりコンボが切れていた。鑑賞の成績はランキングにも自己ベストにも入れない(今までどおり) */
 if(lineAdjustRef.current&&lineAdjustRef.current.listen){deltaMs=0;judgment='MARVELOUS';}
+if(run.bare)note._rhythmBareJ=bareRaw;/* 素の数え: 残りの刻みは持ち上げる前の判定でも清算する */
 comboTicksRef.current(note,judgment);
 // 必死(ユグドラシル血統の能力)のあいだは、GREAT・EXCELLENTをMARVELOUSとして数える(判定だけをここで置き換える。
 // ずれは変えないので、ジャストのMARVELOUSになるのは本当にぴったりだったときだけ。2026-10-06 ユーザー指示)
@@ -32581,6 +32650,8 @@ if(!run.fullComboBandShown&&!assistOn&&!tutorial&&!calibrating&&!lineAdjustRef.c
 // ライフ変化は能力(無敵・我慢)を通してから反映する。判定・コンボ・スコアそのものは変えない(§4.2)
 // 練習ではライフを減らさない。途中で倒れると、まだ習っていないノーツまで届かなくなる
 // lifeBefore … 減ったことを知らせる演出のためだけに控える(2026-09-12)。計算には使わない
+/* ビートダンジョンの素の数え(装備・強化を除いた点)。本体の判定・点・ライフには触らない */
+if(run.bare)rhythmDungeonBareJudge(run.bare,bareRaw,{abilities:run.abilities,songTimeMs,scoreNow:()=>rhythmDungeonBareScore(run.bare,bareScoreArgs(run))});
 const lifeBefore=run.life;
 run.life=(tutorial||calibrating)?RHYTHM_LIFE_MAX:rhythmLifeAfterWithMonsterAbilities(run.life,judgment,run.abilities,songTimeMs);
 /* ビートダンジョン: 減りに倍率を掛ける(最大ライフ+200・点数×2)。増えるときは掛けない */
@@ -32697,10 +32768,10 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
       ? rhythmCalibrationOffsetFromTaps((Array.isArray(run.deltas)?run.deltas:[]).slice(RHYTHM_CALIBRATION_WARMUP_COUNT))
       : null;
     /* 白いノーツ(CHAIN SLIDE)の判定の数。白いノーツのある譜面だけ nodeJudgments として足す(judgments はノーツだけのまま・2026-12-10 社長「表示は合計、記録は別に足す」) */const nodeBandNotes=run.tickRules?run.notes.filter(rhythmNoteIsNodeBand):[];const nodeTotal=nodeBandNotes.length?rhythmComboTickTotal(nodeBandNotes):0;const nodeJudgments=nodeTotal>0?Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,Math.max(0,Number(run.nodeCounts?.[id])||0)])):null;
-    /* 刻みの数え方のときは、刻みの数・取った数・落とした数と、物差しの版(scoreVersion 2)を足す。judgments・precise はノーツだけ(刻みは入れない) */const result={score,judgments:{...run.counts},...(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn?{questNotes:run.notes.map(n=>({lane:n.lane,type:n.type,j:n._rhythmFinalJudgment||'MISS'}))}:{}),...(nodeJudgments?{nodeJudgments}:{}),maxCombo:run.maxCombo,...(run.tickRules?{scoreVersion:2,tickTotal:run.tickTotal??rhythmComboTickTotal(run.notes),tickJust:run.tickJust,tickMiss:run.tickMiss}:{}),fast:run.fast,slow:run.slow,precise:run.precise,cleared:!failed,...(calibration?{calibration}:{}),...achievements,...(assistOn?{assist:true}:{}),...(dungeonRef.current?{dungeonEndLife:Math.max(0,Number(run.life)||0),...(run.dgRevived?{dungeonRevived:true}:{}),...(run.dgShieldUsed?{dungeonShieldUsed:run.dgShieldUsed}:{}),...(dungeonBuddyShareRef.current>0?{dungeonBuddyShare:dungeonBuddyShareRef.current}:{})}:{})};
+    /* 刻みの数え方のときは、刻みの数・取った数・落とした数と、物差しの版(scoreVersion 2)を足す。judgments・precise はノーツだけ(刻みは入れない) */const result={score,judgments:{...run.counts},...(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn?{questNotes:run.notes.map(n=>({lane:n.lane,type:n.type,j:n._rhythmFinalJudgment||'MISS'}))}:{}),...(nodeJudgments?{nodeJudgments}:{}),maxCombo:run.maxCombo,...(run.tickRules?{scoreVersion:2,tickTotal:run.tickTotal??rhythmComboTickTotal(run.notes),tickJust:run.tickJust,tickMiss:run.tickMiss}:{}),fast:run.fast,slow:run.slow,precise:run.precise,cleared:!failed,...(calibration?{calibration}:{}),...achievements,...(assistOn?{assist:true}:{}),...(dungeonRef.current?{dungeonEndLife:Math.max(0,Number(run.life)||0),...(run.dgRevived?{dungeonRevived:true}:{}),...(run.dgShieldUsed?{dungeonShieldUsed:run.dgShieldUsed}:{}),...(dungeonBuddyShareRef.current>0?{dungeonBuddyShare:dungeonBuddyShareRef.current}:{}),/* 素の数え(装備・強化を除いた点)。数えない階はわけだけ */...(run.bare?{dungeonBare:rhythmDungeonBareResult(run.bare,bareScoreArgs(run),{tickMiss:run.tickMiss,nodeBelow:{marv:run.nodeBelowMarv,exc:run.nodeBelowExc},nodeJudgments:nodeJudgments||null,scoreVersion:run.tickRules?2:1})}:run.bareOff&&run.bareOff!=='on'?{dungeonBareOff:run.bareOff}:{})}:{})};
     /* アシストモードのプレイは自己ベスト・ランキングに残さない(受け取る側が result.assist を見て保存しない)。
        ここでも自己ベストを混ぜない(NEW RECORD を出さない) */
-    /* ビートダンジョンも自己ベストに入れない(39-rhythm-dungeon.jsx・CLAUDE.md ⑦)ので、NEW RECORD を出さない */const noBest=assistOn||!!dungeonRef.current;const isNewRecord=!noBest&&score>run.startBestScore;const merged=noBest?normalizeRhythmBestRecord(run.startBest):mergeRhythmBestRecord(run.startBest,result);
+    /* ビートダンジョンも自己ベストに入れない(39-rhythm-dungeon.jsx・CLAUDE.md ⑦)ので、NEW RECORD を出さない */const noBest=assistOn||!!dungeonRef.current;/* 素の点がいつものベスト(見せている高い方)を越えたか。結果の画面の札だけに使う */if(result.dungeonBare)result.dungeonBareNew=result.dungeonBare.score>(Number(run.startBestScore)||0);const isNewRecord=!noBest&&score>run.startBestScore;const merged=noBest?normalizeRhythmBestRecord(run.startBest):mergeRhythmBestRecord(run.startBest,result);
     // 遊んだ記録を送る(待たない・失敗しても何もしない)。デバッグ・練習・タイミング合わせ・アシストモードは送らない
     if(!debugPlay&&!tutorial&&!calibrating&&!assistOn)rhythmPlayLogSend({song,difficulty,rawChart,notes:run.notes,settings,mirror:mirrorOn,cleared:!failed});
     // フレンドの「最近」に曲名だけ残す(56-assistant-life-friend・2026-11-08 社長。公開中の曲だけ・スコアなどは残さない)
@@ -33276,7 +33347,7 @@ const introStart=rhythmSongIntroNow();
 const introMinMs=introShown||multi?introMs:0;
 songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipped:false,closingAt:null,minMs:introMinMs,shownAt:null,
   minEnd:introStart+introMinMs,maxEnd:introStart+(multi?introMinMs:Math.max(introMinMs,RHYTHM_SONG_INTRO_MAX_MS))};
-setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}/* ビートクエストのターン制は技の区間(quest.atMs)から鳴らす。用意のときにその位置を広げておく(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13) */const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}/* ビートクエストのターン制は技の区間(quest.atMs)から鳴らす。用意のときにその位置を広げておく(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13) */const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();/* ビートダンジョンの素の数え(装備・強化を除いた点・2026-12-19・39-rhythm-dungeon-effects.jsx)。数えない階は null */const bareOff=!tutorial&&!calibrating&&!debugPlay&&typeof rhythmDungeonBareOn==='function'?rhythmDungeonBareOn(dungeonRef.current,{assist:assistOn,buddyLane:dungeonRef.current&&Number.isInteger(dungeonRef.current.buddyLane)?dungeonRef.current.buddyLane:null,chartCurses:dungeonChartCurses}):'';const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,bare:bareOff==='on'?rhythmDungeonBareStart():null,bareOff,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -33843,7 +33914,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     </div>
   </div>
   {/* 新記録のときは BEST SCORE が上の大きなスコアと同じ数字になるので出さない(前回のベストは NEW RECORD の下に出ている・2026-11-23 API総点検② V19) */}
-  {/* ダンジョン・無限回廊は自己ベストに入らないので「BEST SCORE 0」だった。代わりにこの階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す(2026-12-17 社長の写真・39-rhythm-dungeon-effects.jsx) */}{!tutorialProp&&dungeon&&!dungeon.quest&&typeof dungeon.resultInfo==='function'&&typeof RhythmDungeonResultScore==='function'&&<RhythmDungeonResultScore info={(()=>{try{return dungeon.resultInfo(result);}catch{return null;}})()} healedInPlay={runRef.current&&runRef.current.dgHealed||0}/>}
+  {/* ダンジョン・無限回廊は自己ベストに入らないので「BEST SCORE 0」だった。代わりにこの階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す(2026-12-17 社長の写真・39-rhythm-dungeon-effects.jsx) */}{!tutorialProp&&dungeon&&!dungeon.quest&&typeof dungeon.resultInfo==='function'&&typeof RhythmDungeonResultScore==='function'&&<RhythmDungeonResultScore info={(()=>{try{return dungeon.resultInfo(result);}catch{return null;}})()} healedInPlay={runRef.current&&runRef.current.dgHealed||0} bare={result.dungeonBare||null} bareNew={result.dungeonBareNew===true} bareOff={result.dungeonBareOff||''}/>}
   {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className="mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
   {/* 次のランクまでのあと少し。その難易度の満点では届かないランクは出さない(rhythmNextRankId が止める) */}
 {!tutorialProp&&(()=>{const nextId=rhythmNextRankId(view.score,difficulty.maxScore);const next=nextId?RHYTHM_RANKS.find(item=>item.id===nextId):null;if(!next)return null;const need=next.min-view.score;if(!(need>0))return null;return <p data-rhythm-next-rank={nextId} className="mt-0.5 text-[11px] font-black tabular-nums text-slate-300">次のランク <b className={RHYTHM_RANK_COLORS[nextId]||'text-white'}>{nextId}</b> まで あと {need.toLocaleString()}</p>;})()}
@@ -44895,6 +44966,8 @@ const sbPutRhythmDungeonWeekly = async ({ breederId, key, week, name, icon, prof
 //  ・**無限回廊**はダンジョンとは別の遊び方。終わりなく潜り、深くなるほど難しい。1日1回。深さを週間ランキングで競う
 //  ・ごほうびはどちらも「多め」: 越えた階ごとにビートP +40、ボスの階は +100。**力尽きても全部もらえる**(越えた階ごとにその場で渡す)
 //  ・今の全国ランキング・曲ごとの自己ベストには入れない・上書きしない(CLAUDE.md ⑦)。記録は新しいキーだけ
+//    → 2026-12-19 社長(案A・称号と解放も数える): 装備・強化を除いた点(素の数え・39-rhythm-dungeon-effects.jsx)だけを新しいキー mh_rhythm_dungeon_bare_best_v1 に残し、
+//      曲えらび・結果の BEST は「いつもの記録と高い方」で見せる。いつもの自己ベストのキーと全国ランキングには今も書かない
 //
 // 演奏そのもの(RhythmTapTest)へ渡すのは rhythmDungeonPlayConfig の3つだけ(始まりのライフ・減りの倍率・判定の持ち上げ)。
 // 点数の倍率(×2・コンボ)は演奏を触らず、ここで曲の点数に後から掛ける(演奏の画面・全国ランキングの点数の数え方は変えない)。
@@ -46301,13 +46374,92 @@ const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
   return out;
 };
 
+// ── 素の数え(装備・強化を除いた点・2026-12-19 社長 案A・docs/progress/beat-dungeon-hiscore-2026-12-18/) ──────
+// 演奏の中で、ふつうの演奏ならこうなった、という点を並べて数える(30-rhythm-play.jsx の run.bare)。
+//   ・判定は、強化「判定の幅 ＋」と「盾」で持ち上げる前の物(必死・いたずらなど、ふつうの演奏にもある能力は同じに通す)
+//   ・ライフは、ふつうの演奏と同じ 1000 から・ふつうの減り。ダンジョンの最大ライフ・減りの倍率・回復の強化・不屈は通さない
+//     (根性・元気などモンスターノーツの戻りも通さない。数えない側 = 点が低く出る側にだけ外れる)
+//   ・ホールドを放したときに残りの刻みを清算するとき、持ち上げる前の判定なら落としていた刻みは、落としたとして数える
+//   ・点の倍率(×2・コンボ・装備など)は、もともと演奏の点の外(rhythmDungeonFloorScore)なので何もしない
+// 数えない階(片手だけの呪い・助手が叩いた階・アシスト)は run.bare を作らない(rhythmDungeonBareOn)
+const rhythmDungeonBareOn = (dungeon, { assist = false, buddyLane = null, chartCurses = '' } = {}) => {
+  if (!dungeon || dungeon.quest) return '';
+  if (assist) return 'assist';
+  if (buddyLane !== null && buddyLane !== undefined) return 'buddy';
+  if (String(chartCurses || '').split(',').includes('onehand')) return 'onehand';
+  return 'on';
+};
+const rhythmDungeonBareStart = () => ({
+  counts: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, 0])), combo: 0, maxCombo: 0,
+  life: typeof RHYTHM_LIFE_MAX === 'number' ? RHYTHM_LIFE_MAX : 1000, depleted: false, lockedScore: 0,
+  tickPtsLess: 0, tickMissMore: 0, conv: 0, nodeConv: 0,
+});
+const rhythmDungeonBareBad = (j) => j === 'BAD' || j === 'MISS';
+// 刻み1つぶんの点(取れば1・節は判定の割合・落とせば0。本体の tickJust − nodeLoss と同じ数え方)
+const rhythmDungeonBareTickPts = (j, node) => {
+  if (rhythmDungeonBareBad(j)) return 0;
+  if (!node) return 1;
+  const rate = RHYTHM_JUDGMENTS.find((item) => item.id === j)?.scoreRate;
+  return Number.isFinite(rate) ? rate : 1;
+};
+// ホールドの残りの刻みを清算するとき(comboTicks の中)。main … 持ち上げたあとの判定 / raw … 持ち上げる前の判定 / node … CHAIN SLIDE の節
+const rhythmDungeonBareRest = (bare, rest, main, raw, node = false) => {
+  if (!bare || !(rest > 0) || !raw || raw === main) return;
+  bare.tickPtsLess += rest * (rhythmDungeonBareTickPts(main, node) - rhythmDungeonBareTickPts(raw, node));
+  if (!rhythmDungeonBareBad(main) && rhythmDungeonBareBad(raw)) { bare.tickMissMore += rest; bare.conv += rest; }
+  if (node) bare.nodeConv += rest;
+};
+// 刻みのコンボ(comboTicks の終わり)。ok / drop は本体で数えた数。keep … いたずらでコンボが切れないとき
+const rhythmDungeonBareTicks = (bare, ok, drop, keep = false) => {
+  if (!bare) return;
+  const c = bare.conv; bare.conv = 0;
+  const o = ok - c, d = drop + c;
+  if (d > 0 && !(bare.combo > 0 && keep)) bare.combo = 0;
+  if (o > 0) { bare.combo += o; bare.maxCombo = Math.max(bare.maxCombo, bare.combo); }
+};
+// ノーツ1つの判定(applyJudgment の中・本体の数え終わりのあと)。raw … 持ち上げる前の判定 / scoreNow … いまの素の点(ライフが0になった所で止める)
+const rhythmDungeonBareJudge = (bare, raw, { abilities = null, songTimeMs = 0, scoreNow = () => 0 } = {}) => {
+  if (!bare || !raw) return;
+  let j = raw;
+  if (typeof rhythmHisshiUpgrades === 'function' && rhythmHisshiUpgrades(abilities, j, songTimeMs)) j = 'MARVELOUS';
+  let next = rhythmComboAfter(bare.combo, j);
+  if (next === 0 && bare.combo > 0 && typeof rhythmItazuraKeepsCombo === 'function' && rhythmItazuraKeepsCombo(abilities, j, songTimeMs)) next = bare.combo;
+  bare.combo = next; bare.maxCombo = Math.max(bare.maxCombo, next);
+  if (Object.prototype.hasOwnProperty.call(bare.counts, j)) bare.counts[j]++;
+  if (!bare.depleted) {
+    bare.life = typeof rhythmLifeAfterWithMonsterAbilities === 'function' ? rhythmLifeAfterWithMonsterAbilities(bare.life, j, abilities, songTimeMs) : bare.life;
+    if (!(bare.life > 0)) { bare.life = 0; bare.depleted = true; bare.lockedScore = Math.max(0, Math.floor(Number(scoreNow()) || 0)); }
+  }
+};
+// いまの素の点。o … { tickRules, tickJust, nodeLoss, tickTotal, totalNotes, maxScore }(本体の点と同じ式)
+const rhythmDungeonBareScore = (bare, o) => {
+  if (!bare || !o) return 0;
+  const base = { judgments: bare.counts, maxCombo: bare.maxCombo, totalNotes: o.totalNotes, maxScore: o.maxScore };
+  if (o.tickRules) return Math.floor(rhythmCalculateScoreTicks({ ...base, tickJust: (Number(o.tickJust) || 0) - (Number(o.nodeLoss) || 0) - bare.tickPtsLess, tickTotal: Number(o.tickTotal) || 0 }));
+  return Math.floor(rhythmCalculateScore(base));
+};
+// 演奏の終わりに結果へ入れる形(mergeRhythmBestRecord にそのまま渡せる)。nodeJudgments … 本体の白いノーツの数(残りの節を持ち上げていなければそのまま使う)
+const rhythmDungeonBareResult = (bare, o, { tickMiss = 0, nodeBelow = null, nodeJudgments = null, scoreVersion = 1 } = {}) => {
+  if (!bare || !o) return null;
+  const score = bare.depleted ? bare.lockedScore : rhythmDungeonBareScore(bare, o);
+  const ach = rhythmResultAchievements(bare.counts, o.totalNotes, o.tickRules ? (Number(tickMiss) || 0) + bare.tickMissMore : 0, nodeBelow);
+  return {
+    score: Math.max(0, score), judgments: { ...bare.counts }, maxCombo: bare.maxCombo, cleared: !bare.depleted,
+    fullCombo: ach.fullCombo, allExcellent: ach.allExcellent, allMarvelous: ach.allMarvelous,
+    ...(nodeJudgments && bare.nodeConv === 0 ? { nodeJudgments } : {}),
+    ...(scoreVersion === 2 ? { scoreVersion: 2 } : {}),
+  };
+};
+
 // ---- part: 39-rhythm-dungeon-effects-ui.jsx ----
 // ビートダンジョン・無限回廊の効き目の見た目(2026-12-17)。計算は 39-rhythm-dungeon-effects.jsx・数字は変えない
 //   ・結果の画面の札(この階の点数の内わけ・階を越えたときのライフの戻り)
 //   ・演奏の中の札(回復・盾・不屈が働いたとき)
 
 // 結果の画面の札(ダンジョン・無限回廊)。「BEST SCORE」の行の代わりに出す。healedInPlay … 演奏の中で戻ったライフ(実際の単位)
-function RhythmDungeonResultScore({ info, healedInPlay = 0 }) {
+// bare … 装備・強化を除いた点(いつもの BEST に残る点・2026-12-19)。bareNew … それで BEST を越えた。bareOff … 数えない階のわけ
+const RHYTHM_DUNGEON_BARE_OFF_TEXT = Object.freeze({ onehand: '「片手だけ」の階はいつものベストに残りません', buddy: '助手と叩いた階はいつものベストに残りません', assist: 'アシストモードはいつものベストに残りません' });
+function RhythmDungeonResultScore({ info, healedInPlay = 0, bare = null, bareNew = false, bareOff = '' }) {
   if (!info) return null;
   const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
   let lifeText = '';
@@ -46327,6 +46479,16 @@ function RhythmDungeonResultScore({ info, healedInPlay = 0 }) {
           {info.parts.map((p) => <span key={p.id} data-rhythm-dungeon-score-part={p.id} className="whitespace-nowrap text-amber-200/90">{p.label} {rhythmDungeonRateText(p.rate)}</span>)}
         </p>
       )}
+      {bare && Number.isFinite(Number(bare.score)) && (
+        <div data-rhythm-dungeon-bare data-bare-score={bare.score} data-bare-new={bareNew ? '1' : '0'} className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100">
+          <span className="whitespace-nowrap">装備・強化なしの点</span>
+          <span className="ml-auto flex shrink-0 items-baseline gap-1">
+            {bareNew && <b data-rhythm-dungeon-bare-new className="rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950">BEST 更新</b>}
+            <b className="tabular-nums text-[11px] text-sky-50">{Math.max(0, Math.floor(Number(bare.score))).toLocaleString()}</b>
+          </span>
+        </div>
+      )}
+      {!bare && RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff] && <p data-rhythm-dungeon-bare-off={bareOff} className="mt-0.5 text-[10px] font-bold text-slate-400">{RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff]}</p>}
       {(lifeText || healed > 0 || info.slain) && (
         <p data-rhythm-dungeon-result-life className="mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200">
           {healed > 0 && <span data-rhythm-dungeon-healed-in-play>演奏の中でライフ +{healed}</span>}
@@ -194983,12 +195145,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // アシストモード(2026-09-24・バンドリ！アワーノーツから取り入れた遊び方)のプレイは、
           // 自己ベストにも全国ランキングにも残さない(CLAUDE.md ⑦「ランキング対象外の遊び方は送信しないだけでなく自己ベストも上書きしない」)
           // ビートダンジョン(2026-12-10): ビートランク・ミッション・クリア回数はふつうの演奏と同じに入れ、
-          // 階を進めてごほうび(越えた階ごと)を足す。自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
+          // 階を進めてごほうび(越えた階ごと)を足す。いつもの自己ベストのキー・全国ランキングには入れない(CLAUDE.md ⑦)。装備・強化を除いた点だけは下で新しいキーへ(2026-12-19)
           if(rhythmPlay.from==='dungeon'){
             if(result?.assist!==true){
               await grantBeatRankForResult(result,rhythmPlay);
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');
               if(result?.cleared!==false){ try{ setRhythmClearTotal(await addRhythmClearTotal()); }catch{} }
+            }
+            // 装備・強化を除いた点(2026-12-19 社長 案A)は新しいキー mh_rhythm_dungeon_bare_best_v1 にだけ残し、見せる記録を読み直す。
+            //   いつもの自己ベスト(mh_rhythm_best_v1/_v2)にも全国ランキングにも書かない。高ければ上書きなので、同じ結果が2回来ても増えない
+            if(result?.dungeonBare&&result?.assist!==true&&typeof saveRhythmDungeonBareBest==='function'){
+              try{const records=await saveRhythmDungeonBareBest(rhythmPlay.song.songId,rhythmPlay.difficulty.id,result.dungeonBare,result.dungeonBare.scoreVersion===2?2:1);
+                setRhythmBestRecords(records);void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});}
+              catch(e){console.error('[rhythm-dungeon] bare best save failed:',e&&e.message?e.message:e);}
             }
             if(typeof rhythmDungeonFinishFloor==='function')await rhythmDungeonFinishFloor(result);
             return;

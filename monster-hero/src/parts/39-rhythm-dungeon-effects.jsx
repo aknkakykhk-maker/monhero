@@ -99,3 +99,80 @@ const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
   if (chainDone && dg.chainHeal > 0) out.push({ id: 'chainheal', label: 'なぞり回復' });
   return out;
 };
+
+// ── 素の数え(装備・強化を除いた点・2026-12-19 社長 案A・docs/progress/beat-dungeon-hiscore-2026-12-18/) ──────
+// 演奏の中で、ふつうの演奏ならこうなった、という点を並べて数える(30-rhythm-play.jsx の run.bare)。
+//   ・判定は、強化「判定の幅 ＋」と「盾」で持ち上げる前の物(必死・いたずらなど、ふつうの演奏にもある能力は同じに通す)
+//   ・ライフは、ふつうの演奏と同じ 1000 から・ふつうの減り。ダンジョンの最大ライフ・減りの倍率・回復の強化・不屈は通さない
+//     (根性・元気などモンスターノーツの戻りも通さない。数えない側 = 点が低く出る側にだけ外れる)
+//   ・ホールドを放したときに残りの刻みを清算するとき、持ち上げる前の判定なら落としていた刻みは、落としたとして数える
+//   ・点の倍率(×2・コンボ・装備など)は、もともと演奏の点の外(rhythmDungeonFloorScore)なので何もしない
+// 数えない階(片手だけの呪い・助手が叩いた階・アシスト)は run.bare を作らない(rhythmDungeonBareOn)
+const rhythmDungeonBareOn = (dungeon, { assist = false, buddyLane = null, chartCurses = '' } = {}) => {
+  if (!dungeon || dungeon.quest) return '';
+  if (assist) return 'assist';
+  if (buddyLane !== null && buddyLane !== undefined) return 'buddy';
+  if (String(chartCurses || '').split(',').includes('onehand')) return 'onehand';
+  return 'on';
+};
+const rhythmDungeonBareStart = () => ({
+  counts: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, 0])), combo: 0, maxCombo: 0,
+  life: typeof RHYTHM_LIFE_MAX === 'number' ? RHYTHM_LIFE_MAX : 1000, depleted: false, lockedScore: 0,
+  tickPtsLess: 0, tickMissMore: 0, conv: 0, nodeConv: 0,
+});
+const rhythmDungeonBareBad = (j) => j === 'BAD' || j === 'MISS';
+// 刻み1つぶんの点(取れば1・節は判定の割合・落とせば0。本体の tickJust − nodeLoss と同じ数え方)
+const rhythmDungeonBareTickPts = (j, node) => {
+  if (rhythmDungeonBareBad(j)) return 0;
+  if (!node) return 1;
+  const rate = RHYTHM_JUDGMENTS.find((item) => item.id === j)?.scoreRate;
+  return Number.isFinite(rate) ? rate : 1;
+};
+// ホールドの残りの刻みを清算するとき(comboTicks の中)。main … 持ち上げたあとの判定 / raw … 持ち上げる前の判定 / node … CHAIN SLIDE の節
+const rhythmDungeonBareRest = (bare, rest, main, raw, node = false) => {
+  if (!bare || !(rest > 0) || !raw || raw === main) return;
+  bare.tickPtsLess += rest * (rhythmDungeonBareTickPts(main, node) - rhythmDungeonBareTickPts(raw, node));
+  if (!rhythmDungeonBareBad(main) && rhythmDungeonBareBad(raw)) { bare.tickMissMore += rest; bare.conv += rest; }
+  if (node) bare.nodeConv += rest;
+};
+// 刻みのコンボ(comboTicks の終わり)。ok / drop は本体で数えた数。keep … いたずらでコンボが切れないとき
+const rhythmDungeonBareTicks = (bare, ok, drop, keep = false) => {
+  if (!bare) return;
+  const c = bare.conv; bare.conv = 0;
+  const o = ok - c, d = drop + c;
+  if (d > 0 && !(bare.combo > 0 && keep)) bare.combo = 0;
+  if (o > 0) { bare.combo += o; bare.maxCombo = Math.max(bare.maxCombo, bare.combo); }
+};
+// ノーツ1つの判定(applyJudgment の中・本体の数え終わりのあと)。raw … 持ち上げる前の判定 / scoreNow … いまの素の点(ライフが0になった所で止める)
+const rhythmDungeonBareJudge = (bare, raw, { abilities = null, songTimeMs = 0, scoreNow = () => 0 } = {}) => {
+  if (!bare || !raw) return;
+  let j = raw;
+  if (typeof rhythmHisshiUpgrades === 'function' && rhythmHisshiUpgrades(abilities, j, songTimeMs)) j = 'MARVELOUS';
+  let next = rhythmComboAfter(bare.combo, j);
+  if (next === 0 && bare.combo > 0 && typeof rhythmItazuraKeepsCombo === 'function' && rhythmItazuraKeepsCombo(abilities, j, songTimeMs)) next = bare.combo;
+  bare.combo = next; bare.maxCombo = Math.max(bare.maxCombo, next);
+  if (Object.prototype.hasOwnProperty.call(bare.counts, j)) bare.counts[j]++;
+  if (!bare.depleted) {
+    bare.life = typeof rhythmLifeAfterWithMonsterAbilities === 'function' ? rhythmLifeAfterWithMonsterAbilities(bare.life, j, abilities, songTimeMs) : bare.life;
+    if (!(bare.life > 0)) { bare.life = 0; bare.depleted = true; bare.lockedScore = Math.max(0, Math.floor(Number(scoreNow()) || 0)); }
+  }
+};
+// いまの素の点。o … { tickRules, tickJust, nodeLoss, tickTotal, totalNotes, maxScore }(本体の点と同じ式)
+const rhythmDungeonBareScore = (bare, o) => {
+  if (!bare || !o) return 0;
+  const base = { judgments: bare.counts, maxCombo: bare.maxCombo, totalNotes: o.totalNotes, maxScore: o.maxScore };
+  if (o.tickRules) return Math.floor(rhythmCalculateScoreTicks({ ...base, tickJust: (Number(o.tickJust) || 0) - (Number(o.nodeLoss) || 0) - bare.tickPtsLess, tickTotal: Number(o.tickTotal) || 0 }));
+  return Math.floor(rhythmCalculateScore(base));
+};
+// 演奏の終わりに結果へ入れる形(mergeRhythmBestRecord にそのまま渡せる)。nodeJudgments … 本体の白いノーツの数(残りの節を持ち上げていなければそのまま使う)
+const rhythmDungeonBareResult = (bare, o, { tickMiss = 0, nodeBelow = null, nodeJudgments = null, scoreVersion = 1 } = {}) => {
+  if (!bare || !o) return null;
+  const score = bare.depleted ? bare.lockedScore : rhythmDungeonBareScore(bare, o);
+  const ach = rhythmResultAchievements(bare.counts, o.totalNotes, o.tickRules ? (Number(tickMiss) || 0) + bare.tickMissMore : 0, nodeBelow);
+  return {
+    score: Math.max(0, score), judgments: { ...bare.counts }, maxCombo: bare.maxCombo, cleared: !bare.depleted,
+    fullCombo: ach.fullCombo, allExcellent: ach.allExcellent, allMarvelous: ach.allMarvelous,
+    ...(nodeJudgments && bare.nodeConv === 0 ? { nodeJudgments } : {}),
+    ...(scoreVersion === 2 ? { scoreVersion: 2 } : {}),
+  };
+};
