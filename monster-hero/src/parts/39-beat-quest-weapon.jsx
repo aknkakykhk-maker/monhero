@@ -46,7 +46,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
 ]);
 // 型の呼び名(画面に出す)
-const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({ power: '火力', swift: '速攻', crit: '会心', balance: '平均', aim: '精密', support: 'サポート', heal: '回復', debuff: '弱体', tap: '連打', tank: 'タンク' });
+const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({ power: '火力', swift: '速攻', crit: 'クリティカル', balance: '平均', aim: '精密', support: 'サポート', heal: '回復', debuff: '弱体', tap: '連打', tank: 'タンク' });
 // 形の能力の傾き(無い形・壊れた id は 0)
 const beatQuestWeaponLeanOf = (form) => { const f = BEAT_QUEST_WEAPON_FORMS.find((x) => x.id === form); return (f && f.lean) || BEAT_QUEST_WEAPON_LEAN(0, 0, 0, 0); };
 // 札に出す1行(例「火力型・攻撃 +10%・素早さ −10%」)。メインに持つと効く

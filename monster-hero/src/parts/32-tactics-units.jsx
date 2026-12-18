@@ -683,6 +683,7 @@ const MONSTER_TYPE_OF = {
   Oboro: { main: 'tank', sub: 'healer' }, Plant: { main: 'tank', sub: 'healer' },
   Melody: { main: 'healer', sub: 'tank' }, Undine: { main: 'healer', sub: 'supporter' },
   Pixie: { main: 'supporter', sub: 'attacker' }, Mia: { main: 'supporter', sub: 'attacker' },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel:{ main:'supporter', sub:'attacker' } } : {}),
   Ark: { main: 'supporter', sub: 'attacker' }, Iblis: { main: 'supporter', sub: 'attacker' },
   Snegurochka: { main: 'supporter', sub: 'healer' }, Yaobikuni: { main: 'supporter', sub: 'tank' },
   Tiger: { main: 'shadow', sub: 'attacker' }, Zan: { main: 'shadow', sub: 'attacker' }, Ghost: { main: 'shadow', sub: 'attacker' },
@@ -1452,6 +1453,12 @@ const TACTICS_EX_SKILLS = Object.freeze({
   }),
   // ★2026-10-02 ユーザー指示(アークのEX)。「抗えぬ宿命を追え、5ターン、5回、与ダメ30%アップ、連撃10%、被ダメ20%低下」。
   //   カードとの併用は指定が無かったので「併用できる」(自己強化なので、使ったターンも殴れないと意味が薄い)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({
+    id:'floriel_rondo', name:'花結びの輪舞', effect:'florielRondo',
+    useNote:'花を全て使い、仲間の固有技を手札に呼ぶ',
+    desc:'仲間1体の固有技を引き、このターンはもう1枚使える。花1輪につき3ターン自分のちからが10%上がる。満開なら仲間全員の固有技を引き、使用枠が2つ増える。仲間2体以上が固有技を使うと、直撃の合計の半分で追撃する。',
+    maxUses:1, unlimited:false, usesPerWave:true, withCards:true, duration:'turns', turns:3
+  }) } : {}),
   Ark: Object.freeze({
     id: 'ark_chase_fate',
     name: '抗えぬ宿命を追え',
@@ -1788,7 +1795,7 @@ const TACTICS_EX_CONDITIONS = Object.freeze({
 // 効果を実装済みの種類。★ここに無い effect は「回数と併用の決まりだけ動き、効果はまだ出ない」。
 //   画面は「開発中」と出す(使ったのに何も起きない、を黙って出さない)。
 //   STEP2 で効果を入れたら、ここへ名前を足す
-const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
+const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['florielRondo','coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
 // 捨て身で力へ移す割合(0にした丈夫さの50%)
 const TACTICS_EX_ALL_IN_ATK_RATE = 0.5;
 const TACTICS_EX_DURATIONS = Object.freeze(['turn', 'wave', 'style', 'turns']);
@@ -2282,6 +2289,27 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
 //   全部 keep なら入れない(2026-10-13 不具合報告「パンドラとピクシーの EX を同じターンに使うと、片方の固有技が来ない」。
 //   後から使った子の固有技が、先に出したもう片方の固有技を押し出していた)。
 //   位置を変えずに入れ替えるので、選んでいるカード・置いたカードの番号はずれない
+const florielEligibleSlots = (units, owner, locked) =>
+  tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
+// 仲間全員の固有技を置けない場合は元の山と使用回数を保つ。
+const florielDraw = (pile, allies, locked) => {
+  if (!allies.length) return null;
+  const wanted = c => c?.type==='unique' && allies.includes(c.ownerSlotIdx);
+  for (const slot of allies) {
+    const match = c => wanted(c) && c.ownerSlotIdx===slot;
+    pile = ensureTacticsExUniqueInHand(pile,match,5,(c,i)=>locked.includes(i)||wanted(c));
+    if (!pile.hand.some((c,i)=>match(c)&&!locked.includes(i))) return null;
+  }
+  return pile;
+};
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  // 時間停止で同じターンにもう一度行動できても、花の剣は一度だけ。
+  if (alreadyUsed) return 0;
+  const direct=hits.filter(h=>allies.includes(h.slot));
+  return new Set(direct.map(h=>h.slot)).size>=2 ? Math.floor(direct.reduce((sum,h)=>sum+h.dmg,0)/2) : 0;
+};
+const florielActive = (state, wave, turn) => Object.values(state?.effects||{}).find(e=>
+  e?.effect==='florielRondo' && e.wave===wave && e.turn===turn)?.snapshot;
 const ensureTacticsExUniqueInHand = ({ hand, deck, graveyard }, predicate, handMax = 5, keep = null) => {
   const h = Array.isArray(hand) ? hand.slice() : [], d = Array.isArray(deck) ? deck.slice() : [], g = Array.isArray(graveyard) ? graveyard.slice() : [];
   if (h.some(predicate)) return { hand: h, deck: d, graveyard: g, moved: false };
@@ -2311,11 +2339,14 @@ const tacticsExStageEntries = (state, units, now) => {
 };
 // 1ターンに使えるカード枚数(盤面ぜんぶ)へ足す数
 // ★パンドラの箱(selfCardBonus)も、盤面の枚数に足す(少人数のとき、パンドラ自身の+1が盤面の上限に止められないように)
-const tacticsExCardBonusTotal = (state, units, now) => tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0)
+const tacticsExCardBonusTotal = (state, units, now) => {
+  const bloom=florielActive(state,now?.wave,now?.turn);
+  return (bloom?(bloom.flowers===3?2:1):0) + tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0)
   + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
     const box = tacticsExPandoraBoxOf(state, units, slot, now);
     return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
   }, 0);
+};
 // その子自身が1ターンに使えるカード枚数へ足す数(効果を使った子だけ)
 const tacticsExCardBonusAt = (state, units, slot, now) => {
   const hit = tacticsExStageEntries(state, units, now).find(e => e.slot === slot);
@@ -2765,6 +2796,10 @@ const applyTacticsExStats = (unit, state, slot, now) => {
 const applyTacticsExOwnStats = (unit, state, slot, now) => {
   if (!unit || typeof unit !== 'object') return unit;
   const kind = tacticsExActiveEffect(state, slot, unit.id, now);
+  if (kind === 'florielRondo') {
+    const flowers=normalizeTacticsExState(state).effects[slot].snapshot?.flowers||0;
+    return {...unit,atk:Math.floor(unit.atk*(10+flowers)/10)};
+  }
   if (kind === 'allIn') {
     const snap = normalizeTacticsExState(state).effects[slot].snapshot;
     const usedDef = Math.max(0, tacticsSafeInt(snap && snap.def, tacticsSafeInt(unit.def, 0)));

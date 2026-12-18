@@ -384,8 +384,13 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const keep = Z.beatQuestNormalizeWield({ Mocchi: 'm1', Ghost: 'g1' }, Z.beatQuestNormalizeWeapons ? { items: items.items.map((w) => Z.beatQuestNormalizeWeapon(w) || w) } : items, (k) => (k === 'Ghost' ? 'Ghost' : null));
   ok('パーティに入れてみる: 外れた子(隊にいない子)の持たせた武器は正規化で消えない', keep.Mocchi === 'm1' && keep.Ghost === 'g1', JSON.stringify(keep));
   ok('パーティに入れてみる: 初めて拾った時だけ run.tryIn に入れる(拾う前にその子の武器が1本も無い)・戦いの状態だけ(保存しない)', /const fresh = !items\.some\(\(x\) => x && x\.sp === w\.sp\)/.test(scr) && /tryIn/.test(scr) && !/storeSet\([^)]*tryIn/.test(scr));
-  ok('パーティに入れてみる: 入れ替えは隊員を選ぶ窓と同じ関数(経験値は bank に残す)・持たせるのは今の持たせ方(beatQuestWieldApply → 正規化)', /const beatQuestTryInParty = [\s\S]{0,400}beatQuestPartySwap\(s, slot, \{ sp \}\)[\s\S]{0,400}beatQuestWieldPatch\(\{ \.\.\.s, party \}, beatQuestWieldApply\(/.test(scr) && /const beatQuestSetMember = \(slot, pick\) => BEAT_QUEST_STORE\.update\(\(s\) => \(\{ party: beatQuestPartySwap\(s, slot, pick\) \}\)\)/.test(scr));
-  ok('パーティに入れてみる: もう隊にいる子・武器の持ち物が読めない端末では武器を持たせない', /s\.party\.members\.some\(\(m\) => m\.sp === sp\)\) return null/.test(scr) && /const has = s\.wok &&/.test(scr));
+  // 12/18 酒場(#10160 の引き取り・社長「本編で育てたマスモンだけを仲間に」): 種族を自由に選ぶ beatQuestTryInParty・beatQuestSetMember は無くなり、
+  //   入れ替えは酒場の確定関数 beatQuestTavernMove を通る。同じ守り(隊の入れ替え関数・今の持たせ方・同種の重複と読めない端末で持たせない)を新しい形で見る
+  ok('パーティに入れてみる: 入れ替えは隊員を選ぶ窓と同じ関数(経験値は bank に残す)・持たせるのは今の持たせ方(beatQuestWieldApply → 正規化)', /const beatQuestTavernMove = [\s\S]{0,700}beatQuestPartySwap\(s,slot,pool\.dressed\(target\)\)[\s\S]{0,500}beatQuestWieldPatch\(\{\.\.\.s,party:patch\.party\},beatQuestWieldApply\(/.test(scr) && !/const beatQuestSetMember = /.test(scr));
+  ok('パーティに入れてみる: もう隊にいる子・武器の持ち物が読めない端末では武器を持たせない', /if \(!s\.wok \|\| s\.party\.members\.some\(m=>m\.sp===sp\)/.test(scr));
+  { const tavernCheck = (name) => require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'beat-quest-tavern-check.js'), name], { encoding: 'utf8' }).status === 0;
+    ok('パーティに入れてみる(動かして確かめる): 受け取った武器だけを本編の子に持たせ、前の仲間の武器と経験を保つ', tavernCheck('受取済みの初物'));
+    ok('パーティに入れてみる(動かして確かめる): 隊にいる同種・読み損ね・未受取・武器違いでは仲間にしない', tavernCheck('未受取・違う武器')); }
 }
 
 // ── 段(r1215-010・PLAN docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md) ──
