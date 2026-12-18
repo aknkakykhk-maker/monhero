@@ -531,6 +531,14 @@ const beatQuestTechEffects = (t, opt = {}) => {
 //   続く長さ: 攻撃ダウン・麻痺は敵の番ごとに1つ減る(「敵の次の○回の技」)/ 防御ダウン・鈍足・火傷はラウンドの終わりに1つ減る。
 //   戦いの途中の状態なので保存しない(st.foe.buffs = [{ id, name, turns, bad, v, base? }]・印は beatQuestMarksOf がそのまま出す)
 const BEAT_QUEST_FX_RULE = Object.freeze({ at: 0.6, longAt: 0.9, max: 3, bossMul: 0.5, bossCut: 1 });
+// 物語の追加効果だけ、判定を足し合わせた時の浮動小数誤差を許す。
+// 表示用の整数%には丸めない。実際の判定数に応じた誤差だけを見て、週ボス・修行・成績だけの入力は従来どおり。
+const beatQuestStoryFxRateAt = (st, p, raw, line) => {
+  if (raw >= line) return true;
+  if (!(st.run && st.run.story) || !p || !p.jc || line - raw > 1e-12) return false;
+  const count = Object.values(p.jc).reduce((n, c) => n + (Number.isSafeInteger(c) && c > 0 ? c : 0), 0);
+  return line - raw <= Number.EPSILON * count;
+};
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
 // 物語の印は開始時に付け、遠征の次の戦いにも引き継ぐ。修行の場の主の制限は残す。
@@ -556,13 +564,13 @@ const beatQuestFoeWeakSync = (st) => { st.foe.drained = beatQuestFoeWeak(st.foe)
 // わざ1つの敵にかかる効果をかける。dmg … そのわざで当てたダメージ(火傷の元)。返すのはかけた効果の id
 const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   const R = BEAT_QUEST_FX_RULE, raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
-  if (!t || raw < R.at || !(st.foe.hp > 0)) return [];
+  if (!t || !beatQuestStoryFxRateAt(st, p, raw, R.at) || !(st.foe.hp > 0)) return [];
   const m = st.members[i], boss = beatQuestFoeIsBoss(st.foe), out = [];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) {
     if (e.side !== 'foe') continue;
     // 属性の弱みは数字が続くラウンド(強さは1段で決まっている・ボスで半分にしない)
     const ew = e.id === 'elWeak';
-    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0), v = ew ? 1 : e.v;
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (beatQuestStoryFxRateAt(st, p, raw, R.longAt) ? 1 : 0), v = ew ? 1 : e.v;
     if (boss) { if (!ew) v = Math.round(v * R.bossMul * 10) / 10; turns = Math.max(1, turns - R.bossCut); }
     beatQuestBuffPut(st.foe, { id: e.id, name: e.s, turns, bad: true, v, ...(e.id === 'burn' ? { base: Math.max(0, Math.round(Number(dmg) || 0)) } : {}) });
     out.push(e.id);
@@ -603,7 +611,7 @@ const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']); // 自分だ
 // そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), out = {};
-  if (!t || raw < BEAT_QUEST_FX_RULE.at) return out;
+  if (!t || !beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.at)) return out;
   const m = st.members[i];
   for (const e of beatQuestTechEffects(t, { sp: m && m.sp })) if (e.side !== 'foe') out[e.id] = e.v;
   return out;
@@ -613,7 +621,7 @@ const beatQuestPierceAdd = (foe, kind, v) => (v > 0 ? Math.max(0, beatQuestDefFr
 // その場の後の物と、数ラウンドの物をかける(dmg … 当てたダメージ・吸収の元)。返すのはかけた効果の id
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
-  const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = raw >= BEAT_QUEST_FX_RULE.longAt ? 1 : 0;
+  const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.longAt) ? 1 : 0;
   if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
   if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(sf.guts));
   if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
