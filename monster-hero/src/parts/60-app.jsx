@@ -26089,6 +26089,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 第0章の地の文と第1話へ戻る幕では、前の話し手の顔を台詞欄に残さない。
         const proseOnly=bq0Route&&!line.who&&(bq0Reading||(previousLine&&BEAT_QUEST_STORY_PROLOGUE.includes(previousLine)));
         const bottomLine=proseOnly?null:dimBottom?previousLine:line;
+        // 第0章の表示の分け方(社長 12/18 16:54「この分け方で進める」): 鐘など短い音の字だけ絵の中(bq0Sfx)・地の文は名前と顔なしで下の紙の帯・
+        //   台詞は名前と顔つきの欄。同じ行に地の文と台詞があれば帯と欄を別に置く。台本の文は変えない(表示の置き場だけ)
+        const bq0Prose=bq0Reading&&!line.bandBig&&typeof line.fxText==='string'?line.fxText:null;
+        const storyBannerText=bq0Reading?(line.bandBig?line.fxText:(typeof line.bq0Sfx==='string'?line.bq0Sfx:null)):line.fxText;
         const bottomSpeaker=bottomLine?assistantById(bottomLine.who):speaker;
         const fx=(storyZones&&storySub>0)?null:(line.fx||null);
         // ★お話の真ん中に出すモンスター(2026-10-27 社長「推しに会える夜」)。台本の行の monsters:[{ id, pose }] は、次に monsters を書いた行まで続く(monsters:[] で消す)。
@@ -26341,7 +26345,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {/* 場面の説明(fxText)は、光る演出(fx)の無い行でも出す(2026-11-05。fx の無い行の説明が、どのお話でも出ていなかった) */}
-          {(fx||(line.fxText&&!(storyZones&&storySub>0)))&&(
+          {(fx||(storyBannerText&&!(storyZones&&storySub>0)))&&(
             <div key={`fx${step}`} aria-hidden="true" className="pointer-events-none" style={{position:'absolute',inset:0,zIndex:4}}>
               {fx&&<div data-story-fx-flash={fx} style={{position:'absolute',inset:0,background:`radial-gradient(circle at 50% ${fx==='split'||fx==='merge'||fx==='unlock'?'46%':'22%'}, rgba(${fxColors[fx]||'255,255,255'},.95), rgba(${fxColors[fx]||'255,255,255'},.35) 45%, rgba(0,0,0,0) 75%)`,animation:'storyFlash 1s ease-out both'}}/>}
               {/* パンドラが分かれる/戻るときの鍵穴の光(2026-11-02 イベント「鍵の向こう側へ」)。分かれるときは光の筋が放射状に走る */}
@@ -26352,7 +26356,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {storyBannerText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-sfx={bq0Reading&&!line.bandBig?'':undefined} data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(storyBannerText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
@@ -26390,7 +26394,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* 3つのゾーンのお話では、台詞の欄は3行ぶんの高さで固定(70-bootstrap.jsx の [data-story-zones] [data-story-line-box])。
                 台詞の長さで窓の高さが変わり、モンスターの大きさが行ごとに伸び縮みしていた(2026-11-02 社長「文字量によってサイズが変動してる」)。
                 収まらない台詞は、上の storyPagesOf でページに分ける */}
-            <div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
+            {bq0Prose&&<div key={`bq0prose${step}`} data-bq0-prose={line.who?'with-line':'only'} data-story-line-box={line.who?undefined:''} className="bq0-prose-band"><div data-bq0-prose-text>{storyCenter(storyFxText(bq0Prose),storyBoxW-(line.who?56:60),line.who?12:13)}</div></div>}
+            {!(bq0Prose&&!line.who)&&<div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
             {/* 話している助手の顔(上部ゾーンのゲストと同じ大きさ・名前の札は顔の下)。ゲストが話しているあいだは、直前の助手を暗く残す */}
             {storyZones&&bottomLine&&<div key={`face-${bottomSpeaker.id}`} data-story-speaker={bottomSpeaker.id} className="shrink-0 text-center">
               <span style={{display:'block',opacity:dimBottom?.55:1,filter:dimBottom?'brightness(.7)':`drop-shadow(0 0 10px ${bottomSpeaker.accent})`,transition:'opacity .2s, filter .2s'}}><AssistantFace who={bottomSpeaker} size={92} accent={bottomSpeaker.accent} expression={!dimBottom&&bottomLine===line?line.e:'normal'}/></span>
@@ -26404,8 +26409,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   (2026-09-11・ユーザー指摘「名前呼びのとこが変換されてない」)。
                   呼び方も絆Lvも助手ごとに違うので、選んでいる助手ではなく「話している助手」から引く */}
               <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
-            </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>▲ 上のことばを読んでね</div>}
-            </div>
+            </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>{bq0Route?'':'▲ 上のことばを読んでね'}</div>}
+            </div>}
             <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">
               {storyPageNo} / {storyPageTotal}
               {/* 「○○は「…」と呼び合います」の案内は出さない(2026-10-22 社長「ストーリー上に出さないでほしい」)。呼び方の表(EVENT_REPLAYS の calls)は台本を書く人の控えとしてデータに残す */}

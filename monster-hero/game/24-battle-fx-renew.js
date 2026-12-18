@@ -1773,7 +1773,15 @@ const parseStoredOrStash = (key, raw) => {
     throw error;
   }
 };
-const storeGet = async (key, def, shared = false) => {
+const storeGet = async (key, def, shared = false, inspectOnly = false) => {
+  if (inspectOnly) {
+    if (hasWinStorage()) {
+      const row = await window.storage.get(key, shared);
+      return row == null || row.value == null ? def : JSON.parse(row.value);
+    }
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? def : JSON.parse(raw);
+  }
   try {
     if (hasWinStorage()) {
       const r = await window.storage.get(key, shared);

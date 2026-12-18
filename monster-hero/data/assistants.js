@@ -13966,7 +13966,7 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
   { bg:'bq0_town_morning', band:true, fxText:'朝一番に歌いだすのは、向かいのパン屋さん。二軒向こうの窓が続きを歌う。みゅあは布団の中で、最後の音まで口を動かした', bq0Amb:"bq0Out", bq0Se:["window","steps"], bq0People:["bq0_baker"] },
   { who:'bq0_mochimaru', e:'happy', t:'パン屋さんのつづき、ぼくも歌うっちー♪', bq0People:['bq0_mochimaru','bq0_young_mua'] },
   { who:'bq0_young_mua', e:'happy', t:'じゃ、さいごはふたりでね！' },
-  { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った', bq0Se:["bell","glass"], bq0People:["bq0_father"], bq0Motion:"bell", holdMs:950 },
+  { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った', bq0Se:["bell","glass"], bq0People:["bq0_father"], bq0Motion:"bell", bq0Sfx:'ごおん……', holdMs:950 },
   { bg:'bq0_mua_room', who:'bq0_father', e:'normal', t:'おはよう、みゅあ。今日はもう起きてるかな？', bq0Amb:"bq0Room", bq0Se:["knock"], bq0People:["bq0_father","bq0_young_mua"] },
   { who:'bq0_young_mua', e:'normal', t:'……まだだよ。もう一回、起こして？', bq0Se:["cloth"] },
   { who:'bq0_father', e:'happy', t:'おや。うちの布団は、寝たまま返事ができるのか' },
