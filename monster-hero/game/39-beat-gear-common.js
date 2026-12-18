@@ -3286,7 +3286,7 @@ const BeatQuestLookFlow = ({
       className: "cnt"
     }, String(name || '').length, " / ", BEAT_QUEST_NAME_MAX, "文字"), opts.lead ? React.createElement("p", {
       className: "note"
-    }, "あとから入口でモンスターを押すと変えられます") : null, React.createElement("div", {
+    }, "あとから装備の画面でも変えられます") : null, React.createElement("div", {
       className: "row"
     }, React.createElement("button", {
       type: "button",
