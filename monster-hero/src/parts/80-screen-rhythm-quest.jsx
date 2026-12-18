@@ -2964,6 +2964,9 @@ const BEAT_QUEST_RESULT_CSS = `
 @container bqr-result-main (max-width:610px){
   .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
+  /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)) .stage{flex-basis:92px;min-height:92px}
   .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
