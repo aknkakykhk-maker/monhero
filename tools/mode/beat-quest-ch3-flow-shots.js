@@ -110,9 +110,34 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await skip();
     for (let i = 0; i < 30 && (await page.locator('[data-event-story]').count()); i++) await page.waitForTimeout(200);
     await page.waitForTimeout(1200);
-    // 山場の敵(第21〜30話)はメロくんの敵の表が届くまで無い。無いあいだは戦いを始めない(画面は落ちない)
-    const foe = await page.evaluate(() => ({ boss: !!beatQuestStoryBossOf(21), battle: !!BEAT_QUEST_STORE.get().battle }));
-    check('④ 山場の敵の表(第21話)が無いあいだは戦いを始めない', foe.boss || !foe.battle, JSON.stringify(foe));
+    // 第21〜30話を通しで: 出発 → 3戦目が山場(敵の表 #10218) → 勝つ → 終わりのお話 → 次の話が開く(演奏は飛ばして勝った状態を置く)
+    const skipStory = async () => { for (let i = 0; i < 30 && (await page.locator('[data-event-story]').count()); i++) { await skip(); await page.waitForTimeout(250); } };
+    for (let no = 21; no <= 30; no++) {
+      await skipStory();
+      await page.evaluate(() => { try { beatQuestTurnClose(); } catch (_) {} });
+      await page.waitForTimeout(400);
+      const began = await page.evaluate((n) => beatQuestStoryBegin(n, BEAT_QUEST_STORE.get().tier || 'HARD'), no);
+      for (let i = 0; i < 30 && (await page.locator('[data-event-story]').count()) === 0 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
+      const startId = await page.evaluate(() => document.querySelector('[data-event-story]')?.getAttribute('data-event-story') || '');
+      await skipStory();
+      for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
+      const run = await page.evaluate((n) => { const b = BEAT_QUEST_STORE.get().battle; const f = BEAT_QUEST_STORY_FOES[n]; return b && b.run ? { story: b.run.story, third: b.run.foes[2] && b.run.foes[2].name, want: f && f.name, sp: b.run.foes[2] && b.run.foes[2].sp } : null; }, no);
+      check(`⑦ 第${no - 20}話(${no}): 出発で始まりのお話(${startId || '第1話は③で見たので無し'})→ 遠征・3戦目が山場`, began !== false && (no === 21 ? startId === '' : startId === `bq_ch3_ep${no - 20}_start`) && !!run && run.story === no && run.third === run.want, JSON.stringify(run));
+      // 山場の戦いの画面と絵
+      await page.evaluate(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; const nb = beatQuestTurnStart({ party: s.party, boss: b.run.foes[2], tier: b.tier }); nb.run = { ...b.run, step: 2 }; return { battle: nb }; }));
+      await page.waitForTimeout(1500);
+      const art = await page.evaluate(() => { const imgs = [...document.querySelectorAll('[data-beat-quest-battle] img')]; return { n: imgs.length, broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')).slice(0, 3) }; });
+      check(`⑦ 第${no - 20}話: 山場の戦いの画面の絵が読めている`, art.n > 0 && art.broken.length === 0, JSON.stringify(art));
+      if (no === 21 || no === 25 || no === 30) await shot(page, `7-boss-${no}`);
+      await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win', run: { ...s.battle.run, ended: true, settled: 2 } }, last: { won: true, dealt: 999, newBest: false } })));
+      await page.evaluate((n) => beatQuestStoryFinish(n, true), no);
+      const endId = `bq_ch3_ep${no - 20}_end`;
+      for (let i = 0; i < 40 && !(await page.locator(`[data-event-story="${endId}"]`).count()); i++) await page.waitForTimeout(200);
+      check(`⑦ 第${no - 20}話: 勝つと終わりのお話(${endId})`, await page.locator(`[data-event-story="${endId}"]`).count() === 1);
+      await skipStory(); await page.waitForTimeout(500);
+      const p = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'));
+      check(`⑦ 第${no - 20}話: クリアの印が付く`, !!p && p.cleared.includes(no), JSON.stringify(p && p.cleared.slice(-3)));
+    }
     // 章の締め(第10話の終わり)
     await page.evaluate(() => window.mhBeatQuestPlayStory && window.mhBeatQuestPlayStory('bq_ch3_ep10_end'));
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story="bq_ch3_ep10_end"]').count()); i++) await page.waitForTimeout(200);
