@@ -1858,7 +1858,12 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
-  p.then((url) => { if (url) beatQuestArtDone.set(key, url); else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key); });
+  p.then((url) => {
+    // 作り終える前に控えから外れた絵は完成表へ戻さない。古いURLの片づけは追い出した側が行う。
+    if (beatQuestArtCache.get(key) !== p) return;
+    if (url) beatQuestArtDone.set(key, url);
+    else beatQuestArtCache.delete(key);
+  });
   beatQuestArtCache.set(key, p);
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
     const old = beatQuestArtCache.keys().next().value; const op = beatQuestArtCache.get(old);
