@@ -904,7 +904,7 @@ const BeatQuestTrainIntro = () => {
   };
   if (step < 0) return null;
   return (
-    <ModalSheet title="修行の場が開きました" dataProps={{ 'data-beat-quest-train-intro': step }} footer={
+    <ModalSheet title="「城門の外の草原」の修行が解放されました" dataProps={{ 'data-beat-quest-train-intro': step }} footer={
       <PlateButton data-beat-quest-train-intro-next onClick={next}>{step < lines.length - 1 ? '次へ' : 'わかった'}</PlateButton>
     }>
       <style>{BEAT_QUEST_COACH_CSS}</style>
