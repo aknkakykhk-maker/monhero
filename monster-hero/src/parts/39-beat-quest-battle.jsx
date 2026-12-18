@@ -310,6 +310,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 /* 数字の傾きは、既存の当たりの動きとは分けて扱う。 */
 .mhqs.bqcrit .hit-readout .num{rotate:-4deg}
 
+/* スーパーは2行の見出しを一緒に傾ける。文字の出方・虹の塗りは以前と同じ。 */
+.mhqs.bqsuper .critlbl.s{rotate:-8deg;transform-origin:left bottom}
+
 
 .mhqs-foe .party .num{top:-30px;color:#fca5a5}
 .mhqs-heal .party .num{top:-30px;color:#a7f3d0}
