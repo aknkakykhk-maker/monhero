@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 51ae41f6b9fd5e7f
+// source-sha256: b243deed1f91dd7a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9353,6 +9353,13 @@ const Audio_ = (() => {
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
     "audio/se-bt-water-hit.mp3": "93c70c5f077d",
+    "audio/se-flower-story-applause.mp3": "8cbd612de01b",
+    "audio/se-flower-story-cheer-claps.mp3": "a1e4b639e7d0",
+    "audio/se-flower-story-lab-blast.mp3": "5e1bbc9652a4",
+    "audio/se-flower-story-laugh-claps.mp3": "25d4beb517d5",
+    "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
+    "audio/se-flower-story-shutter.mp3": "38601aa36007",
+    "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -84517,7 +84524,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
 .bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
 .bqv-camp .bqv-mast h2{white-space:nowrap}
-.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .nm b{white-space:nowrap;overflow-wrap:normal;text-overflow:ellipsis;letter-spacing:-.02em}
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
 .bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
 .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
@@ -87543,6 +87550,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-slots figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
+/* アクセサリー名は読める字の大きさのまま、枠に合わせて折り返す。武器・防具・サブ武器には掛けない。 */
+[data-quest-equip-mode=adventure] .mhqg-slots figure:has(>[data-beat-quest-gear-slot^=acc])>p{height:auto;min-height:16px;line-height:14px;white-space:normal;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-slots.five{gap:6px 8px}
@@ -147939,6 +147948,11 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
+  ...n,
+  ep: n.ep + 10
+})));
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -147948,6 +147962,10 @@ const BEAT_QUEST_MAPS = Object.freeze({
   2: Object.freeze({
     pic: 'images/story-bg/bq2_map_harbor.jpg',
     nodes: BEAT_QUEST_MAP_CH2
+  }),
+  3: Object.freeze({
+    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    nodes: BEAT_QUEST_MAP_CH3
   })
 });
 const beatQuestMapOf = chNo => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
@@ -148328,7 +148346,7 @@ const BeatQuestMapScreen = ({
     "aria-hidden": "true"
   }, "?"), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
+  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
     className: "mhbq-story-actions"
   }, React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
@@ -148727,7 +148745,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map .mhbq-map-area .bg{filter:brightness(.91) saturate(.89)}
 .mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
 .mhbq-wide.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:center 36%}
-.mhbq-wide.mhbq-map[data-beat-quest-map-chapter="2"] .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
+.mhbq-wide.mhbq-map:is([data-beat-quest-map-chapter="2"],[data-beat-quest-map-chapter="3"]) .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
 .mhbq-map .mhbq-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
@@ -148986,7 +149004,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
   p.then(url => {
-    if (url) beatQuestArtDone.set(key, url);else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key);
+    if (beatQuestArtCache.get(key) !== p) return;
+    if (url) beatQuestArtDone.set(key, url);else beatQuestArtCache.delete(key);
   });
   beatQuestArtCache.set(key, p);
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
@@ -150869,6 +150888,9 @@ const BeatQuestRunResult = ({
     alt: "",
     draggable: false
   })))), React.createElement("div", {
+    className: "bqr-exp-coach",
+    "data-beat-quest-result-exp-coach": true
+  }), React.createElement("div", {
     className: "exps"
   }, fought.map((m, i) => React.createElement(BeatQuestExpRow, {
     key: i,
@@ -151036,6 +151058,12 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
+/* 初めての経験値の案内は、成績やボタンに重ねず経験値の札の上に置く。 */
+.mhbq-result .bqr-exp-coach{order:4;flex:none;min-width:0}
+.mhbq-result .bqr-exp-coach:empty{display:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble{position:static;flex-flow:row wrap;align-items:baseline;gap:0 7px;min-width:0;padding:4px 9px;pointer-events:none;animation:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble b{font-size:13px;line-height:1.35}
+.mhbq-result .bqr-exp-coach:not(:empty)+.exps{outline:1px solid #f4dda0;outline-offset:-1px}
 .mhbq-result .exps{order:4;display:grid;gap:1px;padding:3px 7px;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;background:#c8b38c}
 .mhbq-result .exp{display:grid;grid-template-columns:23px minmax(0,1fr) auto minmax(16px,.8fr) 32px;align-items:center;gap:4px;min-width:0;min-height:24px}
 .mhbq-result .exp+.exp{border-top:1px solid #a88f66}
@@ -151112,6 +151140,9 @@ const BEAT_QUEST_RESULT_CSS = `
 @container bqr-result-main (max-width:610px){
   .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
+  /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)) .stage{flex-basis:92px;min-height:92px}
   .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
@@ -151388,7 +151419,29 @@ const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
   takt: 'タクト',
   mua: 'みゅあ'
 });
-const beatQuestTutorialTarget = sel => {
+const beatQuestCoachMapSeat = (stepId, el) => {
+  if (stepId !== 'ep2-map') return null;
+  const map = el.closest('[data-beat-quest-map][data-beat-quest-wide="1"]');
+  const card = map?.querySelector('[data-beat-quest-map-card]');
+  if (!card) return null;
+  const turned = beatQuestCoachRotated(),
+    rect = beatQuestCoachRectOf(card);
+  const vw = turned ? window.innerHeight : window.innerWidth,
+    vh = turned ? window.innerWidth : window.innerHeight;
+  const left = Math.max(8, rect.left),
+    width = Math.min(300, rect.width, vw - left - 8),
+    spare = vh - rect.bottom;
+  if (width < 120 || spare < 56) return null;
+  const compact = spare < 88;
+  return {
+    left,
+    width,
+    top: rect.bottom + (compact ? 4 : 10),
+    turned,
+    compact
+  };
+};
+const beatQuestTutorialTarget = (sel, stepId) => {
   if (typeof document === 'undefined') return null;
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
@@ -151397,13 +151450,16 @@ const beatQuestTutorialTarget = sel => {
       y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
     const top = document.elementFromPoint(x, y);
     if (top && !el.contains(top) && !top.contains(el)) continue;
+    const mapSeat = beatQuestCoachMapSeat(stepId, el);
+    const shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
     return {
-      left: r.left,
-      top: r.top,
-      width: r.width,
-      height: r.height,
-      bottom: r.bottom,
-      right: r.right,
+      left: shown.left,
+      top: shown.top,
+      width: shown.width,
+      height: shown.height,
+      bottom: shown.bottom,
+      right: shown.right,
+      mapSeat,
       dlg: !!el.closest('[role="dialog"]')
     };
   }
@@ -151600,7 +151656,7 @@ const BeatQuestCoach = () => {
         if (tut.seen.includes('ep1-notes')) return;
       }
       if (cur) {
-        const r = beatQuestTutorialTarget(cur.sel);
+        const r = beatQuestTutorialTarget(cur.sel, cur.id);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
         if (off) {
           void beatQuestTutorialMark(cur.id);
@@ -151608,7 +151664,7 @@ const BeatQuestCoach = () => {
           cur = null;
           setShow(null);
         } else {
-          setShow(o => o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width ? o : {
+          setShow(o => o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width && o.r.mapSeat?.top === r.mapSeat?.top && o.r.mapSeat?.left === r.mapSeat?.left && o.r.mapSeat?.width === r.mapSeat?.width && o.r.mapSeat?.turned === r.mapSeat?.turned && o.r.mapSeat?.compact === r.mapSeat?.compact ? o : {
             step: cur,
             r
           });
@@ -151625,7 +151681,7 @@ const BeatQuestCoach = () => {
           ok = false;
         }
         if (!ok) continue;
-        const r = beatQuestTutorialTarget(step.sel);
+        const r = beatQuestTutorialTarget(step.sel, step.id);
         if (!r) continue;
         cur = step;
         setShow({
@@ -151661,10 +151717,35 @@ const BeatQuestCoach = () => {
     } = show,
     vh = typeof window !== 'undefined' ? window.innerHeight : 800,
     vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+  const expSeat = step.id === 'ep1-exp' && document.querySelector('[data-beat-quest-result-exp-coach]');
+  if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite"
+  }, React.createElement("div", {
+    className: "mhbq-coach-bubble"
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
+  const seat = r.mapSeat;
+  const bubble = seat ? {
+    left: seat.left,
+    width: seat.width,
+    top: seat.top,
+    ...(seat.compact ? {
+      padding: '3px 6px',
+      gap: 0
+    } : {})
+  } : {
+    left,
+    width: bw,
+    ...(below ? {
+      top: Math.min(vh - 96, r.bottom + 12)
+    } : {
+      bottom: Math.max(8, vh - r.top + 12)
+    })
+  };
   const node = React.createElement("div", {
     "data-beat-quest-coach": step.id,
     "aria-live": "polite",
@@ -151683,24 +151764,28 @@ const BeatQuestCoach = () => {
       height: r.height + pad * 2
     }
   }), React.createElement("div", {
-    className: `mhbq-coach-bubble${below ? ' below' : ''}`,
-    style: {
-      left,
-      width: bw,
-      ...(below ? {
-        top: Math.min(vh - 96, r.bottom + 12)
-      } : {
-        bottom: Math.max(8, vh - r.top + 12)
-      })
-    }
-  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t)));
-  return r.dlg && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
+    className: `mhbq-coach-bubble${!seat && below ? ' below' : ''}`,
+    style: bubble
+  }, React.createElement("small", {
+    style: seat?.compact ? {
+      fontSize: 10,
+      lineHeight: '12px'
+    } : undefined
+  }, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", {
+    style: seat?.compact ? {
+      fontSize: 12,
+      lineHeight: '15px'
+    } : undefined
+  }, step.t)));
+  return (r.dlg || seat?.turned) && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-ring{position:fixed;border-radius:14px;border:3px solid #fde047;box-shadow:0 0 0 9999px rgba(5,3,16,.45),0 0 16px rgba(253,224,71,.7);animation:mhbqCoachPulse 1.2s ease-in-out infinite}
 .mhbq-coach-bubble{position:fixed;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}
 .mhbq-coach-bubble small{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4}
+/* 見比べを開いた間だけ、装備枠を教える札と影を隠す。案内の進め方・既読は変えない。 */
+body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) [data-beat-quest-coach="gear-slots"]{visibility:hidden}
 @keyframes mhbqCoachPulse{0%,100%{border-color:#fde047}50%{border-color:#fff}}
 @keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .mhbq-gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,16,.55)}
@@ -155302,11 +155387,23 @@ const xmasArtFiles = {
   worry: 'images/xmas-special-2026/worry.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
-function xmasRestore() {
-  let raw;
-  try {
-    raw = JSON.parse(localStorage.getItem(xmasSpecialKey));
-  } catch {}
+function xmasLab(scene) {
+  if (/入口/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp', '50% 69%'];
+  if (/処置室/.test(scene)) return ['images/xmas-special-2026/lab-treatment.webp', '56.6% 43%'];
+  if (/モンスターたちの部屋|^研究所／過去の記憶/.test(scene)) return ['images/xmas-special-2026/lab-playroom.webp', '54% 68%'];
+  if (/深夜/.test(scene)) return ['images/xmas-special-2026/lab-night.webp', '50% 51%'];
+  return ['images/xmas-special-2026/lab-day.webp', '50% 51%'];
+}
+const xmasSpecialSe = {
+  'シャッター音': 'audio/se-flower-story-shutter.mp3',
+  '軽快なクリスマスのメロディ': 'audio/se-flower-story-toy-santa.mp3',
+  'マイクの音': 'audio/se-flower-story-mic-check.mp3',
+  '拍手と歓声': 'audio/se-flower-story-cheer-claps.mp3',
+  '笑い声と拍手': 'audio/se-flower-story-laugh-claps.mp3',
+  '拍手': 'audio/se-flower-story-applause.mp3',
+  '爆発音': 'audio/se-flower-story-lab-blast.mp3'
+};
+function xmasRestore(raw) {
   const last = Number.isInteger(raw?.last) && raw.last >= 0 && raw.last <= 13 ? raw.last : 0;
   const chapter = Number.isInteger(raw?.chapter) && raw.chapter >= 0 && raw.chapter <= last ? raw.chapter : last;
   const line = Number.isInteger(raw?.line) && raw.line >= 0 && raw.line < 10000 ? raw.line : 0;
@@ -155316,6 +155413,12 @@ function xmasRestore() {
     line,
     thoughts: raw?.thoughts !== false
   };
+}
+let xmasBookmarkWrite = Promise.resolve(true);
+async function xmasReadBookmark() {
+  await xmasBookmarkWrite;
+  const saved = await storeGet(xmasSpecialKey, undefined);
+  return xmasRestore(saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved);
 }
 const xmasCuts = {
   2: [[79, 100, 'g01']],
@@ -155349,17 +155452,24 @@ const XmasSpecial = ({
   const [unsaved, setUnsaved] = useState(false);
   const [hide, setHide] = useState(false);
   const [index, setIndex] = useState(false);
+  const latestWrite = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('data/xmas-special-2026.json', {
+    const script = fetch('data/xmas-special-2026.json', {
       signal: controller.signal
-    }).then(r => r.json()).then(data => {
+    }).then(r => r.json());
+    Promise.all([script, xmasReadBookmark()]).then(([data, saved]) => {
       if (data.length !== 14 || !data.every(x => Array.isArray(x[1]) && x[1].length)) throw Error();
-      if (!controller.signal.aborted) setBook(data);
+      if (controller.signal.aborted) return;
+      setProgress(saved);
+      setBook(data);
     }).catch(() => {
       if (!controller.signal.aborted) setError('読み込めませんでした。イベントから開き直してください。');
     });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      latestWrite.current = null;
+    };
   }, []);
   const save = change => {
     const next = {
@@ -155367,12 +155477,11 @@ const XmasSpecial = ({
       ...change
     };
     setProgress(next);
-    try {
-      localStorage.setItem(xmasSpecialKey, JSON.stringify(next));
-      setUnsaved(false);
-    } catch {
-      setUnsaved(true);
-    }
+    const write = xmasBookmarkWrite.then(() => storeSet(xmasSpecialKey, next)).catch(() => false);
+    xmasBookmarkWrite = latestWrite.current = write;
+    write.then(ok => {
+      if (latestWrite.current === write) setUnsaved(!ok);
+    });
   };
   const {
     chapter,
@@ -155509,7 +155618,7 @@ const XmasSpecial = ({
     style: {
       position: 'absolute',
       top: 'max(calc(env(safe-area-inset-top) + 52px),56px)',
-      left: 'inherit'
+      left: 'env(safe-area-inset-left,0px)'
     }
   }, i > 0 && React.createElement("button", {
     className: "fl-prev",
@@ -155539,7 +155648,8 @@ function XmasIllustration({
   const id = cast[who];
   const actor = who === 'イッサ博士' ? 'success/issa-hakase.png' : id === 'dra' ? 'assistant/' + (costume ? 'santa/' : '') + 'dra_normal.webp' : id ? 'assistant/fullbody/' + id + (costume ? '_santa' : '') + '.webp' : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
-  const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'xmas_study' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
+  const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
+  const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
   const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
   const small = form === 'halo' || form === 'flowers';
   const face = /眠っ|眠り|目を閉じ|目を瞑/.test(body) ? 'sleep' : /苦し|力が抜け|動けな|寂し|息が荒/.test(body) ? 'weak' : /怖|怯え|驚い|不安|身を隠|震え/.test(body) ? 'worry' : /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body) ? 'joy' : '';
@@ -155561,9 +155671,10 @@ function XmasIllustration({
       filter: n === 7 ? 'saturate(.58)' : 'none'
     }
   }) : React.createElement(React.Fragment, null, React.createElement("img", {
-    src: 'images/story-bg/' + bg + '.jpg',
+    src: background,
     alt: "",
     style: {
+      objectPosition,
       filter: 'brightness(.77)'
     }
   }), actor && React.createElement("div", {
@@ -155620,7 +155731,19 @@ function useXmasSpecialSound(reading, music, se, chapter, i) {
     if (!reading) Audio_.playBGM('melo_dear_santa');else if (/停止|終了/.test(music)) Audio_.stopBGM();else Audio_.playBGM(/最終決戦/.test(music) ? 'melo_battle_5' : /戦闘|バトル/.test(music) ? 'original_battle' : /緊迫/.test(music) ? 'original_pro_battle_02' : /幻想|静か|ピアノ/.test(music) ? 'melo_erfolg_piano' : /ダンス/.test(music) ? 'melo_winter_fall' : 'melo_dear_santa');
   }, [reading, music]);
   useEffect(() => {
-    if (reading && se) Audio_.se[/爆発/.test(se) ? 'crit' : /シャッター|マイク/.test(se) ? 'card' : /メロディ/.test(se) ? 'nvMusicBox' : 'trainingGood']();
+    const src = reading && xmasSpecialSe[se];
+    if (!src) return;
+    let wanted = true,
+      voice = null;
+    Audio_.fgPlaySeFile(src, {
+      wanted: () => wanted
+    }).then(player => {
+      if (wanted) voice = player;else player?.stop(0);
+    }).catch(() => {});
+    return () => {
+      wanted = false;
+      voice?.stop(.05);
+    };
   }, [reading, se, chapter, i]);
 }
 const XMAS_EVENT_POSTER_IMG = 'images/events/xmas-2026-event-wide.jpg';
@@ -412053,6 +412176,15 @@ const createAnimationStyle = () => {
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
     [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
+    /* 第0章の縦: 地の文が2行でも名札とページ番号を収める。横・ほかの物語は今までどおり。 */
+    @media (orientation:portrait){
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-cast-tiny]{margin-bottom:0}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-bq0-prose="with-line"]{padding-block:2px;margin-bottom:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]{min-width:92px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]>span:first-child{width:max-content;margin-inline:auto;zoom:.8}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker-row] [data-story-line-box]{height:auto;min-height:84px;padding-block:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-body]>p:last-child{margin-top:2px;line-height:14px}
+    }
     [data-bq0-active] [data-story-banner][data-story-banner-sfx] *{white-space:nowrap}
     [data-bq0-active] [data-story-banner][data-story-banner-sfx]{top:max(40px,calc((100% - var(--story-sheet-h,50%)) * .2)) !important;width:auto !important;padding:0 !important;font-size:clamp(22px,7.5vw,30px) !important;letter-spacing:.12em;white-space:nowrap;background:none !important;border:0 !important;box-shadow:none !important;color:#fff7dc !important;text-shadow:0 0 3px #3a2410,0 2px 4px rgba(40,20,6,.9),0 0 14px rgba(255,214,140,.8) !important}
     @media(orientation:portrait){
