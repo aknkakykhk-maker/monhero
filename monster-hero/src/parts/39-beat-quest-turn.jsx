@@ -1228,11 +1228,16 @@ const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 
 const beatQuestGearDmgCap = (fx) => { const C = BEAT_QUEST_GEAR_CAP; return C.atk - (C.atk - C.atkGuarded) * ((beatQuestGuardDiv(fx && fx.guardUp) - 1) / (C.guardDiv - 1)); };
 // 装備によるダメージの倍率。extra … その番だけの足し算(連打の手甲・賭けの指輪の当たり)。攻撃の数字と足してから上限(下は 0.05 で止める)
 const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
-// 経験値(設計書 §B-2 #4・§B-3)。1遠征の経験値 = 章の基準 × 成績の平均(0.6〜1.0)÷ 0.8。遠征の中は戦いの種類の重みで分ける。
-//   runBase … 第1章の基準(成績80%で1遠征 約38・50遠征で Lv1 → 10)。章が本体に入ったら章ごとの基準に替える
+// 経験値(12/18 12:07決定)。物語の遠征全体と修行の主1戦に同じ敵Lvの表を使う。
+//   otherModeBase … 物語・修行の敵Lvが無い戦いの従来の基準。
 //   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
-const BEAT_QUEST_EXP = Object.freeze({ runBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
+const BEAT_QUEST_EXP = Object.freeze({ otherModeBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
 // kinds … この遠征の戦いの種類の並び(1戦だけの戦いは [その種類])
+// 物語の通し話数と、修行で選んだLvを報酬の同じ物差しにする(他のモードは従来式)。
+const beatQuestAdventureRewardLv = (run) => {
+  const lv = run?.train ? Number(run.trainLv) : Number(run?.story);
+  return Number.isInteger(lv) && lv > 0 ? lv : 0;
+};
 const beatQuestFightExp = (st, kinds) => {
   if (!st || st.over !== 'win') return 0;
   const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
@@ -1242,7 +1247,17 @@ const beatQuestFightExp = (st, kinds) => {
   const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
-  return Math.max(1, Math.round((BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+  const rewardLv = beatQuestAdventureRewardLv(st.run);
+  const base = rewardLv > 0 ? beatQuestAdventureBaseExp(rewardLv) : BEAT_QUEST_EXP.otherModeBase;
+  const scale = (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)];
+  const step = st.run?.step;
+  if (rewardLv > 0 && st.run?.story && !st.run.train && Number.isInteger(step) && list[step] === st.foe.kind) {
+    // 区切りごとの差で配る。同じ成績なら敵の組み合わせにかかわらず遠征全体で表の値になる。
+    const prev = list.slice(0, step).reduce((n, k) => n + w(k), 0);
+    const at = (n) => Math.round((base * n / sum) * scale);
+    return Math.max(1, at(prev + w(st.foe.kind)) - at(prev));
+  }
+  return Math.max(1, Math.round((base * w(st.foe.kind) / sum) * scale));
 };
 // 隊員1体の装備の効き目 { fx, wpn, subs }。戦い(beatQuestTurnStart)と装備の画面で同じ数え方にする
 //   equip … { gear, loadout, common?, weapons?, wield?, sub? }。key … 隊員の鍵 / sp … 種族 / lv … その子の Lv(サブ武器は開いた枠の数だけ効く・r1215-013)
@@ -1584,9 +1599,65 @@ const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, prog
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
   return battle;
 };
-// 戦い1つ分の報酬。物語を通して戦ったときも、クリア後に山場を選んだときも同じ計算を使う。
-const beatQuestRunReward = (st) => {
-  const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
+// 修行で狙えるのは大まかな系統。武器の種族・レア度・位は抽選済みの値を維持する。
+const BEAT_QUEST_TRAIN_FOCUS = Object.freeze({
+  '': { label: 'おまかせ' }, weapon: { label: '武器' }, armor: { label: '防具' }, accessory: { label: 'アクセ' },
+  blade: { label: '武器：剣・刃物', forms: ['sword', 'dagger', 'katana', 'greatsword', 'scythe'] },
+  magic: { label: '武器：杖・魔導書', forms: ['staff', 'tome'] },
+  ranged: { label: '武器：遠距離', forms: ['bow', 'spear', 'chakram', 'whip'] },
+  music: { label: '武器：楽器・舞具', forms: ['stick', 'bell', 'flute', 'baton', 'fan'] },
+  heavy: { label: '武器：重武器・手甲', forms: ['gauntlet', 'axe', 'claw', 'hammer'] },
+});
+const beatQuestTrainFocusKey = (x) => typeof x === 'string' && Object.hasOwn(BEAT_QUEST_TRAIN_FOCUS, x) ? x : '';
+const beatQuestTrainSharedKind = (base) => {
+  if (base.slot === 'weapon') return 'weapon';
+  return /shield|vest|scarf/.test(base.id) ? 'armor' : ['charm', 'deco'].includes(base.slot) ? 'accessory' : '';
+};
+const beatQuestTrainLegacyForms = Object.freeze({ plain_sword: 'sword', combo_gauntlet: 'gauntlet', drum_stick: 'stick' });
+const beatQuestTrainBiasDrop = (group, focus, rnd) => {
+  const cfg = BEAT_QUEST_TRAIN_FOCUS[beatQuestTrainFocusKey(focus)];
+  if (!focus || !group.drop.length || rnd() >= 0.20) return group;
+  const drop = group.drop.slice(), armorOffers = group.armorOffers.slice();
+  const matches = (base) => cfg.forms ? cfg.forms.includes(beatQuestTrainLegacyForms[base.id]) : beatQuestTrainSharedKind(base) === focus;
+  const picked = drop.flatMap((id, at) => {
+    const d = typeof beatQuestWeaponDropOf === 'function' && beatQuestWeaponDropOf(id);
+    if (d) {
+      if (!cfg.forms || cfg.forms.includes(d.form)) return [];
+      const choices = beatQuestWeaponFormsOf(d.sp).filter((form) => cfg.forms.includes(form) && beatQuestWeaponTierMax(form) >= d.tier)
+        .map((form) => `w:${d.sp}:${form}:${d.rarity}${d.x ? `:${d.x}` : ''}:t${d.tier}`)
+        .filter((w) => !drop.includes(w) && beatQuestWeaponFromDrop(w));
+      return choices.length ? [{ at, choices, offer: null }] : [];
+    }
+    const base = BEAT_QUEST_GEAR_BY_ID[id];
+    if (!base || matches(base)) return [];
+    const offer = armorOffers.find((o) => o.at === at);
+    const choices = Object.values(BEAT_QUEST_GEAR_BY_ID).filter((b) => matches(b) && !drop.includes(b.id) && b.rarity === base.rarity
+      && (!b.chapter || b.chapter <= group.chapter) && (!offer || beatQuestArmorDropMeta(b.id, offer.armorTier, offer.rarity))).map((b) => b.id);
+    return choices.length ? [{ at, choices, offer }] : [];
+  });
+  if (!picked.length) return group;
+  const { at, choices, offer } = picked[Math.floor(rnd() * picked.length)];
+  drop[at] = choices[Math.floor(rnd() * choices.length)];
+  if (offer) armorOffers[armorOffers.indexOf(offer)] = { ...offer, base: drop[at] };
+  return { ...group, drop, armorOffers };
+};
+// 抽選は旧修行の各戦と同じ条件で3組。戦っていない手下戦を勝敗・経験値・記録には数えない。
+// 修行は戦いを1回だけ解決する。候補の組は物語と同じ報酬計算から作る。
+const beatQuestTrainDropGroups = (st) => {
+  const won = st.over === 'win', run = st.run;
+  const secondRng = beatQuestRng(run.seed || 1); secondRng();
+  const kinds = won ? ['minion', beatQuestRunSecondKind(secondRng()), 'boss'] : ['minion'];
+  return kinds.map((kind, step) => {
+    const group = beatQuestRunReward({ ...st, foe: { ...st.foe, kind }, run: { ...run, step, weekFirst: false } }, false);
+    return won && step === 2 ? beatQuestTrainBiasDrop({ ...group, chapter: run.ch }, run.trainFocus, beatQuestRng(((run.seed || 1) ^ 0x394ffda2) >>> 0)) : group;
+  });
+};
+const beatQuestRunReward = (st, withExp = true) => {
+  const gained = withExp ? beatQuestFightExp(st, st.run.foes.map((f) => f.kind)) : 0;
+  const locationChapter = st.run.ch || 1;
+  const enemyLv = beatQuestAdventureRewardLv(st.run);
+  // 装備の位は敵Lvの章の範囲。実際に到達した章の上限は越えない。
+  const rewardChapter = enemyLv > 0 ? Math.min(locationChapter, Math.ceil(enemyLv / 10)) : locationChapter;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
@@ -1601,14 +1672,14 @@ const beatQuestRunReward = (st) => {
   if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
     // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
     // 段は遠征の章から(run.ch・始めた時に決める。無ければ第1章・r1215-010 ③)
-    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst, chapter: st.run.ch || 1 }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
+    const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst, chapter: rewardChapter }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
   // 物語と修行の防具・アクセの候補は全部、章の表で位とレア度を引いた品にする(台帳 r1217-009・候補と別の乱数)。
   //   公開の印と控え(beatQuestArmorNewDropsOn)が無い端末では今までの品のまま
   const armorOffers = [];
   if (drop.length && (st.run.story || st.run.train) && typeof beatQuestArmorNewDropsOn === 'function' && beatQuestArmorNewDropsOn()) {
-    const chapter = st.run.ch || 1, boss = st.foe.kind === 'boss';
+    const chapter = rewardChapter, boss = st.foe.kind === 'boss';
     const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
     drop.forEach((id, at) => { const o = BEAT_QUEST_GEAR_BY_ID[id] ? beatQuestArmorOfferRoll(id, chapter, boss, rnd) : null; if (o) armorOffers.push({ at, ...o }); });
   }
@@ -1628,8 +1699,9 @@ const beatQuestRunSettle = (st) => {
   const plan = st.run.replayPlan;
   // クリア済みの話は山場の成績を各戦に当て、通して遊んだ場合と同じ回数・章・抽選で報酬を出す。
   // 負けたら山場1戦分だけ(経験値は0)。まだ戦っていない道中の分を先払いしない。
-  const steps = plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({ ...st, foe, run: { ...st.run, foes: plan, step } })) : [beatQuestRunReward(plan ? { ...st, run: { ...st.run, foes: plan, step: plan.length - 1 } } : st)];
-  const gained = steps.reduce((n, x) => n + x.gained, 0);
+  const singleTrain = !!st.run.train && st.run.foes.length === 1 && beatQuestAdventureRewardLv(st.run) > 0;
+  const steps = singleTrain ? beatQuestTrainDropGroups(st) : plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({ ...st, foe, run: { ...st.run, foes: plan, step } })) : [beatQuestRunReward(plan ? { ...st, run: { ...st.run, foes: plan, step: plan.length - 1 } } : st)];
+  const gained = singleTrain ? beatQuestFightExp(st, ['boss']) : steps.reduce((n, x) => n + x.gained, 0);
   const groups = steps.filter((x) => x.drop.length);
   const { drop, armorOffers } = groups[0] || steps[0];
   const last = st.run.step >= st.run.foes.length - 1;
@@ -2255,3 +2327,4 @@ const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0, tier = 2 }
   }
   return out;
 };
+

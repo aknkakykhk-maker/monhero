@@ -166,10 +166,11 @@ const BEAT_QUEST_AWAKE_MAX = BEAT_QUEST_AWAKE.need.length;
 const beatQuestAwakeNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_QUEST_AWAKE_MAX, Math.floor(Number(v)))) : 0);
 // 覚醒の段の能力の倍率(段0 = 1・段2 = 1.1)
 const beatQuestAwakeMul = (aw) => 1 + BEAT_QUEST_AWAKE.up * beatQuestAwakeNum(aw);
-// 次の Lv に要る経験値。Lv50 までは前のまま(第1章の釣り合いはこの数で合わせた)・Lv51 から1Lvごとに +4% ずつ重くする(上へ行くほど伸びをゆるやかに・r1213-003)
+// 経験値の共通表(12/18 12:07決定)。Lv51からは従来どおり、1Lvごとに +4% ずつ必要量を重くする(r1213-003)。
 const BEAT_QUEST_EXP_HEAVY = Object.freeze({ from: 50, step: 0.04 });
+const beatQuestAdventureBaseExp = (enemyLv) => 29 * (enemyLv + 1);
 const beatQuestExpToNext = (lv) => {
-  const L = Math.max(1, Math.floor(Number(lv) || 1)), b = Math.round(40 + 18 * Math.pow(L, 1.35));
+  const L = Math.max(1, Math.floor(Number(lv) || 1)), b = Math.round(beatQuestAdventureBaseExp(L) * (1 + Math.pow(L - 1, 0.75)));
   return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
 };
 // 経験値 → Lv(上限なし)。aw は前の形の呼び方に合わせて受け取るだけ(Lv には効かない)。into … 今の Lv で貯まった分 / need … 次までに要る分
@@ -422,3 +423,4 @@ const beatQuestSetBgmScene = (scene) => {
   beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
 };
 const beatQuestBgmKey = () => (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
+
