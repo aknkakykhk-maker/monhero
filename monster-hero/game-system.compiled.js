@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a5a159166cb1f840
+// source-sha256: c5aa4b3b6e252da6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81223,11 +81223,8 @@ const beatQuestRunStart = ({
   };
   return battle;
 };
-const beatQuestRunSettle = st => {
-  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
-  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+const beatQuestRunReward = st => {
   const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
-  const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({
     won: st.over === 'win',
@@ -81261,6 +81258,59 @@ const beatQuestRunSettle = st => {
       });
     });
   }
+  return {
+    gained,
+    drop,
+    armorOffers
+  };
+};
+const beatQuestRunDropGuard = (run, index, seed) => !run.replayDrops || run.replayDropIndex === index && run.seed === seed;
+const beatQuestRunDropDone = (run, taken) => {
+  if (!run.replayDrops) return {
+    ...run,
+    dropTaken: taken
+  };
+  const i = run.replayDropIndex + 1,
+    next = run.replayDrops[i];
+  if (!next) return {
+    ...run,
+    replayDropIndex: i,
+    dropTaken: taken
+  };
+  return {
+    ...run,
+    replayDropIndex: i,
+    drop: next.drop,
+    armorOffers: next.armorOffers,
+    dropTaken: ''
+  };
+};
+const beatQuestRunSettle = st => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const plan = st.run.replayPlan;
+  const steps = plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({
+    ...st,
+    foe,
+    run: {
+      ...st.run,
+      foes: plan,
+      step
+    }
+  })) : [beatQuestRunReward(plan ? {
+    ...st,
+    run: {
+      ...st.run,
+      foes: plan,
+      step: plan.length - 1
+    }
+  } : st)];
+  const gained = steps.reduce((n, x) => n + x.gained, 0);
+  const groups = steps.filter(x => x.drop.length);
+  const {
+    drop,
+    armorOffers
+  } = groups[0] || steps[0];
+  const last = st.run.step >= st.run.foes.length - 1;
   const run = {
     ...st.run,
     exp: st.run.exp + gained,
@@ -81271,6 +81321,10 @@ const beatQuestRunSettle = st => {
     drop,
     ...(armorOffers.length ? {
       armorOffers
+    } : {}),
+    ...(groups.length > 1 ? {
+      replayDrops: groups,
+      replayDropIndex: 0
     } : {}),
     dropTaken: ''
   };
@@ -144761,9 +144815,10 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update(s => {
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update(s => s.battle ? {
   battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s))
 } : null);
-const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
+const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
   const run = b && b.run;
+  if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
     const items = s.weapons && Array.isArray(s.weapons.items) ? s.weapons.items : [];
@@ -144793,8 +144848,7 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
       battle: {
         ...b,
         run: {
-          ...run,
-          dropTaken: baseId,
+          ...beatQuestRunDropDone(run, baseId),
           got: [...(Array.isArray(run.got) ? run.got : []), baseId],
           ...(tryIn.length ? {
             tryIn
@@ -144845,8 +144899,7 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
     battle: {
       ...b,
       run: {
-        ...run,
-        dropTaken: baseId,
+        ...beatQuestRunDropDone(run, baseId),
         got: [...got, baseId],
         ...(gotArmor ? {
           gotArmor
@@ -144855,17 +144908,14 @@ const beatQuestTakeDrop = baseId => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update(s => {
+const beatQuestSkipDrop = (index, seed) => BEAT_QUEST_STORE.update(s => {
   const b = s.battle;
   const run = b && b.run;
-  if (!run || run.dropTaken) return null;
+  if (!run || run.dropTaken || !beatQuestRunDropGuard(run, index, seed)) return null;
   return {
     battle: {
       ...b,
-      run: {
-        ...run,
-        dropTaken: 'skip'
-      }
+      run: beatQuestRunDropDone(run, 'skip')
     }
   };
 });
@@ -145695,19 +145745,57 @@ const beatQuestStoryMark = async (field, no) => {
   } catch (_) {}
   return next;
 };
-const beatQuestStoryBegin = async (no, tier) => {
+const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
+const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
   const boss = beatQuestStoryBossOf(no);
   if (!boss) return false;
-  const go = () => BEAT_QUEST_STORE.update(s => {
-    const battle = beatQuestRunStart({
-      party: beatQuestFieldParty(s.party, s.starter),
-      boss,
-      tier,
-      seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-      equip: beatQuestEquipOf(s),
-      progression: true
-    });
+  const p = await beatQuestStoryLoad();
+  if (!p) return false;
+  const starter = BEAT_QUEST_STORE.get().starter;
+  const go = (direct = false) => BEAT_QUEST_STORE.update(s => {
+    if (previous) {
+      if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
+      if (previous.run.drop?.length && !previous.run.dropTaken) return null;
+    } else if (direct && s.battle) return null;
+    const party = beatQuestFieldParty(s.party, s.starter),
+      equip = beatQuestEquipOf(s);
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     const at = beatQuestStoryAt(no);
+    let battle;
+    if (direct) {
+      const replayPlan = beatQuestRunPlan({
+        party,
+        boss,
+        seed
+      });
+      const foe = replayPlan[replayPlan.length - 1];
+      battle = beatQuestTurnStart({
+        party,
+        boss: foe,
+        tier,
+        equip,
+        progression: true
+      });
+      battle.run = {
+        step: 0,
+        foes: [foe],
+        exp: 0,
+        bossDealt: 0,
+        ended: false,
+        gained: 0,
+        seed,
+        replayPlan
+      };
+    } else {
+      battle = beatQuestRunStart({
+        party,
+        boss,
+        tier,
+        seed,
+        equip,
+        progression: true
+      });
+    }
     battle.run = {
       ...battle.run,
       story: no,
@@ -145718,11 +145806,10 @@ const beatQuestStoryBegin = async (no, tier) => {
       last: null
     };
   });
-  const p = await beatQuestStoryLoad();
-  if (!p) return false;
-  const starter = BEAT_QUEST_STORE.get().starter;
+  if (previous) return starter && !beatQuestStarterJoinFor(starter, no).length ? go(beatQuestStoryCanSkip(p, no, starter) || previous.over === 'win') : false;
+  if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
   const started = () => {
-    void beatQuestStoryMark('started', no).catch(() => null).then(() => go());
+    void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false));
   };
   if (no === 1 && !starter) {
     const pick = sp => {
@@ -145738,7 +145825,7 @@ const beatQuestStoryBegin = async (no, tier) => {
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
-  if (p.started.includes(no) && !join.length) {
+  if (!replayStory && p.started.includes(no) && !join.length) {
     void go();
     return true;
   }
@@ -146360,7 +146447,23 @@ const BeatQuestMapScreen = ({
     "aria-hidden": "true"
   }, "?"), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), React.createElement(PlateButton, {
+  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
+    className: "mhbq-story-actions"
+  }, React.createElement(PlateButton, {
+    "data-beat-quest-map-go": true,
+    onClick: () => {
+      void beatQuestStoryBegin(epNo, tier, false, null, true).then(ok => {
+        if (!ok) setFail(true);
+      });
+    }
+  }, "物語から見る"), React.createElement(PlateButton, {
+    "data-beat-quest-story-skip": true,
+    onClick: () => {
+      void beatQuestStoryBegin(epNo, tier, true).then(ok => {
+        if (!ok && !BEAT_QUEST_STORE.get().battle) setFail(true);
+      });
+    }
+  }, "バトルへ")) : React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
     disabled: !epOpen,
     onClick: go
@@ -146395,6 +146498,9 @@ const BeatQuestMapScreen = ({
   }, "修行に出る ▶︎")) : null));
 };
 const BEAT_QUEST_MAP_CSS = `
+.mhbq-story-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.mhbq-story-actions button{min-width:0;min-height:44px;white-space:normal}
+
 .mhbq-map-area{position:relative;flex:1 1 auto;min-height:240px;margin:8px 16px 0;border-radius:16px;border:1px solid #3b3566;overflow:hidden;background:#173018}
 .mhbq-map-area .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.62)}
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -148376,8 +148482,10 @@ const BeatQuestRunResult = ({
     setDropBusy(true);
     setDropFailure('');
     try {
-      const ok = await beatQuestTakeDrop(dropView);
-      if (ok && BEAT_QUEST_STORE.get().battle?.run?.dropTaken === dropView) dismissDrop(true);else setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
+      const ok = await beatQuestTakeDrop(dropView, run.replayDropIndex, run.seed);
+      const afterRun = BEAT_QUEST_STORE.get().battle?.run;
+      const received = afterRun && (afterRun.dropTaken === dropView || run.replayDrops && afterRun.seed === run.seed && afterRun.replayDropIndex === run.replayDropIndex + 1);
+      if (ok && received) dismissDrop(true);else setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
     } catch (_) {
       setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
     } finally {
@@ -148406,12 +148514,26 @@ const BeatQuestRunResult = ({
     return undefined;
   }, [!!dropInfo]);
   const close = after => {
-    const story = won && kind === 'story' ? run.story : 0;
+    const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     void beatQuestTurnClose().then(() => {
       if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null);
       if (after) after();
     });
+  };
+  const retrying = React.useRef(false);
+  const [retryFail, setRetryFail] = React.useState(false);
+  const retry = async () => {
+    if (retrying.current || pending.length) return;
+    retrying.current = true;
+    setRetryFail(false);
+    try {
+      if (!(await beatQuestStoryBegin(run.story, b.tier, false, b))) setRetryFail(true);
+    } catch (_) {
+      setRetryFail(true);
+    } finally {
+      retrying.current = false;
+    }
   };
   const fromMap = kind !== 'boss';
   return React.createElement("div", {
@@ -148488,7 +148610,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `落とし物を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '落とし物を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -148499,7 +148621,7 @@ const BeatQuestRunResult = ({
     shown: i >= gotAtOpen.current,
     fresh: tryIn.some(x => x.id === id)
   })), pending.map((id, i) => React.createElement(BeatQuestDropFlip, {
-    key: `p${id}`,
+    key: `p${run.replayDropIndex ?? 0}-${id}`,
     baseId: id,
     i: got.length + i,
     armor: beatQuestRunArmorOffer(run, id),
@@ -148558,13 +148680,21 @@ const BeatQuestRunResult = ({
     thin: true,
     "data-beat-quest-result-skip": true,
     onClick: () => {
-      void beatQuestSkipDrop();
+      void beatQuestSkipDrop(run.replayDropIndex, run.seed);
     }
   }, "受け取らない") : null, !won && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-gear": true,
     onClick: () => close(onGear)
-  }, "装備") : null, !pending.length ? won ? React.createElement(PlateButton, {
+  }, "装備") : null, !pending.length && kind === 'story' ? React.createElement(PlateButton, {
+    thin: true,
+    "data-beat-quest-story-retry": true,
+    onClick: () => {
+      void retry();
+    }
+  }, "もう一度戦う") : null, retryFail ? React.createElement("small", {
+    role: "status"
+  }, "もう一度始められませんでした") : null, !pending.length ? won ? React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(fromMap ? onMap : null)
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {

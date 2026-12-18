@@ -1584,12 +1584,9 @@ const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, prog
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
   return battle;
 };
-// 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足し、遠征が終わったかを決める
-const beatQuestRunSettle = (st) => {
-  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
-  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+// 戦い1つ分の報酬。物語を通して戦ったときも、クリア後に山場を選んだときも同じ計算を使う。
+const beatQuestRunReward = (st) => {
   const gained = beatQuestFightExp(st, st.run.foes.map((f) => f.kind));
-  const last = st.run.step >= st.run.foes.length - 1;
   // 落とし物の候補(戦いのたび・③)。倒れたときもそこまでの分を1つ選べる。呪いの仮面で候補が増える
   const extra = st.members.reduce((n, m) => n + ((m.fx && m.fx.drop) || 0), 0);
   // 体験版(BEAT_QUEST_TRIAL_NO_GEAR・39-beat-quest.jsx)では落とし物を出さない
@@ -1615,7 +1612,28 @@ const beatQuestRunSettle = (st) => {
     const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
     drop.forEach((id, at) => { const o = BEAT_QUEST_GEAR_BY_ID[id] ? beatQuestArmorOfferRoll(id, chapter, boss, rnd) : null; if (o) armorOffers.push({ at, ...o }); });
   }
-  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, ...(armorOffers.length ? { armorOffers } : {}), dropTaken: '' };
+  return { gained, drop, armorOffers };
+};
+// 落とし物を選ぶのは一組に1つ。次の組で同じ品が出ても、前のボタンが遅れて届いた操作は受け取らない。
+const beatQuestRunDropGuard = (run, index, seed) => !run.replayDrops || (run.replayDropIndex === index && run.seed === seed);
+const beatQuestRunDropDone = (run, taken) => {
+  if (!run.replayDrops) return { ...run, dropTaken: taken };
+  const i = run.replayDropIndex + 1, next = run.replayDrops[i];
+  if (!next) return { ...run, replayDropIndex: i, dropTaken: taken };
+  return { ...run, replayDropIndex: i, drop: next.drop, armorOffers: next.armorOffers, dropTaken: '' };
+};
+// 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足す。
+const beatQuestRunSettle = (st) => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const plan = st.run.replayPlan;
+  // クリア済みの話は山場の成績を各戦に当て、通して遊んだ場合と同じ回数・章・抽選で報酬を出す。
+  // 負けたら山場1戦分だけ(経験値は0)。まだ戦っていない道中の分を先払いしない。
+  const steps = plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({ ...st, foe, run: { ...st.run, foes: plan, step } })) : [beatQuestRunReward(plan ? { ...st, run: { ...st.run, foes: plan, step: plan.length - 1 } } : st)];
+  const gained = steps.reduce((n, x) => n + x.gained, 0);
+  const groups = steps.filter((x) => x.drop.length);
+  const { drop, armorOffers } = groups[0] || steps[0];
+  const last = st.run.step >= st.run.foes.length - 1;
+  const run = { ...st.run, exp: st.run.exp + gained, gained, bossDealt: st.run.bossDealt + (st.foe.kind === 'boss' ? st.dealt : 0), ended: st.over === 'lose' || last, settled: st.run.step, drop, ...(armorOffers.length ? { armorOffers } : {}), ...(groups.length > 1 ? { replayDrops: groups, replayDropIndex: 0 } : {}), dropTaken: '' };
   return { ...st, run };
 };
 // 勝った戦いの次へ(体力は持ち越し、少し戻る)

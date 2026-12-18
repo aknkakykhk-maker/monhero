@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+// ビートクエストのクリア済み再戦、山場の強さ、経験値、落とし物を検査する。
+'use strict';
+const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+const part = (name) => fs.readFileSync(path.join(root, 'monster-hero/src/parts', name + '.jsx'), 'utf8');
+const screen = part('80-screen-rhythm-quest'), turn = part('39-beat-quest-turn');
+const { Q, prepare } = require('./beat-quest-measure');
+const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('// 相棒を書く', a);
+const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// 戦いが決まったとき:', da);
+assert(a >= 0 && b > a && da >= 0 && db > da);
+const party = prepare({ lv: 5, noWeapon: true });
+let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [];
+const box = {
+  beatQuestStoryBossOf: Q.beatQuestStoryBossOf, beatQuestRunPlan: Q.beatQuestRunPlan,
+  beatQuestTurnStart: Q.beatQuestTurnStart, beatQuestRunStart: Q.beatQuestRunStart,
+  beatQuestStoryLoad: async () => p, beatQuestStoryAt: (no) => ({ ch: { chapter: no > 10 ? 2 : 1 } }),
+  beatQuestFieldParty: () => party.party, beatQuestEquipOf: () => party.equip,
+  beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
+  beatQuestPlayStory: (_id, done) => { seen++; done(); },
+  BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
+};
+const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
+const body = (v) => JSON.parse(JSON.stringify(v));
+(async () => {
+  assert(!q.beatQuestStoryCanSkip(p, 1, null));
+  assert.equal(await q.beatQuestStoryBegin(3, 2, true), false); assert.equal(battle, null);
+  joins = ['Tiger']; assert.equal(await q.beatQuestStoryBegin(2, 2, true), false); joins = [];
+  assert(await q.beatQuestStoryBegin(2, 2, true));
+  let count = 0, checkedGroups = 0;
+  for (const no of [2, 4, 12, 20]) for (const tier of [1, 2, 3, 4, 5]) for (const rate of [50, 60, 70, 80, 95, 100]) {
+    battle = null;
+    assert(await q.beatQuestStoryBegin(no, tier, true));
+    assert.equal(await q.beatQuestStoryBegin(no, tier, true), false);
+    const boss = Q.beatQuestStoryBossOf(no), plan = Q.beatQuestRunPlan({ party: party.party, boss, seed: battle.run.seed });
+    assert.equal(battle.run.foes.length, 1);
+    assert.deepEqual(body(battle.run.foes[0]), body(plan[2]));
+    const w = { ...battle, over: 'win', dealt: 300, log: [{ k: 'ally', rate }] };
+    const got = Q.beatQuestRunSettle(w);
+    const ref = plan.map((foe, step) => Q.beatQuestRunSettle({ ...w, foe, run: { ...w.run, replayPlan: undefined, foes: plan, step } }).run);
+    assert.equal(got.run.exp, ref.reduce((sum, v) => sum + v.gained, 0));
+    assert.equal(got.run.bossDealt, 300); assert.equal(got.run.ended, true);
+    assert.strictEqual(Q.beatQuestRunSettle(got), got);
+    const groups = ref.filter(x => x.drop.length);
+    if (groups.length) assert.deepEqual(body(got.run.drop), body(groups[0].drop));
+    if (groups.length > 1) {
+      let drop = got.run;
+      assert.equal(drop.replayDrops.length, groups.length);
+      for (let i = 0; i < groups.length; i++) {
+        assert(q.beatQuestRunDropGuard(drop, i, drop.seed));
+        assert(!q.beatQuestRunDropGuard(drop, i + 1, drop.seed));
+        assert(!q.beatQuestRunDropGuard(drop, i, (drop.seed + 1) >>> 0));
+        assert.deepEqual(body(drop.drop), body(groups[i].drop));
+        assert.deepEqual(body(drop.armorOffers || []), body(groups[i].armorOffers || []));
+        drop = q.beatQuestRunDropDone(drop, i % 2 ? 'skip' : drop.drop[0]); checkedGroups++;
+      }
+      assert(drop.dropTaken);
+    }
+    const lose = Q.beatQuestRunSettle({ ...w, over: 'lose' });
+    assert.equal(lose.run.gained, 0); assert(!lose.run.replayDrops);
+    count++;
+  }
+  assert(checkedGroups > 0, '報酬ありの組でも検査する');
+  assert.equal(seen, 0);
+  // 勝敗後の再戦。未受取中の上書き・二重出発を許さない。
+  for (const over of ['win','lose']) {
+    battle = { over, run: { story: 4, ended: true, drop: ['a'] } };
+    assert.equal(await q.beatQuestStoryBegin(4, 2, false, battle), false);
+    const prev = { ...battle, run: { ...battle.run, dropTaken: 'a' } };
+    battle = prev;
+    assert(await q.beatQuestStoryBegin(4, 2, false, prev));
+    assert.equal(battle.run.foes.length, 1);
+    assert.equal(await q.beatQuestStoryBegin(4, 2, false, prev), false);
+  }
+  const fresh = { over: 'lose', run: { story: 3, ended: true } };
+  battle = fresh;
+  assert(await q.beatQuestStoryBegin(3, 2, false, fresh));
+  assert.equal(battle.run.foes.length, 3);
+  battle = null;
+  assert(await q.beatQuestStoryBegin(4, 2, false, null, true));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3);
+  console.log(`${count}条件: 山場・経験値・負けの報酬、落とし物${checkedGroups}組、初回保護と再戦が一致`);
+})().catch(e => { console.error(e); process.exitCode = 1; });

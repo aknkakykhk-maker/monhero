@@ -220,8 +220,9 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
 const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s)) } : null));
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
-const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
+  if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
   // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
@@ -233,7 +234,7 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
     // その子の武器を初めて拾った(拾う前に1本も無かった)なら、結果の画面の「パーティに入れてみる」に出す(run.tryIn・戦いの状態なので保存しない)
     const fresh = !items.some((x) => x && x.sp === w.sp);
     const tryIn = [...(Array.isArray(run.tryIn) ? run.tryIn : []), ...(fresh ? [{ id: baseId, sp: w.sp, uid: w.uid }] : [])];
-    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...run, dropTaken: baseId, got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) } } };
+    return { weapons: { ...s.weapons, items: [...items, w] }, battle: { ...b, run: { ...beatQuestRunDropDone(run, baseId), got: [...(Array.isArray(run.got) ? run.got : []), baseId], ...(tryIn.length ? { tryIn } : {}) } } };
   }
   if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !BEAT_QUEST_GEAR_BY_ID[baseId]) return null;
   if (s.gear.items.length >= BEAT_QUEST_GEAR_MAX) return null;
@@ -256,13 +257,13 @@ const beatQuestTakeDrop = (baseId) => BEAT_QUEST_STORE.update((s) => {
   //   同じ土台を何度受け取っても取り違えないよう、札の位置にその装備の段とレアを添える(gotArmor・戦いの中だけ)
   const got = Array.isArray(run.got) ? run.got : [];
   const gotArmor = armor ? [...(Array.isArray(run.gotArmor) ? run.gotArmor : []), { at: got.length, ...armor }] : run.gotArmor;
-  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...run, dropTaken: baseId, got: [...got, baseId], ...(gotArmor ? { gotArmor } : {}) } } };
+  return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), battle: { ...b, run: { ...beatQuestRunDropDone(run, baseId), got: [...got, baseId], ...(gotArmor ? { gotArmor } : {}) } } };
 });
 // 落とし物を受け取らずに進む
-const beatQuestSkipDrop = () => BEAT_QUEST_STORE.update((s) => {
+const beatQuestSkipDrop = (index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
-  if (!run || run.dropTaken) return null;
-  return { battle: { ...b, run: { ...run, dropTaken: 'skip' } } };
+  if (!run || run.dropTaken || !beatQuestRunDropGuard(run, index, seed)) return null;
+  return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } };
 });
 // 装備中の判定には実際の全枠を使う(専用の袋の5枠)。旧4枠の表示では同種の装備が1品しか見えない。
 const beatQuestWornLoadout = (s) => {
@@ -642,18 +643,36 @@ const beatQuestStoryMark = async (field, no) => {
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
-const beatQuestStoryBegin = async (no, tier) => {
+const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
+const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
-  const go = () => BEAT_QUEST_STORE.update((s) => {
-    const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s), progression: true });
-    const at = beatQuestStoryAt(no);
-    battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1 };
-    return { battle, last: null };
-  });
   const p = await beatQuestStoryLoad();
   if (!p) return false;
   const starter = BEAT_QUEST_STORE.get().starter;
-  const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go()); };
+  const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
+    if (previous) {
+      if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
+      if (previous.run.drop?.length && !previous.run.dropTaken) return null;
+    } else if (direct && s.battle) return null;
+    const party = beatQuestFieldParty(s.party, s.starter), equip = beatQuestEquipOf(s);
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    const at = beatQuestStoryAt(no);
+    let battle;
+    if (direct) {
+      const replayPlan = beatQuestRunPlan({ party, boss, seed });
+      const foe = replayPlan[replayPlan.length - 1];
+      battle = beatQuestTurnStart({ party, boss: foe, tier, equip, progression: true });
+      battle.run = { step: 0, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed, replayPlan };
+    } else {
+      battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true });
+    }
+    battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1 };
+    return { battle, last: null };
+  });
+  // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
+  if (previous) return starter && !beatQuestStarterJoinFor(starter, no).length ? go(beatQuestStoryCanSkip(p, no, starter) || previous.over === 'win') : false;
+  if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
+  const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
@@ -671,7 +690,7 @@ const beatQuestStoryBegin = async (no, tier) => {
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
   const join = beatQuestStarterJoinFor(starter, no);
-  if (p.started.includes(no) && !join.length) { void go(); return true; }
+  if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   仲間が入ったら、お話のすぐ後に名前と染め(⑦・飛ばしてよい)
   beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => { void (join.length ? beatQuestStarterJoinSave(join) : Promise.resolve()).catch(() => false).then(() => (join.length ? new Promise((r) => beatQuestLookAskStory(join, 'join', r)) : null)).then(started); });
@@ -940,7 +959,12 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
             </div>
           </div>
-          <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶︎' : '出発 ▶︎'}</PlateButton>
+          {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
+            <div className="mhbq-story-actions">
+              <PlateButton data-beat-quest-map-go onClick={() => { void beatQuestStoryBegin(epNo, tier, false, null, true).then((ok) => { if (!ok) setFail(true); }); }}>物語から見る</PlateButton>
+              <PlateButton data-beat-quest-story-skip onClick={() => { void beatQuestStoryBegin(epNo, tier, true).then((ok) => { if (!ok && !BEAT_QUEST_STORE.get().battle) setFail(true); }); }}>バトルへ</PlateButton>
+            </div>
+          ) : <PlateButton data-beat-quest-map-go disabled={!epOpen} onClick={go}>{p && p.cleared.includes(epNo) ? 'もう一度遊ぶ ▶︎' : '出発 ▶︎'}</PlateButton>}
         </>) : spot ? (<>
           <div className="row" data-beat-quest-train-card>
             <img className="face spot" src={typeof mhSmallArt === 'function' ? mhSmallArt(spot.pic) : spot.pic} alt="" draggable={false} />
@@ -961,6 +985,9 @@ const BeatQuestMapScreen = ({ tier, party, onBack }) => {
   );
 };
 const BEAT_QUEST_MAP_CSS = `
+.mhbq-story-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.mhbq-story-actions button{min-width:0;min-height:44px;white-space:normal}
+
 .mhbq-map-area{position:relative;flex:1 1 auto;min-height:240px;margin:8px 16px 0;border-radius:16px;border:1px solid #3b3566;overflow:hidden;background:#173018}
 .mhbq-map-area .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.62)}
 .mhbq-map-area .road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -2114,8 +2141,10 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
     takeInFlight.current = true;
     setDropBusy(true); setDropFailure('');
     try {
-      const ok = await beatQuestTakeDrop(dropView);
-      if (ok && BEAT_QUEST_STORE.get().battle?.run?.dropTaken === dropView) dismissDrop(true);
+      const ok = await beatQuestTakeDrop(dropView, run.replayDropIndex, run.seed);
+      const afterRun = BEAT_QUEST_STORE.get().battle?.run;
+      const received = afterRun && (afterRun.dropTaken === dropView || (run.replayDrops && afterRun.seed === run.seed && afterRun.replayDropIndex === run.replayDropIndex + 1));
+      if (ok && received) dismissDrop(true);
       else setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
     } catch (_) {
       setDropFailure('受け取れませんでした。持ち物を確かめ、もう一度お試しください。');
@@ -2142,9 +2171,18 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   }, [!!dropInfo]);
 
   const close = (after) => {
-    const story = won && kind === 'story' ? run.story : 0;
+    const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null); if (after) after(); });
+  };
+  const retrying = React.useRef(false);
+  const [retryFail, setRetryFail] = React.useState(false);
+  const retry = async () => {
+    if (retrying.current || pending.length) return;
+    retrying.current = true; setRetryFail(false);
+    try { if (!await beatQuestStoryBegin(run.story, b.tier, false, b)) setRetryFail(true); }
+    catch (_) { setRetryFail(true); }
+    finally { retrying.current = false; }
   };
   const fromMap = kind !== 'boss';
   return (
@@ -2174,10 +2212,10 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : '落とし物を1つ選ぶ') : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : (run.replayDrops ? `落とし物を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '落とし物を1つ選ぶ')) : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
-              {pending.map((id, i) => <BeatQuestDropFlip key={`p${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
+              {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
             </div>
             {!pending.length && tryNow.length ? (
               <div className="tryin" data-beat-quest-result-tryin>
@@ -2207,8 +2245,10 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         </div>
       </div>
       <div className="mhbq-ft">
-        {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton> : null}
+        {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(run.replayDropIndex, run.seed); }}>受け取らない</PlateButton> : null}
         {!won && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
+        {!pending.length && kind === 'story' ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
+        {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
