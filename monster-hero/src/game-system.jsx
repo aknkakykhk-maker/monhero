@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 24fbdca540d55a8e
+// generated-sha256: 5b06bd055c0dd0f5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -46990,6 +46990,16 @@ const beatQuestExtraTechs = (extra) => (Array.isArray(extra) ? extra.filter(Bool
 // その子自身のわざは初めの2つだけ(r1215-012・TECH-LEARN-PLAN.md §12-1)。ほかのわざは持っている武器(メイン・サブ)から入る。
 //   2つ = 通常の流れ(HERO_ATK_NAMES)の段1・段2 と同じ名前の技表のわざ。技表に無い分はランク1を威力の小さい順で埋める(どれも技表の id = 今の保存のまま)。
 //   武器を持てない子(ジャック・敵だけの子)は今のまま全部
+// この4組だけ同じ技として照合する。画面名と保存IDは元のまま。似た別名や強化版はまとめない。
+const beatQuestTechNameKey = (name) => {
+  switch (name) {
+    case 'ワン・ツー': return 'ワンツー';
+    case 'ハエたたき': return 'ハエタタキ';
+    case '針ぶっさし': return '針ぶっ刺し';
+    case '超おんば': return '超おんぱ';
+    default: return name;
+  }
+};
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {}; // 種族 → 自身の2つの id(使う時に作ってためる)
 const beatQuestOwnTechs = (sp) => {
@@ -46998,7 +47008,7 @@ const beatQuestOwnTechs = (sp) => {
   if (!names) return all;
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
-    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => t.name === n); if (o && !out.includes(o)) out.push(o); }
+    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n)); if (o && !out.includes(o)) out.push(o); }
     const r1 = all.filter((t) => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
     while (out.length < BEAT_QUEST_OWN_TECH_N && r1.length) out.push(r1.shift());
     BEAT_QUEST_OWN_TECH_IDS[sp] = out.map((t) => t.id);
@@ -47012,23 +47022,23 @@ const beatQuestWeaponTechChoices = (extra) => {
   const stage = (t) => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   // 完全同点は先にある方。元の並びはメイン、サブ1、サブ2、サブ3(beatQuestWeaponTechsFor)。
-  for (const t of list) { const key = t.name || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
+  for (const t of list) { const key = beatQuestTechNameKey(t.name) || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
   return list.filter((t) => {
-    if (best.get(t.name || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id); return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
-  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => t.name));
-  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(t.name)), ...ex];
+  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => beatQuestTechNameKey(t.name)));
+  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(beatQuestTechNameKey(t.name))), ...ex];
 };
 // いま装備していて同名で隠れた技だけ、使う時に代表へ読み替える。外した武器の技は従来どおり読まない。
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map((t) => [t.id, t]));
-  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [t.name, t]));
+  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [beatQuestTechNameKey(t.name), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map((t) => [t.id, t]));
-  const read = (id) => byId.get(id) || weaponsByName.get(original.get(id)?.name) || null;
+  const read = (id) => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
   return { byId, read };
 };
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
@@ -47059,11 +47069,11 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 // 保存にあるが、もう使えないわざ(名前の分かる物だけ・技セットの窓で「使えない」と出す)
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
-  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => t.name));
+  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => beatQuestTechNameKey(t.name)));
   const own = beatQuestTechsOf(sp), out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
-    const o = own.find((t) => t.id === id); if (!o || byName.has(o.name) || out.some((x) => x.id === o.id)) continue;
+    const o = own.find((t) => t.id === id); if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some((x) => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -48041,13 +48051,13 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
 //   (窓と戦いで候補がずれないように・#9983 の残り)
 const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
 // 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
-const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => x.name === t.name); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
+const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
 const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp, lv); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
 // 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter((x) => x.name === t.name).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find((x) => x.name === t.name);
+  if (beatQuestExtraTechs(extra).filter((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
   return o ? o.id : t.id;
 };
 // 別の技を付け外ししても、同名で隠れていた選択は元のIDと順序で残す(依頼05・11・窓口が合格 12/17)。
