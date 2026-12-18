@@ -194,11 +194,12 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
   ok('「突き」の1つ目は防御無視', ids(pier, 'Mocchi')[0] === 'pierce');
   const dp = Z.beatQuestTurnApply(fight(pier), { rate: 1 }, pier.id).dealt;
   ok('防御無視でダメージが増える', dp > d0, `${d0} → ${dp}`);
-  // 会心アップ: 型が会心でないわざは MARVELOUS 95% − 数字 で会心
-  const sh = W('ためし斬', { id: 'wq:s6:n', rarity: 'N' }); // 名前で「斬」→ 会心アップ
-  ok('「斬」の1つ目は会心アップ', ids(sh, 'Mocchi')[0] === 'crit');
-  const k1 = Z.beatQuestTurnApply(fight(sh), { rate: 1, marv: 0.86 }, sh.id), k0 = Z.beatQuestTurnApply(fight(sh), { rate: 1, marv: 0.84 }, sh.id);
-  ok('会心アップ(10ポイント): 型が精密でも MARVELOUS 85% 以上で会心', k1.log.slice(-1)[0].crit === true && !k0.log.slice(-1)[0].crit && Math.abs(k1.dealt / k0.dealt - 1.5) < 0.02);
+  // クリ率アップ(前の会心アップ・r1218-002 12/18): クリティカルの当選率(MARVELOUS の割合 − 30)に数字のポイントを足す。50% 未満は出ない
+  const sh = W('ためし斬', { id: 'wq:s6:n', rarity: 'N' }); // 名前で「斬」→ クリ率アップ
+  ok('「斬」の1つ目はクリ率アップ', ids(sh, 'Mocchi')[0] === 'crit');
+  const own = sh.habit === 'crit' ? 10 : 0;
+  const k1 = Z.beatQuestTurnApply(fight(sh), { rate: 1, done: true, mJ: 12, nJ: 20 }, sh.id), k0 = Z.beatQuestTurnApply(fight(sh), { rate: 1, done: true, mJ: 9, nJ: 20 }, sh.id);
+  ok('クリ率アップ(10ポイント): MARVELOUS 60% で当選率 30 + 10・50% 未満は出ない', k1.log.slice(-1)[0].critP === 40 + own && !k0.log.slice(-1)[0].crit && !k0.log.slice(-1)[0].critP, `${k1.log.slice(-1)[0].critP} / ${k0.log.slice(-1)[0].critP}`);
   // 吸収: 与えたダメージの一部で体力が戻る
   const kiss = W('ためしキス', { id: 'wq:s7:n', rarity: 'N' });
   ok('「キス」の1つ目は吸収', ids(kiss, 'Mocchi')[0] === 'drain');

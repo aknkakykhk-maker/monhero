@@ -82,7 +82,10 @@ const INIT = () => {
         root.render(React.createElement(React.Fragment, null, React.createElement('style', null, BEAT_QUEST_BATTLE_CSS), React.createElement(BeatQuestScene, { b, onDone: () => {} })));
       }, kind);
       marks[kind] = (t0 - tStart) / 1000;
-      await page.waitForTimeout(1350 + 450);
+      // 着弾の瞬間(筆の斬撃と当たった所の光)
+      await page.waitForTimeout(1350 + 60);
+      { const f = path.join(OUT, `${kind}-hit-${tag}${REDUCE ? '-reduce' : ''}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f); }
+      await page.waitForTimeout(Math.max(0, 1800 - (Date.now() - t0)));
       const f = path.join(OUT, `${kind}-${tag}${REDUCE ? '-reduce' : ''}.png`);
       await page.screenshot({ path: f });
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f);

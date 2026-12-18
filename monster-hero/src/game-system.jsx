@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5907905d2c1b9fa0
+// generated-sha256: a1640fe40f6c3afe
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47296,7 +47296,6 @@ const beatQuestFoeFxRoundEnd = (st) => {
 //   ダメージが増える物(攻撃アップ・連撃・防御無視)は、装備の攻撃と同じ足し算で装備の上限の内側(beatQuestGearAtkMul)
 const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']); // 自分だけにかかる数ラウンドの物(扇の追い風の先制だけは味方全員)
-const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95; // 会心の型でないわざに「会心アップ」が付いたときの、会心になる MARVELOUS の割合の始まり
 // そのわざの自分・味方にかかる効果 { id: 数字 }(成績60%未満は空)
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), out = {};
@@ -47307,13 +47306,6 @@ const beatQuestSelfFxOf = (st, i, t, p) => {
 };
 // 防御無視の上乗せ(敵の防御を v% 無視したときのダメージの増え分。足し算に入れる)
 const beatQuestPierceAdd = (foe, kind, v) => (v > 0 ? Math.max(0, beatQuestDefFrac(foe, kind, 1 - Math.min(100, v) / 100) / Math.max(1e-6, beatQuestDefFrac(foe, kind)) - 1) : 0);
-// 会心になるか(型の会心 p.crit か、会心アップで線が下がった所を MARVELOUS の割合が超えたか)
-const beatQuestCritHit = (t, p, critV) => {
-  if (p && p.crit) return true;
-  if (!(critV > 0)) return false;
-  const line = (t && t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) - critV / 100;
-  return Number(p && p.marv) >= line;
-};
 // その場の後の物と、数ラウンドの物をかける(dmg … 当てたダメージ・吸収の元)。返すのはかけた効果の id
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
@@ -47714,16 +47706,17 @@ const beatQuestPerfOf = (result, habit) => {
   const done = !!result && result.cleared !== false;
   return { rate: n > 0 ? w / n : 0, crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV, jc, marv: n > 0 ? Math.min(1, marv / n) : 0, just: n > 0 ? Math.min(1, just / n) : 0, full, mJ, nJ, done, allMarv: done && result.allMarvelous === true };
 };
-// ── クリティカル(台帳 r1218-002・社長 12/18 10:49〜10:57)。物語・修行の攻撃技だけ。今週のボスは前の会心(beatQuestCritHit)のまま ──
+// ── クリティカル(台帳 r1218-002・社長 12/18 10:49〜10:57)。物語・修行・今週のボスの攻撃技(社長 12/18「今週のボスにも入れる」) ──
 //   普通の攻撃技でも出る。MARVELOUS の割合 50% から抽選・95% 以上は確定・オール MARVELOUS(結果の称号)はスーパークリティカル確定。
-//   倍率は 1.3(決定)。スーパーの倍率と当選率の上がり方はまだ決まっていない(仮の値・試算は docs/progress/beat-quest-critical-2026-12-18/)。
+//   倍率は 1.3・スーパーは 1.8。当選率 = MARVELOUS の割合 − 30(社長 10:55「80%なら50%、1%上がるごとに1%上がる」・50%→20%・94%→64%)。
+//   試算は docs/progress/beat-quest-critical-2026-12-18/
 //   クリ率 … クリティカルの型の技・技の「クリ率アップ」・装備(fx.critRate・合計の上限あり)が抽選の当選率に足す(95% 未満は cap まで)。
 //   クリダメ … クリティカルの型の技・装備(fx.critDmg)が 1.3 に足す。スーパーには足さない。
 //   抽選は手番ごとに1回きり(遠征の種・話・何戦目・ラウンド・だれ・記録の長さから決める。戦利品などの乱数は進めない)。ダメージ予測は抽選しない(critForce)
 const BEAT_QUEST_CRIT = Object.freeze({
-  mul: 1.3, superMul: 1.8, // superMul は仮
+  mul: 1.3, superMul: 1.8,
   from: 50, sure: 95, // MARVELOUS の割合(%)
-  p50: 10, p80: 50, cap: 99, // 当選率(%)の節。50%→p50・80%→p80・95%→確定の間を直線で結ぶ(仮・案A)
+  off: 30, cap: 99, // 当選率(%)= MARVELOUS の割合 − off。上乗せがあっても 95% 未満は cap まで
   habitRate: 10, habitDmg: 0.1, // クリティカルの型の技(仮)
   gearRateMax: 5, gearDmgMax: 0.05, // 装備の合計の上限(仮)
 });
@@ -47732,7 +47725,7 @@ const beatQuestCritChance = (pct, bonus = 0) => {
   const C = BEAT_QUEST_CRIT, x = Number(pct) || 0;
   if (x < C.from) return 0;
   if (x >= C.sure) return 100;
-  const base = x <= 80 ? C.p50 + ((C.p80 - C.p50) * (x - C.from)) / (80 - C.from) : C.p80 + ((100 - C.p80) * (x - 80)) / (C.sure - 80);
+  const base = x - C.off;
   return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
 };
 // その技のクリ率・クリダメの上乗せ(fxV … 技の「クリ率アップ」・m … 装備の fx を持つ子)
@@ -47784,7 +47777,7 @@ const beatQuestTechElOf = (t, el) => (!t || !el ? '' : t.from === 'weapon' && (t
 // 式はモンサクバトル(data/assistant-masmon-battle.js の rawDamage・maxHpOf・CRIT_MULT)。命中と間合いは使わない(演奏の成績がその代わり)。
 //   攻撃の値 = (20 + 能力 × 0.6) × 1.3 / 受ける割合 = 300 ÷ (300 + 丈夫さ × 0.9 + 受ける技と同じ種類の能力 × 0.45) / 体力 = 100 + ライフ × 1.5
 //   ダメージ = 攻撃の値 × 受ける割合 × 威力 ÷ 20 × 釣り合いの数(allyK・foeK)× 演奏の補正 …
-//   攻める番の補正 = ★の曲線の倍率(0.05〜1.5)+ 冴え / 防ぐ番の補正は受ける側の (丈夫さ・同じ種類の能力) に (0.3 + 2.7 × 効き目) をかける。会心は ×1.5
+//   攻める番の補正 = ★の曲線の倍率(0.05〜1.5)+ 冴え / 防ぐ番の補正は受ける側の (丈夫さ・同じ種類の能力) に (0.3 + 2.7 × 効き目) をかける。クリティカルは BEAT_QUEST_CRIT(下の crit はモンサクバトルの CRIT_MULT を照らすための写し)
 //   モンサクバトルの数字は tools/mode/beat-quest-formula-check.js が本物の rawDamage と照らす(二重に持つのはこの表だけ)
 const BEAT_QUEST_FORMULA = Object.freeze({
   atkBase: 20, atkStat: 0.6, dmgAll: 1.3, defRef: 300, defTough: 0.9, defSame: 0.45, hpBase: 100, hpLife: 1.5, crit: 1.5,
@@ -48200,15 +48193,15 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const chainHit = !!fx.chain && t && (m.chain || 0) >= SC.need;
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
-    // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。会心アップは会心の線を下げる
+    // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。クリ率アップはクリティカルの当選率に足す(beatQuestCritOf)
     const sf = t && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    // 物語・修行は新しいクリティカル(倍率はあとで掛ける)。今週のボスは前の会心のまま(点の式を変えない)
-    const crit2 = adventure && t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
-    const critHit = crit2 ? crit2.k > 0 : beatQuestCritHit(t, p, num(sf.crit));
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit && !crit2 ? BEAT_QUEST_FORMULA.crit : 1);
+    // クリティカル(倍率はダメージが決まった後に掛ける)。物語・修行・今週のボスで同じ。前の会心(型の技だけ・MARVELOUS 55% で ×1.5)はやめた
+    const crit2 = t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
+    const critHit = !!(crit2 && crit2.k > 0);
+    const habitMul = t && t.habit === 'heavy' ? 1.2 : 1;
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
@@ -49291,6 +49284,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-ally .painted-hit{left:54%;top:36%;width:min(82%,620px);height:min(35%,240px);transform:translate(-50%,-50%) rotate(180deg)}
 .mhqs-ally.bqcrit .painted-hit{left:52%;width:min(94%,732px);height:min(43%,290px)}
 .mhqs .impact-flare{top:30%;left:69%;width:24%;height:10%}
+.mhqs-ally.bqcrit .impact-flare{top:31%;left:68%;width:min(62%,380px);height:min(26%,170px);background:radial-gradient(ellipse,#fffef5 0%,#fff1b8 16%,#ffd34dcc 34%,#ffb02e55 52%,transparent 70%);mix-blend-mode:screen;animation:mhqsCritFlare .42s 1.33s ease-out forwards}
+.mhqs-ally.bqcrit .painted-hit{filter:brightness(1.3) drop-shadow(0 0 10px #ffd34d)}
+@keyframes mhqsCritFlare{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 .mhqs .foe .num{left:20%;top:48%;z-index:4}
 .mhqs-foe .painted-hit{top:69%}
 .mhqs-heal .painted-hit{top:68%}
@@ -49302,9 +49298,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .critlbl.n{font-size:clamp(13px,3.6vw,16px);color:#ffe9a3;-webkit-text-stroke:3px #3a2200}
 .mhqs .critlbl.s{left:14%;font-size:clamp(20px,6vw,27px);transform:translate(-50%,calc(-100% - 40px));animation:mhqsSuperIn .42s 1.35s cubic-bezier(.2,1.6,.4,1) forwards}
 .mhqs .critlbl.s b:first-child{font-size:1.35em}
-.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/220% 100% repeat-x;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f);animation:mhqsRainbow 1.6s linear infinite}
-.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards,mhqsRainbow 1.6s linear infinite}
-.mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
+.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:saturate(1.6) drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f)}
+.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards}
+.mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;filter:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
 .mhqs.bqsuper .impact-flare{background:radial-gradient(ellipse,#fffdf2 0%,#ffe7f7aa 24%,transparent 68%)}
 .mhqs .crit-star{position:absolute;left:73%;top:24%;width:min(26%,150px);aspect-ratio:80/64;z-index:2;opacity:0;pointer-events:none;background:url(images/ui/beat-quest-fx/crit-rainbow-star.webp) center/contain no-repeat;transform:translate(-50%,-50%) scale(.5);animation:mhqsStar .7s 1.38s ease-out forwards}
 .mhqs-ally.bqcrit .shake{animation:mhqsCritShake .24s 1.35s ease-out}
@@ -49321,10 +49317,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSuperShake{0%{transform:translate3d(14px,-8px,0)}14%{transform:translate3d(-13px,7px,0)}28%{transform:translate3d(8px,-4px,0)}42%{transform:none}50%{transform:translate3d(12px,6px,0)}64%{transform:translate3d(-10px,-5px,0)}80%{transform:translate3d(4px,2px,0)}100%{transform:none}}
 @keyframes mhqsCritIn{0%{opacity:0;margin-top:6px}100%{opacity:1;margin-top:0}}
 @keyframes mhqsSuperIn{0%{opacity:0;scale:1.9}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}
-@keyframes mhqsRainbow{to{background-position:-220% 50%}}
 @keyframes mhqsRainbowHit{0%{opacity:1;background-position:0 0}12%{background-position:100% 0}26%{background-position:0 100%}62%{opacity:1;background-position:0 100%}76%{opacity:.85;background-position:100% 100%}100%{opacity:0;background-position:100% 100%}}
 @keyframes mhqsStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-20deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(12deg)}}
-@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs .critlbl.s b{animation:none!important}.mhqs .critlbl.s b,.mhqs.bqsuper .foe .num{background-position:0 50%!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
+@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
 /* 題の帯とライフを別の列にする。端末の向きではなく、縦横ボタンの器も見る。 */
 .mhqs .foe{top:max(11%,calc(76px + var(--mh-sa-top,0px)))}
 @media (orientation:landscape) and (max-height:560px){.mhqs .foe{top:max(11%,calc(58px + var(--mh-sa-top,0px)))}}
@@ -49685,7 +49680,7 @@ const beatQuestTry = (b, who, i, perf, techId) => {
   return r.log.length > b.log.length ? r.log[r.log.length - 1] : null;
 };
 // 味方の技のダメージ予測。成績 85%(クリティカルなし)〜 100%(クリティカルの型の技はクリティカル)。kill … 低い方でも倒せる
-//   予測では抽選しない(critForce)。物語・修行のクリティカル(r1218-002)も今週のボスの前の会心も同じ見せ方
+//   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
   const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, critForce: 0, marv: 0.5, full: false }, tech.id);
@@ -51095,11 +51090,9 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 //   窓の中身の高さは技の数によらず同じ(開くたび・3体を切り替えるたびに窓が上下しない)
 // 型の説明(ヘルプの「技の型」と同じ言葉)。ガッツ・★の説明は、技の出どころが変わっても使えるよう技から切り離しておく
 // 読み込みの順(このファイルは 39-beat-quest-turn.jsx より前)に関係なく動くよう、数は使うときに読む
-// old … 今週のボス(前の会心のまま・r1218-002 は物語と修行だけ)
-const beatQuestHabitText = (habit, old = false) => ({
+const beatQuestHabitText = (habit) => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
-  crit: old ? `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、クリティカルでダメージが${BEAT_QUEST_FORMULA.crit}倍`
-    : `クリティカルが出やすく(クリ率 +${BEAT_QUEST_CRIT.habitRate}%)、当たると${Math.round((BEAT_QUEST_CRIT.mul + BEAT_QUEST_CRIT.habitDmg) * 100) / 100}倍`,
+  crit: `クリティカルが出やすく(クリ率 +${BEAT_QUEST_CRIT.habitRate}%)、当たると${Math.round((BEAT_QUEST_CRIT.mul + BEAT_QUEST_CRIT.habitDmg) * 100) / 100}倍`,
   heavy: 'ダメージが1.2倍',
   drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分',
@@ -51273,7 +51266,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わる。{mode === 'ally' ? ' 攻める番では敵にもダメージ。' : ''}</p>
       : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。</p>
       : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''}</p>}
-    {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit, !(b.run && (b.run.story || b.run.train)))}。</p> : null}
+    {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
     {!replaced && fx.length ? <>
       <p><b>追加効果</b>：成績{pct(R.at)}以上で発生。続く長さは下の説明。</p>
       <ul>{fx.map((e) => {
@@ -51286,7 +51279,6 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         const target = e.side === 'foe' ? b.foe.name : e.side === 'ally' || (e.id === 'first' && t.role === 'wind') ? '生きている味方全員' : allyName(m);
         if (e.id === 'slow' && bossEffect) return <li key={e.id}><b>{e.name}：このボスには効かない</b><span>ボスの素早さと行動順は変わらない。</span></li>;
         const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）'
-          : e.id === 'crit' && !(b.run && (b.run.story || b.run.train)) ? `クリティカルはMARVELOUSの割合が${Math.round(Math.max(0, (t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) * 100 - value) * 10) / 10}%以上`
           : e.text.replace(/体力/g, 'ライフ');
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>

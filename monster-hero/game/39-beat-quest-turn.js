@@ -1526,7 +1526,6 @@ const beatQuestFoeFxRoundEnd = st => {
 };
 const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']);
-const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95;
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)),
     out = {};
@@ -1538,12 +1537,6 @@ const beatQuestSelfFxOf = (st, i, t, p) => {
   return out;
 };
 const beatQuestPierceAdd = (foe, kind, v) => v > 0 ? Math.max(0, beatQuestDefFrac(foe, kind, 1 - Math.min(100, v) / 100) / Math.max(1e-6, beatQuestDefFrac(foe, kind)) - 1) : 0;
-const beatQuestCritHit = (t, p, critV) => {
-  if (p && p.crit) return true;
-  if (!(critV > 0)) return false;
-  const line = (t && t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) - critV / 100;
-  return Number(p && p.marv) >= line;
-};
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf);
   if (!ids.length) return [];
@@ -2400,8 +2393,7 @@ const BEAT_QUEST_CRIT = Object.freeze({
   superMul: 1.8,
   from: 50,
   sure: 95,
-  p50: 10,
-  p80: 50,
+  off: 30,
   cap: 99,
   habitRate: 10,
   habitDmg: 0.1,
@@ -2413,7 +2405,7 @@ const beatQuestCritChance = (pct, bonus = 0) => {
     x = Number(pct) || 0;
   if (x < C.from) return 0;
   if (x >= C.sure) return 100;
-  const base = x <= 80 ? C.p50 + (C.p80 - C.p50) * (x - C.from) / (80 - C.from) : C.p80 + (100 - C.p80) * (x - 80) / (C.sure - 80);
+  const base = x - C.off;
   return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
 };
 const beatQuestCritBonus = (t, m, fxV = 0) => {
@@ -3208,9 +3200,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    const crit2 = adventure && t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
-    const critHit = crit2 ? crit2.k > 0 : beatQuestCritHit(t, p, num(sf.crit));
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit && !crit2 ? BEAT_QUEST_FORMULA.crit : 1);
+    const crit2 = t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
+    const critHit = !!(crit2 && crit2.k > 0);
+    const habitMul = t && t.habit === 'heavy' ? 1.2 : 1;
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {

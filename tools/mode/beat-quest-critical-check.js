@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-critical-check.js
 // 見ること: 抽選の入口(MARVELOUS 50%)・95% 以上は確定・ALL MARVELOUS の称号でスーパー・整数で数える(949/1000 は確定にしない)/
 //   当選率は MARVELOUS が増えるほど下がらない / 同じ手番はいつも同じ結果(抽選は1回きり・予測は抽選しない)/
-//   物語・修行だけ新しい倍率(1.3)・今週のボスは前の会心のまま(点の式を変えない)/ 支援のわざは抽選しない
+//   物語・修行・今週のボスで同じ(社長 12/18「今週のボスにも入れる」)・前の会心(型の技だけ ×1.5)は残っていない
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -23,7 +23,8 @@ this.Q={BEAT_QUEST_CRIT,BEAT_QUEST_FORMULA,beatQuestCritChance,beatQuestCritOf,b
 const Q = ctx.Q, C = Q.BEAT_QUEST_CRIT;
 
 // 1. 数字の決まり
-ok('通常の倍率は 1.3(決定)', C.mul === 1.3);
+ok('通常の倍率は 1.3・スーパーは 1.8(決定)', C.mul === 1.3 && C.superMul === 1.8);
+ok('当選率 = MARVELOUS の割合 − 30(50%→20%・80%→50%・94%→64%)', Q.beatQuestCritChance(50) === 20 && Q.beatQuestCritChance(80) === 50 && Q.beatQuestCritChance(94) === 64);
 ok('抽選は MARVELOUS 50% から・95% で確定', C.from === 50 && C.sure === 95 && Q.beatQuestCritChance(49.99) === 0 && Q.beatQuestCritChance(50) > 0 && Q.beatQuestCritChance(95) === 100);
 let mono = true; for (let x = 0; x <= 1000; x++) for (const bonus of [0, 10, 20]) if (Q.beatQuestCritChance(x / 10, bonus) + 1e-9 < Q.beatQuestCritChance((x - 1) / 10, bonus)) mono = false;
 ok('当選率は MARVELOUS が増えても下がらない(上乗せ 0・10・20)', mono);
@@ -41,7 +42,6 @@ ok('ALL MARVELOUS の称号でスーパー', kOf(res(20, 20, { allMarvelous: tru
 ok('全部 MARVELOUS でも称号が無ければ(刻みの取りこぼし・アシスト)ふつうの確定', kOf(res(20, 20)) === 1);
 ok('終わりまで叩いていない(cleared: false)は出ない', kOf(res(20, 20, { cleared: false, allMarvelous: true })) === 0);
 ok('判定が無い・壊れた結果は出ない', kOf({}) === 0 && kOf({ judgments: { MARVELOUS: 'x' } }) === 0 && kOf(null) === 0);
-ok('スーパーの倍率はふつうより大きい(仮の値)', C.superMul > C.mul);
 // 抽選の出方: 同じ手番は同じ結果・手番が違えば散らばる
 const p70 = Q.beatQuestPerfOf(res(14, 20), 'heavy');
 const same = [0, 1, 2].map(() => Q.beatQuestCritOf(st, 0, {}, plain, p70).k);
@@ -73,7 +73,10 @@ const weekly = Q.beatQuestRunStart({ party, boss, tier: 2, seed: 7 });
 const w1 = firstAlly(weekly);
 if (w1) {
   const a = hitOf(w1.b, w1.id, Q.beatQuestPerfOf(res(20, 20, { allMarvelous: true }), 'heavy'));
-  ok('今週のボス: クリティカルの型でない技は全部 MARVELOUS でも出ない(前のまま・点の式を変えない)', !a.crit && !a.superCrit && a.critP === undefined);
+  const z = hitOf(w1.b, w1.id, { ...Q.beatQuestPerfOf(res(20, 20, { allMarvelous: true }), 'heavy'), critForce: 0 });
+  const lo = hitOf(w1.b, w1.id, Q.beatQuestPerfOf(res(11, 20), 'crit'));
+  ok('今週のボス: 型でない技でも ALL MARVELOUS はスーパー(1.8 倍)', a.crit === true && a.superCrit === true && Math.abs(a.v - Math.round(z.v * C.superMul)) <= 1, `${z.v} → ${a.v}`);
+  ok('今週のボス: 前の会心(型の技・MARVELOUS 55% で必ず ×1.5)は無い', lo.critP !== undefined && lo.critP < 100);
 } else ok('今週のボスの味方の番が見つかる', false);
 
 console.log(ng ? `NG ${ng} 件` : 'すべて OK');

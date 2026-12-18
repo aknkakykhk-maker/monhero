@@ -197,6 +197,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-ally .painted-hit{left:54%;top:36%;width:min(82%,620px);height:min(35%,240px);transform:translate(-50%,-50%) rotate(180deg)}
 .mhqs-ally.bqcrit .painted-hit{left:52%;width:min(94%,732px);height:min(43%,290px)}
 .mhqs .impact-flare{top:30%;left:69%;width:24%;height:10%}
+.mhqs-ally.bqcrit .impact-flare{top:31%;left:68%;width:min(62%,380px);height:min(26%,170px);background:radial-gradient(ellipse,#fffef5 0%,#fff1b8 16%,#ffd34dcc 34%,#ffb02e55 52%,transparent 70%);mix-blend-mode:screen;animation:mhqsCritFlare .42s 1.33s ease-out forwards}
+.mhqs-ally.bqcrit .painted-hit{filter:brightness(1.3) drop-shadow(0 0 10px #ffd34d)}
+@keyframes mhqsCritFlare{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 .mhqs .foe .num{left:20%;top:48%;z-index:4}
 .mhqs-foe .painted-hit{top:69%}
 .mhqs-heal .painted-hit{top:68%}
@@ -208,9 +211,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .critlbl.n{font-size:clamp(13px,3.6vw,16px);color:#ffe9a3;-webkit-text-stroke:3px #3a2200}
 .mhqs .critlbl.s{left:14%;font-size:clamp(20px,6vw,27px);transform:translate(-50%,calc(-100% - 40px));animation:mhqsSuperIn .42s 1.35s cubic-bezier(.2,1.6,.4,1) forwards}
 .mhqs .critlbl.s b:first-child{font-size:1.35em}
-.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/220% 100% repeat-x;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f);animation:mhqsRainbow 1.6s linear infinite}
-.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards,mhqsRainbow 1.6s linear infinite}
-.mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
+.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:saturate(1.6) drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f)}
+.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards}
+.mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;filter:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
 .mhqs.bqsuper .impact-flare{background:radial-gradient(ellipse,#fffdf2 0%,#ffe7f7aa 24%,transparent 68%)}
 .mhqs .crit-star{position:absolute;left:73%;top:24%;width:min(26%,150px);aspect-ratio:80/64;z-index:2;opacity:0;pointer-events:none;background:url(images/ui/beat-quest-fx/crit-rainbow-star.webp) center/contain no-repeat;transform:translate(-50%,-50%) scale(.5);animation:mhqsStar .7s 1.38s ease-out forwards}
 .mhqs-ally.bqcrit .shake{animation:mhqsCritShake .24s 1.35s ease-out}
@@ -227,10 +230,9 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSuperShake{0%{transform:translate3d(14px,-8px,0)}14%{transform:translate3d(-13px,7px,0)}28%{transform:translate3d(8px,-4px,0)}42%{transform:none}50%{transform:translate3d(12px,6px,0)}64%{transform:translate3d(-10px,-5px,0)}80%{transform:translate3d(4px,2px,0)}100%{transform:none}}
 @keyframes mhqsCritIn{0%{opacity:0;margin-top:6px}100%{opacity:1;margin-top:0}}
 @keyframes mhqsSuperIn{0%{opacity:0;scale:1.9}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}
-@keyframes mhqsRainbow{to{background-position:-220% 50%}}
 @keyframes mhqsRainbowHit{0%{opacity:1;background-position:0 0}12%{background-position:100% 0}26%{background-position:0 100%}62%{opacity:1;background-position:0 100%}76%{opacity:.85;background-position:100% 100%}100%{opacity:0;background-position:100% 100%}}
 @keyframes mhqsStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-20deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(12deg)}}
-@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs .critlbl.s b{animation:none!important}.mhqs .critlbl.s b,.mhqs.bqsuper .foe .num{background-position:0 50%!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
+@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
 /* 題の帯とライフを別の列にする。端末の向きではなく、縦横ボタンの器も見る。 */
 .mhqs .foe{top:max(11%,calc(76px + var(--mh-sa-top,0px)))}
 @media (orientation:landscape) and (max-height:560px){.mhqs .foe{top:max(11%,calc(58px + var(--mh-sa-top,0px)))}}
@@ -3034,9 +3036,9 @@ const BeatQuestRankSheet = ({
     className: "cnt"
   }, React.createElement("small", null, "公開の前なので、記録はまだ送らない")) : null));
 };
-const beatQuestHabitText = (habit, old = false) => ({
+const beatQuestHabitText = habit => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
-  crit: old ? `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、クリティカルでダメージが${BEAT_QUEST_FORMULA.crit}倍` : `クリティカルが出やすく(クリ率 +${BEAT_QUEST_CRIT.habitRate}%)、当たると${Math.round((BEAT_QUEST_CRIT.mul + BEAT_QUEST_CRIT.habitDmg) * 100) / 100}倍`,
+  crit: `クリティカルが出やすく(クリ率 +${BEAT_QUEST_CRIT.habitRate}%)、当たると${Math.round((BEAT_QUEST_CRIT.mul + BEAT_QUEST_CRIT.habitDmg) * 100) / 100}倍`,
   heavy: 'ダメージが1.2倍',
   drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分'
@@ -3305,7 +3307,7 @@ const BeatQuestBattleEffect = ({
   const replaced = !sup && mode === 'ally' && m.fx && m.fx.healer;
   return React.createElement(React.Fragment, null, React.createElement("p", {
     className: "nm"
-  }, t.name), React.createElement("p", null, allyName(m), "・ガッツ ", beatQuestTechCost(t)), side ? React.createElement("p", null, side, "。") : null, sup && supportRows[sup] ? React.createElement("p", null, React.createElement("b", null, supportRows[sup][0], "："), supportRows[sup][1], "。回復量や強さは成績で変わる。", mode === 'ally' ? ' 攻める番では敵にもダメージ。' : '') : replaced ? React.createElement("p", null, "「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。") : React.createElement("p", null, "対象：", b.foe.name, "。", pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''), !sup && !replaced && beatQuestHabitText(t.habit) ? React.createElement("p", null, React.createElement("b", null, "技の型：", BEAT_QUEST_HABIT_NAME[t.habit] || 'なし', "。"), " ", beatQuestHabitText(t.habit, !(b.run && (b.run.story || b.run.train))), "。") : null, !replaced && fx.length ? React.createElement(React.Fragment, null, React.createElement("p", null, React.createElement("b", null, "追加効果"), "：成績", pct(R.at), "以上で発生。続く長さは下の説明。"), React.createElement("ul", null, fx.map(e => {
+  }, t.name), React.createElement("p", null, allyName(m), "・ガッツ ", beatQuestTechCost(t)), side ? React.createElement("p", null, side, "。") : null, sup && supportRows[sup] ? React.createElement("p", null, React.createElement("b", null, supportRows[sup][0], "："), supportRows[sup][1], "。回復量や強さは成績で変わる。", mode === 'ally' ? ' 攻める番では敵にもダメージ。' : '') : replaced ? React.createElement("p", null, "「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。") : React.createElement("p", null, "対象：", b.foe.name, "。", pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''), !sup && !replaced && beatQuestHabitText(t.habit) ? React.createElement("p", null, React.createElement("b", null, "技の型：", BEAT_QUEST_HABIT_NAME[t.habit] || 'なし', "。"), " ", beatQuestHabitText(t.habit), "。") : null, !replaced && fx.length ? React.createElement(React.Fragment, null, React.createElement("p", null, React.createElement("b", null, "追加効果"), "：成績", pct(R.at), "以上で発生。続く長さは下の説明。"), React.createElement("ul", null, fx.map(e => {
     const weak = e.id === 'elWeak',
       bossEffect = e.side === 'foe' && isBoss;
     const value = bossEffect && !weak ? Math.round(e.v * R.bossMul * 10) / 10 : e.v;
@@ -3318,7 +3320,7 @@ const BeatQuestBattleEffect = ({
     if (e.id === 'slow' && bossEffect) return React.createElement("li", {
       key: e.id
     }, React.createElement("b", null, e.name, "：このボスには効かない"), React.createElement("span", null, "ボスの素早さと行動順は変わらない。"));
-    const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）' : e.id === 'crit' && !(b.run && (b.run.story || b.run.train)) ? `クリティカルはMARVELOUSの割合が${Math.round(Math.max(0, (t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) * 100 - value) * 10) / 10}%以上` : e.text.replace(/体力/g, 'ライフ');
+    const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）' : e.text.replace(/体力/g, 'ライフ');
     return React.createElement("li", {
       key: e.id
     }, React.createElement("b", null, e.name, "：", !weak ? `${value}${e.u}` : '相性1段', turns ? `・${turns}${unit}` : '・その場のみ'), React.createElement("span", null, "対象：", target, "。", desc, "。", long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''));
