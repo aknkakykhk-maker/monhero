@@ -27,6 +27,7 @@ const compile = [
     const beatGearQuestView=()=>({gear:{items:[]},loadout:{},codex:{},mats:{}});
     const storeGet=async(k,d)=>{const r=window.localStorage.getItem(k);return r === null ? (Object.hasOwn(_memStore,k)?_memStore[k]:d) : JSON.parse(r);};
     const storeSet=async(k,v)=>{_memStore[k]=v;try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
+    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw);
     const beatGearStrictGet=storeGet;
     const beatGearArmorStrictGet=k=>storeGet(k,null);
     this.z={store:BEAT_QUEST_STORE,choose:beatQuestTavernChoose,move:beatQuestTavernMove,owned:beatQuestTavernOwned,pool:beatQuestTavernPool,
@@ -209,6 +210,39 @@ const verifyProtected = (s,expected) => { for(const k of [own,rank,other,shared]
     assert.equal(s.store.get().tavernPending,true);
     assert.equal(await s.store.update(()=>{throw Error('should not run');}),false);
     readable=true;await s.store.load();assert.equal(s.store.get().tavernPending,false);eq(s.store.get().party,rows[p]);
+  });
+  await test('起動時に非同期の印・編成・相棒を待つ間は未読、全て読んでから保存された編成を公開する',async()=>{
+    for(const hold of [j,p,start]){
+      const rows=baseRows(0),s=fresh(rows,null,true),disk=s.context.window.storage;
+      const read=disk.get.bind(disk);let release, entered;
+      const waiting=new Promise(ok=>{entered=ok;});
+      const gate=new Promise(ok=>{release=ok;});
+      disk.get=async(...args)=>{if(args[0]===hold){entered();await gate;}return read(...args);};
+      const seen=[];s.store.subscribe(q=>seen.push(q.entryRead));assert.equal(s.store.get().entryRead,'reading');
+      const loading=s.store.load();await waiting;
+      assert.equal(s.store.get().entryRead,'reading');assert(!seen.includes('ready'));assert.equal(s.events.length,0);
+      release();await loading;assert.equal(s.store.get().entryRead,'ready');eq(s.store.get().party,rows[p]);assert.equal(s.events.length,0);
+    }
+  });
+  await test('印や編成・相棒が読めない時は既定で進まず、再読込で再開。未作成の記録は正常な初回',async()=>{
+    for(const key of [j,p,start]){
+      let blocked=true;const rows=baseRows(0),s=fresh(rows,(action,k)=>action==='get'&&k===key&&blocked?'fail':null,true);
+      await s.store.load();assert.equal(s.store.get().entryRead,'failed');
+      let called=false;assert.equal(await s.store.update(()=>{called=true;return {party:{}};}),false);
+      assert.equal(called,false);assert.equal(s.events.length,0);eq(s.values(),rows);
+      blocked=false;await s.store.load();assert.equal(s.store.get().entryRead,'ready');eq(s.store.get().party,rows[p]);assert.equal(s.events.length,0);
+    }
+    for(const hosted of [false,true]){
+      const s=fresh({},null,hosted);await s.store.load();assert.equal(s.store.get().entryRead,'ready');assert.equal(s.store.get().starter,null);assert.equal(s.events.length,0);
+    }
+  });
+  await test('読み取れた形違いは初回と同じ安全な既定値を表示し、保存を作り直さない',async()=>{
+    const rows={ [p]:{members:{invalid:true}}, [start]:{v:2,pick:'Mocchi'} };
+    for(const hosted of [false,true]){
+      const s=fresh(rows,null,hosted);await s.store.load();assert.equal(s.store.get().entryRead,'ready');
+      eq(s.store.get().party,s.party(null));assert.equal(s.store.get().starter,null);
+      eq(s.values(),rows);assert.equal(s.events.length,0);
+    }
   });
   console.log(total+'項目合格');
 })().catch(err=>{console.error(err);process.exitCode=1;});
