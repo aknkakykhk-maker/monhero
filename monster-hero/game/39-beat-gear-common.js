@@ -1633,7 +1633,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
 const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({
   power: '火力',
   swift: '速攻',
-  crit: '会心',
+  crit: 'クリティカル',
   balance: '平均',
   aim: '精密',
   support: 'サポート',
@@ -3061,7 +3061,7 @@ const BeatQuestOpening = ({
     }
   }, "スキップ") : null);
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_story_equip_v1', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_story_equip_v1', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2', 'mh_beat_quest_tavern_v2', 'mh_beat_quest_tavern_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
@@ -3119,6 +3119,12 @@ const BEAT_QUEST_LOOK_ASK = (() => {
   };
 })();
 const beatQuestLookAsk = opts => BEAT_QUEST_LOOK_ASK.set(opts || null);
+const beatQuestLookChunks = t => String(t || '').split('|').map((x, i) => React.createElement("span", {
+  key: i,
+  style: {
+    display: 'inline-block'
+  }
+}, x));
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter(sp => st && st.party.members.some(m => beatQuestMemberKey(m) === sp));
@@ -3131,7 +3137,7 @@ const beatQuestLookAskStory = (sps, kind, done) => {
     beatQuestLookAsk({
       key: keys[i],
       steps: ['name', 'dye'],
-      lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`,
+      lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`,
       onDone: () => next(i + 1)
     });
   };
@@ -3257,7 +3263,7 @@ const BeatQuestLookFlow = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("p", null, React.createElement("i", null, "タクト"), opts.lead)) : null;
+  }), React.createElement("p", null, React.createElement("i", null, "タクト"), beatQuestLookChunks(opts.lead))) : null;
   if (step === 'name') {
     return React.createElement("div", {
       "data-beat-quest-look": "name",
@@ -3286,7 +3292,7 @@ const BeatQuestLookFlow = ({
       className: "cnt"
     }, String(name || '').length, " / ", BEAT_QUEST_NAME_MAX, "文字"), opts.lead ? React.createElement("p", {
       className: "note"
-    }, "あとから入口でモンスターを押すと変えられます") : null, React.createElement("div", {
+    }, beatQuestLookChunks('あとから|装備の画面でも|変えられます')) : null, React.createElement("div", {
       className: "row"
     }, React.createElement("button", {
       type: "button",

@@ -65,7 +65,8 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   const rec = beatQuestTrainDailyOf(raw), today = beatQuestTrainDayKey(now);
   return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
 };
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
+const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -93,6 +94,101 @@ const beatQuestSaveReplay = async (io) => {
   return true;
 };
 
+// 酒場の入れ替えだけの「元へ戻す」控え。既存の遠征・点・装備袋の印とは分ける。
+const BEAT_QUEST_TAVERN_TX_KEY = 'mh_beat_quest_tavern_tx_v2';
+const BEAT_QUEST_TAVERN_TX_FIELDS = Object.freeze(['tavern', 'party', 'wield', 'wsub']);
+const beatQuestTavernTxKeys = () => BEAT_QUEST_TAVERN_TX_FIELDS.map(f => BEAT_QUEST_SAVE_KEYS[f]);
+const beatQuestStoredRaw = async (key) => window.storage ? (await window.storage.get(key,false))?.value : window.localStorage.getItem(key);
+// 入り口だけ: 取得そのものの失敗は再読込を出す。取得済みの破損は退避し、以前と同じ控え・既定値を使う。
+// 酒場の印や入れ替え後の照合には使わない(壊れた記録を「無い」と見なさない)。
+const beatQuestEntryGet = async (key) => {
+  const raw = await beatQuestStoredRaw(key);
+  if (raw == null) return null;
+  try { return parseStoredOrStash(key, raw); }
+  catch (_) { return storeGet(key, null); }
+};
+// 失敗した書き込みをメモリから読み戻しても、端末に保存できた証拠にはしない。
+const beatQuestTavernStorage = {
+  async get(key) {
+    const raw = await beatQuestStoredRaw(key);
+    return raw == null ? null : JSON.parse(raw);
+  },
+  async set(key, value) {
+    if (isStorageWriteBlocked()) return false;
+    const raw = JSON.stringify(value);
+    if (window.storage) await window.storage.set(key, raw, false);
+    else window.localStorage.setItem(key, raw);
+    return true;
+  },
+};
+const beatQuestTavernTxValid = (tx) => {
+  const record = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (!record(tx) || tx.v !== 1 || Object.keys(tx).length !== 3 || !record(tx.before) || !record(tx.after)) return false;
+  const keys = Object.keys(tx.before);
+  if (!keys.includes(BEAT_QUEST_PARTY_KEY) || keys.length !== Object.keys(tx.after).length ||
+      keys.some(k => !beatQuestTavernTxKeys().includes(k) || !Object.hasOwn(tx.after,k))) return false;
+  try {
+    if (!beatQuestTavernPartyReadable(tx.before[BEAT_QUEST_PARTY_KEY]) || !beatQuestTavernPartyReadable(tx.after[BEAT_QUEST_PARTY_KEY])) return false;
+    for (const row of [tx.before,tx.after]) {
+      if (Object.hasOwn(row,BEAT_QUEST_TAVERN_KEY)) beatQuestTavernParse(row[BEAT_QUEST_TAVERN_KEY]);
+      if (Object.hasOwn(row,BEAT_QUEST_WIELD_KEY) && row[BEAT_QUEST_WIELD_KEY] !== null &&
+          (!record(row[BEAT_QUEST_WIELD_KEY]) || Object.values(row[BEAT_QUEST_WIELD_KEY]).some(v => typeof v !== 'string'))) return false;
+      if (Object.hasOwn(row,BEAT_QUEST_WIELD_SUB_KEY) && row[BEAT_QUEST_WIELD_SUB_KEY] !== null &&
+          (!record(row[BEAT_QUEST_WIELD_SUB_KEY]) || Object.values(row[BEAT_QUEST_WIELD_SUB_KEY]).some(v => !Array.isArray(v) || v.some(x => !record(x) || Object.keys(x).length !== 2 || typeof x.u !== 'string' || !['n','u'].includes(x.s))))) return false;
+    }
+    return true;
+  } catch (_) { return false; }
+};
+const beatQuestTavernWriteProof = async (io, key, value) => {
+  // 例外のあとでも、端末に届いていたかはメモリではなく端末の値で決める。
+  try { await io.set(key, value); } catch (_) { /* 書き込み後の異常も読み戻す */ }
+  return beatQuestTavernSame(await io.get(key),value);
+};
+const beatQuestTavernRowsMatch = async (io, keys, value) => {
+  for (const key of keys) if (!beatQuestTavernSame(await io.get(key),value[key])) return false;
+  return true;
+};
+const beatQuestTavernClear = async (io, tx, values) => {
+  const keys = Object.keys(values);
+  if (!(await beatQuestTavernRowsMatch(io,keys,values)) || !beatQuestTavernSame(await io.get(BEAT_QUEST_TAVERN_TX_KEY),tx) ||
+      !(await beatQuestTavernWriteProof(io,BEAT_QUEST_TAVERN_TX_KEY,null))) return false;
+  // 確定・復旧のどちらでも、途中の値ではなく全件の確認後にだけメモリの控えを揃える。
+  if (io === beatQuestTavernStorage) for (const k of keys) _memStore[k] = values[k];
+  return true;
+};
+const beatQuestTavernRestore = async (io, tx) => {
+  if (!beatQuestTavernTxValid(tx) || !beatQuestTavernSame(await io.get(BEAT_QUEST_TAVERN_TX_KEY),tx) ||
+      (await io.get(BEAT_QUEST_TX_KEY)) !== null) return false;
+  const keys = Object.keys(tx.before), isKnown = (k,v) => beatQuestTavernSame(v,tx.before[k]) || beatQuestTavernSame(v,tx.after[k]);
+  // 前・後のどちらでもない(別画面から変更した等)場合、どの記録にも書き戻さない。
+  for (const k of keys) if (!isKnown(k,await io.get(k))) return false;
+  for (const k of keys) {
+    if (!beatQuestTavernSame(await io.get(BEAT_QUEST_TAVERN_TX_KEY),tx)) return false;
+    const cur = await io.get(k);
+    if (!isKnown(k,cur) || (!beatQuestTavernSame(cur,tx.before[k]) && !(await beatQuestTavernWriteProof(io,k,tx.before[k])))) return false;
+  }
+  return beatQuestTavernClear(io,tx,tx.before);
+};
+// 入れ替えを押したのに保存できなかった・途中で閉じた → 確定をやり直さず、押す前の値に戻す。
+const beatQuestTavernSave = async (io, writes, raw) => {
+  const keys = writes.map(([k])=>k);
+  const tx = {v:1,before:Object.fromEntries(keys.map(k=>[k,raw[k]])),after:Object.fromEntries(writes)};
+  try {
+    if ((await io.get(BEAT_QUEST_TAVERN_TX_KEY)) !== null) return 'pending';
+    if ((await io.get(BEAT_QUEST_TX_KEY)) !== null || !beatQuestTavernTxValid(tx) || !(await beatQuestTavernRowsMatch(io,keys,tx.before))) return 'rejected';
+    if (!(await beatQuestTavernWriteProof(io,BEAT_QUEST_TAVERN_TX_KEY,tx))) return (await io.get(BEAT_QUEST_TAVERN_TX_KEY)) === null ? 'rejected' : 'pending';
+    for (const k of keys) {
+      if (!beatQuestTavernSame(await io.get(BEAT_QUEST_TAVERN_TX_KEY),tx)) return 'pending';
+      if (!beatQuestTavernSame(await io.get(k),tx.before[k]) || !(await beatQuestTavernWriteProof(io,k,tx.after[k]))) {
+        return await beatQuestTavernRestore(io,tx) ? 'rejected' : 'pending';
+      }
+    }
+    // 全部書いてから印を消す。印が残れば、次に開くときに元へ戻す。
+    if (await beatQuestTavernClear(io,tx,tx.after)) return 'saved';
+    return await beatQuestTavernRestore(io,tx) ? 'rejected' : 'pending';
+  } catch (_) { return 'pending'; }
+};
+
 // 防具の段の控え(mh_beat_quest_bag_armor_v2)が読めない時の知らせ(ビートクエストの装備の画面と結果の画面)
 const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています';
 // 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
@@ -114,8 +210,8 @@ const beatQuestReadStoryEquipRaw = async (key) => {
   } catch (_) { return undefined; }
 };
 const BEAT_QUEST_STORE = (() => {
-  let state = { storyEquipRaw: undefined, trainDaily: null, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
-  let loaded = false;
+  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
+  let loaded = false, tavernReload = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
@@ -125,13 +221,33 @@ const BEAT_QUEST_STORE = (() => {
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
   if (typeof BEAT_QUEST_GEAR_BAG !== 'undefined') BEAT_QUEST_GEAR_BAG.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = { ...state, ...v }; emit(); });
+  // 未確定の入れ替えがあるときは、途中の編成を画面へ出さず、先に戻す。
+  const checkTavern = async () => {
+    try {
+      const tx = await beatQuestTavernStorage.get(BEAT_QUEST_TAVERN_TX_KEY);
+      if (tx !== null) {
+        tavernReload = true;
+        if (!(await beatQuestTavernRestore(beatQuestTavernStorage,tx))) throw new Error('酒場の記録を確認できません');
+      }
+      return tavernReload || state.tavernPending;
+    } catch (err) {
+      if (!state.tavernPending) { state = { ...state, tavernPending: true }; emit(); }
+      throw err;
+    }
+  };
   const readAll = async () => {
+    const tavernRecovered = await checkTavern();
+    // 印を消せても、編成と名簿を読み直せるまでは既定の隊を画面に出さない。
+    if (tavernRecovered && !state.tavernPending) { state = { ...state, tavernPending: true }; emit(); }
     await beatQuestSaveReplay(io);
+    let tavern=null,tavernBroken=false;
+    try { tavern=beatQuestTavernParse(await (tavernRecovered ? beatQuestTavernStorage.get(BEAT_QUEST_TAVERN_KEY) : beatGearArmorStrictGet(BEAT_QUEST_TAVERN_KEY))); }
+    catch (err) { if (tavernRecovered) throw err; tavernBroken=true; }
     // 前の装備のキー(mh_beat_quest_gear_v1・_loadout_v1・_gear_book_v1・_mats_v1)は読まない(装備は専用の袋・12/17)
-    const [storyEquipRaw, trainRaw, party, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([
+    const [storyEquipRaw, trainRaw, partyRead, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([
       beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY),
       storeGet(BEAT_QUEST_TRAIN_DAILY_KEY, null).catch(() => ({ unreadable: true })),
-      storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null),
+      tavernRecovered ? null : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY), // 戻した直後は下で酒場の読み方で読み直す
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),
@@ -139,23 +255,32 @@ const BEAT_QUEST_STORE = (() => {
       storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({ unreadable: true })),
     ]);
     // 最初の相棒(新しいキー・12/14)。無い・壊れている時は null(= 第1話の相棒選びから)
-    const starter = beatQuestNormalizeStarter(await storeGet(BEAT_QUEST_STARTER_KEY, null).catch(() => null));
+    const starter = beatQuestNormalizeStarter(await beatQuestEntryGet(BEAT_QUEST_STARTER_KEY));
     // 専用武器・持ち方・サブ武器(段3から書く)。読めない・形が違う時は wok を下ろし、この3つは書かない(既定値で上書きしない)
     //   storeGet は読めない時も既定値を返すので、共通の装備と同じ beatGearStrictGet(無い時だけ既定値・読めない時は投げる)で読む(ミハリ 12/14)
     let wReadOk = true; const wFail = () => { wReadOk = false; return null; };
     const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
-    const wst = beatQuestWeaponState(wRaw, wieldRaw, subRaw, beatQuestNormalizeParty(party), wReadOk);
+    const [party, wield, sub] = tavernRecovered ? await Promise.all([BEAT_QUEST_PARTY_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map(k=>beatQuestTavernStorage.get(k))) : [partyRead, wieldRaw, subRaw];
+    const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; return { storyEquipRaw, trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
+  };
+  // 入口の読込状態はこの起動だけのもの。印を知らない間は画面にも自動開始にも仮の3体を渡さない。
+  const refresh = async () => {
+    if (state.entryRead === 'failed') { state = { ...state, entryRead:'reading' }; emit(); }
+    try { state = await readAll(); loaded = true; } catch (err) { loaded = false; state = { ...state, entryRead:'failed' }; throw err; }
+    finally { emit(); }
   };
   return {
     get: () => state,
     equipStory(key, slot, uid, expectedOwner = '') {
-      let rejected = { ok: false, reason: 'save' };
+      // 中身を見る前に止まった(記録・酒場の印が読めない)時は「読めない」。見た後に書けなければ「保存できない」
+      let rejected = { ok: false, reason: 'read' };
       return this.update((snapshot, bag) => {
+        rejected = { ok: false, reason: 'save' };
         const current = beatQuestStoryEquipRead(snapshot.storyEquipRaw, bag);
         if (!current.ok) { rejected = { ok: false, reason: 'read' }; return null; }
         const draft = beatQuestStoryEquipChange(current, bag, key, slot, uid, false);
@@ -168,21 +293,28 @@ const BEAT_QUEST_STORE = (() => {
     },
     // 読めなかった時は「読めた」ことにしない(既定のままの状態を保存へ書かない)。次の load・update でもう一度読む
     load() {
-      chain = chain.then(async () => { try { state = await readAll(); loaded = true; } catch (_) { /* 既定のまま・読めていない */ } emit(); }).catch(() => {});
+      chain = chain.then(async () => { await refresh(); }).catch(() => {});
       // 送れなかったランキングの記録を、開いたときに一度だけ送り直す(指摘9・裏で・待たない)
       chain.then(() => { if (typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce(); });
       return chain;
     },
     // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)。返すのは、確定できたら true・何もしなかった/書けなかったら false
     //   保存に書けなかった更新は、画面の状態にも入れない(装備だけ消えてかけらが増えない、を作らない)。1つの失敗で後ろの更新を止めない
-    update(fn, readStoryEquip = false) {
+    update(fn, opt = false) {
+      // opt … true なら物語の装備の付け替え(同じ列で持ち物を確かめる)・{ tavern: true } なら酒場の入れ替え
+      const tavern = !!(opt && opt.tavern), readStoryEquip = opt === true;
       chain = chain.then(async () => {
-        if (!loaded) { state = await readAll(); loaded = true; }
+        // 読めていない時は読み直す(読めなければ列の catch で false・「読めた」にしない)。読めた後も酒場の入れ替えの途中の印があれば読み直す
+        const wasLoaded = loaded;
+        if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern()) await refresh();
+        if (!wasLoaded) emit();
+        const raw = tavern ? Object.fromEntries(await Promise.all(beatQuestTavernTxKeys().map(async k => [k,await beatQuestTavernStorage.get(k)]))) : null;
         // 付け替えの時だけ、同じ保存の列で持ち物と現在の付け方を確かめる。
         const bag = readStoryEquip ? await BEAT_QUEST_GEAR_BAG.ready() : null;
         const before = readStoryEquip ? { ...state, storyEquipRaw: await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY) } : state;
-        const patch = fn(before, bag);
+        const patch = tavern ? await fn(before,raw) : fn(before, bag);
         if (!patch) return false;
+        if (tavern && Object.keys(patch).some(f => !BEAT_QUEST_TAVERN_TX_FIELDS.includes(f))) return false;
         if ('storyEquipRaw' in patch && (!readStoryEquip || !beatQuestStoryEquipRead(before.storyEquipRaw, bag).ok || !beatQuestStoryEquipShapeOk(patch.storyEquipRaw))) return false;
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
@@ -209,7 +341,13 @@ const BEAT_QUEST_STORE = (() => {
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
         const saveVal = (f, v) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, before[f])]);
-        if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter); emit(); return false; }
+        if (tavern) {
+          const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
+          if (outcome !== 'saved') {
+            if (outcome === 'pending') state = { ...state, tavernPending: true };
+            emit(); return false;
+          }
+        } else if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter); emit(); return false; }
         state = { ...state, ...patch };
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
         emit();
@@ -220,10 +358,22 @@ const BEAT_QUEST_STORE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
-const useBeatQuestStore = () => {
-  const [s, setS] = React.useState(BEAT_QUEST_STORE.get());
-  React.useEffect(() => { const off = BEAT_QUEST_STORE.subscribe(setS); BEAT_QUEST_STORE.load(); return off; }, []);
-  return s;
+const useBeatQuestStore = (verifyEntry = false) => {
+  const [s, setS] = React.useState(BEAT_QUEST_STORE.get);
+  const [entryChecked, setEntryChecked] = React.useState(false);
+  React.useEffect(() => {
+    let alive = true;
+    const off = BEAT_QUEST_STORE.subscribe(setS);
+    const read = BEAT_QUEST_STORE.load();
+    // 開き直した画面は、前の画面の「読めた」や、順番待ちの他の読込の通知では開けない。
+    if (verifyEntry) void read.then(() => {
+      if (!alive) return;
+      setS(BEAT_QUEST_STORE.get());
+      setEntryChecked(true);
+    });
+    return () => { alive = false; off(); };
+  }, [verifyEntry]);
+  return verifyEntry && !entryChecked ? { ...s, entryRead:'reading' } : s;
 };
 
 // ── ターン制の戦い(T1・r1211-026)。戦いの途中の状態は保存しない(画面を閉じたら戦いは無かったことになる) ──
@@ -375,24 +525,28 @@ const beatQuestWieldPatch = (s, r) => {
 };
 const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update((s) => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
 const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update((s) => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
+// 第1章の鍛冶場。画面と素材を使う入口で同じ条件を見る。既存の物語のクリア記録だけを使う。
+const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({ plus: 4, star: 5, limit: 6, inherit: 7, reroll: 8 });
+const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
 // 鍛える(1回)。結果は forge(保存しない・画面の演出用)に置く: { uid, result: 'ok'|'fail', n: 通し番号 }
-const beatQuestEnhanceGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestEnhanceGear = (uid) => beatQuestForgeApply('plus', (s) => {
   const r = beatQuestEnhance(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 進化(+10 → ★)。結果は forge に置く(画面の演出用・保存しない)
-const beatQuestEvolveGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestEvolveGear = (uid) => beatQuestForgeApply('star', (s) => {
   const r = beatQuestEvolve(s.gear, s.mats, uid); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 武器を鍛える・進化する(武器の鍛冶場・r1215-010 ④)。武器の持ち物が読めた時(wok)だけ。保存は武器の plus・star とかけら・進化の石
 //   結果は forge(保存しない・画面の演出用)に置く
-const beatQuestEnhanceWeapon = (uid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestEnhanceWeapon = (uid) => beatQuestForgeApply('plus', (s) => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid); if (!r) return null;
   return { weapons: beatQuestNormalizeWeapons(r.weapons), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
-const beatQuestEvolveWeapon = (uid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestEvolveWeapon = (uid) => beatQuestForgeApply('star', (s) => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid); if (!r) return null;
   return { weapons: beatQuestNormalizeWeapons(r.weapons), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'evolve', n: ((s.forge && s.forge.n) || 0) + 1 } };
@@ -403,7 +557,7 @@ const beatQuestAwakenMember = (key) => BEAT_QUEST_STORE.update((s) => {
   return { party: r.party, mats: beatQuestNormalizeMats(r.mats), awake: { key, aw: r.aw, n: ((s.awake && s.awake.n) || 0) + 1 } };
 });
 // 限界突破(同じ土台を1つ重ねる)
-const beatQuestLimitGear = (uid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestLimitGear = (uid) => beatQuestForgeApply('limit', (s) => {
   const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'limit', n: ((s.forge && s.forge.n) || 0) + 1 } };
@@ -417,13 +571,13 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update((s) => {
   return { gear, codex, loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid, result: 'fuse', n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 継承(刻印1つを移す・渡す装備は消える)
-const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestInheritGear = (fromUid, inscId, toUid) => beatQuestForgeApply('inherit', (s) => {
   const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid); if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
   return { gear, mats: beatQuestNormalizeMats(r.mats), loadout: beatQuestNormalizeLoadout(s.loadout, gear), forge: { uid: toUid, result: 'inherit', made: inscId, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
 // 作り直し(刻印1つを振り直す)
-const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update((s) => {
+const beatQuestRerollGear = (uid, inscId) => beatQuestForgeApply('reroll', (s) => {
   const r = beatQuestReroll(s.gear, s.mats, uid, inscId); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'reroll', made: r.made.id, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
@@ -657,7 +811,8 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue)$/.exec(String(id || ''));
+  if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
   const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
   m.splice(1, 1); // 下は [全体, 話, 場面] の並びで読む
@@ -666,7 +821,17 @@ const beatQuestLiveStoryOf = (id) => {
   const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
   const cut = full.findIndex((l) => l && l.pickHere);
   let script = full;
-  if (m[2] === 'pre') script = cut < 0 ? full : full.slice(0, cut + 1);
+  if (m[2] === 'pre' || m[2] === 'prologue') {
+    script = cut < 0 ? full : full.slice(0, cut + 1);
+    if (m[2] === 'prologue') {
+      const card = script.findIndex((l) => l && l.bandBig && l.frame === 'game');
+      if (card < 0 || !BEAT_QUEST_STORY_PROLOGUE.length) return null;
+      script = [
+        ...script.slice(0, card), ...BEAT_QUEST_STORY_PROLOGUE,
+        { ...script[card], bgm: BEAT_QUEST_STORY_BGM.title }, ...script.slice(card + 1),
+      ];
+    }
+  }
   else if (m[2] === 'post') {
     script = cut < 0 ? [] : full.slice(cut + 1);
     if (script.length) {
@@ -715,6 +880,19 @@ const beatQuestStoryMark = async (field, no) => {
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
+// 試遊版の保存は引き継がないが、当時すでに第1話を進めていた人を初参加にはしない。
+const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
+  if (!p || starter || replay || p.started.length || p.cleared.length) return false;
+  if (typeof window === 'undefined') return false;
+  try {
+    const none = {};
+    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
+    if (raw === none) return true;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
+    // 途中で壊れた話番号も、遊んだ形跡。正規化で捨てて初参加と誤らない。
+    return raw.started.length === 0 && raw.cleared.length === 0;
+  } catch (_) { return false; } // 読めないときは既存の入口へ。保存は何も書かない
+};
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
 // 進行の印は結果を開くより先に付く。出発時の初回フラグで、終幕を再戦が追い越さないようにする(この戦闘だけの値)。
 const beatQuestStoryEndingFirst = (b) => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
@@ -757,6 +935,8 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
+    // 第0章を初めての冒険にだけ差し込む。回想・記録・クリア済みの話は従来どおり。
+    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && await beatQuestPrologueFirstVisit(p, starter, replayStory) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください'); return; }
@@ -765,7 +945,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       });
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
-    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -997,6 +1177,53 @@ const BeatQuestMapRoad = ({ map, wide, harbor }) => {
 // 最初の修行の遊び方は専用の印に1回だけ記録する。既存の物語・案内の保存は変えない。
 const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_train_intro_v1';
 let beatQuestTrainIntroSeen = false;
+const BEAT_QUEST_UNLOCK_SCENE_CSS = `
+.mh-msheet[data-bq-unlock-scene]{container-type:inline-size;container-name:bq-unlock}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 22px),440px);max-height:calc(100% - 18px);border:1px solid #a88b58;border-radius:8px;background:#253024;box-shadow:0 5px 18px #100f0bb0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-bd{padding:10px 10px 0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft{padding:8px 10px 11px}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft button{min-width:140px;min-height:44px}
+.mhbq-unlock-layout{display:grid;gap:10px;align-items:center;color:#fff0cd}
+.mhbq-unlock-picture{position:relative;margin:0;overflow:hidden;border:2px solid #997d4d;border-radius:3px;background:#54482e}
+.mhbq-unlock-picture::after{position:absolute;inset:0;pointer-events:none;content:"";background:#f0be68;animation:mhbq-unlock-light .58s ease-out both}
+@keyframes mhbq-unlock-light{from{opacity:.24}to{opacity:0}}
+.mhbq-unlock-picture img{display:block;width:100%;height:clamp(170px,calc(var(--mh-vh,100svh) * .32),266px);object-fit:cover}
+.mhbq-unlock-sign{position:absolute;top:0;left:0;right:0;text-align:center}
+.mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
+@keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mhbq-unlock-sign span{animation:none}.mhbq-unlock-picture::after{display:none}}
+.mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
+.mhbq-unlock-copy{text-align:center;min-width:0}
+.mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
+.mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
+.mhbq-unlock-nowrap{white-space:nowrap}
+/* 縦持ちから横へ回した小型画面は、外枠の安全な余白を残し、窓の内側で高さを二重に引かない。 */
+@media(orientation:portrait) and (max-width:360px){
+ [data-mh-view-rotation="true"] .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{max-height:100%}
+}
+@container bq-unlock (min-width:500px){
+ .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 24px),660px);max-width:min(640px,100%)}
+ .mhbq-unlock-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .mhbq-unlock-picture img{height:clamp(140px,calc(var(--mh-vh,100svh) * .53),222px)}
+}
+`;
+// 解放の条件、案内を見た印、閉じた後の遷移は呼び出し元で持つ。この部品は絵と短い説明だけを受け取る。
+// 解放の案内の文: \n は改行、| は折ってよい所。語の途中で折らないよう、まとまりごとに mhbq-unlock-nowrap で包む
+const beatQuestUnlockText = (text) => String(text).split('\n').map((line, index) => <React.Fragment key={index}>{index ? <br /> : null}{line.split('|').map((part, k) => <span key={k} className="mhbq-unlock-nowrap">{part}</span>)}</React.Fragment>);
+const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, step = 0, onNext, dataProps, nextProps }) => (
+  <ModalSheet label={label || `${title}が解放されました`} dataProps={{ ...dataProps, 'data-bq-unlock-scene': '' }} footer={
+    <PlateButton {...nextProps} onClick={onNext}>{step < lines.length - 1 ? '次へ' : '分かった'}</PlateButton>
+  }>
+    <style>{BEAT_QUEST_UNLOCK_SCENE_CSS}</style>
+    <div className="mhbq-unlock-layout">
+      <p className="mhbq-unlock-notice" aria-hidden="true">{label || `${title}が解放されました`}</p>
+      <figure className="mhbq-unlock-picture"><img src={picture} alt="" decoding="async" />
+        <figcaption className="mhbq-unlock-sign"><span>{badge}</span></figcaption>
+      </figure>
+      <div className="mhbq-unlock-copy"><h3>{title}</h3><p aria-live="polite">{lines[step]}</p></div>
+    </div>
+  </ModalSheet>
+);
 const BeatQuestTrainIntro = () => {
   const [step, setStep] = React.useState(-1);
   React.useEffect(() => {
@@ -1008,24 +1235,16 @@ const BeatQuestTrainIntro = () => {
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
-  const lines = ['修行は土地の主と1戦。経験値を稼げます。1日5回までです。', '隊に合う推奨Lvを選びましょう。まだ届かないLvは赤く表示します。',
-    beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '戦利品の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
+  const lines = [<><span className="mhbq-unlock-nowrap">主と1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'),
+    beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
     beatQuestTrainIntroSeen = true; setStep(-1);
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
-  return (
-    <ModalSheet title="「城門の外の草原」の修行が解放されました" dataProps={{ 'data-beat-quest-train-intro': step }} footer={
-      <PlateButton data-beat-quest-train-intro-next onClick={next}>{step < lines.length - 1 ? '次へ' : '分かった'}</PlateButton>
-    }>
-      <style>{BEAT_QUEST_COACH_CSS}</style>
-      <div className="mhbq-coach-bubble" style={{ position: 'relative', width: '100%' }}>
-        <small>タクト</small><b>{lines[step]}</b>
-      </div>
-    </ModalSheet>
-  );
+  return <BeatQuestUnlockScene title="城門の外の草原" label="「城門の外の草原」の修行が解放されました" badge="修行 解放" picture="images/ui/beat-quest-unlock/unlock-training.webp"
+    lines={lines} step={step} onNext={next} dataProps={{ 'data-beat-quest-train-intro': step }} nextProps={{ 'data-beat-quest-train-intro-next': '' }} />;
 };
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, onBack }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
@@ -1858,7 +2077,6 @@ const RhythmBeatHubTile = ({ onHub }) => {
 
 // 隊員を入れ替える。pick … 種族の名前か { sp }(種族の子)か { sp, from, name, colors }(育てたマスモンの見た目と名前の写し)
 // 同じ子は1体まで。もう並んでいたら入れ替える
-const beatQuestSetMember = (slot, pick) => BEAT_QUEST_STORE.update((s) => ({ party: beatQuestPartySwap(s, slot, pick) }));
 // 入れ替えた後の隊(保存の形は今のまま。外れた子の経験値は bank に残す)
 const beatQuestPartySwap = (s, slot, pick) => {
   const p = typeof pick === 'string' ? { sp: pick } : { ...pick };
@@ -1872,32 +2090,126 @@ const beatQuestPartySwap = (s, slot, pick) => {
   members[slot] = { ...look, exp: bank[key] || 0 };
   return beatQuestNormalizeParty({ ...s.party, members, bank });
 };
-// パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子を slot の子と入れ替え、その武器を持たせて入れる。
-//   外れた子の装備(付け方・持たせた武器)と経験値は残す(付け方の正規化は、隊にいない子の分を消さない)。保存は今のキー・今の書き方
-const beatQuestTryInParty = (slot, sp, uid) => BEAT_QUEST_STORE.update((s) => {
-  if (!s.party.members[slot] || s.party.members.some((m) => m.sp === sp)) return null;
-  const party = beatQuestPartySwap(s, slot, { sp });
-  const has = s.wok && ((s.weapons && s.weapons.items) || []).some((w) => w.uid === uid && w.sp === sp);
-  const patch = has ? beatQuestWieldPatch({ ...s, party }, beatQuestWieldApply(s.wield, s.wsub, beatQuestMemberKey({ sp }), uid)) : null;
-  return { party, ...(patch || {}) };
-});
-// 育てたマスモン(バトルの保存 mh_masu_mons は読むだけ。写すのは種族・名前・染めた色だけ)。技表がそろう種族の子だけ
-const useBeatQuestMasu = (open) => {
-  const [masu, setMasu] = React.useState([]);
-  React.useEffect(() => {
+// 酒場の台帳は冒険で使った個体の「姿」だけ。強さ・技・装備は今の個体鍵のまま。
+// 台帳を読むだけでは作らない。読めない形式は書き換えず、酒場の変更だけを止める。
+const BEAT_QUEST_TAVERN_MAX = 100;
+const beatQuestTavernOpen = (story, starter) => !!starter && !beatQuestStarterLocked(starter) && story?.cleared?.includes(3) === true;
+const beatQuestTavernKeyOk = (k) => typeof k === 'string' && (Object.hasOwn(BEAT_QUEST_SPECIES, k) || (k.startsWith('m:') && BEAT_QUEST_FROM_RE.test(k.slice(2))));
+const beatQuestTavernCopy = (x) => {
+  if (!x || typeof x.sp !== 'string' || beatQuestSpeciesOf(x.sp)?.id !== x.sp) return null;
+  const from = x.from;
+  if (from !== undefined && (typeof from !== 'string' || !BEAT_QUEST_FROM_RE.test(from))) return null;
+  if (!from && !Object.hasOwn(BEAT_QUEST_SPECIES, x.sp)) return null;
+  const name = beatQuestLookName(x.name);
+  const colors = Array.isArray(x.colors) ? x.colors.slice(0, 8).map((c) => typeof c === 'string' && c.length <= 32 ? c : null) : [];
+  return { sp: x.sp, ...(from ? { from } : {}), ...(name ? { name } : {}), ...(colors.length ? { colors } : {}) };
+};
+const beatQuestTavernParse = (raw) => {
+  if (raw == null) return null;
+  if (raw.v !== 1 || !Array.isArray(raw.members) || Object.keys(raw).some((k)=>!['v','members'].includes(k))) throw Error('酒場の控えが読めません');
+  const ids = new Set();
+  for (const x of raw.members) {
+    const m = beatQuestTavernCopy(x), k = m && beatQuestMemberKey(m);
+    if (!m || ids.has(k) || Object.keys(x).some((f)=>!['sp','from','name','colors'].includes(f)) ||
+        (x.name !== undefined && (typeof x.name !== 'string' || x.name !== beatQuestLookName(x.name))) || (x.colors !== undefined && (!Array.isArray(x.colors) || x.colors.length > 8 || x.colors.some((c)=>c !== null && (typeof c !== 'string' || c.length > 32))))) throw Error('酒場の控えが読めません');
+    ids.add(k);
+  }
+  return raw;
+};
+// 本編にいる個体のみ。ID の切り詰め、重複ID、種族名だけの推定は禁止。
+const beatQuestTavernOwned = (list) => {
+  const rows = Array.isArray(list) ? list : [], counts = new Map();
+  for (const x of rows) if (x && typeof x.id === 'string') counts.set(x.id, (counts.get(x.id) || 0) + 1);
+  return rows.filter((x) => x && counts.get(x.id) === 1 && typeof x.id === 'string' && BEAT_QUEST_FROM_RE.test(x.id) &&
+    typeof x.baseId === 'string' && beatQuestSpeciesOf(x.baseId)?.id === x.baseId && beatQuestTechsOf(x.baseId).length >= 4)
+    .sort((a,b) => (Number(b.createdAt)||0) - (Number(a.createdAt)||0))
+    .map((x) => beatQuestTavernCopy({ sp:x.baseId, from:x.id, name:x.name, colors:typeof getMasuColors === 'function' ? getMasuColors(x) : [] })).filter(Boolean);
+};
+// 旧版には元の種族が記録されていない控え(m:ID)もある。種族を推測せず枠を守る。
+const beatQuestTavernPool = (s, owned) => {
+  const known = new Map(), portraits = new Map(), owns = new Map(owned.map((m)=>[beatQuestMemberKey(m),m]));
+  const note = (m) => { const snap = beatQuestTavernCopy(m); if (snap) { const k=beatQuestMemberKey(snap); known.set(k,true); portraits.set(k,snap); } };
+  (s.tavern?.members || []).forEach(note);
+  if (s.starter) [s.starter.pick,...s.starter.joined].forEach((sp)=>{ if (!portraits.has(sp)) note({sp}); });
+  for (const map of [s.party.bank,s.party.techs,s.party.look,s.party.awake,s.loadout,s.wield,s.wsub,s.storyEquipRaw?.members,typeof beatQuestWornLoadout==='function'?beatQuestWornLoadout(s):{}]) {
+    for (const k of Object.keys(map||{})) if (beatQuestTavernKeyOk(k)) {
+      known.set(k,true);
+      if (!portraits.has(k)) { const m=k.startsWith('m:') ? owns.get(k) : {sp:k}; if (m) note(m); }
+    }
+  }
+  s.party.members.forEach(note);
+  const active=new Set(s.party.members.map(beatQuestMemberKey)), knownCount=known.size-active.size;
+  function dressed(m) {
+    const k=beatQuestMemberKey(m),look=s.party.look?.[k],exp=s.party.members.find((x)=>beatQuestMemberKey(x)===k)?.exp ?? s.party.bank?.[k] ?? 0;
+    return {...m,...(look?.name?{name:look.name}:{}),...(Array.isArray(look?.colors)?{colors:look.colors}:{}),exp};
+  }
+  return {known,portraits,owns,active,knownCount,unknownCount:known.size-portraits.size, dressed};
+};
+const beatQuestTavernMove = (s, story, owned, slot, key, expected, forcedWeapon = null) => {
+  if (s.tavernBroken || !beatQuestTavernOpen(story,s.starter) || !Number.isInteger(slot) || !s.party.members[slot] ||
+    beatQuestMemberKey(s.party.members[slot]) !== expected || !beatQuestTavernKeyOk(key)) return null;
+  const pool=beatQuestTavernPool(s,owned);
+  const target=pool.portraits.get(key) || pool.owns.get(key);
+  if (!target || key===expected || (!pool.known.has(key) && pool.knownCount>=BEAT_QUEST_TAVERN_MAX)) return null;
+  const patch={party:beatQuestPartySwap(s,slot,pool.dressed(target))};
+  if (forcedWeapon) {
+    const {uid,sp}=forcedWeapon, run=s.battle?.run;
+    if (!s.wok || s.party.members.some(m=>m.sp===sp) || sp!==target.sp || !run?.tryIn?.some((x)=>x.uid===uid&&x.sp===sp&&run.got?.includes(x.id)) ||
+        !s.weapons?.items?.some((w)=>w.uid===uid&&w.sp===sp)) return null;
+    const wield=beatQuestWieldPatch({...s,party:patch.party},beatQuestWieldApply(s.wield,s.wsub,key,uid));
+    if (!wield) return null;
+    Object.assign(patch,wield);
+  }
+  const old=new Set((s.tavern?.members || []).map(beatQuestMemberKey));
+  const added=[...pool.portraits.values(),target].filter((m)=>{const k=beatQuestMemberKey(m);if(old.has(k)) return false;old.add(k);return true;});
+  if (added.length) patch.tavern={v:1,members:[...(s.tavern?.members||[]),...added.map(beatQuestTavernCopy)]};
+  return patch;
+};
+const beatQuestTavernReadOwned = async () => beatQuestTavernOwned(await storeGet('mh_masu_mons', null));
+// 保存に知らない個体情報・壊れた記録があるなら、既定の3体で上書きしない。
+const beatQuestTavernSame = (a,b) => {
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length && ka.every(k=>Object.hasOwn(b,k)&&beatQuestTavernSame(a[k],b[k]));
+};
+const beatQuestTavernPartyReadable = (raw) => {
+  if (!raw || !Array.isArray(raw.members) || raw.members.length!==3 || Object.keys(raw).some(k=>!['members','bank','techs','awake','look'].includes(k))) return false;
+  if (raw.members.some(m=>!beatQuestTavernCopy(m) || !Number.isSafeInteger(m.exp) || m.exp<0 || Object.keys(m).some(k=>!['sp','from','exp','name','colors','aw'].includes(k)))) return false;
+  if (new Set(raw.members.map(beatQuestMemberKey)).size!==3) return false;
+  for(const m of raw.members){
+    if(m.name!==undefined && (typeof m.name!=='string' || m.name!==beatQuestLookName(m.name)))return false;
+    if(m.colors!==undefined && (!Array.isArray(m.colors)||m.colors.length>8||m.colors.some(c=>c!==null&&(typeof c!=='string'||c.length>32))))return false;
+    if(!m.from && m.colors?.some(Boolean) && !Array.isArray(raw.look?.[beatQuestMemberKey(m)]?.colors))return false;
+    if(m.aw!==undefined && (!Number.isInteger(m.aw)||m.aw<0||m.aw>2||m.aw!==(raw.awake?.[beatQuestMemberKey(m)]||0)))return false;
+  }
+  const q=beatQuestNormalizeParty(raw);
+  for (const k of ['bank','techs','look','awake']) if (raw[k] && (typeof raw[k]!=='object' || Array.isArray(raw[k]) || Object.keys(raw[k]).some(id=>!beatQuestTavernSame(q[k]?.[id],raw[k][id]) && !(k==='bank' && raw[k][id]===0 && !q.bank[id])))) return false;
+  return true;
+};
+const beatQuestTavernChoose = async (slot,key,expected,weapon=null) => {
+  try {
+    return await BEAT_QUEST_STORE.update(async (s,raw) => {
+      const [story,owned]=await Promise.all([beatQuestStoryLoad(),beatQuestTavernReadOwned()]);
+      const party=raw[BEAT_QUEST_PARTY_KEY], ledger=beatQuestTavernParse(raw[BEAT_QUEST_TAVERN_KEY]);
+      if (!beatQuestTavernPartyReadable(party) || !beatQuestTavernSame(s.party,beatQuestNormalizeParty(party)) ||
+          !beatQuestTavernSame(s.tavern,ledger)) return null;
+      if (weapon && (!beatQuestTavernSame(s.wield,raw[BEAT_QUEST_WIELD_KEY] ?? {}) ||
+          !beatQuestTavernSame(s.wsub,raw[BEAT_QUEST_WIELD_SUB_KEY] ?? {}))) return null;
+      return beatQuestTavernMove(s,story,owned,slot,key,expected,weapon);
+    }, { tavern:true });
+  } catch (_) { return false; }
+};
+const useBeatQuestTavern = (open) => {
+  const [ctx,setCtx]=React.useState({story:null,owned:[]});
+  React.useEffect(()=>{
     if (!open) return undefined;
-    let alive = true;
-    storeGet('mh_masu_mons', []).then((list) => {
-      if (!alive) return;
-      const out = (Array.isArray(list) ? list : []).filter((x) => x && typeof x.id === 'string' && typeof x.baseId === 'string' && beatQuestSpeciesOf(x.baseId) && beatQuestTechsOf(x.baseId).length >= 4)
-        .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 30)
-        .map((x) => ({ sp: x.baseId, from: String(x.id).slice(0, 64), name: typeof x.name === 'string' ? x.name.trim().slice(0, 12) : '', colors: typeof getMasuColors === 'function' ? getMasuColors(x) : [] }))
-        .filter((x) => BEAT_QUEST_FROM_RE.test(x.from));
-      setMasu(out);
-    }).catch(() => {});
-    return () => { alive = false; };
-  }, [open]);
-  return masu;
+    let alive=true;
+    const read=()=>Promise.all([beatQuestStoryLoad().catch(()=>null),beatQuestTavernReadOwned().catch(()=>[])])
+      .then(([story,owned])=>{if(alive)setCtx({story,owned});});
+    void read(); window.addEventListener('mh-beat-quest-story', read);
+    return ()=>{alive=false;window.removeEventListener('mh-beat-quest-story',read);};
+  },[open]);
+  return ctx;
 };
 // 隊員の絵の枠。どの子も同じ形の顔(本編の顔アイコンと同じ切り取り)。育てたマスモンから連れてきた子は染めた色のまま(2026-12-13)
 const BeatQuestMemberArt = ({ m, color }) => <span className="mhbq-art" style={{ borderColor: color }}><BeatQuestFace m={m} size={44} /></span>;
@@ -1916,74 +2228,96 @@ const BeatQuestStatRow = ({ s }) => (
     <span data-beat-quest-spd><i style={BEAT_QUEST_STAT_KEY_STYLE}>素早さ</i><em style={BEAT_QUEST_STAT_NUM_STYLE}>{s.spd}</em></span>
   </span>
 );
-const BeatQuestPickCard = ({ pick, party, slot, onPick }) => {
-  const key = beatQuestMemberKey(pick);
-  const now = party.members.find((m) => beatQuestMemberKey(m) === key);
-  const lv = beatQuestLevelOf(now ? now.exp : party.bank[key] || 0, beatQuestAwakeOf(party, key)).lv;
-  const sp = beatQuestSpeciesOf(pick.sp); const e = BEAT_QUEST_ELEMENTS[sp.el];
-  const on = beatQuestMemberKey(party.members[slot]) === key;
-  return (
-    <button type="button" className="mhbq-mem" aria-pressed={on} style={on ? { border: '2px solid #fde047' } : null} onClick={() => onPick(pick)}>
-      <BeatQuestMemberArt m={pick} color={e.color} />
-      <b>{pick.name || beatQuestMonName(pick.sp)}</b>
-      <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv}<BeatQuestElementIcon el={sp.el} size={18} /></small>
-      <BeatQuestStatRow s={beatQuestStatsAtLv(pick.sp, lv)} />
-    </button>
-  );
-};
 // 属性は字でなく共通のマーク(BeatQuestElementIcon・字は添えない)。部品の表は描くときに読む(並びの順で 39-beat-quest-battle.jsx より前に読まれても困らない)
 const beatQuestPickElItems = () => [{ id: 'all', label: '全部' }, ...BEAT_QUEST_ELEMENT_ORDER.map((id) => ({ id, label: <BeatQuestElementIcon el={id} size={22} />, attrs: { 'data-beat-quest-pick-el-item': id } }))];
-// 隊員を選ぶ窓(入口まとめとビートクエストの画面で同じ物)。上に育てたマスモン、下に種族
-// lookOnly … 3体そろうまで(入れ替えは閉じる)。名前と染めの段だけを出す
-const BeatQuestPickSheet = ({ slot, party, onClose, lookOnly = false }) => {
-  const masu = useBeatQuestMasu(true);
-  const pick = (p) => { void beatQuestSetMember(slot, p); onClose(); };
-  const cur = party && party.members ? party.members[slot] : null, curKey = cur ? beatQuestMemberKey(cur) : '';
-  // 属性で絞る(種族が31種・6属性になったため・r1212-001 追記17)。開くたびに「全部」から
-  const [el, setEl] = React.useState('all');
-  const elRef = React.useRef(null);
-  // 絞ったら一覧の頭(つまみ)へ戻す(送った位置を持ち越さない・ui-rules §2)
-  //   窓の中身を送る箱(いちばん近い縦に送れる親)の頭へ。つまみは中身の頭にある
-  const chooseEl = (v) => {
-    setEl(v);
-    try {
-      let p = elRef.current ? elRef.current.parentElement : null;
-      while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
-      if (p) p.scrollTop = 0;
-    } catch (e) {}
-  };
-  const elOk = (sp) => el === 'all' || ((beatQuestSpeciesOf(sp) || {}).el === el);
-  const masuShown = masu.filter((x) => elOk(x.sp));
-  const spShown = BEAT_QUEST_SPECIES_IDS.filter(elOk);
-  return (
-    <ModalSheet title={`${BEAT_QUEST_POS_LABEL[slot]}のレーンのマスモン`} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'pick' }}>
-      <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
-      {/* 名前と染め(⑦)。押したら窓を閉じてから開く(染めの画面は窓より奥に出るため) */}
-      {cur ? (
-        <div data-beat-quest-look-row className="mhbq-look-row">
-          <BeatQuestFace m={cur} size={44} />
-          <b>{cur.name || beatQuestMonName(cur.sp)}</b>
-          <button type="button" data-beat-quest-look-open="name" onClick={() => { onClose(); beatQuestLookAsk({ key: curKey, steps: ['name'] }); }}>名前</button>
-          <button type="button" data-beat-quest-look-open="dye" onClick={() => { onClose(); beatQuestLookAsk({ key: curKey, steps: ['dye'] }); }}>染める</button>
-        </div>
-      ) : null}
-      {lookOnly ? <p className="mhbq-pick-h">3体そろったら、レーンのモンスターを入れ替えられます</p> : <>
-      <div ref={elRef}><SegSwitch data-beat-quest-pick-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%', marginBottom: 4 }} /></div>
-      {masuShown.length ? <p className="mhbq-pick-h">育てたマスモン(見た目と名前だけ・強さは Lv.1 から)</p> : null}
-      {masuShown.length ? (
-        <div data-beat-quest-pick-masu className="mhbq-pick">
-          {masuShown.map((x) => <BeatQuestPickCard key={x.from} pick={x} party={party} slot={slot} onPick={pick} />)}
-        </div>
-      ) : null}
-      <p className="mhbq-pick-h">種族から</p>
-      <div data-beat-quest-pick className="mhbq-pick">
-        {spShown.map((sp) => <BeatQuestPickCard key={sp} pick={{ sp }} party={party} slot={slot} onPick={pick} />)}
-      </div>
-      </>}
-    </ModalSheet>
-  );
+// 名簿の絵は表示する1ページの分だけ。並べ替えや確認では編成を保存しない。
+const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
+  const pool=beatQuestTavernPool(st,ctx.owned);
+  const [tab,setTab]=React.useState(()=>weapon && ![...pool.portraits.values()].some(m=>m.sp===weapon.sp&&!pool.active.has(beatQuestMemberKey(m)))?'main':'bench'),[needle,setNeedle]=React.useState(''),[el,setEl]=React.useState('all'),[order,setOrder]=React.useState('name'),[page,setPage]=React.useState(0),[detail,setDetail]=React.useState(''),[busy,setBusy]=React.useState(false),[error,setError]=React.useState('');
+  const titleOf=m=>m.name||beatQuestMonName(m.sp);
+  const bench=[...pool.portraits.values()].filter(m=>!pool.active.has(beatQuestMemberKey(m)));
+  const applicants=ctx.owned.filter(m=>!pool.known.has(beatQuestMemberKey(m)));
+  const roster=(tab==='bench'?bench:tab==='party'?st.party.members:applicants).map(pool.dressed).filter(m=>(!weapon || m.sp===weapon.sp) && (el==='all'||beatQuestElOf(m.sp)===el) && (titleOf(m)+' '+beatQuestMonName(m.sp)).includes(needle.trim()));
+  const level=m=>beatQuestLevelOf(m.exp||0,beatQuestAwakeOf(st.party,beatQuestMemberKey(m))).lv;
+  roster.sort((a,b)=>(order==='lv'?level(b)-level(a):0) || titleOf(a).localeCompare(titleOf(b),'ja') || beatQuestMemberKey(a).localeCompare(beatQuestMemberKey(b)));
+  const pages=Math.max(1,Math.ceil(roster.length/12)), at=Math.min(page,pages-1);
+  const chosen0=pool.portraits.get(detail)||pool.owns.get(detail), chosen=chosen0 && pool.dressed(chosen0);
+  const reset=()=>{setPage(0);setDetail('');setError('');};
+  const chooseSlot=i=>{onSlot(i);setError('');};
+  const now=st.party.members[slot], expected=beatQuestMemberKey(now);
+  const deny=!!chosen && (detail===expected || (!pool.known.has(detail) && pool.knownCount>=BEAT_QUEST_TAVERN_MAX));
+  const equip=beatQuestEquipOf(st,true);
+  const f=chosen && beatQuestMemberEquipFx(equip,detail,chosen.sp,level(chosen));
+  const techniques=chosen && beatQuestLoadout(chosen.sp,level(chosen),st.party.techs?.[detail],beatQuestMemberWeaponTechs(equip,detail,chosen.sp,level(chosen))).map(t=>t.name);
+  const legacy=equip.common?.loadout?.quest?.[detail]||equip.loadout?.[detail]||{}, storyRow=equip.storyEquip?.members?.[detail];
+  const armor=equip.storyEquip?{weapon:legacy.weapon,armor:storyRow?.armor,...Object.fromEntries((storyRow?.acc||[]).map((u,i)=>['acc'+i,u]))}:legacy, bag=equip.common?.gear||equip.gear;
+  const gearNames=chosen ? [f.wpn&&beatQuestWeaponTierName(f.wpn),...f.subs.map(x=>beatQuestWeaponTierName(x.w)),...Object.entries(armor).filter(([k])=>!(k==='weapon'&&f.wpn)).map(([,u])=>{const it=bag?.items?.find(x=>x.uid===u);return it && (it.from==='dungeon'?beatGearBaseOf(it)?.name:beatQuestItemName(it));})].filter(Boolean) : [];
+  const submit=async()=>{if(!chosen||deny||busy) return;setBusy(true);const ok=await beatQuestTavernChoose(slot,detail,expected,weapon);setBusy(false);if(ok)onDone(chosen);else setError('入れ替えられませんでした。名簿と今の編成を確かめてください。');};
+  const header=<div className="mhbq-tv-lanes" aria-label="編成中">
+    {st.party.members.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" aria-pressed={slot===i} onClick={()=>chooseSlot(i)}><BeatQuestFace m={m} size={36}/><span>{titleOf(m)}</span></button>)}
+  </div>;
+  return <div data-beat-quest-pick className="mhbq-tv" data-tavern-view={chosen?'detail':'list'}>
+    <style>{`
+      .mhbq-tv{color:var(--bqs-ink,#38271d);display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}.mhbq-tv *{box-sizing:border-box}
+      .mhbq-tv button,.mhbq-tv input,.mhbq-tv select{min-height:44px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:4px;min-width:0}
+      .mhbq-tv button[aria-pressed=true]{outline:2px solid #cfa35d;outline-offset:-2px}.mhbq-tv button:disabled{opacity:.56}
+      .mhbq-tv-lanes,.mhbq-tv-tabs,.mhbq-tv-tools,.mhbq-tv-page{display:flex;gap:4px}.mhbq-tv-lanes button,.mhbq-tv-tabs button,.mhbq-tv-tools>*{flex:1 1 0;min-width:0}
+      .mhbq-tv-lanes img{display:block;width:36px;height:36px;object-fit:contain;margin:0 auto}.mhbq-tv-results img{width:34px;height:34px;object-fit:contain}.mhbq-tv-detail img{width:54px;height:54px;object-fit:contain}.mhbq-tv-lanes span,.mhbq-tv-results b,.mhbq-tv-results small{display:block;overflow-wrap:anywhere;font-size:12px}.mhbq-tv-tabs button{font-size:12px}.mhbq-tv [data-beat-quest-tavern-confirm]{border:0;border-image:var(--bqs-green) 32 fill / 16px / 0 stretch}.mhbq-tv-tools :is(input,select){font-size:13px}.mhbq-tv-detail{font-size:15px}
+      .mhbq-tv-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.mhbq-tv-results button{border:0;border-radius:0;border-bottom:1px solid var(--bqs-line);background:transparent;color:var(--bqs-ink);display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;text-align:left;gap:5px}.mhbq-tv p{margin:0;overflow-wrap:anywhere}.mhbq-tv-page{align-items:center;justify-content:center}.mhbq-tv-page button{padding:0 12px}.mhbq-tv-detail{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:8px}
+    `}</style>
+    {header}
+    {st.tavernBroken ? <p role="status">酒場の記録を読み込めませんでした。仲間は入れ替えていません。</p> : chosen ? <>
+      <div className="mhbq-tv-detail"><BeatQuestFace m={chosen} size={54}/><b>{titleOf(chosen)}　Lv.{level(chosen)}</b></div>
+      <p>技：{techniques.join('・') || 'なし'}</p><p>装備：{gearNames.join('・') || 'なし'}</p>
+      <p>{pool.known.has(detail)?'入れ替える相手を上から選んでください。':`本編の強さは引き継ぎません。Lv.1からの仲間です。`}</p>
+      {deny && detail!==expected?<p>控えが100体です。登録済みの仲間は入れ替えられます。</p>:null}
+      <button type="button" data-beat-quest-tavern-confirm disabled={busy||deny} onClick={submit}>{titleOf(now)}と入れ替える</button>
+      <button type="button" disabled={busy} onClick={()=>setDetail('')}>名簿へ</button>
+    </> : <>
+      <div className="mhbq-tv-tabs">{[['bench','控え '+pool.knownCount+'/100'],['main','本編のマスモン'],...(!weapon?[['party','編成中']]:[])].map(([k,v])=><button key={k} type="button" aria-pressed={tab===k} onClick={()=>{reset();setTab(k);}}>{v}</button>)}</div>
+      <div className="mhbq-tv-tools"><input aria-label="名前で探す" placeholder="名前で探す" value={needle} onChange={e=>{setPage(0);setNeedle(e.target.value);}}/>
+        <select aria-label="属性" value={el} onChange={e=>{setPage(0);setEl(e.target.value);}}><option value="all">全属性</option>{BEAT_QUEST_ELEMENT_ORDER.map(k=><option key={k} value={k}>{BEAT_QUEST_ELEMENTS[k]?.label||k}</option>)}</select>
+        <select aria-label="並び順" value={order} onChange={e=>{setPage(0);setOrder(e.target.value);}}><option value="name">名前順</option><option value="lv">Lv順</option></select></div>
+      <div className="mhbq-tv-results" data-beat-quest-tavern-list>{roster.slice(at*12,(at+1)*12).map(m=><button type="button" key={beatQuestMemberKey(m)} onClick={()=>{setError('');setDetail(beatQuestMemberKey(m));}}><BeatQuestFace m={m} size={34}/><span><b>{titleOf(m)}</b><small>Lv.{level(m)}</small></span></button>)}</div>
+      {!roster.length?<p>{tab==='main'?'条件に合うマスモンがいません。本編で育てたマスモンをここから仲間にできます。':'条件に合う仲間はいません。'}</p>:null}
+      {tab==='bench' && pool.unknownCount>0?<p>元の種族を確認できない控え：{pool.unknownCount}体。記録は残っています。</p>:null}
+      {pages>1?<div className="mhbq-tv-page"><button type="button" disabled={!at} onClick={()=>setPage(at-1)}>前へ</button><span>{at+1}/{pages}</span><button type="button" disabled={at+1>=pages} onClick={()=>setPage(at+1)}>次へ</button></div>:null}
+    </>}
+    {error?<p role="status">{error}</p>:null}
+  </div>;
 };
-
+const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=null, onDone=onClose}) => {
+  const ctx=useBeatQuestTavern(true),[lane,setLane]=React.useState(slot);
+  const open=!lookOnly&&beatQuestTavernOpen(ctx.story,st.starter);
+  const cur=party.members[lane],curKey=beatQuestMemberKey(cur);
+  return <ModalSheet title={weapon?`${beatQuestMonName(weapon.sp)}を仲間に`:open?'酒場':(cur.name||beatQuestMonName(cur.sp))} onClose={onClose} dataProps={{'data-bq-adventure-sheet':'pick'}}>
+    <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS+`
+      [data-bq-adventure-sheet="pick"] .mhbq-look-row{display:flex;align-items:center;min-width:0}
+      [data-bq-adventure-sheet="pick"] .mhbq-look-row b{flex:1 1 auto;min-width:0;color:#38271d;overflow-wrap:anywhere}
+      [data-bq-adventure-sheet="pick"] .mhbq-look-row img{flex:0 0 40px;width:40px;height:40px;object-fit:contain}
+      @container bqSheet (min-width:540px) and (max-height:480px){
+        [data-bq-adventure-sheet="pick"] .mh-msheet-box:has(.mhbq-tv){max-width:700px}
+        [data-bq-adventure-sheet="pick"] .mhbq-tv[data-tavern-view="list"]{grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);grid-template-rows:auto auto auto 1fr;align-items:start}
+        .mhbq-tv-lanes{grid-column:1;grid-row:1}.mhbq-tv-tabs{grid-column:1;grid-row:2}.mhbq-tv-tools{grid-column:1;grid-row:3;flex-wrap:wrap}.mhbq-tv-tools input{flex:1 0 100%}.mhbq-tv-results{grid-column:2;grid-row:1 / span 4}.mhbq-tv-page,.mhbq-tv[data-tavern-view="list"] p{grid-column:2}
+      }`}</style>
+    {!weapon&&cur?<div data-beat-quest-look-row className="mhbq-look-row">
+      {!open ? <BeatQuestFace m={cur} size={44}/>:null}<b>{cur.name||beatQuestMonName(cur.sp)}</b>
+      {['name','dye'].map(k=><button key={k} type="button" data-beat-quest-look-open={k} onClick={()=>{onClose();beatQuestLookAsk({key:curKey,steps:[k]});}}>{k==='name'?'名前':'染める'}</button>)}
+    </div>:null}
+    {open?<BeatQuestTavernList st={st} ctx={ctx} slot={lane} onSlot={setLane} weapon={weapon} onDone={onDone}/>:
+      <p {...(lookOnly?{}:{'data-beat-quest-pick':''})} className="mhbq-pick-h">第3話をクリアすると、酒場で仲間を入れ替えられます。</p>}
+  </ModalSheet>;
+};
+const BeatQuestTavernRecoveryScreen = ({onBack,readState}) => {
+  const [busy,setBusy]=React.useState(false);
+  return <div data-mh-screen data-beat-quest-tavern-recovery className={SCREEN_SHELL_CLASS}>
+    <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
+    <div style={{padding:'20px 16px',textAlign:'center',color:'#fff0d0'}}>
+      <p role="status">{readState==='reading'?'記録を読み込んでいます':readState==='failed'?'冒険の記録を読み込めませんでした。':'酒場の入れ替えの記録を確認できません。確認できるまで冒険を止めています。'}</p>
+      {readState!=='reading' ? <PlateButton data-beat-quest-tavern-retry disabled={busy} onClick={async()=>{setBusy(true);try { await BEAT_QUEST_STORE.load(); } finally { setBusy(false); }}}>記録を読み直す</PlateButton> : null}
+    </div>
+  </div>;
+};
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const wide = useBeatQuestWide();
@@ -1996,7 +2330,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const boss = tboss ? { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' } : beatQuestWeeklyBoss();
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
-  const q = useBeatQuestStore();
+  const q = useBeatQuestStore(true);
   const [pickSlot, setPickSlot] = React.useState(null);
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
@@ -2019,14 +2353,17 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   //   第1話をクリアするまでは入口を出さず、押すたびに第1話へ(相棒選び・案内つきの最初の戦い)。途中で戻ったらモード選びへ戻す
   const first = beatQuestFirstFlow(story);
   React.useEffect(() => {
-    if (!first) return;
+    if (!first || q.entryRead !== 'ready' || q.tavernPending) return;
     if (BEAT_QUEST_FIRST_LEFT.v) { BEAT_QUEST_FIRST_LEFT.v = false; onBack(); } else go('first');
-  }, [first]);
+  }, [first,q.entryRead,q.tavernPending]);
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
   const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" draggable={false} />;
   const gearCrest = <img src="images/ui/beat-quest-hub/hub-gear-crest.webp" alt="" draggable={false} />;
   const closeIntro = () => { void beatQuestTutorialMark('hub-open'); setTut((t) => (t ? { ...t, seen: [...t.seen, 'hub-open'] } : t)); };
+  if (q.entryRead === 'reading') return <BeatQuestTavernRecoveryScreen onBack={onBack} readState="reading" />;
+  if (q.tavernPending) return <BeatQuestTavernRecoveryScreen onBack={onBack} />;
+  if (q.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={onBack} readState="failed" />;
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
@@ -2066,9 +2403,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </button>
         </div>
         <PlaceRow cols={2}>
-          <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={hubLocked} onClick={() => { if (!hubLocked) setPickSlot(0); }} pic={partyCrest} label={<><span>マスモン</span><wbr /><span>編成</span></>} />
+          <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={!beatQuestTavernOpen(story,q.starter)} onClick={() => { if (beatQuestTavernOpen(story,q.starter)) setPickSlot(0); }} pic={partyCrest} label="酒場" />
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
-          {beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function'
+          {beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function'
             ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
             : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={gearCrest} label="装備工房" />}
         </PlaceRow>
@@ -2084,14 +2421,16 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
           </button>
         </div>
       </div>
-      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
+      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} st={q} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
       <BeatQuestLookHost />
       {hubIntro ? (
         <div data-rhythm-hub-intro className="mhbh-intro" role="dialog" aria-label="ビートクエストの入口">
           <div className="box">
             <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><b>タクト</b></div>
             <p>ここがビートクエストの入口です。</p>
-            <p>物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。</p>
+            <p>次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。</p>
+            {!beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0)
+              ? <PlateButton data-rhythm-hub-intro-equip onClick={() => { closeIntro(); go('gear'); }}>装備工房へ</PlateButton> : null}
             <PlateButton data-rhythm-hub-intro-ok onClick={closeIntro}>分かった</PlateButton>
           </div>
         </div>
@@ -2216,8 +2555,8 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
   const signed = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
   const life = (s) => String(s || '').replace(/体力/g, 'ライフ');
   const flats = bqgFlatRows(fx).map(([key, label]) => ({ key, label, value: signed(bqgFlatVal(fx[key])) }));
-  const percent = (v) => signed(Number((v * 100).toFixed(1))) + '%';
-  const shares = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']].filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, label]) => ({ key, label: life(label), value: percent(fx[key]) }));
+  const percent = (v) => signed(bqgPctRound(v)) + '%';
+  const shares = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']].filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, label]) => ({ key, label: BQG_FX_AIM[key] || life(label), value: bqgFxVal(key, fx[key]) }));
   const eligible = w ? party.filter((m) => m.sp === w.sp) : party;
   const [memberIndex, setMemberIndex] = React.useState(0);
   const [accPick, setAccPick] = React.useState(null);
@@ -2295,7 +2634,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
               </div>
               {rows.length || comparedEffects.length ? <table><thead><tr><th scope="col">ステータス</th><th scope="col">今の装備</th><th scope="col">戦利品</th></tr></thead><tbody>
                 {rows.map(([key, label]) => <tr key={key}><th scope="row">{label}（固定）</th><td>{val(bqgFlatVal(worn?.fx[key]), signed)}</td><td>{val(bqgFlatVal(fx[key]), signed)}</td></tr>)}
-                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{life(label)}（%）</th><td>{val(worn?.fx[key], percent)}</td><td>{val(fx[key], percent)}</td></tr>)}
+                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{BQG_FX_AIM[key] || life(label)}（%）</th><td>{bqgFxCmp(key, worn?.fx[key], member)}</td><td>{bqgFxCmp(key, fx[key], member)}</td></tr>)}
               </tbody></table> : null}
               <p>装備1つずつの効果です。受け取っても自動では装備しません。</p>
             </>}
@@ -2318,6 +2657,28 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
   );
 };
 
+// 初クリアした戦いの結果でだけ案内する。選択中の札は所有品ではない。受け取りの保存失敗・見送りだけの時は出さない。
+// 文の \n は改行、| は折ってよい所(beatQuestUnlockText で語のまとまりごとに包む)
+const BEAT_QUEST_CH1_COACH = Object.freeze({
+  1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
+  4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
+  5: ['進化', 'forge', '進化で|装備の★を|上げられます。'],
+  6: ['限界突破', 'forge', '同じ装備で|刻印枠を増やせます。'],
+  7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
+  8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
+});
+// 案内に使う絵は、参照先も画像検査で確かめられるように列挙する。
+const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
+  equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
+  forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
+});
+const beatQuestChapterResultCoach = (battle, noGear) => {
+  const run = battle?.run;
+  if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
+  if (run.story === 1 && !run.got?.length) return null;
+  return BEAT_QUEST_CH1_COACH[run.story] || null;
+};
 const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const wide = useBeatQuestWide();
   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);
@@ -2336,10 +2697,13 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
-  const [fought] = React.useState(() => st.party.members);
+  //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
-  const tryNow = tryIn.filter((x) => got.includes(x.id) && !st.party.members.some((m) => m.sp === x.sp));
+  const tavern=useBeatQuestTavern(!!tryIn.length), pool=beatQuestTavernPool(st,tavern.owned);
+  const available = [...pool.portraits.values(),...(pool.knownCount<BEAT_QUEST_TAVERN_MAX?tavern.owned:[])];
+  const tryNow = !st.tavernBroken && beatQuestTavernOpen(tavern.story,st.starter) ? tryIn.filter(x=>got.includes(x.id) && !st.party.members.some(m=>m.sp===x.sp) && available.some(m=>m.sp===x.sp && !pool.active.has(beatQuestMemberKey(m)))) : [];
   const [swap, setSwap] = React.useState(null); // { sp, uid }
   const [joined, setJoined] = React.useState('');
   // 防具の段の控えが読めない(専用の袋の armorState)。ほかの記録は守られているので、段の品の受け取りだけを止めて知らせる
@@ -2382,10 +2746,13 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
       takeInFlight.current = false; setDropBusy(false);
     }
   };
+  const [closedCoach, setClosedCoach] = React.useState('');
+  const coachKey = String(run.story) + ':' + String(run.seed);
+  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
-    if (dropInfo) {
+    if (dropInfo || coach) {
       // 回転に対応する既存の窓は結果画面の外へ出る。その間、裏の札とボタンにはフォーカスを移さない。
       const covered = Array.from(root.children).filter((e) => e.matches('header,.mhbq-body,.mhbq-ft'));
       for (const el of covered) el.inert = true;
@@ -2398,7 +2765,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
       if (el && el.isConnected && !el.disabled) el.focus({ preventScroll: true });
     }
     return undefined;
-  }, [!!dropInfo]);
+  }, [!!dropInfo, !!coach]);
 
   const close = (after) => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
@@ -2458,25 +2825,15 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           </div>
         ) : null}
         {swap ? (
-          <ModalSheet title={`${beatQuestMonName(swap.sp)}と入れ替える仲間`} onClose={() => setSwap(null)} dataProps={{ 'data-bq-adventure-sheet': 'try-in' }}>
-            <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
-            <div className="mhbq-swap" data-beat-quest-tryin-sheet>
-              {st.party.members.map((m, i) => (
-                <button key={i} type="button" data-beat-quest-tryin-slot={i} onClick={() => { void beatQuestTryInParty(i, swap.sp, swap.uid).then((ok) => { if (ok) setJoined(swap.sp); setSwap(null); }); }}>
-                  {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} size={64} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
-                  <b>{m.name || beatQuestMonName(m.sp)}</b>
-                  <small>{BEAT_QUEST_POS_LABEL[i]}のレーン</small>
-                </button>
-              ))}
-            </div>
-          </ModalSheet>
+          <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
+            onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
         ) : null}
         {!won ? <p className="next" data-beat-quest-result-next>{beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
         </div>
       </div>
       <div className="mhbq-ft">
         {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(run.replayDropIndex, run.seed); }}>受け取らない</PlateButton> : null}
-        {!won && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
+        {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
         {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>もう一度（残り{trainLeft}回）</PlateButton> : null}
@@ -2484,7 +2841,10 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
       </div>
-      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
+    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
+    dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
+      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
   );
 };
@@ -2734,10 +3094,10 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // 装備の仕組み(LEVEL-AND-TECH-PLAN.md §16-11・社長 12/14「装備とかその辺の仕組みが変わるなら、チュートリアルを足さないとね」)。初めての場面ごとに1行
   { id: 'wpn-drop', who: 'mua', t: '武器だ！持たせると、その武器の技が使えるよ', sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear },
   { id: 'gear-slots', who: 'takt', t: '武器は技を、ほかの枠は付けているだけで効く力をくれます', sel: '[data-beat-quest-gear="loadout"] [data-beat-quest-gear-slots]', when: (c) => !c.noGear },
-  { id: 'gear-sub', who: 'takt', t: 'サブ武器の技も、1本につき1つ戦いで使えます', sel: '[data-beat-quest-gear-subs]', when: (c) => !c.noGear && c.seen.includes('gear-slots') },
+  { id: 'gear-sub', who: 'takt', t: 'サブ武器の技も、1本につき1つ戦いで使えます', sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]', when: (c) => !c.noGear && c.seen.includes('gear-slots') },
   { id: 'tech-wpn', who: 'mua', t: '武器の技からも選べるよ。強い技ほど譜面が難しい！', sel: '[data-beat-quest-tech-sheet] .mhqb-tech:has(em.wp)', when: (c) => !c.noGear },
   { id: 'wpn-up', who: 'takt', t: '熟練で武器の技が進化しました。前の段も選べます', sel: '[data-beat-quest-gear-wield]', when: (c) => !c.noGear && c.wup },
-  { id: 'forge', who: 'takt', t: '強化で数字が上がり、限界突破で刻印の枠が増えます', sel: '[data-beat-quest-gear-forge-tabs]', when: (c) => !c.noGear },
+  { id: 'forge', who: 'takt', t: 'かけらを使うと、選んだ装備が強くなります', sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]', when: (c) => !c.noGear },
 ]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅあ' });
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
@@ -2762,8 +3122,11 @@ const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_V
 const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
+  // クリティカル(台帳 r1218-002・社長 12/18 10:52「最初のバトルチュートリアルでクリティカルとかスーパークリティカルの仕組みは教えてほしい」)。
+  //   第1話の2回目の攻撃の頭(1回目は ep1-notes)。どの攻撃のわざでも出るので、相棒がクリティカルの型のわざを持たなくても出す
+  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が|半分を超えると、|クリティカルが|出ることがあります。|多いほど|出やすく、|95%以上なら|必ず出て|ダメージが1.3倍', '全部 MARVELOUS なら、|もっと強い|スーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
-  { id: 'play-guts', who: 'takt', lines: (q) => [`技を出すと、ガッツを使います。この技は ${Math.round(Number(q.cost) || 0)}`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
+  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, quest, resolve }
@@ -2799,7 +3162,7 @@ const BeatQuestPlayGateView = () => {
         <div className="mhbq-gate">
           <div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">
             <small>{BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''}</small>
-            {lines.map((t, i) => <b key={i}>{t}</b>)}
+            {lines.map((t, i) => <b key={i}>{String(t).split('|').map((x, k) => <span key={k} style={{ display: 'inline-block' }}>{x}</span>)}</b>)}
             <p className="hint">曲は止まっています</p>
             <PlateButton data-beat-quest-play-gate-next onClick={next}>次へ</PlateButton>
           </div>
@@ -2905,7 +3268,7 @@ const BeatQuestScreen = (props) => (
 );
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const wide = useBeatQuestWide();
-  const st = useBeatQuestStore();
+  const st = useBeatQuestStore(true);
   // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
   const [, sceneTick] = React.useState(0);
   React.useEffect(() => { BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick((n) => n + 1); return () => { BEAT_QUEST_SCENE_SEEN.onEnd = null; }; }, []);
@@ -2950,16 +3313,19 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
   const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
   React.useEffect(() => {
-    if (!firstMode || !story || st.battle) return;
+    if (!firstMode || !story || st.battle || st.entryRead !== 'ready' || st.tavernPending) return;
     if (story.cleared.includes(1)) { onBack(); return; }
     if (firstHad.current) { firstHad.current = false; setFirstAgain(true); return; }
     if (!firstBegun.current) { firstBegun.current = true; void beatQuestStoryBegin(1, tier); }
-  }, [firstMode, story, !!st.battle]);
+  }, [firstMode, story, !!st.battle, st.entryRead, st.tavernPending]);
   React.useEffect(() => { if (firstMode && st.battle) firstHad.current = true; }, [firstMode, !!st.battle]);
   const last = showLast ? st.last : null;
   const lastBoss = last ? BEAT_QUEST_BOSS_BY_ID[last.bossId] : null;
+  if (st.entryRead === 'reading') return <BeatQuestTavernRecoveryScreen onBack={back} readState="reading" />;
+  if (st.tavernPending) return <BeatQuestTavernRecoveryScreen onBack={back} />;
+  if (st.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={back} readState="failed" />;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} />;
   // 初めての人の流れで戦いの前後(お話・相棒選びの下)。入口も3体の絵も出さない。負けて戻ったときは第1話をもう一度
   if (firstMode && !(story && story.cleared.includes(1))) {
@@ -2981,7 +3347,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   //   今週のボス(クエストの画面)から開いたときは、今までどおりクエストの画面へ戻る
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
   const mapBack = () => { setMapOpen(false); if (openAt === 'map') onBack(); };
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} onBack={gearBack} />;
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} />;
   if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
@@ -3063,12 +3429,12 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
         ) : null}
         <div className="mhbq-two">
           <PlateButton thin data-beat-quest-techs-open onClick={() => setTechOpen(true)}>技セット</PlateButton>
-          {beatQuestNoGear() ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
+          {beatQuestNoGear() || !story?.cleared.includes(1) ? null : <PlateButton thin data-beat-quest-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>
         </div>
       </div>
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>今週のボスへ ▶︎</PlateButton></div>
-      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} lookOnly={qLocked} onClose={() => setPickSlot(null)} /> : null}
+      {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} st={st} lookOnly={qLocked} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} equip={beatQuestEquipOf(st)} onClose={() => setTechOpen(false)} /> : null}
       {rankOpen && typeof BeatQuestRankSheet === 'function' ? <BeatQuestRankSheet st={st} onClose={() => setRankOpen(false)} /> : null}
     </div>

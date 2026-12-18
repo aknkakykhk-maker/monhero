@@ -2336,6 +2336,29 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
     c: 'plant',
     fx: skmFx('orbit', 'petal', 8)
   })),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      normal: [...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0, 8), skm('float', {
+        c: 'sky',
+        fx: skmFx('fall', 'sakura', 16, {
+          h: 50
+        }),
+        over: 'bloom',
+        burst: 'petal'
+      })],
+      unique: [...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0, 6), skm('dash', {
+        c: 'sakura',
+        fx: skmFx('orbit', 'sakura', 10),
+        over: 'sword',
+        line: 'slash'
+      }), skm('float', {
+        c: 'ice',
+        fx: skmFx('orbit', 'ring', 6),
+        over: 'bloom',
+        burst: 'petal'
+      }), SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+    }
+  } : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   Undine: {
     normal: SKILL_MOTION_SETS_BASE.Snegurochka.normal.map((sp, i) => i === 8 ? skm('cast', {

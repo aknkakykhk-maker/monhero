@@ -312,6 +312,7 @@ const XmasStoryRecord = ({ save }) => {
 const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
+  const [special,setSpecial] = useState(false);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -349,8 +350,10 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     // 開いた印(NEW を消す)。押した話だけ
     void xmasStoryMarkSeen(c.id).then((p) => setProgress(p));
   };
+  if (XMAS_SPECIAL_OPEN && !preMain && special) return <XmasSpecial onClose={()=>setSpecial(false)}/>;
   return (
     <div data-xmas-story className="space-y-3">
+      {XMAS_SPECIAL_OPEN && !preMain && <button className="mh-xmas-frame w-full py-3 font-bold text-amber-50" onClick={()=>setSpecial(true)}>特別編　光の輪に花が咲くまで</button>}
       {!preMain && (
         <section data-xmas-novel-entry>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}

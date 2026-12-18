@@ -930,6 +930,47 @@ const Audio_ = (() => {
     } catch (e) { return false; }
   };
   const rhythmLongSec = () => (lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC);
+
+  // 第0章の広場の歌。既存曲「『またね』のあとで」の一節（歌詞時刻 17.950～21.860秒）。
+  // 元の曲・譜面は変えない。MP3を全部PCMにせず、この範囲と解凍のための手前だけ切る。
+  const playBeatQuestPrologueVocal = (wanted) => {
+    const track = resolveTrack('melo_matane_no_atode');
+    const ctx = resumeAudioCtxNoWait();
+    let stopped = false, source = null, gain = null;
+    const active = () => !stopped && wanted() && enabled && !pageHidden && bgmVolumePct > 0 && ctx === audioCtx;
+    const cancel = new AbortController();
+    const stop = () => { stopped = true; cancel.abort(); stopSource(source); source = null; try { gain?.disconnect(); } catch (e) {} gain = null; };
+    const play = async () => {
+      if (!ctx || !track || !bgmGain || !active()) return;
+      try {
+        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
+        if (!res.ok || !active()) return;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (!active()) return;
+        const map = parseMp3Frames(bytes); if (!map) return;
+        const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;
+        const first = Math.max(0, Math.floor(from / frameSec) - 12), end = Math.ceil(to / frameSec) + 2;
+        if (end >= map.offsets.length) return;
+        const buffer = await decode(ctx, bytes.slice(map.offsets[first], map.offsets[end]).buffer);
+        if (!active()) return;
+        const offset = from - first * frameSec, dur = Math.min(to - from, buffer.duration - offset);
+        if (!(dur > 0)) return;
+        const at = ctx.currentTime;
+        gain = ctx.createGain(); source = ctx.createBufferSource(); source.buffer = buffer;
+        source.connect(gain); gain.connect(bgmGain);
+        // 別の場面のフェードが残っていても、音量はユーザーの通常のBGM設定に戻す。
+        applyTrackGain(track);
+        gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(0.74, at + 0.04);
+        gain.gain.setValueAtTime(0.74, at + Math.max(0.05, dur - 0.16));
+        gain.gain.linearRampToValueAtTime(0, at + dur);
+        source.onended = stop;
+        source.start(at, offset, dur);
+      } catch (e) { if (!stopped) stop(); } // 読めなくてもお話は進む
+    };
+    void play();
+    return stop;
+  };
+
   // 取ってきた中身が長い曲かを見分ける。長い曲なら中身を持っておく(いちばん新しい1曲だけ)。longSec … これより長ければ区切る
   const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null; try { map = parseMp3Frames(bytes); } catch (e) { map = null; }
@@ -1377,7 +1418,7 @@ const Audio_ = (() => {
     let buffer = null;
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
-    if (!enabled || pageHidden) return null;
+    if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -1388,6 +1429,7 @@ const Audio_ = (() => {
       player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
+        if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
         try { player.volume.rampTo(-60, fadeSec); } catch (e) {}
         setTimeout(() => { try { player.stop(); } catch (e) {} dispose(); }, Math.round(fadeSec * 1000) + 60);
       };
@@ -1747,6 +1789,7 @@ const Audio_ = (() => {
         corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
+        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft-'],
       };
       //  録音の環境音(輪にした mp3)
       const NV_AMB_REC = {
@@ -1868,8 +1911,11 @@ const Audio_ = (() => {
       me.recSrcs = layers.map((n) => n.replace(/-$/, '')).filter((n) => /^rec:/.test(n)).map((n) => NV_AMB_REC[n.slice(4)]).filter(Boolean);
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
+        const disposeNode = (x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} };
+        // 即座に消すのは第0章自身の音だけ。事件簿の環境音は今までどおり余韻を残す。
+        if (kind === 'bq0Out' || kind === 'bq0Room') { nodes.forEach(disposeNode); dropNvAmbRecs(me); return; }
         [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
-        setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); dropNvAmbRecs(me); }, 1400);
+        setTimeout(() => { nodes.forEach(disposeNode); dropNvAmbRecs(me); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
@@ -1949,5 +1995,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

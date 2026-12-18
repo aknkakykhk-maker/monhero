@@ -809,6 +809,20 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   5: 35
 });
 const beatQuestExtraTechs = extra => Array.isArray(extra) ? extra.filter(Boolean) : [];
+const beatQuestTechNameKey = name => {
+  switch (name) {
+    case 'ワン・ツー':
+      return 'ワンツー';
+    case 'ハエたたき':
+      return 'ハエタタキ';
+    case '針ぶっさし':
+      return '針ぶっ刺し';
+    case '超おんば':
+      return '超おんぱ';
+    default:
+      return name;
+  }
+};
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {};
 const beatQuestOwnTechs = sp => {
@@ -818,7 +832,7 @@ const beatQuestOwnTechs = sp => {
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
     for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) {
-      const o = all.find(t => t.name === n);
+      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n));
       if (o && !out.includes(o)) out.push(o);
     }
     const r1 = all.filter(t => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
@@ -835,27 +849,27 @@ const beatQuestWeaponTechChoices = extra => {
   const stage = t => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   for (const t of list) {
-    const key = t.name || t.id,
+    const key = beatQuestTechNameKey(t.name) || t.id,
       old = best.get(key);
     if (!old || better(t, old)) best.set(key, t);
   }
   return list.filter(t => {
-    if (best.get(t.name || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id);
     return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestWeaponTechChoices(extra),
-    names = new Set(ex.map(t => t.name));
-  return [...beatQuestOwnTechs(sp).filter(t => !names.has(t.name)), ...ex];
+    names = new Set(ex.map(t => beatQuestTechNameKey(t.name)));
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechNameKey(t.name))), ...ex];
 };
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map(t => [t.id, t]));
-  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [t.name, t]));
+  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechNameKey(t.name), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map(t => [t.id, t]));
-  const read = id => byId.get(id) || weaponsByName.get(original.get(id)?.name) || null;
+  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
   return {
     byId,
     read
@@ -897,13 +911,13 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
   const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
-    byName = new Set(beatQuestExtraTechs(extra).map(t => t.name));
+    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechNameKey(t.name)));
   const own = beatQuestTechsOf(sp),
     out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
     const o = own.find(t => t.id === id);
-    if (!o || byName.has(o.name) || out.some(x => x.id === o.id)) continue;
+    if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some(x => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -1042,7 +1056,7 @@ const beatQuestTechSort = t => {
 const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
 const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
-  crit: '会心',
+  crit: 'クリティカル',
   heavy: '重撃',
   drain: '弱体',
   eco: '省エネ'
@@ -1120,14 +1134,14 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
     text: '2回に分けて当たり、合計が増える'
   }),
   crit: Object.freeze({
-    name: '会心アップ',
-    s: '会心',
+    name: 'クリ率アップ',
+    s: 'クリ率',
     side: 'self',
     v: [10, 20],
     u: 'ポイント',
     turns: 0,
     w: 4,
-    text: '会心になりやすい'
+    text: 'クリティカルが出やすい'
   }),
   drain: Object.freeze({
     name: '吸収',
@@ -1532,7 +1546,6 @@ const beatQuestFoeFxRoundEnd = st => {
 };
 const BEAT_QUEST_FX_BY_ROUND = Object.freeze(['first', 'cover', 'atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_FX_SELF_ROUND = Object.freeze(['first', 'cover']);
-const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95;
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)),
     out = {};
@@ -1544,12 +1557,6 @@ const beatQuestSelfFxOf = (st, i, t, p) => {
   return out;
 };
 const beatQuestPierceAdd = (foe, kind, v) => v > 0 ? Math.max(0, beatQuestDefFrac(foe, kind, 1 - Math.min(100, v) / 100) / Math.max(1e-6, beatQuestDefFrac(foe, kind)) - 1) : 0;
-const beatQuestCritHit = (t, p, critV) => {
-  if (p && p.crit) return true;
-  if (!(critV > 0)) return false;
-  const line = (t && t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) - critV / 100;
-  return Number(p && p.marv) >= line;
-};
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf);
   if (!ids.length) return [];
@@ -2385,13 +2392,75 @@ const beatQuestPerfOf = (result, habit) => {
   }
   const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
   const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
+  const mJ = Math.floor(marv),
+    nJ = Object.keys(BEAT_QUEST_RATE_W).reduce((a, k) => a + Math.max(0, Math.floor(Number(j[k]) || 0)), 0);
+  const done = !!result && result.cleared !== false;
   return {
     rate: n > 0 ? w / n : 0,
     crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
     jc,
     marv: n > 0 ? Math.min(1, marv / n) : 0,
     just: n > 0 ? Math.min(1, just / n) : 0,
-    full
+    full,
+    mJ,
+    nJ,
+    done,
+    allMarv: done && result.allMarvelous === true
+  };
+};
+const BEAT_QUEST_CRIT = Object.freeze({
+  mul: 1.3,
+  superMul: 1.8,
+  from: 50,
+  sure: 95,
+  p50: 10,
+  cap: 99,
+  habitRate: 10,
+  habitDmg: 0.1,
+  gearRateMax: 5,
+  gearDmgMax: 0.05
+});
+const beatQuestCritChance = (pct, bonus = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    x = Number(pct) || 0;
+  if (x < C.from) return 0;
+  if (x >= C.sure) return 100;
+  const base = C.p50 + (100 - C.p50) * Math.pow((x - C.from) / (C.sure - C.from), 2);
+  return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
+};
+const beatQuestCritBonus = (t, m, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    fx = m && m.fx || {},
+    own = !!(t && t.habit === 'crit');
+  const gr = Math.max(0, Math.min(C.gearRateMax, Number(fx.critRate) || 0)),
+    gd = Math.max(0, Math.min(C.gearDmgMax, Number(fx.critDmg) || 0));
+  return {
+    rate: (own ? C.habitRate : 0) + Math.max(0, Number(fxV) || 0) + gr,
+    dmg: (own ? C.habitDmg : 0) + gd
+  };
+};
+const beatQuestCritOf = (st, i, m, t, p, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    bonus = beatQuestCritBonus(t, m, fxV);
+  let k = 0,
+    chance = 0;
+  if (p && Number.isInteger(p.critForce)) k = Math.max(0, Math.min(2, p.critForce));else {
+    const mm = p && p.mJ,
+      nn = p && p.nJ;
+    if (p && p.done === true && Number.isSafeInteger(mm) && Number.isSafeInteger(nn) && nn > 0 && mm >= 0 && mm <= nn && 2 * mm >= nn) {
+      if (mm === nn && p.allMarv === true) k = 2;else if (100 * mm >= C.sure * nn) k = 1;else {
+        chance = beatQuestCritChance(100 * mm / nn, bonus.rate);
+        const run = st.run || {};
+        const roll = beatQuestHash(`crit|${run.seed || 0}|${run.story || ''}|${run.train || ''}|${run.step || 0}|${st.round || 0}|${i}|${st.log.length}`) % 10000 / 100;
+        k = roll < chance ? 1 : 0;
+      }
+    }
+  }
+  if (k === 2) chance = 100;else if (k === 1 && !chance) chance = 100;
+  return {
+    k,
+    chance,
+    mul: k === 2 ? C.superMul : k === 1 ? Math.round((C.mul + bonus.dmg) * 1000) / 1000 : 1
   };
 };
 const beatQuestElOf = sp => {
@@ -2779,7 +2848,7 @@ const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveT
 const beatQuestWeaponTechsMerged = (sp, wt) => {
   const own = beatQuestTechsOf(sp);
   return wt.map(t => {
-    const o = own.find(x => x.name === t.name);
+    const o = own.find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
       power: o.power,
@@ -2796,8 +2865,8 @@ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter(x => x.name === t.name).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find(x => x.name === t.name);
+  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
   return o ? o.id : t.id;
 };
 const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
@@ -3151,8 +3220,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    const critHit = beatQuestCritHit(t, p, num(sf.crit));
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit ? BEAT_QUEST_FORMULA.crit : 1);
+    const crit2 = t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
+    const critHit = !!(crit2 && crit2.k > 0);
+    const habitMul = t && t.habit === 'heavy' ? 1.2 : 1;
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
@@ -3192,7 +3262,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     } else {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -3213,6 +3284,12 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
         } : {}),
         ...(critHit ? {
           crit: true
+        } : {}),
+        ...(crit2 && crit2.k === 2 ? {
+          superCrit: true
+        } : {}),
+        ...(crit2 ? {
+          critP: Math.round(crit2.chance)
         } : {}),
         ...(drain ? {
           drain: true

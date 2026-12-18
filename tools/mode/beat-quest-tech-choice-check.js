@@ -7,7 +7,7 @@ const part = (p) => read('src/parts/' + p + '.jsx');
 const ally = read('data/ally-monsters.js');
 const stub = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])].map((n) => 'var ' + n + '=' + JSON.stringify(n)).join(';');
 const Q = vm.runInNewContext([stub, ally, read('data/assistant-masmon-techs.js'), part('39-beat-quest'), part('39-beat-quest-turn'), part('39-beat-quest-weapon'),
-  '({ BEAT_QUEST_TURN_BOSSES, beatQuestWeaponTechChoices, beatQuestLearnedTechs, beatQuestLoadout, beatQuestOwnTechs, beatQuestLostTechs, beatQuestTechSaveId, beatQuestTechSaveIds, beatQuestExpToNext, beatQuestNormalizeParty, beatQuestWeaponSpecies, beatQuestWeaponFormsOf, beatQuestWeaponMake, beatQuestWeaponState, beatQuestMemberWeaponTechs, beatQuestTurnStart, beatQuestTurnApply, beatQuestWeaponsAddFromLog, beatQuestTechStars, beatQuestTechRank, beatQuestTechById, beatQuestTechCost })',
+  '({ beatQuestTechsOf, beatQuestWeaponTechOf, beatQuestWeaponTechsMerged, BEAT_QUEST_TURN_BOSSES, beatQuestWeaponTechChoices, beatQuestLearnedTechs, beatQuestLoadout, beatQuestOwnTechs, beatQuestLostTechs, beatQuestTechSaveId, beatQuestTechSaveIds, beatQuestExpToNext, beatQuestNormalizeParty, beatQuestWeaponSpecies, beatQuestWeaponFormsOf, beatQuestWeaponMake, beatQuestWeaponState, beatQuestMemberWeaponTechs, beatQuestTurnStart, beatQuestTurnApply, beatQuestWeaponsAddFromLog, beatQuestTechStars, beatQuestTechRank, beatQuestTechById, beatQuestTechCost })',
 ].join('\n;\n'), { console });
 const j = JSON.stringify, same = (x, y, desc) => a.equal(j(x), j(y), desc), ids = (a) => a.map((t) => t.id);
 const sp = 'Mocchi', lv = 25;
@@ -69,6 +69,40 @@ a(!loaded(null, raw).includes(sub1.id)); // 初期の「おすすめ」にも隠
 console.log('OK 元IDの復帰・手動付け外し・保存4枠・旧データ・自動補完・本人技');
 
 const rng = () => .21, boss = Q.BEAT_QUEST_TURN_BOSSES[0];
+// 4組の別表記だけを照合する。元の武器の枠を直接渡したときも、装備していない枠を増やさない。
+for (const [species, weaponName, ownName] of [
+  ['Ham', 'ワンツー', 'ワン・ツー'], ['Golem', 'ハエタタキ', 'ハエたたき'],
+  ['Monol', '針ぶっ刺し', '針ぶっさし'], ['Monol', '超おんぱ', '超おんば'],
+]) {
+  const original = Q.beatQuestTechsOf(species).find((t) => t.name === ownName);
+  a(original, species + ': 技表の実ID');
+  const one = tech('a', { name: weaponName, power: 1, guts: 6 }), two = tech('b', { name: ownName, power: 2, sub: true });
+  const [merged] = Q.beatQuestWeaponTechsMerged(species, [one]);
+  same([merged.name, merged.power, merged.guts], [weaponName, original.power, original.guts]);
+  same(ids(Q.beatQuestWeaponTechChoices([one, two])), [two.id]);
+  const selected = Object.freeze([one.id, original.id, two.id]);
+  same(ids(Q.beatQuestLoadout(species, lv, selected, [one, two])), [two.id]);
+  same(Q.beatQuestTechSaveIds(species, lv, selected, [one, two], [two.id]), selected);
+  same(Q.beatQuestLostTechs(species, lv, selected, [one, two]), []);
+  same(Q.beatQuestTechSaveId(species, [one], one), original.id);
+  same(Q.beatQuestTechSaveId(species, [one, two], two), two.id);
+  same([one.name, one.power, original.name], [weaponName, 1, ownName]);
+}
+const hamUid = 'ham-real', ham = Q.beatQuestWeaponMake({ sp: 'Ham', form: 'gauntlet', tier: 1, rarity: 'N', uid: hamUid }, rng);
+const hamOwn = Q.beatQuestOwnTechs('Ham'), hamRaw = Q.beatQuestWeaponTechOf(ham, 'n'), hamSaved = Object.freeze(['sk-0339', hamRaw.id]);
+same(hamOwn.map((t) => t.name), ['ワン・ツー', '飛び蹴り']);
+same(Q.beatQuestOwnTechs('Monol').map((t) => t.id), ['sk-0513', 'sk-0512']); // ランク2の針ぶっさしを本人の初期技にしない
+same(hamRaw.name, 'ワンツー');
+same(Q.beatQuestLearnedTechs('Ham', lv, [hamRaw]).map((t) => t.name), ['飛び蹴り', 'ワンツー']);
+same(ids(Q.beatQuestLoadout('Ham', lv, hamSaved, [hamRaw])), [hamRaw.id]);
+same(ids(Q.beatQuestLoadout('Ham', lv, [hamOwn[0].id], [])), [hamOwn[0].id]);
+const hamEquip = { gear: { items: [] }, loadout: {}, weapons: { items: [ham] }, wield: { Ham: hamUid } };
+same(Q.beatQuestMemberWeaponTechs(hamEquip, 'Ham', 'Ham', lv).map((t) => t.slot), ['u']);
+for (const [n1, n2] of [['コズミッグバン', 'コズミックバン'], ['ワンツー', 'マジワンツー'], ['針ぶっ刺し', '超針ぶっさし']]) {
+  const x = tech('x', { name: n1 }), y = tech('y', { name: n2 }); unique([x, y], x, y);
+}
+console.log('OK 別表記4組・別技は別のまま・本人と武器の旧IDの保持・初期2技・使えない元の枠は追加しない');
+
 let exp = 0;
 for (let i = 1; i < lv; i++) exp += Q.beatQuestExpToNext(i);
 const allSp = Q.beatQuestWeaponSpecies();
