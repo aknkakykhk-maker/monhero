@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bb9df6f60c947856
+// source-sha256: 69d5b881feab6a09
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84397,7 +84397,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
 .bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
 .bqv-camp .bqv-mast h2{white-space:nowrap}
-.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .nm b{white-space:nowrap;overflow-wrap:normal;text-overflow:ellipsis;letter-spacing:-.02em}
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
 .bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
 .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
@@ -411999,6 +411999,15 @@ const createAnimationStyle = () => {
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
     [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
+    /* 第0章の縦: 地の文が2行でも名札とページ番号を収める。横・ほかの物語は今までどおり。 */
+    @media (orientation:portrait){
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-cast-tiny]{margin-bottom:0}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-bq0-prose="with-line"]{padding-block:2px;margin-bottom:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]{min-width:92px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker]>span:first-child{width:max-content;margin-inline:auto;zoom:.8}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-speaker-row] [data-story-line-box]{height:auto;min-height:84px;padding-block:4px}
+      [data-event-story][data-bq0-active][data-story-zones]:not([data-mh-view-rotation="true"] *):has([data-bq0-prose="with-line"]) [data-story-body]>p:last-child{margin-top:2px;line-height:14px}
+    }
     [data-bq0-active] [data-story-banner][data-story-banner-sfx] *{white-space:nowrap}
     [data-bq0-active] [data-story-banner][data-story-banner-sfx]{top:max(40px,calc((100% - var(--story-sheet-h,50%)) * .2)) !important;width:auto !important;padding:0 !important;font-size:clamp(22px,7.5vw,30px) !important;letter-spacing:.12em;white-space:nowrap;background:none !important;border:0 !important;box-shadow:none !important;color:#fff7dc !important;text-shadow:0 0 3px #3a2410,0 2px 4px rgba(40,20,6,.9),0 0 14px rgba(255,214,140,.8) !important}
     @media(orientation:portrait){
