@@ -3477,7 +3477,7 @@ const createAnimationStyle = () => {
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::after{background:linear-gradient(180deg,#120e1514,transparent 46%,#120e152f)}
-    [data-bq0-active] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
+    [data-event-story] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
       object-fit:cover;object-position:50% 0%;transform:scale(1.65);transform-origin:center top;padding:0
     }
     [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
@@ -3490,6 +3490,9 @@ const createAnimationStyle = () => {
     [data-bq0-motion="silence"] [data-story-bg]::before{animation:bq0Silence .60s ease-out}
     @keyframes bq0BellRoom{18%,56%{transform:translateX(1px)}34%,70%{transform:translateX(-1px)}100%{transform:none}}
     @keyframes bq0Silence{from{filter:saturate(.92)}to{filter:saturate(.60)}}
+    /* 父の回想(第1・2章の話の memory:true の行): 第0章の絵を少し色あせさせて、今の場面と分ける */
+    [data-story-memory] [data-story-bg]::before{filter:sepia(.42) saturate(.78) brightness(.96);transition:filter .5s}
+    [data-story-memory] [data-story-bg]::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(40,24,8,.55)}
     /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}

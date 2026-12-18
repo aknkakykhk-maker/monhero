@@ -7125,8 +7125,10 @@ function MonsterHeroGame() {
       cues: rows[bq0Step]?.bq0Se || null
     };
   })();
+  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
+  const bq0MemoryCues = bq0MemoryRoute ? beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null : null;
   const bq0Amb = bq0Sound?.amb || 'none',
-    bq0Cues = bq0Sound?.cues;
+    bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
     if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
     const set = () => {
@@ -7140,7 +7142,7 @@ function MonsterHeroGame() {
     };
   }, [bq0AudioRoute, bq0Amb, audioOn]);
   useEffect(() => {
-    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    if (!bq0AudioRoute && !bq0MemoryCues || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
     let live = true;
     const stops = [],
       timers = [];
@@ -7161,6 +7163,7 @@ function MonsterHeroGame() {
       if (cue === 'window') file('se-xmas-door-creak', -16);
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21));
       if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
       if (cue === 'cloth') void Audio_.fgSe.nvRustle();
       if (cue === 'glass') later(260, () => {
@@ -7198,7 +7201,7 @@ function MonsterHeroGame() {
       document.removeEventListener('visibilitychange', hidden);
       stop();
     };
-  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn, bq0MemoryRoute ? eventReplay.step : -1]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
@@ -37541,7 +37544,7 @@ function MonsterHeroGame() {
       const bubbleLine = bubbleIdx >= 0 && bubbleIdx >= stageIdx && stageGuest ? script[bubbleIdx] : null;
       let assistIdx = -1;
       for (let i = step; i >= 0; i--) {
-        if (!isGuestWho(script[i].who) && !script[i].band) {
+        if (!isGuestWho(script[i].who) && !script[i].band && !(script[i].memory === true && line.memory !== true)) {
           assistIdx = i;
           break;
         }
@@ -37803,6 +37806,7 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-story-memory": line.memory === true ? '' : undefined,
         "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
         "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
