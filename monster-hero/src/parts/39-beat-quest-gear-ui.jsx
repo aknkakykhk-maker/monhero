@@ -484,7 +484,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero{grid-area:3/1;min-height:72px}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-stats{grid-area:4/1}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{grid-area:5/1}
-.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{grid-area:2/2/6/3;align-self:start;overflow:auto;max-height:calc(100dvh - 58px);margin-right:var(--g)}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{grid-area:2/2/6/3;align-self:start;margin-right:var(--g)}
 [data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:49%;bottom:12%}
 .mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
 .mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
@@ -555,9 +555,16 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-equip-mode{grid-area:2/1/3/2;z-index:2;align-self:start;position:relative;background:#32291e}
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero{grid-row:3/4}
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero .mon,.mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero .bg{pointer-events:none}
-.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{z-index:3;position:relative;overflow:auto;max-height:calc(100dvh - 62px);margin-block:2px}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{z-index:3;position:relative;margin-block:2px}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhg-plate{position:relative;z-index:1}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-subs{display:none}
+.mhqg[data-beat-quest-gear=loadout][data-quest-equip-mode=adventure]:has(>.mhqg-compare){grid-template-rows:auto auto minmax(0,1fr) auto auto;align-content:stretch;overflow:hidden}
+.mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{min-height:0}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{display:flex;flex-direction:column;align-self:stretch;min-height:0;overflow:hidden;margin:2px var(--g) calc(4px + var(--mh-sa-bottom,0px)) 0;gap:4px;padding:5px}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare>.tools,.mhqg-compare>.mhqg-compare-actions{flex:none}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare>.mhqg-compare-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-choices{max-height:none;overflow:visible}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-compare-table :is(th,td){padding-block:3px}
 `;
 const BEAT_QUEST_WORKSHOP_CSS = `
 /* 冒険の装備台。戦いと同じ木、味方の布、説明の紙を使う。装備の絵と位の色は元のまま。 */
@@ -587,6 +594,15 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-diff small{font-size:11px}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-choices{max-height:165px}
 .mhqg-compare .mhqg-compare-guide{font-size:13px;line-height:1.35;padding:0 4px}
+.mhqg-compare-scroll{display:flex;flex-direction:column;gap:5px}
+.mhqg-compare-scroll>*{flex:none}
+.mhqg .mhqg-story-choices{grid-template-columns:repeat(auto-fill,minmax(min(143px,100%),1fr));gap:4px}
+.mhqg .mhqg-story-choices>button{display:grid;grid-template-columns:42px minmax(0,1fr);gap:5px;align-items:center;min-height:54px;text-align:start;color:#fff4de;background:#332c26;border:1px solid #8e7657}
+.mhqg-story-choices .art{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--rc);background:#29241e;border-radius:2px}
+.mhqg-story-choices .art :is(img,svg){width:100%;height:100%;object-fit:contain}
+.mhqg-story-choices .label{display:grid;gap:2px;line-height:1.18;min-width:0;overflow-wrap:anywhere}
+.mhqg-story-choices .label b,.mhqg-story-choices .label i{color:var(--rc);font-style:normal}
+.mhqg-story-choices .label b{font-size:13px}.mhqg-story-choices .label small{font-size:11px}
 .mhqg-compare-table{width:100%;table-layout:fixed;border-collapse:collapse;color:#35281a;font-size:13px;line-height:1.3;background:#f2deb9}
 .mhqg-compare-table col:first-child{width:22%}.mhqg-compare-table col:last-child{width:16%}
 .mhqg-compare-table :is(th,td){padding:4px 3px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid #c7a777;font-variant-numeric:tabular-nums}
@@ -1225,7 +1241,13 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const advPick = useAdventure && advSlots.includes(pick);
   const compareRef = React.useRef(null);
   React.useEffect(() => {
-    if (!wide && advPick) compareRef.current?.scrollIntoView({ block: 'nearest' });
+    if (!wide && advPick) {
+      const panel = compareRef.current, screen = panel?.parentElement;
+      if (screen && screen.scrollHeight > screen.clientHeight) {
+        // 装備画面だけを動かす。ページや上のナビは動かさない。
+        screen.scrollTop += panel.getBoundingClientRect().top - screen.getBoundingClientRect().top;
+      }
+    }
   }, [advPick, wide, candidate]);
   const advKey = pick === 'armor' ? 'armor' : Number(pick.slice(3));
   const slotDefs = useAdventure ? [
@@ -1412,12 +1434,28 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate, true) : change;
   const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx) : null;
   const advName = (it) => it ? it.from === 'quest' ? beatQuestItemName(it) : (beatGearBaseOf(it)?.name || '装備') : 'なし';
+  const advFullName = (it) => it ? advName(it) + (it.plus ? ' +' + it.plus : '') : 'なし';
+  const advWearers = new Map();
+  for (const [k, row] of Object.entries(storyLayout?.record?.members || {})) {
+    const wearer = party.members.find((x) => beatQuestMemberKey(x) === k);
+    for (const u of [row.armor, ...row.acc]) if (u) advWearers.set(u, wearer ? wearer.name || beatQuestMonName(wearer.sp) : 'ほかの仲間');
+  }
   const advEffect = (it) => {
-    const base = beatGearBaseOf(it), effects = it ? beatGearBattleFx(it) : {};
-    const pct = BQG_NUM_FX.filter(([code]) => effects[code]).map(([code, title]) => `${title} ${bqgPct(effects[code])}%`);
-    const special = it ? beatGearPassiveOf(it) : null;
-    return [...pct, ...(special ? [bqgStatCaption(special.text)] : []), ...(effects.hateBias ? [`狙われやすさ ${bqgPct(effects.hateBias)}%`] : []),
-      ...(base?.set ? [BEAT_QUEST_SET_BY_ID[base.set]?.name] : [])].filter(Boolean).join('・') || 'なし';
+    if (!it) return 'なし';
+    const base = beatGearBaseOf(it), effects = beatGearBattleFx(it);
+    // 強化・刻印を反映した数字を正とする。条件や引き換えの文は省略しない。
+    const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
+    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => {
+      const n = Math.round(Math.abs(effects[code]) * 1000) / 10;
+      return title + ' ' + (effects[code] < 0 ? '−' : '+') + n + '%';
+    });
+    const special = beatGearPassiveOf(it);
+    const text = special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {
+      // 例: 重盾の「防御 +8%」「攻撃 −4%」は上で現在値を表示済み。
+      const stat = /^(.+?)\s*[+−]\s*\d+(?:\.\d+)?%$/.exec(line);
+      return !stat || !fields.some(([code, title]) => effects[code] != null && stat[1].trim() === title);
+    }) : [];
+    return [...pct, ...text, base?.set && BEAT_QUEST_SET_BY_ID[base.set]?.name].filter(Boolean).join('・') || 'なし';
   };
   const owner = change?.owner ? party.members.find((x) => beatQuestMemberKey(x) === change.owner) : null;
   const changeReason = change?.reason === 'family' ? '同じシリーズは1体に1個まで' :
@@ -1436,19 +1474,27 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const storyCompare = advPick ? (
     <section ref={compareRef} className="mhqg-pick mhqg-compare" data-beat-quest-story-equip-compare aria-label="装備を見比べる">
       <div className="tools"><b>{pickSlotDef?.name}を見比べる</b><ChipButton onClick={clearPick} disabled={commitBusy}>閉じる</ChipButton></div>
+      <div className="mhqg-compare-scroll">
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
         {candidate === undefined ? <>
-          <p className="mhqg-compare-guide">今の装備：<b>{advName(storyCurrent)}</b></p>
+          <p className="mhqg-compare-guide">今の装備：<b>{advFullName(storyCurrent)}</b></p>
           <p className="mhqg-compare-guide">比べる装備を選んでください。</p>
           <div className="mhqg-story-choices" aria-label="比べる候補">
-            {storyItems.map((it) => <button key={it.uid} type="button" data-beat-quest-story-candidate={it.base} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>{advName(it)}</button>)}
+            {storyItems.map((it) => {
+              const rarity = bqgRealRarity(it), wearer = advWearers.get(it.uid);
+              return <button key={it.uid} type="button" className={'r' + rarity} data-beat-quest-story-candidate={it.base} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>
+                <span className="art">{it.from === 'dungeon' && typeof rhythmDungeonGearArtSrc === 'function' && rhythmDungeonGearArtSrc(it)
+                  ? <img src={rhythmDungeonGearArtSrc(it)} alt="" draggable={false} /> : <BeatQuestItemArt baseId={it.base} rank={bqgRank(it)} />}</span>
+                <span className="label"><b>{advFullName(it)}</b><small><i>{rarity}</i> ・ {it.uid === storyCurrent?.uid ? (wearer || '自分') + '（装備中）' : wearer || '未装備'}</small></span>
+              </button>;
+            })}
           </div>
           {storyCurrent ? <ChipButton onClick={() => { setCandidate(null); setNotice(''); }}>外した場合を見る</ChipButton> : null}
         </> : <>
           <table className="mhqg-compare-table" aria-label="装備による能力の変化">
             <colgroup><col /><col /><col /><col /></colgroup>
-            <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{advName(storyCurrent)}</strong></th>
-              <th scope="col"><small>候補</small><strong>{candidate === null ? '外す' : advName(selectedIt)}</strong></th><th scope="col">差</th></tr></thead>
+            <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{advFullName(storyCurrent)}</strong></th>
+              <th scope="col"><small>候補</small><strong>{candidate === null ? '外す' : advFullName(selectedIt)}</strong></th><th scope="col">差</th></tr></thead>
             <tbody>{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
               const delta = newStats ? newStats[k] - stats[k] : null;
               return <tr key={k}><th scope="row">{title}</th><td>{stats[k].toLocaleString()}</td><td>{newStats ? newStats[k].toLocaleString() : '—'}</td>
@@ -1463,12 +1509,13 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             </div>}
         </>}
         {notice || changeReason ? <p role="status">{notice || changeReason}</p> : null}
-        {candidate !== undefined ? <div className="mhqg-compare-actions">
+        </>}
+      </div>
+      {storyLayout?.ok && candidate !== undefined ? <div className="mhqg-compare-actions">
           <ChipButton data-beat-quest-story-equip-reselect disabled={commitBusy} onClick={() => { setCandidate(undefined); setNotice(''); }}>候補を選び直す</ChipButton>
           <PlateButton data-beat-quest-story-equip-apply disabled={!newStats || commitBusy || (storyCurrent?.uid ?? null) === candidate}
             onClick={() => void commitStoryGear()}>{change?.reason === 'move' ? '仲間から付け替える' : candidate === null ? '装備を外す' : '装備する'}</PlateButton>
         </div> : null}
-      </>}
     </section>
   ) : null;
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
@@ -1512,7 +1559,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
                   : it ? <BeatQuestGearTile data-beat-quest-gear-slot={g.id} it={it} on={pick === g.id} onClick={() => pickSlot(g.id)} />
                     : dIt ? <button type="button" data-beat-quest-gear-slot={g.id} className={`mhqg-tile r${dIt.rarity}`} aria-pressed={pick === g.id} aria-label={db ? db.name : g.name} onClick={() => pickSlot(g.id)}><BeatQuestGearIcon baseId="" /></button>
                       : <button type="button" data-beat-quest-gear-slot={g.id} className="mhqg-tile empty" aria-pressed={pick === g.id} aria-label={`${g.name}を選ぶ`} onClick={() => pickSlot(g.id)} />}
-                <p style={wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined}>{wpn ? beatQuestWeaponTierName(wpn) : b ? b.name : db ? db.name : 'なし'}</p>
+                <p style={wpn ? bqgNameFit(beatQuestWeaponTierName(wpn)) : undefined}>{wpn ? beatQuestWeaponTierName(wpn) : useAdventure && (it || dIt) ? advName(it ? { ...it, from: 'quest' } : dIt) : b ? b.name : db ? db.name : 'なし'}</p>
                 {gc ? <b className="pv" data-beat-quest-gear-passive={pv ? pv.id : ''}>{wpn ? '武器' : pv ? pv.name : ''}</b> : null}
               </figure>
               {g.id === 'weapon' && !wide ? subsNode : null}
