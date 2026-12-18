@@ -197,7 +197,7 @@ const XmasSpecial = ({onClose}) => {
             {who && <b>{who.replace('*','')}</b>}{body}
           </span>}
         </button>
-        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'inherit'}}>
+        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'env(safe-area-inset-left,0px)'}}>
           {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
         </div>}
       </>}

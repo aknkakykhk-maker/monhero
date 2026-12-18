@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c466323ecade4196
+// generated-sha256: 99b7557dba807e1a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -90023,7 +90023,7 @@ const XmasSpecial = ({onClose}) => {
             {who && <b>{who.replace('*','')}</b>}{body}
           </span>}
         </button>
-        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'inherit'}}>
+        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'env(safe-area-inset-left,0px)'}}>
           {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
         </div>}
       </>}

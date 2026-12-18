@@ -3204,7 +3204,7 @@ const XmasSpecial = ({
     style: {
       position: 'absolute',
       top: 'max(calc(env(safe-area-inset-top) + 52px),56px)',
-      left: 'inherit'
+      left: 'env(safe-area-inset-left,0px)'
     }
   }, i > 0 && React.createElement("button", {
     className: "fl-prev",
