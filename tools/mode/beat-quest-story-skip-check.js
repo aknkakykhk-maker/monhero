@@ -20,7 +20,7 @@ const box = {
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
   BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
 };
-const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
+const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryEndingFirst, beatQuestResultFoeCount, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
 const body = (v) => JSON.parse(JSON.stringify(v));
 (async () => {
   assert(!q.beatQuestStoryCanSkip(p, 1, null));
@@ -80,5 +80,28 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   assert(await q.beatQuestStoryBegin(4, 2, false, null, true));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3);
+  // 初勝利の進行印は結果画面を閉じる前に書かれる。書いた直後でも再戦で終幕を飛ばせないこと。
+  battle = null;
+  p = { started: [3], cleared: [1, 2] };
+  assert(await q.beatQuestStoryBegin(3, 2));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(battle.run.firstClear, true);
+  for (const over of ['win','lose']) {
+    const ended = { ...battle, over, run: { ...battle.run, ended: true } };
+    assert.equal(q.beatQuestStoryEndingFirst(ended), over === 'win');
+    if (over === 'win') {
+      p.cleared.push(3); battle = ended;
+      assert.equal(await q.beatQuestStoryBegin(3, 2, false, ended), false);
+      assert.strictEqual(battle, ended);
+    }
+  }
+  battle = null;
+  assert(await q.beatQuestStoryBegin(3, 2, true));
+  assert.equal(battle.run.firstClear, false);
+  for (const step of [0,1,2]) for (const won of [false,true]) {
+    assert.deepEqual(body(q.beatQuestResultFoeCount({story:3,step,foes:[1,2,3]}, won)), {total:3,down:step+Number(won)});
+    assert.deepEqual(body(q.beatQuestResultFoeCount({story:3,step:0,foes:[3],replayPlan:[1,2,3]}, won)), {total:3,down:won?3:0});
+    assert.deepEqual(body(q.beatQuestResultFoeCount({train:'test',step:0,foes:[1]}, won)), {total:1,down:Number(won)});
+  }
   console.log(`${count}条件: 山場・経験値・負けの報酬、落とし物${checkedGroups}組、初回保護と再戦が一致`);
 })().catch(e => { console.error(e); process.exitCode = 1; });
