@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9fd4121488c063eb
+// source-sha256: 2a35cd56a1a67487
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9497,6 +9497,9 @@ const Audio_ = (() => {
     return advanced < elapsed / 1000 * 0.2;
   };
   let resumeOnGestureBound = false;
+  let questAudioEpoch = 0,
+    questAudioNeedsClock = false,
+    questAudioWait = null;
   let healOnGesture = false;
   const bindResumeOnGesture = () => {
     if (resumeOnGestureBound || typeof document === 'undefined') return;
@@ -9504,6 +9507,10 @@ const Audio_ = (() => {
     const onGesture = () => {
       const ctx = audioCtx;
       if (!ctx) return;
+      if (questAudioWait?.current()) {
+        resumeAudioCtxNoWait();
+        return;
+      }
       if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) {
         healOnGesture = false;
         rebuildAudioCtx();
@@ -9519,7 +9526,7 @@ const Audio_ = (() => {
         if (once) return;
         once = true;
         ctxTimeMark = null;
-        if (audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
+        if (!questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
           rebuildAudioCtx();
           return;
         }
@@ -10029,12 +10036,18 @@ const Audio_ = (() => {
     stopJingles();
     stopOthers();
   };
-  const rebuildAudioCtx = async () => {
+  const rebuildAudioCtx = async (quest = null) => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx,
       resumeKey = currentKey;
     ++bgmRequest;
     ++previewRequest;
+    const restoreRequest = bgmRequest,
+      restorePreview = previewRequest;
+    if (quest) {
+      quest.bgm = bgmRequest;
+      quest.preview = previewRequest;
+    }
     stopSource(bgmSource);
     bgmSource = null;
     bgmSourceKey = null;
@@ -10052,6 +10065,14 @@ const Audio_ = (() => {
     loadingBuffers.clear();
     songBufferOrder.length = 0;
     rhythmBuffersInUse.clear();
+    if (quest) {
+      try {
+        if (old && old.state !== 'closed') void old.close().catch(() => {});
+      } catch (e) {}
+      const ctx = resumeAudioCtxNoWait();
+      if (ctx) ctxRebuildCount++;
+      return !!ctx;
+    }
     try {
       if (old && old.state !== 'closed') await old.close();
     } catch (e) {}
@@ -10067,8 +10088,7 @@ const Audio_ = (() => {
     try {
       await ctx.resume();
     } catch (e) {}
-    currentKey = resumeKey;
-    if (enabled && resumeKey && !pageHidden) playBGM(resumeKey);
+    if (audioCtx === ctx && bgmRequest === restoreRequest && previewRequest === restorePreview && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
     return ctx.state === 'running';
   };
   const outputLevel = () => {
@@ -10694,7 +10714,40 @@ const Audio_ = (() => {
       }
     };
   };
+  const questClockMoves = async (quest, limit) => {
+    const end = performance.now() + limit;
+    let ctx = audioCtx,
+      mark = ctx?.currentTime;
+    while (quest.current() && performance.now() < end) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+      if (!quest.current() || performance.now() >= end) return false;
+      if (ctx !== audioCtx) {
+        ctx = audioCtx;
+        mark = ctx?.currentTime;
+      }
+      if (ctx?.state === 'running' && ctx.currentTime - mark >= .012) return true;
+    }
+    return false;
+  };
+  const prepareQuestOutput = async (quest, stopCarry) => {
+    questAudioWait = quest;
+    try {
+      if (await questClockMoves(quest, 850)) {
+        healOnGesture = false;
+        return audioCtx;
+      }
+      if (!quest.current()) return null;
+      if (typeof stopCarry === 'function') stopCarry();
+      if (activeRhythmGains.size || !(await rebuildAudioCtx(quest)) || !(await questClockMoves(quest, 850))) return null;
+      healOnGesture = false;
+      return audioCtx;
+    } finally {
+      if (questAudioWait === quest) questAudioWait = null;
+    }
+  };
   const startRhythmTrack = async (key, rhythmVolumePct = 100, options = null) => {
+    const questCurrent = typeof options?.questCurrent === 'function' ? options.questCurrent : null;
+    if (questCurrent && (pageHidden || !questCurrent())) return null;
     const autoStart = options?.autoStart !== false;
     try {
       if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
@@ -10709,8 +10762,17 @@ const Audio_ = (() => {
     stopPreview(false);
     stopJingles();
     stopOthers();
-    resumeAudioCtxNoWait();
+    const quest = questCurrent ? {
+      bgm: bgmRequest,
+      preview: previewRequest,
+      epoch: questAudioEpoch,
+      current: () => !pageHidden && quest.epoch === questAudioEpoch && quest.bgm === bgmRequest && quest.preview === previewRequest && questCurrent()
+    } : null;
+    const returning = !!quest && questAudioNeedsClock;
+    const live = resumeAudioCtxNoWait();
     try {
+      const questCtx = returning ? await prepareQuestOutput(quest, options.questStopCarry) : live;
+      if (quest && (!quest.current() || !questCtx)) return null;
       let buffer = null,
         long = null,
         dctx = null;
@@ -10726,6 +10788,7 @@ const Audio_ = (() => {
       } else {
         releaseIdleSongBuffers();
         const entry = await fetchSongBytes(track.src, chunked ? 0 : rhythmLongSec());
+        if (quest && !quest.current()) return null;
         dctx = getAudioCtx();
         if (!dctx) return null;
         if (entry.long) long = await openLongSong(dctx, entry);else {
@@ -10737,12 +10800,12 @@ const Audio_ = (() => {
           }
         }
       }
-      const ctx = await ensureAudioCtxRunning();
-      if (buffer) rememberSongBuffer(track.src);
-      if (!ctx || long && ctx !== dctx) {
+      const ctx = returning ? audioCtx : await ensureAudioCtxRunning();
+      if (!ctx || long && ctx !== dctx || quest && (!quest.current() || ctx !== questCtx || ctx.state !== 'running')) {
         if (long) long.release();
         return null;
       }
+      if (buffer) rememberSongBuffer(track.src);
       if (buffer) rhythmBuffersInUse.add(buffer);
       const duration = buffer ? buffer.duration : long.duration;
       let source = null,
@@ -10891,12 +10954,30 @@ const Audio_ = (() => {
         startSource(at);
       }
       const startAt = !autoStart && atSeconds > 0 && atSeconds < duration ? atSeconds : 0;
-      if (startAt > 0) await prepareAt(startAt);
+      if (quest && long) {
+        try {
+          await long.ready(startAt);
+        } catch {
+          long.release();
+          return null;
+        }
+      } else if (startAt > 0) await prepareAt(startAt);
+      const canStartQuest = () => !quest || quest.current() && ctx === audioCtx && ctx.state === 'running';
+      if (!canStartQuest()) {
+        if (long) long.release();
+        if (buffer) rhythmBuffersInUse.delete(buffer);
+        return null;
+      }
       return {
         start: () => {
           if (playing || stopped || naturallyEnded) return playing;
           return startSource(startAt);
         },
+        questValid: quest ? canStartQuest : null,
+        questDidStart: returning ? () => {
+          if (playing && canStartQuest()) questAudioNeedsClock = false;
+        } : null,
+        canStartQuest: returning ? async () => !stopped && canStartQuest() && (await questClockMoves(quest, 200)) && !stopped && canStartQuest() : null,
         started: () => playing,
         songTimeMs: () => songTimeSeconds() * 1000,
         rawSongTimeMs: () => rawSongTimeSeconds() * 1000,
@@ -11111,7 +11192,7 @@ const Audio_ = (() => {
       returnHealTimer = setTimeout(() => {
         returnHealTimer = null;
         const ctx = audioCtx;
-        if (pageHidden || !enabled || !ctx) return;
+        if (pageHidden || !enabled || !ctx || questAudioWait?.current()) return;
         if (ctx.state !== 'running') {
           healOnGesture = true;
           return;
@@ -11136,6 +11217,8 @@ const Audio_ = (() => {
     pageHidden = !!hidden;
     ctxTimeMark = null;
     if (pageHidden) {
+      ++questAudioEpoch;
+      questAudioNeedsClock = true;
       if (returnHealTimer) clearTimeout(returnHealTimer);
       returnHealTimer = null;
       ++bgmRequest;
@@ -55993,6 +56076,16 @@ const RhythmTapTest = ({
       status: 'loading'
     });
     hudRef.current.set(rhythmHudInitial());
+    const normalAudio = async () => {
+      const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+        autoStart: false,
+        chunked: song.chunkAudio === true,
+        ...(questAtMs > 0 ? {
+          atMs: questAtMs
+        } : {})
+      });
+      return audio;
+    };
     {
       const introKey = `${song.songId}|${difficulty.id}`;
       const introMs = tutorial || calibrating || dungeon && dungeon.quest && dungeon.quest.turn ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
@@ -56028,13 +56121,17 @@ const RhythmTapTest = ({
       rhythmTouchFixAutoSet({});
     }
     const questAtMs = dungeon && dungeon.quest && dungeon.quest.turn && Number(dungeon.quest.atMs) > 0 ? Number(dungeon.quest.atMs) : 0;
-    const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+    const questAudioCurrent = dungeon?.quest?.turn ? () => mountedRef.current && generation === generationRef.current : null;
+    if (questAudioCurrent && !questAudioCurrent()) return;
+    const audio = questAudioCurrent ? await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
       autoStart: false,
       chunked: song.chunkAudio === true,
-      ...(questAtMs > 0 ? {
-        atMs: questAtMs
-      } : {})
-    });
+      atMs: questAtMs,
+      questCurrent: questAudioCurrent,
+      questStopCarry: () => {
+        if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
+      }
+    }) : await normalAudio();
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
       return;
@@ -56162,7 +56259,7 @@ const RhythmTapTest = ({
       }
     });
     if (judgmentLineRef.current) judgmentLineRef.current.style.setProperty('--rhythm-beat', `${sideBeatMs}ms`);
-    startLockRef.current = false;
+    if (!questAudioCurrent) startLockRef.current = false;
     setView({
       ...initialView(),
       status: 'playing'
@@ -56239,7 +56336,27 @@ const RhythmTapTest = ({
       return;
     }
     rhythmSongPrepSignal(false, song.songId);
-    audio.start();
+    if (questAudioCurrent) {
+      const ready = audio.canStartQuest ? await audio.canStartQuest() : true;
+      if (!questAudioCurrent()) {
+        audio.stop();
+        return;
+      }
+      let started = false;
+      try {
+        started = ready && (!audio.questValid || audio.questValid()) && audio.start() !== false;
+      } catch {}
+      startLockRef.current = false;
+      if (!started) {
+        disposeRun();
+        setView(v => ({
+          ...v,
+          status: 'error'
+        }));
+        return;
+      }
+      audio.questDidStart?.();
+    } else audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
       if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
@@ -58071,7 +58188,17 @@ const RhythmTapTest = ({
     bright: rhythmFxPick(settings, 'stageBright')
   }), questBack && React.createElement(BeatQuestPlayBack, {
     quest: dungeon.quest
-  }), songIntro && (() => {
+  }), view.status === 'error' && dungeon?.quest?.turn && React.createElement("div", {
+    "data-bq-audio-error": true,
+    role: "alert",
+    className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center"
+  }, React.createElement("style", null, 'main[data-rhythm-tap-test]:has(> [data-bq-audio-error]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'), React.createElement("p", {
+    className: "font-black"
+  }, "曲を再生できませんでした"), React.createElement("button", {
+    "data-bq-audio-retry": true,
+    className: "min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black",
+    onClick: () => beginRun(bestRecord)
+  }, "この番をやり直す")), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
         const avail = Math.min((typeof window !== 'undefined' ? window.innerWidth : 844) * .72, 560) - 16,
