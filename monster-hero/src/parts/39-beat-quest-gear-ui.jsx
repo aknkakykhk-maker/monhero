@@ -719,7 +719,32 @@ const BeatQuestFlatForgeRows = ({ now, next = null }) => bqgFlatRows(now, next |
   const a = bqgFlatVal(now[k]), b = bqgFlatVal(next && next[k]);
   return <div key={k} data-beat-quest-fixed-stat={k}><span>{label}(固定)</span><b className="num">{bqgFlatText(a)}{next && b !== a ? <em className={b > a ? 'up' : 'down'}> ▶ {bqgFlatText(b)}</em> : null}</b></div>;
 });
-const bqgInscText = (x, it) => Number(beatQuestInscBattlePct(x, it).toFixed(1));
+// 装備の割合(%)の見せ方(社長 12/18「+2.7% のような小数が分かりにくい」・案は docs/progress/beat-quest-pct-2026-12-18)。
+//   数字は強化(+1 ごとに 8%)・★・刻印(書いた値の 1/6)を掛けた後の値なので小数になる。式・保存は変えず、見せ方だけを変える
+//   'A' … 整数の%に丸め、何に効くかの言葉で出す(長押しの成績 +6% など)
+//   'B' … 攻撃・防御・ライフはその子の数字がいくつ増えるか(攻撃 +13)で出す。叩き方の効果は整数の%
+const BQG_PCT_STYLE = 'A';
+const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: '狙われやすさ' });
+// 0 でない値は 1% 未満でも 1% と出す(0% と出して「効いていない」と読ませない)
+const bqgPctRound = (v) => { const n = Math.abs(Number(v) || 0) * 100; return n ? Math.max(1, Math.round(n)) : 0; };
+const bqgSign = (v) => (v < 0 ? '−' : '+');
+// その子の能力がその割合でいくつ増えるか(装備なしの能力に、その1つだけを掛けた差)。攻撃・防御・ライフ以外は null
+const BQG_FX_STAT = Object.freeze({ atk: 'atk', hp: 'hp', guardUp: 'def' });
+const bqgFxReal = (m, k, v) => {
+  if (!m || !BQG_FX_STAT[k] || !Number.isFinite(v)) return null;
+  const s = beatQuestMemberStats(m), f = BQG_FX_STAT[k];
+  return beatQuestStatsWithFx(s, { [k]: v })[f] - beatQuestStatsWithFx(s, {})[f];
+};
+// 値だけ(+6% / 案B は +13)
+const bqgFxVal = (k, v, m = null) => {
+  if (!v) return '—';
+  const r = BQG_PCT_STYLE === 'B' ? bqgFxReal(m, k, v) : null;
+  return r !== null ? `${bqgSign(r)}${Math.abs(r).toLocaleString()}` : `${bqgSign(v)}${bqgPctRound(v)}%`;
+};
+// 名前つき(長押しの成績 +6%)。title … 言葉の表に無い物の名前
+const bqgFxText = (k, v, m = null, title = '') => `${BQG_FX_AIM[k] || title} ${bqgFxVal(k, v, m)}`;
+// 刻印1つ(強化・★こみ)の名前つきの字
+const bqgInscFx = (x, it, m = null) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return d ? bqgFxText(d.fx, beatQuestInscBattlePct(x, it) / 100, m, bqgStatCaption(d.name)) : ''; };
 const bqgRealRarity = (it) => (
   (typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it)) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N'
 );
@@ -863,7 +888,6 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
   const rows = BQG_NUM_FX.filter(([k]) => fxB[k] || fxC[k]);
   const fixedRows = bqgFlatRows(fxB, fxC);
   const hateRows = fxB.hateBias || fxC.hateBias ? [bqgPct(fxC.hateBias), bqgPct(fxB.hateBias)] : null;
-  const pct = (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(v)}%` : '—');
   // セット: この子がいま付けている数と、これを付けた時の数(同じ枠の物と入れ替える)
   const setDef = b.set ? BEAT_QUEST_SET_BY_ID[b.set] : null;
   const setCount = (mEq) => {
@@ -901,16 +925,16 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
         {rows.length ? (
           <div className="tbl">
             <div><span>{name}では</span><span>今の物</span><span>この装備</span></div>
-            {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = z - a; return <div key={k}><span>{label}</span><span className="num">{pct(a)}</span><span className="num">{pct(z)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</em> : null}</span></div>; })}
+            {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = z - a; return <div key={k}><span>{BQG_FX_AIM[k] || label}</span><span className="num">{bqgFxVal(k, fxC[k], m)}</span><span className="num">{bqgFxVal(k, fxB[k], m)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{BQG_PCT_STYLE === 'A' ? Math.abs(d) : ''}</em> : null}</span></div>; })}
           </div>
         ) : null}
         {hateRows ? <div className="tbl" data-beat-quest-hate-effect>
           <div><span>狙われやすさ</span><span>今の物</span><span>この装備</span></div>
-          <div><span>単体技の狙い</span><span className="num">{pct(hateRows[0])}</span><span className="num">{pct(hateRows[1])}</span></div>
+          <div><span>単体技の狙い</span><span className="num">{bqgFxVal('hateBias', fxC.hateBias)}</span><span className="num">{bqgFxVal('hateBias', fxB.hateBias)}</span></div>
         </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
           <i>刻印</i>
-          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{bqgStatCaption(d.name)} +{bqgInscText(x, it)}%</span> : <span key={i} className="none">—</span>; })}
+          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{bqgInscFx(x, it, m)}</span> : <span key={i} className="none">—</span>; })}
         </div>
         {!armorTier || !b.chapter ? <div className="fx"><p><i>力</i><span>{bqgStatCaption(b.gain)}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(b.cost) || '—'}</span></p></div> : null}
         {cur ? <div className="fx cur"><p><i>今の物</i><span>{beatQuestItemName(curIt) || cur.name}</span></p>{bqgArmorTier(curIt) && cur.chapter ? null : <><p><i>力</i><span>{bqgStatCaption(cur.gain) || '—'}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(cur.cost) || '—'}</span></p></>}</div> : null}
@@ -959,7 +983,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
   const giveOk = (x) => free && !insc.some((y) => y.id === x.id);
   const inhCost = donor ? beatQuestRerollCost(donor) : 0, inhOk = !!give && giveOk({ id: give }) && st.mats.shard >= inhCost;
   const reCost = beatQuestRerollCost(it), rePick = insc.some((x) => x.id === reId) ? reId : '', reOk = !!rePick && st.mats.shard >= reCost;
-  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? bqgStatCaption(d.name) : ''} +{bqgInscText(x, it)}%</span>; };
+  const inscChip = (x, o = {}) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <span key={x.id} className={`num${o.hot ? ' hot' : ''}`}>{d ? bqgInscFx(x, it) : ''}</span>; };
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
   return (
     <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${rarity}`}><BeatQuestGearStyle />
@@ -1011,7 +1035,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
             <p className="mhqg-chips">{insc.map((x) => inscChip(x, { hot: result === 'inherit' && flash.made === x.id }))}{give && giveOk({ id: give }) ? inscChip(donor.insc.find((x) => x.id === give), { hot: true }) : null}{Array.from({ length: Math.max(0, slotsN - insc.length - (give && giveOk({ id: give }) ? 1 : 0)) }, (_, i) => <span key={`e${i}`} className="none">—</span>)}</p></div>
           {!free ? <p className="mhqg-warn">刻印の空き枠が無い(限界突破で1つ増える)</p> : donor ? (
             <div className="mhqg-pair" data-beat-quest-gear-inherit-from><BeatQuestGearTile it={donor} onClick={() => { setDonorUid(''); setGiveId(''); }} /><div><small>渡す装備 ・ 移す刻印を選ぶ</small><b>{beatQuestItemName(donor)}</b>
-              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? bqgStatCaption(d.name) : ''} +{bqgInscText(x, donor)}%</button>; })}</p></div></div>
+              <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? bqgInscFx(x, donor) : ''}</button>; })}</p></div></div>
           ) : <p className="mhqg-note">渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)</p>}
           {free && donor ? <p className="mhqg-warn">渡す装備「{beatQuestItemName(donor)}」は消える</p> : null}
           {free && donor ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)}</div> : null}
@@ -1020,7 +1044,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
           <div className="mhqg-step"><small>作り直し</small><span className="to">{rePick ? `${bqgStatCaption(BEAT_QUEST_INSC_BY_ID[rePick].name)} を別の刻印へ` : '刻印を1つ選ぶ'}</span></div>
           {insc.length ? (
             <div className="mhqg-rows pick" data-beat-quest-gear-reroll-rows>
-              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? bqgStatCaption(d.name) : ''}</span><b className="num">+{bqgInscText(x, it)}%</b></button>; })}
+              {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? BQG_FX_AIM[d.fx] || bqgStatCaption(d.name) : ''}</span><b className="num">{d ? bqgFxVal(d.fx, beatQuestInscBattlePct(x, it) / 100) : ''}</b></button>; })}
             </div>
           ) : <p className="mhqg-warn">この装備は刻印を持っていない</p>}
           {insc.length ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, reCost)}</div> : null}
@@ -1445,10 +1469,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     const base = beatGearBaseOf(it), effects = beatGearBattleFx(it);
     // 強化・刻印を反映した数字を正とする。条件や引き換えの文は省略しない。
     const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
-    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => {
-      const n = Math.round(Math.abs(effects[code]) * 1000) / 10;
-      return title + ' ' + (effects[code] < 0 ? '−' : '+') + n + '%';
-    });
+    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], m, title));
     const special = beatGearPassiveOf(it);
     const text = special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {
       // 例: 重盾の「防御 +8%」「攻撃 −4%」は上で現在値を表示済み。
