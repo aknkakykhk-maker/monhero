@@ -867,10 +867,10 @@ const bqgSorted = (items, sort) => {
 // 装備の詳細(今の物との比べ・鍵・付ける/外す・捨てる)
 // 武器の窓(社長 12/18「武器の詳しい窓が古い作りのまま」)。防具・アクセサリーの見比べと戦利品の詳細にそろえた形:
 //   上に今の武器(候補を選んだら候補)の絵・レア度・装備ランク・名前・形と型 → 候補の札 → 能力の見比べ(今・候補・差)→ 武器の特殊効果 → 使える技
-//   候補を選んでから「持たせる」で持たせる(防具・アクセサリーと同じ2手)。鍛える・外すは今の武器に
+//   候補を選んでから「持たせる」で持たせる(防具・アクセサリーと同じ2手)。強化(第4話で解放の後)・技セット・外すは今の武器に
 //   statsOf(uid) … その武器を持たせた時の能力(null は外した時)
 const BQG_STAT_ROWS = Object.freeze([['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']]);
-const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, onWield }) => {
+const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, onWield, onTechSet }) => {
   const [cand, setCand] = React.useState(undefined); // undefined … 選ぶ前 / null … 外した場合 / uid … 候補
   const pickW = cand ? list.find((w) => w.uid === cand) || null : null;
   const comparing = cand !== undefined && cand !== (cur ? cur.uid : null);
@@ -931,7 +931,8 @@ const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, on
           <ChipButton data-beat-quest-weapon-reselect onClick={() => setCand(undefined)}>候補を選び直す</ChipButton>
           <PlateButton data-beat-quest-weapon-wield onClick={() => { onWield(cand); setCand(undefined); }}>{cand === null ? '武器を外す' : '持たせる'}</PlateButton>
         </> : cur ? <>
-          <ChipButton data-beat-quest-gear-wforge onClick={() => onForge(cur.uid)}>強化</ChipButton>
+          {onForge ? <ChipButton data-beat-quest-gear-wforge onClick={() => onForge(cur.uid)}>強化</ChipButton> : null}
+          {onTechSet && beatQuestWeaponActiveTechs(cur).length ? <ChipButton data-beat-quest-gear-tech-set onClick={onTechSet}>技セット</ChipButton> : null}
           <ChipButton data-beat-quest-gear-unwield onClick={() => setCand(null)}>外す</ChipButton>
         </> : null}
       </div>
@@ -1011,7 +1012,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
 };
 
 // 鍛冶場(強化 +1〜+10)。数字は BEAT_QUEST_FORGE の表から読む。+5 までは押しっぱなしで続けて鍛える
-const BeatQuestGearForge = ({ st, it, onBack }) => {
+const BeatQuestGearForge = ({ st, it, story, onBack }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], rarity = bqgRealRarity(it), r = BEAT_QUEST_RARITY_BY_ID[rarity], armorTier = bqgArmorTier(it);
   const armorLocked = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid);
   const plus = it.plus || 0, top = typeof beatQuestGearPlusMaxOf === 'function' ? beatQuestGearPlusMaxOf(it) : BEAT_QUEST_FORGE.plusMax;
@@ -1056,7 +1057,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
     <div data-mh-screen data-beat-quest-gear="forge" className={`mhqg r${rarity}`}><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={onBack} backLabel="持ち物へ" compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className="mhqg-tabs" data-beat-quest-gear-forge-tabs>
-        {[['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => <button key={id} type="button" data-beat-quest-gear-forge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
+        {[['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => <button key={id} type="button" data-beat-quest-gear-forge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge two-pane">
         {/* 防具の段の控えが読めない間は、段の品の強化だけを止める(書き換えは袋の窓口が断る・ほかの記録は守られている) */}
@@ -1132,7 +1133,7 @@ const BeatQuestGearForge = ({ st, it, onBack }) => {
 
 // 武器の鍛冶場(強化・進化。r1215-010 ④)。強化の上限は段で決まる(1段 +10・3段 +14・10段 +28)。+5 までは押しっぱなしで続けて鍛える
 //   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)
-const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWield = null }) => {
+const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ', onWield = null }) => {
   const tier = beatQuestWeaponTierOf(w), top = beatQuestWeaponPlusMax(tier);
   const plus = w.plus || 0, max = plus >= top, star = w.star || 1, starMax = star >= beatQuestWeaponStarMax;
   const cost = max ? 0 : beatQuestWeaponForgeCost(plus), rate = max ? 0 : beatQuestWeaponForgeRate(plus), lack = st.mats.shard < cost;
@@ -1158,11 +1159,19 @@ const BeatQuestWeaponForge = ({ st, w, onBack, backLabel = '持ち物へ', onWie
   const evOk = !!st.wok && !starMax && max && !!ecost && st.mats.stone >= ecost.stone && st.mats.shard >= ecost.shard;
   const r = BEAT_QUEST_RARITY_BY_ID[w.rarity] || BEAT_QUEST_RARITIES[0];
   const mat = (icon, name, have, need) => <div>{icon}<span>{name}<small className="num"><b className={have < need ? 'down' : ''}>{have.toLocaleString()}</b> / {need}</small></span></div>;
+  // 強化の解放前も、拾った武器を調べて持たせる入口は残す。強化用の選択肢・素材・操作は出さない。
+  if (!beatQuestChapterForgeOpen(story, 'plus')) return <div data-mh-screen data-beat-quest-gear="weapon-detail" className={`mhqg wpn r${w.rarity}`}><BeatQuestGearStyle />
+    <div className="mhqg-hd"><ScreenHead title="武器の詳細" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
+    <div className="mhqg-forge two-pane"><div className={`mhqg-stage wpn r${w.rarity}`}>
+      <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}</span></p><img className="wart" src={bqgWeaponArt(w)} alt="" draggable={false} />
+    </div><div className="mhqg-forge-info"><p>{beatQuestMonName(w.sp)}の武器</p><p>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
+      <div className="mhqg-rows"><BeatQuestFlatForgeRows now={beatQuestWeaponFx(w)} next={null} /></div><p>使える技：{beatQuestWeaponActiveTechs(w).map((t) => t.name).join('・')}</p>
+    </div></div>{onWield ? <div className="mhqg-ft"><PlateButton data-beat-quest-wforge-wield onClick={onWield}>持たせる</PlateButton></div> : null}</div>;
   return (
     <div data-mh-screen data-beat-quest-gear="wforge" className={`mhqg wpn r${w.rarity}`}><BeatQuestGearStyle />
       <div className="mhqg-hd"><ScreenHead title="鍛冶場" onBack={() => { stop(); onBack(); }} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{mode === 'star' ? <>{BQG_STONE}<b className="num">{st.mats.stone.toLocaleString()}</b></> : null}{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className="mhqg-tabs" data-beat-quest-wforge-tabs>
-        {[['plus', '強化'], ['star', '進化']].map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
+        {[['plus', '強化'], ['star', '進化']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge two-pane">
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
@@ -1303,7 +1312,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
 };
 
 // 装備の画面(付け替え ⇄ 持ち物)
-const BeatQuestGearScreen = ({ st, onBack }) => {
+const BeatQuestGearScreen = ({ st, story, onBack }) => {
   const [equipMode, setEquipMode] = React.useState('adventure');
   const [candidate, setCandidate] = React.useState(undefined); // undefinedは未選択、nullは外す
   const [notice, setNotice] = React.useState('');
@@ -1317,12 +1326,15 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE); // 持ち物の絞り込み(その場だけ)
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState(''); // 鍛冶場で見ている物の uid
+  const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null); // 武器の鍛冶場: { uid, from: 'inv' | 'loadout' }
   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
   const [salvSure, setSalvSure] = React.useState(false);
   const [diff, setDiff] = React.useState(null); // 付け替えた直後の数字の差
   const wide = useBqgWide();
   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
+  const partyInField = beatQuestFieldParty(party, st.starter).members;
+  const forgeOpen = beatQuestChapterForgeOpen(story, 'plus');
   // まとめた形(共通の装備キー)のときは共通の5枠(武器・腕・胸・お守り・楽器)で見せて付ける。戦いと同じ数え方(beatQuestMemberEquipFx)
   const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const useAdventure = equipMode === 'adventure' && !!gc;
@@ -1387,7 +1399,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
   const pickSlot = (id) => { setDiff(null); setCandidate(undefined); setNotice(''); setPick(pick === id ? '' : id); };
   const who = (
     <div className="mhqg-who" data-beat-quest-gear-who>
-      {party.members.map((x, i) => (
+      {party.members.map((x, i) => partyInField.includes(x) && (
         <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); clearPick(); }}>
           <BeatQuestFace m={x} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
@@ -1395,15 +1407,15 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     </div>
   );
   const detailIt = detail ? byUid.get(detail) : null;
-  const detailNode = detailIt ? <BeatQuestGearDetail storyMode={useAdventure} st={st} it={detailIt} m={m} gc={gc} gcByUid={gcByUid} onClose={() => setDetail('')} onForge={view === 'inv' ? (uid) => { setForge(uid); setView('forge'); } : null} /> : null;
+  const detailNode = detailIt ? <BeatQuestGearDetail storyMode={useAdventure} st={st} it={detailIt} m={m} gc={gc} gcByUid={gcByUid} onClose={() => setDetail('')} onForge={forgeOpen && view === 'inv' ? (uid) => { setForge(uid); setView('forge'); } : null} /> : null;
   const wfW = wforge ? ((st.weapons && st.weapons.items) || []).find((x) => x.uid === wforge.uid) : null;
   if (view === 'wforge' && wfW) {
-    const at = party.members.findIndex((x) => x.sp === wfW.sp);
+    const at = party.members.findIndex((x) => x.sp === wfW.sp && partyInField.includes(x));
     const back = () => setView(wforge.from);
-    return <BeatQuestWeaponForge st={st} w={wfW} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
+    return <BeatQuestWeaponForge st={st} story={story} w={wfW} backLabel={wforge.from === 'inv' ? '持ち物へ' : '装備へ'} onBack={back}
       onWield={wforge.from === 'inv' && at >= 0 ? () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); } : null} />;
   }
-  if (view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} it={byUid.get(forge)} onBack={() => setView('inv')} />;
+  if (forgeOpen && view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} story={story} it={byUid.get(forge)} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
@@ -1455,13 +1467,13 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
           {tab === 'weapon' && allW.length && !salv ? (
             <div className="mhqg-grid" data-beat-quest-gear-inv-weapons>
               {bqgWeaponsSorted(allW).map((w) => {
-                const at = party.members.findIndex((x) => x.sp === w.sp);
+                const at = party.members.findIndex((x) => x.sp === w.sp && partyInField.includes(x));
                 return <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-inv-weapon={w.uid} w={w} who dim={at < 0} on={!!eq.wpn && eq.wpn.uid === w.uid}
                   onClick={() => { setWforge({ uid: w.uid, from: 'inv' }); setView('wforge'); }} />;
               })}
             </div>
           ) : null}
-          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>押すと鍛冶場へ(暗いのは隊にいないモンスター)</p> : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示'}（暗いのは隊にいないモンスター用）</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
@@ -1686,15 +1698,17 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
       ) : pick === 'weapon' && gc ? (
         <BeatQuestWeaponWindow key={key} cur={eq.wpn || null} list={myW} stats={stats} onClose={clearPick}
           statsOf={(uid) => bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, wield: { ...(baseGear.wield || {}), [key]: uid } }, key, m.sp, lvM).fx)}
-          onForge={(uid) => { setWforge({ uid, from: 'loadout' }); setView('wforge'); }} onWield={wieldTo} />
+          onForge={forgeOpen ? (uid) => { setWforge({ uid, from: 'loadout' }); setView('wforge'); } : null} onWield={wieldTo}
+          onTechSet={() => setWeaponTechOpen(true)} />
       ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>{pickSlotDef.name}を選ぶ</b>
-            {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>強化</ChipButton> : null}
+            {pick === 'weapon' && eq.wpn && forgeOpen ? <ChipButton data-beat-quest-gear-wforge onClick={() => { setWforge({ uid: eq.wpn.uid, from: 'loadout' }); setView('wforge'); }}>強化</ChipButton> : null}
             {pick === 'weapon' && eq.wpn ? <ChipButton data-beat-quest-gear-unwield onClick={() => wieldTo(null)}>外す</ChipButton> : mine[pick] ? <ChipButton data-beat-quest-gear-off onClick={() => equip(null)}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
           {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{bqgStatCaption(beatQuestWeaponLeanText(eq.wpn.form))}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? bqgStatCaption(pickCur.gain) : '—'}</span><span className="cost">{pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : ''}</span></div>}
+          {pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? <div className="tools"><ChipButton data-beat-quest-gear-tech-set onClick={() => setWeaponTechOpen(true)}>技セット</ChipButton><small>武器の技を選んで戦いに持っていこう</small></div> : null}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>
               {myW.map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
@@ -1710,6 +1724,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
       ))}
       {detailNode}
+      {weaponTechOpen && eq.wpn ? <BeatQuestTechSheet party={{ ...party, members: [m] }} equip={beatQuestEquipOf(st)} onClose={() => setWeaponTechOpen(false)} /> : null}
     </div>
   );
 };
