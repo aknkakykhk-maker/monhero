@@ -184,8 +184,10 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   let b = Q.beatQuestTurnStart({ party, boss, tier: 2 });
   while (Q.beatQuestTurnNow(b).who !== 'ally') b = Q.beatQuestTurnApply(b, 1, null);
   const now = Q.beatQuestTurnNow(b), m = b.members[now.i], t = Q.beatQuestTechById(m.sp, m.techs[0]);
-  const hit = Q.beatQuestTurnApply(b, { rate: 1, crit: false }, t.id), crit = Q.beatQuestTurnApply(b, { rate: 1, crit: true }, t.id);
-  ok('会心はダメージ1.5倍(モンサクバトルの会心にそろえた・12/14 案A)', Math.abs(crit.dealt - b.dealt - (hit.dealt - b.dealt) * 1.5) <= 1, `${hit.dealt - b.dealt}→${crit.dealt - b.dealt}`);
+  // クリティカル(r1218-002・12/18): 1.3 倍(クリティカルの型の技は 1.4 倍)・スーパーは 1.8 倍。前の会心(×1.5)は 12/18 にやめた
+  const hit = Q.beatQuestTurnApply(b, { rate: 1, critForce: 0 }, t.id), crit = Q.beatQuestTurnApply(b, { rate: 1, critForce: 1 }, t.id), sup = Q.beatQuestTurnApply(b, { rate: 1, critForce: 2 }, t.id);
+  const cm = t.habit === 'crit' ? 1.4 : 1.3;
+  ok(`クリティカルはダメージ${cm}倍・スーパーは1.8倍`, Math.abs(crit.dealt - b.dealt - Math.round((hit.dealt - b.dealt) * cm)) <= 1 && Math.abs(sup.dealt - b.dealt - Math.round((hit.dealt - b.dealt) * 1.8)) <= 1, `${hit.dealt - b.dealt}→${crit.dealt - b.dealt}・${sup.dealt - b.dealt}`);
   ok('技を使うとガッツが減る', hit.members[now.i].guts === Q.BEAT_QUEST_GUTS_MAX - Q.beatQuestTechCost(t));
   const low = JSON.parse(JSON.stringify(b)); low.members[now.i].guts = 10;
   const rest = Q.beatQuestTurnApply(low, 0, Q.BEAT_QUEST_REST_ID);

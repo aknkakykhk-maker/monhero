@@ -5651,6 +5651,11 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([{
   lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'],
   when: q => q.ep === 1 && !q.foe && !q.sup
 }, {
+  id: 'ep1-crit',
+  who: 'takt',
+  lines: ['MARVELOUS が半分を超えると、クリティカルが出ることがあります。多いほど出やすく、95%以上なら必ず出てダメージが1.3倍', '全部 MARVELOUS なら、もっと強いスーパークリティカル！'],
+  when: q => q.ep === 1 && !q.foe && !q.sup
+}, {
   id: 'play-guard',
   who: 'mua',
   lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'],
