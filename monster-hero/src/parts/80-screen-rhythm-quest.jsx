@@ -2187,7 +2187,7 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
   const header=<div className="mhbq-tv-lanes" aria-label="編成中">
     {st.party.members.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" aria-pressed={slot===i} onClick={()=>chooseSlot(i)}><BeatQuestFace m={m} size={36}/><span>{titleOf(m)}</span></button>)}
   </div>;
-  return <div className="mhbq-tv" data-tavern-view={chosen?'detail':'list'}>
+  return <div data-beat-quest-pick className="mhbq-tv" data-tavern-view={chosen?'detail':'list'}>
     <style>{`
       .mhbq-tv{color:var(--bqs-ink,#38271d);display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}.mhbq-tv *{box-sizing:border-box}
       .mhbq-tv button,.mhbq-tv input,.mhbq-tv select{min-height:44px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:4px;min-width:0}
@@ -2236,7 +2236,7 @@ const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=nu
       {['name','dye'].map(k=><button key={k} type="button" data-beat-quest-look-open={k} onClick={()=>{onClose();beatQuestLookAsk({key:curKey,steps:[k]});}}>{k==='name'?'名前':'染める'}</button>)}
     </div>:null}
     {open?<BeatQuestTavernList st={st} ctx={ctx} slot={lane} onSlot={setLane} weapon={weapon} onDone={onDone}/>:
-      <p className="mhbq-pick-h">第3話をクリアすると、酒場で仲間を入れ替えられます。</p>}
+      <p {...(lookOnly?{}:{'data-beat-quest-pick':''})} className="mhbq-pick-h">第3話をクリアすると、酒場で仲間を入れ替えられます。</p>}
   </ModalSheet>;
 };
 const BeatQuestTavernRecoveryScreen = ({onBack,readState}) => {

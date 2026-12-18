@@ -3911,6 +3911,7 @@ const BeatQuestTavernList = ({
     size: 36
   }), React.createElement("span", null, titleOf(m)))));
   return React.createElement("div", {
+    "data-beat-quest-pick": true,
     className: "mhbq-tv",
     "data-tavern-view": chosen ? 'detail' : 'list'
   }, React.createElement("style", null, `
@@ -4058,9 +4059,11 @@ const BeatQuestPickSheet = ({
     onSlot: setLane,
     weapon: weapon,
     onDone: onDone
-  }) : React.createElement("p", {
+  }) : React.createElement("p", _extends({}, lookOnly ? {} : {
+    'data-beat-quest-pick': ''
+  }, {
     className: "mhbq-pick-h"
-  }, "第3話をクリアすると、酒場で仲間を入れ替えられます。"));
+  }), "第3話をクリアすると、酒場で仲間を入れ替えられます。"));
 };
 const BeatQuestTavernRecoveryScreen = ({
   onBack,
