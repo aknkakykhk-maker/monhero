@@ -1303,7 +1303,8 @@ const beatQuestStoryBossOf = no => {
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue)$/.exec(String(id || ''));
+  if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null;
   if (!at) return null;
   const no = at.base + Number(m[2]),
@@ -1313,7 +1314,17 @@ const beatQuestLiveStoryOf = id => {
   const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
   const cut = full.findIndex(l => l && l.pickHere);
   let script = full;
-  if (m[2] === 'pre') script = cut < 0 ? full : full.slice(0, cut + 1);else if (m[2] === 'post') {
+  if (m[2] === 'pre' || m[2] === 'prologue') {
+    script = cut < 0 ? full : full.slice(0, cut + 1);
+    if (m[2] === 'prologue') {
+      const card = script.findIndex(l => l && l.bandBig && l.frame === 'game');
+      if (card < 0 || !BEAT_QUEST_STORY_PROLOGUE.length) return null;
+      script = [...script.slice(0, card), ...BEAT_QUEST_STORY_PROLOGUE, {
+        ...script[card],
+        bgm: BEAT_QUEST_STORY_BGM.title
+      }, ...script.slice(card + 1)];
+    }
+  } else if (m[2] === 'post') {
     script = cut < 0 ? [] : full.slice(cut + 1);
     if (script.length) {
       const before = full.slice(0, cut + 1);
@@ -1396,6 +1407,19 @@ const beatQuestStoryMark = async (field, no) => {
   } catch (_) {}
   return next;
 };
+const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
+  if (!p || starter || replay || p.started.length || p.cleared.length) return false;
+  if (typeof window === 'undefined') return false;
+  try {
+    const none = {};
+    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
+    if (raw === none) return true;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
+    return raw.started.length === 0 && raw.cleared.length === 0;
+  } catch (_) {
+    return false;
+  }
+};
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
 const beatQuestStoryEndingFirst = b => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
 const beatQuestResultFoeCount = (run, won) => {
@@ -1473,6 +1497,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false));
   };
   if (no === 1 && !starter) {
+    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && (await beatQuestPrologueFirstVisit(p, starter, replayStory)) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
     const pick = sp => {
       void beatQuestStarterSave(sp).catch(() => false).then(ok => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) {
@@ -1482,7 +1507,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });
     };
-    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -4446,7 +4471,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
-  const [fought] = React.useState(() => st.party.members);
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tryNow = tryIn.filter(x => got.includes(x.id) && !st.party.members.some(m => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null);
@@ -4729,7 +4754,7 @@ const BeatQuestRunResult = ({
   }) : null, dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
-    party: st.party.members,
+    party: beatQuestFieldParty(st.party, st.starter).members,
     equip: beatQuestEquipOf(st, kind === 'story' || kind === 'train'),
     busy: dropBusy,
     blocked: dropBlocked,

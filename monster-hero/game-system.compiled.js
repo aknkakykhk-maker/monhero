@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b330d2f521ee7460
+// source-sha256: 91be542b5d85e365
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10206,6 +10206,67 @@ const Audio_ = (() => {
     }
   };
   const rhythmLongSec = () => lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC;
+  const playBeatQuestPrologueVocal = wanted => {
+    const track = resolveTrack('melo_matane_no_atode');
+    const ctx = resumeAudioCtxNoWait();
+    let stopped = false,
+      source = null,
+      gain = null;
+    const active = () => !stopped && wanted() && enabled && !pageHidden && bgmVolumePct > 0 && ctx === audioCtx;
+    const cancel = new AbortController();
+    const stop = () => {
+      stopped = true;
+      cancel.abort();
+      stopSource(source);
+      source = null;
+      try {
+        gain?.disconnect();
+      } catch (e) {}
+      gain = null;
+    };
+    const play = async () => {
+      if (!ctx || !track || !bgmGain || !active()) return;
+      try {
+        const res = await fetch(audioUrlWithKey(track.src), {
+          cache: 'force-cache',
+          signal: cancel.signal
+        });
+        if (!res.ok || !active()) return;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (!active()) return;
+        const map = parseMp3Frames(bytes);
+        if (!map) return;
+        const from = 17.90,
+          to = 21.73,
+          frameSec = map.spf / map.sr;
+        const first = Math.max(0, Math.floor(from / frameSec) - 12),
+          end = Math.ceil(to / frameSec) + 2;
+        if (end >= map.offsets.length) return;
+        const buffer = await decode(ctx, bytes.slice(map.offsets[first], map.offsets[end]).buffer);
+        if (!active()) return;
+        const offset = from - first * frameSec,
+          dur = Math.min(to - from, buffer.duration - offset);
+        if (!(dur > 0)) return;
+        const at = ctx.currentTime;
+        gain = ctx.createGain();
+        source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(gain);
+        gain.connect(bgmGain);
+        applyTrackGain(track);
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.74, at + 0.04);
+        gain.gain.setValueAtTime(0.74, at + Math.max(0.05, dur - 0.16));
+        gain.gain.linearRampToValueAtTime(0, at + dur);
+        source.onended = stop;
+        source.start(at, offset, dur);
+      } catch (e) {
+        if (!stopped) stop();
+      }
+    };
+    void play();
+    return stop;
+  };
   const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null;
     try {
@@ -10989,7 +11050,7 @@ const Audio_ = (() => {
       return null;
     }
     rememberSeBuffer(src);
-    if (!enabled || pageHidden) return null;
+    if (!enabled || pageHidden || opts?.wanted && !opts.wanted()) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -11010,6 +11071,13 @@ const Audio_ = (() => {
       player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
+        if (fadeSec === 0) {
+          try {
+            player.stop();
+          } catch (e) {}
+          dispose();
+          return;
+        }
         try {
           player.volume.rampTo(-60, fadeSec);
         } catch (e) {}
@@ -13010,7 +13078,9 @@ const Audio_ = (() => {
         corridorNight: ['rec:wallWind', 'floor'],
         hallWarm: ['rec:fire'],
         hallWarmClock: ['clock', 'rec:fire-'],
-        snowMorning: ['rec:windSoft']
+        snowMorning: ['rec:windSoft'],
+        bq0Out: ['rec:windSoft'],
+        bq0Room: ['rec:draft-']
       };
       const NV_AMB_REC = {
         fire: 'audio/nv-amb-fire.mp3',
@@ -13367,6 +13437,19 @@ const Audio_ = (() => {
           clearTimeout(id);
           clearInterval(id);
         });
+        const disposeNode = x => {
+          try {
+            if (x.stop) x.stop();
+          } catch (e) {}
+          try {
+            x.dispose();
+          } catch (e) {}
+        };
+        if (kind === 'bq0Out' || kind === 'bq0Room') {
+          nodes.forEach(disposeNode);
+          dropNvAmbRecs(me);
+          return;
+        }
         [g, gc].forEach(x => {
           if (x) {
             try {
@@ -13377,14 +13460,7 @@ const Audio_ = (() => {
           }
         });
         setTimeout(() => {
-          nodes.forEach(x => {
-            try {
-              if (x.stop) x.stop();
-            } catch (e) {}
-            try {
-              x.dispose();
-            } catch (e) {}
-          });
+          nodes.forEach(disposeNode);
           dropNvAmbRecs(me);
         }, 1400);
       };
@@ -13538,6 +13614,7 @@ const Audio_ = (() => {
   });
   return {
     nvAmbient,
+    playBeatQuestPrologueVocal,
     nvSynthOut,
     setNovelVolume,
     novelOutLevels,
@@ -37616,7 +37693,15 @@ const parseStoredOrStash = (key, raw) => {
     throw error;
   }
 };
-const storeGet = async (key, def, shared = false) => {
+const storeGet = async (key, def, shared = false, inspectOnly = false) => {
+  if (inspectOnly) {
+    if (hasWinStorage()) {
+      const row = await window.storage.get(key, shared);
+      return row == null || row.value == null ? def : JSON.parse(row.value);
+    }
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? def : JSON.parse(raw);
+  }
   try {
     if (hasWinStorage()) {
       const r = await window.storage.get(key, shared);
@@ -78584,6 +78669,20 @@ const BEAT_QUEST_RANK_LV = Object.freeze({
   5: 35
 });
 const beatQuestExtraTechs = extra => Array.isArray(extra) ? extra.filter(Boolean) : [];
+const beatQuestTechNameKey = name => {
+  switch (name) {
+    case 'ワン・ツー':
+      return 'ワンツー';
+    case 'ハエたたき':
+      return 'ハエタタキ';
+    case '針ぶっさし':
+      return '針ぶっ刺し';
+    case '超おんば':
+      return '超おんぱ';
+    default:
+      return name;
+  }
+};
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {};
 const beatQuestOwnTechs = sp => {
@@ -78593,7 +78692,7 @@ const beatQuestOwnTechs = sp => {
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
     for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) {
-      const o = all.find(t => t.name === n);
+      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n));
       if (o && !out.includes(o)) out.push(o);
     }
     const r1 = all.filter(t => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
@@ -78610,27 +78709,27 @@ const beatQuestWeaponTechChoices = extra => {
   const stage = t => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   for (const t of list) {
-    const key = t.name || t.id,
+    const key = beatQuestTechNameKey(t.name) || t.id,
       old = best.get(key);
     if (!old || better(t, old)) best.set(key, t);
   }
   return list.filter(t => {
-    if (best.get(t.name || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id);
     return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestWeaponTechChoices(extra),
-    names = new Set(ex.map(t => t.name));
-  return [...beatQuestOwnTechs(sp).filter(t => !names.has(t.name)), ...ex];
+    names = new Set(ex.map(t => beatQuestTechNameKey(t.name)));
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechNameKey(t.name))), ...ex];
 };
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map(t => [t.id, t]));
-  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [t.name, t]));
+  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechNameKey(t.name), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map(t => [t.id, t]));
-  const read = id => byId.get(id) || weaponsByName.get(original.get(id)?.name) || null;
+  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
   return {
     byId,
     read
@@ -78672,13 +78771,13 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
   const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
-    byName = new Set(beatQuestExtraTechs(extra).map(t => t.name));
+    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechNameKey(t.name)));
   const own = beatQuestTechsOf(sp),
     out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
     const o = own.find(t => t.id === id);
-    if (!o || byName.has(o.name) || out.some(x => x.id === o.id)) continue;
+    if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some(x => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -80554,7 +80653,7 @@ const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveT
 const beatQuestWeaponTechsMerged = (sp, wt) => {
   const own = beatQuestTechsOf(sp);
   return wt.map(t => {
-    const o = own.find(x => x.name === t.name);
+    const o = own.find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
       power: o.power,
@@ -80571,8 +80670,8 @@ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter(x => x.name === t.name).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find(x => x.name === t.name);
+  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
   return o ? o.id : t.id;
 };
 const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
@@ -87334,6 +87433,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .awk i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #9aa6c8;background:none}
 .mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
 .mhqg-hero .go{position:absolute;right:8px;bottom:8px}
+.mhqg-hero .look{position:absolute;left:8px;bottom:8px;display:flex;gap:8px}
 .mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
 .mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
 .mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
@@ -89799,7 +89899,28 @@ const BeatQuestGearScreen = ({
       setDiff(null);
       setView('awake');
     }
-  }, "覚醒")), React.createElement("div", {
+  }, "覚醒"), pick || typeof beatQuestLookAsk !== 'function' ? null : React.createElement("div", {
+    className: "look",
+    "data-beat-quest-gear-look-row": true
+  }, React.createElement(ChipButton, {
+    "data-beat-quest-gear-look": "name",
+    onClick: () => {
+      setDiff(null);
+      beatQuestLookAsk({
+        key,
+        steps: ['name']
+      });
+    }
+  }, "名前"), React.createElement(ChipButton, {
+    "data-beat-quest-gear-look": "dye",
+    onClick: () => {
+      setDiff(null);
+      beatQuestLookAsk({
+        key,
+        steps: ['dye']
+      });
+    }
+  }, "染める"))), React.createElement("div", {
     className: "mhqg-stats",
     "data-beat-quest-gear-stats": true
   }, React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
@@ -93287,7 +93408,7 @@ const BeatQuestLookFlow = ({
       className: "cnt"
     }, String(name || '').length, " / ", BEAT_QUEST_NAME_MAX, "文字"), opts.lead ? React.createElement("p", {
       className: "note"
-    }, "あとから入口でモンスターを押すと変えられます") : null, React.createElement("div", {
+    }, "あとから装備の画面でも変えられます") : null, React.createElement("div", {
       className: "row"
     }, React.createElement("button", {
       type: "button",
@@ -146418,7 +146539,8 @@ const beatQuestStoryBossOf = no => {
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue)$/.exec(String(id || ''));
+  if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null;
   if (!at) return null;
   const no = at.base + Number(m[2]),
@@ -146428,7 +146550,17 @@ const beatQuestLiveStoryOf = id => {
   const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
   const cut = full.findIndex(l => l && l.pickHere);
   let script = full;
-  if (m[2] === 'pre') script = cut < 0 ? full : full.slice(0, cut + 1);else if (m[2] === 'post') {
+  if (m[2] === 'pre' || m[2] === 'prologue') {
+    script = cut < 0 ? full : full.slice(0, cut + 1);
+    if (m[2] === 'prologue') {
+      const card = script.findIndex(l => l && l.bandBig && l.frame === 'game');
+      if (card < 0 || !BEAT_QUEST_STORY_PROLOGUE.length) return null;
+      script = [...script.slice(0, card), ...BEAT_QUEST_STORY_PROLOGUE, {
+        ...script[card],
+        bgm: BEAT_QUEST_STORY_BGM.title
+      }, ...script.slice(card + 1)];
+    }
+  } else if (m[2] === 'post') {
     script = cut < 0 ? [] : full.slice(cut + 1);
     if (script.length) {
       const before = full.slice(0, cut + 1);
@@ -146511,6 +146643,19 @@ const beatQuestStoryMark = async (field, no) => {
   } catch (_) {}
   return next;
 };
+const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
+  if (!p || starter || replay || p.started.length || p.cleared.length) return false;
+  if (typeof window === 'undefined') return false;
+  try {
+    const none = {};
+    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
+    if (raw === none) return true;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
+    return raw.started.length === 0 && raw.cleared.length === 0;
+  } catch (_) {
+    return false;
+  }
+};
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
 const beatQuestStoryEndingFirst = b => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
 const beatQuestResultFoeCount = (run, won) => {
@@ -146588,6 +146733,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false));
   };
   if (no === 1 && !starter) {
+    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && (await beatQuestPrologueFirstVisit(p, starter, replayStory)) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
     const pick = sp => {
       void beatQuestStarterSave(sp).catch(() => false).then(ok => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) {
@@ -146597,7 +146743,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });
     };
-    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -149561,7 +149707,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
-  const [fought] = React.useState(() => st.party.members);
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tryNow = tryIn.filter(x => got.includes(x.id) && !st.party.members.some(m => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null);
@@ -149844,7 +149990,7 @@ const BeatQuestRunResult = ({
   }) : null, dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
-    party: st.party.members,
+    party: beatQuestFieldParty(st.party, st.starter).members,
     equip: beatQuestEquipOf(st, kind === 'story' || kind === 'train'),
     busy: dropBusy,
     blocked: dropBlocked,
@@ -372997,10 +373143,104 @@ function MonsterHeroGame() {
   const kikiIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep != null;
   const momosukeIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep != null;
   const eventBgmScene = kikiIntroPlaying ? EVENT_BGM_SCENES.kiki_intro : momosukeIntroPlaying ? EVENT_BGM_SCENES.momosuke_intro : eventReplay ? EVENT_BGM_SCENES[eventReplay.id] || null : null;
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
+  const bq0Sound = (() => {
+    if (!bq0AudioRoute) return null;
+    const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
+    if (bq0Step < 0 || bq0Step >= rows.length) return null;
+    let music = null,
+      amb = 'none';
+    for (let i = 0; i <= bq0Step; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+      if (rows[i]?.frame === 'game' && !String(rows[i]?.bg).startsWith('bq0_')) amb = 'none';
+    }
+    return {
+      music,
+      amb,
+      cues: rows[bq0Step]?.bq0Se || null
+    };
+  })();
+  const bq0Amb = bq0Sound?.amb || 'none',
+    bq0Cues = bq0Sound?.cues;
+  useEffect(() => {
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => {
+      void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb);
+    };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => {
+      document.removeEventListener('visibilitychange', set);
+      void Audio_.nvAmbient('none');
+    };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  useEffect(() => {
+    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    let live = true;
+    const stops = [],
+      timers = [];
+    const wanted = () => live && !document.hidden;
+    const later = (ms, fn) => timers.push(setTimeout(() => {
+      if (wanted()) fn();
+    }, ms));
+    const file = (name, db) => {
+      void Audio_.fgPlaySeFile('audio/' + name + '.mp3', {
+        db,
+        wanted
+      }).then(h => {
+        if (!h) return;
+        if (wanted()) stops.push(() => h.stop(0));else h.stop(0);
+      });
+    };
+    for (const cue of bq0Cues) {
+      if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
+      if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
+      if (cue === 'glass') later(260, () => {
+        void Audio_.nvSynthOut('se').then(o => {
+          if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+          const gain = o.ctx.createGain();
+          gain.gain.value = 0.24;
+          gain.connect(o.out);
+          const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, {
+            count: 1
+          });
+          stops.push(() => {
+            try {
+              h?.stop?.(0);
+            } catch (_) {}
+            try {
+              gain.disconnect();
+            } catch (_) {}
+          });
+        }).catch(() => {});
+      });
+      if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
+    }
+    const stop = () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      stops.forEach(fn => fn());
+    };
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      stop();
+    };
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
+    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   const eventLineFadeOut = (() => {
@@ -403207,7 +403447,9 @@ function MonsterHeroGame() {
       const storyEnding = !!event && !event.noEnding && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
       const storyOpeningStyle = typeof STORY_OPENING_STYLE !== 'undefined' ? STORY_OPENING_STYLE : 'none';
       const storyOpening = !!event && storyOpeningStyle !== 'none' && !eventReplay.opened && step === 0 && !eventReplay.ending;
-      const storyTitleNow = event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
+      const bq0Route = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+      const bq0Reading = bq0Route && BEAT_QUEST_STORY_PROLOGUE.includes(line);
+      const storyTitleNow = bq0Reading ? 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～' : event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
       let storyScene = null;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -403306,7 +403548,7 @@ function MonsterHeroGame() {
           if (w && w.storyFigureSlot === who.storyFigureSlot) lastId = w.id;
         }
         return lastId ? lastId === who.id : all.find(x => x.storyFigureSlot === who.storyFigureSlot) === who;
-      });
+      }).filter(who => !bq0Route || (bq0Reading ? who.id.startsWith('bq0_') && script.slice(0, step + 1).some(l => l && l.who === who.id) : !who.id.startsWith('bq0_')));
       let stageIdx = -1;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -403341,7 +403583,11 @@ function MonsterHeroGame() {
           break;
         }
       }
-      const bottomLine = dimBottom ? assistIdx >= 0 ? script[assistIdx] : null : line;
+      const previousLine = assistIdx >= 0 ? script[assistIdx] : null;
+      const proseOnly = bq0Route && !line.who && (bq0Reading || previousLine && BEAT_QUEST_STORY_PROLOGUE.includes(previousLine));
+      const bottomLine = proseOnly ? null : dimBottom ? previousLine : line;
+      const bq0Prose = bq0Reading && !line.bandBig && typeof line.fxText === 'string' ? line.fxText : null;
+      const storyBannerText = bq0Reading ? line.bandBig ? line.fxText : typeof line.bq0Sfx === 'string' ? line.bq0Sfx : null : line.fxText;
       const bottomSpeaker = bottomLine ? assistantById(bottomLine.who) : speaker;
       const fx = storyZones && storySub > 0 ? null : line.fx || null;
       let monstersIdx = -1;
@@ -403369,6 +403615,17 @@ function MonsterHeroGame() {
           if (l.figOut) {
             storyFigures.length = 0;
             continue;
+          }
+          if (bq0Route && Array.isArray(l.bq0People)) {
+            storyFigures.length = 0;
+            l.bq0People.forEach(id => {
+              const w = assistantById(id);
+              if (w?.storyFigure) storyFigures.push({
+                slot: id,
+                id,
+                src: w.storyFigure
+              });
+            });
           }
           const fw = l.who && !l.band ? assistantById(l.who) : null;
           if (fw && fw.storyFigure) {
@@ -403520,12 +403777,12 @@ function MonsterHeroGame() {
           if (typeof Audio_ !== 'undefined' && Audio_.setStoryEndFade) Audio_.setStoryEndFade(true);
           return;
         }
-        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id));
+        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id).filter(id => typeof id !== 'string' || !id.startsWith('bq0_')));
         if (event && event.id === 'momosuke_intro' && !eventReplay.debug) markMomosukeIntroSeen();
         if (event && event.id === 'tactics_intro' && !eventReplay.debug) markTacticsIntroSeen();
         if (event && RHYTHM_EVENT_STORY_IDS.includes(event.id) && !eventReplay.debug) void markRhythmEventStorySeen(event.id);
         if (event && event.replayId && eventReplay.live && !eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (event && event.id === RAID_JACK_HOWTO_AFTER_STORY_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_STORY_START_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
@@ -403557,7 +403814,7 @@ function MonsterHeroGame() {
       const skip = () => {
         if (eventReplay.live && !eventReplay.debug && event && RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.replayId) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.id === 'tactics_intro') markTacticsIntroSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
@@ -403583,6 +403840,8 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
+        "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
         "data-story-still-on": storyStillImg ? '' : undefined,
         "data-story-still-only": storyStillImg && line.stillOnly === true ? '' : undefined,
@@ -403790,11 +404049,11 @@ function MonsterHeroGame() {
           draggable: false,
           className: "block h-full w-full object-contain",
           style: {
-            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
+            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : bq0Reading ? 'brightness(.8) drop-shadow(0 6px 18px rgba(0,0,0,.55))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
             transition: 'filter .2s'
           }
         }));
-      })), (fx || line.fxText && !(storyZones && storySub > 0)) && React.createElement("div", {
+      })), (fx || storyBannerText && !(storyZones && storySub > 0)) && React.createElement("div", {
         key: `fx${step}`,
         "aria-hidden": "true",
         className: "pointer-events-none",
@@ -403823,9 +404082,10 @@ function MonsterHeroGame() {
           transform: `rotate(${deg}deg)`,
           animationDelay: `${i % 3 * 40}ms`
         }
-      }))), line.fxText && !storyOpening && !eventReplay.ending && React.createElement("div", {
+      }))), storyBannerText && !storyOpening && !eventReplay.ending && React.createElement("div", {
         key: `banner${step}-${eventReplay.opened ? 1 : 0}`,
         "data-story-banner": true,
+        "data-story-banner-sfx": bq0Reading && !line.bandBig ? '' : undefined,
         "data-story-banner-big": line.bandBig ? '' : undefined,
         "data-story-banner-side": storyFigSide && !line.bandBig ? storyFigSide : undefined,
         className: `text-center font-black ${line.bandBig ? 'px-5 py-5 text-[24px] leading-snug' : 'px-4 py-2.5 text-[17px]'}`,
@@ -403861,7 +404121,7 @@ function MonsterHeroGame() {
           margin: '0 auto 8px',
           filter: 'drop-shadow(0 2px 0 rgba(0,0,0,.6))'
         }
-      }), storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }), storyCenter(storyFxText(storyBannerText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
@@ -403933,7 +404193,14 @@ function MonsterHeroGame() {
             }
           }, talking && line.name ? line.name : who.name));
         }));
-      })(), React.createElement("div", {
+      })(), bq0Prose && React.createElement("div", {
+        key: `bq0prose${step}`,
+        "data-bq0-prose": line.who ? 'with-line' : 'only',
+        "data-story-line-box": line.who ? undefined : '',
+        className: "bq0-prose-band"
+      }, React.createElement("div", {
+        "data-bq0-prose-text": true
+      }, storyCenter(storyFxText(bq0Prose), storyBoxW - (line.who ? 56 : 60), line.who ? 12 : 13))), !(bq0Prose && !line.who) && React.createElement("div", {
         "data-story-speaker-row": storyZones ? '' : undefined,
         className: storyZones ? 'flex items-start gap-2' : undefined
       }, storyZones && bottomLine && React.createElement("div", {
@@ -403989,7 +404256,7 @@ function MonsterHeroGame() {
       }, storyZones ? storyLineNodes(storyTextAt(bottomLine === line ? step : assistIdx, bottomSpeaker), storyCapBottomOf(bottomSpeaker)) : bubbleLines(speakText(bottomLine, bottomSpeaker)))) : React.createElement("div", {
         "data-story-line-box": true,
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
-      }, "▲ 上のことばを読んでね")), React.createElement("p", {
+      }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
       }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
         "data-story-buttons": true,
@@ -410294,6 +410561,78 @@ const createAnimationStyle = () => {
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
     }
+    /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+    [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
+    [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::after{background:linear-gradient(180deg,#120e1514,transparent 46%,#120e152f)}
+    [data-bq0-active] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
+      object-fit:cover;object-position:50% 0%;transform:scale(1.65);transform-origin:center top;padding:0
+    }
+    [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+      top:max(38px,calc((100% - var(--story-sheet-h,50%)) * .86)) !important;
+      color:#fff7dd !important;background:#372822e8 !important;border-color:#dfc691 !important;
+      font-size:14px !important;padding:7px 10px !important
+    }
+    [data-bq0-active] [data-story-figures] [data-story-monster]{width:min(39vw,180px)}
+    [data-bq0-motion="bell"] [data-story-bg]::before{animation:bq0BellRoom .40s ease-out}
+    [data-bq0-motion="silence"] [data-story-bg]::before{animation:bq0Silence .60s ease-out}
+    @keyframes bq0BellRoom{18%,56%{transform:translateX(1px)}34%,70%{transform:translateX(-1px)}100%{transform:none}}
+    @keyframes bq0Silence{from{filter:saturate(.92)}to{filter:saturate(.60)}}
+    /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
+    [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
+    [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
+    [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
+    [data-bq0-active] [data-story-banner][data-story-banner-sfx] *{white-space:nowrap}
+    [data-bq0-active] [data-story-banner][data-story-banner-sfx]{top:max(40px,calc((100% - var(--story-sheet-h,50%)) * .2)) !important;width:auto !important;padding:0 !important;font-size:clamp(22px,7.5vw,30px) !important;letter-spacing:.12em;white-space:nowrap;background:none !important;border:0 !important;box-shadow:none !important;color:#fff7dc !important;text-shadow:0 0 3px #3a2410,0 2px 4px rgba(40,20,6,.9),0 0 14px rgba(255,214,140,.8) !important}
+    @media(orientation:portrait){
+      [data-bq0-active] :is([data-story-bg="bq0_town_morning"],[data-story-bg="bq0_town_silent"])::before{background-position:62% 42%}
+    }
+    @media(orientation:portrait) and (max-width:360px){
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:max(38px,calc((100% - var(--story-sheet-h,50%)) * .74)) !important
+      }
+    }
+    @media(orientation:landscape) and (max-height:520px){
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-sheet][data-story-sheet]{
+        height:calc(212px + env(safe-area-inset-bottom)) !important;max-height:90% !important;
+        padding:8px 12px calc(8px + env(safe-area-inset-bottom)) !important
+      }
+      [data-bq0-active] [data-story-cast-tiny],[data-bq0-active] [data-story-cast-tiny-empty]{display:none}
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-line-box]{height:94px;padding:7px 10px}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-sheet][data-story-sheet]{height:calc(240px + env(safe-area-inset-bottom)) !important}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-line-box]{height:84px;padding:5px 10px}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-body]>p{display:none}
+      [data-event-story][data-bq0-active] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:11px;padding:3px 10px;margin-bottom:5px;line-height:1.45}
+      [data-bq0-active] [data-story-buttons]{margin-top:6px}
+      [data-bq0-active] [data-story-buttons] button{min-height:44px}
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:max(36px,calc(100% - var(--story-sheet-h,212px) - 39px)) !important;max-width:min(56vw,27rem) !important
+      }
+      [data-bq0-active] [data-story-figures] [data-story-monster]{
+        width:min(23vw,180px);height:clamp(110px,49vh,184px)
+      }
+      [data-bq0-active] [data-story-figures][data-story-monsters="3"] [data-story-monster]:nth-child(2){
+        align-self:start;height:clamp(88px,34vh,129px);margin-top:17px
+      }
+      [data-bq0-active] [data-story-bg="bq0_bell_tower"]::before{background-position:50% 64%}
+    }
+    @media(orientation:landscape) and (max-height:350px){
+      [data-event-story][data-bq0-active] [data-story-figures][data-story-figures]{
+        top:calc(env(safe-area-inset-top) + 16px) !important;
+        bottom:calc(var(--story-sheet-h,212px) + 16px) !important;align-items:stretch
+      }
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-figures] [data-story-monster]{
+        height:100%;width:min(18vw,104px);flex:none
+      }
+      [data-bq0-active] [data-story-figures][data-story-monsters="3"] [data-story-monster]:nth-child(2){
+        align-self:stretch;margin-top:0
+      }
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:auto !important;bottom:calc(var(--story-sheet-h,212px) + 9px);
+        max-width:min(62vw,27rem) !important;transform:translateX(-50%);
+        animation:storySceneIn .3s ease-out both !important
+      }
+    }
+    @media(prefers-reduced-motion:reduce){[data-bq0-motion] [data-story-bg]::before{animation:none !important}}
     [data-story-bg][data-story-bg-fx="fall"] { animation: storySceneFall 2.4s cubic-bezier(.55,0,.8,.4) both; }
     @keyframes storySceneFall { 0% { transform: none; filter: none; } 100% { transform: translateY(-85%) scale(1.25); filter: brightness(0); } }
     @media (prefers-reduced-motion: reduce) { [data-story-bg], [data-story-bg][data-story-bg-fx="fall"] { animation-duration: .01s !important; } }
