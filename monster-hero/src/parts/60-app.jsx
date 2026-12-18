@@ -16055,7 +16055,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // ==== タクティクス専用 EXスキル(STEP1: 共通基盤) ====
   // 距離枠をタップしたときに出す中身。★タップしただけでは発動しない(使うのは詳細の「EXスキルを使用」だけ)。
   // EXを持たない子・タクティクス以外・公開前の本番では null(画面は今までどおり何も開かない)
-  const florielTargets=(units,slot)=>units.map((u,i)=>i).filter(i=>i!==slot&&canTacticsSlotAct(units,i));
+  const florielTargets=(units,slot)=>florielEligibleSlots(units,slot,tacticsExLocked);
   const tacticsExInfo = (slotIdx) => {
     if(!tacticsExEnabled||!Number.isInteger(slotIdx)) return null;
     const mon=slots[slotIdx]; if(!mon) return null;
@@ -17010,8 +17010,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     popupSlotRef.current=null;
     if(flowerGuard) setWaveBuffs(p=>p.florielTurn===turnCount?p:{...p,florielFlowers:Math.min(3,(p.florielFlowers??1)+1),florielTurn:turnCount});
     if(rondo?.flowers===3){
-      const dmg=florielFollow(flowerHits,rondo.allies);
+      const dmg=florielFollow(flowerHits,rondo.allies,getWaveBuff('florielFollowUsed'));
       if(dmg>0){
+        setWaveBuffs(p=>({...p,florielFollowUsed:true}));
         totalDmg+=dmg;
         attackHits.push({dmg,isCrit:false,slotIdx:rondo.owner,isSpecial:true,skillName:'花の剣',isUnique:false});
       }

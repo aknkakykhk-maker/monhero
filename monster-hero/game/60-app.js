@@ -18488,7 +18488,7 @@ function MonsterHeroGame() {
     if (!tacticsExFrozenRef.current) advanceEnemyIntents(acting, distForNextPredict, enemyActionPerformedRef.current);
     if (scenario) setBattleTutorialLastAction('emergency');
   };
-  const florielTargets = (units, slot) => units.map((u, i) => i).filter(i => i !== slot && canTacticsSlotAct(units, i));
+  const florielTargets = (units, slot) => florielEligibleSlots(units, slot, tacticsExLocked);
   const tacticsExInfo = slotIdx => {
     if (!tacticsExEnabled || !Number.isInteger(slotIdx)) return null;
     const mon = slots[slotIdx];
@@ -19909,8 +19909,12 @@ function MonsterHeroGame() {
       florielTurn: turnCount
     });
     if (rondo?.flowers === 3) {
-      const dmg = florielFollow(flowerHits, rondo.allies);
+      const dmg = florielFollow(flowerHits, rondo.allies, getWaveBuff('florielFollowUsed'));
       if (dmg > 0) {
+        setWaveBuffs(p => ({
+          ...p,
+          florielFollowUsed: true
+        }));
         totalDmg += dmg;
         attackHits.push({
           dmg,

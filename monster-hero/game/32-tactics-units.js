@@ -2566,6 +2566,7 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
     return effects[slot].guaranteeUnique === true && kind === 'multiBuff' || kind === 'pandoraBox' && !!(effects[slot].pandoraBoxCfg && effects[slot].pandoraBoxCfg.guaranteeUnique);
   });
 };
+const florielEligibleSlots = (units, owner, locked) => tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
 const florielDraw = (pile, allies, locked) => {
   if (!allies.length) return null;
   const wanted = c => c?.type === 'unique' && allies.includes(c.ownerSlotIdx);
@@ -2576,7 +2577,8 @@ const florielDraw = (pile, allies, locked) => {
   }
   return pile;
 };
-const florielFollow = (hits, allies) => {
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  if (alreadyUsed) return 0;
   const direct = hits.filter(h => allies.includes(h.slot));
   return new Set(direct.map(h => h.slot)).size >= 2 ? Math.floor(direct.reduce((sum, h) => sum + h.dmg, 0) / 2) : 0;
 };

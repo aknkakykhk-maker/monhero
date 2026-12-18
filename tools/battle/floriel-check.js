@@ -10,6 +10,10 @@ for (const open of [false,true]) {
   if(def){
     assert.equal(def.usesPerWave,true);
     assert.equal(def.maxUses,1);
+    const party=[{hp:1},{hp:1},{hp:0},{hp:1}];
+    assert.equal(florielEligibleSlots(party,0,[1]).join(','),'3');
+    assert.equal(florielEligibleSlots(party,0,[1,3]).length,0);
+    assert.equal(florielFollow([{slot:1,dmg:103},{slot:2,dmg:20}],[1,2],true),0);
     const card=ownerSlotIdx=>({type:'unique',ownerSlotIdx});
     const pile={hand:[1,2,3,4,5],deck:[card(1),card(2)],graveyard:[card(3)]};
     const got=florielDraw(pile,[1,2,3],[0,1]);

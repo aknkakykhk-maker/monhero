@@ -2289,7 +2289,9 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
 //   全部 keep なら入れない(2026-10-13 不具合報告「パンドラとピクシーの EX を同じターンに使うと、片方の固有技が来ない」。
 //   後から使った子の固有技が、先に出したもう片方の固有技を押し出していた)。
 //   位置を変えずに入れ替えるので、選んでいるカード・置いたカードの番号はずれない
-// 一輪でも置けない場合は元の山と使用回数を保つ。
+const florielEligibleSlots = (units, owner, locked) =>
+  tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
+// 仲間全員の固有技を置けない場合は元の山と使用回数を保つ。
 const florielDraw = (pile, allies, locked) => {
   if (!allies.length) return null;
   const wanted = c => c?.type==='unique' && allies.includes(c.ownerSlotIdx);
@@ -2300,7 +2302,9 @@ const florielDraw = (pile, allies, locked) => {
   }
   return pile;
 };
-const florielFollow = (hits, allies) => {
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  // 時間停止で同じターンにもう一度行動できても、花の剣は一度だけ。
+  if (alreadyUsed) return 0;
   const direct=hits.filter(h=>allies.includes(h.slot));
   return new Set(direct.map(h=>h.slot)).size>=2 ? Math.floor(direct.reduce((sum,h)=>sum+h.dmg,0)/2) : 0;
 };
