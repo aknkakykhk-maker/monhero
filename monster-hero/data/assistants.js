@@ -14803,7 +14803,7 @@ const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな�
 const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'],
   11: ['field', 'bright'], 12: ['calm', 'calm'], 13: ['bright', 'calm'], 14: ['bright', 'bright'], 15: ['bright', 'field'], 16: ['field', 'calm'], 17: ['calm', 'farewell'], 18: ['tense', 'tense'], 19: ['tense', 'calm'], 20: ['tense', 'festival'] });
 const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
-// 背景(2026-12-13 窓口「お話の背景の名前が仮で絵が出ていない」)。台本の仮の名前を、もうある背景の絵(data/breeder.js の STORY_SCENE_IMAGES の bq_*)へ置きかえる
+// 台本の背景名を data/breeder.js の絵に対応させる。
 const BEAT_QUEST_STORY_BG = Object.freeze({
   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
@@ -14833,7 +14833,7 @@ const BEAT_QUEST_STORY_LINE_BG = Object.freeze({
   17: Object.freeze({ '灯台の階段には': 'bq2_lighthouse_night' }),
   18: Object.freeze({ '潮が引いた岩場': 'bq2_fog_bridge', '門の先は、海の底': 'bq2_undersea_hall' }),
   19: Object.freeze({ '宿へ戻る': 'bq2_harbor_inn' }),
-  20: Object.freeze({ '霧が晴れて': 'bq2_harbor_inn' }),
+  20: Object.freeze({ '霧が晴れて': 'bq2_harbor_clear' }),
 });
 // 章の一覧と、通し番号 → 章と章の中の話(章を足すときは、ここに1行)
 const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null].filter(Boolean);

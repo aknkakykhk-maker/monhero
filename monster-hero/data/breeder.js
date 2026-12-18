@@ -48,7 +48,7 @@ const STORY_BG_MONSUC_HOME = "images/success/scenes/home-autumn-day.png?v=a1663d
 const STORY_BG_MONSUC_WATERFALL = "images/success/scenes/training-waterfall.png?v=a5dd08d94443"; // 修行の大滝
 const STORY_BG_MONSUC_DEBUT = "images/success/scenes/venue-debut.png?v=d2380d73411c";            // デビュー戦の会場
 const STORY_BG_MONSUC_ARENA = "images/success/arena/arena-hero.png?v=cb3d50e8c8de";              // 闘技場(横長。縦長の画面では左右が切れる)
-// ビートクエスト第1章の劇中の背景(2026-12-12 r1212-002 社長「体験版の背景は新しく描く」・チャッピー作。原本 tools/art-sources/beat-quest/received/backgrounds/bq_bg_*.png 1254四方→1080四方の JPEG)
+// ビートクエスト第1章の背景（r1212-002、原本は tools/art-sources/beat-quest/received/）。
 const STORY_BG_BQ_ROOM = "images/story-bg/bq_room.jpg?v=b9573ba845d4"; // {name}の部屋(朝)
 const STORY_BG_BQ_CASTLE_HALL = "images/story-bg/bq_castle_hall.jpg?v=d60766faa7fd"; // ハーモニア城 王様の間
 const STORY_BG_BQ_TOWN_SHOP = "images/story-bg/bq_town_shop.jpg?v=fb4dc34aa2cd"; // 城下町の道具屋
@@ -68,6 +68,7 @@ const STORY_BG_BQ2_FOG_BRIDGE = "images/story-bg/bq2_bg_fog_bridge.jpg?v=cf602cc
 const STORY_BG_BQ2_LIGHTHOUSE_DAY = "images/story-bg/bq2_bg_lighthouse_day.jpg?v=de6e48f0bd70";
 const STORY_BG_BQ2_LIGHTHOUSE_NIGHT = "images/story-bg/bq2_bg_lighthouse_night.jpg?v=395a8f32ce5f";
 const STORY_BG_BQ2_HARBOR_INN = "images/story-bg/bq2_bg_harbor_inn.jpg?v=108866efd6f5";
+const STORY_BG_BQ2_HARBOR_CLEAR = "images/story-bg/bq2_bg_harbor_clear.webp?v=5fb81db404e1";
 const STORY_BG_BQ2_PIER = "images/story-bg/bq2_bg_pier.jpg?v=9ab4cc055947";
 const STORY_BG_BQ2_LIBRARY = "images/story-bg/bq2_bg_library.jpg?v=5219c03958c6";
 const STORY_BG_BQ2_INN_ROOM_NIGHT = "images/story-bg/bq2_bg_inn_room_night.jpg?v=04cff4906f58";
@@ -134,6 +135,7 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_lighthouse_day: STORY_BG_BQ2_LIGHTHOUSE_DAY,
   bq2_lighthouse_night: STORY_BG_BQ2_LIGHTHOUSE_NIGHT,
   bq2_harbor_inn: STORY_BG_BQ2_HARBOR_INN,
+  bq2_harbor_clear: STORY_BG_BQ2_HARBOR_CLEAR,
   bq2_pier: STORY_BG_BQ2_PIER,
   bq2_library: STORY_BG_BQ2_LIBRARY,
   bq2_inn_room_night: STORY_BG_BQ2_INN_ROOM_NIGHT,
