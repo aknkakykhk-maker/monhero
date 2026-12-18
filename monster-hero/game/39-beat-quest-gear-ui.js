@@ -911,6 +911,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .awk i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #9aa6c8;background:none}
 .mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
 .mhqg-hero .go{position:absolute;right:8px;bottom:8px}
+.mhqg-hero .look{position:absolute;left:8px;bottom:8px;display:flex;gap:8px}
 .mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
 .mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
 .mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
@@ -3332,7 +3333,28 @@ const BeatQuestGearScreen = ({
       setDiff(null);
       setView('awake');
     }
-  }, "覚醒")), React.createElement("div", {
+  }, "覚醒"), pick || typeof beatQuestLookAsk !== 'function' ? null : React.createElement("div", {
+    className: "look",
+    "data-beat-quest-gear-look-row": true
+  }, React.createElement(ChipButton, {
+    "data-beat-quest-gear-look": "name",
+    onClick: () => {
+      setDiff(null);
+      beatQuestLookAsk({
+        key,
+        steps: ['name']
+      });
+    }
+  }, "名前"), React.createElement(ChipButton, {
+    "data-beat-quest-gear-look": "dye",
+    onClick: () => {
+      setDiff(null);
+      beatQuestLookAsk({
+        key,
+        steps: ['dye']
+      });
+    }
+  }, "染める"))), React.createElement("div", {
     className: "mhqg-stats",
     "data-beat-quest-gear-stats": true
   }, React.createElement("div", null, React.createElement("span", null, "攻撃"), React.createElement("b", {
