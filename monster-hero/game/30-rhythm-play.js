@@ -3369,6 +3369,7 @@ const RhythmTapTest = ({
   multiRewardScale = 1,
   lineAdjust = null,
   breederName = '',
+  rankTrialAtMs = 0,
   dungeon = null
 }) => {
   const dungeonCursedSettings = useMemo(() => dungeon && Array.isArray(dungeon.curses) && dungeon.curses.length && typeof rhythmDungeonCurseSettings === 'function' ? rhythmDungeonCurseSettings(settingsIn, dungeon.curses, dungeon.coverHalf === true) : settingsIn, [settingsIn, dungeon]);
@@ -3381,8 +3382,9 @@ const RhythmTapTest = ({
     return r && r.audio && typeof r.audio.songTimeMs === 'function' ? r.audio.songTimeMs() : 0;
   }, []);
   const dungeonStartLife = dungeon && Number.isFinite(Number(dungeon.startLife)) ? Math.max(1, Math.min(RHYTHM_LIFE_MAX, Number(dungeon.startLife))) : RHYTHM_LIFE_MAX;
+  const rankTrial = debugPlay && Number.isFinite(rankTrialAtMs) && rankTrialAtMs > 0;
   const tutorialProp = tutorial;
-  tutorial = tutorial || !!lineAdjust;
+  tutorial = tutorial || !!lineAdjust || rankTrial;
   const lineAdjustRef = useRef(lineAdjust);
   lineAdjustRef.current = lineAdjust;
   const listenMode = !!(lineAdjust && lineAdjust.listen);
@@ -5628,7 +5630,7 @@ const RhythmTapTest = ({
         RHYTHM_TIMING_DIAG.meta(run.audio?.info?.());
       } catch {}
     }
-    try {
+    if (!rankTrial) try {
       RHYTHM_INPUT_REC.finish({
         cleared: !failed,
         score: Number(run.score) || 0
@@ -5731,7 +5733,7 @@ const RhythmTapTest = ({
       }
     } : v);
     onComplete(result, merged);
-  }, [chart.totalNotes, chart.durationMs, difficulty.maxScore, difficulty.id, onComplete, settings.effectAmount, settings.lightweightMode, settings.fx, settings.judgmentTimingOffsetMs, stopFrame, tutorial, calibrating, debugPlay, song.songId, song.playDurationMs, assistOn, mirrorOn, luckOn, multi, multiRewardScale]);
+  }, [chart.totalNotes, chart.durationMs, difficulty.maxScore, difficulty.id, onComplete, settings.effectAmount, settings.lightweightMode, settings.fx, settings.judgmentTimingOffsetMs, stopFrame, tutorial, calibrating, debugPlay, rankTrial, song.songId, song.playDurationMs, assistOn, mirrorOn, luckOn, multi, multiRewardScale]);
   const celebrateTimerRef = useRef(null);
   const [touchReportSent, setTouchReportSent] = useState(null);
   const resultRootRef = useRef(null);
@@ -6814,6 +6816,10 @@ const RhythmTapTest = ({
         chunked: song.chunkAudio === true,
         ...(questAtMs > 0 ? {
           atMs: questAtMs
+        } : {}),
+        ...(rankTrial ? {
+          atMs: rankTrialAtMs,
+          skipCrashSong: true
         } : {})
       });
       return audio;
@@ -9785,7 +9791,7 @@ const RhythmTapTest = ({
     "data-rhythm-pause-exit": true,
     className: "min-h-[48px] w-full rounded-xl bg-rose-800 font-black",
     onClick: abort
-  }, multi && '中断してルームへ戻る', !multi && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
+  }, multi && '中断してルームへ戻る', !multi && rankTrial && jaWrap('中断して譜面の比較に戻る'), !multi && !rankTrial && React.createElement(React.Fragment, null, calibrating ? 'やめてオプションへ戻る' : listenMode ? '鑑賞をやめて曲選びへ戻る' : tutorial ? '練習をやめて曲選びへ戻る' : debugPlay ? '中断して音ゲーデバッグへ戻る' : dungeon && dungeon.quest ? '中断してクエストへ戻る' : '中断して曲選びへ戻る')), dungeon && typeof RhythmOrientationButton === 'function' && React.createElement("div", {
     "data-rhythm-pause-orientation": true,
     className: "flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"
   }, React.createElement("span", null, "画面の向き"), React.createElement(RhythmOrientationButton, null)))));

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: df2fd6b6f91e2390
+// generated-sha256: 3c15d8f9925dbd8e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7953,7 +7953,7 @@ const Audio_ = (() => {
     if (questCurrent && (pageHidden || !questCurrent())) return null;
     const autoStart=options?.autoStart!==false;
     // 落ちたときの記録に、最後に鳴らした曲を残す(24-crash-watch.jsx・2026-12-10 r1210-027)
-    try { if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key); } catch (e) {}
+    try { if (options?.skipCrashSong!==true && typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key); } catch (e) {}
     // 曲えらびの試聴だけ輪にする。演奏本体は1回で終わるのが正しいので既定は false のまま
     // (2026-09-07・ユーザー指示「曲選択時、曲が流れるが最後まで行くと
     //  そのまま終わって無音になる。ループするようにして」)。
@@ -31474,14 +31474,15 @@ const rhythmRecordSeDelayOf=(isNewRecord,failed,practice,celebrateSeWhen)=>!isNe
 const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComboBig');if(v==='OFF'||v==='NONE')return 'off';
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
-const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',dungeon=null})=>{
+const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */
   const dungeonCursedSettings=useMemo(()=>dungeon&&Array.isArray(dungeon.curses)&&dungeon.curses.length&&typeof rhythmDungeonCurseSettings==='function'?rhythmDungeonCurseSettings(settingsIn,dungeon.curses,dungeon.coverHalf===true):settingsIn,[settingsIn,dungeon]);settingsIn=dungeonCursedSettings;
   const dungeonRef=useRef(dungeon);dungeonRef.current=dungeon;/* 効き目の札の箱(39-rhythm-dungeon-effects.jsx・2026-12-17) */const dungeonPopRef=useRef(null);
   /* ビートクエスト(段1): 戦いの絵が読む、いまの曲の時刻 */const questMsGetter=useCallback(()=>{const r=runRef.current;return r&&r.audio&&typeof r.audio.songTimeMs==='function'?r.audio.songTimeMs():0;},[]);const dungeonStartLife=dungeon&&Number.isFinite(Number(dungeon.startLife))?Math.max(1,Math.min(RHYTHM_LIFE_MAX,Number(dungeon.startLife))):RHYTHM_LIFE_MAX;
   // 判定ラインの位置の合わせ(lineAdjust)は、練習と同じ扱い(ライフを減らさない・記録を送らない)。練習の説明の帯は出さない
-  const tutorialProp=tutorial;tutorial=tutorial||!!lineAdjust;
+  const rankTrial=debugPlay && Number.isFinite(rankTrialAtMs) && rankTrialAtMs > 0;
+  const tutorialProp=tutorial;tutorial=tutorial||!!lineAdjust||rankTrial;
   // 合わせている間の地上の判定ラインの高さ(保存はまだ・親が持つ)。null なら設定のまま
   const lineAdjustRef=useRef(lineAdjust);lineAdjustRef.current=lineAdjust;
   // オプションの「▶ 見てみる」の見本は、曲が流れはじめたら自動で叩く(30-rhythm-preview-hands.jsx。ふつうの指と同じ合図を送るだけ)
@@ -32765,7 +32766,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!debugPlay&&!tutorial&&!calibrating&&typeof assistantLifeFriendNoteActivity==='function'&&typeof RHYTHM_DEMO_SONG_IDS!=='undefined'&&RHYTHM_DEMO_SONG_IDS.includes(song?.songId)){try{void assistantLifeFriendNoteActivity('beat',song?.displayName||'');}catch{}}
     // タッチの診断を残して送る(待たない・失敗しても何もしない)。デバッグ・練習・タイミング合わせは除く。アシストは印を付けて含める
     if(!debugPlay&&!tutorial&&!calibrating){try{RHYTHM_TIMING_DIAG.meta(run.audio?.info?.());}catch{}}
-    try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
+    if(!rankTrial)try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
     const touchDiag=!debugPlay&&!tutorial&&!calibrating?rhythmTouchDiagWithMon(rhythmTouchDiagOf({song,difficulty,notes:run.notes,inputTimes:run.inputTimes,inputLog:run.inputLog,releaseLog:run.releaseLog,assist:assistOn,mirror:mirrorOn,cleared:!failed,frame:rhythmFrameDiagOf()}),RHYTHM_FRAME_DIAG.monSnapshot()):null;
     if(touchDiag)void rhythmTouchDiagRecord(touchDiag);
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
@@ -32810,7 +32811,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     }
     if(luckOn)setView(v=>v.result?{...v,result:{...v.result,luck:{points:run.luckPoints||0,draws:run.luckDraws||0,rush:run.luckRushCount||0,bonus:run.luckBonus||0}}}:v);
     onComplete(result,merged);
-  },[chart.totalNotes,chart.durationMs,difficulty.maxScore,difficulty.id,onComplete,settings.effectAmount,settings.lightweightMode,settings.fx,settings.judgmentTimingOffsetMs,stopFrame,tutorial,calibrating,debugPlay,song.songId,song.playDurationMs,assistOn,mirrorOn,luckOn,multi,multiRewardScale]);
+  },[chart.totalNotes,chart.durationMs,difficulty.maxScore,difficulty.id,onComplete,settings.effectAmount,settings.lightweightMode,settings.fx,settings.judgmentTimingOffsetMs,stopFrame,tutorial,calibrating,debugPlay,rankTrial,song.songId,song.playDurationMs,assistOn,mirrorOn,luckOn,multi,multiRewardScale]);
   // celebrate画面: 出た瞬間に合成SEを1回鳴らし、既定の時間で自動的にresultへ進む。
   // 依存はview.statusだけにしてある。もしview.comboなど毎ノーツ変わる値を依存に入れると、
   // (かつてコンボ演出で実際に踏んだ通り)途中でeffectが再実行されるたびcleanupが走り、
@@ -33320,7 +33321,7 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>work());else setTimeout(work,16);
   });
   const beginRun=async startBestValue=>{if(startLockRef.current)return;startLockRef.current=true;if(typeof MH_SCREEN_TRAIL!=='undefined')MH_SCREEN_TRAIL.push('play','start:'+String(song&&song.songId||'').slice(0,24));const generation=++generationRef.current;disposeRun();rhythmSongPrepSignal(true,song.songId);setLifeDownCount(0);setView({...initialView(),status:'loading'});hudRef.current.set(rhythmHudInitial());
-const normalAudio=async()=>{const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{})});return audio;};
+const normalAudio=async()=>{const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{}),...(rankTrial?{atMs:rankTrialAtMs,skipCrashSong:true}:{})});return audio;};
 /* 曲が始まる前の幕。読み込みと同時に上げ、カウントダウンの前で閉じる(RHYTHM_SONG_INTRO_MS)。
    チュートリアル・タイミング調整は曲を見せる場面ではないので出さない */
 {const introKey=`${song.songId}|${difficulty.id}`;
@@ -34221,7 +34222,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${difficulty.id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':'bg-fuchsia-700/85'} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-[10px] font-bold text-slate-400">「再開」を押すと 3・2・1 と数えてから続きが始まります</p><button data-rhythm-pause-resume className="min-h-[48px] w-full rounded-xl bg-cyan-700 font-black" onClick={resume}>再開</button>{!multi&&!raidPlay&&<button data-rhythm-pause-restart className="min-h-[48px] w-full rounded-xl bg-fuchsia-700 font-black" onClick={restart}>リスタート</button>}<button data-rhythm-pause-exit className="min-h-[48px] w-full rounded-xl bg-rose-800 font-black" onClick={abort}>{multi&&'中断してルームへ戻る'}{!multi&&rankTrial&&jaWrap('中断して譜面の比較に戻る')}{!multi&&!rankTrial&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':'中断して曲選びへ戻る'}</>}</button>{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
 };
 
 // ---- part: 30-rhythm-preview-hands.jsx ----
@@ -34445,6 +34446,123 @@ const DebugMenuSearch = ({ rootRef }) => {
       {hits !== null && <p data-debug-menu-search-hits className="mt-1 text-[10px] font-bold text-slate-400">{hits ? `${hits}件 見つかりました` : '見つかりませんでした'}</p>}
     </div>
   );
+};
+
+// ビートクエストの技ランクの試し打ち(r1218-003)。デバッグ画面の中だけ。
+const BEAT_QUEST_TRIAL_RANKS = Object.freeze([
+  Object.freeze({ label:'地上・交互押し', counts:[1,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1] }),
+  Object.freeze({ label:'地上・フリック', counts:[1,2,2,1,2,2,2,3,1,2,2,1,2,2,2,2,1] }),
+  Object.freeze({ label:'空中・緩い加速', counts:[2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,2,1] }),
+  Object.freeze({ label:'停止・急加速', counts:[2,3,3,2,3,3,2,3,2,3,3,3,2,3,3,3,1] }),
+  Object.freeze({ label:'逆走・急加速', counts:[3,3,4,3,3,4,3,3,4,3,4,3,4,3,3,4,1] }),
+]);
+const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
+const beatQuestTrialRankSong = rank => {
+  const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
+  const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
+  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
+  if (!sample || !technique || !track || !difficulty) return null;
+  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  if (!base) return null;
+  const section = base.section, beat = section.beatMs, start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  let step = 0;
+  const notes = sample.counts.flatMap((n, k) => {
+    const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
+    const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? (k % 2 ? [0, .25, .5] : [0, .5, .75]) : [0, .25, .5, .75];
+    return times.map((delta, i) => {
+      const hand = step++ % 2, timeMs = Math.round(start + (k + delta) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || (rank >= 4 && (k === 12 || k === 13)) || (rank === 5 && k === 3));
+      const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
+      const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || (rank > 2 && k === 8));
+      if (flick) {
+        const subLane = hand ? 7 : 2;
+        return { type:'FLICK', timeMs, lane:Math.floor((subLane + 1) / 2), subLane, subLaneWidth:3, flickDir:hand ? 'right' : 'left' };
+      }
+      return { type:'TAP', timeMs, lane, subLane:lane * 2, subLaneWidth:2, ...(air ? { skyHeight:1 } : {}) };
+    });
+  });
+  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 1, false, 1)
+    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 1, false, 1)
+    : beatQuestTechFx({ ...technique, rank:5 }, section, 5, false, 2);
+  const chart = beatQuestWithFx({ ...base, notes, totalNotes:notes.length, fx });
+  // 元の曲・公開譜面には書き込まない。ランクにかかわらず同じ判定条件・同じ曲の区間。
+  // 末尾の MISS が遅れた入力の回収で残っても、数え終わってから表へ戻る。
+  // 現行の最大485ms(判定窓185+入力待ち300)と設定+100msを見込んだ共通の余韻。
+  const song = { songId:'beat_quest_debug_rank_trial', displayName:`Sheriruth・技ランク${rank}`, bgmTrackId:track.bgmTrackId, artwork:track.artwork,
+    chunkAudio:true, playDurationMs:notes[notes.length - 1].timeMs + 700,
+    difficulties:{ [difficulty.id]:chart } };
+  return { rank, song, difficulty, atMs:Math.max(0, Math.round(section.startMs - 400)) };
+};
+const beatQuestTrialRankResult = result => {
+  const counts = result?.judgments || {};
+  const total = RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(counts[id]) || 0), 0);
+  return { total, marvelous:Number(counts.MARVELOUS) || 0, misses:Number(counts.MISS) || 0, rate:beatQuestRateOf(result) };
+};
+const BeatQuestTrialRankScreen = ({ settings, onClose }) => {
+  const [active, setActive] = useState(null), [results, setResults] = useState({}), [error, setError] = useState(false);
+  const lock = useRef(false), runBgm = useRef(null);
+  const choose = rank => {
+    if (lock.current) return;
+    const plan = beatQuestTrialRankSong(rank);
+    if (!plan) { setError(true); return; }
+    lock.current = true;
+    runBgm.current = Audio_.currentBgmKey();
+    setError(false);
+    setActive(plan);
+  };
+  const returnFromPlay = () => {
+    lock.current = false;
+    setActive(null);
+    const previous = runBgm.current;
+    runBgm.current = null;
+    if (previous && !Audio_.currentBgmKey()) void Audio_.playBGM(previous);
+  };
+  const complete = result => {
+    if (!active || !lock.current) return;
+    const values = beatQuestTrialRankResult(result);
+    setResults(prev => ({ ...prev, [active.rank]:{ ...values, plays:(prev[active.rank]?.plays || 0) + 1 } }));
+    returnFromPlay();
+  };
+  if (active) return <div className="flex min-h-0 flex-1 flex-col" data-bq-rank-trial-play={active.rank}>
+    <RhythmTapTest song={active.song} difficulty={active.difficulty} settings={settings} monsterEntries={[]}
+      rankTrialAtMs={active.atMs} debugPlay onComplete={complete} onExit={returnFromPlay}/>
+  </div>;
+  const pct = value => `${(100 * value).toFixed(1)}%`;
+  return <main data-bq-rank-trial className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-slate-100" aria-label="技ランク譜面の試し打ち">
+    <header className="flex shrink-0 items-center gap-3 border-b border-amber-100/25 px-3 pb-2" style={{paddingTop:'max(6px, env(safe-area-inset-top))'}}>
+      <button type="button" data-bq-rank-trial-close onClick={onClose} aria-label="デバッグ設定へ戻る"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-500 bg-slate-900"><ArrowLeft size={20}/></button>
+      <div className="min-w-0"><h2 className="text-base font-black text-amber-100">技ランク譜面の試し打ち</h2>
+        <p className="text-[11px] text-slate-300">Sheriruth・同じ区間を5つの譜面で</p></div>
+    </header>
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-2" style={{paddingBottom:'max(12px, env(safe-area-inset-bottom))'}}>
+      <div className="mx-auto max-w-2xl">
+        <p className="mb-2 text-xs text-slate-300">各ランクの直近の成績。保存・送信はしません。</p>
+        <table className="w-full table-fixed border-collapse text-left text-xs">
+          <colgroup><col style={{width:'49%'}}/><col style={{width:'27%'}}/><col style={{width:'14%'}}/><col style={{width:'10%'}}/></colgroup>
+          <thead className="border-y border-slate-600 bg-slate-900 text-[11px] text-slate-200">
+            <tr><th scope="col" className="p-1.5">試す譜面</th><th scope="col">マーベラス</th><th scope="col">成績</th><th scope="col">ミス</th></tr>
+          </thead>
+          <tbody>{BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
+            const rank = index + 1, score = results[rank], n = beatQuestTrialRankTotal(row);
+            return <tr data-bq-rank-trial-row={rank} key={rank} className="border-b border-slate-700">
+              <th scope="row" className="py-1 pr-1"><button type="button" data-bq-rank-trial-start={rank} onClick={()=>choose(rank)}
+                className="w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-left text-amber-50 active:bg-slate-800">
+                <b className="text-xs">ランク{rank}　{n}ノーツ</b>
+                <small className="block text-[11px] font-normal text-slate-300">{row.label}</small>
+              </button></th>
+              <td data-bq-rank-trial-marvelous className="tabular-nums">{score?.total ? <><b className="block text-white">{pct(score.marvelous / score.total)}</b><small className="text-[10px] text-slate-300">{score.marvelous}/{score.total}</small></> : '—'}</td>
+              <td data-bq-rank-trial-rate className="tabular-nums">{score?.total ? pct(score.rate) : '—'}</td>
+              <td data-bq-rank-trial-miss className="tabular-nums">{score ? score.misses : '—'}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+        <p className="mt-2 text-[11px] text-slate-300">何度でも打ち直せます。閉じると成績は消えます。</p>
+        {error&&<p role="alert" className="mt-2 text-xs text-red-200">試し打ちの曲を用意できませんでした。</p>}
+      </div>
+    </div>
+  </main>;
 };
 
 // ---- part: 32-tactics-units.jsx ----
@@ -172691,6 +172809,8 @@ function MonsterHeroGame() {
   // 音ゲー体験版の入口。デバッグ画面と同じ保存値を読むが、開く画面は体験版ホーム。
   // 体験版で遊べるのは Monster Hero 1曲・EASY/NORMAL/HARD だけで、デバッグ用の曲は出さない。
   // 音ゲー設定はデバッグ画面と体験版ホームの両方から開く。閉じたとき元の画面へ戻すため覚えておく
+  const [bqRankTrialOpen, setBqRankTrialOpen] = useState(false);
+  useEffect(()=>{if(gameState!=='DEBUG_SETTINGS')setBqRankTrialOpen(false);},[gameState]);
   const [rhythmOptionsBack,setRhythmOptionsBack]=useState('RHYTHM_DEBUG');
   // マルチの部屋の上に重ねて開くオプション(2026-11-07 社長「マルチでもオプションボタンつけて」)。画面(gameState)は部屋のまま
   const [rhythmMultiOptionsOpen,setRhythmMultiOptionsOpen]=useState(false);
@@ -179487,7 +179607,7 @@ function MonsterHeroGame() {
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
     // 専用sourceの開始・停止はRhythmTapTestが管理する。通常BGM effectから触ると二重再生や途中停止になる。
-    if (gameState === 'RHYTHM_PLAY') return;
+    if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     // 事件簿を開いているあいだは事件簿が曲を決める(裏クイックの WAVE・敵が替わってこの effect が走っても、イベントページの曲へ戻さない・r1126-072)。
     //   閉じたときは事件簿が開く前の曲へ戻し、ここも xmasNovelOpen の変化で走り直す
@@ -179528,7 +179648,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -195770,8 +195890,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </main>
         )}
 
+        {gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} onClose={()=>setBqRankTrialOpen(false)}/>}
         {gameState==='DEBUG_SETTINGS'&&(
-          <div className="flex-1 flex flex-col h-full p-4" style={{paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
+          <div className="flex-1 flex flex-col h-full p-4" style={{display:bqRankTrialOpen?'none':undefined,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             <div className="flex items-center gap-2 mb-2 shrink-0"><button onClick={()=>{setGameState('SETTINGS');openHelp();}} className="p-3 text-slate-500"><ArrowLeft size={20}/></button><h2 className="text-base font-black text-slate-400 tracking-widest">DEBUG MENU</h2></div>
             <p className="mb-2 shrink-0 text-[9px] leading-relaxed text-slate-500">用途ごとに畳んであります。よく使うものは1番上、名前でも探せます。開いた見出しはこの端末に覚えます。</p>
             {/* 名前で絞り込む欄(2026-10-27)。打った字を含む項目だけ残す。中の道具の動きには触らない */}
@@ -195812,6 +195933,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </DebugMenuGroup>
 
               <DebugMenuGroup id="rhythm" title="🎵 モンヒロビート・お話" desc="体験版・全ストーリー・イベントの会話と告知の再生">
+                  <DebugMenuRow data-debug-bq-rank-trial label="技ランク譜面の試し打ち" desc="Sheriruth の５つの譜面を見比べる。記録は残りません" onClick={()=>setBqRankTrialOpen(true)}/>
                   <button data-debug-rhythm-demo onClick={openRhythmDemo} className="w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">🎼 モンヒロビート 体験版（正式導線）<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">公開したときプレイヤーが通る画面。Monster Hero 1曲・3難易度</small></button>
                   {/* 全ストーリーの確認(2026-10-04)。公開フラグ・見たかどうかに関係なく、すべてのイベント回想を開ける。見たことにはしない */}
                   <button data-debug-story-list onClick={()=>setShowDebugStoryList(true)} className="w-full min-h-[58px] rounded-2xl border-2 border-fuchsia-400/50 bg-fuchsia-950/40 text-fuchsia-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">📖 全ストーリーを確認<small className="mt-0.5 block text-[9px] font-bold leading-relaxed text-fuchsia-200/80">公開前・未閲覧のものも含め、全てのイベント回想を日付順に開けます(見たことにはしません)</small></button>
