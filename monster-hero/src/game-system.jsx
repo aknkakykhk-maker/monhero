@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a9c1d2ad7887ebc6
+// generated-sha256: 339f03beb8ff4a3f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -86253,7 +86253,12 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
-  p.then((url) => { if (url) beatQuestArtDone.set(key, url); else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key); });
+  p.then((url) => {
+    // 作り終える前に控えから外れた絵は完成表へ戻さない。古いURLの片づけは追い出した側が行う。
+    if (beatQuestArtCache.get(key) !== p) return;
+    if (url) beatQuestArtDone.set(key, url);
+    else beatQuestArtCache.delete(key);
+  });
   beatQuestArtCache.set(key, p);
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
     const old = beatQuestArtCache.keys().next().value; const op = beatQuestArtCache.get(old);
