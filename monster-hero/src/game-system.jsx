@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4d5dae5b117e73bd
+// generated-sha256: c1297db1cae5a068
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -90017,6 +90017,8 @@ const XmasSpecial = ({onClose}) => {
       .mh-flower button:active{transform:translateY(2px)}
       .mh-flower header button,.fl-prev{color:white;text-shadow:0 1px 3px #000;font-size:13px;padding:0 10px}
       .mh-flower header{background:linear-gradient(#081120da,transparent);margin:-6px -10px 0;padding:6px 10px 14px;text-shadow:0 1px 3px black}
+      .mh-flower>[role=alert]{position:relative;z-index:3;align-self:flex-start;padding:0 8px;background:var(--mh-surface-low);color:var(--mh-text);border:1px solid var(--mh-border);border-radius:8px}
+      .mh-flower header .fl-prev{position:absolute;top:calc(100% - 8px);left:min(10px,env(safe-area-inset-left,0px))}
       .fl-winter{position:absolute;inset:0;z-index:-2;background:linear-gradient(#10153355,#10153388 50%,#080e20ed),url("images/story-bg/xmas_hall_night.jpg") center/cover}
       .fl-chapter{font:900 20px/1.5 "Noto Serif CJK JP",serif;letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 5px #000}
       .fl-chapter small{display:block;color:#ffdc94;font-size:13px;letter-spacing:.3em}
@@ -90046,7 +90048,11 @@ const XmasSpecial = ({onClose}) => {
     {unsaved && <div role="alert">この端末にしおりを保存できません</div>}
     {!hide && <header>
       <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':'イベント'}へ</button>
-      {reading ? <><span>{book[chapter][0].split('「')[0]}</span><button onClick={()=>setHide(true)}>絵を見る</button></> : <span>クリスマス特別編</span>}
+      {reading ? <>
+        <span>{book[chapter][0].split('「')[0]}</span>
+        {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
+        <button onClick={()=>setHide(true)}>絵を見る</button>
+      </> : <span>クリスマス特別編</span>}
     </header>}
     {!reading ? index ?
       <div style={{display:'grid',gap:9,overflowY:'auto',padding:'16px 5%'}}>
@@ -90071,9 +90077,6 @@ const XmasSpecial = ({onClose}) => {
             {who && <b>{who.replace('*','')}</b>}{body}
           </span>}
         </button>
-        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'env(safe-area-inset-left,0px)'}}>
-          {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
-        </div>}
       </>}
   </div>;
 };

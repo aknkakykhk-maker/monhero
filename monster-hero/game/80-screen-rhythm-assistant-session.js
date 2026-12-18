@@ -3117,6 +3117,8 @@ const XmasSpecial = ({
       .mh-flower button:active{transform:translateY(2px)}
       .mh-flower header button,.fl-prev{color:white;text-shadow:0 1px 3px #000;font-size:13px;padding:0 10px}
       .mh-flower header{background:linear-gradient(#081120da,transparent);margin:-6px -10px 0;padding:6px 10px 14px;text-shadow:0 1px 3px black}
+      .mh-flower>[role=alert]{position:relative;z-index:3;align-self:flex-start;padding:0 8px;background:var(--mh-surface-low);color:var(--mh-text);border:1px solid var(--mh-border);border-radius:8px}
+      .mh-flower header .fl-prev{position:absolute;top:calc(100% - 8px);left:min(10px,env(safe-area-inset-left,0px))}
       .fl-winter{position:absolute;inset:0;z-index:-2;background:linear-gradient(#10153355,#10153388 50%,#080e20ed),url("images/story-bg/xmas_hall_night.jpg") center/cover}
       .fl-chapter{font:900 20px/1.5 "Noto Serif CJK JP",serif;letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 5px #000}
       .fl-chapter small{display:block;color:#ffdc94;font-size:13px;letter-spacing:.3em}
@@ -3146,7 +3148,10 @@ const XmasSpecial = ({
     role: "alert"
   }, "この端末にしおりを保存できません"), !hide && React.createElement("header", null, React.createElement("button", {
     onClick: () => reading ? setReading(false) : index ? setIndex(false) : onClose()
-  }, "← ", reading || index ? '表紙' : 'イベント', "へ"), reading ? React.createElement(React.Fragment, null, React.createElement("span", null, book[chapter][0].split('「')[0]), React.createElement("button", {
+  }, "← ", reading || index ? '表紙' : 'イベント', "へ"), reading ? React.createElement(React.Fragment, null, React.createElement("span", null, book[chapter][0].split('「')[0]), i > 0 && React.createElement("button", {
+    className: "fl-prev",
+    onClick: () => move(-1)
+  }, "前へ"), React.createElement("button", {
     onClick: () => setHide(true)
   }, "絵を見る")) : React.createElement("span", null, "クリスマス特別編")), !reading ? index ? React.createElement("div", {
     style: {
@@ -3200,16 +3205,7 @@ const XmasSpecial = ({
     style: {
       '--ink': who.includes('心の声') ? '#ade5ff' : who === 'みゅあ' ? '#ffbdd7' : who ? '#fdd78a' : '#97b6d6'
     }
-  }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body)), !hide && React.createElement("div", {
-    style: {
-      position: 'absolute',
-      top: 'max(calc(env(safe-area-inset-top) + 52px),56px)',
-      left: 'env(safe-area-inset-left,0px)'
-    }
-  }, i > 0 && React.createElement("button", {
-    className: "fl-prev",
-    onClick: () => move(-1)
-  }, "前へ"))));
+  }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body))));
 };
 function XmasIllustration({
   n,
