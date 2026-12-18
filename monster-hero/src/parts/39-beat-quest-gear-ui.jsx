@@ -1642,7 +1642,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
             <div className="mhqg-grid">
               {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
-          ) : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
+          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
         </div>
       ) : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>

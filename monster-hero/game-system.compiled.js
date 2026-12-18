@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 86a946c5b45b3128
+// source-sha256: eb94197b5f3812f5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84104,7 +84104,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
 .bqv-camp .bqv-order img.now{border:2px solid #f4c974}
 .bqv-camp .bqv-order img.foe{border-color:#e89c79}
-.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:64%;padding:0 3px;margin-top:2px}
 .bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
 .bqv-camp .mhqb-run .step.now{border-color:#e8c780}
 .bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
@@ -90149,7 +90149,7 @@ const BeatQuestGearScreen = ({
     cmp: mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick])),
     isNew: !seen.has(it.uid),
     onClick: () => equip(it.uid)
-  }))) : React.createElement("p", {
+  }))) : pick === 'weapon' && gc && myW.length ? null : React.createElement("p", {
     className: "mhqg-none"
   }, "この枠の装備はまだ無い。クエストの戦利品で手に入る")) : useAdventure ? React.createElement("div", {
     className: "mhqg-ft mhqg-equip-hint"
@@ -93295,6 +93295,12 @@ const BEAT_QUEST_LOOK_ASK = (() => {
   };
 })();
 const beatQuestLookAsk = opts => BEAT_QUEST_LOOK_ASK.set(opts || null);
+const beatQuestLookChunks = t => String(t || '').split('|').map((x, i) => React.createElement("span", {
+  key: i,
+  style: {
+    display: 'inline-block'
+  }
+}, x));
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter(sp => st && st.party.members.some(m => beatQuestMemberKey(m) === sp));
@@ -93307,7 +93313,7 @@ const beatQuestLookAskStory = (sps, kind, done) => {
     beatQuestLookAsk({
       key: keys[i],
       steps: ['name', 'dye'],
-      lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`,
+      lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`,
       onDone: () => next(i + 1)
     });
   };
@@ -93433,7 +93439,7 @@ const BeatQuestLookFlow = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("p", null, React.createElement("i", null, "タクト"), opts.lead)) : null;
+  }), React.createElement("p", null, React.createElement("i", null, "タクト"), beatQuestLookChunks(opts.lead))) : null;
   if (step === 'name') {
     return React.createElement("div", {
       "data-beat-quest-look": "name",
@@ -93462,7 +93468,7 @@ const BeatQuestLookFlow = ({
       className: "cnt"
     }, String(name || '').length, " / ", BEAT_QUEST_NAME_MAX, "文字"), opts.lead ? React.createElement("p", {
       className: "note"
-    }, "あとから装備の画面でも変えられます") : null, React.createElement("div", {
+    }, beatQuestLookChunks('あとから|装備の画面でも|変えられます')) : null, React.createElement("div", {
       className: "row"
     }, React.createElement("button", {
       type: "button",
@@ -373216,8 +373222,10 @@ function MonsterHeroGame() {
       cues: rows[bq0Step]?.bq0Se || null
     };
   })();
+  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
+  const bq0MemoryCues = bq0MemoryRoute ? beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null : null;
   const bq0Amb = bq0Sound?.amb || 'none',
-    bq0Cues = bq0Sound?.cues;
+    bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
     if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
     const set = () => {
@@ -373231,7 +373239,7 @@ function MonsterHeroGame() {
     };
   }, [bq0AudioRoute, bq0Amb, audioOn]);
   useEffect(() => {
-    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    if (!bq0AudioRoute && !bq0MemoryCues || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
     let live = true;
     const stops = [],
       timers = [];
@@ -373252,6 +373260,7 @@ function MonsterHeroGame() {
       if (cue === 'window') file('se-xmas-door-creak', -16);
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21));
       if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
       if (cue === 'cloth') void Audio_.fgSe.nvRustle();
       if (cue === 'glass') later(260, () => {
@@ -373289,7 +373298,7 @@ function MonsterHeroGame() {
       document.removeEventListener('visibilitychange', hidden);
       stop();
     };
-  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn, bq0MemoryRoute ? eventReplay.step : -1]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
@@ -403632,7 +403641,7 @@ function MonsterHeroGame() {
       const bubbleLine = bubbleIdx >= 0 && bubbleIdx >= stageIdx && stageGuest ? script[bubbleIdx] : null;
       let assistIdx = -1;
       for (let i = step; i >= 0; i--) {
-        if (!isGuestWho(script[i].who) && !script[i].band) {
+        if (!isGuestWho(script[i].who) && !script[i].band && !(script[i].memory === true && line.memory !== true)) {
           assistIdx = i;
           break;
         }
@@ -403894,6 +403903,7 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-story-memory": line.memory === true ? '' : undefined,
         "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
         "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
@@ -410618,7 +410628,7 @@ const createAnimationStyle = () => {
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::after{background:linear-gradient(180deg,#120e1514,transparent 46%,#120e152f)}
-    [data-bq0-active] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
+    [data-event-story] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
       object-fit:cover;object-position:50% 0%;transform:scale(1.65);transform-origin:center top;padding:0
     }
     [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
@@ -410631,6 +410641,9 @@ const createAnimationStyle = () => {
     [data-bq0-motion="silence"] [data-story-bg]::before{animation:bq0Silence .60s ease-out}
     @keyframes bq0BellRoom{18%,56%{transform:translateX(1px)}34%,70%{transform:translateX(-1px)}100%{transform:none}}
     @keyframes bq0Silence{from{filter:saturate(.92)}to{filter:saturate(.60)}}
+    /* 父の回想(第1・2章の話の memory:true の行): 第0章の絵を少し色あせさせて、今の場面と分ける */
+    [data-story-memory] [data-story-bg]::before{filter:sepia(.42) saturate(.78) brightness(.96);transition:filter .5s}
+    [data-story-memory] [data-story-bg]::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(40,24,8,.55)}
     /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}

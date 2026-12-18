@@ -3627,7 +3627,7 @@ const BeatQuestGearScreen = ({
     cmp: mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick])),
     isNew: !seen.has(it.uid),
     onClick: () => equip(it.uid)
-  }))) : React.createElement("p", {
+  }))) : pick === 'weapon' && gc && myW.length ? null : React.createElement("p", {
     className: "mhqg-none"
   }, "この枠の装備はまだ無い。クエストの戦利品で手に入る")) : useAdventure ? React.createElement("div", {
     className: "mhqg-ft mhqg-equip-hint"
