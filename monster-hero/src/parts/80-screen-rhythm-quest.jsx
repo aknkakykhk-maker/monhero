@@ -948,7 +948,7 @@ const BeatQuestTrainIntro = () => {
     return () => { alive = false; };
   }, []);
   const lines = ['修行は土地の主と1戦。経験値を稼げます。1日5回までです。', '隊に合う推奨Lvを選びましょう。まだ届かないLvは赤く表示します。',
-    beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '落とし物の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
+    beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '戦利品の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
     beatQuestTrainIntroSeen = true; setStep(-1);
@@ -1090,8 +1090,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, onBack }) => {
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <p data-beat-quest-train-song>曲：{beatQuestSongOf(beatQuestTrainLord(spot, trainLv))?.displayName || '曲を確認できません'}</p>
-            {!beatQuestNoGear() ? <div className="mhbq-train-prize" role="group" aria-label="落とし物の狙い">
-              <small>落とし物の狙い</small>
+            {!beatQuestNoGear() ? <div className="mhbq-train-prize" role="group" aria-label="戦利品の狙い">
+              <small>戦利品の狙い</small>
               <div>{Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <PlateButton thin key={key} aria-pressed={trainTarget === key} onClick={() => pickTrain({ target: key })}>{cfg.label}</PlateButton>)}</div>
             </div> : null}
           </div> : null}
