@@ -2707,7 +2707,7 @@ const beatQuestGearDmgCap = fx => {
 };
 const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
 const BEAT_QUEST_EXP = Object.freeze({
-  runBase: 38,
+  otherModeBase: 38,
   rateRef: 0.8,
   rateMin: 0.6,
   rateMax: 1,
@@ -2718,6 +2718,10 @@ const BEAT_QUEST_EXP = Object.freeze({
     boss: 10
   })
 });
+const beatQuestAdventureRewardLv = run => {
+  const lv = run?.train ? Number(run.trainLv) : Number(run?.story);
+  return Number.isInteger(lv) && lv > 0 ? lv : 0;
+};
 const beatQuestFightExp = (st, kinds) => {
   if (!st || st.over !== 'win') return 0;
   const W = BEAT_QUEST_EXP.weight,
@@ -2727,7 +2731,16 @@ const beatQuestFightExp = (st, kinds) => {
   const hits = st.log.filter(x => (x.k === 'ally' || x.k === 'heal' && x.onAttack) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
-  return Math.max(1, Math.round(BEAT_QUEST_EXP.runBase * w(st.foe.kind) / sum * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+  const rewardLv = beatQuestAdventureRewardLv(st.run);
+  const base = rewardLv > 0 ? beatQuestAdventureBaseExp(rewardLv) : BEAT_QUEST_EXP.otherModeBase;
+  const scale = rate / BEAT_QUEST_EXP.rateRef * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)];
+  const step = st.run?.step;
+  if (rewardLv > 0 && st.run?.story && !st.run.train && Number.isInteger(step) && list[step] === st.foe.kind) {
+    const prev = list.slice(0, step).reduce((n, k) => n + w(k), 0);
+    const at = n => Math.round(base * n / sum * scale);
+    return Math.max(1, at(prev + w(st.foe.kind)) - at(prev));
+  }
+  return Math.max(1, Math.round(base * w(st.foe.kind) / sum * scale));
 };
 const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, sp) : null;
@@ -2738,7 +2751,7 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
       weapon: ''
     }
   } : equip && equip.loadout;
-  const fx = equip && equip.common && typeof beatGearCommonFx === 'function' ? {
+  const fx = equip?.storyEquip && equip.common && typeof beatQuestStoryEquipFx === 'function' ? beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, !!wpn) : equip && equip.common && typeof beatGearCommonFx === 'function' ? {
     ...beatGearCommonFx(equip.common, key, !!wpn)
   } : equip ? {
     ...beatQuestGearFx(lo, equip.gear, key)
@@ -3449,8 +3462,124 @@ const beatQuestRunStart = ({
   };
   return battle;
 };
-const beatQuestRunReward = st => {
-  const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
+const BEAT_QUEST_TRAIN_FOCUS = Object.freeze({
+  '': {
+    label: 'おまかせ'
+  },
+  weapon: {
+    label: '武器'
+  },
+  armor: {
+    label: '防具'
+  },
+  accessory: {
+    label: 'アクセ'
+  },
+  blade: {
+    label: '武器：剣・刃物',
+    forms: ['sword', 'dagger', 'katana', 'greatsword', 'scythe']
+  },
+  magic: {
+    label: '武器：杖・魔導書',
+    forms: ['staff', 'tome']
+  },
+  ranged: {
+    label: '武器：遠距離',
+    forms: ['bow', 'spear', 'chakram', 'whip']
+  },
+  music: {
+    label: '武器：楽器・舞具',
+    forms: ['stick', 'bell', 'flute', 'baton', 'fan']
+  },
+  heavy: {
+    label: '武器：重武器・手甲',
+    forms: ['gauntlet', 'axe', 'claw', 'hammer']
+  }
+});
+const beatQuestTrainFocusKey = x => typeof x === 'string' && Object.hasOwn(BEAT_QUEST_TRAIN_FOCUS, x) ? x : '';
+const beatQuestTrainSharedKind = base => {
+  if (base.slot === 'weapon') return 'weapon';
+  return /shield|vest|scarf/.test(base.id) ? 'armor' : ['charm', 'deco'].includes(base.slot) ? 'accessory' : '';
+};
+const beatQuestTrainLegacyForms = Object.freeze({
+  plain_sword: 'sword',
+  combo_gauntlet: 'gauntlet',
+  drum_stick: 'stick'
+});
+const beatQuestTrainBiasDrop = (group, focus, rnd) => {
+  const cfg = BEAT_QUEST_TRAIN_FOCUS[beatQuestTrainFocusKey(focus)];
+  if (!focus || !group.drop.length || rnd() >= 0.20) return group;
+  const drop = group.drop.slice(),
+    armorOffers = group.armorOffers.slice();
+  const matches = base => cfg.forms ? cfg.forms.includes(beatQuestTrainLegacyForms[base.id]) : beatQuestTrainSharedKind(base) === focus;
+  const picked = drop.flatMap((id, at) => {
+    const d = typeof beatQuestWeaponDropOf === 'function' && beatQuestWeaponDropOf(id);
+    if (d) {
+      if (!cfg.forms || cfg.forms.includes(d.form)) return [];
+      const choices = beatQuestWeaponFormsOf(d.sp).filter(form => cfg.forms.includes(form) && beatQuestWeaponTierMax(form) >= d.tier).map(form => `w:${d.sp}:${form}:${d.rarity}${d.x ? `:${d.x}` : ''}:t${d.tier}`).filter(w => !drop.includes(w) && beatQuestWeaponFromDrop(w));
+      return choices.length ? [{
+        at,
+        choices,
+        offer: null
+      }] : [];
+    }
+    const base = BEAT_QUEST_GEAR_BY_ID[id];
+    if (!base || matches(base)) return [];
+    const offer = armorOffers.find(o => o.at === at);
+    const choices = Object.values(BEAT_QUEST_GEAR_BY_ID).filter(b => matches(b) && !drop.includes(b.id) && b.rarity === base.rarity && (!b.chapter || b.chapter <= group.chapter) && (!offer || beatQuestArmorDropMeta(b.id, offer.armorTier, offer.rarity))).map(b => b.id);
+    return choices.length ? [{
+      at,
+      choices,
+      offer
+    }] : [];
+  });
+  if (!picked.length) return group;
+  const {
+    at,
+    choices,
+    offer
+  } = picked[Math.floor(rnd() * picked.length)];
+  drop[at] = choices[Math.floor(rnd() * choices.length)];
+  if (offer) armorOffers[armorOffers.indexOf(offer)] = {
+    ...offer,
+    base: drop[at]
+  };
+  return {
+    ...group,
+    drop,
+    armorOffers
+  };
+};
+const beatQuestTrainDropGroups = st => {
+  const won = st.over === 'win',
+    run = st.run;
+  const secondRng = beatQuestRng(run.seed || 1);
+  secondRng();
+  const kinds = won ? ['minion', beatQuestRunSecondKind(secondRng()), 'boss'] : ['minion'];
+  return kinds.map((kind, step) => {
+    const group = beatQuestRunReward({
+      ...st,
+      foe: {
+        ...st.foe,
+        kind
+      },
+      run: {
+        ...run,
+        step,
+        weekFirst: false
+      }
+    }, false);
+    return won && step === 2 ? beatQuestTrainBiasDrop({
+      ...group,
+      chapter: run.ch
+    }, run.trainFocus, beatQuestRng(((run.seed || 1) ^ 0x394ffda2) >>> 0)) : group;
+  });
+};
+const beatQuestRunReward = (st, withExp = true) => {
+  const gained = withExp ? beatQuestFightExp(st, st.run.foes.map(f => f.kind)) : 0;
+  const locationChapter = st.run.ch || 1;
+  const enemyLv = beatQuestAdventureRewardLv(st.run);
+  const rewardChapter = enemyLv > 0 ? Math.min(locationChapter, Math.ceil(enemyLv / 10)) : locationChapter;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({
     won: st.over === 'win',
@@ -3467,13 +3596,13 @@ const beatQuestRunReward = st => {
       foe: st.foe,
       won: st.over === 'win',
       weekFirst: !!st.run.weekFirst,
-      chapter: st.run.ch || 1
+      chapter: rewardChapter
     }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));
     if (wd) drop[drop.length - 1] = wd;
   }
   const armorOffers = [];
   if (drop.length && (st.run.story || st.run.train) && typeof beatQuestArmorNewDropsOn === 'function' && beatQuestArmorNewDropsOn()) {
-    const chapter = st.run.ch || 1,
+    const chapter = rewardChapter,
       boss = st.foe.kind === 'boss';
     const rnd = beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 17) * 668265263) >>> 0);
     drop.forEach((id, at) => {
@@ -3514,7 +3643,8 @@ const beatQuestRunDropDone = (run, taken) => {
 const beatQuestRunSettle = st => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const plan = st.run.replayPlan;
-  const steps = plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({
+  const singleTrain = !!st.run.train && st.run.foes.length === 1 && beatQuestAdventureRewardLv(st.run) > 0;
+  const steps = singleTrain ? beatQuestTrainDropGroups(st) : plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({
     ...st,
     foe,
     run: {
@@ -3530,7 +3660,7 @@ const beatQuestRunSettle = st => {
       step: plan.length - 1
     }
   } : st)];
-  const gained = steps.reduce((n, x) => n + x.gained, 0);
+  const gained = singleTrain ? beatQuestFightExp(st, ['boss']) : steps.reduce((n, x) => n + x.gained, 0);
   const groups = steps.filter(x => x.drop.length);
   const {
     drop,

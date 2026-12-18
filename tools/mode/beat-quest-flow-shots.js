@@ -125,6 +125,8 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     await step('quest', { name: '② クエストの画面(今週のボス)', bgm: /brand_new_sky/ }, '[data-beat-quest]');
     const m0 = await heap();
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]').click());
+    const trainIntro = page.locator('[data-beat-quest-train-intro-next]');
+    for (let i = 0; i < 3; i++) { if (!await trainIntro.isVisible()) break; await trainIntro.click(); }
     await step('map', { name: '③ 物語の地図', bgm: /emerald_rush/ }, '[data-beat-quest-map]');
     await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="5"]').click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]').click(); });
     for (let i = 0; i < 40 && !(await page.locator('[data-event-story]').count()); i++) await page.waitForTimeout(200);
@@ -164,9 +166,9 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     await step('train', { name: '⑫ 修行マップ(風車の丘)', bgm: /emerald_rush/ }, '[data-beat-quest-train-card]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-map-go]').click());
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
-    await step('train-minion', { name: '⑬ 修行の手下戦', bgm: /senjou_no_shippuu/ }, '[data-beat-quest-battle]');
-    await toBoss();
-    await step('train-lord', { name: '⑭ 修行の主との戦い', bgm: /original_boss/ }, '[data-beat-quest-battle]');
+    const trainFoes = await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.run?.foes.length);
+    if (trainFoes !== 1) throw new Error('修行を主との1戦で開始していない: ' + trainFoes);
+    await step('train-lord', { name: '⑬ 修行の主との1戦', bgm: /original_boss/ }, '[data-beat-quest-battle]');
     await finish('lose');
     await page.waitForTimeout(1600);
     await step('result-lose', { name: '⑮ 結果(負け・次の行き先)', bgm: /monsuc_lose/ }, '[data-beat-quest-run-result="lose"]');

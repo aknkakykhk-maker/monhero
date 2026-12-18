@@ -80,9 +80,11 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
-const KEEP = ['mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
-ok('消す一覧は固定で15個(12/17 防具の段の控え mh_beat_quest_bag_armor_v2 を足した)', RESET.length === 15, RESET.length);
-ok('消す一覧は今読んでいるキー(_v2・専用の袋)だけ・前の _v1 は消さない', RESET.every((k) => /_v2$/.test(k)), RESET.filter((k) => !/_v2$/.test(k)).join(' '));
+const KEEP = ['mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
+const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
+const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY);
+ok('手動で消す一覧は従来15個と新しい物語の付け方1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
+ok('今読んでいる _v2 と新しい物語の付け方だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY).join(' '));
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
 ok('ダンジョン・無限回廊・ほかの遊びのキーは一覧に無い', !RESET.some((k) => /dungeon|endless|rhythm|_hs_|ranking/.test(k)));
