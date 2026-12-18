@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 57215976105a2de1
+// generated-sha256: edbfc36efcd181ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -52022,6 +52022,23 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg-compare-effect{padding:2px 3px}
 .mhqg-compare-actions{display:flex;align-items:stretch;justify-content:space-between;gap:4px}
 .mhqg-compare-actions>button{min-width:0;white-space:normal;flex:1;font-size:12px}
+.mhqg-whero{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;background:#f2deb9;border-top:1px solid #c7a777;border-bottom:1px solid #c7a777}
+.mhqg-whero .art{width:72px;height:72px;display:grid;place-items:center;background:#29241e;border:1px solid var(--rc,#8e7657);border-radius:2px}
+.mhqg-whero .art :is(img,svg){width:100%;height:100%;object-fit:contain}
+.mhqg-whero .nm{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.mhqg-whero .nm b{font:900 18px/1.25 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#35281a}
+.mhqg-whero .nm small{font-size:12px;color:#4a3a28}
+.mhqg-whero .nm .r{font-weight:900;color:#403c35}.mhqg-whero.rU .nm .r{color:#183f70}.mhqg-whero.rR .nm .r{color:#542e70}.mhqg-whero.rL .nm .r{color:#653b08}
+.mhqg-whero .nm .r em{font-style:normal;margin-left:8px}
+.mhqg-wwin .mhqg-story-choices>button[aria-pressed=true]{outline:2px solid #e7bb77;outline-offset:-2px;background:#4d3f2d}
+.mhqg-wtechs{display:grid;gap:0;padding:2px 3px;color:#35281a;font-size:12px;line-height:1.4;border-top:1px solid #977b53}
+.mhqg-wtechs>b{font-size:13px;padding-top:3px}
+.mhqg-wtechs article{padding:4px 0}
+.mhqg-wtechs article+article{border-top:1px solid #c7a777}
+.mhqg-wtechs h5{margin:0;font-size:13px;font-weight:900}
+.mhqg-wtechs p{margin:1px 0}
+.mhqg-wtechs ul{margin:2px 0;padding:0 0 0 15px;list-style:disc}
+.mhqg-wtechs ul:empty{display:none}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:min(100%,62px);margin-inline:auto}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{flex-basis:64px}
 @media (max-width:340px){.mhqg-equip-hint{display:none}}
@@ -52256,6 +52273,79 @@ const bqgSorted = (items, sort) => {
 };
 
 // 装備の詳細(今の物との比べ・鍵・付ける/外す・捨てる)
+// 武器の窓(社長 12/18「武器の詳しい窓が古い作りのまま」)。防具・アクセサリーの見比べと戦利品の詳細にそろえた形:
+//   上に今の武器(候補を選んだら候補)の絵・レア度・装備ランク・名前・形と型 → 候補の札 → 能力の見比べ(今・候補・差)→ 武器の特殊効果 → 使える技
+//   候補を選んでから「持たせる」で持たせる(防具・アクセサリーと同じ2手)。鍛える・外すは今の武器に
+//   statsOf(uid) … その武器を持たせた時の能力(null は外した時)
+const BQG_STAT_ROWS = Object.freeze([['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']]);
+const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, onWield }) => {
+  const [cand, setCand] = React.useState(undefined); // undefined … 選ぶ前 / null … 外した場合 / uid … 候補
+  const pickW = cand ? list.find((w) => w.uid === cand) || null : null;
+  const comparing = cand !== undefined && cand !== (cur ? cur.uid : null);
+  const shown = cand === undefined ? cur : pickW;
+  const after = comparing ? statsOf(cand) : null;
+  const wName = (w) => w ? beatQuestWeaponTierName(w) + (w.plus ? ' +' + w.plus : '') : 'なし';
+  const leanOf = (w) => w ? bqgStatCaption(beatQuestWeaponLeanText(w.form)) : 'なし';
+  const form = shown && BEAT_QUEST_WEAPON_FORM_BY_ID[shown.form];
+  const r = shown && (BEAT_QUEST_RARITY_BY_ID[shown.rarity] || BEAT_QUEST_RARITIES[0]);
+  const rank = shown ? beatQuestWeaponTierRoman(shown) : '';
+  const techs = shown ? beatQuestWeaponActiveTechs(shown) : [];
+  return (
+    <section className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-gear-pick="weapon" data-beat-quest-weapon-window aria-label="武器を見比べる">
+      <div className="tools"><b>武器を見比べる</b><ChipButton onClick={onClose}>閉じる</ChipButton></div>
+      <div className="mhqg-compare-scroll">
+        <div className={`mhqg-whero${shown ? ' r' + shown.rarity : ''}`} data-beat-quest-weapon-hero>
+          <span className="art">{shown ? <BeatQuestWeaponArt w={shown} /> : null}</span>
+          <span className="nm">
+            {shown ? <small className="r">{r.name}{shown.star > 1 ? '・★' + shown.star : ''}{rank ? <em>装備ランク {rank}</em> : null}</small> : <small>{comparing ? '候補' : '今の武器'}</small>}
+            <b>{wName(shown)}</b>
+            {shown ? <small>{beatQuestWeaponSubName(shown)}{form ? '・' + form.name : ''}</small> : <small>{comparing ? '武器を外すと、その子自身の技だけで戦う' : '下の候補から選ぶ'}</small>}
+          </span>
+        </div>
+        {list.length ? <div className="mhqg-story-choices" aria-label="武器の候補">
+          {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-weapon-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid}
+            onClick={() => setCand(cur && w.uid === cur.uid ? undefined : w.uid)}>
+            <span className="art"><BeatQuestWeaponArt w={w} /></span>
+            <span className="label"><b>{wName(w)}</b><small><i>{(BEAT_QUEST_RARITY_BY_ID[w.rarity] || {}).name}</i> ・ {cur && w.uid === cur.uid ? '装備中' : beatQuestWeaponTierRoman(w)}</small></span>
+          </button>)}
+        </div> : <p className="mhqg-compare-guide">このマスモンの武器はまだ無い。クエストの戦利品で手に入る</p>}
+        {comparing ? <>
+          <table className="mhqg-compare-table" aria-label="武器による能力の変化">
+            <colgroup><col /><col /><col /><col /></colgroup>
+            <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{wName(cur)}</strong></th>
+              <th scope="col"><small>候補</small><strong>{cand === null ? '外す' : wName(pickW)}</strong></th><th scope="col">差</th></tr></thead>
+            <tbody>{BQG_STAT_ROWS.map(([k, title]) => {
+              const d = after ? after[k] - stats[k] : 0;
+              return <tr key={k}><th scope="row">{title}</th><td>{stats[k].toLocaleString()}</td><td>{after ? after[k].toLocaleString() : '—'}</td>
+                <td className={d > 0 ? 'gain' : d < 0 ? 'loss' : 'same'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString()}` : '—'}</td></tr>;
+            })}</tbody>
+          </table>
+          <div className="mhqg-story-diff mhqg-compare-effect" data-beat-quest-weapon-lean>
+            <div><b>今の特殊効果</b><span>{leanOf(cur)}</span></div>
+            <div><b>候補の特殊効果</b><span>{leanOf(pickW)}</span></div>
+          </div>
+        </> : shown ? <p className="mhqg-compare-guide mhqg-compare-effect" data-beat-quest-weapon-lean><b>特殊効果</b> {leanOf(shown)}</p> : null}
+        {techs.length ? <div className="mhqg-wtechs" data-beat-quest-weapon-techs><b>使える技</b>
+          {techs.map((t) => <article key={t.id} data-beat-quest-weapon-tech={t.id}>
+            <h5>{t.name}</h5>
+            <p>ランク{beatQuestTechRank(t)} ・ 威力 {t.power} ・ ガッツ {beatQuestTechCost(t)}</p>
+            {beatQuestHabitText(t.habit) ? <p>{bqgStatCaption(beatQuestHabitText(t.habit))}</p> : null}
+            <ul>{beatQuestTechEffects(t, { sp: shown.sp }).map((e) => <li key={e.id}><b>{bqgStatCaption(e.name)} {beatQuestFxNumText(e)}</b>{e.turns ? ' ・ ' + e.turns + 'ラウンド' : ''}<br />{bqgStatCaption(e.text)}</li>)}</ul>
+          </article>)}
+        </div> : null}
+      </div>
+      <div className="mhqg-compare-actions">
+        {comparing ? <>
+          <ChipButton data-beat-quest-weapon-reselect onClick={() => setCand(undefined)}>候補を選び直す</ChipButton>
+          <PlateButton data-beat-quest-weapon-wield onClick={() => { onWield(cand); setCand(undefined); }}>{cand === null ? '武器を外す' : '持たせる'}</PlateButton>
+        </> : cur ? <>
+          <ChipButton data-beat-quest-gear-wforge onClick={() => onForge(cur.uid)}>鍛える</ChipButton>
+          <ChipButton data-beat-quest-gear-unwield onClick={() => setCand(null)}>外す</ChipButton>
+        </> : null}
+      </div>
+    </section>
+  );
+};
 const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, onForge = null, storyMode = false }) => {
   const [sure, setSure] = React.useState(false);
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], rarity = bqgRealRarity(it), r = BEAT_QUEST_RARITY_BY_ID[rarity], armorTier = bqgArmorTier(it);
@@ -53001,6 +53091,10 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
             </div>
           ) : <p className="mhqg-none">このモンスターの武器はまだ無い。クエストの戦利品で手に入る</p>}
         </div>
+      ) : pick === 'weapon' && gc ? (
+        <BeatQuestWeaponWindow key={key} cur={eq.wpn || null} list={myW} stats={stats} onClose={clearPick}
+          statsOf={(uid) => bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, wield: { ...(baseGear.wield || {}), [key]: uid } }, key, m.sp, lvM).fx)}
+          onForge={(uid) => { setWforge({ uid, from: 'loadout' }); setView('wforge'); }} onWield={wieldTo} />
       ) : pick && pickSlotDef ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>{pickSlotDef.name}を選ぶ</b>
