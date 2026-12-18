@@ -394,3 +394,265 @@ const DebugMenuSearch = ({
     className: "mt-1 text-[10px] font-bold text-slate-400"
   }, hits ? `${hits}件 見つかりました` : '見つかりませんでした'));
 };
+const BEAT_QUEST_TRIAL_RANKS = Object.freeze([Object.freeze({
+  label: '地上・交互押し',
+  counts: [1, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 2, 1, 2, 2, 1]
+}), Object.freeze({
+  label: '地上・フリック',
+  counts: [1, 2, 2, 1, 2, 2, 2, 3, 1, 2, 2, 1, 2, 2, 2, 2, 1]
+}), Object.freeze({
+  label: '空中・緩い加速',
+  counts: [2, 2, 3, 2, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 1]
+}), Object.freeze({
+  label: '停止・急加速',
+  counts: [2, 3, 3, 2, 3, 3, 2, 3, 2, 3, 3, 3, 2, 3, 3, 3, 1]
+}), Object.freeze({
+  label: '逆走・急加速',
+  counts: [3, 3, 4, 3, 3, 4, 3, 3, 4, 3, 4, 3, 4, 3, 3, 4, 1]
+})]);
+const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
+const beatQuestTrialRankSong = rank => {
+  const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
+  const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
+  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
+  if (!sample || !technique || !track || !difficulty) return null;
+  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  if (!base) return null;
+  const section = base.section,
+    beat = section.beatMs,
+    start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  let step = 0;
+  const notes = sample.counts.flatMap((n, k) => {
+    const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
+    const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? k % 2 ? [0, .25, .5] : [0, .5, .75] : [0, .25, .5, .75];
+    return times.map((delta, i) => {
+      const hand = step++ % 2,
+        timeMs = Math.round(start + (k + delta) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3);
+      const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
+      const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || rank > 2 && k === 8);
+      if (flick) {
+        const subLane = hand ? 7 : 2;
+        return {
+          type: 'FLICK',
+          timeMs,
+          lane: Math.floor((subLane + 1) / 2),
+          subLane,
+          subLaneWidth: 3,
+          flickDir: hand ? 'right' : 'left'
+        };
+      }
+      return {
+        type: 'TAP',
+        timeMs,
+        lane,
+        subLane: lane * 2,
+        subLaneWidth: 2,
+        ...(air ? {
+          skyHeight: 1
+        } : {})
+      };
+    });
+  });
+  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({
+    ...technique,
+    habit: 'sure',
+    rank: 1
+  }, section, 1, false, 1) : rank === 4 ? beatQuestTechFx({
+    ...technique,
+    rank: 1
+  }, section, 1, false, 1) : beatQuestTechFx({
+    ...technique,
+    rank: 5
+  }, section, 5, false, 2);
+  const chart = beatQuestWithFx({
+    ...base,
+    notes,
+    totalNotes: notes.length,
+    fx
+  });
+  const song = {
+    songId: 'beat_quest_debug_rank_trial',
+    displayName: `Sheriruth・技ランク${rank}`,
+    bgmTrackId: track.bgmTrackId,
+    artwork: track.artwork,
+    chunkAudio: true,
+    playDurationMs: notes[notes.length - 1].timeMs + 700,
+    difficulties: {
+      [difficulty.id]: chart
+    }
+  };
+  return {
+    rank,
+    song,
+    difficulty,
+    atMs: Math.max(0, Math.round(section.startMs - 400))
+  };
+};
+const beatQuestTrialRankResult = result => {
+  const counts = result?.judgments || {};
+  const total = RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(counts[id]) || 0), 0);
+  return {
+    total,
+    marvelous: Number(counts.MARVELOUS) || 0,
+    misses: Number(counts.MISS) || 0,
+    rate: beatQuestRateOf(result)
+  };
+};
+const BeatQuestTrialRankScreen = ({
+  settings,
+  onClose
+}) => {
+  const [active, setActive] = useState(null),
+    [results, setResults] = useState({}),
+    [error, setError] = useState(false);
+  const lock = useRef(false),
+    runBgm = useRef(null);
+  const choose = rank => {
+    if (lock.current) return;
+    const plan = beatQuestTrialRankSong(rank);
+    if (!plan) {
+      setError(true);
+      return;
+    }
+    lock.current = true;
+    runBgm.current = Audio_.currentBgmKey();
+    setError(false);
+    setActive(plan);
+  };
+  const returnFromPlay = () => {
+    lock.current = false;
+    setActive(null);
+    const previous = runBgm.current;
+    runBgm.current = null;
+    if (previous && !Audio_.currentBgmKey()) void Audio_.playBGM(previous);
+  };
+  const complete = result => {
+    if (!active || !lock.current) return;
+    const values = beatQuestTrialRankResult(result);
+    setResults(prev => ({
+      ...prev,
+      [active.rank]: {
+        ...values,
+        plays: (prev[active.rank]?.plays || 0) + 1
+      }
+    }));
+    returnFromPlay();
+  };
+  if (active) return React.createElement("div", {
+    className: "flex min-h-0 flex-1 flex-col",
+    "data-bq-rank-trial-play": active.rank
+  }, React.createElement(RhythmTapTest, {
+    song: active.song,
+    difficulty: active.difficulty,
+    settings: settings,
+    monsterEntries: [],
+    rankTrialAtMs: active.atMs,
+    debugPlay: true,
+    onComplete: complete,
+    onExit: returnFromPlay
+  }));
+  const pct = value => `${(100 * value).toFixed(1)}%`;
+  return React.createElement("main", {
+    "data-bq-rank-trial": true,
+    className: "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-slate-100",
+    "aria-label": "技ランク譜面の試し打ち"
+  }, React.createElement("header", {
+    className: "flex shrink-0 items-center gap-3 border-b border-amber-100/25 px-3 pb-2",
+    style: {
+      paddingTop: 'max(6px, env(safe-area-inset-top))'
+    }
+  }, React.createElement("button", {
+    type: "button",
+    "data-bq-rank-trial-close": true,
+    onClick: onClose,
+    "aria-label": "デバッグ設定へ戻る",
+    className: "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-500 bg-slate-900"
+  }, React.createElement(ArrowLeft, {
+    size: 20
+  })), React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("h2", {
+    className: "text-base font-black text-amber-100"
+  }, "技ランク譜面の試し打ち"), React.createElement("p", {
+    className: "text-[11px] text-slate-300"
+  }, "Sheriruth・同じ区間を5つの譜面で"))), React.createElement("div", {
+    className: "min-h-0 flex-1 overflow-y-auto px-3 pt-2",
+    style: {
+      paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
+    }
+  }, React.createElement("div", {
+    className: "mx-auto max-w-2xl"
+  }, React.createElement("p", {
+    className: "mb-2 text-xs text-slate-300"
+  }, "各ランクの直近の成績。保存・送信はしません。"), React.createElement("table", {
+    className: "w-full table-fixed border-collapse text-left text-xs"
+  }, React.createElement("colgroup", null, React.createElement("col", {
+    style: {
+      width: '49%'
+    }
+  }), React.createElement("col", {
+    style: {
+      width: '27%'
+    }
+  }), React.createElement("col", {
+    style: {
+      width: '14%'
+    }
+  }), React.createElement("col", {
+    style: {
+      width: '10%'
+    }
+  })), React.createElement("thead", {
+    className: "border-y border-slate-600 bg-slate-900 text-[11px] text-slate-200"
+  }, React.createElement("tr", null, React.createElement("th", {
+    scope: "col",
+    className: "p-1.5"
+  }, "試す譜面"), React.createElement("th", {
+    scope: "col"
+  }, "マーベラス"), React.createElement("th", {
+    scope: "col"
+  }, "成績"), React.createElement("th", {
+    scope: "col"
+  }, "ミス"))), React.createElement("tbody", null, BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
+    const rank = index + 1,
+      score = results[rank],
+      n = beatQuestTrialRankTotal(row);
+    return React.createElement("tr", {
+      "data-bq-rank-trial-row": rank,
+      key: rank,
+      className: "border-b border-slate-700"
+    }, React.createElement("th", {
+      scope: "row",
+      className: "py-1 pr-1"
+    }, React.createElement("button", {
+      type: "button",
+      "data-bq-rank-trial-start": rank,
+      onClick: () => choose(rank),
+      className: "w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-left text-amber-50 active:bg-slate-800"
+    }, React.createElement("b", {
+      className: "text-xs"
+    }, "ランク", rank, "\u3000", n, "ノーツ"), React.createElement("small", {
+      className: "block text-[11px] font-normal text-slate-300"
+    }, row.label))), React.createElement("td", {
+      "data-bq-rank-trial-marvelous": true,
+      className: "tabular-nums"
+    }, score?.total ? React.createElement(React.Fragment, null, React.createElement("b", {
+      className: "block text-white"
+    }, pct(score.marvelous / score.total)), React.createElement("small", {
+      className: "text-[10px] text-slate-300"
+    }, score.marvelous, "/", score.total)) : '—'), React.createElement("td", {
+      "data-bq-rank-trial-rate": true,
+      className: "tabular-nums"
+    }, score?.total ? pct(score.rate) : '—'), React.createElement("td", {
+      "data-bq-rank-trial-miss": true,
+      className: "tabular-nums"
+    }, score ? score.misses : '—'));
+  }))), React.createElement("p", {
+    className: "mt-2 text-[11px] text-slate-300"
+  }, "何度でも打ち直せます。閉じると成績は消えます。"), error && React.createElement("p", {
+    role: "alert",
+    className: "mt-2 text-xs text-red-200"
+  }, "試し打ちの曲を用意できませんでした。"))));
+};

@@ -305,6 +305,10 @@ function MonsterHeroGame() {
   const [rhythmReleaseAgeWide, setRhythmReleaseAgeWide] = useState(() => rhythmTouchFixOn('releaseAgeWide'));
   const [rhythmStageGlPref, setRhythmStageGlPref] = useState(() => rhythmStageGlPreference());
   const [rhythmChartToolsOpened, setRhythmChartToolsOpened] = useState(false);
+  const [bqRankTrialOpen, setBqRankTrialOpen] = useState(false);
+  useEffect(() => {
+    if (gameState !== 'DEBUG_SETTINGS') setBqRankTrialOpen(false);
+  }, [gameState]);
   const [rhythmOptionsBack, setRhythmOptionsBack] = useState('RHYTHM_DEBUG');
   const [rhythmMultiOptionsOpen, setRhythmMultiOptionsOpen] = useState(false);
   useEffect(() => {
@@ -7211,7 +7215,7 @@ function MonsterHeroGame() {
     return keys;
   };
   useEffect(() => {
-    if (gameState === 'RHYTHM_PLAY') return;
+    if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     if (xmasNovelOpen) return;
     if (rhythmWatchAudioOn) return;
@@ -7243,7 +7247,7 @@ function MonsterHeroGame() {
     const bqPrev = beatQuestBgmPlayedRef.current;
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);else if (key) Audio_.playBGM(key);else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
   useEffect(() => {
     Audio_.setSeVolume(ultraEcoSession && !cardScreenOpen || rhythmScreenOpen || assistantLifeRunMuted ? 0 : seVolume);
@@ -31768,9 +31772,13 @@ function MonsterHeroGame() {
       className: "w-full min-h-[58px] bg-slate-200 text-slate-950 rounded-2xl font-black disabled:opacity-30"
     }, "6. デバッグ戦開始", React.createElement("small", {
       className: "block text-[9px] font-bold opacity-70"
-    }, debugBattleModeOf(debugBattleModeId).label, " / ", debugBattleDifficultySetting(debugBattleDifficultyId).label || debugBattleDifficultyId, isTacticsMode(debugBattleModeOf(debugBattleModeId).runMode) && debugEnemyAiLevel > 0 ? ` / 敵AI ${debugEnemyAiLevel}` : '')))), gameState === 'DEBUG_SETTINGS' && React.createElement("div", {
+    }, debugBattleModeOf(debugBattleModeId).label, " / ", debugBattleDifficultySetting(debugBattleDifficultyId).label || debugBattleDifficultyId, isTacticsMode(debugBattleModeOf(debugBattleModeId).runMode) && debugEnemyAiLevel > 0 ? ` / 敵AI ${debugEnemyAiLevel}` : '')))), gameState === 'DEBUG_SETTINGS' && bqRankTrialOpen && React.createElement(BeatQuestTrialRankScreen, {
+      settings: rhythmSettings,
+      onClose: () => setBqRankTrialOpen(false)
+    }), gameState === 'DEBUG_SETTINGS' && React.createElement("div", {
       className: "flex-1 flex flex-col h-full p-4",
       style: {
+        display: bqRankTrialOpen ? 'none' : undefined,
         paddingTop: 'calc(1rem + env(safe-area-inset-top))',
         paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))'
       }
@@ -31901,7 +31909,12 @@ function MonsterHeroGame() {
       id: "rhythm",
       title: "🎵 モンヒロビート・お話",
       desc: "体験版・全ストーリー・イベントの会話と告知の再生"
-    }, React.createElement("button", {
+    }, React.createElement(DebugMenuRow, {
+      "data-debug-bq-rank-trial": true,
+      label: "技ランク譜面の試し打ち",
+      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      onClick: () => setBqRankTrialOpen(true)
+    }), React.createElement("button", {
       "data-debug-rhythm-demo": true,
       onClick: openRhythmDemo,
       className: "w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95"

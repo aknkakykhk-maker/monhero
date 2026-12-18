@@ -1624,7 +1624,7 @@ const Audio_ = (() => {
   const startRhythmTrack = async (key, rhythmVolumePct = 100, options = null) => {
     const autoStart = options?.autoStart !== false;
     try {
-      if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
+      if (options?.skipCrashSong !== true && typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
     } catch (e) {}
     const loop = options?.loop === true;
     const chunked = options?.chunked === true;
