@@ -35,6 +35,17 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 08:41", type:'event', group:'other', title:'【予告】クリスマス特別編『光の輪に花が咲くまで』', status:'new',
+    pinEmoji:'🎄', listTitle:'クリスマス特別編『光の輪に花が咲くまで』', bannerPos:'50% 50%',
+    image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
+    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content' },
+    items:[
+      'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が近日加わります。',
+      '白いうさぎとみゅあの、クリスマスの物語です。',
+      '読みはじめられる日は、あらためてお知らせします。お楽しみに！',
+    ],
+  },
+  {
     // 2026-12-17 社長の直し 1〜4(横画面・縦横ボタン・難易度の札)と、効き目の見え方(結果の内わけ・演奏の中の札・「もう1度プレイ」を外す・ショートがある曲は原曲を出さない)と、ボスの仕掛け「暗がり」→「重い足音」をまとめた。同じ日・同じジャンルを3件にしない
     date: "2026-12-17 20:19", seenAliases:['update-fffk1s'], type:'update', group:'rhythm', title:'ダンジョンの画面と、ボスの仕掛けが見やすくなりました', status:'new', helpId:'rhythm-dungeon',
     items:[
