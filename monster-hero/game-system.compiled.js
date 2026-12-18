@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 61849e9b57940700
+// source-sha256: 2df7de343ae6009c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -82835,10 +82835,10 @@ const BeatQuestAllyAct = ({
       src: `${BEAT_QUEST_FX}sparkle-cyan.webp`,
       alt: ""
     }));
-    if (log.habit === 'heavy') return React.createElement(React.Fragment, null, React.createElement("img", {
+    if (log.habit === 'heavy') return React.createElement(React.Fragment, null, React.createElement(BeatQuestBodyImage, {
+      sp: sp,
       className: "dash",
-      src: beatQuestMonImg(sp),
-      alt: ""
+      src: beatQuestMonImg(sp)
     }), React.createElement("img", {
       className: "star",
       src: `${BEAT_QUEST_FX}toon-star.webp`,
@@ -83117,12 +83117,16 @@ const beatQuestSceneSe = last => {
 };
 const BeatQuestSceneArt = ({
   m,
-  className
+  className,
+  centered = true,
+  mirrored = false
 }) => {
   if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
     m: m,
     size: 280,
-    className: className
+    className: className,
+    centered: centered,
+    mirrored: mirrored
   });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
@@ -83229,11 +83233,10 @@ const BeatQuestScene = ({
     className: "fin"
   }, "フィニッシュ") : null, React.createElement("em", null, label), React.createElement("small", null, last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`, last.crit ? '・会心' : '')), React.createElement("div", {
     className: "foe"
-  }, React.createElement("img", {
+  }, React.createElement(BeatQuestBodyImage, {
+    sp: b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
-    src: beatQuestMonImg(b.foe.sp),
-    alt: "",
-    draggable: false
+    src: beatQuestMonImg(b.foe.sp)
   }), last.k === 'ally' ? React.createElement(React.Fragment, null, React.createElement("img", {
     className: "burst",
     src: `${BEAT_QUEST_FX}${hitFx}.webp`,
@@ -83326,7 +83329,8 @@ const BeatQuestScene = ({
     className: "cutin"
   }, React.createElement(BeatQuestSceneArt, {
     m: who,
-    className: "face"
+    className: "face",
+    centered: false
   }), React.createElement("b", null, last.crit ? '会心!' : 'パーフェクト!')) : null, ko ? React.createElement("b", {
     className: "ko-stamp",
     "data-beat-quest-ko-stamp": true
@@ -84168,12 +84172,11 @@ const BeatQuestFoeCard = ({
     className: "bqv-foe"
   }, React.createElement("div", {
     className: "artbox"
-  }, React.createElement("img", {
+  }, React.createElement(BeatQuestBodyImage, {
+    sp: b.foe.sp,
     key: `art${b.log.length}`,
     className: `art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp),
-    alt: "",
-    draggable: false
+    src: beatQuestMonImg(b.foe.sp)
   }), live ? null : React.createElement(BeatQuestAllyAct, {
     key: `act${b.log.length}`,
     log: hit ? b.log[b.log.length - 1] : null,
@@ -84566,16 +84569,16 @@ const BeatQuestPlayBack = ({
     className: `bqv-stage${wide ? ' wide' : ''}`
   }, React.createElement("div", {
     className: "foe"
-  }, React.createElement("img", {
-    src: beatQuestMonImg(b.foe.sp),
-    alt: "",
-    draggable: false
+  }, React.createElement(BeatQuestBodyImage, {
+    sp: b.foe.sp,
+    src: beatQuestMonImg(b.foe.sp)
   })), heroes.length === 1 ? React.createElement("div", {
     className: "hero",
     "data-i": heroes[0]
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[heroes[0]],
-    className: "art"
+    className: "art",
+    mirrored: true
   })) : React.createElement("div", {
     className: "hero many"
   }, heroes.map(i => React.createElement("div", {
@@ -84584,7 +84587,8 @@ const BeatQuestPlayBack = ({
     "data-i": i
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[i],
-    className: "art"
+    className: "art",
+    mirrored: true
   }))))));
 };
 const beatQuestLaneFit = root => {
@@ -146712,12 +146716,88 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   }
   return p;
 };
+const BEAT_QUEST_BODY_ANCHORS = Object.freeze({
+  Tiger: Object.freeze([0.49, 0.50]),
+  Ghost: Object.freeze([0.47, 0.50]),
+  Kyubi: Object.freeze([0.53, 0.50])
+});
+const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
+  if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
+  const ratio = Math.min(w / iw, h / ih);
+  const artW = iw * ratio,
+    artH = ih * ratio;
+  const x = (0.5 - anchor[0]) * (scale ? scale.scale : 1) - (scale ? scale.tx : 0);
+  const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
+  return [x * artW * (mirrored ? -1 : 1), y * artH];
+};
+const BeatQuestAnchoredBodyImage = ({
+  anchor,
+  className,
+  src,
+  style,
+  scale,
+  mirrored
+}) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const img = ref.current;
+    const adjust = () => {
+      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth, img.naturalHeight, mirrored);
+      const next = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      if (img.style.translate !== next) img.style.translate = next;
+    };
+    adjust();
+    img.addEventListener('load', adjust);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(adjust) : null;
+    if (ro) ro.observe(img);else window.addEventListener('resize', adjust);
+    return () => {
+      img.removeEventListener('load', adjust);
+      if (ro) ro.disconnect();else window.removeEventListener('resize', adjust);
+    };
+  }, [anchor, src, scale, mirrored]);
+  return React.createElement("img", {
+    ref: ref,
+    className: className,
+    src: src,
+    alt: "",
+    draggable: false,
+    style: style
+  });
+};
+const BeatQuestBodyImage = ({
+  sp,
+  className,
+  src,
+  style,
+  baked = false,
+  mirrored = false
+}) => {
+  const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
+  if (!anchor) return React.createElement("img", {
+    className: className,
+    src: src,
+    alt: "",
+    draggable: false,
+    style: style
+  });
+  const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
+  return React.createElement(BeatQuestAnchoredBodyImage, {
+    anchor: anchor,
+    className: className,
+    src: src,
+    style: style,
+    scale: scale,
+    mirrored: mirrored
+  });
+};
 const BeatQuestBakedArt = ({
   kind,
   m,
   size,
   className,
-  style
+  style,
+  centered,
+  mirrored
 }) => {
   const sp = m ? m.sp : '',
     colors = m && Array.isArray(m.colors) ? m.colors : [];
@@ -146749,6 +146829,14 @@ const BeatQuestBakedArt = ({
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp) : '';
   const src = url || fallback;
+  if (kind === 'body' && centered && src) return React.createElement(BeatQuestBodyImage, {
+    sp: sp,
+    src: src,
+    className: className,
+    style: style,
+    baked: !!url,
+    mirrored: mirrored
+  });
   return React.createElement("img", {
     className: className,
     src: src || BEAT_QUEST_BLANK_IMG,
@@ -146773,13 +146861,17 @@ const BeatQuestBody = ({
   m,
   size = 240,
   className,
-  style
+  style,
+  centered = true,
+  mirrored = false
 }) => React.createElement(BeatQuestBakedArt, {
   kind: "body",
   m: m,
   size: size,
   className: className,
-  style: style
+  style: style,
+  centered: centered,
+  mirrored: mirrored
 });
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
@@ -146967,11 +147059,10 @@ const RhythmBeatHubTile = ({
   }), React.createElement("span", {
     className: "mons",
     "aria-hidden": "true"
-  }, q.party.members.map((m, i) => React.createElement("img", {
+  }, q.party.members.map((m, i) => React.createElement(BeatQuestBodyImage, {
     key: i,
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
+    sp: m.sp,
+    src: beatQuestStandSrc(m.sp)
   }))), React.createElement("span", {
     className: "frame",
     "aria-hidden": "true"

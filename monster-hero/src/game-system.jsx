@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 398db2d6ab4b5d44
+// generated-sha256: d0517400f2658cc7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49202,7 +49202,7 @@ const BeatQuestAllyAct = ({ log, sp }) => {
   const body = (() => {
     if (log.habit === 'sure') return <><i className="beam" /><img className="glow" src={`${BEAT_QUEST_FX}holy-glow.webp`} alt="" /></>;
     if (log.habit === 'crit') return <><img className="slash" style={{ '--r': '-35deg' }} src={`${BEAT_QUEST_FX}slash-cyan.webp`} alt="" /><img className="slash b" style={{ '--r': '35deg' }} src={`${BEAT_QUEST_FX}slash-cyan.webp`} alt="" /><img className="glow" src={`${BEAT_QUEST_FX}sparkle-cyan.webp`} alt="" /></>;
-    if (log.habit === 'heavy') return <><img className="dash" src={beatQuestMonImg(sp)} alt="" /><img className="star" src={`${BEAT_QUEST_FX}toon-star.webp`} alt="" /></>;
+    if (log.habit === 'heavy') return <><BeatQuestBodyImage sp={sp} className="dash" src={beatQuestMonImg(sp)} /><img className="star" src={`${BEAT_QUEST_FX}toon-star.webp`} alt="" /></>;
     if (log.habit === 'drain') return <>{[[-80, 120], [-30, 150], [20, 140], [70, 120], [0, 170]].map(([x, y], k) => <i key={k} className="dot" style={{ '--x': `${x}px`, '--y': `${y}px`, animationDelay: `${k * 0.08}s` }} />)}<img className="glow" src={`${BEAT_QUEST_FX}leaf-green.webp`} alt="" /></>;
     return <>{[[38, 34], [58, 46], [46, 30]].map(([l, t], k) => <img key={k} className="mini" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${k * 0.18}s` }} src={`${BEAT_QUEST_FX}toon-star.webp`} alt="" />)}</>;
   })();
@@ -49308,9 +49308,9 @@ const beatQuestSceneSe = (last) => {
     { at: 1780, src: a(big || last.rate >= 90 ? 'se-ms-big-boom' : 'se-ms-strike-s') },
   ];
 };
-const BeatQuestSceneArt = ({ m, className }) => {
+const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
-  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} />;
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} centered={centered} mirrored={mirrored} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };
@@ -49357,7 +49357,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       <div className="shake">
         <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}{last.crit ? '・会心' : ''}</small></div>
         <div className="foe">
-          <img className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
+          <BeatQuestBodyImage sp={b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
           {last.k === 'ally' ? <>
             <img className="burst" src={`${BEAT_QUEST_FX}${hitFx}.webp`} alt="" />
             <img className="burst b2" src={`${BEAT_QUEST_FX}${fxName}.webp`} alt="" />
@@ -49389,7 +49389,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         ) : null}
       </div>
       {big && who ? (
-        <div className="cutin"><BeatQuestSceneArt m={who} className="face" /><b>{last.crit ? '会心!' : 'パーフェクト!'}</b></div>
+        <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>{last.crit ? '会心!' : 'パーフェクト!'}</b></div>
       ) : null}
       {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>撃破!</b> : null}
       <i className="whiteout" />
@@ -50092,7 +50092,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   return (
     <div data-beat-quest-foe className="bqv-foe">
       <div className="artbox">
-        <img key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} />
+        <BeatQuestBodyImage sp={b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
@@ -50275,9 +50275,9 @@ const BeatQuestPlayBack = ({ quest }) => {
       {/* 舞台(社長「左に敵、右に味方…ノーツ押すごとに攻撃とダメージ演出は？」)。左に敵、右に攻撃している味方1体(敵のターンは狙われている子・全員に当たる技は3体を小さく)。
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
-        <div className="foe"><img src={beatQuestMonImg(b.foe.sp)} alt="" draggable={false} /></div>
-        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" /></div>
-          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" /></div>)}</div>}
+        <div className="foe"><BeatQuestBodyImage sp={b.foe.sp} src={beatQuestMonImg(b.foe.sp)} /></div>
+        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored /></div>
+          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored /></div>)}</div>}
       </div>
     </div>
   );
@@ -84835,8 +84835,51 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   }
   return p;
 };
+// 全身絵だけの胴体の中心(元絵の幅・高さに対する割合)。足元をそろえる絵は縦を動かさない。
+const BEAT_QUEST_BODY_ANCHORS = Object.freeze({
+  Tiger: Object.freeze([0.49, 0.50]), // 長い尻尾ではなく、胸と前足の軸
+  Ghost: Object.freeze([0.47, 0.50]), // 尻尾ではなく、帽子と胴の軸
+  Kyubi: Object.freeze([0.53, 0.50]), // 片側の提灯ではなく、顔と胴の軸
+});
+const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
+  if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
+  const ratio = Math.min(w / iw, h / ih);
+  const artW = iw * ratio, artH = ih * ratio;
+  const x = (0.5 - anchor[0]) * (scale ? scale.scale : 1) - (scale ? scale.tx : 0);
+  const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
+  return [x * artW * (mirrored ? -1 : 1), y * artH];
+};
+const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored }) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const img = ref.current;
+    const adjust = () => {
+      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth, img.naturalHeight, mirrored);
+      const next = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      // transform や当たり判定の演出には手を入れない。大きさ・絵が変わった時だけ更新する。
+      if (img.style.translate !== next) img.style.translate = next;
+    };
+    adjust();
+    img.addEventListener('load', adjust);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(adjust) : null;
+    if (ro) ro.observe(img);
+    else window.addEventListener('resize', adjust);
+    return () => {
+      img.removeEventListener('load', adjust);
+      if (ro) ro.disconnect();
+      else window.removeEventListener('resize', adjust);
+    };
+  }, [anchor, src, scale, mirrored]);
+  return <img ref={ref} className={className} src={src} alt="" draggable={false} style={style} />;
+};
+const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
+  const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
+  if (!anchor) return <img className={className} src={src} alt="" draggable={false} style={style} />;
+  const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
+  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} />;
+};
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
-const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
+const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored }) => {
   const sp = m ? m.sp : '', colors = m && Array.isArray(m.colors) ? m.colors : [];
   const key = beatQuestArtKey(kind, sp, colors, size);
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
@@ -84850,11 +84893,12 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style }) => {
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
-const BeatQuestBody = ({ m, size = 240, className, style }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} />;
+const BeatQuestBody = ({ m, size = 240, className, style, centered = true, mirrored = false }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} centered={centered} mirrored={mirrored} />;
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
 .mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
@@ -84988,7 +85032,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
       <style>{BEAT_HUB_CSS}</style>
       <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-      <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <img key={i} src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />)}</span>
+      <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <BeatQuestBodyImage key={i} sp={m.sp} src={beatQuestStandSrc(m.sp)} />)}</span>
       <span className="frame" aria-hidden="true" />
       <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>{beatQuestTrialOn() ? <span className="new trial" data-beat-quest-trial-badge>体験版</span> : <span className="new">NEW</span>}ノーツで戦う</small></span>
     </button>

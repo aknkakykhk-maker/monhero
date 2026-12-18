@@ -2300,12 +2300,88 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   }
   return p;
 };
+const BEAT_QUEST_BODY_ANCHORS = Object.freeze({
+  Tiger: Object.freeze([0.49, 0.50]),
+  Ghost: Object.freeze([0.47, 0.50]),
+  Kyubi: Object.freeze([0.53, 0.50])
+});
+const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
+  if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
+  const ratio = Math.min(w / iw, h / ih);
+  const artW = iw * ratio,
+    artH = ih * ratio;
+  const x = (0.5 - anchor[0]) * (scale ? scale.scale : 1) - (scale ? scale.tx : 0);
+  const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
+  return [x * artW * (mirrored ? -1 : 1), y * artH];
+};
+const BeatQuestAnchoredBodyImage = ({
+  anchor,
+  className,
+  src,
+  style,
+  scale,
+  mirrored
+}) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const img = ref.current;
+    const adjust = () => {
+      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth, img.naturalHeight, mirrored);
+      const next = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      if (img.style.translate !== next) img.style.translate = next;
+    };
+    adjust();
+    img.addEventListener('load', adjust);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(adjust) : null;
+    if (ro) ro.observe(img);else window.addEventListener('resize', adjust);
+    return () => {
+      img.removeEventListener('load', adjust);
+      if (ro) ro.disconnect();else window.removeEventListener('resize', adjust);
+    };
+  }, [anchor, src, scale, mirrored]);
+  return React.createElement("img", {
+    ref: ref,
+    className: className,
+    src: src,
+    alt: "",
+    draggable: false,
+    style: style
+  });
+};
+const BeatQuestBodyImage = ({
+  sp,
+  className,
+  src,
+  style,
+  baked = false,
+  mirrored = false
+}) => {
+  const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
+  if (!anchor) return React.createElement("img", {
+    className: className,
+    src: src,
+    alt: "",
+    draggable: false,
+    style: style
+  });
+  const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
+  return React.createElement(BeatQuestAnchoredBodyImage, {
+    anchor: anchor,
+    className: className,
+    src: src,
+    style: style,
+    scale: scale,
+    mirrored: mirrored
+  });
+};
 const BeatQuestBakedArt = ({
   kind,
   m,
   size,
   className,
-  style
+  style,
+  centered,
+  mirrored
 }) => {
   const sp = m ? m.sp : '',
     colors = m && Array.isArray(m.colors) ? m.colors : [];
@@ -2337,6 +2413,14 @@ const BeatQuestBakedArt = ({
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
   const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp) : '';
   const src = url || fallback;
+  if (kind === 'body' && centered && src) return React.createElement(BeatQuestBodyImage, {
+    sp: sp,
+    src: src,
+    className: className,
+    style: style,
+    baked: !!url,
+    mirrored: mirrored
+  });
   return React.createElement("img", {
     className: className,
     src: src || BEAT_QUEST_BLANK_IMG,
@@ -2361,13 +2445,17 @@ const BeatQuestBody = ({
   m,
   size = 240,
   className,
-  style
+  style,
+  centered = true,
+  mirrored = false
 }) => React.createElement(BeatQuestBakedArt, {
   kind: "body",
   m: m,
   size: size,
   className: className,
-  style: style
+  style: style,
+  centered: centered,
+  mirrored: mirrored
 });
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
@@ -2555,11 +2643,10 @@ const RhythmBeatHubTile = ({
   }), React.createElement("span", {
     className: "mons",
     "aria-hidden": "true"
-  }, q.party.members.map((m, i) => React.createElement("img", {
+  }, q.party.members.map((m, i) => React.createElement(BeatQuestBodyImage, {
     key: i,
-    src: beatQuestStandSrc(m.sp),
-    alt: "",
-    draggable: false
+    sp: m.sp,
+    src: beatQuestStandSrc(m.sp)
   }))), React.createElement("span", {
     className: "frame",
     "aria-hidden": "true"
