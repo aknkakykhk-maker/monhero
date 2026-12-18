@@ -247,7 +247,7 @@ const BEAT_QUEST_STORE = (() => {
     const [storyEquipRaw, trainRaw, partyRead, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([
       beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY),
       storeGet(BEAT_QUEST_TRAIN_DAILY_KEY, null).catch(() => ({ unreadable: true })),
-      tavernRecovered ? storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null) : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY),
+      tavernRecovered ? null : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY), // 戻した直後は下で酒場の読み方で読み直す
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),

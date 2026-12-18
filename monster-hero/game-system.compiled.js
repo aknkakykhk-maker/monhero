@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d2ecd92f71feb9a5
+// source-sha256: 82b81fea537be6be
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -145329,7 +145329,7 @@ const BEAT_QUEST_STORE = (() => {
     }
     const [storyEquipRaw, trainRaw, partyRead, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY), storeGet(BEAT_QUEST_TRAIN_DAILY_KEY, null).catch(() => ({
       unreadable: true
-    })), tavernRecovered ? storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null) : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
+    })), tavernRecovered ? null : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY), storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null), storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null), storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null), storeGet(BEAT_QUEST_WEEKLY_KEY, null).catch(() => ({
       unreadable: true
     }))]);
     const starter = beatQuestNormalizeStarter(await beatQuestEntryGet(BEAT_QUEST_STARTER_KEY));

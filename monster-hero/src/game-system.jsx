@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 19416246d407fa3e
+// generated-sha256: 8b97e5eefcf6d35d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -84278,7 +84278,7 @@ const BEAT_QUEST_STORE = (() => {
     const [storyEquipRaw, trainRaw, partyRead, best, uiRaw, rankRaw, weeklyRaw] = await Promise.all([
       beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY),
       storeGet(BEAT_QUEST_TRAIN_DAILY_KEY, null).catch(() => ({ unreadable: true })),
-      tavernRecovered ? storeGet(BEAT_QUEST_PARTY_KEY, null).catch(() => null) : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY),
+      tavernRecovered ? null : beatQuestEntryGet(BEAT_QUEST_PARTY_KEY), // 戻した直後は下で酒場の読み方で読み直す
       storeGet(BEAT_QUEST_BEST_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_UI_KEY, null).catch(() => null),
       storeGet(BEAT_QUEST_RANK_KEY, null).catch(() => null),
