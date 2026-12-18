@@ -1,0 +1,2 @@
+{"mode":"第10話","mean":0.6,"runs":240,"before":{"win":8,"reached":240,"bossTurns":23.55,"averageAttack":527.46,"maxAttack":1187},"after":{"win":4,"reached":240,"bossTurns":23.61,"averageAttack":525.1,"maxAttack":1107}}
+{"mode":"第20話","mean":0.6,"runs":240,"before":{"win":3,"reached":240,"bossTurns":19.24,"averageAttack":1138.11,"maxAttack":2497},"after":{"win":2,"reached":240,"bossTurns":19.19,"averageAttack":1128.92,"maxAttack":2332}}

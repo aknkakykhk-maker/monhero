@@ -1,0 +1,12 @@
+af09b4ea8c62bbce98de05e2b00292dfbd1ccb57 tools/mode/beat-quest-measure.js
+60a75977e6b64638a0a6c9cf92db4d28e288f6e5 tools/masmon-battle/load.js
+156da856a4d60ef5444f0a43656ad870aa7e7357 monster-hero/data/ally-monsters.js
+ce804a641b1bf7b929213fec58eeb6610aa59535 monster-hero/data/assistant-masmon-techs.js
+045b17ff4d319bc7f9d01428e2af76b75a062bf6 monster-hero/data/assistant-masmon-battle.js
+08663189d56bdca75168ab42b9df3b904463ea50 monster-hero/src/parts/39-beat-quest-starter.jsx
+6840a44bb6ad6ebb074d4186457f81b7e84159f3 monster-hero/src/parts/39-beat-quest.jsx
+39693d79b803b5aaa9a80f4df90c2c96d0127eac monster-hero/src/parts/39-beat-quest-turn.jsx
+23b4b46ace6dea6c17c2f8f1ce5c9d45b6cea086 monster-hero/src/parts/39-beat-quest-weapon.jsx
+9289bd61dabdaf85dc6825327e81df309797f33a monster-hero/src/parts/39-beat-gear-common.jsx
+b090dbf50855a3c6ae312059b75886c5087316ae monster-hero/src/parts/80-screen-rhythm-quest.jsx
+d1cf5e782c19910fde0421a03afa0be0a95da5b9 monster-hero/src/parts/32-tactics-units.jsx

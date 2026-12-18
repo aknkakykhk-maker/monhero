@@ -1,0 +1,12 @@
+{"mode":"第5話","mean":0.6,"runs":40,"before":{"win":40,"reached":40,"bossTurns":7.3,"averageAttack":816.64,"maxAttack":2100},"after":{"win":40,"reached":40,"bossTurns":7.33,"averageAttack":811.81,"maxAttack":1400}}
+{"mode":"第5話","mean":0.8,"runs":40,"before":{"win":40,"reached":40,"bossTurns":4,"averageAttack":1617.31,"maxAttack":2510},"after":{"win":40,"reached":40,"bossTurns":4.45,"averageAttack":1351.22,"maxAttack":2281}}
+{"mode":"第5話","mean":1,"runs":40,"before":{"win":40,"reached":40,"bossTurns":4,"averageAttack":1972,"maxAttack":2642},"after":{"win":40,"reached":40,"bossTurns":3,"averageAttack":2367,"maxAttack":2421}}
+{"mode":"第10話","mean":0.6,"runs":40,"before":{"win":40,"reached":40,"bossTurns":14.32,"averageAttack":829.13,"maxAttack":2309},"after":{"win":40,"reached":40,"bossTurns":14.45,"averageAttack":825.79,"maxAttack":2129}}
+{"mode":"第10話","mean":0.8,"runs":40,"before":{"win":40,"reached":40,"bossTurns":7,"averageAttack":1707.49,"maxAttack":2755},"after":{"win":40,"reached":40,"bossTurns":8.82,"averageAttack":1383.81,"maxAttack":2572}}
+{"mode":"第10話","mean":1,"runs":40,"before":{"win":40,"reached":40,"bossTurns":6,"averageAttack":1953.4,"maxAttack":2901},"after":{"win":40,"reached":40,"bossTurns":5,"averageAttack":2657,"maxAttack":3481}}
+{"mode":"第20話","mean":0.6,"runs":40,"before":{"win":40,"reached":40,"bossTurns":12.88,"averageAttack":2134.08,"maxAttack":4795},"after":{"win":40,"reached":40,"bossTurns":13,"averageAttack":2110.37,"maxAttack":4462}}
+{"mode":"第20話","mean":0.8,"runs":40,"before":{"win":40,"reached":40,"bossTurns":5.3,"averageAttack":5388.09,"maxAttack":9748},"after":{"win":40,"reached":40,"bossTurns":7.28,"averageAttack":4275.38,"maxAttack":9026}}
+{"mode":"第20話","mean":1,"runs":40,"before":{"win":40,"reached":40,"bossTurns":5,"averageAttack":9263.67,"maxAttack":13192},"after":{"win":40,"reached":40,"bossTurns":3,"averageAttack":10279,"maxAttack":11448}}
+{"mode":"草原の修行Lv3","mean":0.6,"runs":40,"before":{"win":40,"reached":40,"bossTurns":2.73,"averageAttack":null,"maxAttack":null},"after":{"win":40,"reached":40,"bossTurns":2.73,"averageAttack":null,"maxAttack":null}}
+{"mode":"草原の修行Lv3","mean":0.8,"runs":40,"before":{"win":40,"reached":40,"bossTurns":1.07,"averageAttack":null,"maxAttack":null},"after":{"win":40,"reached":40,"bossTurns":1.75,"averageAttack":null,"maxAttack":null}}
+{"mode":"草原の修行Lv3","mean":1,"runs":40,"before":{"win":40,"reached":40,"bossTurns":1,"averageAttack":null,"maxAttack":null},"after":{"win":40,"reached":40,"bossTurns":1,"averageAttack":null,"maxAttack":null}}
