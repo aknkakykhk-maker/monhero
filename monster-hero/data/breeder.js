@@ -80,6 +80,12 @@ const STORY_BG_BQ2_UNDERSEA_HALL = "images/story-bg/bq2_bg_undersea_hall.jpg?v=0
 const STORY_STILL_BQ_TRIAL_NOTICE = "images/events/beat-quest-trial-notice-wide.jpg?v=eb2d0a696aa5";
 const STORY_STILL_BQ_TRIAL_NOTICE_TATE = "images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e";
 const STORY_SCENE_IMAGES = Object.freeze({
+  bq0_town_morning: "images/story-bg/bq0_town_morning.jpg",
+  bq0_bell_tower: "images/story-bg/bq0_bell_tower.jpg",
+  bq0_mua_room: "images/story-bg/bq0_mua_room.jpg",
+  bq0_mother_song: "images/story-bg/bq0_mother_song.jpg",
+  bq0_birthday_door: "images/story-bg/bq0_birthday_door.jpg",
+  bq0_town_silent: "images/story-bg/bq0_town_silent.jpg",
   bq_trial_notice: STORY_STILL_BQ_TRIAL_NOTICE,
   bq_trial_notice_tate: STORY_STILL_BQ_TRIAL_NOTICE_TATE,
   monsuc_gate: STORY_BG_MONSUC_GATE,
