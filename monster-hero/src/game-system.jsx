@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7735285e4b3deadf
+// generated-sha256: 54472a3b644f1546
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7085,6 +7085,13 @@ const Audio_ = (() => {
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
     "audio/se-bt-water-hit.mp3": "93c70c5f077d",
+    "audio/se-flower-story-applause.mp3": "8cbd612de01b",
+    "audio/se-flower-story-cheer-claps.mp3": "a1e4b639e7d0",
+    "audio/se-flower-story-lab-blast.mp3": "5e1bbc9652a4",
+    "audio/se-flower-story-laugh-claps.mp3": "25d4beb517d5",
+    "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
+    "audio/se-flower-story-shutter.mp3": "38601aa36007",
+    "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -89922,13 +89929,36 @@ const xmasArtFiles = {
   worry: 'images/xmas-special-2026/worry.webp',
 };
 const xmasArt = name => xmasArtFiles[name];
-function xmasRestore() {
-  let raw;
-  try { raw = JSON.parse(localStorage.getItem(xmasSpecialKey)); } catch {}
+// 絵の縦横比を保ったまま、縦画面にも横画面にも場面の目印を残す。
+function xmasLab(scene) {
+  if (/入口/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp','50% 69%'];
+  if (/処置室/.test(scene)) return ['images/xmas-special-2026/lab-treatment.webp','56.6% 43%'];
+  if (/モンスターたちの部屋|^研究所／過去の記憶/.test(scene)) return ['images/xmas-special-2026/lab-playroom.webp','54% 68%'];
+  if (/深夜/.test(scene)) return ['images/xmas-special-2026/lab-night.webp','50% 51%'];
+  return ['images/xmas-special-2026/lab-day.webp','50% 51%'];
+}
+const xmasSpecialSe = {
+  'シャッター音':'audio/se-flower-story-shutter.mp3',
+  '軽快なクリスマスのメロディ':'audio/se-flower-story-toy-santa.mp3',
+  'マイクの音':'audio/se-flower-story-mic-check.mp3',
+  '拍手と歓声':'audio/se-flower-story-cheer-claps.mp3',
+  '笑い声と拍手':'audio/se-flower-story-laugh-claps.mp3',
+  '拍手':'audio/se-flower-story-applause.mp3',
+  '爆発音':'audio/se-flower-story-lab-blast.mp3',
+};
+function xmasRestore(raw) {
   const last = Number.isInteger(raw?.last) && raw.last >= 0 && raw.last <= 13 ? raw.last : 0;
   const chapter = Number.isInteger(raw?.chapter) && raw.chapter >= 0 && raw.chapter <= last ? raw.chapter : last;
   const line = Number.isInteger(raw?.line) && raw.line >= 0 && raw.line < 10000 ? raw.line : 0;
   return {last,chapter,line, thoughts:raw?.thoughts !== false};
+}
+// 連打や閉じてすぐの再開でも、前の書き込みが終わってから次のしおりを扱う。
+let xmasBookmarkWrite = Promise.resolve(true);
+async function xmasReadBookmark() {
+  await xmasBookmarkWrite;
+  const saved = await storeGet(xmasSpecialKey,undefined);
+  // アプリ側が空で、従来の端末側だけにしおりが残っている場合も拾う。開くだけでは書き直さない。
+  return xmasRestore(saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved);
 }
 // 段落番号は正式脚本各話の本文だけを0から数える。心の声を隠してもずらさない。
 const xmasCuts = {
@@ -89957,19 +89987,24 @@ const XmasSpecial = ({onClose}) => {
   const [unsaved,setUnsaved] = useState(false);
   const [hide,setHide] = useState(false);
   const [index,setIndex] = useState(false);
+  const latestWrite = useRef(null);
   useEffect(()=>{
     const controller = new AbortController();
-    fetch('data/xmas-special-2026.json',{signal:controller.signal}).then(r=>r.json()).then(data=>{
+    const script = fetch('data/xmas-special-2026.json',{signal:controller.signal}).then(r=>r.json());
+    Promise.all([script,xmasReadBookmark()]).then(([data,saved])=>{
       if (data.length!==14 || !data.every(x=>Array.isArray(x[1]) && x[1].length)) throw Error();
-      if (!controller.signal.aborted) setBook(data);
+      if (controller.signal.aborted) return;
+      setProgress(saved);
+      setBook(data);
     }).catch(()=>{if (!controller.signal.aborted) setError('読み込めませんでした。イベントから開き直してください。');});
-    return ()=>controller.abort();
+    return ()=>{controller.abort();latestWrite.current=null;};
   },[]);
   const save = change => {
     const next = {...progress,...change};
     setProgress(next);
-    try { localStorage.setItem(xmasSpecialKey,JSON.stringify(next)); setUnsaved(false); }
-    catch { setUnsaved(true); }
+    const write = xmasBookmarkWrite.then(()=>storeSet(xmasSpecialKey,next)).catch(()=>false);
+    xmasBookmarkWrite = latestWrite.current = write;
+    write.then(ok=>{if (latestWrite.current===write) setUnsaved(!ok);});
   };
   const {chapter,last,thoughts,line} = progress;
   const n = chapter+1;
@@ -90056,7 +90091,7 @@ const XmasSpecial = ({onClose}) => {
             {who && <b>{who.replace('*','')}</b>}{body}
           </span>}
         </button>
-        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'inherit'}}>
+        {!hide && <div style={{position:'absolute',top:'max(calc(env(safe-area-inset-top) + 52px),56px)',left:'env(safe-area-inset-left,0px)'}}>
           {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
         </div>}
       </>}
@@ -90070,11 +90105,12 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
     id?'assistant/fullbody/'+id+(costume?'_santa':'')+'.webp':null;
   const bracelet=id==='mua' && n>=6 && !(n===7&&i>=239) && !(n===8&&(i<32||i>=231)) && !(n===9 && i<106);
   const bg=/意識/.test(scene)?'dark_void':/屋外|研究所の外/.test(scene)?'xmas_snowfield_cliff':
-    /廊下/.test(scene)?'xmas_corridor_2f':/研究所/.test(scene)?'xmas_study':
+    /廊下/.test(scene)?'xmas_corridor_2f':/研究所/.test(scene)?'lab':
     /食卓/.test(scene)?'xmas_dining':/みゅあの部屋/.test(scene)?'xmas_guest_room':
     /大通り/.test(scene)?'monhero_plaza_evening':/雪道/.test(scene)?'xmas_mountain_road':
     /中庭|軒下|建物脇|物置前|玄関前/.test(scene)?'xmas_snowfield_dawn':
     n===1||n===6||n===7||n===8&&i>230?'xmas_hall_night':'xmas_hall_day';
+  const [background,objectPosition] = bg==='lab' ? xmasLab(scene) : ['images/story-bg/'+bg+'.jpg'];
   const form=n===11 && i===247?'sword':xmasForm(n,i);
   const small=form==='halo'||form==='flowers';
   const face=/眠っ|眠り|目を閉じ|目を瞑/.test(body)?'sleep':
@@ -90086,7 +90122,7 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
   return <div className="fl-frame">
     {cg && !hide && <div className="fl-glow" style={{backgroundImage:'url('+xmasArt(cg)+')'}}/>}
     {cg?<img key={cg} src={xmasArt(cg)} alt="" style={{objectFit:'contain',height:hide?'100%':'84%',filter:n===7?'saturate(.58)':'none'}}/>:<>
-      <img src={'images/story-bg/'+bg+'.jpg'} alt="" style={{filter:'brightness(.77)'}}/>
+      <img src={background} alt="" style={{objectPosition,filter:'brightness(.77)'}}/>
       {actor && <div className="fl-actor" style={{left:rabbit?'34%':'50%'}}>
         <img src={'images/'+actor} alt=""/>
         {bracelet&&<img src={xmasArt('bracelet')} alt="" style={costume?{width:'10%',height:'auto',left:'65%',top:'48%',transform:'rotate(-32deg)'}:{width:'9%',height:'auto',left:'69%',top:'48%',transform:'rotate(-32deg)'}}/>}
@@ -90112,7 +90148,14 @@ function useXmasSpecialSound(reading,music,se,chapter,i) {
       /ダンス/.test(music)?'melo_winter_fall':'melo_dear_santa');
   },[reading,music]);
   useEffect(()=>{
-    if (reading && se) Audio_.se[/爆発/.test(se)?'crit':/シャッター|マイク/.test(se)?'card':/メロディ/.test(se)?'nvMusicBox':'trainingGood']();
+    const src = reading && xmasSpecialSe[se];
+    if (!src) return;
+    let wanted=true, voice=null;
+    Audio_.fgPlaySeFile(src,{wanted:()=>wanted}).then(player=>{
+      if (wanted) voice=player;
+      else player?.stop(0);
+    }).catch(()=>{});
+    return ()=>{wanted=false;voice?.stop(.05);};
   },[reading,se,chapter,i]);
 }
 
