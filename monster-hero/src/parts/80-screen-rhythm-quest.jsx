@@ -1858,7 +1858,12 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
-  p.then((url) => { if (url) beatQuestArtDone.set(key, url); else if (beatQuestArtCache.get(key) === p) beatQuestArtCache.delete(key); });
+  p.then((url) => {
+    // 作り終える前に控えから外れた絵は完成表へ戻さない。古いURLの片づけは追い出した側が行う。
+    if (beatQuestArtCache.get(key) !== p) return;
+    if (url) beatQuestArtDone.set(key, url);
+    else beatQuestArtCache.delete(key);
+  });
   beatQuestArtCache.set(key, p);
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
     const old = beatQuestArtCache.keys().next().value; const op = beatQuestArtCache.get(old);
@@ -3116,7 +3121,20 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
 ]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅあ' });
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
-const beatQuestTutorialTarget = (sel) => {
+// 横の地図だけ、点の上から右の説明札の下へ案内を移す。座標は表示上の向きにそろえる。
+const beatQuestCoachMapSeat = (stepId, el) => {
+  if (stepId !== 'ep2-map') return null;
+  const map = el.closest('[data-beat-quest-map][data-beat-quest-wide="1"]');
+  const card = map?.querySelector('[data-beat-quest-map-card]');
+  if (!card) return null;
+  const turned = beatQuestCoachRotated(), rect = beatQuestCoachRectOf(card);
+  const vw = turned ? window.innerHeight : window.innerWidth, vh = turned ? window.innerWidth : window.innerHeight;
+  const left = Math.max(8, rect.left), width = Math.min(300, rect.width, vw - left - 8), spare = vh - rect.bottom;
+  if (width < 120 || spare < 56) return null;
+  const compact = spare < 88;
+  return { left, width, top: rect.bottom + (compact ? 4 : 10), turned, compact };
+};
+const beatQuestTutorialTarget = (sel, stepId) => {
   if (typeof document === 'undefined') return null;
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
@@ -3124,7 +3142,9 @@ const beatQuestTutorialTarget = (sel) => {
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
-    return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom, right: r.right, dlg: !!el.closest('[role="dialog"]') };
+    const mapSeat = beatQuestCoachMapSeat(stepId, el);
+    const shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
 };
@@ -3217,17 +3237,18 @@ const BeatQuestCoach = () => {
         if (tut.seen.includes('ep1-notes')) return;
       }
       if (cur) {
-        const r = beatQuestTutorialTarget(cur.sel);
+        const r = beatQuestTutorialTarget(cur.sel, cur.id);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
         if (off) { void beatQuestTutorialMark(cur.id); tut.seen.push(cur.id); cur = null; setShow(null); }
-        else { setShow((o) => (o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width ? o : { step: cur, r })); return; }
+        else { setShow((o) => (o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width
+          && o.r.mapSeat?.top === r.mapSeat?.top && o.r.mapSeat?.left === r.mapSeat?.left && o.r.mapSeat?.width === r.mapSeat?.width && o.r.mapSeat?.turned === r.mapSeat?.turned && o.r.mapSeat?.compact === r.mapSeat?.compact ? o : { step: cur, r })); return; }
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
         if (tut.seen.includes(step.id)) continue;
         if (live && live.playing && step.id !== 'ep1-notes') continue;
         let ok = false; try { ok = step.when(c); } catch (_) { ok = false; }
         if (!ok) continue;
-        const r = beatQuestTutorialTarget(step.sel); if (!r) continue;
+        const r = beatQuestTutorialTarget(step.sel, step.id); if (!r) continue;
         cur = step; setShow({ step, r }); return;
       }
     };
@@ -3249,23 +3270,27 @@ const BeatQuestCoach = () => {
   const below = r.top < vh * 0.45; // 指す物が上の方なら吹き出しは下に
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
+  const seat = r.mapSeat;
+  const bubble = seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) };
   const node = (
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
-      <div className={`mhbq-coach-bubble${below ? ' below' : ''}`} style={{ left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) }}>
-        <small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b>
+      <div className={`mhbq-coach-bubble${!seat && below ? ' below' : ''}`} style={bubble}>
+        <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{step.t}</b>
       </div>
     </div>
   );
   // 窓の中を指すときは、窓と同じ出し先へ後から出す(同じ重なりの段で後に足した物が手前になる)
-  return r.dlg && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
+  return (r.dlg || seat?.turned) && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-ring{position:fixed;border-radius:14px;border:3px solid #fde047;box-shadow:0 0 0 9999px rgba(5,3,16,.45),0 0 16px rgba(253,224,71,.7);animation:mhbqCoachPulse 1.2s ease-in-out infinite}
 .mhbq-coach-bubble{position:fixed;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}
 .mhbq-coach-bubble small{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4}
+/* 見比べを開いた間だけ、装備枠を教える札と影を隠す。案内の進め方・既読は変えない。 */
+body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) [data-beat-quest-coach="gear-slots"]{visibility:hidden}
 @keyframes mhbqCoachPulse{0%,100%{border-color:#fde047}50%{border-color:#fff}}
 @keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .mhbq-gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,16,.55)}
