@@ -15118,7 +15118,9 @@ const BEAT_QUEST_STORY_CH3 = Object.freeze({
       end: [
         { band:true, fxText:"帽子が飛んだ。ピン、と黒い線が切れる。宙に跳ねた鈴を受け止めたのは、赤い手のひらだった", holdMs:2500 },
         { who:"npc_minion_boss", e:"troubled", t:"お、覚えておけ！ ……そこの船、待ってくれえ！" },
-        { who:"mua", e:"happy", t:"パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか" },
+        { band:true, bg:"bq_town_shop", fxText:"道具屋で、もちまるが鍵束を掛け釘に戻した", memory:true, figOut:true, holdMs:2500 },
+        { who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"だったら、お父さんも、帰ってきたら入れるね" },
+        { bg:"<island_quay・仮>", who:"mua", e:"happy", t:"パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか" },
         { band:true, fxText:"みゅあが手を伸ばすと、パンドラは鈴を抱いて身をすくめた。がちゃん。島じゅうの宝箱に鍵が掛かった", holdMs:3000 },
         { who:"mua", e:"surprise", t:"あっ……ごめん。いきなり手ぇ出したら、びっくりするよね" },
         { band:true, fxText:"岬まで逃げたパンドラが八つの箱の前でくるりと回った。次の瞬間、そこには宝箱が九つ", holdMs:2500 },
@@ -15392,6 +15394,17 @@ const EVENT_REPLAYS = [
   { id: 'bq_ch2_ep8', date: '2026-12-13 12:08', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[7]; return `ビートクエスト 第2章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(18); }, unlockedKey: 'beatQuestCh2Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch2_ep9', date: '2026-12-13 12:09', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[8]; return `ビートクエスト 第2章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(19); }, unlockedKey: 'beatQuestCh2Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch2_ep10', date: '2026-12-13 12:10', get title() { const e = BEAT_QUEST_STORY_CH2.episodes[9]; return `ビートクエスト 第2章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(20); }, unlockedKey: 'beatQuestCh2Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  // 第3章 宝箱の島(2026-12-19)。見た印は第1・2章と同じく話の終わりを見たとき(replayId)
+  { id: 'bq_ch3_ep1', date: '2026-12-19 12:01', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[0]; return `ビートクエスト 第3章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(21); }, unlockedKey: 'beatQuestCh3Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep2', date: '2026-12-19 12:02', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[1]; return `ビートクエスト 第3章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(22); }, unlockedKey: 'beatQuestCh3Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep3', date: '2026-12-19 12:03', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[2]; return `ビートクエスト 第3章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(23); }, unlockedKey: 'beatQuestCh3Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep4', date: '2026-12-19 12:04', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[3]; return `ビートクエスト 第3章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(24); }, unlockedKey: 'beatQuestCh3Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep5', date: '2026-12-19 12:05', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[4]; return `ビートクエスト 第3章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(25); }, unlockedKey: 'beatQuestCh3Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep6', date: '2026-12-19 12:06', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[5]; return `ビートクエスト 第3章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(26); }, unlockedKey: 'beatQuestCh3Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep7', date: '2026-12-19 12:07', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[6]; return `ビートクエスト 第3章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(27); }, unlockedKey: 'beatQuestCh3Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep8', date: '2026-12-19 12:08', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[7]; return `ビートクエスト 第3章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(28); }, unlockedKey: 'beatQuestCh3Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep9', date: '2026-12-19 12:09', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[8]; return `ビートクエスト 第3章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(29); }, unlockedKey: 'beatQuestCh3Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch3_ep10', date: '2026-12-19 12:10', get title() { const e = BEAT_QUEST_STORY_CH3.episodes[9]; return `ビートクエスト 第3章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(30); }, unlockedKey: 'beatQuestCh3Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079)。新曲 Desert Crown と一緒に出る。「同じ空の先へ」を見たあと、次に HOME に着いたときに1回流れ、あとは回想から読める。台本は DESERT_CROWN_STORY
