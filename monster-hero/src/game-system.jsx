@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c5b9665437d70b46
+// generated-sha256: 49dbe23adaccf921
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49960,7 +49960,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
 .bqv-camp .bqv-order img.now{border:2px solid #f4c974}
 .bqv-camp .bqv-order img.foe{border-color:#e89c79}
-.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:64%;padding:0 3px;margin-top:2px}
 .bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
 .bqv-camp .mhqb-run .step.now{border-color:#e8c780}
 .bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
@@ -53086,7 +53086,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
             <div className="mhqg-grid">
               {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
-          ) : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
+          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
         </div>
       ) : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
@@ -54855,13 +54855,15 @@ const BEAT_QUEST_LOOK_ASK = (() => {
 // opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
 const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
 // 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
+// 名前の窓の案内の文を語のまとまりで折る(| が折ってよい所)。320幅で「ま／しょう」のように語尾だけが次の行へ落ちないように(体験版の通し点検 2026-12-18)
+const beatQuestLookChunks = (t) => String(t || '').split('|').map((x, i) => <span key={i} style={{ display: 'inline-block' }}>{x}</span>);
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter((sp) => st && st.party.members.some((m) => beatQuestMemberKey(m) === sp));
   const next = (i) => {
     if (i >= keys.length) { done(); return; }
     const nm = beatQuestMonName(keys[i]);
-    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`, onDone: () => next(i + 1) });
+    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`, onDone: () => next(i + 1) });
   };
   next(0);
 };
@@ -54938,7 +54940,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const skipStep = step !== 'name' && (step !== 'dye' || typeof DyeTabbedSheet !== 'function');
   React.useEffect(() => { if (skipStep) next(); }, [skipStep, i]);
   const src = ((typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[m.sp]) || {}).imgUrl || '';
-  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{opts.lead}</p></div> : null;
+  const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.png" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (
       <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
@@ -54949,7 +54951,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
           <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
             onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
-          {opts.lead ? <p className="note">あとから装備の画面でも変えられます</p> : null}
+          {opts.lead ? <p className="note">{beatQuestLookChunks('あとから|装備の画面でも|変えられます')}</p> : null}
           <div className="row">
             <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'やめる'}</button>
             <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前にする</PlateButton>

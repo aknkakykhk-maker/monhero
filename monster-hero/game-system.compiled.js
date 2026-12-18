@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 728e46e37ca58810
+// source-sha256: 8079896f749f4836
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84104,7 +84104,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
 .bqv-camp .bqv-order img.now{border:2px solid #f4c974}
 .bqv-camp .bqv-order img.foe{border-color:#e89c79}
-.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:64%;padding:0 3px;margin-top:2px}
 .bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
 .bqv-camp .mhqb-run .step.now{border-color:#e8c780}
 .bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
@@ -90095,7 +90095,7 @@ const BeatQuestGearScreen = ({
     cmp: mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick])),
     isNew: !seen.has(it.uid),
     onClick: () => equip(it.uid)
-  }))) : React.createElement("p", {
+  }))) : pick === 'weapon' && gc && myW.length ? null : React.createElement("p", {
     className: "mhqg-none"
   }, "この枠の装備はまだ無い。クエストの戦利品で手に入る")) : useAdventure ? React.createElement("div", {
     className: "mhqg-ft mhqg-equip-hint"
@@ -93241,6 +93241,12 @@ const BEAT_QUEST_LOOK_ASK = (() => {
   };
 })();
 const beatQuestLookAsk = opts => BEAT_QUEST_LOOK_ASK.set(opts || null);
+const beatQuestLookChunks = t => String(t || '').split('|').map((x, i) => React.createElement("span", {
+  key: i,
+  style: {
+    display: 'inline-block'
+  }
+}, x));
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter(sp => st && st.party.members.some(m => beatQuestMemberKey(m) === sp));
@@ -93253,7 +93259,7 @@ const beatQuestLookAskStory = (sps, kind, done) => {
     beatQuestLookAsk({
       key: keys[i],
       steps: ['name', 'dye'],
-      lead: kind === 'pick' ? `${nm}に、名前を付けてあげましょう` : `仲間になった${nm}にも、名前を付けますか？`,
+      lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`,
       onDone: () => next(i + 1)
     });
   };
@@ -93379,7 +93385,7 @@ const BeatQuestLookFlow = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("p", null, React.createElement("i", null, "タクト"), opts.lead)) : null;
+  }), React.createElement("p", null, React.createElement("i", null, "タクト"), beatQuestLookChunks(opts.lead))) : null;
   if (step === 'name') {
     return React.createElement("div", {
       "data-beat-quest-look": "name",
@@ -93408,7 +93414,7 @@ const BeatQuestLookFlow = ({
       className: "cnt"
     }, String(name || '').length, " / ", BEAT_QUEST_NAME_MAX, "文字"), opts.lead ? React.createElement("p", {
       className: "note"
-    }, "あとから装備の画面でも変えられます") : null, React.createElement("div", {
+    }, beatQuestLookChunks('あとから|装備の画面でも|変えられます')) : null, React.createElement("div", {
       className: "row"
     }, React.createElement("button", {
       type: "button",
