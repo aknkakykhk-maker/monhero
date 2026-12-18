@@ -31,7 +31,7 @@ const Q = vm.runInNewContext([
     'beatQuestTrainOpen', 'beatQuestTrainChapter', 'beatQuestTrainLevels', 'beatQuestTrainLord',
   ]),
   '({ BEAT_QUEST_DEFAULT_PARTY, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_TIER_DIFF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_LV_GROW, ' +
-    'beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
+    'beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestLevelOf, beatQuestAdventureBaseExp, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
     'beatQuestWeaponPlusMax, beatQuestSubSlots, beatQuestWeaponState, beatQuestEquipOf, beatQuestMemberWeaponTechs, beatQuestWeaponFx, ' +
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
@@ -264,3 +264,4 @@ const diagnostic = () => {
   return true;
 };
 module.exports = { Q, arg, diagnostic, fight, prepare, recommended, fieldOf };
+

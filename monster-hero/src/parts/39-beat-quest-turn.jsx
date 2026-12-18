@@ -1228,10 +1228,10 @@ const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 
 const beatQuestGearDmgCap = (fx) => { const C = BEAT_QUEST_GEAR_CAP; return C.atk - (C.atk - C.atkGuarded) * ((beatQuestGuardDiv(fx && fx.guardUp) - 1) / (C.guardDiv - 1)); };
 // 装備によるダメージの倍率。extra … その番だけの足し算(連打の手甲・賭けの指輪の当たり)。攻撃の数字と足してから上限(下は 0.05 で止める)
 const beatQuestGearAtkMul = (fx, extra = 0) => Math.max(0.05, 1 + Math.min(beatQuestGearDmgCap(fx), (Number.isFinite(fx && fx.atk) ? fx.atk : 0) + (Number.isFinite(extra) ? Math.max(0, extra) : 0)));
-// 経験値(設計書 §B-2 #4・§B-3)。1遠征の経験値 = 章の基準 × 成績の平均(0.6〜1.0)÷ 0.8。遠征の中は戦いの種類の重みで分ける。
-//   runBase … 第1章の基準(成績80%で1遠征 約38・50遠征で Lv1 → 10)。章が本体に入ったら章ごとの基準に替える
+// 経験値(12/18 12:07決定)。物語の遠征全体と修行の主1戦に同じ敵Lvの表を使う。
+//   otherModeBase … 物語・修行の敵Lvが無い戦いの従来の基準。
 //   早く倒すほど減る形(技を使った回数 × 12)はやめた。負けた戦いの分は入らない(そこまでに勝った戦いの分は残る)
-const BEAT_QUEST_EXP = Object.freeze({ runBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
+const BEAT_QUEST_EXP = Object.freeze({ otherModeBase: 38, rateRef: 0.8, rateMin: 0.6, rateMax: 1, weight: Object.freeze({ minion: 1, elite: 2, mimic: 3, boss: 10 }) });
 // kinds … この遠征の戦いの種類の並び(1戦だけの戦いは [その種類])
 // 物語の通し話数と、修行で選んだLvを報酬の同じ物差しにする(他のモードは従来式)。
 const beatQuestAdventureRewardLv = (run) => {
@@ -1248,8 +1248,16 @@ const beatQuestFightExp = (st, kinds) => {
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   const rewardLv = beatQuestAdventureRewardLv(st.run);
-  const base = rewardLv > 0 ? BEAT_QUEST_EXP.runBase * beatQuestExpToNext(rewardLv) / beatQuestExpToNext(1) : BEAT_QUEST_EXP.runBase;
-  return Math.max(1, Math.round((base * w(st.foe.kind) / sum) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)]));
+  const base = rewardLv > 0 ? beatQuestAdventureBaseExp(rewardLv) : BEAT_QUEST_EXP.otherModeBase;
+  const scale = (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)];
+  const step = st.run?.step;
+  if (rewardLv > 0 && st.run?.story && !st.run.train && Number.isInteger(step) && list[step] === st.foe.kind) {
+    // 区切りごとの差で配る。同じ成績なら敵の組み合わせにかかわらず遠征全体で表の値になる。
+    const prev = list.slice(0, step).reduce((n, k) => n + w(k), 0);
+    const at = (n) => Math.round((base * n / sum) * scale);
+    return Math.max(1, at(prev + w(st.foe.kind)) - at(prev));
+  }
+  return Math.max(1, Math.round((base * w(st.foe.kind) / sum) * scale));
 };
 // 隊員1体の装備の効き目 { fx, wpn, subs }。戦い(beatQuestTurnStart)と装備の画面で同じ数え方にする
 //   equip … { gear, loadout, common?, weapons?, wield?, sub? }。key … 隊員の鍵 / sp … 種族 / lv … その子の Lv(サブ武器は開いた枠の数だけ効く・r1215-013)
@@ -2319,3 +2327,4 @@ const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0, tier = 2 }
   }
   return out;
 };
+

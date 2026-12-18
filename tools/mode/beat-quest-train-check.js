@@ -40,7 +40,7 @@ const last = (seed, trainFocus = '', over = 'win') => {
 let changed = 0;
 for (let seed = 1; seed <= 1000; seed++) {
   const st = last(seed), base = Q.beatQuestRunSettle(st), focused = Q.beatQuestRunSettle(last(seed, 'armor'));
-  assert(base.run.exp > 38, '初めの草原でも成績80%なら標準の物語1回より多い');
+  assert.equal(base.run.exp, 29 * (spots[0].lv + 1), '修行の主1戦だけ、選んだLvの確定表どおり');
   assert.equal(base.run.replayDrops.length, 3);
   assert.equal(base.run.ended, true);
   assert.equal(Q.beatQuestRunSettle(base), base);
@@ -82,14 +82,14 @@ if (process.argv.includes('--measure') || process.argv.includes('--stretch')) {
 // 🧪 敵Lvの経験値を物語と修行で同じ物差しにする。主だけ戦う修行は1戦ぶんだけ。
 const experience = (run, kind, kinds, score = 80, tier = 2, over = 'win') =>
   Q.beatQuestFightExp({ run, over, foe: { kind }, tier, log: [{ k: 'ally', rate: score }] }, kinds);
-assert.equal(experience({ train: spots[0].id, trainLv: 1 }, 'boss', ['boss']), 38);
-assert.equal(experience({ train: spots[0].id, trainLv: 10 }, 'boss', ['boss']), 290);
+assert.equal(experience({ train: spots[0].id, trainLv: 1 }, 'boss', ['boss']), 58);
+assert.equal(experience({ train: spots[0].id, trainLv: 10 }, 'boss', ['boss']), 319);
 assert.equal(experience({ train: spots[0].id, trainLv: 10 }, 'boss', ['boss'], 80, 2, 'lose'), 0);
 for (let lv = 1; lv <= 20; lv++) {
   const kinds = ['minion', 'elite', 'boss'];
-  const story = kinds.reduce((sum, kind) => sum + experience({ story: lv }, kind, kinds), 0);
+  const story = kinds.reduce((sum, kind, step) => sum + experience({ story: lv, step }, kind, kinds), 0);
   const train = experience({ train: spots[0].id, trainLv: lv }, 'boss', ['boss']);
-  assert(Math.abs(story - train) <= 1, '物語と修行の経験値が丸め差を超えた: Lv.' + lv);
+  assert.equal(story, train, '物語と修行の経験値が一致: Lv.' + lv);
 }
 // 物語のLvで週ボスの基準値を上書きしない。落とし物の現在組を共通の処理で進める。
 assert.equal(experience({}, 'boss', ['boss']), 38);
@@ -99,3 +99,4 @@ const second = Q.beatQuestRunDropDone(first, 'skip');
 assert(!Q.beatQuestRunDropGuard(second, first.replayDropIndex, first.seed));
 assert(Q.beatQuestRunDropGuard(second, second.replayDropIndex, second.seed));
 console.log('経験値Lv1〜20・敗北・週ボス据え置き・落とし物の組の再操作拒否');
+

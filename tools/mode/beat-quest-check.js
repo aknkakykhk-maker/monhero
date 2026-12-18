@@ -68,7 +68,7 @@ ok('幅の広いノーツは真ん中で決める', slotOf(2, 4) === 1 && slotOf
 ok('経験値0は Lv.1', Q.beatQuestLevelOf(0).lv === 1);
 ok('レベルは経験値で上がり、上限は無い(r1213-003)', Q.beatQuestLevelOf(200).lv > 1 && Q.beatQuestLevelOf(1e9).lv > 100);
 { let e50 = 0; for (let lv = 1; lv < 50; lv++) e50 += Q.beatQuestExpToNext(lv);
-  ok('要る経験値は Lv50 まで前の式・Lv51 から1Lvごとに +4% 重い', Q.beatQuestExpToNext(10) === Math.round(40 + 18 * Math.pow(10, 1.35)) && Q.beatQuestExpToNext(50) === Math.round(40 + 18 * Math.pow(50, 1.35)) && Q.beatQuestExpToNext(60) === Math.round(Math.round(40 + 18 * Math.pow(60, 1.35)) * 1.4) && Q.beatQuestLevelOf(e50).lv === 50); }
+  ok('要る経験値は Lv50 まで12/18の確定表・Lv51 から1Lvごとに +4% 重い', Q.beatQuestExpToNext(10) === 1977 && Q.beatQuestExpToNext(50) === Math.round(29 * 51 * (1 + 49 ** 0.75)) && Q.beatQuestExpToNext(60) === Math.round(Math.round(29 * 61 * (1 + 59 ** 0.75)) * 1.4) && Q.beatQuestLevelOf(e50).lv === 50); }
 // 覚醒(r1213-003 の続き・案A: 段ごとに全部の能力 +5%・覚醒できる Lv は 30 と 50)
 {
   const A = Q.BEAT_QUEST_AWAKE;
@@ -178,3 +178,4 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
+
