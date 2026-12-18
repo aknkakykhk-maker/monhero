@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 460e7af3887249d4
+// source-sha256: 21dc8a0ded75e0c2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -14729,6 +14729,27 @@ const MASU_COLOR_REGION_HUES = {
     vMax: 0.34,
     bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]]
   }],
+  Floriel: [{
+    hue: 45,
+    sMin: 0.08,
+    sMax: 0.5,
+    vMin: 0.78,
+    bbox: [0.15, 0.12, 0.85, 0.9],
+    notBbox: [0.435, 0.315, 0.565, 0.43],
+    noEdgeGuard: true
+  }, {
+    hue: [190, 265, 320],
+    sMin: 0.08,
+    vMin: 0.7,
+    bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]],
+    notBbox: [0.3, 0.0, 0.7, 0.16],
+    noEdgeGuard: true
+  }, {
+    hue: [215, 235, 250],
+    sMin: 0.15,
+    bbox: [[0.25, 0.55, 0.75, 1.0], [0.38, 0.10, 0.62, 0.30]],
+    noEdgeGuard: true
+  }],
   Undine: [{
     hue: 218,
     sMin: 0.45,
@@ -15449,6 +15470,13 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
   return promise;
 };
 const MASU_COLOR_REGION_DYE = {
+  Floriel: [{
+    gloss: 0.3
+  }, {
+    gloss: 0.3
+  }, {
+    gloss: 0.45
+  }],
   Ark: [{
     gloss: 1.0,
     sat: 0.45
@@ -23885,7 +23913,19 @@ const MARKET_PROFILE_ICON_STYLES = {
     scale: 0.95,
     x: 0,
     y: 0
-  }
+  },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    floriel_disc_icon: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    },
+    Floriel: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    }
+  } : {})
 };
 const DEFAULT_PROFILE_ICON_STYLE = Object.freeze({
   scale: 1,
@@ -34621,6 +34661,11 @@ const MONSTER_IDLE_RIGS = Object.freeze({
     }]
   },
   Eiki: {
+    body: 'glide',
+    bodyMask: null,
+    parts: []
+  },
+  Floriel: {
     body: 'glide',
     bodyMask: null,
     parts: []

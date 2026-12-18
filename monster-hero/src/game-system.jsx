@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 915f67003eaf04d1
+// generated-sha256: 14ebe847b234a204
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9401,6 +9401,15 @@ const MASU_COLOR_REGION_HUES = {
     { hue: 272, sMin: 0.18, vMin: 0.15, bbox: [0.16, 0.13, 0.84, 0.82] },
     { white: true, sMax: 0.55, vMin: 0.05, vMax: 0.34, bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]] },
   ],
+  // フロリエル(公開の印 FLORIEL_OPEN の内側で使われる)。髪(染色①)・翼(染色②)・うさ耳とスカートと裾の青紫(染色③)の3部位。
+  // 図鑑は変身後(floriel.png)、編成や顔まわりは変身前(floriel-base.png)を染めるので、どちらの絵でも同じ部位に
+  // 当たる広めの範囲と色相で分ける(実測: 髪 色相34〜50・彩度0.14〜0.45 / 翼 色相190〜325・彩度0.2〜0.35 /
+  // 耳 色相220・スカート 234・裾 240)。肌(色相11〜25)は髪の色相に近いので顔の範囲を外し、花の輪と剣・金のふちは染めない
+  Floriel: [
+    { hue: 45, sMin: 0.08, sMax: 0.5, vMin: 0.78, bbox: [0.15, 0.12, 0.85, 0.9], notBbox: [0.435, 0.315, 0.565, 0.43], noEdgeGuard: true },
+    { hue: [190, 265, 320], sMin: 0.08, vMin: 0.7, bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]], notBbox: [0.3, 0.0, 0.7, 0.16], noEdgeGuard: true },
+    { hue: [215, 235, 250], sMin: 0.15, bbox: [[0.25, 0.55, 0.75, 1.0], [0.38, 0.10, 0.62, 0.30]], noEdgeGuard: true },
+  ],
   // 2026年8月に追加した人魚。髪とヒレの青緑(染色①)・サンタの帽子と衣装の赤(染色②)・
   // 体と尾の淡い水色(染色③)の3部位。元絵の実測値は次のとおり。
   //  ・青緑: 色相175〜190・彩度0.65〜0.90(髪、耳、両脇のヒレ、尾びれの先)
@@ -10104,6 +10113,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 // (アークの染色②は元の彩度が0.008しかない)は明度しか変わらず、暗い色を選んだときだけ
 // 変化して見える＝「黒しか入らない」状態になっていた。白い部位は比例させず狙った彩度で塗る。
 const MASU_COLOR_REGION_DYE = {
+  // フロリエル: 髪と翼は淡い色なので、元の彩度(中央値0.2〜0.3)に合わせたつやで階調を残す。③は濃い青紫まであるので強め
+  Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.45 }],
   // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
   // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
   // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
@@ -15807,6 +15818,11 @@ const MARKET_PROFILE_ICON_STYLES = {
   Illumine: { scale: 0.95, x: 0, y: 0 },
   dreamy_disc_icon: { scale: 0.95, x: 0, y: 0 },
   Dreamy: { scale: 0.95, x: 0, y: 0 },
+  // フロリエル(公開の印 FLORIEL_OPEN の内側。値は tools/image/disc-icon-values.js)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    floriel_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    Floriel: { scale: 0.95, x: 0.1, y: 0.1 },
+  } : {}),
 };
 const DEFAULT_PROFILE_ICON_STYLE = Object.freeze({ scale:1, x:0, y:0 });
 // 実際のプロフィール選択と調整Debugが共有するアイコン一覧。Debugだけの一覧は持たない。
@@ -20910,6 +20926,7 @@ const MONSTER_IDLE_RIGS = Object.freeze({
   Undine: { body:'swim', bodyMask:IDLE_UNDINE_BODY_MASK, parts:[{ mask:IDLE_UNDINE_FIN_MASK, origin:'58% 80%', anim:'swing', amp:3, dur:1500, delay:0, layer:'front' }] },
   Yaobikuni: { body:'swim', bodyMask:IDLE_YAOBIKUNI_BODY_MASK, parts:[{ mask:IDLE_YAOBIKUNI_FIN_MASK, origin:'60.7% 82%', anim:'swing', amp:3, dur:1500, delay:0, layer:'front' }] },
   Eiki: { body:'glide', bodyMask:null, parts:[] },
+  Floriel: { body:'glide', bodyMask:null, parts:[] },
   KenshiMocchi: { body:'jelly', bodyMask:IDLE_KENSHI_MOCCHI_BODY_MASK, parts:[{ mask:IDLE_KENSHI_MOCCHI_SWORD_L_MASK, origin:'29.5% 26%', anim:'swing', amp:-4, dur:2400, delay:0, layer:'back' }, { mask:IDLE_KENSHI_MOCCHI_SWORD_R_MASK, origin:'70.5% 26%', anim:'swing', amp:4, dur:2400, delay:1200, layer:'back' }] },
   Yggdrasil: { body:'breathe', bodyMask:IDLE_YGGDRASIL_BODY_MASK, parts:[{ mask:IDLE_YGGDRASIL_LEAF_TOP_MASK, origin:'35.9% 7.3%', anim:'swingIn', amp:3, dur:3200, delay:0, layer:'front' }, { mask:IDLE_YGGDRASIL_LEAF_SIDE_MASK, origin:'27.8% 15.8%', anim:'swing', amp:-7, dur:2600, delay:700, layer:'front' }] },
   MelWhip: { body:'sway', bodyMask:IDLE_MEL_WHIP_BODY_MASK, parts:[{ mask:IDLE_MEL_WHIP_UMBRELLA_MASK, origin:'41.2% 40.5%', anim:'swing', amp:2, dur:3000, delay:0, layer:'back' }] },

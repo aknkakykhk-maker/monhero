@@ -160,6 +160,7 @@ const UNDINE_DISC_ICON = "images/disc-icons/undine-disc.PNG?v=05e9349ea6ca";
 const YAOBIKUNI_DISC_ICON = "images/disc-icons/yaobikuni-disc.PNG?v=c7fadb184f48";
 const PLANT_DISC_ICON = "images/disc-icons/plant-disc.PNG?v=ba2a4d4da01e";
 const MIA_DISC_ICON = "images/disc-icons/mia-disc.PNG?v=513bb59f0f75";
+const FLORIEL_DISC_ICON = "images/disc-icons/floriel-disc.PNG?v=fa6c321bef39";
 const PANDORA_DISC_ICON = "images/disc-icons/pandora-disc.PNG?v=09fccf4169ad";
 const EIKI_DISC_ICON = "images/disc-icons/eiki-disc.PNG?v=6b109f4c0bbb";
 // 剣士モッチーの円盤石。絵は node tools/image/make-disc-icon.js が共通の土台へ重ねて作ったもの
@@ -634,6 +635,12 @@ const BREEDER_MARKET_ITEMS = [
   { id:'Ark', name:"アークの円盤石", type:'disc', icon:ARK_DISC_ICON, cost:150000 },
   { id:'iblis_icon', name:"イブリースのアイコン", type:'icon', icon:IBLIS_FACE_ICON, cost:1 },
   { id:'Iblis', name:"イブリースの円盤石", type:'disc', icon:IBLIS_DISC_ICON, cost:150000 },
+  // フロリエル。公開の印(FLORIEL_OPEN)が false の間は市場に並べない(解放は既存の円盤石の仕組みに乗るだけ)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? [
+    { id:'floriel_icon', name:"フロリエルのアイコン", type:'icon', icon:FLORIEL_FACE_ICON, cost:1 },
+    { id:'floriel_disc_icon', name:"フロリエルの円盤石アイコン", type:'icon', icon:FLORIEL_DISC_ICON, cost:1 },
+    { id:'Floriel', name:"フロリエルの円盤石", type:'disc', icon:FLORIEL_DISC_ICON, cost:150000 },
+  ] : []),
   { id:'snegurochka_icon', name:"スネグーラチカのアイコン", type:'icon', icon:SNEGUROCHKA_FACE_ICON, cost:1 },
   { id:'snegurochka_awakened_icon', name:"スネグーラチカ（覚醒）のアイコン", type:'icon', icon:SNEGUROCHKA_AWAKENED_MARKET_ICON, cost:1 },
   { id:'Snegurochka', name:"スネグーラチカの円盤石", type:'disc', icon:SNEGUROCHKA_DISC_ICON, cost:150000 },
