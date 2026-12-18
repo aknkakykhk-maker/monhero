@@ -12,6 +12,7 @@ const CH = (() => { const i = process.argv.indexOf('--ch'); return i > 0 ? Numbe
 const CHAPTERS = {
   1: { file: 'ch1-script.md', title: 'はじまりの草原', note: '2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」' },
   2: { file: 'ch2-script.md', title: '港町ミナトーン', note: '2026-12-13 社長「台本のまま作り始める」' },
+  3: { file: 'ch3-script.md', title: '宝箱の島', note: '2026-12-18 20:12 指示・本筋の口調を点検。体験版には含めない' },
 };
 if (!CHAPTERS[CH]) { console.log(`NG: 第${CH}章の台本は無い`); process.exit(1); }
 const SRC = path.join(ROOT, 'docs/progress/beat-quest-story-2026-12-11', CHAPTERS[CH].file);
