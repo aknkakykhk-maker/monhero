@@ -5663,7 +5663,7 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([{
 }, {
   id: 'play-guts',
   who: 'takt',
-  lines: q => [`技を出すと、ガッツを使います。この技は ${Math.round(Number(q.cost) || 0)}`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'],
+  lines: q => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'],
   when: q => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup
 }, {
   id: 'play-support',
