@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9c7e4069e3485fdf
+// source-sha256: ee687cb251fb1dae
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79223,6 +79223,12 @@ const BEAT_QUEST_FX_RULE = Object.freeze({
   bossMul: 0.5,
   bossCut: 1
 });
+const beatQuestStoryFxRateAt = (st, p, raw, line) => {
+  if (raw >= line) return true;
+  if (!(st.run && st.run.story) || !p || !p.jc || line - raw > 1e-12) return false;
+  const count = Object.values(p.jc).reduce((n, c) => n + (Number.isSafeInteger(c) && c > 0 ? c : 0), 0);
+  return line - raw <= Number.EPSILON * count;
+};
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = foe => !!foe && (foe.kind || 'boss') === 'boss';
 const beatQuestBossTimed = st => beatQuestFoeIsBoss(st.foe) && !(st.run && st.run.story);
@@ -79253,7 +79259,7 @@ const beatQuestFoeWeakSync = st => {
 const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   const R = BEAT_QUEST_FX_RULE,
     raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0));
-  if (!t || raw < R.at || !(st.foe.hp > 0)) return [];
+  if (!t || !beatQuestStoryFxRateAt(st, p, raw, R.at) || !(st.foe.hp > 0)) return [];
   const m = st.members[i],
     boss = beatQuestFoeIsBoss(st.foe),
     out = [];
@@ -79262,7 +79268,7 @@ const beatQuestFoeFxApply = (st, i, t, p, dmg = 0) => {
   })) {
     if (e.side !== 'foe') continue;
     const ew = e.id === 'elWeak';
-    let turns = (ew ? Math.floor(e.v) : e.turns) + (raw >= R.longAt ? 1 : 0),
+    let turns = (ew ? Math.floor(e.v) : e.turns) + (beatQuestStoryFxRateAt(st, p, raw, R.longAt) ? 1 : 0),
       v = ew ? 1 : e.v;
     if (boss) {
       if (!ew) v = Math.round(v * R.bossMul * 10) / 10;
@@ -79319,7 +79325,7 @@ const BEAT_QUEST_CRIT_MARV_PLAIN = 0.95;
 const beatQuestSelfFxOf = (st, i, t, p) => {
   const raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)),
     out = {};
-  if (!t || raw < BEAT_QUEST_FX_RULE.at) return out;
+  if (!t || !beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.at)) return out;
   const m = st.members[i];
   for (const e of beatQuestTechEffects(t, {
     sp: m && m.sp
@@ -79338,7 +79344,7 @@ const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   if (!ids.length) return [];
   const m = st.members[i],
     raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)),
-    long = raw >= BEAT_QUEST_FX_RULE.longAt ? 1 : 0;
+    long = beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.longAt) ? 1 : 0;
   if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
   if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(sf.guts));
   if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
@@ -149401,7 +149407,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
-  const [fought] = React.useState(() => st.party.members);
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tryNow = tryIn.filter(x => got.includes(x.id) && !st.party.members.some(m => m.sp === x.sp));
   const [swap, setSwap] = React.useState(null);
@@ -149671,7 +149677,7 @@ const BeatQuestRunResult = ({
   }, "修行の場へ ▶") : null), dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
-    party: st.party.members,
+    party: beatQuestFieldParty(st.party, st.starter).members,
     equip: beatQuestEquipOf(st, kind === 'story' || kind === 'train'),
     busy: dropBusy,
     blocked: dropBlocked,
