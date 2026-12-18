@@ -709,6 +709,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-slots figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
+/* アクセサリー名は読める字の大きさのまま、枠に合わせて折り返す。武器・防具・サブ武器には掛けない。 */
+[data-quest-equip-mode=adventure] .mhqg-slots figure:has(>[data-beat-quest-gear-slot^=acc])>p{height:auto;min-height:16px;line-height:14px;white-space:normal;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-slots.five{gap:6px 8px}

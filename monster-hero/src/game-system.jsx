@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 18b0053a25751320
+// generated-sha256: acf83dd2154aca4d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -51853,6 +51853,8 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-slots figure{margin:0;min-width:0;container-type:inline-size}
 .mhqg-slots figcaption{font-size:10px;color:#9aa6c8;text-align:center;line-height:14px;height:14px;white-space:nowrap}
 .mhqg-slots p{margin:2px 0 0;font-size:11px;text-align:center;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--rc)}
+/* アクセサリー名は読める字の大きさのまま、枠に合わせて折り返す。武器・防具・サブ武器には掛けない。 */
+[data-quest-equip-mode=adventure] .mhqg-slots figure:has(>[data-beat-quest-gear-slot^=acc])>p{height:auto;min-height:16px;line-height:14px;white-space:normal;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqg-slots.five{gap:6px 8px}
@@ -85538,9 +85540,14 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([
   Object.freeze({ train: 'c2_reef', x: 90, y: 84, wx: 91, wy: 85 }),
   Object.freeze({ train: 'c2_undersea', x: 50, y: 84, wx: 49, wy: 85 }),
 ]);
+// 第3章 宝箱の島(2026-12-19)。★仮: 島の地図の絵(ぽっけ)が届くまで、港の地図の絵と第2章の並びを当てている(BEAT_QUEST_MAP_STANDIN)。
+//   修行の場は手下の顔ぶれと強さが敵の表(メロくん)と一緒に決まるので、届いてから足す
+const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter((n) => n.ep).map((n) => Object.freeze({ ...n, ep: n.ep + 10 })));
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
+  3: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH3 }), // 仮の絵(BEAT_QUEST_MAP_STANDIN)
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
@@ -85745,7 +85752,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
             </div>
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
@@ -86020,7 +86027,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map .mhbq-map-area .bg{filter:brightness(.91) saturate(.89)}
 .mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
 .mhbq-wide.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:center 36%}
-.mhbq-wide.mhbq-map[data-beat-quest-map-chapter="2"] .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
+.mhbq-wide.mhbq-map:is([data-beat-quest-map-chapter="2"],[data-beat-quest-map-chapter="3"]) .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
 .mhbq-map .mhbq-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
