@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7d18f69d60a77090
+// generated-sha256: b319568b921b3e89
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47716,7 +47716,7 @@ const beatQuestPerfOf = (result, habit) => {
 };
 // ── クリティカル(台帳 r1218-002・社長 12/18 10:49〜10:57)。物語・修行・今週のボスの攻撃技(社長 12/18「今週のボスにも入れる」) ──
 //   普通の攻撃技でも出る。MARVELOUS の割合 50% から抽選・95% 以上は確定・オール MARVELOUS(結果の称号)はスーパークリティカル確定。
-//   倍率は 1.3・スーパーは 1.8。当選率 = MARVELOUS の割合 − 30(社長 10:55「80%なら50%、1%上がるごとに1%上がる」・50%→20%・94%→64%)。
+//   倍率は 1.3・スーパーは 1.8。当選率 = 10 + 90 ×((割合 − 50)÷ 45)²(社長 12/18「50%を10%として95%を100%で曲線推移で上がるようにして」・80%→50%)。
 //   試算は docs/progress/beat-quest-critical-2026-12-18/
 //   クリ率 … クリティカルの型の技・技の「クリ率アップ」・装備(fx.critRate・合計の上限あり)が抽選の当選率に足す(95% 未満は cap まで)。
 //   クリダメ … クリティカルの型の技・装備(fx.critDmg)が 1.3 に足す。スーパーには足さない。
@@ -47724,7 +47724,7 @@ const beatQuestPerfOf = (result, habit) => {
 const BEAT_QUEST_CRIT = Object.freeze({
   mul: 1.3, superMul: 1.8,
   from: 50, sure: 95, // MARVELOUS の割合(%)
-  off: 30, cap: 99, // 当選率(%)= MARVELOUS の割合 − off。上乗せがあっても 95% 未満は cap まで
+  p50: 10, cap: 99, // 当選率(%)= p50 + (100 − p50) ×((割合 − from)÷(sure − from))²。上乗せがあっても 95% 未満は cap まで
   habitRate: 10, habitDmg: 0.1, // クリティカルの型の技(仮)
   gearRateMax: 5, gearDmgMax: 0.05, // 装備の合計の上限(仮)
 });
@@ -47733,7 +47733,7 @@ const beatQuestCritChance = (pct, bonus = 0) => {
   const C = BEAT_QUEST_CRIT, x = Number(pct) || 0;
   if (x < C.from) return 0;
   if (x >= C.sure) return 100;
-  const base = x - C.off;
+  const base = C.p50 + (100 - C.p50) * Math.pow((x - C.from) / (C.sure - C.from), 2);
   return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
 };
 // その技のクリ率・クリダメの上乗せ(fxV … 技の「クリ率アップ」・m … 装備の fx を持つ子)

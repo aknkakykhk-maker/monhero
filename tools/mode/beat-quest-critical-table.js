@@ -30,13 +30,13 @@ const V = [
 ];
 // 装備(ぽっけの試算 bq-critical-calibration-20261218-1413 と同じ置き方)
 const GEAR = {
-  std: { name: '標準', of: (no) => ({ lv: { 10: 7, 20: 14 }[no], tier: no < 20 ? 3 : 5, plus: no < 20 ? 3 : 6, rarity: 'U', armor: 'standard' }) },
-  light: { name: '軽装', of: (no) => ({ lv: { 10: 4, 20: 6 }[no], tier: { 10: 2, 20: 4 }[no], plus: 0, rarity: 'N', armor: 'none' }) },
+  std: { name: '標準', of: (no) => ({ lv: { 5: 4, 10: 7, 20: 14 }[no], tier: no < 20 ? 3 : 5, plus: no < 20 ? 3 : 6, rarity: 'U', armor: 'standard' }) },
+  light: { name: '軽装', of: (no) => ({ lv: { 5: 3, 10: 4, 20: 6 }[no], tier: { 5: 1, 10: 2, 20: 4 }[no], plus: 0, rarity: 'N', armor: 'none' }) },
 };
 const rows = [];
 for (const v of V) {
   const M = load(v.src);
-  for (const g of Object.keys(GEAR)) for (const no of [10, 20]) for (const rate of [0.6, 0.8, 1]) {
+  for (const g of Object.keys(GEAR)) for (const no of [5, 10, 20]) for (const rate of [0.6, 0.8, 1]) {
     let win = 0, boss = 0, n = 0;
     for (let i = 0; i < RUNS; i++) {
       const set = M.prepare(GEAR[g].of(no));
@@ -47,39 +47,39 @@ for (const v of V) {
     rows.push({ v: v.id, g, no, rate, win, boss: n ? boss / n : null });
   }
   // 今週のボス(点 = 与えたダメージ × 難しさの倍率)。標準の装備・第10話の隊
-  for (let k = 0; k < M.Q.BEAT_QUEST_TURN_BOSSES.length; k++) for (const rate of [0.6, 0.8, 1]) {
+  for (const g of Object.keys(GEAR)) for (let k = 0; k < M.Q.BEAT_QUEST_TURN_BOSSES.length; k++) for (const rate of [0.6, 0.8, 1]) {
     let sum = 0;
-    for (let i = 0; i < RUNS; i++) { const r = M.fight(M.prepare(GEAR.std.of(10)), { boss: M.Q.BEAT_QUEST_TURN_BOSSES[k], difficulty: 2, seed: i + 1, mean: rate, story: 0, notes: true }); sum += M.Q.beatQuestRankScore(r.dealt, 2); }
-    rows.push({ v: v.id, weekly: k, rate, score: sum / RUNS });
+    for (let i = 0; i < RUNS; i++) { const r = M.fight(M.prepare(GEAR[g].of(10)), { boss: M.Q.BEAT_QUEST_TURN_BOSSES[k], difficulty: 2, seed: i + 1, mean: rate, story: 0, notes: true }); sum += M.Q.beatQuestRankScore(r.dealt, 2); }
+    rows.push({ v: v.id, weekly: k, g, rate, score: sum / RUNS });
   }
   process.stderr.write(`${v.name} 済み\n`);
 }
 // 1手の倍率の見込み(当選率 × 倍率)
-const chance = (pct) => (pct < 50 ? 0 : pct >= 95 ? 100 : pct - 30);
+const chance = (pct) => (pct < 50 ? 0 : pct >= 95 ? 100 : Math.round((10 + 90 * ((pct - 50) / 45) ** 2) * 10) / 10);
 const out = [];
 out.push('## 当選率(普通の攻撃技・上乗せなし)\n');
 out.push('| MARVELOUS の割合 | 50% | 60% | 70% | 80% | 90% | 94% | 95%〜 | 全部(称号あり) |');
 out.push('|---|---:|---:|---:|---:|---:|---:|---:|---|');
-out.push(`| 当選率(割合 − 30) | ${[50, 60, 70, 80, 90, 94, 95].map((x) => `${chance(x)}%`).join(' | ')} | スーパー確定(1.8倍) |`);
+out.push(`| 当選率(曲線) | ${[50, 60, 70, 80, 90, 94, 95].map((x) => `${chance(x)}%`).join(' | ')} | スーパー確定(1.8倍) |`);
 out.push('\n前の会心: クリティカルの型の技だけ・MARVELOUS 55% 以上で必ず ×1.5。ほかの技は出ない(「会心アップ」の効果が付いた技は 95% から)。\n');
 out.push(`## 物語の山場の手数(平均)と勝ち(${RUNS}回中)\n`);
 out.push('成績は狙いの値 ±8(全部 MARVELOUS は揺らさない)・1手20個の模擬判定。隊はモッチー・ライガー・ピクシー。難しさは2。手数は味方と敵の番を合わせた数。\n');
 const pct = (x) => (x === 1 ? '全部M' : `${Math.round(x * 100)}%`);
 for (const g of Object.keys(GEAR)) {
-  out.push(`### ${GEAR[g].name}(第10話 ${JSON.stringify(GEAR[g].of(10))}・第20話 ${JSON.stringify(GEAR[g].of(20))})\n`);
+  out.push(`### ${GEAR[g].name}(第5話 ${JSON.stringify(GEAR[g].of(5))}・第10話 ${JSON.stringify(GEAR[g].of(10))}・第20話 ${JSON.stringify(GEAR[g].of(20))})\n`);
   out.push(`| 話・成績 | ${V.map((v) => v.name).join(' | ')} |`);
   out.push(`|---|${V.map(() => '---:').join('|')}|`);
-  for (const no of [10, 20]) for (const rate of [0.6, 0.8, 1]) {
+  for (const no of [5, 10, 20]) for (const rate of [0.6, 0.8, 1]) {
     out.push(`| 第${no}話・${pct(rate)} | ${V.map((v) => { const r = rows.find((x) => x.v === v.id && x.g === g && x.no === no && x.rate === rate); return r.boss === null ? `— (${r.win}勝)` : `${r.boss.toFixed(1)}手 (${r.win}勝)`; }).join(' | ')} |`);
   }
   out.push('');
 }
-out.push(`## 今週のボスの点(平均・${RUNS}回・難しさ2・標準の装備で第10話の隊)\n`);
+out.push(`## 今週のボスの点(平均・${RUNS}回・難しさ2・第10話の隊の装備)\n`);
 out.push(`| ボス・成績 | ${V.map((v) => v.name).join(' | ')} | 変わり方 |`);
 out.push(`|---|${V.map(() => '---:').join('|')}|---:|`);
-for (const k of [...new Set(rows.filter((r) => r.weekly !== undefined).map((r) => r.weekly))]) for (const rate of [0.6, 0.8, 1]) {
-  const cells = V.map((v) => rows.find((r) => r.v === v.id && r.weekly === k && r.rate === rate).score);
-  out.push(`| ${k + 1}体目・${pct(rate)} | ${cells.map((x) => Math.round(x).toLocaleString()).join(' | ')} | ${cells[0] ? `${cells[1] >= cells[0] ? '+' : ''}${Math.round((cells[1] / cells[0] - 1) * 1000) / 10}%` : '—'} |`);
+for (const g of Object.keys(GEAR)) for (const k of [...new Set(rows.filter((r) => r.weekly !== undefined).map((r) => r.weekly))]) for (const rate of [0.6, 0.8, 1]) {
+  const cells = V.map((v) => rows.find((r) => r.v === v.id && r.g === g && r.weekly === k && r.rate === rate).score);
+  out.push(`| ${GEAR[g].name}・${k + 1}体目・${pct(rate)} | ${cells.map((x) => Math.round(x).toLocaleString()).join(' | ')} | ${cells[0] ? `${cells[1] >= cells[0] ? '+' : ''}${Math.round((cells[1] / cells[0] - 1) * 1000) / 10}%` : '—'} |`);
 }
 out.push('');
 const text = out.join('\n');

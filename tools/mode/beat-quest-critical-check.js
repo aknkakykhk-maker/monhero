@@ -24,7 +24,7 @@ const Q = ctx.Q, C = Q.BEAT_QUEST_CRIT;
 
 // 1. 数字の決まり
 ok('通常の倍率は 1.3・スーパーは 1.8(決定)', C.mul === 1.3 && C.superMul === 1.8);
-ok('当選率 = MARVELOUS の割合 − 30(50%→20%・80%→50%・94%→64%)', Q.beatQuestCritChance(50) === 20 && Q.beatQuestCritChance(80) === 50 && Q.beatQuestCritChance(94) === 64);
+ok('当選率は 50%→10%・80%→50%・95%→確定の曲線(10 + 90 × ((割合 − 50) ÷ 45)²)', Q.beatQuestCritChance(50) === 10 && Math.abs(Q.beatQuestCritChance(80) - 50) < 1e-9 && Math.abs(Q.beatQuestCritChance(70) - (10 + 90 * (20 / 45) ** 2)) < 1e-9 && Q.beatQuestCritChance(95) === 100);
 ok('抽選は MARVELOUS 50% から・95% で確定', C.from === 50 && C.sure === 95 && Q.beatQuestCritChance(49.99) === 0 && Q.beatQuestCritChance(50) > 0 && Q.beatQuestCritChance(95) === 100);
 let mono = true; for (let x = 0; x <= 1000; x++) for (const bonus of [0, 10, 20]) if (Q.beatQuestCritChance(x / 10, bonus) + 1e-9 < Q.beatQuestCritChance((x - 1) / 10, bonus)) mono = false;
 ok('当選率は MARVELOUS が増えても下がらない(上乗せ 0・10・20)', mono);

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1ce43fd9a3d5bed3
+// source-sha256: ed649b32c77f85f6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80174,7 +80174,7 @@ const BEAT_QUEST_CRIT = Object.freeze({
   superMul: 1.8,
   from: 50,
   sure: 95,
-  off: 30,
+  p50: 10,
   cap: 99,
   habitRate: 10,
   habitDmg: 0.1,
@@ -80186,7 +80186,7 @@ const beatQuestCritChance = (pct, bonus = 0) => {
     x = Number(pct) || 0;
   if (x < C.from) return 0;
   if (x >= C.sure) return 100;
-  const base = x - C.off;
+  const base = C.p50 + (100 - C.p50) * Math.pow((x - C.from) / (C.sure - C.from), 2);
   return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
 };
 const beatQuestCritBonus = (t, m, fxV = 0) => {
