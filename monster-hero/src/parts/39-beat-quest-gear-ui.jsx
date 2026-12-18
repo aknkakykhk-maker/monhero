@@ -1285,7 +1285,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
               })}
             </div>
           ) : null}
-          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示'}（暗い札は隊にいないモンスター用）</p> : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示'}（暗いのは隊にいないモンスター用）</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}

@@ -955,6 +955,7 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 .mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
 @keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.mhbq-unlock-sign span{animation:none}.mhbq-unlock-picture::after{display:none}}
+.mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
 .mhbq-unlock-copy{text-align:center;min-width:0}
 .mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
 .mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
@@ -972,6 +973,7 @@ const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, 
   }>
     <style>{BEAT_QUEST_UNLOCK_SCENE_CSS}</style>
     <div className="mhbq-unlock-layout">
+      <p className="mhbq-unlock-notice" aria-hidden="true">{label || `${title}が解放されました`}</p>
       <figure className="mhbq-unlock-picture"><img src={picture} alt="" decoding="async" />
         <figcaption className="mhbq-unlock-sign"><span>{badge}</span></figcaption>
       </figure>
@@ -990,7 +992,7 @@ const BeatQuestTrainIntro = () => {
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
-  const lines = [<>主と1戦して経験値を獲得。<span className="mhbq-unlock-nowrap">1日5回まで。</span></>, <>隊より高い推奨Lvは赤く表示されます。</>,
+  const lines = [<><span className="mhbq-unlock-nowrap">主と1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, <>隊より高い推奨Lvは赤く表示されます。</>,
     beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '狙う戦利品を選んで「修行に出る」を押しましょう。'];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
@@ -998,7 +1000,7 @@ const BeatQuestTrainIntro = () => {
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
-  return <BeatQuestUnlockScene title="城門の外の草原" label="城門の外の草原の修行が解放されました" badge="修行 解放" picture="images/ui/beat-quest-unlock/unlock-training.webp"
+  return <BeatQuestUnlockScene title="城門の外の草原" label="「城門の外の草原」の修行が解放されました" badge="修行 解放" picture="images/ui/beat-quest-unlock/unlock-training.webp"
     lines={lines} step={step} onNext={next} dataProps={{ 'data-beat-quest-train-intro': step }} nextProps={{ 'data-beat-quest-train-intro-next': '' }} />;
 };
 const BeatQuestMapScreen = ({ tier, party, trainDaily, onBack }) => {
@@ -2264,6 +2266,12 @@ const BEAT_QUEST_CH1_COACH = Object.freeze({
   7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備はなくなります。'],
   8: ['刻印の作り直し', 'engraving', 'かけらで刻印を作り直せます。']
 });
+// 案内に使う絵は、参照先も画像検査で確かめられるように列挙する。
+const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
+  equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
+  forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
+});
 const beatQuestChapterResultCoach = (battle, noGear) => {
   const run = battle?.run;
   if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
@@ -2438,8 +2446,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
-    picture={`images/ui/beat-quest-unlock/unlock-${coach[1]}.webp`} lines={[coach[2].split('\n').map((line, index) => <React.Fragment key={line}>{index ? <br /> : null}{line}</React.Fragment>)]}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
+    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[coach[2].split('\n').map((line, index) => <React.Fragment key={line}>{index ? <br /> : null}{line}</React.Fragment>)]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} equip={beatQuestEquipOf(st)} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
