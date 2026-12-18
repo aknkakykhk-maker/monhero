@@ -4822,7 +4822,7 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
-  const [fought] = React.useState(() => st.party.members);
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tavern = useBeatQuestTavern(!!tryIn.length),
     pool = beatQuestTavernPool(st, tavern.owned);
@@ -5079,7 +5079,7 @@ const BeatQuestRunResult = ({
   }, "修行の場へ ▶") : null), dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
-    party: st.party.members,
+    party: beatQuestFieldParty(st.party, st.starter).members,
     equip: beatQuestEquipOf(st, kind === 'story' || kind === 'train'),
     busy: dropBusy,
     blocked: dropBlocked,
