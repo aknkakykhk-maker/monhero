@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b69fc25cda9f3911
+// source-sha256: b9d82c3363309e37
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -151300,7 +151300,7 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([{
 }, {
   id: 'ep1-crit',
   who: 'takt',
-  lines: ['MARVELOUS が半分を超えると、クリティカルが出ることがあります。多いほど出やすく、95%以上なら必ず出てダメージが1.3倍', '全部 MARVELOUS なら、もっと強いスーパークリティカル！'],
+  lines: ['MARVELOUS が|半分を超えると、|クリティカルが|出ることがあります。|多いほど|出やすく、|95%以上なら|必ず出て|ダメージが1.3倍', '全部 MARVELOUS なら、|もっと強い|スーパークリティカル！'],
   when: q => q.ep === 1 && !q.foe && !q.sup
 }, {
   id: 'play-guard',
@@ -151310,7 +151310,7 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([{
 }, {
   id: 'play-guts',
   who: 'takt',
-  lines: q => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'],
+  lines: q => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう'],
   when: q => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup
 }, {
   id: 'play-support',
@@ -151405,7 +151405,12 @@ const BeatQuestPlayGateView = () => {
     "aria-label": "遊び方"
   }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''), lines.map((t, i) => React.createElement("b", {
     key: i
-  }, t)), React.createElement("p", {
+  }, String(t).split('|').map((x, k) => React.createElement("span", {
+    key: k,
+    style: {
+      display: 'inline-block'
+    }
+  }, x)))), React.createElement("p", {
     className: "hint"
   }, "曲は止まっています"), React.createElement(PlateButton, {
     "data-beat-quest-play-gate-next": true,

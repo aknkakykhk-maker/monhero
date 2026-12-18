@@ -180,6 +180,16 @@ const OVERFLOW = () => {
       if (!(await clickText('^次へ$', '[data-event-story]'))) await ev(() => { const s = document.querySelector('[data-event-story] [data-story-sheet]') || document.querySelector('[data-event-story]'); s?.click(); });
       await page.waitForTimeout(350); continue;
     }
+    if (scr === 'お話' && (cleared.length === 8 || (cleared.length === 9 && !seenSig.has('ep9-end-read')))) {
+      // 第9話のお話は飛ばさずに読み進め、回想の場面(data-story-memory)が出るかを見る(#10185)
+      report.memory = report.memory || { steps: 0, memFrames: 0, shots: 0 };
+      const M = report.memory; M.steps += 1; if (cleared.length === 9) M.endSteps = (M.endSteps || 0) + 1;
+      const mem = await ev(() => !!document.querySelector('[data-event-story][data-story-memory]'));
+      if (mem) { M.memFrames += 1; if (M.shots < 4 && M.memFrames % 3 === 1) { M.shots += 1; await shot(`memory-${M.memFrames}`); say(`  回想の場面: ${String(await textOf('[data-event-story]')).replace(/\s+/g, ' ').slice(0, 100)}`); } }
+      if (M.steps > 600) { seenSig.add('ep9-end-read'); M.steps = 0; }
+      if (!(await clickText('^次へ$', '[data-event-story]'))) await ev(() => { const x = document.querySelector('[data-event-story] [data-story-sheet]') || document.querySelector('[data-event-story]'); x?.click(); });
+      await page.waitForTimeout(300); continue;
+    }
     if (scr === 'お話') {
       const sig = `story:${cleared.length}:${st && st.battle ? 'b' : 'n'}`;
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1200); await shot(`story-ep${cleared.length + 1}`); }
@@ -212,7 +222,7 @@ const OVERFLOW = () => {
     }
     if (scr === '結果' || scr === '結果2') {
       const sig = `result:${cleared.join(',')}:${st && st.battle && st.battle.step}`;
-      if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1500); await shot(`result-ep${cleared.length}`); say(`  結果: ${String(await textOf('[data-beat-quest-result], [data-beat-quest-over]')).replace(/\s+/g, ' ').slice(0, 160)}`); }
+      if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1500); await shot(`result-ep${cleared.length}`); { const rt = String(await textOf('[data-beat-quest-result], [data-beat-quest-over], [data-beat-quest-battle]')).replace(/\s+/g, ' '); say(`  結果: ${rt.slice(0, 160)}`); if (/会心/.test(rt)) report.kaishin = (report.kaishin || 0) + 1; if (/クリティカル/.test(rt)) report.crit = (report.crit || 0) + 1; } }
       if (await clickSel('[data-beat-quest-result-skip]')) { await page.waitForTimeout(600); continue; }
       if (await clickSel('[data-beat-quest-result-next], [data-beat-quest-next]')) { await page.waitForTimeout(1200); continue; }
       if (await clickSel('[data-beat-quest-close]')) { await page.waitForTimeout(1500); continue; }

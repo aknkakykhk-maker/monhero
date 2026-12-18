@@ -42,6 +42,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   await clickSel('[data-rhythm-mode-hub]'); await page.waitForTimeout(2500);
   for (let i = 0; i < 6; i++) { if (await clickSel('[data-beat-quest-coach] button, [data-rhythm-hub-intro-ok]')) await page.waitForTimeout(500); }
   await shot('hub'); say(`入口: ${JSON.stringify(await buttons())}`);
+  // 酒場(マスモン編成・第3話クリアで開く・#10167)
+  if (await clickSel('[data-rhythm-hub-masmon]')) { await page.waitForTimeout(1800); await shot('tavern'); say(`酒場: ${JSON.stringify(await buttons())}`);
+    const ok = await ev(() => !!document.querySelector('[data-bq-adventure-sheet="pick"]')); say(`  酒場の窓: ${ok ? 'OK' : '★出ない'}`);
+    for (let i = 0; i < 4 && (await page.locator('[data-bq-adventure-sheet]').count()); i++) { await ev(() => { const s = document.querySelector('[data-bq-adventure-sheet]'); const b = s && [...s.querySelectorAll('button')].find((x) => /^(閉じる|×|✕)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); b?.click(); }); await page.waitForTimeout(700); }
+  } else say('★酒場の札が無い・押せない');
   // 装備
   if (!(await clickSel('[data-beat-quest-gear-open]'))) await clickText('^装備工房'); await page.waitForTimeout(2000); await shot('gear');
   const inv = await ev(() => { const s = BEAT_QUEST_STORE.get(); const by = {}; for (const it of s.gear.items) { const k = (BEAT_QUEST_GEAR_BY_ID[it.id] || {}).slot || (it.w ? 'weapon' : '?'); by[k] = (by[k] || 0) + 1; } return { n: s.gear.items.length, by, weapons: s.weapons ? Object.keys(s.weapons).length : null, sample: s.gear.items.slice(0, 3) }; });
