@@ -142,7 +142,12 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     // 動きの連続の止め絵(決着から 0.15・0.7・1.4・2.6 秒)
     for (const [wait, sfx] of [[150, 'a'], [550, 'b'], [700, 'c'], [1200, 'd']]) { await page.waitForTimeout(wait); const f = path.join(OUT, `anim-win-${sfx}-${tag}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-quality', '80', f.replace(/\.png$/, '.webp')]); fs.unlinkSync(f); }
     await step('result-win', { name: '⑧ 結果(勝ち・落とし物を選ぶ)', bgm: /monsuc_win/ }, '[data-beat-quest-run-result="win"]');
-    await page.evaluate(() => document.querySelector('[data-beat-quest-result-drop]:not([disabled])')?.click());
+    await page.locator('[data-beat-quest-result-drop]:not([disabled])').first().click();
+    const dropDetail = page.locator('[data-beat-quest-drop-detail]');
+    await dropDetail.waitFor();
+    if (await page.locator('[data-beat-quest-result-drop].taken').count()) throw new Error('落とし物の詳細を開いただけで受け取られた');
+    await dropDetail.locator('[data-beat-quest-drop-confirm]').click();
+    await dropDetail.waitFor({ state: 'hidden' });
     // GAPS 15: 選んだ札は裏に戻らず、すぐ表のまま(めくり直さない)
     await page.waitForTimeout(250);
     { const fl = await page.evaluate(() => { const c = [...document.querySelectorAll('[data-beat-quest-result-drop].taken')].pop(); const inn = c && c.querySelector('.in'); return inn ? `${c.className}|${getComputedStyle(inn).animationName}|${getComputedStyle(inn).transform}` : 'none'; });
@@ -193,5 +198,5 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
   md += `\n## ページのエラー\n\n${errors.length ? errors.map((e) => `- ${e}`).join('\n') : 'なし'}\n`;
   fs.writeFileSync(path.join(OUT, 'report.md'), md);
   console.log(md);
-  await browser.close(); process.exit(0);
+  await browser.close(); process.exit(process.exitCode || 0);
 })().catch((e) => { console.error(e); process.exit(1); });
