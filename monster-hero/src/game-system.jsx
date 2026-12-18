@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 03f8ce914a4788fc
+// generated-sha256: 74132e6579a4ab60
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -86394,7 +86394,8 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
-  const [fought] = React.useState(() => st.party.members);
+  //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
+  const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tryNow = tryIn.filter((x) => got.includes(x.id) && !st.party.members.some((m) => m.sp === x.sp));
@@ -86542,7 +86543,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
       </div>
-      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={st.party.members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
+      {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
   );
 };
