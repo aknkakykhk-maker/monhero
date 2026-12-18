@@ -61,6 +61,7 @@ const eventStoryKey = () => {
 // ★キーは本体(17-release-changelog-login-missions.jsx)から読む。お話そのものを確かめる検査はこの種を使わない
 // 既読キーと、そのキーが表すお話の id(except で外すため)
 const INTRO_STORY_KEY_IDS = Object.freeze({
+  BEAT_QUEST_TRAIN_INTRO_KEY: 'beat_quest_train_intro',
   TACTICS_INTRO_SEEN_KEY: 'tactics_intro',
   RHYTHM_HELL_STORY_SEEN_KEY: 'rhythm_hell_story',
   // MFバトルカードの公開のお話(2026-10-26 公開)も同じ置き方で HOME に出るので、ここで見たことにする
