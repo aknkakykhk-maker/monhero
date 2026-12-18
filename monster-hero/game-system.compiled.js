@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1b2fdb3eff76f194
+// source-sha256: af74dca2adc7b696
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -84390,7 +84390,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
 .bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
 .bqv-camp .bqv-mast h2{white-space:nowrap}
-.bqv-camp .bqv-foe .nm b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.bqv-camp .bqv-foe .nm b{white-space:nowrap;overflow-wrap:normal;text-overflow:ellipsis;letter-spacing:-.02em}
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
 .bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
 .bqv-camp .bqv-wide .bqv-foe .info,.bqv-camp .bqv-wide .bqv-low{align-self:start}
