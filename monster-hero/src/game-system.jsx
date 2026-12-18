@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d7f55c27facd47e6
+// generated-sha256: 8e51c3b27664cf94
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50571,19 +50571,36 @@ const BeatQuestPlayFront = ({ quest }) => {
   );
 };
 
+// 支援の v は同じ単位ではない。ライフだけは実回復の合計、ガッツは上限を当てる前の1体分。
+const beatQuestSupportResult = (l) => {
+  const n = `+${(l.v || 0).toLocaleString()}`;
+  switch (l.sup) {
+    case 'guts': return { label: 'ガッツ回復（1体の最大）', amount: n };
+    case 'cheer': return { label: '次の攻撃の強化', amount: n + '%' };
+    case 'guard': return { label: '次に受ける攻撃への防御', amount: n + '%' };
+    case 'wind': return { label: '素早さ（1体あたり）', amount: n };
+    case 'mend': return { label: 'ライフ回復（合計）', amount: n, extra: 'ガッツも回復対象' };
+    case undefined: case '': case 'heal': // 種類のない回復は「癒しの花」
+      return { label: 'ライフ回復（合計）', amount: n };
+    default: return { label: '支援効果', amount: n };
+  }
+};
+
 // 合計ダメージの札(フィニッシュの専用画面のあと、戦いの画面に1.6秒・押すと閉じる)
 const BEAT_QUEST_TOTAL_MS = 1600;
 const BeatQuestTotal = ({ b, log, onDone }) => {
   React.useEffect(() => { const t = setTimeout(onDone, BEAT_QUEST_TOTAL_MS); return () => clearTimeout(t); }, []);
   const sp = beatQuestSplitOf(b, log);
+  const support = log.k === 'heal' ? beatQuestSupportResult(log) : null;
   const who = log.k === 'foe' ? b.foe : b.members[log.i];
   const nm = who ? who.name || beatQuestMonName(who.sp) : '';
   return (
     <div data-beat-quest-total={log.k} className="bqv-total" onClick={onDone}>
       <div className="card">
         <small>{nm}の「{log.tech}」</small>
-        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員のライフ' : '合計ダメージ'}</small>
-        <b className="sum">{log.k === 'heal' ? '+' : ''}{(log.v || 0).toLocaleString()}</b>
+        <small className="h">{log.k === 'foe' ? '受けたダメージ' : support ? support.label : '合計ダメージ'}</small>
+        <b className="sum">{support ? support.amount : (log.v || 0).toLocaleString()}</b>
+        {support && support.extra ? <small>{support.extra}</small> : null}
         <div className="rows">
           {log.k === 'ally' ? <><div><small>ノーツ{sp.n ? ` ${sp.n}回` : ''}</small><b>{sp.notes.toLocaleString()}</b></div><div><small>フィニッシュ</small><b>{sp.fin.toLocaleString()}</b></div><div><small>成績</small><b>{log.rate}%</b></div></>
             : log.k === 'foe' ? <><div><small>防いだ</small><b>{log.rate}%</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体ぶん</small><b>{log.target === 'all' ? Math.round(log.v / 3) : log.v}</b></div></>
@@ -50650,7 +50667,10 @@ const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); 
 // 字は攻める番 = 選んだわざの名前だけ・防ぐ番 =「防御」。板の色と紋章の絵はわざの種類で替える(攻撃 赤〜橙と剣・回復 緑・強化 / 弱体 紫・防御 青と盾)
 // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
 // 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
-const beatQuestSupportLogText = (l) => (l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : l.sup === 'wind' ? `全員の素早さ +${l.v}` : `全員のライフ +${l.v}`);
+const beatQuestSupportLogText = (l) => {
+  const r = beatQuestSupportResult(l);
+  return `${r.label} ${r.amount}${r.extra ? '・' + r.extra : ''}`;
+};
 // 防ぐ番の別の行動(敵の記録の1つ前)の文
 const beatQuestPreLogText = (log) => {
   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
@@ -50659,7 +50679,7 @@ const beatQuestPreLogText = (log) => {
   return '';
 };
 // 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
-const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2' });
+const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2', wind: '味方の素早さを上げる', mend: '味方のライフとガッツを回復' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';

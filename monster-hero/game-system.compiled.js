@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ce437896731bd637
+// source-sha256: a1528fa11f3fdef3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -85104,6 +85104,49 @@ const BeatQuestPlayFront = ({
     key: `n${k}`
   }))));
 };
+const beatQuestSupportResult = l => {
+  const n = `+${(l.v || 0).toLocaleString()}`;
+  switch (l.sup) {
+    case 'guts':
+      return {
+        label: 'ガッツ回復（1体の最大）',
+        amount: n
+      };
+    case 'cheer':
+      return {
+        label: '次の攻撃の強化',
+        amount: n + '%'
+      };
+    case 'guard':
+      return {
+        label: '次に受ける攻撃への防御',
+        amount: n + '%'
+      };
+    case 'wind':
+      return {
+        label: '素早さ（1体あたり）',
+        amount: n
+      };
+    case 'mend':
+      return {
+        label: 'ライフ回復（合計）',
+        amount: n,
+        extra: 'ガッツも回復対象'
+      };
+    case undefined:
+    case '':
+    case 'heal':
+      return {
+        label: 'ライフ回復（合計）',
+        amount: n
+      };
+    default:
+      return {
+        label: '支援効果',
+        amount: n
+      };
+  }
+};
 const BEAT_QUEST_TOTAL_MS = 1600;
 const BeatQuestTotal = ({
   b,
@@ -85115,6 +85158,7 @@ const BeatQuestTotal = ({
     return () => clearTimeout(t);
   }, []);
   const sp = beatQuestSplitOf(b, log);
+  const support = log.k === 'heal' ? beatQuestSupportResult(log) : null;
   const who = log.k === 'foe' ? b.foe : b.members[log.i];
   const nm = who ? who.name || beatQuestMonName(who.sp) : '';
   return React.createElement("div", {
@@ -85125,9 +85169,9 @@ const BeatQuestTotal = ({
     className: "card"
   }, React.createElement("small", null, nm, "の「", log.tech, "」"), React.createElement("small", {
     className: "h"
-  }, log.k === 'foe' ? '受けたダメージ' : log.k === 'heal' ? '全員のライフ' : '合計ダメージ'), React.createElement("b", {
+  }, log.k === 'foe' ? '受けたダメージ' : support ? support.label : '合計ダメージ'), React.createElement("b", {
     className: "sum"
-  }, log.k === 'heal' ? '+' : '', (log.v || 0).toLocaleString()), React.createElement("div", {
+  }, support ? support.amount : (log.v || 0).toLocaleString()), support && support.extra ? React.createElement("small", null, support.extra) : null, React.createElement("div", {
     className: "rows"
   }, log.k === 'ally' ? React.createElement(React.Fragment, null, React.createElement("div", null, React.createElement("small", null, "ノーツ", sp.n ? ` ${sp.n}回` : ''), React.createElement("b", null, sp.notes.toLocaleString())), React.createElement("div", null, React.createElement("small", null, "フィニッシュ"), React.createElement("b", null, sp.fin.toLocaleString())), React.createElement("div", null, React.createElement("small", null, "成績"), React.createElement("b", null, log.rate, "%"))) : log.k === 'foe' ? React.createElement(React.Fragment, null, React.createElement("div", null, React.createElement("small", null, "防いだ"), React.createElement("b", null, log.rate, "%")), React.createElement("div", null, React.createElement("small", null, "相手"), React.createElement("b", null, log.target === 'all' ? '全員' : b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')), React.createElement("div", null, React.createElement("small", null, "1体ぶん"), React.createElement("b", null, log.target === 'all' ? Math.round(log.v / 3) : log.v))) : React.createElement(React.Fragment, null, React.createElement("div", null, React.createElement("small", null, "成績"), React.createElement("b", null, log.rate, "%")))), log.crit ? React.createElement("span", {
     className: "rk"
@@ -85225,7 +85269,10 @@ const beatQuestWeaponFresh = (st, id) => {
   const d = beatQuestWeaponDropOf(id);
   return !!d && !(st.weapons && st.weapons.items || []).some(w => w.sp === d.sp);
 };
-const beatQuestSupportLogText = l => l.sup === 'guts' ? `全員のガッツ +${l.v}` : l.sup === 'cheer' ? `全員の次の攻撃 +${l.v}%` : l.sup === 'guard' ? `次に受ける攻撃の防御 +${l.v}%` : l.sup === 'wind' ? `全員の素早さ +${l.v}` : `全員のライフ +${l.v}`;
+const beatQuestSupportLogText = l => {
+  const r = beatQuestSupportResult(l);
+  return `${r.label} ${r.amount}${r.extra ? '・' + r.extra : ''}`;
+};
 const beatQuestPreLogText = log => {
   const p = Array.isArray(log) && log.length >= 2 ? log[log.length - 2] : null;
   if (p && p.k === 'idle') return `何もしない → 全員のライフ +${p.v}・ガッツ +${p.g}`;
@@ -85236,7 +85283,9 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({
   heal: '全員のライフ 最大+30%',
   guts: '全員のガッツ 最大+40',
   cheer: '全員の次の攻撃 最大+30%',
-  guard: '次に受ける攻撃の防御 最大×2'
+  guard: '次に受ける攻撃の防御 最大×2',
+  wind: '味方の素早さを上げる',
+  mend: '味方のライフとガッツを回復'
 });
 const BEAT_QUEST_ACT_TONE = Object.freeze({
   atk: 'atk',
