@@ -2295,7 +2295,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
               </div>
               {rows.length || comparedEffects.length ? <table><thead><tr><th scope="col">ステータス</th><th scope="col">今の装備</th><th scope="col">戦利品</th></tr></thead><tbody>
                 {rows.map(([key, label]) => <tr key={key}><th scope="row">{label}（固定）</th><td>{val(bqgFlatVal(worn?.fx[key]), signed)}</td><td>{val(bqgFlatVal(fx[key]), signed)}</td></tr>)}
-                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{BQG_FX_AIM[key] || life(label)}{BQG_PCT_STYLE === 'B' && BQG_FX_STAT[key] ? '' : '（%）'}</th><td>{bqgFxVal(key, worn?.fx[key], member)}</td><td>{bqgFxVal(key, fx[key], member)}</td></tr>)}
+                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{BQG_FX_AIM[key] || life(label)}（%）</th><td>{bqgFxCmp(key, worn?.fx[key], member)}</td><td>{bqgFxCmp(key, fx[key], member)}</td></tr>)}
               </tbody></table> : null}
               <p>装備1つずつの効果です。受け取っても自動では装備しません。</p>
             </>}

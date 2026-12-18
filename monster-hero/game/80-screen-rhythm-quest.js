@@ -4293,7 +4293,7 @@ const BeatQuestResultDropDetail = ({
     key: key
   }, React.createElement("th", {
     scope: "row"
-  }, BQG_FX_AIM[key] || life(label), BQG_PCT_STYLE === 'B' && BQG_FX_STAT[key] ? '' : '（%）'), React.createElement("td", null, bqgFxVal(key, worn?.fx[key], member)), React.createElement("td", null, bqgFxVal(key, fx[key], member)))))) : null, React.createElement("p", null, "装備1つずつの効果です。受け取っても自動では装備しません。"))), section('固定ステータス', flats, 'fixed'), section('装備の効果', shares, 'effect'), section('武器の特殊効果', leanRows, 'weapon'), notes.map(([title, text]) => React.createElement("section", {
+  }, BQG_FX_AIM[key] || life(label), "（%）"), React.createElement("td", null, bqgFxCmp(key, worn?.fx[key], member)), React.createElement("td", null, bqgFxCmp(key, fx[key], member)))))) : null, React.createElement("p", null, "装備1つずつの効果です。受け取っても自動では装備しません。"))), section('固定ステータス', flats, 'fixed'), section('装備の効果', shares, 'effect'), section('武器の特殊効果', leanRows, 'weapon'), notes.map(([title, text]) => React.createElement("section", {
     className: "bqr-detail-block",
     key: title
   }, React.createElement("h4", null, title), React.createElement("p", {

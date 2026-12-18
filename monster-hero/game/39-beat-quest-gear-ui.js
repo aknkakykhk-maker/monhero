@@ -788,6 +788,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .tbl span{text-align:right;overflow:hidden;text-overflow:ellipsis}
 .mhqg-d .tbl span:first-child{text-align:left;font-size:11px;color:#9aa6c8}
 .mhqg-d .tbl em{font-style:normal;font-size:11px;margin-left:3px}
+.mhqg-d .tbl .real{display:block;font-size:11px;line-height:1.1;margin-bottom:2px;opacity:.85}
 .mhqg-d .insc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .mhqg-d .insc i{font-style:normal;font-size:11px;color:#9aa6c8;width:100%;line-height:14px}
 .mhqg-d .insc span{font-size:11px;line-height:24px;height:24px;padding:0 8px;border:1px solid var(--rc);border-radius:8px;background:#10162c;white-space:nowrap}
@@ -1263,7 +1264,6 @@ const BeatQuestFlatForgeRows = ({
     className: b > a ? 'up' : 'down'
   }, " ▶ ", bqgFlatText(b)) : null));
 });
-const BQG_PCT_STYLE = 'A';
 const BQG_FX_AIM = Object.freeze({
   atk: '攻撃',
   hp: 'ライフ',
@@ -1295,15 +1295,28 @@ const bqgFxReal = (m, k, v) => {
     [k]: v
   })[f] - beatQuestStatsWithFx(s, {})[f];
 };
-const bqgFxVal = (k, v, m = null) => {
-  if (!v) return '—';
-  const r = BQG_PCT_STYLE === 'B' ? bqgFxReal(m, k, v) : null;
-  return r !== null ? `${bqgSign(r)}${Math.abs(r).toLocaleString()}` : `${bqgSign(v)}${bqgPctRound(v)}%`;
+const bqgFxVal = (k, v) => v ? `${bqgSign(v)}${bqgPctRound(v)}%` : '—';
+const bqgFxCmp = (k, v, m) => {
+  const r = v ? bqgFxReal(m, k, v) : null;
+  return bqgFxVal(k, v) + (r ? `(${bqgSign(r)}${Math.abs(r).toLocaleString()})` : '');
 };
-const bqgFxText = (k, v, m = null, title = '') => `${BQG_FX_AIM[k] || title} ${bqgFxVal(k, v, m)}`;
-const bqgInscFx = (x, it, m = null) => {
+const BqgFxCell = ({
+  k,
+  v,
+  m,
+  children = null
+}) => {
+  const r = v ? bqgFxReal(m, k, v) : null;
+  return React.createElement("span", {
+    className: "num"
+  }, bqgFxVal(k, v), children, r ? React.createElement("small", {
+    className: "real"
+  }, "(", bqgSign(r), Math.abs(r).toLocaleString(), ")") : null);
+};
+const bqgFxText = (k, v, title = '') => `${BQG_FX_AIM[k] || title} ${bqgFxVal(k, v)}`;
+const bqgInscFx = (x, it) => {
   const d = BEAT_QUEST_INSC_BY_ID[x.id];
-  return d ? bqgFxText(d.fx, beatQuestInscBattlePct(x, it) / 100, m, bqgStatCaption(d.name)) : '';
+  return d ? bqgFxText(d.fx, beatQuestInscBattlePct(x, it) / 100, bqgStatCaption(d.name)) : '';
 };
 const bqgRealRarity = it => typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N';
 const bqgRank = it => typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf({
@@ -1767,18 +1780,22 @@ const BeatQuestGearDetail = ({
   }, bqgFlatText(bqgFlatVal(fxB[k])))))) : null, rows.length ? React.createElement("div", {
     className: "tbl"
   }, React.createElement("div", null, React.createElement("span", null, name, "では"), React.createElement("span", null, "今の物"), React.createElement("span", null, "この装備")), rows.map(([k, label]) => {
-    const a = bqgPct(fxC[k]),
-      z = bqgPct(fxB[k]),
-      d = z - a;
+    const ra = bqgFxReal(m, k, fxC[k] || 0),
+      rz = bqgFxReal(m, k, fxB[k] || 0),
+      d = ra !== null ? rz - ra : bqgPct(fxB[k]) - bqgPct(fxC[k]);
     return React.createElement("div", {
       key: k
-    }, React.createElement("span", null, BQG_FX_AIM[k] || label), React.createElement("span", {
-      className: "num"
-    }, bqgFxVal(k, fxC[k], m)), React.createElement("span", {
-      className: "num"
-    }, bqgFxVal(k, fxB[k], m), d ? React.createElement("em", {
+    }, React.createElement("span", null, BQG_FX_AIM[k] || label), React.createElement(BqgFxCell, {
+      k: k,
+      v: fxC[k],
+      m: m
+    }), React.createElement(BqgFxCell, {
+      k: k,
+      v: fxB[k],
+      m: m
+    }, d ? React.createElement("em", {
       className: d > 0 ? 'up' : 'down'
-    }, d > 0 ? '▲' : '▼', BQG_PCT_STYLE === 'A' ? Math.abs(d) : '') : null));
+    }, d > 0 ? '▲' : '▼', Math.abs(d).toLocaleString()) : null));
   })) : null, hateRows ? React.createElement("div", {
     className: "tbl",
     "data-beat-quest-hate-effect": true
@@ -1797,7 +1814,7 @@ const BeatQuestGearDetail = ({
     return d ? React.createElement("span", {
       key: i,
       className: "num"
-    }, bqgInscFx(x, it, m)) : React.createElement("span", {
+    }, bqgInscFx(x, it)) : React.createElement("span", {
       key: i,
       className: "none"
     }, "—");
@@ -3189,7 +3206,7 @@ const BeatQuestGearScreen = ({
     const base = beatGearBaseOf(it),
       effects = beatGearBattleFx(it);
     const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
-    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], m, title));
+    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], title));
     const special = beatGearPassiveOf(it);
     const text = special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter(line => {
       const stat = /^(.+?)\s*[+−]\s*\d+(?:\.\d+)?%$/.exec(line);

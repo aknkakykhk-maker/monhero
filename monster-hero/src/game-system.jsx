@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f3a417ce7bff9b0f
+// generated-sha256: 841f6072858781f0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -51743,6 +51743,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-d .tbl span{text-align:right;overflow:hidden;text-overflow:ellipsis}
 .mhqg-d .tbl span:first-child{text-align:left;font-size:11px;color:#9aa6c8}
 .mhqg-d .tbl em{font-style:normal;font-size:11px;margin-left:3px}
+.mhqg-d .tbl .real{display:block;font-size:11px;line-height:1.1;margin-bottom:2px;opacity:.85}
 .mhqg-d .insc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .mhqg-d .insc i{font-style:normal;font-size:11px;color:#9aa6c8;width:100%;line-height:14px}
 .mhqg-d .insc span{font-size:11px;line-height:24px;height:24px;padding:0 8px;border:1px solid var(--rc);border-radius:8px;background:#10162c;white-space:nowrap}
@@ -52128,11 +52129,9 @@ const BeatQuestFlatForgeRows = ({ now, next = null }) => bqgFlatRows(now, next |
   const a = bqgFlatVal(now[k]), b = bqgFlatVal(next && next[k]);
   return <div key={k} data-beat-quest-fixed-stat={k}><span>{label}(固定)</span><b className="num">{bqgFlatText(a)}{next && b !== a ? <em className={b > a ? 'up' : 'down'}> ▶ {bqgFlatText(b)}</em> : null}</b></div>;
 });
-// 装備の割合(%)の見せ方(社長 12/18「+2.7% のような小数が分かりにくい」・案は docs/progress/beat-quest-pct-2026-12-18)。
+// 装備の割合(%)の見せ方(社長 12/18「+2.7% のような小数が分かりにくい」→「効果は%のままでいいけど、いくつ増えるかの比較はわかるようにしたいね」)。
 //   数字は強化(+1 ごとに 8%)・★・刻印(書いた値の 1/6)を掛けた後の値なので小数になる。式・保存は変えず、見せ方だけを変える
-//   'A' … 整数の%に丸め、何に効くかの言葉で出す(長押しの成績 +6% など)
-//   'B' … 攻撃・防御・ライフはその子の数字がいくつ増えるか(攻撃 +13)で出す。叩き方の効果は整数の%
-const BQG_PCT_STYLE = 'A';
+//   効果は整数の%に丸め、何に効くかの言葉で出す(長押しの成績 +6% など)。見比べの表だけ、その子の能力がいくつ増えるかを添える(+4%(+12))
 const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: '狙われやすさ' });
 // 0 でない値は 1% 未満でも 1% と出す(0% と出して「効いていない」と読ませない)
 const bqgPctRound = (v) => { const n = Math.abs(Number(v) || 0) * 100; return n ? Math.max(1, Math.round(n)) : 0; };
@@ -52144,16 +52143,16 @@ const bqgFxReal = (m, k, v) => {
   const s = beatQuestMemberStats(m), f = BQG_FX_STAT[k];
   return beatQuestStatsWithFx(s, { [k]: v })[f] - beatQuestStatsWithFx(s, {})[f];
 };
-// 値だけ(+6% / 案B は +13)
-const bqgFxVal = (k, v, m = null) => {
-  if (!v) return '—';
-  const r = BQG_PCT_STYLE === 'B' ? bqgFxReal(m, k, v) : null;
-  return r !== null ? `${bqgSign(r)}${Math.abs(r).toLocaleString()}` : `${bqgSign(v)}${bqgPctRound(v)}%`;
-};
+// 値だけ(+6%)
+const bqgFxVal = (k, v) => (v ? `${bqgSign(v)}${bqgPctRound(v)}%` : '—');
+// 見比べの表の値(+4%(+12))。m … その子(攻撃・防御・ライフはいくつ増えるかを添える)
+const bqgFxCmp = (k, v, m) => { const r = v ? bqgFxReal(m, k, v) : null; return bqgFxVal(k, v) + (r ? `(${bqgSign(r)}${Math.abs(r).toLocaleString()})` : ''); };
+// 見比べの表の欄(装備の詳細): +4% の下に小さく(+12)。狭い幅でも切れないよう2行にする
+const BqgFxCell = ({ k, v, m, children = null }) => { const r = v ? bqgFxReal(m, k, v) : null; return <span className="num">{bqgFxVal(k, v)}{children}{r ? <small className="real">({bqgSign(r)}{Math.abs(r).toLocaleString()})</small> : null}</span>; };
 // 名前つき(長押しの成績 +6%)。title … 言葉の表に無い物の名前
-const bqgFxText = (k, v, m = null, title = '') => `${BQG_FX_AIM[k] || title} ${bqgFxVal(k, v, m)}`;
+const bqgFxText = (k, v, title = '') => `${BQG_FX_AIM[k] || title} ${bqgFxVal(k, v)}`;
 // 刻印1つ(強化・★こみ)の名前つきの字
-const bqgInscFx = (x, it, m = null) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return d ? bqgFxText(d.fx, beatQuestInscBattlePct(x, it) / 100, m, bqgStatCaption(d.name)) : ''; };
+const bqgInscFx = (x, it) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return d ? bqgFxText(d.fx, beatQuestInscBattlePct(x, it) / 100, bqgStatCaption(d.name)) : ''; };
 const bqgRealRarity = (it) => (
   (typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it)) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N'
 );
@@ -52334,7 +52333,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
         {rows.length ? (
           <div className="tbl">
             <div><span>{name}では</span><span>今の物</span><span>この装備</span></div>
-            {rows.map(([k, label]) => { const a = bqgPct(fxC[k]), z = bqgPct(fxB[k]), d = z - a; return <div key={k}><span>{BQG_FX_AIM[k] || label}</span><span className="num">{bqgFxVal(k, fxC[k], m)}</span><span className="num">{bqgFxVal(k, fxB[k], m)}{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{BQG_PCT_STYLE === 'A' ? Math.abs(d) : ''}</em> : null}</span></div>; })}
+            {rows.map(([k, label]) => { const ra = bqgFxReal(m, k, fxC[k] || 0), rz = bqgFxReal(m, k, fxB[k] || 0), d = ra !== null ? rz - ra : bqgPct(fxB[k]) - bqgPct(fxC[k]); return <div key={k}><span>{BQG_FX_AIM[k] || label}</span><BqgFxCell k={k} v={fxC[k]} m={m} /><BqgFxCell k={k} v={fxB[k]} m={m}>{d ? <em className={d > 0 ? 'up' : 'down'}>{d > 0 ? '▲' : '▼'}{Math.abs(d).toLocaleString()}</em> : null}</BqgFxCell></div>; })}
           </div>
         ) : null}
         {hateRows ? <div className="tbl" data-beat-quest-hate-effect>
@@ -52343,7 +52342,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
         </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
           <i>刻印</i>
-          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{bqgInscFx(x, it, m)}</span> : <span key={i} className="none">—</span>; })}
+          {Array.from({ length: BEAT_QUEST_INSC_SLOTS + (it.lb ? 1 : 0) }, (_, i) => { const x = (it.insc || [])[i], d = x && BEAT_QUEST_INSC_BY_ID[x.id]; return d ? <span key={i} className="num">{bqgInscFx(x, it)}</span> : <span key={i} className="none">—</span>; })}
         </div>
         {!armorTier || !b.chapter ? <div className="fx"><p><i>力</i><span>{bqgStatCaption(b.gain)}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(b.cost) || '—'}</span></p></div> : null}
         {cur ? <div className="fx cur"><p><i>今の物</i><span>{beatQuestItemName(curIt) || cur.name}</span></p>{bqgArmorTier(curIt) && cur.chapter ? null : <><p><i>力</i><span>{bqgStatCaption(cur.gain) || '—'}</span></p><p><i>引き換え</i><span className="cost">{bqgStatCaption(cur.cost) || '—'}</span></p></>}</div> : null}
@@ -52878,7 +52877,7 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     const base = beatGearBaseOf(it), effects = beatGearBattleFx(it);
     // 強化・刻印を反映した数字を正とする。条件や引き換えの文は省略しない。
     const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
-    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], m, title));
+    const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], title));
     const special = beatGearPassiveOf(it);
     const text = special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {
       // 例: 重盾の「防御 +8%」「攻撃 −4%」は上で現在値を表示済み。
@@ -86390,7 +86389,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
               </div>
               {rows.length || comparedEffects.length ? <table><thead><tr><th scope="col">ステータス</th><th scope="col">今の装備</th><th scope="col">戦利品</th></tr></thead><tbody>
                 {rows.map(([key, label]) => <tr key={key}><th scope="row">{label}（固定）</th><td>{val(bqgFlatVal(worn?.fx[key]), signed)}</td><td>{val(bqgFlatVal(fx[key]), signed)}</td></tr>)}
-                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{BQG_FX_AIM[key] || life(label)}{BQG_PCT_STYLE === 'B' && BQG_FX_STAT[key] ? '' : '（%）'}</th><td>{bqgFxVal(key, worn?.fx[key], member)}</td><td>{bqgFxVal(key, fx[key], member)}</td></tr>)}
+                {comparedEffects.map(([key, label]) => <tr key={key}><th scope="row">{BQG_FX_AIM[key] || life(label)}（%）</th><td>{bqgFxCmp(key, worn?.fx[key], member)}</td><td>{bqgFxCmp(key, fx[key], member)}</td></tr>)}
               </tbody></table> : null}
               <p>装備1つずつの効果です。受け取っても自動では装備しません。</p>
             </>}

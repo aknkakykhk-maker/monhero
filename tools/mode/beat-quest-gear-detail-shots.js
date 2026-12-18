@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの装備の窓(装備の詳細・防具の見比べ・武器の窓)を、見る印の端末で開いて止め絵に撮る(12/18 割合の見せ方の案・武器の窓の作り直し)。
-//   node tools/mode/beat-quest-gear-detail-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--flow pct|weapon] [--style A|B] [--tag <名前の頭>]
+//   node tools/mode/beat-quest-gear-detail-shots.js --out <フォルダ> [--sizes 390x844,320x568] [--flow pct|weapon] [--tag <名前の頭>]
 //   --flow pct … 刻印つきの品の「装備の詳細」と、防具の見比べ(重い盾 +10)を撮る / weapon … 武器の枠を押した窓と、別の武器を選んだ見比べを撮る
-//   --style … 割合の見せ方の案(BQG_PCT_STYLE)を配る JS の中だけ差し替える(ファイルは書き換えない)
 // 見本の持ち物は beat-quest-gear5-shots.js と同じ。保存データ(mh_*)は撮るブラウザの中だけ。Supabase へは送らない(通信は止める)
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs');
@@ -10,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'docs', 'progress', 'beat-quest-pct-2026-12-18', 'shots')));
 const SIZES = String(argOf('--sizes', '390x844,320x568')).split(',').map((s) => s.split('x').map(Number));
-const FLOW = argOf('--flow', 'pct'), STYLE = argOf('--style', ''), TAG = argOf('--tag', 'now');
+const FLOW = argOf('--flow', 'pct'), TAG = argOf('--tag', 'now');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -75,8 +74,7 @@ const MEASURE = () => {
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
     // 体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)が真の main でも装備の画面を撮れるよう、配る JS の中だけ偽にする(ファイルは書き換えない)
-    //   --style A|B … 割合の見せ方の案(BQG_PCT_STYLE)も配る JS の中だけ差し替える
-    if (path.extname(f) === '.js') { let src = fs.readFileSync(f, 'utf8'); src = src.replace('const BEAT_QUEST_TRIAL_NO_GEAR = true;', 'const BEAT_QUEST_TRIAL_NO_GEAR = false;'); if (STYLE) src = src.replace("const BQG_PCT_STYLE = 'A';", `const BQG_PCT_STYLE = '${STYLE}';`); res.writeHead(200, { 'Content-Type': t }); res.end(src); return; }
+    if (path.extname(f) === '.js') { let src = fs.readFileSync(f, 'utf8'); src = src.replace('const BEAT_QUEST_TRIAL_NO_GEAR = true;', 'const BEAT_QUEST_TRIAL_NO_GEAR = false;'); res.writeHead(200, { 'Content-Type': t }); res.end(src); return; }
     res.writeHead(200, { 'Content-Type': t }); fs.createReadStream(f).pipe(res);
   }).listen(PORT);
   const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
