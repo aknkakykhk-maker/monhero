@@ -286,11 +286,11 @@ function RhythmDungeonResultScore({
     "data-rhythm-dungeon-bare": true,
     "data-bare-score": bare.score,
     "data-bare-new": bareNew ? '1' : '0',
-    className: "mt-0.5 flex items-baseline justify-between gap-2 text-[10px] font-bold text-sky-100"
+    className: "mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100"
   }, React.createElement("span", {
-    className: "min-w-0 truncate"
-  }, "装備・強化なしの点(ベストに残る点)"), React.createElement("span", {
-    className: "flex shrink-0 items-baseline gap-1"
+    className: "whitespace-nowrap"
+  }, "装備・強化なしの点"), React.createElement("span", {
+    className: "ml-auto flex shrink-0 items-baseline gap-1"
   }, bareNew && React.createElement("b", {
     "data-rhythm-dungeon-bare-new": true,
     className: "rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950"

@@ -26,9 +26,9 @@ function RhythmDungeonResultScore({ info, healedInPlay = 0, bare = null, bareNew
         </p>
       )}
       {bare && Number.isFinite(Number(bare.score)) && (
-        <div data-rhythm-dungeon-bare data-bare-score={bare.score} data-bare-new={bareNew ? '1' : '0'} className="mt-0.5 flex items-baseline justify-between gap-2 text-[10px] font-bold text-sky-100">
-          <span className="min-w-0 truncate">装備・強化なしの点(ベストに残る点)</span>
-          <span className="flex shrink-0 items-baseline gap-1">
+        <div data-rhythm-dungeon-bare data-bare-score={bare.score} data-bare-new={bareNew ? '1' : '0'} className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100">
+          <span className="whitespace-nowrap">装備・強化なしの点</span>
+          <span className="ml-auto flex shrink-0 items-baseline gap-1">
             {bareNew && <b data-rhythm-dungeon-bare-new className="rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950">BEST 更新</b>}
             <b className="tabular-nums text-[11px] text-sky-50">{Math.max(0, Math.floor(Number(bare.score))).toLocaleString()}</b>
           </span>

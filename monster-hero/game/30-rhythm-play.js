@@ -6918,13 +6918,13 @@ const RhythmTapTest = ({
     RHYTHM_TIMING_DIAG.reset();
     RHYTHM_TIMING_DIAG.meta(audio.info?.());
     RHYTHM_TOUCH_BRIDGE.reset();
-    const tickRules = rhythmTickRulesActive();
-    rhythmFloatingNotesClear();
     const bareOff = !tutorial && !calibrating && !debugPlay && typeof rhythmDungeonBareOn === 'function' ? rhythmDungeonBareOn(dungeonRef.current, {
       assist: assistOn,
       buddyLane: dungeonRef.current && Number.isInteger(dungeonRef.current.buddyLane) ? dungeonRef.current.buddyLane : null,
       chartCurses: dungeonChartCurses
     }) : '';
+    const tickRules = rhythmTickRulesActive();
+    rhythmFloatingNotesClear();
     runRef.current = {
       audio,
       heroSeed: Math.random(),

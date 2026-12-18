@@ -1,6 +1,6 @@
 // ダンジョンで出した「装備・強化を除いた点」を曲のベストに残す(2026-12-19 社長 案A・docs/progress/beat-dungeon-hiscore-2026-12-18)の、
 // 今(main)と直し(手元)の見た目を並べて撮る。
-//   node tools/mode/rhythm-dungeon-bare-shots.js [--out <フォルダ>] [--sizes 390x844,320x568,844x390] [--base origin/main]
+//   node tools/mode/rhythm-dungeon-bare-shots.js [--out <フォルダ>] [--sizes 390x844,320x568,844x390] [--base origin/main] [--only result|select]
 // 撮る画面: 41-result(ダンジョンの階の結果) / 42-select(曲えらびのベスト)。それぞれ <名前>-<幅>x<高さ>-before.png(今)と -after.png(直し)
 //   今の版は、作業ツリーと違う monster-hero/ のファイルだけを --base の版から取り出して配る(worktree を作らない)。
 //   結果の画面は1曲を早送り(音の時計を12倍)で流して行く。叩かないので全部 MISS(配る rhythm-mode.js のライフの減りだけ0にする)。
@@ -18,6 +18,7 @@ const SIZES = String(argOf('--sizes', '390x844,320x568,844x390')).split(',').map
 const BASE = argOf('--base', 'origin/main');
 const SPEED = 12;
 const SAMPLE = 812345;
+const ONLY = argOf('--only', ''); // result / select(片方だけ撮り直すとき)
 const LIFE_DELTA_FROM = 'BAD:-20, MISS:-50';
 const BARE_FROM = 'dungeonBare: rhythmDungeonBareResult(';
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -32,7 +33,7 @@ const serve = (variant) => new Promise((r) => {
     else if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     if (rel === 'monster-hero/data/rhythm-mode.js') { const t = (body || fs.readFileSync(f)).toString('utf8'); res.end(t.replace(LIFE_DELTA_FROM, 'BAD:0, MISS:0')); return; }
-    if (variant === 'after' && rel === 'monster-hero/game/30-rhythm-play.js') { const t = fs.readFileSync(f, 'utf8'); res.end(t.replace(BARE_FROM, `dungeonBare: ((b, a, o) => ({ ...rhythmDungeonBareResult(b, a, o), score: ${SAMPLE} }))(`)); return; }
+    if (variant === 'after' && (rel === 'monster-hero/game/30-rhythm-play.js' || rel === 'monster-hero/game-system.compiled.js')) { const t = fs.readFileSync(f, 'utf8'); res.end(t.replace(BARE_FROM, `dungeonBare: ((b, a, o) => ({ ...rhythmDungeonBareResult(b, a, o), score: ${SAMPLE} }))(`)); return; }
     if (body) { res.end(body); return; }
     fs.createReadStream(f).pipe(res);
   }).listen(0, () => r(s));
@@ -72,13 +73,17 @@ const serve = (variant) => new Promise((r) => {
 
   const select = async (page, url, W, H, tag) => {
     await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-    await page.waitForFunction(() => typeof RHYTHM_SONGS !== 'undefined', null, { timeout: 60000 });
-    await page.evaluate((sample) => {
+    await page.waitForFunction(() => typeof RHYTHM_SONGS !== 'undefined' && typeof storeSet === 'function', null, { timeout: 60000 });
+    await page.evaluate(async (sample) => {
       const rec = (score) => ({ bestScore: score, maxCombo: 400, played: true, clear: true, fullCombo: false, allExcellent: false, allMarvelous: false, judgments: { MARVELOUS: 300, EXCELLENT: 60, GREAT: 30, GOOD: 5, BAD: 3, MISS: 2 } });
+      const diffs = ['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER'];
       const best = {}, bare = { v1: {}, v2: {} };
-      for (const s of RHYTHM_SONGS) { best[s.songId] = { MASTER: rec(780000) }; bare.v1[s.songId] = { MASTER: { ...rec(sample), chart: '' } }; bare.v2[s.songId] = { MASTER: { ...rec(sample), chart: '' } }; }
-      localStorage.setItem('mh_rhythm_best_v1', JSON.stringify(best)); localStorage.setItem('mh_rhythm_best_v2', JSON.stringify(best));
-      localStorage.setItem('mh_rhythm_dungeon_bare_best_v1', JSON.stringify(bare)); localStorage.setItem('mh_rhythm_last_difficulty_v1', JSON.stringify('MASTER'));
+      for (const s of RHYTHM_SONGS) {
+        best[s.songId] = Object.fromEntries(diffs.map((d) => [d, rec(d === 'MASTER' ? 780000 : 820000)]));
+        bare.v1[s.songId] = { MASTER: { ...rec(sample), chart: '' } }; bare.v2[s.songId] = { MASTER: { ...rec(sample), chart: '' } };
+      }
+      await storeSet('mh_rhythm_best_v1', best, false); await storeSet('mh_rhythm_best_v2', best, false);
+      await storeSet('mh_rhythm_dungeon_bare_best_v1', bare, false); await storeSet('mh_rhythm_last_difficulty_v1', 'MASTER', false);
     }, SAMPLE);
     await openDungeonLikeSolo(page, url);
     const ok = await page.waitForSelector('[data-rhythm-demo-best]', { timeout: 30000 }).then(() => true).catch(() => false);
@@ -110,7 +115,7 @@ const serve = (variant) => new Promise((r) => {
     const server = await serve(tag);
     const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
     for (const [W, H] of SIZES) {
-      for (const which of [select, result]) {
+      for (const which of [select, result].filter((f) => !ONLY || f.name === ONLY)) {
         const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
         await ctx.route('**/rest/v1/**', (r) => r.fulfill({ status: 201, contentType: 'application/json', body: '[]' }));
         await ctx.route('**/functions/v1/**', (r) => r.abort());

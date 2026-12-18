@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7cfe506f043d0346
+// source-sha256: 708ea097fbc6c184
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -56170,13 +56170,13 @@ const RhythmTapTest = ({
     RHYTHM_TIMING_DIAG.reset();
     RHYTHM_TIMING_DIAG.meta(audio.info?.());
     RHYTHM_TOUCH_BRIDGE.reset();
-    const tickRules = rhythmTickRulesActive();
-    rhythmFloatingNotesClear();
     const bareOff = !tutorial && !calibrating && !debugPlay && typeof rhythmDungeonBareOn === 'function' ? rhythmDungeonBareOn(dungeonRef.current, {
       assist: assistOn,
       buddyLane: dungeonRef.current && Number.isInteger(dungeonRef.current.buddyLane) ? dungeonRef.current.buddyLane : null,
       chartCurses: dungeonChartCurses
     }) : '';
+    const tickRules = rhythmTickRulesActive();
+    rhythmFloatingNotesClear();
     runRef.current = {
       audio,
       heroSeed: Math.random(),
@@ -77212,11 +77212,11 @@ function RhythmDungeonResultScore({
     "data-rhythm-dungeon-bare": true,
     "data-bare-score": bare.score,
     "data-bare-new": bareNew ? '1' : '0',
-    className: "mt-0.5 flex items-baseline justify-between gap-2 text-[10px] font-bold text-sky-100"
+    className: "mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] font-bold text-sky-100"
   }, React.createElement("span", {
-    className: "min-w-0 truncate"
-  }, "装備・強化なしの点(ベストに残る点)"), React.createElement("span", {
-    className: "flex shrink-0 items-baseline gap-1"
+    className: "whitespace-nowrap"
+  }, "装備・強化なしの点"), React.createElement("span", {
+    className: "ml-auto flex shrink-0 items-baseline gap-1"
   }, bareNew && React.createElement("b", {
     "data-rhythm-dungeon-bare-new": true,
     className: "rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950"
