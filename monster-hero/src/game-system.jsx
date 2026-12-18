@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 34b667120c078c23
+// generated-sha256: dbcc7b620b04f8c3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -87560,7 +87560,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
         ) : null}
-        {!won ? <p className="next" data-beat-quest-result-next>{beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
+        {!won ? <p className="next" data-beat-quest-result-next>{kind === 'train' ? (beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度') : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
         </div>
       </div>
       <div className="mhbq-ft">

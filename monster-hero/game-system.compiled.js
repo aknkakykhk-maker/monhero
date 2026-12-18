@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c284892679bb85d7
+// source-sha256: 93c48c0d0d5c5858
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -151621,7 +151621,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,
