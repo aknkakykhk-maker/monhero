@@ -174,5 +174,49 @@
     "confidence": 0.844,
     "audio": "audio/bgm-crazy-party-night-full.mp3",
     "audioSha256": "88a00b2a4fa000223604c19c7d7be7ece525b83d49961bda28cd7ae72866757e"
+  },
+  "mf_ichika_mix": {
+    "title": "MF × ICHIKA MIX",
+    "bpm": 169,
+    "zeroMs": 40,
+    "startMs": 12821.07,
+    "endMs": 144640,
+    "analysis": "atsu-cup-theme-v3-audio.json",
+    "confidence": 0.94,
+    "audio": "audio/bgm-atsu-cup-theme.mp3",
+    "audioSha256": "e93502c4df763a80afae82dc3fcc95cd69670028a4f24566305d74a394e19184"
+  },
+  "kindan_no_resistance": {
+    "title": "禁断のレジスタンス",
+    "bpm": 179.997,
+    "zeroMs": 76.1,
+    "startMs": 36076.7,
+    "endMs": 163440,
+    "analysis": "kindan-no-resistance-v3-audio.json",
+    "confidence": 0.82,
+    "audio": "audio/bgm-kindan-no-resistance.mp3",
+    "audioSha256": "efca5c01d0b738b44317dafd6504f9b7a4212a638878cc085a9703635f2df65d"
+  },
+  "the_city_beneath_the_comets": {
+    "title": "The City Beneath the Comets",
+    "bpm": 170.466,
+    "zeroMs": 1054.3,
+    "startMs": 110870.92,
+    "endMs": 160020,
+    "analysis": "the-city-beneath-the-comets-v3-audio.json",
+    "confidence": 0.997,
+    "audio": "audio/bgm-the-city-beneath-the-comets.mp3",
+    "audioSha256": "900fda0dc05ef4d85259f3467c3b662934ea25ec4789807d2f31e750272a24eb"
+  },
+  "pandora_boss_remix": {
+    "title": "Stay With Me",
+    "bpm": 161.718,
+    "zeroMs": 452.7,
+    "startMs": 117693.82,
+    "endMs": 199414,
+    "analysis": "pandora-boss-remix-v3-audio.json",
+    "confidence": 0.98,
+    "audio": "audio/bgm-pandora-boss-remix.mp3",
+    "audioSha256": "0faa4d713fdccd01e4a3924e95600bcf4fd011f4973dcbff7858a3694e87a825"
   }
 }
