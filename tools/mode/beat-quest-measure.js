@@ -28,7 +28,7 @@ const Q = vm.runInNewContext([
   defs(part('80-screen-rhythm-quest'), [
     'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
     'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',
-    'beatQuestTrainOpen', 'beatQuestTrainChapter', 'beatQuestTrainLevels', 'beatQuestTrainExpScale', 'beatQuestTrainLord',
+    'beatQuestTrainOpen', 'beatQuestTrainChapter', 'beatQuestTrainLevels', 'beatQuestTrainLord',
   ]),
   '({ BEAT_QUEST_DEFAULT_PARTY, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_TIER_DIFF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_LV_GROW, ' +
     'beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
@@ -37,7 +37,7 @@ const Q = vm.runInNewContext([
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
     'beatQuestRunPlan, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
-    'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestTrainExpScale, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunDropRoll, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
+    'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
 
 const fieldOf = (no, pick = 'Mocchi') => no >= 3 ? Q.BEAT_QUEST_DEFAULT_PARTY : [pick, ...Q.beatQuestStarterMatesOf(pick)].slice(0, no);
@@ -146,7 +146,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
     const ch = Number(Object.keys(Q.BEAT_QUEST_TRAIN_SPOTS).find((k) => Q.BEAT_QUEST_TRAIN_SPOTS[k].some((x) => x.id === train.id)));
     assert(ch && !story, '修行の場は物語や週ボスから分ける');
     st = Q.beatQuestTurnStart({ party, boss: foes[0], tier: difficulty, equip, progression: true });
-    st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainExpScale: Q.beatQuestTrainExpScale(trainLv), trainFocus: '' }) };
+    st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainFocus: '' }) };
   } else {
     st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story });
     if (story) st.run.story = story;

@@ -3449,11 +3449,8 @@ const beatQuestRunStart = ({
   };
   return battle;
 };
-const beatQuestRunSettle = st => {
-  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
-  const kind = BEAT_QUEST_RUN_KINDS[st.foe.kind] || BEAT_QUEST_RUN_KINDS.boss;
+const beatQuestRunReward = st => {
   const gained = beatQuestFightExp(st, st.run.foes.map(f => f.kind));
-  const last = st.run.step >= st.run.foes.length - 1;
   const extra = st.members.reduce((n, m) => n + (m.fx && m.fx.drop || 0), 0);
   const drop = (typeof beatQuestNoGear === 'function' ? beatQuestNoGear() : typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) ? [] : beatQuestDropChoices({
     won: st.over === 'win',
@@ -3487,6 +3484,59 @@ const beatQuestRunSettle = st => {
       });
     });
   }
+  return {
+    gained,
+    drop,
+    armorOffers
+  };
+};
+const beatQuestRunDropGuard = (run, index, seed) => !run.replayDrops || run.replayDropIndex === index && run.seed === seed;
+const beatQuestRunDropDone = (run, taken) => {
+  if (!run.replayDrops) return {
+    ...run,
+    dropTaken: taken
+  };
+  const i = run.replayDropIndex + 1,
+    next = run.replayDrops[i];
+  if (!next) return {
+    ...run,
+    replayDropIndex: i,
+    dropTaken: taken
+  };
+  return {
+    ...run,
+    replayDropIndex: i,
+    drop: next.drop,
+    armorOffers: next.armorOffers,
+    dropTaken: ''
+  };
+};
+const beatQuestRunSettle = st => {
+  if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  const plan = st.run.replayPlan;
+  const steps = plan && st.over === 'win' ? plan.map((foe, step) => beatQuestRunReward({
+    ...st,
+    foe,
+    run: {
+      ...st.run,
+      foes: plan,
+      step
+    }
+  })) : [beatQuestRunReward(plan ? {
+    ...st,
+    run: {
+      ...st.run,
+      foes: plan,
+      step: plan.length - 1
+    }
+  } : st)];
+  const gained = steps.reduce((n, x) => n + x.gained, 0);
+  const groups = steps.filter(x => x.drop.length);
+  const {
+    drop,
+    armorOffers
+  } = groups[0] || steps[0];
+  const last = st.run.step >= st.run.foes.length - 1;
   const run = {
     ...st.run,
     exp: st.run.exp + gained,
@@ -3497,6 +3547,10 @@ const beatQuestRunSettle = st => {
     drop,
     ...(armorOffers.length ? {
       armorOffers
+    } : {}),
+    ...(groups.length > 1 ? {
+      replayDrops: groups,
+      replayDropIndex: 0
     } : {}),
     dropTaken: ''
   };

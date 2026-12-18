@@ -26,7 +26,7 @@ for (const [i, spot] of spots.entries()) {
     if (lv !== lo) {
       const prev = Q.beatQuestTrainLord(spot, lv - 1);
       assert(now.hp > prev.hp && now.atk >= prev.atk && now.lv === prev.lv + 1);
-      assert(Q.beatQuestTrainExpScale(lv) > Q.beatQuestTrainExpScale(lv - 1));
+      assert(Q.beatQuestExpToNext(lv) > Q.beatQuestExpToNext(lv - 1));
     }
   }
 }
@@ -34,25 +34,25 @@ const field = prepare({ field: ['Mocchi'], lv: 1, noWeapon: true, armor: 'none' 
 const last = (seed, trainFocus = '', over = 'win') => {
   const spot = spots[0], foes = [Q.beatQuestTrainLord(spot, spot.lv)];
   const st = { ...Q.beatQuestTurnStart({ ...field, boss: foes[0], tier: 2, progression: true }), over, log: [{ k: 'ally', rate: 80 }], dealt: 893 };
-  st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, seed, train: spot.id, trainLv: spot.lv, trainFocus, trainExpScale: Q.beatQuestTrainExpScale(spot.lv), ch: 1 };
+  st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, seed, train: spot.id, trainLv: spot.lv, trainFocus, ch: 1 };
   return st;
 };
 let changed = 0;
 for (let seed = 1; seed <= 1000; seed++) {
   const st = last(seed), base = Q.beatQuestRunSettle(st), focused = Q.beatQuestRunSettle(last(seed, 'armor'));
   assert(base.run.exp > 38, '初めの草原でも成績80%なら標準の物語1回より多い');
-  assert.equal(base.run.trainDrops.length, 3);
+  assert.equal(base.run.replayDrops.length, 3);
   assert.equal(base.run.ended, true);
   assert.equal(Q.beatQuestRunSettle(base), base);
-  assert.deepEqual(base.run.trainDrops.slice(0, 2), focused.run.trainDrops.slice(0, 2));
-  const a = base.run.trainDrops[2], b = focused.run.trainDrops[2];
+  assert.deepEqual(base.run.replayDrops.slice(0, 2), focused.run.replayDrops.slice(0, 2));
+  const a = base.run.replayDrops[2], b = focused.run.replayDrops[2];
   assert.equal(b.drop.length, a.drop.length);
   assert(a.drop.filter((x, i) => x !== b.drop[i]).length <= 1);
   if (JSON.stringify(a.drop) !== JSON.stringify(b.drop)) changed++;
   const fail = Q.beatQuestRunSettle(last(seed, 'armor', 'lose'));
   const time = Q.beatQuestRunSettle(last(seed, '', 'time'));
-  assert.equal(fail.run.exp, 0); assert.equal(fail.run.trainDrops.length, 1);
-  assert.equal(time.run.exp, 0); assert.equal(time.run.trainDrops.length, 1);
+  assert.equal(fail.run.exp, 0); assert.equal(Array.isArray(fail.run.replayDrops), false);
+  assert.equal(time.run.exp, 0); assert.equal(Array.isArray(time.run.replayDrops), false);
 }
 assert(changed > 0 && changed < 230);
 console.log('8か所の開放と伸び、落とし物1000組。防具狙いで置き換えた出発:', changed);
@@ -78,3 +78,24 @@ if (process.argv.includes('--measure') || process.argv.includes('--stretch')) {
     console.log(spot.id, JSON.stringify(row));
   }
 }
+
+// 🧪 敵Lvの経験値を物語と修行で同じ物差しにする。主だけ戦う修行は1戦ぶんだけ。
+const experience = (run, kind, kinds, score = 80, tier = 2, over = 'win') =>
+  Q.beatQuestFightExp({ run, over, foe: { kind }, tier, log: [{ k: 'ally', rate: score }] }, kinds);
+assert.equal(experience({ train: spots[0].id, trainLv: 1 }, 'boss', ['boss']), 38);
+assert.equal(experience({ train: spots[0].id, trainLv: 10 }, 'boss', ['boss']), 290);
+assert.equal(experience({ train: spots[0].id, trainLv: 10 }, 'boss', ['boss'], 80, 2, 'lose'), 0);
+for (let lv = 1; lv <= 20; lv++) {
+  const kinds = ['minion', 'elite', 'boss'];
+  const story = kinds.reduce((sum, kind) => sum + experience({ story: lv }, kind, kinds), 0);
+  const train = experience({ train: spots[0].id, trainLv: lv }, 'boss', ['boss']);
+  assert(Math.abs(story - train) <= 1, '物語と修行の経験値が丸め差を超えた: Lv.' + lv);
+}
+// 物語のLvで週ボスの基準値を上書きしない。落とし物の現在組を共通の処理で進める。
+assert.equal(experience({}, 'boss', ['boss']), 38);
+const first = Q.beatQuestRunSettle(last(5)).run;
+assert(Q.beatQuestRunDropGuard(first, first.replayDropIndex, first.seed));
+const second = Q.beatQuestRunDropDone(first, 'skip');
+assert(!Q.beatQuestRunDropGuard(second, first.replayDropIndex, first.seed));
+assert(Q.beatQuestRunDropGuard(second, second.replayDropIndex, second.seed));
+console.log('経験値Lv1〜20・敗北・週ボス据え置き・落とし物の組の再操作拒否');
