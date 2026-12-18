@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b9342780729b4b7e
+// source-sha256: b330d2f521ee7460
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -147158,6 +147158,12 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
  .mhbq-unlock-picture img{height:clamp(140px,calc(var(--mh-vh,100svh) * .53),222px)}
 }
 `;
+const beatQuestUnlockText = text => String(text).split('\n').map((line, index) => React.createElement(React.Fragment, {
+  key: index
+}, index ? React.createElement("br", null) : null, line.split('|').map((part, k) => React.createElement("span", {
+  key: k,
+  className: "mhbq-unlock-nowrap"
+}, part))));
 const BeatQuestUnlockScene = ({
   title,
   picture,
@@ -149520,12 +149526,6 @@ const BEAT_QUEST_CH1_COACH = Object.freeze({
   7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
   8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
 });
-const beatQuestUnlockText = text => String(text).split('\n').map((line, index) => React.createElement(React.Fragment, {
-  key: index
-}, index ? React.createElement("br", null) : null, line.split('|').map((part, k) => React.createElement("span", {
-  key: k,
-  className: "mhbq-unlock-nowrap"
-}, part))));
 const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4f084523c23bf836
+// generated-sha256: 39d5873ba1635dfe
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -85103,6 +85103,8 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 }
 `;
 // 解放の条件、案内を見た印、閉じた後の遷移は呼び出し元で持つ。この部品は絵と短い説明だけを受け取る。
+// 解放の案内の文: \n は改行、| は折ってよい所。語の途中で折らないよう、まとまりごとに mhbq-unlock-nowrap で包む
+const beatQuestUnlockText = (text) => String(text).split('\n').map((line, index) => <React.Fragment key={index}>{index ? <br /> : null}{line.split('|').map((part, k) => <span key={k} className="mhbq-unlock-nowrap">{part}</span>)}</React.Fragment>);
 const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, step = 0, onNext, dataProps, nextProps }) => (
   <ModalSheet label={label || `${title}が解放されました`} dataProps={{ ...dataProps, 'data-bq-unlock-scene': '' }} footer={
     <PlateButton {...nextProps} onClick={onNext}>{step < lines.length - 1 ? '次へ' : '分かった'}</PlateButton>
@@ -86433,7 +86435,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
 };
 
 // 初クリアした戦いの結果でだけ案内する。選択中の札は所有品ではない。受け取りの保存失敗・見送りだけの時は出さない。
-// 文の \n は改行、| は折ってよい所(語の途中で折らない・まとまりごとに mhbq-unlock-nowrap で包む)
+// 文の \n は改行、| は折ってよい所(beatQuestUnlockText で語のまとまりごとに包む)
 const BEAT_QUEST_CH1_COACH = Object.freeze({
   1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
   4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
@@ -86442,7 +86444,6 @@ const BEAT_QUEST_CH1_COACH = Object.freeze({
   7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
   8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
 });
-const beatQuestUnlockText = (text) => String(text).split('\n').map((line, index) => <React.Fragment key={index}>{index ? <br /> : null}{line.split('|').map((part, k) => <span key={k} className="mhbq-unlock-nowrap">{part}</span>)}</React.Fragment>);
 // 案内に使う絵は、参照先も画像検査で確かめられるように列挙する。
 const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
