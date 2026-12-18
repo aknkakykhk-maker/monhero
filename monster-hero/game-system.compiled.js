@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82b81fea537be6be
+// source-sha256: 39819bea4bc1050e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -145395,9 +145395,13 @@ const BEAT_QUEST_STORE = (() => {
     equipStory(key, slot, uid, expectedOwner = '') {
       let rejected = {
         ok: false,
-        reason: 'save'
+        reason: 'read'
       };
       return this.update((snapshot, bag) => {
+        rejected = {
+          ok: false,
+          reason: 'save'
+        };
         const current = beatQuestStoryEquipRead(snapshot.storyEquipRaw, bag);
         if (!current.ok) {
           rejected = {
@@ -148992,7 +148996,7 @@ const BeatQuestTavernList = ({
   }, React.createElement(BeatQuestFace, {
     m: m,
     size: 34
-  }), React.createElement("span", null, React.createElement("b", null, titleOf(m)), React.createElement("small", null, "Lv.", level(m)))))), !roster.length ? React.createElement("p", null, tab === 'main' ? '条件に合う子がいません。本編で育てたマスモンをここから仲間にできます。' : '条件に合う仲間はいません。') : null, tab === 'bench' && pool.unknownCount > 0 ? React.createElement("p", null, "元の種族を確認できない控え：", pool.unknownCount, "体。記録は残っています。") : null, pages > 1 ? React.createElement("div", {
+  }), React.createElement("span", null, React.createElement("b", null, titleOf(m)), React.createElement("small", null, "Lv.", level(m)))))), !roster.length ? React.createElement("p", null, tab === 'main' ? '条件に合うマスモンがいません。本編で育てたマスモンをここから仲間にできます。' : '条件に合う仲間はいません。') : null, tab === 'bench' && pool.unknownCount > 0 ? React.createElement("p", null, "元の種族を確認できない控え：", pool.unknownCount, "体。記録は残っています。") : null, pages > 1 ? React.createElement("div", {
     className: "mhbq-tv-page"
   }, React.createElement("button", {
     type: "button",
@@ -149074,7 +149078,8 @@ const BeatQuestTavernRecoveryScreen = ({
   }, React.createElement(ScreenHead, {
     title: "ビートクエスト",
     onBack: onBack,
-    backLabel: "戻る"
+    backLabel: "戻る",
+    right: beatQuestTurnButton()
   }), React.createElement("div", {
     style: {
       padding: '20px 16px',

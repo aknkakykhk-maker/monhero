@@ -277,8 +277,10 @@ const BEAT_QUEST_STORE = (() => {
   return {
     get: () => state,
     equipStory(key, slot, uid, expectedOwner = '') {
-      let rejected = { ok: false, reason: 'save' };
+      // 中身を見る前に止まった(記録・酒場の印が読めない)時は「読めない」。見た後に書けなければ「保存できない」
+      let rejected = { ok: false, reason: 'read' };
       return this.update((snapshot, bag) => {
+        rejected = { ok: false, reason: 'save' };
         const current = beatQuestStoryEquipRead(snapshot.storyEquipRaw, bag);
         if (!current.ok) { rejected = { ok: false, reason: 'read' }; return null; }
         const draft = beatQuestStoryEquipChange(current, bag, key, slot, uid, false);
@@ -2208,7 +2210,7 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
         <select aria-label="属性" value={el} onChange={e=>{setPage(0);setEl(e.target.value);}}><option value="all">全属性</option>{BEAT_QUEST_ELEMENT_ORDER.map(k=><option key={k} value={k}>{BEAT_QUEST_ELEMENTS[k]?.label||k}</option>)}</select>
         <select aria-label="並び順" value={order} onChange={e=>{setPage(0);setOrder(e.target.value);}}><option value="name">名前順</option><option value="lv">Lv順</option></select></div>
       <div className="mhbq-tv-results" data-beat-quest-tavern-list>{roster.slice(at*12,(at+1)*12).map(m=><button type="button" key={beatQuestMemberKey(m)} onClick={()=>{setError('');setDetail(beatQuestMemberKey(m));}}><BeatQuestFace m={m} size={34}/><span><b>{titleOf(m)}</b><small>Lv.{level(m)}</small></span></button>)}</div>
-      {!roster.length?<p>{tab==='main'?'条件に合う子がいません。本編で育てたマスモンをここから仲間にできます。':'条件に合う仲間はいません。'}</p>:null}
+      {!roster.length?<p>{tab==='main'?'条件に合うマスモンがいません。本編で育てたマスモンをここから仲間にできます。':'条件に合う仲間はいません。'}</p>:null}
       {tab==='bench' && pool.unknownCount>0?<p>元の種族を確認できない控え：{pool.unknownCount}体。記録は残っています。</p>:null}
       {pages>1?<div className="mhbq-tv-page"><button type="button" disabled={!at} onClick={()=>setPage(at-1)}>前へ</button><span>{at+1}/{pages}</span><button type="button" disabled={at+1>=pages} onClick={()=>setPage(at+1)}>次へ</button></div>:null}
     </>}
@@ -2240,7 +2242,7 @@ const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=nu
 const BeatQuestTavernRecoveryScreen = ({onBack,readState}) => {
   const [busy,setBusy]=React.useState(false);
   return <div data-mh-screen data-beat-quest-tavern-recovery className={SCREEN_SHELL_CLASS}>
-    <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" />
+    <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
     <div style={{padding:'20px 16px',textAlign:'center',color:'#fff0d0'}}>
       <p role="status">{readState==='reading'?'記録を読み込んでいます':readState==='failed'?'冒険の記録を読み込めませんでした。':'酒場の入れ替えの記録を確認できません。確認できるまで冒険を止めています。'}</p>
       {readState!=='reading' ? <PlateButton data-beat-quest-tavern-retry disabled={busy} onClick={async()=>{setBusy(true);try { await BEAT_QUEST_STORE.load(); } finally { setBusy(false); }}}>記録を読み直す</PlateButton> : null}
