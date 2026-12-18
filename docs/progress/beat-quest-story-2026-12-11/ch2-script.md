@@ -155,7 +155,7 @@
 
 ```
 { band:true, fxText:'渦が消えた踊り場で、{name}が黒い紙の切れはしを拾う。紙のふちに、小さな泡の模様が並んでいる', holdMs:2500 },
-{ who:'takt', e:'normal', t:'黒い楽団の印ですね。歌を集める途中で、グジラが飲みこんでしまったのでしょうか' },
+{ who:'takt', e:'normal', t:'ムーの手下がつけていた印ですね。歌を集める途中で、グジラが飲みこんでしまったのでしょうか' },
 { band:true, fxText:'ミーアはうなずいて、沖を指さした。霧の中で、船の明かりがまたたいている', holdMs:2500 },
 { who:'mua', e:'normal', t:'船のみんなに「ここだよ」って伝えたいんだね' },
 { who:'atsu', e:'normal', t:'船のことなら、うちの宿で聞こ。泊まる人の半分、船乗りだから笑' },
@@ -485,6 +485,9 @@
 { band:true, fxText:'門の先は、海の底の丸い広間。天井のガラスに、船ほどもある大きな影が映っている', holdMs:2500 },
 { who:'mua', e:'normal', t:'むー♪ ……あれ、ここ、声がよくのびる' },
 { band:true, fxText:'木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった', holdMs:2500 },
+{ bg:'bq0_mua_room', band:true, memory:true, figOut:true, fxText:'お父さんの手が、布団の端をそっと持ち上げた', holdMs:2500 },
+{ who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'誕生日も、来てくれるよね？' },
+{ bg:'<undersea_hall・仮>', band:true, fxText:'みゅあは、肩からずれた上着を引き上げた', holdMs:2000 },
 { who:'atsu', e:'troubled', t:'……向こうのガラスに黒い線貼ってるの、だれ？' },
 { band:true, fxText:'白い仮面が振り返る。団員の足もとから、灯台のほうへ黒い線が走った', holdMs:2500 },
 ```

@@ -2853,7 +2853,7 @@ const waveDistDamageAtDefeat = (live, stale, lastBlow) => [0, 1, 2, 3].map(i => 
   return Number.isFinite(now) ? Math.max(now, legacy) : legacy;
 });
 const attackAtonementDmg = (card, mainDmg, comboFinalMultiplier = 1) => {
-  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis'))) return 0;
+  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel'))) return 0;
   const base = Math.floor(mainDmg * ATTACK_COMBO_RULES.atonement);
   return Math.floor(base * Math.max(0, Number(comboFinalMultiplier) || 0));
 };

@@ -188,31 +188,60 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .party{z-index:2}
 .mhqs .foe .hp,.mhqs .foe .num{z-index:3}
 .mhqs .foe .num{pointer-events:none}
-.mhqs-ally.bqcrit .shake{animation:mhqsAccent .115s 1.35s steps(1,end)}
 .mhqs .impact-flare{position:absolute;left:62%;top:43%;width:42%;height:12%;transform:translate(-50%,-50%);z-index:1;background:radial-gradient(ellipse,#fff6cc 0%,#ffe19388 23%,transparent 66%);opacity:0;pointer-events:none;animation:mhqsFlare .09s 1.35s steps(1,end) forwards}
 @keyframes mhqsPaint{0%{opacity:1;background-position:0 var(--fy,0%)}26%{background-position:100% var(--fy,0%)}45%{background-position:0 var(--fy2,20%)}70%{opacity:.8;background-position:100% var(--fy2,20%)}100%{opacity:0;background-position:100% var(--fy2,20%)}}
 @keyframes mhqsAccent{0%{transform:translate3d(3px,-1px,0)}40%{transform:translate3d(-2px,1px,0)}78%,100%{transform:none}}
 @keyframes mhqsFlare{0%{opacity:.76}54%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake{animation:none}.mhqs .impact-flare{display:none}.mhqs .painted-hit{animation-name:mhqsPaintStill;animation-duration:.4s!important;animation-delay:1.35s!important}@keyframes mhqsPaintStill{0%,75%{opacity:1;background-position:0 var(--fy2,20%)}100%{opacity:0;background-position:0 var(--fy2,20%)}}}
+@media(prefers-reduced-motion:reduce){.mhqs .impact-flare{display:none}.mhqs .painted-hit{animation-name:mhqsPaintStill;animation-duration:.4s!important;animation-delay:1.35s!important}@keyframes mhqsPaintStill{0%,75%{opacity:1;background-position:0 var(--fy2,20%)}100%{opacity:0;background-position:0 var(--fy2,20%)}}}
 /* すでに戦場で表示した手描きの舞台を引き継ぐ。全画面の閃光や粒は作らない。 */
 .mhqs{--bq-fx-wash:linear-gradient(165deg,rgba(25,18,24,.69),rgba(35,16,11,.37) 43%,rgba(20,14,26,.86))}
 .mhqs-foe{--bq-fx-wash:linear-gradient(155deg,rgba(56,15,24,.78),rgba(35,15,27,.47) 48%,rgba(20,11,25,.83))}
 .mhqs-heal{--bq-fx-wash:linear-gradient(160deg,rgba(15,39,39,.64),rgba(14,43,31,.42) 55%,rgba(12,27,29,.8))}
-.mhqs-ally,.mhqs-foe,.mhqs-heal{background-image:var(--bq-fx-wash),url(images/ui/beat-quest-battle/battle-bg.png);background-position:center,center 57%;background-size:cover,cover}
+.mhqs-ally,.mhqs-foe,.mhqs-heal{background:#09090f}
+.mhqs .field-bg{position:absolute;inset:-18px;background-image:var(--bq-fx-wash),url(images/ui/beat-quest-battle/battle-bg.png);background-position:center,center 57%;background-size:cover,cover;pointer-events:none}
+.mhqs .ui{position:absolute;inset:0;pointer-events:none}
 .mhqs .painted-hit,.mhqs .impact-flare{max-width:100%;pointer-events:none}
 .mhqs .painted-hit{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent)}
 /* 筆の光点は絵の左下に描かれている。上下を返し、振り抜いた先が敵の胴に重なるようにする。 */
 .mhqs-ally .painted-hit{left:54%;top:36%;width:min(82%,620px);height:min(35%,240px);transform:translate(-50%,-50%) rotate(180deg)}
 .mhqs-ally.bqcrit .painted-hit{left:52%;width:min(94%,732px);height:min(43%,290px)}
 .mhqs .impact-flare{top:30%;left:69%;width:24%;height:10%}
+.mhqs-ally.bqcrit .impact-flare{top:31%;left:68%;width:min(62%,380px);height:min(26%,170px);background:radial-gradient(ellipse,#fffef5 0%,#fff1b8 16%,#ffd34dcc 34%,#ffb02e55 52%,transparent 70%);mix-blend-mode:screen;animation:mhqsCritFlare .42s 1.33s ease-out forwards}
+.mhqs-ally.bqcrit .painted-hit{filter:brightness(1.3) drop-shadow(0 0 10px #ffd34d)}
+@keyframes mhqsCritFlare{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 .mhqs .foe .num{left:20%;top:48%;z-index:4}
 .mhqs-foe .painted-hit{top:69%}
 .mhqs-heal .painted-hit{top:68%}
-.mhqs.bqsuper .painted-hit{height:min(48%,315px)}
-.mhqs.bqcrit.bqsuper .foe .num{color:#c9feff;font-size:clamp(38px,10vw,49px);-webkit-text-stroke:3px #203240}
-.mhqs.bqsuper .impact-flare{background:radial-gradient(ellipse,#f2ffff 0%,#8effe9aa 24%,transparent 68%)}
-.mhqs.bqsuper .painted-echo{--fy:80%;--fy2:100%;display:block;position:absolute;left:68%;top:33%;width:min(42%,270px);height:min(21%,140px);transform:translate(-50%,-50%) rotate(-18deg);opacity:0;z-index:1;pointer-events:none;background-image:url(images/ui/beat-quest-fx/painted-strike.webp);background-size:200% 600%;animation:mhqsPaint .38s 1.42s steps(1,end) forwards}
-@media(prefers-reduced-motion:reduce){.mhqs.bqsuper .painted-echo{display:none}}
+/* クリティカル(台帳 r1218-002・社長 OK 12/18 16:17 の見本): 普通は「CRITICAL!」を控えめに+黄色の太字の数字。
+   スーパーは「SUPER / CRITICAL!」の2段で大きく+一回り大きく太い虹色の数字(虹の筆の絵を文字に敷く・読める黒縁)。
+   揺れるのは戦場の絵(.shake の中)だけ。文字・数字・ライフ(.ui)は揺らさない。動きを減らす設定では揺らさず虹も止める */
+.mhqs .critlbl{position:absolute;left:20%;top:48%;z-index:5;transform:translate(-50%,calc(-100% - 30px));opacity:0;text-align:center;font-weight:900;font-style:italic;line-height:.95;letter-spacing:.02em;white-space:nowrap;paint-order:stroke;pointer-events:none;animation:mhqsCritIn .32s 1.35s ease-out forwards}
+.mhqs .critlbl b{display:block}
+.mhqs .critlbl.n{font-size:clamp(13px,3.6vw,16px);color:#ffe9a3;-webkit-text-stroke:3px #3a2200}
+.mhqs .critlbl.s{left:14%;font-size:clamp(20px,6vw,27px);transform:translate(-50%,calc(-100% - 40px));animation:mhqsSuperIn .42s 1.35s cubic-bezier(.2,1.6,.4,1) forwards}
+.mhqs .critlbl.s b:first-child{font-size:1.35em}
+.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:saturate(1.6) drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f)}
+.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards}
+.mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;filter:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
+.mhqs.bqsuper .impact-flare{background:radial-gradient(ellipse,#fffdf2 0%,#ffe7f7aa 24%,transparent 68%)}
+.mhqs .crit-star{position:absolute;left:73%;top:24%;width:min(26%,150px);aspect-ratio:80/64;z-index:2;opacity:0;pointer-events:none;background:url(images/ui/beat-quest-fx/crit-rainbow-star.webp) center/contain no-repeat;transform:translate(-50%,-50%) scale(.5);animation:mhqsStar .7s 1.38s ease-out forwards}
+.mhqs-ally.bqcrit .shake{animation:mhqsCritShake .24s 1.35s ease-out}
+.mhqs-ally.bqcrit.bqsuper .shake{animation:mhqsSuperShake .62s 1.35s ease-out}
+.mhqs-ally.bqcrit.ko .shake{animation:mhqsCritShake .24s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
+.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:mhqsSuperShake .62s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
+@media (orientation:landscape) and (max-height:560px){.mhqs .critlbl.s{font-size:18px;transform:translate(-50%,calc(-100% - 46px))}.mhqs .critlbl.s b{display:inline}.mhqs .critlbl.s b:first-child{font-size:1.15em}.mhqs .critlbl.n{transform:translate(-50%,calc(-100% - 26px))}.mhqs-ally.bqsuper .painted-hit{left:60%;width:min(64%,520px)}}
+[data-mh-view-rotation="true"] .mhqs .critlbl.s{font-size:18px;transform:translate(-50%,calc(-100% - 46px))}
+[data-mh-view-rotation="true"] .mhqs .critlbl.s b{display:inline}
+[data-mh-view-rotation="true"] .mhqs .critlbl.s b:first-child{font-size:1.15em}
+[data-mh-view-rotation="true"] .mhqs .critlbl.n{transform:translate(-50%,calc(-100% - 26px))}
+[data-mh-view-rotation="true"] .mhqs-ally.bqsuper .painted-hit{left:60%;width:min(64%,520px)}
+@keyframes mhqsCritShake{0%{transform:translate3d(6px,-3px,0)}35%{transform:translate3d(-5px,2px,0)}70%{transform:translate3d(2px,-1px,0)}100%{transform:none}}
+@keyframes mhqsSuperShake{0%{transform:translate3d(14px,-8px,0)}14%{transform:translate3d(-13px,7px,0)}28%{transform:translate3d(8px,-4px,0)}42%{transform:none}50%{transform:translate3d(12px,6px,0)}64%{transform:translate3d(-10px,-5px,0)}80%{transform:translate3d(4px,2px,0)}100%{transform:none}}
+@keyframes mhqsCritIn{0%{opacity:0;margin-top:6px}100%{opacity:1;margin-top:0}}
+@keyframes mhqsSuperIn{0%{opacity:0;scale:1.9}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}
+@keyframes mhqsRainbowHit{0%{opacity:1;background-position:0 0}12%{background-position:100% 0}26%{background-position:0 100%}62%{opacity:1;background-position:0 100%}76%{opacity:.85;background-position:100% 100%}100%{opacity:0;background-position:100% 100%}}
+@keyframes mhqsStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-20deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
 /* 題の帯とライフを別の列にする。端末の向きではなく、縦横ボタンの器も見る。 */
 .mhqs .foe{top:max(11%,calc(76px + var(--mh-sa-top,0px)))}
 @media (orientation:landscape) and (max-height:560px){.mhqs .foe{top:max(11%,calc(58px + var(--mh-sa-top,0px)))}}
@@ -445,22 +474,32 @@ const BeatQuestScene = ({ b, onDone }) => {
   const look = beatQuestFinishLook(last) || {};
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : look.motion || ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
+  const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   return (
     <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp }} onClick={finish}>
+      {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
-        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
+        <i className="field-bg" aria-hidden="true" />
         <div className="foe">
           <BeatQuestBodyImage sp={b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
-          {last.k === 'ally' ? <>
-            <b className="num" ref={numRef}>0</b>
-          </> : null}
-          <div className="hp"><i className="ghost" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /><i className="cur" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /></div>
         </div>
         {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${motion}`} /> : null}
         {shown > 0 || last.k === 'heal' ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
-        {last.k === 'ally' && last.crit && last.superCrit === true && shown > 0 ? <i className="painted-echo" aria-hidden="true" /> : null}
+        {sup && shown > 0 ? <i className="crit-star" aria-hidden="true" /> : null}
+      </div>
+      <div className="ui">
+        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
+        <div className="foe">
+          {last.k === 'ally' ? <>
+            {last.crit && shown > 0 ? (sup
+              ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
+              : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
+            <b className="num" ref={numRef}>0</b>
+          </> : null}
+          <div className="hp"><i className="ghost" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /><i className="cur" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /></div>
+        </div>
         {last.k === 'foe' || last.k === 'heal' ? (
           <div className="party">
             {b.members.map((m, i) => {
@@ -562,11 +601,12 @@ const beatQuestTry = (b, who, i, perf, techId) => {
   const r = beatQuestTurnApply({ ...b, over: null, queue: [{ who, i }] }, perf, techId);
   return r.log.length > b.log.length ? r.log[r.log.length - 1] : null;
 };
-// 味方の技のダメージ予測。成績 85%(会心なし)〜 100%(会心の技は会心)。kill … 低い方でも倒せる
+// 味方の技のダメージ予測。成績 85%(クリティカルなし)〜 100%(クリティカルの型の技はクリティカル)。kill … 低い方でも倒せる
+//   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
-  const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, marv: 0.5, full: false }, tech.id);
-  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', marv: 1, just: 1, full: true }, tech.id);
+  const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, critForce: 0, marv: 0.5, full: false }, tech.id);
+  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', critForce: tech.habit === 'crit' ? 1 : 0, marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
@@ -857,7 +897,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-order img{width:clamp(18px,5.2cqw,25px);height:clamp(18px,5.2cqw,25px);min-width:0;object-fit:contain;border-radius:50%;border:1px solid #937650;background:#544737}
 .bqv-camp .bqv-order img.now{border:2px solid #f4c974}
 .bqv-camp .bqv-order img.foe{border-color:#e89c79}
-.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:45%;padding:0 3px;margin-top:2px}
+.bqv-camp .mhqb-run{align-self:flex-start;grid-template-columns:repeat(3,auto);gap:2px;max-width:64%;padding:0 3px;margin-top:2px}
 .bqv-camp .mhqb-run .step{flex-direction:row;gap:1px;padding:0 3px;border:1px solid #837259;background:#3b3e30;border-radius:2px}
 .bqv-camp .mhqb-run .step.now{border-color:#e8c780}
 .bqv-camp .mhqb-run .step img,.bqv-camp .mhqb-run .step i{width:14px;height:14px;flex-basis:14px;border-radius:0;background:none}
@@ -1521,7 +1561,7 @@ const BeatQuestTotal = ({ b, log, onDone }) => {
             : log.k === 'foe' ? <><div><small>防いだ</small><b>{log.rate}%</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体ぶん</small><b>{log.target === 'all' ? Math.round(log.v / 3) : log.v}</b></div></>
               : <><div><small>成績</small><b>{log.rate}%</b></div></>}
         </div>
-        {log.crit ? <span className="rk">会心!</span> : log.k === 'ally' && log.rate >= 95 ? <span className="rk">パーフェクト!</span> : null}
+        {log.crit ? <span className="rk">{log.superCrit ? 'SUPER CRITICAL!' : 'CRITICAL!'}</span> : log.k === 'ally' && log.rate >= 95 ? <span className="rk">パーフェクト!</span> : null}
       </div>
     </div>
   );
@@ -1974,7 +2014,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
 // 読み込みの順(このファイルは 39-beat-quest-turn.jsx より前)に関係なく動くよう、数は使うときに読む
 const beatQuestHabitText = (habit) => ({
   sure: 'GREAT や GOOD でも成績が落ちにくい',
-  crit: `MARVELOUS が${Math.round(BEAT_QUEST_CRIT_MARV * 100)}%以上なら、ダメージが${BEAT_QUEST_FORMULA.crit}倍`,
+  crit: `クリティカルが出やすく(クリ率 +${BEAT_QUEST_CRIT.habitRate}%)、当たると${Math.round((BEAT_QUEST_CRIT.mul + BEAT_QUEST_CRIT.habitDmg) * 100) / 100}倍`,
   heavy: 'ダメージが1.2倍',
   drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分',
@@ -2081,7 +2121,7 @@ const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
     const damage = !linkPrevious && l.dmg > 0 ? `・${l.dmg.toLocaleString()} ダメージ` : '';
     return `「${l.tech}」 成績 ${l.rate}% → ${main}${damage}${beatQuestFxLogText(l)}${burn}`;
   }
-  if (l.k === 'ally') return `${l.crit ? '会心! ' : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}`;
+  if (l.k === 'ally') return `${l.crit ? (l.superCrit ? 'スーパークリティカル! ' : 'クリティカル! ') : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}`;
   if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
   return `${l.drained ? '弱った' : ''}「${l.tech}」を ${l.rate}% 防いだ → ${l.v} ダメージを受けた${burn}`;
 };
@@ -2161,7 +2201,6 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         const target = e.side === 'foe' ? b.foe.name : e.side === 'ally' || (e.id === 'first' && t.role === 'wind') ? '生きている味方全員' : allyName(m);
         if (e.id === 'slow' && bossEffect) return <li key={e.id}><b>{e.name}：このボスには効かない</b><span>ボスの素早さと行動順は変わらない。</span></li>;
         const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）'
-          : e.id === 'crit' ? `会心はMARVELOUSの割合が${Math.round(Math.max(0, (t.habit === 'crit' ? BEAT_QUEST_CRIT_MARV : BEAT_QUEST_CRIT_MARV_PLAIN) * 100 - value) * 10) / 10}%以上`
           : e.text.replace(/体力/g, 'ライフ');
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>
@@ -2244,7 +2283,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useEffect(() => {
     const sprite = new Image();
     sprite.src = 'images/ui/beat-quest-fx/painted-strike.webp';
-    return () => { sprite.removeAttribute('src'); };
+    // スーパークリティカルの虹の絵(r1218-002)。出るのは物語・修行だけなので、その戦いだけ先に読む
+    const rainbow = b.run && (b.run.story || b.run.train) ? ['images/ui/beat-quest-fx/crit-rainbow-impact.webp', 'images/ui/beat-quest-fx/crit-rainbow-brush.webp', 'images/ui/beat-quest-fx/crit-rainbow-star.webp'].map((src) => { const im = new Image(); im.src = src; return im; }) : [];
+    return () => { sprite.removeAttribute('src'); rainbow.forEach((im) => im.removeAttribute('src')); };
   }, []);
   // 演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る
   const [entering, setEntering] = React.useState(false);

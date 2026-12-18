@@ -12,13 +12,16 @@ const CH = (() => { const i = process.argv.indexOf('--ch'); return i > 0 ? Numbe
 const CHAPTERS = {
   1: { file: 'ch1-script.md', title: 'はじまりの草原', note: '2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」' },
   2: { file: 'ch2-script.md', title: '港町ミナトーン', note: '2026-12-13 社長「台本のまま作り始める」' },
+  3: { file: 'ch3-script.md', title: '宝箱の島', note: '2026-12-18 20:12 指示・本筋の口調を点検。体験版には含めない' },
 };
 if (!CHAPTERS[CH]) { console.log(`NG: 第${CH}章の台本は無い`); process.exit(1); }
 const SRC = path.join(ROOT, 'docs/progress/beat-quest-story-2026-12-11', CHAPTERS[CH].file);
 const EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited'];
 // 今いる話し手(助手と、data/assistants.js の STORY_GUEST_SPEAKERS)。台本にしか出ない新しい話し手は NEW に並べ、データへ入れる段で足す
 const asText = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8');
-const known = new Set([...asText.matchAll(/^\s*\{?\s*id:\s*'([a-z_]+)',\s*name:/gm)].map((m) => m[1]));
+const known = new Set([...asText.matchAll(/^\s*\{?\s*id:\s*'([a-z0-9_]+)',\s*name:/gm)].map((m) => m[1]));
+// 第0章の人物(beatQuestPrologueActor('young_mua', …) → bq0_young_mua)。父の回想で第1・2章にも出る
+for (const m of asText.matchAll(/beatQuestPrologueActor\('([a-z0-9_]+)'/g)) known.add(`bq0_${m[1]}`);
 const NEW = new Set([]);
 const field = (line, key) => { const m = line.match(new RegExp(`(?<![A-Za-z])${key}:'((?:[^'\\\\]|\\\\.)*)'`)); return m ? m[1] : null; };
 const sceneKey = (h) => {
@@ -57,6 +60,9 @@ md.forEach((raw, i) => {
     for (const k of ['bandArt', 'bg', 'bgm', 'frame']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
+    // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): memory … 回想の色・figOut … 立ち絵を出さない・bq0Se … 第0章の音の合図(新しい音は足さない)
+    if (/memory:true/.test(line)) row.memory = true; if (/figOut:true/.test(line)) row.figOut = true;
+    const se = line.match(/bq0Se:\[([^\]]*)\]/); if (se) row.bq0Se = se[1].split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
     if (who && !known.has(who) && !NEW.has(who)) problems.push(`${where} ${i + 1}行目: 話し手 ${who} が登録されていない`);
     if (e && !EXPR.includes(e)) problems.push(`${where} ${i + 1}行目: 表情 ${e} は8つのどれでもない`);
     if (!row.band && !t) problems.push(`${where} ${i + 1}行目: 台詞(t)が無い`);
@@ -114,6 +120,8 @@ const rowJs = (r) => {
   if (r.frame === 'game') parts.push('frameLabel:"ビートクエスト"'); // わくの見出し(60-app.jsx のお話の画面・書かなければ「モンヒロ事件簿」)
   if (r.floor) parts.push(`floor:${jsStr(r.floor)}`);
   if (r.fxText) parts.push(`fxText:${jsStr(r.fxText)}`);
+  if (r.memory) parts.push('memory:true'); if (r.figOut) parts.push('figOut:true');
+  if (r.bq0Se) parts.push(`bq0Se:${JSON.stringify(r.bq0Se)}`);
   if (r.holdMs) parts.push(`holdMs:${r.holdMs}`);
   if (r.t) parts.push(`t:${jsStr(r.t)}`);
   return `{ ${parts.join(', ')} }`;

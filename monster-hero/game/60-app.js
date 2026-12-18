@@ -7110,10 +7110,107 @@ function MonsterHeroGame() {
   const kikiIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep != null;
   const momosukeIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep != null;
   const eventBgmScene = kikiIntroPlaying ? EVENT_BGM_SCENES.kiki_intro : momosukeIntroPlaying ? EVENT_BGM_SCENES.momosuke_intro : eventReplay ? EVENT_BGM_SCENES[eventReplay.id] || null : null;
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
+  const bq0Sound = (() => {
+    if (!bq0AudioRoute) return null;
+    const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
+    if (bq0Step < 0 || bq0Step >= rows.length) return null;
+    let music = null,
+      amb = 'none';
+    for (let i = 0; i <= bq0Step; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+      if (rows[i]?.frame === 'game' && !String(rows[i]?.bg).startsWith('bq0_')) amb = 'none';
+    }
+    return {
+      music,
+      amb,
+      cues: rows[bq0Step]?.bq0Se || null
+    };
+  })();
+  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
+  const bq0MemoryCues = bq0MemoryRoute ? beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null : null;
+  const bq0Amb = bq0Sound?.amb || 'none',
+    bq0Cues = bq0Sound?.cues || bq0MemoryCues;
+  useEffect(() => {
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => {
+      void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb);
+    };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => {
+      document.removeEventListener('visibilitychange', set);
+      void Audio_.nvAmbient('none');
+    };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  useEffect(() => {
+    if (!bq0AudioRoute && !bq0MemoryCues || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    let live = true;
+    const stops = [],
+      timers = [];
+    const wanted = () => live && !document.hidden;
+    const later = (ms, fn) => timers.push(setTimeout(() => {
+      if (wanted()) fn();
+    }, ms));
+    const file = (name, db) => {
+      void Audio_.fgPlaySeFile('audio/' + name + '.mp3', {
+        db,
+        wanted
+      }).then(h => {
+        if (!h) return;
+        if (wanted()) stops.push(() => h.stop(0));else h.stop(0);
+      });
+    };
+    for (const cue of bq0Cues) {
+      if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
+      if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21));
+      if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
+      if (cue === 'glass') later(260, () => {
+        void Audio_.nvSynthOut('se').then(o => {
+          if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+          const gain = o.ctx.createGain();
+          gain.gain.value = 0.24;
+          gain.connect(o.out);
+          const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, {
+            count: 1
+          });
+          stops.push(() => {
+            try {
+              h?.stop?.(0);
+            } catch (_) {}
+            try {
+              gain.disconnect();
+            } catch (_) {}
+          });
+        }).catch(() => {});
+      });
+      if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
+    }
+    const stop = () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      stops.forEach(fn => fn());
+    };
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      stop();
+    };
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn, bq0MemoryRoute ? eventReplay.step : -1]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
+    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   const eventLineFadeOut = (() => {
@@ -13996,6 +14093,7 @@ function MonsterHeroGame() {
     turn: turnCount
   }) : 0;
   const cardLimit = Math.min(5, baseCardLimit + soulCoordinationCardBonus + exCardBonus);
+  const rondo = isTacticsMode(runMode) ? florielActive(tacticsExState, wave, turnCount) : null;
   const actionUsed = selectedCards.length + discardCards.length;
   const slotMaxUses = (mon, slotIdx = null) => {
     const coordinationHolder = Number.isInteger(slotIdx) && soulCoordinationSlots.includes(slotIdx);
@@ -18491,6 +18589,7 @@ function MonsterHeroGame() {
     if (!tacticsExFrozenRef.current) advanceEnemyIntents(acting, distForNextPredict, enemyActionPerformedRef.current);
     if (scenario) setBattleTutorialLastAction('emergency');
   };
+  const florielTargets = (units, slot) => florielEligibleSlots(units, slot, tacticsExLocked);
   const tacticsExInfo = slotIdx => {
     if (!tacticsExEnabled || !Number.isInteger(slotIdx)) return null;
     const mon = slots[slotIdx];
@@ -18514,12 +18613,22 @@ function MonsterHeroGame() {
       stacks: sweetStackAt(slotIdx),
       stackLabel: sweetStackTraitOf(mon.id)?.label || null
     });
+    const flower = def.effect === 'florielRondo';
+    const count = getWaveBuff('florielFlowers', 1);
+    const allies = flower ? florielTargets(tacticsUnits, slotIdx) : [];
+    const availability = flower && check.ok && !allies.length ? {
+      ok: false,
+      reason: '行動できる仲間が加わると使えます'
+    } : check;
     return {
       slot: slotIdx,
       monName: mon.masuName || mon.name,
-      def,
+      def: flower ? {
+        ...def,
+        desc: (count === 3 ? '満開（3輪）' : '花 ' + count + '輪') + '　' + def.desc
+      } : def,
       remaining,
-      check,
+      check: availability,
       active: isTacticsExEffectActive(state, slotIdx, mon.id, tacticsExNow),
       styleLabel: tacticsExStyleLabel(def, state, slotIdx, mon.id),
       styleOptions: def.duration === 'style' ? def.styles.map(st => ({
@@ -18542,7 +18651,7 @@ function MonsterHeroGame() {
           kind: 'on',
           text: rm.kind === 'turns' ? `効果中・あと${rm.kind === 'turns' ? rm.turns : 0}ターン` : `効果中・${rm.text}`
         };
-        if (check.ok) return {
+        if (availability.ok) return {
           kind: 'ready',
           text: '使える'
         };
@@ -18553,7 +18662,11 @@ function MonsterHeroGame() {
       })(),
       targetOptions: (() => {
         const opts = tacticsExTargetOptions(def, tacticsUnits);
-        return opts ? opts.map(o => ({
+        const targets = flower ? count === 3 ? null : tacticsExTargetOptions({
+          ...def,
+          target: 'ally'
+        }, tacticsUnits).filter(o => allies.includes(o.slot)) : opts;
+        return targets ? targets.map(o => ({
           ...o,
           name: slots[o.slot]?.masuName || slots[o.slot]?.name || ''
         })) : null;
@@ -18851,6 +18964,29 @@ function MonsterHeroGame() {
       kusabi: [0, 1, 2, 3].reduce((most, i) => Math.max(most, kusabiAt(i)), 0),
       shields: Object.fromEntries([0, 1, 2, 3].map(i => [i, normalizeTacticsUnit(tacticsUnitsRef.current[i])]).filter(([, u]) => u && !u.downed).map(([i, u]) => [String(i), u.maxHp]))
     } : null;
+    let bloom = null;
+    if (def.effect === 'florielRondo') {
+      const flowers = getWaveBuff('florielFlowers', 1);
+      const alive = florielTargets(tacticsUnitsRef.current, slotIdx);
+      const allies = flowers === 3 ? alive : alive.includes(choice) ? [choice] : [];
+      const pile = flowers && florielDraw(handPileRef.current, allies, [...selectedCards, ...discardCards]);
+      if (!pile) {
+        addPopup('固有技を入れるためにカードの選択を外してね', 'hero', 'text-white');
+        return false;
+      }
+      setHand(pile.hand);
+      setDeck(pile.deck);
+      setGraveyard(pile.graveyard);
+      setWaveBuffs(p => ({
+        ...p,
+        florielFlowers: 0
+      }));
+      bloom = {
+        flowers,
+        allies,
+        owner: slotIdx
+      };
+    }
     const next = applyTacticsExUse(state, {
       def,
       slot: slotIdx,
@@ -18861,6 +18997,7 @@ function MonsterHeroGame() {
         atk: usedUnit.atk,
         def: usedUnit.def,
         spent: spentStacks,
+        ...(bloom || {}),
         ...(def.millefeuille ? millefeuilleSnapshot : {}),
         ...(def.effect === 'timeStop' ? {
           copied: tacticsExCopyableBuffs(state, tacticsUnitsRef.current, tacticsExNow, slotIdx)
@@ -19144,6 +19281,8 @@ function MonsterHeroGame() {
     let activatedIceLockThisTurn = false;
     let forcedMoveTarget = null;
     let attackDistance = enemyDist;
+    const flowerHits = [];
+    let flowerGuard = false;
     const attackHits = [];
     const halveCounter = makeHalveCounter();
     let pdTagFrom = 0,
@@ -19239,6 +19378,7 @@ function MonsterHeroGame() {
           }
         }
       }
+      if (!entry.aiCopy && (card.type === 'guard' || card.type === 'weak_guard') && isTacticsMode(runMode) && slots[slotIdx]?.id === 'Floriel') flowerGuard = true;
       if (card.type === 'guard') {
         if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
         guardTypeInTurn = 'guard';
@@ -19599,6 +19739,10 @@ function MonsterHeroGame() {
         const finalD = hits[0].dmg;
         if (isCrit) hasCrit = true;
         totalDmg += finalD;
+        if (rondo?.flowers === 3 && !entry.aiCopy && card.type === 'unique') flowerHits.push({
+          slot: slotIdx,
+          dmg: finalD
+        });
         if (aquaStackFromCard(slotIdx, card) === 'finale') {
           immediateStun = true;
           setImmediateTurnBuff('stunEnemy', true);
@@ -19732,7 +19876,7 @@ function MonsterHeroGame() {
             gainGutsAt(slotIdx, gRec);
             addPopup(`💚 ドレイン +${hRec}`, 'life', 'text-emerald-400 text-xl font-black drop-shadow-md');
             addPopup(`⚡ ガッツ +${gRec}`, 'guts', 'text-amber-400 text-base font-bold drop-shadow-md');
-          } else if (card.monId === 'Ark' || card.monId === 'Iblis') {
+          } else if (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel') {
             const comboAmt = attackAtonementDmg(card, finalD, soulAttack.comboFinalMultiplier);
             if (comboAmt > 0) {
               totalDmg += comboAmt;
@@ -19746,7 +19890,7 @@ function MonsterHeroGame() {
                 noAnim: true
               });
             }
-            addPermaBuff('chuuniUniqueStack', 1);
+            if (card.monId !== 'Floriel') addPermaBuff('chuuniUniqueStack', 1);
             if (isTacticsMode(runMode)) {
               setTacticsNextSlotBuff(slotIdx, 'takenDamageMult', 0.5);
               setTacticsNextSlotBuff(slotIdx, 'gutsCostMult', 1.15);
@@ -19860,6 +20004,29 @@ function MonsterHeroGame() {
       await battleWait(250);
     }
     popupSlotRef.current = null;
+    if (flowerGuard) setWaveBuffs(p => p.florielTurn === turnCount ? p : {
+      ...p,
+      florielFlowers: Math.min(3, (p.florielFlowers ?? 1) + 1),
+      florielTurn: turnCount
+    });
+    if (rondo?.flowers === 3) {
+      const dmg = florielFollow(flowerHits, rondo.allies, getWaveBuff('florielFollowUsed'));
+      if (dmg > 0) {
+        setWaveBuffs(p => ({
+          ...p,
+          florielFollowUsed: true
+        }));
+        totalDmg += dmg;
+        attackHits.push({
+          dmg,
+          isCrit: false,
+          slotIdx: rondo.owner,
+          isSpecial: true,
+          skillName: '花の剣',
+          isUnique: false
+        });
+      }
+    }
     {
       const ca = runTacticsAiCopyAction(attackDistance);
       ca.hits.forEach(h => attackHits.push(h));
@@ -37329,7 +37496,9 @@ function MonsterHeroGame() {
       const storyEnding = !!event && !event.noEnding && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
       const storyOpeningStyle = typeof STORY_OPENING_STYLE !== 'undefined' ? STORY_OPENING_STYLE : 'none';
       const storyOpening = !!event && storyOpeningStyle !== 'none' && !eventReplay.opened && step === 0 && !eventReplay.ending;
-      const storyTitleNow = event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
+      const bq0Route = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+      const bq0Reading = bq0Route && BEAT_QUEST_STORY_PROLOGUE.includes(line);
+      const storyTitleNow = bq0Reading ? 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～' : event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
       let storyScene = null;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -37428,7 +37597,7 @@ function MonsterHeroGame() {
           if (w && w.storyFigureSlot === who.storyFigureSlot) lastId = w.id;
         }
         return lastId ? lastId === who.id : all.find(x => x.storyFigureSlot === who.storyFigureSlot) === who;
-      });
+      }).filter(who => !bq0Route || (bq0Reading ? who.id.startsWith('bq0_') && script.slice(0, step + 1).some(l => l && l.who === who.id) : !who.id.startsWith('bq0_')));
       let stageIdx = -1;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -37458,12 +37627,16 @@ function MonsterHeroGame() {
       const bubbleLine = bubbleIdx >= 0 && bubbleIdx >= stageIdx && stageGuest ? script[bubbleIdx] : null;
       let assistIdx = -1;
       for (let i = step; i >= 0; i--) {
-        if (!isGuestWho(script[i].who) && !script[i].band) {
+        if (!isGuestWho(script[i].who) && !script[i].band && !(script[i].memory === true && line.memory !== true)) {
           assistIdx = i;
           break;
         }
       }
-      const bottomLine = dimBottom ? assistIdx >= 0 ? script[assistIdx] : null : line;
+      const previousLine = assistIdx >= 0 ? script[assistIdx] : null;
+      const proseOnly = bq0Route && !line.who && (bq0Reading || previousLine && BEAT_QUEST_STORY_PROLOGUE.includes(previousLine));
+      const bottomLine = proseOnly ? null : dimBottom ? previousLine : line;
+      const bq0Prose = bq0Reading && !line.bandBig && typeof line.fxText === 'string' ? line.fxText : null;
+      const storyBannerText = bq0Reading ? line.bandBig ? line.fxText : typeof line.bq0Sfx === 'string' ? line.bq0Sfx : null : line.fxText;
       const bottomSpeaker = bottomLine ? assistantById(bottomLine.who) : speaker;
       const fx = storyZones && storySub > 0 ? null : line.fx || null;
       let monstersIdx = -1;
@@ -37491,6 +37664,17 @@ function MonsterHeroGame() {
           if (l.figOut) {
             storyFigures.length = 0;
             continue;
+          }
+          if (bq0Route && Array.isArray(l.bq0People)) {
+            storyFigures.length = 0;
+            l.bq0People.forEach(id => {
+              const w = assistantById(id);
+              if (w?.storyFigure) storyFigures.push({
+                slot: id,
+                id,
+                src: w.storyFigure
+              });
+            });
           }
           const fw = l.who && !l.band ? assistantById(l.who) : null;
           if (fw && fw.storyFigure) {
@@ -37642,12 +37826,12 @@ function MonsterHeroGame() {
           if (typeof Audio_ !== 'undefined' && Audio_.setStoryEndFade) Audio_.setStoryEndFade(true);
           return;
         }
-        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id));
+        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id).filter(id => typeof id !== 'string' || !id.startsWith('bq0_')));
         if (event && event.id === 'momosuke_intro' && !eventReplay.debug) markMomosukeIntroSeen();
         if (event && event.id === 'tactics_intro' && !eventReplay.debug) markTacticsIntroSeen();
         if (event && RHYTHM_EVENT_STORY_IDS.includes(event.id) && !eventReplay.debug) void markRhythmEventStorySeen(event.id);
         if (event && event.replayId && eventReplay.live && !eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (event && event.id === RAID_JACK_HOWTO_AFTER_STORY_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_STORY_START_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
@@ -37679,7 +37863,7 @@ function MonsterHeroGame() {
       const skip = () => {
         if (eventReplay.live && !eventReplay.debug && event && RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.replayId) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.id === 'tactics_intro') markTacticsIntroSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
@@ -37705,6 +37889,9 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-story-memory": line.memory === true ? '' : undefined,
+        "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
+        "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
         "data-story-still-on": storyStillImg ? '' : undefined,
         "data-story-still-only": storyStillImg && line.stillOnly === true ? '' : undefined,
@@ -37912,11 +38099,11 @@ function MonsterHeroGame() {
           draggable: false,
           className: "block h-full w-full object-contain",
           style: {
-            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
+            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : bq0Reading ? 'brightness(.8) drop-shadow(0 6px 18px rgba(0,0,0,.55))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
             transition: 'filter .2s'
           }
         }));
-      })), (fx || line.fxText && !(storyZones && storySub > 0)) && React.createElement("div", {
+      })), (fx || storyBannerText && !(storyZones && storySub > 0)) && React.createElement("div", {
         key: `fx${step}`,
         "aria-hidden": "true",
         className: "pointer-events-none",
@@ -37945,9 +38132,10 @@ function MonsterHeroGame() {
           transform: `rotate(${deg}deg)`,
           animationDelay: `${i % 3 * 40}ms`
         }
-      }))), line.fxText && !storyOpening && !eventReplay.ending && React.createElement("div", {
+      }))), storyBannerText && !storyOpening && !eventReplay.ending && React.createElement("div", {
         key: `banner${step}-${eventReplay.opened ? 1 : 0}`,
         "data-story-banner": true,
+        "data-story-banner-sfx": bq0Reading && !line.bandBig ? '' : undefined,
         "data-story-banner-big": line.bandBig ? '' : undefined,
         "data-story-banner-side": storyFigSide && !line.bandBig ? storyFigSide : undefined,
         className: `text-center font-black ${line.bandBig ? 'px-5 py-5 text-[24px] leading-snug' : 'px-4 py-2.5 text-[17px]'}`,
@@ -37983,7 +38171,7 @@ function MonsterHeroGame() {
           margin: '0 auto 8px',
           filter: 'drop-shadow(0 2px 0 rgba(0,0,0,.6))'
         }
-      }), storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }), storyCenter(storyFxText(storyBannerText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
@@ -38055,7 +38243,14 @@ function MonsterHeroGame() {
             }
           }, talking && line.name ? line.name : who.name));
         }));
-      })(), React.createElement("div", {
+      })(), bq0Prose && React.createElement("div", {
+        key: `bq0prose${step}`,
+        "data-bq0-prose": line.who ? 'with-line' : 'only',
+        "data-story-line-box": line.who ? undefined : '',
+        className: "bq0-prose-band"
+      }, React.createElement("div", {
+        "data-bq0-prose-text": true
+      }, storyCenter(storyFxText(bq0Prose), storyBoxW - (line.who ? 56 : 60), line.who ? 12 : 13))), !(bq0Prose && !line.who) && React.createElement("div", {
         "data-story-speaker-row": storyZones ? '' : undefined,
         className: storyZones ? 'flex items-start gap-2' : undefined
       }, storyZones && bottomLine && React.createElement("div", {
@@ -38111,7 +38306,7 @@ function MonsterHeroGame() {
       }, storyZones ? storyLineNodes(storyTextAt(bottomLine === line ? step : assistIdx, bottomSpeaker), storyCapBottomOf(bottomSpeaker)) : bubbleLines(speakText(bottomLine, bottomSpeaker)))) : React.createElement("div", {
         "data-story-line-box": true,
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
-      }, "▲ 上のことばを読んでね")), React.createElement("p", {
+      }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
       }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
         "data-story-buttons": true,
