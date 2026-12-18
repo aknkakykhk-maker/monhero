@@ -218,5 +218,38 @@
     "confidence": 0.98,
     "audio": "audio/bgm-pandora-boss-remix.mp3",
     "audioSha256": "0faa4d713fdccd01e4a3924e95600bcf4fd011f4973dcbff7858a3694e87a825"
+  },
+  "crossing_field": {
+    "title": "crossing field",
+    "bpm": 178.97,
+    "zeroMs": 792.7,
+    "startMs": 12861.76,
+    "endMs": 89208,
+    "analysis": "crossing-field-v3-audio.json",
+    "confidence": 0.931,
+    "audio": "audio/bgm-crossing-field.mp3",
+    "audioSha256": "1e2e7cc1d3d53d1ac999bc5c03e1534e635de515b297daf65c00bcab21ce294f"
+  },
+  "big_bridge_no_shitou": {
+    "title": "ビッグブリッヂの死闘",
+    "bpm": 177.72,
+    "zeroMs": 349.6,
+    "startMs": 97581.2,
+    "endMs": 144612,
+    "analysis": "big-bridge-no-shitou-v3-audio.json",
+    "confidence": 0.977,
+    "audio": "audio/bgm-big-bridge-no-shitou.mp3",
+    "audioSha256": "a36d408f338927538fb6ac535086a63c11cd8d3f2d9709c058ddff31fbaa65c1"
+  },
+  "lamia": {
+    "title": "LAMIA",
+    "bpm": 199.03,
+    "zeroMs": 155.9,
+    "startMs": 12214.38,
+    "endMs": 143491,
+    "analysis": "lamia-v3-audio.json",
+    "confidence": 0.988,
+    "audio": "audio/bgm-lamia.mp3",
+    "audioSha256": "faaab8302652fb054e43a22b916680c454732bcd432e18fd6d574e1162b8e9a5"
   }
 }
