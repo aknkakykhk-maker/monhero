@@ -11580,6 +11580,13 @@ const ASSISTANT_HALLOWEEN_NIGHT_COSTUMES = Object.freeze({ mua:'mua_halloween_20
 // ジャック(ぱんぷきん)。ASSISTANT_LIST には入れず、assistantById が助手のあとに探す。
 // 行の name を書くと表示名を上書きする(爵位ごとの「ジャック(男爵)」・素の「ぱんぷきん」)。
 // 素のぱんぷきん(第1.5部のふくれる前・第6部以降)は、別の話し手 pumpkin(やさしい目の顔アイコン)
+
+// 第0章の話し手と一枚絵。通常の助手の仲良し度・編成には入らない。
+const beatQuestPrologueActor = (id, name, accent, image) => ({
+  id: 'bq0_' + id, name, accent, role: 'ゲスト', speakBottom: true,
+  image, storyFigure: image,
+  expressions: [], defaultExpression: 'normal',
+});
 const STORY_GUEST_SPEAKERS = [
   { id: 'jack', name: 'ジャック', role: 'ゲスト', emoji: '🎃', accent: '#fb923c', image: (typeof JACK_ICON_IMG !== 'undefined' ? JACK_ICON_IMG : null), expressions: [], defaultExpression: 'normal' },
   { id: 'pumpkin', name: 'ぱんぷきん', role: 'ゲスト', emoji: '🎃', accent: '#fdba74', image: (typeof PUMPKIN_ICON_IMG !== 'undefined' ? PUMPKIN_ICON_IMG : null), expressions: [], defaultExpression: 'normal' },
@@ -11639,6 +11646,12 @@ const STORY_GUEST_SPEAKERS = [
   //   ハム・黒いサンタも下の欄で話す(上の段に別の枠で出て、後ろの画面と重なっていた・r1126-090 追記1)
   { id: 'ham', name: 'ハム', role: 'ゲスト', speakBottom: true, emoji: '🐰', accent: '#d6a36b', image: (typeof HAM_FACE_ICON !== 'undefined' ? HAM_FACE_ICON : (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null)), storyFigure: (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null), storyFigureSlot: 'ham', expressions: [], defaultExpression: 'normal' },
   { id: 'xmas_kurosanta', name: '黒いサンタ', role: 'ゲスト', speakBottom: true, emoji: '🎅', accent: '#7f1d1d', image: (typeof RAID_XMAS_BOSS_FACE_ICON !== 'undefined' ? RAID_XMAS_BOSS_FACE_ICON : (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null)), storyFigure: (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null), storyFigureSlot: 'santa', expressions: [], defaultExpression: 'normal' },
+  beatQuestPrologueActor('young_mua', 'みゅあ', '#f5a6ab', 'images/story-guests/bq0_young_mua.webp'),
+  beatQuestPrologueActor('father', 'お父さん', '#eac47d', 'images/story-guests/bq0_father.webp'),
+  beatQuestPrologueActor('mother', 'お母さん', '#dfb1a1', 'images/story-guests/bq0_mother.webp'),
+  beatQuestPrologueActor('neighbor', '近所の人', '#c2c1a2', 'images/story-guests/bq0_neighbor.webp'),
+  beatQuestPrologueActor('baker', 'パン屋さん', '#e4c097', 'images/story-guests/bq0_baker.webp'),
+  { id:'bq0_mochimaru', name:'もちまる', role:'ゲスト', speakBottom:true, accent:'#fca5a5', image:'images/monster-icons/face/mocchi.png', storyFigure:'images/monsters/mocchi.png', expressions:[], defaultExpression:'normal' },
 ];
 
 // ===== ぱんぷきん×ジャックのストーリー(第1.5部〜終章) =====
@@ -13947,6 +13960,44 @@ const RAID_XMAS_ENDING_NOTCLEARED = [
   { band:true, fxText:'メリークリスマス！' },
 ];
 const RAID_XMAS_STORY_CALLS = { mua: 'ひめちん／もも／黒羽さん', kiki: 'みゅあちん／ドラさん／白瀬さん', momosuke: 'みゅあねぇ／ドラちゃん／黒羽さん', dra: '靴下さん／もも', atsu: 'エルちゃん／ドラちゃん／黒羽のおっさん・おっちゃん', kyuko: '白瀬さん', erubin: 'あっくん／白瀬さん', kuroba: '白瀬／きみ', shirase: '◯◯さん／黒羽さん', mochimaru: 'オーナー', ichika: '—' };
+// 第0章『朝の鐘が鳴ったら』。承認台本は docs/progress/beat-quest-story-2026-12-11/ch0-script.md。回想や通し話数には足さない。
+const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
+  { band:true, bandBig:true, frame:'game', fxText:'第0章　朝の鐘が鳴ったら', bg:"bq0_town_morning", frameLabel:"ビートクエスト", bgm:"original_home", holdMs:900 },
+  { bg:'bq0_town_morning', band:true, fxText:'朝一番に歌いだすのは、向かいのパン屋さん。二軒向こうの窓が続きを歌う。みゅあは布団の中で、最後の音まで口を動かした', bq0Amb:"bq0Out", bq0Se:["window","steps"], bq0People:["bq0_baker"] },
+  { who:'bq0_mochimaru', e:'happy', t:'パン屋さんのつづき、ぼくも歌うっちー♪', bq0People:['bq0_mochimaru','bq0_young_mua'] },
+  { who:'bq0_young_mua', e:'happy', t:'じゃ、さいごはふたりでね！' },
+  { bg:'bq0_bell_tower', band:true, fxText:'城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った', bq0Se:["bell","glass"], bq0People:["bq0_father"], bq0Motion:"bell", bq0Sfx:'ごおん……', holdMs:950 },
+  { bg:'bq0_mua_room', who:'bq0_father', e:'normal', t:'おはよう、みゅあ。今日はもう起きてるかな？', bq0Amb:"bq0Room", bq0Se:["knock"], bq0People:["bq0_father","bq0_young_mua"] },
+  { who:'bq0_young_mua', e:'normal', t:'……まだだよ。もう一回、起こして？', bq0Se:["cloth"] },
+  { who:'bq0_father', e:'happy', t:'おや。うちの布団は、寝たまま返事ができるのか' },
+  { who:'bq0_young_mua', e:'happy', fxText:'布団から、目がふたつのぞいた', t:'だって、あたしが先に起きたら、お父さんの番がないぢゃん♪' },
+  { who:'bq0_young_mua', e:'excited', t:'ね、あたしの誕生日も、お父さんが来てくれる？' },
+  { who:'bq0_father', e:'normal', t:'うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ' },
+  { bg:'bq0_mother_song', band:true, fxText:'夕方。広場で歌うお母さんが、最後の一音の手前で、みゅあに片方の手を差し出した', bgm:"__silence_bgm__", bq0Amb:"bq0Out", bq0Se:["sing"], bq0People:["bq0_mother","bq0_young_mua"], holdMs:3900 },
+  { who:'bq0_young_mua', e:'surprise', t:'え、あたしのとこ？　……ラー！', bgm:"close_to_your_heart_alt" },
+  { who:'bq0_mother', e:'happy', t:'そこ。よく届いたね。広場のいちばん後ろの人も振り向いたよ' },
+  { bg:'bq0_mua_room', band:true, fxText:'それからしばらくして、お母さんは病気になった。広場に立てなくなっても、みゅあが歌う時間には、布団から手が出てきた', bq0Amb:"bq0Room" },
+  { band:true, fxText:'お母さんの声が出なくなった日も、同じところで指がひらいた' },
+  { who:'bq0_young_mua', e:'normal', t:'わかってるよ。最後はあたし' },
+  { band:true, fxText:'お母さんが亡くなったあと、みゅあはしばらく、その歌の最後を歌えなかった' },
+  { bg:'bq0_birthday_door', band:true, fxText:'誕生日の前の晩、みゅあは布団を窓のほうへ少し引いた。今度こそ、鐘の鳴りはじめから聞きたい', bgm:"melo_erfolg_piano", bq0Se:["cloth"] },
+  { band:true, fxText:'朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない' },
+  { who:'bq0_young_mua', e:'normal', t:'……今日はね、一回で起きてあげるのに' },
+  { bg:'bq_town_shop', who:'bq0_mochimaru', e:'normal', fxText:'道具屋で、もちまるは鍵束をいつもの掛け釘に戻した', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
+  { bg:'bq0_birthday_door', who:'bq0_mochimaru', e:'normal', fxText:'もちまるが、戸口まで来て、みゅあのとなりに腰を下ろした', t:'ココア、持ってきたっちー。寒いと手がかじかむっちー', bq0People:['bq0_mochimaru','bq0_young_mua'] },
+  { who:'bq0_neighbor', e:'normal', fxText:'朝ごはんを届けに来た近所の人が、二人のすぐそばにしゃがんだ', t:'お父さんは、ゆうべ歌の旅に出たんだって', bq0People:["bq0_neighbor","bq0_mochimaru","bq0_young_mua"] },
+  { who:'bq0_young_mua', e:'troubled', t:'そっか。……じゃあ、この話は、帰ってきたときにする' },
+  { bg:'bq0_town_morning', band:true, fxText:'いくつもの朝が過ぎた。ある日、向かいのパン屋さんが窓を開けた。二軒向こうの人も窓を開けて、歌の続きを待っている', bq0Amb:"bq0Out", bq0Se:["window","steps"], bq0People:["bq0_baker"] },
+  { who:'bq0_young_mua', e:'troubled', t:'……あれ？　口は動いてるのに', bgm:"__silence_bgm__", bq0Se:["whistle"] },
+  { bg:'bq0_town_silent', band:true, fxText:'道具屋で、もちまるが試しに店の鈴を振った。鳴らない。通りの先で鳴っていた笛も、伸ばしていた音の途中で途切れた', bq0Motion:"silence", bq0People:["bq0_mochimaru"], holdMs:500 },
+  { who:'bq0_mochimaru', e:'troubled', t:'この鈴、みゅあが来たらいつも鳴るのに……', bq0Amb:'none' },
+  { band:true, fxText:'あとになって、城から町へ知らせが届いた。「ムーという者が、世界から音を奪った」', bq0Amb:"none" },
+  { bg:'bq_room', band:true, fxText:'時が流れた。ある朝、背の伸びたみゅあが、{name}の家の戸をたたく' },
+]);
+// 試遊版を遊んだ端末かを確かめるだけ。引き継ぎ・書き込み・初期化には使わない。
+const BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY = 'mh_beat_quest_story_v1';
+const BEAT_QUEST_STORY_PROLOGUE_ID = 'bq_ch1_ep1_prologue';
+
 // <beat-quest-story-ch1>
 // ビートクエスト第1章「はじまりの草原」の台本(2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」)。
 // 正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md。ここは node tools/mode/beat-quest-story-build.js --write-data が作る(手で直さない)。
@@ -13985,9 +14036,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"troubled", t:"{name}、起きてる？ あたし今、立ったまま一瞬寝てたわｗ" },
         { who:"npc_king", e:"normal", t:"おほん。本題じゃ。いま、世界じゅうの歌が、ひとつずつ消えておる" },
         { bgm:"<静かな曲・仮>", who:"npc_king", e:"normal", fxText:"城の窓の外で、鳴るはずの昼の鐘が、音もなく揺れている", holdMs:3000, t:"鐘は鳴らず、祭りの太鼓も黙りこんだ。このままでは、この国から音が無くなってしまう" },
-        { who:"npc_king", e:"normal", t:"{name}よ。消えた歌を取りもどす旅に、出てくれるな？" },
+        { who:"npc_king", e:"normal", t:"{name}よ。ムーを倒し、奪われた音を取りもどしてくれるな？" },
         { who:"mua", e:"wink", fxText:"{name}が答える前に、みゅあが元気よく手をあげた", holdMs:1500, t:"いいえ！ ……って言ったら、どうなっちゃう？ｗ" },
-        { who:"npc_king", e:"normal", t:"そうか、そうか。では、もう一度聞こう。消えた歌を取りもどす旅に、出てくれるな？" },
+        { who:"npc_king", e:"normal", t:"そうか、そうか。では、もう一度聞こう。{name}よ。ムーを倒し、奪われた音を取りもどしてくれるな？" },
         { who:"mua", e:"surprise", t:"一字一句おなじなんだけど🤣ｗ これ、「はい」って言うまで終わんないやつ！" },
         { who:"mua", e:"excited", t:"わかったわかった！ はい！ 行きまーす！ {name}もいいよね！？" },
         { who:"npc_king", e:"normal", fxText:"王様は満足そうにうなずき、小さな袋を差し出した", holdMs:2000, t:"うむ。では、旅の支度金と、この木のタクトを授けよう" },
@@ -14014,6 +14065,8 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       side: [
         { bg:"<harmonia_shop・仮>", who:"mochimaru", e:"normal", fxText:"城下町の小さな道具屋。カウンターの向こうで、丸い店番がにこにこしている", holdMs:2000, t:"いらっしゃいませっちー！ 旅のお支度ですかっちー？" },
         { who:"mua", e:"excited", t:"うん！ 剣とか盾とか、薬とかほしー！" },
+        { who:"mua", e:"normal", t:"あ、もちまる。ここの鈴、まだ鳴らない？" },
+        { who:"mochimaru", e:"happy", t:"鳴らなくても、みゅあが来たらすぐわかるっちー" },
         { who:"mochimaru", e:"normal", t:"今日の品ぞろえは、木のタクトだけだっちー" },
         { who:"takt", e:"normal", t:"……わたくし、もう持っていただいていますね" },
         { who:"mochimaru", e:"normal", t:"歌が消えてから、仕入れの馬車が来ないっちー……。歌が戻ったら、また来てくださいっちー！" },
@@ -14108,7 +14161,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       end: [
         { who:"kiki", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"ありがとうございました。……{name}さん。私も、旅について行っていいですか？" },
-        { who:"kiki", e:"normal", t:"太鼓の音がなぜ消えたのか、記録に残したいんでつ。それに……記録所は、旅の人がいないとひまなので♪" },
+        { who:"kiki", e:"normal", t:"ムーが奪った太鼓の音、どこへ行ったのか記録したいんでつ。それに……記録所は、旅の人がいないとひまなので♪" },
         { who:"mua", e:"excited", t:"大歓迎だよ〜！ 物知りの仲間、まぢでほしかったの♪" },
         { who:"takt", e:"normal", fxText:"ききが、仲間に加わった", holdMs:2000, t:"ようこそ。……記録をつけるのは、3回聞いてからにしてくださいね" },
       ],
@@ -14255,7 +14308,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"npc_minion", e:"troubled", t:"う、うるさい！ 楽器は、上で集めている歌が、そろってから配られるのだ！" },
       ],
       map: [
-        { who:"takt", e:"normal", floor:"1階", t:"「黒い楽団」……覚えておいてください。歌を集めている者たちです" },
+        { who:"takt", e:"normal", floor:"1階", t:"あれが黒い楽団です。ムーの手下で、各地の歌を集めています" },
         { who:"mua", e:"surprise", floor:"4階", t:"てっぺんから、なんか偉そうな足音するんだけどｗ" },
       ],
       chest: [
@@ -14263,12 +14316,12 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"……どちらかが、動いた気がします。お気をつけて" },
       ],
       boss: [
-        { who:"npc_minion_boss", e:"normal", fxText:"塔のてっぺんで、隊長の帽子をかぶった団員が、黒い煙の出る箱に、草原の歌を詰めこんでいる", holdMs:3000, t:"歌は、放っておけば消える。だから天へ集めて、閉じこめて守るのだ。それが、あのお方のお望みだ" },
-        { who:"mua", e:"excited", t:"あのお方がだれか知らないけど、歌は返してもらうから！" },
+        { who:"npc_minion_boss", e:"normal", fxText:"塔のてっぺんで、隊長の帽子をかぶった団員が、黒い煙の出る箱に、草原の歌を詰めこんでいる", holdMs:3000, t:"歌は、放っておけば消える。だから天へ集めて、閉じこめて守るのだ。それが、ムー様のお望みだ" },
+        { who:"mua", e:"excited", t:"守るって、箱に詰めることじゃないでしょ！　その歌、返して！" },
       ],
       end: [
         { who:"npc_minion_boss", e:"troubled", fxText:"隊長は、箱を置いて逃げだした。箱のふたが開き、草原の小さな歌がいくつか、空へ戻っていく", holdMs:3000, t:"お、覚えておけ！ 黒い楽団は、まだ、まだいるからな！" },
-        { who:"kiki", e:"normal", t:"……「あのお方」。記録に、書いておきまつ" },
+        { who:"kiki", e:"normal", t:"……「天へ集める」。ここは、言ったとおりに書いておきまつ" },
         { who:"mua", e:"normal", fxText:"塔のてっぺんから、草原の真ん中の大岩が見えた。大岩の下から、ドン……ドン……と、低い音", holdMs:3000, t:"太鼓の音、あの大岩の中からだ……" },
         { who:"takt", e:"normal", t:"明日、挑みましょう。今夜は村で、ゆっくり休んでください" },
       ],
@@ -14430,7 +14483,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
       ],
       end: [
         { band:true, fxText:"渦が消えた踊り場で、{name}が黒い紙の切れはしを拾う。紙のふちに、小さな泡の模様が並んでいる", holdMs:2500 },
-        { who:"takt", e:"normal", t:"黒い楽団の印ですね。歌を集める途中で、グジラが飲みこんでしまったのでしょうか" },
+        { who:"takt", e:"normal", t:"ムーの手下がつけていた印ですね。歌を集める途中で、グジラが飲みこんでしまったのでしょうか" },
         { band:true, fxText:"ミーアはうなずいて、沖を指さした。霧の中で、船の明かりがまたたいている", holdMs:2500 },
         { who:"mua", e:"normal", t:"船のみんなに「ここだよ」って伝えたいんだね" },
         { who:"atsu", e:"normal", t:"船のことなら、うちの宿で聞こ。泊まる人の半分、船乗りだから笑" },
