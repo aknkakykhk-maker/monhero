@@ -132,9 +132,132 @@ const rhythmDungeonGainReasons = (dg, run, judgment, chainDone = false) => {
   });
   return out;
 };
+const rhythmDungeonBareOn = (dungeon, {
+  assist = false,
+  buddyLane = null,
+  chartCurses = ''
+} = {}) => {
+  if (!dungeon || dungeon.quest) return '';
+  if (assist) return 'assist';
+  if (buddyLane !== null && buddyLane !== undefined) return 'buddy';
+  if (String(chartCurses || '').split(',').includes('onehand')) return 'onehand';
+  return 'on';
+};
+const rhythmDungeonBareStart = () => ({
+  counts: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id => [id, 0])),
+  combo: 0,
+  maxCombo: 0,
+  life: typeof RHYTHM_LIFE_MAX === 'number' ? RHYTHM_LIFE_MAX : 1000,
+  depleted: false,
+  lockedScore: 0,
+  tickPtsLess: 0,
+  tickMissMore: 0,
+  conv: 0,
+  nodeConv: 0
+});
+const rhythmDungeonBareBad = j => j === 'BAD' || j === 'MISS';
+const rhythmDungeonBareTickPts = (j, node) => {
+  if (rhythmDungeonBareBad(j)) return 0;
+  if (!node) return 1;
+  const rate = RHYTHM_JUDGMENTS.find(item => item.id === j)?.scoreRate;
+  return Number.isFinite(rate) ? rate : 1;
+};
+const rhythmDungeonBareRest = (bare, rest, main, raw, node = false) => {
+  if (!bare || !(rest > 0) || !raw || raw === main) return;
+  bare.tickPtsLess += rest * (rhythmDungeonBareTickPts(main, node) - rhythmDungeonBareTickPts(raw, node));
+  if (!rhythmDungeonBareBad(main) && rhythmDungeonBareBad(raw)) {
+    bare.tickMissMore += rest;
+    bare.conv += rest;
+  }
+  if (node) bare.nodeConv += rest;
+};
+const rhythmDungeonBareTicks = (bare, ok, drop, keep = false) => {
+  if (!bare) return;
+  const c = bare.conv;
+  bare.conv = 0;
+  const o = ok - c,
+    d = drop + c;
+  if (d > 0 && !(bare.combo > 0 && keep)) bare.combo = 0;
+  if (o > 0) {
+    bare.combo += o;
+    bare.maxCombo = Math.max(bare.maxCombo, bare.combo);
+  }
+};
+const rhythmDungeonBareJudge = (bare, raw, {
+  abilities = null,
+  songTimeMs = 0,
+  scoreNow = () => 0
+} = {}) => {
+  if (!bare || !raw) return;
+  let j = raw;
+  if (typeof rhythmHisshiUpgrades === 'function' && rhythmHisshiUpgrades(abilities, j, songTimeMs)) j = 'MARVELOUS';
+  let next = rhythmComboAfter(bare.combo, j);
+  if (next === 0 && bare.combo > 0 && typeof rhythmItazuraKeepsCombo === 'function' && rhythmItazuraKeepsCombo(abilities, j, songTimeMs)) next = bare.combo;
+  bare.combo = next;
+  bare.maxCombo = Math.max(bare.maxCombo, next);
+  if (Object.prototype.hasOwnProperty.call(bare.counts, j)) bare.counts[j]++;
+  if (!bare.depleted) {
+    bare.life = typeof rhythmLifeAfterWithMonsterAbilities === 'function' ? rhythmLifeAfterWithMonsterAbilities(bare.life, j, abilities, songTimeMs) : bare.life;
+    if (!(bare.life > 0)) {
+      bare.life = 0;
+      bare.depleted = true;
+      bare.lockedScore = Math.max(0, Math.floor(Number(scoreNow()) || 0));
+    }
+  }
+};
+const rhythmDungeonBareScore = (bare, o) => {
+  if (!bare || !o) return 0;
+  const base = {
+    judgments: bare.counts,
+    maxCombo: bare.maxCombo,
+    totalNotes: o.totalNotes,
+    maxScore: o.maxScore
+  };
+  if (o.tickRules) return Math.floor(rhythmCalculateScoreTicks({
+    ...base,
+    tickJust: (Number(o.tickJust) || 0) - (Number(o.nodeLoss) || 0) - bare.tickPtsLess,
+    tickTotal: Number(o.tickTotal) || 0
+  }));
+  return Math.floor(rhythmCalculateScore(base));
+};
+const rhythmDungeonBareResult = (bare, o, {
+  tickMiss = 0,
+  nodeBelow = null,
+  nodeJudgments = null,
+  scoreVersion = 1
+} = {}) => {
+  if (!bare || !o) return null;
+  const score = bare.depleted ? bare.lockedScore : rhythmDungeonBareScore(bare, o);
+  const ach = rhythmResultAchievements(bare.counts, o.totalNotes, o.tickRules ? (Number(tickMiss) || 0) + bare.tickMissMore : 0, nodeBelow);
+  return {
+    score: Math.max(0, score),
+    judgments: {
+      ...bare.counts
+    },
+    maxCombo: bare.maxCombo,
+    cleared: !bare.depleted,
+    fullCombo: ach.fullCombo,
+    allExcellent: ach.allExcellent,
+    allMarvelous: ach.allMarvelous,
+    ...(nodeJudgments && bare.nodeConv === 0 ? {
+      nodeJudgments
+    } : {}),
+    ...(scoreVersion === 2 ? {
+      scoreVersion: 2
+    } : {})
+  };
+};
+const RHYTHM_DUNGEON_BARE_OFF_TEXT = Object.freeze({
+  onehand: '「片手だけ」の階はいつものベストに残りません',
+  buddy: '助手と叩いた階はいつものベストに残りません',
+  assist: 'アシストモードはいつものベストに残りません'
+});
 function RhythmDungeonResultScore({
   info,
-  healedInPlay = 0
+  healedInPlay = 0,
+  bare = null,
+  bareNew = false,
+  bareOff = ''
 }) {
   if (!info) return null;
   const healed = Math.max(0, Math.round(Number(healedInPlay) || 0));
@@ -159,7 +282,24 @@ function RhythmDungeonResultScore({
     key: p.id,
     "data-rhythm-dungeon-score-part": p.id,
     className: "whitespace-nowrap text-amber-200/90"
-  }, p.label, " ", rhythmDungeonRateText(p.rate)))), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
+  }, p.label, " ", rhythmDungeonRateText(p.rate)))), bare && Number.isFinite(Number(bare.score)) && React.createElement("div", {
+    "data-rhythm-dungeon-bare": true,
+    "data-bare-score": bare.score,
+    "data-bare-new": bareNew ? '1' : '0',
+    className: "mt-0.5 flex items-baseline justify-between gap-2 text-[10px] font-bold text-sky-100"
+  }, React.createElement("span", {
+    className: "min-w-0 truncate"
+  }, "装備・強化なしの点(ベストに残る点)"), React.createElement("span", {
+    className: "flex shrink-0 items-baseline gap-1"
+  }, bareNew && React.createElement("b", {
+    "data-rhythm-dungeon-bare-new": true,
+    className: "rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black leading-none text-slate-950"
+  }, "BEST 更新"), React.createElement("b", {
+    className: "tabular-nums text-[11px] text-sky-50"
+  }, Math.max(0, Math.floor(Number(bare.score))).toLocaleString()))), !bare && RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff] && React.createElement("p", {
+    "data-rhythm-dungeon-bare-off": bareOff,
+    className: "mt-0.5 text-[10px] font-bold text-slate-400"
+  }, RHYTHM_DUNGEON_BARE_OFF_TEXT[bareOff]), (lifeText || healed > 0 || info.slain) && React.createElement("p", {
     "data-rhythm-dungeon-result-life": true,
     className: "mt-0.5 flex flex-wrap gap-x-2 text-[10px] font-bold leading-snug text-emerald-200"
   }, healed > 0 && React.createElement("span", {

@@ -4928,6 +4928,14 @@ const RhythmTapTest = ({
       cancelAnimationFrame(id);
     };
   }, [lineAdjustSetting, settings.judgmentLineHeight, measureTravel]);
+  const bareScoreArgs = run => ({
+    tickRules: !!run.tickRules,
+    tickJust: run.tickJust,
+    nodeLoss: Number(run.nodeLoss) || 0,
+    tickTotal: run.tickTotal ?? (run.tickTotal = rhythmComboTickTotal(run.notes)),
+    totalNotes: chart.totalNotes,
+    maxScore: difficulty.maxScore
+  });
   const tickScoreOf = run => Math.floor(rhythmCalculateScoreTicks({
     judgments: run.counts,
     maxCombo: run.maxCombo,
@@ -4954,6 +4962,7 @@ const RhythmTapTest = ({
     if (judgment) {
       const rest = ticks.length - okNow() - dropNow();
       if (rest > 0) {
+        if (run.bare && note._rhythmBareJ) rhythmDungeonBareRest(run.bare, rest, judgment, note._rhythmBareJ, rhythmNoteIsNodeBand(note));
         if (judgment === 'BAD' || judgment === 'MISS') note._rhythmComboDrop = dropNow() + rest;else note._rhythmComboOk = okNow() + rest;
         if (rhythmNoteIsNodeBand(note)) for (let i = 0; i < rest; i++) rhythmNodeGradePush(note, judgment === 'BAD' || judgment === 'MISS' ? 'MISS' : judgment);
       }
@@ -5008,6 +5017,7 @@ const RhythmTapTest = ({
     if (!(ok > 0) && !(drop > 0)) return 0;
     note._rhythmComboSeenOk = okNow();
     note._rhythmComboSeenDrop = dropNow();
+    if (run.bare) rhythmDungeonBareTicks(run.bare, ok, drop, drop > 0 && rhythmItazuraKeepsCombo(run.abilities, 'MISS', run.audio?.songTimeMs?.() ?? 0));
     if (drop > 0) {
       run.tickMiss += drop;
       if (run.tickRules) hudRef.current.set({
@@ -5044,6 +5054,7 @@ const RhythmTapTest = ({
     const _judgeT0 = RHYTHM_PERF.enabled && typeof performance !== 'undefined' ? performance.now() : 0;
     const run = runRef.current;
     if (!run || run.finished || run.paused || note.done) return;
+    const bareRaw = judgment;
     {
       const dg = dungeonRef.current;
       if (dg && dg.judgeLift > 0 && typeof rhythmDungeonLiftJudgment === 'function') judgment = rhythmDungeonLiftJudgment(judgment, dg.judgeLift);
@@ -5057,6 +5068,7 @@ const RhythmTapTest = ({
       deltaMs = 0;
       judgment = 'MARVELOUS';
     }
+    if (run.bare) note._rhythmBareJ = bareRaw;
     comboTicksRef.current(note, judgment);
     if (rhythmHisshiUpgrades(run.abilities, judgment, run.audio?.songTimeMs?.() ?? 0)) judgment = 'MARVELOUS';
     {
@@ -5293,6 +5305,11 @@ const RhythmTapTest = ({
         if (canvasNotes && !settings.lightweightMode) RHYTHM_CANVAS_RENDERER.pushEdgeRun(tier);
       }
     }
+    if (run.bare) rhythmDungeonBareJudge(run.bare, bareRaw, {
+      abilities: run.abilities,
+      songTimeMs,
+      scoreNow: () => rhythmDungeonBareScore(run.bare, bareScoreArgs(run))
+    });
     const lifeBefore = run.life;
     run.life = tutorial || calibrating ? RHYTHM_LIFE_MAX : rhythmLifeAfterWithMonsterAbilities(run.life, judgment, run.abilities, songTimeMs);
     if (!tutorial && !calibrating && dungeonRef.current && typeof rhythmDungeonScaleLife === 'function') run.life = rhythmDungeonScaleLife(lifeBefore, run.life, dungeonRef.current.damageScale, dungeonRef.current.noHeal === true);
@@ -5603,10 +5620,24 @@ const RhythmTapTest = ({
         } : {}),
         ...(dungeonBuddyShareRef.current > 0 ? {
           dungeonBuddyShare: dungeonBuddyShareRef.current
+        } : {}),
+        ...(run.bare ? {
+          dungeonBare: rhythmDungeonBareResult(run.bare, bareScoreArgs(run), {
+            tickMiss: run.tickMiss,
+            nodeBelow: {
+              marv: run.nodeBelowMarv,
+              exc: run.nodeBelowExc
+            },
+            nodeJudgments: nodeJudgments || null,
+            scoreVersion: run.tickRules ? 2 : 1
+          })
+        } : run.bareOff && run.bareOff !== 'on' ? {
+          dungeonBareOff: run.bareOff
         } : {})
       } : {})
     };
     const noBest = assistOn || !!dungeonRef.current;
+    if (result.dungeonBare) result.dungeonBareNew = result.dungeonBare.score > (Number(run.startBestScore) || 0);
     const isNewRecord = !noBest && score > run.startBestScore;
     const merged = noBest ? normalizeRhythmBestRecord(run.startBest) : mergeRhythmBestRecord(run.startBest, result);
     if (!debugPlay && !tutorial && !calibrating && !assistOn) rhythmPlayLogSend({
@@ -6889,10 +6920,17 @@ const RhythmTapTest = ({
     RHYTHM_TOUCH_BRIDGE.reset();
     const tickRules = rhythmTickRulesActive();
     rhythmFloatingNotesClear();
+    const bareOff = !tutorial && !calibrating && !debugPlay && typeof rhythmDungeonBareOn === 'function' ? rhythmDungeonBareOn(dungeonRef.current, {
+      assist: assistOn,
+      buddyLane: dungeonRef.current && Number.isInteger(dungeonRef.current.buddyLane) ? dungeonRef.current.buddyLane : null,
+      chartCurses: dungeonChartCurses
+    }) : '';
     runRef.current = {
       audio,
       heroSeed: Math.random(),
       tickRules,
+      bare: bareOff === 'on' ? rhythmDungeonBareStart() : null,
+      bareOff,
       notes: makeRuntimeNotes(tickRules),
       tickJust: 0,
       tickMiss: 0,
@@ -8417,7 +8455,10 @@ const RhythmTapTest = ({
           return null;
         }
       })(),
-      healedInPlay: runRef.current && runRef.current.dgHealed || 0
+      healedInPlay: runRef.current && runRef.current.dgHealed || 0,
+      bare: result.dungeonBare || null,
+      bareNew: result.dungeonBareNew === true,
+      bareOff: result.dungeonBareOff || ''
     }), !tutorialProp && !(dungeon && !dungeon.quest) && !(result.isNewRecord && Number(result.bestScore) === Number(result.score)) && React.createElement("div", {
       className: "mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"
     }, React.createElement("span", {

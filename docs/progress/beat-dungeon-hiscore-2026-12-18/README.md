@@ -146,3 +146,26 @@ select r.id, r.created_at, r.user_name, r.breeder_id, r.level, r.icon, r.score,
 
 1. つなぎ方: **案A(新しいキー・表示は高い方・ランキングなし)** / 案B(いつもの自己ベストへ直接) / 案C(ランキングにも送る) / 案D だけ(素潜りの浅い階だけ)
 2. 自己ベストの称号(クリア・FULL COMBO)と、次の難易度・HELL が開く条件に、ダンジョンの演奏を数えるか(おすすめ: 数えない)
+
+---
+
+## 7. 作った物(2026-12-19 社長の決め: 案A・称号と解放は「数える」)
+
+窓口経由の社長の決め(12/19 0時台): ①案A(新しいキー・BEST は高い方・素の点が高いときは「ダンジョン」の印・全国ランキングには送らない・既存の `mh_rhythm_best_v1`/`_v2` には書かない)。
+②素の数えでクリア・FULL COMBO になった階は、称号・次の難易度と HELL が開く条件・実績にも数える(既存キーには書かず、読む所が新しいキーも見る形)。
+
+| 所 | 中身 |
+|---|---|
+| `30-rhythm-play.jsx` | `run.bare`(素の数え)。持ち上げる前の判定を控え(`bareRaw`)、残りの刻みの清算・刻みのコンボ・ノーツの判定のあとで並べて数える。結果に `dungeonBare`(数えない階は `dungeonBareOff`) |
+| `39-rhythm-dungeon-effects.jsx` | 素の数えの計算(`rhythmDungeonBare*`)。ライフはふつうの 1000 から・ふつうの減り。強化の回復・不屈・根性などの戻りは通さない(外れるなら低く出る側) |
+| `13-bgm-and-rhythm-settings.jsx` | 新しいキー `mh_rhythm_dungeon_bare_best_v1` の正規化・足し方(高ければ上書き)・見せる記録への重ね方(`rhythmBestRecordsWithDungeonBare`)・「ダンジョン」の印 |
+| `25-storage.jsx` | `loadRhythmBestRecordsNow` の最後に重ねる。書くのは `saveRhythmDungeonBareBest` だけ |
+| `60-app.jsx` | ダンジョンの分かれ目で新しいキーへ書き、見せる記録を読み直して実績にそろえる(いつもの自己ベスト・全国ランキングの前で抜けるのは今のまま) |
+| `29-rhythm-screens.jsx` / `39-rhythm-dungeon-effects-ui.jsx` | 曲えらびのベストの「ダンジョン」の印 / 結果の画面の「装備・強化なしの点(ベストに残る点)」の行と「BEST 更新」 |
+| 検査 | `tools/mode/rhythm-dungeon-bare-check.js`(素の点 = 強化なしで同じ手を打ったふつうの点を、強化なし・判定の幅＋・盾・不屈・全部入りで。保存・重ね方・解放・つなぎ目) |
+| 写真 | `tools/mode/rhythm-dungeon-bare-shots.js` → このフォルダの `41-result-*`・`42-select-*`(左=今 `-before`・右=直し `-after`) |
+
+**見せる記録に重ねるので、次の所にも素の点が出る**: 曲えらび・結果の「自己ベストまで あと」・フレンドに見せる自分の曲のベスト・プロフィールの実績・助手の毎日の話題。
+全国ランキング(送る行・週間・イベント)とダンジョン自身の記録・週間ランキングは何も変わらない。
+
+**戻し方**: 新しいキー `mh_rhythm_dungeon_bare_best_v1` を捨てれば、今までどおりの見え方に戻る(いつもの記録は一度も書き換えていない)。

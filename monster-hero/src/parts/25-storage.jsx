@@ -211,11 +211,23 @@ const saveRhythmBestRecord = async (records,songId,difficultyId,value,version=1)
 const loadRhythmBestRecordsOf = async version => rhythmBestRecordsWithChartResets(normalizeRhythmBestRecords(await storeGet(version===2?RHYTHM_BEST_RECORDS_V2_KEY:RHYTHM_BEST_RECORDS_KEY,{},false)),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
 // いまの数え方で見る自己ベスト。切り替えの時刻(と確認待ちの試作)を見て、新しい数え方なら v2 に旧の印(クリア・称号)を重ねて返す。
 // 切り替え前は今までどおり v1 をそのまま返す
+// ビートダンジョンの「装備・強化を除いた点」(mh_rhythm_dungeon_bare_best_v1・2026-12-19)は、最後に「高い方」で重ねて見せるだけ(保存値はどれも書き換えない)
 const loadRhythmBestRecordsNow = async () => {
   const legacy=await loadRhythmBestRecordsOf(1);
-  if(!(typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive()))return legacy;
+  const tick=typeof rhythmTickRulesActive==='function'&&rhythmTickRulesActive();
   // 旧の記録の印を重ねたあとも、作り直した曲・難易度は作り直したあとの記録だけにする(旧の点・印を混ぜない)
-  return rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  const shown=!tick?legacy:rhythmBestRecordsWithChartResets(rhythmBestRecordsWithLegacyMarks(await loadRhythmBestRecordsOf(2),legacy),await storeGet(RHYTHM_BEST_CHART_RESET_KEY,{},false));
+  if(typeof rhythmBestRecordsWithDungeonBare!=='function')return shown;
+  let bare=null;try{bare=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);}catch(_){bare=null;}
+  return rhythmBestRecordsWithDungeonBare(shown,bare,tick?2:1);
+};
+// ビートダンジョンの1階ぶんの素の点を残す(新しいキーだけ)。version … 点の物差しの版。返すのは見せる記録(loadRhythmBestRecordsNow)
+const saveRhythmDungeonBareBest = async (songId,difficultyId,bare,version=1) => {
+  const song=RHYTHM_SONGS.find(item=>item.songId===songId);
+  if(!song||!rhythmSongDifficultyDefs(song).some(item=>item.id===difficultyId))return loadRhythmBestRecordsNow();
+  const store=await storeGet(RHYTHM_DUNGEON_BARE_BEST_KEY,null,false);
+  await storeSet(RHYTHM_DUNGEON_BARE_BEST_KEY,rhythmDungeonBareBestMerge(store,version,songId,difficultyId,bare),false);
+  return loadRhythmBestRecordsNow();
 };
 // <rhythm-achievement-io>
 // ===== モンヒロビートの実績の台帳(2026-10-05)。定義と計算は 13-bgm-and-rhythm-settings.jsx。仕様: docs/spec/RHYTHM_ACHIEVEMENTS.md =====

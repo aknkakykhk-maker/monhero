@@ -1228,6 +1228,85 @@ const rhythmBestRecordsWithLegacyMarks = (current, legacy) => {
   return now;
 };
 const rhythmBestShowsLegacy = (songId, difficultyId) => RHYTHM_BEST_LEGACY_SHOWN.has(`${songId}|${difficultyId}`);
+const RHYTHM_DUNGEON_BARE_BEST_KEY = 'mh_rhythm_dungeon_bare_best_v1';
+const RHYTHM_DUNGEON_BARE_SHOWN = new Set();
+const rhythmDungeonBareChartTag = (songId, difficultyId) => {
+  const tag = typeof rhythmChartResetTag === 'function' ? rhythmChartResetTag(songId, difficultyId) : '';
+  return typeof tag === 'string' ? tag : '';
+};
+const normalizeRhythmDungeonBareBest = value => {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const out = {
+    v1: {},
+    v2: {}
+  };
+  for (const ver of ['v1', 'v2']) {
+    const songs = source[ver] && typeof source[ver] === 'object' && !Array.isArray(source[ver]) ? source[ver] : {};
+    for (const [songId, byDiff] of Object.entries(songs)) {
+      if (!songId || songId.length > 80 || !byDiff || typeof byDiff !== 'object' || Array.isArray(byDiff)) continue;
+      for (const [diff, rec] of Object.entries(byDiff)) {
+        if (!/^[A-Z][A-Z0-9_]{0,23}$/.test(diff) || !rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+        const n = normalizeRhythmBestRecord(rec);
+        if (!n.played) continue;
+        (out[ver][songId] || (out[ver][songId] = {}))[diff] = {
+          ...n,
+          chart: typeof rec.chart === 'string' ? rec.chart.slice(0, 40) : ''
+        };
+      }
+    }
+  }
+  return out;
+};
+const rhythmDungeonBareBestMerge = (store, version, songId, difficultyId, bare) => {
+  const next = normalizeRhythmDungeonBareBest(store);
+  if (!bare || typeof bare !== 'object' || typeof songId !== 'string' || typeof difficultyId !== 'string') return next;
+  const ver = version === 2 ? 'v2' : 'v1',
+    tag = rhythmDungeonBareChartTag(songId, difficultyId);
+  const prev = next[ver]?.[songId]?.[difficultyId];
+  const base = prev && prev.chart === tag ? prev : null;
+  (next[ver][songId] || (next[ver][songId] = {}))[difficultyId] = {
+    ...mergeRhythmBestRecord(base, bare),
+    chart: tag
+  };
+  return next;
+};
+const rhythmBestRecordsWithDungeonBare = (records, store, version) => {
+  const now = normalizeRhythmBestRecords(records),
+    bare = normalizeRhythmDungeonBareBest(store)[version === 2 ? 'v2' : 'v1'];
+  RHYTHM_DUNGEON_BARE_SHOWN.clear();
+  for (const songId of Object.keys(now)) {
+    for (const diff of Object.keys(now[songId] || {})) {
+      const a = now[songId][diff],
+        b = bare?.[songId]?.[diff];
+      if (!a || !b || b.chart !== rhythmDungeonBareChartTag(songId, diff)) continue;
+      const marks = {
+        played: true,
+        clear: a.clear || b.clear === true,
+        fullCombo: a.fullCombo || b.fullCombo === true,
+        allExcellent: a.allExcellent || b.allExcellent === true,
+        allMarvelous: a.allMarvelous || b.allMarvelous === true
+      };
+      if (Number(b.bestScore) > Number(a.bestScore)) {
+        const {
+          chart,
+          ...rec
+        } = b;
+        now[songId][diff] = {
+          ...rec,
+          ...marks,
+          maxCombo: Math.max(Number(a.maxCombo) || 0, Number(b.maxCombo) || 0)
+        };
+        RHYTHM_DUNGEON_BARE_SHOWN.add(`${songId}|${diff}`);
+        RHYTHM_BEST_LEGACY_SHOWN.delete(`${songId}|${diff}`);
+      } else now[songId][diff] = {
+        ...a,
+        ...marks
+      };
+    }
+  }
+  return now;
+};
+const rhythmBestShowsDungeon = (songId, difficultyId) => RHYTHM_DUNGEON_BARE_SHOWN.has(`${songId}|${difficultyId}`);
 const RHYTHM_RANKING_PENDING_KEY = 'mh_rhythm_rank_pending_v1';
 const RHYTHM_RANKING_PENDING_MAX = 20;
 const RHYTHM_EFFECT_LEVELS = Object.freeze(['NORMAL', 'LOW', 'LIGHT', 'MINIMAL']);
