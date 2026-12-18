@@ -1772,7 +1772,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
   Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '毎ラウンドのガッツ回復 1.2倍', cost: '敵の技のダメージ +6%' }),
-  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '落とし物の候補が1つ増える', cost: '敵の技のダメージ +8%(呪い)' }),
+  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '戦利品の候補が1つ増える', cost: '敵の技のダメージ +8%(呪い)' }),
   // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +3%。組の効き目は BEAT_QUEST_SETS
   Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '太鼓のばち', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
   Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: '石の胸飾り', flat: Object.freeze({ hpFlat: 52, defFlat: 16 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
