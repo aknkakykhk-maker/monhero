@@ -131,3 +131,120 @@ const DebugMenuSearch = ({ rootRef }) => {
     </div>
   );
 };
+
+// ビートクエストの技ランクの試し打ち(r1218-003)。デバッグ画面の中だけ。
+const BEAT_QUEST_TRIAL_RANKS = Object.freeze([
+  Object.freeze({ label:'地上・交互押し', counts:[1,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1] }),
+  Object.freeze({ label:'地上・フリック', counts:[1,2,2,1,2,2,2,3,1,2,2,1,2,2,2,2,1] }),
+  Object.freeze({ label:'空中・緩い加速', counts:[2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,2,1] }),
+  Object.freeze({ label:'停止・急加速', counts:[2,3,3,2,3,3,2,3,2,3,3,3,2,3,3,3,1] }),
+  Object.freeze({ label:'逆走・急加速', counts:[3,3,4,3,3,4,3,3,4,3,4,3,4,3,3,4,1] }),
+]);
+const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
+const beatQuestTrialRankSong = rank => {
+  const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
+  const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
+  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
+  if (!sample || !technique || !track || !difficulty) return null;
+  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  if (!base) return null;
+  const section = base.section, beat = section.beatMs, start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  let step = 0;
+  const notes = sample.counts.flatMap((n, k) => {
+    const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
+    const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? (k % 2 ? [0, .25, .5] : [0, .5, .75]) : [0, .25, .5, .75];
+    return times.map((delta, i) => {
+      const hand = step++ % 2, timeMs = Math.round(start + (k + delta) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || (rank >= 4 && (k === 12 || k === 13)) || (rank === 5 && k === 3));
+      const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
+      const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || (rank > 2 && k === 8));
+      if (flick) {
+        const subLane = hand ? 7 : 2;
+        return { type:'FLICK', timeMs, lane:Math.floor((subLane + 1) / 2), subLane, subLaneWidth:3, flickDir:hand ? 'right' : 'left' };
+      }
+      return { type:'TAP', timeMs, lane, subLane:lane * 2, subLaneWidth:2, ...(air ? { skyHeight:1 } : {}) };
+    });
+  });
+  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 1, false, 1)
+    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 1, false, 1)
+    : beatQuestTechFx({ ...technique, rank:5 }, section, 5, false, 2);
+  const chart = beatQuestWithFx({ ...base, notes, totalNotes:notes.length, fx });
+  // 元の曲・公開譜面には書き込まない。ランクにかかわらず同じ判定条件・同じ曲の区間。
+  // 末尾の MISS が遅れた入力の回収で残っても、数え終わってから表へ戻る。
+  // 現行の最大485ms(判定窓185+入力待ち300)と設定+100msを見込んだ共通の余韻。
+  const song = { songId:'beat_quest_debug_rank_trial', displayName:`Sheriruth・技ランク${rank}`, bgmTrackId:track.bgmTrackId, artwork:track.artwork,
+    chunkAudio:true, playDurationMs:notes[notes.length - 1].timeMs + 700,
+    difficulties:{ [difficulty.id]:chart } };
+  return { rank, song, difficulty, atMs:Math.max(0, Math.round(section.startMs - 400)) };
+};
+const beatQuestTrialRankResult = result => {
+  const counts = result?.judgments || {};
+  const total = RHYTHM_JUDGMENT_IDS.reduce((sum, id) => sum + (Number(counts[id]) || 0), 0);
+  return { total, marvelous:Number(counts.MARVELOUS) || 0, misses:Number(counts.MISS) || 0, rate:beatQuestRateOf(result) };
+};
+const BeatQuestTrialRankScreen = ({ settings, onClose }) => {
+  const [active, setActive] = useState(null), [results, setResults] = useState({}), [error, setError] = useState(false);
+  const lock = useRef(false), runBgm = useRef(null);
+  const choose = rank => {
+    if (lock.current) return;
+    const plan = beatQuestTrialRankSong(rank);
+    if (!plan) { setError(true); return; }
+    lock.current = true;
+    runBgm.current = Audio_.currentBgmKey();
+    setError(false);
+    setActive(plan);
+  };
+  const returnFromPlay = () => {
+    lock.current = false;
+    setActive(null);
+    const previous = runBgm.current;
+    runBgm.current = null;
+    if (previous && !Audio_.currentBgmKey()) void Audio_.playBGM(previous);
+  };
+  const complete = result => {
+    if (!active || !lock.current) return;
+    const values = beatQuestTrialRankResult(result);
+    setResults(prev => ({ ...prev, [active.rank]:{ ...values, plays:(prev[active.rank]?.plays || 0) + 1 } }));
+    returnFromPlay();
+  };
+  if (active) return <div className="flex min-h-0 flex-1 flex-col" data-bq-rank-trial-play={active.rank}>
+    <RhythmTapTest song={active.song} difficulty={active.difficulty} settings={settings} monsterEntries={[]}
+      rankTrialAtMs={active.atMs} debugPlay onComplete={complete} onExit={returnFromPlay}/>
+  </div>;
+  const pct = value => `${(100 * value).toFixed(1)}%`;
+  return <main data-bq-rank-trial className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-slate-100" aria-label="技ランク譜面の試し打ち">
+    <header className="flex shrink-0 items-center gap-3 border-b border-amber-100/25 px-3 pb-2" style={{paddingTop:'max(6px, env(safe-area-inset-top))'}}>
+      <button type="button" data-bq-rank-trial-close onClick={onClose} aria-label="デバッグ設定へ戻る"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-500 bg-slate-900"><ArrowLeft size={20}/></button>
+      <div className="min-w-0"><h2 className="text-base font-black text-amber-100">技ランク譜面の試し打ち</h2>
+        <p className="text-[11px] text-slate-300">Sheriruth・同じ区間を5つの譜面で</p></div>
+    </header>
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-2" style={{paddingBottom:'max(12px, env(safe-area-inset-bottom))'}}>
+      <div className="mx-auto max-w-2xl">
+        <p className="mb-2 text-xs text-slate-300">各ランクの直近の成績。保存・送信はしません。</p>
+        <table className="w-full table-fixed border-collapse text-left text-xs">
+          <colgroup><col style={{width:'49%'}}/><col style={{width:'27%'}}/><col style={{width:'14%'}}/><col style={{width:'10%'}}/></colgroup>
+          <thead className="border-y border-slate-600 bg-slate-900 text-[11px] text-slate-200">
+            <tr><th scope="col" className="p-1.5">試す譜面</th><th scope="col">マーベラス</th><th scope="col">成績</th><th scope="col">ミス</th></tr>
+          </thead>
+          <tbody>{BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
+            const rank = index + 1, score = results[rank], n = beatQuestTrialRankTotal(row);
+            return <tr data-bq-rank-trial-row={rank} key={rank} className="border-b border-slate-700">
+              <th scope="row" className="py-1 pr-1"><button type="button" data-bq-rank-trial-start={rank} onClick={()=>choose(rank)}
+                className="w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-left text-amber-50 active:bg-slate-800">
+                <b className="text-xs">ランク{rank}　{n}ノーツ</b>
+                <small className="block text-[11px] font-normal text-slate-300">{row.label}</small>
+              </button></th>
+              <td data-bq-rank-trial-marvelous className="tabular-nums">{score?.total ? <><b className="block text-white">{pct(score.marvelous / score.total)}</b><small className="text-[10px] text-slate-300">{score.marvelous}/{score.total}</small></> : '—'}</td>
+              <td data-bq-rank-trial-rate className="tabular-nums">{score?.total ? pct(score.rate) : '—'}</td>
+              <td data-bq-rank-trial-miss className="tabular-nums">{score ? score.misses : '—'}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+        <p className="mt-2 text-[11px] text-slate-300">何度でも打ち直せます。閉じると成績は消えます。</p>
+        {error&&<p role="alert" className="mt-2 text-xs text-red-200">試し打ちの曲を用意できませんでした。</p>}
+      </div>
+    </div>
+  </main>;
+};

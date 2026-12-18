@@ -291,6 +291,8 @@ function MonsterHeroGame() {
   // 音ゲー体験版の入口。デバッグ画面と同じ保存値を読むが、開く画面は体験版ホーム。
   // 体験版で遊べるのは Monster Hero 1曲・EASY/NORMAL/HARD だけで、デバッグ用の曲は出さない。
   // 音ゲー設定はデバッグ画面と体験版ホームの両方から開く。閉じたとき元の画面へ戻すため覚えておく
+  const [bqRankTrialOpen, setBqRankTrialOpen] = useState(false);
+  useEffect(()=>{if(gameState!=='DEBUG_SETTINGS')setBqRankTrialOpen(false);},[gameState]);
   const [rhythmOptionsBack,setRhythmOptionsBack]=useState('RHYTHM_DEBUG');
   // マルチの部屋の上に重ねて開くオプション(2026-11-07 社長「マルチでもオプションボタンつけて」)。画面(gameState)は部屋のまま
   const [rhythmMultiOptionsOpen,setRhythmMultiOptionsOpen]=useState(false);
@@ -7023,7 +7025,7 @@ function MonsterHeroGame() {
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
     // 専用sourceの開始・停止はRhythmTapTestが管理する。通常BGM effectから触ると二重再生や途中停止になる。
-    if (gameState === 'RHYTHM_PLAY') return;
+    if (gameState === 'RHYTHM_PLAY' || bqRankTrialOpen) return;
     if (successScreenOpen) return;
     // 事件簿を開いているあいだは事件簿が曲を決める(裏クイックの WAVE・敵が替わってこの effect が走っても、イベントページの曲へ戻さない・r1126-072)。
     //   閉じたときは事件簿が開く前の曲へ戻し、ここも xmasNovelOpen の変化で走り直す
@@ -7064,7 +7066,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -23274,8 +23276,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </main>
         )}
 
+        {gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} onClose={()=>setBqRankTrialOpen(false)}/>}
         {gameState==='DEBUG_SETTINGS'&&(
-          <div className="flex-1 flex flex-col h-full p-4" style={{paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
+          <div className="flex-1 flex flex-col h-full p-4" style={{display:bqRankTrialOpen?'none':undefined,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
             <div className="flex items-center gap-2 mb-2 shrink-0"><button onClick={()=>{setGameState('SETTINGS');openHelp();}} className="p-3 text-slate-500"><ArrowLeft size={20}/></button><h2 className="text-base font-black text-slate-400 tracking-widest">DEBUG MENU</h2></div>
             <p className="mb-2 shrink-0 text-[9px] leading-relaxed text-slate-500">用途ごとに畳んであります。よく使うものは1番上、名前でも探せます。開いた見出しはこの端末に覚えます。</p>
             {/* 名前で絞り込む欄(2026-10-27)。打った字を含む項目だけ残す。中の道具の動きには触らない */}
@@ -23316,6 +23319,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </DebugMenuGroup>
 
               <DebugMenuGroup id="rhythm" title="🎵 モンヒロビート・お話" desc="体験版・全ストーリー・イベントの会話と告知の再生">
+                  <DebugMenuRow data-debug-bq-rank-trial label="技ランク譜面の試し打ち" desc="Sheriruth の５つの譜面を見比べる。記録は残りません" onClick={()=>setBqRankTrialOpen(true)}/>
                   <button data-debug-rhythm-demo onClick={openRhythmDemo} className="w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">🎼 モンヒロビート 体験版（正式導線）<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">公開したときプレイヤーが通る画面。Monster Hero 1曲・3難易度</small></button>
                   {/* 全ストーリーの確認(2026-10-04)。公開フラグ・見たかどうかに関係なく、すべてのイベント回想を開ける。見たことにはしない */}
                   <button data-debug-story-list onClick={()=>setShowDebugStoryList(true)} className="w-full min-h-[58px] rounded-2xl border-2 border-fuchsia-400/50 bg-fuchsia-950/40 text-fuchsia-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">📖 全ストーリーを確認<small className="mt-0.5 block text-[9px] font-bold leading-relaxed text-fuchsia-200/80">公開前・未閲覧のものも含め、全てのイベント回想を日付順に開けます(見たことにはしません)</small></button>
