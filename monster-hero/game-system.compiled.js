@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9e17563f200837a6
+// source-sha256: fa51ba345de39cea
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -28240,7 +28240,7 @@ const waveDistDamageAtDefeat = (live, stale, lastBlow) => [0, 1, 2, 3].map(i => 
   return Number.isFinite(now) ? Math.max(now, legacy) : legacy;
 });
 const attackAtonementDmg = (card, mainDmg, comboFinalMultiplier = 1) => {
-  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis'))) return 0;
+  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel'))) return 0;
   const base = Math.floor(mainDmg * ATTACK_COMBO_RULES.atonement);
   return Math.floor(base * Math.max(0, Number(comboFinalMultiplier) || 0));
 };
@@ -31386,6 +31386,29 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
     c: 'plant',
     fx: skmFx('orbit', 'petal', 8)
   })),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      normal: [...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0, 8), skm('float', {
+        c: 'sky',
+        fx: skmFx('fall', 'sakura', 16, {
+          h: 50
+        }),
+        over: 'bloom',
+        burst: 'petal'
+      })],
+      unique: [...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0, 6), skm('dash', {
+        c: 'sakura',
+        fx: skmFx('orbit', 'sakura', 10),
+        over: 'sword',
+        line: 'slash'
+      }), skm('float', {
+        c: 'ice',
+        fx: skmFx('orbit', 'ring', 6),
+        over: 'bloom',
+        burst: 'petal'
+      }), SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+    }
+  } : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   Undine: {
     normal: SKILL_MOTION_SETS_BASE.Snegurochka.normal.map((sp, i) => i === 8 ? skm('cast', {
@@ -60003,6 +60026,12 @@ const MONSTER_TYPE_OF = {
     main: 'supporter',
     sub: 'attacker'
   },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      main: 'supporter',
+      sub: 'attacker'
+    }
+  } : {}),
   Ark: {
     main: 'supporter',
     sub: 'attacker'
@@ -60652,6 +60681,21 @@ const TACTICS_EX_SKILLS = Object.freeze({
     dodgeComboRate: 0.1,
     effect: 'dodgeCombo'
   }),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      id: 'floriel_rondo',
+      name: '花結びの輪舞',
+      effect: 'florielRondo',
+      useNote: '花を全て使い、仲間の固有技を手札に呼ぶ',
+      desc: '仲間1体の固有技を引き、このターンはもう1枚使える。花1輪につき3ターン自分のちからが10%上がる。満開なら仲間全員の固有技を引き、使用枠が2つ増える。仲間2体以上が固有技を使うと、直撃の合計の半分で追撃する。',
+      maxUses: 1,
+      unlimited: false,
+      usesPerWave: true,
+      withCards: true,
+      duration: 'turns',
+      turns: 3
+    })
+  } : {}),
   Ark: Object.freeze({
     id: 'ark_chase_fate',
     name: '抗えぬ宿命を追え',
@@ -61124,7 +61168,7 @@ const TACTICS_EX_CONDITIONS = Object.freeze({
   notActive: ctx => ctx && ctx.active ? '効果が続いているあいだは使えない' : null,
   hasStack: ctx => ctx && Number(ctx.stacks) > 0 ? null : `${ctx && ctx.stackLabel || 'スタック'}が1つも無いと使えない`
 });
-const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
+const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['florielRondo', 'coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
 const TACTICS_EX_ALL_IN_ATK_RATE = 0.5;
 const TACTICS_EX_DURATIONS = Object.freeze(['turn', 'wave', 'style', 'turns']);
 const TACTICS_EX_DUAL_HIT_REPEAT = 2;
@@ -61844,6 +61888,23 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
     return effects[slot].guaranteeUnique === true && kind === 'multiBuff' || kind === 'pandoraBox' && !!(effects[slot].pandoraBoxCfg && effects[slot].pandoraBoxCfg.guaranteeUnique);
   });
 };
+const florielEligibleSlots = (units, owner, locked) => tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
+const florielDraw = (pile, allies, locked) => {
+  if (!allies.length) return null;
+  const wanted = c => c?.type === 'unique' && allies.includes(c.ownerSlotIdx);
+  for (const slot of allies) {
+    const match = c => wanted(c) && c.ownerSlotIdx === slot;
+    pile = ensureTacticsExUniqueInHand(pile, match, 5, (c, i) => locked.includes(i) || wanted(c));
+    if (!pile.hand.some((c, i) => match(c) && !locked.includes(i))) return null;
+  }
+  return pile;
+};
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  if (alreadyUsed) return 0;
+  const direct = hits.filter(h => allies.includes(h.slot));
+  return new Set(direct.map(h => h.slot)).size >= 2 ? Math.floor(direct.reduce((sum, h) => sum + h.dmg, 0) / 2) : 0;
+};
+const florielActive = (state, wave, turn) => Object.values(state?.effects || {}).find(e => e?.effect === 'florielRondo' && e.wave === wave && e.turn === turn)?.snapshot;
 const ensureTacticsExUniqueInHand = ({
   hand,
   deck,
@@ -61906,10 +61967,13 @@ const tacticsExStageEntries = (state, units, now) => {
     mine: effects[slot]
   }));
 };
-const tacticsExCardBonusTotal = (state, units, now) => tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
-  const box = tacticsExPandoraBoxOf(state, units, slot, now);
-  return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
-}, 0);
+const tacticsExCardBonusTotal = (state, units, now) => {
+  const bloom = florielActive(state, now?.wave, now?.turn);
+  return (bloom ? bloom.flowers === 3 ? 2 : 1 : 0) + tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
+    const box = tacticsExPandoraBoxOf(state, units, slot, now);
+    return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
+  }, 0);
+};
 const tacticsExCardBonusAt = (state, units, slot, now) => {
   const hit = tacticsExStageEntries(state, units, now).find(e => e.slot === slot);
   const box = tacticsExPandoraBoxOf(state, units, slot, now);
@@ -62585,6 +62649,13 @@ const applyTacticsExStats = (unit, state, slot, now) => {
 const applyTacticsExOwnStats = (unit, state, slot, now) => {
   if (!unit || typeof unit !== 'object') return unit;
   const kind = tacticsExActiveEffect(state, slot, unit.id, now);
+  if (kind === 'florielRondo') {
+    const flowers = normalizeTacticsExState(state).effects[slot].snapshot?.flowers || 0;
+    return {
+      ...unit,
+      atk: Math.floor(unit.atk * (10 + flowers) / 10)
+    };
+  }
   if (kind === 'allIn') {
     const snap = normalizeTacticsExState(state).effects[slot].snapshot;
     const usedDef = Math.max(0, tacticsSafeInt(snap && snap.def, tacticsSafeInt(unit.def, 0)));
@@ -88296,6 +88367,7 @@ const BeatQuestGearDetail = ({
 const BeatQuestGearForge = ({
   st,
   it,
+  story,
   onBack
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
@@ -88428,7 +88500,7 @@ const BeatQuestGearForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
-  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-gear-forge-tab": id,
@@ -88684,6 +88756,7 @@ const BeatQuestGearForge = ({
 const BeatQuestWeaponForge = ({
   st,
   w,
+  story,
   onBack,
   backLabel = '持ち物へ',
   onWield = null
@@ -88748,6 +88821,42 @@ const BeatQuestWeaponForge = ({
   }, React.createElement("b", {
     className: have < need ? 'down' : ''
   }, have.toLocaleString()), " / ", need)));
+  if (!beatQuestChapterForgeOpen(story, 'plus')) return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "weapon-detail",
+    className: `mhqg wpn r${w.rarity}`
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "武器の詳細",
+    onBack: onBack,
+    backLabel: backLabel,
+    compact: true,
+    right: beatQuestGearHeadRight(null)
+  })), React.createElement("div", {
+    className: "mhqg-forge two-pane"
+  }, React.createElement("div", {
+    className: `mhqg-stage wpn r${w.rarity}`
+  }, React.createElement("p", {
+    className: "cap"
+  }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name)), React.createElement("img", {
+    className: "wart",
+    src: bqgWeaponArt(w),
+    alt: "",
+    draggable: false
+  })), React.createElement("div", {
+    className: "mhqg-forge-info"
+  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement(BeatQuestFlatForgeRows, {
+    now: beatQuestWeaponFx(w),
+    next: null
+  })), React.createElement("p", null, "使える技：", beatQuestWeaponActiveTechs(w).map(t => t.name).join('・')))), onWield ? React.createElement("div", {
+    className: "mhqg-ft"
+  }, React.createElement(PlateButton, {
+    "data-beat-quest-wforge-wield": true,
+    onClick: onWield
+  }, "持たせる")) : null);
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "wforge",
@@ -88773,7 +88882,7 @@ const BeatQuestWeaponForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-wforge-tabs": true
-  }, [['plus', '強化'], ['star', '進化']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-wforge-tab": id,
@@ -89176,6 +89285,7 @@ const BeatQuestAwakeScreen = ({
 };
 const BeatQuestGearScreen = ({
   st,
+  story,
   onBack
 }) => {
   const [equipMode, setEquipMode] = React.useState('adventure');
@@ -89191,6 +89301,7 @@ const BeatQuestGearScreen = ({
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState('');
+  const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null);
   const [salv, setSalv] = React.useState(null);
   const [salvSure, setSalvSure] = React.useState(false);
@@ -89199,6 +89310,8 @@ const BeatQuestGearScreen = ({
   const party = st.party,
     m = party.members[slot] || party.members[0],
     key = beatQuestMemberKey(m);
+  const partyInField = beatQuestFieldParty(party, st.starter).members;
+  const forgeOpen = beatQuestChapterForgeOpen(story, 'plus');
   const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const useAdventure = equipMode === 'adventure' && !!gc;
   const storyLayout = useAdventure ? beatQuestStoryEquipRead(st.storyEquipRaw, gc) : null;
@@ -89315,7 +89428,7 @@ const BeatQuestGearScreen = ({
   const who = React.createElement("div", {
     className: "mhqg-who",
     "data-beat-quest-gear-who": true
-  }, party.members.map((x, i) => React.createElement("button", {
+  }, party.members.map((x, i) => partyInField.includes(x) && React.createElement("button", {
     key: i,
     type: "button",
     "aria-pressed": i === slot,
@@ -89337,17 +89450,18 @@ const BeatQuestGearScreen = ({
     gc: gc,
     gcByUid: gcByUid,
     onClose: () => setDetail(''),
-    onForge: view === 'inv' ? uid => {
+    onForge: forgeOpen && view === 'inv' ? uid => {
       setForge(uid);
       setView('forge');
     } : null
   }) : null;
   const wfW = wforge ? (st.weapons && st.weapons.items || []).find(x => x.uid === wforge.uid) : null;
   if (view === 'wforge' && wfW) {
-    const at = party.members.findIndex(x => x.sp === wfW.sp);
+    const at = party.members.findIndex(x => x.sp === wfW.sp && partyInField.includes(x));
     const back = () => setView(wforge.from);
     return React.createElement(BeatQuestWeaponForge, {
       st: st,
+      story: story,
       w: wfW,
       backLabel: wforge.from === 'inv' ? '持ち物へ' : '装備へ',
       onBack: back,
@@ -89362,8 +89476,9 @@ const BeatQuestGearScreen = ({
       } : null
     });
   }
-  if (view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
+  if (forgeOpen && view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
     st: st,
+    story: story,
     it: byUid.get(forge),
     onBack: () => setView('inv')
   });
@@ -89518,7 +89633,7 @@ const BeatQuestGearScreen = ({
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
     }, bqgWeaponsSorted(allW).map(w => {
-      const at = party.members.findIndex(x => x.sp === w.sp);
+      const at = party.members.findIndex(x => x.sp === w.sp && partyInField.includes(x));
       return React.createElement(BeatQuestWeaponTile, {
         key: w.uid,
         "data-beat-quest-gear-inv-weapon": w.uid,
@@ -89537,7 +89652,7 @@ const BeatQuestGearScreen = ({
     })) : null, tab === 'weapon' && allW.length && !salv ? React.createElement("p", {
       className: "mhqg-none",
       "data-beat-quest-gear-inv-weapon-note": true
-    }, "押すと鍛冶場へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
+    }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
     }, list.map(it => React.createElement(BeatQuestGearTile, {
       key: it.uid,
@@ -89997,7 +90112,7 @@ const BeatQuestGearScreen = ({
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
     className: "tools"
-  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
+  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn && forgeOpen ? React.createElement(ChipButton, {
     "data-beat-quest-gear-wforge": true,
     onClick: () => {
       setWforge({
@@ -90026,7 +90141,12 @@ const BeatQuestGearScreen = ({
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? bqgStatCaption(pickCur.gain) : '—'), React.createElement("span", {
     className: "cost"
-  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && gc && myW.length ? React.createElement("div", {
+  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? React.createElement("div", {
+    className: "tools"
+  }, React.createElement(ChipButton, {
+    "data-beat-quest-gear-tech-set": true,
+    onClick: () => setWeaponTechOpen(true)
+  }, "技セット"), React.createElement("small", null, "武器の技を選んで戦いに持っていこう")) : null, pick === 'weapon' && gc && myW.length ? React.createElement("div", {
     className: "mhqg-grid",
     "data-beat-quest-gear-wield-list": true
   }, myW.map(w => React.createElement(BeatQuestWeaponTile, {
@@ -90062,7 +90182,14 @@ const BeatQuestGearScreen = ({
       };
       void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key));
     }
-  }, "おすすめで付ける"))), detailNode);
+  }, "おすすめで付ける"))), detailNode, weaponTechOpen && eq.wpn ? React.createElement(BeatQuestTechSheet, {
+    party: {
+      ...party,
+      members: [m]
+    },
+    equip: beatQuestEquipOf(st),
+    onClose: () => setWeaponTechOpen(false)
+  }) : null);
 };
 const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
@@ -145796,7 +145923,16 @@ const beatQuestWieldPatch = (s, r) => {
 };
 const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
 const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
-const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
+const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({
+  plus: 4,
+  star: 5,
+  limit: 6,
+  inherit: 7,
+  reroll: 8
+});
+const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
+const beatQuestEnhanceGear = uid => beatQuestForgeApply('plus', s => {
   const r = beatQuestEnhance(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145809,7 +145945,7 @@ const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveGear = uid => beatQuestForgeApply('star', s => {
   const r = beatQuestEvolve(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145822,7 +145958,7 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEnhanceWeapon = uid => beatQuestForgeApply('plus', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145836,7 +145972,7 @@ const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveWeapon = uid => beatQuestForgeApply('star', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145863,7 +145999,7 @@ const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestLimitGear = uid => beatQuestForgeApply('limit', s => {
   const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145899,7 +146035,7 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update(s => {
+const beatQuestInheritGear = (fromUid, inscId, toUid) => beatQuestForgeApply('inherit', s => {
   const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145915,7 +146051,7 @@ const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update
     }
   };
 });
-const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update(s => {
+const beatQuestRerollGear = (uid, inscId) => beatQuestForgeApply('reroll', s => {
   const r = beatQuestReroll(s.gear, s.mats, uid, inscId);
   if (!r) return null;
   return {
@@ -147209,6 +147345,79 @@ const BeatQuestMapRoad = ({
 };
 const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_train_intro_v1';
 let beatQuestTrainIntroSeen = false;
+const BEAT_QUEST_UNLOCK_SCENE_CSS = `
+.mh-msheet[data-bq-unlock-scene]{container-type:inline-size;container-name:bq-unlock}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 22px),440px);max-height:calc(100% - 18px);border:1px solid #a88b58;border-radius:8px;background:#253024;box-shadow:0 5px 18px #100f0bb0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-bd{padding:10px 10px 0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft{padding:8px 10px 11px}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft button{min-width:140px;min-height:44px}
+.mhbq-unlock-layout{display:grid;gap:10px;align-items:center;color:#fff0cd}
+.mhbq-unlock-picture{position:relative;margin:0;overflow:hidden;border:2px solid #997d4d;border-radius:3px;background:#54482e}
+.mhbq-unlock-picture::after{position:absolute;inset:0;pointer-events:none;content:"";background:#f0be68;animation:mhbq-unlock-light .58s ease-out both}
+@keyframes mhbq-unlock-light{from{opacity:.24}to{opacity:0}}
+.mhbq-unlock-picture img{display:block;width:100%;height:clamp(170px,calc(var(--mh-vh,100svh) * .32),266px);object-fit:cover}
+.mhbq-unlock-sign{position:absolute;top:0;left:0;right:0;text-align:center}
+.mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
+@keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mhbq-unlock-sign span{animation:none}.mhbq-unlock-picture::after{display:none}}
+.mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
+.mhbq-unlock-copy{text-align:center;min-width:0}
+.mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
+.mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
+.mhbq-unlock-nowrap{white-space:nowrap}
+/* 縦持ちから横へ回した小型画面は、外枠の安全な余白を残し、窓の内側で高さを二重に引かない。 */
+@media(orientation:portrait) and (max-width:360px){
+ [data-mh-view-rotation="true"] .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{max-height:100%}
+}
+@container bq-unlock (min-width:500px){
+ .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 24px),660px);max-width:min(640px,100%)}
+ .mhbq-unlock-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .mhbq-unlock-picture img{height:clamp(140px,calc(var(--mh-vh,100svh) * .53),222px)}
+}
+`;
+const beatQuestUnlockText = text => String(text).split('\n').map((line, index) => React.createElement(React.Fragment, {
+  key: index
+}, index ? React.createElement("br", null) : null, line.split('|').map((part, k) => React.createElement("span", {
+  key: k,
+  className: "mhbq-unlock-nowrap"
+}, part))));
+const BeatQuestUnlockScene = ({
+  title,
+  picture,
+  label,
+  badge = '解放',
+  lines,
+  step = 0,
+  onNext,
+  dataProps,
+  nextProps
+}) => React.createElement(ModalSheet, {
+  label: label || `${title}が解放されました`,
+  dataProps: {
+    ...dataProps,
+    'data-bq-unlock-scene': ''
+  },
+  footer: React.createElement(PlateButton, _extends({}, nextProps, {
+    onClick: onNext
+  }), step < lines.length - 1 ? '次へ' : '分かった')
+}, React.createElement("style", null, BEAT_QUEST_UNLOCK_SCENE_CSS), React.createElement("div", {
+  className: "mhbq-unlock-layout"
+}, React.createElement("p", {
+  className: "mhbq-unlock-notice",
+  "aria-hidden": "true"
+}, label || `${title}が解放されました`), React.createElement("figure", {
+  className: "mhbq-unlock-picture"
+}, React.createElement("img", {
+  src: picture,
+  alt: "",
+  decoding: "async"
+}), React.createElement("figcaption", {
+  className: "mhbq-unlock-sign"
+}, React.createElement("span", null, badge))), React.createElement("div", {
+  className: "mhbq-unlock-copy"
+}, React.createElement("h3", null, title), React.createElement("p", {
+  "aria-live": "polite"
+}, lines[step]))));
 const BeatQuestTrainIntro = () => {
   const [step, setStep] = React.useState(-1);
   React.useEffect(() => {
@@ -147221,7 +147430,13 @@ const BeatQuestTrainIntro = () => {
       alive = false;
     };
   }, []);
-  const lines = ['修行は土地の主と1戦。経験値を稼げます。1日5回までです。', '隊に合う推奨Lvを選びましょう。まだ届かないLvは赤く表示します。', beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '戦利品の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
+  const lines = [React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "主と1戦。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "経験値を獲得。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "1日5回まで。")), beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'), beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) {
       setStep(step + 1);
@@ -147232,22 +147447,21 @@ const BeatQuestTrainIntro = () => {
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
-  return React.createElement(ModalSheet, {
-    title: "「城門の外の草原」の修行が解放されました",
+  return React.createElement(BeatQuestUnlockScene, {
+    title: "城門の外の草原",
+    label: "「城門の外の草原」の修行が解放されました",
+    badge: "修行 解放",
+    picture: "images/ui/beat-quest-unlock/unlock-training.webp",
+    lines: lines,
+    step: step,
+    onNext: next,
     dataProps: {
       'data-beat-quest-train-intro': step
     },
-    footer: React.createElement(PlateButton, {
-      "data-beat-quest-train-intro-next": true,
-      onClick: next
-    }, step < lines.length - 1 ? '次へ' : '分かった')
-  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
-    className: "mhbq-coach-bubble",
-    style: {
-      position: 'relative',
-      width: '100%'
+    nextProps: {
+      'data-beat-quest-train-intro-next': ''
     }
-  }, React.createElement("small", null, "タクト"), React.createElement("b", null, lines[step])));
+  });
 };
 const BeatQuestMapScreen = ({
   tier,
@@ -149043,7 +149257,7 @@ const RhythmBeatHubScreen = ({
     },
     pic: partyCrest,
     label: React.createElement(React.Fragment, null, React.createElement("span", null, "マスモン"), React.createElement("wbr", null), React.createElement("span", null, "編成"))
-  }), beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
+  }), beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
     "data-rhythm-hub-gear": true,
     tone: "wood",
     shape: "small",
@@ -149101,7 +149315,13 @@ const RhythmBeatHubScreen = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。"), React.createElement(PlateButton, {
+  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。"), !beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0) ? React.createElement(PlateButton, {
+    "data-rhythm-hub-intro-equip": true,
+    onClick: () => {
+      closeIntro();
+      go('gear');
+    }
+  }, "装備工房へ") : null, React.createElement(PlateButton, {
     "data-rhythm-hub-intro-ok": true,
     onClick: closeIntro
   }, "分かった"))) : null);
@@ -149515,6 +149735,25 @@ const BeatQuestResultDropDetail = ({
     key: e.id
   }, React.createElement("b", null, life(e.name), " ", beatQuestFxNumText(e)), e.turns ? ' ・ ' + e.turns + 'ラウンド' : '', React.createElement("br", null), life(e.text))))))) : null)));
 };
+const BEAT_QUEST_CH1_COACH = Object.freeze({
+  1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
+  4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
+  5: ['進化', 'forge', '進化で|装備の★を|上げられます。'],
+  6: ['限界突破', 'forge', '同じ装備で|刻印枠を増やせます。'],
+  7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
+  8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
+});
+const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
+  equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
+  forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
+});
+const beatQuestChapterResultCoach = (battle, noGear) => {
+  const run = battle?.run;
+  if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || run.drop?.length && !run.dropTaken) return null;
+  if (run.story === 1 && !run.got?.length) return null;
+  return BEAT_QUEST_CH1_COACH[run.story] || null;
+};
 const BeatQuestRunResult = ({
   st,
   onMap,
@@ -149592,10 +149831,13 @@ const BeatQuestRunResult = ({
       setDropBusy(false);
     }
   };
+  const [closedCoach, setClosedCoach] = React.useState('');
+  const coachKey = String(run.story) + ':' + String(run.seed);
+  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
-    if (dropInfo) {
+    if (dropInfo || coach) {
       const covered = Array.from(root.children).filter(e => e.matches('header,.mhbq-body,.mhbq-ft'));
       for (const el of covered) el.inert = true;
       return () => {
@@ -149611,7 +149853,7 @@ const BeatQuestRunResult = ({
       });
     }
     return undefined;
-  }, [!!dropInfo]);
+  }, [!!dropInfo, !!coach]);
   const close = after => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -149781,7 +150023,7 @@ const BeatQuestRunResult = ({
     onClick: () => {
       void beatQuestSkipDrop(run.replayDropIndex, run.seed);
     }
-  }, "受け取らない") : null, !won && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
+  }, "受け取らない") : null, !won && onGear && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-gear": true,
     onClick: () => close(onGear)
@@ -149806,7 +150048,17 @@ const BeatQuestRunResult = ({
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(onMap)
-  }, "修行の場へ ▶") : null), dropInfo ? React.createElement(BeatQuestResultDropDetail, {
+  }, "修行の場へ ▶") : null), coach ? React.createElement(BeatQuestUnlockScene, {
+    title: coach[0],
+    label: run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`,
+    badge: run.story === 1 ? '装備 解放' : '鍛冶場 解放',
+    picture: BEAT_QUEST_CH1_COACH_ART[coach[1]],
+    lines: [beatQuestUnlockText(coach[2])],
+    dataProps: {
+      'data-bq-ch1-unlock': run.story
+    },
+    onNext: () => setClosedCoach(coachKey)
+  }) : null, dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
     party: beatQuestFieldParty(st.party, st.starter).members,
@@ -150173,7 +150425,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'gear-sub',
   who: 'takt',
   t: 'サブ武器の技も、1本につき1つ戦いで使えます',
-  sel: '[data-beat-quest-gear-subs]',
+  sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]',
   when: c => !c.noGear && c.seen.includes('gear-slots')
 }, {
   id: 'tech-wpn',
@@ -150190,8 +150442,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'forge',
   who: 'takt',
-  t: '強化で数字が上がり、限界突破で刻印の枠が増えます',
-  sel: '[data-beat-quest-gear-forge-tabs]',
+  t: 'かけらを使うと、選んだ装備が強くなります',
+  sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]',
   when: c => !c.noGear
 }]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
@@ -150607,10 +150859,10 @@ const BeatQuestScreenMain = ({
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
     onMap: () => setMapOpen(true),
-    onGear: () => {
+    onGear: story?.cleared.includes(1) ? () => {
       setMapOpen(false);
       setGearOpen(true);
-    }
+    } : null
   });
   if (st.battle && typeof BeatQuestBattle === 'function') return React.createElement(BeatQuestBattle, {
     st: st,
@@ -150652,8 +150904,9 @@ const BeatQuestScreenMain = ({
     setMapOpen(false);
     if (openAt === 'map') onBack();
   };
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
+    story: story,
     onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
@@ -150809,7 +151062,7 @@ const BeatQuestScreenMain = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技セット"), beatQuestNoGear() ? null : React.createElement(PlateButton, {
+  }, "技セット"), beatQuestNoGear() || !story?.cleared.includes(1) ? null : React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-gear-open": true,
     onClick: () => setGearOpen(true)
@@ -154053,6 +154306,363 @@ const RaidJackPrepScreen = ({
     className: "min-h-[48px] flex-1 rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400"
   }, "この編成で挑戦する"))));
 };
+const XMAS_SPECIAL_OPEN = false;
+const xmasSpecialKey = 'mh_xmas_special_2026_v1';
+const xmasArtFiles = {
+  armed: 'images/xmas-special-2026/armed.webp',
+  bare: 'images/xmas-special-2026/bare.webp',
+  bouquet: 'images/xmas-special-2026/bouquet.webp',
+  bracelet: 'images/xmas-special-2026/bracelet.webp',
+  flowers: 'images/xmas-special-2026/flowers.webp',
+  g01: 'images/xmas-special-2026/g01.webp',
+  g02: 'images/xmas-special-2026/g02.webp',
+  g03: 'images/xmas-special-2026/g03.webp',
+  g04a: 'images/xmas-special-2026/g04a.webp',
+  g04b: 'images/xmas-special-2026/g04b.webp',
+  g04c: 'images/xmas-special-2026/g04c.webp',
+  g04d: 'images/xmas-special-2026/g04d.webp',
+  g04e: 'images/xmas-special-2026/g04e.webp',
+  g05: 'images/xmas-special-2026/g05.webp',
+  g08: 'images/xmas-special-2026/g08.webp',
+  g10: 'images/xmas-special-2026/g10.webp',
+  g12: 'images/xmas-special-2026/g12.webp',
+  g13: 'images/xmas-special-2026/g13.webp',
+  g14: 'images/xmas-special-2026/g14.webp',
+  halo: 'images/xmas-special-2026/halo.webp',
+  joy: 'images/xmas-special-2026/joy.webp',
+  memory1: 'images/xmas-special-2026/memory1.webp',
+  memory2: 'images/xmas-special-2026/memory2.webp',
+  memory3: 'images/xmas-special-2026/memory3.webp',
+  memory4: 'images/xmas-special-2026/memory4.webp',
+  sleep: 'images/xmas-special-2026/sleep.webp',
+  sword: 'images/xmas-special-2026/sword.webp',
+  t01: 'images/xmas-special-2026/t01.webp',
+  t02: 'images/xmas-special-2026/t02.webp',
+  weak: 'images/xmas-special-2026/weak.webp',
+  worry: 'images/xmas-special-2026/worry.webp'
+};
+const xmasArt = name => xmasArtFiles[name];
+function xmasRestore() {
+  let raw;
+  try {
+    raw = JSON.parse(localStorage.getItem(xmasSpecialKey));
+  } catch {}
+  const last = Number.isInteger(raw?.last) && raw.last >= 0 && raw.last <= 13 ? raw.last : 0;
+  const chapter = Number.isInteger(raw?.chapter) && raw.chapter >= 0 && raw.chapter <= last ? raw.chapter : last;
+  const line = Number.isInteger(raw?.line) && raw.line >= 0 && raw.line < 10000 ? raw.line : 0;
+  return {
+    last,
+    chapter,
+    line,
+    thoughts: raw?.thoughts !== false
+  };
+}
+const xmasCuts = {
+  2: [[79, 100, 'g01']],
+  4: [[187, 195, 'g05']],
+  5: [[362, 380, 'g02']],
+  6: [[149, 178, 'g12'], [371, 378, 'g14']],
+  7: [[203, 203, 'memory1'], [204, 204, 'memory4']],
+  11: [[20, 31, 'g03'], [272, 279, 'g08']],
+  12: [[35, 60, 'g04a'], [61, 61, 'g04b'], [99, 109, 'g04a'], [110, 118, 'g04b'], [119, 128, 'g04c'], [129, 132, 'g04d'], [133, 139, 'g04e']],
+  13: [[78, 95, 'g10']],
+  14: [[38, 43, 'memory1'], [74, 79, 'memory2'], [97, 100, 'memory3'], [116, 122, 'g13'], [146, 157, 'memory4']]
+};
+function xmasVisible(row, episode, progress) {
+  const who = row[1];
+  return episode === 14 || !who.includes('心の声') || progress.thoughts && (!who.endsWith('*') || progress.last === 13);
+}
+function xmasForm(n, i) {
+  if (n === 11 && i >= 20 && i < 332) {
+    if (i < 50 || i >= 242 && i < 248) return 'bouquet';
+    return i >= 248 && i < 308 ? 'armed' : 'bare';
+  }
+  return n < 5 || n === 5 && i < 353 || n === 14 || n === 12 && i >= 35 && i < 133 ? 'halo' : 'flowers';
+}
+const XmasSpecial = ({
+  onClose
+}) => {
+  const [book, setBook] = useState(null);
+  const [progress, setProgress] = useState(xmasRestore);
+  const [reading, setReading] = useState(false);
+  const [error, setError] = useState('');
+  const [unsaved, setUnsaved] = useState(false);
+  const [hide, setHide] = useState(false);
+  const [index, setIndex] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('data/xmas-special-2026.json', {
+      signal: controller.signal
+    }).then(r => r.json()).then(data => {
+      if (data.length !== 14 || !data.every(x => Array.isArray(x[1]) && x[1].length)) throw Error();
+      if (!controller.signal.aborted) setBook(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError('読み込めませんでした。イベントから開き直してください。');
+    });
+    return () => controller.abort();
+  }, []);
+  const save = change => {
+    const next = {
+      ...progress,
+      ...change
+    };
+    setProgress(next);
+    try {
+      localStorage.setItem(xmasSpecialKey, JSON.stringify(next));
+      setUnsaved(false);
+    } catch {
+      setUnsaved(true);
+    }
+  };
+  const {
+    chapter,
+    last,
+    thoughts,
+    line
+  } = progress;
+  const n = chapter + 1;
+  const rows = book?.[chapter][1];
+  const i = rows && line < rows.length ? line : 0;
+  const [body, who, scene, music, se] = rows?.[i] || [];
+  const cg = xmasCuts[n]?.find(([a, b]) => i >= a && i <= b)?.[2];
+  const open = (ch, start = 0) => {
+    const pages = book[ch][1];
+    if (start >= pages.length) start = 0;
+    while (start < pages.length - 1 && !xmasVisible(pages[start], ch + 1, progress)) start++;
+    save({
+      chapter: ch,
+      line: start
+    });
+    setReading(true);
+    setIndex(false);
+    setHide(false);
+  };
+  const move = delta => {
+    let k = i + delta;
+    while (rows[k] && !xmasVisible(rows[k], n, progress)) k += delta;
+    if (rows[k]) save({
+      line: k
+    });else if (delta > 0) {
+      const next = Math.min(n, 13);
+      save({
+        last: Math.max(last, next),
+        chapter: next,
+        line: 0
+      });
+      setReading(false);
+      setHide(false);
+    }
+  };
+  useXmasSpecialSound(reading, music, se, chapter, i);
+  return React.createElement("div", {
+    className: "mh-flower"
+  }, React.createElement("style", null, `
+      .mh-flower{position:fixed;inset:0;z-index:90;isolation:isolate;display:flex;flex-direction:column;color:#fff9e7;background:radial-gradient(ellipse at top,#325981,#101932 75%);padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);font-weight:700}
+      .mh-flower button{touch-action:manipulation;min-height:44px}
+      .mh-flower button:active{transform:translateY(2px)}
+      .mh-flower header button,.fl-prev{color:white;text-shadow:0 1px 3px #000;font-size:13px;padding:0 10px}
+      .mh-flower header{background:linear-gradient(#081120da,transparent);margin:-6px -10px 0;padding:6px 10px 14px;text-shadow:0 1px 3px black}
+      .fl-winter{position:absolute;inset:0;z-index:-2;background:linear-gradient(#10153355,#10153388 50%,#080e20ed),url("images/story-bg/xmas_hall_night.jpg") center/cover}
+      .fl-chapter{font:900 20px/1.5 "Noto Serif CJK JP",serif;letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 5px #000}
+      .fl-chapter small{display:block;color:#ffdc94;font-size:13px;letter-spacing:.3em}
+      .fl-choice-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:1px solid #fff3;margin-top:4px}
+      .fl-glow{position:absolute;inset:-20px;z-index:-1;background:center/cover;filter:blur(18px) brightness(.52)}
+      @keyframes flIn{from{opacity:.25;transform:translateY(4px)}}
+      @media(prefers-reduced-motion:no-preference){.fl-paper,.fl-frame>img{animation:flIn .2s ease-out}}
+      .mh-flower header{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;position:relative;z-index:2}
+      .fl-cover{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;gap:clamp(14px,5vh,44px);flex-direction:column}
+      .fl-cover>img{flex-shrink:1;max-width:none;width:calc(100% + 20px);filter:drop-shadow(0 5px 9px #090b1d);object-fit:contain;min-height:0;max-height:52vh}
+      .fl-choices{display:grid;gap:10px;width:min(90%,340px);flex-shrink:0;text-align:center}
+      .fl-frame{position:absolute;inset:0;overflow:hidden;z-index:-1}
+      .fl-frame>img{width:100%;height:100%;object-fit:cover}
+      .fl-actor{position:absolute;bottom:17%;height:67%;aspect-ratio:2/3;left:48%;transform:translateX(-50%)}
+      .fl-actor>img,.fl-pet img{position:absolute;width:100%;height:100%;object-fit:contain}
+      .fl-pet{position:absolute;width:min(60vw,42vh);aspect-ratio:1;bottom:21%;right:-3%}
+      .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
+      .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
+      .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
+      .fl-paper small{float:right;color:#ffdf9a}
+      @media(orientation:landscape){
+        .fl-cover{flex-direction:row;gap:14px}.fl-cover>img{width:63%;max-height:100%}.fl-choices{width:32%;gap:6px}
+        .fl-pet{right:18%;bottom:23%;width:52vh}.fl-actor{height:80%;left:40%;bottom:14%}
+        .fl-paper{min-height:84px;padding:12px 16px;font-size:16px;line-height:1.5}
+      }
+    `), unsaved && React.createElement("div", {
+    role: "alert"
+  }, "この端末にしおりを保存できません"), !hide && React.createElement("header", null, React.createElement("button", {
+    onClick: () => reading ? setReading(false) : index ? setIndex(false) : onClose()
+  }, "← ", reading || index ? '表紙' : 'イベント', "へ"), reading ? React.createElement(React.Fragment, null, React.createElement("span", null, book[chapter][0].split('「')[0]), React.createElement("button", {
+    onClick: () => setHide(true)
+  }, "絵を見る")) : React.createElement("span", null, "クリスマス特別編")), !reading ? index ? React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: 9,
+      overflowY: 'auto',
+      padding: '16px 5%'
+    }
+  }, book.slice(0, last + 1).map(([title], ch) => React.createElement("button", {
+    className: "mhg-plate thin",
+    key: title,
+    onClick: () => open(ch)
+  }, title))) : React.createElement("div", {
+    className: "fl-cover"
+  }, React.createElement("div", {
+    className: "fl-winter"
+  }), React.createElement("img", {
+    src: xmasArt(last === 13 ? 't02' : 't01'),
+    alt: "光の輪に花が咲くまで"
+  }), React.createElement("div", {
+    className: "fl-choices"
+  }, !book ? error || '読み込み中…' : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "fl-chapter"
+  }, React.createElement("small", null, book[chapter][0].split('「')[0]), book[chapter][0].split('「')[1].slice(0, -1)), React.createElement("button", {
+    className: "mhg-plate fl-go",
+    onClick: () => open(chapter, line)
+  }, line ? 'つづきから' : '読みはじめる'), React.createElement("div", {
+    className: "fl-choice-row"
+  }, React.createElement("button", {
+    "aria-pressed": thoughts,
+    onClick: () => save({
+      thoughts: !thoughts
+    })
+  }, "心の声\u3000", thoughts ? 'あり' : 'なし'), React.createElement("button", {
+    onClick: () => setIndex(true)
+  }, "お話を選ぶ"))))) : React.createElement(React.Fragment, null, React.createElement(XmasIllustration, {
+    n,
+    i,
+    scene,
+    who,
+    body,
+    cg,
+    hide
+  }), React.createElement("button", {
+    className: "fl-page",
+    "aria-label": hide ? '文章に戻る' : '次へ',
+    onClick: () => hide ? setHide(false) : move(1)
+  }, !hide && React.createElement("span", {
+    className: "fl-paper",
+    key: i,
+    style: {
+      '--ink': who.includes('心の声') ? '#ade5ff' : who === 'みゅあ' ? '#ffbdd7' : who ? '#fdd78a' : '#97b6d6'
+    }
+  }, React.createElement("small", null, i === rows.length - 1 ? '表紙へ' : '▼'), who && React.createElement("b", null, who.replace('*', '')), body)), !hide && React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 'max(calc(env(safe-area-inset-top) + 52px),56px)',
+      left: 'inherit'
+    }
+  }, i > 0 && React.createElement("button", {
+    className: "fl-prev",
+    onClick: () => move(-1)
+  }, "前へ"))));
+};
+function XmasIllustration({
+  n,
+  i,
+  scene,
+  who,
+  body,
+  cg,
+  hide
+}) {
+  const costume = n === 6 && i >= 18 || n === 7;
+  const cast = {
+    'みゅあ': 'mua',
+    'あつ': 'atsu',
+    'きき': 'kiki',
+    'きゅうこ': 'kyuko',
+    'ソラシド': 'sorashido',
+    'ももすけ': 'momosuke',
+    'えるびん': 'erubin',
+    'ドラ': 'dra'
+  };
+  const id = cast[who];
+  const actor = who === 'イッサ博士' ? 'success/issa-hakase.png' : id === 'dra' ? 'assistant/' + (costume ? 'santa/' : '') + 'dra_normal.webp' : id ? 'assistant/fullbody/' + id + (costume ? '_santa' : '') + '.webp' : null;
+  const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
+  const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'xmas_study' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
+  const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
+  const small = form === 'halo' || form === 'flowers';
+  const face = /眠っ|眠り|目を閉じ|目を瞑/.test(body) ? 'sleep' : /苦し|力が抜け|動けな|寂し|息が荒/.test(body) ? 'weak' : /怖|怯え|驚い|不安|身を隠|震え/.test(body) ? 'worry' : /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body) ? 'joy' : '';
+  const rabbit = who.includes('心の声') || /うさぎ|みゅアーク/.test(body) || (n === 1 ? i < 11 || i >= 150 : n === 9 ? i < 77 || i >= 151 && i < 211 : n === 13 ? i >= 73 : n !== 10 || i > 210);
+  return React.createElement("div", {
+    className: "fl-frame"
+  }, cg && !hide && React.createElement("div", {
+    className: "fl-glow",
+    style: {
+      backgroundImage: 'url(' + xmasArt(cg) + ')'
+    }
+  }), cg ? React.createElement("img", {
+    key: cg,
+    src: xmasArt(cg),
+    alt: "",
+    style: {
+      objectFit: 'contain',
+      height: hide ? '100%' : '84%',
+      filter: n === 7 ? 'saturate(.58)' : 'none'
+    }
+  }) : React.createElement(React.Fragment, null, React.createElement("img", {
+    src: 'images/story-bg/' + bg + '.jpg',
+    alt: "",
+    style: {
+      filter: 'brightness(.77)'
+    }
+  }), actor && React.createElement("div", {
+    className: "fl-actor",
+    style: {
+      left: rabbit ? '34%' : '50%'
+    }
+  }, React.createElement("img", {
+    src: 'images/' + actor,
+    alt: ""
+  }), bracelet && React.createElement("img", {
+    src: xmasArt('bracelet'),
+    alt: "",
+    style: costume ? {
+      width: '10%',
+      height: 'auto',
+      left: '65%',
+      top: '48%',
+      transform: 'rotate(-32deg)'
+    } : {
+      width: '9%',
+      height: 'auto',
+      left: '69%',
+      top: '48%',
+      transform: 'rotate(-32deg)'
+    }
+  })), rabbit && React.createElement("div", {
+    className: small ? 'fl-pet' : 'fl-actor',
+    style: actor ? {
+      left: '72%',
+      transform: 'translateX(-50%)'
+    } : {
+      left: '50%',
+      transform: 'translateX(-50%)'
+    }
+  }, React.createElement("img", {
+    key: form,
+    src: xmasArt(form),
+    alt: ""
+  }), small && face && React.createElement("img", {
+    src: xmasArt(face),
+    alt: ""
+  }))));
+}
+function useXmasSpecialSound(reading, music, se, chapter, i) {
+  const original = useRef(null);
+  useEffect(() => {
+    original.current = Audio_.currentBgmKey();
+    return () => {
+      if (original.current) Audio_.playBGM(original.current);else Audio_.stopBGM();
+    };
+  }, []);
+  useEffect(() => {
+    if (!reading) Audio_.playBGM('melo_dear_santa');else if (/停止|終了/.test(music)) Audio_.stopBGM();else Audio_.playBGM(/最終決戦/.test(music) ? 'melo_battle_5' : /戦闘|バトル/.test(music) ? 'original_battle' : /緊迫/.test(music) ? 'original_pro_battle_02' : /幻想|静か|ピアノ/.test(music) ? 'melo_erfolg_piano' : /ダンス/.test(music) ? 'melo_winter_fall' : 'melo_dear_santa');
+  }, [reading, music]);
+  useEffect(() => {
+    if (reading && se) Audio_.se[/爆発/.test(se) ? 'crit' : /シャッター|マイク/.test(se) ? 'card' : /メロディ/.test(se) ? 'nvMusicBox' : 'trainingGood']();
+  }, [reading, se, chapter, i]);
+}
 const XMAS_EVENT_POSTER_IMG = 'images/events/xmas-2026-event-wide.jpg';
 const XMAS_EVENT_POSTER_OPEN_IMG = null;
 const XMAS_EVENT_TITLE_BAND_BG = 'images/story-bg/xmas_mountain_road.jpg';
@@ -154553,6 +155163,7 @@ const XmasStoryTab = ({
 }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
+  const [special, setSpecial] = useState(false);
   const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
@@ -154594,10 +155205,16 @@ const XmasStoryTab = ({
     setSel(c.id);
     void xmasStoryMarkSeen(c.id).then(p => setProgress(p));
   };
+  if (XMAS_SPECIAL_OPEN && !preMain && special) return React.createElement(XmasSpecial, {
+    onClose: () => setSpecial(false)
+  });
   return React.createElement("div", {
     "data-xmas-story": true,
     className: "space-y-3"
-  }, !preMain && React.createElement("section", {
+  }, XMAS_SPECIAL_OPEN && !preMain && React.createElement("button", {
+    className: "mh-xmas-frame w-full py-3 font-bold text-amber-50",
+    onClick: () => setSpecial(true)
+  }, "特別編\u3000光の輪に花が咲くまで"), !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
   }, React.createElement("button", {
     type: "button",
@@ -379941,6 +380558,7 @@ function MonsterHeroGame() {
     turn: turnCount
   }) : 0;
   const cardLimit = Math.min(5, baseCardLimit + soulCoordinationCardBonus + exCardBonus);
+  const rondo = isTacticsMode(runMode) ? florielActive(tacticsExState, wave, turnCount) : null;
   const actionUsed = selectedCards.length + discardCards.length;
   const slotMaxUses = (mon, slotIdx = null) => {
     const coordinationHolder = Number.isInteger(slotIdx) && soulCoordinationSlots.includes(slotIdx);
@@ -384436,6 +385054,7 @@ function MonsterHeroGame() {
     if (!tacticsExFrozenRef.current) advanceEnemyIntents(acting, distForNextPredict, enemyActionPerformedRef.current);
     if (scenario) setBattleTutorialLastAction('emergency');
   };
+  const florielTargets = (units, slot) => florielEligibleSlots(units, slot, tacticsExLocked);
   const tacticsExInfo = slotIdx => {
     if (!tacticsExEnabled || !Number.isInteger(slotIdx)) return null;
     const mon = slots[slotIdx];
@@ -384459,12 +385078,22 @@ function MonsterHeroGame() {
       stacks: sweetStackAt(slotIdx),
       stackLabel: sweetStackTraitOf(mon.id)?.label || null
     });
+    const flower = def.effect === 'florielRondo';
+    const count = getWaveBuff('florielFlowers', 1);
+    const allies = flower ? florielTargets(tacticsUnits, slotIdx) : [];
+    const availability = flower && check.ok && !allies.length ? {
+      ok: false,
+      reason: '行動できる仲間が加わると使えます'
+    } : check;
     return {
       slot: slotIdx,
       monName: mon.masuName || mon.name,
-      def,
+      def: flower ? {
+        ...def,
+        desc: (count === 3 ? '満開（3輪）' : '花 ' + count + '輪') + '　' + def.desc
+      } : def,
       remaining,
-      check,
+      check: availability,
       active: isTacticsExEffectActive(state, slotIdx, mon.id, tacticsExNow),
       styleLabel: tacticsExStyleLabel(def, state, slotIdx, mon.id),
       styleOptions: def.duration === 'style' ? def.styles.map(st => ({
@@ -384487,7 +385116,7 @@ function MonsterHeroGame() {
           kind: 'on',
           text: rm.kind === 'turns' ? `効果中・あと${rm.kind === 'turns' ? rm.turns : 0}ターン` : `効果中・${rm.text}`
         };
-        if (check.ok) return {
+        if (availability.ok) return {
           kind: 'ready',
           text: '使える'
         };
@@ -384498,7 +385127,11 @@ function MonsterHeroGame() {
       })(),
       targetOptions: (() => {
         const opts = tacticsExTargetOptions(def, tacticsUnits);
-        return opts ? opts.map(o => ({
+        const targets = flower ? count === 3 ? null : tacticsExTargetOptions({
+          ...def,
+          target: 'ally'
+        }, tacticsUnits).filter(o => allies.includes(o.slot)) : opts;
+        return targets ? targets.map(o => ({
           ...o,
           name: slots[o.slot]?.masuName || slots[o.slot]?.name || ''
         })) : null;
@@ -384796,6 +385429,29 @@ function MonsterHeroGame() {
       kusabi: [0, 1, 2, 3].reduce((most, i) => Math.max(most, kusabiAt(i)), 0),
       shields: Object.fromEntries([0, 1, 2, 3].map(i => [i, normalizeTacticsUnit(tacticsUnitsRef.current[i])]).filter(([, u]) => u && !u.downed).map(([i, u]) => [String(i), u.maxHp]))
     } : null;
+    let bloom = null;
+    if (def.effect === 'florielRondo') {
+      const flowers = getWaveBuff('florielFlowers', 1);
+      const alive = florielTargets(tacticsUnitsRef.current, slotIdx);
+      const allies = flowers === 3 ? alive : alive.includes(choice) ? [choice] : [];
+      const pile = flowers && florielDraw(handPileRef.current, allies, [...selectedCards, ...discardCards]);
+      if (!pile) {
+        addPopup('固有技を入れるためにカードの選択を外してね', 'hero', 'text-white');
+        return false;
+      }
+      setHand(pile.hand);
+      setDeck(pile.deck);
+      setGraveyard(pile.graveyard);
+      setWaveBuffs(p => ({
+        ...p,
+        florielFlowers: 0
+      }));
+      bloom = {
+        flowers,
+        allies,
+        owner: slotIdx
+      };
+    }
     const next = applyTacticsExUse(state, {
       def,
       slot: slotIdx,
@@ -384806,6 +385462,7 @@ function MonsterHeroGame() {
         atk: usedUnit.atk,
         def: usedUnit.def,
         spent: spentStacks,
+        ...(bloom || {}),
         ...(def.millefeuille ? millefeuilleSnapshot : {}),
         ...(def.effect === 'timeStop' ? {
           copied: tacticsExCopyableBuffs(state, tacticsUnitsRef.current, tacticsExNow, slotIdx)
@@ -385089,6 +385746,8 @@ function MonsterHeroGame() {
     let activatedIceLockThisTurn = false;
     let forcedMoveTarget = null;
     let attackDistance = enemyDist;
+    const flowerHits = [];
+    let flowerGuard = false;
     const attackHits = [];
     const halveCounter = makeHalveCounter();
     let pdTagFrom = 0,
@@ -385184,6 +385843,7 @@ function MonsterHeroGame() {
           }
         }
       }
+      if (!entry.aiCopy && (card.type === 'guard' || card.type === 'weak_guard') && isTacticsMode(runMode) && slots[slotIdx]?.id === 'Floriel') flowerGuard = true;
       if (card.type === 'guard') {
         if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
         guardTypeInTurn = 'guard';
@@ -385544,6 +386204,10 @@ function MonsterHeroGame() {
         const finalD = hits[0].dmg;
         if (isCrit) hasCrit = true;
         totalDmg += finalD;
+        if (rondo?.flowers === 3 && !entry.aiCopy && card.type === 'unique') flowerHits.push({
+          slot: slotIdx,
+          dmg: finalD
+        });
         if (aquaStackFromCard(slotIdx, card) === 'finale') {
           immediateStun = true;
           setImmediateTurnBuff('stunEnemy', true);
@@ -385677,7 +386341,7 @@ function MonsterHeroGame() {
             gainGutsAt(slotIdx, gRec);
             addPopup(`💚 ドレイン +${hRec}`, 'life', 'text-emerald-400 text-xl font-black drop-shadow-md');
             addPopup(`⚡ ガッツ +${gRec}`, 'guts', 'text-amber-400 text-base font-bold drop-shadow-md');
-          } else if (card.monId === 'Ark' || card.monId === 'Iblis') {
+          } else if (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel') {
             const comboAmt = attackAtonementDmg(card, finalD, soulAttack.comboFinalMultiplier);
             if (comboAmt > 0) {
               totalDmg += comboAmt;
@@ -385691,7 +386355,7 @@ function MonsterHeroGame() {
                 noAnim: true
               });
             }
-            addPermaBuff('chuuniUniqueStack', 1);
+            if (card.monId !== 'Floriel') addPermaBuff('chuuniUniqueStack', 1);
             if (isTacticsMode(runMode)) {
               setTacticsNextSlotBuff(slotIdx, 'takenDamageMult', 0.5);
               setTacticsNextSlotBuff(slotIdx, 'gutsCostMult', 1.15);
@@ -385805,6 +386469,29 @@ function MonsterHeroGame() {
       await battleWait(250);
     }
     popupSlotRef.current = null;
+    if (flowerGuard) setWaveBuffs(p => p.florielTurn === turnCount ? p : {
+      ...p,
+      florielFlowers: Math.min(3, (p.florielFlowers ?? 1) + 1),
+      florielTurn: turnCount
+    });
+    if (rondo?.flowers === 3) {
+      const dmg = florielFollow(flowerHits, rondo.allies, getWaveBuff('florielFollowUsed'));
+      if (dmg > 0) {
+        setWaveBuffs(p => ({
+          ...p,
+          florielFollowUsed: true
+        }));
+        totalDmg += dmg;
+        attackHits.push({
+          dmg,
+          isCrit: false,
+          slotIdx: rondo.owner,
+          isSpecial: true,
+          skillName: '花の剣',
+          isUnique: false
+        });
+      }
+    }
     {
       const ca = runTacticsAiCopyAction(attackDistance);
       ca.hits.forEach(h => attackHits.push(h));
