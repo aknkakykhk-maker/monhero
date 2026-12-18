@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ce48281165b92fc4
+// source-sha256: 92afc4cfd40cc968
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -28240,7 +28240,7 @@ const waveDistDamageAtDefeat = (live, stale, lastBlow) => [0, 1, 2, 3].map(i => 
   return Number.isFinite(now) ? Math.max(now, legacy) : legacy;
 });
 const attackAtonementDmg = (card, mainDmg, comboFinalMultiplier = 1) => {
-  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis'))) return 0;
+  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel'))) return 0;
   const base = Math.floor(mainDmg * ATTACK_COMBO_RULES.atonement);
   return Math.floor(base * Math.max(0, Number(comboFinalMultiplier) || 0));
 };
@@ -31386,6 +31386,29 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
     c: 'plant',
     fx: skmFx('orbit', 'petal', 8)
   })),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      normal: [...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0, 8), skm('float', {
+        c: 'sky',
+        fx: skmFx('fall', 'sakura', 16, {
+          h: 50
+        }),
+        over: 'bloom',
+        burst: 'petal'
+      })],
+      unique: [...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0, 6), skm('dash', {
+        c: 'sakura',
+        fx: skmFx('orbit', 'sakura', 10),
+        over: 'sword',
+        line: 'slash'
+      }), skm('float', {
+        c: 'ice',
+        fx: skmFx('orbit', 'ring', 6),
+        over: 'bloom',
+        burst: 'petal'
+      }), SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+    }
+  } : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   Undine: {
     normal: SKILL_MOTION_SETS_BASE.Snegurochka.normal.map((sp, i) => i === 8 ? skm('cast', {
@@ -60003,6 +60026,12 @@ const MONSTER_TYPE_OF = {
     main: 'supporter',
     sub: 'attacker'
   },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      main: 'supporter',
+      sub: 'attacker'
+    }
+  } : {}),
   Ark: {
     main: 'supporter',
     sub: 'attacker'
@@ -60652,6 +60681,21 @@ const TACTICS_EX_SKILLS = Object.freeze({
     dodgeComboRate: 0.1,
     effect: 'dodgeCombo'
   }),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      id: 'floriel_rondo',
+      name: '花結びの輪舞',
+      effect: 'florielRondo',
+      useNote: '花を全て使い、仲間の固有技を手札に呼ぶ',
+      desc: '仲間1体の固有技を引き、このターンはもう1枚使える。花1輪につき3ターン自分のちからが10%上がる。満開なら仲間全員の固有技を引き、使用枠が2つ増える。仲間2体以上が固有技を使うと、直撃の合計の半分で追撃する。',
+      maxUses: 1,
+      unlimited: false,
+      usesPerWave: true,
+      withCards: true,
+      duration: 'turns',
+      turns: 3
+    })
+  } : {}),
   Ark: Object.freeze({
     id: 'ark_chase_fate',
     name: '抗えぬ宿命を追え',
@@ -61124,7 +61168,7 @@ const TACTICS_EX_CONDITIONS = Object.freeze({
   notActive: ctx => ctx && ctx.active ? '効果が続いているあいだは使えない' : null,
   hasStack: ctx => ctx && Number(ctx.stacks) > 0 ? null : `${ctx && ctx.stackLabel || 'スタック'}が1つも無いと使えない`
 });
-const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
+const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['florielRondo', 'coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
 const TACTICS_EX_ALL_IN_ATK_RATE = 0.5;
 const TACTICS_EX_DURATIONS = Object.freeze(['turn', 'wave', 'style', 'turns']);
 const TACTICS_EX_DUAL_HIT_REPEAT = 2;
@@ -61844,6 +61888,23 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
     return effects[slot].guaranteeUnique === true && kind === 'multiBuff' || kind === 'pandoraBox' && !!(effects[slot].pandoraBoxCfg && effects[slot].pandoraBoxCfg.guaranteeUnique);
   });
 };
+const florielEligibleSlots = (units, owner, locked) => tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
+const florielDraw = (pile, allies, locked) => {
+  if (!allies.length) return null;
+  const wanted = c => c?.type === 'unique' && allies.includes(c.ownerSlotIdx);
+  for (const slot of allies) {
+    const match = c => wanted(c) && c.ownerSlotIdx === slot;
+    pile = ensureTacticsExUniqueInHand(pile, match, 5, (c, i) => locked.includes(i) || wanted(c));
+    if (!pile.hand.some((c, i) => match(c) && !locked.includes(i))) return null;
+  }
+  return pile;
+};
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  if (alreadyUsed) return 0;
+  const direct = hits.filter(h => allies.includes(h.slot));
+  return new Set(direct.map(h => h.slot)).size >= 2 ? Math.floor(direct.reduce((sum, h) => sum + h.dmg, 0) / 2) : 0;
+};
+const florielActive = (state, wave, turn) => Object.values(state?.effects || {}).find(e => e?.effect === 'florielRondo' && e.wave === wave && e.turn === turn)?.snapshot;
 const ensureTacticsExUniqueInHand = ({
   hand,
   deck,
@@ -61906,10 +61967,13 @@ const tacticsExStageEntries = (state, units, now) => {
     mine: effects[slot]
   }));
 };
-const tacticsExCardBonusTotal = (state, units, now) => tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
-  const box = tacticsExPandoraBoxOf(state, units, slot, now);
-  return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
-}, 0);
+const tacticsExCardBonusTotal = (state, units, now) => {
+  const bloom = florielActive(state, now?.wave, now?.turn);
+  return (bloom ? bloom.flowers === 3 ? 2 : 1 : 0) + tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
+    const box = tacticsExPandoraBoxOf(state, units, slot, now);
+    return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
+  }, 0);
+};
 const tacticsExCardBonusAt = (state, units, slot, now) => {
   const hit = tacticsExStageEntries(state, units, now).find(e => e.slot === slot);
   const box = tacticsExPandoraBoxOf(state, units, slot, now);
@@ -62585,6 +62649,13 @@ const applyTacticsExStats = (unit, state, slot, now) => {
 const applyTacticsExOwnStats = (unit, state, slot, now) => {
   if (!unit || typeof unit !== 'object') return unit;
   const kind = tacticsExActiveEffect(state, slot, unit.id, now);
+  if (kind === 'florielRondo') {
+    const flowers = normalizeTacticsExState(state).effects[slot].snapshot?.flowers || 0;
+    return {
+      ...unit,
+      atk: Math.floor(unit.atk * (10 + flowers) / 10)
+    };
+  }
   if (kind === 'allIn') {
     const snap = normalizeTacticsExState(state).effects[slot].snapshot;
     const usedDef = Math.max(0, tacticsSafeInt(snap && snap.def, tacticsSafeInt(unit.def, 0)));
@@ -381318,6 +381389,7 @@ function MonsterHeroGame() {
     turn: turnCount
   }) : 0;
   const cardLimit = Math.min(5, baseCardLimit + soulCoordinationCardBonus + exCardBonus);
+  const rondo = isTacticsMode(runMode) ? florielActive(tacticsExState, wave, turnCount) : null;
   const actionUsed = selectedCards.length + discardCards.length;
   const slotMaxUses = (mon, slotIdx = null) => {
     const coordinationHolder = Number.isInteger(slotIdx) && soulCoordinationSlots.includes(slotIdx);
@@ -385813,6 +385885,7 @@ function MonsterHeroGame() {
     if (!tacticsExFrozenRef.current) advanceEnemyIntents(acting, distForNextPredict, enemyActionPerformedRef.current);
     if (scenario) setBattleTutorialLastAction('emergency');
   };
+  const florielTargets = (units, slot) => florielEligibleSlots(units, slot, tacticsExLocked);
   const tacticsExInfo = slotIdx => {
     if (!tacticsExEnabled || !Number.isInteger(slotIdx)) return null;
     const mon = slots[slotIdx];
@@ -385836,12 +385909,22 @@ function MonsterHeroGame() {
       stacks: sweetStackAt(slotIdx),
       stackLabel: sweetStackTraitOf(mon.id)?.label || null
     });
+    const flower = def.effect === 'florielRondo';
+    const count = getWaveBuff('florielFlowers', 1);
+    const allies = flower ? florielTargets(tacticsUnits, slotIdx) : [];
+    const availability = flower && check.ok && !allies.length ? {
+      ok: false,
+      reason: '行動できる仲間が加わると使えます'
+    } : check;
     return {
       slot: slotIdx,
       monName: mon.masuName || mon.name,
-      def,
+      def: flower ? {
+        ...def,
+        desc: (count === 3 ? '満開（3輪）' : '花 ' + count + '輪') + '　' + def.desc
+      } : def,
       remaining,
-      check,
+      check: availability,
       active: isTacticsExEffectActive(state, slotIdx, mon.id, tacticsExNow),
       styleLabel: tacticsExStyleLabel(def, state, slotIdx, mon.id),
       styleOptions: def.duration === 'style' ? def.styles.map(st => ({
@@ -385864,7 +385947,7 @@ function MonsterHeroGame() {
           kind: 'on',
           text: rm.kind === 'turns' ? `効果中・あと${rm.kind === 'turns' ? rm.turns : 0}ターン` : `効果中・${rm.text}`
         };
-        if (check.ok) return {
+        if (availability.ok) return {
           kind: 'ready',
           text: '使える'
         };
@@ -385875,7 +385958,11 @@ function MonsterHeroGame() {
       })(),
       targetOptions: (() => {
         const opts = tacticsExTargetOptions(def, tacticsUnits);
-        return opts ? opts.map(o => ({
+        const targets = flower ? count === 3 ? null : tacticsExTargetOptions({
+          ...def,
+          target: 'ally'
+        }, tacticsUnits).filter(o => allies.includes(o.slot)) : opts;
+        return targets ? targets.map(o => ({
           ...o,
           name: slots[o.slot]?.masuName || slots[o.slot]?.name || ''
         })) : null;
@@ -386173,6 +386260,29 @@ function MonsterHeroGame() {
       kusabi: [0, 1, 2, 3].reduce((most, i) => Math.max(most, kusabiAt(i)), 0),
       shields: Object.fromEntries([0, 1, 2, 3].map(i => [i, normalizeTacticsUnit(tacticsUnitsRef.current[i])]).filter(([, u]) => u && !u.downed).map(([i, u]) => [String(i), u.maxHp]))
     } : null;
+    let bloom = null;
+    if (def.effect === 'florielRondo') {
+      const flowers = getWaveBuff('florielFlowers', 1);
+      const alive = florielTargets(tacticsUnitsRef.current, slotIdx);
+      const allies = flowers === 3 ? alive : alive.includes(choice) ? [choice] : [];
+      const pile = flowers && florielDraw(handPileRef.current, allies, [...selectedCards, ...discardCards]);
+      if (!pile) {
+        addPopup('固有技を入れるためにカードの選択を外してね', 'hero', 'text-white');
+        return false;
+      }
+      setHand(pile.hand);
+      setDeck(pile.deck);
+      setGraveyard(pile.graveyard);
+      setWaveBuffs(p => ({
+        ...p,
+        florielFlowers: 0
+      }));
+      bloom = {
+        flowers,
+        allies,
+        owner: slotIdx
+      };
+    }
     const next = applyTacticsExUse(state, {
       def,
       slot: slotIdx,
@@ -386183,6 +386293,7 @@ function MonsterHeroGame() {
         atk: usedUnit.atk,
         def: usedUnit.def,
         spent: spentStacks,
+        ...(bloom || {}),
         ...(def.millefeuille ? millefeuilleSnapshot : {}),
         ...(def.effect === 'timeStop' ? {
           copied: tacticsExCopyableBuffs(state, tacticsUnitsRef.current, tacticsExNow, slotIdx)
@@ -386466,6 +386577,8 @@ function MonsterHeroGame() {
     let activatedIceLockThisTurn = false;
     let forcedMoveTarget = null;
     let attackDistance = enemyDist;
+    const flowerHits = [];
+    let flowerGuard = false;
     const attackHits = [];
     const halveCounter = makeHalveCounter();
     let pdTagFrom = 0,
@@ -386561,6 +386674,7 @@ function MonsterHeroGame() {
           }
         }
       }
+      if (!entry.aiCopy && (card.type === 'guard' || card.type === 'weak_guard') && isTacticsMode(runMode) && slots[slotIdx]?.id === 'Floriel') flowerGuard = true;
       if (card.type === 'guard') {
         if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
         guardTypeInTurn = 'guard';
@@ -386921,6 +387035,10 @@ function MonsterHeroGame() {
         const finalD = hits[0].dmg;
         if (isCrit) hasCrit = true;
         totalDmg += finalD;
+        if (rondo?.flowers === 3 && !entry.aiCopy && card.type === 'unique') flowerHits.push({
+          slot: slotIdx,
+          dmg: finalD
+        });
         if (aquaStackFromCard(slotIdx, card) === 'finale') {
           immediateStun = true;
           setImmediateTurnBuff('stunEnemy', true);
@@ -387054,7 +387172,7 @@ function MonsterHeroGame() {
             gainGutsAt(slotIdx, gRec);
             addPopup(`💚 ドレイン +${hRec}`, 'life', 'text-emerald-400 text-xl font-black drop-shadow-md');
             addPopup(`⚡ ガッツ +${gRec}`, 'guts', 'text-amber-400 text-base font-bold drop-shadow-md');
-          } else if (card.monId === 'Ark' || card.monId === 'Iblis') {
+          } else if (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel') {
             const comboAmt = attackAtonementDmg(card, finalD, soulAttack.comboFinalMultiplier);
             if (comboAmt > 0) {
               totalDmg += comboAmt;
@@ -387068,7 +387186,7 @@ function MonsterHeroGame() {
                 noAnim: true
               });
             }
-            addPermaBuff('chuuniUniqueStack', 1);
+            if (card.monId !== 'Floriel') addPermaBuff('chuuniUniqueStack', 1);
             if (isTacticsMode(runMode)) {
               setTacticsNextSlotBuff(slotIdx, 'takenDamageMult', 0.5);
               setTacticsNextSlotBuff(slotIdx, 'gutsCostMult', 1.15);
@@ -387182,6 +387300,29 @@ function MonsterHeroGame() {
       await battleWait(250);
     }
     popupSlotRef.current = null;
+    if (flowerGuard) setWaveBuffs(p => p.florielTurn === turnCount ? p : {
+      ...p,
+      florielFlowers: Math.min(3, (p.florielFlowers ?? 1) + 1),
+      florielTurn: turnCount
+    });
+    if (rondo?.flowers === 3) {
+      const dmg = florielFollow(flowerHits, rondo.allies, getWaveBuff('florielFollowUsed'));
+      if (dmg > 0) {
+        setWaveBuffs(p => ({
+          ...p,
+          florielFollowUsed: true
+        }));
+        totalDmg += dmg;
+        attackHits.push({
+          dmg,
+          isCrit: false,
+          slotIdx: rondo.owner,
+          isSpecial: true,
+          skillName: '花の剣',
+          isUnique: false
+        });
+      }
+    }
     {
       const ca = runTacticsAiCopyAction(attackDistance);
       ca.hits.forEach(h => attackHits.push(h));

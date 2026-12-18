@@ -121,6 +121,8 @@ const PLANT_IMG = "images/monsters/plant.PNG?v=398cacbadab3";
 const PLANT_DYE_MASK = "images/monsters/plant-dye-mask.PNG?v=cad1fda53cf2";
 const ZAN_IMG = "images/monsters/zan.png?v=0f19757037c8";
 const MITARASHI_IMG = "images/monsters/mitarashi.png?v=b9c0850e77ce";
+const FLORIEL_IMG = "images/monsters/floriel.png?v=a41d2d319f35";
+const FLORIEL_ICON = "images/monsters/floriel-base.png?v=08e87717a2d9";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
@@ -676,6 +678,7 @@ const MONSTER_THUMBS = {
   "Ark": "images/monster-thumbs/ark.png?v=7c0bea019d24",
   "Dreamy": "images/monster-thumbs/dreamy.png?v=52dd72eedb84",
   "Eiki": "images/monster-thumbs/eiki.png?v=16fc18f0557a",
+  "Floriel": "images/monster-thumbs/floriel.png?v=15094f99bba2",
   "Ghost": "images/monster-thumbs/ghost.png?v=2f425d0bdb0c",
   "Golem": "images/monster-thumbs/golem.png?v=0f4c785f6be0",
   "Ham": "images/monster-thumbs/ham.png?v=ebd15987815c",
@@ -781,6 +784,8 @@ const ART_CONTENT_BOXES = {
   "monsters/durahan.png": [0, 0, 1, 1, 0.757],
   "monsters/eiki-dye-mask.PNG": [0.001, 0.004, 1, 1, 0.841],
   "monsters/eiki.png": [0, 0, 1, 1, 0.841],
+  "monsters/floriel-base.png": [0.18, 0.003, 0.823, 0.997, 1],
+  "monsters/floriel.png": [0.174, 0.005, 0.826, 0.991, 1],
   "monsters/gali.png": [0, 0, 1, 1, 0.771],
   "monsters/ghost-dye-mask.PNG": [0, 0, 1, 1, 0.671],
   "monsters/ghost.png": [0, 0, 1, 1, 0.671],
@@ -1669,6 +1674,8 @@ const ART_BODY_CENTERS = {
   "monsters/durahan.png": [0.4, 0.481, 0, 0.113, 0.917, 1],
   "monsters/eiki-dye-mask.PNG": [0.498, 0.543, 0, 0.051, 0.999, 1],
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
+  "monsters/floriel-base.png": [0.499, 0.505, 0.193, 0.222, 0.803, 0.869],
+  "monsters/floriel.png": [0.493, 0.534, 0.196, 0.233, 0.804, 0.946],
   "monsters/gali.png": [0.5, 0.545, 0.049, 0.021, 0.951, 0.904],
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
   "monsters/ghost.png": [0.498, 0.425, 0.16, 0, 0.865, 1],
@@ -1741,6 +1748,7 @@ const MONSTER_BATTLE_ART = {
   "Ark": "images/monster-battle/ark.png?v=e9ead84549ba",
   "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
   "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
+  "Floriel": "images/monster-battle/floriel.png?v=77fcc8d5ca5b",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
   "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",

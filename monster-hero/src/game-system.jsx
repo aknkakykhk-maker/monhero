@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 73b128907d1904b8
+// generated-sha256: fa32bb283a2f53d8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -18862,7 +18862,7 @@ const waveDistDamageAtDefeat = (live, stale, lastBlow) => [0, 1, 2, 3].map(i => 
 });
 // 贖罪の追撃(アーク・イブリースの固有技)。メインヒットの確定値を基準にし、会心は乗せない
 const attackAtonementDmg = (card, mainDmg, comboFinalMultiplier = 1) => {
-  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis'))) return 0;
+  if (!(card.type === 'unique' && (card.monId === 'Ark' || card.monId === 'Iblis' || card.monId === 'Floriel'))) return 0;
   const base = Math.floor(mainDmg * ATTACK_COMBO_RULES.atonement);
   return Math.floor(base * Math.max(0, Number(comboFinalMultiplier) || 0));
 };
@@ -20066,6 +20066,14 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
   // プラント: オボロゲソウと同じ技。見せ場はつる(「根っこ」)
   Plant: skmWithSig(SKILL_MOTION_SETS_BASE.Oboro, 'normal', 2, skm('cast', { c:'plant', fx:skmFx('orbit', 'petal', 8) })),
   // イブリース: アークと同じ詠唱を、闇の色で
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel:{
+    normal:[...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0,8),
+      skm('float',{c:'sky',fx:skmFx('fall','sakura',16,{h:50}),over:'bloom',burst:'petal'})],
+    unique:[...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0,6),
+      skm('dash',{c:'sakura',fx:skmFx('orbit','sakura',10),over:'sword',line:'slash'}),
+      skm('float',{c:'ice',fx:skmFx('orbit','ring',6),over:'bloom',burst:'petal'}),
+      SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+  }} : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   // ウンディーネ・ヤオビクニ: スネグーラチカと同じ並び。最後の技(アクアゲイザー・オーシャンノヴァ)と
   // 固有技4(アクアキッス)だけ名前が違うので、そこを水の動きにする
@@ -35051,6 +35059,7 @@ const MONSTER_TYPE_OF = {
   Oboro: { main: 'tank', sub: 'healer' }, Plant: { main: 'tank', sub: 'healer' },
   Melody: { main: 'healer', sub: 'tank' }, Undine: { main: 'healer', sub: 'supporter' },
   Pixie: { main: 'supporter', sub: 'attacker' }, Mia: { main: 'supporter', sub: 'attacker' },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel:{ main:'supporter', sub:'attacker' } } : {}),
   Ark: { main: 'supporter', sub: 'attacker' }, Iblis: { main: 'supporter', sub: 'attacker' },
   Snegurochka: { main: 'supporter', sub: 'healer' }, Yaobikuni: { main: 'supporter', sub: 'tank' },
   Tiger: { main: 'shadow', sub: 'attacker' }, Zan: { main: 'shadow', sub: 'attacker' }, Ghost: { main: 'shadow', sub: 'attacker' },
@@ -35820,6 +35829,12 @@ const TACTICS_EX_SKILLS = Object.freeze({
   }),
   // ★2026-10-02 ユーザー指示(アークのEX)。「抗えぬ宿命を追え、5ターン、5回、与ダメ30%アップ、連撃10%、被ダメ20%低下」。
   //   カードとの併用は指定が無かったので「併用できる」(自己強化なので、使ったターンも殴れないと意味が薄い)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({
+    id:'floriel_rondo', name:'花結びの輪舞', effect:'florielRondo',
+    useNote:'花を全て使い、仲間の固有技を手札に呼ぶ',
+    desc:'仲間1体の固有技を引き、このターンはもう1枚使える。花1輪につき3ターン自分のちからが10%上がる。満開なら仲間全員の固有技を引き、使用枠が2つ増える。仲間2体以上が固有技を使うと、直撃の合計の半分で追撃する。',
+    maxUses:1, unlimited:false, usesPerWave:true, withCards:true, duration:'turns', turns:3
+  }) } : {}),
   Ark: Object.freeze({
     id: 'ark_chase_fate',
     name: '抗えぬ宿命を追え',
@@ -36156,7 +36171,7 @@ const TACTICS_EX_CONDITIONS = Object.freeze({
 // 効果を実装済みの種類。★ここに無い effect は「回数と併用の決まりだけ動き、効果はまだ出ない」。
 //   画面は「開発中」と出す(使ったのに何も起きない、を黙って出さない)。
 //   STEP2 で効果を入れたら、ここへ名前を足す
-const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
+const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['florielRondo','coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
 // 捨て身で力へ移す割合(0にした丈夫さの50%)
 const TACTICS_EX_ALL_IN_ATK_RATE = 0.5;
 const TACTICS_EX_DURATIONS = Object.freeze(['turn', 'wave', 'style', 'turns']);
@@ -36650,6 +36665,27 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
 //   全部 keep なら入れない(2026-10-13 不具合報告「パンドラとピクシーの EX を同じターンに使うと、片方の固有技が来ない」。
 //   後から使った子の固有技が、先に出したもう片方の固有技を押し出していた)。
 //   位置を変えずに入れ替えるので、選んでいるカード・置いたカードの番号はずれない
+const florielEligibleSlots = (units, owner, locked) =>
+  tacticsAliveSlots(units).filter(i => i !== owner && !locked.includes(i));
+// 仲間全員の固有技を置けない場合は元の山と使用回数を保つ。
+const florielDraw = (pile, allies, locked) => {
+  if (!allies.length) return null;
+  const wanted = c => c?.type==='unique' && allies.includes(c.ownerSlotIdx);
+  for (const slot of allies) {
+    const match = c => wanted(c) && c.ownerSlotIdx===slot;
+    pile = ensureTacticsExUniqueInHand(pile,match,5,(c,i)=>locked.includes(i)||wanted(c));
+    if (!pile.hand.some((c,i)=>match(c)&&!locked.includes(i))) return null;
+  }
+  return pile;
+};
+const florielFollow = (hits, allies, alreadyUsed = false) => {
+  // 時間停止で同じターンにもう一度行動できても、花の剣は一度だけ。
+  if (alreadyUsed) return 0;
+  const direct=hits.filter(h=>allies.includes(h.slot));
+  return new Set(direct.map(h=>h.slot)).size>=2 ? Math.floor(direct.reduce((sum,h)=>sum+h.dmg,0)/2) : 0;
+};
+const florielActive = (state, wave, turn) => Object.values(state?.effects||{}).find(e=>
+  e?.effect==='florielRondo' && e.wave===wave && e.turn===turn)?.snapshot;
 const ensureTacticsExUniqueInHand = ({ hand, deck, graveyard }, predicate, handMax = 5, keep = null) => {
   const h = Array.isArray(hand) ? hand.slice() : [], d = Array.isArray(deck) ? deck.slice() : [], g = Array.isArray(graveyard) ? graveyard.slice() : [];
   if (h.some(predicate)) return { hand: h, deck: d, graveyard: g, moved: false };
@@ -36679,11 +36715,14 @@ const tacticsExStageEntries = (state, units, now) => {
 };
 // 1ターンに使えるカード枚数(盤面ぜんぶ)へ足す数
 // ★パンドラの箱(selfCardBonus)も、盤面の枚数に足す(少人数のとき、パンドラ自身の+1が盤面の上限に止められないように)
-const tacticsExCardBonusTotal = (state, units, now) => tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0)
+const tacticsExCardBonusTotal = (state, units, now) => {
+  const bloom=florielActive(state,now?.wave,now?.turn);
+  return (bloom?(bloom.flowers===3?2:1):0) + tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0)
   + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
     const box = tacticsExPandoraBoxOf(state, units, slot, now);
     return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
   }, 0);
+};
 // その子自身が1ターンに使えるカード枚数へ足す数(効果を使った子だけ)
 const tacticsExCardBonusAt = (state, units, slot, now) => {
   const hit = tacticsExStageEntries(state, units, now).find(e => e.slot === slot);
@@ -37133,6 +37172,10 @@ const applyTacticsExStats = (unit, state, slot, now) => {
 const applyTacticsExOwnStats = (unit, state, slot, now) => {
   if (!unit || typeof unit !== 'object') return unit;
   const kind = tacticsExActiveEffect(state, slot, unit.id, now);
+  if (kind === 'florielRondo') {
+    const flowers=normalizeTacticsExState(state).effects[slot].snapshot?.flowers||0;
+    return {...unit,atk:Math.floor(unit.atk*(10+flowers)/10)};
+  }
   if (kind === 'allIn') {
     const snap = normalizeTacticsExState(state).effects[slot].snapshot;
     const usedDef = Math.max(0, tacticsSafeInt(snap && snap.def, tacticsSafeInt(unit.def, 0)));
@@ -184365,6 +184408,8 @@ function MonsterHeroGame() {
   // ★ミーアの「オン・ステージ！」が効いているあいだ、盤面ぜんぶで1ターンに使える枚数が増える(上限5は変えない。2026-10-03)
   const exCardBonus = isTacticsMode(runMode) ? tacticsExCardBonusTotal(tacticsExState,tacticsUnits,{ wave, turn:turnCount }) : 0;
   const cardLimit = Math.min(5,baseCardLimit+soulCoordinationCardBonus+exCardBonus);
+  const rondo=isTacticsMode(runMode)?florielActive(tacticsExState,wave,turnCount):null;
+
   // 行動回数の使用済み = 使うカード + 捨てるカード(捨てるのは新モードだけなので、ほかは今までと同じ数)
   const actionUsed = selectedCards.length + discardCards.length;
   // 1つのスロットへ同じターンに割り当てられる枚数の上限。
@@ -188142,6 +188187,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // ==== タクティクス専用 EXスキル(STEP1: 共通基盤) ====
   // 距離枠をタップしたときに出す中身。★タップしただけでは発動しない(使うのは詳細の「EXスキルを使用」だけ)。
   // EXを持たない子・タクティクス以外・公開前の本番では null(画面は今までどおり何も開かない)
+  const florielTargets=(units,slot)=>florielEligibleSlots(units,slot,tacticsExLocked);
   const tacticsExInfo = (slotIdx) => {
     if(!tacticsExEnabled||!Number.isInteger(slotIdx)) return null;
     const mon=slots[slotIdx]; if(!mon) return null;
@@ -188153,8 +188199,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       alive:canTacticsSlotAct(tacticsUnits,slotIdx), selectedCount:tacticsSlotCardCount(slotIdx),
       now:tacticsExNow, busy:isBusy||autoBattle, hp:lifeUnit?lifeUnit.hp:null, maxHp:lifeUnit?lifeUnit.maxHp:null,
       stacks:sweetStackAt(slotIdx), stackLabel:sweetStackTraitOf(mon.id)?.label||null });
+    const flower=def.effect==='florielRondo';
+    const count=getWaveBuff('florielFlowers',1);
+    const allies=flower?florielTargets(tacticsUnits,slotIdx):[];
+    const availability=flower&&check.ok&&!allies.length?{ok:false,reason:'行動できる仲間が加わると使えます'}:check;
     return {
-      slot:slotIdx, monName:mon.masuName||mon.name, def, remaining, check,
+      slot:slotIdx, monName:mon.masuName||mon.name, def:flower?{...def,desc:(count===3?'満開（3輪）':'花 '+count+'輪')+'　'+def.desc}:def, remaining, check:availability,
       active:isTacticsExEffectActive(state,slotIdx,mon.id,tacticsExNow),
       styleLabel:tacticsExStyleLabel(def,state,slotIdx,mon.id),
       // スタイル式の選択肢。いまのスタイルは選べない
@@ -188175,11 +188225,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       stateText:(()=>{
         const rm=tacticsExRemainOf(def,state,slotIdx,mon.id,tacticsExNow);
         if(rm) return { kind:'on', text:rm.kind==='turns'?`効果中・あと${rm.kind==='turns'?rm.turns:0}ターン`:`効果中・${rm.text}` };
-        if(check.ok) return { kind:'ready', text:'使える' };
+        if(availability.ok) return { kind:'ready', text:'使える' };
         return { kind:'off', text:'いまは使えない' };
       })(),
         // 味方を選んで使うEX(生命の泉)の、選べる味方の一覧(名前つき)
-        targetOptions:(()=>{ const opts=tacticsExTargetOptions(def,tacticsUnits); return opts?opts.map(o=>({ ...o, name:(slots[o.slot]?.masuName||slots[o.slot]?.name||'') })):null; })(),
+        targetOptions:(()=>{ const opts=tacticsExTargetOptions(def,tacticsUnits);
+          const targets=flower?(count===3?null:tacticsExTargetOptions({...def,target:'ally'},tacticsUnits).filter(o=>allies.includes(o.slot))):opts;
+          return targets?targets.map(o=>({ ...o, name:(slots[o.slot]?.masuName||slots[o.slot]?.name||'') })):null; })(),
       implemented:isTacticsExEffectImplemented(def),
       // いまの力・丈夫さ(EXが乗っていればそのぶんも)。捨て身・片手持ちの効き目を数字で確かめられるように
       // 距離枠に出す短い札。切り替え式はいまの状態(二刀流／片手持ち)、効いている間は「◯◯中」、ふだんは「EX」
@@ -188381,8 +188433,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★ミルフィーシールド(ドリーミィ): 使った瞬間の敵の楔(いちばん多い数)と、立っている味方それぞれの最大ライフぶんのシールドを控える
     const millefeuilleSnapshot=def.millefeuille?{ kusabi:[0,1,2,3].reduce((most,i)=>Math.max(most,kusabiAt(i)),0),
       shields:Object.fromEntries([0,1,2,3].map(i=>[i,normalizeTacticsUnit(tacticsUnitsRef.current[i])]).filter(([,u])=>u&&!u.downed).map(([i,u])=>[String(i),u.maxHp])) }:null;
+    let bloom=null;
+    if(def.effect==='florielRondo'){
+      const flowers=getWaveBuff('florielFlowers',1);
+      const alive=florielTargets(tacticsUnitsRef.current,slotIdx);
+      const allies=flowers===3?alive:alive.includes(choice)?[choice]:[];
+      const pile=flowers&&florielDraw(handPileRef.current,allies,[...selectedCards,...discardCards]);
+      if(!pile){ addPopup('固有技を入れるためにカードの選択を外してね','hero','text-white'); return false; }
+      setHand(pile.hand); setDeck(pile.deck); setGraveyard(pile.graveyard);
+      setWaveBuffs(p=>({...p,florielFlowers:0}));
+      bloom={flowers,allies,owner:slotIdx};
+    }
     const next=applyTacticsExUse(state,{ def, slot:slotIdx, monId:mon.id, now:tacticsExNow,
-      presentLevel:def.present&&raidJackRunRef.current?tacticsRaidPresentLevel(tacticsExNow.turn):null, snapshot:usedUnit?{ atk:usedUnit.atk, def:usedUnit.def, spent:spentStacks, ...(def.millefeuille?millefeuilleSnapshot:{}), ...(def.effect==='timeStop'?{ copied:tacticsExCopyableBuffs(state,tacticsUnitsRef.current,tacticsExNow,slotIdx) }:{}) }:null, choice, target:def.target==='ally'?choice:null });
+      presentLevel:def.present&&raidJackRunRef.current?tacticsRaidPresentLevel(tacticsExNow.turn):null, snapshot:usedUnit?{ atk:usedUnit.atk, def:usedUnit.def, spent:spentStacks,...(bloom||{}), ...(def.millefeuille?millefeuilleSnapshot:{}), ...(def.effect==='timeStop'?{ copied:tacticsExCopyableBuffs(state,tacticsUnitsRef.current,tacticsExNow,slotIdx) }:{}) }:null, choice, target:def.target==='ally'?choice:null });
     commitTacticsExState(next);
     tacticsProLogSkill(tacticsProLogRef.current, 'ex', mon.id, turnCount);
     // ★ジエンド(イルミネ): 使った瞬間にその子のヘイトを下げる(0未満にしない)。下げるEXは、使ったぶんのヘイトを足さない
@@ -188604,6 +188667,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     let activatedIceLockThisTurn=false;
     let forcedMoveTarget=null; // 最後に使った距離撃の指定距離を、敵行動後にも最終距離として再適用する
     let attackDistance=enemyDist; // 同一ターンの各攻撃開始時点の距離。距離撃後は指定距離へ進める
+    const flowerHits=[]; let flowerGuard=false;
     const attackHits=[]; // {dmg, isCrit, slotIdx}
 
     // カットイン廃止: 技名はスロット上にインライン表示する（実行ループ内で行う）
@@ -188692,6 +188756,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           }
         }
       }
+      if(!entry.aiCopy && (card.type==='guard'||card.type==='weak_guard') && isTacticsMode(runMode) && slots[slotIdx]?.id==='Floriel') flowerGuard=true;
       if (card.type==='guard') { if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
       else if (card.type==='weak_guard') { if(guardTypeInTurn!=='guard') guardTypeInTurn='weak_guard'; currentTurnGuardFlat+=(GUARD_EVOLUTION[guardLevel].flat*0.5*effMul); currentTurnGuardMult+=(GUARD_EVOLUTION[guardLevel].mult*0.5*effMul); addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*0.5*effMul,GUARD_EVOLUTION[guardLevel].mult*0.5*effMul,guardCardWeight(card)); }
       // 払うのは「使う子」。新モード以外は今までどおりパーティのガッツから引く
@@ -188927,6 +188992,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           swordSkill:tacticsExStyleAt(slotIdx)!=='shield',
           hitRepeat:tacticsExStyleAt(slotIdx)==='dual'?TACTICS_EX_DUAL_HIT_REPEAT:1, exCombos:withBlackNoteCombo(withFateCombo(tacticsExCombosAt(slotIdx,halved,card),livePermaBuff('fateStacks',null),slotIdx),blackNoteEffectAt(slotIdx,activeMon?.id).combo,[...kusabiCombosAt(slotIdx,activeMon?.id,card),kyubiAttackAt(slotIdx,activeMon?.id,card).combo,kyubiAttackAt(slotIdx,activeMon?.id,card).foxCombo,hoshiaiComboAt(slotIdx,true)]), critDmgMult:tacticsExMultiBuffNow(slotIdx).critDmg });
         const isCrit=hits[0].crit; const finalD=hits[0].dmg; if(isCrit) hasCrit=true; totalDmg+=finalD;
+        if(rondo?.flowers===3 && !entry.aiCopy && card.type==='unique') flowerHits.push({slot:slotIdx,dmg:finalD});
         if(aquaStackFromCard(slotIdx,card)==='finale'){ immediateStun=true; setImmediateTurnBuff('stunEnemy',true); } // ★アクアフィールドの水牢・氷結(ウンディーネ種の攻撃カード)
         // ★ハムのカウンター(狙われたハムが攻撃したら、攻撃のタイミングで名前を出す)。クロスは文字と揺れ、フル・リベンジはカットインを待つ(タップで飛ばせる)
         { const crossFx=fireTacticsExCross(slotIdx); if(crossFx) await playHamCounterFx(crossFx,slotIdx,activeMon); }
@@ -188979,13 +189045,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           else if(card.monId==='Oboro'||card.monId==='Plant'){const healBoost=1+cardBoost.healPct/100; const hRec=Math.floor(finalD*0.5*healBoost); const gRec=Math.floor(finalD*0.05*healBoost);
             if(isTacticsMode(runMode)) hpBeforeEnemyAttack=commitTacticsUnits(healTacticsAt(tacticsUnitsRef.current,slotIdx,hRec));
             else { hpBeforeEnemyAttack=Math.min(liveEffectiveMaxHp(),hpBeforeEnemyAttack+hRec); setHp(hpBeforeEnemyAttack); } gainGutsAt(slotIdx,gRec); addPopup(`💚 ドレイン +${hRec}`,'life','text-emerald-400 text-xl font-black drop-shadow-md'); addPopup(`⚡ ガッツ +${gRec}`,'guts','text-amber-400 text-base font-bold drop-shadow-md');}
-          else if(card.monId==='Ark'||card.monId==='Iblis'){
+          else if(card.monId==='Ark'||card.monId==='Iblis'||card.monId==='Floriel'){
             // 贖罪: 与ダメの20%で追撃(ザンの「連撃」とは別名にして、ザン専用の連撃モーション判定と衝突しないようにする)
             // noAnim:true → 専用モーションを2回連続再生させず、直前のヒットに続けてダメージ数値だけ表示する
             const comboAmt=attackAtonementDmg(card, finalD, soulAttack.comboFinalMultiplier);
             if(comboAmt>0){totalDmg+=comboAmt; attackHits.push({dmg:comboAmt, isCrit:false, slotIdx, isSpecial:true, skillName:'追撃', isUnique:false, noAnim:true});}
             // 中二病: 固有技使用のたびに永続で消費ガッツ+10%・ダメージ倍率+0.1(重複可)
-            addPermaBuff('chuuniUniqueStack',1);
+            if(card.monId!=='Floriel') addPermaBuff('chuuniUniqueStack',1);
             // 贖罪: 次ターン消費ガッツ15%増・被ダメージ50%減(1回)
             // ★贖罪は「利点と欠点の組」。タクティクスでは両方とも使った子だけに効く
             if(isTacticsMode(runMode)){ setTacticsNextSlotBuff(slotIdx,'takenDamageMult',0.5); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }
@@ -189074,6 +189140,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       await battleWait(250);
     }
     popupSlotRef.current=null;
+    if(flowerGuard) setWaveBuffs(p=>p.florielTurn===turnCount?p:{...p,florielFlowers:Math.min(3,(p.florielFlowers??1)+1),florielTurn:turnCount});
+    if(rondo?.flowers===3){
+      const dmg=florielFollow(flowerHits,rondo.allies,getWaveBuff('florielFollowUsed'));
+      if(dmg>0){
+        setWaveBuffs(p=>({...p,florielFollowUsed:true}));
+        totalDmg+=dmg;
+        attackHits.push({dmg,isCrit:false,slotIdx:rondo.owner,isSpecial:true,skillName:'花の剣',isUnique:false});
+      }
+    }
     // ===== AIコピーの1手(ソラシドのアシカ)。味方のカードのあと、敵へのダメージをまとめて当てる前 =====
     // 使う札はターンの始めに決めてある(planTacticsAiCopy・枠の札に先に出す)。決まっていなければここで決める
     //   与ダメは attackHits に aiCopy の印で足す(敵のライフには入る・枠ごとの与ダメと元の子の🔥には入れない)
