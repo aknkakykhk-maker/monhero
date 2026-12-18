@@ -299,12 +299,12 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-ally .hit-readout[data-wide-face]{left:22%}
 @media(orientation:landscape) and (max-height:560px){.mhqs-ally .hit-readout[data-wide-face]{left:38%}}
 [data-mh-view-rotation="true"] .mhqs-ally .hit-readout[data-wide-face]{left:38%}
-/* 数字の中の色で区別できるようにする。通常は白、クリティカルは金、スーパーは水色から紫、桃色。 */
+/* 数字の中の色で区別できるようにする。通常は白、クリティカルは金、スーパーは橙から黄・緑・水色・紫・桃色。 */
 .mhqs-ally:not(.bqcrit) .hit-readout .num{color:#fffaf1}
 .mhqs.bqcrit .hit-readout .num{color:#ffbd3c;-webkit-text-stroke:2.5px #2c1930;text-shadow:0 2px 0 #985723,0 3px 0 #221625}
-.mhqs.bqcrit.bqsuper .hit-readout .num{color:#61efff;-webkit-text-stroke:3px #261b40;text-shadow:0 2px 0 #47264f,0 4px 0 #171527}
+.mhqs.bqcrit.bqsuper .hit-readout .num{color:#71edff;-webkit-text-stroke:3px #261b40;text-shadow:0 2px 0 #47264f,0 4px 0 #171527}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
-  .mhqs.bqcrit.bqsuper .hit-readout .num{background-image:linear-gradient(110deg,#59edff 0% 26%,#85c8ff 40%,#ad9dff 54%,#fb89d8 78% 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #613167) drop-shadow(0 2px 0 #251b38)}
+  .mhqs.bqcrit.bqsuper .hit-readout .num{background-image:linear-gradient(95deg,#ff9148 0% 10%,#ffec56 21% 29%,#adff77 36% 45%,#55eaff 52% 61%,#909fff 70%,#c99bff 77% 80%,#ff80ce 90% 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #613167) drop-shadow(0 2px 0 #251b38)}
 }
 
 
