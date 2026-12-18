@@ -4,13 +4,18 @@
 //   node tools/mode/beat-quest-critical-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390] [--video] [--reduce]
 // 【出す物】 <種類>-<幅>x<高さ>.jpg(着弾の 0.45 秒後の止め絵)/ --video のとき <種類>-<幅>x<高さ>.webm(場面の頭から 3.2 秒)
 //   --reduce … 端末の「動きを減らす」設定で撮る。保存データは撮るブラウザの中だけ。Supabase へは送らない
+//   --rotate … ゲーム内の「横画面」(RHYTHM_VIEW_ROTATION・強制横)で回した器の中に場面を出して撮る(縦の大きさで使う)
+//   --kinds crit,super,ko,big … 撮る種類(ko = 撃破の札・big = 高い桁の数字。既定は crit,super)/ --big <数> … big で出す数字(既定 9876543)
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9431));
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
-const VIDEO = args.includes('--video'), REDUCE = args.includes('--reduce');
+const VIDEO = args.includes('--video'), REDUCE = args.includes('--reduce'), ROTATE = args.includes('--rotate');
+const BIG_V = Number(argOf('--big', 9876543)); // big で出す数字
+const KINDS = String(argOf('--kinds', 'crit,super')).split(',').filter(Boolean);
+const SUF = `${REDUCE ? '-reduce' : ''}${ROTATE ? '-rotated' : ''}`;
 fs.mkdirSync(OUT, { recursive: true });
 
 const INIT = () => {
@@ -68,28 +73,33 @@ const INIT = () => {
     await page.waitForTimeout(600);
     { const f = path.join(OUT, `gate-ep1-crit-${tag}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f); }
     await page.evaluate(() => { BEAT_QUEST_PLAY_GATE.cur = null; beatQuestPlayGateEmit(); document.getElementById('bq-gate-shot').remove(); });
-    for (const kind of ['crit', 'super']) {
+    if (ROTATE) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await page.waitForTimeout(1200); }
+    for (const kind of KINDS) {
       const t0 = Date.now();
-      await page.evaluate((k) => {
+      await page.evaluate(([k, bigV]) => {
         const old = document.getElementById('bq-crit-shot'); if (old) { old._root.unmount(); old.remove(); }
         const party = { members: [{ sp: 'Tiger', exp: 400 }, { sp: 'Kyubi', exp: 400 }, { sp: 'Suezo', exp: 400 }] };
         const b = beatQuestRunStart({ party, boss: BEAT_QUEST_TURN_BOSSES[0], tier: 2, seed: 7 });
         b.run.story = 3; b.foe = { ...b.foe, sp: 'Kyubi', name: 'キュウビ', hpMax: 9000, hp: 4000 };
-        b.log = [...b.log, { k: 'ally', i: 0, tech: 'かみつき', id: 'x', habit: 'heavy', rate: 100, v: 2220, crit: true, ...(k === 'super' ? { superCrit: true } : {}) }];
+        // ko … 当てた数字で敵の体力が0になる(撃破の札)/ big … 7けたの数字(高い桁)
+        if (k === 'ko') { b.foe = { ...b.foe, hp: 0 }; b.over = 'win'; } // 撃破の札は体力0で勝った時だけ(beatQuestSceneKo)
+        if (k === 'big') b.foe = { ...b.foe, hpMax: 99999999, hp: 50000000 };
+        const v = k === 'big' ? bigV : 2220;
+        b.log = [...b.log, { k: 'ally', i: 0, tech: 'かみつき', id: 'x', habit: 'heavy', rate: 100, v, crit: true, ...(k !== 'crit' ? { superCrit: true } : {}) }];
         const host = document.createElement('div'); host.id = 'bq-crit-shot'; host.style.cssText = 'position:fixed;inset:0;z-index:99999;color:#fff';
-        document.body.appendChild(host);
+        (document.querySelector('[data-mh-view-rotation="true"]') || document.body).appendChild(host);
         const root = ReactDOM.createRoot(host); host._root = root;
         root.render(React.createElement(React.Fragment, null, React.createElement('style', null, BEAT_QUEST_BATTLE_CSS), React.createElement(BeatQuestScene, { b, onDone: () => {} })));
-      }, kind);
+      }, [kind, BIG_V]);
       marks[kind] = (t0 - tStart) / 1000;
       // 着弾の瞬間(筆の斬撃と当たった所の光)
       await page.waitForTimeout(1350 + 60);
-      { const f = path.join(OUT, `${kind}-hit-${tag}${REDUCE ? '-reduce' : ''}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f); }
-      await page.waitForTimeout(Math.max(0, 1800 - (Date.now() - t0)));
-      const f = path.join(OUT, `${kind}-${tag}${REDUCE ? '-reduce' : ''}.png`);
+      { const f = path.join(OUT, `${kind}-hit-${tag}${SUF}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f); }
+      await page.waitForTimeout(Math.max(0, (kind === 'ko' ? 2900 : 1800) - (Date.now() - t0))); // 撃破は「撃破!」が出た後
+      const f = path.join(OUT, `${kind}-${tag}${SUF}.png`);
       await page.screenshot({ path: f });
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f);
-      await page.waitForTimeout(2600);
+      await page.waitForTimeout(kind === 'ko' ? 1500 : 2600);
     }
     const v = page.video(); await ctx.close();
     if (v) { fs.renameSync(await v.path(), path.join(OUT, `video-${tag}${REDUCE ? '-reduce' : ''}.webm`)); fs.writeFileSync(path.join(OUT, `video-${tag}${REDUCE ? '-reduce' : ''}.json`), JSON.stringify(marks)); } // 場面が始まった秒(動画の頭から・目安)

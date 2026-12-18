@@ -1279,6 +1279,188 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   20: Object.freeze({
     sp: 'Zilla',
     name: 'グジラ'
+  }),
+  21: Object.freeze({
+    sp: 'Yaobikuni',
+    name: '砂かきの大ガニ',
+    art: 'new'
+  }),
+  22: Object.freeze({
+    sp: 'BqMimic',
+    name: 'まねっこミミック'
+  }),
+  23: Object.freeze({
+    sp: 'Pixie',
+    name: '屋根の巣作り鳥',
+    art: 'new'
+  }),
+  24: Object.freeze({
+    sp: 'Ham',
+    name: '八段跳びのハム'
+  }),
+  25: Object.freeze({
+    sp: 'Ghost',
+    name: '小さなつむじ風'
+  }),
+  26: Object.freeze({
+    sp: 'Monol',
+    name: '波止場の大ヤドカリ',
+    art: 'new'
+  }),
+  27: Object.freeze({
+    sp: 'Illumine',
+    name: '荷札の大蛇',
+    art: 'new'
+  }),
+  28: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  29: Object.freeze({
+    sp: 'Golem',
+    name: '浜の荷運び名人'
+  }),
+  30: Object.freeze({
+    sp: 'Pandora',
+    name: 'パンドラ'
+  }),
+  31: Object.freeze({
+    sp: 'Mitarashi',
+    name: '火の粉かじり'
+  }),
+  32: Object.freeze({
+    sp: 'Monol',
+    name: '熱石の見張り'
+  }),
+  33: Object.freeze({
+    sp: 'Eiki',
+    name: '石段の火蜥蜴',
+    art: 'new'
+  }),
+  34: Object.freeze({
+    sp: 'Golem',
+    name: '炉端の石運び'
+  }),
+  35: Object.freeze({
+    sp: 'Spooky',
+    name: '煙道の岩ヘビ',
+    art: 'new'
+  }),
+  36: Object.freeze({
+    sp: 'Dreamy',
+    name: '火花のかぶと',
+    art: 'new'
+  }),
+  37: Object.freeze({
+    sp: 'Kuromy',
+    name: '鎖を引く火トカゲ',
+    art: 'new'
+  }),
+  38: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  39: Object.freeze({
+    sp: 'Tiger',
+    name: '鐘つき台の火番'
+  }),
+  40: Object.freeze({
+    sp: 'Iblis',
+    name: 'ヒノトリ',
+    art: 'new'
+  }),
+  41: Object.freeze({
+    sp: 'Pixie',
+    name: 'こずえの羽虫',
+    art: 'new'
+  }),
+  42: Object.freeze({
+    sp: 'Plant',
+    name: '落ち葉のかくれ虫',
+    art: 'new'
+  }),
+  43: Object.freeze({
+    sp: 'Mocchi',
+    name: '根を揺らすやまね',
+    art: 'new'
+  }),
+  44: Object.freeze({
+    sp: 'Ham',
+    name: '尾根渡りのハム'
+  }),
+  45: Object.freeze({
+    sp: 'Undine',
+    name: '川石の音まね',
+    art: 'new'
+  }),
+  46: Object.freeze({
+    sp: 'Zan',
+    name: '葉棚のかぎ爪',
+    art: 'new'
+  }),
+  47: Object.freeze({
+    sp: 'Yggdrasil',
+    name: '根穴の葉トカゲ',
+    art: 'new'
+  }),
+  48: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  49: Object.freeze({
+    sp: 'Ghost',
+    name: '呼び声の番人'
+  }),
+  50: Object.freeze({
+    sp: 'Kyubi',
+    name: 'キュービ'
+  }),
+  51: Object.freeze({
+    sp: 'Yaobikuni',
+    name: '砂棚の小ガニ',
+    art: 'new'
+  }),
+  52: Object.freeze({
+    sp: 'Spooky',
+    name: '呼び込み名人'
+  }),
+  53: Object.freeze({
+    sp: 'Eiki',
+    name: '日除けの砂ヤモリ',
+    art: 'new'
+  }),
+  54: Object.freeze({
+    sp: 'Plant',
+    name: 'ひも食いの砂虫',
+    art: 'new'
+  }),
+  55: Object.freeze({
+    sp: 'Golem',
+    name: '底鳴りの甲虫',
+    art: 'new'
+  }),
+  56: Object.freeze({
+    sp: 'Monol',
+    name: '井戸わきの砂カニ',
+    art: 'new'
+  }),
+  57: Object.freeze({
+    sp: 'Iblis',
+    name: '砂穴の三つ尾',
+    art: 'new'
+  }),
+  58: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  59: Object.freeze({
+    sp: 'Golem',
+    name: '荷の押し手'
+  }),
+  60: Object.freeze({
+    sp: 'Oboro',
+    name: 'ワーム',
+    art: 'new'
   })
 });
 const beatQuestStoryChapterAll = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
@@ -1437,6 +1619,246 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     atk: 2.29,
     adventureTaken: 1.75,
     crowdAtkScale: 1.16
+  }),
+  21: Object.freeze({
+    hp: 15000,
+    atk: 2.15,
+    adventureTaken: 1.8,
+    crowdAtkScale: 1.17
+  }),
+  22: Object.freeze({
+    hp: 23500,
+    atk: 1.94,
+    adventureTaken: 1.85,
+    crowdAtkScale: 1.18
+  }),
+  23: Object.freeze({
+    hp: 27000,
+    atk: 3.2,
+    adventureTaken: 1.9,
+    crowdAtkScale: 1.19
+  }),
+  24: Object.freeze({
+    hp: 24500,
+    atk: 1.44,
+    adventureTaken: 1.95,
+    crowdAtkScale: 1.2
+  }),
+  25: Object.freeze({
+    hp: 31500,
+    atk: 2.3,
+    adventureTaken: 2.0,
+    crowdAtkScale: 1.21
+  }),
+  26: Object.freeze({
+    hp: 26000,
+    atk: 1.35,
+    adventureTaken: 2.03,
+    crowdAtkScale: 1.22
+  }),
+  27: Object.freeze({
+    hp: 33000,
+    atk: 1.68,
+    adventureTaken: 2.06,
+    crowdAtkScale: 1.23
+  }),
+  28: Object.freeze({
+    hp: 32500,
+    atk: 2.8,
+    adventureTaken: 2.09,
+    crowdAtkScale: 1.24
+  }),
+  29: Object.freeze({
+    hp: 28000,
+    atk: 0.62,
+    adventureTaken: 2.11,
+    crowdAtkScale: 1.25
+  }),
+  30: Object.freeze({
+    hp: 37000,
+    atk: 1.75,
+    adventureTaken: 2.12,
+    crowdAtkScale: 1.26
+  }),
+  31: Object.freeze({
+    hp: 34000,
+    atk: 1.55,
+    adventureTaken: 2.15,
+    crowdAtkScale: 1.27
+  }),
+  32: Object.freeze({
+    hp: 31000,
+    atk: 1.07,
+    adventureTaken: 2.18,
+    crowdAtkScale: 1.28
+  }),
+  33: Object.freeze({
+    hp: 44000,
+    atk: 1.06,
+    adventureTaken: 2.21,
+    crowdAtkScale: 1.29
+  }),
+  34: Object.freeze({
+    hp: 37000,
+    atk: 0.41,
+    adventureTaken: 2.24,
+    crowdAtkScale: 1.3
+  }),
+  35: Object.freeze({
+    hp: 38500,
+    atk: 1.31,
+    adventureTaken: 2.27,
+    crowdAtkScale: 1.31
+  }),
+  36: Object.freeze({
+    hp: 44500,
+    atk: 1.59,
+    adventureTaken: 2.3,
+    crowdAtkScale: 1.32
+  }),
+  37: Object.freeze({
+    hp: 47000,
+    atk: 1.39,
+    adventureTaken: 2.33,
+    crowdAtkScale: 1.33
+  }),
+  38: Object.freeze({
+    hp: 47500,
+    atk: 2.98,
+    adventureTaken: 2.36,
+    crowdAtkScale: 1.34
+  }),
+  39: Object.freeze({
+    hp: 46000,
+    atk: 0.78,
+    adventureTaken: 2.39,
+    crowdAtkScale: 1.35
+  }),
+  40: Object.freeze({
+    hp: 49500,
+    atk: 2.62,
+    adventureTaken: 2.42,
+    crowdAtkScale: 1.36
+  }),
+  41: Object.freeze({
+    hp: 51000,
+    atk: 4.21,
+    adventureTaken: 2.45,
+    crowdAtkScale: 1.3
+  }),
+  42: Object.freeze({
+    hp: 39000,
+    atk: 1.37,
+    adventureTaken: 2.48,
+    crowdAtkScale: 1.28
+  }),
+  43: Object.freeze({
+    hp: 55500,
+    atk: 1.24,
+    adventureTaken: 2.51,
+    crowdAtkScale: 1.1
+  }),
+  44: Object.freeze({
+    hp: 48000,
+    atk: 1.14,
+    adventureTaken: 2.54,
+    crowdAtkScale: 1.26
+  }),
+  45: Object.freeze({
+    hp: 49500,
+    atk: 3.91,
+    adventureTaken: 2.57,
+    crowdAtkScale: 1.24
+  }),
+  46: Object.freeze({
+    hp: 56500,
+    atk: 1.39,
+    adventureTaken: 2.6,
+    crowdAtkScale: 1.22
+  }),
+  47: Object.freeze({
+    hp: 62000,
+    atk: 2.45,
+    adventureTaken: 2.63,
+    crowdAtkScale: 1.2
+  }),
+  48: Object.freeze({
+    hp: 59500,
+    atk: 3.69,
+    adventureTaken: 2.66,
+    crowdAtkScale: 1.16
+  }),
+  49: Object.freeze({
+    hp: 74500,
+    atk: 2.04,
+    adventureTaken: 2.69,
+    crowdAtkScale: 1.14
+  }),
+  50: Object.freeze({
+    hp: 62500,
+    atk: 2.33,
+    adventureTaken: 2.72,
+    crowdAtkScale: 1.1
+  }),
+  51: Object.freeze({
+    hp: 49500,
+    atk: 2.61,
+    adventureTaken: 2.75,
+    crowdAtkScale: 1.1
+  }),
+  52: Object.freeze({
+    hp: 50500,
+    atk: 1.61,
+    adventureTaken: 2.78,
+    crowdAtkScale: 1.08
+  }),
+  53: Object.freeze({
+    hp: 67000,
+    atk: 1.23,
+    adventureTaken: 2.81,
+    crowdAtkScale: 1.06
+  }),
+  54: Object.freeze({
+    hp: 50500,
+    atk: 1.37,
+    adventureTaken: 2.84,
+    crowdAtkScale: 1.04
+  }),
+  55: Object.freeze({
+    hp: 52500,
+    atk: 0.55,
+    adventureTaken: 2.87,
+    crowdAtkScale: 1.02
+  }),
+  56: Object.freeze({
+    hp: 49500,
+    atk: 1.31,
+    adventureTaken: 2.9,
+    crowdAtkScale: 1.0
+  }),
+  57: Object.freeze({
+    hp: 62500,
+    atk: 3.39,
+    adventureTaken: 2.93,
+    crowdAtkScale: 0.98
+  }),
+  58: Object.freeze({
+    hp: 67000,
+    atk: 2.28,
+    adventureTaken: 2.96,
+    crowdAtkScale: 0.96
+  }),
+  59: Object.freeze({
+    hp: 59500,
+    atk: 0.55,
+    adventureTaken: 2.99,
+    crowdAtkScale: 0.94
+  }),
+  60: Object.freeze({
+    hp: 58500,
+    atk: 2.06,
+    adventureTaken: 3.02,
+    crowdAtkScale: 0.92
   })
 });
 const beatQuestStoryBossBaseOf = no => {
@@ -5199,7 +5621,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,

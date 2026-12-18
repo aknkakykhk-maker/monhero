@@ -60,7 +60,9 @@ const laterSrc = (source.match(/const withBlackNoteCombo = \(exCombos, combo(, e
   + '\nconst erubinIsshenCritDmg = () => 0;'
   // タクティクス専用(ほかのモードでは何もしない)
   + '\nconst aquaStackFromCard = () => null;'
-  + '\nconst fireTacticsExCross = () => null;';
+  + '\nconst fireTacticsExCross = () => null;'
+  // 2026-12-18 #10179 フロリエルの花の剣(タクティクスだけ。ほかのモードでは本体も null)
+  + '\nconst rondo = null;';
 // 共通の正本(buildAttackHits / attackAtonementDmg)も本体から取り出す
 const rules = slice('const ATTACK_COMBO_RULES = Object.freeze({', '\n// 贖罪の追撃(アーク・イブリースの固有技)');
 // attackAtonementDmg は1行から複数行の関数になったので、閉じの「};」まで取り出す

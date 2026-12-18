@@ -25,7 +25,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const errors = []; page.on('pageerror', (e) => { errors.push(String(e)); console.log(`★ページのエラー: ${String(e).slice(0, 200)}`); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|supabase|functions\/v1|net::ERR/.test(m.text())) { errors.push(m.text()); console.log(`★コンソール: ${m.text().slice(0, 200)}`); } });
   await page.route(/supabase\.co|functions\/v1|rest\/v1/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
-  if (args.includes('--release')) await page.route(/\.js(\?|$)/, async (route) => { if (!/monster-hero\//.test(route.request().url())) return route.continue(); const res = await route.fetch(); let body = await res.text(); body = body.replace('const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
+  if (args.includes('--release')) await page.route(/\.js(\?|$)/, async (route) => { if (!/monster-hero\//.test(route.request().url())) return route.continue(); const res = await route.fetch(); let body = await res.text(); body = body.replace('const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;'); if (args.includes('--all-chapters')) body = body.replace('const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;', `const BEAT_QUEST_TRIAL_LAST_CHAPTER = ${opt('--last-chapter', 'null')};`); await route.fulfill({ response: res, body }); });
   await page.addInitScript((st) => { if (sessionStorage.getItem('mh_ft')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.setItem('mh_beat_quest_preview_proto', '1'); window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ft', '1'); }, STATE);
   await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
   let n = 0; const shot = async (nm) => { n += 1; await page.screenshot({ path: path.join(OUT, `f${String(n).padStart(2, '0')}-${nm}-${tag}.png`) }).catch(() => {}); };
@@ -42,6 +42,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   await clickSel('[data-rhythm-mode-hub]'); await page.waitForTimeout(2500);
   for (let i = 0; i < 6; i++) { if (await clickSel('[data-beat-quest-coach] button, [data-rhythm-hub-intro-ok]')) await page.waitForTimeout(500); }
   await shot('hub'); say(`入口: ${JSON.stringify(await buttons())}`);
+  // --map … 地図(物語)を開いて撮る(章の終わりの札を見る)
+  if (args.includes('--map')) { if (!(await clickSel('[data-beat-quest-story-open]'))) await clickText('^物語'); await page.waitForTimeout(2000); await shot('map'); say(`地図の札: ${String(await ev(() => (document.querySelector('[data-beat-quest-map-card]') || document.querySelector('[data-beat-quest-map]') || {}).innerText || '')).replace(/\s+/g, ' ').slice(-160)}`); await clickText('^(← ?)?クエストへ'); await page.waitForTimeout(1200); }
   // 酒場(マスモン編成・第3話クリアで開く・#10167)
   if (await clickSel('[data-rhythm-hub-masmon]')) { await page.waitForTimeout(1800); await shot('tavern'); say(`酒場: ${JSON.stringify(await buttons())}`);
     const ok = await ev(() => !!document.querySelector('[data-bq-adventure-sheet="pick"]')); say(`  酒場の窓: ${ok ? 'OK' : '★出ない'}`);
@@ -78,6 +80,36 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   say(`鍛冶場のタブ(装備の画面): ${JSON.stringify(forge)}`);
   if (await clickText('鍛冶|工房|強化')) { await page.waitForTimeout(1500); await shot('forge'); say(`鍛冶場: ${JSON.stringify(await buttons())}`); const t2 = await ev(() => [...document.querySelectorAll('[data-beat-quest-gear-forge-tabs] button, [data-beat-quest-wforge-tabs] button')].map((b) => (b.innerText || '').trim())); say(`  タブ: ${JSON.stringify(t2)}`); for (let i = 0; i < (Array.isArray(t2) ? t2.length : 0); i++) { await ev((k) => [...document.querySelectorAll('[data-beat-quest-gear-forge-tabs] button, [data-beat-quest-wforge-tabs] button')][k]?.click(), i); await page.waitForTimeout(900); await shot(`forge-tab${i}`); } }
   for (let i = 0; i < 6 && (await page.locator('[data-beat-quest-gear]').count()); i++) { await ev(() => { const b = document.querySelector('[data-beat-quest-gear] header.mh-screen-head > button') || [...document.querySelectorAll('[data-beat-quest-gear] button')].find((x) => /^(←|戻る|閉じる|クエストへ)/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); }); await page.waitForTimeout(900); }
+  // --train <id> … その修行の場で1戦する(第2章の修行の場など)。番は成績85%で進める
+  const TRAIN = opt('--train', '');
+  if (TRAIN) {
+    for (let i = 0; i < 4 && !(await page.locator('[data-beat-quest-map]').count()); i++) { if (!(await clickSel('[data-beat-quest-story-open]'))) await clickText('^物語'); await page.waitForTimeout(1500); }
+    const ch = TRAIN.startsWith('c2_') ? '2' : '1';
+    await ev((c) => document.querySelector(`[data-beat-quest-map-ch="${c}"]`)?.click(), ch); await page.waitForTimeout(1200);
+    const open = await ev((id) => { const b = document.querySelector(`[data-beat-quest-train="${id}"]`); if (!b) return 'なし'; const o = b.getAttribute('data-open'); b.click(); return o === '1' ? '開' : '閉'; }, TRAIN);
+    await page.waitForTimeout(1200); await shot(`train-${TRAIN}-pick`); say(`修行 ${TRAIN}: ${open}`);
+    for (let i = 0; i < 6 && (await page.locator('[data-beat-quest-train-intro-next]').count()); i++) { await shot(`train-${TRAIN}-intro${i}`); await clickSel('[data-beat-quest-train-intro-next]'); await page.waitForTimeout(700); }
+    say(`  札: ${String(await ev(() => (document.querySelector('[data-beat-quest-train-card]') || {}).innerText || '')).replace(/\s+/g, ' ').slice(0, 160)}`);
+    await shot(`train-${TRAIN}-card`);
+    await clickSel('[data-beat-quest-map-go]'); await page.waitForTimeout(2500);
+    let res = '';
+    for (let k = 0; k < 300; k++) {
+      await page.waitForTimeout(500);
+      if (await page.locator('[data-beat-quest-run-result]').count()) { res = await ev(() => document.querySelector('[data-beat-quest-run-result]').getAttribute('data-beat-quest-run-result')); break; }
+      if (await clickSel('[data-beat-quest-coach] button, [data-beat-quest-play-gate-next]')) continue;
+      if (await page.locator('[data-rhythm-play-area]').count()) { await page.waitForTimeout(2000); continue; }
+      if (await page.locator('[data-beat-quest-drops]').count() && !(await page.locator('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]').count())) { await ev(() => { const b = document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else document.querySelector('[data-beat-quest-drop-skip]')?.click(); }); }
+      if (await clickSel('[data-beat-quest-result-skip], [data-beat-quest-result-next], [data-beat-quest-next]')) continue;
+      if (await page.locator('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]').count()) {
+        await ev(async () => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; if (!b || b.over) return; const now = beatQuestTurnNow(b); let techId = null; if (now && now.who === 'ally') { const m = b.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; const t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).find((x) => x && beatQuestTechCost(x) <= g); techId = t ? t.id : null; } await beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 14 }, { turn: true, techId }); });
+        continue;
+      }
+      await clickSel('[data-beat-quest-rest]');
+    }
+    await page.waitForTimeout(3000); await shot(`train-${TRAIN}-result`);
+    say(`  修行の結果: ${res || '★出ない'} ${String(await ev(() => (document.querySelector('[data-beat-quest-run-result]') || {}).innerText || '')).replace(/\s+/g, ' ').slice(0, 200)}`);
+    for (let i = 0; i < 4 && (await page.locator('[data-beat-quest-run-result]').count()); i++) { await ev(() => document.querySelector('[data-beat-quest-run-result] [data-beat-quest-result-drop] button, [data-beat-quest-run-result] .drops button')?.click()); await clickText('^(受け取らない|地図へ|修行の場へ|戻る)'); await page.waitForTimeout(1200); }
+  }
   // HOME へ戻る
   for (let i = 0; i < 6; i++) { if (await page.locator('main.mh-home-scene').count()) break; if (!(await clickText('^(← ?)?(入口へ|ビートクエストへ|戻る|HOME|ホーム)'))) await ev(() => document.querySelector('header button')?.click()); await page.waitForTimeout(1800); }
   await shot('home'); say(`HOME: ${await page.locator('main.mh-home-scene').count() ? 'OK' : '★戻れない'}`);

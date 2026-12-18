@@ -147,6 +147,7 @@
   "masu/transcendence-check.js",
   "masu/unique-setting-check.js",
   "mode/battle-screen-style-check.js",
+  "mode/beat-quest-release-flags-check.js",
   "mode/chaos-rules-check.js",
   "mode/eiki-combo-damage-check.js",
   "mode/eternal-rules-check.js",

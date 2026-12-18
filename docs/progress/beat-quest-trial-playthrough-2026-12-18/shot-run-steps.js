@@ -40,6 +40,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       console.log(`${W}x${H} ${kinds.join('-')}: ${JSON.stringify(fit)}`);
       await page.screenshot({ path: path.join(OUT, `run-steps-${kinds[0]}-${W}x${H}.png`), clip: { x: 0, y: 0, width: W, height: Math.min(H, 160) } });
     }
+    // --names a,b,c … 敵の名前を差し替えて、名前の札に入るかを撮る(長い名前の確かめ)
+    for (const nm of opt('--names', '').split(',').filter(Boolean)) {
+      await page.evaluate((n) => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, name: n } } })), nm);
+      await page.waitForTimeout(700);
+      const fit = await page.evaluate(() => { const e = [...document.querySelectorAll('.bqv-foe .nm b')].find((x) => x.offsetParent); return e ? `${e.textContent}:${getComputedStyle(e).fontSize}:${e.scrollWidth <= e.clientWidth + 1 ? '入る' : '切れる'}` : 'なし'; });
+      console.log(`${W}x${H} 名前 ${fit}`);
+      await page.screenshot({ path: path.join(OUT, `foe-name-${nm.length}-${W}x${H}.png`), clip: { x: 0, y: 0, width: W, height: Math.min(H, 200) } });
+    }
     if (errors.length) console.log(`  エラー: ${errors.slice(0, 2).join(' / ')}`);
     await ctx.close();
   }
