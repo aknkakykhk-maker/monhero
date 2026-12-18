@@ -1,8 +1,8 @@
 'use strict';
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const path = require('node:path');
-const [trialFile, root='.' ]=process.argv.slice(2);
-if(!trialFile) throw Error('使い方: node tools/mode/beat-quest-rank-trial-expansion-probe.js 試し打ちの31-debug-ui.jsx [mainの作業場所]');
+const [trialFile, root='.', extraFile ]=process.argv.slice(2);
+if(!trialFile) throw Error('使い方: node tools/mode/beat-quest-rank-trial-expansion-probe.js 試し打ちの31-debug-ui.jsx [mainの作業場所] [追加候補JSON]');
 const read=(p)=>fs.readFileSync(path.resolve(root,p),'utf8');
 const between=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,a);return s.slice(i,j);};
 const turn=read('monster-hero/src/parts/39-beat-quest-turn.jsx'), trial=fs.readFileSync(trialFile,'utf8');
@@ -17,6 +17,14 @@ const expanded=rankSource.slice(rankSource.indexOf('const beatQuestTrialRankSong
  .replace('(k + delta) * beat', "(k + (songId !== 'sheriruth' && rank === 5 && beat < 320 && k === 5 && delta === .5 ? .375 : delta)) * beat")
  .replace('rank === 5 && k === 3', "rank === 5 && k === 3 && (songId === 'sheriruth' || beat >= 320)");
 
+const extra = extraFile ? JSON.parse(fs.readFileSync(extraFile,'utf8')) : {};
+for (const [id,g] of Object.entries(extra)) {
+  assert.match(id, /^[a-z0-9_]+$/);
+  assert.ok(Number.isFinite(g.bpm) && g.bpm >= 125 && g.bpm <= 200, id);
+  assert.ok(Number.isFinite(g.zeroMs) && g.startMs >= 8000 && g.endMs >= g.startMs + 20*60000/g.bpm + 1700, id);
+  const bar = (g.startMs - g.zeroMs) / (4*60000/g.bpm);
+  assert.ok(Math.abs(Math.round(bar) - bar) < .00001, id);
+}
 const context={};
 vm.createContext(context);
 vm.runInContext([
@@ -26,14 +34,16 @@ between(turn,'const beatQuestTechSection','// ── 技の短い譜面'),
 between(turn,'const beatQuestTechFx =','// 演奏画面へ渡す'),
 between(scroll,'const RHYTHM_SCROLL=', 'const RHYTHM_SKY_FX'),
 between(lazy,'const MH_LAZY_NOTES_KEEP=', 'const MONSTER_HERO_EASY_DURATION_MS'),
-`const beatQuestTechChart=(tech,songId)=>{const section=beatQuestTechSection(tech,songId);return section&&{section,level:1,durationMs:Math.round(section.endMs),laneCount:6};};
+`const beatQuestTechChart=(tech,songId)=>{const g=EXTRA_TRIAL_GRID[songId], beatMs=g?60000/g.bpm:0; const section=g?{startMs:g.startMs,endMs:g.startMs+20*beatMs,beatMs,bars:5}:beatQuestTechSection(tech,songId);return section&&{section,level:1,durationMs:Math.round(section.endMs),laneCount:6};};
 const ASSISTANT_MASMON_TECHS={species:{Mocchi:[{id:'sk-0400',habit:'crit',rank:1}]}};
-const RHYTHM_DIFFICULTIES=[{id:'EXPERT'}]; const RHYTHM_SONGS=Object.keys(BEAT_QUEST_SONG_GRID).map(songId=>({songId,bgmTrackId:songId}));`,
+const EXTRA_TRIAL_GRID=${JSON.stringify(extra)}; const TRIAL_GRID={...BEAT_QUEST_SONG_GRID,...EXTRA_TRIAL_GRID};
+const RHYTHM_DIFFICULTIES=[{id:'EXPERT'}]; const RHYTHM_SONGS=Object.keys(TRIAL_GRID).map(songId=>({songId,bgmTrackId:songId}));`,
 rankSource,expanded,
 ].join('\n'),context);
 const run=x=>vm.runInContext(x,context);
 let failures=0;
-for(const song of run('Object.keys(BEAT_QUEST_SONG_GRID)')){
+for(const id of Object.keys(extra)) assert.ok(!run(`Object.hasOwn(BEAT_QUEST_SONG_GRID, ${JSON.stringify(id)})`),'既存曲を上書きしない: '+id);
+for(const song of run('Object.keys(TRIAL_GRID)')){
  const rows=[];
  for(let rank=1;rank<=5;rank++){
   const play=run(`beatQuestExpanded(${rank},${JSON.stringify(song)})`);
@@ -45,7 +55,7 @@ for(const song of run('Object.keys(BEAT_QUEST_SONG_GRID)')){
   if(cross<160)errors.push('高さ切替 '+cross);
   if(Math.max(...at.values())>2)errors.push('同時押し');
   if(notes.at(-1).timeMs>c.section.endMs-c.section.beatMs+0.5)errors.push('小節の終端');
-  if(play.song.playDurationMs>=run(`BEAT_QUEST_SONG_GRID[${JSON.stringify(song)}].endMs`))errors.push('音源の終端');
+  if(play.song.playDurationMs>=run(`TRIAL_GRID[${JSON.stringify(song)}].endMs`))errors.push('音源の終端');
   context.c=c;
   if(c.scrollChanges&&run('RHYTHM_SCROLL_FX_PROBE_TRAVEL.flatMap(ms=>rhythmScrollEarlyTouches(c.scrollChanges,c.notes,ms,c.scrollGroups)).length'))errors.push('判定線を早く通過');
   const fx=(c.fx||[]).map(f=>f.kind);

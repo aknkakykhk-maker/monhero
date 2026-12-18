@@ -1,0 +1,178 @@
+{
+  "black_shout": {
+    "title": "BLACK SHOUT",
+    "bpm": 185.07,
+    "zeroMs": 2285.8,
+    "startMs": 74906.97,
+    "endMs": 109188,
+    "analysis": "black-shout-v3-audio.json",
+    "confidence": 0.943,
+    "audio": "audio/bgm-black-shout.mp3",
+    "audioSha256": "03a627c682deaebcb6e23dc196b3882fc0f89190abdfc36de50295b420b7a5aa"
+  },
+  "brand_new_sky": {
+    "title": "BRAND NEW SKY",
+    "bpm": 146.143,
+    "zeroMs": 438.1,
+    "startMs": 138385.18,
+    "endMs": 150024,
+    "analysis": "brand-new-sky-v3-audio.json",
+    "confidence": 0.978,
+    "audio": "audio/bgm-brand-new-sky.mp3",
+    "audioSha256": "b93b1a67de51752680cf010fd542a57512f07f9943180debc103b4718e56150f"
+  },
+  "close_to_your_heart": {
+    "title": "Close To Your Heart",
+    "bpm": 129.967,
+    "zeroMs": 570.5,
+    "startMs": 17190.1,
+    "endMs": 120204,
+    "analysis": "close-to-your-heart-v3-audio.json",
+    "confidence": 0.958,
+    "audio": "audio/bgm-close-to-your-heart.mp3",
+    "audioSha256": "990493074a9113bf32f70cfd43c8a65114aefaf2d8904a4d4253c5df726f9659"
+  },
+  "kiki_issen": {
+    "title": "綺季一閃",
+    "bpm": 155.011,
+    "zeroMs": 188.4,
+    "startMs": 189078.22,
+    "endMs": 261841,
+    "analysis": "eiki-boss-v3-audio.json",
+    "confidence": 0.975,
+    "audio": "audio/綺季一閃_～花雪に舞う詠姫～.mp3",
+    "audioSha256": "099d201c53b1b635a4e00a1f3fe35c8ce3153f0e3c2c4dafa704088ffc47fecb"
+  },
+  "emerald_rush": {
+    "title": "Emerald Rush",
+    "bpm": 151.507,
+    "zeroMs": 487.8,
+    "startMs": 87612.49,
+    "endMs": 146052,
+    "analysis": "emerald-rush-v3-audio.json",
+    "confidence": 0.842,
+    "audio": "audio/bgm-emerald-rush.mp3",
+    "audioSha256": "7782e3520275c316557513a15b605d691ca42ef76f9faf2628a21fb3a25efcc3"
+  },
+  "makutsu_no_senritsu": {
+    "title": "魔窟の旋律",
+    "bpm": 143.903,
+    "zeroMs": 38,
+    "startMs": 28390.43,
+    "endMs": 148584,
+    "analysis": "makutsu-no-senritsu-v3-audio.json",
+    "confidence": 0.963,
+    "audio": "audio/bgm-makutsu-no-senritsu.mp3",
+    "audioSha256": "8db199451f0b9a9d1d6bd3a3f0c249601e49f403c464dae16d7dbe6362adb998"
+  },
+  "monster_hero_another": {
+    "title": "Monster Hero -Another-",
+    "bpm": 171.097,
+    "zeroMs": 1268.3,
+    "startMs": 72806.67,
+    "endMs": 154720,
+    "analysis": "monster-hero-theme-alt-v3-audio.json",
+    "confidence": 0.957,
+    "audio": "audio/bgm-monster-hero-theme-alt.mp3",
+    "audioSha256": "6b4eb065c2e238d68225deb33d4340c2a8491eb4a8edef3cd7e351e56e50b0f9"
+  },
+  "mou_hitotsu_no_sekai_e": {
+    "title": "もう一つの世界へ",
+    "bpm": 187.5,
+    "zeroMs": 384.1,
+    "startMs": 145024.1,
+    "endMs": 226980,
+    "analysis": "mou-hitotsu-no-sekai-e-v3-audio.json",
+    "confidence": 0.986,
+    "audio": "audio/bgm-mou-hitotsu-no-sekai-e.mp3",
+    "audioSha256": "633ed0ee2501b3b6bcf36daf4328c95dbd01fe1e5a4d06b489cc4de51afd054f"
+  },
+  "seasons_of_a_little_plaza": {
+    "title": "僕たちのページは晴れ模様",
+    "bpm": 169.505,
+    "zeroMs": 417.8,
+    "startMs": 25903.77,
+    "endMs": 149304,
+    "analysis": "seasons-of-a-little-plaza-v3-audio.json",
+    "confidence": 0.982,
+    "audio": "audio/bgm-seasons-of-a-little-plaza.mp3",
+    "audioSha256": "b75ae2e2592de434d621d4efecc006e3fce6fd2c167cc3ee9fa5111da9131a2b"
+  },
+  "senjou_no_shippuu": {
+    "title": "戦場の疾風",
+    "bpm": 139.966,
+    "zeroMs": 321.3,
+    "startMs": 15753.62,
+    "endMs": 193593,
+    "analysis": "senjou-no-shippuu-v3-audio.json",
+    "confidence": 1,
+    "audio": "audio/bgm-senjou-no-shippuu.mp3",
+    "audioSha256": "dfcd5d833fec961569e2d8c82ad79f4db89c6c8fb58331817027c266c07639fe"
+  },
+  "six_eternel_remix": {
+    "title": "SIX ÉTERNEL",
+    "bpm": 162.641,
+    "zeroMs": 1452.6,
+    "startMs": 70807.81,
+    "endMs": 150408,
+    "analysis": "six-eternel-remix-beat-v3-audio.json",
+    "confidence": 0.996,
+    "audio": "audio/bgm-six-eternel-remix-beat.mp3",
+    "audioSha256": "b1a024d5b16f6e50c93dfc56f1eebd11e6743bd228df5c0c5bd0b97ab0b4d5a5"
+  },
+  "the_kiosk_beat": {
+    "title": "the kiosk beat",
+    "bpm": 196.98,
+    "zeroMs": 1082.2,
+    "startMs": 113174.8,
+    "endMs": 185760,
+    "analysis": "the-kiosk-beat-v3-audio.json",
+    "confidence": 0.913,
+    "audio": "audio/bgm-the-kiosk-beat.mp3",
+    "audioSha256": "36f844c9cfabb38643e82ab961ccf5ceedde9ac6bdf7ed58a085700b4560d004"
+  },
+  "winter_fall": {
+    "title": "winter fall",
+    "bpm": 166.09,
+    "zeroMs": 2010,
+    "startMs": 38134.99,
+    "endMs": 291866,
+    "analysis": "winter-fall-v3-audio.json",
+    "confidence": 0.877,
+    "audio": "audio/bgm-winter-fall.mp3",
+    "audioSha256": "7ba38a0b28566ca56740b3b28f2dd37ed869c2afabbc883f0aeef18f3ed7e482"
+  },
+  "anima": {
+    "title": "ANiMA",
+    "bpm": 183.5,
+    "zeroMs": 200,
+    "startMs": 59055.59,
+    "endMs": 115344,
+    "analysis": "anima-v3-audio.json",
+    "confidence": 0.955,
+    "audio": "audio/bgm-anima.mp3",
+    "audioSha256": "c81adf3d2fffcd0c7adacc9374ad18ebb6663f6ae589b8c3b7d189dad938d4dc"
+  },
+  "monster": {
+    "title": "Monster",
+    "bpm": 135.01,
+    "zeroMs": 494,
+    "startMs": 238698.58,
+    "endMs": 265068,
+    "analysis": "monster-v3-audio.json",
+    "confidence": 0.855,
+    "audio": "audio/bgm-monster.mp3",
+    "audioSha256": "6b190639c3faa0f20837ef7972df4ba72143efedf54e2735c0eab6ca2d0392c7"
+  },
+  "crazy_party_night_full": {
+    "title": "Crazy Party Night",
+    "bpm": 127.992,
+    "zeroMs": 456,
+    "startMs": 186092.6,
+    "endMs": 245160,
+    "analysis": "crazy-party-night-full-v3-audio.json",
+    "confidence": 0.844,
+    "audio": "audio/bgm-crazy-party-night-full.mp3",
+    "audioSha256": "88a00b2a4fa000223604c19c7d7be7ece525b83d49961bda28cd7ae72866757e"
+  }
+}
