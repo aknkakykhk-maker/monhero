@@ -1388,6 +1388,15 @@ const beatQuestStoryMark = async (field, no) => {
   return next;
 };
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
+const beatQuestStoryEndingFirst = b => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
+const beatQuestResultFoeCount = (run, won) => {
+  const short = !!(run.story && run.replayPlan?.length);
+  const total = short ? run.replayPlan.length : run.foes.length;
+  return {
+    total,
+    down: short ? won ? total : 0 : Math.min(total, run.step + (won ? 1 : 0))
+  };
+};
 const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
   const boss = beatQuestStoryBossOf(no);
   if (!boss) return false;
@@ -1397,7 +1406,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const go = (direct = false) => BEAT_QUEST_STORE.update(s => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
-      if (previous.run.drop?.length && !previous.run.dropTaken) return null;
+      if (beatQuestStoryEndingFirst(previous) || previous.run.drop?.length && !previous.run.dropTaken) return null;
     } else if (direct && s.battle) return null;
     const party = beatQuestFieldParty(s.party, s.starter),
       equip = beatQuestEquipOf(s, true);
@@ -1441,14 +1450,15 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     battle.run = {
       ...battle.run,
       story: no,
-      ch: at ? at.ch.chapter : 1
+      ch: at ? at.ch.chapter : 1,
+      firstClear: !p.cleared.includes(no)
     };
     return {
       battle,
       last: null
     };
   });
-  if (previous) return starter && !beatQuestStarterJoinFor(starter, no).length ? go(beatQuestStoryCanSkip(p, no, starter) || previous.over === 'win') : false;
+  if (previous) return starter && !beatQuestStarterJoinFor(starter, no).length ? go(beatQuestStoryCanSkip(p, no, starter)) : false;
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
   const started = () => {
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false));
@@ -2600,6 +2610,17 @@ const BEAT_QUEST_TRAVEL_CSS = `
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
 [data-rhythm-hub] .mhbh-main .mhbh-bosstile{background:#482e29;border:0;border-left:3px solid #af6756;border-radius:0;box-shadow:none}
 [data-rhythm-hub].mhbh-wide .mhbh-main{grid-template-columns:minmax(0,1.24fr) minmax(min(115px,48%),1fr)}
+[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{min-width:0;padding:8px 10px;container:story-tile / inline-size}
+[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go>span{min-width:0;max-width:100%}
+[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go-t small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15}
+/* 横の細い札は、話数を「物語」の隣に出し、題だけで次の1行を使う。札が広いときは従来の並び。 */
+@container story-tile (max-width:132px){
+  .mhbh-go-t:has(.mhbh-go-no){display:grid;width:100%;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:3px}
+  .mhbh-go-t:has(.mhbh-go-no)>b{font-size:15px;line-height:1.15}
+  .mhbh-go-t small:has(.mhbh-go-no){display:contents}
+  .mhbh-go-no{white-space:nowrap}
+  .mhbh-go-name{grid-column:1 / -1;justify-self:center;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+}
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile{gap:4px;padding-right:4px}
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile img{width:clamp(32px,6vw,44px);height:clamp(32px,6vw,44px)}
 [data-rhythm-hub].mhbh-wide .mhbh-bosstile small{white-space:nowrap}
@@ -3666,12 +3687,12 @@ const RhythmBeatHubScreen = ({
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
   const partyCrest = React.createElement("img", {
-    src: "images/ui/beat-quest-hub/hub-party-crest.png",
+    src: "images/ui/beat-quest-hub/hub-party-crest.webp",
     alt: "",
     draggable: false
   });
   const gearCrest = React.createElement("img", {
-    src: "images/ui/beat-quest-hub/hub-gear-crest.png",
+    src: "images/ui/beat-quest-hub/hub-gear-crest.webp",
     alt: "",
     draggable: false
   });
@@ -3788,7 +3809,11 @@ const RhythmBeatHubScreen = ({
     onClick: () => go('map')
   }, React.createElement("span", {
     className: "mhbh-go-t"
-  }, React.createElement("b", null, "物語 ▶︎"), nowEp ? React.createElement("small", null, "第", nowEp.no, "話 ", nowEp.title) : hubNext ? React.createElement("small", {
+  }, React.createElement("b", null, "物語 ▶︎"), nowEp ? React.createElement("small", null, React.createElement("span", {
+    className: "mhbh-go-no"
+  }, "第", nowEp.no, "話 "), React.createElement("span", {
+    className: "mhbh-go-name"
+  }, nowEp.title)) : hubNext ? React.createElement("small", {
     "data-rhythm-hub-story-continue": true
   }, "第", hubNext, "章につづく") : null)), React.createElement("button", {
     type: "button",
@@ -4301,6 +4326,7 @@ const BeatQuestRunResult = ({
     };
   const kind = run.story ? 'story' : run.train ? 'train' : 'boss';
   const won = b.over === 'win' || kind === 'boss' && b.over === 'time';
+  const count = beatQuestResultFoeCount(run, won);
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
   const title = won ? kind === 'story' ? `第${ep ? ep.no : run.story}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!' : b.over === 'time' ? kind === 'boss' ? 'クエスト終了' : '時間切れ' : 'クエスト失敗';
@@ -4464,9 +4490,9 @@ const BeatQuestRunResult = ({
     unit: ""
   }), React.createElement(BeatQuestCountCell, {
     label: "倒した敵",
-    to: Math.min(run.foes.length, run.step + (won ? 1 : 0)),
+    to: count.down,
     delay: 600,
-    unit: `/${run.foes.length}`
+    unit: `/${count.total}`
   })), last.newBest ? React.createElement("p", {
     className: "stamp",
     "data-beat-quest-result-best": true
@@ -4554,7 +4580,7 @@ const BeatQuestRunResult = ({
     thin: true,
     "data-beat-quest-result-gear": true,
     onClick: () => close(onGear)
-  }, "装備") : null, !pending.length && kind === 'story' ? React.createElement(PlateButton, {
+  }, "装備") : null, !pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-story-retry": true,
     onClick: () => {
