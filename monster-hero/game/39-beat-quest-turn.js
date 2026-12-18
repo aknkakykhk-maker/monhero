@@ -1042,7 +1042,7 @@ const beatQuestTechSort = t => {
 const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
 const BEAT_QUEST_HABIT_NAME = Object.freeze({
   sure: '精密',
-  crit: '会心',
+  crit: 'クリティカル',
   heavy: '重撃',
   drain: '弱体',
   eco: '省エネ'
@@ -1120,14 +1120,14 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
     text: '2回に分けて当たり、合計が増える'
   }),
   crit: Object.freeze({
-    name: '会心アップ',
-    s: '会心',
+    name: 'クリ率アップ',
+    s: 'クリ率',
     side: 'self',
     v: [10, 20],
     u: 'ポイント',
     turns: 0,
     w: 4,
-    text: '会心になりやすい'
+    text: 'クリティカルが出やすい'
   }),
   drain: Object.freeze({
     name: '吸収',
@@ -2379,13 +2379,76 @@ const beatQuestPerfOf = (result, habit) => {
   }
   const full = n > 0 && !!result && result.fullCombo === true && result.cleared !== false;
   const just = Math.min(marv, Math.max(0, Math.floor(Number(result && result.precise) || 0)));
+  const mJ = Math.floor(marv),
+    nJ = Object.keys(BEAT_QUEST_RATE_W).reduce((a, k) => a + Math.max(0, Math.floor(Number(j[k]) || 0)), 0);
+  const done = !!result && result.cleared !== false;
   return {
     rate: n > 0 ? w / n : 0,
     crit: habit === 'crit' && n > 0 && marv / n >= BEAT_QUEST_CRIT_MARV,
     jc,
     marv: n > 0 ? Math.min(1, marv / n) : 0,
     just: n > 0 ? Math.min(1, just / n) : 0,
-    full
+    full,
+    mJ,
+    nJ,
+    done,
+    allMarv: done && result.allMarvelous === true
+  };
+};
+const BEAT_QUEST_CRIT = Object.freeze({
+  mul: 1.3,
+  superMul: 1.8,
+  from: 50,
+  sure: 95,
+  p50: 10,
+  p80: 50,
+  cap: 99,
+  habitRate: 10,
+  habitDmg: 0.1,
+  gearRateMax: 5,
+  gearDmgMax: 0.05
+});
+const beatQuestCritChance = (pct, bonus = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    x = Number(pct) || 0;
+  if (x < C.from) return 0;
+  if (x >= C.sure) return 100;
+  const base = x <= 80 ? C.p50 + (C.p80 - C.p50) * (x - C.from) / (80 - C.from) : C.p80 + (100 - C.p80) * (x - 80) / (C.sure - 80);
+  return Math.max(0, Math.min(C.cap, base + (Number(bonus) || 0)));
+};
+const beatQuestCritBonus = (t, m, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    fx = m && m.fx || {},
+    own = !!(t && t.habit === 'crit');
+  const gr = Math.max(0, Math.min(C.gearRateMax, Number(fx.critRate) || 0)),
+    gd = Math.max(0, Math.min(C.gearDmgMax, Number(fx.critDmg) || 0));
+  return {
+    rate: (own ? C.habitRate : 0) + Math.max(0, Number(fxV) || 0) + gr,
+    dmg: (own ? C.habitDmg : 0) + gd
+  };
+};
+const beatQuestCritOf = (st, i, m, t, p, fxV = 0) => {
+  const C = BEAT_QUEST_CRIT,
+    bonus = beatQuestCritBonus(t, m, fxV);
+  let k = 0,
+    chance = 0;
+  if (p && Number.isInteger(p.critForce)) k = Math.max(0, Math.min(2, p.critForce));else {
+    const mm = p && p.mJ,
+      nn = p && p.nJ;
+    if (p && p.done === true && Number.isSafeInteger(mm) && Number.isSafeInteger(nn) && nn > 0 && mm >= 0 && mm <= nn && 2 * mm >= nn) {
+      if (mm === nn && p.allMarv === true) k = 2;else if (100 * mm >= C.sure * nn) k = 1;else {
+        chance = beatQuestCritChance(100 * mm / nn, bonus.rate);
+        const run = st.run || {};
+        const roll = beatQuestHash(`crit|${run.seed || 0}|${run.story || ''}|${run.train || ''}|${run.step || 0}|${st.round || 0}|${i}|${st.log.length}`) % 10000 / 100;
+        k = roll < chance ? 1 : 0;
+      }
+    }
+  }
+  if (k === 2) chance = 100;else if (k === 1 && !chance) chance = 100;
+  return {
+    k,
+    chance,
+    mul: k === 2 ? C.superMul : k === 1 ? Math.round((C.mul + bonus.dmg) * 1000) / 1000 : 1
   };
 };
 const beatQuestElOf = sp => {
@@ -3145,8 +3208,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
-    const critHit = beatQuestCritHit(t, p, num(sf.crit));
-    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit ? BEAT_QUEST_FORMULA.crit : 1);
+    const crit2 = adventure && t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit)) : null;
+    const critHit = crit2 ? crit2.k > 0 : beatQuestCritHit(t, p, num(sf.crit));
+    const habitMul = (t && t.habit === 'heavy' ? 1.2 : 1) * (critHit && !crit2 ? BEAT_QUEST_FORMULA.crit : 1);
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
     if (t && beatQuestSupportOf(t)) {
@@ -3186,7 +3250,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     } else {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul);
+      const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
       st.foe.hp = Math.max(0, st.foe.hp - dmg);
       st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -3207,6 +3272,12 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
         } : {}),
         ...(critHit ? {
           crit: true
+        } : {}),
+        ...(crit2 && crit2.k === 2 ? {
+          superCrit: true
+        } : {}),
+        ...(crit2 ? {
+          critP: Math.round(crit2.chance)
         } : {}),
         ...(drain ? {
           drain: true

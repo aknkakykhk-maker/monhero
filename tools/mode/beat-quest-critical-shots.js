@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+// ビートクエストのクリティカルの場面(BeatQuestScene・台帳 r1218-002)を撮る。本物のゲームを開き、物語の戦いの状態を作って
+// 「普通のクリティカル」「スーパークリティカル」のフィニッシュの場面を出す(戦いの計算は通さず、記録の1行だけ作る)。
+//   node tools/mode/beat-quest-critical-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390] [--video] [--reduce]
+// 【出す物】 <種類>-<幅>x<高さ>.jpg(着弾の 0.45 秒後の止め絵)/ --video のとき <種類>-<幅>x<高さ>.webm(場面の頭から 3.2 秒)
+//   --reduce … 端末の「動きを減らす」設定で撮る。保存データは撮るブラウザの中だけ。Supabase へは送らない
+'use strict';
+const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 9431));
+const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
+const VIDEO = args.includes('--video'), REDUCE = args.includes('--reduce');
+fs.mkdirSync(OUT, { recursive: true });
+
+const INIT = () => {
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_intro_done', true); put('mh_onboarded', true);
+  put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+  put('mh_assistant_selected_v1', 'mua'); put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true);
+  put('mh_rhythm_tutorial_seen_v1', true); put('mh_rhythm_play_defaults_restored_v1', true); put('mh_rhythm_six_lane_seen_v1', true); put('mh_rhythm_look_intro_seen_v1', true);
+  put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
+  put('mh_rhythm_dungeon_intro_seen_v1', true);
+  put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] });
+  localStorage.setItem('mh_beat_quest_preview_proto', '1');
+  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Kyubi', joined: ['Tiger', 'Suezo'] }));
+};
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const u = decodeURIComponent(req.url.split('?')[0]); const f = path.join(ROOT, u === '/' ? '/monster-hero/index.html' : u);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const t = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': t }); fs.createReadStream(f).pipe(res);
+  }).listen(PORT);
+  const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const errors = [];
+  for (const [W, H] of SIZES) {
+    const tag = `${W}x${H}`;
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, reducedMotion: REDUCE ? 'reduce' : 'no-preference', ...(VIDEO ? { recordVideo: { dir: OUT, size: { width: W, height: H } } } : {}) });
+    const page = await ctx.newPage(); const tStart = Date.now(), marks = {};
+    page.on('pageerror', (e) => errors.push(`${tag} ${String(e && e.message || e).slice(0, 200)}`));
+    await page.route(/supabase\.co/, (r) => r.abort());
+    await page.addInitScript(INIT);
+    const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
+    await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
+    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
+    for (let i = 0; i < 8; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(300); }
+    // ビートクエストの部品が読み込まれるまで(モードごとに分けて読む・r1217-001)
+    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click() || document.querySelector('button[aria-label="モンヒロビート"]')?.click());
+    await page.waitForFunction(() => typeof BeatQuestScene === 'function' || !!document.querySelector('[data-rhythm-mode-hub]'), null, { timeout: 30000 });
+    if (!(await page.evaluate(() => typeof BeatQuestScene === 'function'))) {
+      await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+      await page.waitForFunction(() => typeof BeatQuestScene === 'function', null, { timeout: 60000 });
+    }
+    // 第1話の初戦の案内(演奏の頭の説明 ep1-crit)の止め絵
+    await page.evaluate(() => {
+      document.querySelectorAll('[data-event-story]').forEach((el) => { el.style.display = 'none'; });
+      const host = document.createElement('div'); host.id = 'bq-gate-shot'; document.body.appendChild(host);
+      BEAT_QUEST_PLAY_GATE.cur = { step: BEAT_QUEST_PLAY_GATE_STEPS.find((x) => x.id === 'ep1-crit'), quest: { ep: 1 }, resolve: () => {} };
+      ReactDOM.createRoot(host).render(React.createElement(BeatQuestPlayGateView));
+    });
+    await page.waitForTimeout(600);
+    { const f = path.join(OUT, `gate-ep1-crit-${tag}.png`); await page.screenshot({ path: f }); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f); }
+    await page.evaluate(() => { BEAT_QUEST_PLAY_GATE.cur = null; beatQuestPlayGateEmit(); document.getElementById('bq-gate-shot').remove(); });
+    for (const kind of ['crit', 'super']) {
+      const t0 = Date.now();
+      await page.evaluate((k) => {
+        const old = document.getElementById('bq-crit-shot'); if (old) { old._root.unmount(); old.remove(); }
+        const party = { members: [{ sp: 'Tiger', exp: 400 }, { sp: 'Kyubi', exp: 400 }, { sp: 'Suezo', exp: 400 }] };
+        const b = beatQuestRunStart({ party, boss: BEAT_QUEST_TURN_BOSSES[0], tier: 2, seed: 7 });
+        b.run.story = 3; b.foe = { ...b.foe, sp: 'Kyubi', name: 'キュウビ', hpMax: 9000, hp: 4000 };
+        b.log = [...b.log, { k: 'ally', i: 0, tech: 'かみつき', id: 'x', habit: 'heavy', rate: 100, v: 2220, crit: true, ...(k === 'super' ? { superCrit: true } : {}) }];
+        const host = document.createElement('div'); host.id = 'bq-crit-shot'; host.style.cssText = 'position:fixed;inset:0;z-index:99999;color:#fff';
+        document.body.appendChild(host);
+        const root = ReactDOM.createRoot(host); host._root = root;
+        root.render(React.createElement(React.Fragment, null, React.createElement('style', null, BEAT_QUEST_BATTLE_CSS), React.createElement(BeatQuestScene, { b, onDone: () => {} })));
+      }, kind);
+      marks[kind] = (t0 - tStart) / 1000;
+      await page.waitForTimeout(1350 + 450);
+      const f = path.join(OUT, `${kind}-${tag}${REDUCE ? '-reduce' : ''}.png`);
+      await page.screenshot({ path: f });
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-q:v', '4', f.replace(/\.png$/, '.jpg')]); fs.unlinkSync(f);
+      await page.waitForTimeout(2600);
+    }
+    const v = page.video(); await ctx.close();
+    if (v) { fs.renameSync(await v.path(), path.join(OUT, `video-${tag}${REDUCE ? '-reduce' : ''}.webm`)); fs.writeFileSync(path.join(OUT, `video-${tag}${REDUCE ? '-reduce' : ''}.json`), JSON.stringify(marks)); } // 場面が始まった秒(動画の頭から・目安)
+  }
+  await browser.close(); server.close();
+  console.log(errors.length ? `画面のエラー ${errors.length} 件\n${errors.join('\n')}` : '画面のエラー 0 件');
+})();

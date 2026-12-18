@@ -1633,7 +1633,7 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([Object.freeze({
 const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({
   power: '火力',
   swift: '速攻',
-  crit: '会心',
+  crit: 'クリティカル',
   balance: '平均',
   aim: '精密',
   support: 'サポート',
