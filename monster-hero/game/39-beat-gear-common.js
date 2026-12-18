@@ -263,6 +263,153 @@ const beatGearBattleFx = it => {
     [face.fx]: Math.round(v / 100 * beatGearBattlePlusMul(it.plus) * 1000) / 1000
   };
 };
+const BEAT_QUEST_STORY_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
+const beatQuestStoryEquipFamily = it => {
+  if (!it) return '';
+  const base = /^kiki_ribbon_[nurl]$/.test(it.base) ? 'kiki_ribbon' : it.base;
+  return (base === 'kiki_ribbon' ? '' : it.from + ':') + base;
+};
+const beatQuestStoryEquipKind = it => {
+  const slot = beatGearSlotOf(it);
+  return slot === 'chest' ? 'armor' : ['arm', 'charm', 'inst'].includes(slot) ? 'acc' : '';
+};
+const beatQuestStoryEquipIsRecord = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const beatQuestStoryEquipIsUid = x => x === null || typeof x === 'string' && BEAT_GEAR_UID_RE.test(x);
+const beatQuestStoryEquipIsMember = k => !['__proto__', 'prototype', 'constructor'].includes(k) && beatQuestKeyOk(k);
+const beatQuestStoryEquipShapeOk = raw => beatQuestStoryEquipIsRecord(raw) && raw.v === 1 && raw.importedFrom === 'bag_loadout_v2' && beatQuestStoryEquipIsRecord(raw.members) && Object.entries(raw.members).every(([key, row]) => beatQuestStoryEquipIsMember(key) && beatQuestStoryEquipIsRecord(row) && beatQuestStoryEquipIsUid(row.armor) && Array.isArray(row.acc) && row.acc.length === 3 && [0, 1, 2].every(i => beatQuestStoryEquipIsUid(row.acc[i])));
+const beatQuestStoryEquipProjectLegacy = legacy => ({
+  v: 1,
+  importedFrom: 'bag_loadout_v2',
+  members: Object.fromEntries(Object.entries(legacy || {}).filter(([key, row]) => beatQuestStoryEquipIsMember(key) && beatQuestStoryEquipIsRecord(row)).map(([key, row]) => [key, {
+    armor: row.chest || null,
+    acc: [row.arm || null, row.charm || null, row.inst || null]
+  }]))
+});
+const beatQuestStoryEquipClean = (record, items) => {
+  const by = new Map(items.map(it => [it.uid, it])),
+    used = new Set();
+  const members = Object.fromEntries(Object.entries(record.members).map(([key, row]) => {
+    const families = new Set();
+    const take = (uid, kind) => {
+      const it = by.get(uid);
+      if (!it || used.has(uid) || beatQuestStoryEquipKind(it) !== kind) return null;
+      const family = beatQuestStoryEquipFamily(it);
+      if (kind === 'acc' && families.has(family)) return null;
+      used.add(uid);
+      if (kind === 'acc') families.add(family);
+      return uid;
+    };
+    return [key, {
+      armor: take(row.armor, 'armor'),
+      acc: row.acc.map(uid => take(uid, 'acc'))
+    }];
+  }));
+  return {
+    v: 1,
+    importedFrom: 'bag_loadout_v2',
+    members
+  };
+};
+const beatQuestStoryEquipRead = (raw, c) => {
+  const legacy = c?.loadout?.quest || {},
+    items = c?.gear?.items;
+  if (!Array.isArray(items) || c.gok === false || c.lok === false) return {
+    ok: false,
+    active: false,
+    record: null
+  };
+  if (raw === null) return {
+    ok: true,
+    active: true,
+    record: beatQuestStoryEquipClean(beatQuestStoryEquipProjectLegacy(legacy), items)
+  };
+  if (!beatQuestStoryEquipShapeOk(raw)) return {
+    ok: false,
+    active: false,
+    record: null
+  };
+  return {
+    ok: true,
+    active: true,
+    record: beatQuestStoryEquipClean(raw, items)
+  };
+};
+const beatQuestStoryEquipChange = (current, c, memberKey, slot, uid, allowMove = false) => {
+  if (!current?.ok || !current.record || !beatQuestStoryEquipIsMember(memberKey) || !beatQuestStoryEquipIsUid(uid) || !(slot === 'armor' || Number.isInteger(slot) && slot >= 0 && slot < 3)) return {
+    ok: false,
+    reason: 'read'
+  };
+  const members = Object.fromEntries(Object.entries(current.record.members).map(([key, row]) => [key, {
+    armor: row.armor,
+    acc: row.acc.slice()
+  }]));
+  const row = members[memberKey] || (members[memberKey] = {
+    armor: null,
+    acc: [null, null, null]
+  });
+  const items = c.gear.items,
+    by = new Map(items.map(x => [x.uid, x])),
+    it = by.get(uid);
+  if (uid && beatQuestStoryEquipKind(it) !== (slot === 'armor' ? 'armor' : 'acc')) return {
+    ok: false,
+    reason: 'kind'
+  };
+  if (uid && slot !== 'armor' && row.acc.some((other, i) => i !== slot && other !== uid && other && beatQuestStoryEquipFamily(by.get(other)) === beatQuestStoryEquipFamily(it))) return {
+    ok: false,
+    reason: 'family'
+  };
+  const owner = uid && Object.entries(members).find(([, entry]) => entry.armor === uid || entry.acc.includes(uid));
+  if (owner && owner[0] !== memberKey && !allowMove) return {
+    ok: false,
+    reason: 'move',
+    owner: owner[0]
+  };
+  if (owner) {
+    if (owner[1].armor === uid) owner[1].armor = null;
+    owner[1].acc = owner[1].acc.map(u => u === uid ? null : u);
+  }
+  if (slot === 'armor') row.armor = uid;else row.acc[slot] = uid;
+  return {
+    ok: true,
+    record: {
+      v: 1,
+      importedFrom: 'bag_loadout_v2',
+      members
+    }
+  };
+};
+const beatQuestStoryEquipFx = (c, record, key, noWeapon = false) => {
+  const by = new Map((c?.gear?.items || []).map(it => [it.uid, it])),
+    row = record?.members?.[key];
+  const setItems = new Map(),
+    seen = new Set(),
+    out = Object.create(null);
+  const ids = [noWeapon ? null : c?.loadout?.quest?.[key]?.weapon, row?.armor, ...(row?.acc || [])];
+  ids.forEach((uid, index) => {
+    const it = by.get(uid);
+    if (!it || seen.has(uid) || (index === 0 ? beatGearSlotOf(it) !== 'weapon' : beatQuestStoryEquipKind(it) !== (index === 1 ? 'armor' : 'acc'))) return;
+    seen.add(uid);
+    for (const [stat, value] of Object.entries(beatGearBattleFx(it))) {
+      if (!Number.isFinite(value)) continue;
+      if (BEAT_QUEST_FX_SUM_KEYS.includes(stat)) out[stat] = (out[stat] || 0) + value;else out[stat] = Object.hasOwn(out, stat) ? Math.max(out[stat], value) : value;
+    }
+    const base = it.from === 'quest' && BEAT_QUEST_GEAR_BY_ID[it.base];
+    if (base?.set) {
+      if (!setItems.has(base.set)) setItems.set(base.set, new Set());
+      setItems.get(base.set).add(base.id);
+    }
+  });
+  for (const [sid, got] of setItems) {
+    const set = BEAT_QUEST_SET_BY_ID[sid];
+    if (!set) continue;
+    for (const stats of [got.size >= 2 ? set.two : null, got.size >= 3 ? set.three : null]) {
+      for (const [key, value] of Object.entries(stats || {})) out[key] = BEAT_QUEST_FX_SUM_KEYS.includes(key) ? (out[key] || 0) + value : Object.hasOwn(out, key) ? Math.max(out[key], value) : value;
+    }
+  }
+  return {
+    ...out
+  };
+};
 const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
   const fx = {};
   const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
@@ -2914,7 +3061,7 @@ const BeatQuestOpening = ({
     }
   }, "スキップ") : null);
 };
-const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2']);
+const BEAT_QUEST_RESET_KEYS = Object.freeze(['mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_story_equip_v1', 'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2', 'mh_beat_quest_tavern_v2', 'mh_beat_quest_tavern_tx_v2']);
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {

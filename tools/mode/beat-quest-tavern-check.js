@@ -43,7 +43,7 @@ check('本編保存への書き込みなし、候補の全件を描画しない�
 (async()=>{
   const name='初回登録の途中で1回だけ保存が失敗した時は両方戻る。途中で止まった印は読む時に書き切る';
   if(!selected || name.startsWith(selected)){
-    vm.runInContext("const BEAT_QUEST_RANK_KEY='mh_beat_quest_rank_v1';\n"+pick(s,'const BEAT_QUEST_TX_KEY =','// 防具の段の控え')+"\nthis.ioTest={t:BEAT_QUEST_TAVERN_KEY,p:BEAT_QUEST_PARTY_KEY,j:BEAT_QUEST_TX_KEY,save:beatQuestSaveKeys,replay:beatQuestSaveReplay}",ctx);
+    vm.runInContext("const BEAT_QUEST_RANK_KEY='mh_beat_quest_rank_v1';const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';\n"+pick(s,'const BEAT_QUEST_TX_KEY =','// 防具の段の控え')+"\nthis.ioTest={t:BEAT_QUEST_TAVERN_KEY,p:BEAT_QUEST_PARTY_KEY,j:BEAT_QUEST_TX_KEY,save:beatQuestSaveKeys,replay:beatQuestSaveReplay}",ctx);
     const api=ctx.ioTest, entries=[[api.t,first.tavern,null],[api.p,first.party,base.party]];
     for(const bad of [api.t,api.p]){
       const vals=new Map([[api.p,base.party],[api.t,null]]);

@@ -34,7 +34,7 @@ const compile = [
       party:beatQuestNormalizeParty,key:beatQuestMemberKey,wp:beatQuestWeaponMake,save:beatQuestTavernSave,restore:beatQuestTavernRestore,
       legacy:beatQuestSaveKeys,mem:_memStore,io:beatQuestTavernStorage};`
 ].join('\n');
-const prog=new vm.Script('const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};\n'+compile);
+const prog=new vm.Script('const BEAT_QUEST_STORY_EQUIP_KEY=\'mh_beat_quest_story_equip_v1\';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};\n'+compile);
 function fresh(rows={},fault=null, hosted=false) {
   const physical = new Map(Object.entries(rows).map(([k,v])=>[k,JSON.stringify(v)]));
   const events=[], snaps=[];
