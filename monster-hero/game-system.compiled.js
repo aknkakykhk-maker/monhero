@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7637af1e2f981172
+// source-sha256: f36ca90700ab6f3e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9353,6 +9353,13 @@ const Audio_ = (() => {
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
     "audio/se-bt-water-hit.mp3": "93c70c5f077d",
+    "audio/se-flower-story-applause.mp3": "8cbd612de01b",
+    "audio/se-flower-story-cheer-claps.mp3": "a1e4b639e7d0",
+    "audio/se-flower-story-lab-blast.mp3": "5e1bbc9652a4",
+    "audio/se-flower-story-laugh-claps.mp3": "25d4beb517d5",
+    "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
+    "audio/se-flower-story-shutter.mp3": "38601aa36007",
+    "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -9490,6 +9497,9 @@ const Audio_ = (() => {
     return advanced < elapsed / 1000 * 0.2;
   };
   let resumeOnGestureBound = false;
+  let questAudioEpoch = 0,
+    questAudioNeedsClock = false,
+    questAudioWait = null;
   let healOnGesture = false;
   const bindResumeOnGesture = () => {
     if (resumeOnGestureBound || typeof document === 'undefined') return;
@@ -9497,6 +9507,10 @@ const Audio_ = (() => {
     const onGesture = () => {
       const ctx = audioCtx;
       if (!ctx) return;
+      if (questAudioWait?.current()) {
+        resumeAudioCtxNoWait();
+        return;
+      }
       if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) {
         healOnGesture = false;
         rebuildAudioCtx();
@@ -9512,7 +9526,7 @@ const Audio_ = (() => {
         if (once) return;
         once = true;
         ctxTimeMark = null;
-        if (audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
+        if (!questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
           rebuildAudioCtx();
           return;
         }
@@ -10022,12 +10036,18 @@ const Audio_ = (() => {
     stopJingles();
     stopOthers();
   };
-  const rebuildAudioCtx = async () => {
+  const rebuildAudioCtx = async (quest = null) => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx,
       resumeKey = currentKey;
     ++bgmRequest;
     ++previewRequest;
+    const restoreRequest = bgmRequest,
+      restorePreview = previewRequest;
+    if (quest) {
+      quest.bgm = bgmRequest;
+      quest.preview = previewRequest;
+    }
     stopSource(bgmSource);
     bgmSource = null;
     bgmSourceKey = null;
@@ -10045,6 +10065,14 @@ const Audio_ = (() => {
     loadingBuffers.clear();
     songBufferOrder.length = 0;
     rhythmBuffersInUse.clear();
+    if (quest) {
+      try {
+        if (old && old.state !== 'closed') void old.close().catch(() => {});
+      } catch (e) {}
+      const ctx = resumeAudioCtxNoWait();
+      if (ctx) ctxRebuildCount++;
+      return !!ctx;
+    }
     try {
       if (old && old.state !== 'closed') await old.close();
     } catch (e) {}
@@ -10060,8 +10088,7 @@ const Audio_ = (() => {
     try {
       await ctx.resume();
     } catch (e) {}
-    currentKey = resumeKey;
-    if (enabled && resumeKey && !pageHidden) playBGM(resumeKey);
+    if (audioCtx === ctx && bgmRequest === restoreRequest && previewRequest === restorePreview && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
     return ctx.state === 'running';
   };
   const outputLevel = () => {
@@ -10687,7 +10714,40 @@ const Audio_ = (() => {
       }
     };
   };
+  const questClockMoves = async (quest, limit) => {
+    const end = performance.now() + limit;
+    let ctx = audioCtx,
+      mark = ctx?.currentTime;
+    while (quest.current() && performance.now() < end) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+      if (!quest.current() || performance.now() >= end) return false;
+      if (ctx !== audioCtx) {
+        ctx = audioCtx;
+        mark = ctx?.currentTime;
+      }
+      if (ctx?.state === 'running' && ctx.currentTime - mark >= .012) return true;
+    }
+    return false;
+  };
+  const prepareQuestOutput = async (quest, stopCarry) => {
+    questAudioWait = quest;
+    try {
+      if (await questClockMoves(quest, 850)) {
+        healOnGesture = false;
+        return audioCtx;
+      }
+      if (!quest.current()) return null;
+      if (typeof stopCarry === 'function') stopCarry();
+      if (activeRhythmGains.size || !(await rebuildAudioCtx(quest)) || !(await questClockMoves(quest, 850))) return null;
+      healOnGesture = false;
+      return audioCtx;
+    } finally {
+      if (questAudioWait === quest) questAudioWait = null;
+    }
+  };
   const startRhythmTrack = async (key, rhythmVolumePct = 100, options = null) => {
+    const questCurrent = typeof options?.questCurrent === 'function' ? options.questCurrent : null;
+    if (questCurrent && (pageHidden || !questCurrent())) return null;
     const autoStart = options?.autoStart !== false;
     try {
       if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH && typeof CRASH_WATCH.song === 'function') CRASH_WATCH.song(key);
@@ -10702,8 +10762,17 @@ const Audio_ = (() => {
     stopPreview(false);
     stopJingles();
     stopOthers();
-    resumeAudioCtxNoWait();
+    const quest = questCurrent ? {
+      bgm: bgmRequest,
+      preview: previewRequest,
+      epoch: questAudioEpoch,
+      current: () => !pageHidden && quest.epoch === questAudioEpoch && quest.bgm === bgmRequest && quest.preview === previewRequest && questCurrent()
+    } : null;
+    const returning = !!quest && questAudioNeedsClock;
+    const live = resumeAudioCtxNoWait();
     try {
+      const questCtx = returning ? await prepareQuestOutput(quest, options.questStopCarry) : live;
+      if (quest && (!quest.current() || !questCtx)) return null;
       let buffer = null,
         long = null,
         dctx = null;
@@ -10719,6 +10788,7 @@ const Audio_ = (() => {
       } else {
         releaseIdleSongBuffers();
         const entry = await fetchSongBytes(track.src, chunked ? 0 : rhythmLongSec());
+        if (quest && !quest.current()) return null;
         dctx = getAudioCtx();
         if (!dctx) return null;
         if (entry.long) long = await openLongSong(dctx, entry);else {
@@ -10730,12 +10800,12 @@ const Audio_ = (() => {
           }
         }
       }
-      const ctx = await ensureAudioCtxRunning();
-      if (buffer) rememberSongBuffer(track.src);
-      if (!ctx || long && ctx !== dctx) {
+      const ctx = returning ? audioCtx : await ensureAudioCtxRunning();
+      if (!ctx || long && ctx !== dctx || quest && (!quest.current() || ctx !== questCtx || ctx.state !== 'running')) {
         if (long) long.release();
         return null;
       }
+      if (buffer) rememberSongBuffer(track.src);
       if (buffer) rhythmBuffersInUse.add(buffer);
       const duration = buffer ? buffer.duration : long.duration;
       let source = null,
@@ -10884,12 +10954,30 @@ const Audio_ = (() => {
         startSource(at);
       }
       const startAt = !autoStart && atSeconds > 0 && atSeconds < duration ? atSeconds : 0;
-      if (startAt > 0) await prepareAt(startAt);
+      if (quest && long) {
+        try {
+          await long.ready(startAt);
+        } catch {
+          long.release();
+          return null;
+        }
+      } else if (startAt > 0) await prepareAt(startAt);
+      const canStartQuest = () => !quest || quest.current() && ctx === audioCtx && ctx.state === 'running';
+      if (!canStartQuest()) {
+        if (long) long.release();
+        if (buffer) rhythmBuffersInUse.delete(buffer);
+        return null;
+      }
       return {
         start: () => {
           if (playing || stopped || naturallyEnded) return playing;
           return startSource(startAt);
         },
+        questValid: quest ? canStartQuest : null,
+        questDidStart: returning ? () => {
+          if (playing && canStartQuest()) questAudioNeedsClock = false;
+        } : null,
+        canStartQuest: returning ? async () => !stopped && canStartQuest() && (await questClockMoves(quest, 200)) && !stopped && canStartQuest() : null,
         started: () => playing,
         songTimeMs: () => songTimeSeconds() * 1000,
         rawSongTimeMs: () => rawSongTimeSeconds() * 1000,
@@ -11104,7 +11192,7 @@ const Audio_ = (() => {
       returnHealTimer = setTimeout(() => {
         returnHealTimer = null;
         const ctx = audioCtx;
-        if (pageHidden || !enabled || !ctx) return;
+        if (pageHidden || !enabled || !ctx || questAudioWait?.current()) return;
         if (ctx.state !== 'running') {
           healOnGesture = true;
           return;
@@ -11129,6 +11217,8 @@ const Audio_ = (() => {
     pageHidden = !!hidden;
     ctxTimeMark = null;
     if (pageHidden) {
+      ++questAudioEpoch;
+      questAudioNeedsClock = true;
       if (returnHealTimer) clearTimeout(returnHealTimer);
       returnHealTimer = null;
       ++bgmRequest;
@@ -55986,6 +56076,16 @@ const RhythmTapTest = ({
       status: 'loading'
     });
     hudRef.current.set(rhythmHudInitial());
+    const normalAudio = async () => {
+      const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+        autoStart: false,
+        chunked: song.chunkAudio === true,
+        ...(questAtMs > 0 ? {
+          atMs: questAtMs
+        } : {})
+      });
+      return audio;
+    };
     {
       const introKey = `${song.songId}|${difficulty.id}`;
       const introMs = tutorial || calibrating || dungeon && dungeon.quest && dungeon.quest.turn ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
@@ -56021,13 +56121,17 @@ const RhythmTapTest = ({
       rhythmTouchFixAutoSet({});
     }
     const questAtMs = dungeon && dungeon.quest && dungeon.quest.turn && Number(dungeon.quest.atMs) > 0 ? Number(dungeon.quest.atMs) : 0;
-    const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+    const questAudioCurrent = dungeon?.quest?.turn ? () => mountedRef.current && generation === generationRef.current : null;
+    if (questAudioCurrent && !questAudioCurrent()) return;
+    const audio = questAudioCurrent ? await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
       autoStart: false,
       chunked: song.chunkAudio === true,
-      ...(questAtMs > 0 ? {
-        atMs: questAtMs
-      } : {})
-    });
+      atMs: questAtMs,
+      questCurrent: questAudioCurrent,
+      questStopCarry: () => {
+        if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
+      }
+    }) : await normalAudio();
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
       return;
@@ -56155,7 +56259,7 @@ const RhythmTapTest = ({
       }
     });
     if (judgmentLineRef.current) judgmentLineRef.current.style.setProperty('--rhythm-beat', `${sideBeatMs}ms`);
-    startLockRef.current = false;
+    if (!questAudioCurrent) startLockRef.current = false;
     setView({
       ...initialView(),
       status: 'playing'
@@ -56232,7 +56336,27 @@ const RhythmTapTest = ({
       return;
     }
     rhythmSongPrepSignal(false, song.songId);
-    audio.start();
+    if (questAudioCurrent) {
+      const ready = audio.canStartQuest ? await audio.canStartQuest() : true;
+      if (!questAudioCurrent()) {
+        audio.stop();
+        return;
+      }
+      let started = false;
+      try {
+        started = ready && (!audio.questValid || audio.questValid()) && audio.start() !== false;
+      } catch {}
+      startLockRef.current = false;
+      if (!started) {
+        disposeRun();
+        setView(v => ({
+          ...v,
+          status: 'error'
+        }));
+        return;
+      }
+      audio.questDidStart?.();
+    } else audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
       if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
@@ -58064,7 +58188,17 @@ const RhythmTapTest = ({
     bright: rhythmFxPick(settings, 'stageBright')
   }), questBack && React.createElement(BeatQuestPlayBack, {
     quest: dungeon.quest
-  }), songIntro && (() => {
+  }), view.status === 'error' && dungeon?.quest?.turn && React.createElement("div", {
+    "data-bq-audio-error": true,
+    role: "alert",
+    className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center"
+  }, React.createElement("style", null, 'main[data-rhythm-tap-test]:has(> [data-bq-audio-error]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'), React.createElement("p", {
+    className: "font-black"
+  }, "曲を再生できませんでした"), React.createElement("button", {
+    "data-bq-audio-retry": true,
+    className: "min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black",
+    onClick: () => beginRun(bestRecord)
+  }, "この番をやり直す")), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
         const avail = Math.min((typeof window !== 'undefined' ? window.innerWidth : 844) * .72, 560) - 16,
@@ -146921,6 +147055,50 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   20: Object.freeze({
     sp: 'Zilla',
     name: 'グジラ'
+  }),
+  21: Object.freeze({
+    sp: 'Yaobikuni',
+    name: '砂かきの大ガニ',
+    art: 'new'
+  }),
+  22: Object.freeze({
+    sp: 'BqMimic',
+    name: 'まねっこミミック'
+  }),
+  23: Object.freeze({
+    sp: 'Pixie',
+    name: '屋根の巣作り鳥',
+    art: 'new'
+  }),
+  24: Object.freeze({
+    sp: 'Ham',
+    name: '八段跳びのハム'
+  }),
+  25: Object.freeze({
+    sp: 'Ghost',
+    name: '小さなつむじ風'
+  }),
+  26: Object.freeze({
+    sp: 'Monol',
+    name: '波止場の大ヤドカリ',
+    art: 'new'
+  }),
+  27: Object.freeze({
+    sp: 'Illumine',
+    name: '荷札の大蛇',
+    art: 'new'
+  }),
+  28: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  29: Object.freeze({
+    sp: 'Golem',
+    name: '浜の荷運び名人'
+  }),
+  30: Object.freeze({
+    sp: 'Pandora',
+    name: 'パンドラ'
   })
 });
 const beatQuestStoryChapterAll = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
@@ -147079,6 +147257,66 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     atk: 2.29,
     adventureTaken: 1.75,
     crowdAtkScale: 1.16
+  }),
+  21: Object.freeze({
+    hp: 15000,
+    atk: 2.15,
+    adventureTaken: 1.8,
+    crowdAtkScale: 1.17
+  }),
+  22: Object.freeze({
+    hp: 23500,
+    atk: 1.94,
+    adventureTaken: 1.85,
+    crowdAtkScale: 1.18
+  }),
+  23: Object.freeze({
+    hp: 27000,
+    atk: 3.2,
+    adventureTaken: 1.9,
+    crowdAtkScale: 1.19
+  }),
+  24: Object.freeze({
+    hp: 24500,
+    atk: 1.44,
+    adventureTaken: 1.95,
+    crowdAtkScale: 1.2
+  }),
+  25: Object.freeze({
+    hp: 31500,
+    atk: 2.3,
+    adventureTaken: 2.0,
+    crowdAtkScale: 1.21
+  }),
+  26: Object.freeze({
+    hp: 26000,
+    atk: 1.35,
+    adventureTaken: 2.03,
+    crowdAtkScale: 1.22
+  }),
+  27: Object.freeze({
+    hp: 33000,
+    atk: 1.68,
+    adventureTaken: 2.06,
+    crowdAtkScale: 1.23
+  }),
+  28: Object.freeze({
+    hp: 32500,
+    atk: 2.8,
+    adventureTaken: 2.09,
+    crowdAtkScale: 1.24
+  }),
+  29: Object.freeze({
+    hp: 28000,
+    atk: 0.62,
+    adventureTaken: 2.11,
+    crowdAtkScale: 1.25
+  }),
+  30: Object.freeze({
+    hp: 37000,
+    atk: 1.75,
+    adventureTaken: 2.12,
+    crowdAtkScale: 1.26
   })
 });
 const beatQuestStoryBossBaseOf = no => {
@@ -155253,11 +155491,23 @@ const xmasArtFiles = {
   worry: 'images/xmas-special-2026/worry.webp'
 };
 const xmasArt = name => xmasArtFiles[name];
-function xmasRestore() {
-  let raw;
-  try {
-    raw = JSON.parse(localStorage.getItem(xmasSpecialKey));
-  } catch {}
+function xmasLab(scene) {
+  if (/入口/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp', '50% 69%'];
+  if (/処置室/.test(scene)) return ['images/xmas-special-2026/lab-treatment.webp', '56.6% 43%'];
+  if (/モンスターたちの部屋|^研究所／過去の記憶/.test(scene)) return ['images/xmas-special-2026/lab-playroom.webp', '54% 68%'];
+  if (/深夜/.test(scene)) return ['images/xmas-special-2026/lab-night.webp', '50% 51%'];
+  return ['images/xmas-special-2026/lab-day.webp', '50% 51%'];
+}
+const xmasSpecialSe = {
+  'シャッター音': 'audio/se-flower-story-shutter.mp3',
+  '軽快なクリスマスのメロディ': 'audio/se-flower-story-toy-santa.mp3',
+  'マイクの音': 'audio/se-flower-story-mic-check.mp3',
+  '拍手と歓声': 'audio/se-flower-story-cheer-claps.mp3',
+  '笑い声と拍手': 'audio/se-flower-story-laugh-claps.mp3',
+  '拍手': 'audio/se-flower-story-applause.mp3',
+  '爆発音': 'audio/se-flower-story-lab-blast.mp3'
+};
+function xmasRestore(raw) {
   const last = Number.isInteger(raw?.last) && raw.last >= 0 && raw.last <= 13 ? raw.last : 0;
   const chapter = Number.isInteger(raw?.chapter) && raw.chapter >= 0 && raw.chapter <= last ? raw.chapter : last;
   const line = Number.isInteger(raw?.line) && raw.line >= 0 && raw.line < 10000 ? raw.line : 0;
@@ -155267,6 +155517,12 @@ function xmasRestore() {
     line,
     thoughts: raw?.thoughts !== false
   };
+}
+let xmasBookmarkWrite = Promise.resolve(true);
+async function xmasReadBookmark() {
+  await xmasBookmarkWrite;
+  const saved = await storeGet(xmasSpecialKey, undefined);
+  return xmasRestore(saved === undefined && hasWinStorage() ? reloadReadJson(xmasSpecialKey) : saved);
 }
 const xmasCuts = {
   2: [[79, 100, 'g01']],
@@ -155300,17 +155556,24 @@ const XmasSpecial = ({
   const [unsaved, setUnsaved] = useState(false);
   const [hide, setHide] = useState(false);
   const [index, setIndex] = useState(false);
+  const latestWrite = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('data/xmas-special-2026.json', {
+    const script = fetch('data/xmas-special-2026.json', {
       signal: controller.signal
-    }).then(r => r.json()).then(data => {
+    }).then(r => r.json());
+    Promise.all([script, xmasReadBookmark()]).then(([data, saved]) => {
       if (data.length !== 14 || !data.every(x => Array.isArray(x[1]) && x[1].length)) throw Error();
-      if (!controller.signal.aborted) setBook(data);
+      if (controller.signal.aborted) return;
+      setProgress(saved);
+      setBook(data);
     }).catch(() => {
       if (!controller.signal.aborted) setError('読み込めませんでした。イベントから開き直してください。');
     });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      latestWrite.current = null;
+    };
   }, []);
   const save = change => {
     const next = {
@@ -155318,12 +155581,11 @@ const XmasSpecial = ({
       ...change
     };
     setProgress(next);
-    try {
-      localStorage.setItem(xmasSpecialKey, JSON.stringify(next));
-      setUnsaved(false);
-    } catch {
-      setUnsaved(true);
-    }
+    const write = xmasBookmarkWrite.then(() => storeSet(xmasSpecialKey, next)).catch(() => false);
+    xmasBookmarkWrite = latestWrite.current = write;
+    write.then(ok => {
+      if (latestWrite.current === write) setUnsaved(!ok);
+    });
   };
   const {
     chapter,
@@ -155460,7 +155722,7 @@ const XmasSpecial = ({
     style: {
       position: 'absolute',
       top: 'max(calc(env(safe-area-inset-top) + 52px),56px)',
-      left: 'inherit'
+      left: 'env(safe-area-inset-left,0px)'
     }
   }, i > 0 && React.createElement("button", {
     className: "fl-prev",
@@ -155490,7 +155752,8 @@ function XmasIllustration({
   const id = cast[who];
   const actor = who === 'イッサ博士' ? 'success/issa-hakase.png' : id === 'dra' ? 'assistant/' + (costume ? 'santa/' : '') + 'dra_normal.webp' : id ? 'assistant/fullbody/' + id + (costume ? '_santa' : '') + '.webp' : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
-  const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'xmas_study' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
+  const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
+  const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
   const form = n === 11 && i === 247 ? 'sword' : xmasForm(n, i);
   const small = form === 'halo' || form === 'flowers';
   const face = /眠っ|眠り|目を閉じ|目を瞑/.test(body) ? 'sleep' : /苦し|力が抜け|動けな|寂し|息が荒/.test(body) ? 'weak' : /怖|怯え|驚い|不安|身を隠|震え/.test(body) ? 'worry' : /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body) ? 'joy' : '';
@@ -155512,9 +155775,10 @@ function XmasIllustration({
       filter: n === 7 ? 'saturate(.58)' : 'none'
     }
   }) : React.createElement(React.Fragment, null, React.createElement("img", {
-    src: 'images/story-bg/' + bg + '.jpg',
+    src: background,
     alt: "",
     style: {
+      objectPosition,
       filter: 'brightness(.77)'
     }
   }), actor && React.createElement("div", {
@@ -155571,7 +155835,19 @@ function useXmasSpecialSound(reading, music, se, chapter, i) {
     if (!reading) Audio_.playBGM('melo_dear_santa');else if (/停止|終了/.test(music)) Audio_.stopBGM();else Audio_.playBGM(/最終決戦/.test(music) ? 'melo_battle_5' : /戦闘|バトル/.test(music) ? 'original_battle' : /緊迫/.test(music) ? 'original_pro_battle_02' : /幻想|静か|ピアノ/.test(music) ? 'melo_erfolg_piano' : /ダンス/.test(music) ? 'melo_winter_fall' : 'melo_dear_santa');
   }, [reading, music]);
   useEffect(() => {
-    if (reading && se) Audio_.se[/爆発/.test(se) ? 'crit' : /シャッター|マイク/.test(se) ? 'card' : /メロディ/.test(se) ? 'nvMusicBox' : 'trainingGood']();
+    const src = reading && xmasSpecialSe[se];
+    if (!src) return;
+    let wanted = true,
+      voice = null;
+    Audio_.fgPlaySeFile(src, {
+      wanted: () => wanted
+    }).then(player => {
+      if (wanted) voice = player;else player?.stop(0);
+    }).catch(() => {});
+    return () => {
+      wanted = false;
+      voice?.stop(.05);
+    };
   }, [reading, se, chapter, i]);
 }
 const XMAS_EVENT_POSTER_IMG = 'images/events/xmas-2026-event-wide.jpg';
