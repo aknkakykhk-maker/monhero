@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 62f648ac077d0c47
+// source-sha256: 1f15fb8aaf352864
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -88168,7 +88168,7 @@ const BeatQuestWeaponWindow = ({
   }, cand === null ? '武器を外す' : '持たせる')) : cur ? React.createElement(React.Fragment, null, React.createElement(ChipButton, {
     "data-beat-quest-gear-wforge": true,
     onClick: () => onForge(cur.uid)
-  }, "鍛える"), React.createElement(ChipButton, {
+  }, "強化"), React.createElement(ChipButton, {
     "data-beat-quest-gear-unwield": true,
     onClick: () => setCand(null)
   }, "外す")) : null));
@@ -88515,7 +88515,7 @@ const BeatQuestGearForge = ({
     className: "num"
   }, "+", plus), !can ? null : max ? React.createElement("span", {
     className: "to"
-  }, "これ以上は鍛えられない") : React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
+  }, "これ以上は強化できない") : React.createElement(React.Fragment, null, React.createElement("span", null, "▶"), React.createElement("span", {
     className: "to num"
   }, "+", plus + 1))), React.createElement("div", {
     className: "mhqg-rows"
@@ -88532,7 +88532,7 @@ const BeatQuestGearForge = ({
     className: "up"
   }, " ▶ +", bqgPct(next[k]), "%")))) : bqgFlatRows(now, next).length ? null : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, "なし"))), armorLocked ? null : !can ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "この装備は、鍛えて伸びる数字を持っていない") : max ? null : React.createElement("div", {
+  }, "この装備は、強化で伸びる数字を持っていない") : max ? null : React.createElement("div", {
     className: "mhqg-rate"
   }, React.createElement("span", null, "成功率"), React.createElement("b", {
     className: "num"
@@ -88561,13 +88561,13 @@ const BeatQuestGearForge = ({
     className: "up"
   }, " ▶ +", bqgPct(evNext[k]), "%")))), React.createElement("div", null, React.createElement("span", null, "強化"), React.createElement("b", {
     className: "num"
-  }, "+", plus, React.createElement("em", null, armorTier ? ' そのまま' : ' ▶ +0(鍛え直せる)')))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
+  }, "+", plus, React.createElement("em", null, armorTier ? ' そのまま' : ' ▶ +0(強化し直せる)')))) : React.createElement("div", null, React.createElement("span", null, "伸びる数字"), React.createElement("b", null, can ? `★${star} が上限` : 'なし'))), can && !starMax && ecost ? React.createElement("div", {
     className: "mhqg-mats"
   }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, !can ? React.createElement("p", {
     className: "mhqg-warn"
   }, "この装備は、進化で伸びる数字を持っていない") : starMax ? null : plus < top ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "+", top, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+  }, "+", top, " まで強化すると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
     className: "mhqg-warn"
   }, "素材が足りない(進化の石はボスが落とす)") : null) : mode === 'limit' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhqg-step"
@@ -88699,7 +88699,7 @@ const BeatQuestGearForge = ({
         if (ok) void beatQuestEnhanceGear(it.uid);
       }
     }
-  }, "鍛える") : mode === 'star' ? React.createElement(PlateButton, {
+  }, "強化する") : mode === 'star' ? React.createElement(PlateButton, {
     "data-beat-quest-gear-evolve": true,
     disabled: !evOk || armorLocked,
     onClick: () => void beatQuestEvolveGear(it.uid)
@@ -88926,7 +88926,7 @@ const BeatQuestWeaponForge = ({
     className: "mhqg-mats"
   }, mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone), mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)) : null, starMax ? null : !max ? React.createElement("p", {
     className: "mhqg-warn"
-  }, "+", top, " まで鍛えると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
+  }, "+", top, " まで強化すると進化できる(いま +", plus, ")") : !evOk ? React.createElement("p", {
     className: "mhqg-warn"
   }, "素材が足りない(進化の石はボスが落とす)") : null))), React.createElement("div", {
     className: "mhqg-ft"
@@ -88943,7 +88943,7 @@ const BeatQuestWeaponForge = ({
         if (ok) void beatQuestEnhanceWeapon(w.uid);
       }
     }
-  }, "鍛える") : React.createElement(PlateButton, {
+  }, "強化する") : React.createElement(PlateButton, {
     "data-beat-quest-wforge-evolve": true,
     disabled: !evOk,
     onClick: () => void beatQuestEvolveWeapon(w.uid)
@@ -90075,7 +90075,7 @@ const BeatQuestGearScreen = ({
       });
       setView('wforge');
     }
-  }, "鍛える") : null, pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
+  }, "強化") : null, pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
     "data-beat-quest-gear-unwield": true,
     onClick: () => wieldTo(null)
   }, "外す") : mine[pick] ? React.createElement(ChipButton, {

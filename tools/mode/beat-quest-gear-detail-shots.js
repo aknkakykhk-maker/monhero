@@ -135,6 +135,9 @@ const MEASURE = () => {
         await into('[data-beat-quest-gear-pick="weapon"]'); await shot(`${TAG}-03-weapon-cand`);
         await intoEnd('[data-beat-quest-gear-pick="weapon"]'); await shot(`${TAG}-04-weapon-cand-end`);
       }
+      // 武器の鍛冶場(「強化」で開く・ボタンの言葉を強化にそろえた 12/18)
+      await page.evaluate(() => document.querySelector('[data-beat-quest-weapon-reselect]')?.click()); await page.waitForTimeout(300);
+      await click('[data-beat-quest-gear-wforge]'); await page.waitForSelector('[data-beat-quest-gear="wforge"]', { timeout: 5000 }); await shot(`${TAG}-05-weapon-forge`);
     }
     await page.close();
   }
