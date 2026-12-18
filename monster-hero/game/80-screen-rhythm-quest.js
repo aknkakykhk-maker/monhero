@@ -5111,6 +5111,9 @@ const BeatQuestRunResult = ({
     alt: "",
     draggable: false
   })))), React.createElement("div", {
+    className: "bqr-exp-coach",
+    "data-beat-quest-result-exp-coach": true
+  }), React.createElement("div", {
     className: "exps"
   }, fought.map((m, i) => React.createElement(BeatQuestExpRow, {
     key: i,
@@ -5278,6 +5281,12 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
+/* 初めての経験値の案内は、成績やボタンに重ねず経験値の札の上に置く。 */
+.mhbq-result .bqr-exp-coach{order:4;flex:none;min-width:0}
+.mhbq-result .bqr-exp-coach:empty{display:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble{position:static;flex-flow:row wrap;align-items:baseline;gap:0 7px;min-width:0;padding:4px 9px;pointer-events:none;animation:none}
+.mhbq-result .bqr-exp-coach .mhbq-coach-bubble b{font-size:13px;line-height:1.35}
+.mhbq-result .bqr-exp-coach:not(:empty)+.exps{outline:1px solid #f4dda0;outline-offset:-1px}
 .mhbq-result .exps{order:4;display:grid;gap:1px;padding:3px 7px;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;background:#c8b38c}
 .mhbq-result .exp{display:grid;grid-template-columns:23px minmax(0,1fr) auto minmax(16px,.8fr) 32px;align-items:center;gap:4px;min-width:0;min-height:24px}
 .mhbq-result .exp+.exp{border-top:1px solid #a88f66}
@@ -5354,6 +5363,9 @@ const BEAT_QUEST_RESULT_CSS = `
 @container bqr-result-main (max-width:610px){
   .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
+  /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
+  .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)) .stage{flex-basis:92px;min-height:92px}
   .mhbq-wide.mhbq-result .exp{min-height:22px;grid-template-columns:21px minmax(0,1fr) auto minmax(14px,.7fr) 31px}
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
@@ -5903,6 +5915,13 @@ const BeatQuestCoach = () => {
     } = show,
     vh = typeof window !== 'undefined' ? window.innerHeight : 800,
     vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+  const expSeat = step.id === 'ep1-exp' && document.querySelector('[data-beat-quest-result-exp-coach]');
+  if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return ReactDOM.createPortal(React.createElement("div", {
+    "data-beat-quest-coach": step.id,
+    "aria-live": "polite"
+  }, React.createElement("div", {
+    className: "mhbq-coach-bubble"
+  }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
