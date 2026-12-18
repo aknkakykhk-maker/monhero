@@ -585,7 +585,18 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .tools{color:#302214;background:none}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .tools .mhg-chip{color:#fff0ce;background:#44392b}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-diff small{font-size:11px}
-.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-choices{max-height:93px}
+.mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhqg-story-choices{max-height:165px}
+.mhqg-compare .mhqg-compare-guide{font-size:13px;line-height:1.35;padding:0 4px}
+.mhqg-compare-table{width:100%;table-layout:fixed;border-collapse:collapse;color:#35281a;font-size:13px;line-height:1.3;background:#f2deb9}
+.mhqg-compare-table col:first-child{width:22%}.mhqg-compare-table col:last-child{width:16%}
+.mhqg-compare-table :is(th,td){padding:4px 3px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid #c7a777;font-variant-numeric:tabular-nums}
+.mhqg-compare-table thead th{background:#6b5137;color:#fff2d2}
+.mhqg-compare-table thead th strong,.mhqg-compare-table thead th small{display:block;font-size:inherit}
+.mhqg-compare-table tbody th{text-align:left;padding-left:6px}
+.mhqg-compare-table .gain{color:#255b3b;font-weight:900}.mhqg-compare-table .loss{color:#8c3020;font-weight:900}
+.mhqg-compare-effect{padding:2px 3px}
+.mhqg-compare-actions{display:flex;align-items:stretch;justify-content:space-between;gap:4px}
+.mhqg-compare-actions>button{min-width:0;white-space:normal;flex:1;font-size:12px}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:min(100%,62px);margin-inline:auto}
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{flex-basis:64px}
 @media (max-width:340px){.mhqg-equip-hint{display:none}}
@@ -1426,19 +1437,37 @@ const BeatQuestGearScreen = ({ st, onBack }) => {
     <section ref={compareRef} className="mhqg-pick mhqg-compare" data-beat-quest-story-equip-compare aria-label="装備を見比べる">
       <div className="tools"><b>{pickSlotDef?.name}を見比べる</b><ChipButton onClick={clearPick} disabled={commitBusy}>閉じる</ChipButton></div>
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
-        <div className="mhqg-story-choices" aria-label="候補">
-          <button type="button" aria-pressed={candidate === null} disabled={commitBusy} onClick={() => { setCandidate(null); setNotice(''); }}>外す</button>
-          {storyItems.map((it) => <button key={it.uid} type="button" data-beat-quest-story-candidate={it.base} aria-pressed={candidate === it.uid} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>{advName(it)}</button>)}
-        </div>
-        <div className="mhqg-story-diff">
-          <div><small>今の装備</small><b>{advName(storyCurrent)}</b><span>特殊効果：{advEffect(storyCurrent)}</span></div>
-          <div><small>選んだ装備</small><b>{candidate === undefined ? '候補を選ぶ' : advName(selectedIt)}</b><span>{candidate !== undefined ? `特殊効果：${advEffect(selectedIt)}` : ''}</span></div>
-        </div>
-        {newStats ? <div className="mhqg-story-diff-nums">{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) =>
-          <span key={k}>{title} <b>{stats[k]} → {newStats[k]}</b></span>)}</div> : null}
+        {candidate === undefined ? <>
+          <p className="mhqg-compare-guide">今の装備：<b>{advName(storyCurrent)}</b></p>
+          <p className="mhqg-compare-guide">比べる装備を選んでください。</p>
+          <div className="mhqg-story-choices" aria-label="比べる候補">
+            {storyItems.map((it) => <button key={it.uid} type="button" data-beat-quest-story-candidate={it.base} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>{advName(it)}</button>)}
+          </div>
+          {storyCurrent ? <ChipButton onClick={() => { setCandidate(null); setNotice(''); }}>外した場合を見る</ChipButton> : null}
+        </> : <>
+          <table className="mhqg-compare-table" aria-label="装備による能力の変化">
+            <colgroup><col /><col /><col /><col /></colgroup>
+            <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{advName(storyCurrent)}</strong></th>
+              <th scope="col"><small>候補</small><strong>{candidate === null ? '外す' : advName(selectedIt)}</strong></th><th scope="col">差</th></tr></thead>
+            <tbody>{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
+              const delta = newStats ? newStats[k] - stats[k] : null;
+              return <tr key={k}><th scope="row">{title}</th><td>{stats[k].toLocaleString()}</td><td>{newStats ? newStats[k].toLocaleString() : '—'}</td>
+                <td className={delta > 0 ? 'gain' : delta < 0 ? 'loss' : 'same'}>{delta ? `${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()}` : '—'}</td></tr>;
+            })}</tbody>
+          </table>
+          {advEffect(storyCurrent) === 'なし' && advEffect(selectedIt) === 'なし' ?
+            <p className="mhqg-compare-guide mhqg-compare-effect">特殊効果：どちらもなし</p> :
+            <div className="mhqg-story-diff mhqg-compare-effect">
+              <div><b>今の特殊効果</b><span>{advEffect(storyCurrent)}</span></div>
+              <div><b>候補の特殊効果</b><span>{advEffect(selectedIt)}</span></div>
+            </div>}
+        </>}
         {notice || changeReason ? <p role="status">{notice || changeReason}</p> : null}
-        <PlateButton data-beat-quest-story-equip-apply disabled={!newStats || commitBusy || (storyCurrent?.uid ?? null) === candidate}
-          onClick={() => void commitStoryGear()}>{change?.reason === 'move' ? '仲間から付け替える' : candidate === null ? '装備を外す' : 'この装備を付ける'}</PlateButton>
+        {candidate !== undefined ? <div className="mhqg-compare-actions">
+          <ChipButton data-beat-quest-story-equip-reselect disabled={commitBusy} onClick={() => { setCandidate(undefined); setNotice(''); }}>候補を選び直す</ChipButton>
+          <PlateButton data-beat-quest-story-equip-apply disabled={!newStats || commitBusy || (storyCurrent?.uid ?? null) === candidate}
+            onClick={() => void commitStoryGear()}>{change?.reason === 'move' ? '仲間から付け替える' : candidate === null ? '装備を外す' : '装備する'}</PlateButton>
+        </div> : null}
       </>}
     </section>
   ) : null;
