@@ -1201,6 +1201,67 @@ const Audio_ = (() => {
     }
   };
   const rhythmLongSec = () => lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC;
+  const playBeatQuestPrologueVocal = wanted => {
+    const track = resolveTrack('melo_matane_no_atode');
+    const ctx = resumeAudioCtxNoWait();
+    let stopped = false,
+      source = null,
+      gain = null;
+    const active = () => !stopped && wanted() && enabled && !pageHidden && bgmVolumePct > 0 && ctx === audioCtx;
+    const cancel = new AbortController();
+    const stop = () => {
+      stopped = true;
+      cancel.abort();
+      stopSource(source);
+      source = null;
+      try {
+        gain?.disconnect();
+      } catch (e) {}
+      gain = null;
+    };
+    const play = async () => {
+      if (!ctx || !track || !bgmGain || !active()) return;
+      try {
+        const res = await fetch(audioUrlWithKey(track.src), {
+          cache: 'force-cache',
+          signal: cancel.signal
+        });
+        if (!res.ok || !active()) return;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (!active()) return;
+        const map = parseMp3Frames(bytes);
+        if (!map) return;
+        const from = 17.90,
+          to = 21.73,
+          frameSec = map.spf / map.sr;
+        const first = Math.max(0, Math.floor(from / frameSec) - 12),
+          end = Math.ceil(to / frameSec) + 2;
+        if (end >= map.offsets.length) return;
+        const buffer = await decode(ctx, bytes.slice(map.offsets[first], map.offsets[end]).buffer);
+        if (!active()) return;
+        const offset = from - first * frameSec,
+          dur = Math.min(to - from, buffer.duration - offset);
+        if (!(dur > 0)) return;
+        const at = ctx.currentTime;
+        gain = ctx.createGain();
+        source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(gain);
+        gain.connect(bgmGain);
+        applyTrackGain(track);
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.74, at + 0.04);
+        gain.gain.setValueAtTime(0.74, at + Math.max(0.05, dur - 0.16));
+        gain.gain.linearRampToValueAtTime(0, at + dur);
+        source.onended = stop;
+        source.start(at, offset, dur);
+      } catch (e) {
+        if (!stopped) stop();
+      }
+    };
+    void play();
+    return stop;
+  };
   const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null;
     try {
@@ -1984,7 +2045,7 @@ const Audio_ = (() => {
       return null;
     }
     rememberSeBuffer(src);
-    if (!enabled || pageHidden) return null;
+    if (!enabled || pageHidden || opts?.wanted && !opts.wanted()) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -2005,6 +2066,13 @@ const Audio_ = (() => {
       player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
+        if (fadeSec === 0) {
+          try {
+            player.stop();
+          } catch (e) {}
+          dispose();
+          return;
+        }
         try {
           player.volume.rampTo(-60, fadeSec);
         } catch (e) {}
@@ -4005,7 +4073,9 @@ const Audio_ = (() => {
         corridorNight: ['rec:wallWind', 'floor'],
         hallWarm: ['rec:fire'],
         hallWarmClock: ['clock', 'rec:fire-'],
-        snowMorning: ['rec:windSoft']
+        snowMorning: ['rec:windSoft'],
+        bq0Out: ['rec:windSoft'],
+        bq0Room: ['rec:draft-']
       };
       const NV_AMB_REC = {
         fire: 'audio/nv-amb-fire.mp3',
@@ -4362,6 +4432,19 @@ const Audio_ = (() => {
           clearTimeout(id);
           clearInterval(id);
         });
+        const disposeNode = x => {
+          try {
+            if (x.stop) x.stop();
+          } catch (e) {}
+          try {
+            x.dispose();
+          } catch (e) {}
+        };
+        if (kind === 'bq0Out' || kind === 'bq0Room') {
+          nodes.forEach(disposeNode);
+          dropNvAmbRecs(me);
+          return;
+        }
         [g, gc].forEach(x => {
           if (x) {
             try {
@@ -4372,14 +4455,7 @@ const Audio_ = (() => {
           }
         });
         setTimeout(() => {
-          nodes.forEach(x => {
-            try {
-              if (x.stop) x.stop();
-            } catch (e) {}
-            try {
-              x.dispose();
-            } catch (e) {}
-          });
+          nodes.forEach(disposeNode);
           dropNvAmbRecs(me);
         }, 1400);
       };
@@ -4533,6 +4609,7 @@ const Audio_ = (() => {
   });
   return {
     nvAmbient,
+    playBeatQuestPrologueVocal,
     nvSynthOut,
     setNovelVolume,
     novelOutLevels,

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d77b1f5eba0d62d
+// source-sha256: 86a946c5b45b3128
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10206,6 +10206,67 @@ const Audio_ = (() => {
     }
   };
   const rhythmLongSec = () => lowMemoryDevice() ? RHYTHM_LOWMEM_LONG_SEC : LONG_SONG_SEC;
+  const playBeatQuestPrologueVocal = wanted => {
+    const track = resolveTrack('melo_matane_no_atode');
+    const ctx = resumeAudioCtxNoWait();
+    let stopped = false,
+      source = null,
+      gain = null;
+    const active = () => !stopped && wanted() && enabled && !pageHidden && bgmVolumePct > 0 && ctx === audioCtx;
+    const cancel = new AbortController();
+    const stop = () => {
+      stopped = true;
+      cancel.abort();
+      stopSource(source);
+      source = null;
+      try {
+        gain?.disconnect();
+      } catch (e) {}
+      gain = null;
+    };
+    const play = async () => {
+      if (!ctx || !track || !bgmGain || !active()) return;
+      try {
+        const res = await fetch(audioUrlWithKey(track.src), {
+          cache: 'force-cache',
+          signal: cancel.signal
+        });
+        if (!res.ok || !active()) return;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (!active()) return;
+        const map = parseMp3Frames(bytes);
+        if (!map) return;
+        const from = 17.90,
+          to = 21.73,
+          frameSec = map.spf / map.sr;
+        const first = Math.max(0, Math.floor(from / frameSec) - 12),
+          end = Math.ceil(to / frameSec) + 2;
+        if (end >= map.offsets.length) return;
+        const buffer = await decode(ctx, bytes.slice(map.offsets[first], map.offsets[end]).buffer);
+        if (!active()) return;
+        const offset = from - first * frameSec,
+          dur = Math.min(to - from, buffer.duration - offset);
+        if (!(dur > 0)) return;
+        const at = ctx.currentTime;
+        gain = ctx.createGain();
+        source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(gain);
+        gain.connect(bgmGain);
+        applyTrackGain(track);
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.74, at + 0.04);
+        gain.gain.setValueAtTime(0.74, at + Math.max(0.05, dur - 0.16));
+        gain.gain.linearRampToValueAtTime(0, at + dur);
+        source.onended = stop;
+        source.start(at, offset, dur);
+      } catch (e) {
+        if (!stopped) stop();
+      }
+    };
+    void play();
+    return stop;
+  };
   const longEntryOf = (url, bytes, longSec = LONG_SONG_SEC) => {
     let map = null;
     try {
@@ -10989,7 +11050,7 @@ const Audio_ = (() => {
       return null;
     }
     rememberSeBuffer(src);
-    if (!enabled || pageHidden) return null;
+    if (!enabled || pageHidden || opts?.wanted && !opts.wanted()) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -11010,6 +11071,13 @@ const Audio_ = (() => {
       player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
+        if (fadeSec === 0) {
+          try {
+            player.stop();
+          } catch (e) {}
+          dispose();
+          return;
+        }
         try {
           player.volume.rampTo(-60, fadeSec);
         } catch (e) {}
@@ -13010,7 +13078,9 @@ const Audio_ = (() => {
         corridorNight: ['rec:wallWind', 'floor'],
         hallWarm: ['rec:fire'],
         hallWarmClock: ['clock', 'rec:fire-'],
-        snowMorning: ['rec:windSoft']
+        snowMorning: ['rec:windSoft'],
+        bq0Out: ['rec:windSoft'],
+        bq0Room: ['rec:draft-']
       };
       const NV_AMB_REC = {
         fire: 'audio/nv-amb-fire.mp3',
@@ -13367,6 +13437,19 @@ const Audio_ = (() => {
           clearTimeout(id);
           clearInterval(id);
         });
+        const disposeNode = x => {
+          try {
+            if (x.stop) x.stop();
+          } catch (e) {}
+          try {
+            x.dispose();
+          } catch (e) {}
+        };
+        if (kind === 'bq0Out' || kind === 'bq0Room') {
+          nodes.forEach(disposeNode);
+          dropNvAmbRecs(me);
+          return;
+        }
         [g, gc].forEach(x => {
           if (x) {
             try {
@@ -13377,14 +13460,7 @@ const Audio_ = (() => {
           }
         });
         setTimeout(() => {
-          nodes.forEach(x => {
-            try {
-              if (x.stop) x.stop();
-            } catch (e) {}
-            try {
-              x.dispose();
-            } catch (e) {}
-          });
+          nodes.forEach(disposeNode);
           dropNvAmbRecs(me);
         }, 1400);
       };
@@ -13538,6 +13614,7 @@ const Audio_ = (() => {
   });
   return {
     nvAmbient,
+    playBeatQuestPrologueVocal,
     nvSynthOut,
     setNovelVolume,
     novelOutLevels,
@@ -37616,7 +37693,15 @@ const parseStoredOrStash = (key, raw) => {
     throw error;
   }
 };
-const storeGet = async (key, def, shared = false) => {
+const storeGet = async (key, def, shared = false, inspectOnly = false) => {
+  if (inspectOnly) {
+    if (hasWinStorage()) {
+      const row = await window.storage.get(key, shared);
+      return row == null || row.value == null ? def : JSON.parse(row.value);
+    }
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? def : JSON.parse(raw);
+  }
   try {
     if (hasWinStorage()) {
       const r = await window.storage.get(key, shared);
@@ -88268,6 +88353,7 @@ const BeatQuestGearDetail = ({
 const BeatQuestGearForge = ({
   st,
   it,
+  story,
   onBack
 }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base],
@@ -88400,7 +88486,7 @@ const BeatQuestGearForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-gear-forge-tabs": true
-  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化'], ['limit', '限界突破'], ['inherit', '継承'], ['reroll', '作り直し']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-gear-forge-tab": id,
@@ -88656,6 +88742,7 @@ const BeatQuestGearForge = ({
 const BeatQuestWeaponForge = ({
   st,
   w,
+  story,
   onBack,
   backLabel = '持ち物へ',
   onWield = null
@@ -88720,6 +88807,42 @@ const BeatQuestWeaponForge = ({
   }, React.createElement("b", {
     className: have < need ? 'down' : ''
   }, have.toLocaleString()), " / ", need)));
+  if (!beatQuestChapterForgeOpen(story, 'plus')) return React.createElement("div", {
+    "data-mh-screen": true,
+    "data-beat-quest-gear": "weapon-detail",
+    className: `mhqg wpn r${w.rarity}`
+  }, React.createElement(BeatQuestGearStyle, null), React.createElement("div", {
+    className: "mhqg-hd"
+  }, React.createElement(ScreenHead, {
+    title: "武器の詳細",
+    onBack: onBack,
+    backLabel: backLabel,
+    compact: true,
+    right: beatQuestGearHeadRight(null)
+  })), React.createElement("div", {
+    className: "mhqg-forge two-pane"
+  }, React.createElement("div", {
+    className: `mhqg-stage wpn r${w.rarity}`
+  }, React.createElement("p", {
+    className: "cap"
+  }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name)), React.createElement("img", {
+    className: "wart",
+    src: bqgWeaponArt(w),
+    alt: "",
+    draggable: false
+  })), React.createElement("div", {
+    className: "mhqg-forge-info"
+  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+    className: "mhqg-rows"
+  }, React.createElement(BeatQuestFlatForgeRows, {
+    now: beatQuestWeaponFx(w),
+    next: null
+  })), React.createElement("p", null, "使える技：", beatQuestWeaponActiveTechs(w).map(t => t.name).join('・')))), onWield ? React.createElement("div", {
+    className: "mhqg-ft"
+  }, React.createElement(PlateButton, {
+    "data-beat-quest-wforge-wield": true,
+    onClick: onWield
+  }, "持たせる")) : null);
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-beat-quest-gear": "wforge",
@@ -88745,7 +88868,7 @@ const BeatQuestWeaponForge = ({
   })), React.createElement("div", {
     className: "mhqg-tabs",
     "data-beat-quest-wforge-tabs": true
-  }, [['plus', '強化'], ['star', '進化']].map(([id, name]) => React.createElement("button", {
+  }, [['plus', '強化'], ['star', '進化']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => React.createElement("button", {
     key: id,
     type: "button",
     "data-beat-quest-wforge-tab": id,
@@ -89148,6 +89271,7 @@ const BeatQuestAwakeScreen = ({
 };
 const BeatQuestGearScreen = ({
   st,
+  story,
   onBack
 }) => {
   const [equipMode, setEquipMode] = React.useState('adventure');
@@ -89163,6 +89287,7 @@ const BeatQuestGearScreen = ({
   const [filter, setFilter] = React.useState(BQG_FILTER_NONE);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [forge, setForge] = React.useState('');
+  const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null);
   const [salv, setSalv] = React.useState(null);
   const [salvSure, setSalvSure] = React.useState(false);
@@ -89171,6 +89296,8 @@ const BeatQuestGearScreen = ({
   const party = st.party,
     m = party.members[slot] || party.members[0],
     key = beatQuestMemberKey(m);
+  const partyInField = beatQuestFieldParty(party, st.starter).members;
+  const forgeOpen = beatQuestChapterForgeOpen(story, 'plus');
   const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
   const useAdventure = equipMode === 'adventure' && !!gc;
   const storyLayout = useAdventure ? beatQuestStoryEquipRead(st.storyEquipRaw, gc) : null;
@@ -89287,7 +89414,7 @@ const BeatQuestGearScreen = ({
   const who = React.createElement("div", {
     className: "mhqg-who",
     "data-beat-quest-gear-who": true
-  }, party.members.map((x, i) => React.createElement("button", {
+  }, party.members.map((x, i) => partyInField.includes(x) && React.createElement("button", {
     key: i,
     type: "button",
     "aria-pressed": i === slot,
@@ -89309,17 +89436,18 @@ const BeatQuestGearScreen = ({
     gc: gc,
     gcByUid: gcByUid,
     onClose: () => setDetail(''),
-    onForge: view === 'inv' ? uid => {
+    onForge: forgeOpen && view === 'inv' ? uid => {
       setForge(uid);
       setView('forge');
     } : null
   }) : null;
   const wfW = wforge ? (st.weapons && st.weapons.items || []).find(x => x.uid === wforge.uid) : null;
   if (view === 'wforge' && wfW) {
-    const at = party.members.findIndex(x => x.sp === wfW.sp);
+    const at = party.members.findIndex(x => x.sp === wfW.sp && partyInField.includes(x));
     const back = () => setView(wforge.from);
     return React.createElement(BeatQuestWeaponForge, {
       st: st,
+      story: story,
       w: wfW,
       backLabel: wforge.from === 'inv' ? '持ち物へ' : '装備へ',
       onBack: back,
@@ -89334,8 +89462,9 @@ const BeatQuestGearScreen = ({
       } : null
     });
   }
-  if (view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
+  if (forgeOpen && view === 'forge' && byUid.get(forge)) return React.createElement(BeatQuestGearForge, {
     st: st,
+    story: story,
     it: byUid.get(forge),
     onBack: () => setView('inv')
   });
@@ -89490,7 +89619,7 @@ const BeatQuestGearScreen = ({
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
     }, bqgWeaponsSorted(allW).map(w => {
-      const at = party.members.findIndex(x => x.sp === w.sp);
+      const at = party.members.findIndex(x => x.sp === w.sp && partyInField.includes(x));
       return React.createElement(BeatQuestWeaponTile, {
         key: w.uid,
         "data-beat-quest-gear-inv-weapon": w.uid,
@@ -89509,7 +89638,7 @@ const BeatQuestGearScreen = ({
     })) : null, tab === 'weapon' && allW.length && !salv ? React.createElement("p", {
       className: "mhqg-none",
       "data-beat-quest-gear-inv-weapon-note": true
-    }, "押すと鍛冶場へ(暗いのは隊にいないモンスター)") : null, list.length ? React.createElement("div", {
+    }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
     }, list.map(it => React.createElement(BeatQuestGearTile, {
       key: it.uid,
@@ -89966,7 +90095,7 @@ const BeatQuestGearScreen = ({
     "data-beat-quest-gear-pick": pick
   }, React.createElement("div", {
     className: "tools"
-  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn ? React.createElement(ChipButton, {
+  }, React.createElement("b", null, pickSlotDef.name, "を選ぶ"), pick === 'weapon' && eq.wpn && forgeOpen ? React.createElement(ChipButton, {
     "data-beat-quest-gear-wforge": true,
     onClick: () => {
       setWforge({
@@ -89995,7 +90124,12 @@ const BeatQuestGearScreen = ({
     className: `mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`
   }, React.createElement("b", null, pickCur ? pickCur.name : 'なし'), React.createElement("span", null, pickCur ? bqgStatCaption(pickCur.gain) : '—'), React.createElement("span", {
     className: "cost"
-  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && gc && myW.length ? React.createElement("div", {
+  }, pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : '')), pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? React.createElement("div", {
+    className: "tools"
+  }, React.createElement(ChipButton, {
+    "data-beat-quest-gear-tech-set": true,
+    onClick: () => setWeaponTechOpen(true)
+  }, "技セット"), React.createElement("small", null, "武器の技を選んで戦いに持っていこう")) : null, pick === 'weapon' && gc && myW.length ? React.createElement("div", {
     className: "mhqg-grid",
     "data-beat-quest-gear-wield-list": true
   }, myW.map(w => React.createElement(BeatQuestWeaponTile, {
@@ -90031,7 +90165,14 @@ const BeatQuestGearScreen = ({
       };
       void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key));
     }
-  }, "おすすめで付ける"))), detailNode);
+  }, "おすすめで付ける"))), detailNode, weaponTechOpen && eq.wpn ? React.createElement(BeatQuestTechSheet, {
+    party: {
+      ...party,
+      members: [m]
+    },
+    equip: beatQuestEquipOf(st),
+    onClose: () => setWeaponTechOpen(false)
+  }) : null);
 };
 const BEAT_GEAR_COMMON_KEY = 'mh_gear_common_v1';
 const BEAT_GEAR_COMMON_LOADOUT_KEY = 'mh_gear_common_loadout_v1';
@@ -145765,7 +145906,16 @@ const beatQuestWieldPatch = (s, r) => {
 };
 const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestWieldApply(s.wield, s.wsub, key, uid || null)));
 const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update(s => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
-const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
+const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({
+  plus: 4,
+  star: 5,
+  limit: 6,
+  inherit: 7,
+  reroll: 8
+});
+const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
+const beatQuestEnhanceGear = uid => beatQuestForgeApply('plus', s => {
   const r = beatQuestEnhance(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145778,7 +145928,7 @@ const beatQuestEnhanceGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveGear = uid => beatQuestForgeApply('star', s => {
   const r = beatQuestEvolve(s.gear, s.mats, uid);
   if (!r) return null;
   return {
@@ -145791,7 +145941,7 @@ const beatQuestEvolveGear = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEnhanceWeapon = uid => beatQuestForgeApply('plus', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEnhance(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145805,7 +145955,7 @@ const beatQuestEnhanceWeapon = uid => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestEvolveWeapon = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestEvolveWeapon = uid => beatQuestForgeApply('star', s => {
   if (!s.wok) return null;
   const r = beatQuestWeaponEvolve(s.weapons, s.mats, uid);
   if (!r) return null;
@@ -145832,7 +145982,7 @@ const beatQuestAwakenMember = key => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestLimitGear = uid => BEAT_QUEST_STORE.update(s => {
+const beatQuestLimitGear = uid => beatQuestForgeApply('limit', s => {
   const r = beatQuestLimitBreak(s.gear, beatQuestWornLoadout(s), uid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145868,7 +146018,7 @@ const beatQuestFuseGear = (uids, slot) => BEAT_QUEST_STORE.update(s => {
     }
   };
 });
-const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update(s => {
+const beatQuestInheritGear = (fromUid, inscId, toUid) => beatQuestForgeApply('inherit', s => {
   const r = beatQuestInherit(s.gear, beatQuestWornLoadout(s), s.mats, fromUid, inscId, toUid);
   if (!r) return null;
   const gear = beatQuestNormalizeGear(r.gear);
@@ -145884,7 +146034,7 @@ const beatQuestInheritGear = (fromUid, inscId, toUid) => BEAT_QUEST_STORE.update
     }
   };
 });
-const beatQuestRerollGear = (uid, inscId) => BEAT_QUEST_STORE.update(s => {
+const beatQuestRerollGear = (uid, inscId) => beatQuestForgeApply('reroll', s => {
   const r = beatQuestReroll(s.gear, s.mats, uid, inscId);
   if (!r) return null;
   return {
@@ -146443,7 +146593,8 @@ const beatQuestStoryBossOf = no => {
 };
 const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 const beatQuestLiveStoryOf = id => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue)$/.exec(String(id || ''));
+  if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null;
   if (!at) return null;
   const no = at.base + Number(m[2]),
@@ -146453,7 +146604,17 @@ const beatQuestLiveStoryOf = id => {
   const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
   const cut = full.findIndex(l => l && l.pickHere);
   let script = full;
-  if (m[2] === 'pre') script = cut < 0 ? full : full.slice(0, cut + 1);else if (m[2] === 'post') {
+  if (m[2] === 'pre' || m[2] === 'prologue') {
+    script = cut < 0 ? full : full.slice(0, cut + 1);
+    if (m[2] === 'prologue') {
+      const card = script.findIndex(l => l && l.bandBig && l.frame === 'game');
+      if (card < 0 || !BEAT_QUEST_STORY_PROLOGUE.length) return null;
+      script = [...script.slice(0, card), ...BEAT_QUEST_STORY_PROLOGUE, {
+        ...script[card],
+        bgm: BEAT_QUEST_STORY_BGM.title
+      }, ...script.slice(card + 1)];
+    }
+  } else if (m[2] === 'post') {
     script = cut < 0 ? [] : full.slice(cut + 1);
     if (script.length) {
       const before = full.slice(0, cut + 1);
@@ -146536,6 +146697,19 @@ const beatQuestStoryMark = async (field, no) => {
   } catch (_) {}
   return next;
 };
+const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
+  if (!p || starter || replay || p.started.length || p.cleared.length) return false;
+  if (typeof window === 'undefined') return false;
+  try {
+    const none = {};
+    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
+    if (raw === none) return true;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
+    return raw.started.length === 0 && raw.cleared.length === 0;
+  } catch (_) {
+    return false;
+  }
+};
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
 const beatQuestStoryEndingFirst = b => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
 const beatQuestResultFoeCount = (run, won) => {
@@ -146613,6 +146787,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false));
   };
   if (no === 1 && !starter) {
+    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && (await beatQuestPrologueFirstVisit(p, starter, replayStory)) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
     const pick = sp => {
       void beatQuestStarterSave(sp).catch(() => false).then(ok => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) {
@@ -146622,7 +146797,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });
     };
-    beatQuestOpeningPlay(() => beatQuestPlayStory(beatQuestStoryIdOf(1, 'pre'), () => beatQuestStarterAsk(pick)));
+    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
     return true;
   }
   const join = beatQuestStarterJoinFor(starter, no);
@@ -147153,6 +147328,79 @@ const BeatQuestMapRoad = ({
 };
 const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_train_intro_v1';
 let beatQuestTrainIntroSeen = false;
+const BEAT_QUEST_UNLOCK_SCENE_CSS = `
+.mh-msheet[data-bq-unlock-scene]{container-type:inline-size;container-name:bq-unlock}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 22px),440px);max-height:calc(100% - 18px);border:1px solid #a88b58;border-radius:8px;background:#253024;box-shadow:0 5px 18px #100f0bb0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-bd{padding:10px 10px 0}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft{padding:8px 10px 11px}
+.mh-msheet[data-bq-unlock-scene] .mh-msheet-ft button{min-width:140px;min-height:44px}
+.mhbq-unlock-layout{display:grid;gap:10px;align-items:center;color:#fff0cd}
+.mhbq-unlock-picture{position:relative;margin:0;overflow:hidden;border:2px solid #997d4d;border-radius:3px;background:#54482e}
+.mhbq-unlock-picture::after{position:absolute;inset:0;pointer-events:none;content:"";background:#f0be68;animation:mhbq-unlock-light .58s ease-out both}
+@keyframes mhbq-unlock-light{from{opacity:.24}to{opacity:0}}
+.mhbq-unlock-picture img{display:block;width:100%;height:clamp(170px,calc(var(--mh-vh,100svh) * .32),266px);object-fit:cover}
+.mhbq-unlock-sign{position:absolute;top:0;left:0;right:0;text-align:center}
+.mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
+@keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mhbq-unlock-sign span{animation:none}.mhbq-unlock-picture::after{display:none}}
+.mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
+.mhbq-unlock-copy{text-align:center;min-width:0}
+.mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
+.mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
+.mhbq-unlock-nowrap{white-space:nowrap}
+/* 縦持ちから横へ回した小型画面は、外枠の安全な余白を残し、窓の内側で高さを二重に引かない。 */
+@media(orientation:portrait) and (max-width:360px){
+ [data-mh-view-rotation="true"] .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{max-height:100%}
+}
+@container bq-unlock (min-width:500px){
+ .mh-msheet[data-bq-unlock-scene] .mh-msheet-box{width:min(calc(100% - 24px),660px);max-width:min(640px,100%)}
+ .mhbq-unlock-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .mhbq-unlock-picture img{height:clamp(140px,calc(var(--mh-vh,100svh) * .53),222px)}
+}
+`;
+const beatQuestUnlockText = text => String(text).split('\n').map((line, index) => React.createElement(React.Fragment, {
+  key: index
+}, index ? React.createElement("br", null) : null, line.split('|').map((part, k) => React.createElement("span", {
+  key: k,
+  className: "mhbq-unlock-nowrap"
+}, part))));
+const BeatQuestUnlockScene = ({
+  title,
+  picture,
+  label,
+  badge = '解放',
+  lines,
+  step = 0,
+  onNext,
+  dataProps,
+  nextProps
+}) => React.createElement(ModalSheet, {
+  label: label || `${title}が解放されました`,
+  dataProps: {
+    ...dataProps,
+    'data-bq-unlock-scene': ''
+  },
+  footer: React.createElement(PlateButton, _extends({}, nextProps, {
+    onClick: onNext
+  }), step < lines.length - 1 ? '次へ' : '分かった')
+}, React.createElement("style", null, BEAT_QUEST_UNLOCK_SCENE_CSS), React.createElement("div", {
+  className: "mhbq-unlock-layout"
+}, React.createElement("p", {
+  className: "mhbq-unlock-notice",
+  "aria-hidden": "true"
+}, label || `${title}が解放されました`), React.createElement("figure", {
+  className: "mhbq-unlock-picture"
+}, React.createElement("img", {
+  src: picture,
+  alt: "",
+  decoding: "async"
+}), React.createElement("figcaption", {
+  className: "mhbq-unlock-sign"
+}, React.createElement("span", null, badge))), React.createElement("div", {
+  className: "mhbq-unlock-copy"
+}, React.createElement("h3", null, title), React.createElement("p", {
+  "aria-live": "polite"
+}, lines[step]))));
 const BeatQuestTrainIntro = () => {
   const [step, setStep] = React.useState(-1);
   React.useEffect(() => {
@@ -147165,7 +147413,13 @@ const BeatQuestTrainIntro = () => {
       alive = false;
     };
   }, []);
-  const lines = ['修行は土地の主と1戦。経験値を稼げます。1日5回までです。', '隊に合う推奨Lvを選びましょう。まだ届かないLvは赤く表示します。', beatQuestNoGear() ? '準備ができたら「修行に出る」を押してください。' : '戦利品の狙いを選べます。準備ができたら「修行に出る」を押してください。'];
+  const lines = [React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "主と1戦。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "経験値を獲得。"), React.createElement("span", {
+    className: "mhbq-unlock-nowrap"
+  }, "1日5回まで。")), beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'), beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) {
       setStep(step + 1);
@@ -147176,22 +147430,21 @@ const BeatQuestTrainIntro = () => {
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
-  return React.createElement(ModalSheet, {
-    title: "「城門の外の草原」の修行が解放されました",
+  return React.createElement(BeatQuestUnlockScene, {
+    title: "城門の外の草原",
+    label: "「城門の外の草原」の修行が解放されました",
+    badge: "修行 解放",
+    picture: "images/ui/beat-quest-unlock/unlock-training.webp",
+    lines: lines,
+    step: step,
+    onNext: next,
     dataProps: {
       'data-beat-quest-train-intro': step
     },
-    footer: React.createElement(PlateButton, {
-      "data-beat-quest-train-intro-next": true,
-      onClick: next
-    }, step < lines.length - 1 ? '次へ' : '分かった')
-  }, React.createElement("style", null, BEAT_QUEST_COACH_CSS), React.createElement("div", {
-    className: "mhbq-coach-bubble",
-    style: {
-      position: 'relative',
-      width: '100%'
+    nextProps: {
+      'data-beat-quest-train-intro-next': ''
     }
-  }, React.createElement("small", null, "タクト"), React.createElement("b", null, lines[step])));
+  });
 };
 const BeatQuestMapScreen = ({
   tier,
@@ -148987,7 +149240,7 @@ const RhythmBeatHubScreen = ({
     },
     pic: partyCrest,
     label: React.createElement(React.Fragment, null, React.createElement("span", null, "マスモン"), React.createElement("wbr", null), React.createElement("span", null, "編成"))
-  }), beatQuestNoGear() || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
+  }), beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function' ? React.createElement(PlaceTile, {
     "data-rhythm-hub-gear": true,
     tone: "wood",
     shape: "small",
@@ -149045,7 +149298,13 @@ const RhythmBeatHubScreen = ({
     src: "images/story-guests/takt_face.png",
     alt: "",
     draggable: false
-  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "物語の続き・今週のボス・マスモン・装備を、ここから好きに選べます。"), React.createElement(PlateButton, {
+  }), React.createElement("b", null, "タクト")), React.createElement("p", null, "ここがビートクエストの入口です。"), React.createElement("p", null, "次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。"), !beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0) ? React.createElement(PlateButton, {
+    "data-rhythm-hub-intro-equip": true,
+    onClick: () => {
+      closeIntro();
+      go('gear');
+    }
+  }, "装備工房へ") : null, React.createElement(PlateButton, {
     "data-rhythm-hub-intro-ok": true,
     onClick: closeIntro
   }, "分かった"))) : null);
@@ -149459,6 +149718,25 @@ const BeatQuestResultDropDetail = ({
     key: e.id
   }, React.createElement("b", null, life(e.name), " ", beatQuestFxNumText(e)), e.turns ? ' ・ ' + e.turns + 'ラウンド' : '', React.createElement("br", null), life(e.text))))))) : null)));
 };
+const BEAT_QUEST_CH1_COACH = Object.freeze({
+  1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
+  4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
+  5: ['進化', 'forge', '進化で|装備の★を|上げられます。'],
+  6: ['限界突破', 'forge', '同じ装備で|刻印枠を増やせます。'],
+  7: ['刻印の継承', 'engraving', '刻印を移せます。\n渡した装備は|なくなります。'],
+  8: ['刻印の作り直し', 'engraving', 'かけらで|刻印を作り直せます。']
+});
+const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
+  equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
+  forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
+});
+const beatQuestChapterResultCoach = (battle, noGear) => {
+  const run = battle?.run;
+  if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || run.drop?.length && !run.dropTaken) return null;
+  if (run.story === 1 && !run.got?.length) return null;
+  return BEAT_QUEST_CH1_COACH[run.story] || null;
+};
 const BeatQuestRunResult = ({
   st,
   onMap,
@@ -149536,10 +149814,13 @@ const BeatQuestRunResult = ({
       setDropBusy(false);
     }
   };
+  const [closedCoach, setClosedCoach] = React.useState('');
+  const coachKey = String(run.story) + ':' + String(run.seed);
+  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
-    if (dropInfo) {
+    if (dropInfo || coach) {
       const covered = Array.from(root.children).filter(e => e.matches('header,.mhbq-body,.mhbq-ft'));
       for (const el of covered) el.inert = true;
       return () => {
@@ -149555,7 +149836,7 @@ const BeatQuestRunResult = ({
       });
     }
     return undefined;
-  }, [!!dropInfo]);
+  }, [!!dropInfo, !!coach]);
   const close = after => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
@@ -149725,7 +150006,7 @@ const BeatQuestRunResult = ({
     onClick: () => {
       void beatQuestSkipDrop(run.replayDropIndex, run.seed);
     }
-  }, "受け取らない") : null, !won && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
+  }, "受け取らない") : null, !won && onGear && !beatQuestNoGear() && !pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-gear": true,
     onClick: () => close(onGear)
@@ -149750,7 +150031,17 @@ const BeatQuestRunResult = ({
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(onMap)
-  }, "修行の場へ ▶") : null), dropInfo ? React.createElement(BeatQuestResultDropDetail, {
+  }, "修行の場へ ▶") : null), coach ? React.createElement(BeatQuestUnlockScene, {
+    title: coach[0],
+    label: run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`,
+    badge: run.story === 1 ? '装備 解放' : '鍛冶場 解放',
+    picture: BEAT_QUEST_CH1_COACH_ART[coach[1]],
+    lines: [beatQuestUnlockText(coach[2])],
+    dataProps: {
+      'data-bq-ch1-unlock': run.story
+    },
+    onNext: () => setClosedCoach(coachKey)
+  }) : null, dropInfo ? React.createElement(BeatQuestResultDropDetail, {
     key: dropView,
     info: dropInfo,
     party: beatQuestFieldParty(st.party, st.starter).members,
@@ -150117,7 +150408,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
   id: 'gear-sub',
   who: 'takt',
   t: 'サブ武器の技も、1本につき1つ戦いで使えます',
-  sel: '[data-beat-quest-gear-subs]',
+  sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]',
   when: c => !c.noGear && c.seen.includes('gear-slots')
 }, {
   id: 'tech-wpn',
@@ -150134,8 +150425,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([{
 }, {
   id: 'forge',
   who: 'takt',
-  t: '強化で数字が上がり、限界突破で刻印の枠が増えます',
-  sel: '[data-beat-quest-gear-forge-tabs]',
+  t: 'かけらを使うと、選んだ装備が強くなります',
+  sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]',
   when: c => !c.noGear
 }]);
 const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({
@@ -150551,10 +150842,10 @@ const BeatQuestScreenMain = ({
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
     onMap: () => setMapOpen(true),
-    onGear: () => {
+    onGear: story?.cleared.includes(1) ? () => {
       setMapOpen(false);
       setGearOpen(true);
-    }
+    } : null
   });
   if (st.battle && typeof BeatQuestBattle === 'function') return React.createElement(BeatQuestBattle, {
     st: st,
@@ -150596,8 +150887,9 @@ const BeatQuestScreenMain = ({
     setMapOpen(false);
     if (openAt === 'map') onBack();
   };
-  if (gearOpen && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return React.createElement(BeatQuestGearScreen, {
     st: st,
+    story: story,
     onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
@@ -150753,7 +151045,7 @@ const BeatQuestScreenMain = ({
     thin: true,
     "data-beat-quest-techs-open": true,
     onClick: () => setTechOpen(true)
-  }, "技セット"), beatQuestNoGear() ? null : React.createElement(PlateButton, {
+  }, "技セット"), beatQuestNoGear() || !story?.cleared.includes(1) ? null : React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-gear-open": true,
     onClick: () => setGearOpen(true)
@@ -372905,10 +373197,104 @@ function MonsterHeroGame() {
   const kikiIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep != null;
   const momosukeIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep != null;
   const eventBgmScene = kikiIntroPlaying ? EVENT_BGM_SCENES.kiki_intro : momosukeIntroPlaying ? EVENT_BGM_SCENES.momosuke_intro : eventReplay ? EVENT_BGM_SCENES[eventReplay.id] || null : null;
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
+  const bq0Sound = (() => {
+    if (!bq0AudioRoute) return null;
+    const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
+    if (bq0Step < 0 || bq0Step >= rows.length) return null;
+    let music = null,
+      amb = 'none';
+    for (let i = 0; i <= bq0Step; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+      if (rows[i]?.frame === 'game' && !String(rows[i]?.bg).startsWith('bq0_')) amb = 'none';
+    }
+    return {
+      music,
+      amb,
+      cues: rows[bq0Step]?.bq0Se || null
+    };
+  })();
+  const bq0Amb = bq0Sound?.amb || 'none',
+    bq0Cues = bq0Sound?.cues;
+  useEffect(() => {
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => {
+      void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb);
+    };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => {
+      document.removeEventListener('visibilitychange', set);
+      void Audio_.nvAmbient('none');
+    };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  useEffect(() => {
+    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    let live = true;
+    const stops = [],
+      timers = [];
+    const wanted = () => live && !document.hidden;
+    const later = (ms, fn) => timers.push(setTimeout(() => {
+      if (wanted()) fn();
+    }, ms));
+    const file = (name, db) => {
+      void Audio_.fgPlaySeFile('audio/' + name + '.mp3', {
+        db,
+        wanted
+      }).then(h => {
+        if (!h) return;
+        if (wanted()) stops.push(() => h.stop(0));else h.stop(0);
+      });
+    };
+    for (const cue of bq0Cues) {
+      if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
+      if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
+      if (cue === 'glass') later(260, () => {
+        void Audio_.nvSynthOut('se').then(o => {
+          if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+          const gain = o.ctx.createGain();
+          gain.gain.value = 0.24;
+          gain.connect(o.out);
+          const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, {
+            count: 1
+          });
+          stops.push(() => {
+            try {
+              h?.stop?.(0);
+            } catch (_) {}
+            try {
+              gain.disconnect();
+            } catch (_) {}
+          });
+        }).catch(() => {});
+      });
+      if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
+    }
+    const stop = () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      stops.forEach(fn => fn());
+    };
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      stop();
+    };
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
+    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   const eventLineFadeOut = (() => {
@@ -403115,7 +403501,9 @@ function MonsterHeroGame() {
       const storyEnding = !!event && !event.noEnding && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
       const storyOpeningStyle = typeof STORY_OPENING_STYLE !== 'undefined' ? STORY_OPENING_STYLE : 'none';
       const storyOpening = !!event && storyOpeningStyle !== 'none' && !eventReplay.opened && step === 0 && !eventReplay.ending;
-      const storyTitleNow = event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
+      const bq0Route = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+      const bq0Reading = bq0Route && BEAT_QUEST_STORY_PROLOGUE.includes(line);
+      const storyTitleNow = bq0Reading ? 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～' : event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
       let storyScene = null;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -403214,7 +403602,7 @@ function MonsterHeroGame() {
           if (w && w.storyFigureSlot === who.storyFigureSlot) lastId = w.id;
         }
         return lastId ? lastId === who.id : all.find(x => x.storyFigureSlot === who.storyFigureSlot) === who;
-      });
+      }).filter(who => !bq0Route || (bq0Reading ? who.id.startsWith('bq0_') && script.slice(0, step + 1).some(l => l && l.who === who.id) : !who.id.startsWith('bq0_')));
       let stageIdx = -1;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -403249,7 +403637,11 @@ function MonsterHeroGame() {
           break;
         }
       }
-      const bottomLine = dimBottom ? assistIdx >= 0 ? script[assistIdx] : null : line;
+      const previousLine = assistIdx >= 0 ? script[assistIdx] : null;
+      const proseOnly = bq0Route && !line.who && (bq0Reading || previousLine && BEAT_QUEST_STORY_PROLOGUE.includes(previousLine));
+      const bottomLine = proseOnly ? null : dimBottom ? previousLine : line;
+      const bq0Prose = bq0Reading && !line.bandBig && typeof line.fxText === 'string' ? line.fxText : null;
+      const storyBannerText = bq0Reading ? line.bandBig ? line.fxText : typeof line.bq0Sfx === 'string' ? line.bq0Sfx : null : line.fxText;
       const bottomSpeaker = bottomLine ? assistantById(bottomLine.who) : speaker;
       const fx = storyZones && storySub > 0 ? null : line.fx || null;
       let monstersIdx = -1;
@@ -403277,6 +403669,17 @@ function MonsterHeroGame() {
           if (l.figOut) {
             storyFigures.length = 0;
             continue;
+          }
+          if (bq0Route && Array.isArray(l.bq0People)) {
+            storyFigures.length = 0;
+            l.bq0People.forEach(id => {
+              const w = assistantById(id);
+              if (w?.storyFigure) storyFigures.push({
+                slot: id,
+                id,
+                src: w.storyFigure
+              });
+            });
           }
           const fw = l.who && !l.band ? assistantById(l.who) : null;
           if (fw && fw.storyFigure) {
@@ -403428,12 +403831,12 @@ function MonsterHeroGame() {
           if (typeof Audio_ !== 'undefined' && Audio_.setStoryEndFade) Audio_.setStoryEndFade(true);
           return;
         }
-        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id));
+        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id).filter(id => typeof id !== 'string' || !id.startsWith('bq0_')));
         if (event && event.id === 'momosuke_intro' && !eventReplay.debug) markMomosukeIntroSeen();
         if (event && event.id === 'tactics_intro' && !eventReplay.debug) markTacticsIntroSeen();
         if (event && RHYTHM_EVENT_STORY_IDS.includes(event.id) && !eventReplay.debug) void markRhythmEventStorySeen(event.id);
         if (event && event.replayId && eventReplay.live && !eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (event && event.id === RAID_JACK_HOWTO_AFTER_STORY_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_STORY_START_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
@@ -403465,7 +403868,7 @@ function MonsterHeroGame() {
       const skip = () => {
         if (eventReplay.live && !eventReplay.debug && event && RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.replayId) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.id === 'tactics_intro') markTacticsIntroSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
@@ -403491,6 +403894,8 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
+        "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
         "data-story-still-on": storyStillImg ? '' : undefined,
         "data-story-still-only": storyStillImg && line.stillOnly === true ? '' : undefined,
@@ -403698,11 +404103,11 @@ function MonsterHeroGame() {
           draggable: false,
           className: "block h-full w-full object-contain",
           style: {
-            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
+            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : bq0Reading ? 'brightness(.8) drop-shadow(0 6px 18px rgba(0,0,0,.55))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
             transition: 'filter .2s'
           }
         }));
-      })), (fx || line.fxText && !(storyZones && storySub > 0)) && React.createElement("div", {
+      })), (fx || storyBannerText && !(storyZones && storySub > 0)) && React.createElement("div", {
         key: `fx${step}`,
         "aria-hidden": "true",
         className: "pointer-events-none",
@@ -403731,9 +404136,10 @@ function MonsterHeroGame() {
           transform: `rotate(${deg}deg)`,
           animationDelay: `${i % 3 * 40}ms`
         }
-      }))), line.fxText && !storyOpening && !eventReplay.ending && React.createElement("div", {
+      }))), storyBannerText && !storyOpening && !eventReplay.ending && React.createElement("div", {
         key: `banner${step}-${eventReplay.opened ? 1 : 0}`,
         "data-story-banner": true,
+        "data-story-banner-sfx": bq0Reading && !line.bandBig ? '' : undefined,
         "data-story-banner-big": line.bandBig ? '' : undefined,
         "data-story-banner-side": storyFigSide && !line.bandBig ? storyFigSide : undefined,
         className: `text-center font-black ${line.bandBig ? 'px-5 py-5 text-[24px] leading-snug' : 'px-4 py-2.5 text-[17px]'}`,
@@ -403769,7 +404175,7 @@ function MonsterHeroGame() {
           margin: '0 auto 8px',
           filter: 'drop-shadow(0 2px 0 rgba(0,0,0,.6))'
         }
-      }), storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }), storyCenter(storyFxText(storyBannerText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
@@ -403841,7 +404247,14 @@ function MonsterHeroGame() {
             }
           }, talking && line.name ? line.name : who.name));
         }));
-      })(), React.createElement("div", {
+      })(), bq0Prose && React.createElement("div", {
+        key: `bq0prose${step}`,
+        "data-bq0-prose": line.who ? 'with-line' : 'only',
+        "data-story-line-box": line.who ? undefined : '',
+        className: "bq0-prose-band"
+      }, React.createElement("div", {
+        "data-bq0-prose-text": true
+      }, storyCenter(storyFxText(bq0Prose), storyBoxW - (line.who ? 56 : 60), line.who ? 12 : 13))), !(bq0Prose && !line.who) && React.createElement("div", {
         "data-story-speaker-row": storyZones ? '' : undefined,
         className: storyZones ? 'flex items-start gap-2' : undefined
       }, storyZones && bottomLine && React.createElement("div", {
@@ -403897,7 +404310,7 @@ function MonsterHeroGame() {
       }, storyZones ? storyLineNodes(storyTextAt(bottomLine === line ? step : assistIdx, bottomSpeaker), storyCapBottomOf(bottomSpeaker)) : bubbleLines(speakText(bottomLine, bottomSpeaker)))) : React.createElement("div", {
         "data-story-line-box": true,
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
-      }, "▲ 上のことばを読んでね")), React.createElement("p", {
+      }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
       }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
         "data-story-buttons": true,
@@ -410202,6 +410615,78 @@ const createAnimationStyle = () => {
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
     }
+    /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+    [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
+    [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::after{background:linear-gradient(180deg,#120e1514,transparent 46%,#120e152f)}
+    [data-bq0-active] :is([data-story-speaker^="bq0_"],[data-story-cast-member^="bq0_"]) img[src*="/bq0_"]{
+      object-fit:cover;object-position:50% 0%;transform:scale(1.65);transform-origin:center top;padding:0
+    }
+    [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+      top:max(38px,calc((100% - var(--story-sheet-h,50%)) * .86)) !important;
+      color:#fff7dd !important;background:#372822e8 !important;border-color:#dfc691 !important;
+      font-size:14px !important;padding:7px 10px !important
+    }
+    [data-bq0-active] [data-story-figures] [data-story-monster]{width:min(39vw,180px)}
+    [data-bq0-motion="bell"] [data-story-bg]::before{animation:bq0BellRoom .40s ease-out}
+    [data-bq0-motion="silence"] [data-story-bg]::before{animation:bq0Silence .60s ease-out}
+    @keyframes bq0BellRoom{18%,56%{transform:translateX(1px)}34%,70%{transform:translateX(-1px)}100%{transform:none}}
+    @keyframes bq0Silence{from{filter:saturate(.92)}to{filter:saturate(.60)}}
+    /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
+    [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
+    [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
+    [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
+    [data-bq0-active] [data-story-banner][data-story-banner-sfx] *{white-space:nowrap}
+    [data-bq0-active] [data-story-banner][data-story-banner-sfx]{top:max(40px,calc((100% - var(--story-sheet-h,50%)) * .2)) !important;width:auto !important;padding:0 !important;font-size:clamp(22px,7.5vw,30px) !important;letter-spacing:.12em;white-space:nowrap;background:none !important;border:0 !important;box-shadow:none !important;color:#fff7dc !important;text-shadow:0 0 3px #3a2410,0 2px 4px rgba(40,20,6,.9),0 0 14px rgba(255,214,140,.8) !important}
+    @media(orientation:portrait){
+      [data-bq0-active] :is([data-story-bg="bq0_town_morning"],[data-story-bg="bq0_town_silent"])::before{background-position:62% 42%}
+    }
+    @media(orientation:portrait) and (max-width:360px){
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:max(38px,calc((100% - var(--story-sheet-h,50%)) * .74)) !important
+      }
+    }
+    @media(orientation:landscape) and (max-height:520px){
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-sheet][data-story-sheet]{
+        height:calc(212px + env(safe-area-inset-bottom)) !important;max-height:90% !important;
+        padding:8px 12px calc(8px + env(safe-area-inset-bottom)) !important
+      }
+      [data-bq0-active] [data-story-cast-tiny],[data-bq0-active] [data-story-cast-tiny-empty]{display:none}
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-line-box]{height:94px;padding:7px 10px}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-sheet][data-story-sheet]{height:calc(240px + env(safe-area-inset-bottom)) !important}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-line-box]{height:84px;padding:5px 10px}
+      [data-event-story][data-bq0-active][data-story-zones]:has([data-bq0-prose="with-line"]) [data-story-body]>p{display:none}
+      [data-event-story][data-bq0-active] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:11px;padding:3px 10px;margin-bottom:5px;line-height:1.45}
+      [data-bq0-active] [data-story-buttons]{margin-top:6px}
+      [data-bq0-active] [data-story-buttons] button{min-height:44px}
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:max(36px,calc(100% - var(--story-sheet-h,212px) - 39px)) !important;max-width:min(56vw,27rem) !important
+      }
+      [data-bq0-active] [data-story-figures] [data-story-monster]{
+        width:min(23vw,180px);height:clamp(110px,49vh,184px)
+      }
+      [data-bq0-active] [data-story-figures][data-story-monsters="3"] [data-story-monster]:nth-child(2){
+        align-self:start;height:clamp(88px,34vh,129px);margin-top:17px
+      }
+      [data-bq0-active] [data-story-bg="bq0_bell_tower"]::before{background-position:50% 64%}
+    }
+    @media(orientation:landscape) and (max-height:350px){
+      [data-event-story][data-bq0-active] [data-story-figures][data-story-figures]{
+        top:calc(env(safe-area-inset-top) + 16px) !important;
+        bottom:calc(var(--story-sheet-h,212px) + 16px) !important;align-items:stretch
+      }
+      [data-event-story][data-bq0-active][data-story-zones] [data-story-figures] [data-story-monster]{
+        height:100%;width:min(18vw,104px);flex:none
+      }
+      [data-bq0-active] [data-story-figures][data-story-monsters="3"] [data-story-monster]:nth-child(2){
+        align-self:stretch;margin-top:0
+      }
+      [data-bq0-active] [data-story-banner]:not([data-story-banner-big]){
+        top:auto !important;bottom:calc(var(--story-sheet-h,212px) + 9px);
+        max-width:min(62vw,27rem) !important;transform:translateX(-50%);
+        animation:storySceneIn .3s ease-out both !important
+      }
+    }
+    @media(prefers-reduced-motion:reduce){[data-bq0-motion] [data-story-bg]::before{animation:none !important}}
     [data-story-bg][data-story-bg-fx="fall"] { animation: storySceneFall 2.4s cubic-bezier(.55,0,.8,.4) both; }
     @keyframes storySceneFall { 0% { transform: none; filter: none; } 100% { transform: translateY(-85%) scale(1.25); filter: brightness(0); } }
     @media (prefers-reduced-motion: reduce) { [data-story-bg], [data-story-bg][data-story-bg-fx="fall"] { animation-duration: .01s !important; } }
