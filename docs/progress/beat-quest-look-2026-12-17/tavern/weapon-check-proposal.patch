@@ -1,0 +1,15 @@
+--- a/tools/mode/beat-quest-weapon-check.js
++++ b/tools/mode/beat-quest-weapon-check.js
+@@ -384,8 +384,10 @@
+   const keep = Z.beatQuestNormalizeWield({ Mocchi: 'm1', Ghost: 'g1' }, Z.beatQuestNormalizeWeapons ? { items: items.items.map((w) => Z.beatQuestNormalizeWeapon(w) || w) } : items, (k) => (k === 'Ghost' ? 'Ghost' : null));
+   ok('パーティに入れてみる: 外れた子(隊にいない子)の持たせた武器は正規化で消えない', keep.Mocchi === 'm1' && keep.Ghost === 'g1', JSON.stringify(keep));
+   ok('パーティに入れてみる: 初めて拾った時だけ run.tryIn に入れる(拾う前にその子の武器が1本も無い)・戦いの状態だけ(保存しない)', /const fresh = !items\.some\(\(x\) => x && x\.sp === w\.sp\)/.test(scr) && /tryIn/.test(scr) && !/storeSet\([^)]*tryIn/.test(scr));
+-  ok('パーティに入れてみる: 入れ替えは隊員を選ぶ窓と同じ関数(経験値は bank に残す)・持たせるのは今の持たせ方(beatQuestWieldApply → 正規化)', /const beatQuestTryInParty = [\s\S]{0,400}beatQuestPartySwap\(s, slot, \{ sp \}\)[\s\S]{0,400}beatQuestWieldPatch\(\{ \.\.\.s, party \}, beatQuestWieldApply\(/.test(scr) && /const beatQuestSetMember = \(slot, pick\) => BEAT_QUEST_STORE\.update\(\(s\) => \(\{ party: beatQuestPartySwap\(s, slot, pick\) \}\)\)/.test(scr));
+-  ok('パーティに入れてみる: もう隊にいる子・武器の持ち物が読めない端末では武器を持たせない', /s\.party\.members\.some\(\(m\) => m\.sp === sp\)\) return null/.test(scr) && /const has = s\.wok &&/.test(scr));
++  // 第3話の酒場：以前の自由な種族選択ではなく、本編の個体を選ぶ。同じ安全条件を実際の編成・持ち替えで確かめる。
++  const tavernCheck = (name) => require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'beat-quest-tavern-check.js'), name], { encoding: 'utf8' }).status === 0;
++  ok('パーティに入れてみる: 受取済みの武器だけを所有個体に装備し、前の仲間の武器と経験を保つ', tavernCheck('受取済みの初物'));
++  ok('パーティに入れてみる: 編成中の同種・読み損ね・未受取・武器違いでは加入しない', tavernCheck('未受取・違う武器'));
+ }
+ 
+ // ── 段(r1215-010・PLAN docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md) ──
