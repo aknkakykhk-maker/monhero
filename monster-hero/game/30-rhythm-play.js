@@ -6808,6 +6808,16 @@ const RhythmTapTest = ({
       status: 'loading'
     });
     hudRef.current.set(rhythmHudInitial());
+    const normalAudio = async () => {
+      const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+        autoStart: false,
+        chunked: song.chunkAudio === true,
+        ...(questAtMs > 0 ? {
+          atMs: questAtMs
+        } : {})
+      });
+      return audio;
+    };
     {
       const introKey = `${song.songId}|${difficulty.id}`;
       const introMs = tutorial || calibrating || dungeon && dungeon.quest && dungeon.quest.turn ? 0 : !multi && rhythmSongIntroLastKey === introKey ? RHYTHM_SONG_INTRO_RETRY_MS : RHYTHM_SONG_INTRO_MS;
@@ -6843,13 +6853,17 @@ const RhythmTapTest = ({
       rhythmTouchFixAutoSet({});
     }
     const questAtMs = dungeon && dungeon.quest && dungeon.quest.turn && Number(dungeon.quest.atMs) > 0 ? Number(dungeon.quest.atMs) : 0;
-    const audio = await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
+    const questAudioCurrent = dungeon?.quest?.turn ? () => mountedRef.current && generation === generationRef.current : null;
+    if (questAudioCurrent && !questAudioCurrent()) return;
+    const audio = questAudioCurrent ? await Audio_.startRhythmTrack(song.bgmTrackId, settings.bgmVolume, {
       autoStart: false,
       chunked: song.chunkAudio === true,
-      ...(questAtMs > 0 ? {
-        atMs: questAtMs
-      } : {})
-    });
+      atMs: questAtMs,
+      questCurrent: questAudioCurrent,
+      questStopCarry: () => {
+        if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
+      }
+    }) : await normalAudio();
     if (!mountedRef.current || generation !== generationRef.current) {
       audio?.stop();
       return;
@@ -6977,7 +6991,7 @@ const RhythmTapTest = ({
       }
     });
     if (judgmentLineRef.current) judgmentLineRef.current.style.setProperty('--rhythm-beat', `${sideBeatMs}ms`);
-    startLockRef.current = false;
+    if (!questAudioCurrent) startLockRef.current = false;
     setView({
       ...initialView(),
       status: 'playing'
@@ -7054,7 +7068,27 @@ const RhythmTapTest = ({
       return;
     }
     rhythmSongPrepSignal(false, song.songId);
-    audio.start();
+    if (questAudioCurrent) {
+      const ready = audio.canStartQuest ? await audio.canStartQuest() : true;
+      if (!questAudioCurrent()) {
+        audio.stop();
+        return;
+      }
+      let started = false;
+      try {
+        started = ready && (!audio.questValid || audio.questValid()) && audio.start() !== false;
+      } catch {}
+      startLockRef.current = false;
+      if (!started) {
+        disposeRun();
+        setView(v => ({
+          ...v,
+          status: 'error'
+        }));
+        return;
+      }
+      audio.questDidStart?.();
+    } else audio.start();
     if (dungeonRef.current && dungeonRef.current.quest && dungeonRef.current.quest.turn) {
       if (typeof beatQuestCarryFade === 'function') beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     }
@@ -8886,7 +8920,17 @@ const RhythmTapTest = ({
     bright: rhythmFxPick(settings, 'stageBright')
   }), questBack && React.createElement(BeatQuestPlayBack, {
     quest: dungeon.quest
-  }), songIntro && (() => {
+  }), view.status === 'error' && dungeon?.quest?.turn && React.createElement("div", {
+    "data-bq-audio-error": true,
+    role: "alert",
+    className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center"
+  }, React.createElement("style", null, 'main[data-rhythm-tap-test]:has(> [data-bq-audio-error]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'), React.createElement("p", {
+    className: "font-black"
+  }, "曲を再生できませんでした"), React.createElement("button", {
+    "data-bq-audio-retry": true,
+    className: "min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black",
+    onClick: () => beginRun(bestRecord)
+  }, "この番をやり直す")), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
         const avail = Math.min((typeof window !== 'undefined' ? window.innerWidth : 844) * .72, 560) - 16,
