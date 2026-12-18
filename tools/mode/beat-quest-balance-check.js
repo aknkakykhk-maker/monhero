@@ -11,7 +11,7 @@ assert.equal(forced.length, 0, '種族ごとの対象にある形を使う');
 
 // 山場だけ指定 Lv。道中や Lv を指定していない敵は従来の逆算を使う。
 const plan = (boss) => Q.beatQuestRunPlan({ party, boss, seed: 17 });
-for (let no = 1; no <= 40; no++) {
+for (let no = 1; no <= 50; no++) {
   const boss = Q.beatQuestStoryBossOf(no);
   const { lv, ...auto } = boss;
   const foes = plan(boss);

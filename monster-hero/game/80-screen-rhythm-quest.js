@@ -1368,6 +1368,52 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
     sp: 'Iblis',
     name: 'ヒノトリ',
     art: 'new'
+  }),
+  41: Object.freeze({
+    sp: 'Pixie',
+    name: 'こずえの羽虫',
+    art: 'new'
+  }),
+  42: Object.freeze({
+    sp: 'Plant',
+    name: '落ち葉のかくれ虫',
+    art: 'new'
+  }),
+  43: Object.freeze({
+    sp: 'Mocchi',
+    name: '根を揺らすやまね',
+    art: 'new'
+  }),
+  44: Object.freeze({
+    sp: 'Ham',
+    name: '尾根渡りのハム'
+  }),
+  45: Object.freeze({
+    sp: 'Undine',
+    name: '川石の音まね',
+    art: 'new'
+  }),
+  46: Object.freeze({
+    sp: 'Zan',
+    name: '葉棚のかぎ爪',
+    art: 'new'
+  }),
+  47: Object.freeze({
+    sp: 'Yggdrasil',
+    name: '根穴の葉トカゲ',
+    art: 'new'
+  }),
+  48: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  49: Object.freeze({
+    sp: 'Ghost',
+    name: '呼び声の番人'
+  }),
+  50: Object.freeze({
+    sp: 'Kyubi',
+    name: 'キュービ'
   })
 });
 const beatQuestStoryChapterAll = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
@@ -1646,6 +1692,66 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     atk: 2.62,
     adventureTaken: 2.42,
     crowdAtkScale: 1.36
+  }),
+  41: Object.freeze({
+    hp: 51000,
+    atk: 4.21,
+    adventureTaken: 2.45,
+    crowdAtkScale: 1.3
+  }),
+  42: Object.freeze({
+    hp: 39000,
+    atk: 1.37,
+    adventureTaken: 2.48,
+    crowdAtkScale: 1.28
+  }),
+  43: Object.freeze({
+    hp: 55500,
+    atk: 1.24,
+    adventureTaken: 2.51,
+    crowdAtkScale: 1.1
+  }),
+  44: Object.freeze({
+    hp: 48000,
+    atk: 1.14,
+    adventureTaken: 2.54,
+    crowdAtkScale: 1.26
+  }),
+  45: Object.freeze({
+    hp: 49500,
+    atk: 3.91,
+    adventureTaken: 2.57,
+    crowdAtkScale: 1.24
+  }),
+  46: Object.freeze({
+    hp: 56500,
+    atk: 1.39,
+    adventureTaken: 2.6,
+    crowdAtkScale: 1.22
+  }),
+  47: Object.freeze({
+    hp: 62000,
+    atk: 2.45,
+    adventureTaken: 2.63,
+    crowdAtkScale: 1.2
+  }),
+  48: Object.freeze({
+    hp: 59500,
+    atk: 3.69,
+    adventureTaken: 2.66,
+    crowdAtkScale: 1.16
+  }),
+  49: Object.freeze({
+    hp: 74500,
+    atk: 2.04,
+    adventureTaken: 2.69,
+    crowdAtkScale: 1.14
+  }),
+  50: Object.freeze({
+    hp: 62500,
+    atk: 2.33,
+    adventureTaken: 2.72,
+    crowdAtkScale: 1.1
   })
 });
 const beatQuestStoryBossBaseOf = no => {
