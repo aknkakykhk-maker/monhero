@@ -3800,7 +3800,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([Object.freeze({
     drop: 1,
     foeHurt: 0.08
   },
-  gain: '落とし物の候補が1つ増える',
+  gain: '戦利品の候補が1つ増える',
   cost: '敵の技のダメージ +8%(呪い)'
 }), Object.freeze({
   id: 'drum_stick',
