@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d7f547036eb1b6ee
+// generated-sha256: 54417ee7a0caae80
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -85310,6 +85310,17 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番' }),
   40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', art: 'new' }),
+  // 第5章 森(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch5-script-draft_v2.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
+  41: Object.freeze({ sp: 'Pixie', name: 'こずえの羽虫', art: 'new' }),
+  42: Object.freeze({ sp: 'Plant', name: '落ち葉のかくれ虫', art: 'new' }),
+  43: Object.freeze({ sp: 'Mocchi', name: '根を揺らすやまね', art: 'new' }),
+  44: Object.freeze({ sp: 'Ham', name: '尾根渡りのハム' }),
+  45: Object.freeze({ sp: 'Undine', name: '川石の音まね', art: 'new' }),
+  46: Object.freeze({ sp: 'Zan', name: '葉棚のかぎ爪', art: 'new' }),
+  47: Object.freeze({ sp: 'Yggdrasil', name: '根穴の葉トカゲ', art: 'new' }),
+  48: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  49: Object.freeze({ sp: 'Ghost', name: '呼び声の番人' }),
+  50: Object.freeze({ sp: 'Kyubi', name: 'キュービ' }),
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -85388,6 +85399,16 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   38: Object.freeze({ hp: 47500, atk: 2.98, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
   39: Object.freeze({ hp: 46000, atk: 0.78, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
   40: Object.freeze({ hp: 49500, atk: 2.62, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
+  41: Object.freeze({ hp: 51000, atk: 4.21, adventureTaken: 2.45, crowdAtkScale: 1.3 }),
+  42: Object.freeze({ hp: 39000, atk: 1.37, adventureTaken: 2.48, crowdAtkScale: 1.28 }),
+  43: Object.freeze({ hp: 55500, atk: 1.24, adventureTaken: 2.51, crowdAtkScale: 1.1 }),
+  44: Object.freeze({ hp: 48000, atk: 1.14, adventureTaken: 2.54, crowdAtkScale: 1.26 }),
+  45: Object.freeze({ hp: 49500, atk: 3.91, adventureTaken: 2.57, crowdAtkScale: 1.24 }),
+  46: Object.freeze({ hp: 56500, atk: 1.39, adventureTaken: 2.6, crowdAtkScale: 1.22 }),
+  47: Object.freeze({ hp: 62000, atk: 2.45, adventureTaken: 2.63, crowdAtkScale: 1.2 }),
+  48: Object.freeze({ hp: 59500, atk: 3.69, adventureTaken: 2.66, crowdAtkScale: 1.16 }),
+  49: Object.freeze({ hp: 74500, atk: 2.04, adventureTaken: 2.69, crowdAtkScale: 1.14 }),
+  50: Object.freeze({ hp: 62500, atk: 2.33, adventureTaken: 2.72, crowdAtkScale: 1.1 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
