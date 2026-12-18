@@ -4165,7 +4165,7 @@ const Audio_ = (() => {
         hallWarmClock: ['clock', 'rec:fire-'],
         snowMorning: ['rec:windSoft'],
         bq0Out: ['rec:windSoft'],
-        bq0Room: ['rec:draft-']
+        bq0Room: ['rec:draft']
       };
       const NV_AMB_REC = {
         fire: 'audio/nv-amb-fire.mp3',

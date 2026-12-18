@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2ec97739be42e157
+// generated-sha256: 34b667120c078c23
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8549,7 +8549,7 @@ const Audio_ = (() => {
         corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
-        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft-'],
+        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)
       const NV_AMB_REC = {
@@ -49602,13 +49602,15 @@ const BEAT_QUEST_BATTLE_CSS = `
 /* クリティカル(台帳 r1218-002・社長 OK 12/18 16:17 の見本): 普通は「CRITICAL!」を控えめに+黄色の太字の数字。
    スーパーは「SUPER / CRITICAL!」の2段で大きく+一回り大きく太い虹色の数字(虹の筆の絵を文字に敷く・読める黒縁)。
    揺れるのは戦場の絵(.shake の中)だけ。文字・数字・ライフ(.ui)は揺らさない。動きを減らす設定では揺らさず虹も止める */
-.mhqs .critlbl{position:absolute;left:20%;top:48%;z-index:5;transform:translate(-50%,calc(-100% - 30px));opacity:0;text-align:center;font-weight:900;font-style:italic;line-height:.95;letter-spacing:.02em;white-space:nowrap;paint-order:stroke;pointer-events:none;animation:mhqsCritIn .32s 1.35s ease-out forwards}
+/* 敵の左わきに右揃え。敵の胴の高さを基準にし、味方や顔の前を避ける。ふつうの攻撃演出はそのまま。 */
+.mhqs .hit-readout{display:contents}
+.mhqs.bqcrit .hit-readout,.mhqs-ally.ko .hit-readout{display:grid;position:absolute;left:22%;top:51%;transform:translate(-100%,-50%);gap:4px;justify-items:end;text-align:right;z-index:5;pointer-events:none}
+.mhqs .critlbl{opacity:0;text-align:right;font-weight:900;font-style:italic;line-height:1;letter-spacing:.02em;white-space:nowrap;paint-order:stroke;transform-origin:right center;animation:mhqsCritIn .32s 1.35s ease-out forwards}
 .mhqs .critlbl b{display:block}
-.mhqs .critlbl.n{font-size:clamp(13px,3.6vw,16px);color:#ffe9a3;-webkit-text-stroke:3px #3a2200}
-.mhqs .critlbl.s{left:14%;font-size:clamp(20px,6vw,27px);transform:translate(-50%,calc(-100% - 40px));animation:mhqsSuperIn .42s 1.35s cubic-bezier(.2,1.6,.4,1) forwards}
-.mhqs .critlbl.s b:first-child{font-size:1.35em}
-.mhqs .critlbl.s b,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:saturate(1.6) drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f)}
-.mhqs.bqcrit.bqsuper .foe .num{left:14%;font-size:clamp(38px,10.5vw,48px);-webkit-text-stroke:2px #14101f;animation:mhqsNum .9s 1.35s ease-out forwards}
+.mhqs .critlbl.n{font-size:13px;color:#ffe9a3;-webkit-text-stroke:2px #3a2200}
+.mhqs .critlbl.s{font-size:20px;color:#fff3ed;-webkit-text-stroke:2px #14101f;animation:mhqsSuperIn .42s 1.35s cubic-bezier(.2,1.6,.4,1) forwards}
+.mhqs .critlbl.s b:first-child{font-size:28px}
+.mhqs .critlbl.s b:first-child,.mhqs.bqcrit.bqsuper .foe .num{color:transparent;background:url(images/ui/beat-quest-fx/crit-rainbow-brush.webp) 0 50%/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #14101f;filter:saturate(1.6) drop-shadow(0 0 1px #14101f) drop-shadow(0 2px 0 #14101f)}
 .mhqs-ally.bqsuper .painted-hit{left:56%;top:34%;width:min(96%,640px);height:auto;aspect-ratio:256/212;transform:translate(-50%,-50%);background-image:url(images/ui/beat-quest-fx/crit-rainbow-impact.webp);background-size:200% 200%;-webkit-mask-image:none;mask-image:none;filter:none;animation:mhqsRainbowHit 1s 1.2s steps(1,end) forwards}
 .mhqs.bqsuper .impact-flare{background:radial-gradient(ellipse,#fffdf2 0%,#ffe7f7aa 24%,transparent 68%)}
 .mhqs .crit-star{position:absolute;left:73%;top:24%;width:min(26%,150px);aspect-ratio:80/64;z-index:2;opacity:0;pointer-events:none;background:url(images/ui/beat-quest-fx/crit-rainbow-star.webp) center/contain no-repeat;transform:translate(-50%,-50%) scale(.5);animation:mhqsStar .7s 1.38s ease-out forwards}
@@ -49616,19 +49618,16 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-ally.bqcrit.bqsuper .shake{animation:mhqsSuperShake .62s 1.35s ease-out}
 .mhqs-ally.bqcrit.ko .shake{animation:mhqsCritShake .24s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
 .mhqs-ally.bqcrit.bqsuper.ko .shake{animation:mhqsSuperShake .62s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
-@media (orientation:landscape) and (max-height:560px){.mhqs .critlbl.s{font-size:18px;transform:translate(-50%,calc(-100% - 46px))}.mhqs .critlbl.s b{display:inline}.mhqs .critlbl.s b:first-child{font-size:1.15em}.mhqs .critlbl.n{transform:translate(-50%,calc(-100% - 26px))}.mhqs-ally.bqsuper .painted-hit{left:60%;width:min(64%,520px)}}
-[data-mh-view-rotation="true"] .mhqs .critlbl.s{font-size:18px;transform:translate(-50%,calc(-100% - 46px))}
-[data-mh-view-rotation="true"] .mhqs .critlbl.s b{display:inline}
-[data-mh-view-rotation="true"] .mhqs .critlbl.s b:first-child{font-size:1.15em}
-[data-mh-view-rotation="true"] .mhqs .critlbl.n{transform:translate(-50%,calc(-100% - 26px))}
+@media (orientation:landscape) and (max-height:560px){.mhqs.bqcrit .hit-readout,.mhqs-ally.ko .hit-readout{left:40%}.mhqs-ally.bqsuper .painted-hit{left:60%;width:min(64%,520px)}}
+[data-mh-view-rotation="true"] .mhqs.bqcrit .hit-readout,[data-mh-view-rotation="true"] .mhqs-ally.ko .hit-readout{left:40%}
 [data-mh-view-rotation="true"] .mhqs-ally.bqsuper .painted-hit{left:60%;width:min(64%,520px)}
 @keyframes mhqsCritShake{0%{transform:translate3d(6px,-3px,0)}35%{transform:translate3d(-5px,2px,0)}70%{transform:translate3d(2px,-1px,0)}100%{transform:none}}
 @keyframes mhqsSuperShake{0%{transform:translate3d(14px,-8px,0)}14%{transform:translate3d(-13px,7px,0)}28%{transform:translate3d(8px,-4px,0)}42%{transform:none}50%{transform:translate3d(12px,6px,0)}64%{transform:translate3d(-10px,-5px,0)}80%{transform:translate3d(4px,2px,0)}100%{transform:none}}
-@keyframes mhqsCritIn{0%{opacity:0;margin-top:6px}100%{opacity:1;margin-top:0}}
-@keyframes mhqsSuperIn{0%{opacity:0;scale:1.9}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}
+@keyframes mhqsCritIn{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:none}}
+@keyframes mhqsSuperIn{0%{opacity:0;transform:scale(1.24)}60%{opacity:1;transform:scale(.98)}100%{opacity:1;transform:none}}
 @keyframes mhqsRainbowHit{0%{opacity:1;background-position:0 0}12%{background-position:100% 0}26%{background-position:0 100%}62%{opacity:1;background-position:0 100%}76%{opacity:.85;background-position:100% 100%}100%{opacity:0;background-position:100% 100%}}
 @keyframes mhqsStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-20deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(12deg)}}
-@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsNum .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
+@media(prefers-reduced-motion:reduce){.mhqs-ally.bqcrit .shake,.mhqs-ally.bqcrit.bqsuper .shake,.mhqs-ally.bqcrit.ko .shake,.mhqs-ally.bqcrit.bqsuper.ko .shake{animation:none!important}.mhqs.bqcrit.bqsuper .foe .num{animation:mhqsReadout .01s forwards!important}.mhqs .crit-star{display:none}.mhqs .critlbl{animation:mhqsCritIn .01s forwards!important}.mhqs-ally.bqsuper .painted-hit{animation:mhqsRainbowStill .5s 1.35s forwards!important}@keyframes mhqsRainbowStill{0%,75%{opacity:1;background-position:0 100%}100%{opacity:0;background-position:0 100%}}}
 /* 題の帯とライフを別の列にする。端末の向きではなく、縦横ボタンの器も見る。 */
 .mhqs .foe{top:max(11%,calc(76px + var(--mh-sa-top,0px)))}
 @media (orientation:landscape) and (max-height:560px){.mhqs .foe{top:max(11%,calc(58px + var(--mh-sa-top,0px)))}}
@@ -49642,7 +49641,66 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .hp i.cur{background:#ef4444;animation:mhqsCut 0s 1.35s forwards}
 .mhqs .hp i.cur.g{background:#34d399}
 .mhqs .num{position:absolute;left:50%;top:40%;z-index:2;transform:translate(-50%,-50%) scale(.6);font-size:32px;font-weight:900;color:#fff;-webkit-text-stroke:3px #1e1a36;paint-order:stroke;opacity:0;animation:mhqsNum .9s 1.35s ease-out forwards;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mhqs.bqcrit .foe .num{color:#ffe04a;font-size:clamp(34px,9vw,43px);font-weight:900}
+.mhqs.bqcrit .hit-readout .num,.mhqs-ally.ko .hit-readout .num{position:static;transform:none;transform-origin:right center;font-size:32px;line-height:1;animation:mhqsReadout .9s 1.35s ease-out forwards}
+.mhqs.bqcrit .hit-readout .num{color:#ffe04a;font-size:24px}
+.mhqs.bqcrit.bqsuper .hit-readout .num{color:transparent;font-size:clamp(36px,10vw,44px);-webkit-text-stroke:2px #14101f;animation-name:mhqsSuperReadout}
+@keyframes mhqsReadout{0%{opacity:1;transform:scale(.85)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes mhqsSuperReadout{0%{opacity:1;transform:scale(.74)}60%{transform:scale(1.16)}100%{opacity:1;transform:none}}
+/* 技の形が敵の胴へ届いたところで数字を打つ。斜体の数字は10文字＋桁区切りだけの自作書体。 */
+@font-face{font-family:BqImpactDigits;src:url(data:font/woff;base64,d09GRgABAAAAAAV4AAoAAAAABpQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAAC4AAABgRrpDuGNtYXAAAAGsAAAANQAAADwAWQCEZ2x5ZgAAAgAAAAKiAAADBqUmgVVoZWFkAAAA9AAAADYAAAA2JkAPMWhoZWEAAAEsAAAAHgAAACQFEgFuaG10eAAAAZQAAAAWAAAAMBceAFhsb2NhAAAB5AAAABoAAAAaBOsEGW1heHAAAAFMAAAAGAAAACAAEAAgbmFtZQAABKQAAACPAAAA/G8ZcRVwb3N0AAAFNAAAAEIAAACApK7oMQABAAAAAQAAFr4pC18PPPUAAQPoAAAAAOJ/ZgAAAAAA4n9mAAAI/5UCJAK8AAAAAwACAAAAAAAAeJxjYGRgYPrxPwxI8jJw/P/HxM8AFEEBPAB0ggSDAAB4nGNgZGBg4GGQY2BmAAEmBjQAAATYADF4nGNgZnzL3MLAysDCQBgwInPsgQBI6TBYMv34H8bAwPSDYRWaegUGBgAZNAb3AAB4nGN8xcDAxMvAQQxm2MTAAQBDXgKMAAB4nGNgYGBiYGBgBmIRIMkIplkYNIA0G5BmBMrqMFj+/w/k6zAY/P////7/i2BVQAAAjMgI1wAAAAAAAAAAIQA5AF0AjQCpAM4A+wESAUYBcwGDAAB4nGNgYpBjYGASZ9rDwM7Az8BgLmyuKM7MrmgubmwurK7MLqeRxyjlqZv977mzSqmmklyuxTTG+e0p/zQbV+saMOYomTIwMDJ4AYmtTLsYuBgYhM2NmY2B2o2F2UPmrDHzl/+3RSFeqYbx1oO/B6urGVMdQOqB9jCJAW0UAak3NxbnZ1ZkV7RnAVrH7uMU8iCEL/CePaO90r8InrA7puzyeTrSTDwlNuFT41Z719SWrrNxkVUxB5mjBDRHAGiODNQcdnYgUlZXNxcFut5cXdkcTLKzO7sFPwoS8rQTqvgSyDRNJUaTS7VAJkmdQ7xIQ5iJqcEqbK+7/b7UsEglayn1eLkm5QhFbS2g0QzKQEveAs3nYuAF2iAM8pkyu7I5yFz9/3O0/RQtebp4ntWWijHKMc7751TX0FD3CuYuEaA+YaAuoM/YQS5TVDc3Fwc7S7GDsUfp31/FC5Fief/++LJOYlSO0eCU+feMaU/95OCHZaGRkoYSWvEqIBcAfcbECzRJkEES5kd1kI/MoUZC/MnuFJp+wl3FRaXYkctgfTjQ2L9hE5ULlLlk4y0Zf9c7Ocbyi/omyIW+K8ix1dLOVFMAutEOaLIK0GROsBsZlRnNgV6LYzym9O/xUkZJ8WX8tUx7pv29xSSiasXADHYHG1A1L4Mogyw4liGBDfKVujjUFTDXhOR8ChF0dRLM/fcnRMDfIkc+W5VTNktTUilemV0qRY3JNz9qi3vAqtz0Nb7WX9RVElTUL6ip+CipMUDSoiDCv8bApAiMUEjAgRkQG7zLf4Sr+yef8VMI1Ciy5jZZG9EnmWTDJZ+lz2RXl/wvvdTbJ0ZEwrlUI8xfQyNZSx/oX47/UxnmM/QzsAHTuDE7KBb1C7j87PVF+5OnlwAA7DSyGwAAeJxtirEKgzAURY8apC0USqF76NjVtVPoLuIXCBYJhghBHPvtTWIoGfrgPc697wAnPhSEKTjGG6ZE+LRzxY1zYpE5NQfu/luIYF55JC59/0xc+faVWGROzQWrOtmvTs9vtZjxF2Tr9KTtYOTWqG7vUHRIelYcmpnQLBjGPx9JG3nyaxm8Jdloopl5X6WMIPIAeJx9xbkNgDAABMFbA+aVaAXz0w8Sck7/IricSUZB/waJQEFJRaSmoaWj1xjv/OR3csnNbnGr29zuDne66wNHcRdcAAA=) format('woff');font-weight:900;font-display:swap;unicode-range:U+002C,U+0030-0039}
+.mhqs .foe .tech-mark{position:absolute;z-index:1;left:50%;top:57%;width:min(117%,470px);height:auto;overflow:visible;transform:translate(-68%,-57%);pointer-events:none;--brim:#6b3d16;--core:#ffdf54;--echo:#ffe89b}
+.mhqs-ally.bqsuper .tech-mark{--brim:#352143;--core:#6cecff;--echo:#e3a5ff}
+.mhqs .tech-mark .mark-once,.mhqs .tech-mark .mark-echo,.mhqs .tech-mark .mark-tip{opacity:0;transform-origin:150px 66px}
+.mhqs .tech-mark .mark-once{animation:bqStrikeCut .48s 1.24s both}
+.mhqs .tech-mark .mark-echo{animation:bqStrikeAnswer .55s 1.39s both}
+.mhqs .tech-mark .mark-tip{fill:#fff9de;stroke:var(--brim);stroke-width:1;paint-order:stroke;animation:bqStrikePoint .55s 1.34s both}
+.mhqs .tech-mark .mark-edge{fill:var(--brim);stroke:var(--brim);stroke-width:3.8;stroke-linejoin:round}
+.mhqs .tech-mark .mark-ink{fill:var(--core)}
+.mhqs .tech-mark .mark-echo .mark-ink{fill:var(--echo)}
+@keyframes bqStrikeCut{0%{opacity:0;transform:translate(-8px,4px) scale(.62)}18%{opacity:1;transform:scale(1.04)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes bqStrikeAnswer{0%{opacity:0;transform:scale(.72)}18%,50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.075)}}
+@keyframes bqStrikePoint{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.5)}65%{opacity:.95;transform:scale(1)}100%{opacity:0}}
+.mhqs.bqcrit .hit-readout{gap:2px;left:25%}
+.mhqs.bqcrit .hit-readout .num{position:relative;left:auto;top:auto;font:900 clamp(30px,8vw,36px)/.93 BqImpactDigits,'Arial Black',sans-serif;color:#fff3c7;-webkit-text-stroke:2.3px #3b1d1b;text-shadow:0 2px 0 #8f5226,0 3px 0 #261822;letter-spacing:.004em;filter:none;background:none;animation:bqPunchDigits .36s 1.35s both}
+.mhqs.bqcrit.bqsuper .hit-readout .num{font-size:clamp(44px,11.8vw,54px);color:#fff9e9;-webkit-text-stroke:3px #3a2041;filter:none;background:none;text-shadow:-1px 2px 0 #f4a748,0 3px 0 #d96a50,1px 4px 0 #663959,1px 5px 0 #281b2d;animation:bqSuperPunchDigits .45s 1.35s both}
+.mhqs.bqcrit .hit-readout .num::after{content:'';position:absolute;top:45%;left:calc(100% + 3px);width:clamp(13px,5vw,25px);height:5px;background:#ffdfa1;clip-path:polygon(0 55%,76% 28%,40% 9%,100% 48%,77% 76%,83% 57%,0 99%);pointer-events:none}
+.mhqs.bqsuper .hit-readout .num::after{background:#fff3b8;height:7px}
+@keyframes bqPunchDigits{0%{opacity:0;transform:scale(.8)}17%{opacity:1;transform:scale(1.1)}44%{opacity:1;transform:scale(.99)}100%{opacity:1;transform:none}}
+@keyframes bqSuperPunchDigits{0%{opacity:0;transform:scale(.77)}16%{opacity:1;transform:scale(1.12)}36%{opacity:1;transform:translateY(2px) scale(.98)}60%{opacity:1;transform:translateY(-1px) scale(1.015)}100%{opacity:1;transform:none}}
+@media(orientation:landscape) and (max-height:560px){.mhqs.bqcrit .hit-readout{left:40%}}
+[data-mh-view-rotation="true"] .mhqs.bqcrit .hit-readout{left:40%}
+@media(prefers-reduced-motion:reduce){.mhqs .tech-mark .mark-once,.mhqs .tech-mark .mark-echo,.mhqs .tech-mark .mark-tip{animation:bqStillHit .42s 1.35s both!important}.mhqs.bqcrit .hit-readout .num,.mhqs.bqcrit.bqsuper .hit-readout .num,.mhqs.bqcrit .critlbl{animation:bqShowNumber .01s 1.35s both!important}@keyframes bqStillHit{0%,100%{opacity:0;transform:none}1%,99%{opacity:1;transform:none}}@keyframes bqShowNumber{from{opacity:0;transform:none}to{opacity:1;transform:none}}}
+
+/* 通常の一撃も同じ場所・同じ書体に揃え、数字の強弱は通常 < クリティカル < スーパーにする。敵・回復の数字は元のまま。 */
+.mhqs-ally:not(.bqcrit) .hit-readout{display:grid;position:absolute;left:25%;top:51%;transform:translate(-100%,-50%);justify-items:end;z-index:5;pointer-events:none}
+.mhqs-ally:not(.bqcrit) .hit-readout .num{position:static;transform-origin:right center;font:900 clamp(24px,7.2vw,29px)/.93 BqImpactDigits,'Arial Black',sans-serif;color:#fff4dd;-webkit-text-stroke:2px #382721;text-shadow:0 2px 0 #5d4334;animation:bqPlainDigits .32s 1.35s both}
+@keyframes bqPlainDigits{0%{opacity:0;transform:scale(.88)}35%{opacity:1;transform:scale(1.015)}100%{opacity:1;transform:none}}
+@media(orientation:landscape) and (max-height:560px){.mhqs-ally:not(.bqcrit) .hit-readout{left:40%}}
+[data-mh-view-rotation="true"] .mhqs-ally:not(.bqcrit) .hit-readout{left:40%}
+@media(prefers-reduced-motion:reduce){.mhqs-ally:not(.bqcrit) .hit-readout .num{animation:bqShowNumber .01s 1.35s both!important}}
+
+/* ゴーストの顔は胴より左に大きく広がる。元絵の頬には数字を載せず、先端だけを向ける。 */
+.mhqs-ally .hit-readout[data-wide-face]{left:22%}
+@media(orientation:landscape) and (max-height:560px){.mhqs-ally .hit-readout[data-wide-face]{left:38%}}
+[data-mh-view-rotation="true"] .mhqs-ally .hit-readout[data-wide-face]{left:38%}
+/* 数字の中の色で区別できるようにする。通常は白、クリティカルは金、スーパーは橙から黄・緑・水色・紫・桃色。 */
+.mhqs-ally:not(.bqcrit) .hit-readout .num{color:#fffaf1}
+.mhqs.bqcrit .hit-readout .num{color:#ffe343;-webkit-text-stroke:2.5px #2c1930;text-shadow:0 2px 0 #985723,0 3px 0 #221625}
+.mhqs.bqcrit.bqsuper .hit-readout .num{color:#71edff;-webkit-text-stroke:3px #261b40;text-shadow:0 2px 0 #47264f,0 4px 0 #171527}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  .mhqs.bqcrit.bqsuper .hit-readout .num{background-image:linear-gradient(95deg,#ff9148 0% 10%,#ffec56 21% 29%,#adff77 36% 45%,#55eaff 52% 61%,#909fff 70%,#c99bff 77% 80%,#ff80ce 90% 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #613167) drop-shadow(0 2px 0 #251b38)}
+}
+
+/* 普通のクリティカルの見出しだけを右上がりに。数字とスーパーには同じ傾きをかけない。 */
+.mhqs .critlbl.n b{font-size:15px;line-height:13px;letter-spacing:.035em;color:#ffe75b;-webkit-text-stroke:2px #322018;text-shadow:0 1px 0 #984d1f;transform:rotate(-8deg);transform-origin:left bottom}
+
+/* 数字の傾きは、既存の当たりの動きとは分けて扱う。 */
+.mhqs.bqcrit .hit-readout .num{rotate:-4deg}
+
+/* スーパーは2行の見出しを一緒に傾ける。文字の出方・虹の塗りは以前と同じ。 */
+.mhqs.bqsuper .critlbl.s{rotate:-8deg;transform-origin:left bottom}
+
+
 .mhqs-foe .party .num{top:-30px;color:#fca5a5}
 .mhqs-heal .party .num{top:-30px;color:#a7f3d0}
 .mhqs .hero{position:absolute;left:-4%;bottom:10%;width:70%;height:52%;object-fit:contain;display:block;z-index:1;animation:mhqsEnter .3s ease-out both}
@@ -49669,11 +49727,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs.ko .shake{animation:mhqsQuake .5s 1.35s ease-out,mhqsQuake .45s 2.6s ease-out}
 .mhqs-ally .shake,.mhqs-ally.ko .shake{animation:none}
 .mhqs.ko .foe img.art.hit{animation:mhqsKnock .6s 1.35s ease-out,mhqsKo .8s 1.95s ease-in forwards}
-.mhqs.ko .num{font-size:46px}
 .mhqs.ko .foe .hp{animation:mhqsFade .3s 2.2s ease-out forwards}
-.mhqs .ko-stamp{position:absolute;left:50%;top:34%;z-index:5;font-size:60px;font-weight:900;line-height:1;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:5px #7c2d12;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg);animation:mhqsStamp .45s 2.6s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none}
+.mhqs .ko-stamp{position:absolute;left:73%;top:30%;z-index:5;font-size:clamp(40px,12vw,52px);font-weight:900;line-height:1;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:4px #7c2d12;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(1.30) rotate(-8deg);animation:mhqsStamp .45s 2.6s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none}
 @keyframes mhqsKo{0%{filter:brightness(1);transform:none;opacity:1}12%{filter:brightness(3.2) saturate(0);transform:translateX(-8px)}24%{transform:translateX(8px)}36%{filter:brightness(2.6) saturate(0);transform:translateX(-5px)}50%{transform:translateX(0);opacity:1}100%{filter:brightness(2.2) saturate(0);transform:translateY(22%) scale(1.12,.15);opacity:0}}
-@keyframes mhqsStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
+@keyframes mhqsStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(1.30) rotate(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
 @keyframes mhqsFade{to{opacity:0}}
 .mhqs-foe .whiteout{background:#7dd3fc;animation-delay:1.15s}
 .mhqs .cutin{position:absolute;left:-10%;right:-10%;top:34%;height:22%;z-index:5;display:flex;align-items:center;justify-content:flex-end;padding-right:16%;background:linear-gradient(90deg,#f97316,#fde047);transform:skewY(-8deg) translateX(-110%);overflow:hidden;animation:mhqsCut1 .62s .38s cubic-bezier(.2,.9,.3,1) forwards}
@@ -49790,11 +49847,44 @@ const beatQuestSceneDue = (b) => { if (!b || !b.log || !b.log.length) return fal
 const BEAT_QUEST_JUST_COLOR = '#fffbe6';
 const BEAT_QUEST_JUDGE_COLOR = Object.freeze({ MARVELOUS: '#fde047', EXCELLENT: '#f9a8d4', GREAT: '#7dd3fc', GOOD: '#a7f3d0', BAD: '#94a3b8', MISS: '#475569' });
 const BEAT_QUEST_SCENE_FX = Object.freeze({ sure: 'holy-glow', crit: 'slash-cyan', heavy: 'toon-star', drain: 'leaf-green', eco: 'toon-star' });
-// フィニッシュの見た目を技ごとに替える表(社長 12/13「フィニッシュだけ専用画面でもいいんじゃない？専用技の演出と一緒に」)。
-//   専用武器の技が入ったら、技の id ごとに { fx, hit, motion } を足す(fx・hit は images/fx/battle/ の絵の名前・motion は aim/dash/jump/sway/bob)。
-//   書いていない技は型(habit)の見た目。演出は CSS と今ある絵だけで作る(canvas を増やさない)
-const BEAT_QUEST_FINISH_BY_TECH = Object.freeze({});
-const beatQuestFinishLook = (last) => (last && last.id && BEAT_QUEST_FINISH_BY_TECH[last.id]) || null;
+// 特定の技は「戦闘記録の技ID」で、それ以外は技の型で描く。武器の個体IDは保存値に依存するため、武器由来に限って表示名を完全一致で照合する。
+const BEAT_QUEST_FINISH_BY_TECH = Object.freeze({ __proto__: null,
+  'sk-0385': 'claw', 'sk-0400': 'roll', 'sk-0403': 'cannon', 'sk-0259': 'thunder', 'sk-0262': 'chain',
+});
+const BEAT_QUEST_FINISH_WEAPON_NAMES = Object.freeze({ __proto__: null, 'ひっかき': 'claw', 'ローリンモッチ': 'roll', 'モッチ砲': 'cannon', 'サンダー': 'thunder', 'ライトニング': 'chain' });
+const BEAT_QUEST_FINISH_HABIT = Object.freeze({ __proto__: null, sure: 'beam', crit: 'blade', heavy: 'impact', drain: 'siphon', eco: 'flurry' });
+const beatQuestFinishLook = (last) => {
+  if (!last || last.k !== 'ally' || !last.crit) return null;
+  return BEAT_QUEST_FINISH_BY_TECH[last.id] || (String(last.id || '').startsWith('wq:') && BEAT_QUEST_FINISH_WEAPON_NAMES[last.tech]) || BEAT_QUEST_FINISH_HABIT[last.habit] || 'flurry';
+};
+// 画面の中央でなく、敵の絵に描く。1 = 一撃の芯、2 = スーパーでその技に足す返し技や余波。いずれも一瞬だけ。絵の固定点は (150,66)。
+const BEAT_QUEST_FINISH_MARKS = Object.freeze({ __proto__: null,
+  claw: ['M17 106Q79 27 167 28Q102 47 17 106Z M37 111Q99 41 172 42Q105 65 37 111Z M69 109Q130 51 175 55Q123 77 69 109Z', 'M97 3Q126 56 199 90Q152 85 125 62Q111 42 97 3Z M115 2Q147 55 204 71Q160 64 138 43Z'],
+  roll: ['M44 90Q14 56 45 35Q79 11 137 37Q161 49 167 68Q132 30 75 33Q26 41 44 78Q61 97 112 95Q66 108 44 90Z M30 79L0 84L23 75Z', 'M66 98Q127 120 169 87Q188 67 170 46Q207 74 177 97Q137 122 66 98Z M7 59Q30 21 75 22Q28 32 7 70Z M174 50L181 31L181 50L199 45L187 58Z'],
+  cannon: ['M5 95L133 64L119 72L158 61L134 74L14 98L42 88Z M23 86L117 62L87 73Z', 'M94 42C111 21 148 39 151 62C138 39 117 36 105 45C92 58 106 76 117 85C96 79 83 59 94 42Z M123 34C151 22 173 45 172 62C163 43 146 36 132 40Z M0 99L138 64L75 90Z'],
+  thunder: ['M90 4L155 33L137 41L171 50L149 66L155 53L119 44L135 34Z M91 10L122 38L107 41L125 52L99 42L110 36Z', 'M173 4L160 29L187 27L161 61L176 36L152 40Z M209 39L190 54L202 57L165 68L187 58L177 56Z M125 84L149 69L138 82L154 79L127 100L138 85Z'],
+  chain: ['M2 82L82 52L73 64L119 39L109 55L166 58L136 60L91 65L103 51L59 78L65 64Z M34 76L48 80L63 69L49 86Z', 'M135 65L115 80L126 79L85 103L111 82L98 84Z M170 53L202 42L192 53L214 55L176 62L194 55L184 54Z M80 56L86 41L71 46L84 26L80 39L95 34Z'],
+  blade: ['M4 104Q30 102 50 92L180 21L61 99L23 108Z M25 111L95 81L53 105Z', 'M73 14L181 90L115 55Z M86 17L159 62L123 45Z M142 49L177 26L149 56Z'],
+  beam: ['M3 91L166 60L139 69L16 96Z M34 82L130 63L84 74Z', 'M13 72L151 58L118 65Z M23 106L168 69L108 89Z M162 45L166 59L184 56L172 68L177 83L163 73L148 78L156 65Z'],
+  impact: ['M44 76L111 61L103 43L141 60L161 29L158 58L192 53L168 69L182 87L153 78L134 100L138 77L93 86L114 72Z', 'M76 37Q103 18 128 34Q95 28 74 53Z M152 98Q186 93 195 71Q194 100 145 110Z M64 89L25 98L50 85Z'],
+  flurry: ['M48 91L115 66L74 88Z M93 55L142 41L111 61Z M123 86L161 64L141 84Z', 'M28 84L109 53L79 73Z M104 99L161 73L135 94Z M142 32L180 17L156 36Z'],
+  siphon: ['M147 54Q95 42 45 87Q81 49 123 48Q147 47 156 60Z M154 62Q117 62 86 83Q124 51 154 56Z','M158 69Q95 123 23 91Q91 107 147 69Z M148 45L160 35L164 48L183 54L167 62L163 78L151 66L134 61L151 56Z']
+});
+const BeatQuestFinishMark = ({ mark, superHit }) => {
+  const spectrumId = 'bq-strike-' + React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const paths = BEAT_QUEST_FINISH_MARKS[mark]; if (!paths) return null;
+  // 軌跡の形と発動の色を分ける。スーパーの芯と余波で同じ虹を使う。
+  const paint = superHit ? { fill: 'url(#' + spectrumId + ')' } : undefined;
+  return <svg className="tech-mark" data-bq-finish-mark={mark} viewBox="0 0 220 115" aria-hidden="true" focusable="false">
+    {superHit ? <defs><linearGradient id={spectrumId} x1="0%" y1="0%" x2="100%" y2={(mark === 'cannon' || mark === 'beam') ? '0%' : '65%'}>
+      <stop offset="0%" stopColor="#ff7247"/><stop offset="18%" stopColor="#ffe45c"/><stop offset="35%" stopColor="#aeff79"/>
+      <stop offset="53%" stopColor="#5beaff"/><stop offset="71%" stopColor="#8ba8ff"/><stop offset="83%" stopColor="#c693ff"/><stop offset="100%" stopColor="#ff70cc"/>
+    </linearGradient></defs> : null}
+    <g className="mark-once"><path className="mark-edge" d={paths[0]}/><path className="mark-ink" style={paint} d={paths[0]}/></g>
+    {superHit ? <g className="mark-echo"><path className="mark-edge" d={paths[1]}/><path className="mark-ink" style={paint} d={paths[1]}/></g> : null}
+    <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
+  </svg>;
+};
 const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
@@ -49858,8 +49948,8 @@ const BeatQuestScene = ({ b, onDone }) => {
   const who = ally ? b.members[last.i] : null;
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   const foeAfter = b.foe.hp, foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
-  const look = beatQuestFinishLook(last) || {};
-  const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : look.motion || ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
+  const finishMark = shown > 0 ? beatQuestFinishLook(last) : null;
+  const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
@@ -49870,21 +49960,22 @@ const BeatQuestScene = ({ b, onDone }) => {
         <i className="field-bg" aria-hidden="true" />
         <div className="foe">
           <BeatQuestBodyImage sp={b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
+          {finishMark ? <BeatQuestFinishMark mark={finishMark} superHit={sup} /> : null}
         </div>
         {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${motion}`} /> : null}
-        {shown > 0 || last.k === 'heal' ? <i className="painted-hit" aria-hidden="true" /> : null}
+        {!finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
-        {sup && shown > 0 ? <i className="crit-star" aria-hidden="true" /> : null}
+
       </div>
       <div className="ui">
         <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
         <div className="foe">
-          {last.k === 'ally' ? <>
+          {last.k === 'ally' ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
             {last.crit && shown > 0 ? (sup
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
             <b className="num" ref={numRef}>0</b>
-          </> : null}
+          </div> : null}
           <div className="hp"><i className="ghost" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /><i className="cur" style={{ '--b': pct(foeBefore, b.foe.hpMax), '--a': pct(foeAfter, b.foe.hpMax) }} /></div>
         </div>
         {last.k === 'foe' || last.k === 'heal' ? (
@@ -50257,7 +50348,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-pbox,.bqv-camp .bqv-next,.bqv-camp .bqv-order,.bqv-camp .mhqb-log,.bqv-camp .bqv-tech,.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{border:0 solid transparent;border-radius:0;box-shadow:none}
 .bqv-camp .bqv-foe .info{grid-column:1;grid-row:1;align-self:start;gap:2px;padding:7px 9px;color:var(--bq-ink);border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
 .bqv-camp .bqv-foe .nm{gap:4px}
-.bqv-camp .bqv-foe .nm b{font:900 clamp(15px,4.9cqw,21px)/1.2 var(--bq-serif)}
+.bqv-camp .bqv-foe .nm b{font:900 max(12px,min(clamp(15px,4.9cqw,21px),calc(25.6cqw / var(--bq-nm-n,1))))/1.2 var(--bq-serif)}
 .bqv-camp .bqv-foe .nm small,.bqv-camp .bqv-fst,.bqv-camp .bqv-num{color:var(--bq-dim);font-size:10px}
 .bqv-camp .bqv-num{line-height:1.25;justify-content:flex-end}
 .bqv-camp .bqv-num b,.bqv-camp .bqv-fst b,.bqv-camp .bqv-mem .st b,.bqv-camp .bqv-g .lb b{color:var(--bq-ink)}
@@ -50612,7 +50703,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
-        <p className="nm"><BeatQuestEl el={el} /><b>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
+        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
@@ -85326,6 +85417,17 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   28: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   29: Object.freeze({ sp: 'Golem', name: '浜の荷運び名人' }),
   30: Object.freeze({ sp: 'Pandora', name: 'パンドラ' }),
+  // 第4章 火の城下(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch4-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
+  31: Object.freeze({ sp: 'Mitarashi', name: '火の粉かじり' }),
+  32: Object.freeze({ sp: 'Monol', name: '熱石の見張り' }),
+  33: Object.freeze({ sp: 'Eiki', name: '石段の火蜥蜴', art: 'new' }),
+  34: Object.freeze({ sp: 'Golem', name: '炉端の石運び' }),
+  35: Object.freeze({ sp: 'Spooky', name: '煙道の岩ヘビ', art: 'new' }),
+  36: Object.freeze({ sp: 'Dreamy', name: '火花のかぶと', art: 'new' }),
+  37: Object.freeze({ sp: 'Kuromy', name: '鎖を引く火トカゲ', art: 'new' }),
+  38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番' }),
+  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', art: 'new' }),
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -85394,6 +85496,16 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   28: Object.freeze({ hp: 32500, atk: 2.8, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
   29: Object.freeze({ hp: 28000, atk: 0.62, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
   30: Object.freeze({ hp: 37000, atk: 1.75, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
+  31: Object.freeze({ hp: 34000, atk: 1.55, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
+  32: Object.freeze({ hp: 31000, atk: 1.07, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
+  33: Object.freeze({ hp: 44000, atk: 1.06, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
+  34: Object.freeze({ hp: 37000, atk: 0.41, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
+  35: Object.freeze({ hp: 38500, atk: 1.31, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
+  36: Object.freeze({ hp: 44500, atk: 1.59, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
+  37: Object.freeze({ hp: 47000, atk: 1.39, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
+  38: Object.freeze({ hp: 47500, atk: 2.98, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
+  39: Object.freeze({ hp: 46000, atk: 0.78, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
+  40: Object.freeze({ hp: 49500, atk: 2.62, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;

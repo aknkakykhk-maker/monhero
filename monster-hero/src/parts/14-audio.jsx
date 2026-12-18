@@ -1796,7 +1796,7 @@ const Audio_ = (() => {
         corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
-        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft-'],
+        bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)
       const NV_AMB_REC = {
