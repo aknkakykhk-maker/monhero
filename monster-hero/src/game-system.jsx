@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ac8a7b6b39712ba4
+// generated-sha256: 6552d978cc984a18
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50230,7 +50230,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-pbox,.bqv-camp .bqv-next,.bqv-camp .bqv-order,.bqv-camp .mhqb-log,.bqv-camp .bqv-tech,.bqv-camp .bqb,.bqv-camp .bqv-panel>.mhg-plate{border:0 solid transparent;border-radius:0;box-shadow:none}
 .bqv-camp .bqv-foe .info{grid-column:1;grid-row:1;align-self:start;gap:2px;padding:7px 9px;color:var(--bq-ink);border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}
 .bqv-camp .bqv-foe .nm{gap:4px}
-.bqv-camp .bqv-foe .nm b{font:900 clamp(15px,4.9cqw,21px)/1.2 var(--bq-serif)}
+.bqv-camp .bqv-foe .nm b{font:900 max(12px,min(clamp(15px,4.9cqw,21px),calc(25.6cqw / var(--bq-nm-n,1))))/1.2 var(--bq-serif)}
 .bqv-camp .bqv-foe .nm small,.bqv-camp .bqv-fst,.bqv-camp .bqv-num{color:var(--bq-dim);font-size:10px}
 .bqv-camp .bqv-num{line-height:1.25;justify-content:flex-end}
 .bqv-camp .bqv-num b,.bqv-camp .bqv-fst b,.bqv-camp .bqv-mem .st b,.bqv-camp .bqv-g .lb b{color:var(--bq-ink)}
@@ -50585,7 +50585,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
-        <p className="nm"><BeatQuestEl el={el} /><b>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
+        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
@@ -85299,6 +85299,17 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   28: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   29: Object.freeze({ sp: 'Golem', name: '浜の荷運び名人' }),
   30: Object.freeze({ sp: 'Pandora', name: 'パンドラ' }),
+  // 第4章 火の城下(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch4-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
+  31: Object.freeze({ sp: 'Mitarashi', name: '火の粉かじり' }),
+  32: Object.freeze({ sp: 'Monol', name: '熱石の見張り' }),
+  33: Object.freeze({ sp: 'Eiki', name: '石段の火蜥蜴', art: 'new' }),
+  34: Object.freeze({ sp: 'Golem', name: '炉端の石運び' }),
+  35: Object.freeze({ sp: 'Spooky', name: '煙道の岩ヘビ', art: 'new' }),
+  36: Object.freeze({ sp: 'Dreamy', name: '火花のかぶと', art: 'new' }),
+  37: Object.freeze({ sp: 'Kuromy', name: '鎖を引く火トカゲ', art: 'new' }),
+  38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番' }),
+  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', art: 'new' }),
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -85367,6 +85378,16 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   28: Object.freeze({ hp: 32500, atk: 2.8, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
   29: Object.freeze({ hp: 28000, atk: 0.62, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
   30: Object.freeze({ hp: 37000, atk: 1.75, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
+  31: Object.freeze({ hp: 34000, atk: 1.55, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
+  32: Object.freeze({ hp: 31000, atk: 1.07, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
+  33: Object.freeze({ hp: 44000, atk: 1.06, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
+  34: Object.freeze({ hp: 37000, atk: 0.41, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
+  35: Object.freeze({ hp: 38500, atk: 1.31, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
+  36: Object.freeze({ hp: 44500, atk: 1.59, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
+  37: Object.freeze({ hp: 47000, atk: 1.39, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
+  38: Object.freeze({ hp: 47500, atk: 2.98, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
+  39: Object.freeze({ hp: 46000, atk: 0.78, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
+  40: Object.freeze({ hp: 49500, atk: 2.62, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;

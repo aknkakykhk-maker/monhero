@@ -5,7 +5,7 @@
 //   装備なし … 物語だけで上がる Lv・武器も防具もなし
 //   ふつう   … 物語だけの Lv・その章までに出る武器(N・強化は上限の半分)・同じ位の防具4品
 //   よく育てた … 物語に加えて修行の主と1話あたり3戦ぶんの Lv・ひとつ上の段の武器(U・強化上限・サブ1)・同じ位の防具4品
-//   武器の段は章の幅(3c−2〜3c 段・BEAT_QUEST_WEAPON_TIER_DROP)。章の最初の話は前の章の上の段まで(まだ新しい章の物を拾っていない)
+//   武器の段は章の幅(3c−2〜3c 段・BEAT_QUEST_WEAPON_TIER_DROP・10段まで)。章の最初の話は前の章の上の段まで(まだ新しい章の物を拾っていない)
 //   成績は仮の20判定(クリティカル・技と防具の補正あり)。難易度 HARD。隊はいつもの3体(BEAT_QUEST_DEFAULT_PARTY)
 'use strict';
 const fs = require('fs');
@@ -32,7 +32,8 @@ const expAt = (no, trainPer) => {
 const tierOf = (no) => {
   const c = Math.ceil(no / 10), e = no - 10 * (c - 1);
   if (c === 1) return recommended(no).tier;
-  return 3 * (c - 1) + Math.min(3, Math.floor((e + 2) / 4));
+  // 段は10段まで(第4章から先は武器・防具が伸びない)
+  return Math.min(10, 3 * (c - 1) + Math.min(3, Math.floor((e + 2) / 4)));
 };
 const PROFILES = [
   { key: 'none', name: '装備なし', make: (no) => ({ lv: lvOf(expAt(no, 0)), noWeapon: true, armor: 'none' }) },
@@ -43,7 +44,7 @@ const PROFILES = [
   } },
   { key: 'strong', name: 'よく育てた', make: (no) => {
     if (no === 1) return { lv: 1, noWeapon: true, armor: 'none' };
-    const tier = Math.min(tierOf(no) + 1, 3 * Math.ceil(no / 10)), lv = lvOf(expAt(no, 3));
+    const tier = Math.min(tierOf(no) + 1, 3 * Math.ceil(no / 10), 10), lv = lvOf(expAt(no, 3));
     return { lv, tier, plus: Q.beatQuestWeaponPlusMax(tier), rarity: 'U', subs: Math.min(1, Q.beatQuestSubSlots(lv)), armor: 'r' + tier };
   } },
 ];
