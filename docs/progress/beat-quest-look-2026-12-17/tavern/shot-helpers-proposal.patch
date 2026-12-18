@@ -1,0 +1,60 @@
+--- a/tools/mode/beat-quest-turn-shots.js
++++ b/tools/mode/beat-quest-turn-shots.js
+@@ -129,7 +129,14 @@
+       if (SHEETWS) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['tech-wpn'] })); }); // 窓の見た目だけを撮る(案内の吹き出しは beat-quest-guide-shots.js で撮る)
+       if (GEAR) await page.addInitScript(() => { localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: [{ uid: 'gs1', base: 'twin_bell' }, { uid: 'gs2', base: 'plain_sword' }, { uid: 'gs3', base: 'heavy_shield' }, { uid: 'gs4', base: 'mu_horn' }, { uid: 'gs5', base: 'hold_staff' }] })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'gs1', charm: 'gs3' }, Tiger: { weapon: 'gs2' } })); });
+       if (DROPFULL) await page.addInitScript(() => { const ids = ['plain_sword', 'plain_charm', 'twin_bell', 'heavy_shield', 'mu_horn']; localStorage.setItem('mh_beat_quest_gear_v1', JSON.stringify({ items: Array.from({ length: 60 }, (_, k) => ({ uid: `full${k}`, base: ids[k % ids.length] })) })); localStorage.setItem('mh_beat_quest_loadout_v1', JSON.stringify({ Mocchi: { weapon: 'full0' } })); });
+-      if (MASU) await page.addInitScript(() => { localStorage.setItem('mh_masu_mons', JSON.stringify([{ id: 'mm-shot-1', baseId: 'Golem', name: 'ゴロすけ', colors: ['#ff6b9d', '#ffd166', null], createdAt: 2 }, { id: 'mm-shot-2', baseId: 'Kyubi', name: 'こんこん', colors: ['#7dd3fc'], createdAt: 1 }])); });
++      if (MASU || TRYIN) await page.addInitScript(({masu,tryin}) => {
++        const ms=masu?[{id:'mm-shot-1',baseId:'Golem',name:'ゴロすけ',colors:['#ff6b9d','#ffd166',null],createdAt:2},{id:'mm-shot-2',baseId:'Kyubi',name:'こんこん',colors:['#7dd3fc'],createdAt:1}]:[];
++        if(tryin)ms.push({id:'mm-shot-ghost',baseId:'Ghost',name:'灯番',colors:[]});
++        localStorage.setItem('mh_masu_mons',JSON.stringify(ms));
++        // 模擬の端末だけを、第3話をクリア済みで酒場を開ける状態にする。
++        localStorage.setItem('mh_beat_quest_story_v2',JSON.stringify({v:1,started:[1,2,3],cleared:[1,2,3]}));
++        localStorage.setItem('mh_beat_quest_party_v2',JSON.stringify({members:['Mocchi','Tiger','Suezo'].map(sp=>({sp,exp:0})),bank:{}}));
++      },{masu:MASU,tryin:TRYIN});
+       if (PARTY.length === 3) await page.addInitScript((sp) => { localStorage.setItem('mh_beat_quest_party_v2', JSON.stringify({ members: sp.map((x) => ({ sp: x, exp: 0 })), bank: {} })); }, PARTY);
+       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
+       page.closeOverlays = async () => {
+@@ -215,9 +222,12 @@
+       }
+       if (!state && MASU) {
+         await page.evaluate(() => document.querySelector('[data-beat-quest-slot="0"]').click());
+-        await page.waitForSelector('[data-beat-quest-pick-masu]', { timeout: 15000 });
++        await page.getByRole('button',{name:'本編のマスモン',exact:true}).click();
++        await page.locator('[data-beat-quest-tavern-list]').getByRole('button',{name:/ゴロすけ/}).waitFor();
+         await shot(page, 'pick-masu', 0, true);
+-        await page.evaluate(() => document.querySelector('[data-beat-quest-pick-masu] button').click());
++        await page.locator('[data-beat-quest-tavern-list]').getByRole('button',{name:/ゴロすけ/}).click();
++        await page.locator('[data-beat-quest-tavern-confirm]').click();
++        await page.waitForFunction(()=>BEAT_QUEST_STORE.get().party.members[0].from==='mm-shot-1');
+         await page.waitForTimeout(600);
+         await shot(page, 'quest-masu', 0);
+       }
+@@ -275,20 +285,23 @@
+         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・武器: ${await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().weapons.items.map((w) => [w.sp, w.form, w.rarity, w.insc.length])))}`);
+         await shot(page, 'drop-weapon-after', 0);
+         await page.evaluate(() => { window.__bqKeep = JSON.parse(JSON.stringify(BEAT_QUEST_STORE.get().battle)); });
+-        await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const last = b.run.foes.length - 1; return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, step: last, settled: last, ended: true, drop: ['mu_horn', 'w:Ghost:sword:U'], dropTaken: '' } } })); }, drop);
++        await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; const last = b.run.foes.length - 1; return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, step: last, settled: last, ended: true, drop: ['mu_horn', 'w:Ghost:scythe:U'], dropTaken: '' } } })); }, drop);
+         await page.waitForTimeout(1500);
+         await shot(page, 'drop-weapon-result', 0);
+         if (TRYIN) {
+           await page.evaluate(() => document.querySelector('[data-beat-quest-result-drop^="w:Ghost"]').click());
++          await page.locator('[data-beat-quest-drop-confirm]').click();
+           await page.waitForSelector('[data-beat-quest-tryin]', { timeout: 15000 });
+           await page.waitForTimeout(1500);
+           await page.evaluate(() => document.querySelector('[data-beat-quest-tryin]').scrollIntoView({ block: 'center' }));
+           await page.waitForTimeout(300);
+           await shot(page, 'tryin-button', 0);
+           await page.evaluate(() => document.querySelector('[data-beat-quest-tryin]').click());
+-          await page.waitForSelector('[data-beat-quest-tryin-sheet]', { timeout: 15000 });
++          await page.getByRole('button',{name:'本編のマスモン',exact:true}).click();
++          await page.locator('[data-beat-quest-tavern-list]').getByRole('button',{name:/灯番/}).click();
+           await shot(page, 'tryin-sheet', 0, true);
+-          await page.evaluate(() => document.querySelector('[data-beat-quest-tryin-slot="0"]').click());
++          await page.locator('[data-beat-quest-tavern-confirm]').click();
++          await page.waitForFunction(()=>BEAT_QUEST_STORE.get().party.members[0].from==='mm-shot-ghost' && !!BEAT_QUEST_STORE.get().wield['m:mm-shot-ghost']);
+           await page.waitForSelector('[data-beat-quest-result-joined]', { timeout: 15000 });
+           console.log(`  入れ替えた後: 隊 ${await page.evaluate(() => BEAT_QUEST_STORE.get().party.members.map((m) => m.sp).join(','))}・持たせた武器 ${await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().wield))}`);
+           await page.evaluate(() => document.querySelector('[data-beat-quest-result-joined]').scrollIntoView({ block: 'center' }));
