@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b9d82c3363309e37
+// source-sha256: 2b3d40e5b98f7ff8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -147819,6 +147819,11 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
+  ...n,
+  ep: n.ep + 10
+})));
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -147828,6 +147833,10 @@ const BEAT_QUEST_MAPS = Object.freeze({
   2: Object.freeze({
     pic: 'images/story-bg/bq2_map_harbor.jpg',
     nodes: BEAT_QUEST_MAP_CH2
+  }),
+  3: Object.freeze({
+    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    nodes: BEAT_QUEST_MAP_CH3
   })
 });
 const beatQuestMapOf = chNo => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
@@ -148208,7 +148217,7 @@ const BeatQuestMapScreen = ({
     "aria-hidden": "true"
   }, "?"), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
+  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`))), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
     className: "mhbq-story-actions"
   }, React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
@@ -148607,7 +148616,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map .mhbq-map-area .bg{filter:brightness(.91) saturate(.89)}
 .mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
 .mhbq-wide.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:center 36%}
-.mhbq-wide.mhbq-map[data-beat-quest-map-chapter="2"] .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
+.mhbq-wide.mhbq-map:is([data-beat-quest-map-chapter="2"],[data-beat-quest-map-chapter="3"]) .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
 .mhbq-map .mhbq-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
