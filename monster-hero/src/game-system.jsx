@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9bdee47e542b692c
+// generated-sha256: 6e3dc24264878246
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -52541,7 +52541,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
               : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
           {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていない</p> : max ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
-            <div className="mhqg-rate"><span>成功率</span><b className="num">{rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
+            <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
           )}
           {can && !max ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
           {can && !max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
@@ -52654,7 +52654,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
             <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
             <div><span>強化の上限</span><b className="num">+{top}</b></div>
           </div>
-          {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
+          {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
           {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
           {!max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
         </> : <>

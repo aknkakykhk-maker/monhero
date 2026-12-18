@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 13b296c23a25a751
+// source-sha256: 03bf0113fab92db1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -88626,7 +88626,7 @@ const BeatQuestGearForge = ({
     className: "mhqg-rate"
   }, React.createElement("span", null, "成功率"), React.createElement("b", {
     className: "num"
-  }, rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), can && !max ? React.createElement("div", {
+  }, `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), can && !max ? React.createElement("div", {
     className: "mhqg-mats"
   }, mat(BQG_SHARD, 'かけら', st.mats.shard, cost)) : null, can && !max && lack ? React.createElement("p", {
     className: "mhqg-warn"
@@ -89018,7 +89018,7 @@ const BeatQuestWeaponForge = ({
     className: "mhqg-rate"
   }, React.createElement("span", null, "成功率"), React.createElement("b", {
     className: "num"
-  }, rate >= 1 ? '必ず' : `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), max ? React.createElement("p", {
+  }, `${Math.round(rate * 100)}%`), React.createElement("p", null, rate >= 1 ? '失敗しない' : React.createElement(React.Fragment, null, "失敗しても失うのは", React.createElement("br", null), "かけら ", cost, " だけ"))), max ? React.createElement("p", {
     className: "mhqg-note"
   }, "上の段の武器ほど、上限が高い") : React.createElement("div", {
     className: "mhqg-mats"
