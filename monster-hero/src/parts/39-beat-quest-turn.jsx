@@ -2240,7 +2240,8 @@ const beatQuestItemPowerScore = (it) => {
 const beatQuestItemScore = (it) => (it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1);
 // おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
 const beatQuestAutoEquip = (loadout, gear, memberKey) => {
-  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  // 攻撃を回復に変える装備は手で選ぶ。おすすめを全員に使っても攻め手を失わないようにする。
+  const items = (gear && Array.isArray(gear.items) ? gear.items : []).filter((it) => !beatQuestItemFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...((loadout && loadout[memberKey]) || {}) };
@@ -2248,7 +2249,7 @@ const beatQuestAutoEquip = (loadout, gear, memberKey) => {
     const scoreOf = beatQuestItemScore;
     const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
     for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
-    if (best) mine[s.id] = best.uid;
+    if (best) mine[s.id] = best.uid; else delete mine[s.id];
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// 修行の1日5回と日本時間4時の切り替わり・書き込み保護を確かめる。
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const part = (f) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/', f + '.jsx'), 'utf8');

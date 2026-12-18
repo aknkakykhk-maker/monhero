@@ -1,23 +1,33 @@
 #!/usr/bin/env node
+// 修行場の解放、レベルの幅、主の強さ、経験値と落とし物を確かめる。
 'use strict';
 const assert = require('node:assert/strict');
 const { Q, prepare, fight } = require('./beat-quest-measure');
 const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
 const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
-for (const spot of spots) {
-  const end = spot.after <= 10 ? 10 : 20;
+const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26]];
+assert.equal(spots[0].after, 2);
+for (const [i, spot] of spots.entries()) {
+  const [lo, hi] = ranges[i];
+  assert.deepEqual([spot.lo, spot.hi], [lo, hi]);
   assert.equal(Q.beatQuestTrainLevels(progress(spot.after - 1), spot).length, 0);
-  assert.equal(Q.beatQuestTrainLevels(progress(spot.after), spot).length, 1);
-  assert.equal(Q.beatQuestTrainLevels(progress(end), spot).length, end - spot.after + 1);
-  assert.equal(Q.beatQuestTrainLevels(progress(20), spot).length, end - spot.after + 1);
-  const a = Q.beatQuestTrainLord(spot, spot.lv);
-  const b = Q.beatQuestTrainPlan(spot, 512)[2];
-  assert.equal(a.hp, Math.round(b.hp * (spot.id === "c1_gate" ? 1.30 : 1.48)));
-  assert.equal(a.atk, b.atk);
-  for (const lv of Q.beatQuestTrainLevels(progress(end), spot).slice(1)) {
-    const now = Q.beatQuestTrainLord(spot, lv), prev = Q.beatQuestTrainLord(spot, lv - 1);
-    assert(now.hp > prev.hp && now.atk > prev.atk && now.lv === prev.lv + 1);
-    assert(Q.beatQuestTrainExpScale(lv) > Q.beatQuestTrainExpScale(lv - 1));
+  const open = Q.beatQuestTrainLevels(progress(spot.after), spot);
+  assert.equal(open.length, hi - lo + 1);
+  assert.equal(open[0], lo); assert.equal(open.at(-1), hi);
+  assert.deepEqual(open, Q.beatQuestTrainLevels(progress(20), spot));
+  for (const lv of open) {
+    const now = Q.beatQuestTrainLord(spot, lv);
+    assert.equal(now.lv, lv);
+    assert.equal(now.sp, spot.foes.at(-1)); assert(now.songId);
+    if (lv <= 20) {
+      const boss = Q.beatQuestStoryBossOf(lv);
+      assert(now.hp < boss.hp / (boss.adventureTaken || 1) && now.atk <= boss.atk);
+    }
+    if (lv !== lo) {
+      const prev = Q.beatQuestTrainLord(spot, lv - 1);
+      assert(now.hp > prev.hp && now.atk >= prev.atk && now.lv === prev.lv + 1);
+      assert(Q.beatQuestTrainExpScale(lv) > Q.beatQuestTrainExpScale(lv - 1));
+    }
   }
 }
 const field = prepare({ field: ['Mocchi'], lv: 1, noWeapon: true, armor: 'none' });
@@ -30,7 +40,7 @@ const last = (seed, trainFocus = '', over = 'win') => {
 let changed = 0;
 for (let seed = 1; seed <= 1000; seed++) {
   const st = last(seed), base = Q.beatQuestRunSettle(st), focused = Q.beatQuestRunSettle(last(seed, 'armor'));
-  assert.equal(base.run.exp, 31);
+  assert(base.run.exp > 38, '初めの草原でも成績80%なら標準の物語1回より多い');
   assert.equal(base.run.trainDrops.length, 3);
   assert.equal(base.run.ended, true);
   assert.equal(Q.beatQuestRunSettle(base), base);
@@ -46,22 +56,25 @@ for (let seed = 1; seed <= 1000; seed++) {
 }
 assert(changed > 0 && changed < 230);
 console.log('8か所の開放と伸び、落とし物1000組。防具狙いで置き換えた出発:', changed);
-if (process.argv.includes('--measure')) {
-  const avg = (xs, k) => +(xs.reduce((n, x) => n + x[k], 0) / xs.length).toFixed(2);
+if (process.argv.includes('--measure') || process.argv.includes('--stretch')) {
+  const stretch = process.argv.includes('--stretch'), count = stretch ? 35 : 20;
+  const avg = (xs, key) => +(xs.reduce((n, x) => n + x[key], 0) / xs.length).toFixed(1);
   for (const spot of spots) {
-    const end = spot.after < 11 ? 10 : 20, max = Q.beatQuestTrainLevels(progress(end), spot).at(-1);
-    const party = spot.after === 1 ? ['Mocchi'] : ['Mocchi', 'Tiger', 'Pixie'];
-    const lv = spot.after;
-    for (const extra of [0, 1]) {
-      const set = prepare({ field: party, lv: lv + extra, noWeapon: spot.after === 1, tier: spot.after <= 10 ? 2 : 4, plus: (spot.after <= 10 ? 2 : 4) + 3 * extra, rarity: 'U', armor: spot.after === 1 ? 'none' : 'standard' });
-      for (const mean of [0.6, 0.8, 1]) {
-        const row = [];
-        for (const trainLv of [null, spot.lv, max]) {
-          const xs = Array.from({ length: 100 }, (_, i) => fight(set, { train: spot, trainLv, seed: i + 1, mean, notes: true }));
-          row.push([xs.filter((x) => x.win).length, avg(xs,'turns'), avg(xs,'dealt'), avg(xs,'left'), avg(xs,'exp')].join('/'));
-        }
-        console.log([spot.id, lv + extra, mean, ...row].join('\t'));
+    const row = [];
+    const levels = Q.beatQuestTrainLevels(progress(spot.after), spot);
+    for (const pick of stretch ? [levels[0], levels.at(-1)] : levels) {
+      const lv = stretch ? spot.after : pick;
+      const field = lv <= 2 ? ['Mocchi', 'Tiger'] : ['Mocchi', 'Tiger', 'Pixie'];
+      const set = prepare({ field, lv, noWeapon: lv <= 2, tier: lv <= 10 ? 2 : 4, rarity: 'U',
+        plus: lv <= 2 ? 0 : lv <= 10 ? 2 : 4, armor: lv <= 2 ? 'none' : 'standard' });
+      const foe = Q.beatQuestTrainLord(spot, pick);
+      const r = [pick, foe.hp, foe.atk];
+      for (const mean of [.7, .8]) {
+        const xs = Array.from({ length: count }, (_, i) => fight(set, { train: spot, trainLv: pick, mean, seed: i + 1, notes: true }));
+        r.push([xs.filter(x => x.win).length, avg(xs, 'turns'), avg(xs, 'exp')]);
       }
+      row.push(r);
     }
+    console.log(spot.id, JSON.stringify(row));
   }
 }

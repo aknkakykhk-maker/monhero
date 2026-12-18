@@ -216,7 +216,8 @@ const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
 // おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
 const beatGearQuestAuto5 = (c, memberKey) => {
   const before = beatGearQuestLoadoutOf(c), lo = { ...before };
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest');
+  // 攻撃を回復に変える装備は、旧4枠と同じく手で選ぶ。今付けている物も同じ条件で比べる。
+  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest' && !beatGearBattleFx(it).healer);
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
   const mine = { ...(lo[memberKey] || {}) };
@@ -227,7 +228,7 @@ const beatGearQuestAuto5 = (c, memberKey) => {
     const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
     const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
     for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
-    if (best) mine[s] = best.uid;
+    if (best) mine[s] = best.uid; else delete mine[s];
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);

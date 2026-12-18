@@ -23,7 +23,7 @@ const mkIo = (init = {}, { fail = () => false, crashAt = 0, throwOn = '' } = {})
 const g0 = { items: [{ uid: 'a', base: 'plain_sword' }, { uid: 'b', base: 'plain_charm' }] }, g1 = { items: [{ uid: 'a', base: 'plain_sword' }] }, m0 = { shard: 5 }, m1 = { shard: 7 };
 const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 (async () => {
-  ok('保存のキー: 新しい印は mh_beat_quest_tx_v2・進みのキーは _v2(12/17 全員1から)・装備の4つは専用の袋へ書くので表に無い・ランキング用の記録は _v1 のまま', TX === 'mh_beat_quest_tx_v2' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v2', 'mh_beat_quest_party_v2', 'mh_beat_quest_rank_v1', 'mh_beat_quest_starter_v2', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_wield_v2']));
+  ok('保存のキー: 新しい印は mh_beat_quest_tx_v2・進みのキーは _v2(12/17 全員1から)・装備の4つは専用の袋へ書くので表に無い・ランキング用の記録は _v1 のまま', TX === 'mh_beat_quest_tx_v2' && same(Object.values(Q.BEAT_QUEST_SAVE_KEYS).sort(), ['mh_beat_quest_best_v2', 'mh_beat_quest_party_v2', 'mh_beat_quest_rank_v1', 'mh_beat_quest_starter_v2', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_ui_v2', 'mh_beat_quest_weapons_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_wield_sub_v2', 'mh_beat_quest_wield_v2']));
   { const io = mkIo({ [GK]: g0, [MK]: m0 }); const r = await Q.beatQuestSaveKeys(writes, io);
     ok('2つのキー: 全部書けたら true・両方が新しい値・印は消える', r === true && same(io.disk[GK], g1) && same(io.disk[MK], m1) && io.disk[TX] === null && io.log[0] === TX); }
   { const io = mkIo({ [GK]: g0, [MK]: m0 }, { fail: (k) => k === MK }); const r = await Q.beatQuestSaveKeys(writes, io);
