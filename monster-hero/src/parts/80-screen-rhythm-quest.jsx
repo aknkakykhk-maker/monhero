@@ -674,7 +674,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     } else {
       battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true });
     }
-    battle.run = { ...battle.run, story: no, firstClear: !p.cleared.includes(no), ch: at ? at.ch.chapter : 1 };
+    battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1, firstClear: !p.cleared.includes(no) };
     return { battle, last: null };
   });
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
