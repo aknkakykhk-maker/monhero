@@ -15,6 +15,10 @@ const REAL = Number(opt('--real', '1'));
 const RATE = Number(opt('--rate', '0.85'));
 const MINS = Number(opt('--mins', '40'));
 const STOP_EP = Number(opt('--until', '10'));
+// --state <json> … 前の通しが書き出した保存(state-*.json)から始める / --all-chapters … 体験版で閉じた章(第2章〜)を手元のブラウザの中だけ開く
+// --read-eps 9,18 … その話のお話を飛ばさず読み進めて回想(data-story-memory)を見る
+const STATE = opt('--state', '') ? JSON.parse(fs.readFileSync(opt('--state', ''), 'utf8')) : null;
+const READ_EPS = opt('--read-eps', '9').split(',').map(Number).filter(Boolean);
 const PORT = 8100 + Math.floor(Math.random() * 800);
 fs.mkdirSync(OUT, { recursive: true });
 let playwright; try { playwright = require('playwright'); } catch (e) { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); }
@@ -93,11 +97,13 @@ const OVERFLOW = () => {
   await page.route(/supabase\.co|functions\/v1|rest\/v1/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   // --release … 公開の印を、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない・コミットしない)
   if (args.includes('--release')) await page.route(/\.js(\?|$)/, async (route) => { const u = route.request().url(); if (!/monster-hero\//.test(u)) return route.continue(); const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) { body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); say(`公開の印を手元で真に: ${u.split('/').pop().split('?')[0]}`); } await route.fulfill({ response: res, body }); });
+  if (args.includes('--all-chapters')) await page.route(/\.js(\?|$)/, async (route) => { const u = route.request().url(); if (!/monster-hero\//.test(u)) return route.continue(); const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;'; if (body.includes(a)) { body = body.replace(a, 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = null;'); if (args.includes('--release')) body = body.replace('const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;'); say(`閉じた章を手元で開く: ${u.split('/').pop().split('?')[0]}`); } await route.fulfill({ response: res, body }); });
   await page.addInitScript(INIT);
+  if (STATE) await page.addInitScript((st) => { if (sessionStorage.getItem('mh_pt_state')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); sessionStorage.setItem('mh_pt_state', '1'); }, STATE);
   await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
   await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
   await page.addInitScript(AUDIO_HOOK);
-  let shotN = 0; const seenSig = new Set();
+  let shotN = 0; const seenSig = new Set(STATE ? ['starter', 'prologue-done'] : []);
   const shot = async (name) => { shotN += 1; const f = `${String(shotN).padStart(3, '0')}-${name}-${tag}.png`; await page.screenshot({ path: path.join(OUT, f) }).catch(() => {}); return f; };
   const ev = (fn, a) => page.evaluate(fn, a).catch((e) => { say(`(評価の失敗 ${String(e).slice(0, 80)})`); return null; });
   const clickSel = (s) => ev((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (!b) return false; b.click(); return true; }, s);
@@ -180,13 +186,13 @@ const OVERFLOW = () => {
       if (!(await clickText('^次へ$', '[data-event-story]'))) await ev(() => { const s = document.querySelector('[data-event-story] [data-story-sheet]') || document.querySelector('[data-event-story]'); s?.click(); });
       await page.waitForTimeout(350); continue;
     }
-    if (scr === 'お話' && (cleared.length === 8 || (cleared.length === 9 && !seenSig.has('ep9-end-read')))) {
+    if (scr === 'お話' && READ_EPS.some((e) => cleared.length === e - 1 || (cleared.length === e && !seenSig.has(`ep${e}-end-read`)))) {
       // 第9話のお話は飛ばさずに読み進め、回想の場面(data-story-memory)が出るかを見る(#10185)
       report.memory = report.memory || { steps: 0, memFrames: 0, shots: 0 };
       const M = report.memory; M.steps += 1; if (cleared.length === 9) M.endSteps = (M.endSteps || 0) + 1;
       const mem = await ev(() => !!document.querySelector('[data-event-story][data-story-memory]'));
       if (mem) { M.memFrames += 1; if (M.shots < 4 && M.memFrames % 3 === 1) { M.shots += 1; await shot(`memory-${M.memFrames}`); say(`  回想の場面: ${String(await textOf('[data-event-story]')).replace(/\s+/g, ' ').slice(0, 100)}`); } }
-      if (M.steps > 600) { seenSig.add('ep9-end-read'); M.steps = 0; }
+      if (M.steps > 600) { READ_EPS.forEach((e) => seenSig.add(`ep${e}-end-read`)); M.steps = 0; }
       if (!(await clickText('^次へ$', '[data-event-story]'))) await ev(() => { const x = document.querySelector('[data-event-story] [data-story-sheet]') || document.querySelector('[data-event-story]'); x?.click(); });
       await page.waitForTimeout(300); continue;
     }
@@ -246,6 +252,7 @@ const OVERFLOW = () => {
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1000); await shot(`map-after${cleared.length}`); }
       const nx = await ev(() => { const bs = [...document.querySelectorAll('[data-beat-quest-story-ep]')]; const b = bs.find((x) => x.getAttribute('data-open') === '1' && x.getAttribute('data-done') !== '1'); if (!b) return 0; b.click(); return Number(b.getAttribute('data-beat-quest-story-ep')); });
       if (nx) { await page.waitForTimeout(500); const card = await textOf('[data-beat-quest-map-card]'); say(`  地図の札(第${nx}話): ${String(card).replace(/\s+/g, ' ').slice(0, 140)}`); if (!seenSig.has(`card:${nx}`)) { seenSig.add(`card:${nx}`); await shot(`map-card-ep${nx}`); } await clickSel('[data-beat-quest-map-go]'); await page.waitForTimeout(1500); continue; }
+      if (await ev(() => { const b = [...document.querySelectorAll('[data-beat-quest-map-ch]')].reverse().find((x) => x.getAttribute('aria-pressed') !== 'true' && !x.disabled); if (!b) return false; b.click(); return true; })) { say('  地図の章を替えた'); await page.waitForTimeout(1200); continue; }
       say(`  地図で次の話が無い: ${JSON.stringify(await buttons())}`); await clickText('クエストへ'); await page.waitForTimeout(1200); continue;
     }
     if (scr === 'クエスト' || scr === '入口' || scr === '入口まとめ') {

@@ -5408,7 +5408,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,
