@@ -567,6 +567,14 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
   // プラント: オボロゲソウと同じ技。見せ場はつる(「根っこ」)
   Plant: skmWithSig(SKILL_MOTION_SETS_BASE.Oboro, 'normal', 2, skm('cast', { c:'plant', fx:skmFx('orbit', 'petal', 8) })),
   // イブリース: アークと同じ詠唱を、闇の色で
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel:{
+    normal:[...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0,8),
+      skm('float',{c:'sky',fx:skmFx('fall','sakura',16,{h:50}),over:'bloom',burst:'petal'})],
+    unique:[...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0,6),
+      skm('dash',{c:'sakura',fx:skmFx('orbit','sakura',10),over:'sword',line:'slash'}),
+      skm('float',{c:'ice',fx:skmFx('orbit','ring',6),over:'bloom',burst:'petal'}),
+      SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+  }} : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   // ウンディーネ・ヤオビクニ: スネグーラチカと同じ並び。最後の技(アクアゲイザー・オーシャンノヴァ)と
   // 固有技4(アクアキッス)だけ名前が違うので、そこを水の動きにする

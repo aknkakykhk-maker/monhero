@@ -704,6 +704,12 @@ const MONSTER_TYPE_OF = {
     main: 'supporter',
     sub: 'attacker'
   },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: {
+      main: 'supporter',
+      sub: 'attacker'
+    }
+  } : {}),
   Ark: {
     main: 'supporter',
     sub: 'attacker'
@@ -1353,6 +1359,21 @@ const TACTICS_EX_SKILLS = Object.freeze({
     dodgeComboRate: 0.1,
     effect: 'dodgeCombo'
   }),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      id: 'floriel_rondo',
+      name: '花結びの輪舞',
+      effect: 'florielRondo',
+      useNote: '花を全て使い、仲間の固有技を手札に呼ぶ',
+      desc: '仲間1体の固有技を引き、このターンはもう1枚使える。花1輪につき3ターン自分のちからが10%上がる。満開なら仲間全員の固有技を引き、使用枠が2つ増える。仲間2体以上が固有技を使うと、直撃の合計の半分で追撃する。',
+      maxUses: 1,
+      unlimited: false,
+      usesPerWave: true,
+      withCards: true,
+      duration: 'turns',
+      turns: 3
+    })
+  } : {}),
   Ark: Object.freeze({
     id: 'ark_chase_fate',
     name: '抗えぬ宿命を追え',
@@ -1825,7 +1846,7 @@ const TACTICS_EX_CONDITIONS = Object.freeze({
   notActive: ctx => ctx && ctx.active ? '効果が続いているあいだは使えない' : null,
   hasStack: ctx => ctx && Number(ctx.stacks) > 0 ? null : `${ctx && ctx.stackLabel || 'スタック'}が1つも無いと使えない`
 });
-const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
+const TACTICS_EX_IMPLEMENTED_EFFECTS = Object.freeze(['florielRondo', 'coverAll', 'allIn', 'weaponChange', 'statBoost', 'distMatch', 'partyGuard', 'comboBurst', 'dodgeCombo', 'multiBuff', 'stage', 'present', 'lifeSpring', 'timeStop', 'pandoraBox', 'thunder', 'partyBoost', 'damageBack', 'psychoLock', 'counter', 'avoidCharge', 'trickConfuse', 'cookieBox', 'nightmareKey', 'kusabiDouble', 'millefeuille', 'kitsunebi', 'hoshiai', 'kogare']);
 const TACTICS_EX_ALL_IN_ATK_RATE = 0.5;
 const TACTICS_EX_DURATIONS = Object.freeze(['turn', 'wave', 'style', 'turns']);
 const TACTICS_EX_DUAL_HIT_REPEAT = 2;
@@ -2545,6 +2566,21 @@ const tacticsExUniqueGuaranteeSlots = (state, units, now) => {
     return effects[slot].guaranteeUnique === true && kind === 'multiBuff' || kind === 'pandoraBox' && !!(effects[slot].pandoraBoxCfg && effects[slot].pandoraBoxCfg.guaranteeUnique);
   });
 };
+const florielDraw = (pile, allies, locked) => {
+  if (!allies.length) return null;
+  const wanted = c => c?.type === 'unique' && allies.includes(c.ownerSlotIdx);
+  for (const slot of allies) {
+    const match = c => wanted(c) && c.ownerSlotIdx === slot;
+    pile = ensureTacticsExUniqueInHand(pile, match, 5, (c, i) => locked.includes(i) || wanted(c));
+    if (!pile.hand.some((c, i) => match(c) && !locked.includes(i))) return null;
+  }
+  return pile;
+};
+const florielFollow = (hits, allies) => {
+  const direct = hits.filter(h => allies.includes(h.slot));
+  return new Set(direct.map(h => h.slot)).size >= 2 ? Math.floor(direct.reduce((sum, h) => sum + h.dmg, 0) / 2) : 0;
+};
+const florielActive = (state, wave, turn) => Object.values(state?.effects || {}).find(e => e?.effect === 'florielRondo' && e.wave === wave && e.turn === turn)?.snapshot;
 const ensureTacticsExUniqueInHand = ({
   hand,
   deck,
@@ -2607,10 +2643,13 @@ const tacticsExStageEntries = (state, units, now) => {
     mine: effects[slot]
   }));
 };
-const tacticsExCardBonusTotal = (state, units, now) => tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
-  const box = tacticsExPandoraBoxOf(state, units, slot, now);
-  return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
-}, 0);
+const tacticsExCardBonusTotal = (state, units, now) => {
+  const bloom = florielActive(state, now?.wave, now?.turn);
+  return (bloom ? bloom.flowers === 3 ? 2 : 1 : 0) + tacticsExStageEntries(state, units, now).reduce((sum, e) => sum + tacticsSafeInt(e.mine.cardBonus, 0), 0) + Object.keys(normalizeTacticsExState(state).effects).map(Number).reduce((sum, slot) => {
+    const box = tacticsExPandoraBoxOf(state, units, slot, now);
+    return sum + (box ? tacticsSafeInt(box.selfCardBonus, 0) : 0);
+  }, 0);
+};
 const tacticsExCardBonusAt = (state, units, slot, now) => {
   const hit = tacticsExStageEntries(state, units, now).find(e => e.slot === slot);
   const box = tacticsExPandoraBoxOf(state, units, slot, now);
@@ -3286,6 +3325,13 @@ const applyTacticsExStats = (unit, state, slot, now) => {
 const applyTacticsExOwnStats = (unit, state, slot, now) => {
   if (!unit || typeof unit !== 'object') return unit;
   const kind = tacticsExActiveEffect(state, slot, unit.id, now);
+  if (kind === 'florielRondo') {
+    const flowers = normalizeTacticsExState(state).effects[slot].snapshot?.flowers || 0;
+    return {
+      ...unit,
+      atk: Math.floor(unit.atk * (10 + flowers) / 10)
+    };
+  }
   if (kind === 'allIn') {
     const snap = normalizeTacticsExState(state).effects[slot].snapshot;
     const usedDef = Math.max(0, tacticsSafeInt(snap && snap.def, tacticsSafeInt(unit.def, 0)));
