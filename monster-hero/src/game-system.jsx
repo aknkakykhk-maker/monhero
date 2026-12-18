@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7aedd531ac210e24
+// generated-sha256: 18b0053a25751320
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -87519,9 +87519,9 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカル(台帳 r1218-002・社長 12/18 10:52「最初のバトルチュートリアルでクリティカルとかスーパークリティカルの仕組みは教えてほしい」)。
   //   第1話の2回目の攻撃の頭(1回目は ep1-notes)。どの攻撃のわざでも出るので、相棒がクリティカルの型のわざを持たなくても出す
-  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が半分を超えると、クリティカルが出ることがあります。多いほど出やすく、95%以上なら必ず出てダメージが1.3倍', '全部 MARVELOUS なら、もっと強いスーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
+  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が|半分を超えると、|クリティカルが|出ることがあります。|多いほど|出やすく、|95%以上なら|必ず出て|ダメージが1.3倍', '全部 MARVELOUS なら、|もっと強い|スーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
-  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほどたくさん使います。足りなくなったら「ためる」で戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
+  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, quest, resolve }
@@ -87557,7 +87557,7 @@ const BeatQuestPlayGateView = () => {
         <div className="mhbq-gate">
           <div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">
             <small>{BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''}</small>
-            {lines.map((t, i) => <b key={i}>{t}</b>)}
+            {lines.map((t, i) => <b key={i}>{String(t).split('|').map((x, k) => <span key={k} style={{ display: 'inline-block' }}>{x}</span>)}</b>)}
             <p className="hint">曲は止まっています</p>
             <PlateButton data-beat-quest-play-gate-next onClick={next}>次へ</PlateButton>
           </div>
