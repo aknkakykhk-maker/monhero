@@ -6875,12 +6875,72 @@ function MonsterHeroGame() {
     : momosukeIntroPlaying
       ? EVENT_BGM_SCENES.momosuke_intro
       : (eventReplay ? (EVENT_BGM_SCENES[eventReplay.id] || null) : null);
+  // 第0章入場のときだけ使う行の音。飛ばす・閉じる・次の話へ進むと必ずここを抜ける。
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
+  const bq0Sound = (() => {
+    if (!bq0AudioRoute) return null;
+    const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
+    if (bq0Step < 0 || bq0Step >= rows.length) return null;
+    let music = null, amb = 'none';
+    for (let i = 0; i <= bq0Step; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+      if (rows[i]?.frame === 'game' && !String(rows[i]?.bg).startsWith('bq0_')) amb = 'none';
+    }
+    return { music, amb, cues: rows[bq0Step]?.bq0Se || null };
+  })();
+  const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues;
+  useEffect(() => {
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => { void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb); };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => { document.removeEventListener('visibilitychange', set); void Audio_.nvAmbient('none'); };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  useEffect(() => {
+    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    let live = true;
+    const stops = [], timers = [];
+    const wanted = () => live && !document.hidden;
+    const later = (ms, fn) => timers.push(setTimeout(() => { if (wanted()) fn(); }, ms));
+    const file = (name, db) => { void Audio_.fgPlaySeFile('audio/' + name + '.mp3', { db, wanted }).then((h) => {
+      if (!h) return;
+      if (wanted()) stops.push(() => h.stop(0)); else h.stop(0);
+    }); };
+    for (const cue of bq0Cues) {
+      if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
+      if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
+      if (cue === 'glass') later(260, () => {
+        void Audio_.nvSynthOut('se').then((o) => {
+          if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+          const gain = o.ctx.createGain(); gain.gain.value = 0.24; gain.connect(o.out);
+          const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, { count: 1 });
+          stops.push(() => { try { h?.stop?.(0); } catch (_) {} try { gain.disconnect(); } catch (_) {} });
+        }).catch(() => {});
+      });
+      if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
+    }
+    const stop = () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      stops.forEach((fn) => fn());
+    };
+    const hidden = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', hidden);
+    return () => { document.removeEventListener('visibilitychange', hidden); stop(); };
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
   // 会話イベントの台本の行に bgm:'<曲id>' があれば、その行から曲を替える(無いお話は今までどおり)
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     // ビートクエストの物語を遊びの途中で流す台本(bq_ch1_ep<番号>_start / _end)は一覧に無いので 80-screen-rhythm-quest.jsx から引く(r1213-005 曲を付けた)
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
+    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   // 台本の行の bgmFadeOut:true … その行のあいだに音を下げきる(終わりの札と同じ 2.5秒。次の行で戻す)。
@@ -25952,7 +26012,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const storyOpening=!!event&&storyOpeningStyle!=='none'&&!eventReplay.opened&&step===0&&!eventReplay.ending;
         // シークレットのお話(titleSecret・2026-11-05 えるびん)は、HOME で初めて流れるあいだ題名を伏せる(幕開けの題字・上の見出し)。
         //   終わりの札で本当の題名を見せる。回想は見たあとにしか開けないので、いつも本当の題名
-        const storyTitleNow=event?.titleSecret&&eventReplay.live?event.titleSecret:event?.title;
+        const bq0Route=typeof BEAT_QUEST_STORY_PROLOGUE_ID!=='undefined'&&eventReplay.id===BEAT_QUEST_STORY_PROLOGUE_ID;
+        const bq0Reading=bq0Route&&BEAT_QUEST_STORY_PROLOGUE.includes(line);
+        const storyTitleNow=bq0Reading?'ビートクエスト 第0章 ～朝の鐘が鳴ったら～':event?.titleSecret&&eventReplay.live?event.titleSecret:event?.title;
         // 場面の背景(台本の行の bg:'名前'。次に bg を書いた行まで続き、bg:'none' で消す。2026-11-05 共通の背景)
         let storyScene=null;
         for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.bg==='string'){storyScene=l.bg==='none'?null:l.bg;break;}}
@@ -26000,7 +26062,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const cast=storyCastOf(script).filter(who=>who.role!=='ゲスト'||(who.speakBottom&&!who.noFace&&!!who.image))
           .filter(who=>!hiddenUntil.includes(who.id)||script.slice(0,step+1).some(l=>l&&storyBase(l.who)===who.id))
           // 同じ人の別の姿(storyFigureSlot が同じ・赤と黒のサンタ)は、いまの行までで最後に話したほうだけ
-          .filter((who,_,all)=>{if(!who.storyFigureSlot)return true;let lastId=null;for(let i=Math.min(step,script.length-1);i>=0&&!lastId;i--){const w=script[i]&&script[i].who&&assistantById(script[i].who);if(w&&w.storyFigureSlot===who.storyFigureSlot)lastId=w.id;}return lastId?lastId===who.id:all.find(x=>x.storyFigureSlot===who.storyFigureSlot)===who;});
+          .filter((who,_,all)=>{if(!who.storyFigureSlot)return true;let lastId=null;for(let i=Math.min(step,script.length-1);i>=0&&!lastId;i--){const w=script[i]&&script[i].who&&assistantById(script[i].who);if(w&&w.storyFigureSlot===who.storyFigureSlot)lastId=w.id;}return lastId?lastId===who.id:all.find(x=>x.storyFigureSlot===who.storyFigureSlot)===who;})
+          // 第0章の人だけは、初登場前や第1話に切り替わった後の顔の列に残さない。
+          .filter(who=>!bq0Route||(bq0Reading
+            ? who.id.startsWith('bq0_')&&script.slice(0,step+1).some(l=>l&&l.who===who.id)
+            : !who.id.startsWith('bq0_')));
         let stageIdx=-1;
         // 顔を出さない話し手(noFace・クリスマスのワトソンくん)は、話している行だけ上に出す(ジャックのように残し続けない)
         for(let i=step;i>=0;i--){const l=script[i];if(l.stage==='none'){stageIdx=-1;break;}if(l.stage||isGuestWho(l.who)){stageIdx=(i<step&&!l.stage&&assistantById(l.who).noFace)?-1:i;break;}}
@@ -26019,7 +26085,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         let assistIdx=-1;
         for(let i=step;i>=0;i--){if(!isGuestWho(script[i].who)&&!script[i].band){assistIdx=i;break;}}
         // ジャックが話しているあいだ、下の箱には直前の助手の台詞を薄く残す(流れが分かる)。まだ助手が話していなければ案内を出す
-        const bottomLine=dimBottom?(assistIdx>=0?script[assistIdx]:null):line;
+        const previousLine=assistIdx>=0?script[assistIdx]:null;
+        // 第0章の地の文と第1話へ戻る幕では、前の話し手の顔を台詞欄に残さない。
+        const proseOnly=bq0Route&&!line.who&&(bq0Reading||(previousLine&&BEAT_QUEST_STORY_PROLOGUE.includes(previousLine)));
+        const bottomLine=proseOnly?null:dimBottom?previousLine:line;
+        // 第0章の表示の分け方(社長 12/18 16:54「この分け方で進める」): 鐘など短い音の字だけ絵の中(bq0Sfx)・地の文は名前と顔なしで下の紙の帯・
+        //   台詞は名前と顔つきの欄。同じ行に地の文と台詞があれば帯と欄を別に置く。台本の文は変えない(表示の置き場だけ)
+        const bq0Prose=bq0Reading&&!line.bandBig&&typeof line.fxText==='string'?line.fxText:null;
+        const storyBannerText=bq0Reading?(line.bandBig?line.fxText:(typeof line.bq0Sfx==='string'?line.bq0Sfx:null)):line.fxText;
         const bottomSpeaker=bottomLine?assistantById(bottomLine.who):speaker;
         const fx=(storyZones&&storySub>0)?null:(line.fx||null);
         // ★お話の真ん中に出すモンスター(2026-10-27 社長「推しに会える夜」)。台本の行の monsters:[{ id, pose }] は、次に monsters を書いた行まで続く(monsters:[] で消す)。
@@ -26037,6 +26110,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const l=script[i];if(!l)continue;
             if(typeof l.bg==='string'){const xb=typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(l.bg):null;const base=xb?xb.base:l.bg;if(base!==figBase){storyFigures.length=0;figBase=base;}}
             if(l.figOut){storyFigures.length=0;continue;}
+            if (bq0Route && Array.isArray(l.bq0People)) {
+              storyFigures.length = 0;
+              l.bq0People.forEach((id) => { const w=assistantById(id); if (w?.storyFigure) storyFigures.push({slot:id,id,src:w.storyFigure}); });
+            }
             const fw=l.who&&!l.band?assistantById(l.who):null;
             if(fw&&fw.storyFigure){const slot=fw.storyFigureSlot||fw.id;const f={slot,id:fw.id,src:fw.storyFigure};const k=storyFigures.findIndex(x=>x.slot===slot);if(k>=0)storyFigures[k]=f;else storyFigures.push(f);}
           }
@@ -26134,14 +26211,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // お話の締め: 続きもののお話は、最後のページのあとに終わりの札を出す(札の「閉じる」で、もう一度ここへ来て閉じる)
           if(storyEnding&&!eventReplay.ending){ setEventReplay(r=>r&&({...r,ending:true,endingAt:Date.now()})); if(typeof Audio_!=='undefined'&&Audio_.setStoryEndFade) Audio_.setStoryEndFade(true); return; }
           // 助手どうしの仲良し度: 同じお話に2人が出た(回想でも数える。ペアごとに1日の上限あり・56-assistant-peer.jsx)
-          if(!eventReplay.debug&&typeof assistantPeerGainStory==='function') assistantPeerGainStory(storyCastOf(script).map(w=>w&&w.id));
+          if(!eventReplay.debug&&typeof assistantPeerGainStory==='function') assistantPeerGainStory(storyCastOf(script).map(w=>w&&w.id).filter(id=>typeof id!=='string'||!id.startsWith('bq0_')));
           if(event&&event.id==='momosuke_intro'&&!eventReplay.debug) markMomosukeIntroSeen();
           if(event&&event.id==='tactics_intro'&&!eventReplay.debug) markTacticsIntroSeen();
           // イベントの会話も、最後まで見たら「見た」にする(次の起動で重ねて流さない)
           if(event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)&&!eventReplay.debug) void markRhythmEventStorySeen(event.id);
           // ビートクエストの物語(r1212-002): 話の終わりを見たら回想を開く id(replayId)に見た印。閉じたことを遊びの側へ知らせる(次へ進む)
           if(event&&event.replayId&&eventReplay.live&&!eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-          if(event&&typeof beatQuestStoryClosed==='function'&&/^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
           // 順番は 第1部 → 第1.5部(ふくれあがる影) → レイドの遊び方。本編で見終えたら、次を続けて流す
           // (公開前・見たあと・回想からのときは流さない)
           if(event&&event.id===RAID_JACK_HOWTO_AFTER_STORY_ID&&eventReplay.live&&!eventReplay.debug&&RELEASE_FLAGS.raidJack===true
@@ -26181,7 +26258,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const skip=()=>{
           if(eventReplay.live&&!eventReplay.debug&&event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
           if(eventReplay.live&&!eventReplay.debug&&event&&event.replayId) void markRhythmEventStorySeen(event.replayId);
-          if(event&&typeof beatQuestStoryClosed==='function'&&/^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id==='tactics_intro') markTacticsIntroSeen();
           // モンヒロサクセス 第2話を本編で飛ばした人には、あとで HOME でみゅあが1回だけ知らせる(mh_monsuc_story_skip_seen_v1)
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
@@ -26205,7 +26282,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -26263,12 +26340,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>
               {storyFigures.map(f=>{const on=!line.band&&f.id===line.who;return(
                 <span key={`${f.slot}:${f.id}`} data-story-monster={`fig-${f.slot}`} data-story-pose="in" data-story-figure-dim={on?undefined:''}>
-                  <img src={f.src} alt="" draggable={false} className="block h-full w-full object-contain" style={{filter:on?'drop-shadow(0 6px 18px rgba(0,0,0,.65))':'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',transition:'filter .2s'}}/>
+                  <img src={f.src} alt="" draggable={false} className="block h-full w-full object-contain" style={{filter:on?'drop-shadow(0 6px 18px rgba(0,0,0,.65))':(bq0Reading?'brightness(.8) drop-shadow(0 6px 18px rgba(0,0,0,.55))':'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))'),transition:'filter .2s'}}/>
                 </span>);})}
             </div>
           )}
           {/* 場面の説明(fxText)は、光る演出(fx)の無い行でも出す(2026-11-05。fx の無い行の説明が、どのお話でも出ていなかった) */}
-          {(fx||(line.fxText&&!(storyZones&&storySub>0)))&&(
+          {(fx||(storyBannerText&&!(storyZones&&storySub>0)))&&(
             <div key={`fx${step}`} aria-hidden="true" className="pointer-events-none" style={{position:'absolute',inset:0,zIndex:4}}>
               {fx&&<div data-story-fx-flash={fx} style={{position:'absolute',inset:0,background:`radial-gradient(circle at 50% ${fx==='split'||fx==='merge'||fx==='unlock'?'46%':'22%'}, rgba(${fxColors[fx]||'255,255,255'},.95), rgba(${fxColors[fx]||'255,255,255'},.35) 45%, rgba(0,0,0,0) 75%)`,animation:'storyFlash 1s ease-out both'}}/>}
               {/* パンドラが分かれる/戻るときの鍵穴の光(2026-11-02 イベント「鍵の向こう側へ」)。分かれるときは光の筋が放射状に走る */}
@@ -26279,7 +26356,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 場面の説明は、幕開けの札が開いてから出し直す(札の裏で動きが終わって、最初の行の説明が見えなかった) */}
               {/* 2026-11-14 社長「早く消えて見逃す」「色が見にくい」(r1114-080): 消さずに次へ進むまで残す。暗い帯を敷き、縁取りの影で明るい背景でも読めるようにした。
                   残すと横向きで台詞の窓に重なって台詞が隠れたので、置き場は「台詞の窓より上の空いている所の真ん中」(窓の高さ --story-sheet-h から) */}
-              {line.fxText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(line.fxText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
+              {storyBannerText&&!storyOpening&&!eventReplay.ending&&<div key={`banner${step}-${eventReplay.opened?1:0}`} data-story-banner data-story-banner-sfx={bq0Reading&&!line.bandBig?'':undefined} data-story-banner-big={line.bandBig?'':undefined} data-story-banner-side={storyFigSide&&!line.bandBig?storyFigSide:undefined} className={`text-center font-black ${line.bandBig?'px-5 py-5 text-[24px] leading-snug':'px-4 py-2.5 text-[17px]'}`} style={{position:'absolute',top:storyStillImg?'calc(env(safe-area-inset-top) + 42px)':'max(44px, calc((100% - var(--story-sheet-h, 50%)) / 2))',left:'50%',width:'calc(100% - 32px)',maxWidth:'26rem',color:'#fff',background:'rgba(2,6,23,.74)',border:`1px solid rgba(${fxColors[fx]||'255,255,255'},.45)`,borderRadius:14,boxShadow:'0 4px 18px rgba(0,0,0,.45)',textShadow:`0 0 2px #000, 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(${fxColors[fx]||'255,255,255'},.75)`,animation:storyStillImg?'storyBanner .7s ease-out both, storyStillBannerAway .8s ease-in 4.2s forwards':'storyBanner .7s ease-out both',...(line.bandBig?{color:'#fde68a',background:'linear-gradient(180deg, rgba(40,8,12,.92), rgba(2,6,23,.92))',border:'2px solid #f0c96c',boxShadow:'0 0 0 2px rgba(107,18,24,.9), 0 0 28px rgba(240,201,108,.55), 0 6px 22px rgba(0,0,0,.6)'}:{})}}>{line.bandArt==='BEAT_QUEST_LOGO_ART'&&typeof BEAT_QUEST_LOGO_ART!=='undefined'&&<img data-story-banner-art src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} style={{display:'block',width:'min(100%,280px)',height:'auto',margin:'0 auto 8px',filter:'drop-shadow(0 2px 0 rgba(0,0,0,.6))'}}/>}{storyCenter(storyFxText(storyBannerText),storyBoxW-(line.bandBig?80:64)-(line.bandBig?0:storyFigSideW),line.bandBig?24:17)}</div>}
             </div>
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
@@ -26317,7 +26394,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* 3つのゾーンのお話では、台詞の欄は3行ぶんの高さで固定(70-bootstrap.jsx の [data-story-zones] [data-story-line-box])。
                 台詞の長さで窓の高さが変わり、モンスターの大きさが行ごとに伸び縮みしていた(2026-11-02 社長「文字量によってサイズが変動してる」)。
                 収まらない台詞は、上の storyPagesOf でページに分ける */}
-            <div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
+            {bq0Prose&&<div key={`bq0prose${step}`} data-bq0-prose={line.who?'with-line':'only'} data-story-line-box={line.who?undefined:''} className="bq0-prose-band"><div data-bq0-prose-text>{storyCenter(storyFxText(bq0Prose),storyBoxW-(line.who?56:60),line.who?12:13)}</div></div>}
+            {!(bq0Prose&&!line.who)&&<div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
             {/* 話している助手の顔(上部ゾーンのゲストと同じ大きさ・名前の札は顔の下)。ゲストが話しているあいだは、直前の助手を暗く残す */}
             {storyZones&&bottomLine&&<div key={`face-${bottomSpeaker.id}`} data-story-speaker={bottomSpeaker.id} className="shrink-0 text-center">
               <span style={{display:'block',opacity:dimBottom?.55:1,filter:dimBottom?'brightness(.7)':`drop-shadow(0 0 10px ${bottomSpeaker.accent})`,transition:'opacity .2s, filter .2s'}}><AssistantFace who={bottomSpeaker} size={92} accent={bottomSpeaker.accent} expression={!dimBottom&&bottomLine===line?line.e:'normal'}/></span>
@@ -26331,8 +26409,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   (2026-09-11・ユーザー指摘「名前呼びのとこが変換されてない」)。
                   呼び方も絆Lvも助手ごとに違うので、選んでいる助手ではなく「話している助手」から引く */}
               <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
-            </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>▲ 上のことばを読んでね</div>}
-            </div>
+            </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>{bq0Route?'':'▲ 上のことばを読んでね'}</div>}
+            </div>}
             <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">
               {storyPageNo} / {storyPageTotal}
               {/* 「○○は「…」と呼び合います」の案内は出さない(2026-10-22 社長「ストーリー上に出さないでほしい」)。呼び方の表(EVENT_REPLAYS の calls)は台本を書く人の控えとしてデータに残す */}

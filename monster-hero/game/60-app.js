@@ -7106,10 +7106,104 @@ function MonsterHeroGame() {
   const kikiIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep != null;
   const momosukeIntroPlaying = gameState === 'HOME' && onboarded && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep != null;
   const eventBgmScene = kikiIntroPlaying ? EVENT_BGM_SCENES.kiki_intro : momosukeIntroPlaying ? EVENT_BGM_SCENES.momosuke_intro : eventReplay ? EVENT_BGM_SCENES[eventReplay.id] || null : null;
+  const bq0AudioRoute = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay?.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+  const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
+  const bq0Sound = (() => {
+    if (!bq0AudioRoute) return null;
+    const rows = beatQuestLiveStoryOf(BEAT_QUEST_STORY_PROLOGUE_ID)?.script || [];
+    if (bq0Step < 0 || bq0Step >= rows.length) return null;
+    let music = null,
+      amb = 'none';
+    for (let i = 0; i <= bq0Step; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+      if (rows[i]?.frame === 'game' && !String(rows[i]?.bg).startsWith('bq0_')) amb = 'none';
+    }
+    return {
+      music,
+      amb,
+      cues: rows[bq0Step]?.bq0Se || null
+    };
+  })();
+  const bq0Amb = bq0Sound?.amb || 'none',
+    bq0Cues = bq0Sound?.cues;
+  useEffect(() => {
+    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    const set = () => {
+      void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb);
+    };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => {
+      document.removeEventListener('visibilitychange', set);
+      void Audio_.nvAmbient('none');
+    };
+  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  useEffect(() => {
+    if (!bq0AudioRoute || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
+    let live = true;
+    const stops = [],
+      timers = [];
+    const wanted = () => live && !document.hidden;
+    const later = (ms, fn) => timers.push(setTimeout(() => {
+      if (wanted()) fn();
+    }, ms));
+    const file = (name, db) => {
+      void Audio_.fgPlaySeFile('audio/' + name + '.mp3', {
+        db,
+        wanted
+      }).then(h => {
+        if (!h) return;
+        if (wanted()) stops.push(() => h.stop(0));else h.stop(0);
+      });
+    };
+    for (const cue of bq0Cues) {
+      if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
+      if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
+      if (cue === 'knock') file('se-xmas-knock-wood-2', -11);
+      if (cue === 'cloth') void Audio_.fgSe.nvRustle();
+      if (cue === 'glass') later(260, () => {
+        void Audio_.nvSynthOut('se').then(o => {
+          if (!o?.ctx || !o.out || !wanted() || !window.MH_SE_SYNTH) return;
+          const gain = o.ctx.createGain();
+          gain.gain.value = 0.24;
+          gain.connect(o.out);
+          const h = window.MH_SE_SYNTH.play('knockGlass', o.ctx, gain, {
+            count: 1
+          });
+          stops.push(() => {
+            try {
+              h?.stop?.(0);
+            } catch (_) {}
+            try {
+              gain.disconnect();
+            } catch (_) {}
+          });
+        }).catch(() => {});
+      });
+      if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
+    }
+    const stop = () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      stops.forEach(fn => fn());
+    };
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      stop();
+    };
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn]);
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
+    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   const eventLineFadeOut = (() => {
@@ -37316,7 +37410,9 @@ function MonsterHeroGame() {
       const storyEnding = !!event && !event.noEnding && typeof STORY_ENDING_STYLE !== 'undefined' && STORY_ENDING_STYLE !== 'none';
       const storyOpeningStyle = typeof STORY_OPENING_STYLE !== 'undefined' ? STORY_OPENING_STYLE : 'none';
       const storyOpening = !!event && storyOpeningStyle !== 'none' && !eventReplay.opened && step === 0 && !eventReplay.ending;
-      const storyTitleNow = event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
+      const bq0Route = typeof BEAT_QUEST_STORY_PROLOGUE_ID !== 'undefined' && eventReplay.id === BEAT_QUEST_STORY_PROLOGUE_ID;
+      const bq0Reading = bq0Route && BEAT_QUEST_STORY_PROLOGUE.includes(line);
+      const storyTitleNow = bq0Reading ? 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～' : event?.titleSecret && eventReplay.live ? event.titleSecret : event?.title;
       let storyScene = null;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -37415,7 +37511,7 @@ function MonsterHeroGame() {
           if (w && w.storyFigureSlot === who.storyFigureSlot) lastId = w.id;
         }
         return lastId ? lastId === who.id : all.find(x => x.storyFigureSlot === who.storyFigureSlot) === who;
-      });
+      }).filter(who => !bq0Route || (bq0Reading ? who.id.startsWith('bq0_') && script.slice(0, step + 1).some(l => l && l.who === who.id) : !who.id.startsWith('bq0_')));
       let stageIdx = -1;
       for (let i = step; i >= 0; i--) {
         const l = script[i];
@@ -37450,7 +37546,11 @@ function MonsterHeroGame() {
           break;
         }
       }
-      const bottomLine = dimBottom ? assistIdx >= 0 ? script[assistIdx] : null : line;
+      const previousLine = assistIdx >= 0 ? script[assistIdx] : null;
+      const proseOnly = bq0Route && !line.who && (bq0Reading || previousLine && BEAT_QUEST_STORY_PROLOGUE.includes(previousLine));
+      const bottomLine = proseOnly ? null : dimBottom ? previousLine : line;
+      const bq0Prose = bq0Reading && !line.bandBig && typeof line.fxText === 'string' ? line.fxText : null;
+      const storyBannerText = bq0Reading ? line.bandBig ? line.fxText : typeof line.bq0Sfx === 'string' ? line.bq0Sfx : null : line.fxText;
       const bottomSpeaker = bottomLine ? assistantById(bottomLine.who) : speaker;
       const fx = storyZones && storySub > 0 ? null : line.fx || null;
       let monstersIdx = -1;
@@ -37478,6 +37578,17 @@ function MonsterHeroGame() {
           if (l.figOut) {
             storyFigures.length = 0;
             continue;
+          }
+          if (bq0Route && Array.isArray(l.bq0People)) {
+            storyFigures.length = 0;
+            l.bq0People.forEach(id => {
+              const w = assistantById(id);
+              if (w?.storyFigure) storyFigures.push({
+                slot: id,
+                id,
+                src: w.storyFigure
+              });
+            });
           }
           const fw = l.who && !l.band ? assistantById(l.who) : null;
           if (fw && fw.storyFigure) {
@@ -37629,12 +37740,12 @@ function MonsterHeroGame() {
           if (typeof Audio_ !== 'undefined' && Audio_.setStoryEndFade) Audio_.setStoryEndFade(true);
           return;
         }
-        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id));
+        if (!eventReplay.debug && typeof assistantPeerGainStory === 'function') assistantPeerGainStory(storyCastOf(script).map(w => w && w.id).filter(id => typeof id !== 'string' || !id.startsWith('bq0_')));
         if (event && event.id === 'momosuke_intro' && !eventReplay.debug) markMomosukeIntroSeen();
         if (event && event.id === 'tactics_intro' && !eventReplay.debug) markTacticsIntroSeen();
         if (event && RHYTHM_EVENT_STORY_IDS.includes(event.id) && !eventReplay.debug) void markRhythmEventStorySeen(event.id);
         if (event && event.replayId && eventReplay.live && !eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (event && event.id === RAID_JACK_HOWTO_AFTER_STORY_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_STORY_START_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_STORY_START_ID);
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
@@ -37666,7 +37777,7 @@ function MonsterHeroGame() {
       const skip = () => {
         if (eventReplay.live && !eventReplay.debug && event && RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.replayId) void markRhythmEventStorySeen(event.replayId);
-        if (event && typeof beatQuestStoryClosed === 'function' && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id)) beatQuestStoryClosed(event.id);
+        if (event && typeof beatQuestStoryClosed === 'function' && (bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
         if (eventReplay.live && !eventReplay.debug && event && event.id === 'tactics_intro') markTacticsIntroSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
@@ -37692,6 +37803,8 @@ function MonsterHeroGame() {
       };
       return React.createElement("div", {
         "data-event-story": eventReplay.id,
+        "data-bq0-motion": bq0Route ? line.bq0Motion : undefined,
+        "data-bq0-active": bq0Reading ? '' : undefined,
         "data-story-has-stage": stageGuest ? '1' : undefined,
         "data-story-still-on": storyStillImg ? '' : undefined,
         "data-story-still-only": storyStillImg && line.stillOnly === true ? '' : undefined,
@@ -37899,11 +38012,11 @@ function MonsterHeroGame() {
           draggable: false,
           className: "block h-full w-full object-contain",
           style: {
-            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
+            filter: on ? 'drop-shadow(0 6px 18px rgba(0,0,0,.65))' : bq0Reading ? 'brightness(.8) drop-shadow(0 6px 18px rgba(0,0,0,.55))' : 'brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.65))',
             transition: 'filter .2s'
           }
         }));
-      })), (fx || line.fxText && !(storyZones && storySub > 0)) && React.createElement("div", {
+      })), (fx || storyBannerText && !(storyZones && storySub > 0)) && React.createElement("div", {
         key: `fx${step}`,
         "aria-hidden": "true",
         className: "pointer-events-none",
@@ -37932,9 +38045,10 @@ function MonsterHeroGame() {
           transform: `rotate(${deg}deg)`,
           animationDelay: `${i % 3 * 40}ms`
         }
-      }))), line.fxText && !storyOpening && !eventReplay.ending && React.createElement("div", {
+      }))), storyBannerText && !storyOpening && !eventReplay.ending && React.createElement("div", {
         key: `banner${step}-${eventReplay.opened ? 1 : 0}`,
         "data-story-banner": true,
+        "data-story-banner-sfx": bq0Reading && !line.bandBig ? '' : undefined,
         "data-story-banner-big": line.bandBig ? '' : undefined,
         "data-story-banner-side": storyFigSide && !line.bandBig ? storyFigSide : undefined,
         className: `text-center font-black ${line.bandBig ? 'px-5 py-5 text-[24px] leading-snug' : 'px-4 py-2.5 text-[17px]'}`,
@@ -37970,7 +38084,7 @@ function MonsterHeroGame() {
           margin: '0 auto 8px',
           filter: 'drop-shadow(0 2px 0 rgba(0,0,0,.6))'
         }
-      }), storyCenter(storyFxText(line.fxText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
+      }), storyCenter(storyFxText(storyBannerText), storyBoxW - (line.bandBig ? 80 : 64) - (line.bandBig ? 0 : storyFigSideW), line.bandBig ? 24 : 17))), React.createElement("div", {
         ref: storyMeasureRef('--story-sheet-h', 'height'),
         onClick: next,
         "data-story-sheet": true,
@@ -38042,7 +38156,14 @@ function MonsterHeroGame() {
             }
           }, talking && line.name ? line.name : who.name));
         }));
-      })(), React.createElement("div", {
+      })(), bq0Prose && React.createElement("div", {
+        key: `bq0prose${step}`,
+        "data-bq0-prose": line.who ? 'with-line' : 'only',
+        "data-story-line-box": line.who ? undefined : '',
+        className: "bq0-prose-band"
+      }, React.createElement("div", {
+        "data-bq0-prose-text": true
+      }, storyCenter(storyFxText(bq0Prose), storyBoxW - (line.who ? 56 : 60), line.who ? 12 : 13))), !(bq0Prose && !line.who) && React.createElement("div", {
         "data-story-speaker-row": storyZones ? '' : undefined,
         className: storyZones ? 'flex items-start gap-2' : undefined
       }, storyZones && bottomLine && React.createElement("div", {
@@ -38098,7 +38219,7 @@ function MonsterHeroGame() {
       }, storyZones ? storyLineNodes(storyTextAt(bottomLine === line ? step : assistIdx, bottomSpeaker), storyCapBottomOf(bottomSpeaker)) : bubbleLines(speakText(bottomLine, bottomSpeaker)))) : React.createElement("div", {
         "data-story-line-box": true,
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
-      }, "▲ 上のことばを読んでね")), React.createElement("p", {
+      }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
       }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
         "data-story-buttons": true,
