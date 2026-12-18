@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 00be08c6f0057c14
+// source-sha256: 6ad8bea527f141b3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -147359,6 +147359,53 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   50: Object.freeze({
     sp: 'Kyubi',
     name: 'キュービ'
+  }),
+  51: Object.freeze({
+    sp: 'Yaobikuni',
+    name: '砂棚の小ガニ',
+    art: 'new'
+  }),
+  52: Object.freeze({
+    sp: 'Spooky',
+    name: '呼び込み名人'
+  }),
+  53: Object.freeze({
+    sp: 'Eiki',
+    name: '日除けの砂ヤモリ',
+    art: 'new'
+  }),
+  54: Object.freeze({
+    sp: 'Plant',
+    name: 'ひも食いの砂虫',
+    art: 'new'
+  }),
+  55: Object.freeze({
+    sp: 'Golem',
+    name: '底鳴りの甲虫',
+    art: 'new'
+  }),
+  56: Object.freeze({
+    sp: 'Monol',
+    name: '井戸わきの砂カニ',
+    art: 'new'
+  }),
+  57: Object.freeze({
+    sp: 'Iblis',
+    name: '砂穴の三つ尾',
+    art: 'new'
+  }),
+  58: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  59: Object.freeze({
+    sp: 'Golem',
+    name: '荷の押し手'
+  }),
+  60: Object.freeze({
+    sp: 'Oboro',
+    name: 'ワーム',
+    art: 'new'
   })
 });
 const beatQuestStoryChapterAll = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
@@ -147697,6 +147744,66 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     atk: 2.33,
     adventureTaken: 2.72,
     crowdAtkScale: 1.1
+  }),
+  51: Object.freeze({
+    hp: 49500,
+    atk: 2.61,
+    adventureTaken: 2.75,
+    crowdAtkScale: 1.1
+  }),
+  52: Object.freeze({
+    hp: 50500,
+    atk: 1.61,
+    adventureTaken: 2.78,
+    crowdAtkScale: 1.08
+  }),
+  53: Object.freeze({
+    hp: 67000,
+    atk: 1.23,
+    adventureTaken: 2.81,
+    crowdAtkScale: 1.06
+  }),
+  54: Object.freeze({
+    hp: 50500,
+    atk: 1.37,
+    adventureTaken: 2.84,
+    crowdAtkScale: 1.04
+  }),
+  55: Object.freeze({
+    hp: 52500,
+    atk: 0.55,
+    adventureTaken: 2.87,
+    crowdAtkScale: 1.02
+  }),
+  56: Object.freeze({
+    hp: 49500,
+    atk: 1.31,
+    adventureTaken: 2.9,
+    crowdAtkScale: 1.0
+  }),
+  57: Object.freeze({
+    hp: 62500,
+    atk: 3.39,
+    adventureTaken: 2.93,
+    crowdAtkScale: 0.98
+  }),
+  58: Object.freeze({
+    hp: 67000,
+    atk: 2.28,
+    adventureTaken: 2.96,
+    crowdAtkScale: 0.96
+  }),
+  59: Object.freeze({
+    hp: 59500,
+    atk: 0.55,
+    adventureTaken: 2.99,
+    crowdAtkScale: 0.94
+  }),
+  60: Object.freeze({
+    hp: 58500,
+    atk: 2.06,
+    adventureTaken: 3.02,
+    crowdAtkScale: 0.92
   })
 });
 const beatQuestStoryBossBaseOf = no => {
