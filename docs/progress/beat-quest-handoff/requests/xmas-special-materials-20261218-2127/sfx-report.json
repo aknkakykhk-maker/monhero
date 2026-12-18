@@ -1,0 +1,79 @@
+[
+  {
+    "file": "se-shutter.wav",
+    "sha256": "11048225db6046e9a6c911de83ab8fa3d68a0a361d79e9911a9bb717d5754b9d",
+    "chapter": 2,
+    "row": 321,
+    "label": "シャッター音",
+    "duration": 0.58,
+    "rms400": -26.1,
+    "LUFS": -20.6,
+    "dBTP": -2.1
+  },
+  {
+    "file": "se-toy-santa.wav",
+    "sha256": "2aa4b740c7b3bfdd12806e41d6037ea1c9b50fbe9aa4d4a25905f756117f5c3e",
+    "chapter": 5,
+    "row": 91,
+    "label": "軽快なクリスマスのメロディ",
+    "duration": 3.18,
+    "rms400": -21.2,
+    "LUFS": -20.1,
+    "dBTP": -8.2
+  },
+  {
+    "file": "se-mic-check.wav",
+    "sha256": "53ad408f263a271235971886310dcf842a603d215186aed8017344bb43768086",
+    "chapter": 6,
+    "row": 419,
+    "label": "マイクの音",
+    "duration": 0.88,
+    "rms400": -21.5,
+    "LUFS": -23.5,
+    "dBTP": -5.8
+  },
+  {
+    "file": "se-cheer-claps.wav",
+    "sha256": "f5d3422023dac405b271ad828f51479162b7f324eedba558e2a83859efc2ab84",
+    "chapter": 7,
+    "row": 19,
+    "label": "拍手と歓声",
+    "duration": 2.87,
+    "rms400": -20.8,
+    "LUFS": -19.3,
+    "dBTP": -7.4
+  },
+  {
+    "file": "se-laugh-claps.wav",
+    "sha256": "e4a38f82b65e3c16966a8d528cf594cb451dd42c06e9f161c98c27821dbb86db",
+    "chapter": 7,
+    "row": 60,
+    "label": "笑い声と拍手",
+    "duration": 2.54,
+    "rms400": -20.8,
+    "LUFS": -20.7,
+    "dBTP": -7.9
+  },
+  {
+    "file": "se-applause.wav",
+    "sha256": "c03fbd21efdbf8f153453df9a50a22772df8188ee3f4d8faf68c5531c29349aa",
+    "chapter": 7,
+    "row": 156,
+    "label": "拍手",
+    "duration": 2.12,
+    "rms400": -21.9,
+    "LUFS": -19.0,
+    "dBTP": -3.6
+  },
+  {
+    "file": "se-lab-blast.wav",
+    "sha256": "491b71c19752c8f9a8139b785985490b82442a0080364418edbde50a295442a7",
+    "chapter": 9,
+    "row": 240,
+    "label": "爆発音",
+    "duration": 2.36,
+    "rms400": -19.4,
+    "LUFS": -21.9,
+    "dBTP": -2.1
+  }
+]
