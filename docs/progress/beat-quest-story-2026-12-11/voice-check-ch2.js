@@ -1,8 +1,8 @@
 // 第2章の台本(ch2-script.md)の全台詞を、話し手ごとの口調の決まりと1行ずつ突き合わせる(2026-12-12)。
-//   node docs/progress/beat-quest-story-2026-12-11/voice-check-ch2.js [--list]
+//   node docs/progress/beat-quest-story-2026-12-11/voice-check-ch2.js [--ch1 | --ch3]
 // 決まり: docs/spec/ASSISTANT_MUA_VOICE.md・docs/progress/assistant-peer/VOICE.md・ch2-script.md の「書式と決まり」
 const fs = require('fs'); const path = require('path');
-const F = path.join(__dirname, process.argv.includes('--ch1') ? 'ch1-script.md' : 'ch2-script.md');
+const F = path.join(__dirname, process.argv.includes('--ch1') ? 'ch1-script.md' : process.argv.includes('--ch3') ? 'ch3-script.md' : 'ch2-script.md');
 const L = fs.readFileSync(F, 'utf8').split('\n');
 const rows = [];
 L.forEach((l, i) => { const w = l.match(/who:'(\w+)'/); const t = l.match(/(?<![A-Za-z])t:'([^']*)'/); if (w && t) rows.push({ no: i + 1, who: w[1], t: t[1] }); });
