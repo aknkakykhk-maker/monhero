@@ -537,7 +537,9 @@
 ```
 { band:true, fxText:'帽子が飛んだ。ピン、と黒い線が切れる。宙に跳ねた鈴を受け止めたのは、赤い手のひらだった', holdMs:2500 },
 { who:'npc_minion_boss', e:'troubled', t:'お、覚えておけ！ ……そこの船、待ってくれえ！' },
-{ who:'mua', e:'happy', t:'パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか' },
+{ bg:'bq_town_shop', band:true, memory:true, figOut:true, fxText:'道具屋で、もちまるが鍵束を掛け釘に戻した', holdMs:2500 },
+{ who:'bq0_young_mua', e:'normal', memory:true, figOut:true, t:'だったら、お父さんも、帰ってきたら入れるね' },
+{ bg:'<island_quay・仮>', who:'mua', e:'happy', t:'パンドラ、ナイス〜！ ね、その鈴、みんなの箱に戻そっか' },
 { band:true, fxText:'みゅあが手を伸ばすと、パンドラは鈴を抱いて身をすくめた。がちゃん。島じゅうの宝箱に鍵が掛かった', holdMs:3000 },
 { who:'mua', e:'surprise', t:'あっ……ごめん。いきなり手ぇ出したら、びっくりするよね' },
 { band:true, fxText:'岬まで逃げたパンドラが八つの箱の前でくるりと回った。次の瞬間、そこには宝箱が九つ', holdMs:2500 },
