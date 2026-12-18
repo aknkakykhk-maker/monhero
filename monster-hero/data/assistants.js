@@ -15270,14 +15270,14 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<rock_bridge・仮>': 'bq2_fog_bridge', '<lighthouse・仮>': 'bq2_lighthouse_day', '<harbor_inn・仮>': 'bq2_harbor_inn', '<pier・仮>': 'bq2_pier',
   '<library・仮>': 'bq2_library', '<harbor_inn_night・仮>': 'bq2_inn_room_night', '<breakwater_dawn・仮>': 'bq2_breakwater_dawn',
   '<undersea_passage・仮>': 'bq2_undersea_passage', '<undersea_hall・仮>': 'bq2_undersea_hall',
-  // 第3章 宝箱の島(2026-12-19 社長「3章以降も作らないと」)。★仮: ぽっけ(♪ぽっけ♪)の島の絵が届くまで第2章の絵を当てている(BEAT_QUEST_STORY_BG_STANDIN)。
+  // 第3章 宝箱の島(2026-12-19 社長「3章以降も作らないと」)。浜・浜の林・鈴の通りはぽっけの絵(bq3_*・12/19 社長 OK)。★残りは仮: ぽっけ(♪ぽっけ♪)の島の絵が届くまで第2章の絵を当てている(BEAT_QUEST_STORY_BG_STANDIN)。
   //   届いたら右の名前を bq3_* に替え、STANDIN から外す
-  '<island_beach・仮>': 'bq2_breakwater_dawn', '<island_grove・仮>': 'bq2_fog_bridge', '<bell_town・仮>': 'bq2_harbor_clear', '<island_inn・仮>': 'bq2_harbor_inn',
+  '<island_beach・仮>': 'bq3_beach', '<island_grove・仮>': 'bq3_grove', '<bell_town・仮>': 'bq3_bell_town', '<island_inn・仮>': 'bq2_harbor_inn',
   '<chest_cape・仮>': 'bq2_lighthouse_day', '<chest_cape_color・仮>': 'bq2_harbor_clear', '<herb_hill・仮>': 'bq2_fog_bridge', '<island_quay・仮>': 'bq2_pier',
   '<chest_storehouse・仮>': 'bq2_library',
 });
 // 仮の絵(第2章の絵の代わり)を当てている背景名。ぽっけの絵が届いて差し替えたら、ここから外す(空になれば仮は無し)
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze(['<island_beach・仮>', '<island_grove・仮>', '<bell_town・仮>', '<island_inn・仮>', '<chest_cape・仮>', '<chest_cape_color・仮>', '<herb_hill・仮>', '<island_quay・仮>', '<chest_storehouse・仮>']);
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze(['<island_inn・仮>', '<chest_cape・仮>', '<chest_cape_color・仮>', '<herb_hill・仮>', '<island_quay・仮>', '<chest_storehouse・仮>']);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
