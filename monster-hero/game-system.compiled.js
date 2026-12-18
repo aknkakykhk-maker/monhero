@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4e302c008cae0906
+// source-sha256: 715d10ad4e6266ba
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -90095,7 +90095,7 @@ const BeatQuestGearScreen = ({
     cmp: mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick])),
     isNew: !seen.has(it.uid),
     onClick: () => equip(it.uid)
-  }))) : React.createElement("p", {
+  }))) : pick === 'weapon' && gc && myW.length ? null : React.createElement("p", {
     className: "mhqg-none"
   }, "この枠の装備はまだ無い。クエストの戦利品で手に入る")) : useAdventure ? React.createElement("div", {
     className: "mhqg-ft mhqg-equip-hint"
