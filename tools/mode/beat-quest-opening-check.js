@@ -80,7 +80,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     { const t = await page.evaluate(() => { const arts = [...document.querySelectorAll('[data-beat-quest-opening-team] .art')]; return { n: arts.length, out: arts.filter((x) => { const r = x.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.top < -1; }).length, dark: arts.filter((x) => /brightness\(0\)/.test(getComputedStyle(x).filter)).length }; });
       check('① 締めはモンスター6〜9体を色のある絵で(影にしない)・画面の外へ出ない(社長 12/17)', t.n >= 6 && t.n <= 9 && !t.out && !t.dark, JSON.stringify(t)); }
     await page.evaluate(() => document.querySelector('[data-beat-quest-opening-go]')?.click());
-    check('② 「始める」で始まりの前半(相棒選びの前)へ', await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_pre"]'), 40) && await page.locator('[data-beat-quest-opening]').count() === 0);
+    // 第0章(#10171・12/18): 記録の無い初めての端末では、前半(bq_ch1_ep1_pre)に第0章を差した台本(bq_ch1_ep1_prologue)が流れる。
+    //   第0章は「見た」印を保存しない作り。第0章を出さない端末の前半だけの流れは beat-quest-starter-flow-check.js の①'
+    const preOk = () => page.evaluate(() => { const pro = beatQuestLiveStoryOf('bq_ch1_ep1_prologue').script, pre = beatQuestLiveStoryOf('bq_ch1_ep1_pre').script;
+      const k = (l) => JSON.stringify([l && l.who, l && l.t, l && l.fxText]); const tail = pro.slice(pro.length - pre.length + pre.findIndex((l) => /第1話 旅立ちの朝/.test(l && l.fxText || '')));
+      return !!pro[pro.length - 1].pickHere && !pro.some((l) => l && l.need === 'pick') && pre.slice(pre.findIndex((l) => /第1話 旅立ちの朝/.test(l && l.fxText || ''))).map(k).join() === tail.map(k).join(); });
+    check('② 「始める」で第0章つきの始まりの前半(相棒選びの前)へ', await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_prologue"]'), 40) && await page.locator('[data-beat-quest-opening]').count() === 0);
+    check('② その台本は第1話の前半を全部含み、相棒を選ぶ行で終わる(相棒の名前の行は無い)', await preOk());
     // 閉じて開き直すと(相棒はまだ)もう一度出て、スキップでも前半へ進む
     await page.reload({ waitUntil: 'domcontentloaded' });
     for (let i = 0; i < 80; i++) { if (await page.locator('.mh-home-player').count()) break; await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(500); }
@@ -88,7 +94,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await toQuest();
     check('③ 相棒が決まるまでは開き直すともう一度出る', await waitFor(() => !!document.querySelector('[data-beat-quest-opening]'), 60));
     await page.evaluate(() => document.querySelector('[data-beat-quest-opening-skip]')?.click());
-    check('③ スキップでも前半へ進む(相棒選びは飛ばさない)', await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_pre"]'), 40) && await page.locator('[data-beat-quest-opening]').count() === 0);
+    check('③ スキップでも第0章つきの前半へ進む(相棒選びは飛ばさない)', await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_prologue"]'), 40) && await page.locator('[data-beat-quest-opening]').count() === 0 && await preOk());
     const keysAfter = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_beat_quest_') && !/_(story|tx|ui|best|rank|weekly|party)_v\d$/.test(k)).sort().join(','));
     check('④ オープニングは保存のキーを増やさない', !/opening/.test(keysAfter), keysAfter);
     void keysBefore;

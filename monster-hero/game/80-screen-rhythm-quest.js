@@ -4741,11 +4741,11 @@ const BeatQuestResultDropDetail = ({
     label,
     value: signed(bqgFlatVal(fx[key]))
   }));
-  const percent = v => signed(Number((v * 100).toFixed(1))) + '%';
+  const percent = v => signed(bqgPctRound(v)) + '%';
   const shares = [...BQG_NUM_FX, ['hateBias', '狙われやすさ']].filter(([key]) => Number.isFinite(fx[key]) && fx[key]).map(([key, label]) => ({
     key,
-    label: life(label),
-    value: percent(fx[key])
+    label: BQG_FX_AIM[key] || life(label),
+    value: bqgFxVal(key, fx[key])
   }));
   const eligible = w ? party.filter(m => m.sp === w.sp) : party;
   const [memberIndex, setMemberIndex] = React.useState(0);
@@ -4902,7 +4902,7 @@ const BeatQuestResultDropDetail = ({
     key: key
   }, React.createElement("th", {
     scope: "row"
-  }, life(label), "（%）"), React.createElement("td", null, val(worn?.fx[key], percent)), React.createElement("td", null, val(fx[key], percent)))))) : null, React.createElement("p", null, "装備1つずつの効果です。受け取っても自動では装備しません。"))), section('固定ステータス', flats, 'fixed'), section('装備の効果', shares, 'effect'), section('武器の特殊効果', leanRows, 'weapon'), notes.map(([title, text]) => React.createElement("section", {
+  }, BQG_FX_AIM[key] || life(label), "（%）"), React.createElement("td", null, bqgFxCmp(key, worn?.fx[key], member)), React.createElement("td", null, bqgFxCmp(key, fx[key], member)))))) : null, React.createElement("p", null, "装備1つずつの効果です。受け取っても自動では装備しません。"))), section('固定ステータス', flats, 'fixed'), section('装備の効果', shares, 'effect'), section('武器の特殊効果', leanRows, 'weapon'), notes.map(([title, text]) => React.createElement("section", {
     className: "bqr-detail-block",
     key: title
   }, React.createElement("h4", null, title), React.createElement("p", {
