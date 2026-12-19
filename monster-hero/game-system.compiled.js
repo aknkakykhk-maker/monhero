@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f81551a6aef0641b
+// source-sha256: ba51ad820aea1b8d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -3778,7 +3778,15 @@ const buildRunBondAwards = ({
   return awards;
 };
 const masuBondLevelInfo = masu => bondLevelInfo(cappedBondXp(masu));
-const getMasuColors = masu => masu && masu.colors || (masu && masu.color ? [masu.color] : []);
+const _withMasuColorsBefore = (masu, colors) => {
+  const before = masu && Array.isArray(masu.colorsBefore) ? masu.colorsBefore : null;
+  if (!before || !before.some(c => typeof c === 'string' && c) || typeof withMonsterBeforeColors !== 'function') return colors;
+  return withMonsterBeforeColors(colors, before);
+};
+const getMasuColors = masu => {
+  const colors = masu && masu.colors || (masu && masu.color ? [masu.color] : []);
+  return typeof _withMasuColorsBefore === 'function' ? _withMasuColorsBefore(masu, colors) : colors;
+};
 const resolveMasuIndividualStats = (masu, base) => {
   const transcend = normalizeTranscendStatPoints(masu?.transcendStatPoints);
   const offsets = masu?.individualStatOffsets;
@@ -15988,8 +15996,32 @@ const _bakeDyedLayers = (key, src, layers) => {
   });
   return promise;
 };
-const _dyedColorsOf = (baseId, masuColors) => {
-  const rawColors = masuColors || [];
+const MONSTER_BEFORE_ARTS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze([FLORIEL_BASE_IMG])
+  } : {})
+});
+const _plainArtUrl = u => String(u || '').split('?')[0];
+const monsterHasBeforeForm = baseId => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
+const monsterBeforeArtUrl = baseId => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
+const isMonsterBeforeArt = (baseId, src) => {
+  const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
+  return !!(arts && arts.some(a => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+const normalizeMasuColorsBefore = value => Array.isArray(value) ? value.slice(0, 8).map(c => typeof c === 'string' && c ? c : null) : [];
+const withMonsterBeforeColors = (colors, before) => {
+  const arr = Array.isArray(colors) ? colors.slice() : [];
+  try {
+    Object.defineProperty(arr, 'colorsBefore', {
+      value: normalizeMasuColorsBefore(before),
+      enumerable: false
+    });
+  } catch (_) {}
+  return arr;
+};
+const _dyeColorsForArt = (baseId, src, masuColors) => isMonsterBeforeArt(baseId, src) ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore) : masuColors;
+const _dyedColorsOf = (baseId, masuColors, src) => {
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return fallbackMap && hues ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
@@ -16047,7 +16079,7 @@ const DyedMonsterImage = ({
     heldDyeUrlsRef.current = urls;
   };
   useEffect(() => () => holdDyeUrls([]), []);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const colorKey = colors.join('|');
   useEffect(() => {
     if (!hues || hues.length === 0 || !colors.some(Boolean)) {
@@ -16238,7 +16270,7 @@ const _faceBakeCache = new Map();
 const bakeMonsterFaceImage = (baseId, src, masuColors) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
   if (!crop || !src) return Promise.resolve(null);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const key = `face|${baseId}|${src}|${hasColor ? colors.join('|') : '-'}`;
   const hit = _faceBakeCache.get(key);
@@ -16334,7 +16366,7 @@ const MonsterFaceImage = ({
   draggable
 }) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const colorKey = colors.join('|');
   const faceKey = `${baseId}|${src}|${colorKey}`;
@@ -16390,7 +16422,7 @@ const MonsterFaceImage = ({
 const warmDyedMonsterImage = async (baseId, src, masuColors) => {
   try {
     if (!baseId || !src) return false;
-    const colors = _dyedColorsOf(baseId, masuColors);
+    const colors = _dyedColorsOf(baseId, masuColors, src);
     if (!colors.some(Boolean)) return false;
     const hues = MASU_COLOR_REGION_HUES[baseId] || [];
     const wanted = colors.map((c, idx) => [idx, c]).filter(([, c]) => c);
@@ -16465,7 +16497,7 @@ const _bakeDyedMonsterCanvasRaw = async ({
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
     const hues = MASU_COLOR_REGION_HUES[baseId];
-    const rawColors = masuColors || [];
+    const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
     const colors = fallbackMap && hues ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
     const base = await _loadArtImage(src);
@@ -16569,6 +16601,19 @@ const MonsterArtFrame = ({
   }), children);
 };
 const DYE_REGION_LABELS = ['①', '②', '③', '④', '⑤', '⑥'];
+const DYE_FORM_ITEMS = [{
+  id: 'after',
+  label: '変身後',
+  attrs: {
+    'data-dye-form': 'after'
+  }
+}, {
+  id: 'before',
+  label: '変身前',
+  attrs: {
+    'data-dye-form': 'before'
+  }
+}];
 const DyeTabbedSheet = ({
   baseId,
   src,
@@ -16581,11 +16626,15 @@ const DyeTabbedSheet = ({
   onClose,
   footer,
   note,
+  form = null,
+  onFormChange = null,
   'aria-label': ariaLabel
 }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCount(baseId);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
+  const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return React.createElement("div", {
     "data-dye-sheet": true,
     className: "fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3",
@@ -16616,12 +16665,24 @@ const DyeTabbedSheet = ({
     baseId: baseId,
     src: src,
     alt: name,
-    masuColors: colors,
+    masuColors: stageColors,
     draggable: false,
     className: "w-full h-full object-contain"
   })), note), React.createElement("div", {
     className: "flex-1 min-h-0 flex flex-col gap-2"
-  }, regionCount > 1 && React.createElement("div", {
+  }, showForm && React.createElement(SegSwitch, {
+    "data-dye-forms": true,
+    "aria-label": "染める姿",
+    style: {
+      flexShrink: 0
+    },
+    items: DYE_FORM_ITEMS,
+    value: form === 'before' ? 'before' : 'after',
+    onChange: id => {
+      setRegion(0);
+      onFormChange(id);
+    }
+  }), regionCount > 1 && React.createElement("div", {
     "data-dye-tabs": true,
     role: "tablist",
     "aria-label": "染める部位",
@@ -106581,9 +106642,10 @@ const DexMasuColorSheet = ({
   }, sub)), on && React.createElement("span", {
     className: "shrink-0 text-amber-200 text-[11px] font-black"
   }, "表示中"));
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? mon.imgUrl || mon.iconUrl : mon.iconUrl || mon.imgUrl;
   const face = (colors, alt) => React.createElement(DyedMonsterImage, {
     baseId: mon.id,
-    src: mon.iconUrl || mon.imgUrl,
+    src: faceSrc,
     alt: alt,
     masuColors: dexHasColors(colors) ? colors : [],
     draggable: false,
@@ -371387,6 +371449,7 @@ function MonsterHeroGame() {
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null);
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null);
   const [dyePreviewColors, setDyePreviewColors] = useState([]);
+  const [dyeTargetForm, setDyeTargetForm] = useState('after');
   const [customColorPicker, setCustomColorPicker] = useState(null);
   const [showMasuRegisterModal, setShowMasuRegisterModal] = useState(false);
   const [masuNameInput, setMasuNameInput] = useState('');
@@ -380849,16 +380912,19 @@ function MonsterHeroGame() {
     setTrainingSelectedId(null);
     setGameState('DEBUG_SETTINGS');
   };
-  const useDyeItem = (masuId, colors) => {
+  const useDyeItem = (masuId, colors, form = 'after') => {
     if ((ownedItems.dye_mock || 0) <= 0) return;
     const cleaned = (colors || []).map(c => c && _resolveColorTarget(c) ? c : null);
     if (!cleaned.some(Boolean)) return;
     setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? {
+      const next = prev.map(m => m.id !== masuId ? m : form === 'before' && monsterHasBeforeForm(m.baseId) ? {
+        ...m,
+        colorsBefore: cleaned
+      } : {
         ...m,
         colors: cleaned,
         color: undefined
-      } : m);
+      });
       storeSet('mh_masu_mons', next, false);
       return next;
     });
@@ -402873,6 +402939,7 @@ function MonsterHeroGame() {
               const n = dyeRegionCount(masu.baseId);
               const cur = getMasuColors(masu);
               setDyeTargetMasuId(masu.id);
+              setDyeTargetForm('after');
               setDyePreviewColors(Array.from({
                 length: n
               }, (_, i) => cur[i] || null));
@@ -403380,6 +403447,7 @@ function MonsterHeroGame() {
             const n = dyeRegionCount(masu.baseId),
               cur = getMasuColors(masu);
             setDyeTargetMasuId(masu.id);
+            setDyeTargetForm('after');
             setDyePreviewColors(Array.from({
               length: n
             }, (_, i) => cur[i] || null));
@@ -403667,7 +403735,10 @@ function MonsterHeroGame() {
         setCustomColorPicker(null);
       };
       const regionCount = dyeRegionCount(masu.baseId);
-      const curColors = getMasuColors(masu);
+      const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm === 'before' ? 'before' : 'after';
+      const colorsOfForm = f => f === 'before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
+      const curColors = colorsOfForm(dyeForm);
+      const dyeSrc = dyeForm === 'before' ? monsterBeforeArtUrl(masu.baseId) : base.imgUrl || base.iconUrl;
       const regionLabels = ['①', '②', '③'];
       const noChange = Array.from({
         length: regionCount
@@ -403676,9 +403747,19 @@ function MonsterHeroGame() {
       return React.createElement(DyeTabbedSheet, {
         "aria-label": `${masu.name}の染色`,
         baseId: masu.baseId,
-        src: base.imgUrl || base.iconUrl,
+        src: dyeSrc,
         name: masu.name,
         colors: dyePreviewColors,
+        form: dyeForm,
+        onFormChange: f => {
+          if (f === dyeForm) return;
+          const cur = colorsOfForm(f);
+          setDyeTargetForm(f);
+          setCustomColorPicker(null);
+          setDyePreviewColors(Array.from({
+            length: regionCount
+          }, (_, i) => cur[i] || null));
+        },
         title: `${masu.name}を染める`,
         onClose: closeDyePicker,
         onChange: (idx, colorId) => setDyePreviewColors(prev => {
@@ -403710,7 +403791,7 @@ function MonsterHeroGame() {
           className: "flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs"
         }, "キャンセル"), React.createElement("button", {
           onClick: () => {
-            useDyeItem(masu.id, dyePreviewColors);
+            useDyeItem(masu.id, dyePreviewColors, dyeForm);
             closeDyePicker();
           },
           disabled: noChange,
@@ -403749,6 +403830,7 @@ function MonsterHeroGame() {
       const previewColorId = _encodeCustomColorId(Math.round(h / 4) * 4, Math.round(s * 20) / 20, Math.round(v * 20) / 20);
       const sourceColors = mode === 'monsterCheck' ? monsterCheckDebugColors || [] : mode === 'dex' ? dexTryDyeDraft || [] : mode === 'debug' ? monsterImageDebugColors || getMasuColors(masu) : dyePreviewColors;
       const previewColors = sourceColors.map((c, i) => i === idx ? withColorAlpha(previewColorId, colorAlphaOf(c)) : c);
+      const pickerSrc = !base ? '' : mode === 'production' && dyeTargetForm === 'before' && monsterHasBeforeForm(masu.baseId) ? monsterBeforeArtUrl(masu.baseId) : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? base.imgUrl || base.iconUrl : base.iconUrl;
       return React.createElement("div", {
         className: "fixed inset-0 flex items-center justify-center p-4",
         style: {
@@ -403767,9 +403849,9 @@ function MonsterHeroGame() {
         className: "w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"
       }, React.createElement(DyedMonsterImage, {
         baseId: masu.baseId,
-        src: base.iconUrl,
+        src: pickerSrc,
         alt: masu.name,
-        masuColors: previewColors,
+        masuColors: isMonsterBeforeArt(masu.baseId, pickerSrc) ? withMonsterBeforeColors([], previewColors) : previewColors,
         className: "w-full h-full object-cover"
       })), React.createElement(CustomColorPicker, {
         h: h,

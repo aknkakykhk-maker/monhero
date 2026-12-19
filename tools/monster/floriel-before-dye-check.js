@@ -1,0 +1,79 @@
+// フロリエルの「変身前の5色」(colorsBefore)の作りを見張る(2026-12-19 社長「どっちも染色できるようにしよう」・窓口の決め 案1)。
+//
+//   node monster/floriel-before-dye-check.js
+//
+// 決め:
+//  ・育てた子に colorsBefore を足す。今の colors は変身後の5色のまま(意味・名前を変えない)。mh_* のキーは増やさない
+//  ・getMasuColors は今の colors を返し、変身前の色は保存されない付け方(数えない項目)で付ける
+//  ・染めの部品は「変身前の絵なら付けてある変身前の色、無ければ染めない」
+//  ・染色もどきは1回で片方の姿だけを染める(変身前を染めても colors には触れない)
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.resolve(__dirname, '..', '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const dye = read('monster-hero/src/parts/15-dye-and-art.jsx');
+const prog = read('monster-hero/src/parts/11-masu-progression.jsx');
+const app = read('monster-hero/src/parts/60-app.jsx');
+const dex = read('monster-hero/src/parts/57-screen-monster-dex.jsx');
+let ng = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) ng++; };
+const slice = (src, from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a + from.length); if (a < 0 || b < 0) throw new Error(`切り出せない: ${from}`); return src.slice(a, b); };
+
+const ctx = { Array, String, Object, JSON, FLORIEL_OPEN: true, FLORIEL_BASE_IMG: 'images/monsters/floriel-base.png?v=1', FLORIEL_IMG: 'images/monsters/floriel.png?v=1' };
+vm.createContext(ctx);
+vm.runInContext(slice(dye, 'const MONSTER_BEFORE_ARTS =', 'const _dyedColorsOf =')
+  + slice(prog, 'const _withMasuColorsBefore =', '// マスモンの個体基礎値')
+  + '\nthis.__x = { getMasuColors, _dyeColorsForArt, isMonsterBeforeArt, monsterHasBeforeForm, monsterBeforeArtUrl, normalizeMasuColorsBefore };', ctx);
+const x = ctx.__x;
+const AFTER = ['pink@70', null, 'blue', null, 'red'];
+const BEFORE = ['sky_light@60', 'purple', null, null, 'teal'];
+const BEFORE_URL = 'images/monsters/floriel-base.png?v=2';
+const AFTER_URL = 'images/monsters/floriel.png?v=2';
+
+// getMasuColors
+{
+  const masu = { baseId: 'Floriel', colors: AFTER, colorsBefore: BEFORE };
+  const got = x.getMasuColors(masu);
+  check('getMasuColors は変身後の色(colors)を返す', JSON.stringify(got) === JSON.stringify(AFTER) && got.length === AFTER.length);
+  check('変身前の色は付けてある(colorsBefore)', JSON.stringify(got.colorsBefore) === JSON.stringify(BEFORE));
+  check('付けた変身前の色は数えない(JSON に書いても残らない・保存されない)', !Object.keys(got).includes('colorsBefore') && JSON.stringify(got) === JSON.stringify(AFTER));
+  check('元の保存の配列は書き換えない', !Object.prototype.hasOwnProperty.call(AFTER, 'colorsBefore'));
+  const plain = { baseId: 'Floriel', colors: AFTER };
+  check('colorsBefore が無い子は今までと同じ配列をそのまま返す', x.getMasuColors(plain) === AFTER);
+  check('colorsBefore が壊れている子(配列でない)も今までどおり', x.getMasuColors({ colors: AFTER, colorsBefore: 'x' }) === AFTER && x.getMasuColors({ colors: AFTER, colorsBefore: [null, 3, {}] }) === AFTER);
+  check('旧セーブの単色 color も今までどおり読む', JSON.stringify(x.getMasuColors({ color: 'red' })) === '["red"]');
+}
+// 絵に合う色
+{
+  const withBefore = x.getMasuColors({ colors: AFTER, colorsBefore: BEFORE });
+  check('変身前の絵なら変身前の色で染める', JSON.stringify(x._dyeColorsForArt('Floriel', BEFORE_URL, withBefore)) === JSON.stringify(BEFORE));
+  check('変身後の絵なら変身後の色のまま', x._dyeColorsForArt('Floriel', AFTER_URL, withBefore) === withBefore);
+  check('変身前の色が付いていなければ変身前の絵は染めない', JSON.stringify(x._dyeColorsForArt('Floriel', BEFORE_URL, AFTER)) === '[]');
+  check('壊れた変身前の色は色の名前(文字列)だけ通す', JSON.stringify(x.normalizeMasuColorsBefore(['red', 3, null, '', {}])) === '["red",null,null,null,null]');
+  check('ほかの種族は今までどおり(変身前の絵を持たない)', !x.monsterHasBeforeForm('Mocchi') && x._dyeColorsForArt('Mocchi', BEFORE_URL, AFTER) === AFTER);
+  check('フロリエルの変身前の絵は FLORIEL_BASE_IMG', x.monsterHasBeforeForm('Floriel') && x.monsterBeforeArtUrl('Floriel') === ctx.FLORIEL_BASE_IMG);
+  check('変身前の絵の表は公開の印の内側', /const MONSTER_BEFORE_ARTS = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \?/.test(dye));
+}
+// 染めの部品がみな絵で色を選ぶ
+{
+  const n = (dye.match(/_dyedColorsOf\(baseId, masuColors, src\)/g) || []).length;
+  check('染めた絵・顔の切り抜き・先読みは絵(src)で色を選ぶ', n === 4 && !/_dyedColorsOf\(baseId, masuColors\)/.test(dye), `${n}か所`);
+  check('canvas に焼く道具も絵で色を選ぶ', dye.includes('const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];'));
+  check('染色の画面の大きな絵は、変身前の絵なら色を変身前として付けて渡す', dye.includes('const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;') && dye.includes('masuColors={stageColors}'));
+}
+// 染色もどき(保存)
+{
+  const use = slice(app, 'const useDyeItem = (masuId, colors, form = \'after\') => {', '// マスモンの名前を変更する');
+  check('変身前を染めると colorsBefore だけを書く(colors・旧 color に触れない)', /form === 'before' && monsterHasBeforeForm\(m\.baseId\)\) \? \{ \.\.\.m, colorsBefore: cleaned \}/.test(use));
+  check('変身後は今までどおり colors を書く', use.includes(": { ...m, colors: cleaned, color: undefined });"));
+  check('染色もどきは1回で1個だけ減る(どちらの姿でも同じ)', (use.match(/dye_mock: \(prev\.dye_mock \|\| 0\) - 1/g) || []).length === 1);
+  check('保存は今の mh_masu_mons のまま(新しい mh_* のキーを足さない)', !/mh_[a-z_]*before/i.test(app + dye + prog));
+  check('染色の画面は選んだ姿を useDyeItem へ渡す', app.includes('useDyeItem(masu.id, dyePreviewColors, dyeForm)'));
+  check('開くたびに変身後から始める(2か所)', (app.match(/setDyeTargetForm\('after'\)/g) || []).length === 2);
+}
+// 図鑑の色見本は図鑑の絵(変身後)にそろえる
+check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
+
+console.log(ng ? `\nNG ${ng}件` : '\nすべてOK');
+process.exit(ng ? 1 : 0);

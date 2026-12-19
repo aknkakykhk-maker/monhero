@@ -1886,7 +1886,16 @@ const buildRunBondAwards = ({ gain, heroMasuId, participantMasuIds, monsterRoste
 };
 const masuBondLevelInfo = (masu) => bondLevelInfo(cappedBondXp(masu));
 // 旧セーブは単色の color を持っている。染色もどきの部位別対応より前に染めた分を染色①へ読み替える
-const getMasuColors = (masu) => (masu && masu.colors) || (masu && masu.color ? [masu.color] : []);
+// 変身前の姿がある子(フロリエル)は、変身前の5色を別の項目 colorsBefore に持つ(2026-12-19 社長「どっちも染色できるようにしよう」)。
+//   返す配列は今までどおり変身後の色(colors)。変身前の色は、その写しに数えない項目として付ける(withMonsterBeforeColors・保存されない)。
+//   染めの部品は、変身前の絵を出すときだけ付けてある色を使う。colorsBefore が無い・壊れている子は今までと同じ配列をそのまま返す
+//   (検査が1行で切り出すので、getMasuColors は1行のまま。付ける所は _withMasuColorsBefore)
+const _withMasuColorsBefore = (masu, colors) => {
+  const before = masu && Array.isArray(masu.colorsBefore) ? masu.colorsBefore : null;
+  if (!before || !before.some((c) => typeof c === 'string' && c) || typeof withMonsterBeforeColors !== 'function') return colors;
+  return withMonsterBeforeColors(colors, before);
+};
+const getMasuColors = (masu) => { const colors = (masu && masu.colors) || (masu && masu.color ? [masu.color] : []); return typeof _withMasuColorsBefore === 'function' ? _withMasuColorsBefore(masu, colors) : colors; };
 // マスモンの個体基礎値を新旧どちらの保存形式からも解決する。
 // 新形式があれば最新ベースへ差分を足し、無ければ完成値保存の individualStats をそのまま優先する。
 // 超越で上げた基礎値は、種のベースデータも individualStats も書き換えず、

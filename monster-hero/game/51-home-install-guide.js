@@ -3191,9 +3191,10 @@ const DexMasuColorSheet = ({
   }, sub)), on && React.createElement("span", {
     className: "shrink-0 text-amber-200 text-[11px] font-black"
   }, "表示中"));
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? mon.imgUrl || mon.iconUrl : mon.iconUrl || mon.imgUrl;
   const face = (colors, alt) => React.createElement(DyedMonsterImage, {
     baseId: mon.id,
-    src: mon.iconUrl || mon.imgUrl,
+    src: faceSrc,
     alt: alt,
     masuColors: dexHasColors(colors) ? colors : [],
     draggable: false,

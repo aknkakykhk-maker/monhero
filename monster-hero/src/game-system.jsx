@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 435230c1ceb66101
+// generated-sha256: f607a2a5876fb55a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -3445,7 +3445,16 @@ const buildRunBondAwards = ({ gain, heroMasuId, participantMasuIds, monsterRoste
 };
 const masuBondLevelInfo = (masu) => bondLevelInfo(cappedBondXp(masu));
 // 旧セーブは単色の color を持っている。染色もどきの部位別対応より前に染めた分を染色①へ読み替える
-const getMasuColors = (masu) => (masu && masu.colors) || (masu && masu.color ? [masu.color] : []);
+// 変身前の姿がある子(フロリエル)は、変身前の5色を別の項目 colorsBefore に持つ(2026-12-19 社長「どっちも染色できるようにしよう」)。
+//   返す配列は今までどおり変身後の色(colors)。変身前の色は、その写しに数えない項目として付ける(withMonsterBeforeColors・保存されない)。
+//   染めの部品は、変身前の絵を出すときだけ付けてある色を使う。colorsBefore が無い・壊れている子は今までと同じ配列をそのまま返す
+//   (検査が1行で切り出すので、getMasuColors は1行のまま。付ける所は _withMasuColorsBefore)
+const _withMasuColorsBefore = (masu, colors) => {
+  const before = masu && Array.isArray(masu.colorsBefore) ? masu.colorsBefore : null;
+  if (!before || !before.some((c) => typeof c === 'string' && c) || typeof withMonsterBeforeColors !== 'function') return colors;
+  return withMonsterBeforeColors(colors, before);
+};
+const getMasuColors = (masu) => { const colors = (masu && masu.colors) || (masu && masu.color ? [masu.color] : []); return typeof _withMasuColorsBefore === 'function' ? _withMasuColorsBefore(masu, colors) : colors; };
 // マスモンの個体基礎値を新旧どちらの保存形式からも解決する。
 // 新形式があれば最新ベースへ差分を足し、無ければ完成値保存の individualStats をそのまま優先する。
 // 超越で上げた基礎値は、種のベースデータも individualStats も書き換えず、
@@ -10587,8 +10596,34 @@ const _bakeDyedLayers = (key, src, layers) => {
 };
 // 染め色の並びをそろえる(部位の色が無い子は、読み替え表 MASU_COLOR_FALLBACK_REGION で別の部位の色を流用する)。
 // DyedMonsterImage と先読み(warmDyedMonsterImage)で同じ並びを使うため、ここへ切り出した
-const _dyedColorsOf = (baseId, masuColors) => {
-  const rawColors = masuColors || [];
+// 変身前の絵(2026-12-19 フロリエル・公開の印の内側)。この絵を出すときは、育てた子の変身前の色(colorsBefore)で染める。
+//   変身前の色は getMasuColors が返す配列に、保存されない形(数えない項目)で付けて渡す(withMonsterBeforeColors)。
+//   付いていない・壊れているときは、変身前の絵は染めない(変身後の色をそのまま塗ると、形の違う絵に別の部位の色が乗る)。
+//   絵はキャッシュキー(?v=)を除いて比べる。書いていない種族は今までどおり(どの絵も colors で染める)
+const MONSTER_BEFORE_ARTS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([FLORIEL_BASE_IMG]) } : {}),
+});
+const _plainArtUrl = (u) => String(u || '').split('?')[0];
+const monsterHasBeforeForm = (baseId) => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
+const monsterBeforeArtUrl = (baseId) => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
+const isMonsterBeforeArt = (baseId, src) => {
+  const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
+  return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+// 変身前の色の読み方(無い・壊れている = 染めていない)。色の名前は文字列だけを通す
+const normalizeMasuColorsBefore = (value) => (Array.isArray(value) ? value.slice(0, 8).map((c) => (typeof c === 'string' && c ? c : null)) : []);
+// 変身後の色の配列の写しに、変身前の色を数えない項目として付ける(JSON に書いても残らない・並びと長さは変わらない)
+const withMonsterBeforeColors = (colors, before) => {
+  const arr = Array.isArray(colors) ? colors.slice() : [];
+  try { Object.defineProperty(arr, 'colorsBefore', { value: normalizeMasuColorsBefore(before), enumerable: false }); } catch (_) {}
+  return arr;
+};
+// 絵に合う色を選ぶ。変身前の絵なら付けてある変身前の色、それ以外は渡された色のまま
+const _dyeColorsForArt = (baseId, src, masuColors) => (isMonsterBeforeArt(baseId, src)
+  ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore)
+  : masuColors);
+const _dyedColorsOf = (baseId, masuColors, src) => {
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
@@ -10626,7 +10661,7 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: give
   const heldDyeUrlsRef = useRef([]);
   const holdDyeUrls = (urls) => { urls.forEach(_dyeBlobRetain); heldDyeUrlsRef.current.forEach(_dyeBlobRelease); heldDyeUrlsRef.current = urls; };
   useEffect(() => () => holdDyeUrls([]), []);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const colorKey = colors.join('|');
   useEffect(() => {
     if (!hues || hues.length === 0 || !colors.some(Boolean)) { setMasks(null); return; }
@@ -10728,7 +10763,7 @@ const _faceBakeCache = new Map();
 const bakeMonsterFaceImage = (baseId, src, masuColors) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
   if (!crop || !src) return Promise.resolve(null);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const key = `face|${baseId}|${src}|${hasColor ? colors.join('|') : '-'}`;
   const hit = _faceBakeCache.get(key);
@@ -10793,7 +10828,7 @@ const bakeMonsterFaceImage = (baseId, src, masuColors) => {
 // 切り取りには全身絵の大きさそろえ(monsterArtScale)は掛けない(範囲そのものが構図を決めるため)
 const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, style, draggable }) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const colorKey = colors.join('|');
   const faceKey = `${baseId}|${src}|${colorKey}`;
@@ -10827,7 +10862,7 @@ const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, st
 const warmDyedMonsterImage = async (baseId, src, masuColors) => {
   try {
     if (!baseId || !src) return false;
-    const colors = _dyedColorsOf(baseId, masuColors);
+    const colors = _dyedColorsOf(baseId, masuColors, src);
     if (!colors.some(Boolean)) return false;
     const hues = MASU_COLOR_REGION_HUES[baseId] || [];
     const wanted = colors.map((c, idx) => [idx, c]).filter(([, c]) => c);
@@ -10892,7 +10927,7 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
     const hues = MASU_COLOR_REGION_HUES[baseId];
-    const rawColors = masuColors || [];
+    const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
     const colors = (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
     const base = await _loadArtImage(src);
@@ -10989,10 +11024,16 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥'];
 // 以前は小さな窓の中に、直径92pxの丸い顔アイコンと、全部位の色のボタン(29個×部位の数)が縦に積まれていて、
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, 'aria-label': ariaLabel }) => {
+// form / onFormChange: 変身前の姿がある子(monsterHasBeforeForm)だけ、上に「変身後/変身前」の切り替えを出す(2026-12-19 フロリエル)。
+//   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
+const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCount(baseId);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
+  // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
+  const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return (
     <div data-dye-sheet className="fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3"
       style={{ position:'fixed', inset:0, zIndex:31500, paddingTop:'calc(0.75rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }}
@@ -11006,11 +11047,13 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         <div className="shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]">
         {/* モンスターの全身 */}
         <div data-dye-stage className="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-b from-fuchsia-950/60 to-slate-950 border border-fuchsia-400/30 flex items-center justify-center p-2">
-          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={colors} draggable={false} className="w-full h-full object-contain"/>
+          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>
         </div>
         {note}
         </div>
         <div className="flex-1 min-h-0 flex flex-col gap-2">
+        {/* 染める姿の切り替え(変身前の姿がある子だけ)。染色もどき1個で、選んでいる側の姿だけが染まる */}
+        {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
           <div data-dye-tabs role="tablist" aria-label="染める部位" className="flex gap-1 shrink-0">
@@ -62946,7 +62989,9 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
       {on && <span className="shrink-0 text-amber-200 text-[11px] font-black">表示中</span>}
     </button>
   );
-  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={mon.iconUrl || mon.imgUrl} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
+  // 見本の色は図鑑の立ち絵(変身後)に塗る色なので、変身前の姿がある子(フロリエル)も丸い絵は変身後にそろえる(並べた色の丸と絵の色が合うように)
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl) : (mon.iconUrl || mon.imgUrl);
+  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={faceSrc} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
   const pick = (key) => { Audio_.se.tap(); onSelect(key); onClose(); };
   return (
     <div data-dex-color-sheet className="fixed inset-0 flex items-end justify-center" style={{ position:'fixed', inset:0, backgroundColor:'rgba(0,0,0,0.8)', zIndex:31400 }}
@@ -175187,6 +175232,7 @@ function MonsterHeroGame() {
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null); // 詳細から対象を引き継いで使うトレーニングチケット選択
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null); // 染色もどき: 対象に選んだマスモンid(色選択モーダル表示のトリガー)
   const [dyePreviewColors, setDyePreviewColors] = useState([]); // 染色もどき: 確定前にプレビュー中の部位別色id配列(染色①②③)
+  const [dyeTargetForm, setDyeTargetForm] = useState('after'); // 染色もどき: 染める姿(変身前の姿がある子だけ 'before' にできる。2026-12-19 フロリエル)
   const [customColorPicker, setCustomColorPicker] = useState(null); // 染色もどき: カスタム色選択中の{idx,h,s,v}(nullなら非表示)
   // DEBUG「パンドラ実装確認」で手動で試す色。パンドラはまだマスモンでもベースモンでもないため
   // 既存のmonsterImageDebugColors(マスモン個体が前提)には相乗りできず、専用に持つ。保存はしない
@@ -183537,12 +183583,15 @@ function MonsterHeroGame() {
   const leaveTrainingResult=()=>{setTrainingSession(null);setTrainingSelectedId(null);setGameState('DEBUG_SETTINGS');};
   // 染色もどき: マスモンの見た目の色(部位ごとにCSSフィルターで簡易パレットスワップ)を変える。
   // colorsはモンスターの染色可能な部位数と同じ長さの配列(各要素は色idまたはnull=染色しない)
-  const useDyeItem = (masuId, colors) => {
+  // form==='before': 変身前の姿の5色(colorsBefore)だけを書く。変身後の色(colors・旧 color)には触れない(2026-12-19 フロリエル)
+  const useDyeItem = (masuId, colors, form = 'after') => {
     if ((ownedItems.dye_mock || 0) <= 0) return;
     const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
     if (!cleaned.some(Boolean)) return;
     setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? { ...m, colors: cleaned, color: undefined } : m);
+      const next = prev.map(m => m.id !== masuId ? m
+        : (form === 'before' && monsterHasBeforeForm(m.baseId)) ? { ...m, colorsBefore: cleaned }
+        : { ...m, colors: cleaned, color: undefined });
       storeSet('mh_masu_mons', next, false);
       return next;
     });
@@ -196888,7 +196937,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           if (pendingItemUse==='dye_mock') {
                             const n = dyeRegionCount(masu.baseId);
                             const cur = getMasuColors(masu);
-                            setDyeTargetMasuId(masu.id); setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null)); setPendingItemUse(null);
+                            setDyeTargetMasuId(masu.id); setDyeTargetForm('after'); setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null)); setPendingItemUse(null);
                           } else if (BREEDER_MARKET_ITEMS.find(i=>i.id===pendingItemUse)?.bondXp) {
                             // 絆経験値のチケットは「何枚使うか」を決める画面へ進む
                             setXpTicketUse({ itemId: pendingItemUse, masuId: masu.id, count: 1 }); setPendingItemUse(null);
@@ -197153,7 +197202,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <div className="grid grid-cols-3 gap-1.5">
                   <button type="button" aria-label={`${masu.name}を強化`} onClick={()=>{setMasuEnhanceFrom(gameState);setGameState('MASU_ENHANCE');}} className={`${MASU_DETAIL_ACTION_CLASS} border-amber-400/45 bg-amber-950/60 text-amber-100`}><Sparkles size={15}/><span>強化</span>{(masu.distAptPoints||0)>0&&<small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-amber-400/20 text-amber-200`}>{masu.distAptPoints}P</small>}</button>
                   <button type="button" aria-label={`${masu.name}をトレーニング`} onClick={()=>setDetailTrainingMasuId(masu.id)} className={`${MASU_DETAIL_ACTION_CLASS} border-teal-400/45 bg-teal-950/60 text-teal-100`}><span className="text-[15px] leading-none">🎓</span>{/* 320 で「トレーニ/ング」と折れていた(2026-10-27 育成の見回り)。折らずに、狭い幅だけ字を小さくする */}<span className="whitespace-nowrap max-[359px]:text-[10px]">トレーニング</span></button>
-                  <button type="button" aria-label={`${masu.name}を染色`} onClick={()=>{const n=dyeRegionCount(masu.baseId),cur=getMasuColors(masu);setDyeTargetMasuId(masu.id);setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null));}} className={`${MASU_DETAIL_ACTION_CLASS} border-fuchsia-400/45 bg-fuchsia-950/60 text-fuchsia-100`}><span className="text-[15px] leading-none">🎨</span><span>染色</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-fuchsia-400/20 text-fuchsia-200`}>所持 {ownedItems.dye_mock||0}</small></button>
+                  <button type="button" aria-label={`${masu.name}を染色`} onClick={()=>{const n=dyeRegionCount(masu.baseId),cur=getMasuColors(masu);setDyeTargetMasuId(masu.id);setDyeTargetForm('after');setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null));}} className={`${MASU_DETAIL_ACTION_CLASS} border-fuchsia-400/45 bg-fuchsia-950/60 text-fuchsia-100`}><span className="text-[15px] leading-none">🎨</span><span>染色</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-fuchsia-400/20 text-fuchsia-200`}>所持 {ownedItems.dye_mock||0}</small></button>
                 </div>
                 <button type="button" data-soul-trait-entry aria-label={`${masu.name}の魂格特性を開く`} onClick={()=>{setSoulTraitReturnState(gameState);setSoulTraitTab('attack');setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);setSoulTraitError('');setSoulTraitRespecOpen(false);setGameState('MASU_SOUL_TRAITS');}} className="mt-1.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-sky-400/45 bg-sky-950/60 text-[12px] font-black text-sky-100 active:scale-[.98]"><Sparkles size={15}/><span>魂格特性</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} ${masuNorm.soulRankStage>=1?'bg-sky-400/20 text-sky-200':'bg-black/40 text-slate-300'}`}>{masuNorm.soulRankStage>=1?`未使用 ${soulTraitAvailablePoints(masuNorm)}P`:'未解放'}</small></button>
               </div>
@@ -197351,13 +197400,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if (!masu || !base) { setDyeTargetMasuId(null); setDyePreviewColors([]); return null; }
           const closeDyePicker = () => { setDyeTargetMasuId(null); setDyePreviewColors([]); setCustomColorPicker(null); };
           const regionCount = dyeRegionCount(masu.baseId);
-          const curColors = getMasuColors(masu);
+          // 変身前の姿がある子は、切り替えた側の姿の絵と5色を出す(変身前の色は colorsBefore・無ければ元の色)
+          const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm==='before' ? 'before' : 'after';
+          const colorsOfForm = (f) => f==='before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
+          const curColors = colorsOfForm(dyeForm);
+          const dyeSrc = dyeForm==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl);
           const regionLabels = ['①','②','③'];
           const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
-            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={base.imgUrl||base.iconUrl} name={masu.name} colors={dyePreviewColors}
+            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
+              form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCount},(_,i)=>cur[i]||null)); }}
               title={`${masu.name}を染める`} onClose={closeDyePicker}
               onChange={(idx,colorId)=>setDyePreviewColors(prev=>{const next=[...prev];next[idx]=colorId;return next;})}
               onCustom={(idx)=>{const parsed=_parseCustomColorId(dyePreviewColors[idx]);setCustomColorPicker({mode:'production',idx,h:parsed?.h??210,s:parsed?.s??.7,v:parsed?.v??.7});}}
@@ -197367,7 +197421,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors, dyeForm); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
               </div>}/>
           );
         })()}
@@ -197396,6 +197450,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const previewColorId = _encodeCustomColorId(Math.round(h / 4) * 4, Math.round(s * 20) / 20, Math.round(v * 20) / 20);
           const sourceColors=mode==='monsterCheck'?(monsterCheckDebugColors||[]):mode==='dex'?(dexTryDyeDraft||[]):mode==='debug'?(monsterImageDebugColors||getMasuColors(masu)):dyePreviewColors;
           const previewColors = sourceColors.map((c, i) => i === idx ? withColorAlpha(previewColorId, colorAlphaOf(c)) : c);
+          // 丸い見本の絵: 本番の染色で変身前を染めているときは変身前の絵。ほかは今までどおり iconUrl(それが変身前の絵の子は変身後の絵)
+          const pickerSrc = !base ? '' : (mode==='production' && dyeTargetForm==='before' && monsterHasBeforeForm(masu.baseId)) ? monsterBeforeArtUrl(masu.baseId)
+            : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (base.imgUrl||base.iconUrl) : base.iconUrl;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
               <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
@@ -197403,7 +197460,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <h3 className="text-sm font-black text-white">🎨 カスタムカラー</h3>
                 </div>
                 {masu&&base&&(
-                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={previewColors} className="w-full h-full object-cover"/></div>
+                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={pickerSrc} alt={masu.name} masuColors={isMonsterBeforeArt(masu.baseId, pickerSrc) ? withMonsterBeforeColors([], previewColors) : previewColors} className="w-full h-full object-cover"/></div>
                 )}
                 <CustomColorPicker h={h} s={s} v={v} onChange={(nh,ns,nv)=>setCustomColorPicker(prev=>prev?{...prev, h:nh, s:ns, v:nv}:prev)}/>
                 {/* この部位の濃さ(透け具合)も数字で出す。濃さは染色の画面のつまみで変える(色を決めても引き継ぐ) */}

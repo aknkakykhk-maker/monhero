@@ -1965,8 +1965,32 @@ const _bakeDyedLayers = (key, src, layers) => {
   });
   return promise;
 };
-const _dyedColorsOf = (baseId, masuColors) => {
-  const rawColors = masuColors || [];
+const MONSTER_BEFORE_ARTS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze([FLORIEL_BASE_IMG])
+  } : {})
+});
+const _plainArtUrl = u => String(u || '').split('?')[0];
+const monsterHasBeforeForm = baseId => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
+const monsterBeforeArtUrl = baseId => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
+const isMonsterBeforeArt = (baseId, src) => {
+  const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
+  return !!(arts && arts.some(a => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+const normalizeMasuColorsBefore = value => Array.isArray(value) ? value.slice(0, 8).map(c => typeof c === 'string' && c ? c : null) : [];
+const withMonsterBeforeColors = (colors, before) => {
+  const arr = Array.isArray(colors) ? colors.slice() : [];
+  try {
+    Object.defineProperty(arr, 'colorsBefore', {
+      value: normalizeMasuColorsBefore(before),
+      enumerable: false
+    });
+  } catch (_) {}
+  return arr;
+};
+const _dyeColorsForArt = (baseId, src, masuColors) => isMonsterBeforeArt(baseId, src) ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore) : masuColors;
+const _dyedColorsOf = (baseId, masuColors, src) => {
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return fallbackMap && hues ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
@@ -2024,7 +2048,7 @@ const DyedMonsterImage = ({
     heldDyeUrlsRef.current = urls;
   };
   useEffect(() => () => holdDyeUrls([]), []);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const colorKey = colors.join('|');
   useEffect(() => {
     if (!hues || hues.length === 0 || !colors.some(Boolean)) {
@@ -2215,7 +2239,7 @@ const _faceBakeCache = new Map();
 const bakeMonsterFaceImage = (baseId, src, masuColors) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
   if (!crop || !src) return Promise.resolve(null);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const key = `face|${baseId}|${src}|${hasColor ? colors.join('|') : '-'}`;
   const hit = _faceBakeCache.get(key);
@@ -2311,7 +2335,7 @@ const MonsterFaceImage = ({
   draggable
 }) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const colorKey = colors.join('|');
   const faceKey = `${baseId}|${src}|${colorKey}`;
@@ -2367,7 +2391,7 @@ const MonsterFaceImage = ({
 const warmDyedMonsterImage = async (baseId, src, masuColors) => {
   try {
     if (!baseId || !src) return false;
-    const colors = _dyedColorsOf(baseId, masuColors);
+    const colors = _dyedColorsOf(baseId, masuColors, src);
     if (!colors.some(Boolean)) return false;
     const hues = MASU_COLOR_REGION_HUES[baseId] || [];
     const wanted = colors.map((c, idx) => [idx, c]).filter(([, c]) => c);
@@ -2442,7 +2466,7 @@ const _bakeDyedMonsterCanvasRaw = async ({
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
     const hues = MASU_COLOR_REGION_HUES[baseId];
-    const rawColors = masuColors || [];
+    const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
     const colors = fallbackMap && hues ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
     const base = await _loadArtImage(src);
@@ -2546,6 +2570,19 @@ const MonsterArtFrame = ({
   }), children);
 };
 const DYE_REGION_LABELS = ['①', '②', '③', '④', '⑤', '⑥'];
+const DYE_FORM_ITEMS = [{
+  id: 'after',
+  label: '変身後',
+  attrs: {
+    'data-dye-form': 'after'
+  }
+}, {
+  id: 'before',
+  label: '変身前',
+  attrs: {
+    'data-dye-form': 'before'
+  }
+}];
 const DyeTabbedSheet = ({
   baseId,
   src,
@@ -2558,11 +2595,15 @@ const DyeTabbedSheet = ({
   onClose,
   footer,
   note,
+  form = null,
+  onFormChange = null,
   'aria-label': ariaLabel
 }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCount(baseId);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
+  const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return React.createElement("div", {
     "data-dye-sheet": true,
     className: "fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3",
@@ -2593,12 +2634,24 @@ const DyeTabbedSheet = ({
     baseId: baseId,
     src: src,
     alt: name,
-    masuColors: colors,
+    masuColors: stageColors,
     draggable: false,
     className: "w-full h-full object-contain"
   })), note), React.createElement("div", {
     className: "flex-1 min-h-0 flex flex-col gap-2"
-  }, regionCount > 1 && React.createElement("div", {
+  }, showForm && React.createElement(SegSwitch, {
+    "data-dye-forms": true,
+    "aria-label": "染める姿",
+    style: {
+      flexShrink: 0
+    },
+    items: DYE_FORM_ITEMS,
+    value: form === 'before' ? 'before' : 'after',
+    onChange: id => {
+      setRegion(0);
+      onFormChange(id);
+    }
+  }), regionCount > 1 && React.createElement("div", {
     "data-dye-tabs": true,
     role: "tablist",
     "aria-label": "染める部位",
