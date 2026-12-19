@@ -8066,7 +8066,7 @@ const RhythmTapTest = ({
         vh = typeof window !== 'undefined' ? Number(window.innerHeight) || 0 : 0,
         live = e.touches?.length || 0;
       Array.from(e.changedTouches || []).forEach(t => {
-        if (!inArea(t.target) || RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier, e.timeStamp)) return;
+        if (!inArea(t.target) || RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier, e.timeStamp) || RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier, e.timeStamp)) return;
         RHYTHM_TOUCH_BRIDGE.touchStart(t.identifier, t.clientX, t.clientY, e.timeStamp, now, now - e.timeStamp, {
           edgePx: vw > 0 && vh > 0 ? Math.max(0, Math.min(t.clientX, vw - t.clientX, t.clientY, vh - t.clientY)) : NaN,
           live
@@ -8213,6 +8213,7 @@ const RhythmTapTest = ({
       current.activeTouchInputs = current.activeTouchInputs || new Set();
       RHYTHM_TIMING_DIAG.liveTouches(e.touches?.length || 0);
       if (e.type === 'touchend' || e.type === 'touchcancel') Array.from(e.changedTouches || []).forEach(t => {
+        RHYTHM_TOUCH_BRIDGE.forgetTouch(t.identifier, e.timeStamp);
         const key = rhythmInputKey('touch', t.identifier);
         if (current.activeTouchInputs.has(key)) return;
         if (current.droppedNoEnd?.has(key)) {
@@ -8230,7 +8231,12 @@ const RhythmTapTest = ({
         liveSkySubLanes = [],
         starts = [],
         movedTouchInputs = e.type === 'touchmove' ? new Set(Array.from(e.changedTouches || []).map(touch => rhythmInputKey('touch', touch.identifier))) : null;
-      Array.from(e.touches || []).forEach(touch => {
+      const contacts = Array.from(e.touches || []);
+      const changedStarts = e.type === 'touchstart' ? Array.from(e.changedTouches || []) : null;
+      if (changedStarts) for (const t of changedStarts) {
+        if (!contacts.some(c => c.identifier === t.identifier) && t.target && area.contains(t.target) && !RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier, e.timeStamp)) contacts.push(t);
+      }
+      contacts.forEach(touch => {
         const inputKey = rhythmInputKey('touch', touch.identifier);
         live.add(inputKey);
         const tp = inputPoint(touch.clientX, touch.clientY),
@@ -8253,7 +8259,7 @@ const RhythmTapTest = ({
           return;
         }
         current.activeTouchInputs.add(inputKey);
-        const ownStart = e.type === 'touchstart' && Array.from(e.changedTouches || []).some(t => t.identifier === touch.identifier);
+        const ownStart = e.type === 'touchstart' && changedStarts.some(t => t.identifier === touch.identifier);
         if (!ownStart) {
           const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now(),
             droppedAt = current.droppedNoEnd?.get(inputKey),
@@ -8273,7 +8279,9 @@ const RhythmTapTest = ({
             });
             return;
           }
-          if (!back && e.type !== 'touchstart') RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier, touch.clientX, touch.clientY, e.timeStamp, nowPerf, null);
+          if (!back && (e.type !== 'touchstart' || touch.target && area.contains(touch.target))) RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier, touch.clientX, touch.clientY, e.timeStamp, nowPerf, null, e.type === 'touchstart' ? {
+            revealedByStart: true
+          } : null);
         }
         const revealedStart = !ownStart;
         if (lane !== null && subLaneCoordinate !== null && !RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier)) RHYTHM_TOUCH_BRIDGE.route(revealedStart ? 'rev' : 'own');
@@ -8345,11 +8353,7 @@ const RhythmTapTest = ({
           current.droppedNoEnd = current.droppedNoEnd || new Map();
           if (current.droppedNoEnd.size > 32) current.droppedNoEnd.clear();
           current.droppedNoEnd.set(inputKey, performance.now());
-        } else {
-          current.droppedNoEnd?.delete(inputKey);
-          const m = /^touch:(-?\d+)$/.exec(String(inputKey));
-          if (m) RHYTHM_TOUCH_BRIDGE.forgetTouch(Number(m[1]));
-        }
+        } else current.droppedNoEnd?.delete(inputKey);
         current.missingHeld?.delete(inputKey);
         current.activeTouchInputs.delete(inputKey);
         current.outsideStartInputs?.delete(inputKey);
