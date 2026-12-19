@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e96353fe171ea722
+// source-sha256: b0cd22db565a65fd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -32569,7 +32569,12 @@ const SKM_FORM_OVERRIDE = Object.freeze({
   'Ark-u2': 'bolt',
   'Ark-u3': 'bloom',
   'Ark-u4': 'slash',
-  'Ark-u6': 'psy'
+  'Ark-u6': 'psy',
+  'Floriel-u0': 'bloom',
+  'Floriel-u2': 'ice',
+  'Floriel-u3': 'psy',
+  'Floriel-u4': 'ice',
+  'Floriel-u6': 'bloom'
 });
 const skmNormalize = (sp0, isUnique = false) => {
   const sp = isUnique ? {

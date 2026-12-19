@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4820aab64382495c
+// generated-sha256: 341126b04b1e218a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -20517,6 +20517,9 @@ const SKM_FORM_OVERRIDE = Object.freeze({
   'Suezo-u2':'rend', 'Monol-u1':'void', 'Monol-u5':'rubble', 'Oboro-u3':'bloom', 'Plant-u3':'bloom',
   'KenshiMocchi-u3':'slash', 'Snegurochka-u8':'ice',
   'Ark-u0':'psy', 'Ark-u2':'bolt', 'Ark-u3':'bloom', 'Ark-u4':'slash', 'Ark-u6':'psy',
+  // フロリエル(2026-12-19・アーク由来の枠が全部光の柱になっていた)。技の専用の絵(24-battle-fx-renew の BATTLE_FX_RENEW_FLORIEL)に合わせる。
+  //   銀百合(u1)は絵が光の柱そのものなので光のまま。Lv.5(u5)は見せ場の動き・Lv.7(u7)・Lv.8(u8)は今の型のまま
+  'Floriel-u0':'bloom', 'Floriel-u2':'ice', 'Floriel-u3':'psy', 'Floriel-u4':'ice', 'Floriel-u6':'bloom',
 });
 const skmNormalize = (sp0, isUnique = false) => {
   const sp = isUnique ? { ...sp0, fx:skmBoostFx(sp0.fx), hit2:sp0.hit2 ?? true, bits:sp0.bits || SKM_UNIQUE_BITS, burst:sp0.burst || 'star' } : sp0;
