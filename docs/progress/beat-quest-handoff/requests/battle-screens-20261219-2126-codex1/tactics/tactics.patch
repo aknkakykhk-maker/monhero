@@ -1,0 +1,29 @@
+--- a/monster-hero/src/parts/71-screen-battle.jsx
++++ b/monster-hero/src/parts/71-screen-battle.jsx
+@@ -1991,6 +1991,15 @@
+   const k = t.search(/[\s　・、]/);
+   return k > 0 ? t.slice(0, k) : t;
+ };
++// タクティクス新盤面の、色指定のない通常の待機絵だけが対象。
++// 親の札や数値が変わっても、絵の入力が同じなら部位を組み直さない。待機の動きはそのまま。
++const TacticsSlotIdleArt = React.memo(({ baseId, src, alt }) => (
++  <MonsterIdleArt baseId={baseId} image={
++    <DyedMonsterImage battleArt baseId={baseId} src={src} alt={alt}
++      style={{width:'58px',height:'58px'}} className="z-10 object-contain drop-shadow-md"/>
++  }/>
++));
++
+ function BattleScreen({
+   battleOverlayOpen = false, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
+   battleScenarioRef, battleScreenActive, battleScreenStyle, battleSoulMasus, battleSpeed, battleTutorial,
+@@ -4249,7 +4258,9 @@
+                         charging={attackAnim.charge===true}/>
+                     :themedAttack
+                       ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
+-                      :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
++                      :tacticsNewLayout&&!ecoBattleView&&!idleMotionOff&&s.colors==null
++                        ?<TacticsSlotIdleArt baseId={s.id} src={s.imgUrl} alt={s.name}/>
++                        :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
+                   {/* 剣士モッチーの二刀流の軌跡。エイキの桜と同じく攻撃中だけ重ねる。
+                       ★動く絵の中に置く。新しい盤面は絵だけが敵へ飛ぶので、枠の側に置くと斬撃が枠に残って敵に届かない */}
+                   {/* ガードのバリア(2026-09-29 ユーザー選択「案A バリア」)。構えているあいだは idle、敵の攻撃を受けたら

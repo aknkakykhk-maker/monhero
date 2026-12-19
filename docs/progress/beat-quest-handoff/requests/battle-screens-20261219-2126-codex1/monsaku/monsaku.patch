@@ -1,0 +1,54 @@
+--- a/monster-hero/src/parts/56-monhero-success-manual.jsx
++++ b/monster-hero/src/parts/56-monhero-success-manual.jsx
+@@ -80,5 +80,5 @@
+ }
+ // 画面の技名の札で、入りきらない言葉があれば字を 0.5px ずつ小さくする(最低 10px まで。Issue #6807 UI-5: それ以上は小さくせず、言葉の中で折って全文見せる)
+-const msaFitTechNames = () => {
++const msaFitTechNames = (scope = document) => {
+   try {
+     // 字(フォント)が遅れて読み込まれると幅が変わるので、そのあとと、画面の向き・大きさが変わったときにも縮め直す(2026-11-14 社長「札から字がはみ出す」)
+@@ -88,5 +88,5 @@
+       window.addEventListener('resize', () => msaFitTechNames());
+     }
+-    document.querySelectorAll('[data-msa-tn]').forEach((el) => {
++    scope.querySelectorAll('[data-msa-tn]').forEach((el) => {
+       el.style.fontSize = '';
+       el.style.letterSpacing = '';
+@@ -277,5 +277,11 @@
+ const MSA_DC_HIT_MEMO = {};
+ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastMove = null, hintId = null, onOpen = null, busy = false, dataSide = '', look = '' }) {
+-  useEffect(() => { msaFitTechNames(); });
++  // モンサクの試合は自分と相手の札が同時に更新される。各列で自分の技名だけを測る。
++  // 画面回転・フォント読み込み・一覧を開いた時の全体調整は従来どおり。
++  const cardsRef = React.useRef(null);
++  useEffect(() => {
++    const row = cardsRef.current;
++    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
++  });
+   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
+   // 2026-11-20 バ-48: 命中%が番ごとに変わる理由が分からない → 前に出した値より上がった/下がったを ▲▼ で出す(同じ技のあいだだけ・理由はガッツ)
+@@ -283,5 +289,5 @@
+   const memoOf = (d) => { const m = MSA_DC_HIT_MEMO[`${dataSide}:${d}`]; return m && Date.now() - m.at < 60000 ? m : null; };
+   return (
+-    <div className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
++    <div ref={cardsRef} className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
+       {[0, 1, 2, 3].map((d) => {
+         const at = msaTechsAt(list, d);
+@@ -412,5 +418,9 @@
+ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
+   const [sheet, setSheet] = useState(sheetInit);
+-  useEffect(() => { msaFitTechNames(); });
++  const barRef = React.useRef(null);
++  useEffect(() => {
++    // モンサクの手番では子の MsaDistCards と MsaTechSheet が測る。帯には別の技名はない。
++    if (!barRef.current || !barRef.current.closest('[data-msc-match]')) msaFitTechNames();
++  });
+   if (!opt) return null;
+   const isHint = (c) => !!(opt.hint && opt.hint.type === c.type && (c.key == null || opt.hint.key === c.key) && (c.step == null || opt.hint.step === c.step) && (c.to == null || opt.hint.to === c.to));
+@@ -442,5 +452,5 @@
+   const maPct = (v) => Math.round((Number(v) || 0) * 100);
+   return (
+-    <div className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
++    <div ref={barRef} className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
+       <div className="msxm-top">
+         <span>{busy ? '相手の番…' : 'あなたの番'}</span>

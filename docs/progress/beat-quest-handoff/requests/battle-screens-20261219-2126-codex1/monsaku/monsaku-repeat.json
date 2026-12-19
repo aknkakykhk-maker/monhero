@@ -1,0 +1,1247 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "diff": 0,
+    "before": {
+      "calls": 6,
+      "names": 48,
+      "reads": 264,
+      "errors": 0,
+      "ms": 165,
+      "total": 172
+    },
+    "after": {
+      "calls": 4,
+      "names": 16,
+      "reads": 88,
+      "errors": 0,
+      "ms": 57,
+      "total": 62
+    },
+    "records": {
+      "a": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "8.346154px",
+              44,
+              31
+            ],
+            [
+              "🏋️もちき",
+              "8.277778px",
+              33,
+              33
+            ],
+            [
+              "📖さくら吹雪",
+              "8.346154px",
+              44,
+              33
+            ],
+            [
+              "📖モッチ砲",
+              "10.454545px",
+              58,
+              58
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "8.5px",
+              74,
+              74
+            ],
+            [
+              "🏋️セラフキック",
+              "9.866667px",
+              74,
+              74
+            ],
+            [
+              "📖ナイトサンダー",
+              "8.705882px",
+              74,
+              74
+            ],
+            [
+              "📖ルミナスレイ",
+              "9.866667px",
+              74,
+              74
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 13,
+            "names": 104,
+            "reads": 572,
+            "ms": 953,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 170,
+            "errors": 0,
+            "total": 178
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 166,
+            "errors": 0,
+            "total": 173
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 157,
+            "errors": 0,
+            "total": 164
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 165,
+            "errors": 0,
+            "total": 172
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 161,
+            "errors": 0,
+            "total": 168
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 185,
+            "errors": 0,
+            "total": 192
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 264,
+            "ms": 161,
+            "errors": 0,
+            "total": 167
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      },
+      "b": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "8.346154px",
+              44,
+              31
+            ],
+            [
+              "🏋️もちき",
+              "8.277778px",
+              33,
+              33
+            ],
+            [
+              "📖さくら吹雪",
+              "8.346154px",
+              44,
+              33
+            ],
+            [
+              "📖モッチ砲",
+              "10.454545px",
+              58,
+              58
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "8.5px",
+              74,
+              74
+            ],
+            [
+              "🏋️セラフキック",
+              "9.866667px",
+              74,
+              74
+            ],
+            [
+              "📖ナイトサンダー",
+              "8.705882px",
+              74,
+              74
+            ],
+            [
+              "📖ルミナスレイ",
+              "9.866667px",
+              74,
+              74
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 9,
+            "names": 36,
+            "reads": 210,
+            "ms": 824,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 57,
+            "errors": 0,
+            "total": 62
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 53,
+            "errors": 0,
+            "total": 59
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 56,
+            "errors": 0,
+            "total": 63
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 57,
+            "errors": 0,
+            "total": 62
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 93,
+            "errors": 0,
+            "total": 139
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 62,
+            "errors": 0,
+            "total": 68
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 88,
+            "ms": 52,
+            "errors": 0,
+            "total": 57
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "diff": 0,
+    "before": {
+      "calls": 6,
+      "names": 48,
+      "reads": 186,
+      "errors": 0,
+      "ms": 87,
+      "total": 92
+    },
+    "after": {
+      "calls": 4,
+      "names": 16,
+      "reads": 62,
+      "errors": 0,
+      "ms": 34,
+      "total": 38
+    },
+    "records": {
+      "a": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "9.903846px",
+              64,
+              64
+            ],
+            [
+              "🏋️もちき",
+              "14px",
+              66,
+              66
+            ],
+            [
+              "📖さくら吹雪",
+              "10.403846px",
+              66,
+              66
+            ],
+            [
+              "📖モッチ砲",
+              "14px",
+              91,
+              91
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "10.144737px",
+              96,
+              96
+            ],
+            [
+              "🏋️セラフキック",
+              "12.85px",
+              96,
+              96
+            ],
+            [
+              "📖ナイトサンダー",
+              "11.338235px",
+              96,
+              96
+            ],
+            [
+              "📖ルミナスレイ",
+              "12.85px",
+              96,
+              96
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 12,
+            "names": 96,
+            "reads": 372,
+            "ms": 709,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 90,
+            "errors": 0,
+            "total": 95
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 81,
+            "errors": 0,
+            "total": 85
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 84,
+            "errors": 0,
+            "total": 90
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 109,
+            "errors": 0,
+            "total": 123
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 87,
+            "errors": 0,
+            "total": 92
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 80,
+            "errors": 0,
+            "total": 85
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 186,
+            "ms": 99,
+            "errors": 0,
+            "total": 103
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      },
+      "b": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "9.903846px",
+              64,
+              64
+            ],
+            [
+              "🏋️もちき",
+              "14px",
+              66,
+              66
+            ],
+            [
+              "📖さくら吹雪",
+              "10.403846px",
+              66,
+              66
+            ],
+            [
+              "📖モッチ砲",
+              "14px",
+              91,
+              91
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "10.144737px",
+              96,
+              96
+            ],
+            [
+              "🏋️セラフキック",
+              "12.85px",
+              96,
+              96
+            ],
+            [
+              "📖ナイトサンダー",
+              "11.338235px",
+              96,
+              96
+            ],
+            [
+              "📖ルミナスレイ",
+              "12.85px",
+              96,
+              96
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 8,
+            "names": 32,
+            "reads": 124,
+            "ms": 438,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 35,
+            "errors": 0,
+            "total": 40
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 29,
+            "errors": 0,
+            "total": 35
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 34,
+            "errors": 0,
+            "total": 38
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 30,
+            "errors": 0,
+            "total": 36
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 41,
+            "errors": 0,
+            "total": 46
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 32,
+            "errors": 0,
+            "total": 36
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 62,
+            "ms": 35,
+            "errors": 0,
+            "total": 41
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "diff": 0,
+    "before": {
+      "calls": 6,
+      "names": 48,
+      "reads": 96,
+      "errors": 0,
+      "ms": 1,
+      "total": 7
+    },
+    "after": {
+      "calls": 4,
+      "names": 16,
+      "reads": 32,
+      "errors": 0,
+      "ms": 0,
+      "total": 5
+    },
+    "records": {
+      "a": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "14px",
+              90,
+              90
+            ],
+            [
+              "🏋️もちき",
+              "14px",
+              92,
+              92
+            ],
+            [
+              "📖さくら吹雪",
+              "14px",
+              92,
+              92
+            ],
+            [
+              "📖モッチ砲",
+              "14px",
+              117,
+              117
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "13.578947px",
+              129,
+              129
+            ],
+            [
+              "🏋️セラフキック",
+              "14px",
+              129,
+              129
+            ],
+            [
+              "📖ナイトサンダー",
+              "14px",
+              129,
+              129
+            ],
+            [
+              "📖ルミナスレイ",
+              "14px",
+              129,
+              129
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 13,
+            "names": 104,
+            "reads": 208,
+            "ms": 4,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 0,
+            "errors": 0,
+            "total": 9
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 0,
+            "errors": 0,
+            "total": 4
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 1,
+            "errors": 0,
+            "total": 6
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 1,
+            "errors": 0,
+            "total": 8
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 1,
+            "errors": 0,
+            "total": 6
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 1,
+            "errors": 0,
+            "total": 7
+          },
+          {
+            "calls": 6,
+            "names": 48,
+            "reads": 96,
+            "ms": 2,
+            "errors": 0,
+            "total": 9
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      },
+      "b": {
+        "start": {
+          "key": "ichika_battle",
+          "events": [
+            "start",
+            "enter",
+            "enter",
+            "charge"
+          ],
+          "pending": "act"
+        },
+        "snapshot": {
+          "pos": "3",
+          "labels": [
+            [
+              "🏋️ガッチャー",
+              "14px",
+              90,
+              90
+            ],
+            [
+              "🏋️もちき",
+              "14px",
+              92,
+              92
+            ],
+            [
+              "📖さくら吹雪",
+              "14px",
+              92,
+              92
+            ],
+            [
+              "📖モッチ砲",
+              "14px",
+              117,
+              117
+            ],
+            [
+              "🏋️デュアルスラップ",
+              "13.578947px",
+              129,
+              129
+            ],
+            [
+              "🏋️セラフキック",
+              "14px",
+              129,
+              129
+            ],
+            [
+              "📖ナイトサンダー",
+              "14px",
+              129,
+              129
+            ],
+            [
+              "📖ルミナスレイ",
+              "14px",
+              129,
+              129
+            ]
+          ],
+          "images": [],
+          "audio": {
+            "key": "ichika_battle",
+            "playing": [
+              {
+                "kind": "bgm",
+                "key": "ichika_battle",
+                "src": "bgm-battle-ichika.mp3",
+                "name": "バトルテーマ by いちか"
+              }
+            ],
+            "ids": [
+              "card",
+              "trainingDecide",
+              "enemyCharge"
+            ],
+            "ctx": "running",
+            "tone": "running",
+            "ready": true,
+            "ui": 30,
+            "want": {
+              "bgm": 0.004455,
+              "se": 0.027,
+              "amb": 0.027,
+              "clock": 0.027
+            },
+            "node": {
+              "bgm": 0.004455000162124634,
+              "se": 0.027,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 30,
+              "se": 30
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            },
+            "sound": [
+              "matchReady",
+              "matchGo",
+              "charge"
+            ]
+          },
+          "stats": {
+            "calls": 9,
+            "names": 36,
+            "reads": 72,
+            "ms": 2,
+            "errors": 0
+          }
+        },
+        "batches": [
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 0,
+            "errors": 0,
+            "total": 6
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 0,
+            "errors": 0,
+            "total": 4
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 0,
+            "errors": 0,
+            "total": 5
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 0,
+            "errors": 0,
+            "total": 5
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 2,
+            "errors": 0,
+            "total": 5
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 0,
+            "errors": 0,
+            "total": 4
+          },
+          {
+            "calls": 4,
+            "names": 16,
+            "reads": 32,
+            "ms": 1,
+            "errors": 0,
+            "total": 5
+          }
+        ],
+        "sheet": [
+          "🏋️セラフキック削りダメージD−命中BガッツダウンSクリティカルB命中 49%・ガッツ 20・威力 16届く 近",
+          "🏋️デュアルスラップ省エネダメージF−命中AガッツダウンFクリティカルE命中 56%・ガッツ 8・威力 8(いまは届かない)届く 零",
+          "📖ルミナスレイ会心ダメージE命中EガッツダウンFクリティカルSS命中 28%・ガッツ 17・威力 12(いまは届かない)届く 遠",
+          "📖ナイトサンダー重撃ダメージE命中CガッツダウンBクリティカルE命中 47%・ガッツ 13・威力 12(いまは届かない)届く 中"
+        ],
+        "next": {
+          "pos": "5",
+          "text": ":normal;line-height:1.15;min-width:0}.msa-tn-s{white-space:nowrap}.msa-tn-brk .msa-tn-s{white-space:normal;overflow-wrap:anywhere}.msa-tn-tight>.msa-tn-s:first-child{font-size:.78em}\n零🏋️デュアルスラップ命中59%▲ガッツ−8ダメージF−近🏋️セラフキック命中52%▲ガッツ−20ダメージD−中📖ナイトサンダー命中50%▲ガッツ−13ダメージE遠📖ルミナスレイ命中31%▲ガッツ−17ダメージE◀ 後退中へ・ガッツ−5💨 吹き飛ばし零の間合いだけ前進 ▶零へ・ガッツ−5🛡 ガード次の番まで守る💪 ためるガッツ +5黄色のふちは助手のおすすめオートにする⏸×1×2🤖オート切背景を替える🏛️ 闘技場",
+          "sounds": [
+            "matchReady",
+            "matchGo",
+            "charge"
+          ]
+        }
+      }
+    }
+  }
+]

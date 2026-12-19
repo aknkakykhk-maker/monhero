@@ -1,0 +1,428 @@
+[
+  {
+    "width": 390,
+    "pixelDiff": {
+      "watch": 0,
+      "review": 0
+    },
+    "audio": {
+      "want": {
+        "bgm": 0.058058005499999996,
+        "se": 0.125,
+        "amb": 0.125,
+        "clock": 0.125
+      },
+      "node": {
+        "bgm": 0.0580580048263073,
+        "se": null,
+        "amb": null,
+        "clock": null
+      },
+      "game100": {
+        "bgm": 0.55,
+        "se": 1
+      },
+      "gamePct": {
+        "bgm": 57,
+        "se": 50
+      },
+      "enabled": true,
+      "ambient": {
+        "kind": "none",
+        "clockOnClockBus": false
+      },
+      "bgm": "ichika_battle",
+      "hold": "ichika_battle",
+      "se": [
+        "swap",
+        "matchReady"
+      ]
+    },
+    "baseline": {
+      "ms": 1552,
+      "nameMs": 1398,
+      "scans": 90,
+      "stars": 30
+    },
+    "trial": {
+      "ms": 2035,
+      "nameMs": 1753,
+      "scans": 60,
+      "stars": 0
+    },
+    "samples": [
+      [
+        {
+          "wall": 954,
+          "fit": 862,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1092,
+          "fit": 1022,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1552,
+          "fit": 1398,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1754,
+          "fit": 1591,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1702,
+          "fit": 1572,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1777,
+          "fit": 1588,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 1486,
+          "fit": 1357,
+          "scans": 90,
+          "stars": 30
+        }
+      ],
+      [
+        {
+          "wall": 2035,
+          "fit": 1753,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 2319,
+          "fit": 2029,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 2660,
+          "fit": 2373,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 1279,
+          "fit": 1164,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 999,
+          "fit": 915,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 1102,
+          "fit": 980,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 2434,
+          "fit": 2149,
+          "scans": 60,
+          "stars": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 844,
+    "pixelDiff": {
+      "watch": 0,
+      "review": 0
+    },
+    "audio": {
+      "want": {
+        "bgm": 0.058058005499999996,
+        "se": 0.125,
+        "amb": 0.125,
+        "clock": 0.125
+      },
+      "node": {
+        "bgm": 0.0580580048263073,
+        "se": null,
+        "amb": null,
+        "clock": null
+      },
+      "game100": {
+        "bgm": 0.55,
+        "se": 1
+      },
+      "gamePct": {
+        "bgm": 57,
+        "se": 50
+      },
+      "enabled": true,
+      "ambient": {
+        "kind": "none",
+        "clockOnClockBus": false
+      },
+      "bgm": "ichika_battle",
+      "hold": "ichika_battle",
+      "se": [
+        "swap",
+        "matchReady"
+      ]
+    },
+    "baseline": {
+      "ms": 155,
+      "nameMs": 55,
+      "scans": 90,
+      "stars": 30
+    },
+    "trial": {
+      "ms": 350,
+      "nameMs": 118,
+      "scans": 60,
+      "stars": 0
+    },
+    "samples": [
+      [
+        {
+          "wall": 235,
+          "fit": 55,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 169,
+          "fit": 44,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 155,
+          "fit": 59,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 144,
+          "fit": 62,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 132,
+          "fit": 28,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 105,
+          "fit": 49,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 247,
+          "fit": 116,
+          "scans": 90,
+          "stars": 30
+        }
+      ],
+      [
+        {
+          "wall": 350,
+          "fit": 87,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 235,
+          "fit": 94,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 480,
+          "fit": 133,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 372,
+          "fit": 156,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 391,
+          "fit": 118,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 293,
+          "fit": 120,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 312,
+          "fit": 107,
+          "scans": 60,
+          "stars": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 320,
+    "pixelDiff": {
+      "watch": 0,
+      "review": 0
+    },
+    "audio": {
+      "want": {
+        "bgm": 0.058058005499999996,
+        "se": 0.125,
+        "amb": 0.125,
+        "clock": 0.125
+      },
+      "node": {
+        "bgm": 0.0580580048263073,
+        "se": null,
+        "amb": null,
+        "clock": null
+      },
+      "game100": {
+        "bgm": 0.55,
+        "se": 1
+      },
+      "gamePct": {
+        "bgm": 57,
+        "se": 50
+      },
+      "enabled": true,
+      "ambient": {
+        "kind": "none",
+        "clockOnClockBus": false
+      },
+      "bgm": "ichika_battle",
+      "hold": "ichika_battle",
+      "se": [
+        "swap",
+        "matchReady"
+      ]
+    },
+    "baseline": {
+      "ms": 313,
+      "nameMs": 64,
+      "scans": 90,
+      "stars": 30
+    },
+    "trial": {
+      "ms": 159,
+      "nameMs": 9,
+      "scans": 60,
+      "stars": 0
+    },
+    "samples": [
+      [
+        {
+          "wall": 632,
+          "fit": 64,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 677,
+          "fit": 134,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 290,
+          "fit": 102,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 292,
+          "fit": 8,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 313,
+          "fit": 19,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 274,
+          "fit": 9,
+          "scans": 90,
+          "stars": 30
+        },
+        {
+          "wall": 340,
+          "fit": 118,
+          "scans": 90,
+          "stars": 30
+        }
+      ],
+      [
+        {
+          "wall": 159,
+          "fit": 11,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 158,
+          "fit": 9,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 843,
+          "fit": 128,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 246,
+          "fit": 26,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 240,
+          "fit": 3,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 107,
+          "fit": 2,
+          "scans": 60,
+          "stars": 0
+        },
+        {
+          "wall": 91,
+          "fit": 5,
+          "scans": 60,
+          "stars": 0
+        }
+      ]
+    ]
+  }
+]

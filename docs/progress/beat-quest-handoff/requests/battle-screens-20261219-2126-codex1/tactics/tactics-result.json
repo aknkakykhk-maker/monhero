@@ -1,0 +1,391 @@
+{
+  "config": {
+    "party": [
+      [
+        "Suezo",
+        null
+      ],
+      [
+        "Golem",
+        null
+      ],
+      [
+        "Tiger",
+        null
+      ],
+      [
+        "Ham",
+        null
+      ]
+    ],
+    "style": "TACTICS_NEW",
+    "fx": {
+      "idleMotion": "ON",
+      "shake": "ON",
+      "load": "RICH",
+      "restPause": "OFF",
+      "autoLoad": "OFF",
+      "specialMovie": "ON",
+      "phaseBanner": "ON",
+      "waveIntro": "ON",
+      "defeatFx": "ON",
+      "resultFx": "FULL",
+      "countUp": "ON",
+      "endFx": "ON",
+      "hitStop": "ON"
+    }
+  },
+  "result": {
+    "320": {
+      "image": {
+        "n": 23,
+        "gemsBefore": 5,
+        "gemsAfter": 5,
+        "gemStyles": [
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ]
+        ],
+        "animations": [
+          "btfxGlyph",
+          "btfxGlyph",
+          "kzDustIdle",
+          "kzDustIdle",
+          "kzIdle",
+          "kzShadow",
+          "mhBarShine",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhRuneSpin",
+          "monIdleBreathe",
+          "monIdleBreathe",
+          "monIdleHeavy",
+          "monIdleHop",
+          "monIdleSwing",
+          "monIdleSwing",
+          "monIdleTwitch",
+          "monIdleTwitch",
+          "monIdleWag"
+        ],
+        "slotArt": 4,
+        "ae": 0
+      },
+      "levels": {
+        "key": "senjou_no_shippuu",
+        "want": {
+          "bgm": 0.147806208,
+          "se": 0.079507,
+          "amb": 0.079507,
+          "clock": 0.079507
+        },
+        "node": {
+          "bgm": 0.14780621230602264,
+          "se": 0.079507,
+          "amb": null,
+          "clock": null
+        },
+        "game100": {
+          "bgm": 0.55,
+          "se": 1
+        },
+        "gamePct": {
+          "bgm": 72,
+          "se": 43
+        },
+        "enabled": true,
+        "ambient": {
+          "kind": "none",
+          "clockOnClockBus": false
+        }
+      },
+      "counts": [
+        {
+          "idle": 4,
+          "dyed": 9
+        },
+        {
+          "idle": 0,
+          "dyed": 0
+        }
+      ],
+      "N": 16,
+      "runs": [
+        [],
+        []
+      ],
+      "medians": [
+        null,
+        null
+      ]
+    },
+    "390": {
+      "image": {
+        "n": 24,
+        "gemsBefore": 0,
+        "gemsAfter": 5,
+        "gemStyles": [
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ]
+        ],
+        "animations": [
+          "btfxGlyph",
+          "btfxGlyph",
+          "kzDustIdle",
+          "kzDustIdle",
+          "kzIdle",
+          "kzShadow",
+          "mhBarShine",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhRuneSpin",
+          "monIdleBreathe",
+          "monIdleBreathe",
+          "monIdleHeavy",
+          "monIdleHop",
+          "monIdleSwing",
+          "monIdleSwing",
+          "monIdleTwitch",
+          "monIdleTwitch",
+          "monIdleWag"
+        ],
+        "slotArt": 4,
+        "ae": 0
+      },
+      "levels": {
+        "key": "senjou_no_shippuu",
+        "want": {
+          "bgm": 0.147806208,
+          "se": 0.079507,
+          "amb": 0.079507,
+          "clock": 0.079507
+        },
+        "node": {
+          "bgm": 0.14780621230602264,
+          "se": 0.079507,
+          "amb": null,
+          "clock": null
+        },
+        "game100": {
+          "bgm": 0.55,
+          "se": 1
+        },
+        "gamePct": {
+          "bgm": 72,
+          "se": 43
+        },
+        "enabled": true,
+        "ambient": {
+          "kind": "none",
+          "clockOnClockBus": false
+        }
+      },
+      "counts": [
+        {
+          "idle": 4,
+          "dyed": 9
+        },
+        {
+          "idle": 0,
+          "dyed": 0
+        }
+      ],
+      "N": 16,
+      "runs": [
+        [
+          132,
+          157,
+          171,
+          325,
+          179,
+          92,
+          172,
+          96,
+          74,
+          91,
+          213
+        ],
+        [
+          156,
+          238,
+          210,
+          183,
+          124,
+          97,
+          106,
+          54,
+          72,
+          126,
+          96
+        ]
+      ],
+      "medians": [
+        157,
+        124
+      ]
+    },
+    "844": {
+      "image": {
+        "n": 23,
+        "gemsBefore": 5,
+        "gemsAfter": 5,
+        "gemStyles": [
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ],
+          [
+            "none",
+            "mhGemGlow"
+          ]
+        ],
+        "animations": [
+          "btfxGlyph",
+          "btfxGlyph",
+          "kzDustIdle",
+          "kzDustIdle",
+          "kzIdle",
+          "kzShadow",
+          "mhBarShine",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhCircle",
+          "mhRuneSpin",
+          "monIdleBreathe",
+          "monIdleBreathe",
+          "monIdleHeavy",
+          "monIdleHop",
+          "monIdleSwing",
+          "monIdleSwing",
+          "monIdleTwitch",
+          "monIdleTwitch",
+          "monIdleWag"
+        ],
+        "slotArt": 4,
+        "ae": 0
+      },
+      "levels": {
+        "key": "senjou_no_shippuu",
+        "want": {
+          "bgm": 0.147806208,
+          "se": 0.079507,
+          "amb": 0.079507,
+          "clock": 0.079507
+        },
+        "node": {
+          "bgm": 0.14780621230602264,
+          "se": 0.079507,
+          "amb": null,
+          "clock": null
+        },
+        "game100": {
+          "bgm": 0.55,
+          "se": 1
+        },
+        "gamePct": {
+          "bgm": 72,
+          "se": 43
+        },
+        "enabled": true,
+        "ambient": {
+          "kind": "none",
+          "clockOnClockBus": false
+        }
+      },
+      "counts": [
+        {
+          "idle": 4,
+          "dyed": 9
+        },
+        {
+          "idle": 0,
+          "dyed": 0
+        }
+      ],
+      "N": 16,
+      "runs": [
+        [
+          125,
+          357,
+          298,
+          198,
+          265,
+          121,
+          192,
+          115,
+          53,
+          66,
+          51
+        ],
+        [
+          209,
+          297,
+          174,
+          117,
+          158,
+          142,
+          93,
+          100,
+          54,
+          54,
+          103
+        ]
+      ],
+      "medians": [
+        125,
+        117
+      ]
+    }
+  }
+}
