@@ -37,7 +37,7 @@ const Q = vm.runInNewContext([
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
     'beatQuestRunPlan, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
-    'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
+    'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
 
 const fieldOf = (no, pick = 'Mocchi') => no >= 3 ? Q.BEAT_QUEST_DEFAULT_PARTY : [pick, ...Q.beatQuestStarterMatesOf(pick)].slice(0, no);

@@ -1982,10 +1982,9 @@ const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
-// 現在の章の範囲だけに出す。2章までは上限6段とし、7段以降はその章を作るまで残す。
-// 章の通常の3段と、まれな「+1/+2段」の重みは武器と同じ。上限を越えた重みはその上限段に。
+// 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
+// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。Ⅹを越えた重みはⅩに。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
-  maxChapter: 2, tiersPerChapter: 3,
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
 });
@@ -2003,9 +2002,9 @@ const beatQuestArmorOfferSlot = (weights, roll) => {
 // 既に落ちた胸防具を段付きにする。別の品や候補の最後(専用武器)を書き換えず、段とレア度は別々に引く。
 const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
-  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
-  const lo = 1 + T.tiersPerChapter * (chapter - 1);
-  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = beatQuestRankDropLo(chapter);
+  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度

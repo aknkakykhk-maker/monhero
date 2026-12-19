@@ -404,28 +404,32 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
   boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
 });
-// ── 落ちる段(r1215-010 ③・PLAN.md §4)。章 c の幅は 3c − 2 〜 3c 段。ごくまれに上 +1・+2 ──
+// ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
+//   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  per: 3,
+  width: 3, top: 10,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
+// 章 c の幅の下(c・Ⅷで止める)と上(下 + 2・Ⅹまで)
+const beatQuestRankDropLo = (chapter) => { const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1); return Math.min(c, T.top - T.width + 1); };
+const beatQuestRankDropHi = (chapter) => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
-  const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1), lo = T.per * (c - 1) + 1;
+  const T = BEAT_QUEST_WEAPON_TIER_DROP, lo = beatQuestRankDropLo(chapter);
   const weights = boss ? T.boss : T.w;
   const slot = beatQuestWeaponPickW(weights.map((w, i) => ({ v: i, w })), rnd);
   const top = Math.floor(Number(cap)) || 0;
   // 回廊で章の抽選範囲が上限を越えたら、通常3枠を上限の直下3段へ戻す。
   // 上限段になるのは希少な2枠だけ(通常2%・ボス4%)。乱数は引き直さない。
-  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
-  return lo + slot;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, Math.min(T.top, top - T.width + Math.min(slot, T.width)));
+  return Math.min(T.top, lo + slot);
 };
 // ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
-//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる段は深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2段」
+//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(Ⅹまで)
 const BEAT_QUEST_CORRIDOR = Object.freeze({ floorsPerChapter: 10, capPlus: 2 });
 const beatQuestCorridorChapter = (depth) => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
-const beatQuestCorridorTierCap = (cleared) => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorTierCap = (cleared) => { const c = Math.max(0, Math.floor(Number(cleared)) || 0); return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus); };
 const beatQuestCorridorFoeK = (depth) => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
 // 候補の印(run.drop に入る字。装備の土台の id と混ざらないよう w: で始める)。w:種族:形:レア度[:添えの技][:t段]。
 //   戦いの状態は保存しないので、この字も保存されない(持ち物へ入るのは beatQuestWeaponFromDrop で作った1本だけ)
