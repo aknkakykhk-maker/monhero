@@ -31,15 +31,14 @@ const {HAND_MODEL,fingerPairFeasible,noteTouchLane,noteTouchSpan,usableTouchSpan
 const {simulateNotes}=require('./rhythm-hand-simulate.js');
 const {assignSideFlickDirs}=require('./rhythm-side-flick.js');
 const {trackFocus,focusBoost}=require('./rhythm-chart-focus.js');
-const {lowLagOf,isLowHit}=require('./rhythm-chart-low-lag.js');
+const {pitchGridAt,chartOnsets,EAR_REVIEW_MS,spaceRuns,strongBassBeat}=require('./rhythm-chart-v3-onsets.js');
 const {detectRepeats}=require('./rhythm-chart-repeats.js');
 const {chorusScores}=require('./rhythm-chart-chorus.js');
 const {detectChartMotifs}=require('./rhythm-chart-motifs.js');
 const {DEFAULT_PLAY_TUNING,playTuningForRevision}=require('./rhythm-chart-play-tuning.js');
-const {tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
 const {fadingEnding}=require('./rhythm-chart-ending.js');
-const {setLaneCount:setPatternLaneCount,PATTERN_BY_ID,mirror,fitToLanes,maxStepOf,shapeCandidatesFor,rankShapes,hash32,heldPairShapeCandidates,heldPairMoveScale}=require('./rhythm-chart-v3-patterns.js');
-const {soundTraitsFor,flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
+const {setLaneCount:setPatternLaneCount,PATTERN_BY_ID,mirror,fitToLanes,maxStepOf,phraseChoices,shapeCandidatesFor,rankShapes,hash32,heldPairShapeCandidates,heldPairMoveScale}=require('./rhythm-chart-v3-patterns.js');
+const {flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
 const {weightsForRevision,knowledgeBoost,knowledgeShapePrefer}=require('./rhythm-chart-knowledge.js');
 const {CHART_REVISION_LATEST,chartRevisionLabel,laneCountForRevision,handModelFlagsForRevision}=require('./rhythm-chart-v3-revision.js');
 
@@ -480,7 +479,7 @@ const COMMON=Object.freeze({
   minTimeMs:1800,
   endPaddingMs:1200,
   maxAbsPeakOffsetMs:30,
-  earReviewMaxOffsetMs:43,
+  earReviewMaxOffsetMs:EAR_REVIEW_MS,
   monsterSlots:4,
   monsterTargets:[.2,.4,.6,.8],
   monsterClearGrids:4,
@@ -554,7 +553,7 @@ const chartRevision=CHART_REVISION_LATEST;
 {const forced=arg('--chart-revision',null);
   if(forced!=null&&Number(forced)!==CHART_REVISION_LATEST)throw new Error(`--chart-revision ${forced} は作れない。作れるのは最新の Rev.${CHART_REVISION_LATEST} だけ(古い作り方は git の記録から取り出す・tools/mode/CLAUDE.md ⑩-2)`);}
 // 音の性格でノーツの種類を決める(フリック・同時押し・横フリックの向き)。物差しは rhythm-sound-traits.js
-const traitsByGrid=soundTraitsFor(audio);
+const {onsets:alignedOnsets,traitsByGrid,lowLagMs,tempoWarpInfo}=chartOnsets(audio,chartRevision);
 const soundTraitAt=grid=>traitsByGrid.get(grid)||null;
 // 音ゲーの作法(rhythm-chart-knowledge.js)。曲にその音の裏づけがあるときだけ、選ばれやすさを少し足す。
 // 重みはリビジョンごとに chart-knowledge-weights.json から読む(遊んだ感想から学び直すと新しいリビジョンになる)
@@ -658,29 +657,10 @@ if(chartEndMs<Number(audio.durationMs)){
 //   どちらも only my railgun の遊んだ感想「音楽にあわせて気持ちよくノーツが流れてきてる感じがない」から(ROADMAP の8章)。
 //   物差しでは良し悪しが決まらなかったので、どれだけ効かせるかはプレイヤーの遊んだ記録に決めさせる(rhythm-play-log.js --learn)
 const playTuning=playTuningForRevision(chartRevision);
-const lowLagMs=playTuning.lowLagFactor>0?lowLagOf(audio,{beatZeroMs:timing.beatZeroMs,gridMs}).lagMs*playTuning.lowLagFactor:0;
-const lagCorrected=onset=>{
-  if(!lowLagMs||!isLowHit(onset))return onset;
-  const timeMs=onset.timeMs-lowLagMs;
-  const grid=Math.round((timeMs-timing.beatZeroMs)/gridMs);
-  return {...onset,grid,gridOffsetMs:Math.round((timeMs-(timing.beatZeroMs+grid*gridMs))*100)/100};
-};
-// Rev.21: テンポの揺れ(rhythm-chart-tempo-warp.js)。なめらかに揺れていて、半分の区間で確かめた曲だけ、
-// 打点の時刻から揺れを引いてから格子に乗せる(候補の絞り込みが揺れで外れないように)。書き出す時刻にはパイプラインが揺れを足す。
-// 揺れていない曲では0なので、1音も変わらない
-const tempoWarpInfo=tempoWarpForRevision(chartRevision,audio);
-const warpCorrected=onset=>{
-  const shift=tempoWarpInfo&&tempoWarpInfo.active?tempoWarpInfo.at(onset.grid):0;
-  if(!shift)return onset;
-  const timeMs=onset.timeMs-shift;
-  const grid=Math.round((timeMs-timing.beatZeroMs)/gridMs);
-  return {...onset,grid,gridOffsetMs:Math.round((timeMs-(timing.beatZeroMs+grid*gridMs))*100)/100};
-};
 if(tempoWarpInfo&&tempoWarpInfo.active)console.log(`テンポの揺れに合わせる(${tempoWarpInfo.version==='curve'?'Rev.28 の拍のずれの曲線':tempoWarpInfo.version==='splice'?'Rev.26 のつなぎ目':tempoWarpInfo.version===2?'Rev.23 の読み方':'Rev.21'}): ${tempoWarpInfo.reason}`);
 // 打点をグリッドごとに1つへまとめる（同じ位置に2つ以上あれば強いほうを残す）
 const onsetByGrid=new Map();
-for(const rawOnset of audio.onsets){
-  const onset=warpCorrected(lagCorrected(rawOnset));
+for(const onset of alignedOnsets){
   if(onset.grid<minGrid||onset.grid>maxGrid)continue;
   if(Math.abs(onset.gridOffsetMs)>COMMON.earReviewMaxOffsetMs)continue;
   const prev=onsetByGrid.get(onset.grid);
@@ -1344,7 +1324,9 @@ const buildChart=(difficulty,options={})=>{
   //   落としてしまうと「曲の山なのにノーツが来ない」になる。いちばん良い判定(MARVELOUS)の窓は
   //   ±55msなので、43msずれた音を格子へ寄せて置いても**まだ最良の判定の中**に入る。
   //   43msという線は、耳で確かめるときの許容(earReviewMaxOffsetMs)と同じものを使う。
-  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide
+  // EASY・NORMAL は裏の細かい音を拾いにくい分、特に強い低音の拍頭も FULL と同じ範囲まで候補に残す。
+  const strongBeat=onset=>strongBassBeat(onset,difficulty,BEAT);
+  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide||strongBeat(onset)
     ?COMMON.earReviewMaxOffsetMs:COMMON.maxAbsPeakOffsetMs;
   const pool=allOnsets.filter(onset=>
     onset.grid%P.lattice===0&&Math.abs(onset.gridOffsetMs)<=peakOffsetAllowance(onset)
@@ -1441,7 +1423,7 @@ const buildChart=(difficulty,options={})=>{
     //   1番と2番で違う音を拾ってしまう(実測: 繰り返しの小節で音源の打点は約5割が同じ位置なのに、
     //   譜面のノーツは2〜3割しか同じ位置に来ていなかった)。
     //   取る**数**(limit)は変えない。変えるのは「どの音を取るか」の順だけ。
-    //   その位置に音が無ければ取らない(鳴っていない場所へは置かない)。大きい一発(FULL)は元に無くても先頭組。
+    //   その位置に音が無ければ取らない(鳴っていない場所へは置かない)。大きい一発(FULL)と入門の強い低音の拍頭は元に無くても先頭組。
     const phraseSource=repeatSourceBar(bar);
     const sourceOffsets=phraseSource!=null&&phraseSource<bar?takenOffsetsByBar.get(phraseSource):null;
     // 取り分は小節の音の数と盛り上がりで配るので、同じフレーズでも1番は2個・2番は4個のように揺れる
@@ -1459,7 +1441,7 @@ const buildChart=(difficulty,options={})=>{
     if(energyCap.has(bar)){energyCapCarry+=energyCap.get(bar);cappedLimit=Math.min(limit,Math.floor(energyCapCarry+1e-9));energyCapCarry-=Math.max(0,cappedLimit);}
     else energyCapCarry=0;
     if(cappedLimit<=0){takenOffsetsByBar.set(bar,new Set());continue;}
-    const tier=onset=>sourceOffsets&&!(sourceOffsets.has(onset.grid-bar*BAR)||onset.character==='FULL')?1:0;
+    const tier=onset=>sourceOffsets&&!(sourceOffsets.has(onset.grid-bar*BAR)||onset.character==='FULL'||strongBeat(onset))?1:0;
     // Rev.19: 写す小節では、元の小節で拾った位置の音を、候補の絞り込み(格子からのずれ30ms・拍の裏の弱い音)から外して加える。
     //   写す小節の同じ位置には9割がた音があるのに、絞り込みで外れてリズムがそろわなかった(Rev.18 の足した小節でリズムがそろうのは約6割)。
     //   格子の刻み(P.lattice)と、耳で確かめるときの許容(43ms)は守る
@@ -1544,19 +1526,7 @@ const buildChart=(difficulty,options={})=>{
   // 背骨(拍の頭・大きな一発)はそのまま残すので、曲を叩いている感じは消えない。
   // (外部の公開基準にも「速い連なりのあとにはフレーズごとに休みを置く」がある。
   //  docs/spec/RHYTHM_CHART_DESIGN.md 5章)
-  const breathGrids=P.lattice>1?BEAT:Math.round(BEAT/2);
-  const isBackbone=onset=>((onset.grid%BEAT)+BEAT)%BEAT===0||onset.character==='FULL';
-  const spaced=[];
-  let run=1,breathUntil=-Infinity;
-  for(const onset of picked){
-    const last=spaced[spaced.length-1];
-    if(onset.grid<breathUntil&&!isBackbone(onset))continue;
-    if(last&&onset.grid-last.grid<=P.lattice){
-      if(run>=P.maxRun){breathUntil=onset.grid+breathGrids;continue;}
-      run++;
-    }else run=1;
-    spaced.push(onset);
-  }
+  const spaced=spaceRuns(picked,P,BEAT);
 
   // --- 3. 伸びる音・動く音を HOLD / SLIDE として先に確保する ---
   // 「音が伸びている長さぶん押さえる」「音の高さの動きに沿ってなぞる」を、実際の解析から作る。
@@ -1863,6 +1833,9 @@ const buildChart=(difficulty,options={})=>{
     // 以前は先頭だけを試して、置けなければ1音ずつ逃がす fallback へ落ちていた。
     // fallback は形にならない(読めない)うえ、左端から順に空きを探すので継ぎ目で大きく跳んでいた
     // (実測: MASTERで8%が fallback、HARDで継ぎ目に3レーンの跳び)。
+    const pitchGrids=FLOW_ON&&length>=3?grids.map(g=>pitchGridAt(g,tempoWarpInfo,gridMs)):null;
+    const phrase=pitchGrids?phraseChoices({heights:pitchGrids.map(g=>heightByGrid.get(g)??null),traits:grids.map(soundTraitAt),role,
+      fill:grids.some(fillEndAt),fastest}):null;
     const attempts=[];
     // --- フレーズの写し(Rev.2・レーン側) ---
     // かたまりの音の半分以上に、元の小節の同じ位置のノーツがあれば、そのレーンを写す案を先頭に置く。
@@ -1973,15 +1946,16 @@ const buildChart=(difficulty,options={})=>{
       // 音の高さが取れないときは、刻みの細かさから形を選ぶ
       const rhythmShape=minGap<=P.lattice?'fast':(minGap<=BEAT?'beat':'slow');
       const candidates=shapeCandidatesFor({length,heights,maxStep,fastest,allowJack,
-        rhythmShape,rotate:chunkIndex,recent:recentShapes.slice(-COMMON.shapeAvoidRecent)});
+        rhythmShape,phrase,rotate:chunkIndex,recent:recentShapes.slice(-COMMON.shapeAvoidRecent)});
       // 音との合いかたが同じくらいの候補の中で、つなぎ・使用回数・場面・決定的な散らしで選ぶ(譜面文法)
       const ranked=rankShapes(candidates,{usage:shapeUsage,previousOffsets:lastOffsets,
         prefer:{ids:shapePreferIds,turn:driftCount>=variantStyle.driftTurnAfter},
         seed:`${trackId}:${difficulty}:${chunkIndex}${variantSeed}`,maxStep});
       // Rev.15: 形の中の動きが、左右反転したほうが旋律の上下に合うなら反転して置く(交互・ジグザグのように旋律を見ない形の向き)
-      const againstInside=values=>{let count=0;for(let i=1;i<values.length;i++)if(againstMelodyMove(grids[i-1],values[i-1],grids[i],values[i]))count++;return count;};
+      const againstInside=(values,samples)=>{let count=0;for(let i=1;i<values.length;i++)if(againstMelodyMove(samples[i-1],values[i-1],samples[i],values[i]))count++;return count;};
       for(const chosen of ranked.slice(0,6)){
-        const flip=againstInside(mirror(chosen.offsets))<againstInside(chosen.offsets);
+        const samples=chosen.pattern.phrase?pitchGrids:grids;
+        const flip=againstInside(mirror(chosen.offsets),samples)<againstInside(chosen.offsets,samples);
         attempts.push({offsets:flip?mirror(chosen.offsets):chosen.offsets.slice(),patternId:chosen.pattern.id,mirrored:flip,fromMemory:false});
       }
       if(!attempts.length)attempts.push({offsets:Array.from({length},()=>0),patternId:null,mirrored:false,fromMemory:false});
@@ -2070,7 +2044,8 @@ const buildChart=(difficulty,options={})=>{
         const sim=simulateNotes(recentPlaced.concat(trial),timing,{beam:4});
         if(sim.issues.some(issue=>issue.severity==='impossible'&&issue.noteIndex>=recentPlaced.length)){continue;}
         // Rev.10: 動きの使い回し(写しと形の記憶はわざと同じにしているので数えない)
-        const mono=!attempt.fromMemory&&!attempt.fromCopy?motionRepeatsFor(placed,trial):0;
+        const repeated=FLOW_ON&&patternId&&recentShapes.at(-1)===patternId&&recentShapes.at(-2)===patternId;
+        const mono=!attempt.fromMemory&&!attempt.fromCopy?motionRepeatsFor(placed,trial)+(repeated?1:0):0;
         // 手の流れ(FLOW_ON のときだけ。写しと形の記憶はわざと同じにしているので数えない)
         const flow=FLOW_ON&&!attempt.fromMemory&&!attempt.fromCopy?flowCostFor(placed,trial):0;
         const total=scored.cost+mono*MOTION_REPEAT_COST+flow*FLOW_WEIGHT;
@@ -2168,7 +2143,7 @@ const buildChart=(difficulty,options={})=>{
     const entry={fromGrid:grids[0],toGrid:grids[length-1],length,pattern:patternId,mirrored,
       lanes:best.lanes?best.lanes.slice():null,
       heights:heights.map(h=>h==null?null:Math.round(h*100)/100),
-      motifKey,motifSource,role,...(phraseCopyOf!=null?{phraseCopyOf}:{}),...(chunkKnowledge.length?{knowledge:chunkKnowledge}:{})};
+      motifKey,motifSource,role,...(phrase?.has(patternId)?{shapeReason:phrase.get(patternId)}:{}),...(phraseCopyOf!=null?{phraseCopyOf}:{}),...(chunkKnowledge.length?{knowledge:chunkKnowledge}:{})};
     // 元の1つのかたまりを、繰り返し側では2つに割って写すことがある(かたまりの切れ目は元とずれうる)。
     // 見た目は元の1つの形なので、記録も1つにまとめる(同じ形が2回続いたように数えない)
     const previousEntry=log[log.length-1];
@@ -4304,13 +4279,12 @@ if(CHAIN_SLIDE_ON){
 {
   const existing=JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-held-band-existing.json'),'utf8')).tracks||[];
   if(!existing.includes(trackId)||process.argv.includes('--held-band-rule')){
-    const {fixHeldBand}=require('./rhythm-chart-hand-rules.js'),K=100;
+    const {fixHeldBand}=require('./rhythm-chart-hand-rules.js');
+    const {toRuntimeChart}=require('./rhythm-chart-review.js');
     for(const difficulty of targets){
       const r=results[difficulty];
-      const rt=r.notes.map(n=>{const o={type:n.type,timeMs:n.grid*K,lane:n.lane,subLane:n.subLane,subLaneWidth:n.subLaneWidth};
-        if(n.type==='HOLD'){o.endTimeMs=(n.grid+(Number(n.durationGrids)||0))*K;if(Array.isArray(n.holdPoints))o.holdPoints=n.holdPoints.map(p=>({timeMs:p.grid*K,subLane:p.subLane,subLaneWidth:p.subLaneWidth}));}
-        if(n.type==='SLIDE'){const pts=n.slidePoints||[];o.endTimeMs=(pts.length?pts[pts.length-1].grid:n.grid+(Number(n.durationGrids)||0))*K;o.slidePoints=pts.map(p=>({timeMs:p.grid*K,lane:p.lane,subLaneWidth:p.subLaneWidth}));}
-        Object.defineProperty(o,'src',{value:n});return o;});
+      // 一律100msの格子で調べると、テンポ補正後に帯の端へ入る音を見落とす。
+      const rt=toRuntimeChart({notes:r.notes,chartRevision},audio).notes;
       const res=fixHeldBand(rt,{lanes:SUB_LANES,canRemove:o=>!o.src.monsterSlot,canMirror:o=>!!o.src.monsterSlot});
       for(const o of rt)if((o.type==='TAP'||o.type==='FLICK')&&(o.src.subLane!==o.subLane||o.src.subLaneWidth!==o.subLaneWidth)){o.src.subLane=o.subLane;o.src.subLaneWidth=o.subLaneWidth;o.src.lane=Math.floor(o.subLane/2);}
       if(res.removed.length){const gone=new Set(res.removed.map(o=>o.src));r.notes=r.notes.filter(n=>!gone.has(n));}
