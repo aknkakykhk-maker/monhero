@@ -449,7 +449,7 @@ const xmasNovelEndsSplitOf = (script) => {
   if (xmasNovelEndsSplitCache && xmasNovelEndsSplitCache.script === script) return xmasNovelEndsSplitCache.map;
   const groups = {};
   // 場面(または行)から先の結末。途中に本当の分かれ道があれば、その先の結末を全部(after)
-  const aheadAll = (to) => {
+  const traceAhead = (to) => {
     const e0 = xmasNovelEndingAheadPass(script, to);
     if (e0) return [{ e: e0, after: false }];
     const out = []; const seen = new Set(); const todo = [to];
@@ -469,6 +469,12 @@ const xmasNovelEndsSplitOf = (script) => {
     }
     return out;
   };
+  // 派・推理を引っ張る人ごとの行き先は毎回決める。決まった先の同じ道だけ、この集計中に限ってたどり直さない。
+  const paths = new Map();
+  const aheadAll = (id) => {
+    if (!paths.has(id)) paths.set(id, traceAhead(id));
+    return paths.get(id);
+  };
   xmasNovelScenes(script).forEach((s) => {
     if (s.ending && s.ending.id) return;
     (s.rows || []).forEach((r) => {
@@ -477,10 +483,13 @@ const xmasNovelEndsSplitOf = (script) => {
         .filter(([, to]) => typeof to === 'string' && to && to !== 'END');
       dests.forEach(([pick, to]) => {
         const per = {};
+        const isScene = !!xmasNovelSceneById(script, to);
+        let rowPath;
         XMAS_NOVEL_SPLIT_COMBOS.forEach(([v, a]) => {
           const ctx = { flags: { f_DET: v, f_A1: a }, clues: [], score: 0, endings: [], read: [] };
-          const sc = xmasNovelSceneById(script, to) ? xmasNovelResolveScene(script, to, ctx) : null;
-          const list = sc ? aheadAll(sc.id) : (xmasNovelFindRow(script, to) ? aheadAll(to) : []);
+          const sc = isScene ? xmasNovelResolveScene(script, to, ctx) : null;
+          if (!sc && !rowPath) rowPath = xmasNovelFindRow(script, to) ? aheadAll(to) : [];
+          const list = sc ? aheadAll(sc.id) : rowPath;
           list.forEach(({ e, after }) => { const m = per[e] || (per[e] = { e, combos: [], after }); m.combos.push([v, a]); });
         });
         const ms = Object.values(per);
