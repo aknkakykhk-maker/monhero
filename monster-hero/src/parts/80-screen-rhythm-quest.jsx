@@ -748,7 +748,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   37: Object.freeze({ sp: 'Kuromy', name: '鎖を引く火トカゲ', art: 'new' }),
   38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番' }),
-  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', art: 'new' }),
+  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', look: 'BqPhoenix' }),
   // 第5章 森(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch5-script-draft_v2.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   41: Object.freeze({ sp: 'Pixie', name: 'こずえの羽虫', art: 'new' }),
   42: Object.freeze({ sp: 'Plant', name: '落ち葉のかくれ虫', art: 'new' }),

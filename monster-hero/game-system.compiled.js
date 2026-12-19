@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 00258f4a202c7a32
+// source-sha256: 0e54bef6e20e3dca
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81099,6 +81099,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
   }),
+  BqPhoenix: Object.freeze({
+    id: 'BqPhoenix',
+    name: 'ヒノトリ',
+    imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png',
+    faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
+    baseGuts: 100
+  }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
     name: '砂かきの大ガニ',
@@ -151279,7 +151286,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   40: Object.freeze({
     sp: 'Iblis',
     name: 'ヒノトリ',
-    art: 'new'
+    look: 'BqPhoenix'
   }),
   41: Object.freeze({
     sp: 'Pixie',

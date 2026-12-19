@@ -220,6 +220,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   // 第2章の章のボス グジラ(2026-12-13)。絵は今ある MF_ZILLA_IMG(カードバトルと同じ全身・新しい絵は作らない)。味方には選べない
   Zilla: Object.freeze({ id: 'Zilla', name: 'グジラ', imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png', faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png', baseGuts: 100 }),
   BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
+  // 第40話の絵と顔だけ。戦いの種族は Iblis のまま。
+  BqPhoenix: Object.freeze({ id: 'BqPhoenix', name: 'ヒノトリ', imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png', faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png', baseGuts: 100 }),
   // 第3章の山場の敵の見た目だけ(2026-12-19 ぽっけ作)。戦いの種族(技・曲・丈夫さ)は BEAT_QUEST_STORY_FOES の sp のまま、絵だけをここから引く(look)。
   //   技表に無いので、味方・手下・今週のボスの候補には出ない
   BqSandCrab: Object.freeze({ id: 'BqSandCrab', name: '砂かきの大ガニ', imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png', baseGuts: 100 }),
