@@ -3230,7 +3230,12 @@ const SKM_FORM_OVERRIDE = Object.freeze({
   'Ark-u2': 'bolt',
   'Ark-u3': 'bloom',
   'Ark-u4': 'slash',
-  'Ark-u6': 'psy'
+  'Ark-u6': 'psy',
+  'Floriel-u0': 'bloom',
+  'Floriel-u2': 'ice',
+  'Floriel-u3': 'psy',
+  'Floriel-u4': 'ice',
+  'Floriel-u6': 'bloom'
 });
 const skmNormalize = (sp0, isUnique = false) => {
   const sp = isUnique ? {
