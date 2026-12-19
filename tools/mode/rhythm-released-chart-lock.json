@@ -101,6 +101,11 @@
   "the_city_beneath_the_comets/hard": "d133556e2f999f45",
   "the_city_beneath_the_comets/expert": "38caf8de5069eb42",
   "the_city_beneath_the_comets/master": "11b4fe3fa618da1b",
+  "the_city_beneath_the_comets_full/easy": "2ff0af9f51828539",
+  "the_city_beneath_the_comets_full/normal": "dcf1e80dd208c69c",
+  "the_city_beneath_the_comets_full/hard": "a977a20ba4a91fdb",
+  "the_city_beneath_the_comets_full/expert": "64b6f5d01c497ee5",
+  "the_city_beneath_the_comets_full/master": "9245fef277846653",
   "mou_hitotsu_no_sekai_e/easy": "bcbd85785e422bc4",
   "mou_hitotsu_no_sekai_e/normal": "a6a43b8622a53b73",
   "mou_hitotsu_no_sekai_e/hard": "da92cc8a269be733",
@@ -586,6 +591,7 @@
   "nothing_without_you/hell": "57582435d886ee3f",
   "freedom_dive/hell": "68bfe54148e352ca",
   "the_city_beneath_the_comets/hell": "5c5b0655c38bb409",
+  "the_city_beneath_the_comets_full/hell": "60115c3a89ac8401",
   "mou_hitotsu_no_sekai_e/hell": "9349c763cd23a48a",
   "senjou_no_shippuu/hell": "a62a604a9cc1c50e",
   "makutsu_no_senritsu/hell": "d3acc8f2b273cfbc",
@@ -1768,6 +1774,18 @@
    "reason": "台帳「2026-12-11 r1211-027 ビート部(MŪ：偽りの凱歌の HELL を難しく・社長 17時29分「ムー曲難易度の割に少し簡単かもね」→ 対象 HELL・選択「譜面を難しくする」): HELL の譜面をレベルに見合う難しさに上げる(ほかのボス曲の HELL と比べて決める)。止まる・動く演出と笑い声の所にノーツを置かない形はそのまま。今までの記録はそのまま残す。直す前後の比べと音つき動画を社長に見せ、OK のあとに公開。」",
    "changed": [
     "mu_itsuwari_no_gaika/hell"
+   ]
+  },
+  {
+   "at": "2026-12-19 21:13",
+   "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
+   "changed": [
+    "the_city_beneath_the_comets_full/easy",
+    "the_city_beneath_the_comets_full/normal",
+    "the_city_beneath_the_comets_full/hard",
+    "the_city_beneath_the_comets_full/expert",
+    "the_city_beneath_the_comets_full/master",
+    "the_city_beneath_the_comets_full/hell"
    ]
   }
  ]

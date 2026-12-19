@@ -35,6 +35,19 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 21:13", type:'content', group:'rhythm', status:'new',
+    title:'「The City Beneath the Comets」のフル版を追加しました',
+    image:'images/song-art/the-city-beneath-the-comets.jpg?v=8fd08d30ea81',
+    items:[
+      'モンヒロビートの「The City Beneath the Comets」に、フル版（4分56秒）が加わりました。曲選びで、フル版と short ver.（これまでの曲）を切り替えて遊べます。',
+      'フル版では歌詞も表示できます。HARD 以上では CHAIN SLIDE も出てきます。',
+      'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.22 ／ EXPERT Lv.35 ／ MASTER Lv.48 ／ HELL Lv.62 です。',
+      'ノーツ数は 691 ／ 794 ／ 1076 ／ 1291 ／ 1418 ／ 1146 です。',
+      'short ver. の譜面と、これまでの記録はそのままです。',
+    ],
+    assistantNotice:{ id:'update_notice_the_city_beneath_the_comets_full_v1', type:'content' },
+  },
+  {
     date: "2026-12-19 12:02", type:'update', title:'寿命が来たマスモンにも、トレーニングチケットが使えるようになりました', status:'new', group:'assistant', releaseFlag:'assistantMasmonBond',
     items:[
       'M/B管理で、寿命が来た助手のマスモンにもトレーニングチケット・重トレーニングチケットを使えるようになりました。',
