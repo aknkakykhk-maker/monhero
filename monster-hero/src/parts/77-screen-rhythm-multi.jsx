@@ -2423,6 +2423,115 @@ function RhythmMultiRecordSaver({ entry }) {
   return null;
 }
 
+const RHYTHM_MULTI_RECORD_LOOK = `/* モード選びから開く「記録」だけ。全国ランキング・リザルトには触れない。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record]{
+ --rec-ink:#f2f1ff;
+ --rec-muted:#c1bad4;
+ --rec-cyan:#a8f0ff;
+ --rec-gold:#f2d7a6;
+ --rec-spine:#575077;
+ --rec-rule:#403a55;
+ --rec-panel:#151225;
+ color:var(--rec-ink);background:#131025;
+ border-color:#807296;border-radius:3px 3px 0 0;
+ box-shadow:0 -4px 0 #26213b;
+ padding-inline:clamp(12px,4vw,20px);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child{
+ min-width:0;border-bottom:1px solid var(--rec-spine);padding:0 0 8px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > h3{
+ font-size:18px;font-weight:900;line-height:1.25;color:var(--rec-ink);text-shadow:none;text-wrap:pretty;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button{
+ min-width:65px;min-height:44px;
+ border:1px solid #6b6081;border-radius:1px;background:#1d1833;color:#f1ecfa;
+ box-shadow:inset 0 -2px #0f0b21;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:active{
+ box-shadow:inset 0 -1px #0f0b21;background:#322746;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:focus-visible{
+ outline:2px solid var(--rec-cyan);outline-offset:-3px;
+}
+/* ４枚の同じカードを、一枚の集計面に。左の３項目は目盛、最高ランクを右に大きく。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,.52fr);
+ grid-template-rows:repeat(3,minmax(25px,auto));column-gap:10px;row-gap:0;
+ padding:7px 8px 7px 10px;margin:9px 0 0;text-align:start;
+ background:#201a34;border-inline-start:2px solid #9b91ba;border-bottom:1px solid var(--rec-spine);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div{
+ min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+ padding:3px 3px 3px 1px;border-radius:0;background:none;border-bottom:1px solid #48415d;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(4){border-bottom:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) small{
+ white-space:nowrap;font-size:11px;font-weight:700;line-height:1.25;color:var(--rec-muted);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) b{
+ min-width:0;color:var(--rec-ink);font-size:15px;line-height:1.25;font-weight:900;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:end;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3){
+ grid-row:1 / 4;grid-column:2;display:flex;justify-content:center;align-items:center;flex-direction:column;
+ gap:0;padding:1px 2px;border-bottom:0;border-left:1px solid #544769;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3) b{
+ font-size:clamp(34px,11vw,49px);line-height:1.05;color:var(--rec-cyan);letter-spacing:-.045em;
+}
+/* 最初に日付・曲、下にメンバーと点。塗った角丸札を並べず記録の罫線で区切る。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul{
+ min-width:0;margin:10px 0 0;padding:0 2px 3px 0;scrollbar-width:thin;scrollbar-color:#786b96 transparent;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li{margin-block:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li:not([data-rhythm-multi-record-row]){
+ padding:12px 13px;color:var(--rec-muted);border-top:1px dashed #655879;line-height:1.6;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{
+ position:relative;min-width:0;background:none;border-radius:0;border-bottom:1px solid var(--rec-rule);
+ padding:7px 1px 7px 10px;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]::before{
+ content:"";position:absolute;top:13px;left:2px;width:4px;height:4px;
+ background:#8b80aa;transform:rotate(45deg);pointer-events:none;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div{
+ display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+ align-items:baseline;column-gap:6px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div:has(>small:nth-of-type(2)){
+ grid-template-columns:max-content minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:first-child{
+ color:var(--rec-muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ font-size:13px;line-height:1.35;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:last-child{
+ min-width:19px;text-align:right;color:#ddddf2;font-size:14px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:nth-of-type(2){
+ color:var(--rec-gold);border:1px solid #9b7a51;border-radius:1px;background:#33252f;white-space:nowrap;
+ padding:0 3px;font-size:9px;letter-spacing:.01em;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > small{
+ color:var(--rec-muted);font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-overflow:clip;
+}
+@media(orientation:landscape){
+ [data-rhythm-mode-select] [data-rhythm-multi-record]{border-radius:2px 0 0 2px;box-shadow:-4px 0 #26213b;}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){grid-template-rows:repeat(3,minmax(22px,auto));}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{padding-block:5px;}
+}
+
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-record-finish]{
+ display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;
+}`;
+
 // 対戦の記録(モードえらびの「記録」から開く)
 function RhythmMultiRecordSheet({ songName, onClose }) {
   const [rec, setRec] = React.useState(null);
@@ -2435,6 +2544,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
   const rank = rec && rec.bestAvg > 0 && typeof rhythmRankForScore === 'function' ? rhythmRankForScore(rec.bestAvg) : '—';
   return (
     <div className="absolute inset-0 z-[85000]">
+      <style data-monbeat-record-look>{RHYTHM_MULTI_RECORD_LOOK}</style>
       <button type="button" aria-label="記録を閉じる" className="absolute inset-0 bg-slate-950/60" onClick={onClose} />
       <div data-rhythm-multi-record className="absolute inset-x-0 bottom-0 flex h-[82%] flex-col rounded-t-2xl border-t border-cyan-400/40 bg-slate-900 p-3 shadow-2xl landscape:inset-y-0 landscape:left-auto landscape:right-0 landscape:h-full landscape:w-[55%] landscape:rounded-none landscape:rounded-l-2xl" style={{ paddingBottom: 'calc(.6rem + var(--mh-sa-bottom))' }}>
         <div className="flex shrink-0 items-center gap-2">
@@ -2457,7 +2567,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
                   {x.mvp && <small className="shrink-0 rounded-full bg-amber-300 px-1.5 text-[9px] font-black text-slate-950">👑 MVP</small>}
                   <b className="shrink-0 text-amber-200">{typeof rhythmRankForScore === 'function' ? rhythmRankForScore(x.avg) : ''}</b>
                 </div>
-                <small className="block truncate text-[10px] text-slate-400">{x.n}人{x.streak > 1 ? `・連続${x.streak}曲目` : ''}{x.names.length ? `・${x.names.join('、')}` : ''}{x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`}</small>
+                <small className="block truncate text-[10px] text-slate-400">{x.n}人{x.streak > 1 ? `・連続${x.streak}曲目` : ''}{x.names.length ? `・${x.names.join('、')}` : ''}<span data-rhythm-record-finish>{x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`}</span></small>
               </li>
             ))}
           </ul>
