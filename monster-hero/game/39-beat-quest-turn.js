@@ -820,8 +820,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   }),
   BqFadingMoo: Object.freeze({
     id: 'BqFadingMoo',
-    name: 'ほどけるムー',
-    imgUrl: 'images/enemies/awakened-moo.png',
+    name: 'ムー',
+    imgUrl: 'images/enemies/moo-final.png',
     baseGuts: 100
   })
 });
