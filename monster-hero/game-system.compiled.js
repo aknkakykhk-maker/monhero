@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 021aea5478011044
+// source-sha256: cafe1ddd8cbb0e43
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81470,6 +81470,12 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
     baseGuts: 100
   }),
+  BqSandShelfCrab: Object.freeze({
+    id: 'BqSandShelfCrab',
+    name: '砂棚の小ガニ',
+    imgUrl: typeof BQ6_SAND_SHELF_CRAB_IMG === 'string' ? BQ6_SAND_SHELF_CRAB_IMG : 'images/monsters/bq6-sand-shelf-crab.png',
+    baseGuts: 100
+  }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
     name: '砂かきの大ガニ',
@@ -151776,8 +151782,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   51: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂棚の小ガニ',
-    look: 'BqSandCrab',
-    art: 'new'
+    look: 'BqSandShelfCrab'
   }),
   52: Object.freeze({
     sp: 'Spooky',
