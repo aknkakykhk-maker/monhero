@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 53a30b74085889ff
+// generated-sha256: ca4b488c26ca24cd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49297,6 +49297,7 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqPhoenix: Object.freeze({ id: 'BqPhoenix', name: 'ヒノトリ', imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png', faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png', baseGuts: 100 }),
   // 第3章の山場の敵の見た目だけ(2026-12-19 ぽっけ作)。戦いの種族(技・曲・丈夫さ)は BEAT_QUEST_STORY_FOES の sp のまま、絵だけをここから引く(look)。
   //   技表に無いので、味方・手下・今週のボスの候補には出ない
+  BqSandShelfCrab: Object.freeze({ id: 'BqSandShelfCrab', name: '砂棚の小ガニ', imgUrl: typeof BQ6_SAND_SHELF_CRAB_IMG === 'string' ? BQ6_SAND_SHELF_CRAB_IMG : 'images/monsters/bq6-sand-shelf-crab.png', baseGuts: 100 }),
   BqSandCrab: Object.freeze({ id: 'BqSandCrab', name: '砂かきの大ガニ', imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png', baseGuts: 100 }),
   BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
@@ -89193,7 +89194,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   49: Object.freeze({ sp: 'Ghost', name: '呼び声の番人' }),
   50: Object.freeze({ sp: 'Kyubi', name: 'キュービ' }),
   // 第6章 砂の楽市(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch6-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
-  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandCrab', art: 'new' }),
+  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandShelfCrab' }),
   52: Object.freeze({ sp: 'Spooky', name: '呼び込み名人' }),
   53: Object.freeze({ sp: 'Eiki', name: '日除けの砂ヤモリ', art: 'new' }),
   54: Object.freeze({ sp: 'Plant', name: 'ひも食いの砂虫', art: 'new' }),

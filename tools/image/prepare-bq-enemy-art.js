@@ -33,6 +33,8 @@ const LIST = [
   ['bq3_nest_bird', 'bq3-nest-bird'],
   ['bq3_hermit_crab', 'bq3-hermit-crab'],
   ['bq3_tag_serpent', 'bq3-tag-serpent'],
+  // 第51話「砂棚の小ガニ」(2026-12-20 ぽっけ作・第51話だけ。第56話のカニは bq3-sand-crab のまま)。原本は 1000 四方の透過 webp を PNG にした物
+  ['bq6_sand_shelf_crab', 'bq6-sand-shelf-crab'],
 ];
 const SOLID = 64, NEAR = 3, CORE = 200, CLEAR_AT = 5, CHIP = 0.0005;
 const MARGIN = 0.06, MARGIN_BOTTOM = 0.05;
