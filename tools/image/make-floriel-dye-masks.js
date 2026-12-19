@@ -51,28 +51,43 @@ const AFTER_BOUQUET = [511, 548, 54, 34];
 const AFTER_SKIRT = [[330, 700], [334, 740], [345, 762], [380, 776], [430, 782], [470, 786], [520, 790], [560, 786], [600, 780], [650, 772], [688, 758], [694, 700], [664, 672], [610, 652], [560, 642], [500, 642], [440, 648], [380, 664]];
 const inSkirt = (x, y) => inPoly(x, y, AFTER_SKIRT);
 // 靴下とガーター(白・金)。脚の間に見える裾(青)は色で外す
-const inStocking = (x, y) => x > 438 && x < 588 && y > 776 && y < 962;
+const inStocking = (x, y) => x > 438 && x < 588 && y > 776 && y < 985;
 const isGold = (h, s) => h >= 36 && h <= 58 && s > 0.45;
+// 袖の水色(肩の飾りの下に見える)。翼の範囲(x<400・x>624)に入るので、先に服④へ取る(2026-12-19 精度の直し)
+const AFTER_SLEEVES = [[378, 548, 26, 22], [646, 548, 26, 22]];
+// 絵の線(灰色がかった薄紫の輪郭)。仕上げのあと、周りの線でない画素の多い部位へ寄せる(髪の輪郭が翼に入っていた)
+const isLineColor = (h, s, v) => (v < 0.84 && ((s < 0.34 && h >= 200 && h <= 345) || s < 0.1)) || (v < 0.78 && s < 0.42 && h <= 40);
 const AFTER = {
   file: 'floriel.png', mask: 'floriel-dye-mask.PNG', constName: 'FLORIEL_DYE_MASK',
   rules: [
     { label: SKIP, why: '目', test: (x, y) => AFTER_EYES.some(e => inEllipse(x, y, e)) },
     { label: 4, why: '花束(花・葉・つぼみ)', test: (x, y) => inEllipse(x, y, AFTER_BOUQUET) },
     { label: 2, why: '頭の上の光の輪と花の飾り', test: (x, y) => y < 150 && x > 320 && x < 705 },
+    { label: 2, why: '光の輪の下の金の星の先', test: (x, y, h, s) => y < 175 && x > 470 && x < 555 && isGold(h, s) },
     // 顔の中: 頬の金の星は飾り(③)、ほかは肌(染めない)
     { label: 2, why: '頬の金の星', test: (x, y, h, s) => x > 532 && x < 572 && y > 404 && y < 450 && h >= 38 && h <= 60 && s > 0.4 },
-    { label: SKIP, why: '顔の肌', test: (x, y, h, s) => inPoly(x, y, AFTER_FACE) && !(h >= 33 && h <= 64 && s >= 0.08) && !(h >= 170 && h <= 345 && s > 0.08) },
-    { label: SKIP, why: '首と太ももの肌', test: (x, y, h, s, v) => ((y > 440 && y < 478 && x > 470 && x < 555) || (y > 770 && y < 815 && x > 455 && x < 580)) && (h <= 32 || h >= 340) && s < 0.4 && v > 0.75 },
+    // 顔のふちの淡い髪(黄みの画素)は彩度が低くても髪にする(肌として残すと、髪を染めたとき顔のまわりに元の色の線が出た)
+    { label: SKIP, why: '顔の肌', test: (x, y, h, s) => inPoly(x, y, AFTER_FACE) && !(h >= 27 && h <= 64 && s >= 0.03) && !(h >= 170 && h <= 345 && s > 0.08) },
+    // 肌は桃色がかった色(彩度 0.08 以上)。ガーターの白いフリル(ほぼ無彩色)は肌にしない
+    { label: SKIP, why: '首と太ももの肌', test: (x, y, h, s, v) => ((y > 440 && y < 478 && x > 470 && x < 555) || (y > 770 && y < 790 && x > 455 && x < 505) || (y > 770 && y < 815 && x >= 505 && x < 580)) && (h <= 32 || h >= 340) && s >= 0.08 && s < 0.4 && v > 0.75 },
+    { label: 3, why: '袖の水色', test: (x, y, h, s) => AFTER_SLEEVES.some(e => inEllipse(x, y, e)) && h >= 185 && h <= 225 && s > 0.3 },
     // 耳(うさ耳・付け根の白い毛玉と羽飾り)。頭の上で、髪の色でない所
     { label: 2, why: 'うさ耳', test: (x, y, h, s) => y < 315 && x > 385 && x < 640 && !(h >= 30 && h <= 62 && s >= 0.12) },
     // 前の紺のリボン(花束の下から右下へ垂れる)と靴・靴の上のリボンは⑦(裾と同じ組)
     { label: 6, why: '前の紺のリボン', test: (x, y, h, s, v) => y > 612 && y < 772 && x > 492 && x < 655 && h >= 205 && h <= 258 && s > 0.3 && v < 0.62 },
+    { label: 5, why: '靴の口から見える白い靴下', test: (x, y, h, s, v) => y > 905 && y < 985 && x > 440 && x < 585 && s < 0.15 && v > 0.8 },
     { label: 6, why: '靴と靴の上のリボン', test: (x, y, h, s, v) => y > 905 && x > 420 && x < 602 && !(s < 0.15 && v > 0.8) && !(isGold(h, s) && y < 925) },
     // 金のふち・模様は、その服の部位へ(上半身④・スカート⑥・靴下のガーター⑥・裾のふち⑦)
     { label: 5, why: '靴下とガーター', test: (x, y, h, s, v) => inStocking(x, y) && ((s < 0.2 && v > 0.72) || isGold(h, s)) },
+    // スカートの範囲の下のふちに入り込んだ裾(紫がかった青・明るさ0.65〜。フリルの陰の濃い紺は彩度0.58以上でスカートのまま)
+    { label: 6, why: 'フリルの下に見える裾', test: (x, y, h, s, v) => y > 748 && inSkirt(x, y) && h >= 219 && h <= 242 && s < 0.52 && v > 0.65 && v < 0.86 },
     { label: 5, why: 'スカートの金のふち・模様', test: (x, y, h, s) => isGold(h, s) && inSkirt(x, y) },
     { label: 6, why: '裾の金のふち', test: (x, y, h, s) => isGold(h, s) && y > 760 },
     { label: 3, why: '服の金のふち', test: (x, y, h, s) => isGold(h, s) && ((x > 400 && x < 625 && y > 440) || y > 700) },
+    // スカートの内側(左右の髪が垂れる外側を除く)は髪にしない。金縁の淡い画素が髪に取られていた
+    { label: 5, why: 'スカートの内側', test: (x, y) => inSkirt(x, y) && x > 352 && x < 672 },
+    // 顔のまわり(前髪の下・顔の左右)は、髪のふちの色相が少し赤みに寄る(24〜)。肌は顔の範囲で先に外してある
+    { label: 0, why: '顔のまわりの髪のふち', test: (x, y, h, s, v) => y < 440 && x > 390 && x < 635 && h >= 24 && h <= 64 && s >= 0.06 && v > 0.5 },
     { label: 0, why: '髪', test: (x, y, h, s, v) => h >= 28 && h <= 64 && (s >= 0.1 || (y < 480 && s >= 0.06)) && v > 0.4 && y < 760 },
     { label: 1, why: '翼', test: (x, y) => y < 705 && (x < 400 || x > 624) },
     { label: 1, why: '顔と髪のすき間に見える翼', test: (x, y, h, s) => y < 500 && h >= 170 && h <= 345 && s > 0.08 },
@@ -82,6 +97,7 @@ const AFTER = {
   ],
   // 仕上げのあと、②の寄せ直しで取り違えやすい所を範囲で決め直す
   post: [],
+  lineColor: isLineColor,
 };
 
 // 変身前(floriel-base.png)
@@ -146,6 +162,31 @@ async function build(spec) {
     }
     r.L.set(next);
     if (!todo) break;
+  }
+  // 絵の線(spec.lineColor)は、半径3の中で線でない画素がいちばん多い部位へ寄せる(境目の線がとなりの部位に取られないように)
+  if (spec.lineColor) {
+    const isLine = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (src[i * 4 + 3] < 128) continue;
+      const [h, s, v] = hsv(src[i * 4], src[i * 4 + 1], src[i * 4 + 2]);
+      if (spec.lineColor(h, s, v)) isLine[i] = 1;
+    }
+    const next = new Int8Array(r.L), R = 3, cnt = new Int32Array(16);
+    for (let i = 0; i < N; i++) {
+      if (!isLine[i] || r.L[i] < 0 || keepSkip[i]) continue;
+      const x = i % W, y = Math.floor(i / W);
+      cnt.fill(0);
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (!isLine[j] && r.L[j] >= 0 && !keepSkip[j]) cnt[r.L[j]]++;
+      }
+      let best = -1, bc = 0;
+      for (let k = 0; k < 16; k++) if (cnt[k] > bc) { bc = cnt[k]; best = k; }
+      if (best >= 0) next[i] = best;
+    }
+    r.L.set(next);
   }
   // 絵の外周の半透明のふちを、となりの部位で埋める(refine-dye-mask.js の --apply と同じ)
   for (let pass = 0; pass < 3; pass++) {

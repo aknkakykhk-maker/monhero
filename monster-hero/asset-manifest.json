@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "8c22365e76c3",
-  "packs": {"beat":{"bytes":401641007,"count":294},"battle":{"bytes":520092215,"count":2970},"card":{"bytes":38085297,"count":1046},"all":{"bytes":959818519,"count":4310},"core":{"bytes":51803278,"count":101}},
+  "id": "1d9c6cd0fdf2",
+  "packs": {"beat":{"bytes":401641007,"count":294},"battle":{"bytes":520091682,"count":2970},"card":{"bytes":38085297,"count":1046},"all":{"bytes":959817986,"count":4310},"core":{"bytes":51803280,"count":101}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3174,7 +3174,7 @@
     "images/monsters/eiki.png": {"v":"0105e40f8d1a","size":446048,"pack":"battle"},
     "images/monsters/floriel-base-dye-mask.PNG": {"v":"6da8efd90dc6","size":15887,"pack":"battle"},
     "images/monsters/floriel-base.png": {"v":"44e6a35163fb","size":616347,"pack":"battle"},
-    "images/monsters/floriel-dye-mask.PNG": {"v":"12278187ddf4","size":21314,"pack":"battle"},
+    "images/monsters/floriel-dye-mask.PNG": {"v":"8a3df75963e3","size":20781,"pack":"battle"},
     "images/monsters/floriel.png": {"v":"4f3703dce210","size":700954,"pack":"battle"},
     "images/monsters/gali.png": {"v":"802cb6ce6f64","size":109997,"pack":"battle"},
     "images/monsters/ghost-dye-mask.PNG": {"v":"253996bd5187","size":5634,"pack":"battle"},
@@ -4316,7 +4316,7 @@
     "tailwind.css": {"v":"fe0d85e1729c","size":325017,"pack":"core"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "data/images/images-ally.js": {"v":"bae332d65e5d","size":134565,"pack":"core"},
+    "data/images/images-ally.js": {"v":"2a9797b54b4c","size":134567,"pack":"core"},
     "data/images/images-enemy.js": {"v":"55ac8d37b88a","size":7218,"pack":"core"},
     "data/ally-monsters.js": {"v":"a12494414a4d","size":62443,"pack":"core"},
     "data/lineages.js": {"v":"501b271556b7","size":26919,"pack":"core"},

@@ -127,7 +127,7 @@ const FLORIEL_IMG = "images/monsters/floriel.png?v=4f3703dce210";
 const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
 const FLORIEL_ICON = FLORIEL_BASE_IMG;
 const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=6da8efd90dc6";
-const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=12278187ddf4";
+const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=8a3df75963e3";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
@@ -1696,7 +1696,7 @@ const ART_BODY_CENTERS = {
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
   "monsters/floriel-base-dye-mask.PNG": [0.499, 0.639, 0.045, 0.216, 0.955, 0.921],
   "monsters/floriel-base.png": [0.499, 0.58, 0.045, 0.216, 0.955, 0.921],
-  "monsters/floriel-dye-mask.PNG": [0.5, 0.577, 0.196, 0.234, 0.804, 0.987],
+  "monsters/floriel-dye-mask.PNG": [0.501, 0.577, 0.196, 0.238, 0.804, 0.987],
   "monsters/floriel.png": [0.5, 0.594, 0.195, 0.241, 0.805, 0.988],
   "monsters/gali.png": [0.5, 0.545, 0.049, 0.021, 0.951, 0.904],
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
