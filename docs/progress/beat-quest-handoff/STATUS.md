@@ -58,8 +58,7 @@
 3サイズで30件の行き先を確認。ビークエ入口が出る条件はそのまま。**トオシくんが正式検査・取り込み担当。**
 
 **モンビー｜オプション**  
-担当：ぽっけが[検査済みの差分と比較写真を提出](https://github.com/aknkakykhk-maker/monhero/commit/5d2f2a94a83f40ac75b8e72f659ece2893cd4b06)  
-縦横3サイズ・4タブで速度、音量、保存、戻る操作が通過。**トオシくんが正式検査・取り込み担当。**
+V3が[main入り（#10263）](https://github.com/aknkakykhk-maker/monhero/pull/10263)。設定値・保存は同じ。配信状況・実機確認は別。
 
 **モンビー｜リザルト**  
 V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/10260)。配信反映と実機は別確認。
