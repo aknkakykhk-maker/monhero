@@ -160,6 +160,7 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  Floriel: 'hopes_and_dreams',
   BqDrum: 'thunderbolt',
   BqHarp: 'haruka',
   BqTrumpet: 'rising_hope',
@@ -1317,7 +1318,8 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
   Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
   Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'],
   Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'],
-  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり']
+  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+  Floriel: ['atkUp', '仲間の力を花開かせる', 'defUp', '守るほど花が咲く']
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 const BEAT_QUEST_FX_BY_ROLE = Object.freeze({

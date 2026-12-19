@@ -1755,7 +1755,8 @@ const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
   Illumine: Object.freeze(['sword', 'tome']),
   Dreamy: Object.freeze(['claw', 'staff']),
   Kyubi: Object.freeze(['fan', 'bell', 'claw']),
-  Orihime: Object.freeze(['bow', 'flute', 'fan'])
+  Orihime: Object.freeze(['bow', 'flute', 'fan']),
+  Floriel: Object.freeze(['sword', 'staff', 'bell'])
 });
 const beatQuestWeaponFormsOf = sp => {
   const l = BEAT_QUEST_WEAPON_FORMS_OF[sp];

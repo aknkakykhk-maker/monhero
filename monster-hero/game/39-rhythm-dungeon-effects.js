@@ -555,7 +555,18 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 49,
     skill: 'blast',
     skillName: 'ドクロボム'
-  })
+  }),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      id: 'Floriel',
+      el: 'light',
+      atk: 13,
+      hp: 100,
+      spd: 51,
+      skill: 'heal',
+      skillName: '祈れ輪廻の環よ'
+    })
+  } : {})
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);

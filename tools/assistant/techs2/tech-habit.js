@@ -55,6 +55,8 @@ const FLAVOR_OF = Object.freeze({
   Melody: 'crit', Kuromy: 'drain', Yggdrasil: 'sure', MelWhip: 'crit', Oboro: 'crit', Plant: 'drain', Ghost: 'sure', Spooky: 'crit',
   Illumine: 'sure', Dreamy: 'crit', Kyubi: 'sure', Orihime: 'crit', Snegurochka: 'drain', Golem: 'sure', Tiger: 'crit', Ham: 'drain',
   Suezo: 'sure', Monol: 'crit', Zan: 'drain', Pandora: 'crit', Eiki: 'sure', KenshiMocchi: 'crit',
+  // フロリエル(2026-12-19)はアークの共通技をそのまま持つ(性能設計「既存アーク種の技と共通」)。アーク=削り・イブリース=会心なので、残る精密にした
+  Floriel: 'sure',
 });
 const flavor = (t, f) => {
   const o = { ...t }; const want = evOf(t);

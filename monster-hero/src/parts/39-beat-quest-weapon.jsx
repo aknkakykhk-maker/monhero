@@ -141,6 +141,8 @@ const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
   Dreamy: Object.freeze(['claw', 'staff']),
   Kyubi: Object.freeze(['fan', 'bell', 'claw']),
   Orihime: Object.freeze(['bow', 'flute', 'fan']),
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。花束が変わる花の剣・花束の杖・聖夜の鐘
+  Floriel: Object.freeze(['sword', 'staff', 'bell']),
 });
 const beatQuestWeaponFormsOf = (sp) => { const l = BEAT_QUEST_WEAPON_FORMS_OF[sp]; const ok = Array.isArray(l) ? l.filter((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f]) : []; return ok.length ? ok : BEAT_QUEST_WEAPON_FORMS.map((f) => f.id); };
 
