@@ -1,0 +1,113 @@
+{
+  "maskPaths": [
+    "/floriel-dye-mask.PNG",
+    "/floriel-base-dye-mask.PNG",
+    "/floriel-dye-mask.PNG"
+  ],
+  "regions": [
+    7,
+    5
+  ],
+  "diffs": [
+    {
+      "i": 1,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 2,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 3,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 4,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 5,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 6,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 7,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 8,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 9,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": false,
+      "oldCoreMatches": true
+    }
+  ],
+  "spriteSHA": "263bbe9b86b52aecf02287f5a7e6a5b6231ae2ab8dc0414405b9470b1a543a30",
+  "maskSHA": "60c6850276f86a257067b079fd96bd91b34ff7cfc40dc87fac450d6cb435f3d6",
+  "canvasPointIsolation": [
+    {
+      "sample": 0,
+      "region": 4
+    },
+    {
+      "sample": 1,
+      "region": 4
+    },
+    {
+      "sample": 2,
+      "region": 0
+    },
+    {
+      "sample": 3,
+      "region": 5
+    },
+    {
+      "sample": 4,
+      "region": 6
+    },
+    {
+      "sample": 5,
+      "region": 6
+    },
+    {
+      "sample": 6,
+      "region": 6
+    },
+    {
+      "sample": 7,
+      "region": 1
+    },
+    {
+      "sample": 8,
+      "region": 2
+    },
+    {
+      "sample": 9,
+      "region": 7
+    }
+  ],
+  "baseEqual": true,
+  "blankEqual": true
+}

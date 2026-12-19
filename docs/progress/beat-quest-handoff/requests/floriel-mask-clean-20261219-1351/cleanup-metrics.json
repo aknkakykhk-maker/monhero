@@ -1,0 +1,131 @@
+{
+  "shape": [
+    1024,
+    1024
+  ],
+  "changedPixels": 1418,
+  "protectedPixels": 14669,
+  "confirmedSkinPixels": 14574,
+  "before": {
+    "1": {
+      "pixels": 78398,
+      "parts": 19,
+      "smallParts": 18
+    },
+    "2": {
+      "pixels": 116432,
+      "parts": 35,
+      "smallParts": 22
+    },
+    "3": {
+      "pixels": 45542,
+      "parts": 2,
+      "smallParts": 0
+    },
+    "4": {
+      "pixels": 63381,
+      "parts": 19,
+      "smallParts": 12
+    },
+    "5": {
+      "pixels": 4693,
+      "parts": 4,
+      "smallParts": 3
+    },
+    "6": {
+      "pixels": 3685,
+      "parts": 1,
+      "smallParts": 0
+    },
+    "7": {
+      "pixels": 66187,
+      "parts": 19,
+      "smallParts": 15
+    },
+    "0": {
+      "pixels": 16114,
+      "parts": 101,
+      "smallParts": 71
+    }
+  },
+  "after": {
+    "1": {
+      "pixels": 78587,
+      "parts": 2,
+      "smallParts": 1
+    },
+    "2": {
+      "pixels": 116839,
+      "parts": 16,
+      "smallParts": 4
+    },
+    "3": {
+      "pixels": 45816,
+      "parts": 2,
+      "smallParts": 0
+    },
+    "4": {
+      "pixels": 63532,
+      "parts": 6,
+      "smallParts": 0
+    },
+    "5": {
+      "pixels": 4692,
+      "parts": 1,
+      "smallParts": 0
+    },
+    "6": {
+      "pixels": 3688,
+      "parts": 1,
+      "smallParts": 0
+    },
+    "7": {
+      "pixels": 66105,
+      "parts": 6,
+      "smallParts": 1
+    },
+    "0": {
+      "pixels": 15173,
+      "parts": 273,
+      "smallParts": 264
+    }
+  },
+  "candidateSprite": {
+    "sha256": "263bbe9b86b52aecf02287f5a7e6a5b6231ae2ab8dc0414405b9470b1a543a30",
+    "git": "6826c87e9fb68c236ec4bc1b04ecbf05be3fa699",
+    "bytes": 809561
+  },
+  "inputMask": {
+    "sha256": "307f09e61b64c0311674aa80ca0278ffb66b41fb5e3421bd6ce058e2b257533f",
+    "git": "6fce42b328a7a4d9e6ad1544a0f1be87674e7660",
+    "bytes": 18333
+  },
+  "mask": {
+    "sha256": "60c6850276f86a257067b079fd96bd91b34ff7cfc40dc87fac450d6cb435f3d6",
+    "git": "612106333f82110040244f4aa6ba5d8f5781f0e1",
+    "bytes": 17772
+  },
+  "oldInternalBoundarySegments": 7492,
+  "newInternalBoundarySegments": 6993,
+  "ops": {
+    "side-warm-hair": 105,
+    "right-skirt-scrap": 31,
+    "short-sky-frill": 28,
+    "opaque-outline-fill": 960,
+    "isolated-label-1": 29,
+    "isolated-label-2": 47,
+    "isolated-label-3": 0,
+    "isolated-label-4": 20,
+    "isolated-label-5": 3,
+    "isolated-label-6": 0,
+    "isolated-label-7": 51,
+    "small-unassigned-holes": 9,
+    "single-pixel-shared-edges": 19,
+    "isolated-warm-hair-outside": 57,
+    "left-hair-edge-subpixel": 3,
+    "hand-over-ribbon": 56,
+    "colored-petal-seam": 2
+  },
+  "anchoredPoints": 26,
+  "outsideAlphaPainted": 0
+}
