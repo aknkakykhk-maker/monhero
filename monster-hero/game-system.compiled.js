@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 79b44b41f5d02430
+// source-sha256: 1aa821fe9cdbdf67
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -153744,6 +153744,7 @@ const BeatQuestResultDropDetail = ({
   busy,
   blocked,
   failed,
+  adventureLootGuide,
   onClose,
   onTake
 }) => {
@@ -153853,7 +153854,7 @@ const BeatQuestResultDropDetail = ({
       "data-beat-quest-drop-back": true,
       "aria-disabled": busy || undefined,
       onClick: onClose
-    }, blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。' ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
+    }, adventureLootGuide && (blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。') ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-drop-confirm": true,
       disabled: !!blocked || busy,
@@ -154007,7 +154008,8 @@ const BeatQuestRunResult = ({
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
   const hasGearDrop = pending.some(id => !beatQuestIsWeaponDrop(id));
-  const capacityGuide = full && hasGearDrop || st.wok && wFull && hasWeaponDrop ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
+  const adventureLootGuide = kind === 'story' || kind === 'train';
+  const capacityGuide = adventureLootGuide && (full && hasGearDrop || st.wok && wFull && hasWeaponDrop) ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
   const resultRef = React.useRef(null),
     focusAfterDrop = React.useRef(null),
     takeInFlight = React.useRef(false);
@@ -154178,7 +154180,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? capacityGuide?.[0] || (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -154279,6 +154281,7 @@ const BeatQuestRunResult = ({
     busy: dropBusy,
     blocked: dropBlocked,
     failed: dropFailure,
+    adventureLootGuide: adventureLootGuide,
     onClose: closeDrop,
     onTake: takeDrop
   }) : null);
