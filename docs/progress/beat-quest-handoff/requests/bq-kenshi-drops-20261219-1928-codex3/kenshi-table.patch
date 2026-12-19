@@ -1,0 +1,36 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-weapon.jsx b/monster-hero/src/parts/39-beat-quest-weapon.jsx
+index 9beddf5..3587093 100644
+--- a/monster-hero/src/parts/39-beat-quest-weapon.jsx
++++ b/monster-hero/src/parts/39-beat-quest-weapon.jsx
+@@ -475,6 +475,31 @@ const beatQuestWeaponFromDrop = (id, uid = 'drop') => {
+   return d.x ? { ...w, techs: w.techs.map((t) => (t.slot === 'x' ? { ...t, id: d.x } : t)) } : w;
+ };
+ 
++// 剣士モッチーの4本。品ごとの印で区別し、手持ちの普通の剣に当てない。
++// 攻撃、強化と刻印は通常の剣、技は本人の技表を使う。メインの形の技1枠だけ。
++const BEAT_QUEST_KENSHI_SWORDS = Object.freeze([
++  Object.freeze({ id: 'kenshi_night_sky', name: '夜空の剣', tier: 11, techId: 'kenshimocchi_o18' }),
++  Object.freeze({ id: 'kenshi_elucidator', name: 'エリュシデータ', tier: 12, techId: 'kenshimocchi_o17' }),
++  Object.freeze({ id: 'kenshi_dark_repulser', name: 'ダークリパルサー', tier: 13, techId: 'kenshimocchi_o13' }),
++  Object.freeze({ id: 'kenshi_blue_rose', name: '青薔薇の剣', tier: 14, techId: 'kenshimocchi_o06' }),
++].map((s) => Object.freeze({ ...s, sp: 'KenshiMocchi', form: 'sword', rarity: 'U', plus: 0, star: 1 })));
++// 山場の武器がレアのときだけ。30/45 × 81/680 = 27/340（レアのききのリボンと同じ目安）。
++const BEAT_QUEST_KENSHI_RARE_SHARE = 81 / 680;
++// 物語で勝って実際に出た武器の札を渡す。roll は元の抽選を進めない別の 0 以上 1 未満の値。
++// 該当なしなら元の札のまま。ここでは入手させず、保存・装備の読み替えや抽選のやり直しもしない。
++const beatQuestKenshiSwordOffer = (st, weaponDrop, roll) => {
++  const run = st && st.run;
++  if (!run || !Number.isInteger(run.story) || run.story < 81 || run.story > 120 || run.train || run.weekFirst) return null;
++  if (st.over !== 'win' || st.foe?.kind !== 'boss') return null;
++  // 山場から再戦したときだけ、精算で最初の姿の札をもう一度使う（beatQuestRunSettle）。
++  const replayBoss = Array.isArray(run.replayPlan) && run.step === run.replayPlan.length - 1 && run.replayPlan[run.step] === st.foe;
++  if (run.story === 120 && st.foe.phase !== 2 && !replayBoss) return null;
++  if (run.ch !== Math.ceil(run.story / 10) || !Number.isFinite(roll) || roll < 0 || roll >= BEAT_QUEST_KENSHI_RARE_SHARE) return null;
++  const d = beatQuestWeaponDropOf(weaponDrop);
++  if (!d || d.rarity !== 'U' || d.x || !weaponDrop.endsWith(':t' + d.tier) || d.tier < run.ch || d.tier > run.ch + 2) return null;
++  return BEAT_QUEST_KENSHI_SWORDS.find((s) => s.tier === d.tier) || null;
++};
++
+ // ── 保存の形の正規化(§10・読み書きは段3)。壊れた1品は読まない(ほかは残す)。数は型を確かめてから使う ──
+ const beatQuestWeaponNum = (v, lo, hi, d) => (Number.isFinite(Number(v)) && v !== null && v !== '' && typeof v !== 'boolean' ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : d);
+ const beatQuestNormalizeWeapon = (raw) => {

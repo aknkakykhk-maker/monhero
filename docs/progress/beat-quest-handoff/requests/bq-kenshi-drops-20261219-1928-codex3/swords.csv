@@ -1,0 +1,5 @@
+品の印,名前,装備者,形,装備ランク,レア度,初期の星,初期の強化,攻撃の固定値,初期攻撃の加算率,強化上限,技,技名,技ランク,威力,対象の物語,第2版の絵
+kenshi_night_sky,夜空の剣,KenshiMocchi,sword,11,U,1,0,18,50%,30,kenshimocchi_o18,スターバースト・ストリーム,5,54,81〜110,night-sky_v2.png
+kenshi_elucidator,エリュシデータ,KenshiMocchi,sword,12,U,1,0,18,54%,32,kenshimocchi_o17,ジ・エクリプス,5,61,91〜120,elucidator_v2.png
+kenshi_dark_repulser,ダークリパルサー,KenshiMocchi,sword,13,U,1,0,18,58%,34,kenshimocchi_o13,デュアル・サーキュラー,4,60,101〜120,dark-repulser_v2.png
+kenshi_blue_rose,青薔薇の剣,KenshiMocchi,sword,14,U,1,0,18,62%,36,kenshimocchi_o06,黒桜吹雪,5,66,111〜120,blue-rose_v2.png
