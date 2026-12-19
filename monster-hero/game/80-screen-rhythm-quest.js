@@ -1283,7 +1283,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   21: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂かきの大ガニ',
-    art: 'new'
+    look: 'BqSandCrab'
   }),
   22: Object.freeze({
     sp: 'BqMimic',
@@ -1292,7 +1292,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   23: Object.freeze({
     sp: 'Pixie',
     name: '屋根の巣作り鳥',
-    art: 'new'
+    look: 'BqNestBird'
   }),
   24: Object.freeze({
     sp: 'Ham',
@@ -1305,12 +1305,12 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   26: Object.freeze({
     sp: 'Monol',
     name: '波止場の大ヤドカリ',
-    art: 'new'
+    look: 'BqHermitCrab'
   }),
   27: Object.freeze({
     sp: 'Illumine',
     name: '荷札の大蛇',
-    art: 'new'
+    look: 'BqTagSerpent'
   }),
   28: Object.freeze({
     sp: 'BqBandMember',
@@ -1973,6 +1973,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: f.hp,
@@ -1988,6 +1991,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
@@ -2698,11 +2704,68 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
-  ...n,
-  ep: n.ep + 10
-})));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([Object.freeze({
+  ep: 21,
+  x: 31,
+  y: 62,
+  wx: 36,
+  wy: 74
+}), Object.freeze({
+  ep: 22,
+  x: 21,
+  y: 52,
+  wx: 28,
+  wy: 54
+}), Object.freeze({
+  ep: 23,
+  x: 31,
+  y: 40,
+  wx: 36,
+  wy: 30
+}), Object.freeze({
+  ep: 24,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 24
+}), Object.freeze({
+  ep: 25,
+  x: 66,
+  y: 38,
+  wx: 62,
+  wy: 26
+}), Object.freeze({
+  ep: 26,
+  x: 66,
+  y: 52,
+  wx: 62,
+  wy: 54
+}), Object.freeze({
+  ep: 27,
+  x: 77,
+  y: 48,
+  wx: 70,
+  wy: 46
+}), Object.freeze({
+  ep: 28,
+  x: 77,
+  y: 57,
+  wx: 70,
+  wy: 64
+}), Object.freeze({
+  ep: 29,
+  x: 61,
+  y: 63,
+  wx: 58,
+  wy: 76
+}), Object.freeze({
+  ep: 30,
+  x: 81,
+  y: 65,
+  wx: 73,
+  wy: 80
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -2714,7 +2777,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH2
   }),
   3: Object.freeze({
-    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    pic: 'images/story-bg/bq3_map_island.jpg',
     nodes: BEAT_QUEST_MAP_CH3
   })
 });
@@ -3088,7 +3151,7 @@ const BeatQuestMapScreen = ({
     className: "row"
   }, epOpen && foe ? React.createElement("img", {
     className: "face",
-    src: beatQuestFaceSrc(foe.sp),
+    src: beatQuestFaceSrc(foe.look || foe.sp),
     alt: "",
     draggable: false
   }) : React.createElement("span", {

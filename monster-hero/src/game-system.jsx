@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8d3518a14a0404c1
+// generated-sha256: e9a1edf51879ab39
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115,6 +115,8 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
   'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
   'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
+  // 第3章「宝箱の島」の地図(2026-12-19)
+  'images/story-bg/bq3_map_island.jpg':'images/small-art/story-bg/bq3_map_island.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
@@ -47197,6 +47199,12 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   // 第2章の章のボス グジラ(2026-12-13)。絵は今ある MF_ZILLA_IMG(カードバトルと同じ全身・新しい絵は作らない)。味方には選べない
   Zilla: Object.freeze({ id: 'Zilla', name: 'グジラ', imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png', faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png', baseGuts: 100 }),
   BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
+  // 第3章の山場の敵の見た目だけ(2026-12-19 ぽっけ作)。戦いの種族(技・曲・丈夫さ)は BEAT_QUEST_STORY_FOES の sp のまま、絵だけをここから引く(look)。
+  //   技表に無いので、味方・手下・今週のボスの候補には出ない
+  BqSandCrab: Object.freeze({ id: 'BqSandCrab', name: '砂かきの大ガニ', imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png', baseGuts: 100 }),
+  BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
+  BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
+  BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
 //   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)
@@ -48381,7 +48389,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
   const few = (typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length]) || 1;
   const fs = few === 1 ? fs0 : { ...fs0, hpMax: Math.max(1, Math.round(fs0.hpMax * few)), pow: Math.max(1, Math.round(fs0.pow * few)), wise: Math.max(1, Math.round(fs0.wise * few)), atk: Math.max(1, Math.round(fs0.atk * few)) };
-  const foe = { sp: boss.sp, name: boss.name, kind, el: beatQuestElOf(boss.sp), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}), lv: fs.lv, hpMax: fs.hpMax, hp: 0, speed: boss.speed, techs: foeTechs, atk: fs.atk, def: fs.def, pow: fs.pow, wise: fs.wise, tough: fs.tough };
+  const foe = { sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, kind, el: beatQuestElOf(boss.sp), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}), lv: fs.lv, hpMax: fs.hpMax, hp: 0, speed: boss.speed, techs: foeTechs, atk: fs.atk, def: fs.def, pow: fs.pow, wise: fs.wise, tough: fs.tough };
   foe.hp = foe.hpMax;
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
@@ -48640,7 +48648,7 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : boss.sp);
   const mk = (kind) => {
     // 個別に強さを決めた山場は話の Lv を保つ。指定のない敵は今までどおり攻撃から逆算する。
-    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed, ...(Number.isFinite(boss.lv) ? { lv: boss.lv } : {}), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}) };
+    if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed, ...(Number.isFinite(boss.lv) ? { lv: boss.lv } : {}), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}) };
     // ミミック戦はいつも宝箱。手下はまれに音を食べる影(§E-3)
     const sp = kind === 'mimic' ? BEAT_QUEST_MIMIC_SP : kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate ? BEAT_QUEST_RARE_MINION.sp : pickSp();
     const k = BEAT_QUEST_RUN_KINDS[kind]; const m = beatQuestMonOf(sp);
@@ -49960,7 +49968,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
         <div className="foe">
-          <BeatQuestBodyImage sp={b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
+          <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />
           {finishMark ? <BeatQuestFinishMark mark={finishMark} superHit={sup} /> : null}
         </div>
         {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${motion}`} /> : null}
@@ -50700,7 +50708,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   return (
     <div data-beat-quest-foe className="bqv-foe">
       <div className="artbox">
-        <BeatQuestBodyImage sp={b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.sp)} />
+        <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
@@ -50883,7 +50891,7 @@ const BeatQuestPlayBack = ({ quest }) => {
       {/* 舞台(社長「左に敵、右に味方…ノーツ押すごとに攻撃とダメージ演出は？」)。左に敵、右に攻撃している味方1体(敵のターンは狙われている子・全員に当たる技は3体を小さく)。
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
-        <div className="foe"><BeatQuestBodyImage sp={b.foe.sp} src={beatQuestMonImg(b.foe.sp)} /></div>
+        <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
         {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored /></div>
           : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored /></div>)}</div>}
       </div>
@@ -50984,7 +50992,7 @@ const BeatQuestPlayFront = ({ quest }) => {
           レーンの台形には重ねない(幅は beatQuestLaneFit が左のふちから測る・社長 12/15) */}
       <div data-lane-fit="left" className="bqv-lstack">
         <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}`}>
-          <span className="face"><img src={beatQuestFaceSrc(b.foe.sp)} alt="" draggable={false} /></span>
+          <span className="face"><img src={beatQuestFaceSrc(b.foe.look || b.foe.sp)} alt="" draggable={false} /></span>
           <div className="mid">
             <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{beatQuestBossTimed(b) ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
             <div className="bqv-bar" data-beat-quest-band-hp><i className="ghost" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
@@ -85429,14 +85437,15 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   18: Object.freeze({ sp: 'Yaobikuni', name: '引き波の門番' }),
   19: Object.freeze({ sp: 'BqBandMember', name: '封じ糸の団員' }),
   20: Object.freeze({ sp: 'Zilla', name: 'グジラ' }),
-  // 第3章 宝箱の島(2026-12-19)。名前は台本(ch3-script.md「ボスの前」)。種族は今ある絵から選んだ仮置き(印 art:'new' は新しい絵を待つ敵)
-  21: Object.freeze({ sp: 'Yaobikuni', name: '砂かきの大ガニ', art: 'new' }),
+  // 第3章 宝箱の島(2026-12-19)。名前は台本(ch3-script.md「ボスの前」)。種族は今ある絵から選んだ仮置き。look … 見た目だけの絵(ぽっけ作・BEAT_QUEST_EXTRA_MONS)。
+  //   種族(技・曲・丈夫さ)は sp のまま、絵だけ look から引く(曲を変えない・社長の方針「絵の差し替えだけで譜面を変えない」)
+  21: Object.freeze({ sp: 'Yaobikuni', name: '砂かきの大ガニ', look: 'BqSandCrab' }),
   22: Object.freeze({ sp: 'BqMimic', name: 'まねっこミミック' }),
-  23: Object.freeze({ sp: 'Pixie', name: '屋根の巣作り鳥', art: 'new' }),
+  23: Object.freeze({ sp: 'Pixie', name: '屋根の巣作り鳥', look: 'BqNestBird' }),
   24: Object.freeze({ sp: 'Ham', name: '八段跳びのハム' }),
   25: Object.freeze({ sp: 'Ghost', name: '小さなつむじ風' }),
-  26: Object.freeze({ sp: 'Monol', name: '波止場の大ヤドカリ', art: 'new' }),
-  27: Object.freeze({ sp: 'Illumine', name: '荷札の大蛇', art: 'new' }),
+  26: Object.freeze({ sp: 'Monol', name: '波止場の大ヤドカリ', look: 'BqHermitCrab' }),
+  27: Object.freeze({ sp: 'Illumine', name: '荷札の大蛇', look: 'BqTagSerpent' }),
   28: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   29: Object.freeze({ sp: 'Golem', name: '浜の荷運び名人' }),
   30: Object.freeze({ sp: 'Pandora', name: 'パンドラ' }),
@@ -85598,8 +85607,8 @@ const beatQuestStoryBossBaseOf = (no) => {
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
   //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
-  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
 };
 const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
@@ -85950,14 +85959,26 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([
   Object.freeze({ train: 'c2_reef', x: 90, y: 84, wx: 91, wy: 85 }),
   Object.freeze({ train: 'c2_undersea', x: 50, y: 84, wx: 49, wy: 85 }),
 ]);
-// 第3章 宝箱の島(2026-12-19)。★仮: 島の地図の絵(ぽっけ)が届くまで、港の地図の絵と第2章の並びを当てている(BEAT_QUEST_MAP_STANDIN)。
+// 第3章 宝箱の島(2026-12-19・ぽっけの島の絵地図 bq3_map_island)。点は島の輪 浜→林→通り→畑→倉庫→岬 の順に、場面の場所へ置いた。
+//   島は絵の真ん中(横 22〜76%・縦 30〜68%)。縦の x は 390 幅と 320 幅で島の広がりが違うので、その間に置いた(y と横の wx・wy は絵どおり)。
 //   修行の場は手下の顔ぶれと強さが敵の表(メロくん)と一緒に決まるので、届いてから足す
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter((n) => n.ep).map((n) => Object.freeze({ ...n, ep: n.ep + 10 })));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([
+  Object.freeze({ ep: 21, x: 31, y: 62, wx: 36, wy: 74 }), // 浜
+  Object.freeze({ ep: 22, x: 21, y: 52, wx: 28, wy: 54 }), // 浜の林
+  Object.freeze({ ep: 23, x: 31, y: 40, wx: 36, wy: 30 }), // 鈴の通り
+  Object.freeze({ ep: 24, x: 50, y: 37, wx: 50, wy: 24 }), // 通りと畑の間の橋
+  Object.freeze({ ep: 25, x: 66, y: 38, wx: 62, wy: 26 }), // 薬草畑
+  Object.freeze({ ep: 26, x: 66, y: 52, wx: 62, wy: 54 }), // 荷揚げ場(桟橋)
+  Object.freeze({ ep: 27, x: 77, y: 48, wx: 70, wy: 46 }), // 倉庫
+  Object.freeze({ ep: 28, x: 77, y: 57, wx: 70, wy: 64 }), // 倉庫の下の道
+  Object.freeze({ ep: 29, x: 61, y: 63, wx: 58, wy: 76 }), // 浜沿いの道
+  Object.freeze({ ep: 30, x: 81, y: 65, wx: 73, wy: 80 }), // 岬
+]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
-  3: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH3 }), // 仮の絵(BEAT_QUEST_MAP_STANDIN)
+  3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
@@ -86158,7 +86179,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           </div>
         ) : ep ? (<>
           <div className="row">
-            {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
+            {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.look || foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
