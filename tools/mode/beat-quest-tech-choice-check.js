@@ -145,7 +145,7 @@ for (const name of allSp) for (const form of Q.beatQuestWeaponFormsOf(name)) for
   }
   setups++;
 }
-a.equal(setups, 3840); // 2026-12-19 フロリエル(公開の印 FLORIEL_OPEN)を足して 3040 → 3840
+a.equal(setups, 3160); // 2026-12-19 フロリエル(公開の印 FLORIEL_OPEN・剣・杖・鐘の3形)を足して 3040 + 3形×4レア度×10段 = 3160
 a(duplicates > 0 && restored === duplicates && preserved > 0);
 console.log('OK 実データ ' + setups + '装備構成・同名 ' + duplicates + '構成で元ID復帰・別の技の保存 ' + preserved + '件');
 
