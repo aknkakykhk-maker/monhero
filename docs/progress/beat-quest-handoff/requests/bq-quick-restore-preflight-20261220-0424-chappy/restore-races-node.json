@@ -1,0 +1,343 @@
+{
+  "engine": "v24.24.0",
+  "environment": "actual Google restore entry, real format and apply function, simulated storage/transport; not Google or browser",
+  "runs": 42,
+  "results": [
+    {
+      "version": "main",
+      "case": "baseline",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "changed on download",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "during backup",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "during IDB",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "add key",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "del key",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "tool data",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "owner switch",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "logout",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "private metadata",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "unrelated data",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "empty to populated",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "main",
+      "case": "partial restore",
+      "result": "apply_failed",
+      "gold": "900",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "main",
+      "case": "after apply",
+      "result": "restored",
+      "gold": "125",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "baseline",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "changed on download",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "during backup",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "during IDB",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "add key",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "del key",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "tool data",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "owner switch",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "logout",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "private metadata",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "unrelated data",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "empty to populated",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-off",
+      "case": "partial restore",
+      "result": "apply_failed",
+      "gold": "900",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-off",
+      "case": "after apply",
+      "result": "restored",
+      "gold": "125",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-on",
+      "case": "baseline",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-on",
+      "case": "changed on download",
+      "result": "restore_local_changed",
+      "gold": "125",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "during backup",
+      "result": "restore_local_changed",
+      "gold": "125",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "during IDB",
+      "result": "restore_local_changed",
+      "gold": "125",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "add key",
+      "result": "restore_local_changed",
+      "gold": "100",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "del key",
+      "result": "restore_local_changed",
+      "gold": "100",
+      "xp": null,
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "tool data",
+      "result": "restore_local_changed",
+      "gold": "100",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "owner switch",
+      "result": "restore_local_changed",
+      "gold": "100",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "logout",
+      "result": "restore_local_changed",
+      "gold": "100",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "private metadata",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-on",
+      "case": "unrelated data",
+      "result": "restored",
+      "gold": "900",
+      "xp": "80",
+      "done": true
+    },
+    {
+      "version": "candidate-on",
+      "case": "empty to populated",
+      "result": "restore_local_changed",
+      "gold": "125",
+      "xp": null,
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "partial restore",
+      "result": "apply_failed",
+      "gold": "900",
+      "xp": "5",
+      "done": false
+    },
+    {
+      "version": "candidate-on",
+      "case": "after apply",
+      "result": "restored",
+      "gold": "125",
+      "xp": "80",
+      "done": true
+    }
+  ]
+}
