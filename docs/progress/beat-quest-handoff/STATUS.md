@@ -1,14 +1,13 @@
 # モンヒロ｜いま何をしてる？
 
-12:17 JST 更新 · 12月19日  
+12:20 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント1体＋ぽっけ1体** · 12:17確認
+**サブエージェント0体＋ぽっけ1体** · 12:20確認
 
 - **ぽっけ**：窓口・main・公開サイトを照合。終わった検査から引き継ぎ。
-- **モンビー・軽量化担当**：判定文字とコンボの位置を再計算するきっかけを追加で点検。
 
 ## 🟡 渡した・返事を待っている
 
@@ -71,7 +70,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 
 **モンビー｜軽量化**  
 担当：ぽっけ・描画担当（PC点検完了）  
-背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。次は重複の条件を絞り、実機で同条件比較。
+背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。次はこの処理だけ比較。実機の軽さやカクつきの主因は未確認。
 
 
 **突然落ちる件**  
