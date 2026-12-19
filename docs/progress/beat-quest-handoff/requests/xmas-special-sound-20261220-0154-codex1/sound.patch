@@ -1,0 +1,202 @@
+--- a/monster-hero/src/parts/79-xmas-special.jsx
++++ b/monster-hero/src/parts/79-xmas-special.jsx
+@@ -243,27 +243,187 @@
+     </>}
+   </div>;
+ }
++// 事件簿と同じく、場面の曲と途中の切り替えを本文の段落番号（0始まり）で固定する。
++// 同じ曲が続く境目は省略。silence は即時停止、fade は余韻を残して停止。表紙と目次は無音。
++const xmasSpecialBgm = {
++  1:[ // 第1話「待ちに待ったクリスマス」
++    [0,'silence'], [11,'original_prep'], [113,'nv_snowfall'], [120,'silence'],
++    [128,'original_profile'], [144,'silence'], [178,'original_profile']
++  ],
++  2:[ // 第2話「雪だるま作り」
++    [0,'original_profile'], [16,'original_prep'], [79,'original_home'], [144,'silence'],
++    [151,'original_profile'], [194,'original_home'], [295,'original_profile']
++  ],
++  3:[ // 第3話「たぬきと羊の練習試合」
++    [0,'original_prep'], [94,'silence'], [100,'original_battle'], [189,'silence'],
++    [201,'original_profile'], [240,'original_prep'], [270,'fade'], [290,'original_profile']
++  ],
++  4:[ // 第4話「今日は何して遊ぼう？」
++    [0,'original_profile'], [9,'original_prep'], [84,'original_home'], [153,'silence'],
++    [187,'original_profile'], [238,'nv_snowfall'], [257,'silence'], [263,'nv_snowfall'],
++    [284,'silence'], [310,'nv_snowfall'], [324,'silence']
++  ],
++  5:[ // 第5話「お揃いの花の輪」
++    [0,'silence'], [71,'original_profile'], [81,'original_home'], [91,'silence'],
++    [122,'original_profile'], [145,'silence'], [152,'melo_erfolg_piano'], [209,'silence'],
++    [226,'original_prep'], [283,'fade'], [294,'original_profile'], [353,'nv_snowfall'],
++    [369,'silence']
++  ],
++  6:[ // 第6話「メリークリスマス！」
++    [0,'original_prep'], [51,'original_home'], [144,'silence'], [151,'original_home'],
++    [193,'original_prep'], [294,'silence'], [295,'melo_sparkling_pink_overture'],
++    [318,'original_prep'], [380,'original_profile'], [419,'silence'],
++    [423,'melo_sparkling_pink_overture']
++  ],
++  7:[ // 第7話「ずっと一緒に」
++    [0,'melo_sparkling_pink_overture'], [19,'silence'], [29,'original_prep'], [60,'silence'],
++    [68,'original_profile'], [103,'silence'], [122,'nv_snowfall'], [156,'silence'],
++    [192,'melo_erfolg_piano'], [223,'silence'], [230,'original_profile']
++  ],
++  8:[ // 第8話「小さな足跡」
++    [0,'original_profile'], [59,'fade'], [105,'original_profile'], [134,'melo_erfolg_piano'],
++    [153,'fade'], [200,'melo_erfolg_piano'], [248,'silence'], [290,'melo_erfolg_piano'],
++    [306,'silence']
++  ],
++  9:[ // 第9話「もう一度、あの温もりを」
++    [0,'silence'], [45,'melo_erfolg_piano'], [77,'fade'], [125,'melo_dullahan_clockwork_alt'],
++    [151,'silence'], [176,'melo_dullahan_clockwork_alt'], [240,'silence'], [293,'senjou_no_shippuu'],
++    [319,'silence']
++  ],
++  10:[ // 第10話「守りたいもの」
++    [0,'silence'], [17,'melo_dullahan_clockwork_alt'], [43,'senjou_no_shippuu'], [57,'fade'],
++    [81,'senjou_no_shippuu'], [166,'silence'], [192,'melo_dullahan_clockwork_alt'],
++    [212,'melo_erfolg_piano'], [260,'melo_dullahan_clockwork_alt'], [290,'silence']
++  ],
++  11:[ // 第11話「氷華の幻影」
++    [0,'silence'], [13,'melo_erfolg_piano'], [111,'silence'], [121,'senjou_no_shippuu'],
++    [166,'silence'], [183,'melo_dullahan_clockwork_alt'], [221,'fade'], [237,'makutsu_no_senritsu'],
++    [277,'silence'], [306,'original_profile'], [326,'silence']
++  ],
++  12:[ // 第12話「わたしだけの居場所」
++    [0,'silence'], [6,'melo_erfolg_piano'], [35,'silence'], [59,'original_profile'], [84,'silence'],
++    [99,'melo_erfolg_piano'], [112,'silence'], [120,'melo_erfolg_piano'], [140,'silence'],
++    [147,'nv_snowfall'], [205,'original_profile']
++  ],
++  13:[ // エピローグ「だいすき」
++    [0,'silence'], [11,'original_profile'], [21,'fade'], [50,'melo_erfolg_piano'],
++    [73,'original_home'], [108,'silence'], [115,'nv_snowfall']
++  ],
++  14:[ // エピソードゼロ「あしたも」
++    [0,'original_profile'], [44,'silence'], [74,'original_profile'], [80,'silence'],
++    [97,'original_profile'], [104,'silence'], [146,'melo_erfolg_piano'], [158,'silence'],
++    [190,'melo_dullahan_clockwork_alt'], [206,'silence']
++  ],
++};
++// [音源, dB]。台本に音の指定がある7か所は元の音源を優先し、音量だけ合わせる。
++const xmasSpecialFx = {
++  1:{
++    3:['audio/se-xmas-gust.mp3',-12]
++  },
++  2:{
++    321:[null,-11]
++  },
++  3:{
++    190:[xmasSpecialSe['拍手と歓声'],-13]
++  },
++  4:{
++    153:['audio/se-xmas-fall-heavy.mp3',-14], 155:['audio/se-xmas-fall-heavy.mp3',-12],
++    159:['audio/se-xmas-fall-heavy.mp3',-10], 284:[xmasSpecialSe['拍手'],-13]
++  },
++  5:{
++    20:['audio/se-xmas-door-creak.mp3',-15], 81:['audio/se-xmas-steps-snow.mp3',-7], 91:[null,-14],
++    113:['audio/se-xmas-gust.mp3',-10], 145:['audio/se-xmas-door-close.mp3',-15],
++    209:['audio/se-xmas-gust.mp3',-11], 262:['audio/se-xmas-steps-wood.mp3',-8],
++    369:['audio/se-xmas-heartbeat-slow.mp3',-13]
++  },
++  6:{
++    419:[null,-11]
++  },
++  7:{
++    19:[null,-13], 60:[null,-13], 104:[xmasSpecialSe['拍手'],-14], 156:[null,-12],
++    223:['audio/se-xmas-gust.mp3',-12]
++  },
++  8:{
++    306:['audio/se-xmas-door-creak.mp3',-16], 320:['audio/se-xmas-gust.mp3',-13],
++    322:['audio/se-xmas-steps-snow.mp3',-9], 336:['audio/se-xmas-gust.mp3',-11]
++  },
++  9:{
++    0:['audio/nv-amb-boil.mp3',4], 12:['audio/se-xmas-knock-wood-2.mp3',-13],
++    38:['audio/se-xmas-door-creak.mp3',-13], 81:['audio/se-xmas-steps-wood.mp3',-9],
++    87:['audio/se-xmas-gust.mp3',-13], 112:['audio/se-xmas-gust.mp3',-10],
++    159:['audio/se-raid-boom.mp3',-10], 164:['audio/se-xmas-glass-break.mp3',-18],
++    175:['audio/se-xmas-glass-break.mp3',-12], 195:['audio/se-xmas-fall-heavy.mp3',-11],
++    227:['audio/se-raid-boom.mp3',-13], 240:[null,-7], 262:['audio/se-xmas-gust.mp3',-14],
++    279:['audio/se-xmas-fall-heavy.mp3',-14], 319:['audio/se-xmas-gust.mp3',-10]
++  },
++  10:{
++    0:['audio/se-raid-boom.mp3',-9], 17:['audio/se-xmas-fall-heavy.mp3',-11],
++    107:['audio/se-xmas-fall-heavy.mp3',-11], 166:['audio/se-raid-boom.mp3',-11],
++    192:['audio/se-raid-boom.mp3',-10], 279:['audio/se-bt-punch.mp3',-10],
++    290:['audio/se-raid-boom-big.mp3',-10], 337:['audio/se-xmas-fall-heavy.mp3',-13]
++  },
++  11:{
++    0:['audio/se-xmas-fall-heavy.mp3',-11], 111:['audio/se-raid-boom.mp3',-14],
++    123:['audio/se-bt-punch.mp3',-10], 142:['audio/se-xmas-fall-heavy.mp3',-12],
++    186:['audio/se-raid-boom.mp3',-10], 237:['audio/se-xmas-fall-heavy.mp3',-11],
++    277:['audio/se-xmas-fall-heavy.mp3',-9]
++  },
++  12:{
++    85:['audio/nv-amb-boil.mp3',4], 140:['audio/se-xmas-gust.mp3',-10],
++    247:['audio/se-xmas-steps-snow.mp3',-7]
++  },
++  13:{
++    0:['audio/se-xmas-knock-wood-2.mp3',-12]
++  },
++  14:{
++    44:['audio/se-xmas-door-creak.mp3',-13], 54:['audio/se-xmas-door-close.mp3',-16],
++    80:['audio/se-xmas-steps-wood.mp3',-8], 104:['audio/se-xmas-door-creak.mp3',-13],
++    110:['audio/se-xmas-door-close.mp3',-14], 114:['audio/nv-amb-boil.mp3',4],
++    200:['audio/se-xmas-steps-wood.mp3',-7], 206:['audio/se-xmas-gust.mp3',-10],
++    223:['audio/se-xmas-gust.mp3',-12]
++  },
++};
+ function useXmasSpecialSound(reading,music,se,chapter,i) {
+   const original=useRef(null);
++  const pending=useRef(null);
++  const episode=chapter+1;
++  // セーブの段落位置から毎回求める。戻る・しおり・心の声の切替でも直前の曲に依存しない。
++  let bgm='silence';
++  if (reading) {
++    for (const [from,key] of xmasSpecialBgm[episode] || []) {
++      if (from>i) break;
++      bgm=key;
++    }
++  }
+   useEffect(()=>{
+     original.current=Audio_.currentBgmKey();
+-    return ()=>{if(original.current) Audio_.playBGM(original.current);else Audio_.stopBGM();};
++    return ()=>{
++      Audio_.stopBGM();
++      if (original.current) Audio_.playBGM(original.current);
++    };
+   },[]);
+   useEffect(()=>{
+-    if (!reading) Audio_.playBGM('melo_dear_santa');
+-    else if (/停止|終了/.test(music)) Audio_.stopBGM();
+-    else Audio_.playBGM(/最終決戦/.test(music)?'melo_battle_5':/戦闘|バトル/.test(music)?'original_battle':
+-      /緊迫/.test(music)?'original_pro_battle_02':/幻想|静か|ピアノ/.test(music)?'melo_erfolg_piano':
+-      /ダンス/.test(music)?'melo_winter_fall':'melo_dear_santa');
+-  },[reading,music]);
++    // フェード中に元の段落へ戻ったとき、下げかけの音量のまま同じ音源を使わない。
++    if (pending.current) { Audio_.stopBGM(); pending.current=null; }
++    if (bgm==='silence') { Audio_.stopBGM(); return; }
++    const request=bgm==='fade' ? Audio_.fadeOutBGM(1200) : Audio_.fadeToBGM(bgm,700);
++    pending.current=request;
++    const done=()=>{ if (pending.current===request) pending.current=null; };
++    request.then(done,done);
++  },[bgm]);
+   useEffect(()=>{
+-    const src = reading && xmasSpecialSe[se];
++    if (!reading || document.hidden) return;
++    const [file,db]=xmasSpecialFx[episode]?.[i] || [];
++    const src=xmasSpecialSe[se] || file;
+     if (!src) return;
+     let wanted=true, voice=null;
+-    Audio_.fgPlaySeFile(src,{wanted:()=>wanted}).then(player=>{
++    const stop=()=>{ wanted=false; voice?.stop(0); voice=null; };
++    const hide=()=>{ if (document.hidden) stop(); };
++    document.addEventListener('visibilitychange',hide);
++    Audio_.fgPlaySeFile(src,{db,wanted:()=>wanted}).then(player=>{
+       if (wanted) voice=player;
+       else player?.stop(0);
+     }).catch(()=>{});
+-    return ()=>{wanted=false;voice?.stop(.05);};
+-  },[reading,se,chapter,i]);
+-}
++    return ()=>{ document.removeEventListener('visibilitychange',hide); stop(); };
++  },[reading,se,episode,i]);
++}
