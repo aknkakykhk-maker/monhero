@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cb83b21c77f9b809
+// generated-sha256: f0a10ff1bc8a42a7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16575,6 +16575,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 //   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
 //   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
 //   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
+// 通常服のあつの顔と同一のアイコン。取得に成功したものだけ、画像を保持せずURLで覚える。
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -16629,6 +16631,11 @@ const imagePreloadQueue = (() => {
     //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
     //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
@@ -17491,6 +17498,16 @@ const assistantFaceSrc = (who, expression) => (typeof assistantFaceImage === 'fu
   : (who.image || null);
 // 助手の顔。表情の画像が読めなかったときは既定の表情へ、それも駄目なら絵文字で代用する。
 // size は px。who.imageFit が 'contain' の話し手(全身の絵のゲスト)は、枠いっぱいに切り抜かず全身を収める
+// 吹き出しの顔を描くときだけ共有。衣装や読み込み前・失敗時は元の絵を使う。
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
   const wanted = assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
@@ -17502,7 +17519,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          // シークレットの話し手は、枠の中を夕方の砂漠の空の色にして、影(頭布と髪の形)が浮かぶようにする(暗い枠に暗い影だと、空っぽの箱に見えた。2026-11-05 社長「？はなしのほうがいい」)
          style={{ width:`${size}px`, height:`${size}px`, borderColor:accent, boxShadow:`0 0 12px ${accent}55`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
-        ? <img src={src} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+        ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
                data-story-secret={who.secret ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}

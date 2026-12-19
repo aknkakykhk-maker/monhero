@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 29e217c5cf3f663d
+// source-sha256: 420ca63805131d01
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -25179,6 +25179,7 @@ const MarketPurchaseSheet = ({
     disabled: pending
   })));
 };
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -25235,6 +25236,11 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;
@@ -26007,6 +26013,15 @@ const AssistantBondContext = React.createContext(ASSISTANT_BOND_FALLBACK);
 const useAssistantBond = () => useContext(AssistantBondContext) || ASSISTANT_BOND_FALLBACK;
 const assistantSpeakText = (text, name, level, callStyleId, assistantId) => typeof assistantSpeak === 'function' ? assistantSpeak(text, name, level, callStyleId, assistantId) : String(text == null ? '' : text).replace(/\{name\}/g, String(name || 'キミ'));
 const assistantFaceSrc = (who, expression) => typeof assistantFaceImage === 'function' ? assistantFaceImage(who, expression) || who.image || null : who.image || null;
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({
   who,
   size = 88,
@@ -26031,7 +26046,7 @@ const AssistantFace = ({
       } : {})
     }
   }, src ? React.createElement("img", {
-    src: src,
+    src: sharedAssistantFace(who, src),
     alt: who.name,
     className: `w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`,
     "data-story-secret": who.secret ? '1' : undefined,

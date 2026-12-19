@@ -4126,6 +4126,7 @@ const MarketPurchaseSheet = ({
     disabled: pending
   })));
 };
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -4182,6 +4183,11 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;

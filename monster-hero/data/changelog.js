@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-20 06:34", type:'update', group:'assistant', title:'あつの顔の絵の読み込みを軽くしました', status:'new',
+    items:[
+      'あつの顔の絵を、ブリーダーのアイコンと同じ絵ならまとめて読み込むようにしました。見た目は変わりません。',
+    ],
+  },
+  {
     date: "2026-12-20 04:11", seenAliases:['update-4muhws'], type:'update', group:'battle', title:'フロリエルが攻撃のときだけ変身し、戦いの動作も軽くなりました', status:'new',
     items:[
       '■フロリエルは攻撃のときだけ変身するようになりました',
