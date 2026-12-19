@@ -19,6 +19,7 @@ const STOP_EP = Number(opt('--until', '10'));
 // --read-eps 9,18 … その話のお話を飛ばさず読み進めて回想(data-story-memory)を見る
 const STATE = opt('--state', '') ? JSON.parse(fs.readFileSync(opt('--state', ''), 'utf8')) : null;
 const READ_EPS = opt('--read-eps', '9').split(',').map(Number).filter(Boolean);
+const RELOAD_AT = Number(opt('--reload-at', '0')); // その話をクリアして地図に戻ったら1回だけ再読込する(途中で閉じても続きから遊べるか)
 const PORT = 8100 + Math.floor(Math.random() * 800);
 fs.mkdirSync(OUT, { recursive: true });
 let playwright; try { playwright = require('playwright'); } catch (e) { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); }
@@ -86,7 +87,7 @@ const OVERFLOW = () => {
 (async () => {
   const server = await serve();
   const browser = await playwright.chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, serviceWorkers: 'block' }); // 再読込のあとも手元の書き換えを通す
   const page = await ctx.newPage();
   const tag = `${W}x${H}`;
   const log = []; const say = (s) => { const l = `[${Math.round((Date.now() - t0) / 1000)}s] ${s}`; console.log(l); log.push(l); };
@@ -94,10 +95,13 @@ const OVERFLOW = () => {
   const errors = []; page.on('pageerror', (e) => { errors.push(String(e).slice(0, 300)); say(`★ページのエラー: ${String(e).slice(0, 200)}`); });
   page.on('console', (m) => { if (m.type() === 'error') { const t = m.text(); if (/Failed to load resource|supabase|functions\/v1|favicon|net::ERR/.test(t)) return; errors.push(`console: ${t.slice(0, 300)}`); say(`★コンソールのエラー: ${t.slice(0, 200)}`); } });
   page.on('crash', () => say('★ページが落ちた'));
+  page.on('response', (r) => { if (r.status() >= 400 && /monster-hero\/(images|audio|data)\//.test(r.url())) { const u = r.url().replace(/^.*monster-hero\//, '').split('?')[0]; errors.push(`読めない: ${u}`); say(`★読めない(${r.status()}): ${u}`); } });
   await page.route(/supabase\.co|functions\/v1|rest\/v1/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   // --release … 公開の印を、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない・コミットしない)
   if (args.includes('--release')) await page.route(/\.js(\?|$)/, async (route) => { const u = route.request().url(); if (!/monster-hero\//.test(u)) return route.continue(); const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) { body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); say(`公開の印を手元で真に: ${u.split('/').pop().split('?')[0]}`); } await route.fulfill({ response: res, body }); });
   if (args.includes('--all-chapters')) await page.route(/\.js(\?|$)/, async (route) => { const u = route.request().url(); if (!/monster-hero\//.test(u)) return route.continue(); const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;'; if (body.includes(a)) { body = body.replace(a, 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = null;'); if (args.includes('--release')) body = body.replace('const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;'); say(`閉じた章を手元で開く: ${u.split('/').pop().split('?')[0]}`); } await route.fulfill({ response: res, body }); });
+  // 手元で書き換えた JS を再読込のあとも使うよう、キャッシュを切る(--release・--all-chapters の書き換えが消えないように)
+  try { const cdp0 = await ctx.newCDPSession(page); await cdp0.send('Network.enable'); await cdp0.send('Network.setCacheDisabled', { cacheDisabled: true }); } catch (_) { /* 切れなくても続ける */ }
   await page.addInitScript(INIT);
   if (STATE) await page.addInitScript((st) => { if (sessionStorage.getItem('mh_pt_state')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); sessionStorage.setItem('mh_pt_state', '1'); }, STATE);
   await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
@@ -248,6 +252,7 @@ const OVERFLOW = () => {
       continue;
     }
     if (scr === '地図') {
+      if (RELOAD_AT && cleared.includes(RELOAD_AT) && !seenSig.has('reloaded')) { seenSig.add('reloaded'); say(`  第${RELOAD_AT}話のあとで再読込`); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000); continue; }
       const sig = `map:${cleared.join(',')}`;
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1000); await shot(`map-after${cleared.length}`); }
       const nx = await ev(() => { const bs = [...document.querySelectorAll('[data-beat-quest-story-ep]')]; const b = bs.find((x) => x.getAttribute('data-open') === '1' && x.getAttribute('data-done') !== '1'); if (!b) return 0; b.click(); return Number(b.getAttribute('data-beat-quest-story-ep')); });
@@ -262,6 +267,8 @@ const OVERFLOW = () => {
       if (await clickSel('[data-beat-quest-story-open]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-rhythm-hub-quest]')) { await page.waitForTimeout(1500); continue; }
     }
+    if (scr === 'HOME') { await ev(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2000); continue; }
+    if (scr === '?' && (await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).count())) { await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(1500); continue; }
     if (scr === 'モード選び') { await clickSel('[data-rhythm-mode-hub]'); await page.waitForTimeout(1500); continue; }
     // 分からない画面: 窓を閉じる
     idle += 1;

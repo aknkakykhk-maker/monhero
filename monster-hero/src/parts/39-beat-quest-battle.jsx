@@ -7,18 +7,22 @@
 //   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
 // 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
 
-// 第2章の物語の戦いだけ、すでにある場面絵を使う。章の数字だけではその章での修行・今週のボスも入るので、物語の通し番号で選ぶ。
-const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
+// 物語の通し番号で、戦闘・技の演出・結果を同じ場所にそろえる。修行と今週のボスには使わない。
+const BEAT_QUEST_STORY_BATTLE_BG = Object.freeze({
   11: 'bq2_fog_bridge', 12: 'bq2_lighthouse_day', 13: 'bq2_harbor_inn',
   14: 'bq2_pier', 15: 'bq2_pier', 16: 'bq2_lighthouse_day', 17: 'bq2_lighthouse_night',
-  18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall'
+  18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall',
+  // 岬に色が戻るのは第30話の決着後の物語から。
+  21: 'bq3_beach', 22: 'bq3_grove', 23: 'bq3_bell_town', 24: 'bq3_chest_cape', 25: 'bq3_herb_hill',
+  26: 'bq3_island_quay', 27: 'bq3_storehouse', 28: 'bq3_storehouse', 29: 'bq3_beach', 30: 'bq3_chest_cape',
 });
-const beatQuestCh2BattleBgStyle = (b) => {
+// 山場で移動する話だけ。第18話は防波堤から海底へ、第28話は倉庫から荷揚げ場へ。
+const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28: 'bq3_island_quay' });
+const beatQuestStoryBattleBgStyle = (b) => {
   const run = b?.run;
-  if (!Number.isInteger(run?.story) || run.story < 11 || run.story > 20 || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  // 潮がひらく道は夜明けの防波堤から出て、海底通路の門で山場。決着の結果も最後に立った場所で。
-  const key = run.story === 18 && b.foe?.kind === 'boss' ? 'bq2_undersea_passage' : BEAT_QUEST_CH2_BATTLE_BG[run.story];
-  const src = STORY_SCENE_IMAGES[key];
+  if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
+  const key = (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  const src = key && STORY_SCENE_IMAGES[key];
   return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
 };
 
@@ -582,7 +586,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   return (
-    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestCh2BattleBgStyle(b) }} onClick={finish}>
+    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
@@ -1460,7 +1464,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
       {beatQuestBattleLogText(last, b, true)}
     </div>
   ) : null;
-  const backdrop = beatQuestCh2BattleBgStyle(b);
+  const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
     <div className={`bqv-main${wide ? ' bqv-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-bq-ch2-battle-bg={backdrop ? '1' : undefined} style={backdrop}>
       <div className="bqv-cue-slot">{!live ? <BeatQuestTurnCue token={turnToken} label={turnLabel} foe={foeTurn} paused={cuePaused} /> : null}</div>
