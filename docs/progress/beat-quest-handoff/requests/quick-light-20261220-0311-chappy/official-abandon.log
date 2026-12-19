@@ -1,0 +1,24 @@
+OK: battleWait が世代を見ている(変わったら先へ進まない)
+OK: ランの片付け(abandonRunAnimations)がある
+OK: 片付けで世代を進めている
+OK: 片付けで「味方の攻撃モーション」を捨てている — setAttackAnim(null)
+OK: 「味方の攻撃モーション」の state がある — attackAnim
+OK: 片付けで「技名の表示(今回の報告)」を捨てている — setSlotSkill(null)
+OK: 「技名の表示(今回の報告)」の state がある — slotSkill
+OK: 片付けで「カードをはめ込んだ演出」を捨てている — setSlotSettle(null)
+OK: 「カードをはめ込んだ演出」の state がある — slotSettle
+OK: 片付けで「敵の技名の表示」を捨てている — setEnemySkillName(null)
+OK: 「敵の技名の表示」の state がある — enemySkillName
+OK: 片付けで「ガード成功の演出」を捨てている — setGuardFx(false)
+OK: 「ガード成功の演出」の state がある — guardFx
+OK: 片付けで「ガードのバリアが受けた演出」を捨てている — setGuardImpact(null)
+OK: 「ガードのバリアが受けた演出」の state がある — guardImpact
+OK: 片付けで「敵の攻撃モーション」を捨てている — setEnemyAttackAnim(false)
+OK: 「敵の攻撃モーション」の state がある — enemyAttackAnim
+OK: 片付けで「敵の攻撃の演出」を捨てている — setEnemyAttackFx(null)
+OK: 「敵の攻撃の演出」の state がある — enemyAttackFx
+OK: 技名は slotIndex だけで置き場所を決めている
+OK: 技名は「そこに誰かいるか」を見ていない(だから片付けが要る)
+OK: 技名は await battleWait をはさんでから消している(中断されると残る形)
+
+すべてOK

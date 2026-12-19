@@ -1,0 +1,86 @@
+{
+  "normalPayoutOnly": true,
+  "setup": "real production closure, real store; exercise two independent valid synthetic normal clears at same origin, UI loop not played",
+  "beforeA": {
+    "ui": {
+      "gold": 1000,
+      "xp": 0,
+      "quick": 3
+    },
+    "gold": "1000",
+    "xp": null,
+    "clear": "3"
+  },
+  "beforeB": {
+    "ui": {
+      "gold": 1000,
+      "xp": 0,
+      "quick": 3
+    },
+    "gold": "1000",
+    "xp": null,
+    "clear": "3"
+  },
+  "awardA": {
+    "loops": 1,
+    "xp": 38,
+    "gold": 374,
+    "bond": 38,
+    "psyche": 1,
+    "shard": 0,
+    "fromLoop": 0,
+    "toLoop": 0,
+    "scale": 1,
+    "eventBoosted": false,
+    "cleared": true,
+    "baseLoops": 1
+  },
+  "afterA": {
+    "ui": {
+      "gold": 1374,
+      "xp": 38,
+      "quick": 4
+    },
+    "gold": "1374",
+    "xp": "38",
+    "clear": "4"
+  },
+  "beforeOldWriter": {
+    "ui": {
+      "gold": 1000,
+      "xp": 0,
+      "quick": 3
+    },
+    "gold": "1374",
+    "xp": "38",
+    "clear": "4"
+  },
+  "awardB": {
+    "loops": 1,
+    "xp": 38,
+    "gold": 374,
+    "bond": 38,
+    "psyche": 1,
+    "shard": 0,
+    "fromLoop": 0,
+    "toLoop": 0,
+    "scale": 1,
+    "eventBoosted": false,
+    "cleared": true,
+    "baseLoops": 1
+  },
+  "afterB": {
+    "ui": {
+      "gold": 1374,
+      "xp": 38,
+      "quick": 4
+    },
+    "gold": "1374",
+    "xp": "38",
+    "clear": "4"
+  },
+  "expectedGold": 1748,
+  "storedGold": 1374,
+  "errors": [],
+  "lost": 374
+}

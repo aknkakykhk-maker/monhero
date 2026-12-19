@@ -1,0 +1,39 @@
+{
+  "scope": "one paired PC Chromium run; never extrapolate phone responsiveness or guarantee CPU/heap effects; synthetic account and matched waves",
+  "results": [
+    {
+      "variant": "base",
+      "wallSeconds": 32.3,
+      "reactCommits": 326,
+      "cpuTaskMsPerSecond": 639.8,
+      "p95FrameMs": 50.099999999998545,
+      "heapDeltaAfterGcBytes": 2040224,
+      "missingAssets": 0,
+      "first": [
+        2,
+        1
+      ],
+      "last": [
+        8,
+        12
+      ]
+    },
+    {
+      "variant": "light",
+      "wallSeconds": 31.6,
+      "reactCommits": 230,
+      "cpuTaskMsPerSecond": 608.3,
+      "p95FrameMs": 50.099999999998545,
+      "heapDeltaAfterGcBytes": 1933832,
+      "missingAssets": 0,
+      "first": [
+        2,
+        1
+      ],
+      "last": [
+        8,
+        12
+      ]
+    }
+  ]
+}
