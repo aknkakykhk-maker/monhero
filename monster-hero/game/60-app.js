@@ -2801,12 +2801,24 @@ function MonsterHeroGame() {
   const dexSwipeRef = useRef(null);
   const [dexAttackPreview, setDexAttackPreview] = useState(null);
   const dexAttackPreviewRunRef = useRef(0);
+  const dexAttackPreviewSeRef = useRef(null);
+  const stopDexAttackPreviewSe = () => {
+    const h = dexAttackPreviewSeRef.current;
+    dexAttackPreviewSeRef.current = null;
+    if (h && typeof h.stop === 'function') {
+      try {
+        h.stop(0.12);
+      } catch (e) {}
+    }
+  };
   const stopDexAttackPreview = () => {
     dexAttackPreviewRunRef.current += 1;
+    stopDexAttackPreviewSe();
     setDexAttackPreview(null);
   };
   const playDexAttackPreview = async (mon, kind, atkMotion, skillName = null) => {
     const run = ++dexAttackPreviewRunRef.current;
+    stopDexAttackPreviewSe();
     const steps = kind === 'unique' ? attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName) : attackMotionPreviewSequence(atkMotion, mon?.id, skillName);
     for (const step of steps) {
       if (run !== dexAttackPreviewRunRef.current) return;
@@ -2816,6 +2828,19 @@ function MonsterHeroGame() {
         anim: step.anim,
         skillName
       });
+      if (step.anim && step.anim.charge === true && typeof battleFxRenewPreviewSe === 'function' && typeof battleFxRenewKindOf === 'function') {
+        const info = battleFxRenewKindOf({
+          charge: true
+        }, mon?.id, skillName);
+        void battleFxRenewPreviewSe(info, () => run === dexAttackPreviewRunRef.current).then(h => {
+          if (!h) return;
+          if (run === dexAttackPreviewRunRef.current) dexAttackPreviewSeRef.current = h;else {
+            try {
+              h.stop(0);
+            } catch (e) {}
+          }
+        });
+      }
       await new Promise(resolve => setTimeout(resolve, step.ms));
     }
     if (run === dexAttackPreviewRunRef.current) setDexAttackPreview(null);
@@ -30660,6 +30685,7 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
+      regularSolo: rhythmPlay.from === 'demo',
       key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
@@ -31099,6 +31125,7 @@ function MonsterHeroGame() {
       onClose: closeRhythmViewSheet,
       onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
     }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+      soloOptionsSkin: rhythmOptionsBack === 'RHYTHM_DEMO_HOME',
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -32079,7 +32106,7 @@ function MonsterHeroGame() {
     }, React.createElement(DebugMenuRow, {
       "data-debug-bq-rank-trial": true,
       label: "技ランク譜面の試し打ち",
-      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      desc: "選べる曲で5段階を試す。成績はこの画面を閉じると消えます。",
       onClick: () => setBqRankTrialOpen(true)
     }), React.createElement("button", {
       "data-debug-rhythm-demo": true,

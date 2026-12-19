@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7a02ff20eb079699
+// source-sha256: 821116527a1f2223
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9341,6 +9341,7 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
     "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
@@ -36098,6 +36099,13 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     n: 10,
     w: 112,
     h: 112
+  },
+  'floriel-u6': {
+    src: 'images/fx/battle/floriel-u6.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -36125,6 +36133,10 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   plantHit: 'audio/se-bt-plant-hit.mp3',
   holyHit: 'audio/se-bt-holy-hit.mp3'
 });
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({
+  florielU6: 'audio/se-bt-floriel-u6.mp3'
+});
+const battleFxRenewSeSrc = k => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 const BATTLE_FX_RENEW = Object.freeze({
   punch: {
     fx: [{
@@ -36226,9 +36238,70 @@ const BATTLE_FX_RENEW = Object.freeze({
     }],
     se: [['thunder', ['hit', -20]]],
     hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock'
+  },
+  florielU6Charge: {
+    fx: [{
+      s: 'spark-rise',
+      on: 'slot',
+      at: 0,
+      dur: 650,
+      size: 1.5,
+      y: -0.1,
+      loop: true,
+      tone: 'brightness(1.15)'
+    }],
+    se: [['florielU6', 0]]
+  },
+  florielU6: {
+    fx: [{
+      s: 'floriel-u6',
+      f: 0,
+      on: 'enemy',
+      at: 0,
+      dur: 150,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 1,
+      on: 'enemy',
+      at: 126,
+      dur: 170,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 2,
+      on: 'enemy',
+      at: 270,
+      dur: 320,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 3,
+      on: 'enemy',
+      at: 558,
+      dur: 400,
+      size: 1.7,
+      y: -0.12
+    }],
+    se: [],
+    hide: '.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles,.spm__finish,.spm__shock'
   }
 });
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+const BATTLE_FX_RENEW_FLORIEL_U6 = Object.freeze({
+  monId: 'Floriel',
+  kind: 'unique',
+  index: 5
+});
+const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return false;
+  const slot = skillMotionSlotOf(attackerId, skillName, true);
+  const want = BATTLE_FX_RENEW_FLORIEL_U6;
+  return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
 const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({
   burst: 'strike',
   rubble: 'strike',
@@ -36439,11 +36512,13 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
   if (anim.charge === true) {
     const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
     if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6Charge');
     if (!all) return null;
     const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
     const elem = t ? battleFxRenewElemOf(t) : BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike';
     return elemOut(elem, 'charge');
   }
+  if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -36467,7 +36542,7 @@ const battleFxRenewPlaySe = (info, msOf) => {
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : v => v;
   spec.se.forEach(([k, at]) => {
-    const src = BATTLE_FX_RENEW_SE[k];
+    const src = battleFxRenewSeSrc(k);
     if (!src) return;
     const play = () => {
       try {
@@ -36486,7 +36561,7 @@ const battleFxRenewPreload = () => {
   if (battleFxRenewPreloaded) return;
   battleFxRenewPreloaded = true;
   Object.values(BATTLE_FX_RENEW_SHEETS).forEach(sh => {
-    if (typeof Image === 'function') {
+    if (!sh.lazy && typeof Image === 'function') {
       const im = new Image();
       im.decoding = 'async';
       im.src = sh.src;
@@ -36495,6 +36570,55 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach(src => {
     if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
   });
+};
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({
+  Floriel: {
+    sheets: ['floriel-u6'],
+    se: ['florielU6']
+  }
+});
+const battleFxRenewLazyDone = new Set();
+const battleFxRenewPreloadFor = ids => {
+  (Array.isArray(ids) ? ids : []).forEach(id => {
+    const set = BATTLE_FX_RENEW_LAZY_OF[id];
+    if (!set || battleFxRenewLazyDone.has(id)) return;
+    battleFxRenewLazyDone.add(id);
+    set.sheets.forEach(k => {
+      const sh = BATTLE_FX_RENEW_SHEETS[k];
+      if (sh && typeof Image === 'function') {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = sh.src;
+      }
+    });
+    set.se.forEach(k => {
+      const src = BATTLE_FX_RENEW_SE_LAZY[k];
+      if (src && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
+    });
+  });
+};
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+const battleFxRenewPreviewSe = async (info, wanted) => {
+  if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
+  const spec = battleFxRenewSpecOf(info);
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  if (!first) return null;
+  try {
+    return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], {
+      wanted: typeof wanted === 'function' ? wanted : () => true
+    });
+  } catch (e) {
+    return null;
+  }
+};
+const BattleFxRenewPreloader = ({
+  ids
+}) => {
+  const key = Array.isArray(ids) ? ids.filter(Boolean).join(',') : '';
+  React.useEffect(() => {
+    if (key) battleFxRenewPreloadFor(key.split(','));
+  }, [key]);
+  return null;
 };
 const btfxStripEnd = n => `${Math.round(n / Math.max(1, n - 1) * 10000) / 100}%`;
 const BattleFxRenewSprite = ({
@@ -36506,8 +36630,10 @@ const BattleFxRenewSprite = ({
   dur,
   loop,
   rot,
-  tone
+  tone,
+  f = null
 }) => {
+  const fixed = Number.isInteger(f) && f >= 0;
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size),
@@ -36516,6 +36642,7 @@ const BattleFxRenewSprite = ({
   return React.createElement("i", {
     "data-btfx": k,
     "data-btfx-loop": loop ? 'true' : undefined,
+    "data-btfx-frame": fixed ? f : undefined,
     style: {
       left: Math.round(x),
       top: Math.round(y),
@@ -36536,7 +36663,10 @@ const BattleFxRenewSprite = ({
       backgroundImage: `url("${sh.src}")`,
       '--btfx-end': btfxStripEnd(sh.n),
       animationDelay: `${Math.round(delay)}ms`,
-      animationDuration: `${Math.round(frameMs)}ms`
+      animationDuration: `${Math.round(frameMs)}ms`,
+      ...(fixed ? {
+        backgroundPosition: `${sh.n > 1 ? Math.round(Math.min(f, sh.n - 1) / (sh.n - 1) * 10000) / 100 : 0}% 0`
+      } : {})
     }
   }));
 };
@@ -36545,6 +36675,7 @@ const BATTLE_FX_RENEW_CSS = `
 [data-btfx-loop]{animation-name:btfxShowLoop}
 [data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
 [data-btfx-loop]>b{animation-iteration-count:infinite}
+[data-btfx-frame]>b{animation:none}
 @keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
@@ -36554,13 +36685,17 @@ const BattleFxRenewLayer = ({
   attackerId,
   skillName = null,
   speed = 1,
-  off = false
+  off = false,
+  only = null,
+  target = null,
+  targetLift = 0
 }) => {
-  const info = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info0 = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info = info0 && (!Array.isArray(only) || only.includes(info0.kind)) ? info0 : null;
   const kind = info ? info.kind : null;
   const [geo, setGeo] = React.useState(null);
   React.useEffect(() => {
-    battleFxRenewPreload();
+    if (!Array.isArray(only)) battleFxRenewPreload();
   }, []);
   React.useLayoutEffect(() => {
     if (!kind || typeof document === 'undefined') {
@@ -36577,13 +36712,18 @@ const BattleFxRenewLayer = ({
         h: r.height
       };
     };
-    const enemy = box(document.querySelector('[data-attack-target]'));
+    const enemy0 = box(document.querySelector(target || '[data-attack-target]'));
+    const lift = Number(targetLift) || 0;
+    const enemy = enemy0 && lift ? {
+      ...enemy0,
+      y: enemy0.y - enemy0.h * lift
+    } : enemy0;
     const slotEl = anim && anim.slotIndex != null ? document.querySelector(`[data-slot-index="${anim.slotIndex}"]`) : null;
     setGeo({
       enemy,
       slot: box(slotEl)
     });
-  }, [kind, anim]);
+  }, [kind, anim, target, targetLift]);
   if (!kind || !geo) return null;
   const spec = battleFxRenewSpecOf(info);
   if (!spec) return null;
@@ -36605,7 +36745,8 @@ const BattleFxRenewLayer = ({
       dur: Math.max(120, p.dur * scale),
       loop: !!p.loop,
       rot: p.rot,
-      tone: p.tone
+      tone: p.tone,
+      f: p.f
     }));
   });
   return ReactDOM.createPortal(React.createElement("div", {
@@ -43881,6 +44022,146 @@ const rhythmScoreFitSize = (text, maxPx, minPx) => {
   for (const ch of String(text ?? '')) em += /[0-9]/.test(ch) ? .62 : ch === ',' || ch === '.' ? .3 : .62;
   return `clamp(${minPx}px, calc(100cqw / ${Math.max(1, em * 1.06).toFixed(2)}), ${maxPx}px)`;
 };
+const RHYTHM_SOLO_GALLERY_CSS = `[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) {
+ --gallery-bg:#111222;--gallery-rule:#494462;--gallery-ink:#f0eef7;--gallery-up:#8ef5f3;--gallery-mute:#bbb7d2;
+ background-color:var(--gallery-bg)!important;color:var(--gallery-ink);
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal] {
+ padding: max(10px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(10px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));
+ display:grid!important;align-content:safe center;justify-content:center!important;justify-items:stretch;align-items:start!important;
+ row-gap:0;grid-auto-flow:row;grid-template-columns:minmax(0,460px);
+ scrollbar-width:thin;overscroll-behavior:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+ box-sizing:border-box;padding:7px;
+ width:100%;max-width:none;min-width:0;min-height:0;height:min(48cqh,100cqw - 31px,388px);
+ max-height:none; margin:0;border:1px solid #4e496a;border-top:2px solid #9982d7;border-radius:0;
+ background:#1c1b31;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(48cqh - 15px,100cqw - 45px,373px);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pager] {height:100%;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-page] :is(img,button) {
+ border:0;border-radius:0;min-height:0;max-width:100%;object-fit:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-open] span {
+ background:#18182d;border-radius:0;font-size:11px; color:#eff5ff;border:1px solid #9a91b5;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;justify-items:stretch;
+ width:100%;max-width:none;min-width:0;padding:0 12px 9px;
+ border:1px solid #4e496a;border-top:0;background:#232137;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{
+ display:block;margin:0;padding:9px 0 7px;color:var(--gallery-ink);text-align:left;font-size:19px;letter-spacing:.015em;
+ overflow-wrap:anywhere;min-width:0;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]{margin:2px 0 0;flex-direction:row;justify-content:space-between;gap:5px;min-width:0;border-bottom:1px solid var(--gallery-rule);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]>div{gap:0;flex:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{min-width:0;flex:1;line-height:1.28;text-align:end;font-size:10.5px;color:var(--gallery-mute);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button{
+ box-sizing:border-box;min-height:44px;min-width:44px; padding:0;border:0;border-radius:0;background:transparent;color:#d0c7e6;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button[aria-current]{color:var(--gallery-up);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:not([data-rhythm-song-art-prev],[data-rhythm-song-art-next]){min-width:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:disabled{opacity:.42;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit]{margin:0 0 6px;text-align:left;color:var(--gallery-mute);overflow-wrap:anywhere;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit-link] {margin:0 0 4px;justify-self:start;border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-panel]{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;margin:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-by] {margin:0;color:var(--gallery-mute);text-align:right;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-mv-open],[data-rhythm-listen-options],[data-rhythm-song-art-close],[data-rhythm-song-mv-close],[data-rhythm-song-lyric-full-close]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#29263e;
+ border-radius:0;border:1px solid #615a78;box-shadow:none;color:#f5effb;font-size:13px;font-weight:800;text-shadow:none;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-open]{padding-inline:10px;background:transparent;border:0;border-bottom:1px solid #9681cc;color:#e6d4ff;justify-content:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]{width:100%;max-width:none;margin:5px 0 0;padding:5px 0 0;color:var(--gallery-ink);background:transparent;border:0;border-top:1px solid var(--gallery-rule);border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:first-child{color:#bce8ef;letter-spacing:.015em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:last-child{color:var(--gallery-mute);margin:3px 0 0;font-size:10px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{margin:4px 0 0;gap:2px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff]{
+ color:#dcd7ef;background:#191a2d;border:0;border-top:2px solid #69637d;border-radius:0;min-height:44px;min-width:0;padding:0;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] b {font-size:14px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] small {font-size:clamp(7.4px, 2.2cqw,9px);letter-spacing:-.02em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff][aria-pressed="true"]{
+ color:#101a29;background:#95eff0;border-top-color:#d0fcff;box-shadow:inset 0 -3px #51b2cb;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{
+ margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-starts]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-listen-start],[data-rhythm-listen-start-mv]) {
+ box-sizing:border-box;display:block;width:100%;min-width:0;color:#0d2030;background:#91f3ef!important;
+ border:0;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+ box-shadow:inset 0 -3px #49a9ba;padding:0 4px;font-size:13px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-start-mv] {background:#33294b!important;color:#eedcff;box-shadow:inset 0 0 0 1px #8c76b2,inset 0 -3px #1f1c2c;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{
+ min-height:44px;width:100%!important;margin:0;padding:0 8px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]::before{display:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-close] {
+ width:100%;max-width:none; margin:5px 0 0;min-height:52px!important;background:#151527;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) :is(button,a):focus-visible {
+ outline:2px solid #fff;outline-offset:-3px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] {
+ gap:8px;justify-items:center;align-content:center;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] video {
+ border:1px solid #6f5e97!important;border-top:2px solid #a893df!important;border-radius:0!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:0;align-items:start;gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-credit]{margin:0;color:#cebbe7;text-align:left;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-close]{margin:5px 0 0;min-height:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full] {
+ background-color:#11101b!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-box] {
+ top:max(58px,calc(var(--mh-sa-top,0px) + 52px))!important;
+ bottom:max(29px,calc(var(--mh-sa-bottom,0px) + 22px))!important;
+ background:#06060b;border-block:1px solid #6f5e97;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full]>p{
+ color:#d2cde2;font-size:11px;letter-spacing:.03em;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-close]{top:max(6px,var(--mh-sa-top,0px))!important;padding-inline:12px;}
+@container (max-width:710px) and (max-height:675px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]){height:min(35.5cqh,100cqw - 31px,250px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(35.5cqh - 15px,100cqw - 45px,235px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{font-size:17px;padding:7px 0 5px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{font-size:9.5px;}
+}
+@container (orientation:landscape) and (min-width:540px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+   align-self:center;width:min(44cqw,88cqh);max-width:370px;height:min(88cqh,44cqw,370px);grid-column:1;grid-row:1;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(88cqh - 15px,44cqw - 15px,355px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+   align-self:center;grid-column:2;grid-row:1;border-top:2px solid #9982d7;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{grid-template-columns:minmax(0,1fr) max-content;align-items:center; }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{min-width:48px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:16px;}
+}
+/* 見えている幕そのものが横長のときに2列。縦端末の🔄横にも同じ基準を渡せる。 */
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{--gallery-landscape-1:0px;}
+@media (orientation:landscape) and (min-width:548px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+}
+
+@container (max-width:350px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{padding-inline:9px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{gap:1px;}
+}
+@container (min-width:540px) and (max-width:690px) and (orientation:landscape){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (orientation:portrait){
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:16px;}
+}`;
 const RHYTHM_VIEW_BRIGHT_CHOICES = Object.freeze([['AUTO', '100%'], ['70', '70%'], ['40', '40%']]);
 const RhythmViewOptionsSheet = ({
   value,
@@ -44024,6 +44305,454 @@ const RhythmViewOptionsSheet = ({
   }, jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します'))));
 };
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
+const RHYTHM_SOLO_OPTIONS_DECK = `/* ソロのオプション専用。ゲームの同じ入力を、調整卓・表示一覧・音量卓・演出ストリップに組み直す。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --deck-bg:#0c0d16;
+  --deck-panel:#181525;
+  --deck-key:#232035;
+  --deck-rail:#43405a;
+  --deck-edge:#6b6480;
+  --deck-white:#efebfa;
+  --deck-gray:#bab4cd;
+  --deck-active:#9de4ec;
+  --deck-active-bg:#183440;
+  --deck-glass:#0a1823;
+  --deck-grid:#264252;
+  background:var(--deck-bg);
+  color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] {
+  background:#12111d;
+  border-color:#4f4565;
+  box-shadow:0 2px #080910;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header {
+  position:relative;
+  isolation:isolate;
+  gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:10px 12px 8px;
+  background:repeating-linear-gradient(126deg,transparent 0 12px,#5d467b26 12px 14px);
+  mask-image:linear-gradient(90deg,transparent 24%,#000);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { color:var(--deck-white);letter-spacing:.02em; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] {
+  border-radius:3px;color:#d0c6e4;box-shadow:inset 0 0 0 1px #433a58;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header .mhg-plate { margin-left:auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-tabs] { gap:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  border-radius:0;border-width:0 0 2px;border-color:#4b415a;
+  background:#1b1727;color:#bdb2cf;text-align:center;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  border-color:var(--deck-active);
+  background:#202b3c;color:#d1f7fc;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"]>span { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab]:focus-visible {
+  outline-offset:-3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-scroll] {
+  background:repeating-linear-gradient(90deg,#12101c 0 2px,#0e0d18 2px 4px,#0b0c15 4px calc(100% - 4px),#0e0d18 calc(100% - 4px) calc(100% - 2px),#12101c calc(100% - 2px));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] {
+  display:flex;flex-direction:column;gap:14px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] > * {
+  margin-block:0 !important;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] {
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  padding:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > h3 {
+  border-block-end:1px solid var(--deck-rail);padding:5px 2px 7px;color:#d3c6e1;
+  font-size:14px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > div { margin-block-start:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-field] {
+  border-radius:0;border-width:0;background:none;padding-inline:0;
+  border-color:#363047;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-title] { color:var(--deck-white); }
+main[data-monbeat-solo-options] [data-rhythm-option-title]+small,
+main[data-monbeat-solo-options] [data-rhythm-option-stepper-label] small:last-child,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] small { color:var(--deck-gray); }
+main[data-monbeat-solo-options] [data-rhythm-option-help] {
+  background:#171326;color:#d8c8e7;border-radius:3px;box-shadow:inset 2px 0 #735c8c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice-hint] { color:#b3cce0; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  background:#10121e;color:#d0f7fa;border-radius:2px;border-color:#465a6c;
+  box-shadow:inset 0 -2px #172d3b;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-choice],[data-rhythm-option-nudge],.mhg-chip) {
+  border-color:#514660;background:var(--deck-key);color:#eae3f6;
+  border-radius:3px;box-shadow:inset 0 1px #ac9bc027,inset 0 -2px #131021;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-color:#504860;border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] { border-radius:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  color:#d5faff;background:#17303c;box-shadow:inset 0 -2px var(--deck-active);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:disabled { opacity:.5; }
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:not(:disabled):active { box-shadow:inset 0 -1px #131021; }
+main[data-monbeat-solo-options] [data-rhythm-option-slider] { border-color:#516175; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    --op-progress:calc((attr(value type(<number>), 0) - attr(min type(<number>), 0)) / (attr(max type(<number>), 1) - attr(min type(<number>), 0)) * 100%);
+    background-image:linear-gradient(90deg,#5abccf var(--op-progress),#292336 var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+}
+main[data-monbeat-solo-options] [data-rhythm-option-field][data-rhythm-option-kind="lamp"] [data-rhythm-option-onoff] {
+  padding-inline:3px 12px;background:transparent;border:0;border-radius:2px;
+  box-shadow:none;color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] {
+  background:#231d32;border-color:#504463;border-radius:3px;
+  box-shadow:inset 0 -2px #13101b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff][aria-checked="true"] {
+  background:#1a2634;border-color:#4b7182;box-shadow:inset 0 -2px #122333;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot {
+  order:2;position:relative;border-radius:999px;width:36px;height:17px;
+  background:#29233a;box-shadow:inset 0 0 0 1px #625475;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot::after {
+  content:"";position:absolute;top:4px;left:4px;width:9px;height:9px;border-radius:50%;background:#9d8eb4;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  background:#173441;box-shadow:inset 0 0 0 1px #6cabb9;
+}
+main[data-monbeat-solo-options] [aria-checked="true"] > .mhg-lamp-dot::after {
+  background:#adf1f5;left:auto;right:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] {
+  background:#141220;border-color:#544763;box-shadow:0 -3px #090910a6;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin:not(:disabled) {
+  --pl-face:#282135;--pl-face2:#201a2d;--pl-edge:#5d4f73;--pl-under:#090911;--pl-ink:#eee7f8;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin::before { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] {
+  --pl-face:#1b3846;--pl-face2:#142b39;--pl-edge:#91d7df;--pl-under:#07131b;--pl-ink:#e5fbfd;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"] { --pl-ink:#bbb0ce; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] { background:#090811dc; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] > div {
+  background:#211a2d;border-color:#756887;border-radius:4px;box-shadow:0 5px #0b0712;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] { border-radius:3px;background:#1b3b48;color:#d2fbff;box-shadow:inset 0 0 0 1px #93d6e2; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] { border-radius:3px;color:#ede4f7;background:#292138;border-color:#685a83; }
+main[data-monbeat-solo-options] :is(button,input):focus-visible { outline:2px solid #c4f6ff;outline-offset:-3px; }
+
+/* 演奏：速さの実値を計器の主役に。残りの調整は隣または下にまとめる。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] {
+  position:relative; background:#171423;border:1px solid #5a4b70;border-radius:8px 8px 3px 3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > h3 {
+  color:#c3dbe7;margin:0;padding:10px 12px 8px;border-bottom:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) {
+  position:relative;
+  padding:8px 12px 10px;
+  background:#121e2e;
+  border-block:1px solid #4a667c;
+  box-shadow:inset 0 1px #344f68,inset 0 -1px #060e1b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"])::before {
+  content:"";display:block;position:absolute;inset:0 auto 0 0;width:3px;background:#7fcdd8;pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) [data-rhythm-option-title] {
+  color:#e8f7fa;font-size:15px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] > div:has(>output) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:5px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output {
+  position:relative;grid-column:1/-1;grid-row:1;isolation:isolate;
+  text-align:left;padding:2px max(14px,5%);font-size:40px;line-height:1.16;min-height:0;
+  letter-spacing:.05em;overflow:hidden;color:#d8faff;
+  background:var(--deck-glass);border:1px solid #506d85;
+  text-shadow:0 2px #070c17;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output::before {
+  content:"";position:absolute;z-index:-1;inset:0 0 0 min(42%,140px);
+  background:
+    linear-gradient(90deg,#0a1823,transparent 13%,transparent 90%,#0a1823),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='56' viewBox='0 0 208 56'%3E%3Cpath fill='none' stroke='%23264359' d='M0 14h208m0 14H0m0 14h208M26 0v56M52 0v56M78 0v56M104 0v56M130 0v56M156 0v56M182 0v56'/%3E%3Cpath fill='none' stroke='%2330528e' stroke-width='2' d='M0 45h13l7-5h18l6-7 7 5h22l11-17h9l11 20h19l9-17h10l7 9h16l10-15h13l6-11h14'/%3E%3Cpath fill='none' stroke='%237eb6cb' d='M0 41h16l6-4h17l6-7 7 5h23l11-17h7l11 20h20l9-17h10l7 9h16l10-15h12l6-11h14'/%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge] { grid-row:2; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(1),
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(5) {
+  background:#1c2e43;border-color:#546e87;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  padding-inline:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr);gap:8px;
+  padding:7px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  background:#1d172c;border:1px solid #382d49;padding:7px;
+}
+
+/* 表示：長い一覧は設定名を左、大小を変えず操作の形を右へ。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group] > div {
+  padding-inline:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] {
+  background:#171522;border:1px solid #49405c;border-radius:3px;
+  padding-inline:9px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) {
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) > [data-rhythm-option-field]:last-child { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  min-width:0;
+}
+
+/* 音：BGMとタップ音の2系統が横で見比べられるミキサー。長い補足は実際の説明のまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  padding:7px 8px 10px;min-width:0;background:#1b1c2b;border:1px solid #51546d;border-top:2px solid #78bbd1;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:nth-child(2) {
+  border-top-color:#9a8bc5;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] > div:first-child {
+  min-height:32px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-volume-previews] { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) output {
+  grid-area:1 / 1 / 2 / -1;
+  font-size:31px;line-height:1.4;
+  background:repeating-linear-gradient(0deg,#101826 0 3px,#142232 3px 4px);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(1) { grid-area:2/1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(5) { grid-area:3/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(2) { grid-area:2/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(4) { grid-area:3/1; }
+
+/* 軽さ・演出：既存の演奏見本を映写フィルムの大きなコマに。選択以外の絵はそのまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:3px;background:#211a2f;color:#ded0eb;border-color:#544366;position:relative;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] img {
+  aspect-ratio:1.8;object-fit:cover;object-position:center 61%;
+  box-shadow:0 1px #443752;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  background:#1d3443;border-color:#87d4de;color:#d4faff;
+  box-shadow:inset 3px 0 #87d4de;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"]::after {
+  content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#a9f7fa;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] {
+  border-bottom:1px solid #473753;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] > div:has([class*="bg-slate-950"]) {
+  padding:0 6px;
+}
+
+/* 見え方の切替はゲームが組んだ横向き用の行を基準にする。強制回転も同じ条件。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tabs] { gap:4px; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tab] { min-height:42px; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel]:has([class*="grid-cols-3"]) [data-rhythm-options-group] > div > [data-rhythm-option-field] { min-width:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  align-items:center;grid-template-columns:1fr 1fr minmax(150px,.72fr);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) > [data-rhythm-volume-previews] {
+  grid-column:3;grid-template-columns:1fr;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button { grid-area:2/auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [class*="grid-cols-3"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media (max-width:355px) {
+  [data-mh-view-rotation="false"] main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { font-size:19px; letter-spacing:0; }
+  main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) { grid-template-columns:1fr; }
+}`;
+const RHYTHM_SOLO_OPTIONS_CONTROLS = `/* ソロのオプションV2に重ねる。レイアウト、クリック面積、文言、選択や保存の処理は変えない。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --opt-key:#8df7ff;
+  --opt-ink:#11182a;
+  --opt-silk:#ccc6de;
+  --opt-rail:#5c5b76;
+  --opt-deep:#121627;
+  --opt-steel:#1d2339;
+  --opt-key-bed:#0e1724;
+}
+/* 印刷ラベル。戻る・見本・説明は、主操作のように箱で囲まない。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"],
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin,
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip,
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  background:transparent;
+  border-color:transparent;
+  border-radius:0;
+  color:var(--opt-silk);
+  box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] { border-inline-end-color:var(--opt-rail); }
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin {
+  border-bottom-color:#7c85a7;color:#e0e7fa;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-preview-open],[data-rhythm-calibrator-open])>span {
+  filter:saturate(0);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip > span {
+  text-decoration:underline solid #757192;text-underline-offset:.24em;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip[aria-expanded="true"] {
+  color:var(--opt-key);box-shadow:inset 0 -1px #687f9b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  background:transparent;box-shadow:none;color:var(--opt-silk);
+  border-radius:0;border-bottom-color:#45485f;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  background:transparent;color:#dcfaff;
+  border-bottom-color:var(--opt-key);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  color:#d3cbe1;border-bottom-color:#706980;
+}
+/* 数値は一つの操作台。手前の粗調整は削り出したキー、細調整は刻印。 */
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] > div:has(>output) {
+  background:var(--opt-key-bed);
+  box-shadow:inset 0 -1px #464e65;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  border-color:#526c85;border-radius:0;box-shadow:inset 0 -1px #28435a;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] {
+  isolation:isolate;position:relative;
+  border-color:transparent;background:transparent;
+  border-radius:0;color:#e5edf7;box-shadow:inset 0 -1px #6a718c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5)) {
+  background:transparent;border-color:transparent;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5))::before {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
+  background:var(--opt-steel);box-shadow:inset 0 1px #5a6682,inset 0 -3px #394969;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:nth-child(1)::before {
+  clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:enabled:active::before {
+  box-shadow:inset 0 1px #5a6682,inset 0 -1px #394969;
+  background:#23334b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:disabled { color:#a4a7b8; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    border-radius:1px;
+    background-image:linear-gradient(90deg,#4b99b8 var(--op-progress),#222a3c var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+}
+/* 設定の選択は一列の札。切替は端に寄せた小型のスライドスイッチ。 */
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-radius:0;border-color:#54566f;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] {
+  background:transparent;border-color:#50536b;box-shadow:none;color:#d4cade;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  background:#192b3c;color:#edf9fb;box-shadow:inset 0 -2px var(--opt-key);
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-onoff],[data-rhythm-option-onoff][aria-checked="true"]) {
+  background:transparent;border-radius:0;border-color:transparent;
+  border-bottom-color:#4c5069;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  border-radius:2px;box-shadow:inset 0 0 0 1px #70708a, inset 0 2px #0a101b;
+  background:#191c29;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot::after {
+  width:11px;top:3px;height:11px;border-radius:1px;background:#a9a0bd;
+  box-shadow:inset 0 -2px #817795;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot::after {
+  background:var(--opt-key);box-shadow:inset 0 -2px #4d9ebb;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-calibrator-open],[data-rhythm-volume-previews] .mhg-plate.thin) {
+  border-radius:0;border-color:#707e9a;background:#191f33;
+  box-shadow:inset 0 -1px #535e7d;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:0;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  box-shadow:inset 0 -2px #7bdce7;border-color:#7bdce7;
+}
+/* 変更した時だけ現れる一つの主キー。記録済みは光らせず状況を読む欄に。 */
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"],
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] {
+  position:relative;isolation:isolate;box-shadow:none;
+  border-radius:0;background:transparent;color:#07152a;
+  border-color:transparent;text-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]::before {
+  display:block;content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0;height:auto;opacity:1;border-radius:0;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:#87f5ff;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]:active::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]:active::before {
+  box-shadow:inset 0 -1px #246f9c;background:#66ddff;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"].mhg-plate.thin {
+  border-radius:0;color:#b9b4cc;background:#121521;border-color:#3d435d;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] {
+  background:transparent;border-radius:0;border-color:transparent;border-bottom-color:#71758f;
+}
+main[data-monbeat-solo-options] :is(button,input):focus-visible {
+  outline:2px solid #effdff;outline-offset:-3px;
+}
+@media(forced-colors:active) {
+  main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] { border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] { color:ButtonText;border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] { color:Highlight;border-bottom-color:Highlight; }
+}`;
 const RhythmOptions = ({
   value,
   onSave,
@@ -44033,7 +44762,8 @@ const RhythmOptions = ({
   calibrationResult = null,
   onClearCalibration = null,
   onPreview = null,
-  initialDraft = null
+  initialDraft = null,
+  soloOptionsSkin = false
 }) => {
   const [draft, setDraft] = useState(() => normalizeRhythmSettings(initialDraft || value));
   const [message, setMessage] = useState('');
@@ -44398,13 +45128,18 @@ const RhythmOptions = ({
   };
   return React.createElement("main", {
     "data-rhythm-options": true,
+    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     className: "flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white",
     style: {
       paddingTop: 'var(--mh-sa-top)',
       paddingLeft: 'var(--mh-sa-left, 0px)',
       paddingRight: 'var(--mh-sa-right, 0px)'
     }
-  }, React.createElement("div", {
+  }, soloOptionsSkin && React.createElement(React.Fragment, null, React.createElement("style", {
+    "data-rhythm-solo-options-deck": true
+  }, RHYTHM_SOLO_OPTIONS_DECK), React.createElement("style", {
+    "data-rhythm-solo-options-controls": true
+  }, RHYTHM_SOLO_OPTIONS_CONTROLS)), React.createElement("div", {
     "data-rhythm-options-bar": true,
     className: `z-10 shrink-0 border-b border-cyan-400/15 bg-slate-950/95 ${wide ? 'flex items-center gap-3' : ''}`
   }, React.createElement("header", {
@@ -45914,7 +46649,8 @@ const RhythmSongSelect = ({
   detailInfoPanel = false,
   onListen = null,
   onListenOptions = null,
-  squeezeWide = false
+  squeezeWide = false,
+  soloPanel = false
 }) => {
   const spot = name => typeof spotClass === 'function' ? spotClass(name) : '';
   useEffect(() => {
@@ -45932,6 +46668,39 @@ const RhythmSongSelect = ({
   const [noteFitKey, setNoteFitKey] = React.useState(0);
   const [sortOpen, setSortOpen] = React.useState(false);
   const [genreOpen, setGenreOpen] = React.useState(false);
+  const filterSheetRef = React.useRef(null);
+  const filterTriggerRef = React.useRef(null);
+  const focusableFilterButtons = sheet => Array.from(sheet?.querySelectorAll('button:not(:disabled)') || []);
+  React.useLayoutEffect(() => {
+    const sheet = filterSheetRef.current;
+    if (!soloPanel || !sortOpen && !genreOpen || !sheet) return;
+    const trigger = filterTriggerRef.current;
+    const first = sheet.querySelector('button[aria-pressed="true"]:not(:disabled)') || focusableFilterButtons(sheet)[0];
+    first?.focus({
+      preventScroll: true
+    });
+    return () => requestAnimationFrame(() => {
+      if (trigger?.isConnected && !filterSheetRef.current) trigger.focus({
+        preventScroll: true
+      });
+    });
+  }, [sortOpen, genreOpen, soloPanel]);
+  const onFilterKeys = e => {
+    if (!soloPanel) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (genreOpen) setGenreOpen(false);else setSortOpen(false);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const buttons = focusableFilterButtons(filterSheetRef.current);
+    const i = buttons.indexOf(document.activeElement);
+    if (i < 0 || (e.shiftKey ? i === 0 : i === buttons.length - 1)) {
+      e.preventDefault();
+      buttons[e.shiftKey ? buttons.length - 1 : 0]?.focus();
+    }
+  };
   const [artZoom, setArtZoom] = React.useState(false);
   const [listenDiffId, setListenDiffId] = React.useState('');
   const [viewWide, setViewWide] = React.useState(() => orientationIsLandscape());
@@ -46554,7 +47323,11 @@ const RhythmSongSelect = ({
     type: "button",
     "data-rhythm-genre-open": true,
     "aria-haspopup": "dialog",
-    onClick: () => setGenreOpen(true),
+    "aria-expanded": soloPanel ? genreOpen : undefined,
+    onClick: e => {
+      filterTriggerRef.current = e.currentTarget;
+      setGenreOpen(true);
+    },
     className: `flex min-h-[40px] w-[42%] min-w-0 items-center justify-between gap-1 rounded-xl border px-3 text-[11px] font-black landscape:min-h-[52px] landscape:w-full landscape:px-2 ${genre && genre.id !== 'all' ? 'border-cyan-200/80 bg-cyan-500/20 text-cyan-50' : 'border-white/15 bg-slate-900/80 text-slate-200'}`
   }, React.createElement("span", {
     "data-rhythm-genre-current": genre ? genre.id : 'all',
@@ -46571,7 +47344,12 @@ const RhythmSongSelect = ({
   }, "▾")), React.createElement("button", {
     type: "button",
     "data-rhythm-song-sort": true,
-    onClick: () => setSortOpen(true),
+    "aria-haspopup": soloPanel ? 'dialog' : undefined,
+    "aria-expanded": soloPanel ? sortOpen : undefined,
+    onClick: e => {
+      filterTriggerRef.current = e.currentTarget;
+      setSortOpen(true);
+    },
     className: "flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-3 text-[11px] font-black text-slate-200 landscape:min-h-[52px] landscape:flex-none landscape:px-2"
   }, React.createElement("span", {
     className: "min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight"
@@ -46943,7 +47721,9 @@ const RhythmSongSelect = ({
     disabled: buyBusy,
     onClick: doBuy,
     className: "min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-sm font-black text-slate-950 disabled:opacity-40"
-  }, buyBusy ? '買っています…' : '買う')))), artZoom && song && (() => {
+  }, buyBusy ? '買っています…' : '買う')))), artZoom && song && typeof onListen === 'function' && React.createElement("style", {
+    "data-rhythm-solo-gallery-skin": true
+  }, RHYTHM_SOLO_GALLERY_CSS), artZoom && song && (() => {
     const reserve = 150 + (song.credit && song.credit.text ? 44 : 0) + (song.credit && changelogSafeLink(song.credit.link) ? 52 : 0) + (rhythmSongMv(song) ? 66 : 0);
     return React.createElement("div", {
       "data-rhythm-song-art-modal": true,
@@ -47211,8 +47991,11 @@ const RhythmSongSelect = ({
     },
     onClick: () => setGenreOpen(false)
   }, React.createElement("section", {
+    ref: soloPanel ? filterSheetRef : undefined,
+    onKeyDown: soloPanel ? onFilterKeys : undefined,
     onClick: e => e.stopPropagation(),
     role: "dialog",
+    "aria-modal": soloPanel ? true : undefined,
     "aria-label": "ジャンル",
     className: "max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4",
     style: {
@@ -47271,7 +48054,12 @@ const RhythmSongSelect = ({
     },
     onClick: () => setSortOpen(false)
   }, React.createElement("section", {
+    ref: soloPanel ? filterSheetRef : undefined,
+    onKeyDown: soloPanel ? onFilterKeys : undefined,
     onClick: e => e.stopPropagation(),
+    role: soloPanel ? 'dialog' : undefined,
+    "aria-modal": soloPanel ? true : undefined,
+    "aria-label": soloPanel ? '曲の並べ替え' : undefined,
     className: "max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-fuchsia-400/60 bg-slate-900 p-4",
     style: {
       paddingBottom: 'calc(1rem + var(--mh-sa-bottom))'
@@ -51170,6 +51958,108 @@ const rhythmChartFingerprint = chart => {
   const times = notes.map(note => Number(note.timeMs)).filter(Number.isFinite).sort((a, b) => a - b);
   return `${notes.length}:${times.length ? Math.round(times[0]) : 0}:${times.length ? Math.round(times[times.length - 1]) : 0}`;
 };
+const RHYTHM_SOLO_RESULT_CSS = `/* 適用はソロ通常演奏だけ。変更するのは見た目で、DOM・成績・操作はそのまま。 */
+[data-rhythm-result][data-mb-ticket=solo] {
+ --bqt-night:#101126;--bqt-ink:#121629;--bqt-line:#444b67;--bqt-text:#eef1ff;--bqt-paper:#e9ebfd;--bqt-frost:#92f4fd;
+ background:#111225;color:var(--bqt-text);
+}
+[data-mb-ticket=solo] [data-rhythm-result-backdrop] {opacity:.09}
+[data-mb-ticket=solo] [data-rhythm-result-scroll] {padding-inline:clamp(9px,2.6cqw,18px);}
+[data-mb-ticket=solo] [data-rhythm-result-song] {
+ position:relative;isolation:isolate; background:linear-gradient(115deg,#303161 0%,#252355 54%,#322359 100%);
+ border:0; border-radius:0; padding:10px 12px; min-width:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-song]::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:repeating-linear-gradient(-62deg,transparent 0 13px,#9380ff12 13px 14px);
+ clip-path:polygon(64% 0,100% 0,100% 100%,48% 100%);
+}
+[data-mb-ticket=solo] [data-rhythm-result-jacket] {border:1px solid #9391bc88;border-radius:0;box-shadow:3px 3px #101225;}
+[data-mb-ticket=solo] [data-rhythm-result-song-name] {font-size:clamp(15px,4.2cqw,22px);font-weight:900;}
+[data-mb-ticket=solo] [data-rhythm-result-rank] {
+ transform:none; border:0;border-left:1px solid #a7a7ed7a;border-radius:0;
+ width:clamp(54px,17cqw,80px);height:65px; font-size:43px;line-height:1; background:transparent;box-shadow:none;
+}
+[data-mb-ticket=solo] [data-rhythm-result-title-ribbon] {
+ transform:none;bottom:-1px;right:-1px;box-shadow:none;background:#ffcd54;
+ font-size:8px;padding:2px 4px;border-radius:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] {
+ color:#101629; margin-top:0; padding:9px 12px 10px;border:0;border-radius:0;
+ background:var(--bqt-paper);border-bottom:4px solid #aaa8d5;position:relative;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] > div:first-child small:first-child {color:#424765;font-style:normal;letter-spacing:.2em;}
+[data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:55px;color:#121629;text-shadow:none; font-weight:950;letter-spacing:-.045em;line-height:.99;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] {border:0;border-radius:0;padding:0;background:none;column-gap:7px;margin-block:4px 2px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] b{background:#096958;color:white;-webkit-text-fill-color:white;border-radius:0;padding:3px 7px;letter-spacing:.06em;font-size:12px;line-height:1;text-shadow:none;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] small {color:#2c3c52;font-size:10px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear][data-cleared=false] b {background:#8c1850;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-prev]{color:#493023}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-gain]{color:#173f33;background:#d8f4e5;border-color:#527b6b;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) { border-color:#aaaac8; padding-top:5px; }
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) > * {color:#252d49;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] {color:#354460;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] b{color:#53318a;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff]{color:#70305b;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff][data-reached="1"]{color:#155c4f;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-gauge]{background:#b9bddb;border-radius:0;height:4px;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-fill]{background:#5e49ac;box-shadow:none;border-radius:0;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark]{background:#271f58;box-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark] small {color:#392e54}
+[data-mb-ticket=solo] [data-rhythm-result-ratio]{height:3px;border-radius:0;margin-bottom:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgments]{gap:0;border-color:transparent;background:#17182e;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table]{border:0;background:none;border-radius:0;gap:0;padding:5px 9px;align-content:stretch;font-size:12px;font-style:normal;line-height:1.3;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd){padding-block:3px;border-bottom:1px solid #343752;align-content:center;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd):nth-last-child(-n+2){border:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dt {letter-spacing:.015em;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dd {font-weight:800;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]{border-radius:0;background:#26233e;border:0;border-left:1px solid #67617d;width:36%;padding:8px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]>small:first-child {color:#f3defc;font-size:10px;letter-spacing:.07em;}
+[data-mb-ticket=solo] [data-rhythm-max-combo] {font-size:34px;color:#fff5ff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] :is([data-rhythm-result-fast],[data-rhythm-result-slow]){border-radius:0;background:none;text-align:start;border-top:2px solid currentColor;padding-top:2px;font-size:9px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-fast]{color:#a1efff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-slow]{color:#f0b4ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions]{background:#131529;border-top:1px solid #666280;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate{position:relative;isolation:isolate;background:transparent;border:0;border-radius:0;box-shadow:none;color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin)::before{
+ display:block;content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;background:var(--bqt-frost);border:0;border-radius:0;opacity:1;
+ clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ box-shadow:inset 0 -3px #4cb7cf;
+}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin) span{color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin{background:#15182b;color:#dbe8ff;border:1px solid #626987;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin::before{display:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin span{color:#dbe8ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:active{transform:translateY(1px);}
+[data-mb-ticket=solo] [data-rhythm-result-actions] button:focus-visible{outline:2px solid white;outline-offset:-3px;}
+@container (min-width:680px){
+ [data-mb-ticket=solo] [data-rhythm-result-song]{padding-block:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{min-height:190px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:39px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:12px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:36%;}
+}
+@container (max-width:350px){
+ [data-mb-ticket=solo] [data-rhythm-result-scroll]{padding-inline:8px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{padding-inline:9px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:11.5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:37%;}
+}
+/* 縦はスコアの下を目標2列に分け、自己ベスト線と「次のランク」を区別して読む。 */
+@container (max-width:679px) {
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 13px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:first-child{grid-column:1/-1;padding-bottom:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]){
+  grid-column:1;grid-row:2;display:flex;align-items:flex-start;flex-direction:column;justify-content:start;gap:0;margin:0;
+ }
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-best]{font-size:16px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-next-rank]{grid-row:3;grid-column:1;line-height:1.25;font-size:10px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-vs-best]{grid-column:2;grid-row:2/span 2;border-top:1px solid #aaaac8;margin:0;padding:9px 4px 0 5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-best-diff]{font-size:10.5px;line-height:1.4;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]:not(:has([data-rhythm-result-vs-best])) [data-rhythm-next-rank]{grid-column:1/-1;}
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-result-score]{background:none;color:#46247a;-webkit-text-fill-color:currentColor;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"]{border-bottom-color:#8062a0;}`;
 const RhythmResultMoreHint = ({
   label,
   inline = false
@@ -52639,6 +53529,7 @@ const RhythmTapTest = ({
   lineAdjust = null,
   breederName = '',
   rankTrialAtMs = 0,
+  regularSolo = false,
   dungeon = null
 }) => {
   const dungeonCursedSettings = useMemo(() => dungeon && Array.isArray(dungeon.curses) && dungeon.curses.length && typeof rhythmDungeonCurseSettings === 'function' ? rhythmDungeonCurseSettings(settingsIn, dungeon.curses, dungeon.coverHalf === true) : settingsIn, [settingsIn, dungeon]);
@@ -57428,6 +58319,7 @@ const RhythmTapTest = ({
     return React.createElement("main", {
       ref: resultRootRef,
       "data-rhythm-result": true,
+      "data-mb-ticket": regularSolo ? 'solo' : undefined,
       "data-rank": rank,
       "data-rank-tier": String(rankTier),
       "data-rhythm-count-anim": countOn ? '1' : undefined,
@@ -57448,7 +58340,9 @@ const RhythmTapTest = ({
         '--mh-count-combo-pop': `${RC.comboAt + RC.comboMs}ms`,
         '--mh-row-ms': `${RC.rowMs}ms`
       }
-    }, hudArtSrc && React.createElement("div", {
+    }, regularSolo && React.createElement("style", {
+      "data-rhythm-solo-result-skin": true
+    }, RHYTHM_SOLO_RESULT_CSS), hudArtSrc && React.createElement("div", {
       "data-rhythm-result-backdrop": true,
       "aria-hidden": "true",
       style: {
@@ -59478,25 +60372,214 @@ const BEAT_QUEST_TRIAL_RANKS = Object.freeze([Object.freeze({
   counts: [3, 3, 4, 3, 3, 4, 3, 3, 4, 3, 4, 3, 4, 3, 3, 4, 1]
 })]);
 const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
-const beatQuestTrialRankSong = rank => {
+const BEAT_QUEST_TRIAL_EXTRA_GRID = Object.freeze({
+  black_shout: Object.freeze({
+    bpm: 185.07,
+    zeroMs: 2285.8,
+    startMs: 74906.97,
+    endMs: 109188
+  }),
+  brand_new_sky: Object.freeze({
+    bpm: 146.143,
+    zeroMs: 438.1,
+    startMs: 138385.18,
+    endMs: 150024
+  }),
+  close_to_your_heart: Object.freeze({
+    bpm: 129.967,
+    zeroMs: 570.5,
+    startMs: 17190.1,
+    endMs: 120204
+  }),
+  kiki_issen: Object.freeze({
+    bpm: 155.011,
+    zeroMs: 188.4,
+    startMs: 189078.22,
+    endMs: 261841
+  }),
+  emerald_rush: Object.freeze({
+    bpm: 151.507,
+    zeroMs: 487.8,
+    startMs: 87612.49,
+    endMs: 146052
+  }),
+  makutsu_no_senritsu: Object.freeze({
+    bpm: 143.903,
+    zeroMs: 38,
+    startMs: 28390.43,
+    endMs: 148584
+  }),
+  monster_hero_another: Object.freeze({
+    bpm: 171.097,
+    zeroMs: 1268.3,
+    startMs: 72806.67,
+    endMs: 154720
+  }),
+  mou_hitotsu_no_sekai_e: Object.freeze({
+    bpm: 187.5,
+    zeroMs: 384.1,
+    startMs: 145024.1,
+    endMs: 226980
+  }),
+  seasons_of_a_little_plaza: Object.freeze({
+    bpm: 169.505,
+    zeroMs: 417.8,
+    startMs: 25903.77,
+    endMs: 149304
+  }),
+  senjou_no_shippuu: Object.freeze({
+    bpm: 139.966,
+    zeroMs: 321.3,
+    startMs: 15753.62,
+    endMs: 193593
+  }),
+  six_eternel_remix: Object.freeze({
+    bpm: 162.641,
+    zeroMs: 1452.6,
+    startMs: 70807.81,
+    endMs: 150408
+  }),
+  the_kiosk_beat: Object.freeze({
+    bpm: 196.98,
+    zeroMs: 1082.2,
+    startMs: 113174.8,
+    endMs: 185760
+  }),
+  winter_fall: Object.freeze({
+    bpm: 166.09,
+    zeroMs: 2010,
+    startMs: 38134.99,
+    endMs: 291866
+  }),
+  anima: Object.freeze({
+    bpm: 183.5,
+    zeroMs: 200,
+    startMs: 59055.59,
+    endMs: 115344
+  }),
+  monster: Object.freeze({
+    bpm: 135.01,
+    zeroMs: 494,
+    startMs: 238698.58,
+    endMs: 265068
+  }),
+  crazy_party_night_full: Object.freeze({
+    bpm: 127.992,
+    zeroMs: 456,
+    startMs: 186092.6,
+    endMs: 245160
+  }),
+  mf_ichika_mix: Object.freeze({
+    bpm: 169,
+    zeroMs: 40,
+    startMs: 12821.07,
+    endMs: 144640
+  }),
+  kindan_no_resistance: Object.freeze({
+    bpm: 179.997,
+    zeroMs: 76.1,
+    startMs: 36076.7,
+    endMs: 163440
+  }),
+  the_city_beneath_the_comets: Object.freeze({
+    bpm: 170.466,
+    zeroMs: 1054.3,
+    startMs: 110870.92,
+    endMs: 160020
+  }),
+  pandora_boss_remix: Object.freeze({
+    bpm: 161.718,
+    zeroMs: 452.7,
+    startMs: 117693.82,
+    endMs: 199414
+  }),
+  crossing_field: Object.freeze({
+    bpm: 178.97,
+    zeroMs: 792.7,
+    startMs: 12861.76,
+    endMs: 89208
+  }),
+  big_bridge_no_shitou: Object.freeze({
+    bpm: 177.72,
+    zeroMs: 349.6,
+    startMs: 97581.2,
+    endMs: 144612
+  }),
+  lamia: Object.freeze({
+    bpm: 199.03,
+    zeroMs: 155.9,
+    startMs: 12214.38,
+    endMs: 143491
+  })
+});
+const beatQuestTrialRankSongs = owned => {
+  const listed = new Set((typeof rhythmDemoSongs === 'function' ? rhythmDemoSongs(RHYTHM_SONGS) : RHYTHM_SONGS).map(song => song.songId));
+  const out = [];
+  for (const songId of [...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)]) {
+    const grid = BEAT_QUEST_SONG_GRID[songId],
+      track = RHYTHM_SONGS.find(song => song.songId === songId);
+    if (grid && grid.bgm && !track) {
+      out.push({
+        songId,
+        name: grid.name || songId
+      });
+      continue;
+    }
+    if (!track || !listed.has(songId)) continue;
+    if (typeof rhythmSongLocked === 'function' && rhythmSongLocked(songId, owned)) continue;
+    out.push({
+      songId,
+      name: track.displayName || songId
+    });
+  }
+  return out.sort((a, z) => a.songId === 'sheriruth' ? -1 : z.songId === 'sheriruth' ? 1 : a.name.localeCompare(z.name, 'ja'));
+};
+const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
   const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
   const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
-  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const extra = BEAT_QUEST_TRIAL_EXTRA_GRID[songId],
+    grid = BEAT_QUEST_SONG_GRID[songId];
+  const listed = RHYTHM_SONGS.find(song => song.songId === songId);
+  const track = listed ? {
+    bgmTrackId: listed.bgmTrackId,
+    artwork: listed.artwork,
+    name: listed.displayName
+  } : grid && grid.bgm ? {
+    bgmTrackId: grid.bgm,
+    artwork: '',
+    name: grid.name || songId
+  } : null;
   const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
   if (!sample || !technique || !track || !difficulty) return null;
-  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  const extraBeat = extra ? 60000 / extra.bpm : 0;
+  const base = extra ? {
+    section: {
+      startMs: extra.startMs,
+      endMs: extra.startMs + 20 * extraBeat,
+      beatMs: extraBeat,
+      bars: 5
+    },
+    level: 1,
+    durationMs: Math.round(extra.startMs + 20 * extraBeat),
+    laneCount: 6
+  } : beatQuestTechChart(technique, songId, 3, false);
   if (!base) return null;
-  const section = base.section,
-    beat = section.beatMs,
-    start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  const original = base.section,
+    beat = original.beatMs;
+  const section = songId === 'sheriruth' ? original : {
+    ...original,
+    bars: Math.max(5, original.bars || 0),
+    endMs: Math.max(original.endMs, original.startMs + 20 * beat)
+  };
+  const start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
   let step = 0;
   const notes = sample.counts.flatMap((n, k) => {
     const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
     const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? k % 2 ? [0, .25, .5] : [0, .5, .75] : [0, .25, .5, .75];
     return times.map((delta, i) => {
       const hand = step++ % 2,
-        timeMs = Math.round(start + (k + delta) * beat);
-      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3);
+        timeMs = Math.round(start + (k + (songId !== 'sheriruth' && rank === 5 && beat < 320 && k === 5 && delta === .5 ? .375 : delta)) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3 && (songId === 'sheriruth' || beat >= 320));
       const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
       const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || rank > 2 && k === 8);
       if (flick) {
@@ -59535,13 +60618,15 @@ const beatQuestTrialRankSong = rank => {
   }, section, 5, false, 2);
   const chart = beatQuestWithFx({
     ...base,
+    section,
+    durationMs: Math.round(section.endMs),
     notes,
     totalNotes: notes.length,
     fx
   });
   const song = {
     songId: 'beat_quest_debug_rank_trial',
-    displayName: `Sheriruth・技ランク${rank}`,
+    displayName: `${track.name}・技ランク${rank}`,
     bgmTrackId: track.bgmTrackId,
     artwork: track.artwork,
     chunkAudio: true,
@@ -59552,6 +60637,7 @@ const beatQuestTrialRankSong = rank => {
   };
   return {
     rank,
+    songId,
     song,
     difficulty,
     atMs: Math.max(0, Math.round(section.startMs - 400))
@@ -59576,9 +60662,14 @@ const BeatQuestTrialRankScreen = ({
     [error, setError] = useState(false);
   const lock = useRef(false),
     runBgm = useRef(null);
+  const owned = useRhythmOwnedSongs();
+  const songs = useMemo(() => beatQuestTrialRankSongs(owned), [owned]);
+  const [songId, setSongId] = useState('sheriruth');
+  const pick = songs.some(x => x.songId === songId) ? songId : songs[0] && songs[0].songId || 'sheriruth';
+  const songName = (songs.find(x => x.songId === pick) || {}).name || 'Sheriruth';
   const choose = rank => {
     if (lock.current) return;
-    const plan = beatQuestTrialRankSong(rank);
+    const plan = beatQuestTrialRankSong(rank, pick);
     if (!plan) {
       setError(true);
       return;
@@ -59598,11 +60689,12 @@ const BeatQuestTrialRankScreen = ({
   const complete = result => {
     if (!active || !lock.current) return;
     const values = beatQuestTrialRankResult(result);
+    const key = `${active.songId}:${active.rank}`;
     setResults(prev => ({
       ...prev,
-      [active.rank]: {
+      [key]: {
         ...values,
-        plays: (prev[active.rank]?.plays || 0) + 1
+        plays: (prev[key]?.plays || 0) + 1
       }
     }));
     returnFromPlay();
@@ -59644,16 +60736,26 @@ const BeatQuestTrialRankScreen = ({
     className: "text-base font-black text-amber-100"
   }, "技ランク譜面の試し打ち"), React.createElement("p", {
     className: "text-[11px] text-slate-300"
-  }, "Sheriruth・同じ区間を5つの譜面で"))), React.createElement("div", {
+  }, songName, "・同じ区間を5つの譜面で"))), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto px-3 pt-2",
     style: {
       paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
     }
   }, React.createElement("div", {
     className: "mx-auto max-w-2xl"
-  }, React.createElement("p", {
+  }, React.createElement("label", {
+    className: "mb-2 block text-xs text-slate-300"
+  }, "曲(", songs.length, "曲)", React.createElement("select", {
+    "data-bq-rank-trial-song": true,
+    value: pick,
+    onChange: e => setSongId(e.target.value),
+    className: "mt-1 block w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-sm text-amber-50"
+  }, songs.map(x => React.createElement("option", {
+    key: x.songId,
+    value: x.songId
+  }, x.name)))), React.createElement("p", {
     className: "mb-2 text-xs text-slate-300"
-  }, "各ランクの直近の成績。保存・送信はしません。"), React.createElement("table", {
+  }, "曲とランクごとの直近の成績。保存・送信はしません。"), React.createElement("table", {
     className: "w-full table-fixed border-collapse text-left text-xs"
   }, React.createElement("colgroup", null, React.createElement("col", {
     style: {
@@ -59684,7 +60786,7 @@ const BeatQuestTrialRankScreen = ({
     scope: "col"
   }, "ミス"))), React.createElement("tbody", null, BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
     const rank = index + 1,
-      score = results[rank],
+      score = results[`${pick}:${rank}`],
       n = beatQuestTrialRankTotal(row);
     return React.createElement("tr", {
       "data-bq-rank-trial-row": rank,
@@ -79115,6 +80217,30 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqSandCrab: Object.freeze({
+    id: 'BqSandCrab',
+    name: '砂かきの大ガニ',
+    imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png',
+    baseGuts: 100
+  }),
+  BqNestBird: Object.freeze({
+    id: 'BqNestBird',
+    name: '屋根の巣作り鳥',
+    imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png',
+    baseGuts: 100
+  }),
+  BqHermitCrab: Object.freeze({
+    id: 'BqHermitCrab',
+    name: '波止場の大ヤドカリ',
+    imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png',
+    baseGuts: 100
+  }),
+  BqTagSerpent: Object.freeze({
+    id: 'BqTagSerpent',
+    name: '荷札の大蛇',
+    imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png',
+    baseGuts: 100
   })
 });
 const BEAT_QUEST_FOE_USE = Object.freeze({
@@ -80098,7 +81224,7 @@ const beatQuestChartKindOf = tech => {
   const k = tech ? beatQuestTechSort(tech) : 'atk';
   return k === 'atk' ? '' : k;
 };
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
   const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
@@ -80412,7 +81538,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
@@ -80552,14 +81678,14 @@ const beatQuestShortChart = (chart, frac = 0.6) => {
     fx: Object.freeze(fx)
   };
 };
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
   const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
   const g = BEAT_QUEST_SONG_GRID[boss.songId];
   const song = rs || (g && g.bgm ? {
     bgmTrackId: g.bgm,
     artwork: ''
   } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
   const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
   const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
   if (!song || !chart) return null;
@@ -81305,6 +82431,9 @@ const beatQuestTurnStart = ({
   };
   const foe = {
     sp: boss.sp,
+    ...(boss.look ? {
+      look: boss.look
+    } : {}),
     name: boss.name,
     kind,
     el: beatQuestElOf(boss.sp),
@@ -81818,6 +82947,9 @@ const beatQuestRunPlan = ({
       kind,
       id: boss.id,
       sp: boss.sp,
+      ...(boss.look ? {
+        look: boss.look
+      } : {}),
       name: boss.name,
       songId: boss.songId,
       hp: boss.hp,
@@ -82653,7 +83785,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);
@@ -83378,6 +84510,27 @@ const beatQuestDropChoices = ({
   }
   return out;
 };
+const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
+  11: 'bq2_fog_bridge',
+  12: 'bq2_lighthouse_day',
+  13: 'bq2_harbor_inn',
+  14: 'bq2_pier',
+  15: 'bq2_pier',
+  16: 'bq2_lighthouse_day',
+  17: 'bq2_lighthouse_night',
+  18: 'bq2_breakwater_dawn',
+  19: 'bq2_undersea_passage',
+  20: 'bq2_undersea_hall'
+});
+const beatQuestCh2BattleBgStyle = b => {
+  const run = b?.run;
+  if (!Number.isInteger(run?.story) || run.story < 11 || run.story > 20 || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
+  const key = run.story === 18 && b.foe?.kind === 'boss' ? 'bq2_undersea_passage' : BEAT_QUEST_CH2_BATTLE_BG[run.story];
+  const src = STORY_SCENE_IMAGES[key];
+  return src ? {
+    '--bq-ch2-battle-bg': `url("${src}")`
+  } : undefined;
+};
 const BEAT_QUEST_BATTLE_CSS = `
 .bqb{position:relative;width:100%;min-height:54px;margin:4px 0 5px;padding:0 12px 0 60px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--e);color:#fff;font-size:20px;font-weight:900;line-height:1;white-space:nowrap;
   background:linear-gradient(180deg,var(--f1) 0 54%,var(--f2) 54% 100%);box-shadow:0 4px 0 var(--u);text-shadow:0 2px 0 var(--u),0 0 1px var(--u);transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -83569,7 +84722,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-foe{--bq-fx-wash:linear-gradient(155deg,rgba(56,15,24,.78),rgba(35,15,27,.47) 48%,rgba(20,11,25,.83))}
 .mhqs-heal{--bq-fx-wash:linear-gradient(160deg,rgba(15,39,39,.64),rgba(14,43,31,.42) 55%,rgba(12,27,29,.8))}
 .mhqs-ally,.mhqs-foe,.mhqs-heal{background:#09090f}
-.mhqs .field-bg{position:absolute;inset:-18px;background-image:var(--bq-fx-wash),url(images/ui/beat-quest-battle/battle-bg.png);background-position:center,center 57%;background-size:cover,cover;pointer-events:none}
+.mhqs .field-bg{position:absolute;inset:-18px;background-image:var(--bq-fx-wash),var(--bq-ch2-battle-bg,url(images/ui/beat-quest-battle/battle-bg.png));background-position:center,center 57%;background-size:cover,cover;pointer-events:none}
 .mhqs .ui{position:absolute;inset:0;pointer-events:none}
 .mhqs .painted-hit,.mhqs .impact-flare{max-width:100%;pointer-events:none}
 .mhqs .painted-hit{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent)}
@@ -84248,7 +85401,8 @@ const BeatQuestScene = ({
     "data-beat-quest-scene-ko": ko ? '1' : undefined,
     className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`,
     style: {
-      '--amp': amp
+      '--amp': amp,
+      ...beatQuestCh2BattleBgStyle(b)
     },
     onClick: finish
   }, React.createElement("div", {
@@ -84259,9 +85413,9 @@ const BeatQuestScene = ({
   }), React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
@@ -84747,6 +85901,7 @@ main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLan
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
 .bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
 .bqv-back .bqv-faint .artbox{animation:bqvGone .3s ease-out both}
+.bqv-back .bqv-main[data-bq-ch2-battle-bg]{background:var(--bq-ch2-battle-bg) center 59%/cover no-repeat}
 .bqv-stage{position:absolute;inset:0;z-index:6;pointer-events:none}
 .bqv-stage .foe,.bqv-stage .hero{position:absolute;top:calc(74px + var(--mh-sa-top,0px));width:40%;height:28%;display:flex;align-items:flex-end;justify-content:center}
 .bqv-stage .foe{left:0;animation:bqvInL .35s ease-out both}
@@ -84812,6 +85967,9 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
 .bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
 .bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
+.bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background:#586577 var(--bq-ch2-battle-bg) center top/max(100%,min(62cqh,118cqw)) auto no-repeat}
+@container bqcamp (max-height:640px){.bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background-position:center -62px;background-size:100% auto}}
+.bqv-camp .bqv-main.bqv-wide[data-bq-ch2-battle-bg]{background-position:center 73%;background-size:cover}
 .bqv-camp .bqv-scroll{min-width:0;min-height:0;position:relative;padding:0;gap:0;overflow-x:hidden;scrollbar-width:thin}
 .bqv-camp .bqv-R{position:relative;display:flex;flex:1 0 auto;flex-direction:column;min-width:0}
 .bqv-camp .bqv-L{display:flex;flex:none;flex-direction:column;min-width:0}
@@ -85193,10 +86351,10 @@ const BeatQuestFoeCard = ({
   }, React.createElement("div", {
     className: "artbox"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     key: `art${b.log.length}`,
     className: `art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), live ? null : React.createElement(BeatQuestAllyAct, {
     key: `act${b.log.length}`,
     log: hit ? b.log[b.log.length - 1] : null,
@@ -85497,9 +86655,12 @@ const BeatQuestBattleView = ({
     "aria-label": "戦いの記録",
     tabIndex: wide ? 0 : undefined
   }, beatQuestBattleLogText(last, b, true)) : null;
+  const backdrop = beatQuestCh2BattleBgStyle(b);
   return React.createElement("div", {
     className: `bqv-main${wide ? ' bqv-wide' : ''}`,
-    "data-bq-turn": active ? active.who : undefined
+    "data-bq-turn": active ? active.who : undefined,
+    "data-bq-ch2-battle-bg": backdrop ? '1' : undefined,
+    style: backdrop
   }, React.createElement("div", {
     className: "bqv-cue-slot"
   }, !live ? React.createElement(BeatQuestTurnCue, {
@@ -85594,8 +86755,8 @@ const BeatQuestPlayBack = ({
   }, React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
-    src: beatQuestMonImg(b.foe.sp)
+    sp: b.foe.look || b.foe.sp,
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   })), heroes.length === 1 ? React.createElement("div", {
     className: "hero",
     "data-i": heroes[0]
@@ -85823,7 +86984,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("span", {
     className: "face"
   }, React.createElement("img", {
-    src: beatQuestFaceSrc(b.foe.sp),
+    src: beatQuestFaceSrc(b.foe.look || b.foe.sp),
     alt: "",
     draggable: false
   })), React.createElement("div", {
@@ -86909,7 +88070,7 @@ const BeatQuestBattle = ({
   const difficulty = typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES.find(d => d.id === diffId) : null;
   const nameOf = m => m.name || beatQuestMonName(m.sp);
   const play = (tech, foe, actI = null) => {
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)));
     if (!ts || !difficulty) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
@@ -93319,9 +94480,10 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
     min: 'U'
   })
 });
+const BEAT_QUEST_RANK_DROP_TOP = 10;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
   width: 3,
-  top: 10,
+  top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1])
 });
@@ -106723,7 +107885,16 @@ function MonsterAttackPreviewScreen({
     }),
     anim: previewAnim,
     baseId: mon.id
-  })), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
+  })), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+    ids: [mon.id]
+  }), previewAnim && typeof BattleFxRenewLayer === 'function' && React.createElement(BattleFxRenewLayer, {
+    anim: previewAnim,
+    attackerId: mon.id,
+    skillName: playing.skillName || null,
+    only: ['florielU6Charge', 'florielU6'],
+    target: "[data-attack-preview-stage]",
+    targetLift: 0.22
+  }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
     compact: true,
     slotSkill: {
       slotIndex: -1,
@@ -107363,6 +108534,333 @@ const rhythmDebugSelectSongs = filter => {
   return (filter === 'proto' ? [...proto] : [...RHYTHM_SONGS, ...proto]).filter(playable);
 };
 const rhythmDebugSelectRowCount = filter => new Set(rhythmDebugSelectSongs(filter).map(song => rhythmSongVersionHead(song.songId))).size;
+const RHYTHM_SOLO_PICKER_CSS = `main[data-rhythm-demo-home]{--rec-paper:url("data:image/webp;base64,UklGRqABAABXRUJQVlA4IJQBAAAwGgCdASpkAeYAPpVKok2lpCMjICgAsBKJaW7gjM12cT286fYAtLZOQ99snIe+2TkPtT6eGAfbRKMyuY6iEex8x/f4nIfDsBuYABWClI2WEySfKHrPJpWo1tm7fYB8GKEG98E/zaZdEp9vJm0Srq8gsxhjjUK+JSLKwl2lTK3pQyi38GTN4gUAPuH/ba82+oFRcHV3QvqkSuzaSSA5DPfMwOu65x9PxYQYwP2b73BD7WGHpTiRREF3Zz4QNubd2vBSUhFQC1zNq7zSQGwoiDAf3605+qhatwVoAAD+9sJ/fyO92vpjiu3WXYsSwz5Cq7b8losuYaNWXWjTG/o2kQdLu51pKPeFRnG6lOBQ6O0Qh4ATZOANGnSfg+73GymP9G6Jn5dwAPiNj66y5NR0aZZV6J6CkWgeEFym5qB4QDIMetgAsukbdJSgCX93Xnd5IRHhMQZwT7Wii2bOGw5c1KxmMqlufBmo4xMNxQAWXhFXARvX43rP3sPQvKAZXsOSYkyg7nRcb0ItACg2kKgL6+eLIAAAAA==");--rec-blue:url("data:image/webp;base64,UklGRnABAABXRUJQVlA4IGQBAAAwEACdASr4AKAAPpVKoUyls6OiInK4mnASiWdu3V3DntALHNOqwukrpMwrlMrdASAkBfCwz099dvy5nUefntpgnM/wWl4wf+CnPMWmxLqqLCK3Bp1m0TAGaZ94esh38NRZECQEgJlhxDlE77fmYRWF0+qRA0sKjLZn3jFW70VwIS7M9nLfRSMd1EAA/vd+3/F3YjjFLol+InM/HL5hCiUJiNwEIkf+HeoC2zag7dXHCvN/QjW+5fkMozOI0XMy0ktl7CD5FONhByreWPt20IZ1XIxsANpccONCHhPxshBtVmLSIA5APUxLvrup1umxXV8YQymnqDaIt9u8d4IZI7v5peA33UEBX9Kpy18/Ty0FLHFQjFxrue5IyxpLCh7Kkd7j27CfljVs+FrQnRaLm7udjHJ7qOxhQXCSmeEyJgqUkujbF7u8mKKfnHaJOOPJ1MSnLYm4qjmR27T/NXngOtTe70AAAA==");--rec-dark:url("data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAADQCgCdASqqAG4APpVKnkyvt6MioPgJgvASiWdu3VxQntANLXssrq0N01IklS5NgIxSe8LLDUwva3d5DQwV37fZmsrNEeuSNGy1dpuq2BujAxTiPJ3o2VZ4F7ob3zYoxAD+8CbQoEjT//oSf/8En//E2fCK//hWvrb+yKQw09Mgz7VL1HBd5OPeJonZcG6P0PLqYIxPh4WB4FmGnEPNaOecQ/as/L1AJTr3uAAWh+Ku8gxSkymeIBZHXtMkbToXK1TxAOuQOcboMMjRuLoVNxmo16rUdrvHUthyGPsRwePtZaGJuvnTfuimj1MTr1UC6/4jwGoqPNTwdQBm5RPu511vxWAvMg8ovK4wjtWE+3bQURq+8ptQCS9Ht8N6AAAA");--rec-panel:url("data:image/webp;base64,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");}
+/* モンヒロビートのソロ曲選び。位置・操作領域は現状どおり。発光は静止素材と状態表示だけ。 */
+main[data-rhythm-demo-home]{
+  --mb-white:#faf7ff;--mb-glass:#1c1537;--mb-ink:#0d0a20;
+  --mb-rule:#49406b;--mb-cyan:#83f7ff;--mb-violet:#c19cfe;
+  background:var(--mb-ink);color:var(--mb-white);
+}
+main[data-rhythm-demo-home] > header{
+  background:#100a24 var(--rec-paper) center/420px auto;
+  border-bottom-color:#8770e0;
+  box-shadow:inset 0 -2px #b8a1ff88;
+}
+main[data-rhythm-demo-home]>header h2 {
+  color:var(--mb-white);font-weight:900;letter-spacing:.07em;
+}
+main[data-rhythm-demo-home]>header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]),
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]){
+  color:#efe9ff;background:#1d1833;border:1px solid #665982;border-radius:5px;
+  box-shadow:inset 0 -2px #47365d8a;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] [data-rhythm-demo-ranking]::before{display:none}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle]>span:first-child{
+  width:14px;height:6px;border-radius:2px;background:#0a0917;box-shadow:inset 0 0 0 1px #a292c3;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle][aria-pressed=true]{
+  border-color:#a8faff!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle][aria-pressed=true]>span:first-child{
+  background:#9ffaff;box-shadow:0 0 6px #60f0ff;
+}
+main[data-rhythm-demo-home]>header [data-rhythm-demo-options]::before{
+  content:"";display:block;width:14px;height:11px;background:#c4b1ff;
+  mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath stroke='black' stroke-width='1.4' d='M0 2h16M0 6h16M0 10h16'/%3E%3Cpath stroke='black' stroke-width='2.2' d='M5 0v4m6 0v4m-7 0v4'/%3E%3C/svg%3E");
+}
+main[data-rhythm-demo-home] [data-rhythm-song-select]{
+  background:#100a24 var(--rec-paper) center/420px auto;
+}
+main[data-rhythm-demo-home] [data-assistant-bubble]>:nth-child(2){
+  background:#211434!important;border-color:#73558b!important;border-radius:6px;
+}
+main[data-rhythm-demo-home] [data-assistant-bubble]>:nth-child(2)>span.absolute:not([data-bubble-text]){visibility:hidden;}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button{
+  background:#201833;border-color:#57466f;border-radius:4px;
+  box-shadow:inset 0 -2px #35264b;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button[aria-pressed=true]{border-color:#cf9ff6;color:#f0d5ff;}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-song-row-loop]){
+  position:relative;border-bottom-color:#423459;border-radius:2px;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-song-row-loop])[aria-pressed=true]{
+  color:var(--mb-white);
+  background:#211f4e var(--rec-blue) right center / cover no-repeat;
+  border-color:#80edf9;
+  box-shadow:inset 4px 0 #86f6fb,inset 9px 0 15px -8px #60eaf5,0 0 6px #50d6eb55;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-row-title] b{font-weight:850;}
+main[data-rhythm-demo-home] [data-rhythm-song-row-level-tone]{border-radius:2px;box-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-detail]{
+  background:#180f39 var(--rec-panel) right 49% / cover no-repeat !important;
+  border-color:#8769b6;
+  box-shadow:inset 0 2px #c192ea22;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: title"]{text-shadow:0 2px 4px #09061a,0 2px 10px #09061a;}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: stats"]{
+  background:#1a1334ee;border-color:#7861a3;border-radius:4px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty] {
+  --mb-diff:#d1d7ee;
+  background:#1b1535; border-color:#625381;
+  color:var(--mb-white);border-radius:4px;box-shadow:none;
+  position:relative;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EASY"]{--mb-diff:#8feac6;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="NORMAL"]{--mb-diff:#93dcff;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HARD"]{--mb-diff:#f8d68b;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EXPERT"]{--mb-diff:#ffb0c6;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="MASTER"]{--mb-diff:#ddb4ff;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]{--mb-diff:#ff8fbc;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)>b{color:var(--mb-diff);text-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)::after{
+  content:"";position:absolute;inset:auto 5px 1px;height:1px;background:var(--mb-diff);pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){
+  border-color:var(--mb-diff)!important;background:var(--mb-diff);color:#171329;
+  box-shadow:0 0 6px color-mix(in srgb,var(--mb-diff),transparent 45%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)>b{color:#171329;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled{color:#aaa1c0;background:#19142a;}
+main[data-rhythm-demo-home] [data-rhythm-song-act]{background:transparent;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+  background:#24193d;color:#eae1ff;border-radius:5px;border:1px solid #796491;box-shadow:inset 0 -3px #161027;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate::before{display:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+  color:#ecfeff; text-shadow:0 1px 3px #101746;
+  background:#252987 var(--rec-dark) 50% / cover no-repeat;
+  border-color:#8cf5ff;
+  box-shadow:inset 0 2px #c3fdff8a,inset 0 -3px #1b164d,0 0 9px #59d8ff77;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-difficulty],[data-rhythm-song-act] button,header button):focus-visible{
+  outline:2px solid #fff;outline-offset:-3px;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-select] {
+  background-size:cover;background-repeat:no-repeat;
+}
+
+main[data-rhythm-demo-home]{--key-main:url("data:image/webp;base64,UklGRgQEAABXRUJQVlA4IPgDAABQHwCdASqkAW4APpFIn0onq6MpKRh4EXASCWU6yF/nwcEBQn5Z0sU/x73On+BgN7XL1Jfw/o6ry19OzJpQjxuvc7YE9bq1Rp1Jo1Bnk5m0xlcikUikUikUikUikT5pqtPuv2f2tcqoo+KDY42JWJDXR3DSWKCkEFE9OOh+tJY+2ZdYpIEaotcPUINOdZ2D0MaWiAcolg4K5FeBN7kSvg5ASobnAe90rf1SEQlRRzhASobliXJW94CCZlgI/VsPonAUbznqUJaOzLcB6rqkqBXX/+RjPzaJLjLEXDJ+yBQPqJw6J6i+rEOieo+qxDonqL6sQ6Jz84WPUoiWBcsle8ldnXuwAP75FjIOjh2oY51OaBnO+CnCnwsRl4dZFep/+Zvl67YepF6//xcoMy1/zFmtX1/Q3+gPL0GvfkVjqY1odzK3127ye+vsUSVnXm2D7zwdQr5gkG2PpOwh8G9b8lMv4i1JyUzg6cPrfM5HdO/vr0vznXpSa2lgkPlgI1vwMCClFtMCWe95ook6LSe9Iep5ppkwQod73nP86OkXQIRs4NAqnRqomm7New7y9LkSkrOOZEagxa0QSZvlYOpi+7nwtBUTGU6A+ginGHCkHI+s9MCJT4Uh0A3DO0W63vSENcwYhjDhQFMrvTPnrjjKiBVGIsvRv2MU0SmFK96cHyHw3wLW0/8znuMqGe+1BrqfG4lRwCbuXrFvxXVlZHTkfniJiYj7yV8tj+2+jIQWPaWqMgiIvYQAL+i+k/xAAAmu0nWNX5xloKFia7wMeXyhs52FMLXoEYBPD5HUHm6HhIoyqLRz6jcxuhEUC/xA62FPdegjnEou19AaV8bNq9bXlsQW86oDbmcaTMK1h4LrkNDM0a3/yD4e8MvM/QqAARXAALD8XIakSnjlHkpahB89UzANoXAAAACtlCpA55CaAzZ/abAoFJ8cRj6welK13/CMe+O2+JBHwM3qhwoe8//WCb/NSWGtRLwlknw82aihD4AKXRXEaB3brPIBwQYriMkueTibMUk5fSW9Q3JQMPxdCM+YyPHiutVYyqZAX7axnJA7xZvn1BBtC/wVuImXvXzyk9RawpVxVzmgPQnFC+S4Cu2VksgjQgTP2OutOHRceV4ELv0iv7HN8UkWZ/kgY4qtDhuhrGqEEM0xKQFcZyVNE68Cl9X4hYWjZNNNTvD/NkBL8BEEhIxav4IFZfzpHaDf3TFSHDdPmsmJ0qwMO8NbXS48eoqtcRzDSQEszGQeOa1/NDHsupVc6R2zeA+acnpZkS3lZrdInpHJmvC0MGf6+u/r3dae9zN8DuTXnShPeyyvn0C2SN6qwYn5zhPyyakrwZVNem3efmAAAA==");--key-aux:url("data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAABwCwCdASq0AFoAPpFEn0slqrshpdFJO2ASCWcA0jQBCvfVkgqBWPsTIu3kaXzRcoPMfztBeGU5TTQwj8FpPePUrDJpkPlt1f4UyMA+qrVEHxYtG2byaFae8zj9FZJ5Ym7qSvwAAP73nOeTozWXH661k6S8BgA63JUB9ghqL7ztKiKSNYxRh+hBkS/JsiVsTO4v2HH50jFj1K4mFN0zcqjUoRDb5QvkSD5Yke1sKxc5PVA5OgOvEIQ/+ZYkoBqi5ZFXpBTMjRmQAI5VJuR6njz3/21bGYteN6+v668T4Tq2XyCzJYIrwHpur8CDTIV657tJEIv8irXuJTRQ5Z5ELEGRsSuVbi6H56O/TfFZUAAAAA==");--key-diff:url("data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwBwCdASqqAFoAPpFInEylpCKiIIlYsBIJaW7dXgQArXuOdRLVcf0sQpoZAlbY9/0suFIC/cKEJkp4nLW+0YUKEtRqH0OQAAAA/vflH9WWohyO6zXxHXJkK2ilJ/zTkZCHjHtiwvAz7Ga5W0bP5kesuVpy1qtwosAZeBY693tAaMfdsaYKP/gXWuIti0C13IiH/GmJXUGsk6oZcQAAAA==");--key-console:url("data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAwCQCdASq0AFoAPpFIoUylpCMloPgIALASCWlu4OtL9ZW2kkAKaAAYkS1mi+XgLmyJTyBiwMC0YbQw/1hmWrFEVxJEAkAeekb2OgS0W1yY6mQAAP7XM493/I7CG7DlTUdLBZKMwOFgd41OOaNedcSCbcfXK6YBciM1CIAZZWwTUr6qkZaXPigZ5S8z4WH9pDwUj9Abi9694AkBIo2/c+6dAHGQK/0FflOfZgAA");}
+/* 見た目だけを筐体の部品として仕上げる。既存のボタンの位置・文字・役割はそのまま。 */
+main[data-rhythm-demo-home] > header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]),
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]),
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button {
+  background:#221637 var(--key-aux) center/100% 100% no-repeat;
+  color:#f4ebff;border-color:#61517b;
+  box-shadow:inset 0 1px #c1a9e42e,inset 0 -2px #090714;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button[aria-pressed=true]{
+  border-color:#c392f2;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]{
+  background:#1a132e var(--key-diff) center/100% 100% no-repeat;
+  border-color:#746398;box-shadow:inset 0 -3px #0f0a20;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)::after{
+  inset:auto 5px 3px;height:2px;border-radius:1px;
+  box-shadow:0 0 3px color-mix(in srgb,var(--mb-diff),transparent 40%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){
+  background:color-mix(in srgb,var(--mb-diff),#211236 77%) var(--key-diff) center/100% 100% no-repeat;
+  color:var(--mb-diff); border-color:var(--mb-diff)!important;
+  box-shadow:inset 0 2px color-mix(in srgb,var(--mb-diff),transparent 50%),inset 0 -3px #100c21,0 0 5px color-mix(in srgb,var(--mb-diff),transparent 55%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)>b{color:var(--mb-white);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before {
+  content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;
+  background:var(--mb-diff);box-shadow:0 0 4px var(--mb-diff);pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+  background:#23193d var(--key-console) center/100% 100% no-repeat;
+  border-color:#816d9e;
+  box-shadow:inset 0 1px #9b83ba77,inset 0 -3px #0f0a1d,0 2px #090615;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+  isolation:isolate;position:relative;
+  background:#081134;border-color:#71eeff;
+  box-shadow:0 0 7px #58d9ff70,0 3px #04071b;
+  color:#f6ffff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::before{
+  display:block;content:"";position:absolute;z-index:-1;inset:3px;height:auto;opacity:1;
+  border-radius:3px;background:#0e2049 var(--key-main) 50% / 100% 100% no-repeat;
+  border:1px solid #bbeeffa6;box-shadow:inset 0 -3px #090d3cba;
+  pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::after{
+  content:"";position:absolute;right:10px;top:50%;width:8px;height:8px;
+  border:solid #cefcff;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);
+  pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled):active::before{
+  inset:4px 3px 2px;box-shadow:inset 0 2px 4px #050c33;
+}
+
+main[data-rhythm-demo-home]{--tier-1:url("data:image/webp;base64,UklGRmoBAABXRUJQVlA4IF4BAACwCgCdASpaAFQAPnk6mUkkoyIhIOuokA8JaQDSNAHgVdVFlTjpjHyA9v75bDDcdteN7C3EgRD0gnwNKQs2CX+1BJdnNb7s4JF8RR5S8BlyWlqYFRARHdnn1jihO6xgAP70w7voH2GGvzPDFyfl+ZDhZq3pwUm/9gni2xTmFHg78xNX29sv8+yn3/9w3VirT7Vck5ehsDsjz49bPqVst/RTR+TEj316MpoWZxz5RAXQT13ACNwAYL0sOSk/nTzuOMkUzP3HqtdN89+/8VnsREb2shAGpWfFesaouPcl5njdjf/lJ5BalRi7G8sKtoUG2skUw4WMwR2FMotDOsAEWe7QNPAMIcK6pdHt/109HM8OgGKpGTZyba3tDTnMDLqiAZnkyi1iiUWTLUsw5en8a7e3zjL0z2yHw7GfmOQRF0aJmSKyr5iX/zF9+Rrj3DCOByfSfti+mZoGDWfs0AAAAA==");--tier-2:url("data:image/webp;base64,UklGRrgBAABXRUJQVlA4IKwBAACwDQCdASpaAFQAPnk4l0eko6IhKddK4JAPCWcA1AykIAOeKAIqXEIHumFHp3AqB6bAfY+Gw4vQlh7GR02AWQPWhOM63huLWuMuYHZnaIZUg0/BVm0onzUEyEDlk71nNWui37aYXkA2LrOlLgqH3+GP9cXxBiIAAP76nHK05orKwFZtKwid4k2kBWZA9/t4M3vc4A4gPIWKmda2FTlxsQtMI7BM4DIweb1ZHq+LbZYJ4xaYIm+V2FNq3Zk0z9lRVML0+Nr702E1Kg0BzCuhYfQ/e1n5/nKrOtyu8WFYpV8heqqaAFY6wkBxN0DhIZZECedUyXlKh3BHLnwz1PGOPjgOshoa/L+S2BkyDcKre+bPqbfi1lkQhgMDEQUEeN18Q9Kyqi/2Wofl8xT+/bdzUsPd4XLARp7G6yo7W2o78brBojEHJZln8SONb6EI/d+WLlGcC73NezI9GtVWQJI/H3GBeygxiHx5gD9uX9dmcMaVOoOx+H8FZm0MwqkiAEnYSJUmoX64jWQfblAK/ycXtsyRclIWy9p2gP31RFJKmmmbbajkJezipcwXaLLAAA==");--tier-3:url("data:image/webp;base64,UklGRgICAABXRUJQVlA4IPYBAADQDACdASpaAFQAPnk2lkgkoqIhKPTbYJAPCWcA0DV/pUCiP24kFi9FK2S6rlaqoh9FnCnI+fK+R+zrGvqlVK6/PDFsNEqlukJILbgCTv9ladENRprygkcybNuldeKy0vUJZmcZqNcPiNr0hJBWrgAA/vffVZQVePZxGrs4YDqjpSVFiSkBe9C5XK23wfTJI17uWRRXjlqeugILfDIPV0/MsO7+KApmTkeHi7Kic5GwbGdDQXuPaWeJbzJiVM9sPWUXt/Al1onGxuo+Q4H9ROFbBvfni1u3tDr9SagRdkmX28y/p1XuFatAVk814tcHYcpc9PS0ENa/cHmEZAlQPz1qKGevnLXJKvMh9hrwiAgzpEd/E8SLnd/0sbr+FrenqnohSXJ+xBRbyZZAB7iJZTzOQa22ml9tE8ahEV66VAP/nOF7hrIAlxXKZ3StiMLgFNoVhaRVOZQJ1p2fPW0u9j70PZN5jMER5SOig4mxPXe3HoAfNjjTFvZzH/pfiCfj8kySgkGs7yY6TMAgh2Bci3dVuGdAcCb8OKG9arSDFZdItqxuGdNwVS6oM0eI5rJ+VCNLmmj/shLMhp4l75898LLty6y4/OfUNolhNS3gV3wnsQkja9vhRa8EU33Wczc8yRWVC7Voj03HfTS/grZXSCehtONhgAAA");--tier-4:url("data:image/webp;base64,UklGRtIBAABXRUJQVlA4IMYBAAAQDACdASpaAFQAPnk0lkamoyIhLHtqiNAPCWMA0ixuAdyhTXb1lT31Rjmk+K3tVCF3cLNcD8zk1Z4V+MMDi5qNMKApjBzXe1jRYqZwwiVktL9AHGFfpWGvgMNd25ycg1ZcVEQIF9UAbywA/vncl6pGOUhhzsglyBGGaOaDIbjzrGS2WDa81RgI+ylfqtvVm+wJcwv2c31uT8k81e1Koh2oF5DRDM9FpB4JWUGm3JWspCsNQDR2YsccmGpUfKokKw28LHv3DBUTb6Bn1veTPc/R8Wt3Rjova4TXQHPGmH6QN0rjdpjTS1mUUC7DmGPpe9BKtD370W5qhiTqhoGnQGD5y2yqcnym5UlszeFDTWgYN/1rB+FAYBKgAIY7zaBwSZ3D43T/Tdm0WHdOqvgkjjROwt09cUhWtAlSLkTvUNhF/bjXBAQwD9fi/4aBa0ACk5RKvufXpPh4hR9Rsey4UkRP2a68yme7Id6mpYrBjk7PN0Pn7uTlOfMZWF3GZvnnM1lnLwiJhlgCZ/FgkR44TRPfGhgHKncEyScVrgb6UAw/yoCCDDIBkk4a9b+/rFzb0JnvXNgwYBxT3dwB1SENJPrqlYjXeuAA");--tier-5:url("data:image/webp;base64,UklGRhwCAABXRUJQVlA4IBACAADQCwCdASpaAFQAPnk6mkmkoyKhJXK5EJAPCWUA0fCy2JvREIigBXVWkWsB7285AZC0vfIj7ELjumTnAHCJQyJ6wgjITpTvcbfVg76aKCy3XQ4r4jE8f3egipdvtF+l0Pu3O22nv84AAP779ymGcEVn/Kcwa5sAvDXS2P6Ds1tt5FXaFeh5Si5agE2WAhVoPS6D+Rq/tugvMzdWtC7f7eWLkErxOwAfHpYoC1y6KtTS/KlzeFi/hnej57M2WhiERRtm8X3pLKACaIAOVVbyxyoH36hWPeVm3iyPOe5OxRMANnNrIJQuf5pn5kJfoSScwnueM5jwRw2/CUmrO4n6dhW0ATm63R8rLWO+rxS/B/duszRsEbzlS1NNiNyLxbM5mx/b386jMrI2RL4v12V9vgp6XTZmZvc21mHOQg3CcqeD/YdRtEysVAua8BAIB/CQw1oquziZ9NYFHohVXMjJlhuzh9Mr8hQysdN4UNvwB5hjeeCK8e5MGWM11iZOKQHvzdC5F9FwNnIjQr4m/XZqnUWPnESsaziUo+f4z7/CRX6WeRagzAZkm0JRcem1S4Hcy90Q+WTjlQQ56qvYi7pq3jmAJIDLYPrygekPV8ZFZVpMcVNzsoc82elay8pXsZdeaD5N/9Tw6FFO8NRU2aOoIjYlv9+YiNEKeFQ4LxuAUnuQy48H4VZsi1JqZK5BUgbMkAA=");--tier-6:url("data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAABQCgCdASpaAFQAPnk4l0kkoyIhJHzKUJAPCWcA0cgTwBnwo6bWjp2JXv2mdjudNX5ETfmIn3Na/Yn59WDGXjtI/Zes8sqW1uSzoWhZJFlHu1GyDZyn7QI8EA8AAP79aBLTzETr8TAxdcpNI9jLz8Ahpi3FexnR38v632iN57WeeG8OqJul17wIw5QyqHpQY4A1fV9lqK7cf0TWbtTdJRi22z7e7oB8VxxlQZ+3POtxZkOJPBHz2aLqqBKVQtHGRpbkBhaBeQO8+7PGDebmKEtYuGXNJq31PYUTLwq/Qgu0I88hvhbOCSsMYQLEdDQ9V48F4YDI3EB2ztmTZrEv5ziP91+OqZPP5Vey1rXvHq1LBMOHu/IsusQwdfJn+dmo5daQeyIkcNUQP5w9LiyLhwu1mM4P9uDbcy/5U2Nk+YD6U6AwzDMq2SjJLHMA3DIA");}
+/* 難易度は個別のアクリル表示器。文字・ロック・ボタン位置は既存のまま。 */
+main[data-rhythm-demo-home] [data-rhythm-difficulty]{
+  isolation:isolate;position:relative;
+  background:none!important;box-shadow:none!important;
+  border-color:transparent!important;border-radius:2px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EASY"]{--mb-glass-art:var(--tier-1);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="NORMAL"]{--mb-glass-art:var(--tier-2);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HARD"]{--mb-glass-art:var(--tier-3);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EXPERT"]{--mb-glass-art:var(--tier-4);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="MASTER"]{--mb-glass-art:var(--tier-5);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]{--mb-glass-art:var(--tier-6);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  width:auto;height:auto;
+  background:#101528 var(--mb-glass-art,var(--key-diff)) center/100% 100% no-repeat;
+  border-radius:3px;border:1px solid #6a738b;
+  box-shadow:inset 0 -3px #030718;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]::after{
+  content:none!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)>b{
+  color:#f3faff;font-size:clamp(20px,5cqw,25px);
+  font-weight:800;letter-spacing:.025em;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #06101c;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled) [data-rhythm-difficulty-name]{
+  color:var(--mb-diff);font-size:9px;letter-spacing:.045em;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){border-color:transparent!important;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before{
+  inset:0;width:auto;height:auto;border-radius:3px;border:1px solid #d8eff8;
+  background:#111b32 var(--mb-glass-art,var(--key-diff)) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mb-diff),transparent 40%),inset 0 0 8px color-mix(in srgb,var(--mb-diff),transparent 62%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::after{
+  content:""!important;inset:3px auto auto 50%;width:11px;height:3px;transform:translateX(-50%);
+  background:#f1fbff;box-shadow:0 0 5px var(--mb-diff);border-radius:1px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled::before{filter:saturate(.12);opacity:.52}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled{color:#bcb6ce}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]:not(:disabled)>b{font-size:22px}
+/* ソロ曲選びの絞り込み。配置・文言・保存は元のコントロールが担当する。 */
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>:is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){
+  border:1px solid #73638e;border-top-color:#ad98cb;border-radius:4px;
+  background:#221837 var(--key-aux) center/100% 100% no-repeat;
+  box-shadow:inset 0 -3px #0a061d,0 1px #140c22;
+  color:#f9efff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle][aria-pressed=true]{
+  border-color:#cf9cfb;box-shadow:inset 0 -3px #30204d; color:#f5d9ff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section{
+  border-color:#b59df0;border-radius:12px 12px 0 0;
+  background:#17112d var(--rec-paper) center/cover no-repeat;
+  box-shadow:inset 0 2px #d2b8ff50,0 0 12px #9674ff45;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section>h3{
+  color:#f7ebff;letter-spacing:.065em;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) small{
+  color:#cec2e1;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc]){
+  border-radius:4px;
+  border-color:#54456d;
+  background:#1f1833 var(--key-aux) 50%/100% 100% no-repeat;
+  box-shadow:inset 0 -2px #110b23;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true]{
+  border-color:#83e9fa;
+  background:#20234c var(--rec-blue) 70%/cover no-repeat;
+  box-shadow:inset 3px 0 #8df7ff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-close],[data-rhythm-sort-close]){
+  border-radius:5px;color:#f3e9ff;
+  background:#291d42 var(--key-console) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 1px #9279b6,inset 0 -3px #100924;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) button:focus-visible{
+  outline:2px solid #eaffff;outline-offset:-3px;
+}
+
+/* モンヒロビート・曲選び。印刷ラベル・点灯スイッチ・演奏キーを別々の部品にする。 */
+main[data-rhythm-demo-home]{--mb-key:#8df7ff;--mb-panel:#141529;--mb-silk:#b9bee0;--mb-trim:#474965;}
+main[data-rhythm-demo-home] > header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]){
+ background:none;border-color:transparent;border-inline-start-color:#444662;border-radius:0;box-shadow:none;color:#e3e7ff;
+}
+main[data-rhythm-demo-home] > header [data-rhythm-demo-options]::before{box-shadow:none;}
+main[data-rhythm-demo-home] > header [data-rhythm-play-mode-toggle]>span:first-child{
+ border:1px solid #8d96b9;background:#1a1d35;border-radius:1px;box-shadow:none;
+}
+main[data-rhythm-demo-home] > header [data-rhythm-play-mode-toggle][aria-pressed=true]>span:first-child{
+ border-color:var(--mb-key);background:var(--mb-key);box-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>:is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){
+ background:#131629;border:1px solid transparent;border-bottom:2px solid #6e7598;border-radius:0;box-shadow:none;color:#e5e9fc;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle][aria-pressed=true]{
+ background:#1a2340;border-color:transparent;border-bottom-color:#a8f5ff;color:#e1faff;box-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty]::before{
+ inset:0;z-index:-1;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+ border:0;border-radius:0;box-shadow:none;background:#16192d none;
+ border-left:3px solid color-mix(in srgb,var(--mb-diff),#17192d 32%);
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before{
+ background:var(--mb-diff) none;border-color:#fff;box-shadow:inset 0 -3px #0003;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled) :is(b,[data-rhythm-difficulty-name]){
+ color:#111525;text-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::after{
+ content:none!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty]>b{font-variant-numeric:tabular-nums;font-weight:900;text-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+ background:#151a30 none;border:1px solid #4d567a;border-radius:0;box-shadow:none;color:#e7ecff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+ border:1px solid transparent;background:none;box-shadow:none;color:#07152a;text-shadow:none;font-weight:950;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::before{
+ inset:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ background:#87f5ff none;border-radius:0;border:0;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::after{
+ width:14px;height:16px;background:#0d2942;border:0;transform:translateY(-50%);clip-path:polygon(0 0,100% 50%,0 100%);right:15px;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled):active::before{
+ inset:2px 0 0;background:#62d9ff;box-shadow:inset 0 -1px #246f9c;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section{
+ background:#181a2d none;box-shadow:none;border-color:#626c93;border-radius:2px 2px 0 0;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc]){
+ background:none;border:1px solid transparent;border-bottom-color:#4a5069;border-radius:0;box-shadow:none;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true]{
+ background:#1f3047 none;border-color:transparent;border-left:3px solid var(--mb-key);box-shadow:none;color:#ecffff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-close],[data-rhythm-sort-close]){
+ background:#232a45 none;border-radius:0;box-shadow:none;border:1px solid #677599;color:#f3f6ff;
+}
+main[data-rhythm-demo-home] :is(header,[data-rhythm-song-toolbar],[data-rhythm-song-detail]) button:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]){
+ background:#141829;border:1px solid transparent;border-bottom-color:#757d9d;border-radius:0;box-shadow:none;color:#e3e7ff;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] [data-rhythm-play-mode-toggle][aria-pressed=true]{
+ background:#203348;border-bottom:2px solid var(--mb-key);box-shadow:none;
+}
+@media (max-width:350px) and (orientation:portrait){
+ main[data-rhythm-demo-home] > header h2.truncate{font-size:12px;letter-spacing:0;}
+}
+
+/* 縦は44px、既存の横52pxの絞り込み操作は縮めない。 */
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar] :is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){min-height:44px;}
+@media (orientation:landscape){
+ main[data-rhythm-demo-home] [data-rhythm-song-toolbar] :is([data-rhythm-genre-open],[data-rhythm-song-sort]){min-height:52px;}
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) button:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+`;
 function RhythmSongSelectScreen({
   catchingUp,
   difficulty,
@@ -107531,7 +109029,9 @@ function RhythmSongSelectScreen({
   const selectNoticesOpen = rhythmSelectNoticeOpen(normalizeRhythmSelectView(rhythmSelectView), rhythmPlayedSongCount(rhythmBestRecords), selectNoticeShort);
   const quickRunStartRowVisible = !debugAll && !quickRunProgress && !runStage;
   const foldedNoticeCount = selectNoticesOpen ? 0 : [!!rhythmEventNotice, !!rhythmSixLaneIntroVisible, !!rhythmLookIntroVisible, !!quickRhythmBackgroundVisible].filter(Boolean).length;
-  return React.createElement("main", {
+  return React.createElement(React.Fragment, null, !debugAll && React.createElement("style", {
+    "data-rhythm-solo-picker-skin": true
+  }, RHYTHM_SOLO_PICKER_CSS), React.createElement("main", {
     "data-rhythm-demo-home": debugAll ? undefined : true,
     "data-rhythm-debug-select": debugAll ? true : undefined,
     className: "relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white"
@@ -107918,6 +109418,7 @@ function RhythmSongSelectScreen({
     style: JA_WRAP_STYLE,
     className: "mt-1 text-[9px] font-black text-red-300"
   }, jaWrap('いま周回を始められませんでした。編成のモンスターが見当たらないか、難易度がまだ解放されていません。'))), React.createElement(RhythmSongSelect, {
+    soloPanel: !debugAll,
     squeezeWide: true,
     songs: songs,
     difficulties: difficulties,
@@ -107997,7 +109498,7 @@ function RhythmSongSelectScreen({
       "data-rhythm-assist-note": true,
       className: "mt-1 text-[9px] font-bold leading-snug text-emerald-200"
     }, jaWrap('アシストON：フリックはタップで取れて、コンボをガードが守ります。スコアは8割で、自己ベスト・ランキングには残りません。')))
-  }));
+  })));
 }
 const rhythmNoteDexHelpRow = entry => {
   const category = typeof helpCategoryById === 'function' ? helpCategoryById('rhythm') : null;
@@ -126147,6 +127648,8 @@ function BattleScreen({
   }, enemy?.emoji)), !ecoBattleView && attackAnim && React.createElement(AttackTargetFx, {
     anim: attackAnim,
     attackerId: slots[attackAnim.slotIndex]?.id
+  }), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+    ids: Array.isArray(slots) ? slots.map(s => s && s.id) : []
   }), attackAnim && React.createElement(BattleFxRenewLayer, {
     anim: attackAnim,
     attackerId: slots[attackAnim.slotIndex]?.id,
@@ -138304,6 +139807,314 @@ function RhythmWatchRoomList({
     }, "観戦"));
   }));
 }
+const RHYTHM_MODE_SELECT_V2_CSS = `/* モンヒロビート・モード選びだけ。見た目の試作。外部素材・JS・保存なし。 */
+[data-rhythm-mode-select].mhms-stage{
+  --mode-ink:#f8f3ff;
+  --mode-muted:#ccbfdd;
+  --mode-edge:#65567e;
+  --mode-top:#241942;
+  --mode-bottom:#18112d;
+  --mode-cyan:#8cf2ff;
+  color:var(--mode-ink);
+  background:#140a2b;
+}
+[data-rhythm-mode-select]>.mhms-fx{display:none}
+[data-rhythm-mode-select]>header{
+  background:#130923!important;
+  border-bottom-color:#665581!important;
+  box-shadow:inset 0 -2px #2d1b48;
+}
+[data-rhythm-mode-select]>header .mhms-title{
+  background:none;color:var(--mode-ink);filter:none;letter-spacing:.025em;
+}
+[data-rhythm-mode-select]>header .mhms-title::before{content:none}
+[data-rhythm-mode-select]>header small:has(+.mhms-title){color:#aa9ac1!important}
+[data-rhythm-mode-select]>header [data-rhythm-back],
+[data-rhythm-mode-select]>header [data-rhythm-orientation-toggle]{
+  color:#e9e0f6!important;background-color:#231738!important;box-shadow:inset 0 0 0 1px #5f507a,inset 0 -3px #0f0920;
+  border-radius:5px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+  background:#180e30;box-shadow:inset 0 0 0 1px #4b3665;
+  border-color:#4b3665;border-radius:10px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+  /* 舞台の奥行きは助手の後ろにだけ。静止した一枚絵のように扱う。 */
+  background:
+    linear-gradient(147deg,transparent 64%,#101e53 64.3% 65.1%,transparent 65.4%),
+    linear-gradient(19deg,transparent 52%,#442156 52.3% 52.8%,transparent 53.2%),
+    radial-gradient(ellipse at 53% 48%,#43215e 0%,#271044 47%,#100920 78%);
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]::before{
+  content:"";position:absolute;pointer-events:none;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 27px,#9973c20e 27px 28px);
+  border-top:1px solid #52376a;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-glow{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{animation:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+  background:#211532!important;
+  box-shadow:0 2px 0 #080610, inset 0 1px 0 #60456b!important;border-radius:6px;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub]){
+  --mode-trim:#65567e;--mode-stamp:#d5c5eb;
+  clip-path:none;
+  border-radius:6px;
+  color:var(--mode-ink)!important;
+  background:linear-gradient(180deg,var(--mode-top) 58%,var(--mode-bottom) 58%)!important;
+  box-shadow:inset 0 0 0 1px var(--mode-trim),inset 0 2px 0 #fff1,inset 0 -4px #080616,0 2px 0 #0b0617!important;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>b{
+  color:#f8f3ff!important;font-style:normal;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>small{color:var(--mode-muted)!important}
+[data-rhythm-mode-select] .mhms-card .mhms-mark,
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub])::after{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card:not([data-rhythm-mode-hub]){
+  --mode-top:#13264e;--mode-bottom:#0b1530;--mode-trim:#83e8fb;--mode-stamp:#b4f6ff;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff2d!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card>span.relative.min-w-0>b{color:#f8fdff!important}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-stamp:#eac4ee}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-stamp:#dac8f4}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-stamp:#f0dbaa}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-stamp:#c0d9fa}
+[data-rhythm-mode-select] [data-rhythm-multi-lobby-count]{
+  color:#f7edff!important;background-color:#130e27!important;border-color:#776584!important;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-solo] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-multi-free] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-private] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-ranking] .mhms-ico{
+  position:relative;
+  filter:none;
+  color:transparent;
+  text-shadow:none;
+  font-family:sans-serif;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-dungeon]) .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico svg{
+  color:var(--mode-stamp);fill:none;filter:none;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V6l15-2v12M4%207l15-2M4%2019c0%201-2%202-3%201s0-3%203-3m15-1c0%201-2%202-3%201s0-3%203-3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%208h16l2%209-4%201-3-4H9l-3%204-4-1%202-9ZM7%2010v5m-2-2h4m7-2h.01m2%202h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206a4%204%200%201%200%204%204l-2%202h-3l-6%206H3v-3l6-6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%204h10v6a5%205%200%200%201-10%200V4ZM7%206H3v2a4%204%200%200%200%204%204m10-6h4v2a4%204%200%200%201-4%204m-5%203v4m-4%201h8%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is([data-rhythm-demo-monsters],[data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options]).mhms-glass{
+  background:#211737!important;color:#f0e5f8;
+  border-color:#5f4f76;border-radius:6px;box-shadow:inset 0 1px #ffffff19,inset 0 -3px #0c0918,0 2px #080511;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]{
+  position:relative;color:transparent;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-help]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206c-2-2-5-3-8-2v14c3-1%206%200%208%202%202-2%205-3%208-2V4c-3-1-6%200-8%202Zm0%200v14%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-record]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M6%204h12v16H6V4Zm3%204h6m-6%204h6m-6%204h4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-buddy]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V5m0%2014h16M7%2015l4-4%203%202%205-6m-3%200h3v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-options]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M3%206h18M3%2012h18M3%2018h18M8%204v4m8%202v4m-6%202v4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):focus-visible,
+[data-rhythm-mode-select]>header button:focus-visible{outline:2px solid var(--mode-cyan);outline-offset:-3px}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):active{
+  box-shadow:inset 0 1px 0 #090518,inset 0 0 0 1px var(--mode-trim,#83709b)!important;
+}
+@media(forced-colors:active){
+  [data-rhythm-mode-select] .mhms-card,[data-rhythm-mode-select] button.mhms-glass{outline:1px solid ButtonText;outline-offset:-2px}
+  [data-rhythm-mode-select] .mhms-ico::before,[data-rhythm-mode-select] button>span[aria-hidden]::after{background:ButtonText;forced-color-adjust:none}
+}
+@media(prefers-reduced-motion:reduce){[data-rhythm-mode-select] .mhms-in,[data-rhythm-mode-select] .mhms-in-left{animation:none!important}}
+
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%2010V7a5%205%200%200%201%2010%200v3m-1%2010H8a3%203%200%200%201-3-3v-4a3%203%200%200%201%203-3h8a3%203%200%200%201%203%203v4a3%203%200%200%201-3%203Zm-4-6v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%2021V8a7%207%200%200%201%2014%200v13M3%2021h18M8%2021V8a4%204%200%200%201%208%200v13m-3-7h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon] .mhms-ico svg{visibility:hidden}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span{
+  color:transparent;position:relative;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  --mask-mon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2012v7h16v-7l-4-4V4l-4%203-4-3v4l-4%204Zm4%201h.01m8%200h.01m-5%203h2%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask:var(--mask-mon) center/contain no-repeat;mask:var(--mask-mon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button{
+  color:#eadef4;background:#211733!important;border-color:#615075!important;
+  border-radius:5px;box-shadow:inset 0 -2px #0b0816;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button[aria-pressed="true"]{
+  color:#f1fff9;background:#173137!important;border-color:#74bfba!important;
+}
+/* 見出しの既存の英字は表示しない。背の比と配置は維持する。 */
+[data-rhythm-mode-select]>header small:has(+.mhms-title){visibility:hidden}
+
+
+/* モード選びV2。ルートカード、みんなの遊び、挑戦、道具の順。 */
+[data-rhythm-mode-select] [data-mode-v2-board]{display:flex;flex-direction:column;justify-content:flex-start!important;gap:8px;min-width:0;padding:10px 12px}
+[data-rhythm-mode-select] [data-mode-v2-board]>*{margin-block-start:0!important}
+[data-rhythm-mode-select] [data-mode-v2-grid]{display:flex!important;flex-direction:column;gap:10px;width:100%;margin:0!important}
+[data-rhythm-mode-select] [data-mode-v2-group]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2{
+  grid-column:1/-1;font-size:11px;font-weight:800;color:#c1afd7;letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;line-height:1.2;padding:0 1px;margin:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2::after{content:"";height:1px;background:#4d3b66;flex:1;pointer-events:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  position:relative;min-height:139px!important;padding:19px!important;justify-content:flex-end!important;
+  display:flex!important;align-items:flex-start!important;flex-direction:column!important;
+  background:radial-gradient(ellipse at 76% 43%,#203573,#101a3a 47%,#0b1028 80%)!important;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff27!important;
+  isolation:isolate;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{
+  position:absolute;inset:0;pointer-events:none;content:"";z-index:-1;
+  background-image:linear-gradient(90deg,#090e20 1%,#0b1229 26%,#0b122922 69%),var(--mode-hero-art,none);
+  background-position:center,right center;background-size:100% 100%,cover;background-repeat:no-repeat;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mhms-ico{display:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]>.mode-hero-target{
+  position:absolute;right:12px;bottom:12px;color:#bef4ff;pointer-events:none;z-index:2;
+  width:28px;height:28px;border:1px solid #79c8de;border-radius:3px;
+  background:#07152be8;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span b{
+  font-size:clamp(23px,6.4vw,29px)!important;letter-spacing:.03em;line-height:1.18;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span small{
+  font-size:11px!important;color:#deebff!important;margin-top:4px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{
+  min-height:57px!important;min-width:0!important;
+  align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;
+  column-gap:7px!important;padding:7px 8px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card.mhdg-one{grid-column:auto!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{
+  width:20px!important;height:22px!important;align-self:center!important;flex:0 0 20px;
+  font-size:21px!important;line-height:22px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:14px!important;line-height:1.2!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:9px!important;line-height:1.25!important}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{
+  min-height:65px!important;overflow:visible;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free] .mhms-ico{align-self:flex-start!important;margin-top:2px}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  font-size:9px!important;border:none!important;background:none!important;padding:0!important;
+  display:block!important;text-align:left!important;line-height:1.15!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group="solo-side"] .mhms-card{
+  background:#17112b!important;
+  box-shadow:inset 0 0 0 1px #504467,inset 0 -3px #0c091b!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock]{
+  border-top:1px solid #56456b;padding-top:7px;margin-top:2px!important;
+  gap:0!important;background:none!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass{
+  padding:3px 1px!important;
+  background:#170f29!important;border:0!important;border-right:1px solid #39294e!important;
+  box-shadow:none!important;border-radius:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass:last-child{border-right:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{white-space:normal;min-height:12px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    order:2;flex:none!important;
+    width:auto!important;min-height:0!important;margin:0 12px 10px;
+    display:grid!important;grid-template-columns:78px minmax(0,1fr);
+    gap:0;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]:not(:has([data-rhythm-mode-assistant-art-box])){display:block!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{min-height:98px!important;max-height:116px}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 30px!important;max-height:65px;overflow:hidden;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:110%!important;height:auto!important;top:0!important;left:48%!important;transform:translate(-50%,-8%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:26px!important;padding:0 2px!important;font-size:9px;white-space:nowrap;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+    align-self:center;font-size:11px;margin:5px 6px;padding:6px;line-height:1.45;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line].mhms-bubble::before{display:none}
+}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-mode-v2-board]{padding:6px 12px;gap:5px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:6px}
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{min-height:97px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:47px!important;padding:5px 9px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:51px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:15px!important}
+  [data-rhythm-mode-select] [data-mode-v2-dock]{padding-top:3px}
+}
+
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  --mode-hero-art:url('images/ui/monbee-solo-mode-hero.webp');
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{inset:3px;border-radius:4px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+    min-height:clamp(142px,26dvh,219px)!important;
+    justify-content:flex-end!important; padding-bottom:24px!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    grid-template-columns:108px minmax(0,1fr);
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+    min-height:clamp(108px,20dvh,170px)!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 47px!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:126%!important;height:auto!important;transform:translate(-50%,-5%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;padding:1px 2px!important;white-space:normal;
+  }
+}
+@media(orientation:portrait) and (min-height:730px){
+  [data-rhythm-mode-select] [data-mode-v2-board]{gap:10px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:12px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:62px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:70px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:16px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:10px!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{font-size:12px}
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  padding-right:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{
+  white-space:nowrap;flex-wrap:wrap;column-gap:6px;row-gap:3px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]>b{white-space:nowrap}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;
+  }
+}`;
 function RhythmMultiScreen(props) {
   return React.createElement(React.Fragment, null, React.createElement(RhythmMultiScreenBody, props), React.createElement(RhythmWatchScreen, {
     songs: props.songs,
@@ -139573,7 +141384,9 @@ function RhythmMultiScreenBody({
         paddingLeft: 'var(--mh-sa-left, 0px)',
         paddingRight: 'var(--mh-sa-right, 0px)'
       }
-    }, React.createElement(RhythmModeSelectStage, null), React.createElement("header", {
+    }, React.createElement("style", {
+      "data-rhythm-mode-v2-skin": true
+    }, RHYTHM_MODE_SELECT_V2_CSS), React.createElement(RhythmModeSelectStage, null), React.createElement("header", {
       className: "relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1",
       style: {
         paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -139659,6 +141472,7 @@ function RhythmMultiScreenBody({
         onMore: () => setBeatListOpen(true)
       })) : null
     }), React.createElement("div", {
+      "data-mode-v2-board": true,
       className: "shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2"
     }, !(ms.assistant && (ms.showArt || ms.showComment)) && assistToggles('justify-end', true), friendsOn && friendInvites.length > 0 && React.createElement("section", {
       "data-rhythm-multi-friend-invites": true,
@@ -139676,6 +141490,7 @@ function RhythmMultiScreenBody({
       className: `${btn} shrink-0 bg-pink-700 text-xs`,
       onClick: () => joinFromInvite(invite)
     }, "参加する")))), React.createElement("div", {
+      "data-mode-v2-grid": true,
       "data-rhythm-mode-grid": ms.multi ? '1' : undefined,
       className: `grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`
     }, ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
@@ -139695,12 +141510,18 @@ function RhythmMultiScreenBody({
       "aria-hidden": "true",
       className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🎵"), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mode-hero-target"
+    }, "›"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
       className: "block text-[18px] font-black italic leading-tight"
     }, "ソロライブ"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-800/80"
-    }, "ひとりで好きな曲を演奏"))), ms.multi && React.createElement("button", {
+    }, "ひとりで好きな曲を演奏"))), ms.multi && React.createElement("section", {
+      "data-mode-v2-group": "multi",
+      "aria-label": "みんなで遊ぶ"
+    }, React.createElement("h2", null, "みんなで遊ぶ"), ms.multi && React.createElement("button", {
       "data-rhythm-multi-free": true,
       type: "button",
       onClick: () => {
@@ -139746,15 +141567,7 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
-      one: true,
-      onDungeon: ms.onDungeon,
-      onEndless: ms.onEndless
-    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
-      one: true,
-      onDungeon: ms.onDungeon,
-      onEndless: ms.onEndless
-    }), ms.multi && React.createElement("button", {
+    }))), ms.multi && React.createElement("button", {
       "data-rhythm-mode-private": true,
       "data-rhythm-mode-private-open": true,
       type: "button",
@@ -139778,7 +141591,18 @@ function RhythmMultiScreenBody({
       className: "block text-[18px] font-black italic leading-tight"
     }, "プライベート"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-900/80"
-    }, "合言葉でフレンドと遊ぶ"))), ms.multi && React.createElement("button", {
+    }, "合言葉でフレンドと遊ぶ")))), ms.multi && React.createElement("section", {
+      "data-mode-v2-group": "solo-side",
+      "aria-label": "挑戦と順位"
+    }, React.createElement("h2", null, "挑戦と順位"), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }), ms.multi && React.createElement("button", {
       "data-rhythm-mode-ranking": true,
       type: "button",
       onClick: () => openRankHub('national'),
@@ -139798,7 +141622,7 @@ function RhythmMultiScreenBody({
       className: "block text-[18px] font-black italic leading-tight"
     }, "ランキング"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-900/80"
-    }, "全国とマスモンの順位")))), message && !privateOpen && React.createElement("p", {
+    }, "全国とマスモンの順位"))))), message && !privateOpen && React.createElement("p", {
       "data-rhythm-multi-message": true,
       className: "text-[12px] font-black text-rose-300"
     }, message), ms.multi && !buddyIntroSeen && masuMons.length > 0 && React.createElement("section", {
@@ -139845,6 +141669,8 @@ function RhythmMultiScreenBody({
       compact: true,
       className: "text-slate-200"
     })), React.createElement("div", {
+      "data-mode-v2-dock": true,
+      "aria-label": "メニュー",
       className: `mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`,
       style: {
         animationDelay: '.28s'
@@ -147519,7 +149345,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   21: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂かきの大ガニ',
-    art: 'new'
+    look: 'BqSandCrab'
   }),
   22: Object.freeze({
     sp: 'BqMimic',
@@ -147528,7 +149354,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   23: Object.freeze({
     sp: 'Pixie',
     name: '屋根の巣作り鳥',
-    art: 'new'
+    look: 'BqNestBird'
   }),
   24: Object.freeze({
     sp: 'Ham',
@@ -147541,12 +149367,12 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   26: Object.freeze({
     sp: 'Monol',
     name: '波止場の大ヤドカリ',
-    art: 'new'
+    look: 'BqHermitCrab'
   }),
   27: Object.freeze({
     sp: 'Illumine',
     name: '荷札の大蛇',
-    art: 'new'
+    look: 'BqTagSerpent'
   }),
   28: Object.freeze({
     sp: 'BqBandMember',
@@ -148209,6 +150035,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: f.hp,
@@ -148224,6 +150053,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
@@ -149381,7 +151213,7 @@ const BeatQuestMapScreen = ({
     className: "row"
   }, epOpen && foe ? React.createElement("img", {
     className: "face",
-    src: beatQuestFaceSrc(foe.sp),
+    src: beatQuestFaceSrc(foe.look || foe.sp),
     alt: "",
     draggable: false
   }) : React.createElement("span", {
@@ -151769,6 +153601,8 @@ const beatQuestChapterResultCoach = (battle, noGear) => {
 };
 const BeatQuestRunResult = ({
   st,
+  story,
+  firstMode,
   onMap,
   onGear
 }) => {
@@ -151791,6 +153625,10 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
+  const noTrainingYet = !won && kind === 'story' && run.firstClear === true && !Object.values(BEAT_QUEST_TRAIN_SPOTS).some(spots => spots.some(spot => beatQuestTrainOpen(story, spot)));
+  const noGear = beatQuestNoGear();
+  const earlyBossGearHint = !won && kind === 'story' && run.story === 10 && run.firstClear === true && !run.replayPlan && !pending.length && onGear && !noGear;
+  const lossHint = noTrainingYet ? pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう' : earlyBossGearHint ? '装備から拾った防具やお守りを空いている枠へ。かけらがあれば武器も強化できます。' : kind === 'train' ? noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度';
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tavern = useBeatQuestTavern(!!tryIn.length),
@@ -151915,7 +153753,8 @@ const BeatQuestRunResult = ({
     className: "col l"
   }, React.createElement("div", {
     className: "stage",
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    style: beatQuestCh2BattleBgStyle(b)
   }, fought.map((m, i) => React.createElement("span", {
     key: i,
     className: "mon",
@@ -152018,7 +153857,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, lossHint) : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,
@@ -152051,7 +153890,7 @@ const BeatQuestRunResult = ({
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(onMap)
-  }, "修行の場へ ▶") : null), coach ? React.createElement(BeatQuestUnlockScene, {
+  }, noTrainingYet ? firstMode ? '戻る ▶' : '地図へ ▶' : '修行の場へ ▶') : null), coach ? React.createElement(BeatQuestUnlockScene, {
     title: coach[0],
     label: run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`,
     badge: run.story === 1 ? '装備 解放' : '鍛冶場 解放',
@@ -152087,7 +153926,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-body{padding:0 max(8px,var(--mh-sa-right,0px)) 8px max(8px,var(--mh-sa-left,0px));gap:6px;overflow:auto;overscroll-behavior:contain;background:#3e2c1d}
 .mhbq-result .mhbq-body > :not(.col){flex:none}
 .mhbq-result .col{display:contents}
-.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
+.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 65%/cover no-repeat;isolation:isolate}
 .mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
 .mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
 .mhbq-result .stage .mon:nth-child(2){z-index:1}
@@ -152945,6 +154784,8 @@ const BeatQuestScreenMain = ({
   });
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
+    story: story,
+    firstMode: firstMode,
     onMap: () => setMapOpen(true),
     onGear: story?.cleared.includes(1) ? () => {
       setMapOpen(false);
@@ -371395,12 +373236,24 @@ function MonsterHeroGame() {
   const dexSwipeRef = useRef(null);
   const [dexAttackPreview, setDexAttackPreview] = useState(null);
   const dexAttackPreviewRunRef = useRef(0);
+  const dexAttackPreviewSeRef = useRef(null);
+  const stopDexAttackPreviewSe = () => {
+    const h = dexAttackPreviewSeRef.current;
+    dexAttackPreviewSeRef.current = null;
+    if (h && typeof h.stop === 'function') {
+      try {
+        h.stop(0.12);
+      } catch (e) {}
+    }
+  };
   const stopDexAttackPreview = () => {
     dexAttackPreviewRunRef.current += 1;
+    stopDexAttackPreviewSe();
     setDexAttackPreview(null);
   };
   const playDexAttackPreview = async (mon, kind, atkMotion, skillName = null) => {
     const run = ++dexAttackPreviewRunRef.current;
+    stopDexAttackPreviewSe();
     const steps = kind === 'unique' ? attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName) : attackMotionPreviewSequence(atkMotion, mon?.id, skillName);
     for (const step of steps) {
       if (run !== dexAttackPreviewRunRef.current) return;
@@ -371410,6 +373263,19 @@ function MonsterHeroGame() {
         anim: step.anim,
         skillName
       });
+      if (step.anim && step.anim.charge === true && typeof battleFxRenewPreviewSe === 'function' && typeof battleFxRenewKindOf === 'function') {
+        const info = battleFxRenewKindOf({
+          charge: true
+        }, mon?.id, skillName);
+        void battleFxRenewPreviewSe(info, () => run === dexAttackPreviewRunRef.current).then(h => {
+          if (!h) return;
+          if (run === dexAttackPreviewRunRef.current) dexAttackPreviewSeRef.current = h;else {
+            try {
+              h.stop(0);
+            } catch (e) {}
+          }
+        });
+      }
       await new Promise(resolve => setTimeout(resolve, step.ms));
     }
     if (run === dexAttackPreviewRunRef.current) setDexAttackPreview(null);
@@ -399254,6 +401120,7 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
+      regularSolo: rhythmPlay.from === 'demo',
       key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
@@ -399693,6 +401560,7 @@ function MonsterHeroGame() {
       onClose: closeRhythmViewSheet,
       onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
     }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+      soloOptionsSkin: rhythmOptionsBack === 'RHYTHM_DEMO_HOME',
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -400673,7 +402541,7 @@ function MonsterHeroGame() {
     }, React.createElement(DebugMenuRow, {
       "data-debug-bq-rank-trial": true,
       label: "技ランク譜面の試し打ち",
-      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      desc: "選べる曲で5段階を試す。成績はこの画面を閉じると消えます。",
       onClick: () => setBqRankTrialOpen(true)
     }), React.createElement("button", {
       "data-debug-rhythm-demo": true,

@@ -3398,7 +3398,16 @@ function MonsterAttackPreviewScreen({
     }),
     anim: previewAnim,
     baseId: mon.id
-  })), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
+  })), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+    ids: [mon.id]
+  }), previewAnim && typeof BattleFxRenewLayer === 'function' && React.createElement(BattleFxRenewLayer, {
+    anim: previewAnim,
+    attackerId: mon.id,
+    skillName: playing.skillName || null,
+    only: ['florielU6Charge', 'florielU6'],
+    target: "[data-attack-preview-stage]",
+    targetLift: 0.22
+  }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
     compact: true,
     slotSkill: {
       slotIndex: -1,

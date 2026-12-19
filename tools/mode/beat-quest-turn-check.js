@@ -230,10 +230,11 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const avg = (xs) => (xs.length ? xs.reduce((n, t) => n + lenOf(t), 0) / xs.length : 0);
   ok('防ぐ譜面は強い技ほど長く濃い(★1 < ★3)', weakF.length > 0 && strongF.length > 0 && avg(weakF) < avg(strongF), `★1 平均 ${avg(weakF).toFixed(1)} / ★3 平均 ${avg(strongF).toFixed(1)}`);
   ok('段 D は1〜5・大技は +1', Q.beatQuestTechDan({ power: 10, rank: 1 }, 1, true) >= 1 && Q.beatQuestTechDan({ power: 60, rank: 5 }, 3, true) <= 5 && Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === Q.beatQuestTechDan({ power: 30, rank: 3 }, 2, true) + 1 || Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === 5, '');
-  // 変な動き: 技ランク2から上に型ごとの演出。強い技・敵の技・段が上がるほど激しく。
+  // 変な動き: 型ごとの演出(今週のボスは全部の技・物語と修行はランク2から上)。強い技・敵の技・段が上がるほど激しく。
   //   技ランク1は演出なし(速さの変化・停止・逆走を入れない・社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)
   const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
-  ok('技ランク1の譜面には速さの演出が無い(味方・敵どちらの技でも・段1〜3)', all.filter((t) => rankOf(t) === 1).every((t) => [1, 2, 3].every((tier) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length === 0))));
+  ok('物語・修行(plain)の技ランク1の譜面には速さの演出が無い(味方・敵どちらの技でも・段1〜3)', all.filter((t) => rankOf(t) === 1).every((t) => [1, 2, 3].every((tier) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', tier, foe, true).fx.length === 0))));
+  ok('今週のボス(plain でない)の技ランク1は今までどおり演出がある(12/19 窓口: 週ボスは変えない)', all.filter((t) => rankOf(t) === 1).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
   ok('技ランク2から上の技には演出がある', all.filter((t) => rankOf(t) >= 2).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
   const strong = all.filter((t) => t.rank >= 4);
   ok('敵の大技(段3)は「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 3, true).fx.some((f) => f.kind === 'rush')));

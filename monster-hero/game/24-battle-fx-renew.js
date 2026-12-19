@@ -64,6 +64,13 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     n: 10,
     w: 112,
     h: 112
+  },
+  'floriel-u6': {
+    src: 'images/fx/battle/floriel-u6.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -91,6 +98,10 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   plantHit: 'audio/se-bt-plant-hit.mp3',
   holyHit: 'audio/se-bt-holy-hit.mp3'
 });
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({
+  florielU6: 'audio/se-bt-floriel-u6.mp3'
+});
+const battleFxRenewSeSrc = k => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 const BATTLE_FX_RENEW = Object.freeze({
   punch: {
     fx: [{
@@ -192,9 +203,70 @@ const BATTLE_FX_RENEW = Object.freeze({
     }],
     se: [['thunder', ['hit', -20]]],
     hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock'
+  },
+  florielU6Charge: {
+    fx: [{
+      s: 'spark-rise',
+      on: 'slot',
+      at: 0,
+      dur: 650,
+      size: 1.5,
+      y: -0.1,
+      loop: true,
+      tone: 'brightness(1.15)'
+    }],
+    se: [['florielU6', 0]]
+  },
+  florielU6: {
+    fx: [{
+      s: 'floriel-u6',
+      f: 0,
+      on: 'enemy',
+      at: 0,
+      dur: 150,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 1,
+      on: 'enemy',
+      at: 126,
+      dur: 170,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 2,
+      on: 'enemy',
+      at: 270,
+      dur: 320,
+      size: 1.7,
+      y: -0.12
+    }, {
+      s: 'floriel-u6',
+      f: 3,
+      on: 'enemy',
+      at: 558,
+      dur: 400,
+      size: 1.7,
+      y: -0.12
+    }],
+    se: [],
+    hide: '.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles,.spm__finish,.spm__shock'
   }
 });
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+const BATTLE_FX_RENEW_FLORIEL_U6 = Object.freeze({
+  monId: 'Floriel',
+  kind: 'unique',
+  index: 5
+});
+const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return false;
+  const slot = skillMotionSlotOf(attackerId, skillName, true);
+  const want = BATTLE_FX_RENEW_FLORIEL_U6;
+  return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
 const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({
   burst: 'strike',
   rubble: 'strike',
@@ -405,11 +477,13 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
   if (anim.charge === true) {
     const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
     if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6Charge');
     if (!all) return null;
     const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
     const elem = t ? battleFxRenewElemOf(t) : BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike';
     return elemOut(elem, 'charge');
   }
+  if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -433,7 +507,7 @@ const battleFxRenewPlaySe = (info, msOf) => {
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : v => v;
   spec.se.forEach(([k, at]) => {
-    const src = BATTLE_FX_RENEW_SE[k];
+    const src = battleFxRenewSeSrc(k);
     if (!src) return;
     const play = () => {
       try {
@@ -452,7 +526,7 @@ const battleFxRenewPreload = () => {
   if (battleFxRenewPreloaded) return;
   battleFxRenewPreloaded = true;
   Object.values(BATTLE_FX_RENEW_SHEETS).forEach(sh => {
-    if (typeof Image === 'function') {
+    if (!sh.lazy && typeof Image === 'function') {
       const im = new Image();
       im.decoding = 'async';
       im.src = sh.src;
@@ -461,6 +535,55 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach(src => {
     if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
   });
+};
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({
+  Floriel: {
+    sheets: ['floriel-u6'],
+    se: ['florielU6']
+  }
+});
+const battleFxRenewLazyDone = new Set();
+const battleFxRenewPreloadFor = ids => {
+  (Array.isArray(ids) ? ids : []).forEach(id => {
+    const set = BATTLE_FX_RENEW_LAZY_OF[id];
+    if (!set || battleFxRenewLazyDone.has(id)) return;
+    battleFxRenewLazyDone.add(id);
+    set.sheets.forEach(k => {
+      const sh = BATTLE_FX_RENEW_SHEETS[k];
+      if (sh && typeof Image === 'function') {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = sh.src;
+      }
+    });
+    set.se.forEach(k => {
+      const src = BATTLE_FX_RENEW_SE_LAZY[k];
+      if (src && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
+    });
+  });
+};
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+const battleFxRenewPreviewSe = async (info, wanted) => {
+  if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
+  const spec = battleFxRenewSpecOf(info);
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  if (!first) return null;
+  try {
+    return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], {
+      wanted: typeof wanted === 'function' ? wanted : () => true
+    });
+  } catch (e) {
+    return null;
+  }
+};
+const BattleFxRenewPreloader = ({
+  ids
+}) => {
+  const key = Array.isArray(ids) ? ids.filter(Boolean).join(',') : '';
+  React.useEffect(() => {
+    if (key) battleFxRenewPreloadFor(key.split(','));
+  }, [key]);
+  return null;
 };
 const btfxStripEnd = n => `${Math.round(n / Math.max(1, n - 1) * 10000) / 100}%`;
 const BattleFxRenewSprite = ({
@@ -472,8 +595,10 @@ const BattleFxRenewSprite = ({
   dur,
   loop,
   rot,
-  tone
+  tone,
+  f = null
 }) => {
+  const fixed = Number.isInteger(f) && f >= 0;
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size),
@@ -482,6 +607,7 @@ const BattleFxRenewSprite = ({
   return React.createElement("i", {
     "data-btfx": k,
     "data-btfx-loop": loop ? 'true' : undefined,
+    "data-btfx-frame": fixed ? f : undefined,
     style: {
       left: Math.round(x),
       top: Math.round(y),
@@ -502,7 +628,10 @@ const BattleFxRenewSprite = ({
       backgroundImage: `url("${sh.src}")`,
       '--btfx-end': btfxStripEnd(sh.n),
       animationDelay: `${Math.round(delay)}ms`,
-      animationDuration: `${Math.round(frameMs)}ms`
+      animationDuration: `${Math.round(frameMs)}ms`,
+      ...(fixed ? {
+        backgroundPosition: `${sh.n > 1 ? Math.round(Math.min(f, sh.n - 1) / (sh.n - 1) * 10000) / 100 : 0}% 0`
+      } : {})
     }
   }));
 };
@@ -511,6 +640,7 @@ const BATTLE_FX_RENEW_CSS = `
 [data-btfx-loop]{animation-name:btfxShowLoop}
 [data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
 [data-btfx-loop]>b{animation-iteration-count:infinite}
+[data-btfx-frame]>b{animation:none}
 @keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
@@ -520,13 +650,17 @@ const BattleFxRenewLayer = ({
   attackerId,
   skillName = null,
   speed = 1,
-  off = false
+  off = false,
+  only = null,
+  target = null,
+  targetLift = 0
 }) => {
-  const info = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info0 = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info = info0 && (!Array.isArray(only) || only.includes(info0.kind)) ? info0 : null;
   const kind = info ? info.kind : null;
   const [geo, setGeo] = React.useState(null);
   React.useEffect(() => {
-    battleFxRenewPreload();
+    if (!Array.isArray(only)) battleFxRenewPreload();
   }, []);
   React.useLayoutEffect(() => {
     if (!kind || typeof document === 'undefined') {
@@ -543,13 +677,18 @@ const BattleFxRenewLayer = ({
         h: r.height
       };
     };
-    const enemy = box(document.querySelector('[data-attack-target]'));
+    const enemy0 = box(document.querySelector(target || '[data-attack-target]'));
+    const lift = Number(targetLift) || 0;
+    const enemy = enemy0 && lift ? {
+      ...enemy0,
+      y: enemy0.y - enemy0.h * lift
+    } : enemy0;
     const slotEl = anim && anim.slotIndex != null ? document.querySelector(`[data-slot-index="${anim.slotIndex}"]`) : null;
     setGeo({
       enemy,
       slot: box(slotEl)
     });
-  }, [kind, anim]);
+  }, [kind, anim, target, targetLift]);
   if (!kind || !geo) return null;
   const spec = battleFxRenewSpecOf(info);
   if (!spec) return null;
@@ -571,7 +710,8 @@ const BattleFxRenewLayer = ({
       dur: Math.max(120, p.dur * scale),
       loop: !!p.loop,
       rot: p.rot,
-      tone: p.tone
+      tone: p.tone,
+      f: p.f
     }));
   });
   return ReactDOM.createPortal(React.createElement("div", {

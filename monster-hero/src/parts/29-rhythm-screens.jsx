@@ -13,6 +13,147 @@
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
+// 通常ソロのジャケット・歌詞・MVの窓。操作、再生、保存の処理とは独立。
+const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) {
+ --gallery-bg:#111222;--gallery-rule:#494462;--gallery-ink:#f0eef7;--gallery-up:#8ef5f3;--gallery-mute:#bbb7d2;
+ background-color:var(--gallery-bg)!important;color:var(--gallery-ink);
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal] {
+ padding: max(10px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(10px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));
+ display:grid!important;align-content:safe center;justify-content:center!important;justify-items:stretch;align-items:start!important;
+ row-gap:0;grid-auto-flow:row;grid-template-columns:minmax(0,460px);
+ scrollbar-width:thin;overscroll-behavior:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+ box-sizing:border-box;padding:7px;
+ width:100%;max-width:none;min-width:0;min-height:0;height:min(48cqh,100cqw - 31px,388px);
+ max-height:none; margin:0;border:1px solid #4e496a;border-top:2px solid #9982d7;border-radius:0;
+ background:#1c1b31;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(48cqh - 15px,100cqw - 45px,373px);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pager] {height:100%;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-page] :is(img,button) {
+ border:0;border-radius:0;min-height:0;max-width:100%;object-fit:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-open] span {
+ background:#18182d;border-radius:0;font-size:11px; color:#eff5ff;border:1px solid #9a91b5;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;justify-items:stretch;
+ width:100%;max-width:none;min-width:0;padding:0 12px 9px;
+ border:1px solid #4e496a;border-top:0;background:#232137;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{
+ display:block;margin:0;padding:9px 0 7px;color:var(--gallery-ink);text-align:left;font-size:19px;letter-spacing:.015em;
+ overflow-wrap:anywhere;min-width:0;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]{margin:2px 0 0;flex-direction:row;justify-content:space-between;gap:5px;min-width:0;border-bottom:1px solid var(--gallery-rule);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]>div{gap:0;flex:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{min-width:0;flex:1;line-height:1.28;text-align:end;font-size:10.5px;color:var(--gallery-mute);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button{
+ box-sizing:border-box;min-height:44px;min-width:44px; padding:0;border:0;border-radius:0;background:transparent;color:#d0c7e6;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button[aria-current]{color:var(--gallery-up);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:not([data-rhythm-song-art-prev],[data-rhythm-song-art-next]){min-width:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:disabled{opacity:.42;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit]{margin:0 0 6px;text-align:left;color:var(--gallery-mute);overflow-wrap:anywhere;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit-link] {margin:0 0 4px;justify-self:start;border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-panel]{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;margin:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-by] {margin:0;color:var(--gallery-mute);text-align:right;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-mv-open],[data-rhythm-listen-options],[data-rhythm-song-art-close],[data-rhythm-song-mv-close],[data-rhythm-song-lyric-full-close]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#29263e;
+ border-radius:0;border:1px solid #615a78;box-shadow:none;color:#f5effb;font-size:13px;font-weight:800;text-shadow:none;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-open]{padding-inline:10px;background:transparent;border:0;border-bottom:1px solid #9681cc;color:#e6d4ff;justify-content:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]{width:100%;max-width:none;margin:5px 0 0;padding:5px 0 0;color:var(--gallery-ink);background:transparent;border:0;border-top:1px solid var(--gallery-rule);border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:first-child{color:#bce8ef;letter-spacing:.015em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:last-child{color:var(--gallery-mute);margin:3px 0 0;font-size:10px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{margin:4px 0 0;gap:2px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff]{
+ color:#dcd7ef;background:#191a2d;border:0;border-top:2px solid #69637d;border-radius:0;min-height:44px;min-width:0;padding:0;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] b {font-size:14px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] small {font-size:clamp(7.4px, 2.2cqw,9px);letter-spacing:-.02em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff][aria-pressed="true"]{
+ color:#101a29;background:#95eff0;border-top-color:#d0fcff;box-shadow:inset 0 -3px #51b2cb;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{
+ margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-starts]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-listen-start],[data-rhythm-listen-start-mv]) {
+ box-sizing:border-box;display:block;width:100%;min-width:0;color:#0d2030;background:#91f3ef!important;
+ border:0;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+ box-shadow:inset 0 -3px #49a9ba;padding:0 4px;font-size:13px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-start-mv] {background:#33294b!important;color:#eedcff;box-shadow:inset 0 0 0 1px #8c76b2,inset 0 -3px #1f1c2c;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{
+ min-height:44px;width:100%!important;margin:0;padding:0 8px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]::before{display:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-close] {
+ width:100%;max-width:none; margin:5px 0 0;min-height:52px!important;background:#151527;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) :is(button,a):focus-visible {
+ outline:2px solid #fff;outline-offset:-3px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] {
+ gap:8px;justify-items:center;align-content:center;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] video {
+ border:1px solid #6f5e97!important;border-top:2px solid #a893df!important;border-radius:0!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:0;align-items:start;gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-credit]{margin:0;color:#cebbe7;text-align:left;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-close]{margin:5px 0 0;min-height:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full] {
+ background-color:#11101b!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-box] {
+ top:max(58px,calc(var(--mh-sa-top,0px) + 52px))!important;
+ bottom:max(29px,calc(var(--mh-sa-bottom,0px) + 22px))!important;
+ background:#06060b;border-block:1px solid #6f5e97;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full]>p{
+ color:#d2cde2;font-size:11px;letter-spacing:.03em;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-close]{top:max(6px,var(--mh-sa-top,0px))!important;padding-inline:12px;}
+@container (max-width:710px) and (max-height:675px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]){height:min(35.5cqh,100cqw - 31px,250px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(35.5cqh - 15px,100cqw - 45px,235px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{font-size:17px;padding:7px 0 5px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{font-size:9.5px;}
+}
+@container (orientation:landscape) and (min-width:540px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+   align-self:center;width:min(44cqw,88cqh);max-width:370px;height:min(88cqh,44cqw,370px);grid-column:1;grid-row:1;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(88cqh - 15px,44cqw - 15px,355px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+   align-self:center;grid-column:2;grid-row:1;border-top:2px solid #9982d7;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{grid-template-columns:minmax(0,1fr) max-content;align-items:center; }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{min-width:48px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:16px;}
+}
+/* 見えている幕そのものが横長のときに2列。縦端末の🔄横にも同じ基準を渡せる。 */
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{--gallery-landscape-1:0px;}
+@media (orientation:landscape) and (min-width:548px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+}
+
+@container (max-width:350px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{padding-inline:9px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{gap:1px;}
+}
+@container (min-width:540px) and (max-width:690px) and (orientation:landscape){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (orientation:portrait){
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:16px;}
+}`;
 // ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
@@ -88,7 +229,456 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
   </ModalSheet>;
 };
 const RHYTHM_OPTION_TABS=Object.freeze([['live','演奏'],['display','表示'],['volume','音'],['system','軽さ・演出']]);
-const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null})=>{
+// ソロの曲選びから開いたオプションだけ。台座と操作部を分け、設定の処理は共用。
+const RHYTHM_SOLO_OPTIONS_DECK=`/* ソロのオプション専用。ゲームの同じ入力を、調整卓・表示一覧・音量卓・演出ストリップに組み直す。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --deck-bg:#0c0d16;
+  --deck-panel:#181525;
+  --deck-key:#232035;
+  --deck-rail:#43405a;
+  --deck-edge:#6b6480;
+  --deck-white:#efebfa;
+  --deck-gray:#bab4cd;
+  --deck-active:#9de4ec;
+  --deck-active-bg:#183440;
+  --deck-glass:#0a1823;
+  --deck-grid:#264252;
+  background:var(--deck-bg);
+  color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] {
+  background:#12111d;
+  border-color:#4f4565;
+  box-shadow:0 2px #080910;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header {
+  position:relative;
+  isolation:isolate;
+  gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:10px 12px 8px;
+  background:repeating-linear-gradient(126deg,transparent 0 12px,#5d467b26 12px 14px);
+  mask-image:linear-gradient(90deg,transparent 24%,#000);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { color:var(--deck-white);letter-spacing:.02em; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] {
+  border-radius:3px;color:#d0c6e4;box-shadow:inset 0 0 0 1px #433a58;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header .mhg-plate { margin-left:auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-tabs] { gap:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  border-radius:0;border-width:0 0 2px;border-color:#4b415a;
+  background:#1b1727;color:#bdb2cf;text-align:center;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  border-color:var(--deck-active);
+  background:#202b3c;color:#d1f7fc;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"]>span { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab]:focus-visible {
+  outline-offset:-3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-scroll] {
+  background:repeating-linear-gradient(90deg,#12101c 0 2px,#0e0d18 2px 4px,#0b0c15 4px calc(100% - 4px),#0e0d18 calc(100% - 4px) calc(100% - 2px),#12101c calc(100% - 2px));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] {
+  display:flex;flex-direction:column;gap:14px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] > * {
+  margin-block:0 !important;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] {
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  padding:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > h3 {
+  border-block-end:1px solid var(--deck-rail);padding:5px 2px 7px;color:#d3c6e1;
+  font-size:14px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > div { margin-block-start:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-field] {
+  border-radius:0;border-width:0;background:none;padding-inline:0;
+  border-color:#363047;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-title] { color:var(--deck-white); }
+main[data-monbeat-solo-options] [data-rhythm-option-title]+small,
+main[data-monbeat-solo-options] [data-rhythm-option-stepper-label] small:last-child,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] small { color:var(--deck-gray); }
+main[data-monbeat-solo-options] [data-rhythm-option-help] {
+  background:#171326;color:#d8c8e7;border-radius:3px;box-shadow:inset 2px 0 #735c8c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice-hint] { color:#b3cce0; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  background:#10121e;color:#d0f7fa;border-radius:2px;border-color:#465a6c;
+  box-shadow:inset 0 -2px #172d3b;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-choice],[data-rhythm-option-nudge],.mhg-chip) {
+  border-color:#514660;background:var(--deck-key);color:#eae3f6;
+  border-radius:3px;box-shadow:inset 0 1px #ac9bc027,inset 0 -2px #131021;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-color:#504860;border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] { border-radius:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  color:#d5faff;background:#17303c;box-shadow:inset 0 -2px var(--deck-active);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:disabled { opacity:.5; }
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:not(:disabled):active { box-shadow:inset 0 -1px #131021; }
+main[data-monbeat-solo-options] [data-rhythm-option-slider] { border-color:#516175; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    --op-progress:calc((attr(value type(<number>), 0) - attr(min type(<number>), 0)) / (attr(max type(<number>), 1) - attr(min type(<number>), 0)) * 100%);
+    background-image:linear-gradient(90deg,#5abccf var(--op-progress),#292336 var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+}
+main[data-monbeat-solo-options] [data-rhythm-option-field][data-rhythm-option-kind="lamp"] [data-rhythm-option-onoff] {
+  padding-inline:3px 12px;background:transparent;border:0;border-radius:2px;
+  box-shadow:none;color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] {
+  background:#231d32;border-color:#504463;border-radius:3px;
+  box-shadow:inset 0 -2px #13101b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff][aria-checked="true"] {
+  background:#1a2634;border-color:#4b7182;box-shadow:inset 0 -2px #122333;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot {
+  order:2;position:relative;border-radius:999px;width:36px;height:17px;
+  background:#29233a;box-shadow:inset 0 0 0 1px #625475;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot::after {
+  content:"";position:absolute;top:4px;left:4px;width:9px;height:9px;border-radius:50%;background:#9d8eb4;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  background:#173441;box-shadow:inset 0 0 0 1px #6cabb9;
+}
+main[data-monbeat-solo-options] [aria-checked="true"] > .mhg-lamp-dot::after {
+  background:#adf1f5;left:auto;right:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] {
+  background:#141220;border-color:#544763;box-shadow:0 -3px #090910a6;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin:not(:disabled) {
+  --pl-face:#282135;--pl-face2:#201a2d;--pl-edge:#5d4f73;--pl-under:#090911;--pl-ink:#eee7f8;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin::before { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] {
+  --pl-face:#1b3846;--pl-face2:#142b39;--pl-edge:#91d7df;--pl-under:#07131b;--pl-ink:#e5fbfd;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"] { --pl-ink:#bbb0ce; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] { background:#090811dc; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] > div {
+  background:#211a2d;border-color:#756887;border-radius:4px;box-shadow:0 5px #0b0712;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] { border-radius:3px;background:#1b3b48;color:#d2fbff;box-shadow:inset 0 0 0 1px #93d6e2; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] { border-radius:3px;color:#ede4f7;background:#292138;border-color:#685a83; }
+main[data-monbeat-solo-options] :is(button,input):focus-visible { outline:2px solid #c4f6ff;outline-offset:-3px; }
+
+/* 演奏：速さの実値を計器の主役に。残りの調整は隣または下にまとめる。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] {
+  position:relative; background:#171423;border:1px solid #5a4b70;border-radius:8px 8px 3px 3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > h3 {
+  color:#c3dbe7;margin:0;padding:10px 12px 8px;border-bottom:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) {
+  position:relative;
+  padding:8px 12px 10px;
+  background:#121e2e;
+  border-block:1px solid #4a667c;
+  box-shadow:inset 0 1px #344f68,inset 0 -1px #060e1b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"])::before {
+  content:"";display:block;position:absolute;inset:0 auto 0 0;width:3px;background:#7fcdd8;pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) [data-rhythm-option-title] {
+  color:#e8f7fa;font-size:15px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] > div:has(>output) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:5px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output {
+  position:relative;grid-column:1/-1;grid-row:1;isolation:isolate;
+  text-align:left;padding:2px max(14px,5%);font-size:40px;line-height:1.16;min-height:0;
+  letter-spacing:.05em;overflow:hidden;color:#d8faff;
+  background:var(--deck-glass);border:1px solid #506d85;
+  text-shadow:0 2px #070c17;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output::before {
+  content:"";position:absolute;z-index:-1;inset:0 0 0 min(42%,140px);
+  background:
+    linear-gradient(90deg,#0a1823,transparent 13%,transparent 90%,#0a1823),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='56' viewBox='0 0 208 56'%3E%3Cpath fill='none' stroke='%23264359' d='M0 14h208m0 14H0m0 14h208M26 0v56M52 0v56M78 0v56M104 0v56M130 0v56M156 0v56M182 0v56'/%3E%3Cpath fill='none' stroke='%2330528e' stroke-width='2' d='M0 45h13l7-5h18l6-7 7 5h22l11-17h9l11 20h19l9-17h10l7 9h16l10-15h13l6-11h14'/%3E%3Cpath fill='none' stroke='%237eb6cb' d='M0 41h16l6-4h17l6-7 7 5h23l11-17h7l11 20h20l9-17h10l7 9h16l10-15h12l6-11h14'/%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge] { grid-row:2; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(1),
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(5) {
+  background:#1c2e43;border-color:#546e87;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  padding-inline:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr);gap:8px;
+  padding:7px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  background:#1d172c;border:1px solid #382d49;padding:7px;
+}
+
+/* 表示：長い一覧は設定名を左、大小を変えず操作の形を右へ。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group] > div {
+  padding-inline:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] {
+  background:#171522;border:1px solid #49405c;border-radius:3px;
+  padding-inline:9px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) {
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) > [data-rhythm-option-field]:last-child { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  min-width:0;
+}
+
+/* 音：BGMとタップ音の2系統が横で見比べられるミキサー。長い補足は実際の説明のまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  padding:7px 8px 10px;min-width:0;background:#1b1c2b;border:1px solid #51546d;border-top:2px solid #78bbd1;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:nth-child(2) {
+  border-top-color:#9a8bc5;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] > div:first-child {
+  min-height:32px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-volume-previews] { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) output {
+  grid-area:1 / 1 / 2 / -1;
+  font-size:31px;line-height:1.4;
+  background:repeating-linear-gradient(0deg,#101826 0 3px,#142232 3px 4px);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(1) { grid-area:2/1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(5) { grid-area:3/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(2) { grid-area:2/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(4) { grid-area:3/1; }
+
+/* 軽さ・演出：既存の演奏見本を映写フィルムの大きなコマに。選択以外の絵はそのまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:3px;background:#211a2f;color:#ded0eb;border-color:#544366;position:relative;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] img {
+  aspect-ratio:1.8;object-fit:cover;object-position:center 61%;
+  box-shadow:0 1px #443752;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  background:#1d3443;border-color:#87d4de;color:#d4faff;
+  box-shadow:inset 3px 0 #87d4de;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"]::after {
+  content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#a9f7fa;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] {
+  border-bottom:1px solid #473753;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] > div:has([class*="bg-slate-950"]) {
+  padding:0 6px;
+}
+
+/* 見え方の切替はゲームが組んだ横向き用の行を基準にする。強制回転も同じ条件。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tabs] { gap:4px; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tab] { min-height:42px; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel]:has([class*="grid-cols-3"]) [data-rhythm-options-group] > div > [data-rhythm-option-field] { min-width:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  align-items:center;grid-template-columns:1fr 1fr minmax(150px,.72fr);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) > [data-rhythm-volume-previews] {
+  grid-column:3;grid-template-columns:1fr;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button { grid-area:2/auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [class*="grid-cols-3"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media (max-width:355px) {
+  [data-mh-view-rotation="false"] main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { font-size:19px; letter-spacing:0; }
+  main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) { grid-template-columns:1fr; }
+}`;
+const RHYTHM_SOLO_OPTIONS_CONTROLS=`/* ソロのオプションV2に重ねる。レイアウト、クリック面積、文言、選択や保存の処理は変えない。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --opt-key:#8df7ff;
+  --opt-ink:#11182a;
+  --opt-silk:#ccc6de;
+  --opt-rail:#5c5b76;
+  --opt-deep:#121627;
+  --opt-steel:#1d2339;
+  --opt-key-bed:#0e1724;
+}
+/* 印刷ラベル。戻る・見本・説明は、主操作のように箱で囲まない。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"],
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin,
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip,
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  background:transparent;
+  border-color:transparent;
+  border-radius:0;
+  color:var(--opt-silk);
+  box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] { border-inline-end-color:var(--opt-rail); }
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin {
+  border-bottom-color:#7c85a7;color:#e0e7fa;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-preview-open],[data-rhythm-calibrator-open])>span {
+  filter:saturate(0);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip > span {
+  text-decoration:underline solid #757192;text-underline-offset:.24em;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip[aria-expanded="true"] {
+  color:var(--opt-key);box-shadow:inset 0 -1px #687f9b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  background:transparent;box-shadow:none;color:var(--opt-silk);
+  border-radius:0;border-bottom-color:#45485f;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  background:transparent;color:#dcfaff;
+  border-bottom-color:var(--opt-key);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  color:#d3cbe1;border-bottom-color:#706980;
+}
+/* 数値は一つの操作台。手前の粗調整は削り出したキー、細調整は刻印。 */
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] > div:has(>output) {
+  background:var(--opt-key-bed);
+  box-shadow:inset 0 -1px #464e65;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  border-color:#526c85;border-radius:0;box-shadow:inset 0 -1px #28435a;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] {
+  isolation:isolate;position:relative;
+  border-color:transparent;background:transparent;
+  border-radius:0;color:#e5edf7;box-shadow:inset 0 -1px #6a718c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5)) {
+  background:transparent;border-color:transparent;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5))::before {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
+  background:var(--opt-steel);box-shadow:inset 0 1px #5a6682,inset 0 -3px #394969;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:nth-child(1)::before {
+  clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:enabled:active::before {
+  box-shadow:inset 0 1px #5a6682,inset 0 -1px #394969;
+  background:#23334b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:disabled { color:#a4a7b8; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    border-radius:1px;
+    background-image:linear-gradient(90deg,#4b99b8 var(--op-progress),#222a3c var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+}
+/* 設定の選択は一列の札。切替は端に寄せた小型のスライドスイッチ。 */
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-radius:0;border-color:#54566f;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] {
+  background:transparent;border-color:#50536b;box-shadow:none;color:#d4cade;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  background:#192b3c;color:#edf9fb;box-shadow:inset 0 -2px var(--opt-key);
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-onoff],[data-rhythm-option-onoff][aria-checked="true"]) {
+  background:transparent;border-radius:0;border-color:transparent;
+  border-bottom-color:#4c5069;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  border-radius:2px;box-shadow:inset 0 0 0 1px #70708a, inset 0 2px #0a101b;
+  background:#191c29;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot::after {
+  width:11px;top:3px;height:11px;border-radius:1px;background:#a9a0bd;
+  box-shadow:inset 0 -2px #817795;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot::after {
+  background:var(--opt-key);box-shadow:inset 0 -2px #4d9ebb;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-calibrator-open],[data-rhythm-volume-previews] .mhg-plate.thin) {
+  border-radius:0;border-color:#707e9a;background:#191f33;
+  box-shadow:inset 0 -1px #535e7d;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:0;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  box-shadow:inset 0 -2px #7bdce7;border-color:#7bdce7;
+}
+/* 変更した時だけ現れる一つの主キー。記録済みは光らせず状況を読む欄に。 */
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"],
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] {
+  position:relative;isolation:isolate;box-shadow:none;
+  border-radius:0;background:transparent;color:#07152a;
+  border-color:transparent;text-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]::before {
+  display:block;content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0;height:auto;opacity:1;border-radius:0;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:#87f5ff;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]:active::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]:active::before {
+  box-shadow:inset 0 -1px #246f9c;background:#66ddff;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"].mhg-plate.thin {
+  border-radius:0;color:#b9b4cc;background:#121521;border-color:#3d435d;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] {
+  background:transparent;border-radius:0;border-color:transparent;border-bottom-color:#71758f;
+}
+main[data-monbeat-solo-options] :is(button,input):focus-visible {
+  outline:2px solid #effdff;outline-offset:-3px;
+}
+@media(forced-colors:active) {
+  main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] { border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] { color:ButtonText;border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] { color:Highlight;border-bottom-color:Highlight; }
+}`;
+const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null,soloOptionsSkin=false})=>{
   // 「▶ 見てみる」の見本から戻ったときは、そのときの下書き(initialDraft)から続ける(保存前の変更を消さない。2026-11-11)
   const [draft,setDraft]=useState(()=>normalizeRhythmSettings(initialDraft||value));
   const [message,setMessage]=useState('');
@@ -273,7 +863,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     onCalibrate();
   };
   // 端末を回した横は左右に切り欠き(ノッチ)が来るので、左右の安全域も取る(縦・🔄横では0。r1119-147 の検査で見つけた)
-  return <main data-rhythm-options className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
+  return <main data-rhythm-options data-monbeat-solo-options={soloOptionsSkin?"":undefined} className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
+    {soloOptionsSkin&&<><style data-rhythm-solo-options-deck>{RHYTHM_SOLO_OPTIONS_DECK}</style><style data-rhythm-solo-options-controls>{RHYTHM_SOLO_OPTIONS_CONTROLS}</style></>}
     {/* ★横持ちは**高さ**が足りない(390pxしかない)。縦持ちで2段だった「見出し」と「タブ」を、
         横持ちでは**1行へ並べる**。これだけで中身へ回せる高さが50pxほど増える。
         押す場所(戻る・タブ)は44pxのまま縮めない。 */}
@@ -1136,7 +1727,7 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
   // 演奏へ入る前に、タップ音を作り置きしておく
   useEffect(()=>{RHYTHM_NOTE_SE_RUNTIME.prepare?.();},[]);
@@ -1155,6 +1746,37 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const [noteFitKey,setNoteFitKey]=React.useState(0);
   const [sortOpen,setSortOpen]=React.useState(false);
   const [genreOpen,setGenreOpen]=React.useState(false);
+  const filterSheetRef=React.useRef(null);
+  const filterTriggerRef=React.useRef(null);
+  const focusableFilterButtons=sheet=>Array.from(sheet?.querySelectorAll('button:not(:disabled)')||[]);
+  // 下から出る窓だけキーボードの対象にし、閉じたら元の操作へ戻す。
+  React.useLayoutEffect(()=>{
+    const sheet=filterSheetRef.current;
+    if(!soloPanel||(!sortOpen&&!genreOpen)||!sheet)return;
+    const trigger=filterTriggerRef.current;
+    const first=sheet.querySelector('button[aria-pressed="true"]:not(:disabled)')||focusableFilterButtons(sheet)[0];
+    first?.focus({preventScroll:true});
+    return ()=>requestAnimationFrame(()=>{
+      if(trigger?.isConnected&&!filterSheetRef.current)trigger.focus({preventScroll:true});
+    });
+  },[sortOpen,genreOpen,soloPanel]);
+  const onFilterKeys=e=>{
+    if(!soloPanel)return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      if(genreOpen)setGenreOpen(false);else setSortOpen(false);
+      return;
+    }
+    if(e.key!=='Tab')return;
+    const buttons=focusableFilterButtons(filterSheetRef.current);
+    const i=buttons.indexOf(document.activeElement);
+    if(i<0||(e.shiftKey?i===0:i===buttons.length-1)){
+      e.preventDefault();
+      buttons[e.shiftKey?buttons.length-1:0]?.focus();
+    }
+  };
+
   // ジャケットを大きく見ているか(2026-09-08・ユーザー指示「モンビー中のジャケットをタップすると拡大画像が見れるように」)。
   // 画面(gameState)は増やさない。曲えらびの上に重ねるだけなので、閉じれば元の場所に戻る。
   const [artZoom,setArtZoom]=React.useState(false);
@@ -1685,14 +2307,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           (2026-09-26・ユーザー指示「ジャンルは常時出すより押して選べるタイプにしたい」)。
           ALL以外で絞っているあいだは色を付けて、一覧が絞られていることが分かるようにする */}
       <div data-rhythm-song-toolbar className="flex shrink-0 items-center gap-1.5 px-2 pt-2 landscape:w-[104px] landscape:flex-col landscape:items-stretch landscape:gap-2 landscape:pb-2 landscape:pr-0">
-        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" onClick={()=>setGenreOpen(true)}
+        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" aria-expanded={soloPanel?genreOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setGenreOpen(true);}}
           className={`flex min-h-[40px] w-[42%] min-w-0 items-center justify-between gap-1 rounded-xl border px-3 text-[11px] font-black landscape:min-h-[52px] landscape:w-full landscape:px-2 ${genre&&genre.id!=='all'?'border-cyan-200/80 bg-cyan-500/20 text-cyan-50':'border-white/15 bg-slate-900/80 text-slate-200'}`}>
           <span data-rhythm-genre-current={genre?genre.id:'all'} className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             <small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">ジャンル<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[13px]">{genre&&genre.favorite?'♥ ':''}{genre?genre.label:'ALL'}</b>
           </span>
           <span aria-hidden="true" className="shrink-0 text-slate-400">▾</span>
         </button>
-        <button type="button" data-rhythm-song-sort onClick={()=>setSortOpen(true)}
+        <button type="button" data-rhythm-song-sort aria-haspopup={soloPanel?'dialog':undefined} aria-expanded={soloPanel?sortOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setSortOpen(true);}}
           className="flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-3 text-[11px] font-black text-slate-200 landscape:min-h-[52px] landscape:flex-none landscape:px-2">
           <span className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             {/* 幅320ほどの画面では「並べ替え：」を外して値だけ出す(2026-10-20 改善部 M9。いまの並べ方が切れて読めなかった) */}<small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">並べ替え<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[12px]">{sortLabel}{state.desc?'（逆）':''}</b>
@@ -1908,6 +2530,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     </div>}
     {/* 並び替えのシート。行を1本増やさずに済むよう、選ぶところは下から出す。
         並びを変えても、選んでいる曲・難易度・自己ベスト・全国ランキングは何も変わらない。 */}
+    {/* 通常ソロの鑑賞窓にだけ掛ける。閉じた状態、レイド、デバッグ、マルチ、演奏のスタイルにはしない。 */}
+    {artZoom&&song&&typeof onListen==='function'&&<style data-rhythm-solo-gallery-skin>{RHYTHM_SOLO_GALLERY_CSS}</style>}
     {/* ジャケットの拡大。曲えらびの上に重ねるだけで、選んでいる曲・難易度・再生中の曲は動かさない。
         Tailwindが遅れて届いても真っ黒の背景と中央寄せだけは効くよう、位置と色は style にも書く。 */}
     {/* ★大きさは画面の単位(vh・vw)ではなく、この幕の中の割合で決める(2026-09-26・ユーザー報告「ジャケットアップ画面が切れてる」)。
@@ -2033,7 +2657,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setGenreOpen(false)}>
-      <section onClick={e=>e.stopPropagation()} role="dialog" aria-label="ジャンル"
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role="dialog" aria-modal={soloPanel?true:undefined} aria-label="ジャンル"
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">ジャンル</h3>
@@ -2060,7 +2684,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {sortOpen&&<div data-rhythm-sort-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setSortOpen(false)}>
-      <section onClick={e=>e.stopPropagation()}
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role={soloPanel?'dialog':undefined} aria-modal={soloPanel?true:undefined} aria-label={soloPanel?'曲の並べ替え':undefined}
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-fuchsia-400/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">曲の並べ替え</h3>

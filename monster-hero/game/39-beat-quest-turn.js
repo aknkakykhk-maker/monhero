@@ -781,6 +781,30 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqSandCrab: Object.freeze({
+    id: 'BqSandCrab',
+    name: '砂かきの大ガニ',
+    imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png',
+    baseGuts: 100
+  }),
+  BqNestBird: Object.freeze({
+    id: 'BqNestBird',
+    name: '屋根の巣作り鳥',
+    imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png',
+    baseGuts: 100
+  }),
+  BqHermitCrab: Object.freeze({
+    id: 'BqHermitCrab',
+    name: '波止場の大ヤドカリ',
+    imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png',
+    baseGuts: 100
+  }),
+  BqTagSerpent: Object.freeze({
+    id: 'BqTagSerpent',
+    name: '荷札の大蛇',
+    imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png',
+    baseGuts: 100
   })
 });
 const BEAT_QUEST_FOE_USE = Object.freeze({
@@ -1764,7 +1788,7 @@ const beatQuestChartKindOf = tech => {
   const k = tech ? beatQuestTechSort(tech) : 'atk';
   return k === 'atk' ? '' : k;
 };
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
   const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
@@ -2078,7 +2102,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
@@ -2218,14 +2242,14 @@ const beatQuestShortChart = (chart, frac = 0.6) => {
     fx: Object.freeze(fx)
   };
 };
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
   const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
   const g = BEAT_QUEST_SONG_GRID[boss.songId];
   const song = rs || (g && g.bgm ? {
     bgmTrackId: g.bgm,
     artwork: ''
   } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
   const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
   const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
   if (!song || !chart) return null;
@@ -2971,6 +2995,9 @@ const beatQuestTurnStart = ({
   };
   const foe = {
     sp: boss.sp,
+    ...(boss.look ? {
+      look: boss.look
+    } : {}),
     name: boss.name,
     kind,
     el: beatQuestElOf(boss.sp),
@@ -3484,6 +3511,9 @@ const beatQuestRunPlan = ({
       kind,
       id: boss.id,
       sp: boss.sp,
+      ...(boss.look ? {
+        look: boss.look
+      } : {}),
       name: boss.name,
       songId: boss.songId,
       hp: boss.hp,
@@ -4319,7 +4349,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);
