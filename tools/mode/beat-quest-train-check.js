@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const { Q, prepare, fight } = require('./beat-quest-measure');
 const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
 const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46]];
+const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56]];
+assert.equal(spots.length, ranges.length);
 assert.equal(spots[0].after, 2);
 for (const [i, spot] of spots.entries()) {
   const [lo, hi] = ranges[i];
