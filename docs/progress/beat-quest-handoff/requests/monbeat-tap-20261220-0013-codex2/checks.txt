@@ -1,0 +1,14 @@
+Node.js    tools/mode/rhythm-timing-diag-check.js    OK
+Node.js    tools/mode/rhythm-input-cost-check.js    OK
+Node.js    tools/mode/rhythm-input-edge-check.js    OK
+Node.js    tools/mode/rhythm-input-scenario-check.js    OK
+Node.js    tools/mode/rhythm-judgment-rules-lock-check.js    OK
+Node.js    tools/mode/rhythm-lazy-notes-check.js    OK
+Node.js    tools/mode/rhythm-mode-gesture-check.js    OK
+Node.js    tools/mode/rhythm-mode-multitouch-check.js    OK
+Node.js    tools/mode/rhythm-mode-simultaneous-input-check.js    OK
+Node.js    tools/mode/rhythm-mode-tap-width-input-check.js    OK
+Node.js    tools/mode/rhythm-tap-during-hold-check.js    OK
+Chromium   tools/mode/rhythm-ios-touch-guard-check.js    OK
+Chromium   tools/mode/rhythm-sync-audit-check.js    OK
+Chromium   tools/mode/rhythm-touch-bridge-check.js    OK

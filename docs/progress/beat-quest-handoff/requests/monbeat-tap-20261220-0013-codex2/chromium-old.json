@@ -1,0 +1,45 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "notes": [
+    {
+      "time": 2197,
+      "judgment": null,
+      "delta": null
+    },
+    {
+      "time": 2672,
+      "judgment": "MARVELOUS",
+      "delta": -11.100000001490116
+    },
+    {
+      "time": 2751,
+      "judgment": null,
+      "delta": null
+    },
+    {
+      "time": 2831,
+      "judgment": "MARVELOUS",
+      "delta": -1.300000000745058
+    },
+    {
+      "time": 2989,
+      "judgment": "MARVELOUS",
+      "delta": -1.199999999254942
+    }
+  ],
+  "routes": [
+    3,
+    0,
+    0,
+    0
+  ],
+  "endOnly": [
+    1,
+    0
+  ],
+  "recovered": 0,
+  "matched": 4,
+  "errors": [],
+  "missing": 0
+}

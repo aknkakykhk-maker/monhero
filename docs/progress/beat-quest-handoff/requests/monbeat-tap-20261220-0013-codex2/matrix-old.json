@@ -1,0 +1,25 @@
+{
+  "total": 1252,
+  "pass": 882,
+  "miss": 364,
+  "double": 6,
+  "unreleased": 0,
+  "byMode": {
+    "touch-pointer/miss": 18,
+    "touch-partial/miss": 28,
+    "pointer-touch/miss": 6,
+    "pointer-partial/miss": 28,
+    "both-partial/miss": 28,
+    "reverse-partial/miss": 28,
+    "partial-touch/miss": 28,
+    "partial-pointer/miss": 28,
+    "partial-both/miss": 28,
+    "partial-reverse/miss": 28,
+    "partial-partial/miss": 28,
+    "partial-lateTouch/miss": 28,
+    "partial-latePointer/miss": 28,
+    "lateTouch-lateTouch/double": 6,
+    "lateTouch-partial/miss": 16,
+    "latePointer-partial/miss": 16
+  }
+}

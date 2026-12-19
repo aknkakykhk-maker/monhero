@@ -1,0 +1,16 @@
+NG end 後、近くの新しい pointer だけの打鍵を拾う touch:1
+NG cancel 後、近くの新しい pointer だけの打鍵を拾う touch:1
+NG 取り戻し待ちの指を離した直後の別の touch touch:2
+NG 長押し中、追加した指が changedTouches にだけある touch:3
+NG 別の指の開始で見えた指の後続通知を二重にしない touch:1 touch:3 pointer:3
+NG 先に補完し、遅れて届いた指を離した後の番号 0 の再使用 pointer:1
+OK 終了後に到着した同じ指の古い pointer は再入力しない touch:1
+OK 終了後に到着した同じ指の古い touch は二重にしない touch:1
+OK 8ms 以内のずれは元の組のまま touch:1
+NG 同時押しはまとめて 1 回ずつ touch:1
+OK 離した通知、移動通知の差分、演奏面外からは押下を作らない
+OK 離しなしで消えた指の復帰を iPhone で再入力しない touch:1 touch:3
+NG 離した指の古い start が遅着しても再度押し続けない touch:3 touch:1
+OK 他指の開始で見えた新しい指を補完済みの旧座標で消さない pointer:1 touch:3 touch:2
+NG 2打とも遅れて touch が到着した場合も別々に 1 回ずつ pointer:1 touch:1 touch:2
+6/15

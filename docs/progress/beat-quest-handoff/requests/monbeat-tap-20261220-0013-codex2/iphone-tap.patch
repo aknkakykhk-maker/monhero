@@ -1,0 +1,304 @@
+diff --git a/monster-hero/data/rhythm-mode.js b/monster-hero/data/rhythm-mode.js
+--- a/monster-hero/data/rhythm-mode.js
++++ b/monster-hero/data/rhythm-mode.js
+@@ -4016,7 +4016,9 @@
+   let stats=zero();
+   // pointers: 突き合わせ待ちのポインタ。touches: 最近のタッチ(突き合わせ済みかを持つ)。recovered: 取り戻したポインタ
+-  const pointers=new Map(),touches=[],recovered=new Map();
++  const pointers=new Map(),touches=[],recovered=new Map(),endedTouches=new Map();
+   const near=(a,b)=>Math.abs(Number(a.x)-Number(b.x))<=RHYTHM_TOUCH_BRIDGE_MATCH_PX&&Math.abs(Number(a.y)-Number(b.y))<=RHYTHM_TOUCH_BRIDGE_MATCH_PX;
+   const within=(a,b,ms)=>Math.abs(Number(a)-Number(b))<=ms;
++  // 別経路の通知が遅れても、元の押下時刻で照合する。離した後の新しい打鍵を前の指と組にしない。
++  const afterRelease=(entry,stamp)=>entry.upStamp!=null&&Number.isFinite(Number(entry.upStamp))&&Number(stamp)>Number(entry.upStamp)+RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS;
+   const prune=now=>{
+     for(let i=touches.length-1;i>=0;i--)if(now-touches[i].at>RHYTHM_TOUCH_BRIDGE_KEEP_MS){if(!touches[i].matched)stats.touchOnly++;touches.splice(i,1);}
+@@ -4024,10 +4026,15 @@
+   };
+   const api={
+-    reset(){stats=zero();pointers.clear();touches.length=0;recovered.clear();revealed.clear();},
++    reset(){stats=zero();pointers.clear();touches.length=0;recovered.clear();revealed.clear();endedTouches.clear();},
++    // ほかの合図で先に見えて、すでに離した指の古い touchstart を補わない。
++    endedBeforeDelivery(id,stamp){
++      const end=endedTouches.get(id);
++      return Number(stamp)<end&&within(stamp,end,RHYTHM_TOUCH_BRIDGE_KEEP_MS);
++    },
+     // ポインタ(pointerType==='touch')が演奏エリアで下りた
+     pointerDown(id,x,y,stamp,now){
+       prune(now);stats.pointerDowns++;
+       // タッチのほうが先に届いていたら、それと組にする(取り戻さない)
+-      const touch=touches.find(t=>!t.matched&&near(t,{x,y})&&within(t.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS));
++      const touch=touches.find(t=>!t.matched&&!afterRelease(t,stamp)&&near(t,{x,y})&&within(t.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS));
+       if(touch){touch.matched=true;stats.matched++;return;}
+       pointers.set(id,{id,x,y,stamp,at:now,upAt:null,upStamp:null});
+@@ -4050,13 +4057,29 @@
+         if(multi){stats.multiAll++;if(late)stats.multiLate++;}
+       }
+-      for(const [id,p] of pointers)if(near(p,{x,y})&&within(p.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS)){pointers.delete(id);stats.matched++;touches.push({id:identifier,x,y,stamp,at:now,matched:true});return 'normal';}
+-      // 【2026-11-17・r1117-002】取り戻した接触に遅れて届いたタッチかどうか。もう離した接触(upAt あり)は、合図の時刻が「その接触が離れた時刻」までのものだけ同じ接触と見る。
+-    //   それまでは、離して 600ms のあいだ、近くに触れた新しい接触(時刻が離したあと)まで「遅れて届いた同じ接触」として無視していた(本番では全期間で1回。主因ではないが欠陥)。
+-    //   離した時刻が分からないときは今までどおり。結んだかどうかは null で見る(番号 0 の指を「まだ結んでいない」と見て、近くの別の接触まで無視していた)
+-    for(const [,entry] of recovered){
+-      if(entry.touchId!=null||!near(entry,{x,y})||!within(entry.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS))continue;
+-      if(entry.upAt!=null&&Number.isFinite(Number(entry.upStamp))&&Number(stamp)>Number(entry.upStamp)+RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS){stats.newAfterRecovered++;continue;}
+-      entry.touchId=identifier;stats.ignoredLateTouches++;return 'ignore';
+-    }
++      // 先に補った打鍵の古い touch が、次の打鍵の pointer を消さないよう、押下時刻で組を選ぶ。
++      // 差が同程度なら従来どおり待機中を優先する。時刻も位置も一致する通常経路では探索を打ち切る。
++      let pending=null,gap=Infinity;
++      for(const p of pointers.values()){
++        if(afterRelease(p,stamp)||!near(p,{x,y}))continue;
++        const d=Math.abs(Number(p.stamp)-Number(stamp));
++        if(d<=RHYTHM_TOUCH_BRIDGE_KEEP_MS&&d<gap){pending=p;gap=d;if(!d)break;}
++      }
++      // 他の指の touchstart で見えた場合はその指自身の時刻ではない。待機中との照合だけ行う。
++      let late=null;
++      if(!info?.revealedByStart&&gap>RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS){
++        for(const entry of recovered.values()){
++          // 指の番号 0 も照合済み。離したあとの新しい接触は通す（r1117-002）。
++          if(entry.touchId!=null||!near(entry,{x,y})||!within(entry.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS))continue;
++          if(afterRelease(entry,stamp)){if(!pending)stats.newAfterRecovered++;continue;}
++          const d=Math.abs(Number(entry.stamp)-Number(stamp));
++          if(d+(pending?RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS:0)<gap){late=entry;gap=d;pending=null;}
++        }
++      }
++      if(late){late.touchId=identifier;stats.ignoredLateTouches++;return 'ignore';}
++      if(pending){
++        pointers.delete(pending.id);stats.matched++;
++        touches.push({id:identifier,x,y,stamp,at:now,matched:true});return 'normal';
++      }
++      if(info?.revealedByStart)return 'normal';
+       touches.push({id:identifier,x,y,stamp,at:now,matched:false});
+       return 'normal';
+@@ -4072,5 +4095,5 @@
+     lateCount(){return stats.lateDelivery;},
+     isRecoveredPointer(id){return recovered.has(id)&&recovered.get(id).upAt==null;},
+-    isIgnoredTouch(identifier){for(const [,entry] of recovered)if(entry.touchId===identifier)return true;return false;},
++    isIgnoredTouch(identifier){for(const [,entry] of recovered)if(entry.touchId===identifier&&!entry.touchEnded)return true;return false;},
+     touchCancel(count){stats.cancels++;stats.cancelledTouches+=Number(count)||0;},
+       // 自分の touchstart なしに見えた指。info … {id, type: 見えた合図の種類, stamp: その合図の時刻, back: 離しの合図なしに消えていた指が戻った, guarded: 新しく押した扱いにしなかった}
+@@ -4091,5 +4114,19 @@
+         return true;
+       },
+-      forgetTouch(identifier){revealed.delete(identifier);},
++      forgetTouch(identifier,stamp){
++        revealed.delete(identifier);
++        if(Number.isFinite(stamp)){
++          if(endedTouches.size>=64)endedTouches.delete(endedTouches.keys().next().value);
++          endedTouches.set(identifier,stamp);
++        }
++        // 照合済みの印は残し、指の番号を使い回す端末で次の打鍵まで無視しない。
++        for(const entry of recovered.values())if(entry.touchId===identifier)entry.touchEnded=true;
++        for(let i=touches.length-1;i>=0;i--){
++          const t=touches[i];
++          if(t.id!==identifier)continue;
++          if(!t.matched&&t.upStamp==null)t.upStamp=stamp;
++          break;
++        }
++      },
+     endOnly(others){stats.endOnly[Number(others)>0?1:0]++;},
+     route(kind){const i=kind==='own'?0:kind==='rev'?1:kind==='rec'?2:kind==='syn'?3:-1;if(i>=0)stats.routes[i]++;},
+diff --git a/monster-hero/src/parts/30-rhythm-play.jsx b/monster-hero/src/parts/30-rhythm-play.jsx
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -4027,5 +4027,5 @@
+       // 先に別の指の合図で見えていた指(lateFollow)は、数え直さない。ふちからの近さ・ほかの指の有無は診断に足すだけ(2026-11-11)
+       const vw=typeof window!=='undefined'?Number(window.innerWidth)||0:0,vh=typeof window!=='undefined'?Number(window.innerHeight)||0:0,live=e.touches?.length||0;
+-      Array.from(e.changedTouches||[]).forEach(t=>{if(!inArea(t.target)||RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier,e.timeStamp))return;
++      Array.from(e.changedTouches||[]).forEach(t=>{if(!inArea(t.target)||RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier,e.timeStamp)||RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier,e.timeStamp))return;
+         RHYTHM_TOUCH_BRIDGE.touchStart(t.identifier,t.clientX,t.clientY,e.timeStamp,now,now-e.timeStamp,{edgePx:vw>0&&vh>0?Math.max(0,Math.min(t.clientX,vw-t.clientX,t.clientY,vh-t.clientY)):NaN,live});});
+       sweep();
+@@ -4060,6 +4060,16 @@
+    離しの合図なしに一覧から消えていた指(droppedNoEnd)の、遅れて届いた離しは数えない */
+ RHYTHM_TIMING_DIAG.liveTouches(e.touches?.length||0);
+-if(e.type==='touchend'||e.type==='touchcancel')Array.from(e.changedTouches||[]).forEach(t=>{const key=rhythmInputKey('touch',t.identifier);if(current.activeTouchInputs.has(key))return;if(current.droppedNoEnd?.has(key)){current.droppedNoEnd.delete(key);return;}RHYTHM_TOUCH_BRIDGE.endOnly(e.touches?.length||0);RHYTHM_INPUT_REC.event('endOnly',{key});});
+-const rect=inputAreaRect(area),live=new Set(),liveSubLanes=[],liveSkySubLanes=[],starts=[],movedTouchInputs=e.type==='touchmove'?new Set(Array.from(e.changedTouches||[]).map(touch=>rhythmInputKey('touch',touch.identifier))):null;Array.from(e.touches||[]).forEach(touch=>{const inputKey=rhythmInputKey('touch',touch.identifier);live.add(inputKey);const tp=inputPoint(touch.clientX,touch.clientY),lane=rhythmLaneAtPoint(tp.x,tp.y,rect),subLaneCoordinate=rhythmSubLaneCoordinateAtPoint(tp.x,tp.y,rect);/* 空中の段(試作): 地上と空中の真ん中より上を押した指は、レーンの光(下まで伸びる柱)を出さない(rhythmSkyGroundFeedback) */if(subLaneCoordinate!==null&&rhythmSkyGroundFeedback(tp.y,rect))liveSubLanes.push(subLaneCoordinate);else if(subLaneCoordinate!==null)liveSkySubLanes.push(subLaneCoordinate);if(current.activeTouchInputs.has(inputKey)){
++if(e.type==='touchend'||e.type==='touchcancel')Array.from(e.changedTouches||[]).forEach(t=>{
++  RHYTHM_TOUCH_BRIDGE.forgetTouch(t.identifier,e.timeStamp);
++  const key=rhythmInputKey('touch',t.identifier);if(current.activeTouchInputs.has(key))return;if(current.droppedNoEnd?.has(key)){current.droppedNoEnd.delete(key);return;}RHYTHM_TOUCH_BRIDGE.endOnly(e.touches?.length||0);RHYTHM_INPUT_REC.event('endOnly',{key});});
++const rect=inputAreaRect(area),live=new Set(),liveSubLanes=[],liveSkySubLanes=[],starts=[],movedTouchInputs=e.type==='touchmove'?new Set(Array.from(e.changedTouches||[]).map(touch=>rhythmInputKey('touch',touch.identifier))):null;
++// 同じ touchstart でも、今押した指が一覧にないと capture で対応付けた入力が消える。
++// 演奏面で今回押した指だけを補い、同時押しは従来どおりまとめて判定する。
++const contacts=Array.from(e.touches||[]);
++const changedStarts=e.type==='touchstart'?Array.from(e.changedTouches||[]):null;
++if(changedStarts)for(const t of changedStarts){
++  if(!contacts.some(c=>c.identifier===t.identifier)&&t.target&&area.contains(t.target)&&!RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier,e.timeStamp))contacts.push(t);
++}
++contacts.forEach(touch=>{const inputKey=rhythmInputKey('touch',touch.identifier);live.add(inputKey);const tp=inputPoint(touch.clientX,touch.clientY),lane=rhythmLaneAtPoint(tp.x,tp.y,rect),subLaneCoordinate=rhythmSubLaneCoordinateAtPoint(tp.x,tp.y,rect);/* 空中の段(試作): 地上と空中の真ん中より上を押した指は、レーンの光(下まで伸びる柱)を出さない(rhythmSkyGroundFeedback) */if(subLaneCoordinate!==null&&rhythmSkyGroundFeedback(tp.y,rect))liveSubLanes.push(subLaneCoordinate);else if(subLaneCoordinate!==null)liveSkySubLanes.push(subLaneCoordinate);if(current.activeTouchInputs.has(inputKey)){
+         /* 道の外(余白の外)に降りた指が、そのあと道の中へ滑ってきたときは、サブレーンを RHYTHM_OUTSIDE_SLIDE_IN_SUBLANES 本ぶん中へ入ってから、押した指として扱う(2026-10-07・ユーザー指示)。
+            これまでは降りた場所が外だと、道へ滑っても音も光も判定も出なかった。入ってすぐは拾わない(手のひら・指のつけ根の接触で、意図しない押下にしないため) */
+@@ -4069,10 +4079,11 @@
+    そのうち「自分の離しの合図なしに一覧から消えていた、同じ番号の指」が戻っただけのものは、押し直していない(iPhone は指ごとに番号が1回きりなので、同じ番号は同じ接触)。
+    iPhone では、それを新しく押した扱いにしない(押していないのに空打ち・早取りになるのを防ぐ)。判定の窓・スコアの数え方は変えない。Android は番号を使い回すので数えるだけ */
+-const ownStart=e.type==='touchstart'&&Array.from(e.changedTouches||[]).some(t=>t.identifier===touch.identifier);
++const ownStart=e.type==='touchstart'&&changedStarts.some(t=>t.identifier===touch.identifier);
+ if(!ownStart){const nowPerf=typeof performance!=='undefined'?performance.now():Date.now(),droppedAt=current.droppedNoEnd?.get(inputKey),back=droppedAt!==undefined&&nowPerf-droppedAt<=RHYTHM_TOUCH_BACK_MS,guarded=back&&rhythmTouchPlatform()==='ios';
+   current.droppedNoEnd?.delete(inputKey);
+   RHYTHM_TOUCH_BRIDGE.lateStart({id:touch.identifier,type:e.type,stamp:e.timeStamp,back,guarded});
+   if(guarded){RHYTHM_INPUT_REC.event('back',{key:inputKey});return;}
+-  if(!back&&e.type!=='touchstart')RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier,touch.clientX,touch.clientY,e.timeStamp,nowPerf,null);}
++  // 他の指の touchstart で先に見えた指も、あとでポインタから二重に取り戻さない。
++  if(!back&&(e.type!=='touchstart'||(touch.target&&area.contains(touch.target))))RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier,touch.clientX,touch.clientY,e.timeStamp,nowPerf,null,e.type==='touchstart'?{revealedByStart:true}:null);}
+ const revealedStart=!ownStart;if(lane!==null&&subLaneCoordinate!==null&&!RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier))RHYTHM_TOUCH_BRIDGE.route(revealedStart?'rev':'own');if(RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier))return;if(lane!==null&&subLaneCoordinate!==null)starts.push({lane,subLaneCoordinate,inputKey,sky:rhythmSkyTouch(tp.y,rect),subLaneCoordinateAtLine:rhythmSubLaneCoordinateAtLineIfBelow(tp.x,tp.y,rect),...(revealedStart?{revealed:true}:{})});else{RHYTHM_PERF.touchIgnored();(current.outsideStartInputs=current.outsideStartInputs||new Set()).add(inputKey);}});liveTouchSubLanesRef.current=liveSubLanes;liveTouchSkySubLanesRef.current=liveSkySubLanes;setPressedLanes(pressedLanesNow());const ageMs=rhythmInputAgeMs(e.timeStamp,typeof performance!=='undefined'?performance.now():NaN);
+ /* 【2026-11-14・同期の総点検 2本目】別の指の合図の中で初めて見えた指(自分の touchstart が無い)は、この合図の時刻が自分のものではない。
+@@ -4092,5 +4103,5 @@
+   setTimeout(()=>{const run=runRef.current;if(run!==current||run.finished||run.missingHeld?.get(inputKey)!==since)return;run.missingHeld.delete(inputKey);if(!run.activeTouchInputs.has(inputKey))return;run.activeTouchInputs.delete(inputKey);run.outsideStartInputs?.delete(inputKey);inputEnds([{inputKey}]);},RHYTHM_MISSING_TOUCH_CONFIRM_MS);}return;}
+ /* 自分の離しの合図なしに一覧から消えた指を覚える(戻ってきたら「押し直していない」と分かるように。上の ownStart のところ) */
+-if(!ownEnd){current.droppedNoEnd=current.droppedNoEnd||new Map();if(current.droppedNoEnd.size>32)current.droppedNoEnd.clear();current.droppedNoEnd.set(inputKey,performance.now());}else{current.droppedNoEnd?.delete(inputKey);const m=/^touch:(-?\d+)$/.exec(String(inputKey));if(m)RHYTHM_TOUCH_BRIDGE.forgetTouch(Number(m[1]));}
++if(!ownEnd){current.droppedNoEnd=current.droppedNoEnd||new Map();if(current.droppedNoEnd.size>32)current.droppedNoEnd.clear();current.droppedNoEnd.set(inputKey,performance.now());}else current.droppedNoEnd?.delete(inputKey);
+ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey);current.outsideStartInputs?.delete(inputKey);ended.push({inputKey});});if(ended.length)inputEnds(ended);};RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();area.addEventListener('touchstart',syncTouches,{passive:false});area.addEventListener('touchmove',syncTouches,{passive:false});area.addEventListener('touchend',syncTouches,{passive:false});area.addEventListener('touchcancel',syncTouches,{passive:false});return()=>{area.removeEventListener('touchstart',syncTouches);area.removeEventListener('touchmove',syncTouches);area.removeEventListener('touchend',syncTouches);area.removeEventListener('touchcancel',syncTouches);liveTouchSubLanesRef.current=[];setPressedLanes([]);};},[view.status]);
+   // フルコンボ以上の演出(view.status==='celebrate')は、演奏画面を残したまま上へ重ねる(RhythmCelebrateFx・2026-11-23)。ここでは画面を入れ替えない
+diff --git a/tools/mode/rhythm-timing-diag-check.js b/tools/mode/rhythm-timing-diag-check.js
+--- a/tools/mode/rhythm-timing-diag-check.js
++++ b/tools/mode/rhythm-timing-diag-check.js
+@@ -185,5 +185,5 @@
+   check('足した数を入れても、突き合わせの数は小さい',JSON.stringify(B.snapshot()).length<520,String(JSON.stringify(B.snapshot()).length));
+   // 演奏画面のつなぎ
+-  check('離しの合図なしに消えた指が戻っても、iPhone では新しく押した扱いにしない',/const ownStart=e\.type==='touchstart'&&Array\.from\(e\.changedTouches\|\|\[\]\)\.some\(t=>t\.identifier===touch\.identifier\);/.test(play)&&/guarded=back&&rhythmTouchPlatform\(\)==='ios'/.test(play)&&/if\(guarded\)\{RHYTHM_INPUT_REC\.event\('back',\{key:inputKey\}\);return;\}/.test(play));
++  check('離しの合図なしに消えた指が戻っても、iPhone では新しく押した扱いにしない',/const changedStarts=e\.type==='touchstart'\?Array\.from\(e\.changedTouches\|\|\[\]\):null;/.test(play)&&/const ownStart=e\.type==='touchstart'&&changedStarts\.some\(t=>t\.identifier===touch\.identifier\);/.test(play)&&/guarded=back&&rhythmTouchPlatform\(\)==='ios'/.test(play)&&/if\(guarded\)\{RHYTHM_INPUT_REC\.event\('back',\{key:inputKey\}\);return;\}/.test(play));
+   check('消えた指を覚えるのは、自分の離しの合図が無かったときだけ',/if\(!ownEnd\)\{current\.droppedNoEnd=current\.droppedNoEnd\|\|new Map\(\);/.test(play));
+   check('戻ったと見る長さは 1.5秒',/const RHYTHM_TOUCH_BACK_MS=1500;/.test(runtime));
+@@ -339,5 +339,5 @@
+   check('診断の大きさは小さいまま(足したあと)',JSON.stringify(t).length<700,String(JSON.stringify(t).length));
+   // 演奏画面のつなぎ
+-  check('離しの合図だけ届いた接触を数える(一覧から消えていた指の遅れた離しは数えない)',/if\(e\.type==='touchend'\|\|e\.type==='touchcancel'\)Array\.from\(e\.changedTouches\|\|\[\]\)\.forEach\(t=>\{const key=rhythmInputKey\('touch',t\.identifier\);if\(current\.activeTouchInputs\.has\(key\)\)return;if\(current\.droppedNoEnd\?\.has\(key\)\)\{current\.droppedNoEnd\.delete\(key\);return;\}RHYTHM_TOUCH_BRIDGE\.endOnly\(/.test(play));
++  check('離しの合図だけ届いた接触を数える(一覧から消えていた指の遅れた離しは数えない)',/if\(e\.type==='touchend'\|\|e\.type==='touchcancel'\)Array\.from\(e\.changedTouches\|\|\[\]\)\.forEach\(t=>\{\s*RHYTHM_TOUCH_BRIDGE\.forgetTouch\(t\.identifier,e\.timeStamp\);\s*const key=rhythmInputKey\('touch',t\.identifier\);if\(current\.activeTouchInputs\.has\(key\)\)return;if\(current\.droppedNoEnd\?\.has\(key\)\)\{current\.droppedNoEnd\.delete\(key\);return;\}RHYTHM_TOUCH_BRIDGE\.endOnly\(/.test(play));
+   check('入力の経路を数える(自分の touchstart・見えた指・取り戻し・疑似タップ)',/RHYTHM_TOUCH_BRIDGE\.route\(revealedStart\?'rev':'own'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('rec'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('syn'\)/.test(play));
+   check('入力の時刻・位置・取ったノーツを覚え、診断の行へ内訳を入れる',/log\.push\(\[now,Number\(input\.subLaneCoordinate\),target\?Number\(target\.index\):-1,/.test(play)&&/tapMiss:rhythmTapMissBreakdown\(notes,inputLog\)/.test(play)&&/inputLog:run\.inputLog/.test(play));
+diff --git a/tools/mode/rhythm-tap-replay-check.js b/tools/mode/rhythm-tap-replay-check.js
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/rhythm-tap-replay-check.js
+@@ -0,0 +1,133 @@
++// node tools/mode/rhythm-tap-replay-check.js
++// 実装の照合、capture、演奏面のリスナーを仮想時刻で動かし、判定に渡る入力を調べる。
++// 端末の通知順を模す試験。特定の実機でこの順が出たという意味ではない。
++'use strict';
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const vm = require('node:vm');
++const read = file => fs.readFileSync(path.resolve(__dirname, '../../monster-hero', file), 'utf8');
++const data = read('data/rhythm-mode.js');
++const play = read('src/parts/30-rhythm-play.jsx');
++function part(src, from, until) {
++  const a = src.indexOf(from), b = src.indexOf(until, a);
++  assert(a >= 0 && b > a, '入力処理の位置を確認 ' + from);
++  return src.slice(a, b);
++}
++const script = new vm.Script([
++  part(data, 'const RHYTHM_TOUCH_BRIDGE_WAIT_MS=', 'const RHYTHM_TOUCH_BRIDGE='),
++  part(data, 'const RHYTHM_TOUCH_BRIDGE=', '\n})();') + '\n})();',
++  part(play, 'const nowMs=()=>typeof performance', 'const touchTypes='),
++  part(play, 'const syncTouches=e=>', 'RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();'),
++  '({onTouchStart, onPointerDown, onPointerUp, syncTouches, sweep, bridge:RHYTHM_TOUCH_BRIDGE})',
++].join('\n'));
++const noop = () => {};
++function scenario() {
++  let clock = 1000;
++  const area = {contains: t => t === area};
++  const current = {activePointers: new Map(), notes: []}, keys = [], batches = [], ended = [];
++  const api = script.runInNewContext({
++    playing: () => true, area, playAreaRef: {current: area}, runRef: {current}, touchSweepRef: {},
++    liveTouchSubLanesRef: {}, liveTouchSkySubLanesRef: {}, performance: {now: () => clock},
++    setTimeout: noop, pressedLanesNow: noop, setPressedLanes: noop, inputAreaRect: noop,
++    rhythmTouchPlatform: () => 'ios', rhythmTouchFixOn: () => true, rhythmRevealedAgeMs: x => x,
++    rhythmInputKey: (type, id) => type + ':' + id, rhythmInputAgeMs: stamp => clock - stamp,
++    rhythmLaneAtPoint: () => 1, rhythmSubLaneCoordinateAtPoint: () => 3, inputPoint: (x,y) => ({x,y}),
++    rhythmSkyGroundFeedback: () => true, rhythmSkyTouch: () => false, rhythmSubLaneCoordinateAtLineIfBelow: noop,
++    RHYTHM_PERF: {touchStart: noop, touchCancel: noop}, RHYTHM_INPUT_REC: {event: noop},
++    RHYTHM_TIMING_DIAG: {liveTouches: noop, revealed: noop}, RHYTHM_TOUCH_BACK_MS: 1500,
++    RHYTHM_MISSING_TOUCH_CONFIRM_MS: 120, inputMoves: noop,
++    inputStarts: list => { batches.push(list.length); for (const s of list) keys.push(s.inputKey); },
++    inputEnds: list => { for (const s of list) ended.push(s.inputKey); },
++  });
++  const finger = (identifier, clientX = 100, target = area) => ({identifier, clientX, clientY: 300, target});
++  const touch = (type, timeStamp, changedTouches, touches, arrival = timeStamp) => {
++    clock = arrival;
++    const event = {type: 'touch' + type, timeStamp, changedTouches, touches};
++    if (type === 'start') api.onTouchStart(event);
++    api.syncTouches(event);
++  };
++  function pointer(method, id, stamp, x = 100, arrival = stamp) {
++    clock = arrival;
++    api[method]({pointerId:id, timeStamp:stamp, pointerType:'touch', clientX:x, clientY:300, target:area});
++  }
++  return {keys, batches, ended, current, touch, finger, bridge:api.bridge,
++    down: (...args) => pointer('onPointerDown', ...args), up: (...args) => pointer('onPointerUp', ...args),
++    sweep: t => { clock = t; api.sweep(); }};
++}
++let count = 0, failed = 0;
++function check(title, expected, run) {
++  const s = scenario();
++  count++;
++  try {
++    run(s, s.finger(1), s.finger(2), s.finger(3, 240));
++    s.sweep(1900);
++    assert.deepEqual(s.keys, expected);
++    console.log('OK', title, s.keys.join(' '));
++  } catch (e) {
++    failed++;
++    console.error('NG', title, s.keys.join(' '), e.message);
++  }
++}
++for (const end of ['end','cancel']) {
++  check(end + ' 後、近くの新しい pointer だけの打鍵を拾う', ['touch:1','pointer:2'], (s,a) => {
++    s.touch('start',1000,[a],[a]); s.touch(end,1020,[a],[]);
++    s.down(2,1120,115); s.up(2,1140);
++  });
++}
++check('取り戻し待ちの指を離した直後の別の touch', ['touch:2','pointer:1'], (s,a,b) => {
++  s.down(1,1000); s.up(1,1010); s.touch('start',1035,[b],[b]); s.touch('end',1050,[b],[]);
++});
++check('長押し中、追加した指が changedTouches にだけある', ['touch:3','touch:2'], (s,a,b,c) => {
++  s.touch('start',1000,[c],[c]);
++  s.current.activePointers.set('touch:3',0); s.current.notes.push({type:'HOLD',done:false});
++  s.down(2,1020); s.touch('start',1020,[b],[c]); s.up(2,1040); s.touch('end',1040,[b],[c]);
++  assert.deepEqual(s.ended,['touch:2']);
++  assert(s.current.activeTouchInputs.has('touch:3'));
++  assert.deepEqual(Array.from(s.bridge.snapshot().endOnly),[0,0]);
++});
++check('別の指の開始で見えた指の後続通知を二重にしない', ['touch:1','touch:3'], (s,a,b,c) => {
++  s.down(1,1000); s.down(3,1000,240);
++  s.touch('start',1000,[a],[a,c]); s.touch('start',1005,[c],[a,c]); s.up(1,1030); s.up(3,1030);
++});
++check('先に補完し、遅れて届いた指を離した後の番号 0 の再使用', ['pointer:1','touch:0'], s => {
++  const f=s.finger(0);
++  s.down(1,1000); s.sweep(1050); s.touch('start',1000,[f],[f],1060);
++  s.up(1,1070); s.touch('end',1070,[f],[]); s.down(2,1140); s.touch('start',1140,[f],[f]);
++});
++check('終了後に到着した同じ指の古い pointer は再入力しない', ['touch:1'], (s,a) => {
++  s.touch('start',1000,[a],[a]); s.touch('end',1020,[a],[]);
++  s.down(1,1000,100,1150); s.up(1,1020,100,1160);
++});
++check('終了後に到着した同じ指の古い touch は二重にしない', ['touch:1'], (s,a) => {
++  s.down(1,1000); s.up(1,1010); s.touch('start',1000,[a],[a],1030);
++});
++check('8ms 以内のずれは元の組のまま', ['touch:1'], (s,a) => {
++  s.touch('start',1000,[a],[a]); s.touch('end',1020,[a],[]); s.down(1,1028,100,1120);
++});
++check('同時押しはまとめて 1 回ずつ', ['touch:1','touch:3'], (s,a,b,c) => {
++  s.down(1,1000); s.down(3,1000,240); s.touch('start',1000,[a,c],[a]); assert.deepEqual(s.batches,[2]);
++});
++check('離した通知、移動通知の差分、演奏面外からは押下を作らない', [], (s,a,b) => {
++  s.touch('end',1000,[a],[]); s.touch('cancel',1010,[b],[]); s.touch('move',1020,[a],[]);
++  s.touch('start',1030,[s.finger(4,100,{})],[]);
++});
++check('離しなしで消えた指の復帰を iPhone で再入力しない', ['touch:1','touch:3'], (s,a,b,c) => {
++  s.touch('start',1000,[a],[a]); s.touch('start',1010,[c],[c]); s.touch('move',1030,[c],[a,c]);
++});
++check('離した指の古い start が遅着しても再度押し続けない', ['touch:3','touch:1','pointer:2'], (s,a,b,c) => {
++  s.touch('start',990,[c],[c]); s.down(1,1000); s.touch('move',1002,[c],[a,c]);
++  s.up(1,1010); s.touch('end',1010,[a],[c]); s.down(2,1020);
++  s.touch('start',1000,[a],[c],1025); s.up(2,1030);
++  assert(!s.current.activeTouchInputs.has('touch:1'));
++});
++check('他指の開始で見えた新しい指を補完済みの旧座標で消さない', ['pointer:1','touch:3','touch:2'], (s,a,b,c) => {
++  s.down(1,1000); s.sweep(1050); s.touch('start',1120,[c],[c,b]); s.touch('start',1125,[b],[c,b]);
++});
++check('2打とも遅れて touch が到着した場合も別々に 1 回ずつ', ['pointer:1','pointer:2'], (s,a,b) => {
++  s.down(1,1000); s.up(1,1020); s.down(2,1030); s.sweep(1050); s.up(2,1050);
++  s.touch('start',1000,[a],[a],1065); s.sweep(1080); s.touch('end',1020,[a],[],1085);
++  s.touch('start',1030,[b],[b],1095); s.touch('end',1050,[b],[],1115);
++});
++console.log(count-failed + '/' + count);
++if (failed) process.exitCode = 1;
