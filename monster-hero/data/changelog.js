@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-19 10:34", type:'update', group:'monster', title:'新モンスター「フロリエル」実装予告', status:'new',
+    date: "2026-12-19 10:34", type:'content', group:'monster', title:'新モンスター「フロリエル」実装予告', status:'new',
     image:'images/events/floriel-notice.jpg?v=7154dfb11b9a',
     items:[
       '新しいモンスター「フロリエル」を近日実装します。',
