@@ -48,7 +48,8 @@ const AFTER_EYES = [[469, 386, 34, 33], [553, 386, 34, 33]];
 const AFTER_FACE = [[428, 362], [596, 362], [612, 420], [585, 452], [545, 470], [480, 470], [440, 452], [412, 420]];
 const AFTER_BOUQUET = [511, 548, 54, 34];
 // スカート(白と金の上の段・金の模様の下の段・水色のフリル)。腰から水色のフリルの下のふちまで。境目は②の仕上げで絵の線へ寄る
-const AFTER_SKIRT = [[330, 700], [334, 740], [345, 762], [380, 776], [430, 782], [470, 786], [520, 790], [560, 786], [600, 780], [650, 772], [688, 758], [694, 700], [664, 672], [610, 652], [560, 642], [500, 642], [440, 648], [380, 664]];
+// 上のふちは腰(手袋の下の細い腰の金のベルトの上 y≈652)。金のベルトはスカート側。左右はベルトの高さから肩へ向けて少し上がる
+const AFTER_SKIRT = [[330, 700], [334, 740], [345, 762], [380, 776], [430, 782], [470, 786], [520, 790], [560, 786], [600, 780], [650, 772], [688, 758], [694, 700], [670, 672], [640, 660], [600, 651], [560, 650], [540, 652], [496, 652], [470, 650], [440, 645], [400, 648], [362, 668]];
 const inSkirt = (x, y) => inPoly(x, y, AFTER_SKIRT);
 // 靴下とガーター(白・金)。脚の間に見える裾(青)は色で外す
 const inStocking = (x, y) => x > 438 && x < 588 && y > 776 && y < 985;
@@ -95,9 +96,14 @@ const AFTER = {
     { label: 6, why: '裾(青い長い裾)', test: (x, y) => y > 745 },
     { label: 3, why: '服(上半身・袖・手袋)', test: () => true },
   ],
-  // 仕上げのあと、②の寄せ直しで取り違えやすい所を範囲で決め直す
-  post: [],
+  // 仕上げのあと、②の寄せ直しで取り違えやすい所を範囲で決め直す。
+  //   服とスカートの境(腰)は白い所が続き、仕上げが線を探してさまよって境目がガタガタになったので、腰の帯は範囲で決める
+  post: [
+    { why: '腰の帯(服とスカートの境)は範囲で決める', test: (x, y) => y > 628 && y < 706 && x > 392 && x < 676,
+      label: (x, y, cur) => ((cur === 3 || cur === 5) ? (inSkirt(x, y) ? 5 : 3) : cur) },
+  ],
   lineColor: isLineColor,
+  minIsland: 60,
 };
 
 // 変身前(floriel-base.png)
@@ -148,6 +154,14 @@ async function build(spec) {
   for (let i = 0; i < N; i++) if (L[i] === SKIP) keepSkip[i] = 1;
   const r = refine(src, L, W, H, { ...DEFAULTS, ...(spec.refine || {}) });
   for (let i = 0; i < N; i++) if (keepSkip[i] && r.L[i] >= 0) r.L[i] = SKIP;
+  // spec.post: 仕上げのあとに範囲で決め直す所
+  for (const p of spec.post || []) {
+    for (let i = 0; i < N; i++) {
+      if (r.L[i] < 0) continue;
+      const x = (i % W) * k, y = Math.floor(i / W) * k;
+      if (p.test(x, y)) r.L[i] = p.label(x, y, r.L[i]);
+    }
+  }
   // 仕上げで部位が決まらなかった画素(線の切れ端・小さな点)は、となりの部位で埋める。染めないのは目と肌だけ
   for (let pass = 0; pass < 40; pass++) {
     const next = new Int8Array(r.L);
@@ -187,6 +201,31 @@ async function build(spec) {
       if (best >= 0) next[i] = best;
     }
     r.L.set(next);
+  }
+  // 小さな孤立した点(spec.minIsland 画素未満のつながり)は、まわりでいちばん多い部位にまとめる
+  //   (髪のふちに水色・黄色の点が散っていた。2026-12-19 社長「もっと精度あげて」)
+  if (spec.minIsland) {
+    const seen = new Uint8Array(N), stack = new Int32Array(N), comp = [];
+    for (let s0 = 0; s0 < N; s0++) {
+      if (seen[s0] || r.L[s0] < 0 || keepSkip[s0]) continue;
+      const lab = r.L[s0];
+      let sp = 0; stack[sp++] = s0; seen[s0] = 1; comp.length = 0;
+      const around = new Map();
+      while (sp) {
+        const i = stack[--sp]; comp.push(i);
+        const x = i % W;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+          if (j < 0 || j >= N) continue;
+          const lj = r.L[j];
+          if (lj === lab && !keepSkip[j]) { if (!seen[j]) { seen[j] = 1; stack[sp++] = j; } }
+          else if (lj >= 0 && !keepSkip[j]) around.set(lj, (around.get(lj) || 0) + 1);
+        }
+      }
+      if (comp.length >= spec.minIsland || !around.size) continue;
+      let best = -1, bc = 0;
+      for (const [k, c] of around) if (c > bc) { bc = c; best = k; }
+      for (const i of comp) r.L[i] = best;
+    }
   }
   // 絵の外周の半透明のふちを、となりの部位で埋める(refine-dye-mask.js の --apply と同じ)
   for (let pass = 0; pass < 3; pass++) {

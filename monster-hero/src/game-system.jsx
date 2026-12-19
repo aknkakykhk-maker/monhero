@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 82275eccd46da5c5
+// generated-sha256: 9a846ee0f05d3a40
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9720,6 +9720,13 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 配信マスクを原画と同じ細かさ(1024まで)で読み、部位どうしの境目1画素を両側で分け合う子(2026-12-19 フロリエル・公開の印の内側)。
+//   768へ縮めて読むと、1024の絵へ戻したときに境目が階段になっていた(社長「もっと精度あげて」)。
+//   分け合うのは「部位と部位」の境目だけ(肌・目など染めない所との境目は今までどおりくっきり)。ほかの子は今までどおり
+const MASK_EXACT_FINE_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: true } : {}),
+});
+const MASK_EXACT_FINE_MAX_SIZE = 1024;
 // 判定は解析サイズ(上のMASK_ANALYSIS_MAX_SIZE)のままで、書き出すマスク画像だけを
 // 元絵に近い解像度へ引き上げるモンスター。
 // 元絵が解析サイズより大幅に大きいと、マスクの1画素が元絵の数画素ぶんに相当してしまい、
@@ -10022,7 +10029,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const fineExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_FINE_IDS[baseId]);
+          const analysisMax = exactMaskUrl ? (fineExact ? MASK_EXACT_FINE_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -10151,7 +10159,25 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // 正式RGBマスクには自動生成マスク用の輪郭拡張も適用しない（透明領域を染めないため）。
           const hiRes = !exactMask && MASK_HIRES_BASE_IDS[baseId] ? _buildHiResMaskUrls(smoothed, regionDefs, src, w, h, natW, natH) : null;
           if (hiRes) { resolve(hiRes); return; }
-          for (let i = 0; i < w*h; i++) {
+          if (fineExact) {
+            // 部位と部位の境目は、3×3の中の部位の割合で分け合う(染めない所は数えない)。部位の内側は今までどおり1つの部位だけ
+            const cnt = new Float32Array(regionDefs.length);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+              const i = y*w + x, best = smoothed[i];
+              if (best < 0) continue;
+              cnt.fill(0); let total = 0;
+              for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                const xx = x + dx, yy = y + dy;
+                if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                const k = smoothed[yy*w + xx];
+                if (k < 0) continue;
+                cnt[k] += 1; total += 1;
+              }
+              const a = src[i*4+3];
+              if (cnt[best] === total) { maskDatas[best].data[i*4+3] = a; continue; }
+              for (let k = 0; k < cnt.length; k++) if (cnt[k] > 0) maskDatas[k].data[i*4+3] = Math.round(a * cnt[k] / total);
+            }
+          } else for (let i = 0; i < w*h; i++) {
             const best = smoothed[i];
             if (best < 0) continue;
             maskDatas[best].data[i*4+3] = src[i*4+3]; // マスクはアルファのみ使う(CSS maskとして重ねる)

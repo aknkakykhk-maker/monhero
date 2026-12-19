@@ -982,6 +982,12 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
 };
 const MASK_ANALYSIS_MAX_SIZE = 384;
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+const MASK_EXACT_FINE_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: true
+  } : {})
+});
+const MASK_EXACT_FINE_MAX_SIZE = 1024;
 const MASK_HIRES_BASE_IDS = {
   Mocchi: true,
   Ark: true,
@@ -1332,7 +1338,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const natW = img.naturalWidth || img.width,
             natH = img.naturalHeight || img.height;
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const fineExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_FINE_IDS[baseId]);
+          const analysisMax = exactMaskUrl ? fineExact ? MASK_EXACT_FINE_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)),
             h = Math.max(1, Math.round(natH * scale));
@@ -1450,7 +1457,31 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
             resolve(hiRes);
             return;
           }
-          for (let i = 0; i < w * h; i++) {
+          if (fineExact) {
+            const cnt = new Float32Array(regionDefs.length);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+              const i = y * w + x,
+                best = smoothed[i];
+              if (best < 0) continue;
+              cnt.fill(0);
+              let total = 0;
+              for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                const xx = x + dx,
+                  yy = y + dy;
+                if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                const k = smoothed[yy * w + xx];
+                if (k < 0) continue;
+                cnt[k] += 1;
+                total += 1;
+              }
+              const a = src[i * 4 + 3];
+              if (cnt[best] === total) {
+                maskDatas[best].data[i * 4 + 3] = a;
+                continue;
+              }
+              for (let k = 0; k < cnt.length; k++) if (cnt[k] > 0) maskDatas[k].data[i * 4 + 3] = Math.round(a * cnt[k] / total);
+            }
+          } else for (let i = 0; i < w * h; i++) {
             const best = smoothed[i];
             if (best < 0) continue;
             maskDatas[best].data[i * 4 + 3] = src[i * 4 + 3];

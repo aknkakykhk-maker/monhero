@@ -26,6 +26,15 @@ const ZOOMS = [
   ['sleeve', '袖と髪・翼(左)', [340, 500, 110, 110]],
   ['shoes', '靴と靴下・裾', [420, 880, 190, 140]],
 ];
+// もう一段大きい拡大(境目の画素が見える大きさ)
+const ZOOMS_BIG = [
+  ['hair-skirt', '髪とスカートの金縁(左・大)', [340, 680, 64, 64]],
+  ['belt', '服とスカートの境・金のベルト(大)', [462, 628, 80, 56]],
+  ['ribbon', 'リボンとスカート(大)', [540, 660, 70, 60]],
+  ['bangs', '前髪と額(大)', [450, 336, 80, 44]],
+  ['frill-train', 'フリルと裾(右・大)', [596, 744, 72, 52]],
+  ['sleeve', '袖と髪(左・大)', [356, 524, 64, 56]],
+];
 
 (async () => {
   const dye = loadDyeModule();
@@ -79,22 +88,23 @@ const ZOOMS = [
     fs.writeFileSync(path.join(OUT, 'full.png'), c.toBuffer('image/png'));
   }
   // 拡大: 元 / 染めた / 色地図 を縦に(幅390)
-  for (const [key, title, [zx, zy, zw, zh]] of ZOOMS) {
+  for (const [key, title, [zx, zy, zw, zh], big] of [...ZOOMS, ...ZOOMS_BIG.map((z) => [...z, true])]) {
     const k = W / 1024, sx = zx * k, sy = zy * k, sw = zw * k, sh = zh * k;
     const ch = Math.round(COL * zh / zw), lab = 24;
     const c = createCanvas(COL, 30 + (ch + lab) * 3), x = c.getContext('2d');
-    x.imageSmoothingEnabled = false;
     x.fillStyle = '#262b40'; x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#ffe08a'; x.font = `bold 17px ${FONT}`; x.fillText(title, 8, 21);
     [['元', src], ['染めた', dyed], ['色地図', map]].forEach(([t, im], n) => {
       const y0 = 30 + n * (ch + lab);
       x.fillStyle = '#fff'; x.font = `bold 14px ${FONT}`; x.fillText(t, 8, y0 + 17);
       x.fillStyle = '#39405e'; x.fillRect(0, y0 + lab, COL, ch);
+      // 元と染めた絵はなめらかに引き伸ばす(画面で大きく出したときと同じ)。色地図は画素のまま(境目の位置が分かるように)
+      x.imageSmoothingEnabled = im !== map;
       x.drawImage(im, sx, sy, sw, sh, 0, y0 + lab, COL, ch);
     });
-    fs.writeFileSync(path.join(OUT, `zoom-${key}.png`), c.toBuffer('image/png'));
+    fs.writeFileSync(path.join(OUT, `${big ? 'big' : 'zoom'}-${key}.png`), c.toBuffer('image/png'));
   }
   console.log(`書き出しました: ${OUT}`);
 })().catch((e) => { console.error(e); process.exit(1); });
 
-module.exports = { ZOOMS };
+module.exports = { ZOOMS, ZOOMS_BIG };
