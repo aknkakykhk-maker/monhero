@@ -230,15 +230,19 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const avg = (xs) => (xs.length ? xs.reduce((n, t) => n + lenOf(t), 0) / xs.length : 0);
   ok('防ぐ譜面は強い技ほど長く濃い(★1 < ★3)', weakF.length > 0 && strongF.length > 0 && avg(weakF) < avg(strongF), `★1 平均 ${avg(weakF).toFixed(1)} / ★3 平均 ${avg(strongF).toFixed(1)}`);
   ok('段 D は1〜5・大技は +1', Q.beatQuestTechDan({ power: 10, rank: 1 }, 1, true) >= 1 && Q.beatQuestTechDan({ power: 60, rank: 5 }, 3, true) <= 5 && Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === Q.beatQuestTechDan({ power: 30, rank: 3 }, 2, true) + 1 || Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === 5, '');
-  // 変な動き: 全部の技に型ごとの演出。強い技・敵の技・段が上がるほど激しく
-  ok('どの技にも演出がある', all.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
+  // 変な動き: 技ランク2から上に型ごとの演出。強い技・敵の技・段が上がるほど激しく。
+  //   技ランク1は演出なし(速さの変化・停止・逆走を入れない・社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)
+  const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
+  ok('技ランク1の譜面には速さの演出が無い(味方・敵どちらの技でも・段1〜3)', all.filter((t) => rankOf(t) === 1).every((t) => [1, 2, 3].every((tier) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length === 0))));
+  ok('技ランク2から上の技には演出がある', all.filter((t) => rankOf(t) >= 2).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
   const strong = all.filter((t) => t.rank >= 4);
   ok('敵の大技(段3)は「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 3, true).fx.some((f) => f.kind === 'rush')));
   const cnt = (tier, foe) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length, 0);
   ok('段が上がる・敵の技ほど演出が多い', cnt(1, false) < cnt(3, false) && cnt(3, false) <= cnt(3, true), `${cnt(1, false)} → ${cnt(3, false)} / 敵 ${cnt(3, true)}`);
   ok('型ごとに演出が違う(精密=だんだん速く・省エネ=速さが揺れる・削り=行って戻る・重撃=遅く/止まる・会心=止まって一気に来る)', (() => {
     const want = { sure: 'ease', eco: 'speed', drain: 'back', heavy: 'ease', crit: 'rush' };
-    return Object.entries(want).every(([h, kind]) => { const t = all.find((x) => x.habit === h && x.rank === 1); return t && Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.some((f) => f.kind === kind); });
+    // 技ランク1は演出なしなので、その型でいちばん低いランク(2から)の技で見る
+    return Object.entries(want).every(([h, kind]) => { const t = all.filter((x) => x.habit === h && rankOf(x) >= 2).sort((a, z) => rankOf(a) - rankOf(z))[0]; return t && Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.some((f) => f.kind === kind); });
   })());
   // 公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・叩く直前0.3秒は15倍まで・続ける速さ0.5〜1.6倍・判定より前に判定線へ触れない
   const rctx = { Math, Object, Array, JSON, String, Number, Set, Date, Infinity, NaN, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {} };
@@ -267,7 +271,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     if (errs.length) fxBad.push(`${all[i].id} ${song} 段${tier}${foe ? '敵' : ''}: ${errs.slice(0, 2).join(' ')}`);
   }
   ok('技の演出はボス曲と同じ物差しの中(理不尽でない・目で追える)', !fxBad.length && judged > 3000, fxBad.length ? fxBad.slice(0, 3).join(' / ') : `${judged}譜面`);
-  const ts = X.S(all[0], { songId: 'sheriruth' }, 3, true, 'EXPERT');
+  const ts = X.S(all.find((t) => rankOf(t) >= 2), { songId: 'sheriruth' }, 3, true, 'EXPERT'); // 技ランク1は演出なしなので、ランク2から上の技で見る
   ok('演奏画面へ渡す譜面に速さの表が付く(変動の口を通る)', !!ts && (Array.isArray(ts.chart.scrollChanges) && ts.chart.scrollChanges.length > 0 && ts.chart.section && ts.chart.notes.length > 0));
   const drainT = all.find((x) => x.habit === 'crit' && x.rank >= 4), sh = Q.beatQuestShortChart(Q.beatQuestTechChart(drainT, 'sheriruth', 3, true));
   ok('削られた短い譜面には、切れ目より後の演出を残さない', sh.fx.every((f) => f.at < sh.section.endMs));
