@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 821116527a1f2223
+// source-sha256: 6696f32be17585b7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -11003,8 +11003,39 @@ const Audio_ = (() => {
           playing = false;
           haltSource();
         },
-        resume: async () => {
+        resume: async (questResumeCurrent = null) => {
           if (playing || stopped || naturallyEnded) return playing;
+          if (quest && typeof questResumeCurrent === 'function') {
+            const epoch = questAudioEpoch,
+              current = () => !pageHidden && epoch === questAudioEpoch && ctx === audioCtx && !playing && !stopped && !naturallyEnded && questResumeCurrent();
+            if (!current()) return false;
+            resumeAudioCtxNoWait();
+            if (!(await questClockMoves({
+              current
+            }, 850))) return false;
+            if (long) {
+              let timer;
+              try {
+                const ok = await Promise.race([long.ready(offsetSeconds).then(() => true), new Promise(resolve => {
+                  timer = setTimeout(() => resolve(false), 1200);
+                })]);
+                if (!ok) return false;
+              } catch {
+                return false;
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+            if (!current() || !(await questClockMoves({
+              current
+            }, 200)) || !current() || ctx.state !== 'running') return false;
+            const started = startSource(offsetSeconds);
+            if (started) {
+              questAudioNeedsClock = false;
+              healOnGesture = false;
+            }
+            return started;
+          }
           await ensureAudioCtxRunning();
           await prepareAt(offsetSeconds);
           if (playing || stopped || naturallyEnded) return playing;
@@ -57514,6 +57545,36 @@ const RhythmTapTest = ({
     const generation = generationRef.current;
     resumingRef.current = true;
     setResumeCountdown(true);
+    const quest = dungeonRef.current?.quest;
+    if (quest?.turn && Number(quest.ep) > 0) {
+      const current = () => mountedRef.current && generation === generationRef.current && runRef.current === run && !run.finished && run.paused && !document.hidden;
+      try {
+        if (!(await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS)) || !current()) return;
+        let resumed = false;
+        try {
+          resumed = await run.audio.resume(current);
+        } catch {}
+        if (!current()) return;
+        if (!resumed) {
+          disposeRun();
+          setView(v => ({
+            ...v,
+            status: 'error'
+          }));
+          return;
+        }
+        run.paused = false;
+        setView(v => ({
+          ...v,
+          status: 'playing'
+        }));
+        scheduleTick();
+      } finally {
+        resumingRef.current = false;
+        if (mountedRef.current && generation === generationRef.current) setResumeCountdown(false);
+      }
+      return;
+    }
     const counted = await runCountdown(generation, RHYTHM_RESUME_COUNTDOWN_STEPS);
     resumingRef.current = false;
     if (!mountedRef.current) return;
@@ -109516,6 +109577,41 @@ const rhythmNoteDexHelpRow = entry => {
   };
 };
 const rhythmNoteDexHelpText = entry => rhythmNoteDexHelpRow(entry).text;
+const RHYTHM_PRACTICE_GUIDE_CSS = `/* モンヒロビートの練習台。譜面見本は実物の描画部品のまま、操作だけを区別。 */
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]){
+ --practice-ink:#111629;--practice-line:#505e7e;--practice-paper:#1b2340;--practice-lamp:#88f2ff;background:var(--practice-ink);
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex])>header{border-bottom:2px solid #636994;background:#1a1735;}
+main[data-rhythm-demo-help] [data-rhythm-demo-practice]{
+ clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ border-radius:0;background:var(--practice-lamp);color:#081527;box-shadow:inset 0 -4px #329dbb;
+}
+main[data-rhythm-demo-help] :is([data-rhythm-demo-note-dex],[data-rhythm-demo-help-tutorial],[data-rhythm-demo-help-list-back]){
+ border-radius:0;border:1px solid var(--practice-line);background:#1b2541;color:#e6f2ff;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-tutorial]{
+ border-inline:0;border-top:0;border-bottom:1px solid var(--practice-line);background:none;text-align:left;padding-inline:12px;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-group]{
+ padding:.5rem .6rem .3rem;background:#192443;color:#cce1ff!important;border-bottom:2px solid #4e729e;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]{
+ border:0;border-bottom:1px solid #455071!important;box-shadow:none;border-radius:0;
+ background:#151e36!important;margin-top:0;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]>span:first-child{display:none;}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-item]{
+ border-radius:0;border:0;border-left:3px solid #8899cb;background:var(--practice-paper);
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-swatch]{
+ display:grid;place-items:center;background:#111729;border:1px solid #7783a7;min-width:76px;min-height:60px;
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-play]{
+ background:#2b365a;color:#dffaff;border:0;border-radius:0;box-shadow:inset 0 -3px #151f38;align-self:end;width:auto;min-width:112px;padding-inline:15px;
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
+ outline:2px solid #effdff;outline-offset:-4px;
+}`;
 function RhythmNoteDexScreen({
   onBack,
   onPlay
@@ -109523,7 +109619,9 @@ function RhythmNoteDexScreen({
   return React.createElement("main", {
     "data-rhythm-note-dex": true,
     className: "flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, React.createElement("style", {
+    "data-rhythm-practice-theme": true
+  }, RHYTHM_PRACTICE_GUIDE_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -109605,7 +109703,9 @@ function RhythmHelpScreen({
   return React.createElement("main", {
     "data-rhythm-demo-help": true,
     className: "flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, React.createElement("style", {
+    "data-rhythm-practice-theme": true
+  }, RHYTHM_PRACTICE_GUIDE_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -137418,6 +137518,114 @@ function RhythmMultiRecordSaver({
   }, [entry && entry.round]);
   return null;
 }
+const RHYTHM_MULTI_RECORD_LOOK = `/* モード選びから開く「記録」だけ。全国ランキング・リザルトには触れない。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record]{
+ --rec-ink:#f2f1ff;
+ --rec-muted:#c1bad4;
+ --rec-cyan:#a8f0ff;
+ --rec-gold:#f2d7a6;
+ --rec-spine:#575077;
+ --rec-rule:#403a55;
+ --rec-panel:#151225;
+ color:var(--rec-ink);background:#131025;
+ border-color:#807296;border-radius:3px 3px 0 0;
+ box-shadow:0 -4px 0 #26213b;
+ padding-inline:clamp(12px,4vw,20px);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child{
+ min-width:0;border-bottom:1px solid var(--rec-spine);padding:0 0 8px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > h3{
+ font-size:18px;font-weight:900;line-height:1.25;color:var(--rec-ink);text-shadow:none;text-wrap:pretty;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button{
+ min-width:65px;min-height:44px;
+ border:1px solid #6b6081;border-radius:1px;background:#1d1833;color:#f1ecfa;
+ box-shadow:inset 0 -2px #0f0b21;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:active{
+ box-shadow:inset 0 -1px #0f0b21;background:#322746;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:focus-visible{
+ outline:2px solid var(--rec-cyan);outline-offset:-3px;
+}
+/* ４枚の同じカードを、一枚の集計面に。左の３項目は目盛、最高ランクを右に大きく。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,.52fr);
+ grid-template-rows:repeat(3,minmax(25px,auto));column-gap:10px;row-gap:0;
+ padding:7px 8px 7px 10px;margin:9px 0 0;text-align:start;
+ background:#201a34;border-inline-start:2px solid #9b91ba;border-bottom:1px solid var(--rec-spine);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div{
+ min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+ padding:3px 3px 3px 1px;border-radius:0;background:none;border-bottom:1px solid #48415d;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(4){border-bottom:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) small{
+ white-space:nowrap;font-size:11px;font-weight:700;line-height:1.25;color:var(--rec-muted);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) b{
+ min-width:0;color:var(--rec-ink);font-size:15px;line-height:1.25;font-weight:900;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:end;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3){
+ grid-row:1 / 4;grid-column:2;display:flex;justify-content:center;align-items:center;flex-direction:column;
+ gap:0;padding:1px 2px;border-bottom:0;border-left:1px solid #544769;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3) b{
+ font-size:clamp(34px,11vw,49px);line-height:1.05;color:var(--rec-cyan);letter-spacing:-.045em;
+}
+/* 最初に日付・曲、下にメンバーと点。塗った角丸札を並べず記録の罫線で区切る。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul{
+ min-width:0;margin:10px 0 0;padding:0 2px 3px 0;scrollbar-width:thin;scrollbar-color:#786b96 transparent;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li{margin-block:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li:not([data-rhythm-multi-record-row]){
+ padding:12px 13px;color:var(--rec-muted);border-top:1px dashed #655879;line-height:1.6;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{
+ position:relative;min-width:0;background:none;border-radius:0;border-bottom:1px solid var(--rec-rule);
+ padding:7px 1px 7px 10px;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]::before{
+ content:"";position:absolute;top:13px;left:2px;width:4px;height:4px;
+ background:#8b80aa;transform:rotate(45deg);pointer-events:none;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div{
+ display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+ align-items:baseline;column-gap:6px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div:has(>small:nth-of-type(2)){
+ grid-template-columns:max-content minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:first-child{
+ color:var(--rec-muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ font-size:13px;line-height:1.35;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:last-child{
+ min-width:19px;text-align:right;color:#ddddf2;font-size:14px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:nth-of-type(2){
+ color:var(--rec-gold);border:1px solid #9b7a51;border-radius:1px;background:#33252f;white-space:nowrap;
+ padding:0 3px;font-size:9px;letter-spacing:.01em;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > small{
+ color:var(--rec-muted);font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-overflow:clip;
+}
+@media(orientation:landscape){
+ [data-rhythm-mode-select] [data-rhythm-multi-record]{border-radius:2px 0 0 2px;box-shadow:-4px 0 #26213b;}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){grid-template-rows:repeat(3,minmax(22px,auto));}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{padding-block:5px;}
+}
+
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-record-finish]{
+ display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;
+}`;
 function RhythmMultiRecordSheet({
   songName,
   onClose
@@ -137440,7 +137648,9 @@ function RhythmMultiRecordSheet({
   const rank = rec && rec.bestAvg > 0 && typeof rhythmRankForScore === 'function' ? rhythmRankForScore(rec.bestAvg) : '—';
   return React.createElement("div", {
     className: "absolute inset-0 z-[85000]"
-  }, React.createElement("button", {
+  }, React.createElement("style", {
+    "data-monbeat-record-look": true
+  }, RHYTHM_MULTI_RECORD_LOOK), React.createElement("button", {
     type: "button",
     "aria-label": "記録を閉じる",
     className: "absolute inset-0 bg-slate-950/60",
@@ -137491,7 +137701,9 @@ function RhythmMultiRecordSheet({
     className: "shrink-0 text-amber-200"
   }, typeof rhythmRankForScore === 'function' ? rhythmRankForScore(x.avg) : '')), React.createElement("small", {
     className: "block truncate text-[10px] text-slate-400"
-  }, x.n, "人", x.streak > 1 ? `・連続${x.streak}曲目` : '', x.names.length ? `・${x.names.join('、')}` : '', x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`)))))));
+  }, x.n, "人", x.streak > 1 ? `・連続${x.streak}曲目` : '', x.names.length ? `・${x.names.join('、')}` : '', React.createElement("span", {
+    "data-rhythm-record-finish": true
+  }, x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`))))))));
 }
 function RhythmMultiMemberSheet({
   m,
