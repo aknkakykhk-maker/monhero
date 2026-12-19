@@ -1136,7 +1136,7 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
   // 演奏へ入る前に、タップ音を作り置きしておく
   useEffect(()=>{RHYTHM_NOTE_SE_RUNTIME.prepare?.();},[]);
@@ -1155,6 +1155,37 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const [noteFitKey,setNoteFitKey]=React.useState(0);
   const [sortOpen,setSortOpen]=React.useState(false);
   const [genreOpen,setGenreOpen]=React.useState(false);
+  const filterSheetRef=React.useRef(null);
+  const filterTriggerRef=React.useRef(null);
+  const focusableFilterButtons=sheet=>Array.from(sheet?.querySelectorAll('button:not(:disabled)')||[]);
+  // 下から出る窓だけキーボードの対象にし、閉じたら元の操作へ戻す。
+  React.useLayoutEffect(()=>{
+    const sheet=filterSheetRef.current;
+    if(!soloPanel||(!sortOpen&&!genreOpen)||!sheet)return;
+    const trigger=filterTriggerRef.current;
+    const first=sheet.querySelector('button[aria-pressed="true"]:not(:disabled)')||focusableFilterButtons(sheet)[0];
+    first?.focus({preventScroll:true});
+    return ()=>requestAnimationFrame(()=>{
+      if(trigger?.isConnected&&!filterSheetRef.current)trigger.focus({preventScroll:true});
+    });
+  },[sortOpen,genreOpen,soloPanel]);
+  const onFilterKeys=e=>{
+    if(!soloPanel)return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      if(genreOpen)setGenreOpen(false);else setSortOpen(false);
+      return;
+    }
+    if(e.key!=='Tab')return;
+    const buttons=focusableFilterButtons(filterSheetRef.current);
+    const i=buttons.indexOf(document.activeElement);
+    if(i<0||(e.shiftKey?i===0:i===buttons.length-1)){
+      e.preventDefault();
+      buttons[e.shiftKey?buttons.length-1:0]?.focus();
+    }
+  };
+
   // ジャケットを大きく見ているか(2026-09-08・ユーザー指示「モンビー中のジャケットをタップすると拡大画像が見れるように」)。
   // 画面(gameState)は増やさない。曲えらびの上に重ねるだけなので、閉じれば元の場所に戻る。
   const [artZoom,setArtZoom]=React.useState(false);
@@ -1685,14 +1716,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           (2026-09-26・ユーザー指示「ジャンルは常時出すより押して選べるタイプにしたい」)。
           ALL以外で絞っているあいだは色を付けて、一覧が絞られていることが分かるようにする */}
       <div data-rhythm-song-toolbar className="flex shrink-0 items-center gap-1.5 px-2 pt-2 landscape:w-[104px] landscape:flex-col landscape:items-stretch landscape:gap-2 landscape:pb-2 landscape:pr-0">
-        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" onClick={()=>setGenreOpen(true)}
+        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" aria-expanded={soloPanel?genreOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setGenreOpen(true);}}
           className={`flex min-h-[40px] w-[42%] min-w-0 items-center justify-between gap-1 rounded-xl border px-3 text-[11px] font-black landscape:min-h-[52px] landscape:w-full landscape:px-2 ${genre&&genre.id!=='all'?'border-cyan-200/80 bg-cyan-500/20 text-cyan-50':'border-white/15 bg-slate-900/80 text-slate-200'}`}>
           <span data-rhythm-genre-current={genre?genre.id:'all'} className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             <small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">ジャンル<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[13px]">{genre&&genre.favorite?'♥ ':''}{genre?genre.label:'ALL'}</b>
           </span>
           <span aria-hidden="true" className="shrink-0 text-slate-400">▾</span>
         </button>
-        <button type="button" data-rhythm-song-sort onClick={()=>setSortOpen(true)}
+        <button type="button" data-rhythm-song-sort aria-haspopup={soloPanel?'dialog':undefined} aria-expanded={soloPanel?sortOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setSortOpen(true);}}
           className="flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-3 text-[11px] font-black text-slate-200 landscape:min-h-[52px] landscape:flex-none landscape:px-2">
           <span className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             {/* 幅320ほどの画面では「並べ替え：」を外して値だけ出す(2026-10-20 改善部 M9。いまの並べ方が切れて読めなかった) */}<small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">並べ替え<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[12px]">{sortLabel}{state.desc?'（逆）':''}</b>
@@ -2033,7 +2064,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setGenreOpen(false)}>
-      <section onClick={e=>e.stopPropagation()} role="dialog" aria-label="ジャンル"
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role="dialog" aria-modal={soloPanel?true:undefined} aria-label="ジャンル"
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">ジャンル</h3>
@@ -2060,7 +2091,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {sortOpen&&<div data-rhythm-sort-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setSortOpen(false)}>
-      <section onClick={e=>e.stopPropagation()}
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role={soloPanel?'dialog':undefined} aria-modal={soloPanel?true:undefined} aria-label={soloPanel?'曲の並べ替え':undefined}
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-fuchsia-400/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">曲の並べ替え</h3>
