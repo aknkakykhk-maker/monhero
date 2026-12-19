@@ -1,0 +1,350 @@
+{
+  "webkit": "26.5",
+  "sizes": {
+    "390": {
+      "calls": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "match": true
+    },
+    "844": {
+      "calls": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "match": true
+    },
+    "320": {
+      "calls": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "match": true
+    }
+  }
+}

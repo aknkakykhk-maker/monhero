@@ -1,0 +1,15 @@
+--- a/monster-hero/src/parts/79-screen-xmas-novel.jsx
++++ b/monster-hero/src/parts/79-screen-xmas-novel.jsx
+@@ -3950,5 +3950,4 @@
+   const clues = (st && st.cur && st.cur.clues) || [];
+   const endingsAll = xmasNovelScenes(S).filter((s) => s.ending).map((s) => s.ending);
+-  const perfectTotal = xmasNovelScoreGroups(S).length;
+   const inside = !!(scene && !scene.outside); // ゲームの中の場面(外側は助手たち本人)
+ 
+@@ -4012,5 +4011,5 @@
+                 })()}
+               </div>
+-              {(() => { const b = xmasNovelRunBest(S, save, runs); const nw = xmasNovelRunNow(S, save, runs); return <XmasNovelBootMarks got={b.n} total={perfectTotal} best={b} now={{ run: (runs && runs.run) || 1, ...nw }} />; })()}
++              {(() => { const b = xmasNovelRunBest(S, save, runs); const nw = xmasNovelRunNow(S, save, runs); return <XmasNovelBootMarks got={b.n} total={xmasNovelScoreGroups(S).length} best={b} now={{ run: (runs && runs.run) || 1, ...nw }} />; })()}
+               {snowNotice && (() => { const b = xmasNovelBookmarkOf('snow'); return b ? (
+                 <div className="mh-nv-ribbon-got" style={{ '--rb': b.tone, '--rb-d': '0.2s' }} data-xmas-novel-snow-notice="">

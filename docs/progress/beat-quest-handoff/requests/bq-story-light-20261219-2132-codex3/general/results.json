@@ -1,0 +1,590 @@
+{
+  "revision": "48b5f488",
+  "sizes": [
+    {
+      "size": [
+        390,
+        844
+      ],
+      "audio": [
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 0,
+          "gain": 0,
+          "se": 0,
+          "peak": 0,
+          "rms": 0,
+          "waves": [
+            "bb9f01df60ccf3b509284966e03878a24a5c25a048d435c16860b9dd54ce3a13",
+            "b75225706305a7e4399f5cf9d27a87e2b4ceed43bf47cb9fb79a47f0055ef822"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 50,
+          "gain": 0.03437500074505806,
+          "se": 0.125,
+          "peak": 0.011482685804367065,
+          "rms": 0.001774297546281179,
+          "waves": [
+            "9d382921999d4f202b89dc54c5c1d2908db171d0876d9e726b95275c439fa222",
+            "a87882583859f076cc37a73a087d10e65c57078bc7b1a038beebe6c4869f6e28"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 100,
+          "gain": 0.550000011920929,
+          "se": 1,
+          "peak": 0.18372297286987305,
+          "rms": 0.028388760740498863,
+          "waves": [
+            "be9be20eed8d44c47a4e897f23277d2c120d2cf012d8e6c44027efaddbe2b7ea",
+            "a724536a88dccddd0bcc0227a888949cbf35e2b7bc6b7a7b01a1b6835a0b66bc"
+          ]
+        }
+      ],
+      "reads": [
+        313111,
+        7394
+      ],
+      "pictures": [
+        {
+          "step": 1,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nきき\nきき\n宛名は「モンヒロの助手のみなさまへ」。……また、差出人が書いてないでつ\n\n2 / 35\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/kiki_normal.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "db22654ad7d9c0688da46387d74faabc0c1cb34da89feb12d8c165f2f19248a2"
+        },
+        {
+          "step": 2,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nあつ\nあつ\nこれにディスクは入んないでしょ笑\n\n3 / 35\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/atsu_surprise.PNG",
+            "images/assistant/face/atsu_surprise.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "b750887e330c6bdbd9054c76367fdc35fefa18c1fa6cc51f86a39f391f40b270"
+        }
+      ],
+      "times_ms": [
+        [
+          25,
+          13
+        ],
+        [
+          51,
+          3
+        ],
+        [
+          37,
+          2
+        ],
+        [
+          27,
+          2
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          27,
+          2
+        ],
+        [
+          36,
+          6
+        ],
+        [
+          52,
+          2
+        ],
+        [
+          17,
+          3
+        ],
+        [
+          33,
+          2
+        ],
+        [
+          55,
+          2
+        ],
+        [
+          40,
+          3
+        ]
+      ],
+      "median_ms_per_round": [
+        11.5,
+        0.6666666666666666
+      ],
+      "ui_ms": [
+        [
+          48,
+          37
+        ],
+        [
+          30,
+          10
+        ],
+        [
+          21,
+          11
+        ],
+        [
+          28,
+          15
+        ],
+        [
+          17,
+          36
+        ],
+        [
+          20,
+          14
+        ],
+        [
+          34,
+          14
+        ],
+        [
+          29,
+          23
+        ],
+        [
+          26,
+          87
+        ],
+        [
+          35,
+          16
+        ],
+        [
+          54,
+          21
+        ],
+        [
+          27,
+          18
+        ]
+      ],
+      "median_ms_per_update": [
+        1.425,
+        0.85
+      ]
+    },
+    {
+      "size": [
+        844,
+        390
+      ],
+      "audio": [
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 0,
+          "gain": 0,
+          "se": 0,
+          "peak": 0,
+          "rms": 0,
+          "waves": [
+            "bb9f01df60ccf3b509284966e03878a24a5c25a048d435c16860b9dd54ce3a13",
+            "b75225706305a7e4399f5cf9d27a87e2b4ceed43bf47cb9fb79a47f0055ef822"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 50,
+          "gain": 0.03437500074505806,
+          "se": 0.125,
+          "peak": 0.011482685804367065,
+          "rms": 0.001774297546281179,
+          "waves": [
+            "9d382921999d4f202b89dc54c5c1d2908db171d0876d9e726b95275c439fa222",
+            "a87882583859f076cc37a73a087d10e65c57078bc7b1a038beebe6c4869f6e28"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 100,
+          "gain": 0.550000011920929,
+          "se": 1,
+          "peak": 0.18372297286987305,
+          "rms": 0.028388760740498863,
+          "waves": [
+            "be9be20eed8d44c47a4e897f23277d2c120d2cf012d8e6c44027efaddbe2b7ea",
+            "a724536a88dccddd0bcc0227a888949cbf35e2b7bc6b7a7b01a1b6835a0b66bc"
+          ]
+        }
+      ],
+      "reads": [
+        313111,
+        7394
+      ],
+      "pictures": [
+        {
+          "step": 1,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nきき\nきき\n宛名は「モンヒロの助手のみなさまへ」。……また、差出人が書いてないでつ\n\n2 / 35\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/kiki_normal.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "343ea8e2277a29478490d89c79404457a0b87f88d0c414883649138ff039038d"
+        },
+        {
+          "step": 2,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nあつ\nあつ\nこれにディスクは入んないでしょ笑\n\n3 / 35\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/atsu_surprise.PNG",
+            "images/assistant/face/atsu_surprise.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "f66e1d0e7dad0eb73d37d5bbe48185f8b65a94b1b33150be51231377e736ea87"
+        }
+      ],
+      "times_ms": [
+        [
+          28,
+          2
+        ],
+        [
+          21,
+          3
+        ],
+        [
+          30,
+          3
+        ],
+        [
+          27,
+          2
+        ],
+        [
+          27,
+          2
+        ],
+        [
+          38,
+          2
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          17,
+          2
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          18,
+          1
+        ]
+      ],
+      "median_ms_per_round": [
+        7.5,
+        0.6666666666666666
+      ],
+      "ui_ms": [
+        [
+          37,
+          16
+        ],
+        [
+          25,
+          9
+        ],
+        [
+          34,
+          438
+        ],
+        [
+          42,
+          14
+        ],
+        [
+          72,
+          52
+        ],
+        [
+          26,
+          11
+        ],
+        [
+          8,
+          18
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          9
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "median_ms_per_update": [
+        1.0,
+        0.5
+      ]
+    },
+    {
+      "size": [
+        320,
+        568
+      ],
+      "audio": [
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 0,
+          "gain": 0,
+          "se": 0,
+          "peak": 0,
+          "rms": 0,
+          "waves": [
+            "bb9f01df60ccf3b509284966e03878a24a5c25a048d435c16860b9dd54ce3a13",
+            "b75225706305a7e4399f5cf9d27a87e2b4ceed43bf47cb9fb79a47f0055ef822"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 50,
+          "gain": 0.03437500074505806,
+          "se": 0.125,
+          "peak": 0.011482685804367065,
+          "rms": 0.001774297546281179,
+          "waves": [
+            "9d382921999d4f202b89dc54c5c1d2908db171d0876d9e726b95275c439fa222",
+            "a87882583859f076cc37a73a087d10e65c57078bc7b1a038beebe6c4869f6e28"
+          ]
+        },
+        {
+          "music": "melo_seasons_of_a_little_plaza",
+          "pct": 100,
+          "gain": 0.550000011920929,
+          "se": 1,
+          "peak": 0.18372297286987305,
+          "rms": 0.028388760740498863,
+          "waves": [
+            "be9be20eed8d44c47a4e897f23277d2c120d2cf012d8e6c44027efaddbe2b7ea",
+            "a724536a88dccddd0bcc0227a888949cbf35e2b7bc6b7a7b01a1b6835a0b66bc"
+          ]
+        }
+      ],
+      "reads": [
+        313111,
+        7394
+      ],
+      "pictures": [
+        {
+          "step": 1,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nきき\nきき\n宛名は「モンヒロの助手のみなさまへ」。……\n\n2 / 51\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/kiki_normal.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "42fd461a04b34d5a10252414981245ac18b89cac38ea1ae4fe74d5de8d0244c3"
+        },
+        {
+          "step": 1,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nきき\nきき\nまた、差出人が書いてないでつ\n\n3 / 51\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/kiki_normal.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "44dde5b9c688b195e1a9811f2aabfb8e3ca02736f7fe32b591d522f9282617d1"
+        },
+        {
+          "step": 2,
+          "text": "回想・ビートクエスト 第3章 第1話 ～波打ち際の箱～\n\nあつ\nあつ\nこれにディスクは入んないでしょ笑\n\n4 / 51\n\nスキップ\n次へ",
+          "cast": [
+            "images/assistant/face/kiki_normal.PNG",
+            "images/assistant/face/atsu_surprise.PNG",
+            "images/assistant/face/atsu_surprise.PNG"
+          ],
+          "button": [
+            "",
+            "スキップ",
+            "次へ"
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": "33d8e64975a92b503258562ab947f2ae196bb2cb1aff97acb9c0e3768a36c5bb"
+        }
+      ],
+      "times_ms": [
+        [
+          12,
+          8
+        ],
+        [
+          24,
+          3
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          24,
+          1
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          33,
+          1
+        ]
+      ],
+      "median_ms_per_round": [
+        6.333333333333333,
+        0.6666666666666666
+      ],
+      "ui_ms": [
+        [
+          19,
+          30
+        ],
+        [
+          21,
+          13
+        ],
+        [
+          16,
+          33
+        ],
+        [
+          17,
+          9
+        ],
+        [
+          15,
+          17
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          236,
+          12
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          15,
+          13
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          20,
+          10
+        ]
+      ],
+      "median_ms_per_update": [
+        0.775,
+        0.65
+      ]
+    }
+  ],
+  "webkit": "26.5",
+  "events": 125,
+  "lines": 3754
+}

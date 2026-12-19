@@ -1,0 +1,21 @@
+--- a/monster-hero/src/parts/79-xmas-special.jsx
++++ b/monster-hero/src/parts/79-xmas-special.jsx
+@@ -228,7 +228,8 @@
+     /嬉し|喜ん|楽しい|跳ね|だいすき/.test(body)?'joy':'';
+   const rabbit=who.includes('心の声')||/うさぎ|みゅアーク/.test(body)||
+     (n===1?(i<11||i>=150):n===9?(i<77||i>=151&&i<211):n===13?i>=73:n!==10||i>210);
+-  return <div className="fl-frame">
++  // 台詞を送っても、絵と配置が同じ間は直前の挿絵を使う。本文・しおり・音は毎回元の流れで扱う。
++  return useMemo(() => <div className="fl-frame">
+     {cg && !hide && <div className="fl-glow" style={{backgroundImage:'url('+xmasArt(cg)+')'}}/>}
+     {cg?<img key={cg} src={xmasArt(cg)} alt="" style={{objectFit:'contain',height:hide?'100%':'84%',filter:n===7?'saturate(.58)':'none'}}/>:<>
+       <img src={background} alt="" style={{objectPosition,filter:'brightness(.77)'}}/>
+@@ -241,7 +242,7 @@
+         {small && face && <img src={xmasArt(face)} alt=""/>}
+       </div>}
+     </>}
+-  </div>;
++  </div>, [cg, hide, n, background, objectPosition, actor, rabbit, bracelet, costume, small, form, face]);
+ }
+ function useXmasSpecialSound(reading,music,se,chapter,i) {
+   const original=useRef(null);

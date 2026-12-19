@@ -1,0 +1,1441 @@
+{
+  "base": "48b5f488",
+  "playwright": "1.62.0",
+  "sha256": {
+    "images/xmas-special-2026/t01.webp": "81a2f497870c85fc0ece7fcc5160e4355e5f0d9155c482c4e2ec734a6e3e941f",
+    "images/story-bg/xmas_hall_night.jpg": "c6af693c9ddb543ddcfeac5cef6738ec4b22252f5ca3560228d5e29519b79dd3",
+    "images/xmas-special-2026/t02.webp": "2ff58063de945e452017f7f9cea46fbef5294d5adc80686fc8d05dbe164f20eb",
+    "images/story-bg/xmas_mountain_road.jpg": "51d5aad86e4658a992a8f1bb4771f737153e543a7e3723c8d6e3b6f4742835f2",
+    "images/xmas-special-2026/halo.webp": "35f5ec614e96470e480f919a375df9f1356a587698500f18dcf5ded99a03fd3c",
+    "images/assistant/fullbody/momosuke_santa.webp": "b1796eacd9f101e7dca6dd9c0c041cb185054af94a388ee2f248ed1dcd07617e",
+    "images/xmas-special-2026/flowers.webp": "ac8ad10b98b9eaf7cb9b981efa958c5fbc2e6bf5c0472cc5abfccf216bfe7b4e",
+    "images/xmas-special-2026/g01.webp": "90d31d3a5f860626831db3d9857817335571a8fca3729c44efa9c96eddfcb3ea",
+    "images/story-bg/xmas_snowfield_dawn.jpg": "066553dcedeb3e97ebb59e31d728c545dbd3b4bb82d2d8f9b3f0f9c25112250b",
+    "images/assistant/fullbody/momosuke.webp": "6db082af933e0af846995bd527dcdcedab618b534e0036c6f7b22955a0ef2915",
+    "images/assistant/fullbody/mua.webp": "c1c4148dca6348103b05af35d7f9f8334a5648301213322f42f0686db8eba051",
+    "images/story-bg/monhero_plaza_evening.jpg": "e6a0284956a1abe2a3fd7e87ba7b4fe6411d44e1444f4941cbd95ab3fa178981",
+    "images/assistant/fullbody/kyuko_santa.webp": "0686524f69b96d15f5cfbc71e619116f36bc89024ee19b4d352b357919ada00c",
+    "images/assistant/fullbody/atsu_santa.webp": "3cafc17b8ab5be30548edef4409d2dd36dc68ffabd7c1cf28cf787b9a661fc1a",
+    "images/assistant/santa/dra_normal.webp": "8a4326a0dbc002c55a593d21cc88c39cab0ec4152245cddffa3e2c6c981a5470",
+    "images/story-bg/xmas_corridor_2f.jpg": "8086842dee89e3935fc25e980510b928900338e130cd1f1a148a0a7292d45f9f",
+    "images/xmas-special-2026/worry.webp": "2dbddce982220603d142cf28868220910a37812988ed5fdad8ef89bfacd4c615",
+    "images/assistant/fullbody/atsu.webp": "fad0aa5f237bb52b72ff06624a0887592e659ec65438cd61d39ffdd8d156a169",
+    "images/assistant/fullbody/sorashido.webp": "575f212596675e9f28bd04c8388aac62c7a6b048751bfdb2ff276b2caa322e54",
+    "images/assistant/dra_normal.webp": "ffef5d11f4e85e1337585a5df4e70dafdac29d33d96542213e54a72203930f6c",
+    "images/assistant/fullbody/kiki.webp": "e86feefb7cb27ddd8226dde9d492bff9553183b76f65d5a024200ae1fd896b75",
+    "images/assistant/fullbody/erubin.webp": "9e67d9c4c3ae95fd1b94d2632e7290cecbc6ec4a06c54cdecb6b8cb6c03d4510",
+    "images/assistant/fullbody/kyuko.webp": "e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b",
+    "images/xmas-special-2026/joy.webp": "0e75215c3f22800e3d6a82a38baaf0fc059af0f901109dc8acedad070ba00d0b"
+  },
+  "screens": [
+    {
+      "size": [
+        390,
+        844,
+        3
+      ],
+      "comparisons": [
+        {
+          "scene": "snow",
+          "difference": 0,
+          "rgba_sha256": [
+            "af5ec6dc7826122a6055af394cc186ef1209ce840d09778fd26cf5e5de26c79c",
+            "af5ec6dc7826122a6055af394cc186ef1209ce840d09778fd26cf5e5de26c79c"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_mountain_road.jpg",
+              "images/xmas-special-2026/halo.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第1話\n前へ\n絵を見る\n▼雪道に点々と続く、小さな足跡。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 0,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 1,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "winter",
+          "difference": 0,
+          "rgba_sha256": [
+            "6a4dd8588045d1202ac61192dde9e25a428b89aef5fe2e5dc50dc357a7c5dffe",
+            "6a4dd8588045d1202ac61192dde9e25a428b89aef5fe2e5dc50dc357a7c5dffe"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_hall_night.jpg",
+              "images/assistant/fullbody/momosuke_santa.webp",
+              "images/xmas-special-2026/flowers.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第7話\n前へ\n絵を見る\n▼\nももすけ\n「みんなありがとぉ～♡」",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 6,
+                  "line": 19,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_winter_fall"
+              ],
+              [
+                "SE",
+                "audio/se-flower-story-cheer-claps.mp3",
+                0,
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "cut",
+          "difference": 0,
+          "rgba_sha256": [
+            "9ebeaeba77b8b4918641c2cb4a4ded604409350dc23c76856f61d9e1b633a5d3",
+            "9ebeaeba77b8b4918641c2cb4a4ded604409350dc23c76856f61d9e1b633a5d3"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "art",
+          "difference": 0,
+          "rgba_sha256": [
+            "e8c3f4a57e3ea8592e98b5c116d03d76500232d9d5f3400163493db88858cc59",
+            "e8c3f4a57e3ea8592e98b5c116d03d76500232d9d5f3400163493db88858cc59"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": false,
+            "text": "",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "return",
+          "difference": 0,
+          "rgba_sha256": [
+            "ae8bb9e712648110ae6e4a8024d95f3d5070869749702e33dca03fd5c289ce8b",
+            "ae8bb9e712648110ae6e4a8024d95f3d5070869749702e33dca03fd5c289ce8b"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 79,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        }
+      ],
+      "pairs_ms": [
+        [
+          25,
+          180
+        ],
+        [
+          46,
+          81
+        ],
+        [
+          37,
+          24
+        ],
+        [
+          52,
+          152
+        ],
+        [
+          35,
+          38
+        ],
+        [
+          23,
+          29
+        ],
+        [
+          83,
+          29
+        ],
+        [
+          50,
+          43
+        ],
+        [
+          19,
+          48
+        ],
+        [
+          69,
+          16
+        ],
+        [
+          21,
+          28
+        ],
+        [
+          23,
+          16
+        ]
+      ],
+      "art_ms": [
+        [
+          121,
+          82
+        ],
+        [
+          50,
+          124
+        ],
+        [
+          76,
+          86
+        ],
+        [
+          148,
+          109
+        ],
+        [
+          63,
+          70
+        ],
+        [
+          63,
+          42
+        ],
+        [
+          153,
+          40
+        ],
+        [
+          176,
+          181
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          65,
+          114
+        ],
+        [
+          38,
+          50
+        ],
+        [
+          50,
+          47
+        ]
+      ],
+      "steps": 191,
+      "median_ms": [
+        36.0,
+        33.5
+      ],
+      "median_art_ms": [
+        64.0,
+        81.0
+      ]
+    },
+    {
+      "size": [
+        844,
+        390,
+        3
+      ],
+      "comparisons": [
+        {
+          "scene": "snow",
+          "difference": 0,
+          "rgba_sha256": [
+            "b07f5c8ef04ba0f7d6ff6e1602e051900988832aedc135ee1faf918bd2226b28",
+            "b07f5c8ef04ba0f7d6ff6e1602e051900988832aedc135ee1faf918bd2226b28"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_mountain_road.jpg",
+              "images/xmas-special-2026/halo.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第1話\n前へ\n絵を見る\n▼雪道に点々と続く、小さな足跡。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 0,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 1,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "winter",
+          "difference": 0,
+          "rgba_sha256": [
+            "4dbe2b630567f0132039501976bf54f59dd1e25a242e5fb0f4ac8704ac03588b",
+            "4dbe2b630567f0132039501976bf54f59dd1e25a242e5fb0f4ac8704ac03588b"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_hall_night.jpg",
+              "images/assistant/fullbody/momosuke_santa.webp",
+              "images/xmas-special-2026/flowers.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第7話\n前へ\n絵を見る\n▼\nももすけ\n「みんなありがとぉ～♡」",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 6,
+                  "line": 19,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_winter_fall"
+              ],
+              [
+                "SE",
+                "audio/se-flower-story-cheer-claps.mp3",
+                0,
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "cut",
+          "difference": 0,
+          "rgba_sha256": [
+            "f2d1346adcbe872cb5c16ab6cae17fb350a874dc7d3e96a4ac01090a694b7124",
+            "f2d1346adcbe872cb5c16ab6cae17fb350a874dc7d3e96a4ac01090a694b7124"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "art",
+          "difference": 0,
+          "rgba_sha256": [
+            "493aac10ca5f0407d4480e41830bb00fac22c0d1a2a1e97f88eaf2af7cee2541",
+            "493aac10ca5f0407d4480e41830bb00fac22c0d1a2a1e97f88eaf2af7cee2541"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": false,
+            "text": "",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "return",
+          "difference": 0,
+          "rgba_sha256": [
+            "04f0d7a2590f5504a6b94d72d2c95f2d9edd36c55a254c597e19cf01fb14967d",
+            "04f0d7a2590f5504a6b94d72d2c95f2d9edd36c55a254c597e19cf01fb14967d"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 79,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        }
+      ],
+      "pairs_ms": [
+        [
+          201,
+          20
+        ],
+        [
+          37,
+          36
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          26,
+          23
+        ],
+        [
+          34,
+          26
+        ],
+        [
+          19,
+          23
+        ],
+        [
+          24,
+          22
+        ],
+        [
+          55,
+          27
+        ],
+        [
+          20,
+          40
+        ],
+        [
+          28,
+          31
+        ],
+        [
+          27,
+          25
+        ],
+        [
+          43,
+          61
+        ]
+      ],
+      "art_ms": [
+        [
+          94,
+          35
+        ],
+        [
+          43,
+          62
+        ],
+        [
+          56,
+          29
+        ],
+        [
+          45,
+          91
+        ],
+        [
+          47,
+          62
+        ],
+        [
+          36,
+          83
+        ],
+        [
+          57,
+          50
+        ],
+        [
+          51,
+          48
+        ],
+        [
+          61,
+          87
+        ],
+        [
+          55,
+          38
+        ],
+        [
+          37,
+          47
+        ],
+        [
+          72,
+          41
+        ]
+      ],
+      "steps": 191,
+      "median_ms": [
+        30.0,
+        26.5
+      ],
+      "median_art_ms": [
+        53.0,
+        49.0
+      ]
+    },
+    {
+      "size": [
+        320,
+        568,
+        3
+      ],
+      "comparisons": [
+        {
+          "scene": "snow",
+          "difference": 0,
+          "rgba_sha256": [
+            "6eb24611d9c17b0a56629cd6f7707bd0b413a4eadc2acd291a99dc9898cb5ab9",
+            "6eb24611d9c17b0a56629cd6f7707bd0b413a4eadc2acd291a99dc9898cb5ab9"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_mountain_road.jpg",
+              "images/xmas-special-2026/halo.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第1話\n前へ\n絵を見る\n▼雪道に点々と続く、小さな足跡。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 0,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 0,
+                  "line": 1,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "winter",
+          "difference": 0,
+          "rgba_sha256": [
+            "14f2d6aa15b37657f1373b8b57008bd17e902e91001278bcf926d81637dcebb7",
+            "14f2d6aa15b37657f1373b8b57008bd17e902e91001278bcf926d81637dcebb7"
+          ],
+          "info": {
+            "images": [
+              "images/story-bg/xmas_hall_night.jpg",
+              "images/assistant/fullbody/momosuke_santa.webp",
+              "images/xmas-special-2026/flowers.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第7話\n前へ\n絵を見る\n▼\nももすけ\n「みんなありがとぉ～♡」",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 6,
+                  "line": 19,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_winter_fall"
+              ],
+              [
+                "SE",
+                "audio/se-flower-story-cheer-claps.mp3",
+                0,
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "cut",
+          "difference": 0,
+          "rgba_sha256": [
+            "419f2dd79f94cbb8c8fa7f7674d957a77d093cb98c8f104641fd7aa5d58b2254",
+            "419f2dd79f94cbb8c8fa7f7674d957a77d093cb98c8f104641fd7aa5d58b2254"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "art",
+          "difference": 0,
+          "rgba_sha256": [
+            "bb1e435e1ed7496d987ae5f632ecab9c8626d40f62355507e6806749c5c624fc",
+            "bb1e435e1ed7496d987ae5f632ecab9c8626d40f62355507e6806749c5c624fc"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": false,
+            "text": "",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        },
+        {
+          "scene": "return",
+          "difference": 0,
+          "rgba_sha256": [
+            "9efe43c486dce66c1e10757882eb3403ec3f481b995aae005c683c97620ac9eb",
+            "9efe43c486dce66c1e10757882eb3403ec3f481b995aae005c683c97620ac9eb"
+          ],
+          "info": {
+            "images": [
+              "images/xmas-special-2026/g01.webp"
+            ],
+            "paper": true,
+            "text": "← 表紙へ\n第2話\n前へ\n絵を見る\n▼雪玉が一回り大きくなる。",
+            "writes": [
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 79,
+                  "thoughts": true
+                }
+              ],
+              [
+                "mh_xmas_special_2026_v1",
+                {
+                  "last": 13,
+                  "chapter": 1,
+                  "line": 80,
+                  "thoughts": true
+                }
+              ]
+            ],
+            "sounds": [
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ],
+              [
+                "BGM",
+                "melo_dear_santa"
+              ]
+            ]
+          }
+        }
+      ],
+      "pairs_ms": [
+        [
+          61,
+          25
+        ],
+        [
+          15,
+          29
+        ],
+        [
+          21,
+          16
+        ],
+        [
+          18,
+          28
+        ],
+        [
+          16,
+          15
+        ],
+        [
+          21,
+          26
+        ],
+        [
+          18,
+          22
+        ],
+        [
+          13,
+          34
+        ],
+        [
+          18,
+          14
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          21,
+          89
+        ],
+        [
+          20,
+          21
+        ]
+      ],
+      "art_ms": [
+        [
+          58,
+          50
+        ],
+        [
+          30,
+          95
+        ],
+        [
+          55,
+          67
+        ],
+        [
+          46,
+          49
+        ],
+        [
+          99,
+          39
+        ],
+        [
+          51,
+          107
+        ],
+        [
+          47,
+          63
+        ],
+        [
+          33,
+          89
+        ],
+        [
+          33,
+          53
+        ],
+        [
+          40,
+          41
+        ],
+        [
+          44,
+          31
+        ],
+        [
+          32,
+          35
+        ]
+      ],
+      "steps": 191,
+      "median_ms": [
+        18.0,
+        23.5
+      ],
+      "median_art_ms": [
+        45.0,
+        51.5
+      ]
+    }
+  ],
+  "webkit": "26.5",
+  "all": {
+    "lines": 4282,
+    "repeat": 1954,
+    "counts": [
+      4282,
+      2409
+    ]
+  },
+  "sound_calls": [
+    {
+      "n": 2,
+      "i": 321,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-shutter.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 1,
+            "line": 321,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 1,
+            "line": 322,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "i": 91,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-toy-santa.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 4,
+            "line": 91,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 4,
+            "line": 92,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "i": 419,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-mic-check.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 5,
+            "line": 419,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 5,
+            "line": 420,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "i": 19,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_winter_fall"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-cheer-claps.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 19,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 20,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "i": 60,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_winter_fall"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-laugh-claps.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 60,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 61,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "i": 156,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-applause.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 156,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 6,
+            "line": 157,
+            "thoughts": true
+          }
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "i": 240,
+      "sounds": [
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "melo_dear_santa"
+        ],
+        [
+          "BGM",
+          "original_pro_battle_02"
+        ],
+        [
+          "SE",
+          "audio/se-flower-story-lab-blast.mp3",
+          0,
+          true
+        ],
+        [
+          "fade",
+          0.05
+        ]
+      ],
+      "writes": [
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 8,
+            "line": 240,
+            "thoughts": true
+          }
+        ],
+        [
+          "mh_xmas_special_2026_v1",
+          {
+            "last": 13,
+            "chapter": 8,
+            "line": 241,
+            "thoughts": true
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "webkit": "26.5",
+  "sizes": {
+    "844": {
+      "size": [
+        2532,
+        1170
+      ],
+      "pixels": 0,
+      "max": 0,
+      "sha256": [
+        "cb9bd5e129c9c7900bc8ad3f545260bad946e7fcc98b0a1fecca37335f828787",
+        "cb9bd5e129c9c7900bc8ad3f545260bad946e7fcc98b0a1fecca37335f828787"
+      ]
+    },
+    "390": {
+      "size": [
+        1170,
+        2532
+      ],
+      "pixels": 0,
+      "max": 0,
+      "sha256": [
+        "222970713f8e4ecad0c4ad39f8c92f642a9cfb7066f5cf8f3dbf0b4d45950d85",
+        "222970713f8e4ecad0c4ad39f8c92f642a9cfb7066f5cf8f3dbf0b4d45950d85"
+      ]
+    },
+    "320": {
+      "size": [
+        960,
+        1704
+      ],
+      "pixels": 0,
+      "max": 0,
+      "sha256": [
+        "b47ebb1034334df844c00e89c780dd6a6f2252a26972b14d62b25a95ae37aa08",
+        "b47ebb1034334df844c00e89c780dd6a6f2252a26972b14d62b25a95ae37aa08"
+      ]
+    }
+  }
+}

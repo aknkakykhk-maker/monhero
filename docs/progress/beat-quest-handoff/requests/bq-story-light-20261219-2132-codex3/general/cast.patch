@@ -1,0 +1,16 @@
+--- a/monster-hero/src/parts/21-assistant.jsx
++++ b/monster-hero/src/parts/21-assistant.jsx
+@@ -33,7 +33,12 @@
+ // 台本に出てくる話し手(顔を並べる人)。助手に加えて、台本に出てくる登場人物も並べる
+ // 衣装・シークレットの行(「助手id@…」)は、元の助手として数える
+ const storyBaseWho = (id) => (typeof id === 'string' ? id.split('@')[0] : id);
+-const storyCastOf = (script) => [...ASSISTANT_LIST, ...STORY_GUEST_LIST].filter(who => (script || []).some(l => l && storyBaseWho(l.who) === who.id));
++const storyCastOf = (script) => {
++  // 台本の話し手は一度だけ拾い、顔の並びはこれまでと同じ登録順にする。
++  const ids = new Set();
++  for (const line of script || []) if (line) ids.add(storyBaseWho(line.who));
++  return [...ASSISTANT_LIST, ...STORY_GUEST_LIST].filter(who => ids.has(who.id));
++};
+ // 助手の「ふつう」の表情の絵(outfit を渡すと、その衣装のフォルダの絵)。登録が無ければ null
+ const storyAssistantArtOf = (id, outfit) => {
+   const who = ASSISTANT_LIST.find(a => a && a.id === id);

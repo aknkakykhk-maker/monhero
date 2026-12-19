@@ -1,0 +1,606 @@
+{
+  "hashes": {
+    "monster-hero/src/parts/79-screen-xmas-novel.jsx": "4eec51182803ff67a366feb581603b467a18f736d5461870ab299a188efe0e26",
+    "monster-hero/src/parts/79-xmas-novel-ends.jsx": "f394bc164f7e09742ee70629d6680771180440931b55b927cf0d740cfe716a37",
+    "monster-hero/tailwind.css": "4f6b1974eb42150ca4565ac324844a20d1f978cabb8136e708db962f5a982461",
+    "monster-hero/vendor/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "monster-hero/vendor/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
+    "monster-hero/images/enemies/santa-black.png": "79767188ad9905916302902ee1dd8bd3052ebf1bd2da1693a3d976001c16e368",
+    "monster-hero/images/story-bg/xmas_hall_day.jpg": "0dfaa2c61e563327991ba5d56af45235ebf42fbc0536287663b9584aec3a1021",
+    "monster-hero/images/story-guests/kuroba_full.png": "7aaba2138bb14047551c6bc12099f033ee3beec9f6c1aca4565752143867ee62",
+    "monster-hero/images/story-guests/shirase_full.png": "afb59d263b63fbdbea31093dc194e33c61fa506b6b423f27c94aa0aaa2ae1276",
+    "monster-hero/images/monsters/snegurochka.png": "9843be5ed2314fdff8962a46bf0b95eb564d22b53f5e59cc0ca5e03c35139fdb",
+    "monster-hero/src/parts/10-core.jsx": "b0540d9dd24e9112d74ecd984f62db7346b47e33a021386c1e8f734f31450bbe",
+    "monster-hero/src/parts/41-screen-ui.jsx": "3cb45ec9da24c4cecc48d500893a541a60beb48a331a14c22eaa9199a9a483cf",
+    "monster-hero/src/parts/16-ranking-detail-and-widgets.jsx": "b011e5a619146189858d615d12d525c5fb74e7839ba95c38a031a94da4a19cf3",
+    "monster-hero/src/parts/79-screen-xmas-event.jsx": "4674706e4d931f15f11d8581aa3e6d2ae0f96d4db94d97190b82dc4681b99ac6",
+    "monster-hero/data/images/images-enemy.js": "55ac8d37b88a437ba492f044f2ba94202fb177626f260829e44ac296c75b025e",
+    "monster-hero/src/parts/79-xmas-novel-script.jsx": "fa2ed8503a133c935cdeab679a8981fe2d4a9ff9bce1873d784c861092fb12c2",
+    "monster-hero/src/parts/79-xmas-novel-engine.jsx": "289efcd210c6b3ba932a76b3a9bc6dd9246dbba63b672bad897341f1281db0f5",
+    "monster-hero/src/parts/79-xmas-novel-end-notes.jsx": "abe0c61c3f8025066faa38ab11a667646c33b1f40ce7b59d261bb63e69c336da",
+    "monster-hero/src/parts/79-xmas-novel-map.jsx": "55fe71d812371dd86abda0c7f27a0a663f8bc490ccdd44cae5320c08464ecce6",
+    "monster-hero/src/parts/79-xmas-novel-profile.jsx": "8adcb4056a1f29db30373a78ffae515d6b321c13ff58054c92f8350a5f33e0ac",
+    "monster-hero/src/parts/79-xmas-novel-floor.jsx": "ae80ea76441ca6b39a75daa2b63dc19f1837b84085d8baa8916c51a91e1b3e4d",
+    "monster-hero/src/parts/79-xmas-novel-deaths.jsx": "110f141888258d0f970f6a15ffd18b607f39c5b0cddd843f5377f665d33ee0f5",
+    "monster-hero/src/parts/79-xmas-novel-guide.jsx": "80f83e02d142fc202064ee2b865ff0e907ae0cde2986fa6be0755408b4d13a15",
+    "monster-hero/src/parts/79-xmas-novel-sil-art.jsx": "2ee43932da3802c42494bcf8337e0a81ec54d450e357801af08cf63f69569b2f",
+    "monster-hero/src/parts/79-xmas-novel-rank.jsx": "47fd8791a0eca242e3c5fbb57500903864d27dc5d8f992ea1aa0213452e092df",
+    "monster-hero/src/parts/79-xmas-novel-se.jsx": "029f80e70a077c881dce97d3497b14d0e67609488b28aaa00d09f338c111ddc8"
+  },
+  "webkit": "26.5",
+  "sizes": {
+    "390": {
+      "photos": {
+        "title": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "d024473b217a0f5ae775c22e633e4824886dc24f98b1d5b6c8719f671536625a",
+            "d024473b217a0f5ae775c22e633e4824886dc24f98b1d5b6c8719f671536625a"
+          ]
+        },
+        "endings": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "dabe0ec4cddbcf4da216fc1e88b2eafd2d98959abdd59eba35cc4051a206ef41",
+            "dabe0ec4cddbcf4da216fc1e88b2eafd2d98959abdd59eba35cc4051a206ef41"
+          ]
+        },
+        "map-open": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "eb58d36ae5d30328843eac434677ea178b8d255948ccdeb36d7c06a688d18f1c",
+            "eb58d36ae5d30328843eac434677ea178b8d255948ccdeb36d7c06a688d18f1c"
+          ]
+        },
+        "volume-open": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "14fbfff09a789ae5fac84a7d4065561dcf0cd218fdc36462aa89f8cf93b8a49f",
+            "14fbfff09a789ae5fac84a7d4065561dcf0cd218fdc36462aa89f8cf93b8a49f"
+          ]
+        },
+        "continue": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "cea864e1ed5aa42dbaecb9287dd46601c18dfc823d05945a129a521e286bea80",
+            "cea864e1ed5aa42dbaecb9287dd46601c18dfc823d05945a129a521e286bea80"
+          ]
+        }
+      },
+      "match": {
+        "data": true,
+        "audio": true,
+        "volume": true,
+        "writes": true,
+        "stats": true
+      },
+      "split": [
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9"
+      ],
+      "audio": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "volume": [
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963",
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963"
+      ],
+      "stats": {
+        "scenes": 477,
+        "rows": 6956
+      },
+      "writes": [
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3",
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3"
+      ]
+    },
+    "844": {
+      "photos": {
+        "title": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "1581cb0e6ca6dedc4061d46913ed0a443153bdcf4e0cfdfb3260d30ba5108879",
+            "1581cb0e6ca6dedc4061d46913ed0a443153bdcf4e0cfdfb3260d30ba5108879"
+          ]
+        },
+        "endings": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "e823f4763f7589c55aa498906ef7f26530494c923fe553f2e7a13a916752a237",
+            "e823f4763f7589c55aa498906ef7f26530494c923fe553f2e7a13a916752a237"
+          ]
+        },
+        "map-open": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "0ec46726f81e108533c33f5b15e5842c9d105f85882acb44105d2e669c8eae78",
+            "0ec46726f81e108533c33f5b15e5842c9d105f85882acb44105d2e669c8eae78"
+          ]
+        },
+        "volume-open": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "2086cbfc4bbc422c41be60da93b2d29f350cb8a994d172954bb878cdbf698b85",
+            "2086cbfc4bbc422c41be60da93b2d29f350cb8a994d172954bb878cdbf698b85"
+          ]
+        },
+        "continue": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "7b6ebac5a03b061d20fabab64223a7c32afc03836acc4f6df8f555d36cffbf90",
+            "7b6ebac5a03b061d20fabab64223a7c32afc03836acc4f6df8f555d36cffbf90"
+          ]
+        }
+      },
+      "match": {
+        "data": true,
+        "audio": true,
+        "volume": true,
+        "writes": true,
+        "stats": true
+      },
+      "split": [
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9"
+      ],
+      "audio": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "volume": [
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963",
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963"
+      ],
+      "stats": {
+        "scenes": 477,
+        "rows": 6956
+      },
+      "writes": [
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3",
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3"
+      ]
+    },
+    "320": {
+      "photos": {
+        "title": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "cccf91fad0cebb92396a518ea83e712dd587b907716c66296dc746dd1cb0ed70",
+            "cccf91fad0cebb92396a518ea83e712dd587b907716c66296dc746dd1cb0ed70"
+          ]
+        },
+        "endings": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "eb3a42b25fd0c47a2fc6c40ffff0a71880a1313eb50b44b56fe8ee7e0eeaa531",
+            "eb3a42b25fd0c47a2fc6c40ffff0a71880a1313eb50b44b56fe8ee7e0eeaa531"
+          ]
+        },
+        "map-open": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "9183dbbb1b79c088d278f536e3788d5bbc5378cdd39054b596081aaa962f3515",
+            "9183dbbb1b79c088d278f536e3788d5bbc5378cdd39054b596081aaa962f3515"
+          ]
+        },
+        "volume-open": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "360e4c62cbfcc785561fd8b2794c75ef75c8881f70b1803308e09cf9272bbb83",
+            "360e4c62cbfcc785561fd8b2794c75ef75c8881f70b1803308e09cf9272bbb83"
+          ]
+        },
+        "continue": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels": 0,
+          "max": 0,
+          "sha256": [
+            "df5b24dffde8ce6d146a856037cabf6652a4831da8540bec9455ceb3ca17c13e",
+            "df5b24dffde8ce6d146a856037cabf6652a4831da8540bec9455ceb3ca17c13e"
+          ]
+        }
+      },
+      "match": {
+        "data": true,
+        "audio": true,
+        "volume": true,
+        "writes": true,
+        "stats": true
+      },
+      "split": [
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+        "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9"
+      ],
+      "audio": [
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ],
+        [
+          [
+            "setNovelVolume",
+            {
+              "bgm": 1,
+              "se": 1,
+              "amb": 1,
+              "clock": 1
+            }
+          ],
+          [
+            "currentBgmKey"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "setNovelVolume",
+            {
+              "bgm": 0.25411680999999997,
+              "se": 0.14887700000000004,
+              "amb": 0.06892099999999998,
+              "clock": 0.024388999999999997
+            }
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "none"
+          ],
+          [
+            "nvAmbient",
+            "stormIn"
+          ],
+          [
+            "fadeOutBGM",
+            1200
+          ],
+          [
+            "nvAmbient",
+            "hall"
+          ]
+        ]
+      ],
+      "volume": [
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963",
+        "f2de3fdbabcb6aac4f6bb6a84aeb224fb56956e5cb81378eed8e1cfa26dde963"
+      ],
+      "stats": {
+        "scenes": 477,
+        "rows": 6956
+      },
+      "writes": [
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3",
+        "b0fc979cb9f4b907e4c7c3d6005c2434b6ea058adb78c257ab34c6909600e8b3"
+      ]
+    }
+  }
+}

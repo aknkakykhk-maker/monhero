@@ -1,0 +1,391 @@
+{
+  "source": "681aebcf0e3ffa91aef349ad6192c17bcffcf40ac103e6a4bc462c8397813de4",
+  "after": "681aebcf0e3ffa91aef349ad6192c17bcffcf40ac103e6a4bc462c8397813de4",
+  "volumeLogic": "a42a30131fa744c81b41eee388efe91ba2632f022a6f6d70efb315613054055f",
+  "conditions": [
+    {
+      "last": 0,
+      "thoughts": true,
+      "rows": 4275,
+      "events": 75,
+      "hashes": [
+        "93b857855313a7ae7e955dbc0604e2cb9ca717fc1f32a32948022c06e7118684",
+        "93b857855313a7ae7e955dbc0604e2cb9ca717fc1f32a32948022c06e7118684"
+      ]
+    },
+    {
+      "last": 0,
+      "thoughts": false,
+      "rows": 4235,
+      "events": 75,
+      "hashes": [
+        "2f449e48ea62c2c571514f6b2e325b384f66768eee71b79097218c65c2232168",
+        "2f449e48ea62c2c571514f6b2e325b384f66768eee71b79097218c65c2232168"
+      ]
+    },
+    {
+      "last": 13,
+      "thoughts": true,
+      "rows": 4282,
+      "events": 75,
+      "hashes": [
+        "a9267f76ab39b51c534919944acb81aaef6c1cb71526261d923cb2e116f3f547",
+        "a9267f76ab39b51c534919944acb81aaef6c1cb71526261d923cb2e116f3f547"
+      ]
+    },
+    {
+      "last": 13,
+      "thoughts": false,
+      "rows": 4235,
+      "events": 75,
+      "hashes": [
+        "2f449e48ea62c2c571514f6b2e325b384f66768eee71b79097218c65c2232168",
+        "2f449e48ea62c2c571514f6b2e325b384f66768eee71b79097218c65c2232168"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "type": "bgm",
+      "id": "melo_dear_santa",
+      "samples": 352800,
+      "asset": "1d5245547349348b902b8b6edcca8c34fe795f8e7afa25e0d103e5a9a0985139",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "2769e781c5e2e5b1e96893de23092a824b8260436985c34e170ca8f9e35ba2c6"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.0004677717033716747,
+          "hash": "3f388a6fb71c1714ed5af3c493a778f26e7aa288abdfb49a255220501fc872bf"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.007484347253946796,
+          "hash": "bc30288137f070086340e836c616adc13efddc3d22e6b3301aaede9a7403f0e5"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-shutter.mp3",
+      "samples": 51156,
+      "asset": "38601aa360071aded9708a6f9b1ae8cf8060e1efc7f32f0399a92c9e5183c1c9",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "89e81e9a56fcfd10fff87dad2ac9425d1e35221dc7dd04ad5b187aced5949c03"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.005715211519390015,
+          "hash": "a9b5440e6e8fc4d336c27160445898b1e0f4739d976ed5b51abc72a11e0968c3"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.04572169215512012,
+          "hash": "4bbd215f25553b06e1e8abc9385dc6a7cbae31e45b2b797f989e2f142ed487bd"
+        }
+      ]
+    },
+    {
+      "type": "bgm",
+      "id": "original_battle",
+      "samples": 352800,
+      "asset": "a1e6f8499e9e1b38950234f0f14dda4b89043303a94389b7d302f9bdce6486f5",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "f95b11291612c9a3420dc361dacae453165b0d661142ce110af0315ab21b74e4"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.0030146440238836753,
+          "hash": "b322aa7978df210530ffde5d5b126486c8fc28821e4202ccd5a06bdd070360ae"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.048234304382138805,
+          "hash": "4d34d19c96c969aeef7d64213f3a90ca89794a8be8af9293842c7d02ebec0b45"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-toy-santa.mp3",
+      "samples": 280476,
+      "asset": "bca1505486beb36c8122e66e03367641d67186410eaed7b1044b86497dd0a902",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "d6356109a5f96604da7de50d1035c3722ad21b821942bb9fdf28aa7e044adde9"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.010180015437723134,
+          "hash": "b9260177c0d1e2e66738e0b5a25c8b1d788c6812ee8359c0fb97c8c9e27fe569"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.08144012350178507,
+          "hash": "3fc1f876ec09635acea25bad0b74a7ef741758f45fe36dd8bbecbe7bcf653695"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-mic-check.mp3",
+      "samples": 77616,
+      "asset": "fb37ba1ae0586ca0b80d501413ab43ff8a0258f20a204f4c8614d3e88c68c122",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "9b6ad6c00e1678ada5798e9d3deb4f73478dc5c13da95500ff30d40362370721"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.01194651313802146,
+          "hash": "50ebdf47e05949ca23352a0a6a38b238a3a591dfdba1562ecb4c1d238e59774f"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.09557210510417168,
+          "hash": "5254295b0f0cf376cdf7868a6e9f0ed7b0f862187d55bd7cdb07735ec76467b3"
+        }
+      ]
+    },
+    {
+      "type": "bgm",
+      "id": "melo_winter_fall",
+      "samples": 352800,
+      "asset": "7ba38a0b28566ca56740b3b28f2dd37ed869c2afabbc883f0aeef18f3ed7e482",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "a1bb7e91d2a87d8e3e803e8f19a71b74e5c5f58ca307febb7a350d90b9795d00"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.0019663434733489167,
+          "hash": "d0f4ea49bba81499a7f7e81c278e3b82a9ce8d1fa8cd870fea5afc5c19178f6c"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.031461495573582667,
+          "hash": "241daec52d46051dec967186b1518efcf3b1483f9f07f07969b2c5ea2cae2713"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-cheer-claps.mp3",
+      "samples": 253134,
+      "asset": "a1e4b639e7d04b576b03cef61c26121c0559454684cf79926e4fed4a3432c068",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "b957b6ab7f215cfd6d90d6b01e4e85aefbb0d587e3b64fa90e16458bb0158108"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.009047362438286882,
+          "hash": "d19a63a323a227d84169c8bd5a0b7906f84448ecd17ca526c9fd637073451ff8"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.07237889950629506,
+          "hash": "74c3cafb4acaee105e6e2d7abb97b0624cf2817b1c536a019c393c29df5f31a1"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-laugh-claps.mp3",
+      "samples": 224028,
+      "asset": "25d4beb517d5be5064cb93ecf264431ba5f323676ed09bded473c99f73c792bc",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "b19292169ee56f040cec3577baf4b148f8685f10d0295b38adb3c095522b147d"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.009641200121691642,
+          "hash": "458fd49caabb7bee53c5910565afd78e4b59aef03db042560db90041fe54d3f8"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.07712960097353314,
+          "hash": "47d715c16ed3482e38808911b3bd2d63d5eb2dfb4116fd27afca52bd541aa3a1"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-applause.mp3",
+      "samples": 186984,
+      "asset": "8cbd612de01b43dd06f04915a03ccd1800b8b7f8f0c7d642d402a87a2d9053ba",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "febb9650c765e4ddf57eae0ff2253bd4031f527bf5dd9108e59cee1497010bd1"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.00856439325947486,
+          "hash": "2727e10620e45b23f1371d5ecacdd470c748d2e009c3a3eb061860733b312a59"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.06851514607579888,
+          "hash": "62e3dcf07d1771f836a46a197f5c7a45a0840f3e6f9438ff8a72b7f4946cd517"
+        }
+      ]
+    },
+    {
+      "type": "bgm",
+      "id": "melo_erfolg_piano",
+      "samples": 352800,
+      "asset": "44aff91727e26d85cbeca0b429660b77eb05c669314dfb035b5dfb82a73da794",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "9f4679a12b0793385a4e7390f88108a2dcb3e4b78fdcc18bfe298cfa28b0131f"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.0009463926270323543,
+          "hash": "74eb0755250144f6057eae12983e17728d4504ee5b3429a6645ca32db7806ad7"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.015142282032517669,
+          "hash": "18dedbacb9dde218be0206b285edc34e534bb33d83a1f2be8573a085881a2c26"
+        }
+      ]
+    },
+    {
+      "type": "bgm",
+      "id": "original_pro_battle_02",
+      "samples": 352800,
+      "asset": "f572c81a9ef68dbaa7072d112053454d6b6bf376bc0a40e5c6fe2122f5241050",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "14f49e525674fe827b517e2658c9d059ca020b1bb064cae28a255b33e89931f4"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.004009416600968442,
+          "hash": "2b3abede56aa4745104945713eec0a3a9b2198156acf1c52014da535c040e64f"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.06415066561549507,
+          "hash": "0bc14956ed12edcf511d2213eb8f50ab8545d7c203de210bb3c28e5da99b1bd0"
+        }
+      ]
+    },
+    {
+      "type": "se",
+      "id": "audio/se-flower-story-lab-blast.mp3",
+      "samples": 208152,
+      "asset": "5e1bbc9652a46785efb27a31646034e103971ec319fd5a9365cb9a8073d5a8d0",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "e3e97a93d1892d77dced192289c4b4f6f8a87591536b9485431c59541888965a"
+        },
+        {
+          "pct": 50,
+          "factor": 0.125,
+          "rms": 0.006304507180493357,
+          "hash": "894cae8350c61665179edabbebe03f342b8f804bce8de9448d384994b75d4d1c"
+        },
+        {
+          "pct": 100,
+          "factor": 1,
+          "rms": 0.05043605744394686,
+          "hash": "543b43b03591509d0b144dc28738ec3a079c3efae7a84dbf50f8586486f0d519"
+        }
+      ]
+    },
+    {
+      "type": "bgm",
+      "id": "melo_battle_5",
+      "samples": 352800,
+      "asset": "a911ffe142ba9f4a1eaa28f357ebccac0ee00213a9837c78ef2f63b2450a1924",
+      "levels": [
+        {
+          "pct": 0,
+          "factor": 0,
+          "rms": 0,
+          "hash": "d2a887801f57a9ce9e27fdded909ecdfa5409fb47d91bf9161208fcc71d61bfc"
+        },
+        {
+          "pct": 50,
+          "factor": 0.034375,
+          "rms": 0.0018844521982808577,
+          "hash": "c9460c2a861a98c552fb4778586d9bf935f43d3deedd78bbda9b4c55c9275c6b"
+        },
+        {
+          "pct": 100,
+          "factor": 0.55,
+          "rms": 0.030151235172493723,
+          "hash": "3982e70fd082c07517366f4a8226ac861872618769c4b1c1144d72a45a563776"
+        }
+      ]
+    }
+  ],
+  "comparison": [
+    "4b16aabc1895c0a5df9011165005e36e13dc1a4da8c3f957f4d8524a03964b1f",
+    "4b16aabc1895c0a5df9011165005e36e13dc1a4da8c3f957f4d8524a03964b1f"
+  ]
+}

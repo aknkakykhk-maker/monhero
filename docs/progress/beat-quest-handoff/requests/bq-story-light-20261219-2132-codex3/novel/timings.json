@@ -1,0 +1,227 @@
+{
+  "webkit": "26.5",
+  "sizes": {
+    "390": {
+      "pairs_ms": [
+        [
+          321,
+          150
+        ],
+        [
+          190,
+          76
+        ],
+        [
+          161,
+          77
+        ],
+        [
+          163,
+          85
+        ],
+        [
+          160,
+          71
+        ],
+        [
+          271,
+          75
+        ],
+        [
+          146,
+          72
+        ],
+        [
+          152,
+          64
+        ],
+        [
+          191,
+          62
+        ],
+        [
+          157,
+          62
+        ],
+        [
+          195,
+          95
+        ],
+        [
+          179,
+          94
+        ]
+      ],
+      "before_ms": 171.0,
+      "after_ms": 75.5,
+      "shorter": 12,
+      "percent": 55.8,
+      "calls": [
+        {
+          "xmasNovelFindRow": 1305,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 15379
+        },
+        {
+          "xmasNovelFindRow": 193,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 2217
+        }
+      ],
+      "result": "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+      "keys": {
+        "groups": 6,
+        "byEnd": 15,
+        "byQ": 3
+      }
+    },
+    "844": {
+      "pairs_ms": [
+        [
+          188,
+          72
+        ],
+        [
+          226,
+          70
+        ],
+        [
+          179,
+          91
+        ],
+        [
+          159,
+          70
+        ],
+        [
+          171,
+          69
+        ],
+        [
+          152,
+          63
+        ],
+        [
+          194,
+          63
+        ],
+        [
+          162,
+          62
+        ],
+        [
+          150,
+          68
+        ],
+        [
+          152,
+          65
+        ],
+        [
+          297,
+          71
+        ],
+        [
+          200,
+          70
+        ]
+      ],
+      "before_ms": 175.0,
+      "after_ms": 69.5,
+      "shorter": 12,
+      "percent": 60.3,
+      "calls": [
+        {
+          "xmasNovelFindRow": 1305,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 15379
+        },
+        {
+          "xmasNovelFindRow": 193,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 2217
+        }
+      ],
+      "result": "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+      "keys": {
+        "groups": 6,
+        "byEnd": 15,
+        "byQ": 3
+      }
+    },
+    "320": {
+      "pairs_ms": [
+        [
+          206,
+          151
+        ],
+        [
+          179,
+          68
+        ],
+        [
+          159,
+          60
+        ],
+        [
+          186,
+          62
+        ],
+        [
+          201,
+          71
+        ],
+        [
+          366,
+          65
+        ],
+        [
+          197,
+          81
+        ],
+        [
+          157,
+          64
+        ],
+        [
+          154,
+          72
+        ],
+        [
+          183,
+          74
+        ],
+        [
+          178,
+          64
+        ],
+        [
+          166,
+          80
+        ]
+      ],
+      "before_ms": 181.0,
+      "after_ms": 69.5,
+      "shorter": 12,
+      "percent": 61.6,
+      "calls": [
+        {
+          "xmasNovelFindRow": 1305,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 15379
+        },
+        {
+          "xmasNovelFindRow": 193,
+          "xmasNovelResolveScene": 1464,
+          "xmasNovelEndingAheadPass": 2217
+        }
+      ],
+      "result": "98fad01dc24d72803e6661bab75b87ff107390636c2c6bd8edb90a3b7043b3b9",
+      "keys": {
+        "groups": 6,
+        "byEnd": 15,
+        "byQ": 3
+      }
+    }
+  }
+}
