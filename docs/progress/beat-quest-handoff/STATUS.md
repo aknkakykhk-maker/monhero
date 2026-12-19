@@ -1,14 +1,14 @@
 # モンヒロ｜いま何をしてる？
 
-21:59 JST 更新 · 12月19日  
+22:07 JST 更新 · 12月19日  
 **あつくんの確認候補：第51話の新しいカニの絵。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。最新の告知候補も公式検査合格。公開承認と最終確認は別。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
 **ぽっけ側の稼働サブエージェント0体** · 21:55確認。コーデックス1〜6は最新の担当報告で各成果を提出し、次の割り振り待ち。
 
-- **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)はミハリ待ち。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
-- **リズムくん4**：撃破で落ちる修正は[#10320](https://github.com/aknkakykhk-maker/monhero/pull/10320)で確認中。実機で直ったかは未確認。
+- **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)は確認中。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格、ミハリ待ち。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は未確認。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
+- **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。実機で直ったかは未確認。
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
 - **ぽっけ**：[第51話「砂棚の小ガニ」の新しい絵を提出](requests/bq-ep51-sand-shelf-crab-20261219-chappy/README.md)。右の布をはさむ小ガニ、第56話のかばんのカニは変更しない。本体未反映。[次に作る敵は、モンヒロの輪郭・顔つきと、楽器めいた形や音を鳴らす動きでビート感を出す](president/20261219-2158-chappy.md)。制作済み・制作中はやり直さない。
 
