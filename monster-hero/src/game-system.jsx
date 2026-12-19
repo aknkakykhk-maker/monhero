@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 01d6d890c73ba831
+// generated-sha256: 990ee625fb9106b1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7074,7 +7074,7 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
-    "audio/se-bt-floriel-u6.mp3": "a7c815779bdd",
+    "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
     "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
@@ -21462,7 +21462,8 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   waterHit: 'audio/se-bt-water-hit.mp3', plantHit: 'audio/se-bt-plant-hit.mp3', holyHit: 'audio/se-bt-holy-hit.mp3',
 });
 // 技に1本だけの専用の音。バトルを開いたときの先読み(battleFxRenewPreload)には入れない。使う子が居るときだけ読む(battleFxRenewPreloadFor)
-//   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)
+//   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)。
+//     承認の比較動画では溜めの始まりの 90ms 前から鳴っていたので、頭の 90ms(無音と -76dB)を削り、溜めの頭で鳴らすと同じ位置になるようにした(強い音は溜めから 0.97 秒)
 const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3' });
 const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・

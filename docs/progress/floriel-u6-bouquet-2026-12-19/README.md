@@ -8,7 +8,7 @@
 | 物 | 場所 | 中身 |
 |---|---|---|
 | 絵(4コマ) | `monster-hero/images/fx/battle/floriel-u6.webp` | 承認の素材 `u6-fx-384.webp`(2×2・192角)を、ほかの技の絵と同じ横1列の帯(768×192)に並べ替えただけ。色を落とさない形(可逆)で、見える画素の差は1以内 |
-| 音 | `monster-hero/audio/se-bt-floriel-u6.mp3` | 承認の `se18/mp3/U6.mp3` に倍率1つだけ(+2.2 dB・圧縮なし)を掛け、ほかの戦いの効果音と同じ -18.0 LUFS・真のピーク -2.5 dB・44.1kHz ステレオ 192kbps・タグなし |
+| 音 | `monster-hero/audio/se-bt-floriel-u6.mp3` | 承認の `se18/mp3/U6.mp3` に倍率1つだけ(+1.9 dB・圧縮なし)を掛け、ほかの戦いの効果音とそろえた(-18 LUFS 前後・真のピーク -1 dB 未満・44.1kHz ステレオ 192kbps・タグなし)。2026-12-19 追記: 承認の比較動画では溜めの始まりの 90ms 前から鳴っていたので、頭の 90ms(無音と -76dB)を削って、溜めの頭で鳴らすと承認と同じ位置になるようにした(#10251 のあとの直し) |
 | 元の素材 | `tools/art-sources/floriel-skills/u6-bouquet/`・`tools/art-sources/floriel-skills/se18/mp3/U6.mp3` | 受け取ったまま(配信しない場所) |
 
 ## 動き(`24-battle-fx-renew.jsx`)
