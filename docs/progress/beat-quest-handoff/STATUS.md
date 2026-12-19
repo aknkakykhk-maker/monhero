@@ -20,7 +20,7 @@
 候補だけ消え、クリアや確定済みの品は保持と実画面で確認。物語・修行で未受取がある間だけ注記。[写真と差分を窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/9d149163c845977905f0483fc0e050e373306159)。報酬やセーブの処理は変えない。
 
 **ビークエ｜満杯時の戦利品案内（正式取り込み：ハモくん）**  
-受取不可の詳細から『戦利品の一覧へ』、一覧は空きのある種類か明示的な辞退を案内。独立検査を通して[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/d171bdb47960d8d32f13c3038900e2aef2277766)。報酬・上限・保存は変えない。正式検査・取り込み待ち。
+受取不可の詳細から『戦利品の一覧へ』、一覧は空きのある種類か明示的な辞退を案内。週ボスの見出しまで変わる初版を差し替え、元の表示を保つ[V2をハモくんへ提出](https://github.com/aknkakykhk-maker/monhero/commit/b8b1de76e70cf579b8736607adb6373b61563ea7)。報酬・上限・保存は変えない。正式検査・取り込み待ち。
 
 **ビークエ｜演奏途中の復帰（正式取り込み：ハモくん）**  
 物語で止まったときに、判定を進めず「この番をやり直す」を出す候補。別担当の検査は合格、週ボス・修行・モンビーは従来どおり。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/1addff9175150e10709df04a329632fc59839c7a)済み。[ひとりリザルトと共存する最新版も検査して提出](https://github.com/aknkakykhk-maker/monhero/commit/d71f7de6aa0d85dba3965761902b4a5f93dff235)。[最新のフロリエル音対応の上でも共存を確認して再提出](https://github.com/aknkakykhk-maker/monhero/commit/8a967816a91208df177eb94198eeb56f862f1251)。正式検査・main反映・実iPhoneはまだ。
