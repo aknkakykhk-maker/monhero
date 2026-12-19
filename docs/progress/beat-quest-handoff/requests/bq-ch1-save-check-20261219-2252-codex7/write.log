@@ -1,0 +1,9 @@
+{ no: 1, fails: 0, win: true, calls: 1, cleared: 1 }
+{ no: 1, fails: 1, win: true, calls: 2, cleared: 1 }
+{ no: 1, fails: 2, win: true, calls: 2, cleared: 0 }
+{ no: 1, fails: 0, win: false, calls: 0, cleared: 0 }
+{ no: 11, fails: 0, win: true, calls: 1, cleared: 11 }
+{ no: 11, fails: 1, win: true, calls: 2, cleared: 11 }
+{ no: 11, fails: 2, win: true, calls: 2, cleared: 10 }
+{ no: 11, fails: 0, win: false, calls: 0, cleared: 10 }
+第1〜20話 × 通常勝利／一時障害／継続障害／敗北 = 80件 OK

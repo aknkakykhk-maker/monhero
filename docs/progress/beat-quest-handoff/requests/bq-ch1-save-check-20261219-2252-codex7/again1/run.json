@@ -1,0 +1,164 @@
+[
+  {
+    "name": "before",
+    "release": false,
+    "attempts": [],
+    "cleared": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "exp": [
+      15040,
+      0,
+      618
+    ],
+    "bag": [],
+    "book": {},
+    "rank": null,
+    "ep5": null,
+    "ep6": null,
+    "playing": false,
+    "coach": null,
+    "warning": []
+  },
+  {
+    "name": "result",
+    "release": false,
+    "attempts": [
+      "fail",
+      "ok"
+    ],
+    "cleared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "exp": [
+      15148,
+      108,
+      726
+    ],
+    "bag": [],
+    "book": {},
+    "rank": null,
+    "ep5": null,
+    "ep6": null,
+    "win": true,
+    "story": 5,
+    "playing": false,
+    "coach": null,
+    "warning": []
+  },
+  {
+    "name": "taken",
+    "release": false,
+    "attempts": [
+      "fail",
+      "ok"
+    ],
+    "cleared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "exp": [
+      15148,
+      108,
+      726
+    ],
+    "bag": [
+      "flick_wing"
+    ],
+    "book": {
+      "q:flick_wing": 1
+    },
+    "rank": null,
+    "ep5": null,
+    "ep6": null,
+    "win": true,
+    "story": 5,
+    "playing": false,
+    "coach": "鍛冶場の「進化」が解放されました",
+    "warning": []
+  },
+  {
+    "name": "map",
+    "release": false,
+    "attempts": [
+      "fail",
+      "ok"
+    ],
+    "cleared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "exp": [
+      15148,
+      108,
+      726
+    ],
+    "bag": [
+      "flick_wing"
+    ],
+    "book": {
+      "q:flick_wing": 1
+    },
+    "rank": null,
+    "ep5": [
+      true,
+      true
+    ],
+    "ep6": [
+      true,
+      false
+    ],
+    "win": true,
+    "playing": false,
+    "coach": null,
+    "warning": []
+  },
+  {
+    "name": "reload",
+    "release": false,
+    "attempts": [],
+    "cleared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "exp": [
+      15148,
+      108,
+      726
+    ],
+    "bag": [
+      "flick_wing"
+    ],
+    "book": {
+      "q:flick_wing": 1
+    },
+    "rank": null,
+    "ep5": [
+      true,
+      true
+    ],
+    "ep6": [
+      true,
+      false
+    ],
+    "playing": false,
+    "coach": null,
+    "warning": []
+  }
+]
