@@ -737,7 +737,7 @@ const BeatQuestFinishMark = ({
     d: "M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"
   }));
 };
-const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
+const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = last => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 const beatQuestSceneSe = last => {
   if (!last || last.k === 'rest') return [];
@@ -1011,7 +1011,7 @@ const BeatQuestScene = ({
   }), React.createElement("b", null, "パーフェクト!")) : null, ko ? React.createElement("b", {
     className: "ko-stamp",
     "data-beat-quest-ko-stamp": true
-  }, "撃破!") : null);
+  }, b.run?.nextPhase ? '復活!' : '撃破!') : null);
 };
 const BeatQuestTurnFx = ({
   quest
@@ -2071,7 +2071,7 @@ const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q,
   }) : React.createElement("img", {
     key: key,
     className: cls,
-    src: beatQuestFaceSrc(m.sp),
+    src: beatQuestFaceSrc(m.look || m.sp),
     alt: ""
   });
   return mark ? React.createElement("span", {
@@ -2083,7 +2083,8 @@ const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q,
   }, face) : face;
 });
 const BeatQuestRunSteps = ({
-  run
+  run,
+  foe
 }) => run ? React.createElement("div", {
   "data-beat-quest-run": true,
   className: "mhqb-run"
@@ -2094,7 +2095,7 @@ const BeatQuestRunSteps = ({
     key: k,
     className: `step ${state}`
   }, open ? React.createElement("img", {
-    src: beatQuestFaceSrc(f.sp),
+    src: beatQuestFaceSrc(k === run.step && foe?.look || f.look || f.sp),
     alt: "",
     draggable: false
   }) : React.createElement("i", null, "?"), React.createElement("small", null, open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'));
@@ -2140,7 +2141,8 @@ const BeatQuestBattleView = ({
   const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = i => !live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
   const foeView = React.createElement(React.Fragment, null, React.createElement(BeatQuestRunSteps, {
-    run: b.run
+    run: b.run,
+    foe: b.foe
   }), !live && !wide && icons.length ? React.createElement("div", {
     "data-beat-quest-order": true,
     className: "bqv-order"
@@ -2162,7 +2164,10 @@ const BeatQuestBattleView = ({
     role: "region",
     "aria-label": "戦いの記録",
     tabIndex: wide ? 0 : undefined
-  }, beatQuestBattleLogText(last, b, true)) : null;
+  }, beatQuestBattleLogText(last, b, true)) : showLog && !live && b.foe.phase === 0 ? React.createElement("div", {
+    className: "mhqb-log foe",
+    role: "status"
+  }, "魔王ムー「この歌だけは、終わらせぬ。」") : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return React.createElement("div", {
     className: `bqv-main${wide ? ' bqv-wide' : ''}`,
@@ -3767,7 +3772,16 @@ const BeatQuestBattle = ({
   }, "受け取らない"), React.createElement(PlateButton, {
     "data-beat-quest-drop-gear": true,
     onClick: () => setGearOpen(true)
-  }, "捨てる物を選ぶ ▶")) : null) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
+  }, "捨てる物を選ぶ ▶")) : null) : b.over && run?.nextPhase ? React.createElement(React.Fragment, null, React.createElement("h3", {
+    "data-beat-quest-over": true
+  }, run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'), React.createElement("p", {
+    className: "mhqb-num"
+  }, run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'), React.createElement(PlateButton, {
+    "data-beat-quest-next": true,
+    onClick: () => {
+      void beatQuestRunAdvance();
+    }
+  }, "立ち向かう ▶")) : b.over && run && !run.ended ? React.createElement(React.Fragment, null, React.createElement("h3", {
     "data-beat-quest-over": true
   }, b.foe.name, " 撃破!"), React.createElement("p", {
     className: "mhqb-num"
