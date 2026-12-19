@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d98eb5e2275332d6
+// source-sha256: 114d51a0c0ac3df6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -49744,6 +49744,30 @@ const RHYTHM_STAGE_HUD = (() => {
     BAKE_IDLE_MS = 90000;
   const bakeCache = new Map();
   let bakeIdleTimer = 0;
+  const oldTextKeys = new Set();
+  let lastWide = null,
+    trimTimer = 0;
+  const cancelTrim = () => {
+    if (trimTimer) clearTimeout(trimTimer);
+    trimTimer = 0;
+    oldTextKeys.clear();
+  };
+  const trimOldText = () => {
+    trimTimer = 0;
+    for (const key of oldTextKeys) bakeCache.delete(key);
+    oldTextKeys.clear();
+  };
+  const trackLayout = (wide, made) => {
+    const changed = lastWide !== null && wide !== lastWide;
+    lastWide = wide;
+    if (!changed) return;
+    cancelTrim();
+    const keep = new Set();
+    for (const s of Object.values(made.judge)) keep.add(s.halo);
+    for (const s of Object.values(made.combo)) if (s.atlas) keep.add(s.atlas.canvas);
+    for (const [key, v] of bakeCache) if (!keep.has(v.halo || v.canvas)) oldTextKeys.add(key);
+    if (oldTextKeys.size) trimTimer = setTimeout(trimOldText, 3000);
+  };
   try {
     MEM_HELD.add('演奏の字の取り置き', () => {
       let n = 0;
@@ -49753,6 +49777,8 @@ const RHYTHM_STAGE_HUD = (() => {
       on: 'HOME',
       release: () => {
         bakeHold();
+        cancelTrim();
+        lastWide = null;
         bakeCache.clear();
       }
     });
@@ -49760,11 +49786,13 @@ const RHYTHM_STAGE_HUD = (() => {
   const bakeGet = key => {
     const v = bakeCache.get(key);
     if (!v) return null;
+    oldTextKeys.delete(key);
     bakeCache.delete(key);
     bakeCache.set(key, v);
     return v;
   };
   const bakePut = (key, v) => {
+    oldTextKeys.delete(key);
     bakeCache.set(key, v);
     while (bakeCache.size > BAKE_KEEP_MAX) bakeCache.delete(bakeCache.keys().next().value);
     return v;
@@ -49779,6 +49807,8 @@ const RHYTHM_STAGE_HUD = (() => {
     bakeHold();
     if (bakeCache.size) bakeIdleTimer = setTimeout(() => {
       bakeIdleTimer = 0;
+      cancelTrim();
+      lastWide = null;
       bakeCache.clear();
     }, BAKE_IDLE_MS);
   };
@@ -50239,6 +50269,7 @@ const RHYTHM_STAGE_HUD = (() => {
       s.frames.forEach(preload);
     }
     for (const s of Object.values(made.combo)) if (s.atlas) preload(s.atlas.canvas);
+    if (opts.combo) trackLayout(!!opts.combo.wide, made);
     sp = made;
     onLost = typeof opts.lost === 'function' ? opts.lost : null;
     active = true;
