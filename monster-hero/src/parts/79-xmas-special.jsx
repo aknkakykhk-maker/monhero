@@ -422,6 +422,10 @@ function XmasSpecialRabbitFace({face}) {
     <img src={xmasArt(mouth)} alt="" style={{clipPath}}/>
   </>;
 }
+const xmasSpecialDraArt=(costume,mood)=>{
+  const d=typeof ASSISTANTS!=='undefined'?ASSISTANTS.find(a=>a.id==='dra'):null;
+  return d?assistantArtFile(`${d.imageDir}/${costume?'santa/':''}${d.imagePrefix}_${mood}.PNG`):null;
+};
 function XmasIllustration({n,i,scene,who,body,cg,hide}) {
   const costume=(n===6 && i>=18)||n===7;
   const cast={'みゅあ':'mua','あつ':'atsu','きき':'kiki','きゅうこ':'kyuko','ソラシド':'sorashido','ももすけ':'momosuke','えるびん':'erubin','ドラ':'dra'};
@@ -431,7 +435,8 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
   const mood=gesture?.[1] || (id && Object.keys(moods).find(key=>moods[key].includes(i))) || 'normal';
   // ホームの着替えに関係なく、物語で指定された服の全身画を使う。
   const actor=who==='イッサ博士'?'images/success/issa-hakase.png':
-    id==='dra'?'images/assistant/'+(costume?'santa/':'')+'dra_'+mood+'.webp':
+    // ドラは全身画の表が無いので、助手の記録(絵の置き場・名前の頭)から立ち絵を組み立てる(パスを直書きしない)
+    id==='dra'?xmasSpecialDraArt(costume,mood):
     id?assistantFullBodyImageOf(id+(costume?'_santa':''),mood):null;
   const bracelet=id==='mua' && n>=6 && !(n===7&&i>=239) && !(n===8&&(i<32||i>=231)) && !(n===9 && i<106);
   const bg=/意識/.test(scene)?'dark_void':/屋外|研究所の外/.test(scene)?'xmas_snowfield_cliff':

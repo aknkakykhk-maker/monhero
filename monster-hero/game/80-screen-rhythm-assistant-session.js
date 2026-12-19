@@ -3387,6 +3387,10 @@ function XmasSpecialRabbitFace({
     }
   }));
 }
+const xmasSpecialDraArt = (costume, mood) => {
+  const d = typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find(a => a.id === 'dra') : null;
+  return d ? assistantArtFile(`${d.imageDir}/${costume ? 'santa/' : ''}${d.imagePrefix}_${mood}.PNG`) : null;
+};
 function XmasIllustration({
   n,
   i,
@@ -3411,7 +3415,7 @@ function XmasIllustration({
   const id = cast[who] || gesture?.[0];
   const moods = xmasSpecialExpressions[n] || {};
   const mood = gesture?.[1] || id && Object.keys(moods).find(key => moods[key].includes(i)) || 'normal';
-  const actor = who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? 'images/assistant/' + (costume ? 'santa/' : '') + 'dra_' + mood + '.webp' : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
+  const actor = who === 'イッサ博士' ? 'images/success/issa-hakase.png' : id === 'dra' ? xmasSpecialDraArt(costume, mood) : id ? assistantFullBodyImageOf(id + (costume ? '_santa' : ''), mood) : null;
   const bracelet = id === 'mua' && n >= 6 && !(n === 7 && i >= 239) && !(n === 8 && (i < 32 || i >= 231)) && !(n === 9 && i < 106);
   const bg = /意識/.test(scene) ? 'dark_void' : /屋外|研究所の外/.test(scene) ? 'xmas_snowfield_cliff' : /廊下/.test(scene) ? 'xmas_corridor_2f' : /研究所/.test(scene) ? 'lab' : /食卓/.test(scene) ? 'xmas_dining' : /みゅあの部屋/.test(scene) ? 'xmas_guest_room' : /大通り/.test(scene) ? 'monhero_plaza_evening' : /雪道/.test(scene) ? 'xmas_mountain_road' : /中庭|軒下|建物脇|物置前|玄関前/.test(scene) ? 'xmas_snowfield_dawn' : n === 1 || n === 6 || n === 7 || n === 8 && i > 230 ? 'xmas_hall_night' : 'xmas_hall_day';
   const [background, objectPosition] = bg === 'lab' ? xmasLab(scene) : ['images/story-bg/' + bg + '.jpg'];
