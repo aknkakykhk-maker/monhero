@@ -1,0 +1,171 @@
+{
+  "baseline": "9042557a90a0be6173d77cf8ceb3f2d1d6ce4dc5",
+  "safetyRoute": [
+    [
+      "plain map",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "map tech sheet",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "map tech sheet after",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "map tech close",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "map back to hub",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "plain gear",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "gear picker",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "gear picker after",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "back from gear",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "go map again",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "select training",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "start training",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ],
+    [
+      "training stable",
+      false,
+      1,
+      1,
+      "WAVE_RESULT"
+    ]
+  ],
+  "routeMissingPresentationAssets": 16,
+  "routeErrors": [],
+  "audio": {
+    "soundlive-map-on-2": {
+      "seconds": 6.1,
+      "jingleCalls": [
+        [
+          "victory",
+          "RHYTHM_HUB",
+          false
+        ],
+        [
+          "victory",
+          "RHYTHM_QUEST",
+          true
+        ],
+        [
+          "victory",
+          "RHYTHM_QUEST",
+          true
+        ],
+        [
+          "victory",
+          "RHYTHM_QUEST",
+          true
+        ]
+      ],
+      "actualSources": [
+        {
+          "s": 9.680181405895691,
+          "loop": false
+        }
+      ],
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        5,
+        5
+      ],
+      "missing": 0,
+      "pageErrors": []
+    },
+    "audiosafe-map-on-3": {
+      "seconds": 9.1,
+      "jingleCalls": [],
+      "actualSources": [],
+      "start": [
+        1,
+        1
+      ],
+      "end": [
+        1,
+        1
+      ],
+      "missing": 0,
+      "pageErrors": []
+    },
+    "audioforce-map-on-3": {
+      "seconds": 8.2,
+      "jingleCalls": [],
+      "actualSources": [],
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        6,
+        8
+      ],
+      "missing": 0,
+      "pageErrors": []
+    }
+  }
+}
