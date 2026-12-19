@@ -3529,7 +3529,7 @@ const BeatQuestBattle = ({
   const difficulty = typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES.find(d => d.id === diffId) : null;
   const nameOf = m => m.name || beatQuestMonName(m.sp);
   const play = (tech, foe, actI = null) => {
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)));
     if (!ts || !difficulty) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
