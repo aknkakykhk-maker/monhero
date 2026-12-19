@@ -105,7 +105,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   Melody: Object.freeze({ id: 'Melody', el: 'light', atk: 12, hp: 115, spd: 48, skill: 'heal', skillName: 'ピアノワルツ' }),
   Kuromy: Object.freeze({ id: 'Kuromy', el: 'dark', atk: 17, hp: 110, spd: 49, skill: 'blast', skillName: 'ドクロボム' }),
   // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。アーク(水・癒し)とイブリース(闇)の間の支え役。数字は今の幅の中
-  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ id: 'Floriel', el: 'light', atk: 13, hp: 100, spd: 51, skill: 'heal', skillName: '祈れ輪廻の環よ' }) } : {}),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ id: 'Floriel', el: 'light', atk: 13, hp: 100, spd: 51, skill: 'heal', skillName: '雪原の花よ奇跡を灯せ' }) } : {}),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);

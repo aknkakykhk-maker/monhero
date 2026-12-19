@@ -564,7 +564,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
       hp: 100,
       spd: 51,
       skill: 'heal',
-      skillName: '祈れ輪廻の環よ'
+      skillName: '雪原の花よ奇跡を灯せ'
     })
   } : {})
 });
