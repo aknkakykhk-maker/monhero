@@ -1,0 +1,36 @@
+{
+  "charts": 114,
+  "notes": 77948,
+  "standaloneAirFlicks": {
+    "left": 7,
+    "right": 5,
+    "up": 0
+  },
+  "skySlideFlicksEndingInAir": 20,
+  "sweet_trap": {
+    "type": "SLIDE",
+    "from": 6661,
+    "to": 8073,
+    "endHeight": 1
+  },
+  "beyond_the_same_sky_short": [
+    {
+      "type": "FLICK",
+      "timeMs": 147086,
+      "lane": 0,
+      "subLane": 1,
+      "subLaneWidth": 3,
+      "flickDir": "left",
+      "skyHeight": 1
+    },
+    {
+      "type": "FLICK",
+      "timeMs": 147086,
+      "lane": 4,
+      "subLane": 9,
+      "subLaneWidth": 3,
+      "flickDir": "right",
+      "skyHeight": 1
+    }
+  ]
+}

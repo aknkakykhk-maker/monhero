@@ -1,0 +1,89 @@
+html[data-preview="ring"] {
+ --rim:#ffde91; --rail:#84f9fd; --deep:#03142b; --alt:#082443; --ice:#5defff;
+ --heart:#76ffe3; --track:#15b6c8; --ink:#092346; --badge:50%;
+}
+html[data-preview="prism"] {
+ --rim:#ffe39a; --rail:#bac3ff; --deep:#090f29; --alt:#17234d; --ice:#a8f4ff;
+ --heart:#76ffe3; --track:#15b6c8; --ink:#092346; --badge:50%;
+}
+html:is([data-preview="ring"],[data-preview="prism"]) {
+ [data-rhythm-play-area] {background-color:var(--deep)!important;background-image:var(--scenery)!important;background-size:100% 100%!important}
+ [data-rhythm-lane-svg] > polygon:not([data-rhythm-svg-press]) {fill:var(--deep);fill-opacity:.96}
+ [data-rhythm-lane-svg] > polygon:nth-of-type(4n+2) {fill:var(--alt)}
+ [data-rhythm-lane-svg] > polyline {stroke:var(--rail)}
+ [data-rhythm-lane-svg] > polyline[data-lane-divider] {stroke:var(--rail);stroke-opacity:.3}
+ [data-rhythm-lane-svg] > polyline:nth-of-type(5) {stroke:var(--rim);stroke-opacity:.64;stroke-width:2}
+ [data-rhythm-lane-svg] > polyline[stroke="#ffffff"] {stroke:var(--rim);stroke-width:3}
+ [data-rhythm-sky-stage] > polygon {fill:#6764b9;fill-opacity:.11}
+ [data-rhythm-sky-stage] > g polyline {stroke:#c1daff;stroke-opacity:.32}
+ [data-rhythm-sky-stage] > g polygon {fill:var(--ink);fill-opacity:.24}
+ [data-rhythm-sky-stage] > line {stroke:#e9baff}
+ [data-rhythm-sky-stage] > line:last-of-type {stroke:#eacfff;stroke-width:2}
+ [data-rhythm-judgment-band] {background:none!important;border:none!important}
+ [data-rhythm-judgment-core],[data-rhythm-judgment-edge] {background:none!important}
+ [data-rhythm-judgment-line] {background:white!important;box-shadow:0 2px 0 var(--ice),0 0 11px 2px var(--ice)!important}
+ [data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after {content:"";position:absolute;top:50%;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);background:var(--rim);border:2px solid white;box-shadow:0 0 0 2px var(--deep)}
+ [data-rhythm-judgment-line]::before {left:0}
+ [data-rhythm-judgment-line]::after {left:100%}
+ [data-rhythm-rank-badge] {border-radius:var(--badge)!important;color:var(--rim)!important;background:linear-gradient(145deg,var(--ink),var(--deep))!important;border:2px solid var(--rim)!important;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px #ffdf945c!important}
+ [data-rhythm-score] {font-style:italic;letter-spacing:-.025em!important;font-weight:950;text-shadow:0 2px 0 var(--ink)!important}
+ [data-rhythm-mode-label] {color:var(--rim)!important}
+ [data-rhythm-hud-row2] {flex-wrap:wrap;gap:4px;row-gap:4px}
+ [data-rhythm-hud-songline] {opacity:1!important;flex-basis:100%;color:white!important}
+ [data-rhythm-song-clock] {top:87px!important;align-items:start!important;max-width:34vw}
+ [data-rhythm-life-track] {border-radius:3px!important;transform:skewX(-12deg);border-color:var(--rim)!important}
+ [data-rhythm-life-bar] {border-radius:2px!important;background:linear-gradient(90deg,var(--track),var(--heart))!important}
+ [data-rhythm-life-value] {color:var(--heart)!important}
+ [data-rhythm-pause] {color:var(--rim)!important;border-color:var(--rim)!important;background:var(--ink)!important;border-radius:var(--badge)!important;box-shadow:inset 0 0 0 3px var(--deep)!important}
+}
+@media (orientation:landscape) {
+ html:is([data-preview="ring"],[data-preview="prism"]) {
+  [data-rhythm-hud-songline] {flex-basis:auto}
+  [data-rhythm-song-clock] {top:66px!important;max-width:25vw}
+ }
+}
+html:is([data-preview="ring"],[data-preview="prism"]) {
+ [data-rhythm-judgment-line]::before {right:auto!important;filter:none!important}
+ [data-rhythm-song-clock] {left:12px!important;right:auto!important;transform:none!important}
+ [data-rhythm-song-clock]>div {justify-content:flex-start!important}
+}
+html:is([data-preview="ring"],[data-preview="prism"]) {
+ [data-rhythm-sky-stage] > line {stroke-width:2;stroke:#d9b8ff}
+ [data-rhythm-sky-stage] > line:not(:last-of-type) {stroke-width:4;stroke-opacity:.33}
+ [data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after {pointer-events:none}
+}
+html[data-preview="ring"] {
+ [data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after {border-radius:50%;background:var(--deep);border-color:#fff4b1;box-shadow:0 0 0 1px #03112b,0 0 0 3px #74fbff}
+ [data-rhythm-lane-svg] > polyline[data-lane-divider] {stroke-dasharray:19 4;stroke-opacity:.45}
+ [data-rhythm-lane-svg] > polyline:nth-of-type(5) {stroke-dasharray:none;stroke-opacity:.66}
+ [data-rhythm-sky-stage] > line:not(:last-of-type) {stroke-dasharray:4 9;stroke-opacity:.88;stroke-width:6}
+}
+html[data-preview="prism"] {
+ [data-rhythm-judgment-line] {box-shadow:0 3px 0 #1eaafb,0 -2px 0 #ffe6a6,0 0 9px #31a0ff!important}
+ [data-rhythm-lane-svg] > polyline[data-lane-divider] {stroke-width:2.1;stroke-opacity:.53;stroke:#9bafe3}
+ [data-rhythm-lane-svg] > polyline:nth-of-type(5) {stroke-width:4;stroke:var(--rim);stroke-opacity:.84}
+ [data-rhythm-lane-svg] > polyline[stroke="#a5f3fc"] {stroke-width:12;stroke:#948dff;stroke-opacity:.57}
+ [data-rhythm-sky-stage] > line:not(:last-of-type) {stroke:#fff6fa;stroke-dasharray:2 12;stroke-width:8;stroke-opacity:.85}
+}
+
+/* The upper surface only follows the existing HELL projection. */
+html[data-preview="ring"][data-deck="on"] [data-rhythm-sky-stage] {
+ & > polygon {fill:url(#airBelow);fill-opacity:1}
+ & > g[data-rhythm-sky-lane-look="em"] polygon {fill:url(#airDeck);fill-opacity:1}
+ & > g[data-rhythm-sky-lane-look="em"] polyline {stroke:#d2c9ff;stroke-opacity:.36}
+ & > g[data-rhythm-sky-lane-look="em"] polyline[stroke-width="1.2"] {stroke:#f6ecff;stroke-opacity:.88;stroke-width:1.45}
+ & > line:not(:last-of-type) {stroke:#9463ff;stroke-width:6;stroke-dasharray:none;stroke-opacity:.91}
+ & > line:last-of-type {stroke:#fff2ff;stroke-width:2;stroke-opacity:1}
+}
+html[data-deck="on"] [data-rhythm-lane-svg] > polyline[data-lane-divider] {stroke-opacity:.27;stroke-dasharray:none}
+html[data-floor-trim="on"] [data-rhythm-lane-svg] {
+ & > polygon:first-of-type {fill:url(#groundFloor);fill-opacity:1}
+ & > polygon[fill="url(#rhythmLaneSvgFill)"] {fill:url(#groundGlaze);fill-opacity:1}
+ & > polygon[fill="url(#rhythmLaneSvgFill)"]:nth-of-type(4n+2) {fill-opacity:.60}
+ & > polyline[data-lane-divider] {stroke:#7adfff;stroke-opacity:.31;stroke-width:1.55}
+ & > polyline:nth-of-type(5) {stroke:#a1ecff;stroke-opacity:.47;stroke-width:1.9}
+}
+html[data-floor-trim="on"] [data-rhythm-judgment-line] {
+ background:linear-gradient(#95ffff,white 36%,#fff 59%,#4cdfff)!important;
+ box-shadow:0 -1px 6px #32d9ff,0 1px 13px #1bc1ff!important
+}
