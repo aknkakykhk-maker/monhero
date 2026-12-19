@@ -66,11 +66,18 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market', notifyFrom:'2026-12-19T22:36:00+09:00' },
   },
   {
-    date: "2026-12-19 21:13", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-19 22:02", type:'update', group:'ui', title:'図鑑と曲の鑑賞画面の動作を軽くしました', status:'new',
+    items:[
+      'モンスター図鑑を開いたときに、画面の近くのモンスターの絵から読み込むようにしました。見た目は変わりません。',
+      'モンヒロビートの曲の鑑賞画面で、歌詞カードはめくったときに読み込むようにしました。',
+    ],
+  },
+  {
+    date: "2026-12-19 21:13", seenAliases:['content-13fs54m'], type:'content', group:'rhythm', status:'new',
     title:'「The City Beneath the Comets」のフル版を追加しました',
     image:'images/song-art/the-city-beneath-the-comets.jpg?v=8fd08d30ea81',
     items:[
-      'モンヒロビートの「The City Beneath the Comets」に、フル版（4分56秒）が加わりました。曲選びで、フル版と short ver.（これまでの曲）を切り替えて遊べます。',
+      'モンヒロビートの「The City Beneath the Comets」に、フル版（4分56秒）が加わりました。曲選びで、フル版と short ver.（これまでの曲）を切り替えて遊べます。',
       'フル版では歌詞も表示できます。HARD 以上では CHAIN SLIDE も出てきます。',
       'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.22 ／ EXPERT Lv.35 ／ MASTER Lv.48 ／ HELL Lv.62 です。',
       'ノーツ数は 691 ／ 794 ／ 1076 ／ 1291 ／ 1418 ／ 1146 です。',
