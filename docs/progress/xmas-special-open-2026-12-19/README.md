@@ -40,6 +40,8 @@
 
 - `4-floriel-dye-astra.jpg`: マスモン一覧(4体)・詳細・染色の画面(変身後7部位・森のいちご)。縦390と縦320
 - `5-floriel-dye-4-palettes.jpg`: ゲームの染色の画面で、アストラの4配色(森のいちご・夜空のマリーゴールド・藤と桜・真紅のノエル)を当てた所(縦390)
-- `6-notice-dye-preview-old-new.jpg`: お知らせの染色イメージ。左 = 前の絵(古いマスク・予告の項目で使った物)・右 = 公開のお知らせに入れた新しい絵(`images/events/floriel-release-dye-preview.jpg`・#10292 が作った for-changelog の物)
-- 予告の項目(12/19 10:34・出した物)は、前の絵と前の部位名のまま残した(出したお知らせは書き換えない)
+- `6-notice-dye-preview-old-new.jpg`: お知らせの染色イメージの新旧(左 = 古いマスクの「桜の天使」・右 = 新しいマスクの「森のいちご」)
+- `images/events/floriel-dye-preview.jpg` を新しい絵(#10292 の for-changelog と同じ物・blob 7398f95)に差し替えた。予告と公開の両方の項目がこの絵を見る(テンポくんの予告の直しも同じ絵)
+- 2つの項目の説明を新しい案「森のいちご(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤花びら ⑥包み紙 ⑦腰と靴のリボン)」にそろえた。説明(gallery の caption)は既読の印に入らない(changelog-id-stable-check で確かめた)
+- `7-notice-and-dex-dye.jpg`: 更新履歴でフロリエルの項目を開いた所(新しい絵と説明)・図鑑の詳細・図鑑で色の見本にするマスモン(4配色)を選ぶ所
 - 撮る道具は `tools/image/shoot-floriel-before-dye.js` の写しで、4体に4配色を入れて撮った
