@@ -4349,7 +4349,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);
