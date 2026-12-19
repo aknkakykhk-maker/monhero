@@ -1,0 +1,60 @@
+{
+  "maskPaths": [
+    "/floriel-dye-mask.PNG",
+    "/floriel-base-dye-mask.PNG",
+    "/floriel-dye-mask.PNG"
+  ],
+  "regions": [
+    7,
+    5
+  ],
+  "diffs": [
+    {
+      "i": 1,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": true
+    },
+    {
+      "i": 2,
+      "guard": "cdf5347aa854137c1d24e98d8e9df4b840f98c87205def081e65c8568d4011a5",
+      "changed": true
+    },
+    {
+      "i": 3,
+      "guard": "4b2ddd57d58be61a9a16637e6569636185d03c8e4023945c9a400c397ad74cd1",
+      "changed": true
+    },
+    {
+      "i": 4,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": true
+    },
+    {
+      "i": 5,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": true
+    },
+    {
+      "i": 6,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": true
+    },
+    {
+      "i": 7,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": true
+    },
+    {
+      "i": 8,
+      "guard": "aab02f47af332ab05e76f35b51bcc1c8d0a1b80109f216e1b14f0c1df178e36e",
+      "changed": true
+    },
+    {
+      "i": 9,
+      "guard": "ec8807487b93856b2b91f64bfe8d937d6758540bf20b18048b1025c7143a0a02",
+      "changed": false
+    }
+  ],
+  "baseEqual": true,
+  "blankEqual": true
+}
