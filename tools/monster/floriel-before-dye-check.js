@@ -91,6 +91,9 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   const mm = read('monster-hero/src/parts/56-monhero-success-mm.jsx'), st = read('monster-hero/src/parts/56-monhero-success-start.jsx');
   check('モンサクの染めのタブは6つまで', dye.includes('const MONSUC_DYE_REGION_MAX = 6;') && mm.includes('count={typeof monsucDyeRegionCount') && st.includes('count={typeof monsucDyeRegionCount'));
 }
+// 配信マスクを原画の細かさで読み、部位どうしの境目を分け合う(2026-12-19 社長「もっと精度あげて」)。フロリエルだけ・印の内側
+check('細かく読むのはフロリエルの変身後のマスクだけ(公開の印の内側)', /const MASK_EXACT_FINE_IDS = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: FLORIEL_DYE_MASK \} : \{\}\),\s*\}\);/.test(dye) && dye.includes('MASK_EXACT_FINE_IDS[baseId] === exactMaskUrl'));
+check('ほかの子の配信マスクは今までどおり768で読む', dye.includes('const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;') && dye.includes('(fineExact ? MASK_EXACT_FINE_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE)'));
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
 check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
 

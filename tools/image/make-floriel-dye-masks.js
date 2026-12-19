@@ -8,14 +8,14 @@
 // 色相のルール(MASU_COLOR_REGION_HUES)は種族に1つなので、2枚を同じ部位に分けられない。
 // そこで絵ごとに配信マスク(赤=① 緑=② 青=③ 黄=④ マゼンタ=⑤ 水色=⑥ 橙=⑦)を作り、15-dye-and-art.jsx の EXACT_DYE_MASKS_BY_ART で
 // 絵のパスからマスクを選ぶ。部位は社長の決め(2026-12-19 窓口経由):
-//   変身後: ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・水色のフリル・靴下)
-//           ⑦裾(青い長い裾)・リボン(前の紺のリボン・靴)
-//     2026-12-19 社長「スカートと裾が同じ色だとオリジナルとイメージが変わる」「服とスカートも1色だとしょぼく見える」で7部位に。
-//     ①〜⑤の番号は前の5部位のまま(④は服だけに縮み、スカート・裾・リボンが⑥⑦へ分かれた)
+//   変身後(2026-12-19 作り直し・社長「7色の部位はズカンくんのセンスで」): ①髪 ②翼 ③頭の飾り(うさ耳・毛玉・光の輪) ④服(ケープ・袖・手袋)
+//           ⑤花束の花と葉 ⑥スカート(白と金・水色のフリル)・靴下とガーター・花束の包み紙 ⑦裾・紺のリボン・靴
+//     社長「スカートと裾が同じ色だとオリジナルとイメージが変わる」「服とスカートも1色だとしょぼく見える」「花束の花とか袋の部分とかまぜないように」。
+//     作りと表は floriel-after-parts.js
 //   変身前: ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸の金の模様(額の金の星も)
 //   元の色のまま残る所は作らない。染めないのは肌と目だけ(変身前は肌が無いので目だけ)
 //
-// 【作り方】
+// 【作り方】(変身前。変身後は floriel-after-parts.js)
 //   ① おおまかな範囲(多角形・円)と色で、画素ごとに部位を決める(下の RULES。上から順に、最初に当たったもの)
 //   ② 境目は仕上げの道具(tools/image/refine-dye-mask.js の refine)で、絵の線・色の変わり目へ寄せる
 //   ③ 絵の外周の半透明のふちは、となりの部位で埋める(白や黒に染めたとき、ふちに元の色が残らないように)
@@ -26,6 +26,7 @@ const crypto = require('crypto');
 const { loadImage } = require('canvas');
 const { getData, labelsToMaskCanvas, createCanvas } = require('./dye-mask-lib');
 const { refine, DEFAULTS } = require('./refine-dye-mask');
+const { buildAfterParts } = require('./floriel-after-parts');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ALLY_IMAGES = path.join(ROOT, 'monster-hero/data/images/images-ally.js');
@@ -43,46 +44,8 @@ const inEllipse = (x, y, [cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) /
 const mirror = (poly, W = 1024) => poly.map(([x, y]) => [W - 1 - x, y]);
 const SKIP = -1;
 
-// 変身後(floriel.png)
-const AFTER_EYES = [[469, 386, 34, 33], [553, 386, 34, 33]];
-const AFTER_FACE = [[428, 362], [596, 362], [612, 420], [585, 452], [545, 470], [480, 470], [440, 452], [412, 420]];
-const AFTER_BOUQUET = [511, 548, 54, 34];
-// スカート(白と金の上の段・金の模様の下の段・水色のフリル)。腰から水色のフリルの下のふちまで。境目は②の仕上げで絵の線へ寄る
-const AFTER_SKIRT = [[330, 700], [334, 740], [345, 762], [380, 776], [430, 782], [470, 786], [520, 790], [560, 786], [600, 780], [650, 772], [688, 758], [694, 700], [664, 672], [610, 652], [560, 642], [500, 642], [440, 648], [380, 664]];
-const inSkirt = (x, y) => inPoly(x, y, AFTER_SKIRT);
-// 靴下とガーター(白・金)。脚の間に見える裾(青)は色で外す
-const inStocking = (x, y) => x > 438 && x < 588 && y > 776 && y < 962;
-const isGold = (h, s) => h >= 36 && h <= 58 && s > 0.45;
-const AFTER = {
-  file: 'floriel.png', mask: 'floriel-dye-mask.PNG', constName: 'FLORIEL_DYE_MASK',
-  rules: [
-    { label: SKIP, why: '目', test: (x, y) => AFTER_EYES.some(e => inEllipse(x, y, e)) },
-    { label: 4, why: '花束(花・葉・つぼみ)', test: (x, y) => inEllipse(x, y, AFTER_BOUQUET) },
-    { label: 2, why: '頭の上の光の輪と花の飾り', test: (x, y) => y < 150 && x > 320 && x < 705 },
-    // 顔の中: 頬の金の星は飾り(③)、ほかは肌(染めない)
-    { label: 2, why: '頬の金の星', test: (x, y, h, s) => x > 532 && x < 572 && y > 404 && y < 450 && h >= 38 && h <= 60 && s > 0.4 },
-    { label: SKIP, why: '顔の肌', test: (x, y, h, s) => inPoly(x, y, AFTER_FACE) && !(h >= 33 && h <= 64 && s >= 0.08) && !(h >= 170 && h <= 345 && s > 0.08) },
-    { label: SKIP, why: '首と太ももの肌', test: (x, y, h, s, v) => ((y > 440 && y < 478 && x > 470 && x < 555) || (y > 770 && y < 815 && x > 455 && x < 580)) && (h <= 32 || h >= 340) && s < 0.4 && v > 0.75 },
-    // 耳(うさ耳・付け根の白い毛玉と羽飾り)。頭の上で、髪の色でない所
-    { label: 2, why: 'うさ耳', test: (x, y, h, s) => y < 315 && x > 385 && x < 640 && !(h >= 30 && h <= 62 && s >= 0.12) },
-    // 前の紺のリボン(花束の下から右下へ垂れる)と靴・靴の上のリボンは⑦(裾と同じ組)
-    { label: 6, why: '前の紺のリボン', test: (x, y, h, s, v) => y > 612 && y < 772 && x > 492 && x < 655 && h >= 205 && h <= 258 && s > 0.3 && v < 0.62 },
-    { label: 6, why: '靴と靴の上のリボン', test: (x, y, h, s, v) => y > 905 && x > 420 && x < 602 && !(s < 0.15 && v > 0.8) && !(isGold(h, s) && y < 925) },
-    // 金のふち・模様は、その服の部位へ(上半身④・スカート⑥・靴下のガーター⑥・裾のふち⑦)
-    { label: 5, why: '靴下とガーター', test: (x, y, h, s, v) => inStocking(x, y) && ((s < 0.2 && v > 0.72) || isGold(h, s)) },
-    { label: 5, why: 'スカートの金のふち・模様', test: (x, y, h, s) => isGold(h, s) && inSkirt(x, y) },
-    { label: 6, why: '裾の金のふち', test: (x, y, h, s) => isGold(h, s) && y > 760 },
-    { label: 3, why: '服の金のふち', test: (x, y, h, s) => isGold(h, s) && ((x > 400 && x < 625 && y > 440) || y > 700) },
-    { label: 0, why: '髪', test: (x, y, h, s, v) => h >= 28 && h <= 64 && (s >= 0.1 || (y < 480 && s >= 0.06)) && v > 0.4 && y < 760 },
-    { label: 1, why: '翼', test: (x, y) => y < 705 && (x < 400 || x > 624) },
-    { label: 1, why: '顔と髪のすき間に見える翼', test: (x, y, h, s) => y < 500 && h >= 170 && h <= 345 && s > 0.08 },
-    { label: 5, why: 'スカート(白・水色のフリル)', test: (x, y) => inSkirt(x, y) },
-    { label: 6, why: '裾(青い長い裾)', test: (x, y) => y > 745 },
-    { label: 3, why: '服(上半身・袖・手袋)', test: () => true },
-  ],
-  // 仕上げのあと、②の寄せ直しで取り違えやすい所を範囲で決め直す
-  post: [],
-};
+// 変身後(floriel.png)。部位分けは floriel-after-parts.js(種を置いて原画の線まで広げる作り。2026-12-19 作り直し)
+const AFTER = { file: 'floriel.png', mask: 'floriel-dye-mask.PNG', constName: 'FLORIEL_DYE_MASK', custom: buildAfterParts };
 
 // 変身前(floriel-base.png)
 const BEFORE_EYES = [[435, 457, 42, 42], [588, 457, 42, 42]];
@@ -119,6 +82,12 @@ async function build(spec) {
   const W = img.width, H = img.height, N = W * H;
   const k = 1024 / W; // 座標は 1024px の絵で測った値
   const src = getData(img, W, H, false);
+  if (spec.custom) {
+    const r = spec.custom(src, W, H);
+    let left = 0;
+    for (let i = 0; i < N; i++) if (r.L[i] === -2 && src[i * 4 + 3] >= 128) left++;
+    return { W, H, src, L: r.L, left, stats: { snapped: r.smoothed, kept: r.merged } };
+  }
   const L = new Int8Array(N);
   for (let i = 0; i < N; i++) {
     if (src[i * 4 + 3] < 128) { L[i] = -2; continue; }
@@ -187,7 +156,7 @@ if (require.main === module) (async () => {
   for (const spec of [AFTER, BEFORE]) {
     const res = await build(spec);
     const png = labelsToMaskCanvas(res.L, res.W, res.H).toBuffer('image/png', { compressionLevel: 9 });
-    console.log(`${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);
+    console.log(spec.custom ? `${spec.file}: ならした${res.stats.snapped} まとめた小さな点${res.stats.kept}` : `${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);
     if (outDir) {
       fs.mkdirSync(outDir, { recursive: true });
       fs.writeFileSync(path.join(outDir, spec.mask), png);

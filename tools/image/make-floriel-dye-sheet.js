@@ -13,7 +13,7 @@ const OUT = process.argv[2];
 if (!OUT) { console.log('使い方: MH_OPEN_FLAGS=FLORIEL_OPEN node image/make-floriel-dye-sheet.js <出力フォルダ>'); process.exit(1); }
 const FONT = '"IPAGothic", "Noto Sans CJK JP", sans-serif';
 const FORMS = [
-  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼', '③うさ耳・光の輪・花の飾り', '④服(上半身・袖・手袋)', '⑤花束', '⑥スカート(白と金)・靴下', '⑦裾(青い長い裾)・リボン・靴'] },
+  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼', '③うさ耳・光の輪・花の飾り', '④服(ケープ・袖・手袋)', '⑤花束の花と葉', '⑥スカート(白と金)・靴下・包み紙', '⑦裾(青い長い裾)・リボン・靴'] },
   { key: 'FLORIEL_BASE_IMG', label: '変身前(小動物)', regions: ['①体の毛', '②耳', '③翼', '④リボン・光の輪・花の輪', '⑤胸と額の金の模様'] },
 ];
 // 見本の配色(色の札@濃さ。①から順)。変身後は7部位を全部別の色、変身前は5部位。予告の見本(make-floriel-dye-preview.js)の A〜D と同じ
