@@ -714,6 +714,36 @@ const beatQuestTechsOf = sp => {
   return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Worm: Object.freeze({
+    id: 'Worm',
+    name: 'ワーム',
+    imgUrl: typeof MF_WORM_IMG === 'string' ? MF_WORM_IMG : 'images/monsters/worm.png',
+    faceIconUrl: typeof MF_WORM_FACE_ICON === 'string' ? MF_WORM_FACE_ICON : 'images/monster-icons/face/worm.png'
+  }),
+  Henger: Object.freeze({
+    id: 'Henger',
+    name: 'ヘンガー',
+    imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png',
+    faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png'
+  }),
+  DarkHenger: Object.freeze({
+    id: 'DarkHenger',
+    name: 'ダークヘンガー',
+    imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png',
+    faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png'
+  }),
+  Durahan: Object.freeze({
+    id: 'Durahan',
+    name: 'デュラハン',
+    imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png',
+    faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png'
+  }),
+  Gigalon: Object.freeze({
+    id: 'Gigalon',
+    name: 'ギガロン',
+    imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png',
+    faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png'
+  }),
   Jack: Object.freeze({
     id: 'Jack',
     name: 'ジャック',
