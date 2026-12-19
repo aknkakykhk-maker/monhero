@@ -1283,7 +1283,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   21: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂かきの大ガニ',
-    art: 'new'
+    look: 'BqSandCrab'
   }),
   22: Object.freeze({
     sp: 'BqMimic',
@@ -1292,7 +1292,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   23: Object.freeze({
     sp: 'Pixie',
     name: '屋根の巣作り鳥',
-    art: 'new'
+    look: 'BqNestBird'
   }),
   24: Object.freeze({
     sp: 'Ham',
@@ -1305,12 +1305,12 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   26: Object.freeze({
     sp: 'Monol',
     name: '波止場の大ヤドカリ',
-    art: 'new'
+    look: 'BqHermitCrab'
   }),
   27: Object.freeze({
     sp: 'Illumine',
     name: '荷札の大蛇',
-    art: 'new'
+    look: 'BqTagSerpent'
   }),
   28: Object.freeze({
     sp: 'BqBandMember',
@@ -1973,6 +1973,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: f.hp,
@@ -1988,6 +1991,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
@@ -3145,7 +3151,7 @@ const BeatQuestMapScreen = ({
     className: "row"
   }, epOpen && foe ? React.createElement("img", {
     className: "face",
-    src: beatQuestFaceSrc(foe.sp),
+    src: beatQuestFaceSrc(foe.look || foe.sp),
     alt: "",
     draggable: false
   }) : React.createElement("span", {
