@@ -2487,7 +2487,7 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
       look: 'BqAwakeMoo'
     }), Object.freeze({
       hp: 88750,
-      name: 'ほどけるムー',
+      name: 'ムー',
       look: 'BqFadingMoo'
     })])
   })
@@ -4788,7 +4788,7 @@ const beatQuestMooArtStyle = (ratio, w, h, top = 0, bottom = 0) => {
 const BEAT_QUEST_MOO_ART = Object.freeze({
   BqMoo: beatQuestMooArtStyle(1, 1536, 971, 27, 26),
   BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
-  BqFadingMoo: beatQuestMooArtStyle(0.82, 1024, 718)
+  BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8)
 });
 const BeatQuestBodyImage = ({
   sp,
