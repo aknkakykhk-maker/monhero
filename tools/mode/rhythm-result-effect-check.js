@@ -56,12 +56,15 @@ ok('自己ベストの保存形式へは足していない',
 // HELL の満点のランク MF(8ed39c252)も M と同じいちばん上の段
 ok('ランクから段を作っている(失敗は段0)',
   game.includes("const rankTier=result.cleared===false?0:({MF:5,M:5,SS:4,S:3,A:2,B:1,C:1}[rank]||0);"));
+// リザルトの外枠(<main … data-rhythm-result …>)の印の並び(className より前)。印の並び順は問わず、同じ外枠にそろっているかを見る
+// (2026-12-19 #10260 で data-rhythm-result のすぐ後ろに data-mb-ticket が入り、並びで探していた前の見方が外れた)
+const resultMainTags=[...game.matchAll(/<main (?:ref=\{resultRootRef\} )?data-rhythm-result[\s>][\s\S]{0,1500}?className=/g)].map(m=>m[0]);
+const resultMainHas=(...attrs)=>resultMainTags.length===1&&attrs.every(a=>resultMainTags[0].includes(a));
 ok('段を器とランクの丸へ渡している',
   game.includes('data-rank-tier={String(rankTier)}')
-  &&/<main (?:ref=\{resultRootRef\} )?data-rhythm-result data-rank=\{rank\} data-rank-tier=\{String\(rankTier\)\}/.test(game));
+  &&resultMainHas('data-rank={rank}','data-rank-tier={String(rankTier)}'));
 ok('リザルトでも演出量と軽量モードを効かせる',
-  /data-rhythm-result data-rank=\{rank\}[\s\S]{0,400}data-rhythm-effect=\{settings\.effectAmount\}/.test(game)
-  &&/data-rhythm-result data-rank=\{rank\}[\s\S]{0,440}data-rhythm-lightweight=\{settings\.lightweightMode\?'true':'false'\}/.test(game));
+  resultMainHas('data-rank={rank}','data-rhythm-effect={settings.effectAmount}',"data-rhythm-lightweight={settings.lightweightMode?'true':'false'}"));
 // 2026-11-24(r1119-156 追記): 数えているあいだ(data-rhythm-count-anim="1")は、この設定に関係なく動かす。止めるのは数えていないときだけ
 ok('動きだけを止める(光は残す・数えているあいだは止めない)',
   html.includes('[data-rhythm-result][data-rhythm-effect="MINIMAL"]:not([data-rhythm-count-anim="1"]) [data-rhythm-result-rank],')

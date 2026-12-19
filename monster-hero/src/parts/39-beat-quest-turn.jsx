@@ -216,6 +216,10 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
   BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
+  // 第120話の戦闘絵のみ。技は3姿とも同じ種族。戻りかけの絵が届くまでは覚醒の絵を縮める。
+  BqMoo: Object.freeze({ id: 'BqMoo', name: 'ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
+  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: 'ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ムー', imgUrl: 'images/enemies/moo-final.png', baseGuts: 100 }), // 第120話の最後の姿(表示名は「ムー」だけ・社長 12/19)
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
 //   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)
@@ -1317,7 +1321,9 @@ const beatQuestFightExp = (st, kinds) => {
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
   // 攻める番に演奏した手は支援・回復も1回ずつ。防ぐ番の支援と「ためる」は数えない。
-  const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
+  // 第120話は復活の前に演奏した分も最後の1回にまとめる。
+  const log = st.run?.phaseLog ? st.run.phaseLog.concat(st.log) : st.log;
+  const hits = log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   const rewardLv = beatQuestAdventureRewardLv(st.run);
@@ -1398,11 +1404,17 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
-  const fs0 = beatQuestFoeStats(boss, tier);
+  const phase = boss.phases?.[boss.phase];
+  const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
   const few = (typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length]) || 1;
   const fs = few === 1 ? fs0 : { ...fs0, hpMax: Math.max(1, Math.round(fs0.hpMax * few)), pow: Math.max(1, Math.round(fs0.pow * few)), wise: Math.max(1, Math.round(fs0.wise * few)), atk: Math.max(1, Math.round(fs0.atk * few)) };
   const foe = { sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, kind, el: beatQuestElOf(boss.sp), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}), lv: fs.lv, hpMax: fs.hpMax, hp: 0, speed: boss.speed, techs: foeTechs, atk: fs.atk, def: fs.def, pow: fs.pow, wise: fs.wise, tough: fs.tough };
+  if (phase) {
+    foe.phase = boss.phase;
+    foe.name = phase.name;
+    if (phase.look) foe.look = phase.look;
+  }
   foe.hp = foe.hpMax;
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
@@ -1670,7 +1682,15 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const foes = [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  // 第120話のムーは山場1体分。山場だけの再戦でも魔王ムーから始める。
+  const phases = boss.phases;
+  if (boss.id === 'bq_story_120' && Array.isArray(phases) && phases.length === 3
+    && phases.every((p) => Number.isSafeInteger(p?.hp) && p.hp > 0 && typeof p.name === 'string' && p.name)
+    && phases.reduce((sum, p) => sum + p.hp, 0) === boss.hp) {
+    foes[2] = { ...foes[2], phases, phase: 0 };
+  }
+  return foes;
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
@@ -1776,6 +1796,13 @@ const beatQuestRunDropDone = (run, taken) => {
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const plan = st.run.replayPlan;
+  // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。
+  if (st.run.story === 120 && st.over === 'win' && Number.isInteger(st.foe.phase)
+    && st.run.foes[st.run.step]?.phases?.[st.foe.phase + 1]) {
+    const phaseLog = (st.run.phaseLog || []).concat(st.log.filter((x) => Number.isFinite(x.rate)));
+    return { ...st, run: { ...st.run, nextPhase: st.foe.phase + 1, phaseLog, settled: st.run.step,
+      bossDealt: st.run.bossDealt + st.dealt, gained: 0, drop: [], dropTaken: '' } };
+  }
   // クリア済みの話は山場の成績を各戦に当て、通して遊んだ場合と同じ回数・章・抽選で報酬を出す。
   // 負けたら山場1戦分だけ(経験値は0)。まだ戦っていない道中の分を先払いしない。
   const singleTrain = !!st.run.train && st.run.foes.length === 1 && beatQuestAdventureRewardLv(st.run) > 0;
@@ -1792,9 +1819,16 @@ const beatQuestRunNext = (st, party, equip = null) => {
   const run = st && st.run;
   if (!run || st.over !== 'win' || run.ended) return st;
   const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
-  const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
+  // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
+  const step = run.nextPhase ? run.step : run.step + 1;
+  const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
+  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
-  next.run = { ...before, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
+  next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
+  if (run.nextPhase) {
+    delete next.run.nextPhase;
+    delete next.run.settled;
+  }
 
   return next;
 };
@@ -1889,9 +1923,8 @@ const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([
   beatQuestAdventureGearBase('flower_crown', '花の冠', 'charm', 'U', 2, { hpFlat: 53 }),
 ]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map((b) => [b.id, b])));
-// 防具・アクセの装備ランク(位)。旧品は指定なし(0)のまま、位・レア度・強化を勝手に入れ替えない(台帳 r1217-009)。
-//   位の付く土台は BEAT_QUEST_ARMOR_SERIES の系統(胸の6系統 #10118 + 防具・アクセの22系統)。土台の一覧は表の下で作る
-const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+// 防具・アクセの装備ランク。旧品は指定なしのまま維持する（r1217-009）。
+const BEAT_QUEST_ARMOR_TIER_MAX = 14;
 // 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
 const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
 const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
@@ -1920,16 +1953,16 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
   const latest = all.filter((b) => b.chapter === chapter), pool = latest.length && rnd() < 2 / 3 ? latest : all;
   return { at, id: pool[Math.floor(rnd() * pool.length) % pool.length].id };
 };
-// 防具・アクセの系統ごとの位(Ⅰ〜Ⅹ)の品(台帳 r1217-009・docs/progress/beat-quest-equip-rank-2026-12-17/README.md)。
-//   位の違う品は別の装備(名前・数字・絵がそれぞれある)。名前は武器と同じ素材の順(Ⅰ 木・布 / Ⅱ 鉄・革 / Ⅲ 銀 / Ⅳ 金 / Ⅴ 宝玉 / Ⅵ ミスリル / Ⅶ 竜 / Ⅷ 星鉄 / Ⅸ 暁 / Ⅹ 天響)
+// 防具・アクセは系統ごとに装備ランクⅠ〜ⅩⅣの品を持つ（r1217-009）。
+// Ⅺ〜ⅩⅣの素材は霧銀・夜晶・共鳴・朝光。既存の品名はそのまま。
 //   効き目(割合・特殊効果)は系統の個性で位では変えない。素早さ・狙われやすさも位で伸ばさない。強化・★・レア度は beatQuestArmorFlatOf
 const BEAT_QUEST_RANK_MATS = Object.freeze({
-  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響']),
-  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
-  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
+  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
 });
 const beatQuestRankNames = (mats, noun, first = '') => BEAT_QUEST_RANK_MATS[mats].map((m, i) => (i === 0 && first ? first : `${m}の${noun}`));
-// 胸の6系統(#10118 の数字のまま・名前だけ素材の順に付け直した)
+// 胸の6系統はⅩの体力・防御に新係数÷3.81を掛けて四捨五入。素早さ・狙われやすさはⅩを維持。
 const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpFlat, defFlat, spdFlat, hateBias], i) => Object.freeze({
   name: names[i], role,
   flat: Object.freeze({ hpFlat, defFlat, ...(Number.isFinite(spdFlat) ? { spdFlat } : {}) }),
@@ -1937,7 +1970,7 @@ const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpF
 })));
 // 防具・アクセの22系統: 今の品の数字を「その品の位」に当て、ほかの位は胸の6系統の平均の伸び(BEAT_QUEST_RANK_CURVE)で決める。
 //   持っている数字(体力・防御・攻撃)は全部、位で伸びる。assist … 助手の名前の品(同じ位・同じレア度のふつうの品 × 1.10・r1217-010)
-const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81]);
+const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81, 4.24, 4.69, 5.16, 5.65]);
 const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
 const beatQuestGearSeries = (id, rank, names, opt = {}) => {
   const b = BEAT_QUEST_GEAR_BY_ID[id], C = BEAT_QUEST_RANK_CURVE;
@@ -1954,12 +1987,12 @@ const BEAT_QUEST_GEAR_BASE_RANK = Object.freeze({
   moon_charm: 4, earring: 4, star_brooch: 4, flower_crown: 4,
 });
 const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
-  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53]]),
-  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33]]),
-  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12]]),
-  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39]]),
-  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08]]),
-  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15]]),
+  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53], [140, 59], [155, 65], [171, 72], [187, 79]]),
+  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33], [191, 37], [212, 41], [233, 45], [255, 49]]),
+  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12], [98, 30, 4, -0.12], [108, 33, 4, -0.12], [119, 37, 4, -0.12], [130, 40, 4, -0.12]]),
+  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39], [124, 43], [137, 48], [150, 53], [165, 58]]),
+  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08], [100, 88, -1, 0.08], [111, 97, -1, 0.08], [122, 107, -1, 0.08], [133, 117, -1, 0.08]]),
+  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15], [147, 68, -3, 0.15], [162, 75, -3, 0.15], [179, 83, -3, 0.15], [196, 90, -3, 0.15]]),
   stone_pendant: beatQuestGearSeries('stone_pendant', 1, beatQuestRankNames('M', '胸飾り', '石の胸飾り')),
   cursed_mask: beatQuestGearSeries('cursed_mask', 1, beatQuestRankNames('M', '呪い仮面', '呪いの仮面')),
   plain_sword: beatQuestGearSeries('plain_sword', 1, beatQuestRankNames('M', '剣')),
@@ -1990,8 +2023,8 @@ const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
-// 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
+// 武器と同じ幅で装備ランクを抽選する（r1219-001）。
+// まれに出る +1・+2 も共通の上限で止める。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -2197,7 +2230,7 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
   return { gear: { items: gear.items.filter((it) => !goneSet.has(it.uid)) }, mats: beatQuestNormalizeMats({ ...mats, shard: mats.shard + gained }), gained, count: gone.length };
 };
 // 進化・限界突破・合成(r1211-038)。どれも「できない時は null」を返し、持ち物を勝手に減らさない
-// 位(Ⅰ〜Ⅹ)。位の付いた品はその位、位の項目が無い旧品は、その品が当たる位(BEAT_QUEST_GEAR_BASE_RANK・無ければ Ⅰ)。札と名前だけに使う(数字・保存は旧品のまま)
+// 旧品は名前と表示だけ該当する装備ランクに合わせ、能力と保存は変えない。
 const beatQuestGearRankOf = (it) => {
   if (!it || it.from === 'dungeon' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, it.base)) return 0;
   return beatQuestArmorTierOf(it) || BEAT_QUEST_GEAR_BASE_RANK[it.base] || 1;

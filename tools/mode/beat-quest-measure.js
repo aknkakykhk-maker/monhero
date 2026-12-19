@@ -48,9 +48,9 @@ const recommended = (no) => {
 const integer = (v, lo, hi, name) => assert(Number.isSafeInteger(v) && v >= lo && v <= hi, name + ' が範囲外: ' + v);
 // 4部位には別々の実物を用意。hp は前報の上限例(★3 +10 に体力刻印)。数字を直接 fx に足さない。
 const commonOf = (members, armor) => {
-  // r1〜r10 … standard の4品に装備ランク(位)を付ける(ふつう・+0・台帳 r1217-009)。位の無い standard と比べる
-  const rank = /^r(10|[1-9])$/.test(armor) ? Number(armor.slice(1)) : 0;
-  assert(['none', 'standard', 'hp'].includes(armor) || rank, '防具は none / standard / hp / r1〜r10');
+  // r1〜r14 … standard の4品に装備ランクを付ける（ふつう・+0・台帳 r1217-009）
+  const rank = /^r(1[0-4]|[1-9])$/.test(armor) ? Number(armor.slice(1)) : 0;
+  assert(['none', 'standard', 'hp'].includes(armor) || rank, '防具は none / standard / hp / r1〜r14');
   const items = [], quest = {};
   if (armor !== 'none') members.forEach((m, i) => {
     const slots = {};
@@ -75,7 +75,7 @@ const prepare = ({ field = Q.BEAT_QUEST_DEFAULT_PARTY, lv, noWeapon = false, tie
   integer(field.length, 1, 3, '人数');
   assert(new Set(field).size === field.length && field.every((sp) => Q.beatQuestStarterChoices().includes(sp)), '隊の種族が不正: ' + field);
   integer(lv, 1, 100000, 'Lv');
-  integer(tier, 1, 10, '段');
+  integer(tier, 1, 14, '装備ランク');
   integer(plus, 0, Q.beatQuestWeaponPlusMax(tier), '強化');
   integer(star, 1, 3, '★');
   assert(star === 1 || plus === Q.beatQuestWeaponPlusMax(tier), '★2以上は強化上限で測る');
@@ -187,7 +187,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
   }
   assert(st.run.ended, '遠征が400手内に終わらなかった: seed=' + seed);
   const left = st.members.reduce((sum, m) => sum + Math.max(0, m.hp), 0) / Math.max(1, st.members.reduce((sum, m) => sum + m.hpMax, 0));
-  return { turns, per, win: st.over === 'win', left, reason: st.over, reached, bossTurns: reached ? n : null,
+  return { turns, per, win: st.over === 'win', left, reason: st.over, reached, bossTurns: reached ? (boss?.phases && story === 120 ? per.slice(2).reduce((sum, t) => sum + t, 0) : n) : null,
     ...(review && story && reached ? { bossLog: st.log } : {}),
     foeLv: reached ? st.foe.lv : null, exp: st.run.exp, dealt: st.run.bossDealt, support, after, afterSupport };
 };

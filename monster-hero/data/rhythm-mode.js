@@ -5103,6 +5103,7 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
     const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return;
     const actions=[];
+    let glowChanged=false;
     // 自前で回しているときは、指のほうも「回す前」にそろえてから配る。
     // 当たりの半径(radiusX)も90度ぶん入れ替わるので RHYTHM_VIEW_ROTATION.touch がまとめて直す
     Array.from(event.changedTouches||[]).map(t=>RHYTHM_VIEW_ROTATION.touch(t)).forEach(touch=>{
@@ -5124,10 +5125,17 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
       // 空中の段(試作): 地上と空中の真ん中より上の指は、接触幅の地上の光も出さない(空中の光は演奏画面が空中の線の上に出す)。
       // 空中の段が無い譜面では rhythmSkyGroundFeedback が常に true なので、今までどおり
       const sky=typeof rhythmSkyGroundFeedback==='function'&&!rhythmSkyGroundFeedback(touch.clientY,rect);
+      // 押したままの微動でも位置と半径は更新する。光る段・レーンの増減は指ごとに確認する。
+      if(!glowChanged&&(!previous||previous.sky!==sky||previous.subLanes.length!==next.subLanes.length||
+        next.subLanes.some((lane,i)=>lane!==previous.subLanes[i])))glowChanged=true;
       touchStates.set(id,{...next,touch,centerAnchorX:stabilized.centerAnchorX,acceptedRadiusX,sky});
       if(isStart||centerChanged||entered.length)actions.push({id,touch,next,entered:isStart?next.subLanes:entered});
     });
-    if(!actions.length){defer(applyTouchSpanGlow);return;}
+    if(!actions.length){
+      // すでに同じ場所を光らせている間は、光だけの予約を省く。初回・画面の作り直し時は従来どおり。
+      if(glowChanged||!glowNodes?.[0]?.isConnected)defer(applyTouchSpanGlow);
+      return;
+    }
     RHYTHM_NOTE_SE_RUNTIME.beginInputGroup?.();
     defer(()=>{
       let eligible=false;
@@ -107025,12 +107033,27 @@ const rhythmBuildCanvasRenderer=()=>{
     c.fillStyle=g;c.fillRect(-8,-8,16,16);c.restore();
     sprites.set(id,s);return s;
   };
+  // 光の柱は色が違っても型は同じ。演奏前に1枚だけ描き、色ごとの初回に行を描き直さない。
+  const HIT_BEAM_W=64,HIT_BEAM_H=200;
+  const hitBeamMask=()=>{
+    const id='hitbeam-mask:'+dpr;
+    if(sprites.has(id))return sprites.get(id).mask;
+    const BW=HIT_BEAM_W,BHt=HIT_BEAM_H;
+    // 形の型: 下の端は幅いっぱい・上の端は6割。左右の各3割をぼかす。型を別の板に描いてから1回で切り抜く
+    // 型は画素の行ごとに1本ずつ(行を重ねると、ぼけた所が二重に濃くなって横縞に見える)
+    const m=makeSpriteCanvas(BW,BHt),mc=m.ctx,PW=m.canvas.width,ROWS=m.canvas.height;mc.setTransform(1,0,0,1,0,0);
+    for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
+      const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
+      mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
+    // 型は合成用。GPU へ渡す完成品の canvas と区別し、解放とメモリの計上は同じにする。
+    sprites.set(id,{mask:m.canvas});return m.canvas;
+  };
   // 立ち上がる光の柱(2026-12-05 r1205-066 ②-1)。角の立った長方形をやめ、奥(上)ほど細く・左右のふちがぼけて、上へ消えていく柔らかい柱にした。
   // 色ごとに1回だけ焼き、叩いたときは drawImage 1回で貼る(以前は毎回の道+グラデーションの塗り)。色の段(下が濃く上で消える)は以前と同じ
   const hitBeamSprite=(color,filter,precise)=>{
     const id=`hitbeam:${precise?'p':color}:${filter?filter.join(','):''}:${dpr}`;
     if(sprites.has(id))return sprites.get(id);
-    const BW=64,BHt=200,s=makeSpriteCanvas(BW,BHt),c=s.ctx;
+    const BW=HIT_BEAM_W,BHt=HIT_BEAM_H,s=makeSpriteCanvas(BW,BHt),c=s.ctx;
     const g=c.createLinearGradient(0,BHt,0,0);
     if(precise)HIT_BEAM_RAINBOW.forEach(([t,col])=>g.addColorStop(t,hitText(hitFilter(hitRgba(col),filter))));
     else{
@@ -107039,14 +107062,9 @@ const rhythmBuildCanvasRenderer=()=>{
       g.addColorStop(1,hitText([white[0],white[1],white[2],0]));
     }
     c.fillStyle=g;c.fillRect(0,0,BW,BHt);
-    // 形の型: 下の端は幅いっぱい・上の端は6割。左右の各3割をぼかす。型を別の板に描いてから1回で切り抜く
-    // 型は画素の行ごとに1本ずつ(行を重ねると、ぼけた所が二重に濃くなって横縞に見える)
-    const m=makeSpriteCanvas(BW,BHt),mc=m.ctx,PW=m.canvas.width,ROWS=m.canvas.height;mc.setTransform(1,0,0,1,0,0);
-    for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
-      const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
-      mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
+    const mask=hitBeamMask();
     // 焼いたあとこの板へは描かないので、描き方を戻さなくてよい
-    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);
+    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0);
     sprites.set(id,s);return s;
   };
   // 判定ごとの形(2026-12-05 r1205-066 ③-1)。床に寝かせた輪(MARVELOUS は二重・EXCELLENT は細い1本)と、GREAT の小さな光の玉。
@@ -107181,6 +107199,7 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   const warmHitSprites=()=>{
     if(!hitArea)return;
+    try{hitBeamMask();}catch(e){/* 先に作れなければ必要になったときに試す */}
     hitFlareSprite();sparkDotSprite();for(const rgb of Object.values(HIT_PLUME_RGB)){hitPlumeSprite(rgb);hitWispSprite(rgb);}
     for(const judgment of ['MARVELOUS','EXCELLENT','GREAT','GOOD','BAD']){const f=hitFilters.get(`${judgment}|`);hitCoreSprite(rhythmHitEffectColor(judgment),f?f.core:null);}
     const monster=hitFilters.get('|');hitCoreSprite('#fde047',monster?monster.core:null);

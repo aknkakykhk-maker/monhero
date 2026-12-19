@@ -52,9 +52,11 @@ const look = (page) => page.evaluate(() => {
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
       await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.mh-home-assistant, .mh-home-assistant-fold'), { timeout: 40000 });
-      for (let i = 0; i < 20; i++) {
-        const did = await page.evaluate(() => { const l = [...document.querySelectorAll('button')].filter((b) => /^(スキップ|確認|閉じる|OK|受け取る|(?:分|わ)かった|はい|あとで読む|とじる)$/.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && b.getBoundingClientRect().width > 0); if (!l.length) return false; l[0].click(); return true; });
-        if (!did) break; await page.waitForTimeout(400);
+      // HOME の窓を閉じる。HOME に着いてから少し遅れて自動で流れるお話(ビートダンジョン第1話など。保存を読んでから流す)もあるので、
+      // 何も出なくなってから 4.5 秒待っても出ないことを確かめる(アカウント連携の案内は HOME で3秒待ってから出る)(遅れて出たお話がモンサクの上に重なり、案内を覆っていた 2026-12-19)
+      const closeOnce = () => page.evaluate(() => { const l = [...document.querySelectorAll('button')].filter((b) => /^(スキップ|確認|閉じる|OK|受け取る|(?:分|わ)かった|はい|あとで読む|あとで|とじる)$/.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && b.getBoundingClientRect().width > 0); if (!l.length) return false; l[0].click(); return true; });
+      for (let round = 0, quiet = 0; round < 60 && quiet < 9; round++) {
+        if (await closeOnce()) { quiet = 0; await page.waitForTimeout(400); } else { quiet++; await page.waitForTimeout(500); }
       }
       return { ctx, page };
     };

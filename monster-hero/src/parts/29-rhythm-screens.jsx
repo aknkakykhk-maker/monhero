@@ -1444,7 +1444,7 @@ const RhythmSongName=({song,clip=false})=>{
 //   前は幅 900px の原寸で開き、絵が画面からはみ出して全体が見えなかった。はじめは画面に全体が収まる大きさで出し、
 //   2本の指で広げる・縮める(最大5倍)、広げたら1本の指で動かす、2回たたくと 2.5倍 ⇔ 全体 を切り替える。
 //   「🔄 横」で絵を回しているときも、指の位置は RHYTHM_VIEW_ROTATION.point で絵の向きへ直してから使う
-const RhythmLyricZoomView=({src,onClose})=>{
+const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
   const [view,setView]=React.useState({s:1,x:0,y:0});
   const viewRef=React.useRef(view);
   const boxRef=React.useRef(null);
@@ -1512,14 +1512,14 @@ const RhythmLyricZoomView=({src,onClose})=>{
     }
   };
   const up=(e)=>{if(!pts.current.delete(e.pointerId))return;begin();};
-  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label="歌詞カード"
+  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label={label}
     className="fixed inset-0 z-[9001] bg-black"
     style={{position:'fixed',inset:0,zIndex:9001,backgroundColor:'#000',overflow:'hidden'}}>
     <div ref={boxRef} data-rhythm-song-lyric-full-box
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className="absolute overflow-hidden"
       style={{position:'absolute',top:'max(8px, var(--mh-sa-top, 0px))',bottom:'max(8px, var(--mh-sa-bottom, 0px))',left:'max(8px, var(--mh-sa-left, 0px))',right:'max(8px, var(--mh-sa-right, 0px))',touchAction:'none',overflow:'hidden'}}>
-      <img src={src} alt="歌詞カード" draggable={false} data-rhythm-song-lyric-full-img
+      <img src={src} alt={label} draggable={false} data-rhythm-song-lyric-full-img
         className="block h-full w-full select-none object-contain"
         style={{width:'100%',height:'100%',objectFit:'contain',transform:`translate(${view.x}px, ${view.y}px) scale(${view.s})`,transformOrigin:'50% 50%',willChange:'transform',userSelect:'none',WebkitUserSelect:'none',pointerEvents:'none'}}/>
     </div>
@@ -1587,7 +1587,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
+const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   // 小さい札(48px)は小さい版を出す(2026-12-05 r1205-039)。元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリを使い端末が熱くなる。
@@ -1598,7 +1598,7 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const inner=<>
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
-      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      ?<img key={deferThumb?shownSrc:undefined} data-rhythm-thumb-src={deferThumb?shownSrc:undefined} src={deferThumb?undefined:shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -2193,7 +2193,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
     ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
     :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
-    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map((row,index)=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -2205,7 +2205,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
+              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
@@ -2288,6 +2288,29 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </li>;
         })}</ul>)}</div>,
     [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+  // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
+  // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
+  React.useLayoutEffect(()=>{
+    const list=listRef.current;
+    if(!list)return;
+    const pending=list.querySelectorAll('img[data-rhythm-thumb-src]:not([src])');
+    if(!pending.length)return;
+    const load=img=>{if(!img.hasAttribute('src'))img.src=img.getAttribute('data-rhythm-thumb-src');};
+    let observer;
+    try{
+      observer=new IntersectionObserver(entries=>{
+        for(const e of entries)if(e.isIntersecting&&list.contains(e.target)){
+          observer.unobserve(e.target);
+          load(e.target);
+        }
+      },{root:list,rootMargin:'720px 0px'});
+      pending.forEach(img=>observer.observe(img));
+      return ()=>observer.disconnect();
+    }catch{
+      if(observer)observer.disconnect();
+      pending.forEach(load);
+    }
+  },[songRowsList]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた
@@ -2549,8 +2572,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const artSrc=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):song.artwork;
         const lyrics=typeof rhythmSongLyricCards==='function'?rhythmSongLyricCards(song):[];
         // 歌詞カードの無い曲は今までどおり、ジャケット1枚だけ
-        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`}
-          onClick={e=>e.stopPropagation()}
+        // ジャケットは押すと原寸の窓で大きく見られる(歌詞カードと同じ窓・閉じると戻る。社長 12/19 14:30「アップできなくなってる」)
+        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`} data-rhythm-song-art-open role="button" tabIndex={0}
+          aria-label={`${rhythmSongFullName(song)}のジャケットを大きく見る`} style={{cursor:'zoom-in'}}
+          onClick={e=>{e.stopPropagation();setLyricFull(artSrc);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setLyricFull(artSrc);}}}
           className="max-h-[var(--mh-art-max-h)] min-h-[120px] w-auto max-w-[92%] shrink-0 rounded-2xl border border-white/25 object-contain landscape:max-h-[88%] landscape:max-w-[55%]"/>;
         // 歌詞カードのある曲: ジャケット → 歌詞カード を横に並べ、指で横に送るか ◀ ▶・●○ で移る。
         //   歌詞カードは字が細かいので、押すと原寸で開き、上下左右に動かして読める
@@ -2559,7 +2584,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div ref={artPagesRef} data-rhythm-song-art-pager
             onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
-            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
@@ -2567,7 +2592,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
-                :<img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>}
+                :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
+                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                </button>}
             </div>)}
           </div>
         </div>;
@@ -2651,7 +2678,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       </div>
     </div>;})()}
     {/* 歌詞カードを原寸で見る幕。上下左右に動かして読む。閉じると拡大画面(歌詞カードのページ)に戻る */}
-    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} onClose={()=>setLyricFull(null)}/>}
+    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} label={song&&typeof rhythmSongLyricCards==='function'&&rhythmSongLyricCards(song).includes(lyricFull)?'歌詞カード':'ジャケット'} onClose={()=>setLyricFull(null)}/>}
     {artZoom&&mvOpen&&song&&<RhythmSongMvView song={song} wide={viewWide} onClose={()=>setMvOpen(false)}/>}
     {/* ジャンルのシート。並び替えと同じ形で下から出す。選んだらすぐ閉じる */}
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"

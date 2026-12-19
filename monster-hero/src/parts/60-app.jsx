@@ -5053,7 +5053,8 @@ function MonsterHeroGame() {
     });
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
-    imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
+    const later = setTimeout(() => { imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly))); }, 15000);
+    return () => clearTimeout(later);
   }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };
   const toggleDraftPasture = (id) => setDraftHomePastureIds(prev => {

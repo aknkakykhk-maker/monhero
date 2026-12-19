@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 65fc22f0c32c7034
+// generated-sha256: f2cf32345df9b26e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9461,10 +9461,11 @@ const MASU_COLOR_REGION_HUES = {
   ],
   // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
   // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
-  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
-  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身後(7部位・2026-12-19 社長の決め「染色はアストラ新案で決まり」): ①髪 ②翼と耳 ③長い裾(袖裏・胸の青い布・短いスカート下のフリルも)
+  //   ④ドレスの表地(ケープ・袖の白い布・短いスカート) ⑤花冠と花束のピンクの花びら ⑥包み紙 ⑦腰と靴のリボン。肌・目・頬の星・耳の白い毛・金飾り・白い花・花芯・葉・
+  //   手袋・靴下・靴本体は染めない。マスクはアストラの物をそのまま(境目の配分を α に書いてある。MASK_EXACT_WEIGHTED_IDS で読む。作り直さない)
   //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
-  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  // 変身前のマスクは tools/image/make-floriel-dye-masks.js で作る(変身後は --after を付けたときだけ書く。アストラのマスクを上書きしない)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [
       { hue: 0, noAAGuard: true, noEdgeGuard: true },
@@ -9731,6 +9732,31 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 境目の配分を透明度(α)に書き込んだ配信マスクを読む子(2026-12-19 フロリエル・アストラ案・公開の印の内側)。
+//   原画と同じ細かさ(縮めない)で読み、αを次のとおり読む(マスクの説明 docs/progress/beat-quest-handoff/requests/floriel-dye-astra-20261219_v2/README.md):
+//     α=0 … 染めない / α=255 … 色(RGB)の部位だけ
+//     α=143〜254 … 部位と部位の境目。t=255−α、副の部位の番号 = floor((t−1)/16)+1、重み w = t−(副−1)×16(1〜16)。副に w/32、色の部位に残り
+//     α=65〜95 … 染めない所との境目。色の部位だけを (α−64)/32
+//   絵がマスクと同じ大きさでないとき(縮めると α の意味が壊れる)は、今までどおり色だけで読む。ほかの子は今までどおり
+const MASK_EXACT_WEIGHTED_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: true } : {}),
+});
+const MASK_EXACT_WEIGHTED_MAX_SIZE = 1024;
+// 1画素ぶんの部位ごとの割合を、[部位, 割合] の並びで返す(α の読み方は上)。色の部位が読めないときは空
+const _weightedExactMaskShares = (mask, o, regionCount) => {
+  const a = mask[o + 3];
+  if (!a) return [];
+  const p = _exactDyeMaskRegion(mask, o);
+  if (p < 0 || p >= regionCount) return [];
+  if (a === 255) return [[p, 1]];
+  if (a >= 143) {
+    const t = 255 - a, sub = Math.floor((t - 1) / 16) + 1, wgt = t - (sub - 1) * 16;
+    const k = sub - 1;
+    return (k >= 0 && k < regionCount && k !== p) ? [[p, 1 - wgt / 32], [k, wgt / 32]] : [[p, 1]];
+  }
+  if (a >= 65 && a <= 95) return [[p, (a - 64) / 32]];
+  return [[p, a / 255]];
+};
 // 判定は解析サイズ(上のMASK_ANALYSIS_MAX_SIZE)のままで、書き出すマスク画像だけを
 // 元絵に近い解像度へ引き上げるモンスター。
 // 元絵が解析サイズより大幅に大きいと、マスクの1画素が元絵の数画素ぶんに相当してしまい、
@@ -10033,7 +10059,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -10053,6 +10080,18 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const maskCtxs = maskCanvases.map(c => c.getContext('2d'));
           if (maskCtxs.some(c => !c)) { resolve(null); return; }
           const maskDatas = maskCtxs.map(ctx => ctx.createImageData(w, h));
+          // 境目の配分を α に書いたマスク(MASK_EXACT_WEIGHTED_IDS)は、部位の割合をそのまま書き出す(平滑化などは通らない)
+          if (weightedExact && exactMask && w === natW && h === natH) {
+            for (let i = 0; i < w*h; i++) {
+              const o = i*4;
+              for (const [k, f] of _weightedExactMaskShares(exactMask, o, regionDefs.length)) {
+                const d = maskDatas[k].data;
+                d[o+3] = Math.min(255, d[o+3] + Math.round(src[o+3] * f));
+              }
+            }
+            resolve(maskCtxs.map((ctx, idx) => { ctx.putImageData(maskDatas[idx], 0, 0); return maskCanvases[idx].toDataURL(); }));
+            return;
+          }
           // 塗り分けの境目(色が隣接するピクセルとの間でにじむ部分)も誤判定しやすいため、
           // 先に全ピクセルの色相を計算しておき、隣接ピクセルと色相が大きく違う場所も除外する。
           // 正式マスクのときは下の色相判定を丸ごと通らないので、この表も作らない
@@ -20520,6 +20559,9 @@ const SKM_FORM_OVERRIDE = Object.freeze({
   'Suezo-u2':'rend', 'Monol-u1':'void', 'Monol-u5':'rubble', 'Oboro-u3':'bloom', 'Plant-u3':'bloom',
   'KenshiMocchi-u3':'slash', 'Snegurochka-u8':'ice',
   'Ark-u0':'psy', 'Ark-u2':'bolt', 'Ark-u3':'bloom', 'Ark-u4':'slash', 'Ark-u6':'psy',
+  // フロリエル(2026-12-19・アーク由来の枠が全部光の柱になっていた)。技の専用の絵(24-battle-fx-renew の BATTLE_FX_RENEW_FLORIEL)に合わせる。
+  //   銀百合(u1)は絵が光の柱そのものなので光のまま。Lv.5(u5)は見せ場の動き・Lv.7(u7)・Lv.8(u8)は今の型のまま
+  'Floriel-u0':'bloom', 'Floriel-u2':'ice', 'Floriel-u3':'psy', 'Floriel-u4':'ice', 'Floriel-u6':'bloom',
 });
 const skmNormalize = (sp0, isUnique = false) => {
   const sp = isUnique ? { ...sp0, fx:skmBoostFx(sp0.fx), hit2:sp0.hit2 ?? true, bits:sp0.bits || SKM_UNIQUE_BITS, burst:sp0.burst || 'star' } : sp0;
@@ -23442,7 +23484,7 @@ const ASSET_CACHE = (() => {
       try { settings = normalizeAssetCacheSettings(JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || 'null')); } catch (e) { settings = normalizeAssetCacheSettings(null); }
       if (!supported()) return settings.enabled;
       listen();
-      if (settings.enabled) { register(); setTimeout(startAuto, 8000); }
+      if (settings.enabled) { register(); setTimeout(startAuto, 45000); }
       return settings.enabled;
     },
     async setEnabled(next) {
@@ -28896,7 +28938,7 @@ const RhythmSongName=({song,clip=false})=>{
 //   前は幅 900px の原寸で開き、絵が画面からはみ出して全体が見えなかった。はじめは画面に全体が収まる大きさで出し、
 //   2本の指で広げる・縮める(最大5倍)、広げたら1本の指で動かす、2回たたくと 2.5倍 ⇔ 全体 を切り替える。
 //   「🔄 横」で絵を回しているときも、指の位置は RHYTHM_VIEW_ROTATION.point で絵の向きへ直してから使う
-const RhythmLyricZoomView=({src,onClose})=>{
+const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
   const [view,setView]=React.useState({s:1,x:0,y:0});
   const viewRef=React.useRef(view);
   const boxRef=React.useRef(null);
@@ -28964,14 +29006,14 @@ const RhythmLyricZoomView=({src,onClose})=>{
     }
   };
   const up=(e)=>{if(!pts.current.delete(e.pointerId))return;begin();};
-  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label="歌詞カード"
+  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label={label}
     className="fixed inset-0 z-[9001] bg-black"
     style={{position:'fixed',inset:0,zIndex:9001,backgroundColor:'#000',overflow:'hidden'}}>
     <div ref={boxRef} data-rhythm-song-lyric-full-box
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className="absolute overflow-hidden"
       style={{position:'absolute',top:'max(8px, var(--mh-sa-top, 0px))',bottom:'max(8px, var(--mh-sa-bottom, 0px))',left:'max(8px, var(--mh-sa-left, 0px))',right:'max(8px, var(--mh-sa-right, 0px))',touchAction:'none',overflow:'hidden'}}>
-      <img src={src} alt="歌詞カード" draggable={false} data-rhythm-song-lyric-full-img
+      <img src={src} alt={label} draggable={false} data-rhythm-song-lyric-full-img
         className="block h-full w-full select-none object-contain"
         style={{width:'100%',height:'100%',objectFit:'contain',transform:`translate(${view.x}px, ${view.y}px) scale(${view.s})`,transformOrigin:'50% 50%',willChange:'transform',userSelect:'none',WebkitUserSelect:'none',pointerEvents:'none'}}/>
     </div>
@@ -29039,7 +29081,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
+const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   // 小さい札(48px)は小さい版を出す(2026-12-05 r1205-039)。元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリを使い端末が熱くなる。
@@ -29050,7 +29092,7 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const inner=<>
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
-      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      ?<img key={deferThumb?shownSrc:undefined} data-rhythm-thumb-src={deferThumb?shownSrc:undefined} src={deferThumb?undefined:shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -29645,7 +29687,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
     ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
     :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
-    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map((row,index)=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -29657,7 +29699,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
+              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
@@ -29740,6 +29782,29 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </li>;
         })}</ul>)}</div>,
     [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+  // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
+  // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
+  React.useLayoutEffect(()=>{
+    const list=listRef.current;
+    if(!list)return;
+    const pending=list.querySelectorAll('img[data-rhythm-thumb-src]:not([src])');
+    if(!pending.length)return;
+    const load=img=>{if(!img.hasAttribute('src'))img.src=img.getAttribute('data-rhythm-thumb-src');};
+    let observer;
+    try{
+      observer=new IntersectionObserver(entries=>{
+        for(const e of entries)if(e.isIntersecting&&list.contains(e.target)){
+          observer.unobserve(e.target);
+          load(e.target);
+        }
+      },{root:list,rootMargin:'720px 0px'});
+      pending.forEach(img=>observer.observe(img));
+      return ()=>observer.disconnect();
+    }catch{
+      if(observer)observer.disconnect();
+      pending.forEach(load);
+    }
+  },[songRowsList]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた
@@ -30001,8 +30066,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const artSrc=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):song.artwork;
         const lyrics=typeof rhythmSongLyricCards==='function'?rhythmSongLyricCards(song):[];
         // 歌詞カードの無い曲は今までどおり、ジャケット1枚だけ
-        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`}
-          onClick={e=>e.stopPropagation()}
+        // ジャケットは押すと原寸の窓で大きく見られる(歌詞カードと同じ窓・閉じると戻る。社長 12/19 14:30「アップできなくなってる」)
+        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`} data-rhythm-song-art-open role="button" tabIndex={0}
+          aria-label={`${rhythmSongFullName(song)}のジャケットを大きく見る`} style={{cursor:'zoom-in'}}
+          onClick={e=>{e.stopPropagation();setLyricFull(artSrc);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setLyricFull(artSrc);}}}
           className="max-h-[var(--mh-art-max-h)] min-h-[120px] w-auto max-w-[92%] shrink-0 rounded-2xl border border-white/25 object-contain landscape:max-h-[88%] landscape:max-w-[55%]"/>;
         // 歌詞カードのある曲: ジャケット → 歌詞カード を横に並べ、指で横に送るか ◀ ▶・●○ で移る。
         //   歌詞カードは字が細かいので、押すと原寸で開き、上下左右に動かして読める
@@ -30011,7 +30078,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div ref={artPagesRef} data-rhythm-song-art-pager
             onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
-            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
@@ -30019,7 +30086,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
-                :<img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>}
+                :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
+                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                </button>}
             </div>)}
           </div>
         </div>;
@@ -30103,7 +30172,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       </div>
     </div>;})()}
     {/* 歌詞カードを原寸で見る幕。上下左右に動かして読む。閉じると拡大画面(歌詞カードのページ)に戻る */}
-    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} onClose={()=>setLyricFull(null)}/>}
+    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} label={song&&typeof rhythmSongLyricCards==='function'&&rhythmSongLyricCards(song).includes(lyricFull)?'歌詞カード':'ジャケット'} onClose={()=>setLyricFull(null)}/>}
     {artZoom&&mvOpen&&song&&<RhythmSongMvView song={song} wide={viewWide} onClose={()=>setMvOpen(false)}/>}
     {/* ジャンルのシート。並び替えと同じ形で下から出す。選んだらすぐ閉じる */}
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
@@ -30617,13 +30686,29 @@ const RHYTHM_STAGE_HUD=(()=>{
   //   演奏が終わって BAKE_IDLE_MS のあいだ次の演奏が来なければ手放す(曲えらびや HOME で持ち続けない)
   const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
   const bakeCache=new Map();let bakeIdleTimer=0;
+  // 縦横をすぐ戻した場合は再利用。向きが落ち着いたら前の向きだけの絵を手放す。
+  // 待っている間に使い直した鍵は外す。予約には画像や画面の部品を持たせない。
+  const oldTextKeys=new Set();
+  let lastWide=null,trimTimer=0;
+  const cancelTrim=()=>{if(trimTimer)clearTimeout(trimTimer);trimTimer=0;oldTextKeys.clear();};
+  const trimOldText=()=>{trimTimer=0;for(const key of oldTextKeys)bakeCache.delete(key);oldTextKeys.clear();};
+  const trackLayout=(wide,made)=>{
+    const changed=lastWide!==null&&wide!==lastWide;lastWide=wide;
+    if(!changed)return;
+    cancelTrim();
+    const keep=new Set();
+    for(const s of Object.values(made.judge))keep.add(s.halo);
+    for(const s of Object.values(made.combo))if(s.atlas)keep.add(s.atlas.canvas);
+    for(const [key,v] of bakeCache)if(!keep.has(v.halo||v.canvas))oldTextKeys.add(key);
+    if(oldTextKeys.size)trimTimer=setTimeout(trimOldText,3000);
+  };
   // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。取り置きの canvas の画素×4
   // HOME に戻ったら手放す(2026-12-14 社長の判断・落ちる件の第2段。前は演奏が終わって BAKE_IDLE_MS 待ってからだった)
-  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;},{on:'HOME',release:()=>{bakeHold();bakeCache.clear();}});}catch(e){}
-  const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
-  const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
+  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;},{on:'HOME',release:()=>{bakeHold();cancelTrim();lastWide=null;bakeCache.clear();}});}catch(e){}
+  const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;oldTextKeys.delete(key);bakeCache.delete(key);bakeCache.set(key,v);return v;};
+  const bakePut=(key,v)=>{oldTextKeys.delete(key);bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
   const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};
-  const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;bakeCache.clear();},BAKE_IDLE_MS);};
+  const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;cancelTrim();lastWide=null;bakeCache.clear();},BAKE_IDLE_MS);};
   // 字の幅・高さを測るだけの板は1枚を使い回す(前は測るたびに 1×1 の canvas を作っていた)
   let measureG=null;const measureCtx=()=>measureG||(measureG=canvasOf(1,1).getContext('2d'));
   const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
@@ -30772,6 +30857,7 @@ const RHYTHM_STAGE_HUD=(()=>{
     if(my!==gen)return false;
     for(const s of Object.values(made.judge)){preload(s.halo);s.frames.forEach(preload);}
     for(const s of Object.values(made.combo))if(s.atlas)preload(s.atlas.canvas);
+    if(opts.combo)trackLayout(!!opts.combo.wide,made);
     sp=made;onLost=typeof opts.lost==='function'?opts.lost:null;active=true;dirty=true;lastRect=null;drawn=0;
     return true;
   };
@@ -31906,6 +31992,73 @@ const rhythmTouchDiagWithMon=(diag,mon)=>{
   while(list.length&&size()>RHYTHM_TOUCH_DIAG_MON_MAX)list.pop();
   return list.length?{...diag,stats:{...diag.stats,mon:list}}:diag;
 };
+// 演奏を終了できた回だけ。演奏中は数値だけを持ち、今の rAF の時刻を共用する。
+const rhythmLifeBegin=(run,doc)=>{
+  if(!run)return;
+  const s=run._touchLife||(run._touchLife={g:0,m:0,h:0,p:0,e:0,u:0,r:0,away:false});
+  s.visible=doc.visibilityState==='visible';
+  s.last=null; // 初回・ポーズからの復帰の前後をつながない
+};
+const rhythmLifeFrame=(s,now)=>{
+  if(!s.visible||s.away)return;
+  if(s.last!==null){
+    const gap=now-s.last;
+    if(gap>=1000){s.g++;s.m=Math.max(s.m,Math.round(gap));}
+  }
+  s.last=now;
+};
+const rhythmLifeLayout=(run,prev,next)=>{
+  if(prev!==next&&run?._touchLife&&!run.finished&&!run.paused)run._touchLife.r++;
+};
+const rhythmLifeObserve=(readRun,win,doc)=>{
+  const observe=ev=>{
+    const run=readRun(),s=run?._touchLife;
+    if(!s||run.finished)return;
+    switch(ev.type){
+      case 'visibilitychange':
+        s.visible=doc.visibilityState==='visible';s.last=null;
+        if(doc.visibilityState==='hidden')s.h++;
+        break;
+      case 'pagehide':s.away=true;s.last=null;s.p++;break;
+      case 'pageshow':s.away=false;s.visible=doc.visibilityState==='visible';s.last=null;break;
+      case 'error':if(!run.paused&&ev.target===win)s.e++;break;
+      case 'unhandledrejection':if(!run.paused)s.u++;break;
+    }
+  };
+  const types=['pagehide','pageshow','error','unhandledrejection'];
+  for(const type of types)win.addEventListener(type,observe);
+  doc.addEventListener('visibilitychange',observe);
+  return()=>{
+    for(const type of types)win.removeEventListener(type,observe);
+    doc.removeEventListener('visibilitychange',observe);
+  };
+};
+// 送る直前のコピーだけに添える。端末に残す診断・画面の履歴には書かない。
+const rhythmLifeLines=new WeakMap();
+const rhythmLifeRemember=(diag,run,dungeon)=>{
+  try{
+    const s=run._touchLife,scr=diag.stats.scr;
+    if(!s||!Array.isArray(scr)||!scr.length||scr.length>=10||!scr[0].startsWith('0:play:start:'))return;
+    const items=MH_SCREEN_TRAIL.sinceLast('play','start');
+    if(items.length!==scr.length)return; // 既存の出来事を切った回は省く
+    const elapsed=Math.round((Date.now()-items[0].t)/100)/10;
+    if(!Number.isFinite(elapsed)||elapsed<0)return;
+    const n=v=>Math.min(99,v);
+    const q=dungeon?.quest?2:dungeon?1:0;
+    const line=elapsed+':life1:g'+n(s.g)+',m'+Math.min(60000,s.m)+',h'+n(s.h)+',p'+n(s.p)+',e'+n(s.e)+',u'+n(s.u)+',r'+n(s.r)+',q'+q;
+    if(line.length<=60&&scr.reduce((len,v)=>len+v.length,line.length)<=400)rhythmLifeLines.set(diag,line);
+  }catch{}
+};
+const rhythmLifeForPost=diag=>{
+  try{
+    const line=rhythmLifeLines.get(diag);
+    if(line){
+      const stats={...diag.stats,scr:[...diag.stats.scr,line]};
+      if(rhythmJsonbSizeEstimate(stats)<=RHYTHM_TOUCH_DIAG_STATS_MAX)return {...diag,stats};
+    }
+  }catch{}
+  return diag;
+};
 const rhythmTouchDiagRecord=async(diag)=>{
   try{
     const saved=await storeGet(RHYTHM_TOUCH_DIAG_KEY,[]);
@@ -31915,6 +32068,7 @@ const rhythmTouchDiagRecord=async(diag)=>{
   }catch{}
   try{
     if(typeof sbSendRhythmTouchDiag!=='function'||!RHYTHM_DEMO_SONG_IDS.includes(diag.song_id))return false;
+    diag=rhythmLifeForPost(diag);
     const deviceKey=await rhythmPlayLogDeviceKey();
     return await sbSendRhythmTouchDiag({device_key:deviceKey,app_build:typeof BUILD_DATE==='string'?BUILD_DATE:'',platform:diag.platform,standalone:diag.standalone,
       song_id:diag.song_id,difficulty:diag.difficulty,note_count:Math.max(1,diag.note_count),stats:rhythmTouchDiagFitStats(diag.stats),schema_version:RHYTHM_TOUCH_DIAG_VERSION});
@@ -33874,6 +34028,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!debugPlay&&!tutorial&&!calibrating){try{RHYTHM_TIMING_DIAG.meta(run.audio?.info?.());}catch{}}
     if(!rankTrial)try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
     const touchDiag=!debugPlay&&!tutorial&&!calibrating?rhythmTouchDiagWithMon(rhythmTouchDiagOf({song,difficulty,notes:run.notes,inputTimes:run.inputTimes,inputLog:run.inputLog,releaseLog:run.releaseLog,assist:assistOn,mirror:mirrorOn,cleared:!failed,frame:rhythmFrameDiagOf()}),RHYTHM_FRAME_DIAG.monSnapshot()):null;
+    if(touchDiag)rhythmLifeRemember(touchDiag,run,dungeonRef.current);
     if(touchDiag)void rhythmTouchDiagRecord(touchDiag);
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
     const touchReport=touchDiag&&touchDiag.platform!=='other'?{playId:touchDiag.stats.playId,song_id:touchDiag.song_id,difficulty:touchDiag.difficulty,note_count:touchDiag.note_count,platform:touchDiag.platform,standalone:touchDiag.standalone}:null;
@@ -33998,7 +34153,17 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   const questTurnExitRef=useRef(false);
   useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
+  useEffect(()=>{
+    if(debugPlay||tutorial||calibrating||typeof window==='undefined'||typeof document==='undefined')return;
+    return rhythmLifeObserve(()=>runRef.current,window,document);
+  },[debugPlay,tutorial,calibrating]);
+  const lifeWideRef=useRef(isLandscape);
+  useEffect(()=>{
+    rhythmLifeLayout(runRef.current,lifeWideRef.current,isLandscape);
+    lifeWideRef.current=isLandscape;
+  },[isLandscape]);
   const scheduleTick=useCallback(()=>{stopFrame();
+    if(!debugPlay&&!tutorial&&!calibrating&&typeof document!=='undefined')rhythmLifeBegin(runRef.current,document);
 /* 省電力(settings.frameRateMode='POWER_SAVE')のときは、120Hz以上の画面で1回おきに描く。
    画面の速さはフレームの間隔をならして測る(はじめは60Hzとみなし、20フレームほどで落ち着く)。
    ならした間隔が10ms未満(=100Hzより速い)ときだけ、前に描いてから12.5ms経っていないフレームを飛ばす。
@@ -34008,6 +34173,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
      取り逃しのMISSや長押しの終わりも、次に描くフレーム(8ms後)でいつもどおり数える */
 const powerSave=settings.frameRateMode!=='DEVICE';const stagePulseOn=rhythmFxStageLevel(settings,rhythmStageLevel(settings))!=='SIMPLE'&&rhythmFxOn(settings,'timingLight',rhythmStageLevel(settings)!=='SIMPLE');let prevFrameMs=0,avgFrameMs=1000/60,lastDrawnMs=0;
 const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();if(RHYTHM_TOUCH_BRIDGE.hasPending()&&touchSweepRef.current)touchSweepRef.current();const run=runRef.current;if(!run||run.finished||run.paused)return;
+if(run._touchLife)rhythmLifeFrame(run._touchLife,frameNowMs);
 /* ★ここでプレイエリアの箱を先に測っておく形は、2026-09-25に入れて26日にやめた。毎フレームの最初の時点で
    配置の計算がたまっていることが多く、測るたびにその場で計算させていた(8秒で560ms。タップのときだけ測る
    以前の形は10秒で66ms)。箱はタップが来たときに初めて測る(同じフレームのタップは使い回す) */
@@ -47066,7 +47232,9 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       const d = song.difficulties && song.difficulties[diffId];
       const level = Number(d && d.level), order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN; // level は画面に出す Lv.・order は並べる Lv.
       if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
-      if (Array.isArray(d.notes) && d.notes.length === 0) continue;
+      // 遅延譜面は個数だけを見る。notes を持たない札の扱いはそのまま。
+      const lazy = typeof mhChartLazyOf === 'function' && mhChartLazyOf(d);
+      if (lazy ? d.totalNotes === 0 : Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue; // 開いていない難易度は出さない
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
@@ -48397,6 +48565,10 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
   BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
+  // 第120話の戦闘絵のみ。技は3姿とも同じ種族。戻りかけの絵が届くまでは覚醒の絵を縮める。
+  BqMoo: Object.freeze({ id: 'BqMoo', name: 'ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
+  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: 'ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ムー', imgUrl: 'images/enemies/moo-final.png', baseGuts: 100 }), // 第120話の最後の姿(表示名は「ムー」だけ・社長 12/19)
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
 //   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)
@@ -49498,7 +49670,9 @@ const beatQuestFightExp = (st, kinds) => {
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
   // 攻める番に演奏した手は支援・回復も1回ずつ。防ぐ番の支援と「ためる」は数えない。
-  const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
+  // 第120話は復活の前に演奏した分も最後の1回にまとめる。
+  const log = st.run?.phaseLog ? st.run.phaseLog.concat(st.log) : st.log;
+  const hits = log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   const rewardLv = beatQuestAdventureRewardLv(st.run);
@@ -49579,11 +49753,17 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
-  const fs0 = beatQuestFoeStats(boss, tier);
+  const phase = boss.phases?.[boss.phase];
+  const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
   const few = (typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length]) || 1;
   const fs = few === 1 ? fs0 : { ...fs0, hpMax: Math.max(1, Math.round(fs0.hpMax * few)), pow: Math.max(1, Math.round(fs0.pow * few)), wise: Math.max(1, Math.round(fs0.wise * few)), atk: Math.max(1, Math.round(fs0.atk * few)) };
   const foe = { sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, kind, el: beatQuestElOf(boss.sp), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}), lv: fs.lv, hpMax: fs.hpMax, hp: 0, speed: boss.speed, techs: foeTechs, atk: fs.atk, def: fs.def, pow: fs.pow, wise: fs.wise, tough: fs.tough };
+  if (phase) {
+    foe.phase = boss.phase;
+    foe.name = phase.name;
+    if (phase.look) foe.look = phase.look;
+  }
   foe.hp = foe.hpMax;
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
@@ -49851,7 +50031,15 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const foes = [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  // 第120話のムーは山場1体分。山場だけの再戦でも魔王ムーから始める。
+  const phases = boss.phases;
+  if (boss.id === 'bq_story_120' && Array.isArray(phases) && phases.length === 3
+    && phases.every((p) => Number.isSafeInteger(p?.hp) && p.hp > 0 && typeof p.name === 'string' && p.name)
+    && phases.reduce((sum, p) => sum + p.hp, 0) === boss.hp) {
+    foes[2] = { ...foes[2], phases, phase: 0 };
+  }
+  return foes;
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
@@ -49957,6 +50145,13 @@ const beatQuestRunDropDone = (run, taken) => {
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const plan = st.run.replayPlan;
+  // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。
+  if (st.run.story === 120 && st.over === 'win' && Number.isInteger(st.foe.phase)
+    && st.run.foes[st.run.step]?.phases?.[st.foe.phase + 1]) {
+    const phaseLog = (st.run.phaseLog || []).concat(st.log.filter((x) => Number.isFinite(x.rate)));
+    return { ...st, run: { ...st.run, nextPhase: st.foe.phase + 1, phaseLog, settled: st.run.step,
+      bossDealt: st.run.bossDealt + st.dealt, gained: 0, drop: [], dropTaken: '' } };
+  }
   // クリア済みの話は山場の成績を各戦に当て、通して遊んだ場合と同じ回数・章・抽選で報酬を出す。
   // 負けたら山場1戦分だけ(経験値は0)。まだ戦っていない道中の分を先払いしない。
   const singleTrain = !!st.run.train && st.run.foes.length === 1 && beatQuestAdventureRewardLv(st.run) > 0;
@@ -49973,9 +50168,16 @@ const beatQuestRunNext = (st, party, equip = null) => {
   const run = st && st.run;
   if (!run || st.over !== 'win' || run.ended) return st;
   const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
-  const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
+  // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
+  const step = run.nextPhase ? run.step : run.step + 1;
+  const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
+  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
-  next.run = { ...before, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
+  next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
+  if (run.nextPhase) {
+    delete next.run.nextPhase;
+    delete next.run.settled;
+  }
 
   return next;
 };
@@ -50070,9 +50272,8 @@ const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([
   beatQuestAdventureGearBase('flower_crown', '花の冠', 'charm', 'U', 2, { hpFlat: 53 }),
 ]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map((b) => [b.id, b])));
-// 防具・アクセの装備ランク(位)。旧品は指定なし(0)のまま、位・レア度・強化を勝手に入れ替えない(台帳 r1217-009)。
-//   位の付く土台は BEAT_QUEST_ARMOR_SERIES の系統(胸の6系統 #10118 + 防具・アクセの22系統)。土台の一覧は表の下で作る
-const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+// 防具・アクセの装備ランク。旧品は指定なしのまま維持する（r1217-009）。
+const BEAT_QUEST_ARMOR_TIER_MAX = 14;
 // 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
 const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
 const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
@@ -50101,16 +50302,16 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
   const latest = all.filter((b) => b.chapter === chapter), pool = latest.length && rnd() < 2 / 3 ? latest : all;
   return { at, id: pool[Math.floor(rnd() * pool.length) % pool.length].id };
 };
-// 防具・アクセの系統ごとの位(Ⅰ〜Ⅹ)の品(台帳 r1217-009・docs/progress/beat-quest-equip-rank-2026-12-17/README.md)。
-//   位の違う品は別の装備(名前・数字・絵がそれぞれある)。名前は武器と同じ素材の順(Ⅰ 木・布 / Ⅱ 鉄・革 / Ⅲ 銀 / Ⅳ 金 / Ⅴ 宝玉 / Ⅵ ミスリル / Ⅶ 竜 / Ⅷ 星鉄 / Ⅸ 暁 / Ⅹ 天響)
+// 防具・アクセは系統ごとに装備ランクⅠ〜ⅩⅣの品を持つ（r1217-009）。
+// Ⅺ〜ⅩⅣの素材は霧銀・夜晶・共鳴・朝光。既存の品名はそのまま。
 //   効き目(割合・特殊効果)は系統の個性で位では変えない。素早さ・狙われやすさも位で伸ばさない。強化・★・レア度は beatQuestArmorFlatOf
 const BEAT_QUEST_RANK_MATS = Object.freeze({
-  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響']),
-  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
-  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
+  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
 });
 const beatQuestRankNames = (mats, noun, first = '') => BEAT_QUEST_RANK_MATS[mats].map((m, i) => (i === 0 && first ? first : `${m}の${noun}`));
-// 胸の6系統(#10118 の数字のまま・名前だけ素材の順に付け直した)
+// 胸の6系統はⅩの体力・防御に新係数÷3.81を掛けて四捨五入。素早さ・狙われやすさはⅩを維持。
 const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpFlat, defFlat, spdFlat, hateBias], i) => Object.freeze({
   name: names[i], role,
   flat: Object.freeze({ hpFlat, defFlat, ...(Number.isFinite(spdFlat) ? { spdFlat } : {}) }),
@@ -50118,7 +50319,7 @@ const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpF
 })));
 // 防具・アクセの22系統: 今の品の数字を「その品の位」に当て、ほかの位は胸の6系統の平均の伸び(BEAT_QUEST_RANK_CURVE)で決める。
 //   持っている数字(体力・防御・攻撃)は全部、位で伸びる。assist … 助手の名前の品(同じ位・同じレア度のふつうの品 × 1.10・r1217-010)
-const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81]);
+const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81, 4.24, 4.69, 5.16, 5.65]);
 const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
 const beatQuestGearSeries = (id, rank, names, opt = {}) => {
   const b = BEAT_QUEST_GEAR_BY_ID[id], C = BEAT_QUEST_RANK_CURVE;
@@ -50135,12 +50336,12 @@ const BEAT_QUEST_GEAR_BASE_RANK = Object.freeze({
   moon_charm: 4, earring: 4, star_brooch: 4, flower_crown: 4,
 });
 const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
-  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53]]),
-  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33]]),
-  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12]]),
-  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39]]),
-  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08]]),
-  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15]]),
+  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53], [140, 59], [155, 65], [171, 72], [187, 79]]),
+  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33], [191, 37], [212, 41], [233, 45], [255, 49]]),
+  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12], [98, 30, 4, -0.12], [108, 33, 4, -0.12], [119, 37, 4, -0.12], [130, 40, 4, -0.12]]),
+  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39], [124, 43], [137, 48], [150, 53], [165, 58]]),
+  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08], [100, 88, -1, 0.08], [111, 97, -1, 0.08], [122, 107, -1, 0.08], [133, 117, -1, 0.08]]),
+  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15], [147, 68, -3, 0.15], [162, 75, -3, 0.15], [179, 83, -3, 0.15], [196, 90, -3, 0.15]]),
   stone_pendant: beatQuestGearSeries('stone_pendant', 1, beatQuestRankNames('M', '胸飾り', '石の胸飾り')),
   cursed_mask: beatQuestGearSeries('cursed_mask', 1, beatQuestRankNames('M', '呪い仮面', '呪いの仮面')),
   plain_sword: beatQuestGearSeries('plain_sword', 1, beatQuestRankNames('M', '剣')),
@@ -50171,8 +50372,8 @@ const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
-// 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
+// 武器と同じ幅で装備ランクを抽選する（r1219-001）。
+// まれに出る +1・+2 も共通の上限で止める。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -50378,7 +50579,7 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
   return { gear: { items: gear.items.filter((it) => !goneSet.has(it.uid)) }, mats: beatQuestNormalizeMats({ ...mats, shard: mats.shard + gained }), gained, count: gone.length };
 };
 // 進化・限界突破・合成(r1211-038)。どれも「できない時は null」を返し、持ち物を勝手に減らさない
-// 位(Ⅰ〜Ⅹ)。位の付いた品はその位、位の項目が無い旧品は、その品が当たる位(BEAT_QUEST_GEAR_BASE_RANK・無ければ Ⅰ)。札と名前だけに使う(数字・保存は旧品のまま)
+// 旧品は名前と表示だけ該当する装備ランクに合わせ、能力と保存は変えない。
 const beatQuestGearRankOf = (it) => {
   if (!it || it.from === 'dungeon' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, it.base)) return 0;
   return beatQuestArmorTierOf(it) || BEAT_QUEST_GEAR_BASE_RANK[it.base] || 1;
@@ -50597,18 +50798,24 @@ const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0, tier = 2 }
 //   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
 // 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
 
-// 第2章の物語の戦いだけ、すでにある場面絵を使う。章の数字だけではその章での修行・今週のボスも入るので、物語の通し番号で選ぶ。
-const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
+// 物語の通し番号で、戦闘・技の演出・結果を同じ場所にそろえる。修行と今週のボスには使わない。
+const BEAT_QUEST_STORY_BATTLE_BG = Object.freeze({
   11: 'bq2_fog_bridge', 12: 'bq2_lighthouse_day', 13: 'bq2_harbor_inn',
   14: 'bq2_pier', 15: 'bq2_pier', 16: 'bq2_lighthouse_day', 17: 'bq2_lighthouse_night',
-  18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall'
+  18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall',
+  // 岬に色が戻るのは第30話の決着後の物語から。
+  21: 'bq3_beach', 22: 'bq3_grove', 23: 'bq3_bell_town', 24: 'bq3_chest_cape', 25: 'bq3_herb_hill',
+  26: 'bq3_island_quay', 27: 'bq3_storehouse', 28: 'bq3_storehouse', 29: 'bq3_beach', 30: 'bq3_chest_cape',
 });
-const beatQuestCh2BattleBgStyle = (b) => {
+// 山場で移動する話だけ。第18話は防波堤から海底へ、第28話は倉庫から荷揚げ場へ。
+const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28: 'bq3_island_quay' });
+const beatQuestStoryBattleBgStyle = (b) => {
   const run = b?.run;
-  if (!Number.isInteger(run?.story) || run.story < 11 || run.story > 20 || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  // 潮がひらく道は夜明けの防波堤から出て、海底通路の門で山場。決着の結果も最後に立った場所で。
-  const key = run.story === 18 && b.foe?.kind === 'boss' ? 'bq2_undersea_passage' : BEAT_QUEST_CH2_BATTLE_BG[run.story];
-  const src = STORY_SCENE_IMAGES[key];
+  if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
+  // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
+  const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
+  const key = place ? (BEAT_QUEST_STORY_BG[place] || place) : (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  const src = key && STORY_SCENE_IMAGES[key];
   return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
 };
 
@@ -50964,7 +51171,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSway{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(12deg) scale(1.12)}}
 @keyframes mhqsBob{0%,100%{transform:none}12%,45%,78%{transform:translate(18%,-16%) scale(1.08)}28%,62%{transform:none}}
 @keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translate(-18%,34%) scale(1.3)}}
-@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:none}}
+@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:brightness(1)}}
 @keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(18% - var(--x)),-320%) scale(.4)}}
 @keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,190%) scale(1.5)}}
 @keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.8)}}
@@ -51103,7 +51310,7 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
-const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
+const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
 const beatQuestSceneSe = (last) => {
@@ -51172,7 +51379,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   return (
-    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestCh2BattleBgStyle(b) }} onClick={finish}>
+    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
@@ -51216,7 +51423,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       {big && who && !last.crit ? (
         <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
-      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>撃破!</b> : null}
+      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
   );
 };
@@ -51804,6 +52011,11 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide>.mhqb-log{grid-area:H;display:block;min-height:0;margin:0;max-height:42px;padding:4px 8px;font-size:11px;line-height:1.35;color:#493526;text-align:left;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
 .bqv-camp .bqv-wide .bqv-panel{align-self:stretch;min-height:0;max-height:none;gap:4px;padding:7px max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) 6px;border-left:2px solid #886540}
 .bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
+/* 横画面の戦いの途中の戦利品(持ち物が満杯の時は「受け取らない」「捨てる物を選ぶ ▶」が下に付く)。札が3枚並ぶと欄の下からはみ出して押せなかった
+   (ぽっけの点検 bq-trial-full-bag-landscape・第5章 #10294)。札の並びだけを欄の中でスクロールし、ボタンはいつも欄の下に見せる */
+.bqv-camp .bqv-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
+.bqv-camp .bqv-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
+.bqv-camp .bqv-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
 .bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
 .bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
 .bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:5px 7px}
@@ -51991,20 +52203,20 @@ const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q,
   const cls = `${foe ? 'foe' : ''}${first ? ' now' : ''}`;
   const face = !foe && typeof BeatQuestFace === 'function'
     ? <BeatQuestFace key={key} m={m} size={32} className={cls} />
-    : <img key={key} className={cls} src={beatQuestFaceSrc(m.sp)} alt="" />;
+    : <img key={key} className={cls} src={beatQuestFaceSrc(m.look || m.sp)} alt="" />;
   return mark ? <span key={key} className={`bqv-order-icon ${cls}`} role="img" aria-current={first ? 'step' : undefined}
     aria-label={foe ? `敵・${m.name}` : m.name || beatQuestMonName(m.sp)}>{face}</span> : face;
 });
 
 // 遠征の3戦の並び(手下・?・ボス)
-const BeatQuestRunSteps = ({ run }) => (run ? (
+const BeatQuestRunSteps = ({ run, foe }) => (run ? (
   <div data-beat-quest-run className="mhqb-run">
     {run.foes.map((f, k) => {
       const state = k < run.step ? 'done' : k === run.step ? 'now' : 'next';
       const open = state !== 'next' || f.kind === 'boss';
       return (
         <div key={k} className={`step ${state}`}>
-          {open ? <img src={beatQuestFaceSrc(f.sp)} alt="" draggable={false} /> : <i>?</i>}
+          {open ? <img src={beatQuestFaceSrc((k === run.step && foe?.look) || f.look || f.sp)} alt="" draggable={false} /> : <i>?</i>}
           <small>{open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'}</small>
         </div>
       );
@@ -52040,7 +52252,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
   const foeView = (<>
-          <BeatQuestRunSteps run={b.run} />
+          <BeatQuestRunSteps run={b.run} foe={b.foe} />
           {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
           {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{icons}</div> : null}
           <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} active={foeTurn} />
@@ -52049,8 +52261,10 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div key={beatQuestSceneKey(b)} data-beat-quest-log className={`mhqb-log ${last.k}`} role="region" aria-label="戦いの記録" tabIndex={wide ? 0 : undefined}>
       {beatQuestBattleLogText(last, b, true)}
     </div>
+  ) : showLog && !live && b.foe.phase === 0 ? (
+    <div className="mhqb-log foe" role="status">ムー「この歌だけは、終わらせぬ。」</div>
   ) : null;
-  const backdrop = beatQuestCh2BattleBgStyle(b);
+  const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
     <div className={`bqv-main${wide ? ' bqv-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-bq-ch2-battle-bg={backdrop ? '1' : undefined} style={backdrop}>
       <div className="bqv-cue-slot">{!live ? <BeatQuestTurnCue token={turnToken} label={turnLabel} foe={foeTurn} paused={cuePaused} /> : null}</div>
@@ -53025,6 +53239,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
             <PlateButton data-beat-quest-drop-gear onClick={() => setGearOpen(true)}>捨てる物を選ぶ ▶</PlateButton>
           </div> : null}
+        </>) : b.over && run?.nextPhase ? (<>
+          <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
+          <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>
+          <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
@@ -53213,29 +53431,30 @@ const BeatQuestGearIcon = ({ baseId, look: lookIn = null, className = '', style 
 
 // 防具・アクセの絵(チャッピーの絵・台帳 r1217-004・r1217-009): 品の形(BEAT_QUEST_ARMOR_FORM_OF・39-beat-gear-common.jsx)× 位(装備ランク Ⅰ〜Ⅹ)で引く。
 //   レア度は札の枠の色と光で見せる(武器と同じ)。Ⅰ〜Ⅳ は前のレア度の4枚(ファイル名 -N・-U・-R・-L のまま)、Ⅴ〜Ⅹ は 12/17 に届いた120枚(-t05〜-t10)
+//   Ⅺ〜ⅩⅣ は -t11〜-t14(12/19 コーデックス3の80枚・原本 received/bq-armor-t11-t14-6〜10.png)
 //   images/beat-quest-armor/<枠>-<形>-<N|U|R|L|t05〜t10>.webp(切り分け: tools/art/beat-quest-armor-cut.py・原本 tools/art-sources/beat-quest-armor/received/)
 //   形の無い品・絵が読めない時は今の SVG(BeatQuestGearIcon)に戻す
 const BQG_ARMOR_ART = Object.freeze({
-  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp', 'images/beat-quest-armor/arm-gauntlet-t05.webp', 'images/beat-quest-armor/arm-gauntlet-t06.webp', 'images/beat-quest-armor/arm-gauntlet-t07.webp', 'images/beat-quest-armor/arm-gauntlet-t08.webp', 'images/beat-quest-armor/arm-gauntlet-t09.webp', 'images/beat-quest-armor/arm-gauntlet-t10.webp']),
-  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp', 'images/beat-quest-armor/arm-bangle-t05.webp', 'images/beat-quest-armor/arm-bangle-t06.webp', 'images/beat-quest-armor/arm-bangle-t07.webp', 'images/beat-quest-armor/arm-bangle-t08.webp', 'images/beat-quest-armor/arm-bangle-t09.webp', 'images/beat-quest-armor/arm-bangle-t10.webp']),
-  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp', 'images/beat-quest-armor/arm-ring-t05.webp', 'images/beat-quest-armor/arm-ring-t06.webp', 'images/beat-quest-armor/arm-ring-t07.webp', 'images/beat-quest-armor/arm-ring-t08.webp', 'images/beat-quest-armor/arm-ring-t09.webp', 'images/beat-quest-armor/arm-ring-t10.webp']),
-  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp', 'images/beat-quest-armor/arm-band-t05.webp', 'images/beat-quest-armor/arm-band-t06.webp', 'images/beat-quest-armor/arm-band-t07.webp', 'images/beat-quest-armor/arm-band-t08.webp', 'images/beat-quest-armor/arm-band-t09.webp', 'images/beat-quest-armor/arm-band-t10.webp']),
-  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp', 'images/beat-quest-armor/arm-tool-t05.webp', 'images/beat-quest-armor/arm-tool-t06.webp', 'images/beat-quest-armor/arm-tool-t07.webp', 'images/beat-quest-armor/arm-tool-t08.webp', 'images/beat-quest-armor/arm-tool-t09.webp', 'images/beat-quest-armor/arm-tool-t10.webp']),
-  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp', 'images/beat-quest-armor/chest-shield-t05.webp', 'images/beat-quest-armor/chest-shield-t06.webp', 'images/beat-quest-armor/chest-shield-t07.webp', 'images/beat-quest-armor/chest-shield-t08.webp', 'images/beat-quest-armor/chest-shield-t09.webp', 'images/beat-quest-armor/chest-shield-t10.webp']),
-  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp', 'images/beat-quest-armor/chest-vest-t05.webp', 'images/beat-quest-armor/chest-vest-t06.webp', 'images/beat-quest-armor/chest-vest-t07.webp', 'images/beat-quest-armor/chest-vest-t08.webp', 'images/beat-quest-armor/chest-vest-t09.webp', 'images/beat-quest-armor/chest-vest-t10.webp']),
-  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp', 'images/beat-quest-armor/chest-mantle-t05.webp', 'images/beat-quest-armor/chest-mantle-t06.webp', 'images/beat-quest-armor/chest-mantle-t07.webp', 'images/beat-quest-armor/chest-mantle-t08.webp', 'images/beat-quest-armor/chest-mantle-t09.webp', 'images/beat-quest-armor/chest-mantle-t10.webp']),
-  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp', 'images/beat-quest-armor/chest-pendant-t05.webp', 'images/beat-quest-armor/chest-pendant-t06.webp', 'images/beat-quest-armor/chest-pendant-t07.webp', 'images/beat-quest-armor/chest-pendant-t08.webp', 'images/beat-quest-armor/chest-pendant-t09.webp', 'images/beat-quest-armor/chest-pendant-t10.webp']),
-  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp', 'images/beat-quest-armor/chest-mask-t05.webp', 'images/beat-quest-armor/chest-mask-t06.webp', 'images/beat-quest-armor/chest-mask-t07.webp', 'images/beat-quest-armor/chest-mask-t08.webp', 'images/beat-quest-armor/chest-mask-t09.webp', 'images/beat-quest-armor/chest-mask-t10.webp']),
-  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp', 'images/beat-quest-armor/charm-pouch-t05.webp', 'images/beat-quest-armor/charm-pouch-t06.webp', 'images/beat-quest-armor/charm-pouch-t07.webp', 'images/beat-quest-armor/charm-pouch-t08.webp', 'images/beat-quest-armor/charm-pouch-t09.webp', 'images/beat-quest-armor/charm-pouch-t10.webp']),
-  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp', 'images/beat-quest-armor/charm-flower-t05.webp', 'images/beat-quest-armor/charm-flower-t06.webp', 'images/beat-quest-armor/charm-flower-t07.webp', 'images/beat-quest-armor/charm-flower-t08.webp', 'images/beat-quest-armor/charm-flower-t09.webp', 'images/beat-quest-armor/charm-flower-t10.webp']),
-  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp', 'images/beat-quest-armor/charm-jewel-t05.webp', 'images/beat-quest-armor/charm-jewel-t06.webp', 'images/beat-quest-armor/charm-jewel-t07.webp', 'images/beat-quest-armor/charm-jewel-t08.webp', 'images/beat-quest-armor/charm-jewel-t09.webp', 'images/beat-quest-armor/charm-jewel-t10.webp']),
-  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp', 'images/beat-quest-armor/charm-horn-t05.webp', 'images/beat-quest-armor/charm-horn-t06.webp', 'images/beat-quest-armor/charm-horn-t07.webp', 'images/beat-quest-armor/charm-horn-t08.webp', 'images/beat-quest-armor/charm-horn-t09.webp', 'images/beat-quest-armor/charm-horn-t10.webp']),
-  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp', 'images/beat-quest-armor/charm-nut-t05.webp', 'images/beat-quest-armor/charm-nut-t06.webp', 'images/beat-quest-armor/charm-nut-t07.webp', 'images/beat-quest-armor/charm-nut-t08.webp', 'images/beat-quest-armor/charm-nut-t09.webp', 'images/beat-quest-armor/charm-nut-t10.webp']),
-  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp', 'images/beat-quest-armor/inst-bell-t05.webp', 'images/beat-quest-armor/inst-bell-t06.webp', 'images/beat-quest-armor/inst-bell-t07.webp', 'images/beat-quest-armor/inst-bell-t08.webp', 'images/beat-quest-armor/inst-bell-t09.webp', 'images/beat-quest-armor/inst-bell-t10.webp']),
-  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp', 'images/beat-quest-armor/inst-staff-t05.webp', 'images/beat-quest-armor/inst-staff-t06.webp', 'images/beat-quest-armor/inst-staff-t07.webp', 'images/beat-quest-armor/inst-staff-t08.webp', 'images/beat-quest-armor/inst-staff-t09.webp', 'images/beat-quest-armor/inst-staff-t10.webp']),
-  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp', 'images/beat-quest-armor/inst-feather-t05.webp', 'images/beat-quest-armor/inst-feather-t06.webp', 'images/beat-quest-armor/inst-feather-t07.webp', 'images/beat-quest-armor/inst-feather-t08.webp', 'images/beat-quest-armor/inst-feather-t09.webp', 'images/beat-quest-armor/inst-feather-t10.webp']),
-  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp', 'images/beat-quest-armor/inst-gear-t05.webp', 'images/beat-quest-armor/inst-gear-t06.webp', 'images/beat-quest-armor/inst-gear-t07.webp', 'images/beat-quest-armor/inst-gear-t08.webp', 'images/beat-quest-armor/inst-gear-t09.webp', 'images/beat-quest-armor/inst-gear-t10.webp']),
-  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp', 'images/beat-quest-armor/inst-drum-t05.webp', 'images/beat-quest-armor/inst-drum-t06.webp', 'images/beat-quest-armor/inst-drum-t07.webp', 'images/beat-quest-armor/inst-drum-t08.webp', 'images/beat-quest-armor/inst-drum-t09.webp', 'images/beat-quest-armor/inst-drum-t10.webp']),
+  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp', 'images/beat-quest-armor/arm-gauntlet-t05.webp', 'images/beat-quest-armor/arm-gauntlet-t06.webp', 'images/beat-quest-armor/arm-gauntlet-t07.webp', 'images/beat-quest-armor/arm-gauntlet-t08.webp', 'images/beat-quest-armor/arm-gauntlet-t09.webp', 'images/beat-quest-armor/arm-gauntlet-t10.webp', 'images/beat-quest-armor/arm-gauntlet-t11.webp', 'images/beat-quest-armor/arm-gauntlet-t12.webp', 'images/beat-quest-armor/arm-gauntlet-t13.webp', 'images/beat-quest-armor/arm-gauntlet-t14.webp']),
+  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp', 'images/beat-quest-armor/arm-bangle-t05.webp', 'images/beat-quest-armor/arm-bangle-t06.webp', 'images/beat-quest-armor/arm-bangle-t07.webp', 'images/beat-quest-armor/arm-bangle-t08.webp', 'images/beat-quest-armor/arm-bangle-t09.webp', 'images/beat-quest-armor/arm-bangle-t10.webp', 'images/beat-quest-armor/arm-bangle-t11.webp', 'images/beat-quest-armor/arm-bangle-t12.webp', 'images/beat-quest-armor/arm-bangle-t13.webp', 'images/beat-quest-armor/arm-bangle-t14.webp']),
+  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp', 'images/beat-quest-armor/arm-ring-t05.webp', 'images/beat-quest-armor/arm-ring-t06.webp', 'images/beat-quest-armor/arm-ring-t07.webp', 'images/beat-quest-armor/arm-ring-t08.webp', 'images/beat-quest-armor/arm-ring-t09.webp', 'images/beat-quest-armor/arm-ring-t10.webp', 'images/beat-quest-armor/arm-ring-t11.webp', 'images/beat-quest-armor/arm-ring-t12.webp', 'images/beat-quest-armor/arm-ring-t13.webp', 'images/beat-quest-armor/arm-ring-t14.webp']),
+  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp', 'images/beat-quest-armor/arm-band-t05.webp', 'images/beat-quest-armor/arm-band-t06.webp', 'images/beat-quest-armor/arm-band-t07.webp', 'images/beat-quest-armor/arm-band-t08.webp', 'images/beat-quest-armor/arm-band-t09.webp', 'images/beat-quest-armor/arm-band-t10.webp', 'images/beat-quest-armor/arm-band-t11.webp', 'images/beat-quest-armor/arm-band-t12.webp', 'images/beat-quest-armor/arm-band-t13.webp', 'images/beat-quest-armor/arm-band-t14.webp']),
+  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp', 'images/beat-quest-armor/arm-tool-t05.webp', 'images/beat-quest-armor/arm-tool-t06.webp', 'images/beat-quest-armor/arm-tool-t07.webp', 'images/beat-quest-armor/arm-tool-t08.webp', 'images/beat-quest-armor/arm-tool-t09.webp', 'images/beat-quest-armor/arm-tool-t10.webp', 'images/beat-quest-armor/arm-tool-t11.webp', 'images/beat-quest-armor/arm-tool-t12.webp', 'images/beat-quest-armor/arm-tool-t13.webp', 'images/beat-quest-armor/arm-tool-t14.webp']),
+  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp', 'images/beat-quest-armor/chest-shield-t05.webp', 'images/beat-quest-armor/chest-shield-t06.webp', 'images/beat-quest-armor/chest-shield-t07.webp', 'images/beat-quest-armor/chest-shield-t08.webp', 'images/beat-quest-armor/chest-shield-t09.webp', 'images/beat-quest-armor/chest-shield-t10.webp', 'images/beat-quest-armor/chest-shield-t11.webp', 'images/beat-quest-armor/chest-shield-t12.webp', 'images/beat-quest-armor/chest-shield-t13.webp', 'images/beat-quest-armor/chest-shield-t14.webp']),
+  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp', 'images/beat-quest-armor/chest-vest-t05.webp', 'images/beat-quest-armor/chest-vest-t06.webp', 'images/beat-quest-armor/chest-vest-t07.webp', 'images/beat-quest-armor/chest-vest-t08.webp', 'images/beat-quest-armor/chest-vest-t09.webp', 'images/beat-quest-armor/chest-vest-t10.webp', 'images/beat-quest-armor/chest-vest-t11.webp', 'images/beat-quest-armor/chest-vest-t12.webp', 'images/beat-quest-armor/chest-vest-t13.webp', 'images/beat-quest-armor/chest-vest-t14.webp']),
+  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp', 'images/beat-quest-armor/chest-mantle-t05.webp', 'images/beat-quest-armor/chest-mantle-t06.webp', 'images/beat-quest-armor/chest-mantle-t07.webp', 'images/beat-quest-armor/chest-mantle-t08.webp', 'images/beat-quest-armor/chest-mantle-t09.webp', 'images/beat-quest-armor/chest-mantle-t10.webp', 'images/beat-quest-armor/chest-mantle-t11.webp', 'images/beat-quest-armor/chest-mantle-t12.webp', 'images/beat-quest-armor/chest-mantle-t13.webp', 'images/beat-quest-armor/chest-mantle-t14.webp']),
+  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp', 'images/beat-quest-armor/chest-pendant-t05.webp', 'images/beat-quest-armor/chest-pendant-t06.webp', 'images/beat-quest-armor/chest-pendant-t07.webp', 'images/beat-quest-armor/chest-pendant-t08.webp', 'images/beat-quest-armor/chest-pendant-t09.webp', 'images/beat-quest-armor/chest-pendant-t10.webp', 'images/beat-quest-armor/chest-pendant-t11.webp', 'images/beat-quest-armor/chest-pendant-t12.webp', 'images/beat-quest-armor/chest-pendant-t13.webp', 'images/beat-quest-armor/chest-pendant-t14.webp']),
+  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp', 'images/beat-quest-armor/chest-mask-t05.webp', 'images/beat-quest-armor/chest-mask-t06.webp', 'images/beat-quest-armor/chest-mask-t07.webp', 'images/beat-quest-armor/chest-mask-t08.webp', 'images/beat-quest-armor/chest-mask-t09.webp', 'images/beat-quest-armor/chest-mask-t10.webp', 'images/beat-quest-armor/chest-mask-t11.webp', 'images/beat-quest-armor/chest-mask-t12.webp', 'images/beat-quest-armor/chest-mask-t13.webp', 'images/beat-quest-armor/chest-mask-t14.webp']),
+  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp', 'images/beat-quest-armor/charm-pouch-t05.webp', 'images/beat-quest-armor/charm-pouch-t06.webp', 'images/beat-quest-armor/charm-pouch-t07.webp', 'images/beat-quest-armor/charm-pouch-t08.webp', 'images/beat-quest-armor/charm-pouch-t09.webp', 'images/beat-quest-armor/charm-pouch-t10.webp', 'images/beat-quest-armor/charm-pouch-t11.webp', 'images/beat-quest-armor/charm-pouch-t12.webp', 'images/beat-quest-armor/charm-pouch-t13.webp', 'images/beat-quest-armor/charm-pouch-t14.webp']),
+  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp', 'images/beat-quest-armor/charm-flower-t05.webp', 'images/beat-quest-armor/charm-flower-t06.webp', 'images/beat-quest-armor/charm-flower-t07.webp', 'images/beat-quest-armor/charm-flower-t08.webp', 'images/beat-quest-armor/charm-flower-t09.webp', 'images/beat-quest-armor/charm-flower-t10.webp', 'images/beat-quest-armor/charm-flower-t11.webp', 'images/beat-quest-armor/charm-flower-t12.webp', 'images/beat-quest-armor/charm-flower-t13.webp', 'images/beat-quest-armor/charm-flower-t14.webp']),
+  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp', 'images/beat-quest-armor/charm-jewel-t05.webp', 'images/beat-quest-armor/charm-jewel-t06.webp', 'images/beat-quest-armor/charm-jewel-t07.webp', 'images/beat-quest-armor/charm-jewel-t08.webp', 'images/beat-quest-armor/charm-jewel-t09.webp', 'images/beat-quest-armor/charm-jewel-t10.webp', 'images/beat-quest-armor/charm-jewel-t11.webp', 'images/beat-quest-armor/charm-jewel-t12.webp', 'images/beat-quest-armor/charm-jewel-t13.webp', 'images/beat-quest-armor/charm-jewel-t14.webp']),
+  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp', 'images/beat-quest-armor/charm-horn-t05.webp', 'images/beat-quest-armor/charm-horn-t06.webp', 'images/beat-quest-armor/charm-horn-t07.webp', 'images/beat-quest-armor/charm-horn-t08.webp', 'images/beat-quest-armor/charm-horn-t09.webp', 'images/beat-quest-armor/charm-horn-t10.webp', 'images/beat-quest-armor/charm-horn-t11.webp', 'images/beat-quest-armor/charm-horn-t12.webp', 'images/beat-quest-armor/charm-horn-t13.webp', 'images/beat-quest-armor/charm-horn-t14.webp']),
+  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp', 'images/beat-quest-armor/charm-nut-t05.webp', 'images/beat-quest-armor/charm-nut-t06.webp', 'images/beat-quest-armor/charm-nut-t07.webp', 'images/beat-quest-armor/charm-nut-t08.webp', 'images/beat-quest-armor/charm-nut-t09.webp', 'images/beat-quest-armor/charm-nut-t10.webp', 'images/beat-quest-armor/charm-nut-t11.webp', 'images/beat-quest-armor/charm-nut-t12.webp', 'images/beat-quest-armor/charm-nut-t13.webp', 'images/beat-quest-armor/charm-nut-t14.webp']),
+  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp', 'images/beat-quest-armor/inst-bell-t05.webp', 'images/beat-quest-armor/inst-bell-t06.webp', 'images/beat-quest-armor/inst-bell-t07.webp', 'images/beat-quest-armor/inst-bell-t08.webp', 'images/beat-quest-armor/inst-bell-t09.webp', 'images/beat-quest-armor/inst-bell-t10.webp', 'images/beat-quest-armor/inst-bell-t11.webp', 'images/beat-quest-armor/inst-bell-t12.webp', 'images/beat-quest-armor/inst-bell-t13.webp', 'images/beat-quest-armor/inst-bell-t14.webp']),
+  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp', 'images/beat-quest-armor/inst-staff-t05.webp', 'images/beat-quest-armor/inst-staff-t06.webp', 'images/beat-quest-armor/inst-staff-t07.webp', 'images/beat-quest-armor/inst-staff-t08.webp', 'images/beat-quest-armor/inst-staff-t09.webp', 'images/beat-quest-armor/inst-staff-t10.webp', 'images/beat-quest-armor/inst-staff-t11.webp', 'images/beat-quest-armor/inst-staff-t12.webp', 'images/beat-quest-armor/inst-staff-t13.webp', 'images/beat-quest-armor/inst-staff-t14.webp']),
+  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp', 'images/beat-quest-armor/inst-feather-t05.webp', 'images/beat-quest-armor/inst-feather-t06.webp', 'images/beat-quest-armor/inst-feather-t07.webp', 'images/beat-quest-armor/inst-feather-t08.webp', 'images/beat-quest-armor/inst-feather-t09.webp', 'images/beat-quest-armor/inst-feather-t10.webp', 'images/beat-quest-armor/inst-feather-t11.webp', 'images/beat-quest-armor/inst-feather-t12.webp', 'images/beat-quest-armor/inst-feather-t13.webp', 'images/beat-quest-armor/inst-feather-t14.webp']),
+  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp', 'images/beat-quest-armor/inst-gear-t05.webp', 'images/beat-quest-armor/inst-gear-t06.webp', 'images/beat-quest-armor/inst-gear-t07.webp', 'images/beat-quest-armor/inst-gear-t08.webp', 'images/beat-quest-armor/inst-gear-t09.webp', 'images/beat-quest-armor/inst-gear-t10.webp', 'images/beat-quest-armor/inst-gear-t11.webp', 'images/beat-quest-armor/inst-gear-t12.webp', 'images/beat-quest-armor/inst-gear-t13.webp', 'images/beat-quest-armor/inst-gear-t14.webp']),
+  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp', 'images/beat-quest-armor/inst-drum-t05.webp', 'images/beat-quest-armor/inst-drum-t06.webp', 'images/beat-quest-armor/inst-drum-t07.webp', 'images/beat-quest-armor/inst-drum-t08.webp', 'images/beat-quest-armor/inst-drum-t09.webp', 'images/beat-quest-armor/inst-drum-t10.webp', 'images/beat-quest-armor/inst-drum-t11.webp', 'images/beat-quest-armor/inst-drum-t12.webp', 'images/beat-quest-armor/inst-drum-t13.webp', 'images/beat-quest-armor/inst-drum-t14.webp']),
 });
 // 形の表に入らない、品そのものの絵(ききのリボン・r1217-008・ダンジョンの品と同じ絵)。位の順(Ⅰ〜Ⅳ は N・U・R・L、Ⅴ〜Ⅹ は t05〜t10・tools/art/kiki-ribbon-cut.py)
 const BQG_KIKI_RIBBON_ART = Object.freeze(['images/accessory/kiki-ribbon-N.webp', 'images/accessory/kiki-ribbon-U.webp', 'images/accessory/kiki-ribbon-R.webp', 'images/accessory/kiki-ribbon-L.webp', 'images/accessory/kiki-ribbon-t05.webp', 'images/accessory/kiki-ribbon-t06.webp', 'images/accessory/kiki-ribbon-t07.webp', 'images/accessory/kiki-ribbon-t08.webp', 'images/accessory/kiki-ribbon-t09.webp', 'images/accessory/kiki-ribbon-t10.webp']);
@@ -53265,30 +53484,31 @@ const BQG_WEAPON_RARITY_LOOK = Object.freeze({ N: ['wood', 'green'], U: ['iron',
 const bqgWeaponLook = (w) => [BQG_WEAPON_FORM_LOOK[w.form] || 'sword', ...(BQG_WEAPON_RARITY_LOOK[w.rarity] || BQG_WEAPON_RARITY_LOOK.N)];
 // 武器の絵(チャッピーの絵・256×256 の透過 WebP)。形の id → 段の順の絵のパス(r1215-010 ⑥: 絵は段ごと・レア度は札の枠の色と光)。
 //   1〜4段は前のレア度4段の絵(ファイル名 -N・-U・-R・-L のまま)。5〜10段は <形>-t05.webp 〜 -t10.webp(12/16 に届いた120個)。
+//   Ⅺ〜ⅩⅣ は <形>-t11.webp 〜 -t14.webp(12/19 コーデックス3の80枚・原本 received/bq-weapons-t11-t14-1〜5.png・sword-t11-t14-trial.png)。
 //   11段目からを足すときは並びの後ろへ。無い段はその形のいちばん上の絵を出す
 //   切り分け: tools/art/beat-quest-weapon-cut.py(原本 tools/art-sources/beat-quest-weapons/received/)
 //   絵が無い・読めないときは上の仮の SVG(BQG_WEAPON_FORM_LOOK)に戻す
 const BQG_WEAPON_ART = Object.freeze({
-  sword: Object.freeze(['images/beat-quest-weapons/sword-N.webp', 'images/beat-quest-weapons/sword-U.webp', 'images/beat-quest-weapons/sword-R.webp', 'images/beat-quest-weapons/sword-L.webp', 'images/beat-quest-weapons/sword-t05.webp', 'images/beat-quest-weapons/sword-t06.webp', 'images/beat-quest-weapons/sword-t07.webp', 'images/beat-quest-weapons/sword-t08.webp', 'images/beat-quest-weapons/sword-t09.webp', 'images/beat-quest-weapons/sword-t10.webp']),
-  dagger: Object.freeze(['images/beat-quest-weapons/dagger-N.webp', 'images/beat-quest-weapons/dagger-U.webp', 'images/beat-quest-weapons/dagger-R.webp', 'images/beat-quest-weapons/dagger-L.webp', 'images/beat-quest-weapons/dagger-t05.webp', 'images/beat-quest-weapons/dagger-t06.webp', 'images/beat-quest-weapons/dagger-t07.webp', 'images/beat-quest-weapons/dagger-t08.webp', 'images/beat-quest-weapons/dagger-t09.webp', 'images/beat-quest-weapons/dagger-t10.webp']),
-  stick: Object.freeze(['images/beat-quest-weapons/stick-N.webp', 'images/beat-quest-weapons/stick-U.webp', 'images/beat-quest-weapons/stick-R.webp', 'images/beat-quest-weapons/stick-L.webp', 'images/beat-quest-weapons/stick-t05.webp', 'images/beat-quest-weapons/stick-t06.webp', 'images/beat-quest-weapons/stick-t07.webp', 'images/beat-quest-weapons/stick-t08.webp', 'images/beat-quest-weapons/stick-t09.webp', 'images/beat-quest-weapons/stick-t10.webp']),
-  bell: Object.freeze(['images/beat-quest-weapons/bell-N.webp', 'images/beat-quest-weapons/bell-U.webp', 'images/beat-quest-weapons/bell-R.webp', 'images/beat-quest-weapons/bell-L.webp', 'images/beat-quest-weapons/bell-t05.webp', 'images/beat-quest-weapons/bell-t06.webp', 'images/beat-quest-weapons/bell-t07.webp', 'images/beat-quest-weapons/bell-t08.webp', 'images/beat-quest-weapons/bell-t09.webp', 'images/beat-quest-weapons/bell-t10.webp']),
-  staff: Object.freeze(['images/beat-quest-weapons/staff-N.webp', 'images/beat-quest-weapons/staff-U.webp', 'images/beat-quest-weapons/staff-R.webp', 'images/beat-quest-weapons/staff-L.webp', 'images/beat-quest-weapons/staff-t05.webp', 'images/beat-quest-weapons/staff-t06.webp', 'images/beat-quest-weapons/staff-t07.webp', 'images/beat-quest-weapons/staff-t08.webp', 'images/beat-quest-weapons/staff-t09.webp', 'images/beat-quest-weapons/staff-t10.webp']),
-  bow: Object.freeze(['images/beat-quest-weapons/bow-N.webp', 'images/beat-quest-weapons/bow-U.webp', 'images/beat-quest-weapons/bow-R.webp', 'images/beat-quest-weapons/bow-L.webp', 'images/beat-quest-weapons/bow-t05.webp', 'images/beat-quest-weapons/bow-t06.webp', 'images/beat-quest-weapons/bow-t07.webp', 'images/beat-quest-weapons/bow-t08.webp', 'images/beat-quest-weapons/bow-t09.webp', 'images/beat-quest-weapons/bow-t10.webp']),
-  gauntlet: Object.freeze(['images/beat-quest-weapons/gauntlet-N.webp', 'images/beat-quest-weapons/gauntlet-U.webp', 'images/beat-quest-weapons/gauntlet-R.webp', 'images/beat-quest-weapons/gauntlet-L.webp', 'images/beat-quest-weapons/gauntlet-t05.webp', 'images/beat-quest-weapons/gauntlet-t06.webp', 'images/beat-quest-weapons/gauntlet-t07.webp', 'images/beat-quest-weapons/gauntlet-t08.webp', 'images/beat-quest-weapons/gauntlet-t09.webp', 'images/beat-quest-weapons/gauntlet-t10.webp']),
-  spear: Object.freeze(['images/beat-quest-weapons/spear-N.webp', 'images/beat-quest-weapons/spear-U.webp', 'images/beat-quest-weapons/spear-R.webp', 'images/beat-quest-weapons/spear-L.webp', 'images/beat-quest-weapons/spear-t05.webp', 'images/beat-quest-weapons/spear-t06.webp', 'images/beat-quest-weapons/spear-t07.webp', 'images/beat-quest-weapons/spear-t08.webp', 'images/beat-quest-weapons/spear-t09.webp', 'images/beat-quest-weapons/spear-t10.webp']),
-  flute: Object.freeze(['images/beat-quest-weapons/flute-N.webp', 'images/beat-quest-weapons/flute-U.webp', 'images/beat-quest-weapons/flute-R.webp', 'images/beat-quest-weapons/flute-L.webp', 'images/beat-quest-weapons/flute-t05.webp', 'images/beat-quest-weapons/flute-t06.webp', 'images/beat-quest-weapons/flute-t07.webp', 'images/beat-quest-weapons/flute-t08.webp', 'images/beat-quest-weapons/flute-t09.webp', 'images/beat-quest-weapons/flute-t10.webp']),
-  axe: Object.freeze(['images/beat-quest-weapons/axe-N.webp', 'images/beat-quest-weapons/axe-U.webp', 'images/beat-quest-weapons/axe-R.webp', 'images/beat-quest-weapons/axe-L.webp', 'images/beat-quest-weapons/axe-t05.webp', 'images/beat-quest-weapons/axe-t06.webp', 'images/beat-quest-weapons/axe-t07.webp', 'images/beat-quest-weapons/axe-t08.webp', 'images/beat-quest-weapons/axe-t09.webp', 'images/beat-quest-weapons/axe-t10.webp']),
-  fan: Object.freeze(['images/beat-quest-weapons/fan-N.webp', 'images/beat-quest-weapons/fan-U.webp', 'images/beat-quest-weapons/fan-R.webp', 'images/beat-quest-weapons/fan-L.webp', 'images/beat-quest-weapons/fan-t05.webp', 'images/beat-quest-weapons/fan-t06.webp', 'images/beat-quest-weapons/fan-t07.webp', 'images/beat-quest-weapons/fan-t08.webp', 'images/beat-quest-weapons/fan-t09.webp', 'images/beat-quest-weapons/fan-t10.webp']),
-  whip: Object.freeze(['images/beat-quest-weapons/whip-N.webp', 'images/beat-quest-weapons/whip-U.webp', 'images/beat-quest-weapons/whip-R.webp', 'images/beat-quest-weapons/whip-L.webp', 'images/beat-quest-weapons/whip-t05.webp', 'images/beat-quest-weapons/whip-t06.webp', 'images/beat-quest-weapons/whip-t07.webp', 'images/beat-quest-weapons/whip-t08.webp', 'images/beat-quest-weapons/whip-t09.webp', 'images/beat-quest-weapons/whip-t10.webp']),
-  baton: Object.freeze(['images/beat-quest-weapons/baton-N.webp', 'images/beat-quest-weapons/baton-U.webp', 'images/beat-quest-weapons/baton-R.webp', 'images/beat-quest-weapons/baton-L.webp', 'images/beat-quest-weapons/baton-t05.webp', 'images/beat-quest-weapons/baton-t06.webp', 'images/beat-quest-weapons/baton-t07.webp', 'images/beat-quest-weapons/baton-t08.webp', 'images/beat-quest-weapons/baton-t09.webp', 'images/beat-quest-weapons/baton-t10.webp']),
-  claw: Object.freeze(['images/beat-quest-weapons/claw-N.webp', 'images/beat-quest-weapons/claw-U.webp', 'images/beat-quest-weapons/claw-R.webp', 'images/beat-quest-weapons/claw-L.webp', 'images/beat-quest-weapons/claw-t05.webp', 'images/beat-quest-weapons/claw-t06.webp', 'images/beat-quest-weapons/claw-t07.webp', 'images/beat-quest-weapons/claw-t08.webp', 'images/beat-quest-weapons/claw-t09.webp', 'images/beat-quest-weapons/claw-t10.webp']),
-  hammer: Object.freeze(['images/beat-quest-weapons/hammer-N.webp', 'images/beat-quest-weapons/hammer-U.webp', 'images/beat-quest-weapons/hammer-R.webp', 'images/beat-quest-weapons/hammer-L.webp', 'images/beat-quest-weapons/hammer-t05.webp', 'images/beat-quest-weapons/hammer-t06.webp', 'images/beat-quest-weapons/hammer-t07.webp', 'images/beat-quest-weapons/hammer-t08.webp', 'images/beat-quest-weapons/hammer-t09.webp', 'images/beat-quest-weapons/hammer-t10.webp']),
-  katana: Object.freeze(['images/beat-quest-weapons/katana-N.webp', 'images/beat-quest-weapons/katana-U.webp', 'images/beat-quest-weapons/katana-R.webp', 'images/beat-quest-weapons/katana-L.webp', 'images/beat-quest-weapons/katana-t05.webp', 'images/beat-quest-weapons/katana-t06.webp', 'images/beat-quest-weapons/katana-t07.webp', 'images/beat-quest-weapons/katana-t08.webp', 'images/beat-quest-weapons/katana-t09.webp', 'images/beat-quest-weapons/katana-t10.webp']),
-  chakram: Object.freeze(['images/beat-quest-weapons/chakram-N.webp', 'images/beat-quest-weapons/chakram-U.webp', 'images/beat-quest-weapons/chakram-R.webp', 'images/beat-quest-weapons/chakram-L.webp', 'images/beat-quest-weapons/chakram-t05.webp', 'images/beat-quest-weapons/chakram-t06.webp', 'images/beat-quest-weapons/chakram-t07.webp', 'images/beat-quest-weapons/chakram-t08.webp', 'images/beat-quest-weapons/chakram-t09.webp', 'images/beat-quest-weapons/chakram-t10.webp']),
-  greatsword: Object.freeze(['images/beat-quest-weapons/greatsword-N.webp', 'images/beat-quest-weapons/greatsword-U.webp', 'images/beat-quest-weapons/greatsword-R.webp', 'images/beat-quest-weapons/greatsword-L.webp', 'images/beat-quest-weapons/greatsword-t05.webp', 'images/beat-quest-weapons/greatsword-t06.webp', 'images/beat-quest-weapons/greatsword-t07.webp', 'images/beat-quest-weapons/greatsword-t08.webp', 'images/beat-quest-weapons/greatsword-t09.webp', 'images/beat-quest-weapons/greatsword-t10.webp']),
-  tome: Object.freeze(['images/beat-quest-weapons/tome-N.webp', 'images/beat-quest-weapons/tome-U.webp', 'images/beat-quest-weapons/tome-R.webp', 'images/beat-quest-weapons/tome-L.webp', 'images/beat-quest-weapons/tome-t05.webp', 'images/beat-quest-weapons/tome-t06.webp', 'images/beat-quest-weapons/tome-t07.webp', 'images/beat-quest-weapons/tome-t08.webp', 'images/beat-quest-weapons/tome-t09.webp', 'images/beat-quest-weapons/tome-t10.webp']),
-  scythe: Object.freeze(['images/beat-quest-weapons/scythe-N.webp', 'images/beat-quest-weapons/scythe-U.webp', 'images/beat-quest-weapons/scythe-R.webp', 'images/beat-quest-weapons/scythe-L.webp', 'images/beat-quest-weapons/scythe-t05.webp', 'images/beat-quest-weapons/scythe-t06.webp', 'images/beat-quest-weapons/scythe-t07.webp', 'images/beat-quest-weapons/scythe-t08.webp', 'images/beat-quest-weapons/scythe-t09.webp', 'images/beat-quest-weapons/scythe-t10.webp']),
+  sword: Object.freeze(['images/beat-quest-weapons/sword-N.webp', 'images/beat-quest-weapons/sword-U.webp', 'images/beat-quest-weapons/sword-R.webp', 'images/beat-quest-weapons/sword-L.webp', 'images/beat-quest-weapons/sword-t05.webp', 'images/beat-quest-weapons/sword-t06.webp', 'images/beat-quest-weapons/sword-t07.webp', 'images/beat-quest-weapons/sword-t08.webp', 'images/beat-quest-weapons/sword-t09.webp', 'images/beat-quest-weapons/sword-t10.webp', 'images/beat-quest-weapons/sword-t11.webp', 'images/beat-quest-weapons/sword-t12.webp', 'images/beat-quest-weapons/sword-t13.webp', 'images/beat-quest-weapons/sword-t14.webp']),
+  dagger: Object.freeze(['images/beat-quest-weapons/dagger-N.webp', 'images/beat-quest-weapons/dagger-U.webp', 'images/beat-quest-weapons/dagger-R.webp', 'images/beat-quest-weapons/dagger-L.webp', 'images/beat-quest-weapons/dagger-t05.webp', 'images/beat-quest-weapons/dagger-t06.webp', 'images/beat-quest-weapons/dagger-t07.webp', 'images/beat-quest-weapons/dagger-t08.webp', 'images/beat-quest-weapons/dagger-t09.webp', 'images/beat-quest-weapons/dagger-t10.webp', 'images/beat-quest-weapons/dagger-t11.webp', 'images/beat-quest-weapons/dagger-t12.webp', 'images/beat-quest-weapons/dagger-t13.webp', 'images/beat-quest-weapons/dagger-t14.webp']),
+  stick: Object.freeze(['images/beat-quest-weapons/stick-N.webp', 'images/beat-quest-weapons/stick-U.webp', 'images/beat-quest-weapons/stick-R.webp', 'images/beat-quest-weapons/stick-L.webp', 'images/beat-quest-weapons/stick-t05.webp', 'images/beat-quest-weapons/stick-t06.webp', 'images/beat-quest-weapons/stick-t07.webp', 'images/beat-quest-weapons/stick-t08.webp', 'images/beat-quest-weapons/stick-t09.webp', 'images/beat-quest-weapons/stick-t10.webp', 'images/beat-quest-weapons/stick-t11.webp', 'images/beat-quest-weapons/stick-t12.webp', 'images/beat-quest-weapons/stick-t13.webp', 'images/beat-quest-weapons/stick-t14.webp']),
+  bell: Object.freeze(['images/beat-quest-weapons/bell-N.webp', 'images/beat-quest-weapons/bell-U.webp', 'images/beat-quest-weapons/bell-R.webp', 'images/beat-quest-weapons/bell-L.webp', 'images/beat-quest-weapons/bell-t05.webp', 'images/beat-quest-weapons/bell-t06.webp', 'images/beat-quest-weapons/bell-t07.webp', 'images/beat-quest-weapons/bell-t08.webp', 'images/beat-quest-weapons/bell-t09.webp', 'images/beat-quest-weapons/bell-t10.webp', 'images/beat-quest-weapons/bell-t11.webp', 'images/beat-quest-weapons/bell-t12.webp', 'images/beat-quest-weapons/bell-t13.webp', 'images/beat-quest-weapons/bell-t14.webp']),
+  staff: Object.freeze(['images/beat-quest-weapons/staff-N.webp', 'images/beat-quest-weapons/staff-U.webp', 'images/beat-quest-weapons/staff-R.webp', 'images/beat-quest-weapons/staff-L.webp', 'images/beat-quest-weapons/staff-t05.webp', 'images/beat-quest-weapons/staff-t06.webp', 'images/beat-quest-weapons/staff-t07.webp', 'images/beat-quest-weapons/staff-t08.webp', 'images/beat-quest-weapons/staff-t09.webp', 'images/beat-quest-weapons/staff-t10.webp', 'images/beat-quest-weapons/staff-t11.webp', 'images/beat-quest-weapons/staff-t12.webp', 'images/beat-quest-weapons/staff-t13.webp', 'images/beat-quest-weapons/staff-t14.webp']),
+  bow: Object.freeze(['images/beat-quest-weapons/bow-N.webp', 'images/beat-quest-weapons/bow-U.webp', 'images/beat-quest-weapons/bow-R.webp', 'images/beat-quest-weapons/bow-L.webp', 'images/beat-quest-weapons/bow-t05.webp', 'images/beat-quest-weapons/bow-t06.webp', 'images/beat-quest-weapons/bow-t07.webp', 'images/beat-quest-weapons/bow-t08.webp', 'images/beat-quest-weapons/bow-t09.webp', 'images/beat-quest-weapons/bow-t10.webp', 'images/beat-quest-weapons/bow-t11.webp', 'images/beat-quest-weapons/bow-t12.webp', 'images/beat-quest-weapons/bow-t13.webp', 'images/beat-quest-weapons/bow-t14.webp']),
+  gauntlet: Object.freeze(['images/beat-quest-weapons/gauntlet-N.webp', 'images/beat-quest-weapons/gauntlet-U.webp', 'images/beat-quest-weapons/gauntlet-R.webp', 'images/beat-quest-weapons/gauntlet-L.webp', 'images/beat-quest-weapons/gauntlet-t05.webp', 'images/beat-quest-weapons/gauntlet-t06.webp', 'images/beat-quest-weapons/gauntlet-t07.webp', 'images/beat-quest-weapons/gauntlet-t08.webp', 'images/beat-quest-weapons/gauntlet-t09.webp', 'images/beat-quest-weapons/gauntlet-t10.webp', 'images/beat-quest-weapons/gauntlet-t11.webp', 'images/beat-quest-weapons/gauntlet-t12.webp', 'images/beat-quest-weapons/gauntlet-t13.webp', 'images/beat-quest-weapons/gauntlet-t14.webp']),
+  spear: Object.freeze(['images/beat-quest-weapons/spear-N.webp', 'images/beat-quest-weapons/spear-U.webp', 'images/beat-quest-weapons/spear-R.webp', 'images/beat-quest-weapons/spear-L.webp', 'images/beat-quest-weapons/spear-t05.webp', 'images/beat-quest-weapons/spear-t06.webp', 'images/beat-quest-weapons/spear-t07.webp', 'images/beat-quest-weapons/spear-t08.webp', 'images/beat-quest-weapons/spear-t09.webp', 'images/beat-quest-weapons/spear-t10.webp', 'images/beat-quest-weapons/spear-t11.webp', 'images/beat-quest-weapons/spear-t12.webp', 'images/beat-quest-weapons/spear-t13.webp', 'images/beat-quest-weapons/spear-t14.webp']),
+  flute: Object.freeze(['images/beat-quest-weapons/flute-N.webp', 'images/beat-quest-weapons/flute-U.webp', 'images/beat-quest-weapons/flute-R.webp', 'images/beat-quest-weapons/flute-L.webp', 'images/beat-quest-weapons/flute-t05.webp', 'images/beat-quest-weapons/flute-t06.webp', 'images/beat-quest-weapons/flute-t07.webp', 'images/beat-quest-weapons/flute-t08.webp', 'images/beat-quest-weapons/flute-t09.webp', 'images/beat-quest-weapons/flute-t10.webp', 'images/beat-quest-weapons/flute-t11.webp', 'images/beat-quest-weapons/flute-t12.webp', 'images/beat-quest-weapons/flute-t13.webp', 'images/beat-quest-weapons/flute-t14.webp']),
+  axe: Object.freeze(['images/beat-quest-weapons/axe-N.webp', 'images/beat-quest-weapons/axe-U.webp', 'images/beat-quest-weapons/axe-R.webp', 'images/beat-quest-weapons/axe-L.webp', 'images/beat-quest-weapons/axe-t05.webp', 'images/beat-quest-weapons/axe-t06.webp', 'images/beat-quest-weapons/axe-t07.webp', 'images/beat-quest-weapons/axe-t08.webp', 'images/beat-quest-weapons/axe-t09.webp', 'images/beat-quest-weapons/axe-t10.webp', 'images/beat-quest-weapons/axe-t11.webp', 'images/beat-quest-weapons/axe-t12.webp', 'images/beat-quest-weapons/axe-t13.webp', 'images/beat-quest-weapons/axe-t14.webp']),
+  fan: Object.freeze(['images/beat-quest-weapons/fan-N.webp', 'images/beat-quest-weapons/fan-U.webp', 'images/beat-quest-weapons/fan-R.webp', 'images/beat-quest-weapons/fan-L.webp', 'images/beat-quest-weapons/fan-t05.webp', 'images/beat-quest-weapons/fan-t06.webp', 'images/beat-quest-weapons/fan-t07.webp', 'images/beat-quest-weapons/fan-t08.webp', 'images/beat-quest-weapons/fan-t09.webp', 'images/beat-quest-weapons/fan-t10.webp', 'images/beat-quest-weapons/fan-t11.webp', 'images/beat-quest-weapons/fan-t12.webp', 'images/beat-quest-weapons/fan-t13.webp', 'images/beat-quest-weapons/fan-t14.webp']),
+  whip: Object.freeze(['images/beat-quest-weapons/whip-N.webp', 'images/beat-quest-weapons/whip-U.webp', 'images/beat-quest-weapons/whip-R.webp', 'images/beat-quest-weapons/whip-L.webp', 'images/beat-quest-weapons/whip-t05.webp', 'images/beat-quest-weapons/whip-t06.webp', 'images/beat-quest-weapons/whip-t07.webp', 'images/beat-quest-weapons/whip-t08.webp', 'images/beat-quest-weapons/whip-t09.webp', 'images/beat-quest-weapons/whip-t10.webp', 'images/beat-quest-weapons/whip-t11.webp', 'images/beat-quest-weapons/whip-t12.webp', 'images/beat-quest-weapons/whip-t13.webp', 'images/beat-quest-weapons/whip-t14.webp']),
+  baton: Object.freeze(['images/beat-quest-weapons/baton-N.webp', 'images/beat-quest-weapons/baton-U.webp', 'images/beat-quest-weapons/baton-R.webp', 'images/beat-quest-weapons/baton-L.webp', 'images/beat-quest-weapons/baton-t05.webp', 'images/beat-quest-weapons/baton-t06.webp', 'images/beat-quest-weapons/baton-t07.webp', 'images/beat-quest-weapons/baton-t08.webp', 'images/beat-quest-weapons/baton-t09.webp', 'images/beat-quest-weapons/baton-t10.webp', 'images/beat-quest-weapons/baton-t11.webp', 'images/beat-quest-weapons/baton-t12.webp', 'images/beat-quest-weapons/baton-t13.webp', 'images/beat-quest-weapons/baton-t14.webp']),
+  claw: Object.freeze(['images/beat-quest-weapons/claw-N.webp', 'images/beat-quest-weapons/claw-U.webp', 'images/beat-quest-weapons/claw-R.webp', 'images/beat-quest-weapons/claw-L.webp', 'images/beat-quest-weapons/claw-t05.webp', 'images/beat-quest-weapons/claw-t06.webp', 'images/beat-quest-weapons/claw-t07.webp', 'images/beat-quest-weapons/claw-t08.webp', 'images/beat-quest-weapons/claw-t09.webp', 'images/beat-quest-weapons/claw-t10.webp', 'images/beat-quest-weapons/claw-t11.webp', 'images/beat-quest-weapons/claw-t12.webp', 'images/beat-quest-weapons/claw-t13.webp', 'images/beat-quest-weapons/claw-t14.webp']),
+  hammer: Object.freeze(['images/beat-quest-weapons/hammer-N.webp', 'images/beat-quest-weapons/hammer-U.webp', 'images/beat-quest-weapons/hammer-R.webp', 'images/beat-quest-weapons/hammer-L.webp', 'images/beat-quest-weapons/hammer-t05.webp', 'images/beat-quest-weapons/hammer-t06.webp', 'images/beat-quest-weapons/hammer-t07.webp', 'images/beat-quest-weapons/hammer-t08.webp', 'images/beat-quest-weapons/hammer-t09.webp', 'images/beat-quest-weapons/hammer-t10.webp', 'images/beat-quest-weapons/hammer-t11.webp', 'images/beat-quest-weapons/hammer-t12.webp', 'images/beat-quest-weapons/hammer-t13.webp', 'images/beat-quest-weapons/hammer-t14.webp']),
+  katana: Object.freeze(['images/beat-quest-weapons/katana-N.webp', 'images/beat-quest-weapons/katana-U.webp', 'images/beat-quest-weapons/katana-R.webp', 'images/beat-quest-weapons/katana-L.webp', 'images/beat-quest-weapons/katana-t05.webp', 'images/beat-quest-weapons/katana-t06.webp', 'images/beat-quest-weapons/katana-t07.webp', 'images/beat-quest-weapons/katana-t08.webp', 'images/beat-quest-weapons/katana-t09.webp', 'images/beat-quest-weapons/katana-t10.webp', 'images/beat-quest-weapons/katana-t11.webp', 'images/beat-quest-weapons/katana-t12.webp', 'images/beat-quest-weapons/katana-t13.webp', 'images/beat-quest-weapons/katana-t14.webp']),
+  chakram: Object.freeze(['images/beat-quest-weapons/chakram-N.webp', 'images/beat-quest-weapons/chakram-U.webp', 'images/beat-quest-weapons/chakram-R.webp', 'images/beat-quest-weapons/chakram-L.webp', 'images/beat-quest-weapons/chakram-t05.webp', 'images/beat-quest-weapons/chakram-t06.webp', 'images/beat-quest-weapons/chakram-t07.webp', 'images/beat-quest-weapons/chakram-t08.webp', 'images/beat-quest-weapons/chakram-t09.webp', 'images/beat-quest-weapons/chakram-t10.webp', 'images/beat-quest-weapons/chakram-t11.webp', 'images/beat-quest-weapons/chakram-t12.webp', 'images/beat-quest-weapons/chakram-t13.webp', 'images/beat-quest-weapons/chakram-t14.webp']),
+  greatsword: Object.freeze(['images/beat-quest-weapons/greatsword-N.webp', 'images/beat-quest-weapons/greatsword-U.webp', 'images/beat-quest-weapons/greatsword-R.webp', 'images/beat-quest-weapons/greatsword-L.webp', 'images/beat-quest-weapons/greatsword-t05.webp', 'images/beat-quest-weapons/greatsword-t06.webp', 'images/beat-quest-weapons/greatsword-t07.webp', 'images/beat-quest-weapons/greatsword-t08.webp', 'images/beat-quest-weapons/greatsword-t09.webp', 'images/beat-quest-weapons/greatsword-t10.webp', 'images/beat-quest-weapons/greatsword-t11.webp', 'images/beat-quest-weapons/greatsword-t12.webp', 'images/beat-quest-weapons/greatsword-t13.webp', 'images/beat-quest-weapons/greatsword-t14.webp']),
+  tome: Object.freeze(['images/beat-quest-weapons/tome-N.webp', 'images/beat-quest-weapons/tome-U.webp', 'images/beat-quest-weapons/tome-R.webp', 'images/beat-quest-weapons/tome-L.webp', 'images/beat-quest-weapons/tome-t05.webp', 'images/beat-quest-weapons/tome-t06.webp', 'images/beat-quest-weapons/tome-t07.webp', 'images/beat-quest-weapons/tome-t08.webp', 'images/beat-quest-weapons/tome-t09.webp', 'images/beat-quest-weapons/tome-t10.webp', 'images/beat-quest-weapons/tome-t11.webp', 'images/beat-quest-weapons/tome-t12.webp', 'images/beat-quest-weapons/tome-t13.webp', 'images/beat-quest-weapons/tome-t14.webp']),
+  scythe: Object.freeze(['images/beat-quest-weapons/scythe-N.webp', 'images/beat-quest-weapons/scythe-U.webp', 'images/beat-quest-weapons/scythe-R.webp', 'images/beat-quest-weapons/scythe-L.webp', 'images/beat-quest-weapons/scythe-t05.webp', 'images/beat-quest-weapons/scythe-t06.webp', 'images/beat-quest-weapons/scythe-t07.webp', 'images/beat-quest-weapons/scythe-t08.webp', 'images/beat-quest-weapons/scythe-t09.webp', 'images/beat-quest-weapons/scythe-t10.webp', 'images/beat-quest-weapons/scythe-t11.webp', 'images/beat-quest-weapons/scythe-t12.webp', 'images/beat-quest-weapons/scythe-t13.webp', 'images/beat-quest-weapons/scythe-t14.webp']),
 });
 const bqgWeaponArt = (w) => { const a = w && BQG_WEAPON_ART[w.form]; return a && a.length ? a[Math.min(beatQuestWeaponTierOf(w), a.length) - 1] : ''; };
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
@@ -54919,13 +55139,13 @@ const BEAT_QUEST_ARMOR_FORM_OF = Object.freeze({
   twin_bell: 'bell', hold_staff: 'staff', flick_wing: 'feather', metronome: 'gear',
 });
 // 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<位>.webp・形 × 位・台帳 r1217-009)。形の無い物は ''(今の絵のまま)。
-//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜Ⅹ は -t05〜-t10。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
+//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜ⅩⅣ は -t05〜-t14(Ⅺ〜ⅩⅣ は 12/19)。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
 const beatQuestArmorArtOf = (it) => {
   const b = beatGearBaseOf(it); if (!b || it.from === 'dungeon') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[b.id], slot = beatGearSlotOf(it);
   if (!form || !BEAT_QUEST_ARMOR_FORMS[slot] || !BEAT_QUEST_ARMOR_FORMS[slot].includes(form)) return '';
   const rank = (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : 0) || 1;
-  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(10, rank)).padStart(2, '0')}`}.webp`;
+  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(14, rank)).padStart(2, '0')}`}.webp`;
 };
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([
@@ -55699,30 +55919,30 @@ const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
 ]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map((x) => [x.id, x])));
 
-// ── 段(台帳 r1215-010 ②・設計 docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md §2)。形ごとに名前の違う武器を段で持つ ──
-//   段を足すときは並びの後ろへ1つ足すだけ(11段目から)。形を足すときは BEAT_QUEST_WEAPON_FORMS とここに1行ずつ。段の数は形ごとに違ってよい
+// 武器の装備ランクと品名（r1215-010）。Ⅺ 霧の墓所、Ⅻ 夜の城、ⅩⅢ 楽団、ⅩⅣ 天空の舞台。
+// 新しい品名は末尾に追加。保存済みの番号と名前の対応は変えない。
 //   保存は武器の tier(1〜)。無い・壊れている武器は1段目として読む(beatQuestNormalizeWeapon)
 const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
-  sword: Object.freeze(['見習いの剣', 'ロングソード', 'ルーンソード', '王騎士の剣', '紅玉の宝剣', '蒼銀の魔法剣', '竜王の牙剣', '星降りの剣', '黎明の煌剣', '天奏の聖剣']),
-  dagger: Object.freeze(['旅人のナイフ', '鋼のダガー', 'スティレット', '王家の懐剣', '瑠璃の短剣', '霜刃のダガー', '竜牙の短剣', '星影の短剣', '東雲の短剣', '刻み拍の短剣']),
-  stick: Object.freeze(['小枝のばち', '鋲打ちのばち', '銀環のばち', '大祭のばち', '蒔絵のばち', '氷鳴りのばち', '竜吼のばち', '流星のばち', '日輪のばち', '万雷のばち']),
-  bell: Object.freeze(['草結びの鈴', '鍛鉄の鈴', '銀紋の鈴', '金色の大鈴', '宝冠の鈴', '水鏡の鈴', '逆鱗の鈴', '銀河の鈴', '暁の神楽鈴', '千響の大鈴']),
-  staff: Object.freeze(['若木の杖', '青玉のロッド', '銀葉の杖', '黄金の王笏', '賢者の宝杖', '月雫の杖', '竜眼の杖', '天球儀の杖', '暁鐘の杖', '天籟の大杖']),
-  bow: Object.freeze(['ショートボウ', 'ロングボウ', '銀弦の弓', '金翼の弓', '王者の大弓', '蒼穹の弓', '竜翼の弓', '彗星の弓', '曙光の弓', '凱歌の弓']),
-  gauntlet: Object.freeze(['布巻きの手甲', '鉄腕の手甲', 'セスタス', '獅子の籠手', '闘王の剛拳', '晶光の籠手', '鱗甲の籠手', '星核の籠手', '陽炎の籠手', '連拍の剛手甲']),
-  spear: Object.freeze(['竹槍', 'スピア', 'パイク', '近衛の槍', '宝珠の十字槍', '聖銀のランス', '飛竜の槍', '天狼の槍', '茜穂の槍', '高鳴りの神槍']),
-  flute: Object.freeze(['竹笛', '篠笛', 'フルート', '宮廷の笛', '楽聖の笛', '風花の笛', '竜笛', '宵星の笛', '朝霞の笛', '風詠みの笛']),
-  axe: Object.freeze(['手斧', '樵の斧', 'バトルアクス', '紅蓮の戦斧', '金剛の大斧', '白嶺の斧', '竜顎の大斧', '星砕きの斧', '烈日の斧', '轟きの大斧']),
-  fan: Object.freeze(['若葉の扇', '舞扇', '銀波の扇', '錦の舞扇', '鳳凰の宝扇', '雪華の扇', '竜鰭の扇', '星河の扇', '瑞雲の扇', '舞楽の宝扇']),
-  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '猛獣使いの鞭', '女王の鞭', '蒼雷の鞭', '鱗尾の鞭', '星鎖の鞭', '紅焔の鞭', '拍鳴りの鞭']),
-  baton: Object.freeze(['練習のタクト', '鉄芯のタクト', '象牙のタクト', '金冠のタクト', '楽長のタクト', '水晶のタクト', '竜髭のタクト', '星導のタクト', '朝陽のタクト', '終曲のタクト']),
-  claw: Object.freeze(['狩人の爪', '鉄鉤の爪', 'バグナウ', '虎王の爪', '瑪瑙の剛爪', '幻狼の爪', '古竜の爪', '星裂きの爪', '曙の鉤爪', '爪弾きの神爪']),
-  hammer: Object.freeze(['木槌', '鉄槌', '銀細工の槌', '戦王の大槌', '名工の大槌', '鐘打ちの大槌', '竜頭の大槌', '隕星の大槌', '旭日の大槌', '地響きの大槌']),
-  katana: Object.freeze(['脇差', '打刀', '太刀', '金鞘の太刀', '名匠の大太刀', '白露の刀', '昇竜の刀', '星斬りの刀', '紅暁の太刀', '桜響の刀']),
-  chakram: Object.freeze(['木の輪', 'チャクラム', '円月輪', '王冠の輪', '七宝の旋輪', '白鷺の輪', '竜巻の輪', '星辰の輪', '光輪の刃', '円舞の輪']),
-  greatsword: Object.freeze(['両手剣', 'クレイモア', '銀刃の大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣']),
-  tome: Object.freeze(['入門の書', '鉄錠の書', '銀綴じの書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書']),
-  scythe: Object.freeze(['草刈り鎌', '刈り入れの鎌', '夜霧の鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌']),
+  sword: Object.freeze(['見習いの剣', 'ロングソード', 'ルーンソード', '王騎士の剣', '紅玉の宝剣', '蒼銀の魔法剣', '竜王の牙剣', '星降りの剣', '黎明の煌剣', '天奏の聖剣', '霧払いの聖剣', '夜警の騎士剣', '合奏の宝剣', '朝を告げる聖剣']),
+  dagger: Object.freeze(['旅人のナイフ', '鋼のダガー', 'スティレット', '王家の懐剣', '瑠璃の短剣', '霜刃のダガー', '竜牙の短剣', '星影の短剣', '東雲の短剣', '刻み拍の短剣', '霧隠れの短剣', '黒猫のナイフ', '裏拍の短剣', '光走る短剣']),
+  stick: Object.freeze(['小枝のばち', '鋲打ちのばち', '銀環のばち', '大祭のばち', '蒔絵のばち', '氷鳴りのばち', '竜吼のばち', '流星のばち', '日輪のばち', '万雷のばち', '霧鳴りのばち', '夜祭のばち', '大合奏のばち', '朝雷のばち']),
+  bell: Object.freeze(['草結びの鈴', '鍛鉄の鈴', '銀紋の鈴', '金色の大鈴', '宝冠の鈴', '水鏡の鈴', '逆鱗の鈴', '銀河の鈴', '暁の神楽鈴', '千響の大鈴', '霧露の鈴', '夜灯りの鈴', '和音の鈴', '朝告げの神楽鈴']),
+  staff: Object.freeze(['若木の杖', '青玉のロッド', '銀葉の杖', '黄金の王笏', '賢者の宝杖', '月雫の杖', '竜眼の杖', '天球儀の杖', '暁鐘の杖', '天籟の大杖', '霧灯の杖', '夜空の王笏', '共鳴の宝杖', '光冠の大杖']),
+  bow: Object.freeze(['ショートボウ', 'ロングボウ', '銀弦の弓', '金翼の弓', '王者の大弓', '蒼穹の弓', '竜翼の弓', '彗星の弓', '曙光の弓', '凱歌の弓', '霧射の弓', '夜鷹の弓', '重奏の弓', '虹を架ける弓']),
+  gauntlet: Object.freeze(['布巻きの手甲', '鉄腕の手甲', 'セスタス', '獅子の籠手', '闘王の剛拳', '晶光の籠手', '鱗甲の籠手', '星核の籠手', '陽炎の籠手', '連拍の剛手甲', '霧銀の籠手', '夜叉の鉄拳', '拍子の籠手', '天門の剛手甲']),
+  spear: Object.freeze(['竹槍', 'スピア', 'パイク', '近衛の槍', '宝珠の十字槍', '聖銀のランス', '飛竜の槍', '天狼の槍', '茜穂の槍', '高鳴りの神槍', '霧裂きの槍', '夜巡りの槍', '音叉の聖槍', '天を貫く神槍']),
+  flute: Object.freeze(['竹笛', '篠笛', 'フルート', '宮廷の笛', '楽聖の笛', '風花の笛', '竜笛', '宵星の笛', '朝霞の笛', '風詠みの笛', '霧渡りの笛', '夜啼きの笛', '二重奏の笛', '朝凪の横笛']),
+  axe: Object.freeze(['手斧', '樵の斧', 'バトルアクス', '紅蓮の戦斧', '金剛の大斧', '白嶺の斧', '竜顎の大斧', '星砕きの斧', '烈日の斧', '轟きの大斧', '霧割りの斧', '黒月の戦斧', '轟音の戦斧', '雲断ちの大斧']),
+  fan: Object.freeze(['若葉の扇', '舞扇', '銀波の扇', '錦の舞扇', '鳳凰の宝扇', '雪華の扇', '竜鰭の扇', '星河の扇', '瑞雲の扇', '舞楽の宝扇', '薄霧の舞扇', '夜桜の扇', '輪舞の扇', '朝焼けの宝扇']),
+  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '猛獣使いの鞭', '女王の鞭', '蒼雷の鞭', '鱗尾の鞭', '星鎖の鞭', '紅焔の鞭', '拍鳴りの鞭', '霧縫いの鞭', '夜影の鞭', '休符の鞭', '虹の光鞭']),
+  baton: Object.freeze(['練習のタクト', '鉄芯のタクト', '象牙のタクト', '金冠のタクト', '楽長のタクト', '水晶のタクト', '竜髭のタクト', '星導のタクト', '朝陽のタクト', '終曲のタクト', '霧導きのタクト', '夜会のタクト', '総奏のタクト', '開演のタクト']),
+  claw: Object.freeze(['狩人の爪', '鉄鉤の爪', 'バグナウ', '虎王の爪', '瑪瑙の剛爪', '幻狼の爪', '古竜の爪', '星裂きの爪', '曙の鉤爪', '爪弾きの神爪', '霧狼の鉤爪', '宵闇の爪', '早弾きの爪', '陽光の神爪']),
+  hammer: Object.freeze(['木槌', '鉄槌', '銀細工の槌', '戦王の大槌', '名工の大槌', '鐘打ちの大槌', '竜頭の大槌', '隕星の大槌', '旭日の大槌', '地響きの大槌', '霧鐘の大槌', '夜半の鉄槌', '大太鼓の槌', '朝を鳴らす大槌']),
+  katana: Object.freeze(['脇差', '打刀', '太刀', '金鞘の太刀', '名匠の大太刀', '白露の刀', '昇竜の刀', '星斬りの刀', '紅暁の太刀', '桜響の刀', '霞切の太刀', '夜明かしの刀', '残響の刀', '光明の大太刀']),
+  chakram: Object.freeze(['木の輪', 'チャクラム', '円月輪', '王冠の輪', '七宝の旋輪', '白鷺の輪', '竜巻の輪', '星辰の輪', '光輪の刃', '円舞の輪', '霧の月輪', '宵待ちの輪', '輪唱の旋輪', '天虹の輪']),
+  greatsword: Object.freeze(['両手剣', 'クレイモア', '銀刃の大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣', '霧断ちの大剣', '黒騎士の大剣', '大楽章の大剣', '天開の大剣']),
+  tome: Object.freeze(['入門の書', '鉄錠の書', '銀綴じの書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書', '霧の写本', '夜想曲の書', '楽団の総譜', '始まりの魔導書']),
+  scythe: Object.freeze(['草刈り鎌', '刈り入れの鎌', '夜霧の鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌', '霧刈りの鎌', '夜曲の大鎌', '終止符の鎌', '暁天の大鎌']),
 });
 const beatQuestWeaponTierMax = (form) => (Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length) || 1;
 const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
@@ -55732,8 +55952,8 @@ const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIE
 // 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
 // 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
 const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
-// 段はローマ数字で札の右下にだけ出す(社長 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」・「段」の字は使わない)。11段より上は数字のまま
-const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ']);
+// 装備ランクは右下のローマ数字で示す。武器と防具・アクセの共通表。
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ']);
 const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
@@ -56035,18 +56255,17 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
   boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
 });
-// ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
-//   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
+// 落ちる装備ランク（r1219-001）。第1章 Ⅰ〜Ⅲ、第2章 Ⅱ〜Ⅳ、… 第12章 Ⅻ〜ⅩⅣ。
+// 武器も防具・アクセも通常の幅は章 c で c〜c+2。ごくまれに上 +1・+2、最大ⅩⅣ。
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
-// 落ちる装備ランクの上限(いまは Ⅹ)。Ⅺ以上の名前と絵を足したら、ここ1か所を上げれば第9章から先も c〜c+2 で上がる(社長「11以降は追って作ろう」12/19)。
-//   武器の形ごとの最終段(beatQuestWeaponTierClamp)と防具の品の上限(BEAT_QUEST_ARMOR_TIER_MAX)も同じ数まで足すこと
-const BEAT_QUEST_RANK_DROP_TOP = 10;
+// 抽選の上限は武器の品名数と防具・アクセの装備ランク数に合わせる。
+const BEAT_QUEST_RANK_DROP_TOP = 14;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
   width: 3, top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
-// 章 c の幅の下(c・Ⅷで止める)と上(下 + 2・Ⅹまで)
+// 第12章以降は最後の3つの装備ランクを使う。
 const beatQuestRankDropLo = (chapter) => { const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1); return Math.min(c, T.top - T.width + 1); };
 const beatQuestRankDropHi = (chapter) => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
@@ -56060,7 +56279,7 @@ const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rn
   return Math.min(T.top, lo + slot);
 };
 // ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
-//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(Ⅹまで)
+//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(ⅩⅣまで)
 const BEAT_QUEST_CORRIDOR = Object.freeze({ floorsPerChapter: 10, capPlus: 2 });
 const beatQuestCorridorChapter = (depth) => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
 const beatQuestCorridorTierCap = (cleared) => { const c = Math.max(0, Math.floor(Number(cleared)) || 0); return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus); };
@@ -88181,6 +88400,61 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   68: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   69: Object.freeze({ sp: 'Golem', name: '峠の荷降ろし' }),
   70: Object.freeze({ sp: 'Tiger', name: 'ライガー' }),
+  // 第8章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  71: Object.freeze({ sp: 'Ark', name: '導線のはぐれ歯車', art: 'new' }),
+  72: Object.freeze({ sp: 'KenshiMocchi', name: '道しるべの歯車', art: 'new' }),
+  73: Object.freeze({ sp: 'Spooky', name: '置き時計の小番' }),
+  74: Object.freeze({ sp: 'Ark', name: '歯車の仕分け番' }),
+  75: Object.freeze({ sp: 'MelWhip', name: '伝線の引き手' }),
+  76: Object.freeze({ sp: 'Monol', name: '紙巻きの案内車', art: 'new' }),
+  77: Object.freeze({ sp: 'Suezo', name: '逆針の見張り' }),
+  78: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  79: Object.freeze({ sp: 'Golem', name: 'ぜんまいの番人' }),
+  80: Object.freeze({ sp: 'Monol', name: 'モノリス' }),
+  // 第9章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  81: Object.freeze({ sp: 'Pixie', name: '門前の夜すずめ', art: 'new' }),
+  82: Object.freeze({ sp: 'Spooky', name: '石橋の灯の影' }),
+  83: Object.freeze({ sp: 'Ghost', name: 'かすれた名前の影' }),
+  84: Object.freeze({ sp: 'Snegurochka', name: '露の渡し守り' }),
+  85: Object.freeze({ sp: 'Kyubi', name: '花を隠す白い尾' }),
+  86: Object.freeze({ sp: 'Dreamy', name: '眠れない灯守り' }),
+  87: Object.freeze({ sp: 'Monol', name: '石穴のまもり手' }),
+  88: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  89: Object.freeze({ sp: 'Spooky', name: '灯籠の見守り' }),
+  90: Object.freeze({ sp: 'Ghost', name: 'ゴースト' }),
+  // 第10章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  91: Object.freeze({ sp: 'Ghost', name: '月門の見張り影' }),
+  92: Object.freeze({ sp: 'Iblis', name: '石庭の夜鳥', art: 'new' }),
+  93: Object.freeze({ sp: 'Ham', name: '宿裏の影ネズミ', art: 'new' }),
+  94: Object.freeze({ sp: 'KenshiMocchi', name: '夜番の足音' }),
+  95: Object.freeze({ sp: 'BqNoise', name: '広間の音喰らい' }),
+  96: Object.freeze({ sp: 'Golem', name: '荷棚の鎧', look: 'Henger' }),
+  97: Object.freeze({ sp: 'Zan', name: '譜面棚を守る鎧', look: 'DarkHenger' }),
+  98: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  99: Object.freeze({ sp: 'KenshiMocchi', name: '夜番への引き継ぎ' }),
+  100: Object.freeze({ sp: 'KenshiMocchi', name: 'デュラハン', look: 'Durahan' }),
+  // 第11章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  101: Object.freeze({ sp: 'Monol', name: '譜面の足場の番' }),
+  102: Object.freeze({ sp: 'BqMimic', name: '練習場の音箱' }),
+  103: Object.freeze({ sp: 'Spooky', name: '連絡棚の引き手', art: 'new' }),
+  104: Object.freeze({ sp: 'Golem', name: '荷台の綱持ち' }),
+  105: Object.freeze({ sp: 'BqBandMember', name: '歌箱の番' }),
+  106: Object.freeze({ sp: 'Kuromy', name: '宿口の黒栓', art: 'new' }),
+  107: Object.freeze({ sp: 'Ghost', name: '譜面棚をさらう風' }),
+  108: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  109: Object.freeze({ sp: 'Ham', name: '支え板の返し手' }),
+  110: Object.freeze({ sp: 'Zilla', name: 'ギガロン', look: 'Gigalon' }),
+  // 第12章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  111: Object.freeze({ sp: 'Pixie', name: '風脚の見張り' }),
+  112: Object.freeze({ sp: 'Orihime', name: '預かり棚の番' }),
+  113: Object.freeze({ sp: 'Monol', name: '廊下の風除け' }),
+  114: Object.freeze({ sp: 'Illumine', name: '合図の渡り' }),
+  115: Object.freeze({ sp: 'Golem', name: '音返しの壁守り' }),
+  116: Object.freeze({ sp: 'Spooky', name: '戻り口の黒い紙', art: 'new' }),
+  117: Object.freeze({ sp: 'BqNoise', name: '幕を引く大影' }),
+  118: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  119: Object.freeze({ sp: 'Melody', name: '開演の音合わせ' }),
+  120: Object.freeze({ sp: 'Iblis', name: 'ムー', look: 'BqMoo' }), // 第120話は変身しても表示名は「ムー」だけ(社長 12/19)
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -88239,56 +88513,119 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   17: Object.freeze({ hp: 12800, atk: 2.27, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
   18: Object.freeze({ hp: 14500, atk: 1.595, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
   19: Object.freeze({ hp: 16400, atk: 1.98, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
-  20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),  21: Object.freeze({ hp: 15000, atk: 2.15, adventureTaken: 1.8, crowdAtkScale: 1.17 }),
-  22: Object.freeze({ hp: 23500, atk: 1.94, adventureTaken: 1.85, crowdAtkScale: 1.18 }),
-  23: Object.freeze({ hp: 27000, atk: 3.2, adventureTaken: 1.9, crowdAtkScale: 1.19 }),
-  24: Object.freeze({ hp: 24500, atk: 1.44, adventureTaken: 1.95, crowdAtkScale: 1.2 }),
-  25: Object.freeze({ hp: 31500, atk: 2.3, adventureTaken: 2.0, crowdAtkScale: 1.21 }),
-  26: Object.freeze({ hp: 26000, atk: 1.35, adventureTaken: 2.03, crowdAtkScale: 1.22 }),
-  27: Object.freeze({ hp: 33000, atk: 1.68, adventureTaken: 2.06, crowdAtkScale: 1.23 }),
-  28: Object.freeze({ hp: 32500, atk: 2.8, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
-  29: Object.freeze({ hp: 28000, atk: 0.62, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
-  30: Object.freeze({ hp: 37000, atk: 1.75, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
-  31: Object.freeze({ hp: 34000, atk: 1.55, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
-  32: Object.freeze({ hp: 31000, atk: 1.07, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
-  33: Object.freeze({ hp: 44000, atk: 1.06, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
-  34: Object.freeze({ hp: 37000, atk: 0.41, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
-  35: Object.freeze({ hp: 38500, atk: 1.31, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
-  36: Object.freeze({ hp: 44500, atk: 1.59, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
-  37: Object.freeze({ hp: 47000, atk: 1.39, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
-  38: Object.freeze({ hp: 47500, atk: 2.98, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
-  39: Object.freeze({ hp: 46000, atk: 0.78, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
-  40: Object.freeze({ hp: 49500, atk: 2.62, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
-  41: Object.freeze({ hp: 51000, atk: 4.21, adventureTaken: 2.45, crowdAtkScale: 1.3 }),
-  42: Object.freeze({ hp: 39000, atk: 1.37, adventureTaken: 2.48, crowdAtkScale: 1.28 }),
-  43: Object.freeze({ hp: 55500, atk: 1.24, adventureTaken: 2.51, crowdAtkScale: 1.1 }),
-  44: Object.freeze({ hp: 48000, atk: 1.14, adventureTaken: 2.54, crowdAtkScale: 1.26 }),
-  45: Object.freeze({ hp: 49500, atk: 3.91, adventureTaken: 2.57, crowdAtkScale: 1.24 }),
-  46: Object.freeze({ hp: 56500, atk: 1.39, adventureTaken: 2.6, crowdAtkScale: 1.22 }),
-  47: Object.freeze({ hp: 62000, atk: 2.45, adventureTaken: 2.63, crowdAtkScale: 1.2 }),
-  48: Object.freeze({ hp: 59500, atk: 3.69, adventureTaken: 2.66, crowdAtkScale: 1.16 }),
-  49: Object.freeze({ hp: 74500, atk: 2.04, adventureTaken: 2.69, crowdAtkScale: 1.14 }),
-  50: Object.freeze({ hp: 62500, atk: 2.33, adventureTaken: 2.72, crowdAtkScale: 1.1 }),
-  51: Object.freeze({ hp: 49500, atk: 2.61, adventureTaken: 2.75, crowdAtkScale: 1.1 }),
-  52: Object.freeze({ hp: 50500, atk: 1.61, adventureTaken: 2.78, crowdAtkScale: 1.08 }),
-  53: Object.freeze({ hp: 67000, atk: 1.23, adventureTaken: 2.81, crowdAtkScale: 1.06 }),
-  54: Object.freeze({ hp: 50500, atk: 1.37, adventureTaken: 2.84, crowdAtkScale: 1.04 }),
-  55: Object.freeze({ hp: 52500, atk: 0.55, adventureTaken: 2.87, crowdAtkScale: 1.02 }),
-  56: Object.freeze({ hp: 49500, atk: 1.31, adventureTaken: 2.9, crowdAtkScale: 1.0 }),
-  57: Object.freeze({ hp: 62500, atk: 3.39, adventureTaken: 2.93, crowdAtkScale: 0.98 }),
-  58: Object.freeze({ hp: 67000, atk: 2.28, adventureTaken: 2.96, crowdAtkScale: 0.96 }),
-  59: Object.freeze({ hp: 59500, atk: 0.55, adventureTaken: 2.99, crowdAtkScale: 0.94 }),
-  60: Object.freeze({ hp: 58500, atk: 2.06, adventureTaken: 3.02, crowdAtkScale: 0.92 }),
-  61: Object.freeze({ hp: 57000, atk: 2, adventureTaken: 3.05, crowdAtkScale: 0.8 }),
-  62: Object.freeze({ hp: 68500, atk: 1.3, adventureTaken: 3.08, crowdAtkScale: 0.79 }),
-  63: Object.freeze({ hp: 51500, atk: 1.23, adventureTaken: 3.11, crowdAtkScale: 0.78 }),
-  64: Object.freeze({ hp: 64000, atk: 4.27, adventureTaken: 3.14, crowdAtkScale: 0.77 }),
-  65: Object.freeze({ hp: 72000, atk: 0.8, adventureTaken: 3.17, crowdAtkScale: 0.76 }),
-  66: Object.freeze({ hp: 81000, atk: 1.83, adventureTaken: 3.2, crowdAtkScale: 0.74 }),
-  67: Object.freeze({ hp: 86000, atk: 4.5, adventureTaken: 3.23, crowdAtkScale: 0.73 }),
-  68: Object.freeze({ hp: 75500, atk: 4.61, adventureTaken: 3.26, crowdAtkScale: 0.72 }),
-  69: Object.freeze({ hp: 69000, atk: 0.67, adventureTaken: 3.29, crowdAtkScale: 0.7 }),
-  70: Object.freeze({ hp: 74000, atk: 1.13, adventureTaken: 3.32, crowdAtkScale: 0.68 }),
+  20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),
+  // 第3章からの物語の山場。修行の主も今までの式でこの表を参照する。
+  21: Object.freeze({ hp: 14750, atk: 2.23, adventureTaken: 1.8, crowdAtkScale: 1.17 }),
+  22: Object.freeze({ hp: 18250, atk: 2.33, adventureTaken: 1.85, crowdAtkScale: 1.18 }),
+  23: Object.freeze({ hp: 22250, atk: 3.31, adventureTaken: 1.9, crowdAtkScale: 1.19 }),
+  24: Object.freeze({ hp: 19750, atk: 1.45, adventureTaken: 1.95, crowdAtkScale: 1.2 }),
+  25: Object.freeze({ hp: 26000, atk: 2.94, adventureTaken: 2.0, crowdAtkScale: 1.21 }),
+  26: Object.freeze({ hp: 22750, atk: 1.41, adventureTaken: 2.03, crowdAtkScale: 1.22 }),
+  27: Object.freeze({ hp: 27250, atk: 1.74, adventureTaken: 2.06, crowdAtkScale: 1.23 }),
+  28: Object.freeze({ hp: 25750, atk: 2.93, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
+  29: Object.freeze({ hp: 26000, atk: 0.48, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
+  30: Object.freeze({ hp: 28000, atk: 1.77, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
+  31: Object.freeze({ hp: 27500, atk: 1.82, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
+  32: Object.freeze({ hp: 23750, atk: 1.51, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
+  33: Object.freeze({ hp: 32750, atk: 1.34, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
+  34: Object.freeze({ hp: 29000, atk: 0.58, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
+  35: Object.freeze({ hp: 29000, atk: 1.52, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
+  36: Object.freeze({ hp: 31000, atk: 2.21, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
+  37: Object.freeze({ hp: 32250, atk: 1.6, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
+  38: Object.freeze({ hp: 32250, atk: 3.15, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
+  39: Object.freeze({ hp: 30250, atk: 0.89, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
+  40: Object.freeze({ hp: 33750, atk: 2.73, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
+  41: Object.freeze({ hp: 38250, atk: 4.36, adventureTaken: 2.45, crowdAtkScale: 1.3 }),
+  42: Object.freeze({ hp: 31250, atk: 1.42, adventureTaken: 2.48, crowdAtkScale: 1.28 }),
+  43: Object.freeze({ hp: 39750, atk: 1.89, adventureTaken: 2.51, crowdAtkScale: 1.1 }),
+  44: Object.freeze({ hp: 35750, atk: 1.43, adventureTaken: 2.54, crowdAtkScale: 1.26 }),
+  45: Object.freeze({ hp: 34000, atk: 4.35, adventureTaken: 2.57, crowdAtkScale: 1.24 }),
+  46: Object.freeze({ hp: 50000, atk: 1.48, adventureTaken: 2.6, crowdAtkScale: 1.22 }),
+  47: Object.freeze({ hp: 53250, atk: 2.57, adventureTaken: 2.63, crowdAtkScale: 1.2 }),
+  48: Object.freeze({ hp: 50250, atk: 3.92, adventureTaken: 2.66, crowdAtkScale: 1.16 }),
+  49: Object.freeze({ hp: 63000, atk: 2.28, adventureTaken: 2.69, crowdAtkScale: 1.14 }),
+  50: Object.freeze({ hp: 54250, atk: 2.45, adventureTaken: 2.72, crowdAtkScale: 1.1 }),
+  51: Object.freeze({ hp: 41500, atk: 3.07, adventureTaken: 2.75, crowdAtkScale: 1.1 }),
+  52: Object.freeze({ hp: 52000, atk: 1.69, adventureTaken: 2.78, crowdAtkScale: 1.08 }),
+  53: Object.freeze({ hp: 66500, atk: 1.25, adventureTaken: 2.81, crowdAtkScale: 1.06 }),
+  54: Object.freeze({ hp: 48250, atk: 1.4, adventureTaken: 2.84, crowdAtkScale: 1.04 }),
+  55: Object.freeze({ hp: 52000, atk: 0.61, adventureTaken: 2.87, crowdAtkScale: 1.02 }),
+  56: Object.freeze({ hp: 52750, atk: 1.36, adventureTaken: 2.9, crowdAtkScale: 1.0 }),
+  57: Object.freeze({ hp: 62000, atk: 3.52, adventureTaken: 2.93, crowdAtkScale: 0.98 }),
+  58: Object.freeze({ hp: 64500, atk: 4.13, adventureTaken: 2.96, crowdAtkScale: 0.96 }),
+  59: Object.freeze({ hp: 61250, atk: 0.59, adventureTaken: 2.99, crowdAtkScale: 0.94 }),
+  60: Object.freeze({ hp: 56250, atk: 2.12, adventureTaken: 3.02, crowdAtkScale: 0.92 }),
+  61: Object.freeze({ hp: 60500, atk: 2.12, adventureTaken: 3.05, crowdAtkScale: 0.8 }),
+  62: Object.freeze({ hp: 74250, atk: 1.83, adventureTaken: 3.08, crowdAtkScale: 0.79 }),
+  63: Object.freeze({ hp: 60500, atk: 1.41, adventureTaken: 3.11, crowdAtkScale: 0.78 }),
+  64: Object.freeze({ hp: 64250, atk: 4.63, adventureTaken: 3.14, crowdAtkScale: 0.77 }),
+  65: Object.freeze({ hp: 78500, atk: 0.82, adventureTaken: 3.17, crowdAtkScale: 0.76 }),
+  66: Object.freeze({ hp: 93750, atk: 2.04, adventureTaken: 3.2, crowdAtkScale: 0.74 }),
+  67: Object.freeze({ hp: 86000, atk: 6.63, adventureTaken: 3.23, crowdAtkScale: 0.73 }),
+  68: Object.freeze({ hp: 79000, atk: 4.63, adventureTaken: 3.26, crowdAtkScale: 0.72 }),
+  69: Object.freeze({ hp: 77500, atk: 0.71, adventureTaken: 3.29, crowdAtkScale: 0.7 }),
+  70: Object.freeze({ hp: 79250, atk: 1.17, adventureTaken: 3.32, crowdAtkScale: 0.68 }),
+  // 第8章
+  71: Object.freeze({ hp: 69500, atk: 5.6, adventureTaken: 3.35, crowdAtkScale: 0.53 }),
+  72: Object.freeze({ hp: 91500, atk: 1, adventureTaken: 3.38, crowdAtkScale: 0.63 }),
+  73: Object.freeze({ hp: 81000, atk: 2.37, adventureTaken: 3.41, crowdAtkScale: 0.61 }),
+  74: Object.freeze({ hp: 78750, atk: 5.74, adventureTaken: 3.44, crowdAtkScale: 0.55 }),
+  75: Object.freeze({ hp: 101000, atk: 2.22, adventureTaken: 3.47, crowdAtkScale: 0.58 }),
+  76: Object.freeze({ hp: 89250, atk: 1.57, adventureTaken: 3.5, crowdAtkScale: 0.56 }),
+  77: Object.freeze({ hp: 130500, atk: 3.04, adventureTaken: 3.53, crowdAtkScale: 0.55 }),
+  78: Object.freeze({ hp: 109000, atk: 5.02, adventureTaken: 3.56, crowdAtkScale: 0.5 }),
+  79: Object.freeze({ hp: 102500, atk: 0.72, adventureTaken: 3.59, crowdAtkScale: 0.52 }),
+  80: Object.freeze({ hp: 95250, atk: 1.48, adventureTaken: 3.62, crowdAtkScale: 0.5 }),
+  // 第9章
+  81: Object.freeze({ hp: 111500, atk: 5.97, adventureTaken: 3.65, crowdAtkScale: 0.57 }),
+  82: Object.freeze({ hp: 108750, atk: 2.34, adventureTaken: 3.68, crowdAtkScale: 0.48 }),
+  83: Object.freeze({ hp: 147250, atk: 3.34, adventureTaken: 3.71, crowdAtkScale: 0.47 }),
+  84: Object.freeze({ hp: 106250, atk: 4.72, adventureTaken: 3.74, crowdAtkScale: 0.46 }),
+  85: Object.freeze({ hp: 126250, atk: 3.51, adventureTaken: 3.77, crowdAtkScale: 0.44 }),
+  86: Object.freeze({ hp: 148500, atk: 2.48, adventureTaken: 3.8, crowdAtkScale: 0.43 }),
+  87: Object.freeze({ hp: 123500, atk: 1.88, adventureTaken: 3.83, crowdAtkScale: 0.31 }),
+  88: Object.freeze({ hp: 142500, atk: 5.69, adventureTaken: 3.86, crowdAtkScale: 0.3 }),
+  89: Object.freeze({ hp: 140750, atk: 2.27, adventureTaken: 3.89, crowdAtkScale: 0.4 }),
+  90: Object.freeze({ hp: 186500, atk: 3.38, adventureTaken: 3.92, crowdAtkScale: 0.39 }),
+  // 第10章
+  91: Object.freeze({ hp: 164750, atk: 3.4, adventureTaken: 3.95, crowdAtkScale: 0.37 }),
+  92: Object.freeze({ hp: 149750, atk: 5.04, adventureTaken: 3.98, crowdAtkScale: 0.4 }),
+  93: Object.freeze({ hp: 153500, atk: 1.83, adventureTaken: 4.01, crowdAtkScale: 0.37 }),
+  94: Object.freeze({ hp: 166250, atk: 1.11, adventureTaken: 4.04, crowdAtkScale: 0.36 }),
+  95: Object.freeze({ hp: 165250, atk: 3.38, adventureTaken: 4.07, crowdAtkScale: 0.35 }),
+  96: Object.freeze({ hp: 155250, atk: 0.65, adventureTaken: 4.1, crowdAtkScale: 0.32 }),
+  97: Object.freeze({ hp: 188750, atk: 1.65, adventureTaken: 4.13, crowdAtkScale: 0.34 }),
+  98: Object.freeze({ hp: 166500, atk: 5.83, adventureTaken: 4.16, crowdAtkScale: 0.39 }),
+  99: Object.freeze({ hp: 191000, atk: 1.02, adventureTaken: 4.19, crowdAtkScale: 0.26 }),
+  100: Object.freeze({ hp: 193000, atk: 1.01, adventureTaken: 4.22, crowdAtkScale: 0.32 }),
+  // 第11章
+  101: Object.freeze({ hp: 140000, atk: 1.9, adventureTaken: 4.25, crowdAtkScale: 0.31 }),
+  102: Object.freeze({ hp: 188250, atk: 2.87, adventureTaken: 4.28, crowdAtkScale: 0.3 }),
+  103: Object.freeze({ hp: 175250, atk: 2.58, adventureTaken: 4.31, crowdAtkScale: 0.3 }),
+  104: Object.freeze({ hp: 169000, atk: 0.8, adventureTaken: 4.34, crowdAtkScale: 0.29 }),
+  105: Object.freeze({ hp: 185750, atk: 6.03, adventureTaken: 4.37, crowdAtkScale: 0.23 }),
+  106: Object.freeze({ hp: 206250, atk: 2.69, adventureTaken: 4.4, crowdAtkScale: 0.28 }),
+  107: Object.freeze({ hp: 268250, atk: 3.75, adventureTaken: 4.43, crowdAtkScale: 0.28 }),
+  108: Object.freeze({ hp: 200000, atk: 6.38, adventureTaken: 4.46, crowdAtkScale: 0.27 }),
+  109: Object.freeze({ hp: 211750, atk: 2.2, adventureTaken: 4.49, crowdAtkScale: 0.3 }),
+  110: Object.freeze({ hp: 206500, atk: 5.21, adventureTaken: 4.52, crowdAtkScale: 0.26 }),
+  // 第12章
+  111: Object.freeze({ hp: 223500, atk: 8.38, adventureTaken: 4.55, crowdAtkScale: 0.25 }),
+  112: Object.freeze({ hp: 227750, atk: 4.8, adventureTaken: 4.58, crowdAtkScale: 0.25 }),
+  113: Object.freeze({ hp: 184750, atk: 2.07, adventureTaken: 4.61, crowdAtkScale: 0.25 }),
+  114: Object.freeze({ hp: 243250, atk: 2.77, adventureTaken: 4.64, crowdAtkScale: 0.24 }),
+  115: Object.freeze({ hp: 208500, atk: 0.75, adventureTaken: 4.67, crowdAtkScale: 0.24 }),
+  116: Object.freeze({ hp: 231750, atk: 2.8, adventureTaken: 4.7, crowdAtkScale: 0.23 }),
+  117: Object.freeze({ hp: 239750, atk: 3.85, adventureTaken: 4.73, crowdAtkScale: 0.23 }),
+  118: Object.freeze({ hp: 228750, atk: 7.22, adventureTaken: 4.76, crowdAtkScale: 0.22 }),
+  119: Object.freeze({ hp: 243750, atk: 4.26, adventureTaken: 4.79, crowdAtkScale: 0.22 }),
+  120: Object.freeze({ hp: 266000, atk: 6.75, adventureTaken: 4.82, crowdAtkScale: 0.22,
+    phases: Object.freeze([
+      Object.freeze({ hp: 88500, name: 'ムー', look: 'BqMoo' }), // 1つ目の姿(絵は魔王ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqAwakeMoo' }), // 2つ目の姿(絵は覚醒ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 3つ目の姿(絵は♪ぽっけ♪の A 案)
+    ]),
+  }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
@@ -88508,7 +88845,7 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
 //   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
 //   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
-//   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 推奨Lv(強さは同じ Lv の話の山場の 85%)
+//   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
     Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原の主', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
@@ -88522,6 +88859,27 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c2_pier', lo: 14, hi: 22, name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
     Object.freeze({ id: 'c2_reef', lo: 16, hi: 24, name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
     Object.freeze({ id: 'c2_undersea', lo: 18, hi: 26, name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
+  ]),
+  // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。
+  3: Object.freeze([
+    Object.freeze({ id: 'c3_beach', lo: 22, hi: 30, name: '貝殻の砂浜', lord: '砂浜の主', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
+    Object.freeze({ id: 'c3_grove', lo: 24, hi: 32, name: '浜の林の奥', lord: '林の主', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
+    Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂の主', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
+    Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋の主', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
+  ]),
+  // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
+  4: Object.freeze([
+    Object.freeze({ id: 'c4_gate', lo: 32, hi: 40, name: '城門の訓練庭', lord: '訓練庭の主', after: 31, lv: 33, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mitarashi', 'Ham', 'Tiger']) }),
+    Object.freeze({ id: 'c4_stairs', lo: 34, hi: 42, name: '灰の石段', lord: '石段の主', after: 33, lv: 35, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Mitarashi', 'Eiki']) }),
+    Object.freeze({ id: 'c4_flue', lo: 36, hi: 44, name: '排煙樋のわき道', lord: '煙道の主', after: 35, lv: 37, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Eiki', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c4_gallery', lo: 38, hi: 46, name: '鐘楼の回廊', lord: '回廊の主', after: 38, lv: 39, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet']) }),
+  ]),
+  // 迷いの森。木立の縁から根穴まで、台本に沿って寄り道を開く。
+  5: Object.freeze([
+    Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立の主', after: 41, lv: 43, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場の主', after: 43, lv: 45, pic: 'images/story-bg/forest_deep.jpg', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
+    Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川の主', after: 45, lv: 47, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
+    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴の主', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -88558,14 +88916,19 @@ const beatQuestTrainLevels = (p, spot) => {
 };
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
-  const storyLv = Math.min(lv, 20);
+  // 第1・2章の基準は従来どおり20話まで。新しい章が増えても前の章の主の強さを変えない。
+  const last = Math.max(20, beatQuestTrainChapter(spot) * 10);
+  const storyLv = Math.min(lv, last);
   const source = beatQuestStoryBossOf(storyLv);
   // 山場で敵のライフが下がる所でも修行のLvは逆転しない。受ける倍率を織り込んだライフの目安。
   let life = Infinity, attack = Infinity;
-  for (let n = storyLv; n <= 20; n++) {
+  // 島以降は章内の前後両方と比べる。種族で攻撃係数が低い山場(第29話など)の翌Lvだけ急に跳ね上がらないようにする。
+  const start = last > 20 ? last - 9 : storyLv;
+  const step = last > 20 ? 1.055 : 1.012;
+  for (let n = start; n <= last; n++) {
     const ref = beatQuestStoryBossOf(n); if (!ref) continue;
-    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / (1.012 ** (n - storyLv)));
-    attack = Math.min(attack, ref.atk);
+    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / (step ** (n - storyLv)));
+    attack = Math.min(attack, ref.atk * (last > 20 ? 1.035 ** (storyLv - n) : 1));
   }
   const d = lv - storyLv, sp = spot.foes[spot.foes.length - 1];
   const hp = Math.round((Number.isFinite(life) ? life : 1250) * .82 * (1 + d * .065));
@@ -88648,25 +89011,64 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([
   Object.freeze({ train: 'c2_undersea', x: 50, y: 84, wx: 49, wy: 85 }),
 ]);
 // 第3章 宝箱の島(2026-12-19・ぽっけの島の絵地図 bq3_map_island)。点は島の輪 浜→林→通り→畑→倉庫→岬 の順に、場面の場所へ置いた。
-//   島は絵の真ん中(横 22〜76%・縦 30〜68%)。縦の x は 390 幅と 320 幅で島の広がりが違うので、その間に置いた(y と横の wx・wy は絵どおり)。
-//   修行の場は手下の顔ぶれと強さが敵の表(メロくん)と一緒に決まるので、届いてから足す
+//   島を囲む修行の場へ点線を引く。狭い地図でも岬と倉庫のピンを押し分けられるようにする。
 const BEAT_QUEST_MAP_CH3 = Object.freeze([
-  Object.freeze({ ep: 21, x: 31, y: 62, wx: 36, wy: 74 }), // 浜
-  Object.freeze({ ep: 22, x: 21, y: 52, wx: 28, wy: 54 }), // 浜の林
-  Object.freeze({ ep: 23, x: 31, y: 40, wx: 36, wy: 30 }), // 鈴の通り
-  Object.freeze({ ep: 24, x: 50, y: 37, wx: 50, wy: 24 }), // 通りと畑の間の橋
-  Object.freeze({ ep: 25, x: 66, y: 38, wx: 62, wy: 26 }), // 薬草畑
-  Object.freeze({ ep: 26, x: 66, y: 52, wx: 62, wy: 54 }), // 荷揚げ場(桟橋)
-  Object.freeze({ ep: 27, x: 77, y: 48, wx: 70, wy: 46 }), // 倉庫
-  Object.freeze({ ep: 28, x: 77, y: 57, wx: 70, wy: 64 }), // 倉庫の下の道
-  Object.freeze({ ep: 29, x: 61, y: 63, wx: 58, wy: 76 }), // 浜沿いの道
-  Object.freeze({ ep: 30, x: 81, y: 65, wx: 73, wy: 80 }), // 岬
+  Object.freeze({ ep: 21, x: 28, y: 69, wx: 35, wy: 74 }), // 浜
+  Object.freeze({ ep: 22, x: 13, y: 49, wx: 26, wy: 54 }), // 浜の林
+  Object.freeze({ ep: 23, x: 29, y: 30, wx: 35, wy: 30 }), // 鈴の通り
+  Object.freeze({ ep: 24, x: 49, y: 28, wx: 48, wy: 23 }), // 通りと畑の間の橋
+  Object.freeze({ ep: 25, x: 68, y: 30, wx: 61, wy: 26 }), // 薬草畑
+  Object.freeze({ ep: 26, x: 65, y: 51, wx: 60, wy: 53 }), // 荷揚げ場
+  Object.freeze({ ep: 27, x: 85, y: 44, wx: 73, wy: 43 }), // 倉庫
+  Object.freeze({ ep: 28, x: 89, y: 65, wx: 75, wy: 63 }), // 倉庫の下の道
+  Object.freeze({ ep: 29, x: 54, y: 74, wx: 56, wy: 76 }), // 浜沿いの道
+  Object.freeze({ ep: 30, x: 72, y: 80, wx: 68, wy: 85 }), // 岬
+  Object.freeze({ train: 'c3_beach', x: 11, y: 79, wx: 17, wy: 81 }),
+  Object.freeze({ train: 'c3_grove', x: 11, y: 22, wx: 14, wy: 32 }),
+  Object.freeze({ train: 'c3_hill', x: 88, y: 18, wx: 83, wy: 18 }),
+  Object.freeze({ train: 'c3_quay', x: 46, y: 51, wx: 46, wy: 51 }),
 ]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
+// 第4章。ふもとから城下を通り、煙道で折り返して鐘楼を上る。見張り塔の絵は専用地図が届くまで。
+const BEAT_QUEST_MAP_CH4 = Object.freeze([
+  Object.freeze({ ep: 31, x: 11, y: 86, wx: 9, wy: 84 }),
+  Object.freeze({ ep: 32, x: 31, y: 86, wx: 24, wy: 84 }),
+  Object.freeze({ ep: 33, x: 51, y: 86, wx: 39, wy: 84 }),
+  Object.freeze({ ep: 34, x: 51, y: 62, wx: 45, wy: 60 }),
+  Object.freeze({ ep: 35, x: 71, y: 62, wx: 63, wy: 60 }),
+  Object.freeze({ ep: 36, x: 71, y: 37, wx: 72, wy: 36 }),
+  Object.freeze({ ep: 37, x: 51, y: 37, wx: 54, wy: 36 }),
+  Object.freeze({ ep: 38, x: 31, y: 37, wx: 35, wy: 36 }),
+  Object.freeze({ ep: 39, x: 31, y: 13, wx: 31, wy: 13 }),
+  Object.freeze({ ep: 40, x: 51, y: 13, wx: 50, wy: 13 }),
+  Object.freeze({ train: 'c4_gate', x: 11, y: 61, wx: 12, wy: 57 }),
+  Object.freeze({ train: 'c4_stairs', x: 72, y: 86, wx: 56, wy: 86 }),
+  Object.freeze({ train: 'c4_flue', x: 90, y: 62, wx: 84, wy: 61 }),
+  Object.freeze({ train: 'c4_gallery', x: 11, y: 35, wx: 18, wy: 27 }),
+]);
+// 木の根の宿から小川を巡り、切り株を回って右下の根の門へ。
+const BEAT_QUEST_MAP_CH5 = Object.freeze([
+  Object.freeze({ ep: 41, x: 10, y: 86, wx: 8, wy: 85 }),
+  Object.freeze({ ep: 42, x: 30, y: 86, wx: 26, wy: 84 }),
+  Object.freeze({ ep: 43, x: 30, y: 62, wx: 28, wy: 59 }),
+  Object.freeze({ ep: 44, x: 10, y: 37, wx: 12, wy: 35 }),
+  Object.freeze({ ep: 45, x: 30, y: 13, wx: 30, wy: 13 }),
+  Object.freeze({ ep: 46, x: 50, y: 37, wx: 50, wy: 37 }),
+  Object.freeze({ ep: 47, x: 70, y: 13, wx: 70, wy: 13 }),
+  Object.freeze({ ep: 48, x: 90, y: 37, wx: 88, wy: 37 }),
+  Object.freeze({ ep: 49, x: 70, y: 62, wx: 72, wy: 62 }),
+  Object.freeze({ ep: 50, x: 90, y: 86, wx: 92, wy: 85 }),
+  Object.freeze({ train: 'c5_canopy', x: 10, y: 62, wx: 9, wy: 60 }),
+  Object.freeze({ train: 'c5_roots', x: 50, y: 62, wx: 48, wy: 67 }),
+  Object.freeze({ train: 'c5_brook', x: 50, y: 13, wx: 50, wy: 13 }),
+  Object.freeze({ train: 'c5_hollow', x: 90, y: 13, wx: 91, wy: 13 }),
+]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
   3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
+  4: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH4 }),
+  5: Object.freeze({ pic: 'images/story-bg/forest_deep.jpg', nodes: BEAT_QUEST_MAP_CH5 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
@@ -88812,12 +89214,14 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
   const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
+  const lord = spotOpen ? beatQuestTrainLord(spot, trainLv) : null;
+  const compactTrain = spotOpen && ch.chapter >= 3;
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter >= 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
@@ -88857,7 +89261,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           );
         })}
       </div>
-      <div className="mhbq-map-card" data-beat-quest-map-card>
+      <div className={compactTrain ? 'mhbq-map-card mhbq-train-compact' : 'mhbq-map-card'} data-beat-quest-map-card>
         {/* 体験版の終わり: この章を全部クリアして、次の章が閉じているとき(地図の場所を隠さないよう、下の札の頭の帯) */}
         {nextClosed && done >= ch.episodes.length ? <div className="mhbq-map-cont" data-beat-quest-map-continue><small>第{ch.chapter}章 クリア</small><b>第{nextClosed}章につづく</b></div> : null}
         {fail ? (
@@ -88872,6 +89276,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
@@ -88895,11 +89300,17 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite">{lvNote(trainLv)}<small>Lv.{spot.lo}〜{spot.hi}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <p data-beat-quest-train-song>曲：{beatQuestSongOf(beatQuestTrainLord(spot, trainLv))?.displayName || '曲を確認できません'}</p>
-            {!beatQuestNoGear() ? <div className="mhbq-train-prize" role="group" aria-label="戦利品の狙い">
+            <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
+            {beatQuestNoGear() ? null : compactTrain ? (
+              <label>戦利品の狙い
+                <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
+                  {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}
+                </select>
+              </label>
+            ) : <div className="mhbq-train-prize" role="group" aria-label="戦利品の狙い">
               <small>戦利品の狙い</small>
               <div>{Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <PlateButton thin key={key} aria-pressed={trainTarget === key} onClick={() => pickTrain({ target: key })}>{cfg.label}</PlateButton>)}</div>
-            </div> : null}
+            </div>}
           </div> : null}
           {spotOpen && !trainLeft ? <small>{trainDaily && trainDaily.unreadable ? '修行の記録を読み込めませんでした' : '毎朝4時に回数が戻る'}</small> : trainFailed ? <small role="status">修行を始められませんでした</small> : null}
           <PlateButton data-beat-quest-map-go disabled={!spotOpen || !trainLeft} onClick={go}>修行に出る ▶</PlateButton>
@@ -88953,6 +89364,16 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .node::before{content:'';position:absolute;inset:-4px}
 .mhbq-map-area .node:active{transform:translate(-50%,calc(-50% + 2px))}
 .mhbq-map-card{display:flex;flex-direction:column;gap:8px;margin:8px 16px calc(8px + var(--mh-sa-bottom,0px));padding:12px;border-radius:16px;border:1px solid #3b3566;background:#1e1a36}
+/* 島以降は狙いを1行で選ぶ。縦320・横844でも出発ボタンを残す。 */
+.mhbq-map:not(.mhbq-wide):has(.mhbq-train-compact) .mhbq-map-area{min-height:220px}
+.mhbq-map .mhbq-map-card.mhbq-train-compact{gap:3px;padding:7px 12px;min-height:0;overflow:auto}
+.mhbq-map .mhbq-train-compact .mhbq-train-options{margin:0;gap:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-options [data-beat-quest-train-song]{font-size:12px;line-height:1.3;margin:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-level .lv.low{color:#932921}
+.mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
+.mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
+.mhbq-map .mhbq-train-compact .face.spot{width:44px;height:44px;flex-basis:44px}
 .mhbq-map-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .mhbq-map-card .face{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:2px solid #f5c542;background:#0f0b22;object-fit:contain}
 .mhbq-map-card .face.spot{border-color:#a78bfa;object-fit:cover}
@@ -89151,6 +89572,20 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
+/* 4章が並ぶ縦320でも今の章と進み具合が隠れないようにする。 */
+@media(max-width:374px){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .prog{width:42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .chs button{padding:0 2px;min-width:40px;font-size:11px}
+}
+/* 5章を開いた検査端末では、章の進み具合を2行に収めて末尾の章まで見せる。 */
+@media(max-width:420px){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]){padding:0 2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .prog{flex:0 0 42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs button{min-width:34px;padding:0 2px;font-size:11px;flex:1}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs{flex:1;max-width:228px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .mhbq-map-tech{font-size:12px;padding:5px 3px}
+}
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
 .mhbq-map .mhbq-map-area .node::before{inset:0}
@@ -89425,9 +89860,27 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
   }, [anchor, src, scale, mirrored]);
   return <img ref={ref} className={className} src={src} alt="" draggable={false} style={style} />;
 };
+// 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
+// 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
+const beatQuestMooArtStyle = (ratio, w, h, top = 0, bottom = 0) => {
+  const k = ratio / (h - top - bottom);
+  return Object.freeze({
+    width: `${59 * w * k}%`, maxWidth: '100%', height: 'auto', maxHeight: `${90 * h * k}%`,
+    top: 'auto', marginInline: 'auto', objectPosition: 'center bottom',
+    translate: bottom ? `0 ${100 * bottom / h}%` : undefined,
+  });
+};
+const BEAT_QUEST_MOO_ART = Object.freeze({
+  BqMoo: beatQuestMooArtStyle(1, 1536, 971, 27, 26),
+  BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
+  BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
+});
 const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
-  if (!anchor) return <img className={className} src={src} alt="" draggable={false} style={style} />;
+  if (!anchor) {
+    const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
+    return <img className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
+  }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
   return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} />;
 };
@@ -90331,12 +90784,12 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   return (
     <div ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       <header className="bqr-head">
-        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
+        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className="stage" aria-hidden="true" style={beatQuestCh2BattleBgStyle(b)}>
+        <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
@@ -90352,6 +90805,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           <BeatQuestCountCell label={run.story || run.train ? `経験値（敵 Lv.${beatQuestAdventureRewardLv(run)}）` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
+        {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>
@@ -90515,6 +90969,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
@@ -180372,7 +180832,8 @@ function MonsterHeroGame() {
     });
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
-    imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
+    const later = setTimeout(() => { imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly))); }, 15000);
+    return () => clearTimeout(later);
   }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };
   const toggleDraftPasture = (id) => setDraftHomePastureIds(prev => {
@@ -206601,6 +207062,9 @@ const createAnimationStyle = () => {
     @media (orientation: landscape) and (max-height: 520px) {
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
+      /* 迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
+      [data-event-story^="bq_ch5_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch5_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}

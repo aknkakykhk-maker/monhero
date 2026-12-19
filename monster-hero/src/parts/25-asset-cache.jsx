@@ -331,7 +331,7 @@ const ASSET_CACHE = (() => {
       try { settings = normalizeAssetCacheSettings(JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || 'null')); } catch (e) { settings = normalizeAssetCacheSettings(null); }
       if (!supported()) return settings.enabled;
       listen();
-      if (settings.enabled) { register(); setTimeout(startAuto, 8000); }
+      if (settings.enabled) { register(); setTimeout(startAuto, 45000); }
       return settings.enabled;
     },
     async setEnabled(next) {

@@ -11,7 +11,7 @@ assert.equal(forced.length, 0, '種族ごとの対象にある形を使う');
 
 // 山場だけ指定 Lv。道中や Lv を指定していない敵は従来の逆算を使う。
 const plan = (boss) => Q.beatQuestRunPlan({ party, boss, seed: 17 });
-for (let no = 1; no <= 70; no++) {
+for (let no = 1; no <= 120; no++) {
   const boss = Q.beatQuestStoryBossOf(no);
   const { lv, ...auto } = boss;
   const foes = plan(boss);
@@ -79,13 +79,18 @@ for (const boss of [false, true]) {
   const capped = boss ? [300, 400, 260, 40] : [500, 330, 150, 20];
   const at = (start, counts) => Object.fromEntries(counts.map((count, i) => [start + i, count]));
   assert.deepEqual(histogram(1, 1, boss), at(1, normal));
-  // 章 c の幅は c〜c+2(社長 12/19)。回廊の上限はクリアした章の上限 +2(Ⅹまで)
+  // 章 c の幅は c〜c+2(社長 12/19)。回廊の上限はクリアした章の上限 +2(ⅩⅣまで)
   assert.deepEqual(histogram(2, 11, boss), at(2, normal));
   for (const [cleared, depth, start] of [[1, 11, 2], [1, 21, 2], [2, 21, 3], [2, 31, 3], [3, 31, 4]]) {
     assert.deepEqual(histogram(cleared, depth, boss), at(start, capped), cleared + '章クリア・' + depth + '階');
   }
   assert.deepEqual(histogram(null, 11, boss), at(2, normal), '回廊以外の第2章');
   assert.deepEqual(histogram(null, 31, boss), at(4, normal), '回廊以外の第4章');
-  assert.deepEqual(histogram(null, 91, boss), boss ? { 8: 300, 9: 400, 10: 300 } : { 8: 500, 9: 330, 10: 170 }, '第9章は Ⅷ〜Ⅹ・上の +1・+2 はⅩに丸める');
+  for (const c of [5, 6, 7, 8, 9, 10]) {
+    assert.deepEqual(histogram(null, 10 * c - 9, boss), at(c, normal), '第' + c + '章の通常枠とまれな2枠');
+  }
+  assert.deepEqual(histogram(null, 101, boss), at(11, capped), '第11章のまれな2枠はⅩⅣに集約');
+  assert.deepEqual(histogram(null, 111, boss), boss ? { 12: 300, 13: 400, 14: 300 } : { 12: 500, 13: 330, 14: 170 }, '第12章の上限はⅩⅣ');
+  assert.deepEqual(histogram(null, 121, boss), histogram(null, 111, boss));
 }
 console.log('OK 回廊の抽選幅が上限を越えるときだけ下の段へ戻す。形の最終段も反映');
