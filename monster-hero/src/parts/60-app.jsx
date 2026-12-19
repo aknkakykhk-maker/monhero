@@ -2610,14 +2610,23 @@ function MonsterHeroGame() {
   // 図鑑の攻撃アクション再生。コマ送りのタイマーと世代管理はここに置いたまま、
   // 画面(MonsterAttackPreviewScreen)からは呼ぶだけにしてある(STEP 6-8)。
   // 進行中の setTimeout を画面のライフサイクルで止めると演出が途中で固まるため
-  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; setDexAttackPreview(null); };
+  // 試し見で鳴らしている専用の音(フロリエル固有 Lv.5 など・24-battle-fx-renew の battleFxRenewPreviewSe)。閉じる・別の技へ切り替えると止める
+  const dexAttackPreviewSeRef = useRef(null);
+  const stopDexAttackPreviewSe = () => { const h=dexAttackPreviewSeRef.current; dexAttackPreviewSeRef.current=null; if(h&&typeof h.stop==='function'){ try{ h.stop(0.12); }catch(e){} } };
+  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; stopDexAttackPreviewSe(); setDexAttackPreview(null); };
   // skillName: 技ごとに動きが違う種族(ユグドラシル種)で、どの技の動きを見せるか。無ければ最初の段階の技
   const playDexAttackPreview = async (mon, kind, atkMotion, skillName = null) => {
     const run=++dexAttackPreviewRunRef.current;
+    stopDexAttackPreviewSe();
     const steps=kind==='unique'?attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName):attackMotionPreviewSequence(atkMotion, mon?.id, skillName);
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
+      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+        void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
+      }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
     }
     if(run===dexAttackPreviewRunRef.current)setDexAttackPreview(null);
@@ -22806,7 +22815,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)

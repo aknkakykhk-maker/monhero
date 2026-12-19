@@ -20,6 +20,9 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'ice-glow':     { src: 'images/fx/battle/ice-glow.webp', n: 10, w: 112, h: 112 },
   'holy-glow':    { src: 'images/fx/battle/holy-glow.webp', n: 10, w: 112, h: 112 },
   'leaf-green':   { src: 'images/fx/battle/leaf-green.webp', n: 10, w: 112, h: 112 },
+  // フロリエル固有 Lv.5 の4コマ(蕾・光の種・雪花三輪・花びらの余韻・2026-12-19 社長承認)。1コマずつ決まった時刻に出す(f)。
+  //   lazy … バトルを開いたときの先読みに入れない(フロリエルが居るときだけ battleFxRenewPreloadFor が読む)
+  'floriel-u6':   { src: 'images/fx/battle/floriel-u6.webp', n: 4, w: 192, h: 192, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -34,6 +37,10 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   fireBig: 'audio/se-bt-fire-big.mp3', darkHit: 'audio/se-bt-dark-hit.mp3', iceHit: 'audio/se-bt-ice-hit.mp3',
   waterHit: 'audio/se-bt-water-hit.mp3', plantHit: 'audio/se-bt-plant-hit.mp3', holyHit: 'audio/se-bt-holy-hit.mp3',
 });
+// 技に1本だけの専用の音。バトルを開いたときの先読み(battleFxRenewPreload)には入れない。使う子が居るときだけ読む(battleFxRenewPreloadFor)
+//   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3' });
+const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
 //   at の書き方: 数字(攻撃の始まりからの ms)/ ['hit', ずらす ms] / ['hit2', ずらす ms](技ごとの動き SkillFxMotion の当たる時刻。skillFxSpecOf が決める)
@@ -59,9 +66,27 @@ const BATTLE_FX_RENEW = Object.freeze({
   tigerThunder: { fx: [{ s: 'thunder-ball', on: 'enemy', at: ['hit', -20], dur: 320, size: 1.5 }, { s: 'thunder-ball', on: 'enemy', at: ['hit2', -10], dur: 300, size: 1.1, x: 0.18, y: -0.12, rot: 20 }],
     se: [['thunder', ['hit', -20]]],
     hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock' },
+  // フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(出自フロリエル・固有6枠目・2026-12-19 社長承認。資料 docs/progress/beat-quest-handoff の requests/floriel-bouquet-u6-approved-20261219-0940.md)
+  //   溜め: 光の立ちのぼりはほかの技と同じ。音は専用の1本を溜めの頭で鳴らす(放つ・着弾・余韻まで1本で続く。放つときは音を足さない)
+  //   放つ: 敵の上に 蕾 → 光の種 → 雪花三輪 → 花びらの余韻 を、放つ時間(光の雨と同じ 900ms)の 0・14・30・62% で1コマずつ。
+//     光の雨の空・光の筋・着弾の光・きらめきと、必殺技の締めの線・衝撃の輪は隠す(本人の動きは残す)
+  florielU6Charge: { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true, tone: 'brightness(1.15)' }], se: [['florielU6', 0]] },
+  florielU6: { fx: [{ s: 'floriel-u6', f: 0, on: 'enemy', at: 0, dur: 150, size: 1.7, y: -0.12 }, { s: 'floriel-u6', f: 1, on: 'enemy', at: 126, dur: 170, size: 1.7, y: -0.12 },
+    { s: 'floriel-u6', f: 2, on: 'enemy', at: 270, dur: 320, size: 1.7, y: -0.12 }, { s: 'floriel-u6', f: 3, on: 'enemy', at: 558, dur: 400, size: 1.7, y: -0.12 }],
+    se: [],
+    hide: '.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles,.spm__finish,.spm__shock' },
 });
 // ライガーの固有技のうち、雷を落とす技(段階 0・2・5)だけをステップ1で替える
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+// フロリエル固有 Lv.5 は、技の出自と枠(フロリエル・固有・6枠目)で見分ける。技の名前の文字列では決め打ちしない(名前が変わっても・受け継いだ子が使っても同じ)。
+//   この技は型の表では見せ場の動き(sig = アークと同じ光の雨 arkHolyRain)なので、型(theme)では引けない
+const BATTLE_FX_RENEW_FLORIEL_U6 = Object.freeze({ monId: 'Floriel', kind: 'unique', index: 5 });
+const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return false;
+  const slot = skillMotionSlotOf(attackerId, skillName, true);
+  const want = BATTLE_FX_RENEW_FLORIEL_U6;
+  return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
 // いまの攻撃(attackAnim)が一新した技かを返す。どれでもなければ null(今までの演出・音のまま)
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
 //   attackerId: 攻撃する子の種族 / skillName: 技の名前(固有技の溜めは attackAnim に名前が無いので、呼ぶ側が渡す)
@@ -152,11 +177,13 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
   if (anim.charge === true) {
     const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
     if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6Charge');
     if (!all) return null;
     const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
     const elem = t ? battleFxRenewElemOf(t) : (BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike');
     return elemOut(elem, 'charge');
   }
+  if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -183,7 +210,7 @@ const battleFxRenewPlaySe = (info, msOf) => {
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : (v) => v;
   spec.se.forEach(([k, at]) => {
-    const src = BATTLE_FX_RENEW_SE[k];
+    const src = battleFxRenewSeSrc(k);
     if (!src) return;
     const play = () => { try { Audio_.playSeFile(src); } catch (e) {} };
     const t = battleFxRenewAt(at, info);
@@ -198,23 +225,53 @@ let battleFxRenewPreloaded = false;
 const battleFxRenewPreload = () => {
   if (battleFxRenewPreloaded) return;
   battleFxRenewPreloaded = true;
-  Object.values(BATTLE_FX_RENEW_SHEETS).forEach((sh) => { if (typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+  Object.values(BATTLE_FX_RENEW_SHEETS).forEach((sh) => { if (!sh.lazy && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
+};
+// 技に1つだけの絵と音(lazy)は、その技を持つ子が居るときだけ読む。ids … 並んでいる子の種族(受け継いだ技は持ち主の種族では分からないので、出自の子が居るときだけ)
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6'], se: ['florielU6'] } });
+const battleFxRenewLazyDone = new Set();
+const battleFxRenewPreloadFor = (ids) => {
+  (Array.isArray(ids) ? ids : []).forEach((id) => {
+    const set = BATTLE_FX_RENEW_LAZY_OF[id];
+    if (!set || battleFxRenewLazyDone.has(id)) return;
+    battleFxRenewLazyDone.add(id);
+    set.sheets.forEach((k) => { const sh = BATTLE_FX_RENEW_SHEETS[k]; if (sh && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+    set.se.forEach((k) => { const src = BATTLE_FX_RENEW_SE_LAZY[k]; if (src && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
+  });
+};
+// 図鑑の試し見(攻撃アクション)で鳴らす音。今までの試し見は音を出さないので、技に1本だけの専用の音(lazy)の技だけ鳴らす。
+//   wanted … 鳴らす直前にまだその再生か(閉じた・別の技へ切り替えた後は鳴らさない)。返すのは止める手立て({stop})か null
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+const battleFxRenewPreviewSe = async (info, wanted) => {
+  if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
+  const spec = battleFxRenewSpecOf(info);
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  if (!first) return null;
+  try { return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], { wanted: typeof wanted === 'function' ? wanted : () => true }); } catch (e) { return null; }
+};
+// バトルの画面に置く(何も描かない)。並んでいる子が変わったら、その子の技の専用の絵と音を先に読む
+const BattleFxRenewPreloader = ({ ids }) => {
+  const key = Array.isArray(ids) ? ids.filter(Boolean).join(',') : '';
+  React.useEffect(() => { if (key) battleFxRenewPreloadFor(key.split(',')); }, [key]);
+  return null;
 };
 // 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
 //   ★帯は「枠の大きさの背景」にして背景の位置でコマを送る(r1207-028 レイドで落ちる)。前は帯の絵を枠の n 倍の幅に広げて transform で送っていたので、
 //     1枚出すたびに帯全体(雷で 幅5000px×高300px・端末の点で 3倍)の描画の層ができ、iPhone の Safari は動く層を丸ごと描いて持つため1枚で数十MBになっていた。
 //     見た目(コマの絵・速さ・大きさ)は同じ。層は枠の大きさだけになる
 const btfxStripEnd = (n) => `${Math.round((n / Math.max(1, n - 1)) * 10000) / 100}%`;
-const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => {
+const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone, f = null }) => {
+  const fixed = Number.isInteger(f) && f >= 0;
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
   const frameMs = loop ? Math.max(320, sh.n * 55) : dur;
   return (
-    <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
+    <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} data-btfx-frame={fixed ? f : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
       '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, ...(tone ? { filter: tone } : {}), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
-      <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+      <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms`,
+        ...(fixed ? { backgroundPosition: `${sh.n > 1 ? Math.round((Math.min(f, sh.n - 1) / (sh.n - 1)) * 10000) / 100 : 0}% 0` } : {}) }}/>
     </i>
   );
 };
@@ -224,24 +281,30 @@ const BATTLE_FX_RENEW_CSS = `
 [data-btfx-loop]{animation-name:btfxShowLoop}
 [data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
 [data-btfx-loop]>b{animation-iteration-count:infinite}
+[data-btfx-frame]>b{animation:none}
 @keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
 // 技の絵をまとめて置く。敵の丸枠(data-attack-target)と使う子の枠(data-slot-index)の位置を測って、画面に重ねる
 //   off: 画面の軽さが「軽め」「最軽量」など(絵を出さない)/ speed: 戦闘の速さ(時刻を縮める)
-const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off = false }) => {
-  const info = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+//   only: 出す技(kind)をしぼる(図鑑の試し見は専用の演出の技だけ・2026-12-19)/ target: 敵の丸枠の代わりに使う所(図鑑は敵が居ないので立ち絵)/
+//   targetLift: target の高さの何割ぶん上へずらすか(図鑑は立ち絵の頭の上へ)
+const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off = false, only = null, target = null, targetLift = 0 }) => {
+  const info0 = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info = info0 && (!Array.isArray(only) || only.includes(info0.kind)) ? info0 : null;
   const kind = info ? info.kind : null;
   const [geo, setGeo] = React.useState(null);
-  React.useEffect(() => { battleFxRenewPreload(); }, []);
+  React.useEffect(() => { if (!Array.isArray(only)) battleFxRenewPreload(); }, []);
   React.useLayoutEffect(() => {
     if (!kind || typeof document === 'undefined') { setGeo(null); return; }
     const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-    const enemy = box(document.querySelector('[data-attack-target]'));
+    const enemy0 = box(document.querySelector(target || '[data-attack-target]'));
+    const lift = Number(targetLift) || 0;
+    const enemy = enemy0 && lift ? { ...enemy0, y: enemy0.y - enemy0.h * lift } : enemy0;
     const slotEl = anim && anim.slotIndex != null ? document.querySelector(`[data-slot-index="${anim.slotIndex}"]`) : null;
     setGeo({ enemy, slot: box(slotEl) });
-  }, [kind, anim]);
+  }, [kind, anim, target, targetLift]);
   if (!kind || !geo) return null;
   const spec = battleFxRenewSpecOf(info);
   if (!spec) return null;
@@ -254,7 +317,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     if (!base || at == null) return;
     const unit = p.on === 'slot' ? Math.max(48, Math.min(base.w, 120)) : Math.max(90, Math.min(base.w, 170));
     out.push(<BattleFxRenewSprite key={`${kind}-${i}`} k={p.s} x={base.x + (p.x || 0) * unit} y={base.y + (p.y || 0) * unit} size={unit * (p.size || 1)}
-      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone}/>);
+      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone} f={p.f}/>);
   });
   return ReactDOM.createPortal(
     <div data-battle-fx-renew={kind} aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 9600 }}>

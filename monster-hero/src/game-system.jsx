@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 49346a4791588e4f
+// generated-sha256: 01334a85261cac19
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7074,6 +7074,7 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-floriel-u6.mp3": "a7c815779bdd",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
     "audio/se-bt-ice-hit.mp3": "9632f3afc64e",
@@ -21443,6 +21444,9 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'ice-glow':     { src: 'images/fx/battle/ice-glow.webp', n: 10, w: 112, h: 112 },
   'holy-glow':    { src: 'images/fx/battle/holy-glow.webp', n: 10, w: 112, h: 112 },
   'leaf-green':   { src: 'images/fx/battle/leaf-green.webp', n: 10, w: 112, h: 112 },
+  // フロリエル固有 Lv.5 の4コマ(蕾・光の種・雪花三輪・花びらの余韻・2026-12-19 社長承認)。1コマずつ決まった時刻に出す(f)。
+  //   lazy … バトルを開いたときの先読みに入れない(フロリエルが居るときだけ battleFxRenewPreloadFor が読む)
+  'floriel-u6':   { src: 'images/fx/battle/floriel-u6.webp', n: 4, w: 192, h: 192, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -21457,6 +21461,10 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   fireBig: 'audio/se-bt-fire-big.mp3', darkHit: 'audio/se-bt-dark-hit.mp3', iceHit: 'audio/se-bt-ice-hit.mp3',
   waterHit: 'audio/se-bt-water-hit.mp3', plantHit: 'audio/se-bt-plant-hit.mp3', holyHit: 'audio/se-bt-holy-hit.mp3',
 });
+// 技に1本だけの専用の音。バトルを開いたときの先読み(battleFxRenewPreload)には入れない。使う子が居るときだけ読む(battleFxRenewPreloadFor)
+//   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3' });
+const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
 //   at の書き方: 数字(攻撃の始まりからの ms)/ ['hit', ずらす ms] / ['hit2', ずらす ms](技ごとの動き SkillFxMotion の当たる時刻。skillFxSpecOf が決める)
@@ -21482,9 +21490,27 @@ const BATTLE_FX_RENEW = Object.freeze({
   tigerThunder: { fx: [{ s: 'thunder-ball', on: 'enemy', at: ['hit', -20], dur: 320, size: 1.5 }, { s: 'thunder-ball', on: 'enemy', at: ['hit2', -10], dur: 300, size: 1.1, x: 0.18, y: -0.12, rot: 20 }],
     se: [['thunder', ['hit', -20]]],
     hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock' },
+  // フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(出自フロリエル・固有6枠目・2026-12-19 社長承認。資料 docs/progress/beat-quest-handoff の requests/floriel-bouquet-u6-approved-20261219-0940.md)
+  //   溜め: 光の立ちのぼりはほかの技と同じ。音は専用の1本を溜めの頭で鳴らす(放つ・着弾・余韻まで1本で続く。放つときは音を足さない)
+  //   放つ: 敵の上に 蕾 → 光の種 → 雪花三輪 → 花びらの余韻 を、放つ時間(光の雨と同じ 900ms)の 0・14・30・62% で1コマずつ。
+//     光の雨の空・光の筋・着弾の光・きらめきと、必殺技の締めの線・衝撃の輪は隠す(本人の動きは残す)
+  florielU6Charge: { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true, tone: 'brightness(1.15)' }], se: [['florielU6', 0]] },
+  florielU6: { fx: [{ s: 'floriel-u6', f: 0, on: 'enemy', at: 0, dur: 150, size: 1.7, y: -0.12 }, { s: 'floriel-u6', f: 1, on: 'enemy', at: 126, dur: 170, size: 1.7, y: -0.12 },
+    { s: 'floriel-u6', f: 2, on: 'enemy', at: 270, dur: 320, size: 1.7, y: -0.12 }, { s: 'floriel-u6', f: 3, on: 'enemy', at: 558, dur: 400, size: 1.7, y: -0.12 }],
+    se: [],
+    hide: '.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles,.spm__finish,.spm__shock' },
 });
 // ライガーの固有技のうち、雷を落とす技(段階 0・2・5)だけをステップ1で替える
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+// フロリエル固有 Lv.5 は、技の出自と枠(フロリエル・固有・6枠目)で見分ける。技の名前の文字列では決め打ちしない(名前が変わっても・受け継いだ子が使っても同じ)。
+//   この技は型の表では見せ場の動き(sig = アークと同じ光の雨 arkHolyRain)なので、型(theme)では引けない
+const BATTLE_FX_RENEW_FLORIEL_U6 = Object.freeze({ monId: 'Floriel', kind: 'unique', index: 5 });
+const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return false;
+  const slot = skillMotionSlotOf(attackerId, skillName, true);
+  const want = BATTLE_FX_RENEW_FLORIEL_U6;
+  return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
 // いまの攻撃(attackAnim)が一新した技かを返す。どれでもなければ null(今までの演出・音のまま)
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
 //   attackerId: 攻撃する子の種族 / skillName: 技の名前(固有技の溜めは attackAnim に名前が無いので、呼ぶ側が渡す)
@@ -21575,11 +21601,13 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
   if (anim.charge === true) {
     const t = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, true) : null;
     if (attackerId === 'Tiger' && BATTLE_FX_RENEW_TIGER_THUNDER.includes(t)) return out('tigerCharge');
+    if (battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6Charge');
     if (!all) return null;
     const mon = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[attackerId] : null;
     const elem = t ? battleFxRenewElemOf(t) : (BATTLE_FX_RENEW_ELEM_OF_MOTION[mon && mon.atkMotion] || 'strike');
     return elemOut(elem, 'charge');
   }
+  if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -21606,7 +21634,7 @@ const battleFxRenewPlaySe = (info, msOf) => {
   if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const ms = typeof msOf === 'function' ? msOf : (v) => v;
   spec.se.forEach(([k, at]) => {
-    const src = BATTLE_FX_RENEW_SE[k];
+    const src = battleFxRenewSeSrc(k);
     if (!src) return;
     const play = () => { try { Audio_.playSeFile(src); } catch (e) {} };
     const t = battleFxRenewAt(at, info);
@@ -21621,23 +21649,53 @@ let battleFxRenewPreloaded = false;
 const battleFxRenewPreload = () => {
   if (battleFxRenewPreloaded) return;
   battleFxRenewPreloaded = true;
-  Object.values(BATTLE_FX_RENEW_SHEETS).forEach((sh) => { if (typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+  Object.values(BATTLE_FX_RENEW_SHEETS).forEach((sh) => { if (!sh.lazy && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
+};
+// 技に1つだけの絵と音(lazy)は、その技を持つ子が居るときだけ読む。ids … 並んでいる子の種族(受け継いだ技は持ち主の種族では分からないので、出自の子が居るときだけ)
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6'], se: ['florielU6'] } });
+const battleFxRenewLazyDone = new Set();
+const battleFxRenewPreloadFor = (ids) => {
+  (Array.isArray(ids) ? ids : []).forEach((id) => {
+    const set = BATTLE_FX_RENEW_LAZY_OF[id];
+    if (!set || battleFxRenewLazyDone.has(id)) return;
+    battleFxRenewLazyDone.add(id);
+    set.sheets.forEach((k) => { const sh = BATTLE_FX_RENEW_SHEETS[k]; if (sh && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+    set.se.forEach((k) => { const src = BATTLE_FX_RENEW_SE_LAZY[k]; if (src && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
+  });
+};
+// 図鑑の試し見(攻撃アクション)で鳴らす音。今までの試し見は音を出さないので、技に1本だけの専用の音(lazy)の技だけ鳴らす。
+//   wanted … 鳴らす直前にまだその再生か(閉じた・別の技へ切り替えた後は鳴らさない)。返すのは止める手立て({stop})か null
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+const battleFxRenewPreviewSe = async (info, wanted) => {
+  if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
+  const spec = battleFxRenewSpecOf(info);
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  if (!first) return null;
+  try { return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], { wanted: typeof wanted === 'function' ? wanted : () => true }); } catch (e) { return null; }
+};
+// バトルの画面に置く(何も描かない)。並んでいる子が変わったら、その子の技の専用の絵と音を先に読む
+const BattleFxRenewPreloader = ({ ids }) => {
+  const key = Array.isArray(ids) ? ids.filter(Boolean).join(',') : '';
+  React.useEffect(() => { if (key) battleFxRenewPreloadFor(key.split(',')); }, [key]);
+  return null;
 };
 // 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
 //   ★帯は「枠の大きさの背景」にして背景の位置でコマを送る(r1207-028 レイドで落ちる)。前は帯の絵を枠の n 倍の幅に広げて transform で送っていたので、
 //     1枚出すたびに帯全体(雷で 幅5000px×高300px・端末の点で 3倍)の描画の層ができ、iPhone の Safari は動く層を丸ごと描いて持つため1枚で数十MBになっていた。
 //     見た目(コマの絵・速さ・大きさ)は同じ。層は枠の大きさだけになる
 const btfxStripEnd = (n) => `${Math.round((n / Math.max(1, n - 1)) * 10000) / 100}%`;
-const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone }) => {
+const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot, tone, f = null }) => {
+  const fixed = Number.isInteger(f) && f >= 0;
   const sh = BATTLE_FX_RENEW_SHEETS[k];
   if (!sh) return null;
   const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
   const frameMs = loop ? Math.max(320, sh.n * 55) : dur;
   return (
-    <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
+    <i data-btfx={k} data-btfx-loop={loop ? 'true' : undefined} data-btfx-frame={fixed ? f : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
       '--btfx-n': sh.n, '--btfx-rot': `${rot || 0}deg`, ...(tone ? { filter: tone } : {}), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
-      <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+      <b style={{ backgroundImage: `url("${sh.src}")`, '--btfx-end': btfxStripEnd(sh.n), animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms`,
+        ...(fixed ? { backgroundPosition: `${sh.n > 1 ? Math.round((Math.min(f, sh.n - 1) / (sh.n - 1)) * 10000) / 100 : 0}% 0` } : {}) }}/>
     </i>
   );
 };
@@ -21647,24 +21705,30 @@ const BATTLE_FX_RENEW_CSS = `
 [data-btfx-loop]{animation-name:btfxShowLoop}
 [data-btfx]>b{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:calc(100% * var(--btfx-n)) 100%;background-position:0 0;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
 [data-btfx-loop]>b{animation-iteration-count:infinite}
+[data-btfx-frame]>b{animation:none}
 @keyframes btfxStep{from{background-position:0 0}to{background-position:var(--btfx-end) 0}}
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
 // 技の絵をまとめて置く。敵の丸枠(data-attack-target)と使う子の枠(data-slot-index)の位置を測って、画面に重ねる
 //   off: 画面の軽さが「軽め」「最軽量」など(絵を出さない)/ speed: 戦闘の速さ(時刻を縮める)
-const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off = false }) => {
-  const info = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+//   only: 出す技(kind)をしぼる(図鑑の試し見は専用の演出の技だけ・2026-12-19)/ target: 敵の丸枠の代わりに使う所(図鑑は敵が居ないので立ち絵)/
+//   targetLift: target の高さの何割ぶん上へずらすか(図鑑は立ち絵の頭の上へ)
+const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off = false, only = null, target = null, targetLift = 0 }) => {
+  const info0 = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const info = info0 && (!Array.isArray(only) || only.includes(info0.kind)) ? info0 : null;
   const kind = info ? info.kind : null;
   const [geo, setGeo] = React.useState(null);
-  React.useEffect(() => { battleFxRenewPreload(); }, []);
+  React.useEffect(() => { if (!Array.isArray(only)) battleFxRenewPreload(); }, []);
   React.useLayoutEffect(() => {
     if (!kind || typeof document === 'undefined') { setGeo(null); return; }
     const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-    const enemy = box(document.querySelector('[data-attack-target]'));
+    const enemy0 = box(document.querySelector(target || '[data-attack-target]'));
+    const lift = Number(targetLift) || 0;
+    const enemy = enemy0 && lift ? { ...enemy0, y: enemy0.y - enemy0.h * lift } : enemy0;
     const slotEl = anim && anim.slotIndex != null ? document.querySelector(`[data-slot-index="${anim.slotIndex}"]`) : null;
     setGeo({ enemy, slot: box(slotEl) });
-  }, [kind, anim]);
+  }, [kind, anim, target, targetLift]);
   if (!kind || !geo) return null;
   const spec = battleFxRenewSpecOf(info);
   if (!spec) return null;
@@ -21677,7 +21741,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
     if (!base || at == null) return;
     const unit = p.on === 'slot' ? Math.max(48, Math.min(base.w, 120)) : Math.max(90, Math.min(base.w, 170));
     out.push(<BattleFxRenewSprite key={`${kind}-${i}`} k={p.s} x={base.x + (p.x || 0) * unit} y={base.y + (p.y || 0) * unit} size={unit * (p.size || 1)}
-      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone}/>);
+      delay={at * scale} dur={Math.max(120, p.dur * scale)} loop={!!p.loop} rot={p.rot} tone={p.tone} f={p.f}/>);
   });
   return ReactDOM.createPortal(
     <div data-battle-fx-renew={kind} aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 9600 }}>
@@ -30991,6 +31055,109 @@ const rhythmChartFingerprint=chart=>{
 };
 // 結果の画面で、下の帯より下にまだ続き(ビートP・ライブログなど)があるあいだだけ、帯の上に「▼ …」の印を出す
 // (2026-10-20 改善部 M8。幅320ほどの画面では、帯が判定の表のすぐ下に来て、続きがあることに気づけなかった)。
+// 通常ソロのリザルトだけで使うスコア票。点・判定・操作のDOMは共用。
+const RHYTHM_SOLO_RESULT_CSS=`/* 適用はソロ通常演奏だけ。変更するのは見た目で、DOM・成績・操作はそのまま。 */
+[data-rhythm-result][data-mb-ticket=solo] {
+ --bqt-night:#101126;--bqt-ink:#121629;--bqt-line:#444b67;--bqt-text:#eef1ff;--bqt-paper:#e9ebfd;--bqt-frost:#92f4fd;
+ background:#111225;color:var(--bqt-text);
+}
+[data-mb-ticket=solo] [data-rhythm-result-backdrop] {opacity:.09}
+[data-mb-ticket=solo] [data-rhythm-result-scroll] {padding-inline:clamp(9px,2.6cqw,18px);}
+[data-mb-ticket=solo] [data-rhythm-result-song] {
+ position:relative;isolation:isolate; background:linear-gradient(115deg,#303161 0%,#252355 54%,#322359 100%);
+ border:0; border-radius:0; padding:10px 12px; min-width:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-song]::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:repeating-linear-gradient(-62deg,transparent 0 13px,#9380ff12 13px 14px);
+ clip-path:polygon(64% 0,100% 0,100% 100%,48% 100%);
+}
+[data-mb-ticket=solo] [data-rhythm-result-jacket] {border:1px solid #9391bc88;border-radius:0;box-shadow:3px 3px #101225;}
+[data-mb-ticket=solo] [data-rhythm-result-song-name] {font-size:clamp(15px,4.2cqw,22px);font-weight:900;}
+[data-mb-ticket=solo] [data-rhythm-result-rank] {
+ transform:none; border:0;border-left:1px solid #a7a7ed7a;border-radius:0;
+ width:clamp(54px,17cqw,80px);height:65px; font-size:43px;line-height:1; background:transparent;box-shadow:none;
+}
+[data-mb-ticket=solo] [data-rhythm-result-title-ribbon] {
+ transform:none;bottom:-1px;right:-1px;box-shadow:none;background:#ffcd54;
+ font-size:8px;padding:2px 4px;border-radius:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] {
+ color:#101629; margin-top:0; padding:9px 12px 10px;border:0;border-radius:0;
+ background:var(--bqt-paper);border-bottom:4px solid #aaa8d5;position:relative;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] > div:first-child small:first-child {color:#424765;font-style:normal;letter-spacing:.2em;}
+[data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:55px;color:#121629;text-shadow:none; font-weight:950;letter-spacing:-.045em;line-height:.99;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] {border:0;border-radius:0;padding:0;background:none;column-gap:7px;margin-block:4px 2px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] b{background:#096958;color:white;-webkit-text-fill-color:white;border-radius:0;padding:3px 7px;letter-spacing:.06em;font-size:12px;line-height:1;text-shadow:none;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] small {color:#2c3c52;font-size:10px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear][data-cleared=false] b {background:#8c1850;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-prev]{color:#493023}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-gain]{color:#173f33;background:#d8f4e5;border-color:#527b6b;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) { border-color:#aaaac8; padding-top:5px; }
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) > * {color:#252d49;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] {color:#354460;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] b{color:#53318a;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff]{color:#70305b;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff][data-reached="1"]{color:#155c4f;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-gauge]{background:#b9bddb;border-radius:0;height:4px;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-fill]{background:#5e49ac;box-shadow:none;border-radius:0;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark]{background:#271f58;box-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark] small {color:#392e54}
+[data-mb-ticket=solo] [data-rhythm-result-ratio]{height:3px;border-radius:0;margin-bottom:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgments]{gap:0;border-color:transparent;background:#17182e;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table]{border:0;background:none;border-radius:0;gap:0;padding:5px 9px;align-content:stretch;font-size:12px;font-style:normal;line-height:1.3;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd){padding-block:3px;border-bottom:1px solid #343752;align-content:center;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd):nth-last-child(-n+2){border:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dt {letter-spacing:.015em;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dd {font-weight:800;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]{border-radius:0;background:#26233e;border:0;border-left:1px solid #67617d;width:36%;padding:8px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]>small:first-child {color:#f3defc;font-size:10px;letter-spacing:.07em;}
+[data-mb-ticket=solo] [data-rhythm-max-combo] {font-size:34px;color:#fff5ff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] :is([data-rhythm-result-fast],[data-rhythm-result-slow]){border-radius:0;background:none;text-align:start;border-top:2px solid currentColor;padding-top:2px;font-size:9px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-fast]{color:#a1efff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-slow]{color:#f0b4ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions]{background:#131529;border-top:1px solid #666280;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate{position:relative;isolation:isolate;background:transparent;border:0;border-radius:0;box-shadow:none;color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin)::before{
+ display:block;content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;background:var(--bqt-frost);border:0;border-radius:0;opacity:1;
+ clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ box-shadow:inset 0 -3px #4cb7cf;
+}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin) span{color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin{background:#15182b;color:#dbe8ff;border:1px solid #626987;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin::before{display:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin span{color:#dbe8ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:active{transform:translateY(1px);}
+[data-mb-ticket=solo] [data-rhythm-result-actions] button:focus-visible{outline:2px solid white;outline-offset:-3px;}
+@container (min-width:680px){
+ [data-mb-ticket=solo] [data-rhythm-result-song]{padding-block:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{min-height:190px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:39px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:12px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:36%;}
+}
+@container (max-width:350px){
+ [data-mb-ticket=solo] [data-rhythm-result-scroll]{padding-inline:8px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{padding-inline:9px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:11.5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:37%;}
+}
+/* 縦はスコアの下を目標2列に分け、自己ベスト線と「次のランク」を区別して読む。 */
+@container (max-width:679px) {
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 13px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:first-child{grid-column:1/-1;padding-bottom:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]){
+  grid-column:1;grid-row:2;display:flex;align-items:flex-start;flex-direction:column;justify-content:start;gap:0;margin:0;
+ }
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-best]{font-size:16px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-next-rank]{grid-row:3;grid-column:1;line-height:1.25;font-size:10px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-vs-best]{grid-column:2;grid-row:2/span 2;border-top:1px solid #aaaac8;margin:0;padding:9px 4px 0 5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-best-diff]{font-size:10.5px;line-height:1.4;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]:not(:has([data-rhythm-result-vs-best])) [data-rhythm-next-rank]{grid-column:1/-1;}
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-result-score]{background:none;color:#46247a;-webkit-text-fill-color:currentColor;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"]{border-bottom-color:#8062a0;}`;
 // スクロールの箱(data-rhythm-result-scroll)を見て、いちばん下まで来たら消す
 const RhythmResultMoreHint=({label,inline=false})=>{
   const [more,setMore]=React.useState(false);
@@ -31507,7 +31674,7 @@ const rhythmRecordSeDelayOf=(isNewRecord,failed,practice,celebrateSeWhen)=>!isNe
 const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComboBig');if(v==='OFF'||v==='NONE')return 'off';
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
-const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,dungeon=null})=>{
+const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */
   const dungeonCursedSettings=useMemo(()=>dungeon&&Array.isArray(dungeon.curses)&&dungeon.curses.length&&typeof rhythmDungeonCurseSettings==='function'?rhythmDungeonCurseSettings(settingsIn,dungeon.curses,dungeon.coverHalf===true):settingsIn,[settingsIn,dungeon]);settingsIn=dungeonCursedSettings;
@@ -33851,9 +34018,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     const crossMs=countOn&&result.isNewRecord?(rhythmResultCrossMs(prevBest,view.score)??RHYTHM_RESULT_COUNT.janAt):null;
     const titleTier=rhythmCelebrateTierOf(result);
     const RC=RHYTHM_RESULT_COUNT;
-    return <main ref={resultRootRef} data-rhythm-result data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
+    return <main ref={resultRootRef} data-rhythm-result data-mb-ticket={regularSolo?'solo':undefined} data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
       data-rhythm-effect={settings.effectAmount} data-rhythm-lightweight={settings.lightweightMode?'true':'false'}
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white [container-type:inline-size] landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)]" style={{paddingTop:'var(--mh-sa-top)',...(crossMs!==null?{'--mh-record-badge-delay':`${crossMs}ms`}:{}),'--mh-count-score-at':`${RC.scoreAt}ms`,'--mh-count-jan':`${RC.janAt}ms`,'--mh-count-stamp':`${RC.stampAt}ms`,'--mh-count-ribbon':`${RC.ribbonAt}ms`,'--mh-count-rest':`${RC.restAt}ms`,'--mh-count-combo-pop':`${RC.comboAt+RC.comboMs}ms`,'--mh-row-ms':`${RC.rowMs}ms`}}>
+{regularSolo&&<style data-rhythm-solo-result-skin>{RHYTHM_SOLO_RESULT_CSS}</style>}
 {/* ===== リザルトの並び(2026-09-26・ユーザー依頼「リザルト画面や曲選択画面をこれを参考にしたい」＝バンドリ！のリザルト) =====
     上から「曲の札(ジャケット・曲名・難易度・ランクのゲージ・ランク)」→「SCORE と自己ベスト」→「判定の表と MAX COMBO」。
     そのあとに周回・ビートP・解放・ライブログを並べ、ボタンは下の帯へ固定する(スクロールしても隠れない・中身も隠さない)。
@@ -63116,6 +63284,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
             <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
+          {/* 技に専用の絵がある技(フロリエル固有 Lv.5・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+          {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
+          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
           {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
           <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
         </div>
@@ -73247,7 +73418,7 @@ function BattleScreen({
               {/* 味方の攻撃が敵に当たった瞬間の着弾(体当たり・突進・ザン/エイキの斬撃)。攻撃中だけ出る */}
               {!ecoBattleView&&attackAnim&&<AttackTargetFx anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id}/>}
               {/* 一新した技の絵(24-battle-fx-renew.jsx)。画面の軽さが「軽め」「最軽量」のときは出さない(今までの演出のまま) */}
-              {attackAnim&&<BattleFxRenewLayer anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id} skillName={slotSkill&&slotSkill.slotIndex===attackAnim.slotIndex?slotSkill.name:null} speed={battleSpeed} off={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')}/>}
+              {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={Array.isArray(slots)?slots.map(s=>s&&s.id):[]}/>}{attackAnim&&<BattleFxRenewLayer anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id} skillName={slotSkill&&slotSkill.slotIndex===attackAnim.slotIndex?slotSkill.name:null} speed={battleSpeed} off={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')}/>}
               <TacticsExCutin cutin={tacticsExCutin}/>
               {/* ハムのカウンター(クロス・フル・リベンジ)。フル・リベンジは画面を覆い、タップで飛ばせる */}
               <HamCounterFx fx={hamCounterFx} onSkip={skipHamCounterFx}/>
@@ -175621,14 +175792,23 @@ function MonsterHeroGame() {
   // 図鑑の攻撃アクション再生。コマ送りのタイマーと世代管理はここに置いたまま、
   // 画面(MonsterAttackPreviewScreen)からは呼ぶだけにしてある(STEP 6-8)。
   // 進行中の setTimeout を画面のライフサイクルで止めると演出が途中で固まるため
-  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; setDexAttackPreview(null); };
+  // 試し見で鳴らしている専用の音(フロリエル固有 Lv.5 など・24-battle-fx-renew の battleFxRenewPreviewSe)。閉じる・別の技へ切り替えると止める
+  const dexAttackPreviewSeRef = useRef(null);
+  const stopDexAttackPreviewSe = () => { const h=dexAttackPreviewSeRef.current; dexAttackPreviewSeRef.current=null; if(h&&typeof h.stop==='function'){ try{ h.stop(0.12); }catch(e){} } };
+  const stopDexAttackPreview = () => { dexAttackPreviewRunRef.current+=1; stopDexAttackPreviewSe(); setDexAttackPreview(null); };
   // skillName: 技ごとに動きが違う種族(ユグドラシル種)で、どの技の動きを見せるか。無ければ最初の段階の技
   const playDexAttackPreview = async (mon, kind, atkMotion, skillName = null) => {
     const run=++dexAttackPreviewRunRef.current;
+    stopDexAttackPreviewSe();
     const steps=kind==='unique'?attackMotionUniquePreviewSequence(atkMotion, mon?.id, skillName):attackMotionPreviewSequence(atkMotion, mon?.id, skillName);
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
+      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+        void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
+      }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
     }
     if(run===dexAttackPreviewRunRef.current)setDexAttackPreview(null);
@@ -195817,7 +195997,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)
