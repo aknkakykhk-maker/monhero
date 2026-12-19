@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 81cf4ff1ae373a3f
+// source-sha256: 59f031c2050f2c29
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -52520,6 +52520,104 @@ const rhythmTouchDiagWithMon = (diag, mon) => {
     }
   } : diag;
 };
+const rhythmLifeBegin = (run, doc) => {
+  if (!run) return;
+  const s = run._touchLife || (run._touchLife = {
+    g: 0,
+    m: 0,
+    h: 0,
+    p: 0,
+    e: 0,
+    u: 0,
+    r: 0,
+    away: false
+  });
+  s.visible = doc.visibilityState === 'visible';
+  s.last = null;
+};
+const rhythmLifeFrame = (s, now) => {
+  if (!s.visible || s.away) return;
+  if (s.last !== null) {
+    const gap = now - s.last;
+    if (gap >= 1000) {
+      s.g++;
+      s.m = Math.max(s.m, Math.round(gap));
+    }
+  }
+  s.last = now;
+};
+const rhythmLifeLayout = (run, prev, next) => {
+  if (prev !== next && run?._touchLife && !run.finished && !run.paused) run._touchLife.r++;
+};
+const rhythmLifeObserve = (readRun, win, doc) => {
+  const observe = ev => {
+    const run = readRun(),
+      s = run?._touchLife;
+    if (!s || run.finished) return;
+    switch (ev.type) {
+      case 'visibilitychange':
+        s.visible = doc.visibilityState === 'visible';
+        s.last = null;
+        if (doc.visibilityState === 'hidden') s.h++;
+        break;
+      case 'pagehide':
+        s.away = true;
+        s.last = null;
+        s.p++;
+        break;
+      case 'pageshow':
+        s.away = false;
+        s.visible = doc.visibilityState === 'visible';
+        s.last = null;
+        break;
+      case 'error':
+        if (!run.paused && ev.target === win) s.e++;
+        break;
+      case 'unhandledrejection':
+        if (!run.paused) s.u++;
+        break;
+    }
+  };
+  const types = ['pagehide', 'pageshow', 'error', 'unhandledrejection'];
+  for (const type of types) win.addEventListener(type, observe);
+  doc.addEventListener('visibilitychange', observe);
+  return () => {
+    for (const type of types) win.removeEventListener(type, observe);
+    doc.removeEventListener('visibilitychange', observe);
+  };
+};
+const rhythmLifeLines = new WeakMap();
+const rhythmLifeRemember = (diag, run, dungeon) => {
+  try {
+    const s = run._touchLife,
+      scr = diag.stats.scr;
+    if (!s || !Array.isArray(scr) || !scr.length || scr.length >= 10 || !scr[0].startsWith('0:play:start:')) return;
+    const items = MH_SCREEN_TRAIL.sinceLast('play', 'start');
+    if (items.length !== scr.length) return;
+    const elapsed = Math.round((Date.now() - items[0].t) / 100) / 10;
+    if (!Number.isFinite(elapsed) || elapsed < 0) return;
+    const n = v => Math.min(99, v);
+    const q = dungeon?.quest ? 2 : dungeon ? 1 : 0;
+    const line = elapsed + ':life1:g' + n(s.g) + ',m' + Math.min(60000, s.m) + ',h' + n(s.h) + ',p' + n(s.p) + ',e' + n(s.e) + ',u' + n(s.u) + ',r' + n(s.r) + ',q' + q;
+    if (line.length <= 60 && scr.reduce((len, v) => len + v.length, line.length) <= 400) rhythmLifeLines.set(diag, line);
+  } catch {}
+};
+const rhythmLifeForPost = diag => {
+  try {
+    const line = rhythmLifeLines.get(diag);
+    if (line) {
+      const stats = {
+        ...diag.stats,
+        scr: [...diag.stats.scr, line]
+      };
+      if (rhythmJsonbSizeEstimate(stats) <= RHYTHM_TOUCH_DIAG_STATS_MAX) return {
+        ...diag,
+        stats
+      };
+    }
+  } catch {}
+  return diag;
+};
 const rhythmTouchDiagRecord = async diag => {
   try {
     const saved = await storeGet(RHYTHM_TOUCH_DIAG_KEY, []);
@@ -52532,6 +52630,7 @@ const rhythmTouchDiagRecord = async diag => {
   } catch {}
   try {
     if (typeof sbSendRhythmTouchDiag !== 'function' || !RHYTHM_DEMO_SONG_IDS.includes(diag.song_id)) return false;
+    diag = rhythmLifeForPost(diag);
     const deviceKey = await rhythmPlayLogDeviceKey();
     return await sbSendRhythmTouchDiag({
       device_key: deviceKey,
@@ -56465,6 +56564,7 @@ const RhythmTapTest = ({
       cleared: !failed,
       frame: rhythmFrameDiagOf()
     }), RHYTHM_FRAME_DIAG.monSnapshot()) : null;
+    if (touchDiag) rhythmLifeRemember(touchDiag, run, dungeonRef.current);
     if (touchDiag) void rhythmTouchDiagRecord(touchDiag);
     const touchReport = touchDiag && touchDiag.platform !== 'other' ? {
       playId: touchDiag.stats.playId,
@@ -56717,8 +56817,18 @@ const RhythmTapTest = ({
       status: 'result'
     } : v);
   };
+  useEffect(() => {
+    if (debugPlay || tutorial || calibrating || typeof window === 'undefined' || typeof document === 'undefined') return;
+    return rhythmLifeObserve(() => runRef.current, window, document);
+  }, [debugPlay, tutorial, calibrating]);
+  const lifeWideRef = useRef(isLandscape);
+  useEffect(() => {
+    rhythmLifeLayout(runRef.current, lifeWideRef.current, isLandscape);
+    lifeWideRef.current = isLandscape;
+  }, [isLandscape]);
   const scheduleTick = useCallback(() => {
     stopFrame();
+    if (!debugPlay && !tutorial && !calibrating && typeof document !== 'undefined') rhythmLifeBegin(runRef.current, document);
     const powerSave = settings.frameRateMode !== 'DEVICE';
     const stagePulseOn = rhythmFxStageLevel(settings, rhythmStageLevel(settings)) !== 'SIMPLE' && rhythmFxOn(settings, 'timingLight', rhythmStageLevel(settings) !== 'SIMPLE');
     let prevFrameMs = 0,
@@ -56730,6 +56840,7 @@ const RhythmTapTest = ({
       if (RHYTHM_TOUCH_BRIDGE.hasPending() && touchSweepRef.current) touchSweepRef.current();
       const run = runRef.current;
       if (!run || run.finished || run.paused) return;
+      if (run._touchLife) rhythmLifeFrame(run._touchLife, frameNowMs);
       if (canvasNotes) {
         const h = run._heat || (run._heat = {
           last: 0
@@ -85651,7 +85762,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSway{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(12deg) scale(1.12)}}
 @keyframes mhqsBob{0%,100%{transform:none}12%,45%,78%{transform:translate(18%,-16%) scale(1.08)}28%,62%{transform:none}}
 @keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translate(-18%,34%) scale(1.3)}}
-@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:none}}
+@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:brightness(1)}}
 @keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(18% - var(--x)),-320%) scale(.4)}}
 @keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,190%) scale(1.5)}}
 @keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.8)}}
@@ -156321,7 +156432,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-title": true
   }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
     className: "no"
-  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
   }, beatQuestTurnButton())), React.createElement("div", {
@@ -156614,6 +156725,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
