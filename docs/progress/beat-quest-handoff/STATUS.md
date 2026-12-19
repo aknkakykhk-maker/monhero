@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-21:12 JST 更新 · 12月19日  
+21:35 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。最新の告知候補も公式検査合格。公開承認と最終確認は別。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
@@ -19,7 +19,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜最終話のムー**  
-[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)では初期・復活1回目・復活2回目がすべて「ムー」になったことを元ソースで確認。まだmain未反映。画面での再点検は未確認。第120話は非公開。
+[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)がmain入り。初期・復活1回目・復活2回目のすべてが「ムー」であることをmainの元ソースで確認。画面での再点検は未確認。第120話は非公開。
 
 **ビークエ｜第10〜12章**  
 コーデックス3が[第10章](requests/bq-ch10-20261219-1949-codex3.md)・[第11章](requests/bq-ch11-20261219-1950-codex3.md)を提出し[窓口が受領](replies/bq-ch11-20261219-1950-codex3-claude.md)。[第12章も窓口が受領](replies/bq-ch12-20261219-1922-codex3-claude.md)。絵は仮、[第6章](requests/bq-ch6-20261219-2051-codex3.md)・[第9章](requests/bq-ch9-20261219-2052-codex3.md)も窓口が受領。第100話以降の記録の修正 [#10309](https://github.com/aknkakykhk-maker/monhero/pull/10309) を待って順に取り込み。第10・11章の66戦は同じ隔離点検。正式版で第99→100話・110→111話と再起動後の進行を確認する。体験版とは別。
@@ -87,7 +87,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。ビークエの撃破時にWebKitが終了するケースは[別に再現し、修正案を提出](requests/bq-ko-cause-20261219-2110-codex2.md)。過去に実機で起きた突然終了と同じ原因かは未確認。コーデックス2の[前面停止・背景移行・例外を分ける試作](requests/monbeat-life-20261219-2001-codex2.md)は未取り込み。終わりまで戻れなかった回はこの方法では拾えない。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 **ビークエ｜装備Ⅺ以降**  
-あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器の絵80枚は[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)。防具・アクセの絵は[窓口受領](replies/bq-armor-1-20261219-1920-codex3-claude.md)、80枚がランクくん2の[#10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)で確認中。mainではまだⅩの絵を仮使用。ききのリボンはこのPRでもⅪ以降はⅩの絵のまま。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。
+あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器の絵80枚は[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)。防具・アクセの絵は[窓口受領](replies/bq-armor-1-20261219-1920-codex3-claude.md)、80枚がランクくん2の[#10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)でmain入り。ききのリボンはこのPRでもⅪ以降はⅩの絵のまま。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。
 
 ## ✅ 先に終わったもの
 
