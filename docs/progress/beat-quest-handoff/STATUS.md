@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-18:35 JST 更新 · 12月19日  
+18:39 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
@@ -15,7 +15,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜固有装備アイコン5品**  
-[みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。残りは窓口側の組み込み・発動点検。本体未変更。
+[みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。残りは窓口側の組み込み・発動点検と通常アクセとの比較。本体未変更。
 
 **フロリエル｜変身後の染め分けはアストラ新案**  
 [15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)がズカンくん2の [#10292でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10292)。花と包み紙、ドレスとリボンは別々に染められる。実機と公開はまだ。
