@@ -3476,6 +3476,24 @@ const createAnimationStyle = () => {
       /* 第1・2章と迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
       :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 雷の峠・からくりの町の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
+      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第6章の横画面。章名と題が台詞欄に重ならないようにする。 */
+      [data-event-story^="bq_ch6_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch6_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第9章の横画面。章名と題が台詞欄に重ならないようにする。 */
+      [data-event-story^="bq_ch9_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch9_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第10章。横長の画面でも題と章名が重ならないようにする。 */
+      [data-event-story^="bq_ch10_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch10_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第11章。横長の画面でも題と章名が重ならないようにする。 */
+      [data-event-story^="bq_ch11_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch11_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 天空の舞台の横長の題札。長い題でも枠の中に収める。 */
+      [data-event-story^="bq_ch12_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch12_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}

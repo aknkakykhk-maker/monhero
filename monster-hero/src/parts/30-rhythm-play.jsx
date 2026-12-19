@@ -1023,6 +1023,73 @@ const rhythmTouchDiagWithMon=(diag,mon)=>{
   while(list.length&&size()>RHYTHM_TOUCH_DIAG_MON_MAX)list.pop();
   return list.length?{...diag,stats:{...diag.stats,mon:list}}:diag;
 };
+// 演奏を終了できた回だけ。演奏中は数値だけを持ち、今の rAF の時刻を共用する。
+const rhythmLifeBegin=(run,doc)=>{
+  if(!run)return;
+  const s=run._touchLife||(run._touchLife={g:0,m:0,h:0,p:0,e:0,u:0,r:0,away:false});
+  s.visible=doc.visibilityState==='visible';
+  s.last=null; // 初回・ポーズからの復帰の前後をつながない
+};
+const rhythmLifeFrame=(s,now)=>{
+  if(!s.visible||s.away)return;
+  if(s.last!==null){
+    const gap=now-s.last;
+    if(gap>=1000){s.g++;s.m=Math.max(s.m,Math.round(gap));}
+  }
+  s.last=now;
+};
+const rhythmLifeLayout=(run,prev,next)=>{
+  if(prev!==next&&run?._touchLife&&!run.finished&&!run.paused)run._touchLife.r++;
+};
+const rhythmLifeObserve=(readRun,win,doc)=>{
+  const observe=ev=>{
+    const run=readRun(),s=run?._touchLife;
+    if(!s||run.finished)return;
+    switch(ev.type){
+      case 'visibilitychange':
+        s.visible=doc.visibilityState==='visible';s.last=null;
+        if(doc.visibilityState==='hidden')s.h++;
+        break;
+      case 'pagehide':s.away=true;s.last=null;s.p++;break;
+      case 'pageshow':s.away=false;s.visible=doc.visibilityState==='visible';s.last=null;break;
+      case 'error':if(!run.paused&&ev.target===win)s.e++;break;
+      case 'unhandledrejection':if(!run.paused)s.u++;break;
+    }
+  };
+  const types=['pagehide','pageshow','error','unhandledrejection'];
+  for(const type of types)win.addEventListener(type,observe);
+  doc.addEventListener('visibilitychange',observe);
+  return()=>{
+    for(const type of types)win.removeEventListener(type,observe);
+    doc.removeEventListener('visibilitychange',observe);
+  };
+};
+// 送る直前のコピーだけに添える。端末に残す診断・画面の履歴には書かない。
+const rhythmLifeLines=new WeakMap();
+const rhythmLifeRemember=(diag,run,dungeon)=>{
+  try{
+    const s=run._touchLife,scr=diag.stats.scr;
+    if(!s||!Array.isArray(scr)||!scr.length||scr.length>=10||!scr[0].startsWith('0:play:start:'))return;
+    const items=MH_SCREEN_TRAIL.sinceLast('play','start');
+    if(items.length!==scr.length)return; // 既存の出来事を切った回は省く
+    const elapsed=Math.round((Date.now()-items[0].t)/100)/10;
+    if(!Number.isFinite(elapsed)||elapsed<0)return;
+    const n=v=>Math.min(99,v);
+    const q=dungeon?.quest?2:dungeon?1:0;
+    const line=elapsed+':life1:g'+n(s.g)+',m'+Math.min(60000,s.m)+',h'+n(s.h)+',p'+n(s.p)+',e'+n(s.e)+',u'+n(s.u)+',r'+n(s.r)+',q'+q;
+    if(line.length<=60&&scr.reduce((len,v)=>len+v.length,line.length)<=400)rhythmLifeLines.set(diag,line);
+  }catch{}
+};
+const rhythmLifeForPost=diag=>{
+  try{
+    const line=rhythmLifeLines.get(diag);
+    if(line){
+      const stats={...diag.stats,scr:[...diag.stats.scr,line]};
+      if(rhythmJsonbSizeEstimate(stats)<=RHYTHM_TOUCH_DIAG_STATS_MAX)return {...diag,stats};
+    }
+  }catch{}
+  return diag;
+};
 const rhythmTouchDiagRecord=async(diag)=>{
   try{
     const saved=await storeGet(RHYTHM_TOUCH_DIAG_KEY,[]);
@@ -1032,6 +1099,7 @@ const rhythmTouchDiagRecord=async(diag)=>{
   }catch{}
   try{
     if(typeof sbSendRhythmTouchDiag!=='function'||!RHYTHM_DEMO_SONG_IDS.includes(diag.song_id))return false;
+    diag=rhythmLifeForPost(diag);
     const deviceKey=await rhythmPlayLogDeviceKey();
     return await sbSendRhythmTouchDiag({device_key:deviceKey,app_build:typeof BUILD_DATE==='string'?BUILD_DATE:'',platform:diag.platform,standalone:diag.standalone,
       song_id:diag.song_id,difficulty:diag.difficulty,note_count:Math.max(1,diag.note_count),stats:rhythmTouchDiagFitStats(diag.stats),schema_version:RHYTHM_TOUCH_DIAG_VERSION});
@@ -2835,8 +2903,6 @@ if(assistOn){const guard=run.assistGuard??RHYTHM_ASSIST_GUARD_MAX;run._assistJud
   if(keptCombo===0&&nextCombo===0&&run.combo>0&&(judgment==='BAD'||judgment==='MISS')&&guard>0){run.assistGuard=guard-1;run.assistGuarded=(run.assistGuarded||0)+1;run._assistLastGuardAt=run._assistJudged;run._assistStreak=0;keptCombo=run.combo;}
   else if(nextCombo>0){run.assistGuard=guard;run._assistStreak=(run._assistStreak||0)+1;const struggling=run._assistLastGuardAt!=null&&run._assistJudged-run._assistLastGuardAt<40;if(guard<RHYTHM_ASSIST_GUARD_MAX&&run._assistStreak>=(struggling?RHYTHM_ASSIST_GUARD_RECHARGE_STRUGGLING:RHYTHM_ASSIST_GUARD_RECHARGE)){run.assistGuard=guard+1;run._assistStreak=0;}}
   else{run.assistGuard=guard;run._assistStreak=0;}}
-/* ライブログ(アワーノーツの演奏後の振り返り)。ノーツの時刻と判定だけを控え、リザルトで区間ごとに数える。記録には残さない */
-(run.liveLog||(run.liveLog=[])).push([Number(note.timeMs)||0,judgment]);
 /* ラッキーラッシュ。うまく叩くほどゲージがたまり、満タンで抽選。RUSH中は2倍でたまり、当たりやすい。
    ★スコア・判定・コンボ・ライフには一切触らない。点数(ラッキーpt)は曲の終わりのおまけにだけ使う */
 if(luckOn){const luckNow=run.audio?.songTimeMs?.()??0;const rushActive=run.luckRushUntil!=null&&luckNow<run.luckRushUntil;
@@ -2991,14 +3057,15 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!debugPlay&&!tutorial&&!calibrating){try{RHYTHM_TIMING_DIAG.meta(run.audio?.info?.());}catch{}}
     if(!rankTrial)try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
     const touchDiag=!debugPlay&&!tutorial&&!calibrating?rhythmTouchDiagWithMon(rhythmTouchDiagOf({song,difficulty,notes:run.notes,inputTimes:run.inputTimes,inputLog:run.inputLog,releaseLog:run.releaseLog,assist:assistOn,mirror:mirrorOn,cleared:!failed,frame:rhythmFrameDiagOf()}),RHYTHM_FRAME_DIAG.monSnapshot()):null;
+    if(touchDiag)rhythmLifeRemember(touchDiag,run,dungeonRef.current);
     if(touchDiag)void rhythmTouchDiagRecord(touchDiag);
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
     const touchReport=touchDiag&&touchDiag.platform!=='other'?{playId:touchDiag.stats.playId,song_id:touchDiag.song_id,difficulty:touchDiag.difficulty,note_count:touchDiag.note_count,platform:touchDiag.platform,standalone:touchDiag.standalone}:null;
     const liveLogEndMs=Number.isFinite(Number(song.playDurationMs))?Number(song.playDurationMs):chart.durationMs;
-    const liveLog=rhythmLiveLogSections(run.liveLog,liveLogEndMs);
+    const liveLog=rhythmLiveLogSections(run.notes,liveLogEndMs,RHYTHM_LIVE_LOG_SECTIONS,true);
     // DOWNしたまま終えたときだけ、その判定の時刻を渡す。根性で生き返った回(failed でない)は null で、全部が候補のまま(2026-12-10 社長)
     const liveLogDownMs=failed&&Number.isFinite(run.liveLogDownMs)?run.liveLogDownMs:null;
-    const liveLogPick=rhythmLiveLogPick(run.liveLog,liveLogEndMs,liveLogDownMs);
+    const liveLogPick=rhythmLiveLogPick(run.notes,liveLogEndMs,liveLogDownMs,RHYTHM_LIVE_LOG_SECTIONS,true);
     // フルコンボ等を達成していれば、リザルトの数字を出す前に一度「FULL COMBO!」等を
     // 大きく見せる(2026-09-04、ユーザーからの要望)。演出量MINIMAL・軽量モードでは
     // 従来どおりそのままリザルトへ進む(演出だけの分岐で、判定・保存には関わらない)。
@@ -3115,7 +3182,17 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   const questTurnExitRef=useRef(false);
   useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
+  useEffect(()=>{
+    if(debugPlay||tutorial||calibrating||typeof window==='undefined'||typeof document==='undefined')return;
+    return rhythmLifeObserve(()=>runRef.current,window,document);
+  },[debugPlay,tutorial,calibrating]);
+  const lifeWideRef=useRef(isLandscape);
+  useEffect(()=>{
+    rhythmLifeLayout(runRef.current,lifeWideRef.current,isLandscape);
+    lifeWideRef.current=isLandscape;
+  },[isLandscape]);
   const scheduleTick=useCallback(()=>{stopFrame();
+    if(!debugPlay&&!tutorial&&!calibrating&&typeof document!=='undefined')rhythmLifeBegin(runRef.current,document);
 /* 省電力(settings.frameRateMode='POWER_SAVE')のときは、120Hz以上の画面で1回おきに描く。
    画面の速さはフレームの間隔をならして測る(はじめは60Hzとみなし、20フレームほどで落ち着く)。
    ならした間隔が10ms未満(=100Hzより速い)ときだけ、前に描いてから12.5ms経っていないフレームを飛ばす。
@@ -3125,6 +3202,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
      取り逃しのMISSや長押しの終わりも、次に描くフレーム(8ms後)でいつもどおり数える */
 const powerSave=settings.frameRateMode!=='DEVICE';const stagePulseOn=rhythmFxStageLevel(settings,rhythmStageLevel(settings))!=='SIMPLE'&&rhythmFxOn(settings,'timingLight',rhythmStageLevel(settings)!=='SIMPLE');let prevFrameMs=0,avgFrameMs=1000/60,lastDrawnMs=0;
 const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();if(RHYTHM_TOUCH_BRIDGE.hasPending()&&touchSweepRef.current)touchSweepRef.current();const run=runRef.current;if(!run||run.finished||run.paused)return;
+if(run._touchLife)rhythmLifeFrame(run._touchLife,frameNowMs);
 /* ★ここでプレイエリアの箱を先に測っておく形は、2026-09-25に入れて26日にやめた。毎フレームの最初の時点で
    配置の計算がたまっていることが多く、測るたびにその場で計算させていた(8秒で560ms。タップのときだけ測る
    以前の形は10秒で66ms)。箱はタップが来たときに初めて測る(同じフレームのタップは使い回す) */

@@ -1,6 +1,7 @@
 // フロリエルの「変身前の染色」の止め絵を、本物の画面で撮る(2026-12-19)。
 //
 //   node image/shoot-floriel-before-dye.js <出力フォルダ> [--only 名前,名前]
+//   (FLORIEL_SHOT_SIZE=320x568 などで画面の大きさを替えられる。既定 390x844)
 //
 // 公開の印 FLORIEL_OPEN は配るときだけ真にする(data/ally-monsters.js の1行目を、配る中身の上で書き換える。ファイルは触らない)。
 // 育てた子を3体入れて撮る:
@@ -69,7 +70,7 @@ const SCENES = [
   const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
   const botOut = path.join(ROOT, 'tools', 'out', 'floriel-before-dye');
   fs.mkdirSync(botOut, { recursive: true });
-  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: 'floriel-shot', report, viewport: { width: 390, height: 844 } });
+  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: 'floriel-shot', report, viewport: (() => { const [w, h] = String(process.env.FLORIEL_SHOT_SIZE || '390x844').split('x').map(Number); return { width: w, height: h }; })() });
   const errs = [];
   s.page.on('pageerror', (e) => errs.push(String((e && e.message) || e)));
   const results = [];

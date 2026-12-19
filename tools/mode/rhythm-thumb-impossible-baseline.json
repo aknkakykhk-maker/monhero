@@ -458,7 +458,11 @@
   "the_kiosk_beat/MASTER/landscape": 0,
   "the_kiosk_beat/MASTER/portrait": 0,
   "the_kiosk_beat/HELL/landscape": 0,
-  "the_kiosk_beat/HELL/portrait": 0
+  "the_kiosk_beat/HELL/portrait": 0,
+  "the_city_beneath_the_comets_full/MASTER/landscape": 0,
+  "the_city_beneath_the_comets_full/MASTER/portrait": 0,
+  "the_city_beneath_the_comets_full/HELL/landscape": 0,
+  "the_city_beneath_the_comets_full/HELL/portrait": 0
  },
  "history": [
   {
@@ -554,6 +558,11 @@
   {
    "at": "2026-12-10T14:56",
    "reason": "新曲 the kiosk beat を公開(台帳 r1210-097)・この曲の行だけ足した",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-19T12:12",
+   "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
    "changed": 4
   }
  ]

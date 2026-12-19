@@ -13,6 +13,7 @@ const [W, H] = opt('--size', '390x844').split('x').map(Number);
 const OUT = path.resolve(opt('--out', path.join(ROOT, 'tmp-playthrough')));
 const REAL = Number(opt('--real', '1'));
 const RATE = Number(opt('--rate', '0.85'));
+const MISS = Number(opt('--miss', '0')); // 本物の譜面の番で、ノーツをこの割合だけわざと叩かない(成績60%くらいで遊ぶ人をまねる)
 const MINS = Number(opt('--mins', '40'));
 const STOP_EP = Number(opt('--until', '10'));
 // --state <json> … 前の通しが書き出した保存(state-*.json)から始める / --all-chapters … 体験版で閉じた章(第2章〜)を手元のブラウザの中だけ開く
@@ -145,7 +146,9 @@ const OVERFLOW = () => {
     const info = await ev(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
     const from = info.offset + 0.2; await ev((s) => window.__mhFreezeSong(s), from);
     await page.waitForTimeout(600); if (!seenSig.has('play')) { seenSig.add('play'); await shot('play'); }
-    await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
+    let seed = 7 + turns * 131; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const notesToHit = MISS > 0 ? info.notes.filter(() => rnd() >= MISS) : info.notes;
+    await page.evaluate(HANDS, [from, notesToHit]).catch(() => {});
     const gone = await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 120000 }).then(() => true).catch(() => false);
     await ev(() => { window.__mhFrozen = null; });
     return gone ? 'ok' : 'stuck-play';
@@ -226,8 +229,9 @@ const OVERFLOW = () => {
       const sig = `epres:${cleared.join(',')}`;
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(3500); await shot(`ep-result-${cleared.length}`); say(`  話の結果: ${String(await textOf('[data-beat-quest-run-result]')).replace(/\s+/g, ' ').slice(0, 200)}`); }
       if (await ev(() => document.querySelector('[data-beat-quest-run-result]')?.getAttribute('data-beat-quest-run-result') === 'lose')) {
-        report.loses = (report.loses || 0) + 1; say(`  ★負け(${report.loses}回目)→ もう一度戦う`); if (report.loses > 6) { say('★6回負けた'); break; }
-        await clickText('^もう一度戦う', '[data-beat-quest-run-result]'); await page.waitForTimeout(1500); continue;
+        report.loses = (report.loses || 0) + 1; say(`  ★負け(${report.loses}回目)→ もう一度戦う`); if (report.loses > 6) { say('★6回負けた'); await shot('lose-stuck'); break; }
+        if (!(await clickText('^もう一度戦う', '[data-beat-quest-run-result]'))) { await clickText('^受け取らない', '[data-beat-quest-run-result]'); await page.waitForTimeout(800); await clickText('^もう一度戦う', '[data-beat-quest-run-result]'); }
+        await page.waitForTimeout(1500); continue;
       }
       if (!(await clickText('^(地図へ|次へ|閉じる|クエストへ)', '[data-beat-quest-run-result]'))) await clickText('^(地図へ|次へ|閉じる|クエストへ)');
       await page.waitForTimeout(1200); continue;
@@ -244,7 +248,7 @@ const OVERFLOW = () => {
       const b = st && st.battle;
       if (b && b.over) { await clickSel('[data-beat-quest-next], [data-beat-quest-close], [data-beat-quest-result-next]'); await page.waitForTimeout(1200); continue; }
       const key = `${cleared.length}:${b && b.step}:${b && b.foe}`;
-      if (key !== lastBattleKey) { lastBattleKey = key; realLeft.n = REAL; await page.waitForTimeout(1200); if (!seenSig.has(`battle:${cleared.length}`)) { seenSig.add(`battle:${cleared.length}`); await shot(`battle-ep${cleared.length + 1}`); } }
+      if (key !== lastBattleKey) { lastBattleKey = key; realLeft.n = REAL; await page.waitForTimeout(1200); if (!seenSig.has(`battle:${cleared.length}:${b && b.step}`)) { seenSig.add(`battle:${cleared.length}:${b && b.step}`); await shot(`battle-ep${cleared.length + 1}-s${b && b.step}`); } }
       let canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]'));
       if (!canAct && coach) { await ev(() => { const t = document.querySelector('[data-beat-quest-pick] button:not([disabled]), [data-beat-quest-techs] button:not([disabled])'); if (t) t.click(); }); await page.waitForTimeout(500); canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]')); }
       if (!canAct) { if (await clickSel('[data-beat-quest-rest]')) { await page.waitForTimeout(1000); continue; } if (sameCount > 30) { await shot('battle-stuck'); say(`  ★戦いで進めない: ${JSON.stringify(await buttons())}`); report.stuck.push(`戦い ${key}`); await playFast(RATE); sameCount = 0; } continue; }

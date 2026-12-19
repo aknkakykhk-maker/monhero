@@ -71,6 +71,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。花が開く希望の曲(メルホイップと同じ曲)
+  Floriel: 'hopes_and_dreams',
   // ビートクエストだけの敵(§E-3・2026-12-12)
   BqDrum: 'thunderbolt',
   BqHarp: 'haruka',
@@ -192,9 +194,42 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     Object.freeze({ id: 'bq-score-05', name: '終止線', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'crit' }),
   ]),
 });
+// 見た目(look)で技を替える敵(2026-12-19 社長「オリジナルモンスターはオリジナルわざ」「ヒノトリの技性能を参考にバランスはうまくとって」)。
+//   戦いの種族(sp・曲・丈夫さ)は今のまま、敵の技だけをここから選ぶ。味方には付かない。
+//   ヒノトリ … 資料(monster-skills-by-blood/14_ヒノトリ.json)の共通技16。数字は docs/progress/beat-quest-hinotori-techs-2026-12-19/make.js が作る
+//   (段→数字は技表の中央値・型は技表と同じ決め方・威力は今のイブリースの技と1回の総ダメージがそろうよう rank ごとに合わせた)
+const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+  BqPhoenix: Object.freeze([
+    Object.freeze({ id: 'bq-phoenix-01', name: '雄叫び', kind: 'wise', dist: [2], power: 23, hit: -18, guts: 16, crit: 8, gd: 19, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-02', name: 'かぎづめ', kind: 'pow', dist: [1], power: 22, hit: -22, guts: 14, crit: 6, gd: 3, rank: 1, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-03', name: 'くちばし', kind: 'pow', dist: [0], power: 23, hit: -8, guts: 13, crit: 6, gd: 3, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-04', name: 'フレイムビーム', kind: 'wise', dist: [3], power: 30, hit: -8, guts: 20, crit: 6, gd: 3, rank: 2, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-05', name: '爆裂落とし', kind: 'pow', dist: [2], power: 25, hit: -20, guts: 38, crit: 30, gd: 6, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-phoenix-06', name: 'ファイヤキャノン', kind: 'wise', dist: [1], power: 14, hit: 18, guts: 18, crit: 10, gd: 19, rank: 2, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-07', name: 'ファイヤーバード', kind: 'pow', dist: [3], power: 47, hit: 3, guts: 40, crit: 10, gd: 9, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-08', name: 'フレイムライン', kind: 'wise', dist: [2], power: 23, hit: 18, guts: 25, crit: 30, gd: 12, rank: 3, habit: 'crit' }),
+    Object.freeze({ id: 'bq-phoenix-09', name: '連続かぎづめ', kind: 'pow', dist: [1], power: 28, hit: -13, guts: 25, crit: 10, gd: 19, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-10', name: 'ヴェノムクロウ', kind: 'wise', dist: [0], power: 28, hit: 17, guts: 22, crit: 10, gd: 19, rank: 3, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-11', name: 'ファイアウェーブ', kind: 'wise', dist: [3], power: 43, hit: 3, guts: 43, crit: 12, gd: 12, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-12', name: 'エタニティフレア', kind: 'wise', dist: [2], power: 24, hit: 9, guts: 45, crit: 10, gd: 12, rank: 4, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-13', name: 'フレイムタイフーン', kind: 'wise', dist: [1], power: 22, hit: 12, guts: 30, crit: 30, gd: 9, rank: 4, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-14', name: 'ファントムブレイク', kind: 'wise', dist: [0], power: 13, hit: -8, guts: 40, crit: 15, gd: 45, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-phoenix-15', name: 'エボニーノヴァ', kind: 'wise', dist: [3], power: 68, hit: 7, guts: 54, crit: 30, gd: 3, rank: 5, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-16', name: 'アブソリュートゼロ', kind: 'wise', dist: [1], power: 38, hit: -8, guts: 40, crit: 30, gd: 45, rank: 5, habit: 'drain' }),
+  ]),
+});
+const beatQuestFoeLookTechById = (id) => { for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) { const t = L.find((x) => x.id === id); if (t) return t; } return null; };
 const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
 // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  // 第60話の見た目だけ。戦闘の種族・技と仲間の一覧には使わない。
+  Worm: Object.freeze({ id: 'Worm', name: 'ワーム', imgUrl: typeof MF_WORM_IMG === 'string' ? MF_WORM_IMG : 'images/monsters/worm.png', faceIconUrl: typeof MF_WORM_FACE_ICON === 'string' ? MF_WORM_FACE_ICON : 'images/monster-icons/face/worm.png' }),
+  // 第10章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
+  Henger: Object.freeze({ id: 'Henger', name: 'ヘンガー', imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png', faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png' }),
+  DarkHenger: Object.freeze({ id: 'DarkHenger', name: 'ダークヘンガー', imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png', faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png' }),
+  Durahan: Object.freeze({ id: 'Durahan', name: 'デュラハン', imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png', faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png' }),
+  // 第11章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
+  Gigalon: Object.freeze({ id: 'Gigalon', name: 'ギガロン', imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png', faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png' }),
   Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
   // ビートクエストだけの敵(設計 PLAN.md §E-3・2026-12-12 チャッピー作の全身の絵・色替えの型は images-enemy.js の BEAT_QUEST_FOE_DYE_MASKS)。
   //   味方には選べない(パーティの候補は技表と ALL_PLAYER_MONSTERS から)。baseGuts は素早さの元。
@@ -210,6 +245,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   // 第2章の章のボス グジラ(2026-12-13)。絵は今ある MF_ZILLA_IMG(カードバトルと同じ全身・新しい絵は作らない)。味方には選べない
   Zilla: Object.freeze({ id: 'Zilla', name: 'グジラ', imgUrl: typeof MF_ZILLA_IMG === 'string' ? MF_ZILLA_IMG : 'images/monsters/zilla.png', faceIconUrl: typeof MF_ZILLA_FACE_ICON === 'string' ? MF_ZILLA_FACE_ICON : 'images/monster-icons/face/zilla.png', baseGuts: 100 }),
   BqScore: Object.freeze({ id: 'BqScore', name: '楽譜の化身', imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png', baseGuts: 110 }),
+  // 第40話の絵と顔だけ。戦いの種族は Iblis のまま。
+  BqPhoenix: Object.freeze({ id: 'BqPhoenix', name: 'ヒノトリ', imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png', faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png', baseGuts: 100 }),
   // 第3章の山場の敵の見た目だけ(2026-12-19 ぽっけ作)。戦いの種族(技・曲・丈夫さ)は BEAT_QUEST_STORY_FOES の sp のまま、絵だけをここから引く(look)。
   //   技表に無いので、味方・手下・今週のボスの候補には出ない
   BqSandCrab: Object.freeze({ id: 'BqSandCrab', name: '砂かきの大ガニ', imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png', baseGuts: 100 }),
@@ -472,6 +509,8 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
   MelWhip: ['guts', '甘い物で元気', 'regen', 'お菓子で元気が戻る'], Melody: ['atkUp', 'メロディで盛り上げる', 'regen', 'やさしい調べ'], Kuromy: ['atkDown', '悪夢で弱らせる', 'para', '悪夢で動けなくする'],
   Illumine: ['pierce', '武器の達人', 'crit', '鋭い技'], Dreamy: ['para', '子守歌で眠らせる', 'regen', '甘い夢'], Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
   Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'], Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'], Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。性能設計の「仲間を守りたい想い・守ると花が咲き、EXで仲間の固有技を呼ぶ支え役」から
+  Floriel: ['atkUp', '仲間の力を花開かせる', 'defUp', '守るほど花が咲く'],
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 // 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
@@ -1403,7 +1442,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
+  const foeTechs = [...((boss.look && BEAT_QUEST_FOE_LOOK_TECHS[boss.look]) || beatQuestTechsOf(boss.sp))].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
@@ -1430,7 +1469,7 @@ const beatQuestTurnOrder = (st) => {
   return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
 };
 // m … 戦いの隊員(専用武器の技 m.wt を引くため・無ければその子自身の技だけ)
-const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && id.startsWith('wq:') ? (m && m.wt && m.wt[id]) || null : beatQuestTechsOf(sp).find((t) => t.id === id) || null);
+const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && id.startsWith('wq:') ? (m && m.wt && m.wt[id]) || null : beatQuestTechsOf(sp).find((t) => t.id === id) || beatQuestFoeLookTechById(id) || null);
 // いまの番(だれ)
 const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
 // 敵が使う技(決まった順で回す。予告に出す)

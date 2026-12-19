@@ -27,7 +27,7 @@ const elOf = (sp) => Z.BEAT_QUEST_SPECIES[sp].el;
 
 // 1. 選べる子
 const C = Z.beatQuestStarterChoices();
-ok('選べる子は武器を持てる30種', C.length === 30 && same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
+ok('選べる子は武器を持てる31種(2026-12-19 フロリエルを足した)', C.length === 31 && same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
 ok('ジャック(武器が無い)は選べない', !C.includes('Jack'));
 ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_starter_v2');
 

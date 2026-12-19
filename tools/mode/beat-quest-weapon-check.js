@@ -36,7 +36,7 @@ ok('形は20', Z.BEAT_QUEST_WEAPON_FORMS.length === 20);
 { const n = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.n)), u = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.u));
   ok('20の形で通常の9段・固有の9段が全部どこかの始まりに出る', n.size === 9 && u.size === 9); }
 const SP = Z.beatQuestWeaponSpecies();
-ok('専用武器を持てる子は30種', SP.length === 30, SP.length);
+ok('専用武器を持てる子は31種(2026-12-19 フロリエルを足した)', SP.length === 31, SP.length);
 ok('30種とも通常9段・固有9段の名前がある', SP.every((sp) => { const x = Z.beatQuestWeaponNamesOf(sp); return x && x.n.slice(0, 9).every((s) => typeof s === 'string' && s) && x.u.slice(0, 9).every((s) => typeof s === 'string' && s); }));
 ok('新しいキーは今の装備のキーと別', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v2' && Z.BEAT_QUEST_WIELD_KEY === 'mh_beat_quest_wield_v2' && ![Z.BEAT_QUEST_GEAR_KEY, Z.BEAT_QUEST_LOADOUT_KEY].includes(Z.BEAT_QUEST_WEAPONS_KEY));
 

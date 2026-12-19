@@ -64,7 +64,9 @@ const BGM_TRACKS = [
   // モンビーの新曲(2026-09-13)。同じくmp4で受け取った音源から映像を落として入れたもの
   { id:'melo_freedom_dive', name:'FREEDOM DiVE↓', creator:'オリジナル', src:'audio/bgm-freedom-dive.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-14)。m4aで受け取った音源から映像とタグを落として入れたもの
-  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets short ver.', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  // フル版(2026-12-19 社長)。元の音源(m4a・48kHz)は tools/art-sources/song-audio/the_city_beneath_the_comets_full/。上の曲はショート版になった
+  { id:'melo_the_city_beneath_the_comets_full', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets-full.mp3', gain:1, loop:true },
   // 「ドラ」さんのゲーム「CREATE MONSTERS」の曲(2026-09-14)。本人の許可を得て入れている
   { id:'melo_mou_hitotsu_no_sekai_e', name:'もう1つの世界へ', creator:'ドラ', src:'audio/bgm-mou-hitotsu-no-sekai-e.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-28)。mp4で受け取った音源から映像とタグを落として入れたもの
@@ -706,13 +708,15 @@ const rhythmTransformChart = (chart,{mirror=false,assist=false}={}) => {
 // 曲をいくつかの区間に分けて、区間ごとの出来を数える(アワーノーツのライブログ)。log は [ノーツの時刻, 判定] の並び。
 // 返すのは区間ごとの {fromMs,toMs,total,good,bad,miss,rate}。rate は MARVELOUS・EXCELLENT の割合(0〜1)
 const RHYTHM_LIVE_LOG_SECTIONS = 8;
-const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS) => {
+// 演奏終了時は判定済みのノーツを直接数える。先に倒れた回の候補には downMs までの判定を使う。
+const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS,fromNotes=false,downMs=null) => {
   const total=Math.max(1,Number(endMs)||0),n=Math.max(1,Math.floor(count));
   const sections=Array.from({length:n},(_,i)=>({fromMs:Math.round(total*i/n),toMs:Math.round(total*(i+1)/n),total:0,good:0,bad:0,miss:0,rate:null}));
   (Array.isArray(log)?log:[]).forEach(entry=>{
-    if(!Array.isArray(entry))return;
-    const t=Number(entry[0]),judgment=String(entry[1]||'');
-    if(!Number.isFinite(t))return;
+    if(fromNotes ? !entry?._rhythmFinalJudgment : !Array.isArray(entry))return;
+    const t=fromNotes?(Number(entry.timeMs)||0):Number(entry[0]);
+    if(!Number.isFinite(t)||(downMs!=null&&t>downMs))return;
+    const judgment=fromNotes?entry._rhythmFinalJudgment:String(entry[1]||'');
     const section=sections[Math.max(0,Math.min(n-1,Math.floor(t/total*n)))];
     section.total++;
     if(judgment==='MARVELOUS'||judgment==='EXCELLENT')section.good++;
@@ -728,10 +732,9 @@ const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS) => {
 //   棒(rhythmLiveLogSections)は全曲のまま。根性で生き返った回は downMs が null で、全部が候補
 // ・DOWNを含む区間を選んだときは、区間の終わりをDOWNの時刻で切る
 // 返すのは {downMs,early,worst:{index,fromMs,toMs,count}|null}。early は1つ目の区間の中でDOWNしたとき
-const rhythmLiveLogPick = (log,endMs,downMs=null,count=RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogPick = (log,endMs,downMs=null,count=RHYTHM_LIVE_LOG_SECTIONS,fromNotes=false) => {
   const down=downMs==null||!Number.isFinite(Number(downMs))?null:Number(downMs);
-  const entries=(Array.isArray(log)?log:[]).filter(entry=>Array.isArray(entry)&&Number.isFinite(Number(entry[0]))&&(down==null||Number(entry[0])<=down));
-  const sections=rhythmLiveLogSections(entries,endMs,count);
+  const sections=rhythmLiveLogSections(log,endMs,count,fromNotes,down);
   let worst=null;
   sections.forEach((section,index)=>{const n=section.bad+section.miss;if(n>0&&(!worst||n>worst.count))worst={index,fromMs:section.fromMs,toMs:down!=null&&down<section.toMs?Math.max(section.fromMs,down):section.toMs,count:n};});
   const first=sections[0];

@@ -160,6 +160,7 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  Floriel: 'hopes_and_dreams',
   BqDrum: 'thunderbolt',
   BqHarp: 'haruka',
   BqTrumpet: 'rising_hope',
@@ -709,11 +710,243 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     habit: 'crit'
   })])
 });
+const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+  BqPhoenix: Object.freeze([Object.freeze({
+    id: 'bq-phoenix-01',
+    name: '雄叫び',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: -18,
+    guts: 16,
+    crit: 8,
+    gd: 19,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-02',
+    name: 'かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 22,
+    hit: -22,
+    guts: 14,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-03',
+    name: 'くちばし',
+    kind: 'pow',
+    dist: [0],
+    power: 23,
+    hit: -8,
+    guts: 13,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-04',
+    name: 'フレイムビーム',
+    kind: 'wise',
+    dist: [3],
+    power: 30,
+    hit: -8,
+    guts: 20,
+    crit: 6,
+    gd: 3,
+    rank: 2,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-05',
+    name: '爆裂落とし',
+    kind: 'pow',
+    dist: [2],
+    power: 25,
+    hit: -20,
+    guts: 38,
+    crit: 30,
+    gd: 6,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-06',
+    name: 'ファイヤキャノン',
+    kind: 'wise',
+    dist: [1],
+    power: 14,
+    hit: 18,
+    guts: 18,
+    crit: 10,
+    gd: 19,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-07',
+    name: 'ファイヤーバード',
+    kind: 'pow',
+    dist: [3],
+    power: 47,
+    hit: 3,
+    guts: 40,
+    crit: 10,
+    gd: 9,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-08',
+    name: 'フレイムライン',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: 18,
+    guts: 25,
+    crit: 30,
+    gd: 12,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-09',
+    name: '連続かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 28,
+    hit: -13,
+    guts: 25,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-10',
+    name: 'ヴェノムクロウ',
+    kind: 'wise',
+    dist: [0],
+    power: 28,
+    hit: 17,
+    guts: 22,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-11',
+    name: 'ファイアウェーブ',
+    kind: 'wise',
+    dist: [3],
+    power: 43,
+    hit: 3,
+    guts: 43,
+    crit: 12,
+    gd: 12,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-12',
+    name: 'エタニティフレア',
+    kind: 'wise',
+    dist: [2],
+    power: 24,
+    hit: 9,
+    guts: 45,
+    crit: 10,
+    gd: 12,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-13',
+    name: 'フレイムタイフーン',
+    kind: 'wise',
+    dist: [1],
+    power: 22,
+    hit: 12,
+    guts: 30,
+    crit: 30,
+    gd: 9,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-14',
+    name: 'ファントムブレイク',
+    kind: 'wise',
+    dist: [0],
+    power: 13,
+    hit: -8,
+    guts: 40,
+    crit: 15,
+    gd: 45,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-phoenix-15',
+    name: 'エボニーノヴァ',
+    kind: 'wise',
+    dist: [3],
+    power: 68,
+    hit: 7,
+    guts: 54,
+    crit: 30,
+    gd: 3,
+    rank: 5,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-16',
+    name: 'アブソリュートゼロ',
+    kind: 'wise',
+    dist: [1],
+    power: 38,
+    hit: -8,
+    guts: 40,
+    crit: 30,
+    gd: 45,
+    rank: 5,
+    habit: 'drain'
+  })])
+});
+const beatQuestFoeLookTechById = id => {
+  for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) {
+    const t = L.find(x => x.id === id);
+    if (t) return t;
+  }
+  return null;
+};
 const beatQuestTechsOf = sp => {
   const list = beatQuestTechTable()[sp];
   return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Worm: Object.freeze({
+    id: 'Worm',
+    name: 'ワーム',
+    imgUrl: typeof MF_WORM_IMG === 'string' ? MF_WORM_IMG : 'images/monsters/worm.png',
+    faceIconUrl: typeof MF_WORM_FACE_ICON === 'string' ? MF_WORM_FACE_ICON : 'images/monster-icons/face/worm.png'
+  }),
+  Henger: Object.freeze({
+    id: 'Henger',
+    name: 'ヘンガー',
+    imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png',
+    faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png'
+  }),
+  DarkHenger: Object.freeze({
+    id: 'DarkHenger',
+    name: 'ダークヘンガー',
+    imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png',
+    faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png'
+  }),
+  Durahan: Object.freeze({
+    id: 'Durahan',
+    name: 'デュラハン',
+    imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png',
+    faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png'
+  }),
+  Gigalon: Object.freeze({
+    id: 'Gigalon',
+    name: 'ギガロン',
+    imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png',
+    faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png'
+  }),
   Jack: Object.freeze({
     id: 'Jack',
     name: 'ジャック',
@@ -781,6 +1014,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqPhoenix: Object.freeze({
+    id: 'BqPhoenix',
+    name: 'ヒノトリ',
+    imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png',
+    faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
+    baseGuts: 100
   }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
@@ -1335,7 +1575,8 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
   Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
   Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'],
   Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'],
-  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり']
+  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+  Floriel: ['atkUp', '仲間の力を花開かせる', 'defUp', '守るほど花が咲く']
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 const BEAT_QUEST_FX_BY_ROLE = Object.freeze({
@@ -3002,7 +3243,7 @@ const beatQuestTurnStart = ({
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
+  const foeTechs = [...(boss.look && BEAT_QUEST_FOE_LOOK_TECHS[boss.look] || beatQuestTechsOf(boss.sp))].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? {
     ...boss,
@@ -3086,7 +3327,7 @@ const beatQuestTurnOrder = st => {
     i
   }));
 };
-const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || beatQuestFoeLookTechById(id) || null;
 const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
 const beatQuestFoeTechNow = st => {
   const ids = st.foe.techs;
