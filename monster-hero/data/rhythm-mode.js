@@ -5103,6 +5103,7 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
     const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return;
     const actions=[];
+    let glowChanged=false;
     // 自前で回しているときは、指のほうも「回す前」にそろえてから配る。
     // 当たりの半径(radiusX)も90度ぶん入れ替わるので RHYTHM_VIEW_ROTATION.touch がまとめて直す
     Array.from(event.changedTouches||[]).map(t=>RHYTHM_VIEW_ROTATION.touch(t)).forEach(touch=>{
@@ -5124,10 +5125,17 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
       // 空中の段(試作): 地上と空中の真ん中より上の指は、接触幅の地上の光も出さない(空中の光は演奏画面が空中の線の上に出す)。
       // 空中の段が無い譜面では rhythmSkyGroundFeedback が常に true なので、今までどおり
       const sky=typeof rhythmSkyGroundFeedback==='function'&&!rhythmSkyGroundFeedback(touch.clientY,rect);
+      // 押したままの微動でも位置と半径は更新する。光る段・レーンの増減は指ごとに確認する。
+      if(!glowChanged&&(!previous||previous.sky!==sky||previous.subLanes.length!==next.subLanes.length||
+        next.subLanes.some((lane,i)=>lane!==previous.subLanes[i])))glowChanged=true;
       touchStates.set(id,{...next,touch,centerAnchorX:stabilized.centerAnchorX,acceptedRadiusX,sky});
       if(isStart||centerChanged||entered.length)actions.push({id,touch,next,entered:isStart?next.subLanes:entered});
     });
-    if(!actions.length){defer(applyTouchSpanGlow);return;}
+    if(!actions.length){
+      // すでに同じ場所を光らせている間は、光だけの予約を省く。初回・画面の作り直し時は従来どおり。
+      if(glowChanged||!glowNodes?.[0]?.isConnected)defer(applyTouchSpanGlow);
+      return;
+    }
     RHYTHM_NOTE_SE_RUNTIME.beginInputGroup?.();
     defer(()=>{
       let eligible=false;
