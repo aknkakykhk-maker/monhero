@@ -2,6 +2,7 @@
 //
 //   node image/make-floriel-lineage-notice.js <太字フォントのパス>
 //   (OUT_DIR=<フォルダ> で書き出し先を替えられる。下書きを見せるとき用)
+//   RELEASE=1 で本公開のお知らせ用(リボン「新モンスター 登場」・下の帯「新登場」)を floriel-release-notice.jpg へ書き出す(2026-12-19)
 //
 // 書き出すのは monster-hero/images/events/floriel-notice.jpg(880x880・JPEG quality 80・mozjpeg)。更新履歴の image 用。
 // キュービ・オリヒメの予告(make-kyubi-orihime-lineage-notice.js)を写して、背景を雪の夜とクリスマスの色にし、
@@ -18,7 +19,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const FONT = process.argv[2];
 if (!FONT || !fs.existsSync(FONT)) { console.log('使い方: node image/make-floriel-lineage-notice.js <太字フォントのパス>'); process.exit(1); }
 registerFont(FONT, { family: 'MPR' });
-const OUT = path.join(process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(ROOT, 'monster-hero', 'images', 'events'), 'floriel-notice.jpg');
+const OUT = path.join(process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(ROOT, 'monster-hero', 'images', 'events'), process.env.RELEASE ? 'floriel-release-notice.jpg' : 'floriel-notice.jpg');
+const RELEASE = !!process.env.RELEASE;
 const ART = path.join(ROOT, 'monster-hero', 'images', 'xmas-special-2026');
 const W = 1760, H = 1760;
 const c = createCanvas(W, H), x = c.getContext('2d');
@@ -60,7 +62,7 @@ const loadArt = async (file) => loadImage(await sharp(path.join(ART, file)).png(
     x.fillStyle = rg; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 22); x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff8d6'; x.stroke();
     x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#3d2305'; x.fillText(text, 0, (tm.actualBoundingBoxAscent - tm.actualBoundingBoxDescent) / 2); x.restore();
   };
-  ribbon(150, 720, 120, '新モンスター 実装予告', 78);
+  ribbon(150, 720, 120, RELEASE ? '新モンスター 登場' : '新モンスター 実装予告', 78);
 
   // 大見出し
   const title = (text, cy, size, from, to, stroke) => {
@@ -102,9 +104,9 @@ const loadArt = async (file) => loadImage(await sharp(path.join(ART, file)).png(
   // 下の帯
   const bg = x.createLinearGradient(0, 1540, 0, H); bg.addColorStop(0, 'rgba(40,24,70,.0)'); bg.addColorStop(.25, 'rgba(30,22,62,.9)'); bg.addColorStop(1, 'rgba(18,12,38,.95)');
   x.fillStyle = bg; x.fillRect(0, 1540, W, H - 1540);
-  x.save(); x.font = '80px MPR'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#2c1450'; x.strokeText('近日実装', W / 2, 1652);
-  const bt = x.createLinearGradient(0, 1614, 0, 1694); bt.addColorStop(0, '#fff6c2'); bt.addColorStop(1, '#f0b93a'); x.fillStyle = bt; x.fillText('近日実装', W / 2, 1652); x.restore();
-  x.save(); x.font = '34px MPR'; x.textAlign = 'center'; x.fillStyle = '#ffe6f2'; x.fillText('C O M I N G   S O O N', W / 2, 1740); x.restore();
+  x.save(); x.font = '80px MPR'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#2c1450'; x.strokeText(RELEASE ? '新登場' : '近日実装', W / 2, 1652);
+  const bt = x.createLinearGradient(0, 1614, 0, 1694); bt.addColorStop(0, '#fff6c2'); bt.addColorStop(1, '#f0b93a'); x.fillStyle = bt; x.fillText(RELEASE ? '新登場' : '近日実装', W / 2, 1652); x.restore();
+  x.save(); x.font = '34px MPR'; x.textAlign = 'center'; x.fillStyle = '#ffe6f2'; x.fillText(RELEASE ? 'N E W   M O N S T E R' : 'C O M I N G   S O O N', W / 2, 1740); x.restore();
   // 外枠
   x.lineWidth = 14; x.strokeStyle = '#e7c45a'; x.strokeRect(7, 7, W - 14, H - 14);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

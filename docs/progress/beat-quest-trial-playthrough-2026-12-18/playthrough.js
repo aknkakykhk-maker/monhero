@@ -244,7 +244,7 @@ const OVERFLOW = () => {
       const b = st && st.battle;
       if (b && b.over) { await clickSel('[data-beat-quest-next], [data-beat-quest-close], [data-beat-quest-result-next]'); await page.waitForTimeout(1200); continue; }
       const key = `${cleared.length}:${b && b.step}:${b && b.foe}`;
-      if (key !== lastBattleKey) { lastBattleKey = key; realLeft.n = REAL; await page.waitForTimeout(1200); if (!seenSig.has(`battle:${cleared.length}`)) { seenSig.add(`battle:${cleared.length}`); await shot(`battle-ep${cleared.length + 1}`); } }
+      if (key !== lastBattleKey) { lastBattleKey = key; realLeft.n = REAL; await page.waitForTimeout(1200); if (!seenSig.has(`battle:${cleared.length}:${b && b.step}`)) { seenSig.add(`battle:${cleared.length}:${b && b.step}`); await shot(`battle-ep${cleared.length + 1}-s${b && b.step}`); } }
       let canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]'));
       if (!canAct && coach) { await ev(() => { const t = document.querySelector('[data-beat-quest-pick] button:not([disabled]), [data-beat-quest-techs] button:not([disabled])'); if (t) t.click(); }); await page.waitForTimeout(500); canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]')); }
       if (!canAct) { if (await clickSel('[data-beat-quest-rest]')) { await page.waitForTimeout(1000); continue; } if (sameCount > 30) { await shot('battle-stuck'); say(`  ★戦いで進めない: ${JSON.stringify(await buttons())}`); report.stuck.push(`戦い ${key}`); await playFast(RATE); sameCount = 0; } continue; }
