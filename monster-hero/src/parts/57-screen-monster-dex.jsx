@@ -49,7 +49,7 @@ const dexColorLabel = (masuMons, monId, colorKey) => {
   return masu?.name || 'マスモン';
 };
 const DexColorSwatches = ({ colors }) => dexHasColors(colors)
-  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter(Boolean).slice(0, 5).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
+  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter(Boolean).slice(0, 7).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
   : <span className="w-3.5 h-3.5 rounded-full border border-white/40 bg-gradient-to-br from-white/70 to-slate-500 shrink-0" aria-hidden="true"/>;
 // 立ち絵の左右の列のボタンの文字。列の幅が狭い(スマホで90px前後)ので、記号と名前を2段に分け、
 // 名前は折り返さない(「動きを止/める」のような切れ方をさせない)。text は「記号 名前」の形
@@ -82,7 +82,9 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
       {on && <span className="shrink-0 text-amber-200 text-[11px] font-black">表示中</span>}
     </button>
   );
-  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={mon.iconUrl || mon.imgUrl} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
+  // 見本の色は図鑑の立ち絵(変身後)に塗る色なので、変身前の姿がある子(フロリエル)も丸い絵は変身後にそろえる(並べた色の丸と絵の色が合うように)
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl) : (mon.iconUrl || mon.imgUrl);
+  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={faceSrc} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
   const pick = (key) => { Audio_.se.tap(); onSelect(key); onClose(); };
   return (
     <div data-dex-color-sheet className="fixed inset-0 flex items-end justify-center" style={{ position:'fixed', inset:0, backgroundColor:'rgba(0,0,0,0.8)', zIndex:31400 }}

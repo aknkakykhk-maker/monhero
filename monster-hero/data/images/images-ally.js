@@ -121,8 +121,13 @@ const PLANT_IMG = "images/monsters/plant.PNG?v=398cacbadab3";
 const PLANT_DYE_MASK = "images/monsters/plant-dye-mask.PNG?v=cad1fda53cf2";
 const ZAN_IMG = "images/monsters/zan.png?v=0f19757037c8";
 const MITARASHI_IMG = "images/monsters/mitarashi.png?v=b9c0850e77ce";
-const FLORIEL_IMG = "images/monsters/floriel.png?v=a41d2d319f35";
-const FLORIEL_ICON = "images/monsters/floriel-base.png?v=08e87717a2d9";
+const FLORIEL_IMG = "images/monsters/floriel.png?v=4f3703dce210";
+// フロリエルは絵が2枚(2026-12-19 社長の決め): 変身後 = 花束を持つ戦う姿(FLORIEL_IMG・図鑑・バトル・一覧)/ 変身前 = 花の輪の小動物(FLORIEL_BASE_IMG)。
+// どちらも設定資料の採用絵(monster-hero/images/xmas-special-2026/bouquet.webp・flowers.webp)を正方形の透明な台に置いて縮めただけ
+const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
+const FLORIEL_ICON = FLORIEL_BASE_IMG;
+const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=6da8efd90dc6";
+const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=12278187ddf4";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
@@ -451,6 +456,9 @@ const HYBRID_C014_FACE_ICON = "images/monster-icons/face/c014.png?v=4ee1ce8f7085
 const HYBRID_C032_FACE_ICON = "images/monster-icons/face/c032.png?v=ca64158c5e7b";
 const KYUBI_FACE_ICON = "images/monster-icons/face/kyubi.png?v=6648b970a72f";
 const ORIHIME_FACE_ICON = "images/monster-icons/face/orihime.png?v=887beb2d000f";
+// フロリエルの顔アイコンは変身後(FLORIEL_FACE_ICON)と変身前(FLORIEL_BASE_FACE_ICON)の2つ
+const FLORIEL_FACE_ICON = "images/monster-icons/face/floriel.png?v=37303100315c";
+const FLORIEL_BASE_FACE_ICON = "images/monster-icons/face/floriel-base.png?v=f1dc7e415e1f";
 // カードの対戦画面などが番号から引く顔アイコンの表(立ち絵の HYBRID_MONSTER_IMGS と同じ番号)
 const HYBRID_MONSTER_FACE_ICONS = Object.freeze({
   'C-010': HYBRID_C010_FACE_ICON,
@@ -643,7 +651,7 @@ const ART_ANCHORS = Object.freeze({
   HYBRID_C063: Object.freeze({ face: Object.freeze([0.521, 0.26]) }),
   HYBRID_C064: Object.freeze({ face: Object.freeze([0.44, 0.184]) }),
   HYBRID_C065: Object.freeze({ face: Object.freeze([0.485, 0.235]) }),
-  HYBRID_C068: Object.freeze({ face: Object.freeze([0.413, 0.3]) }), // ピンクグジラ。目のあいだと口のまんなか(尾が右にあるので体は左寄り)
+  HYBRID_C068: Object.freeze({ face: Object.freeze([0.413, 0.3]) }),
   HYBRID_C010: Object.freeze({ face: Object.freeze([0.356, 0.25]) }),
   HYBRID_C012: Object.freeze({ face: Object.freeze([0.5, 0.425]) }),
   HYBRID_C013: Object.freeze({ face: Object.freeze([0.5, 0.15]) }),
@@ -671,6 +679,8 @@ const ART_ANCHORS = Object.freeze({
   HYBRID_C011: Object.freeze({ face: Object.freeze([0.503, 0.11]) }),
   KYUBI: Object.freeze({ face: Object.freeze([0.53, 0.23]) }),
   ORIHIME: Object.freeze({ face: Object.freeze([0.557, 0.225]) }),
+  FLORIEL: Object.freeze({ face: Object.freeze([0.5, 0.32]) }),
+  FLORIEL_BASE: Object.freeze({ face: Object.freeze([0.5, 0.385]) }),
 });
 // <monster-thumbs>
 // 小さい枠(64px 以下)で使うモンスターの小さい版。tools/image/make-monster-thumbs.js が作る(手で書かない)
@@ -678,7 +688,7 @@ const MONSTER_THUMBS = {
   "Ark": "images/monster-thumbs/ark.png?v=7c0bea019d24",
   "Dreamy": "images/monster-thumbs/dreamy.png?v=52dd72eedb84",
   "Eiki": "images/monster-thumbs/eiki.png?v=16fc18f0557a",
-  "Floriel": "images/monster-thumbs/floriel.png?v=15094f99bba2",
+  "Floriel": "images/monster-thumbs/floriel.png?v=28f9ff4048d1",
   "Ghost": "images/monster-thumbs/ghost.png?v=2f425d0bdb0c",
   "Golem": "images/monster-thumbs/golem.png?v=0f4c785f6be0",
   "Ham": "images/monster-thumbs/ham.png?v=ebd15987815c",
@@ -788,8 +798,10 @@ const ART_CONTENT_BOXES = {
   "monsters/durahan.png": [0, 0, 1, 1, 0.757],
   "monsters/eiki-dye-mask.PNG": [0.001, 0.004, 1, 1, 0.841],
   "monsters/eiki.png": [0, 0, 1, 1, 0.841],
-  "monsters/floriel-base.png": [0.18, 0.003, 0.823, 0.997, 1],
-  "monsters/floriel.png": [0.174, 0.005, 0.826, 0.991, 1],
+  "monsters/floriel-base-dye-mask.PNG": [0.032, 0.048, 0.968, 0.942, 1],
+  "monsters/floriel-base.png": [0.032, 0.048, 0.968, 0.942, 1],
+  "monsters/floriel-dye-mask.PNG": [0.178, 0.009, 0.822, 0.99, 1],
+  "monsters/floriel.png": [0.178, 0.009, 0.822, 0.99, 1],
   "monsters/gali.png": [0, 0, 1, 1, 0.771],
   "monsters/ghost-dye-mask.PNG": [0, 0, 1, 1, 0.671],
   "monsters/ghost.png": [0, 0, 1, 1, 0.671],
@@ -1682,8 +1694,10 @@ const ART_BODY_CENTERS = {
   "monsters/durahan.png": [0.4, 0.481, 0, 0.113, 0.917, 1],
   "monsters/eiki-dye-mask.PNG": [0.498, 0.543, 0, 0.051, 0.999, 1],
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
-  "monsters/floriel-base.png": [0.499, 0.505, 0.193, 0.222, 0.803, 0.869],
-  "monsters/floriel.png": [0.493, 0.534, 0.196, 0.233, 0.804, 0.946],
+  "monsters/floriel-base-dye-mask.PNG": [0.499, 0.639, 0.045, 0.216, 0.955, 0.921],
+  "monsters/floriel-base.png": [0.499, 0.58, 0.045, 0.216, 0.955, 0.921],
+  "monsters/floriel-dye-mask.PNG": [0.5, 0.577, 0.196, 0.234, 0.804, 0.987],
+  "monsters/floriel.png": [0.5, 0.594, 0.195, 0.241, 0.805, 0.988],
   "monsters/gali.png": [0.5, 0.545, 0.049, 0.021, 0.951, 0.904],
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
   "monsters/ghost.png": [0.498, 0.425, 0.16, 0, 0.865, 1],
@@ -1756,7 +1770,7 @@ const MONSTER_BATTLE_ART = {
   "Ark": "images/monster-battle/ark.png?v=e9ead84549ba",
   "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
   "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
-  "Floriel": "images/monster-battle/floriel.png?v=77fcc8d5ca5b",
+  "Floriel": "images/monster-battle/floriel.png?v=b3cb5955e292",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
   "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",

@@ -200,6 +200,8 @@ const MONSTER_FACE_CROP = {
   Dreamy: [0.138, 0, 0.809, 0.469],
   Kyubi: [0.334, 0.061, 0.726, 0.398],
   Orihime: [0.364, 0.058, 0.75, 0.392],
+  // フロリエルは変身後(花束の絵 FLORIEL_IMG)の顔。顔アイコン(FLORIEL_FACE_ICON)と同じ切り取り(2026-12-19・案2・仮)
+  Floriel: [0.336, 0.156, 0.664, 0.484],
 };
 const MASU_COLOR_REGION_HUES = {
   // ミーアは正解見本から埋め込んだ部位マップで境界を固定する。以下は3レイヤーを既存経路へ知らせる控え。
@@ -446,6 +448,23 @@ const MASU_COLOR_REGION_HUES = {
     { hue: 272, sMin: 0.18, vMin: 0.15, bbox: [0.16, 0.13, 0.84, 0.82] },
     { white: true, sMax: 0.55, vMin: 0.05, vMax: 0.34, bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]] },
   ],
+  // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
+  // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
+  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
+  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
+  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: [
+      { hue: 0, noAAGuard: true, noEdgeGuard: true },
+      { hue: 120, noAAGuard: true, noEdgeGuard: true },
+      { hue: 240, noAAGuard: true, noEdgeGuard: true },
+      { hue: 60, noAAGuard: true, noEdgeGuard: true },
+      { hue: 300, noAAGuard: true, noEdgeGuard: true },
+      { hue: 180, noAAGuard: true, noEdgeGuard: true },
+      { hue: 30, noAAGuard: true, noEdgeGuard: true },
+    ],
+  } : {}),
   // 2026年8月に追加した人魚。髪とヒレの青緑(染色①)・サンタの帽子と衣装の赤(染色②)・
   // 体と尾の淡い水色(染色③)の3部位。元絵の実測値は次のとおり。
   //  ・青緑: 色相175〜190・彩度0.65〜0.90(髪、耳、両脇のヒレ、尾びれの先)
@@ -859,6 +878,18 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
+// 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
+// 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
+// 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
+const EXACT_DYE_MASKS_BY_ART = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
+});
+const exactDyeMaskUrlFor = (baseId, imgUrl) => {
+  const byArt = EXACT_DYE_MASKS_BY_ART[baseId];
+  const plain = (u) => String(u || '').split('?')[0];
+  const hit = byArt && byArt.find(([art]) => art === '*' || art === imgUrl || plain(art) === plain(imgUrl));
+  return hit ? hit[1] : (EXACT_DYE_MASKS[baseId] || null);
+};
 const EXACT_DYE_MASK_PLACEMENT = Object.freeze({ scaleX: 1, scaleY: 1, x: 0, y: 0 });
 // タッチ式マスクエディタの対象は ALL_PLAYER_MONSTERS から実行時に生成する。
 // モンスター名・画像URLをDebug用に複製せず、新規ベースモンも自動的に候補へ加わる。
@@ -872,7 +903,7 @@ MASU_COLOR_REGION_HUES.Pandora = [
 ];
 const makeDyeMaskEditorTargets = () => Object.values(ALL_PLAYER_MONSTERS).map(monster => ({
   id:String(monster.id).toLowerCase(), baseId:monster.id, name:monster.name, imageUrl:monster.imgUrl,
-  maskUrl:EXACT_DYE_MASKS[monster.id] || null,
+  maskUrl:exactDyeMaskUrlFor(monster.id, monster.imgUrl),
   hasMask:Array.isArray(MASU_COLOR_REGION_HUES[monster.id]) && MASU_COLOR_REGION_HUES[monster.id].length > 0,
 }));
 // Debug専用。画像全体の透明余白を除外し、実際に描かれた輪郭同士が重なる初期調整値を求める。
@@ -939,6 +970,9 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  // 6部位より多い子のマスク(2026-12-19 フロリエルの変身後): 水色=⑥ 橙=⑦。5部位の子のマスクには無い色
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
   return -1;
 };
 // 部位マスクは1体ぶんで3枚のdataURLを持つので、際限なく溜めるとメモリを圧迫する
@@ -985,7 +1019,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // マスクの透明／無彩色部分は対象外のままにし、色相推定による目や境界への誤染色を防ぐ。
           // 正式登録前のパンドラだけはDEBUG定義の保存済みマスクを直接選ぶ。
           // どの経路を通るかで解析サイズが変わるので、縮小率を決める前に確定させる。
-          const exactMaskUrl = debugPlacement?.maskUrl || EXACT_DYE_MASKS[baseId] || null;
+          const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
@@ -1031,7 +1065,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
             if (!exactMask && _isExcludedDyePixel(baseId, hh, ss, vv, x / w, y / h)) continue;
             // 保存済みの正解見本がある2体は、その輪郭座標を色相推定より優先する。
             const region = exactMask
-              ? _exactDyeMaskRegion(exactMask, o)
+              ? (() => { const reg = _exactDyeMaskRegion(exactMask, o); return reg < regionDefs.length ? reg : -1; })()
               : baseId === 'Pandora'
                 ? _getPandoraExactRegion((x + 0.5) / w, (y + 0.5) / h)
                 : baseId === 'Mia'
@@ -1149,6 +1183,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 // (アークの染色②は元の彩度が0.008しかない)は明度しか変わらず、暗い色を選んだときだけ
 // 変化して見える＝「黒しか入らない」状態になっていた。白い部位は比例させず狙った彩度で塗る。
 const MASU_COLOR_REGION_DYE = {
+  // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] } : {}),
   // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
   // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
   // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
@@ -1603,8 +1639,48 @@ const _bakeDyedLayers = (key, src, layers) => {
 };
 // 染め色の並びをそろえる(部位の色が無い子は、読み替え表 MASU_COLOR_FALLBACK_REGION で別の部位の色を流用する)。
 // DyedMonsterImage と先読み(warmDyedMonsterImage)で同じ並びを使うため、ここへ切り出した
-const _dyedColorsOf = (baseId, masuColors) => {
-  const rawColors = masuColors || [];
+// 変身前の絵(2026-12-19 フロリエル・公開の印の内側)。この絵を出すときは、育てた子の変身前の色(colorsBefore)で染める。
+//   変身前の色は getMasuColors が返す配列に、保存されない形(数えない項目)で付けて渡す(withMonsterBeforeColors)。
+//   付いていない・壊れているときは、変身前の絵は染めない(変身後の色をそのまま塗ると、形の違う絵に別の部位の色が乗る)。
+//   絵はキャッシュキー(?v=)を除いて比べる。書いていない種族は今までどおり(どの絵も colors で染める)
+const MONSTER_BEFORE_ARTS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([FLORIEL_BASE_IMG]) } : {}),
+});
+const _plainArtUrl = (u) => String(u || '').split('?')[0];
+// 変身前の絵の部位数(種族の部位数 dyeRegionCount より少ないとき。フロリエルは変身後7・変身前5)
+const MONSTER_BEFORE_REGION_COUNT = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: 5 } : {}),
+});
+const monsterHasBeforeForm = (baseId) => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
+const monsterBeforeArtUrl = (baseId) => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
+const isMonsterBeforeArt = (baseId, src) => {
+  const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
+  return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
+//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
+// 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
+const dyeRegionCountForArt = (baseId, src) => {
+  const all = dyeRegionCount(baseId);
+  const before = isMonsterBeforeArt(baseId, src) ? MONSTER_BEFORE_REGION_COUNT[baseId] : null;
+  return Number.isInteger(before) && before > 0 && before < all ? before : all;
+};
+// 変身前の色の読み方(無い・壊れている = 染めていない)。色の名前は文字列だけを通す
+const normalizeMasuColorsBefore = (value) => (Array.isArray(value) ? value.slice(0, 8).map((c) => (typeof c === 'string' && c ? c : null)) : []);
+// 変身後の色の配列の写しに、変身前の色を数えない項目として付ける(JSON に書いても残らない・並びと長さは変わらない)
+const withMonsterBeforeColors = (colors, before) => {
+  const arr = Array.isArray(colors) ? colors.slice() : [];
+  try { Object.defineProperty(arr, 'colorsBefore', { value: normalizeMasuColorsBefore(before), enumerable: false }); } catch (_) {}
+  return arr;
+};
+// 絵に合う色を選ぶ。変身前の絵なら付けてある変身前の色、それ以外は渡された色のまま
+const _dyeColorsForArt = (baseId, src, masuColors) => (isMonsterBeforeArt(baseId, src)
+  ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore)
+  : masuColors);
+const _dyedColorsOf = (baseId, masuColors, src) => {
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
@@ -1642,7 +1718,7 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: give
   const heldDyeUrlsRef = useRef([]);
   const holdDyeUrls = (urls) => { urls.forEach(_dyeBlobRetain); heldDyeUrlsRef.current.forEach(_dyeBlobRelease); heldDyeUrlsRef.current = urls; };
   useEffect(() => () => holdDyeUrls([]), []);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const colorKey = colors.join('|');
   useEffect(() => {
     if (!hues || hues.length === 0 || !colors.some(Boolean)) { setMasks(null); return; }
@@ -1744,7 +1820,7 @@ const _faceBakeCache = new Map();
 const bakeMonsterFaceImage = (baseId, src, masuColors) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
   if (!crop || !src) return Promise.resolve(null);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const key = `face|${baseId}|${src}|${hasColor ? colors.join('|') : '-'}`;
   const hit = _faceBakeCache.get(key);
@@ -1809,7 +1885,7 @@ const bakeMonsterFaceImage = (baseId, src, masuColors) => {
 // 切り取りには全身絵の大きさそろえ(monsterArtScale)は掛けない(範囲そのものが構図を決めるため)
 const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, style, draggable }) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const colorKey = colors.join('|');
   const faceKey = `${baseId}|${src}|${colorKey}`;
@@ -1843,7 +1919,7 @@ const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, st
 const warmDyedMonsterImage = async (baseId, src, masuColors) => {
   try {
     if (!baseId || !src) return false;
-    const colors = _dyedColorsOf(baseId, masuColors);
+    const colors = _dyedColorsOf(baseId, masuColors, src);
     if (!colors.some(Boolean)) return false;
     const hues = MASU_COLOR_REGION_HUES[baseId] || [];
     const wanted = colors.map((c, idx) => [idx, c]).filter(([, c]) => c);
@@ -1908,7 +1984,7 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
     const hues = MASU_COLOR_REGION_HUES[baseId];
-    const rawColors = masuColors || [];
+    const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
     const colors = (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
     const base = await _loadArtImage(src);
@@ -2000,15 +2076,21 @@ const MonsterArtFrame = ({ baseId, src, alt='', masuColors=null, className='', f
 // 本番の染色モーダルとDebugで共有する色選択UI。色ID（元色=null、プリセット、カスタム）を
 // そのまま受け渡し、表示側も共通のDyedMonsterImageへ渡すため、Debug専用の色変換を持たない。
 // 部位の番号。タブは6つまで並べられるようにしておく(2026-10-27 社長「タブは6ぐらいまで置けるように」)
-const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥'];
+const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
 // 染色の画面(マスモンを染める)。部位ごとのタブで切り替え、1部位ずつ大きいボタンで色を選ぶ(2026-10-27 社長が案Cを選んだ)。
 // 以前は小さな窓の中に、直径92pxの丸い顔アイコンと、全部位の色のボタン(29個×部位の数)が縦に積まれていて、
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, 'aria-label': ariaLabel }) => {
+// form / onFormChange: 変身前の姿がある子(monsterHasBeforeForm)だけ、上に「変身後/変身前」の切り替えを出す(2026-12-19 フロリエル)。
+//   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
+const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
-  const regionCount = dyeRegionCount(baseId);
+  const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
+  // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
+  const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return (
     <div data-dye-sheet className="fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3"
       style={{ position:'fixed', inset:0, zIndex:31500, paddingTop:'calc(0.75rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }}
@@ -2022,14 +2104,17 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         <div className="shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]">
         {/* モンスターの全身 */}
         <div data-dye-stage className="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-b from-fuchsia-950/60 to-slate-950 border border-fuchsia-400/30 flex items-center justify-center p-2">
-          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={colors} draggable={false} className="w-full h-full object-contain"/>
+          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>
         </div>
         {note}
         </div>
         <div className="flex-1 min-h-0 flex flex-col gap-2">
+        {/* 染める姿の切り替え(変身前の姿がある子だけ)。染色もどき1個で、選んでいる側の姿だけが染まる */}
+        {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className="flex gap-1 shrink-0">
+          // 7つ以上は4つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>
@@ -2040,7 +2125,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-          <DyeRegionColorControls baseId={baseId} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
+          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
         </div>
         </div>
         </div>
@@ -2051,8 +2136,9 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
 };
 // only: その部位だけを出す(染色の画面の部位タブ) / big: 色のボタンを大きくする(高さ48px・色の名前10px)。
 // どちらも省けば今までどおり(図鑑の「染めてみる」は全部位を並べる)
-const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = null, big = false, names = null, tone = 'pink' }) => {
-  const regionCount = dyeRegionCount(baseId);
+// count: 部位の数を絵ごとに替えるとき(変身前の絵。省けば種族の部位数)
+const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = null, big = false, names = null, tone = 'pink', count = null }) => {
+  const regionCount = Number.isInteger(count) && count > 0 ? count : dyeRegionCount(baseId);
   const regionLabels = DYE_REGION_LABELS;
   // 選択中のふちの色。モンサクでは「選択中=黄色ふち」の約束にそろえるため tone='yellow' を渡す(周回点検 第2回 低-7)
   const selCls = tone === 'yellow' ? 'border-yellow-300 ring-2 ring-yellow-300' : 'border-fuchsia-400 ring-2 ring-fuchsia-400';
