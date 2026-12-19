@@ -1,0 +1,3938 @@
+{
+ "w": 390,
+ "s": "base",
+ "engine": "156.0.8078.79",
+ "end": {
+  "entry": {
+   "skin": "base",
+   "ms": 30637.682539682544,
+   "frameMs": 41452,
+   "gap": 16.69999999999709,
+   "calls": 153,
+   "painted": 0
+  },
+  "stat": {
+   "ground": {
+    "word": "MARVELOUS",
+    "precise": "1",
+    "small": "SLOW",
+    "kind": "SLOW"
+   },
+   "sky": {
+    "word": "",
+    "precise": "",
+    "small": "",
+    "kind": ""
+   },
+   "count": 115
+  },
+  "coords": [],
+  "score": "247,661",
+  "life": "900",
+  "stage": true,
+  "canvas": 780
+ },
+ "settings": {
+  "bgmVolume": 100,
+  "noteSpeed": 6,
+  "noteSize": 100,
+  "noteStartPosition": 0,
+  "displayTimingOffsetMs": 0,
+  "judgmentTimingOffsetMs": 0,
+  "fastSlowDisplay": true,
+  "judgmentTextDisplay": true,
+  "judgmentTextPosition": 50,
+  "comboDisplay": true,
+  "comboPosition": "AUTO",
+  "comboSize": 100,
+  "lifeDisplaySize": 150,
+  "judgmentLineHeight": 20,
+  "comboOpacity": 100,
+  "monsterNoteEffect": "LIGHT",
+  "holdSlideOpacity": 80,
+  "laneGlow": "NORMAL",
+  "roadWidth": "WIDE",
+  "roadDepth": "NORMAL",
+  "skyRise": "NOW",
+  "skyRiseType": "A",
+  "skySlideColor": "HEIGHT",
+  "noteSeVolume": 70,
+  "noteSeType": "STANDARD",
+  "noteSeJudgeVary": true,
+  "noteSeEmptyEnabled": true,
+  "noteSeFlickVolume": 100,
+  "noteSeEndVolume": 100,
+  "noteSeHoldVolume": 100,
+  "noteSeTickVolume": 0,
+  "noteSeEnabled": true,
+  "vibrationEnabled": false,
+  "effectAmount": "LIGHT",
+  "lightweightMode": false,
+  "livePartnerVisible": true,
+  "multiLightLook": true,
+  "multiLiveBoard": true,
+  "multiMemberBubble": true,
+  "modeSelectArt": true,
+  "modeSelectComment": true,
+  "multiLook": "LIGHT",
+  "sideMonsterOpacity": "NORMAL",
+  "sideMonsterMotion": "NORMAL",
+  "sideMonsterAbilityHighlight": true,
+  "monsterCutIn": true,
+  "songPreviewEnabled": true,
+  "quietDuringPlay": false,
+  "frameRateMode": "DEVICE",
+  "renderQuality": "HIGH",
+  "noteDrawMode": "STANDARD",
+  "noteBloom": false,
+  "roadFx": false,
+  "judgmentFx": false,
+  "noteMotionFx": false,
+  "comboMilestoneFx": false,
+  "climaxFx": false,
+  "judgmentAtTap": false,
+  "hudSongFade": true,
+  "lyricsDisplay": false,
+  "holdTrace": true,
+  "autoEffectDown": false,
+  "tapLight": "AUTO",
+  "stageEffect": "SIMPLE",
+  "laneCover": 0,
+  "timingDisplay": "STANDARD",
+  "comboStatusDisplay": true,
+  "paceDisplay": true,
+  "assistMode": false,
+  "mirrorChart": false,
+  "luckyRush": true,
+  "fx": {},
+  "notePalette": "STANDARD",
+  "stageTheme": "NONE",
+  "noteShape": "STANDARD"
+ },
+ "frames": [
+  {
+   "skin": "base",
+   "ms": 22568.74829931973,
+   "frameMs": 33385.7,
+   "gap": 16.799999999995634,
+   "calls": 207,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22589.06575963719,
+   "frameMs": 33402.3,
+   "gap": 16.60000000000582,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22597.773242630385,
+   "frameMs": 33418.9,
+   "gap": 16.599999999998545,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22618.090702947848,
+   "frameMs": 33435.6,
+   "gap": 16.69999999999709,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22638.408163265307,
+   "frameMs": 33452.3,
+   "gap": 16.700000000004366,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22647.115646258506,
+   "frameMs": 33468.9,
+   "gap": 16.599999999998545,
+   "calls": 226,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22667.43310657596,
+   "frameMs": 33485.6,
+   "gap": 16.69999999999709,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22687.750566893425,
+   "frameMs": 33502.3,
+   "gap": 16.700000000004366,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22699.360544217685,
+   "frameMs": 33519,
+   "gap": 16.69999999999709,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22716.775510204083,
+   "frameMs": 33535.6,
+   "gap": 16.599999999998545,
+   "calls": 223,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22737.092970521542,
+   "frameMs": 33552.3,
+   "gap": 16.700000000004366,
+   "calls": 214,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22748.702947845806,
+   "frameMs": 33569,
+   "gap": 16.69999999999709,
+   "calls": 223,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22769.020408163266,
+   "frameMs": 33585.6,
+   "gap": 16.599999999998545,
+   "calls": 222,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22789.337868480725,
+   "frameMs": 33602.3,
+   "gap": 16.700000000004366,
+   "calls": 224,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22798.045351473924,
+   "frameMs": 33619,
+   "gap": 16.69999999999709,
+   "calls": 224,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22818.362811791383,
+   "frameMs": 33635.7,
+   "gap": 16.69999999999709,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22838.680272108846,
+   "frameMs": 33652.3,
+   "gap": 16.60000000000582,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22847.38775510204,
+   "frameMs": 33668.9,
+   "gap": 16.599999999998545,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22867.7052154195,
+   "frameMs": 33685.6,
+   "gap": 16.69999999999709,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22888.022675736964,
+   "frameMs": 33702.3,
+   "gap": 16.700000000004366,
+   "calls": 217,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22899.632653061224,
+   "frameMs": 33718.9,
+   "gap": 16.599999999998545,
+   "calls": 216,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22917.04761904762,
+   "frameMs": 33735.6,
+   "gap": 16.69999999999709,
+   "calls": 214,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22937.36507936508,
+   "frameMs": 33752.3,
+   "gap": 16.700000000004366,
+   "calls": 214,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22948.97505668934,
+   "frameMs": 33769,
+   "gap": 16.69999999999709,
+   "calls": 214,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22969.292517006805,
+   "frameMs": 33785.6,
+   "gap": 16.599999999998545,
+   "calls": 198,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22989.609977324264,
+   "frameMs": 33802.3,
+   "gap": 16.700000000004366,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 22998.317460317463,
+   "frameMs": 33819,
+   "gap": 16.69999999999709,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23018.63492063492,
+   "frameMs": 33835.7,
+   "gap": 16.69999999999709,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23038.95238095238,
+   "frameMs": 33852.2,
+   "gap": 16.5,
+   "calls": 222,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23047.65986394558,
+   "frameMs": 33869,
+   "gap": 16.80000000000291,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23067.97732426304,
+   "frameMs": 33885.6,
+   "gap": 16.599999999998545,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23088.2947845805,
+   "frameMs": 33902.3,
+   "gap": 16.700000000004366,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23097.002267573695,
+   "frameMs": 33919,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23117.319727891158,
+   "frameMs": 33935.6,
+   "gap": 16.599999999998545,
+   "calls": 212,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23137.637188208617,
+   "frameMs": 33952.3,
+   "gap": 16.700000000004366,
+   "calls": 205,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23149.24716553288,
+   "frameMs": 33968.9,
+   "gap": 16.599999999998545,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23169.56462585034,
+   "frameMs": 33985.6,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23186.979591836734,
+   "frameMs": 34002.2,
+   "gap": 16.599999999998545,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23198.589569161,
+   "frameMs": 34018.9,
+   "gap": 16.700000000004366,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23218.907029478458,
+   "frameMs": 34035.6,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23239.22448979592,
+   "frameMs": 34052.3,
+   "gap": 16.700000000004366,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23247.93197278912,
+   "frameMs": 34068.9,
+   "gap": 16.599999999998545,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23268.249433106575,
+   "frameMs": 34085.6,
+   "gap": 16.69999999999709,
+   "calls": 205,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23288.566893424035,
+   "frameMs": 34102.3,
+   "gap": 16.700000000004366,
+   "calls": 196,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23297.274376417234,
+   "frameMs": 34119,
+   "gap": 16.69999999999709,
+   "calls": 217,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23317.591836734697,
+   "frameMs": 34135.6,
+   "gap": 16.599999999998545,
+   "calls": 215,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23337.909297052152,
+   "frameMs": 34152.2,
+   "gap": 16.599999999998545,
+   "calls": 215,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23349.51927437642,
+   "frameMs": 34168.9,
+   "gap": 16.700000000004366,
+   "calls": 216,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23378.544217687075,
+   "frameMs": 34185.6,
+   "gap": 16.69999999999709,
+   "calls": 207,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23387.251700680274,
+   "frameMs": 34202.3,
+   "gap": 16.700000000004366,
+   "calls": 216,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23398.861678004538,
+   "frameMs": 34218.9,
+   "gap": 16.599999999998545,
+   "calls": 216,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23419.179138321997,
+   "frameMs": 34235.6,
+   "gap": 16.69999999999709,
+   "calls": 217,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23439.496598639456,
+   "frameMs": 34252.3,
+   "gap": 16.700000000004366,
+   "calls": 210,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23448.20408163265,
+   "frameMs": 34268.9,
+   "gap": 16.599999999998545,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23468.521541950115,
+   "frameMs": 34285.6,
+   "gap": 16.69999999999709,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23488.839002267574,
+   "frameMs": 34302.2,
+   "gap": 16.599999999998545,
+   "calls": 223,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23497.54648526077,
+   "frameMs": 34319,
+   "gap": 16.80000000000291,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23517.863945578232,
+   "frameMs": 34335.5,
+   "gap": 16.5,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23538.18140589569,
+   "frameMs": 34352.3,
+   "gap": 16.80000000000291,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23546.88888888889,
+   "frameMs": 34369,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23567.20634920635,
+   "frameMs": 34385.6,
+   "gap": 16.599999999998545,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23587.52380952381,
+   "frameMs": 34402.3,
+   "gap": 16.700000000004366,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23607.84126984127,
+   "frameMs": 34419,
+   "gap": 16.69999999999709,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23619.451247165533,
+   "frameMs": 34435.6,
+   "gap": 16.599999999998545,
+   "calls": 255,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23636.86621315193,
+   "frameMs": 34452.3,
+   "gap": 16.700000000004366,
+   "calls": 254,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23657.183673469386,
+   "frameMs": 34468.9,
+   "gap": 16.599999999998545,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23677.50113378685,
+   "frameMs": 34485.6,
+   "gap": 16.69999999999709,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23689.11111111111,
+   "frameMs": 34502.3,
+   "gap": 16.700000000004366,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23709.428571428572,
+   "frameMs": 34518.9,
+   "gap": 16.599999999998545,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23726.843537414967,
+   "frameMs": 34535.6,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23738.45351473923,
+   "frameMs": 34552.2,
+   "gap": 16.599999999998545,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23747.160997732426,
+   "frameMs": 34568.9,
+   "gap": 16.700000000004366,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23767.478458049885,
+   "frameMs": 34585.6,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23787.79591836735,
+   "frameMs": 34602.3,
+   "gap": 16.700000000004366,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23799.40589569161,
+   "frameMs": 34618.9,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23816.820861678003,
+   "frameMs": 34635.6,
+   "gap": 16.69999999999709,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23837.138321995466,
+   "frameMs": 34652.3,
+   "gap": 16.700000000004366,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23848.748299319726,
+   "frameMs": 34668.9,
+   "gap": 16.599999999998545,
+   "calls": 225,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23869.06575963719,
+   "frameMs": 34685.6,
+   "gap": 16.69999999999709,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23889.38321995465,
+   "frameMs": 34702.2,
+   "gap": 16.599999999998545,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23898.090702947848,
+   "frameMs": 34718.9,
+   "gap": 16.700000000004366,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23918.408163265307,
+   "frameMs": 34735.6,
+   "gap": 16.69999999999709,
+   "calls": 229,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23938.725623582766,
+   "frameMs": 34752.3,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23947.433106575965,
+   "frameMs": 34768.9,
+   "gap": 16.599999999998545,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23967.750566893425,
+   "frameMs": 34785.6,
+   "gap": 16.69999999999709,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23988.068027210888,
+   "frameMs": 34802.2,
+   "gap": 16.599999999998545,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 23996.775510204083,
+   "frameMs": 34818.9,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24017.092970521542,
+   "frameMs": 34835.5,
+   "gap": 16.599999999998545,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24037.410430839,
+   "frameMs": 34852.3,
+   "gap": 16.80000000000291,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24057.727891156464,
+   "frameMs": 34868.9,
+   "gap": 16.599999999998545,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24089.655328798188,
+   "frameMs": 34885.5,
+   "gap": 16.599999999998545,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24098.362811791383,
+   "frameMs": 34902.2,
+   "gap": 16.69999999999709,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24107.070294784582,
+   "frameMs": 34918.9,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24127.38775510204,
+   "frameMs": 34935.5,
+   "gap": 16.599999999998545,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24138.997732426305,
+   "frameMs": 34952.2,
+   "gap": 16.69999999999709,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24159.315192743765,
+   "frameMs": 34968.9,
+   "gap": 16.700000000004366,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24168.022675736964,
+   "frameMs": 34985.6,
+   "gap": 16.69999999999709,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24188.340136054423,
+   "frameMs": 35002.2,
+   "gap": 16.599999999998545,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24197.04761904762,
+   "frameMs": 35018.9,
+   "gap": 16.700000000004366,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24217.36507936508,
+   "frameMs": 35035.6,
+   "gap": 16.69999999999709,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24237.68253968254,
+   "frameMs": 35052.2,
+   "gap": 16.599999999998545,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24249.292517006805,
+   "frameMs": 35068.9,
+   "gap": 16.700000000004366,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24269.609977324264,
+   "frameMs": 35085.6,
+   "gap": 16.69999999999709,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24287.02494331066,
+   "frameMs": 35102.3,
+   "gap": 16.700000000004366,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24298.634920634922,
+   "frameMs": 35118.9,
+   "gap": 16.599999999998545,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24318.95238095238,
+   "frameMs": 35135.6,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24339.269841269845,
+   "frameMs": 35152.2,
+   "gap": 16.599999999998545,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24347.977324263036,
+   "frameMs": 35168.9,
+   "gap": 16.700000000004366,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24368.2947845805,
+   "frameMs": 35185.5,
+   "gap": 16.599999999998545,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24388.61224489796,
+   "frameMs": 35202.2,
+   "gap": 16.69999999999709,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24408.92970521542,
+   "frameMs": 35218.9,
+   "gap": 16.700000000004366,
+   "calls": 227,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24417.637188208617,
+   "frameMs": 35235.5,
+   "gap": 16.599999999998545,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24437.954648526076,
+   "frameMs": 35252.3,
+   "gap": 16.80000000000291,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24449.56462585034,
+   "frameMs": 35268.9,
+   "gap": 16.599999999998545,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24466.979591836738,
+   "frameMs": 35285.6,
+   "gap": 16.69999999999709,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24487.297052154197,
+   "frameMs": 35302.2,
+   "gap": 16.599999999998545,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24498.90702947846,
+   "frameMs": 35318.8,
+   "gap": 16.60000000000582,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24519.22448979592,
+   "frameMs": 35335.6,
+   "gap": 16.799999999995634,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24539.541950113377,
+   "frameMs": 35352.2,
+   "gap": 16.599999999998545,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24548.249433106575,
+   "frameMs": 35368.9,
+   "gap": 16.700000000004366,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24568.56689342404,
+   "frameMs": 35385.5,
+   "gap": 16.599999999998545,
+   "calls": 223,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24588.884353741498,
+   "frameMs": 35402.2,
+   "gap": 16.69999999999709,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24597.591836734693,
+   "frameMs": 35418.9,
+   "gap": 16.700000000004366,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24617.909297052156,
+   "frameMs": 35435.6,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24638.226757369615,
+   "frameMs": 35452.2,
+   "gap": 16.599999999998545,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24646.934240362814,
+   "frameMs": 35468.9,
+   "gap": 16.700000000004366,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24667.25170068027,
+   "frameMs": 35485.5,
+   "gap": 16.599999999998545,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24687.569160997733,
+   "frameMs": 35502.2,
+   "gap": 16.69999999999709,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24699.179138321993,
+   "frameMs": 35518.9,
+   "gap": 16.700000000004366,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24719.496598639456,
+   "frameMs": 35535.5,
+   "gap": 16.599999999998545,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24736.91156462585,
+   "frameMs": 35552.3,
+   "gap": 16.80000000000291,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24748.521541950115,
+   "frameMs": 35568.8,
+   "gap": 16.5,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24768.839002267574,
+   "frameMs": 35585.6,
+   "gap": 16.799999999995634,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24789.156462585033,
+   "frameMs": 35602.3,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24797.863945578232,
+   "frameMs": 35618.8,
+   "gap": 16.5,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24818.18140589569,
+   "frameMs": 35635.6,
+   "gap": 16.799999999995634,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24838.498866213155,
+   "frameMs": 35652.2,
+   "gap": 16.599999999998545,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24847.20634920635,
+   "frameMs": 35668.8,
+   "gap": 16.60000000000582,
+   "calls": 255,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24867.52380952381,
+   "frameMs": 35685.6,
+   "gap": 16.799999999995634,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24887.841269841272,
+   "frameMs": 35702.2,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24899.451247165533,
+   "frameMs": 35718.9,
+   "gap": 16.700000000004366,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24916.866213151927,
+   "frameMs": 35735.5,
+   "gap": 16.599999999998545,
+   "calls": 255,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24937.183673469386,
+   "frameMs": 35752.2,
+   "gap": 16.69999999999709,
+   "calls": 255,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24948.79365079365,
+   "frameMs": 35768.8,
+   "gap": 16.60000000000582,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24969.11111111111,
+   "frameMs": 35785.5,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24989.428571428572,
+   "frameMs": 35802.2,
+   "gap": 16.69999999999709,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 24998.13605442177,
+   "frameMs": 35818.9,
+   "gap": 16.700000000004366,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25018.453514739227,
+   "frameMs": 35835.5,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25038.77097505669,
+   "frameMs": 35852.2,
+   "gap": 16.69999999999709,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25047.47845804989,
+   "frameMs": 35868.8,
+   "gap": 16.60000000000582,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25067.79591836735,
+   "frameMs": 35885.5,
+   "gap": 16.69999999999709,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25088.11337868481,
+   "frameMs": 35902.2,
+   "gap": 16.69999999999709,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25096.820861678003,
+   "frameMs": 35918.9,
+   "gap": 16.700000000004366,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25117.138321995466,
+   "frameMs": 35935.5,
+   "gap": 16.599999999998545,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25137.455782312925,
+   "frameMs": 35952.2,
+   "gap": 16.69999999999709,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25149.06575963719,
+   "frameMs": 35968.9,
+   "gap": 16.700000000004366,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25169.38321995465,
+   "frameMs": 35985.5,
+   "gap": 16.599999999998545,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25186.798185941043,
+   "frameMs": 36002.2,
+   "gap": 16.69999999999709,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25198.408163265307,
+   "frameMs": 36018.8,
+   "gap": 16.60000000000582,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25218.725623582766,
+   "frameMs": 36035.5,
+   "gap": 16.69999999999709,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25239.04308390023,
+   "frameMs": 36052.2,
+   "gap": 16.69999999999709,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25247.750566893425,
+   "frameMs": 36068.8,
+   "gap": 16.60000000000582,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25268.068027210884,
+   "frameMs": 36085.5,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25288.385487528343,
+   "frameMs": 36102.2,
+   "gap": 16.69999999999709,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25297.09297052154,
+   "frameMs": 36118.8,
+   "gap": 16.60000000000582,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25317.410430839005,
+   "frameMs": 36135.5,
+   "gap": 16.69999999999709,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25337.72789115646,
+   "frameMs": 36152.2,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25358.045351473927,
+   "frameMs": 36168.9,
+   "gap": 16.700000000004366,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25369.655328798188,
+   "frameMs": 36185.5,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25387.07029478458,
+   "frameMs": 36202.2,
+   "gap": 16.69999999999709,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25398.680272108842,
+   "frameMs": 36218.8,
+   "gap": 16.60000000000582,
+   "calls": 252,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25418.997732426305,
+   "frameMs": 36235.5,
+   "gap": 16.69999999999709,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25439.31519274376,
+   "frameMs": 36252.2,
+   "gap": 16.69999999999709,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25448.022675736964,
+   "frameMs": 36268.8,
+   "gap": 16.60000000000582,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25468.340136054423,
+   "frameMs": 36285.5,
+   "gap": 16.69999999999709,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25488.65759637188,
+   "frameMs": 36302.2,
+   "gap": 16.69999999999709,
+   "calls": 256,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25497.36507936508,
+   "frameMs": 36318.8,
+   "gap": 16.60000000000582,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25517.68253968254,
+   "frameMs": 36335.5,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25538.000000000004,
+   "frameMs": 36352.2,
+   "gap": 16.69999999999709,
+   "calls": 262,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25549.609977324268,
+   "frameMs": 36368.8,
+   "gap": 16.60000000000582,
+   "calls": 261,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25567.024943310655,
+   "frameMs": 36385.6,
+   "gap": 16.799999999995634,
+   "calls": 261,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25587.34240362812,
+   "frameMs": 36402.2,
+   "gap": 16.599999999998545,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25598.95238095238,
+   "frameMs": 36418.8,
+   "gap": 16.60000000000582,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25619.26984126984,
+   "frameMs": 36435.5,
+   "gap": 16.69999999999709,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25639.587301587304,
+   "frameMs": 36452.1,
+   "gap": 16.599999999998545,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25648.2947845805,
+   "frameMs": 36468.8,
+   "gap": 16.700000000004366,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25668.61224489796,
+   "frameMs": 36485.5,
+   "gap": 16.69999999999709,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25688.92970521542,
+   "frameMs": 36502.1,
+   "gap": 16.599999999998545,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25697.637188208617,
+   "frameMs": 36518.8,
+   "gap": 16.700000000004366,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25717.954648526073,
+   "frameMs": 36535.5,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25738.27210884354,
+   "frameMs": 36552.1,
+   "gap": 16.599999999998545,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25758.589569160995,
+   "frameMs": 36568.8,
+   "gap": 16.700000000004366,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25767.297052154197,
+   "frameMs": 36585.5,
+   "gap": 16.69999999999709,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25787.614512471657,
+   "frameMs": 36602.1,
+   "gap": 16.599999999998545,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25799.224489795917,
+   "frameMs": 36618.9,
+   "gap": 16.80000000000291,
+   "calls": 263,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25819.541950113384,
+   "frameMs": 36635.5,
+   "gap": 16.599999999998545,
+   "calls": 255,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25836.956916099774,
+   "frameMs": 36652.2,
+   "gap": 16.69999999999709,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25857.274376417237,
+   "frameMs": 36668.9,
+   "gap": 16.700000000004366,
+   "calls": 258,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25868.8843537415,
+   "frameMs": 36685.5,
+   "gap": 16.599999999998545,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25889.201814058957,
+   "frameMs": 36702.2,
+   "gap": 16.69999999999709,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25909.519274376413,
+   "frameMs": 36718.9,
+   "gap": 16.700000000004366,
+   "calls": 261,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25918.226757369615,
+   "frameMs": 36735.5,
+   "gap": 16.599999999998545,
+   "calls": 266,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25938.544217687075,
+   "frameMs": 36752.1,
+   "gap": 16.599999999998545,
+   "calls": 266,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25958.861678004538,
+   "frameMs": 36768.8,
+   "gap": 16.700000000004366,
+   "calls": 266,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25967.569160997733,
+   "frameMs": 36785.5,
+   "gap": 16.69999999999709,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 25987.886621315192,
+   "frameMs": 36802.2,
+   "gap": 16.69999999999709,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26008.204081632655,
+   "frameMs": 36818.8,
+   "gap": 16.60000000000582,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26016.91156462585,
+   "frameMs": 36835.5,
+   "gap": 16.69999999999709,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26037.229024943306,
+   "frameMs": 36852.2,
+   "gap": 16.69999999999709,
+   "calls": 247,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26057.546485260773,
+   "frameMs": 36868.8,
+   "gap": 16.60000000000582,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26069.156462585033,
+   "frameMs": 36885.5,
+   "gap": 16.69999999999709,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26089.473922902493,
+   "frameMs": 36902.1,
+   "gap": 16.599999999998545,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26106.88888888889,
+   "frameMs": 36918.8,
+   "gap": 16.700000000004366,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26127.206349206346,
+   "frameMs": 36935.5,
+   "gap": 16.69999999999709,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26147.523809523813,
+   "frameMs": 36952.1,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26159.133786848073,
+   "frameMs": 36968.9,
+   "gap": 16.80000000000291,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26167.84126984127,
+   "frameMs": 36985.5,
+   "gap": 16.599999999998545,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26188.15873015873,
+   "frameMs": 37002.2,
+   "gap": 16.69999999999709,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26196.866213151927,
+   "frameMs": 37018.8,
+   "gap": 16.60000000000582,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26217.183673469386,
+   "frameMs": 37035.5,
+   "gap": 16.69999999999709,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26237.50113378685,
+   "frameMs": 37052.2,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26257.81859410431,
+   "frameMs": 37068.8,
+   "gap": 16.60000000000582,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26269.42857142857,
+   "frameMs": 37085.5,
+   "gap": 16.69999999999709,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26286.843537414967,
+   "frameMs": 37102.1,
+   "gap": 16.599999999998545,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26298.45351473923,
+   "frameMs": 37118.8,
+   "gap": 16.700000000004366,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26318.770975056686,
+   "frameMs": 37135.4,
+   "gap": 16.599999999998545,
+   "calls": 229,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26339.08843537415,
+   "frameMs": 37152.1,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26359.40589569161,
+   "frameMs": 37168.8,
+   "gap": 16.700000000004366,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26368.11337868481,
+   "frameMs": 37185.5,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26388.430839002267,
+   "frameMs": 37202.2,
+   "gap": 16.69999999999709,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26397.138321995462,
+   "frameMs": 37218.8,
+   "gap": 16.60000000000582,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26417.45578231293,
+   "frameMs": 37235.5,
+   "gap": 16.69999999999709,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26437.773242630385,
+   "frameMs": 37252.2,
+   "gap": 16.69999999999709,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26449.38321995465,
+   "frameMs": 37268.8,
+   "gap": 16.60000000000582,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26466.798185941043,
+   "frameMs": 37285.4,
+   "gap": 16.599999999998545,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26487.115646258502,
+   "frameMs": 37302.1,
+   "gap": 16.69999999999709,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26498.725623582763,
+   "frameMs": 37318.8,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26519.04308390023,
+   "frameMs": 37335.5,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26539.360544217685,
+   "frameMs": 37352.1,
+   "gap": 16.599999999998545,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26556.775510204083,
+   "frameMs": 37368.8,
+   "gap": 16.700000000004366,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26568.385487528347,
+   "frameMs": 37385.5,
+   "gap": 16.69999999999709,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26588.702947845803,
+   "frameMs": 37402.2,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26597.410430839005,
+   "frameMs": 37418.8,
+   "gap": 16.60000000000582,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26617.727891156464,
+   "frameMs": 37435.5,
+   "gap": 16.69999999999709,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26638.04535147392,
+   "frameMs": 37452.1,
+   "gap": 16.599999999998545,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26658.362811791383,
+   "frameMs": 37468.8,
+   "gap": 16.700000000004366,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26667.07029478458,
+   "frameMs": 37485.5,
+   "gap": 16.69999999999709,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26687.387755102045,
+   "frameMs": 37502.2,
+   "gap": 16.69999999999709,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26698.997732426305,
+   "frameMs": 37518.8,
+   "gap": 16.60000000000582,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26719.315192743765,
+   "frameMs": 37535.4,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26739.632653061228,
+   "frameMs": 37552.1,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26757.04761904762,
+   "frameMs": 37568.8,
+   "gap": 16.700000000004366,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26768.657596371882,
+   "frameMs": 37585.4,
+   "gap": 16.599999999998545,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26788.975056689345,
+   "frameMs": 37602.1,
+   "gap": 16.69999999999709,
+   "calls": 217,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26797.68253968254,
+   "frameMs": 37618.8,
+   "gap": 16.700000000004366,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26817.999999999996,
+   "frameMs": 37635.4,
+   "gap": 16.599999999998545,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26838.317460317463,
+   "frameMs": 37652.1,
+   "gap": 16.69999999999709,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26858.63492063492,
+   "frameMs": 37668.8,
+   "gap": 16.700000000004366,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26867.34240362812,
+   "frameMs": 37685.4,
+   "gap": 16.599999999998545,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26887.65986394558,
+   "frameMs": 37702.1,
+   "gap": 16.69999999999709,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26899.26984126984,
+   "frameMs": 37718.8,
+   "gap": 16.700000000004366,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26919.5873015873,
+   "frameMs": 37735.5,
+   "gap": 16.69999999999709,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26937.002267573695,
+   "frameMs": 37752.1,
+   "gap": 16.599999999998545,
+   "calls": 222,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26957.319727891154,
+   "frameMs": 37768.8,
+   "gap": 16.700000000004366,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26968.92970521542,
+   "frameMs": 37785.4,
+   "gap": 16.599999999998545,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 26989.24716553288,
+   "frameMs": 37802.2,
+   "gap": 16.799999999995634,
+   "calls": 243,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27009.564625850337,
+   "frameMs": 37818.8,
+   "gap": 16.60000000000582,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27018.27210884354,
+   "frameMs": 37835.5,
+   "gap": 16.69999999999709,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27038.589569161,
+   "frameMs": 37852.1,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27058.90702947846,
+   "frameMs": 37868.8,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27079.22448979592,
+   "frameMs": 37885.4,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27087.931972789116,
+   "frameMs": 37902.1,
+   "gap": 16.69999999999709,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27099.541950113377,
+   "frameMs": 37918.8,
+   "gap": 16.700000000004366,
+   "calls": 231,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27116.956916099774,
+   "frameMs": 37935.5,
+   "gap": 16.69999999999709,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27137.27437641723,
+   "frameMs": 37952.1,
+   "gap": 16.599999999998545,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27157.591836734697,
+   "frameMs": 37968.8,
+   "gap": 16.700000000004366,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27169.201814058957,
+   "frameMs": 37985.5,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27189.519274376416,
+   "frameMs": 38002.1,
+   "gap": 16.599999999998545,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27206.934240362814,
+   "frameMs": 38018.8,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27218.544217687075,
+   "frameMs": 38035.4,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27238.861678004534,
+   "frameMs": 38052.1,
+   "gap": 16.69999999999709,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27259.179138321997,
+   "frameMs": 38068.8,
+   "gap": 16.700000000004366,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27279.496598639453,
+   "frameMs": 38085.4,
+   "gap": 16.599999999998545,
+   "calls": 229,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27296.91156462585,
+   "frameMs": 38102.1,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27317.22902494331,
+   "frameMs": 38118.8,
+   "gap": 16.700000000004366,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27337.546485260773,
+   "frameMs": 38135.4,
+   "gap": 16.599999999998545,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27349.156462585037,
+   "frameMs": 38152.1,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27369.473922902493,
+   "frameMs": 38168.8,
+   "gap": 16.700000000004366,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27378.181405895695,
+   "frameMs": 38185.5,
+   "gap": 16.69999999999709,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27398.498866213155,
+   "frameMs": 38202.1,
+   "gap": 16.599999999998545,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27407.206349206346,
+   "frameMs": 38218.7,
+   "gap": 16.599999999998545,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27427.523809523813,
+   "frameMs": 38235.5,
+   "gap": 16.80000000000291,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27439.133786848073,
+   "frameMs": 38252.1,
+   "gap": 16.599999999998545,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27459.451247165533,
+   "frameMs": 38268.7,
+   "gap": 16.599999999998545,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27468.158730158735,
+   "frameMs": 38285.4,
+   "gap": 16.700000000004366,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27488.47619047619,
+   "frameMs": 38302.1,
+   "gap": 16.69999999999709,
+   "calls": 230,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27508.79365079365,
+   "frameMs": 38318.8,
+   "gap": 16.700000000004366,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27529.111111111113,
+   "frameMs": 38335.4,
+   "gap": 16.599999999998545,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27549.428571428572,
+   "frameMs": 38352.1,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27558.136054421768,
+   "frameMs": 38368.8,
+   "gap": 16.700000000004366,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27578.45351473923,
+   "frameMs": 38385.5,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27598.770975056686,
+   "frameMs": 38402.1,
+   "gap": 16.599999999998545,
+   "calls": 235,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27607.47845804989,
+   "frameMs": 38418.7,
+   "gap": 16.599999999998545,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27619.088435374153,
+   "frameMs": 38435.5,
+   "gap": 16.80000000000291,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27639.40589569161,
+   "frameMs": 38452.1,
+   "gap": 16.599999999998545,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27656.820861678007,
+   "frameMs": 38468.8,
+   "gap": 16.700000000004366,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27668.43083900227,
+   "frameMs": 38485.4,
+   "gap": 16.599999999998545,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27688.748299319726,
+   "frameMs": 38502.1,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27697.45578231293,
+   "frameMs": 38518.7,
+   "gap": 16.599999999998545,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27717.773242630385,
+   "frameMs": 38535.4,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27738.090702947844,
+   "frameMs": 38552.1,
+   "gap": 16.69999999999709,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27746.798185941047,
+   "frameMs": 38568.7,
+   "gap": 16.599999999998545,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27767.115646258502,
+   "frameMs": 38585.4,
+   "gap": 16.700000000004366,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27787.43310657597,
+   "frameMs": 38602.1,
+   "gap": 16.69999999999709,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27799.04308390023,
+   "frameMs": 38618.8,
+   "gap": 16.700000000004366,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27819.36054421769,
+   "frameMs": 38635.4,
+   "gap": 16.599999999998545,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27836.775510204083,
+   "frameMs": 38652.1,
+   "gap": 16.69999999999709,
+   "calls": 239,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27848.385487528347,
+   "frameMs": 38668.7,
+   "gap": 16.599999999998545,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27868.702947845806,
+   "frameMs": 38685.5,
+   "gap": 16.80000000000291,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27889.02040816327,
+   "frameMs": 38702,
+   "gap": 16.5,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27897.727891156464,
+   "frameMs": 38718.8,
+   "gap": 16.80000000000291,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27918.04535147392,
+   "frameMs": 38735.4,
+   "gap": 16.599999999998545,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27938.362811791387,
+   "frameMs": 38752,
+   "gap": 16.599999999998545,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27947.070294784582,
+   "frameMs": 38768.7,
+   "gap": 16.69999999999709,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27967.387755102038,
+   "frameMs": 38785.4,
+   "gap": 16.700000000004366,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27987.705215419504,
+   "frameMs": 38802.1,
+   "gap": 16.69999999999709,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 27999.315192743765,
+   "frameMs": 38818.8,
+   "gap": 16.700000000004366,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28019.632653061224,
+   "frameMs": 38835.4,
+   "gap": 16.599999999998545,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28037.04761904762,
+   "frameMs": 38852,
+   "gap": 16.599999999998545,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28048.657596371882,
+   "frameMs": 38868.7,
+   "gap": 16.69999999999709,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28068.975056689345,
+   "frameMs": 38885.4,
+   "gap": 16.700000000004366,
+   "calls": 246,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28089.292517006805,
+   "frameMs": 38902.1,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28098,
+   "frameMs": 38918.7,
+   "gap": 16.599999999998545,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28118.317460317463,
+   "frameMs": 38935.4,
+   "gap": 16.700000000004366,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28138.634920634922,
+   "frameMs": 38952,
+   "gap": 16.599999999998545,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28167.65986394558,
+   "frameMs": 38985.4,
+   "gap": 33.400000000001455,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28187.977324263036,
+   "frameMs": 39002.1,
+   "gap": 16.69999999999709,
+   "calls": 237,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28199.5873015873,
+   "frameMs": 39018.8,
+   "gap": 16.700000000004366,
+   "calls": 238,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28217.0022675737,
+   "frameMs": 39035.4,
+   "gap": 16.599999999998545,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28237.319727891154,
+   "frameMs": 39052.1,
+   "gap": 16.69999999999709,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28248.929705215418,
+   "frameMs": 39068.7,
+   "gap": 16.599999999998545,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28269.24716553288,
+   "frameMs": 39085.4,
+   "gap": 16.700000000004366,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28289.56462585034,
+   "frameMs": 39102.1,
+   "gap": 16.69999999999709,
+   "calls": 236,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28298.272108843543,
+   "frameMs": 39118.8,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28318.589569161,
+   "frameMs": 39135.4,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28338.907029478454,
+   "frameMs": 39152.1,
+   "gap": 16.69999999999709,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28347.614512471657,
+   "frameMs": 39168.7,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28367.931972789116,
+   "frameMs": 39185.4,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28388.24943310658,
+   "frameMs": 39202.1,
+   "gap": 16.69999999999709,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28396.956916099774,
+   "frameMs": 39218.8,
+   "gap": 16.700000000004366,
+   "calls": 260,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28417.274376417234,
+   "frameMs": 39235.4,
+   "gap": 16.599999999998545,
+   "calls": 260,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28437.591836734697,
+   "frameMs": 39252.1,
+   "gap": 16.69999999999709,
+   "calls": 244,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28449.20181405896,
+   "frameMs": 39268.7,
+   "gap": 16.599999999998545,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28469.519274376416,
+   "frameMs": 39285.4,
+   "gap": 16.700000000004366,
+   "calls": 259,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28486.934240362814,
+   "frameMs": 39302,
+   "gap": 16.599999999998545,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28498.544217687075,
+   "frameMs": 39318.7,
+   "gap": 16.69999999999709,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28518.861678004534,
+   "frameMs": 39335.4,
+   "gap": 16.700000000004366,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28539.179138321997,
+   "frameMs": 39352.1,
+   "gap": 16.69999999999709,
+   "calls": 249,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28547.886621315192,
+   "frameMs": 39368.8,
+   "gap": 16.700000000004366,
+   "calls": 258,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28568.20408163265,
+   "frameMs": 39385.4,
+   "gap": 16.599999999998545,
+   "calls": 258,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28588.521541950115,
+   "frameMs": 39402.1,
+   "gap": 16.69999999999709,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28597.22902494331,
+   "frameMs": 39418.8,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28617.546485260773,
+   "frameMs": 39435.4,
+   "gap": 16.599999999998545,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28637.863945578232,
+   "frameMs": 39452,
+   "gap": 16.599999999998545,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28649.473922902493,
+   "frameMs": 39468.7,
+   "gap": 16.69999999999709,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28666.88888888889,
+   "frameMs": 39485.4,
+   "gap": 16.700000000004366,
+   "calls": 253,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28687.20634920635,
+   "frameMs": 39502,
+   "gap": 16.599999999998545,
+   "calls": 245,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28698.81632653061,
+   "frameMs": 39518.8,
+   "gap": 16.80000000000291,
+   "calls": 254,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28719.133786848077,
+   "frameMs": 39535.4,
+   "gap": 16.599999999998545,
+   "calls": 254,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28739.451247165533,
+   "frameMs": 39552.1,
+   "gap": 16.69999999999709,
+   "calls": 254,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28748.158730158728,
+   "frameMs": 39568.7,
+   "gap": 16.599999999998545,
+   "calls": 254,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28768.476190476194,
+   "frameMs": 39585.4,
+   "gap": 16.700000000004366,
+   "calls": 248,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28788.79365079365,
+   "frameMs": 39602,
+   "gap": 16.599999999998545,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28797.501133786853,
+   "frameMs": 39618.7,
+   "gap": 16.69999999999709,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28817.81859410431,
+   "frameMs": 39635.4,
+   "gap": 16.700000000004366,
+   "calls": 257,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28838.136054421768,
+   "frameMs": 39652,
+   "gap": 16.599999999998545,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28846.84353741497,
+   "frameMs": 39668.7,
+   "gap": 16.69999999999709,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28867.160997732426,
+   "frameMs": 39685.4,
+   "gap": 16.700000000004366,
+   "calls": 251,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28887.478458049885,
+   "frameMs": 39702,
+   "gap": 16.599999999998545,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28899.088435374153,
+   "frameMs": 39718.8,
+   "gap": 16.80000000000291,
+   "calls": 250,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28919.405895691612,
+   "frameMs": 39735.3,
+   "gap": 16.5,
+   "calls": 242,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28936.820861678007,
+   "frameMs": 39752.1,
+   "gap": 16.799999999995634,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28948.43083900227,
+   "frameMs": 39768.7,
+   "gap": 16.599999999998545,
+   "calls": 241,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28968.748299319726,
+   "frameMs": 39785.3,
+   "gap": 16.60000000000582,
+   "calls": 240,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28989.065759637193,
+   "frameMs": 39802.1,
+   "gap": 16.799999999995634,
+   "calls": 232,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 28997.77324263039,
+   "frameMs": 39818.7,
+   "gap": 16.599999999998545,
+   "calls": 225,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29018.090702947844,
+   "frameMs": 39835.4,
+   "gap": 16.700000000004366,
+   "calls": 234,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29038.40816326531,
+   "frameMs": 39852.1,
+   "gap": 16.69999999999709,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29047.115646258506,
+   "frameMs": 39868.7,
+   "gap": 16.599999999998545,
+   "calls": 233,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29067.43310657596,
+   "frameMs": 39885.4,
+   "gap": 16.700000000004366,
+   "calls": 225,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29087.750566893425,
+   "frameMs": 39902,
+   "gap": 16.599999999998545,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29099.36054421769,
+   "frameMs": 39918.7,
+   "gap": 16.69999999999709,
+   "calls": 227,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29116.775510204086,
+   "frameMs": 39935.4,
+   "gap": 16.700000000004366,
+   "calls": 226,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29137.092970521542,
+   "frameMs": 39952,
+   "gap": 16.599999999998545,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29148.702947845806,
+   "frameMs": 39968.7,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29169.020408163262,
+   "frameMs": 39985.4,
+   "gap": 16.700000000004366,
+   "calls": 212,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29189.33786848073,
+   "frameMs": 40002,
+   "gap": 16.599999999998545,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29209.655328798184,
+   "frameMs": 40018.7,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29238.680272108846,
+   "frameMs": 40052.1,
+   "gap": 33.400000000001455,
+   "calls": 212,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29258.9977324263,
+   "frameMs": 40068.7,
+   "gap": 16.599999999998545,
+   "calls": 221,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29267.705215419504,
+   "frameMs": 40085.4,
+   "gap": 16.700000000004366,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29288.02267573696,
+   "frameMs": 40102,
+   "gap": 16.599999999998545,
+   "calls": 228,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29299.632653061224,
+   "frameMs": 40118.7,
+   "gap": 16.69999999999709,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29328.657596371882,
+   "frameMs": 40135.4,
+   "gap": 16.700000000004366,
+   "calls": 211,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29348.97505668934,
+   "frameMs": 40152,
+   "gap": 16.599999999998545,
+   "calls": 220,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29357.682539682544,
+   "frameMs": 40168.7,
+   "gap": 16.69999999999709,
+   "calls": 219,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29378,
+   "frameMs": 40185.4,
+   "gap": 16.700000000004366,
+   "calls": 219,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29389.609977324264,
+   "frameMs": 40202.1,
+   "gap": 16.69999999999709,
+   "calls": 212,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29407.02494331066,
+   "frameMs": 40218.7,
+   "gap": 16.599999999998545,
+   "calls": 202,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29418.634920634922,
+   "frameMs": 40235.4,
+   "gap": 16.700000000004366,
+   "calls": 219,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29438.952380952378,
+   "frameMs": 40252,
+   "gap": 16.599999999998545,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29447.65986394558,
+   "frameMs": 40268.7,
+   "gap": 16.69999999999709,
+   "calls": 218,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29467.97732426304,
+   "frameMs": 40285.3,
+   "gap": 16.60000000000582,
+   "calls": 211,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29488.294784580496,
+   "frameMs": 40302.1,
+   "gap": 16.799999999995634,
+   "calls": 203,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29497.0022675737,
+   "frameMs": 40318.7,
+   "gap": 16.599999999998545,
+   "calls": 212,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29517.319727891158,
+   "frameMs": 40335.4,
+   "gap": 16.700000000004366,
+   "calls": 211,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29537.63718820862,
+   "frameMs": 40352,
+   "gap": 16.599999999998545,
+   "calls": 203,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29549.247165532885,
+   "frameMs": 40368.7,
+   "gap": 16.69999999999709,
+   "calls": 203,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29569.56462585034,
+   "frameMs": 40385.3,
+   "gap": 16.60000000000582,
+   "calls": 204,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29586.979591836738,
+   "frameMs": 40402,
+   "gap": 16.69999999999709,
+   "calls": 203,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29598.589569161,
+   "frameMs": 40418.7,
+   "gap": 16.69999999999709,
+   "calls": 205,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29618.907029478458,
+   "frameMs": 40435.3,
+   "gap": 16.60000000000582,
+   "calls": 204,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29639.22448979592,
+   "frameMs": 40452,
+   "gap": 16.69999999999709,
+   "calls": 181,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29659.54195011338,
+   "frameMs": 40468.7,
+   "gap": 16.69999999999709,
+   "calls": 198,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29668.249433106575,
+   "frameMs": 40485.4,
+   "gap": 16.700000000004366,
+   "calls": 197,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29688.56689342404,
+   "frameMs": 40502,
+   "gap": 16.599999999998545,
+   "calls": 197,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29697.274376417234,
+   "frameMs": 40518.7,
+   "gap": 16.69999999999709,
+   "calls": 190,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29717.591836734697,
+   "frameMs": 40535.3,
+   "gap": 16.60000000000582,
+   "calls": 189,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29737.909297052156,
+   "frameMs": 40552,
+   "gap": 16.69999999999709,
+   "calls": 203,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29749.519274376416,
+   "frameMs": 40568.6,
+   "gap": 16.599999999998545,
+   "calls": 202,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29766.934240362814,
+   "frameMs": 40585.4,
+   "gap": 16.80000000000291,
+   "calls": 202,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29787.251700680274,
+   "frameMs": 40602,
+   "gap": 16.599999999998545,
+   "calls": 194,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29798.861678004534,
+   "frameMs": 40618.6,
+   "gap": 16.599999999998545,
+   "calls": 193,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29819.179138322,
+   "frameMs": 40635.4,
+   "gap": 16.80000000000291,
+   "calls": 193,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29839.496598639456,
+   "frameMs": 40652,
+   "gap": 16.599999999998545,
+   "calls": 192,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29848.20408163265,
+   "frameMs": 40668.7,
+   "gap": 16.69999999999709,
+   "calls": 192,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29868.521541950115,
+   "frameMs": 40685.3,
+   "gap": 16.60000000000582,
+   "calls": 184,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29888.839002267574,
+   "frameMs": 40702,
+   "gap": 16.69999999999709,
+   "calls": 193,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29897.54648526077,
+   "frameMs": 40718.6,
+   "gap": 16.599999999998545,
+   "calls": 193,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29917.863945578232,
+   "frameMs": 40735.4,
+   "gap": 16.80000000000291,
+   "calls": 192,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29938.18140589569,
+   "frameMs": 40752,
+   "gap": 16.599999999998545,
+   "calls": 177,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29946.888888888894,
+   "frameMs": 40768.6,
+   "gap": 16.599999999998545,
+   "calls": 176,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29970.10884353742,
+   "frameMs": 40785.3,
+   "gap": 16.700000000004366,
+   "calls": 167,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29987.52380952381,
+   "frameMs": 40802,
+   "gap": 16.69999999999709,
+   "calls": 174,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 29999.13378684807,
+   "frameMs": 40818.7,
+   "gap": 16.69999999999709,
+   "calls": 174,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30019.451247165533,
+   "frameMs": 40835.3,
+   "gap": 16.60000000000582,
+   "calls": 174,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30036.86621315193,
+   "frameMs": 40852,
+   "gap": 16.69999999999709,
+   "calls": 166,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30048.476190476194,
+   "frameMs": 40868.7,
+   "gap": 16.69999999999709,
+   "calls": 182,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30068.79365079365,
+   "frameMs": 40885.3,
+   "gap": 16.60000000000582,
+   "calls": 184,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30089.11111111111,
+   "frameMs": 40902,
+   "gap": 16.69999999999709,
+   "calls": 184,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30097.818594104312,
+   "frameMs": 40918.6,
+   "gap": 16.599999999998545,
+   "calls": 184,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30118.136054421768,
+   "frameMs": 40935.3,
+   "gap": 16.700000000004366,
+   "calls": 176,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30138.453514739234,
+   "frameMs": 40952,
+   "gap": 16.69999999999709,
+   "calls": 185,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30147.160997732426,
+   "frameMs": 40968.6,
+   "gap": 16.599999999998545,
+   "calls": 185,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30167.478458049885,
+   "frameMs": 40985.3,
+   "gap": 16.700000000004366,
+   "calls": 177,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30187.79591836735,
+   "frameMs": 41002,
+   "gap": 16.69999999999709,
+   "calls": 176,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30208.113378684808,
+   "frameMs": 41018.7,
+   "gap": 16.69999999999709,
+   "calls": 178,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30216.820861678003,
+   "frameMs": 41035.3,
+   "gap": 16.60000000000582,
+   "calls": 177,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30237.138321995466,
+   "frameMs": 41052,
+   "gap": 16.69999999999709,
+   "calls": 179,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30248.74829931973,
+   "frameMs": 41068.7,
+   "gap": 16.69999999999709,
+   "calls": 179,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30269.065759637186,
+   "frameMs": 41085.3,
+   "gap": 16.60000000000582,
+   "calls": 163,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30289.383219954652,
+   "frameMs": 41102,
+   "gap": 16.69999999999709,
+   "calls": 174,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30298.090702947848,
+   "frameMs": 41118.6,
+   "gap": 16.599999999998545,
+   "calls": 173,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30318.408163265303,
+   "frameMs": 41135.3,
+   "gap": 16.700000000004366,
+   "calls": 172,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30338.725623582766,
+   "frameMs": 41152,
+   "gap": 16.69999999999709,
+   "calls": 165,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30359.043083900226,
+   "frameMs": 41168.7,
+   "gap": 16.69999999999709,
+   "calls": 155,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30367.75056689343,
+   "frameMs": 41185.3,
+   "gap": 16.60000000000582,
+   "calls": 164,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30388.068027210884,
+   "frameMs": 41202,
+   "gap": 16.69999999999709,
+   "calls": 163,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30396.77551020408,
+   "frameMs": 41218.7,
+   "gap": 16.69999999999709,
+   "calls": 163,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30417.092970521546,
+   "frameMs": 41235.3,
+   "gap": 16.60000000000582,
+   "calls": 156,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30437.410430839,
+   "frameMs": 41252,
+   "gap": 16.69999999999709,
+   "calls": 146,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30449.020408163266,
+   "frameMs": 41268.6,
+   "gap": 16.599999999998545,
+   "calls": 155,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30469.33786848073,
+   "frameMs": 41285.3,
+   "gap": 16.700000000004366,
+   "calls": 154,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30489.655328798184,
+   "frameMs": 41302,
+   "gap": 16.69999999999709,
+   "calls": 154,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30498.36281179138,
+   "frameMs": 41318.7,
+   "gap": 16.69999999999709,
+   "calls": 154,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30518.680272108846,
+   "frameMs": 41335.3,
+   "gap": 16.60000000000582,
+   "calls": 146,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30538.9977324263,
+   "frameMs": 41352,
+   "gap": 16.69999999999709,
+   "calls": 162,
+   "painted": 0
+  },
+  {
+   "skin": "base",
+   "ms": 30547.705215419504,
+   "frameMs": 41368.7,
+   "gap": 16.69999999999709,
+   "calls": 162,
+   "painted": 0
+  }
+ ]
+}
