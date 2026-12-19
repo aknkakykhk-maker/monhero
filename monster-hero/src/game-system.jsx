@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3d28ae0872945206
+// generated-sha256: 44836e95c36f8f86
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -29078,7 +29078,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
+const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   // 小さい札(48px)は小さい版を出す(2026-12-05 r1205-039)。元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリを使い端末が熱くなる。
@@ -29089,7 +29089,7 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const inner=<>
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
-      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      ?<img key={deferThumb?shownSrc:undefined} data-rhythm-thumb-src={deferThumb?shownSrc:undefined} src={deferThumb?undefined:shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -29684,7 +29684,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
     ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
     :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
-    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map((row,index)=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -29696,7 +29696,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
+              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
@@ -29779,6 +29779,29 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </li>;
         })}</ul>)}</div>,
     [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+  // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
+  // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
+  React.useLayoutEffect(()=>{
+    const list=listRef.current;
+    if(!list)return;
+    const pending=list.querySelectorAll('img[data-rhythm-thumb-src]:not([src])');
+    if(!pending.length)return;
+    const load=img=>{if(!img.hasAttribute('src'))img.src=img.getAttribute('data-rhythm-thumb-src');};
+    let observer;
+    try{
+      observer=new IntersectionObserver(entries=>{
+        for(const e of entries)if(e.isIntersecting&&list.contains(e.target)){
+          observer.unobserve(e.target);
+          load(e.target);
+        }
+      },{root:list,rootMargin:'720px 0px'});
+      pending.forEach(img=>observer.observe(img));
+      return ()=>observer.disconnect();
+    }catch{
+      if(observer)observer.disconnect();
+      pending.forEach(load);
+    }
+  },[songRowsList]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた
@@ -30660,13 +30683,29 @@ const RHYTHM_STAGE_HUD=(()=>{
   //   演奏が終わって BAKE_IDLE_MS のあいだ次の演奏が来なければ手放す(曲えらびや HOME で持ち続けない)
   const BAKE_KEEP_MAX=96,BAKE_IDLE_MS=90000;
   const bakeCache=new Map();let bakeIdleTimer=0;
+  // 縦横をすぐ戻した場合は再利用。向きが落ち着いたら前の向きだけの絵を手放す。
+  // 待っている間に使い直した鍵は外す。予約には画像や画面の部品を持たせない。
+  const oldTextKeys=new Set();
+  let lastWide=null,trimTimer=0;
+  const cancelTrim=()=>{if(trimTimer)clearTimeout(trimTimer);trimTimer=0;oldTextKeys.clear();};
+  const trimOldText=()=>{trimTimer=0;for(const key of oldTextKeys)bakeCache.delete(key);oldTextKeys.clear();};
+  const trackLayout=(wide,made)=>{
+    const changed=lastWide!==null&&wide!==lastWide;lastWide=wide;
+    if(!changed)return;
+    cancelTrim();
+    const keep=new Set();
+    for(const s of Object.values(made.judge))keep.add(s.halo);
+    for(const s of Object.values(made.combo))if(s.atlas)keep.add(s.atlas.canvas);
+    for(const [key,v] of bakeCache)if(!keep.has(v.halo||v.canvas))oldTextKeys.add(key);
+    if(oldTextKeys.size)trimTimer=setTimeout(trimOldText,3000);
+  };
   // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。取り置きの canvas の画素×4
   // HOME に戻ったら手放す(2026-12-14 社長の判断・落ちる件の第2段。前は演奏が終わって BAKE_IDLE_MS 待ってからだった)
-  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;},{on:'HOME',release:()=>{bakeHold();bakeCache.clear();}});}catch(e){}
-  const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;bakeCache.delete(key);bakeCache.set(key,v);return v;};
-  const bakePut=(key,v)=>{bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
+  try{MEM_HELD.add('演奏の字の取り置き',()=>{let n=0;for(const v of bakeCache.values())n+=MEM_HELD.canvasBytes(v);return n;},{on:'HOME',release:()=>{bakeHold();cancelTrim();lastWide=null;bakeCache.clear();}});}catch(e){}
+  const bakeGet=key=>{const v=bakeCache.get(key);if(!v)return null;oldTextKeys.delete(key);bakeCache.delete(key);bakeCache.set(key,v);return v;};
+  const bakePut=(key,v)=>{oldTextKeys.delete(key);bakeCache.set(key,v);while(bakeCache.size>BAKE_KEEP_MAX)bakeCache.delete(bakeCache.keys().next().value);return v;};
   const bakeHold=()=>{if(bakeIdleTimer){clearTimeout(bakeIdleTimer);bakeIdleTimer=0;}};
-  const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;bakeCache.clear();},BAKE_IDLE_MS);};
+  const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;cancelTrim();lastWide=null;bakeCache.clear();},BAKE_IDLE_MS);};
   // 字の幅・高さを測るだけの板は1枚を使い回す(前は測るたびに 1×1 の canvas を作っていた)
   let measureG=null;const measureCtx=()=>measureG||(measureG=canvasOf(1,1).getContext('2d'));
   const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
@@ -30815,6 +30854,7 @@ const RHYTHM_STAGE_HUD=(()=>{
     if(my!==gen)return false;
     for(const s of Object.values(made.judge)){preload(s.halo);s.frames.forEach(preload);}
     for(const s of Object.values(made.combo))if(s.atlas)preload(s.atlas.canvas);
+    if(opts.combo)trackLayout(!!opts.combo.wide,made);
     sp=made;onLost=typeof opts.lost==='function'?opts.lost:null;active=true;dirty=true;lastRect=null;drawn=0;
     return true;
   };
@@ -31949,6 +31989,73 @@ const rhythmTouchDiagWithMon=(diag,mon)=>{
   while(list.length&&size()>RHYTHM_TOUCH_DIAG_MON_MAX)list.pop();
   return list.length?{...diag,stats:{...diag.stats,mon:list}}:diag;
 };
+// 演奏を終了できた回だけ。演奏中は数値だけを持ち、今の rAF の時刻を共用する。
+const rhythmLifeBegin=(run,doc)=>{
+  if(!run)return;
+  const s=run._touchLife||(run._touchLife={g:0,m:0,h:0,p:0,e:0,u:0,r:0,away:false});
+  s.visible=doc.visibilityState==='visible';
+  s.last=null; // 初回・ポーズからの復帰の前後をつながない
+};
+const rhythmLifeFrame=(s,now)=>{
+  if(!s.visible||s.away)return;
+  if(s.last!==null){
+    const gap=now-s.last;
+    if(gap>=1000){s.g++;s.m=Math.max(s.m,Math.round(gap));}
+  }
+  s.last=now;
+};
+const rhythmLifeLayout=(run,prev,next)=>{
+  if(prev!==next&&run?._touchLife&&!run.finished&&!run.paused)run._touchLife.r++;
+};
+const rhythmLifeObserve=(readRun,win,doc)=>{
+  const observe=ev=>{
+    const run=readRun(),s=run?._touchLife;
+    if(!s||run.finished)return;
+    switch(ev.type){
+      case 'visibilitychange':
+        s.visible=doc.visibilityState==='visible';s.last=null;
+        if(doc.visibilityState==='hidden')s.h++;
+        break;
+      case 'pagehide':s.away=true;s.last=null;s.p++;break;
+      case 'pageshow':s.away=false;s.visible=doc.visibilityState==='visible';s.last=null;break;
+      case 'error':if(!run.paused&&ev.target===win)s.e++;break;
+      case 'unhandledrejection':if(!run.paused)s.u++;break;
+    }
+  };
+  const types=['pagehide','pageshow','error','unhandledrejection'];
+  for(const type of types)win.addEventListener(type,observe);
+  doc.addEventListener('visibilitychange',observe);
+  return()=>{
+    for(const type of types)win.removeEventListener(type,observe);
+    doc.removeEventListener('visibilitychange',observe);
+  };
+};
+// 送る直前のコピーだけに添える。端末に残す診断・画面の履歴には書かない。
+const rhythmLifeLines=new WeakMap();
+const rhythmLifeRemember=(diag,run,dungeon)=>{
+  try{
+    const s=run._touchLife,scr=diag.stats.scr;
+    if(!s||!Array.isArray(scr)||!scr.length||scr.length>=10||!scr[0].startsWith('0:play:start:'))return;
+    const items=MH_SCREEN_TRAIL.sinceLast('play','start');
+    if(items.length!==scr.length)return; // 既存の出来事を切った回は省く
+    const elapsed=Math.round((Date.now()-items[0].t)/100)/10;
+    if(!Number.isFinite(elapsed)||elapsed<0)return;
+    const n=v=>Math.min(99,v);
+    const q=dungeon?.quest?2:dungeon?1:0;
+    const line=elapsed+':life1:g'+n(s.g)+',m'+Math.min(60000,s.m)+',h'+n(s.h)+',p'+n(s.p)+',e'+n(s.e)+',u'+n(s.u)+',r'+n(s.r)+',q'+q;
+    if(line.length<=60&&scr.reduce((len,v)=>len+v.length,line.length)<=400)rhythmLifeLines.set(diag,line);
+  }catch{}
+};
+const rhythmLifeForPost=diag=>{
+  try{
+    const line=rhythmLifeLines.get(diag);
+    if(line){
+      const stats={...diag.stats,scr:[...diag.stats.scr,line]};
+      if(rhythmJsonbSizeEstimate(stats)<=RHYTHM_TOUCH_DIAG_STATS_MAX)return {...diag,stats};
+    }
+  }catch{}
+  return diag;
+};
 const rhythmTouchDiagRecord=async(diag)=>{
   try{
     const saved=await storeGet(RHYTHM_TOUCH_DIAG_KEY,[]);
@@ -31958,6 +32065,7 @@ const rhythmTouchDiagRecord=async(diag)=>{
   }catch{}
   try{
     if(typeof sbSendRhythmTouchDiag!=='function'||!RHYTHM_DEMO_SONG_IDS.includes(diag.song_id))return false;
+    diag=rhythmLifeForPost(diag);
     const deviceKey=await rhythmPlayLogDeviceKey();
     return await sbSendRhythmTouchDiag({device_key:deviceKey,app_build:typeof BUILD_DATE==='string'?BUILD_DATE:'',platform:diag.platform,standalone:diag.standalone,
       song_id:diag.song_id,difficulty:diag.difficulty,note_count:Math.max(1,diag.note_count),stats:rhythmTouchDiagFitStats(diag.stats),schema_version:RHYTHM_TOUCH_DIAG_VERSION});
@@ -33917,6 +34025,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!debugPlay&&!tutorial&&!calibrating){try{RHYTHM_TIMING_DIAG.meta(run.audio?.info?.());}catch{}}
     if(!rankTrial)try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
     const touchDiag=!debugPlay&&!tutorial&&!calibrating?rhythmTouchDiagWithMon(rhythmTouchDiagOf({song,difficulty,notes:run.notes,inputTimes:run.inputTimes,inputLog:run.inputLog,releaseLog:run.releaseLog,assist:assistOn,mirror:mirrorOn,cleared:!failed,frame:rhythmFrameDiagOf()}),RHYTHM_FRAME_DIAG.monSnapshot()):null;
+    if(touchDiag)rhythmLifeRemember(touchDiag,run,dungeonRef.current);
     if(touchDiag)void rhythmTouchDiagRecord(touchDiag);
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
     const touchReport=touchDiag&&touchDiag.platform!=='other'?{playId:touchDiag.stats.playId,song_id:touchDiag.song_id,difficulty:touchDiag.difficulty,note_count:touchDiag.note_count,platform:touchDiag.platform,standalone:touchDiag.standalone}:null;
@@ -34041,7 +34150,17 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   const questTurnExitRef=useRef(false);
   useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
   const skipCelebrate=()=>{if(celebrateTimerRef.current){clearTimeout(celebrateTimerRef.current);celebrateTimerRef.current=null;}setView(v=>v.status==='celebrate'?{...v,status:'result'}:v);};
+  useEffect(()=>{
+    if(debugPlay||tutorial||calibrating||typeof window==='undefined'||typeof document==='undefined')return;
+    return rhythmLifeObserve(()=>runRef.current,window,document);
+  },[debugPlay,tutorial,calibrating]);
+  const lifeWideRef=useRef(isLandscape);
+  useEffect(()=>{
+    rhythmLifeLayout(runRef.current,lifeWideRef.current,isLandscape);
+    lifeWideRef.current=isLandscape;
+  },[isLandscape]);
   const scheduleTick=useCallback(()=>{stopFrame();
+    if(!debugPlay&&!tutorial&&!calibrating&&typeof document!=='undefined')rhythmLifeBegin(runRef.current,document);
 /* 省電力(settings.frameRateMode='POWER_SAVE')のときは、120Hz以上の画面で1回おきに描く。
    画面の速さはフレームの間隔をならして測る(はじめは60Hzとみなし、20フレームほどで落ち着く)。
    ならした間隔が10ms未満(=100Hzより速い)ときだけ、前に描いてから12.5ms経っていないフレームを飛ばす。
@@ -34051,6 +34170,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
      取り逃しのMISSや長押しの終わりも、次に描くフレーム(8ms後)でいつもどおり数える */
 const powerSave=settings.frameRateMode!=='DEVICE';const stagePulseOn=rhythmFxStageLevel(settings,rhythmStageLevel(settings))!=='SIMPLE'&&rhythmFxOn(settings,'timingLight',rhythmStageLevel(settings)!=='SIMPLE');let prevFrameMs=0,avgFrameMs=1000/60,lastDrawnMs=0;
 const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();if(RHYTHM_TOUCH_BRIDGE.hasPending()&&touchSweepRef.current)touchSweepRef.current();const run=runRef.current;if(!run||run.finished||run.paused)return;
+if(run._touchLife)rhythmLifeFrame(run._touchLife,frameNowMs);
 /* ★ここでプレイエリアの箱を先に測っておく形は、2026-09-25に入れて26日にやめた。毎フレームの最初の時点で
    配置の計算がたまっていることが多く、測るたびにその場で計算させていた(8秒で560ms。タップのときだけ測る
    以前の形は10秒で66ms)。箱はタップが来たときに初めて測る(同じフレームのタップは使い回す) */
@@ -47109,7 +47229,9 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       const d = song.difficulties && song.difficulties[diffId];
       const level = Number(d && d.level), order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN; // level は画面に出す Lv.・order は並べる Lv.
       if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
-      if (Array.isArray(d.notes) && d.notes.length === 0) continue;
+      // 遅延譜面は個数だけを見る。notes を持たない札の扱いはそのまま。
+      const lazy = typeof mhChartLazyOf === 'function' && mhChartLazyOf(d);
+      if (lazy ? d.totalNotes === 0 : Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue; // 開いていない難易度は出さない
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
@@ -48445,8 +48567,8 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
   BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
   // 第120話の戦闘絵のみ。技は3姿とも同じ種族。戻りかけの絵が届くまでは覚醒の絵を縮める。
-  BqMoo: Object.freeze({ id: 'BqMoo', name: '魔王ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
-  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: '覚醒ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqMoo: Object.freeze({ id: 'BqMoo', name: 'ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
+  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: 'ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
   BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ムー', imgUrl: 'images/enemies/moo-final.png', baseGuts: 100 }), // 第120話の最後の姿(表示名は「ムー」だけ・社長 12/19)
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
@@ -52143,7 +52265,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
       {beatQuestBattleLogText(last, b, true)}
     </div>
   ) : showLog && !live && b.foe.phase === 0 ? (
-    <div className="mhqb-log foe" role="status">魔王ムー「この歌だけは、終わらせぬ。」</div>
+    <div className="mhqb-log foe" role="status">ムー「この歌だけは、終わらせぬ。」</div>
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
@@ -53312,29 +53434,30 @@ const BeatQuestGearIcon = ({ baseId, look: lookIn = null, className = '', style 
 
 // 防具・アクセの絵(チャッピーの絵・台帳 r1217-004・r1217-009): 品の形(BEAT_QUEST_ARMOR_FORM_OF・39-beat-gear-common.jsx)× 位(装備ランク Ⅰ〜Ⅹ)で引く。
 //   レア度は札の枠の色と光で見せる(武器と同じ)。Ⅰ〜Ⅳ は前のレア度の4枚(ファイル名 -N・-U・-R・-L のまま)、Ⅴ〜Ⅹ は 12/17 に届いた120枚(-t05〜-t10)
+//   Ⅺ〜ⅩⅣ は -t11〜-t14(12/19 コーデックス3の80枚・原本 received/bq-armor-t11-t14-6〜10.png)
 //   images/beat-quest-armor/<枠>-<形>-<N|U|R|L|t05〜t10>.webp(切り分け: tools/art/beat-quest-armor-cut.py・原本 tools/art-sources/beat-quest-armor/received/)
 //   形の無い品・絵が読めない時は今の SVG(BeatQuestGearIcon)に戻す
 const BQG_ARMOR_ART = Object.freeze({
-  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp', 'images/beat-quest-armor/arm-gauntlet-t05.webp', 'images/beat-quest-armor/arm-gauntlet-t06.webp', 'images/beat-quest-armor/arm-gauntlet-t07.webp', 'images/beat-quest-armor/arm-gauntlet-t08.webp', 'images/beat-quest-armor/arm-gauntlet-t09.webp', 'images/beat-quest-armor/arm-gauntlet-t10.webp']),
-  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp', 'images/beat-quest-armor/arm-bangle-t05.webp', 'images/beat-quest-armor/arm-bangle-t06.webp', 'images/beat-quest-armor/arm-bangle-t07.webp', 'images/beat-quest-armor/arm-bangle-t08.webp', 'images/beat-quest-armor/arm-bangle-t09.webp', 'images/beat-quest-armor/arm-bangle-t10.webp']),
-  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp', 'images/beat-quest-armor/arm-ring-t05.webp', 'images/beat-quest-armor/arm-ring-t06.webp', 'images/beat-quest-armor/arm-ring-t07.webp', 'images/beat-quest-armor/arm-ring-t08.webp', 'images/beat-quest-armor/arm-ring-t09.webp', 'images/beat-quest-armor/arm-ring-t10.webp']),
-  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp', 'images/beat-quest-armor/arm-band-t05.webp', 'images/beat-quest-armor/arm-band-t06.webp', 'images/beat-quest-armor/arm-band-t07.webp', 'images/beat-quest-armor/arm-band-t08.webp', 'images/beat-quest-armor/arm-band-t09.webp', 'images/beat-quest-armor/arm-band-t10.webp']),
-  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp', 'images/beat-quest-armor/arm-tool-t05.webp', 'images/beat-quest-armor/arm-tool-t06.webp', 'images/beat-quest-armor/arm-tool-t07.webp', 'images/beat-quest-armor/arm-tool-t08.webp', 'images/beat-quest-armor/arm-tool-t09.webp', 'images/beat-quest-armor/arm-tool-t10.webp']),
-  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp', 'images/beat-quest-armor/chest-shield-t05.webp', 'images/beat-quest-armor/chest-shield-t06.webp', 'images/beat-quest-armor/chest-shield-t07.webp', 'images/beat-quest-armor/chest-shield-t08.webp', 'images/beat-quest-armor/chest-shield-t09.webp', 'images/beat-quest-armor/chest-shield-t10.webp']),
-  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp', 'images/beat-quest-armor/chest-vest-t05.webp', 'images/beat-quest-armor/chest-vest-t06.webp', 'images/beat-quest-armor/chest-vest-t07.webp', 'images/beat-quest-armor/chest-vest-t08.webp', 'images/beat-quest-armor/chest-vest-t09.webp', 'images/beat-quest-armor/chest-vest-t10.webp']),
-  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp', 'images/beat-quest-armor/chest-mantle-t05.webp', 'images/beat-quest-armor/chest-mantle-t06.webp', 'images/beat-quest-armor/chest-mantle-t07.webp', 'images/beat-quest-armor/chest-mantle-t08.webp', 'images/beat-quest-armor/chest-mantle-t09.webp', 'images/beat-quest-armor/chest-mantle-t10.webp']),
-  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp', 'images/beat-quest-armor/chest-pendant-t05.webp', 'images/beat-quest-armor/chest-pendant-t06.webp', 'images/beat-quest-armor/chest-pendant-t07.webp', 'images/beat-quest-armor/chest-pendant-t08.webp', 'images/beat-quest-armor/chest-pendant-t09.webp', 'images/beat-quest-armor/chest-pendant-t10.webp']),
-  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp', 'images/beat-quest-armor/chest-mask-t05.webp', 'images/beat-quest-armor/chest-mask-t06.webp', 'images/beat-quest-armor/chest-mask-t07.webp', 'images/beat-quest-armor/chest-mask-t08.webp', 'images/beat-quest-armor/chest-mask-t09.webp', 'images/beat-quest-armor/chest-mask-t10.webp']),
-  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp', 'images/beat-quest-armor/charm-pouch-t05.webp', 'images/beat-quest-armor/charm-pouch-t06.webp', 'images/beat-quest-armor/charm-pouch-t07.webp', 'images/beat-quest-armor/charm-pouch-t08.webp', 'images/beat-quest-armor/charm-pouch-t09.webp', 'images/beat-quest-armor/charm-pouch-t10.webp']),
-  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp', 'images/beat-quest-armor/charm-flower-t05.webp', 'images/beat-quest-armor/charm-flower-t06.webp', 'images/beat-quest-armor/charm-flower-t07.webp', 'images/beat-quest-armor/charm-flower-t08.webp', 'images/beat-quest-armor/charm-flower-t09.webp', 'images/beat-quest-armor/charm-flower-t10.webp']),
-  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp', 'images/beat-quest-armor/charm-jewel-t05.webp', 'images/beat-quest-armor/charm-jewel-t06.webp', 'images/beat-quest-armor/charm-jewel-t07.webp', 'images/beat-quest-armor/charm-jewel-t08.webp', 'images/beat-quest-armor/charm-jewel-t09.webp', 'images/beat-quest-armor/charm-jewel-t10.webp']),
-  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp', 'images/beat-quest-armor/charm-horn-t05.webp', 'images/beat-quest-armor/charm-horn-t06.webp', 'images/beat-quest-armor/charm-horn-t07.webp', 'images/beat-quest-armor/charm-horn-t08.webp', 'images/beat-quest-armor/charm-horn-t09.webp', 'images/beat-quest-armor/charm-horn-t10.webp']),
-  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp', 'images/beat-quest-armor/charm-nut-t05.webp', 'images/beat-quest-armor/charm-nut-t06.webp', 'images/beat-quest-armor/charm-nut-t07.webp', 'images/beat-quest-armor/charm-nut-t08.webp', 'images/beat-quest-armor/charm-nut-t09.webp', 'images/beat-quest-armor/charm-nut-t10.webp']),
-  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp', 'images/beat-quest-armor/inst-bell-t05.webp', 'images/beat-quest-armor/inst-bell-t06.webp', 'images/beat-quest-armor/inst-bell-t07.webp', 'images/beat-quest-armor/inst-bell-t08.webp', 'images/beat-quest-armor/inst-bell-t09.webp', 'images/beat-quest-armor/inst-bell-t10.webp']),
-  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp', 'images/beat-quest-armor/inst-staff-t05.webp', 'images/beat-quest-armor/inst-staff-t06.webp', 'images/beat-quest-armor/inst-staff-t07.webp', 'images/beat-quest-armor/inst-staff-t08.webp', 'images/beat-quest-armor/inst-staff-t09.webp', 'images/beat-quest-armor/inst-staff-t10.webp']),
-  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp', 'images/beat-quest-armor/inst-feather-t05.webp', 'images/beat-quest-armor/inst-feather-t06.webp', 'images/beat-quest-armor/inst-feather-t07.webp', 'images/beat-quest-armor/inst-feather-t08.webp', 'images/beat-quest-armor/inst-feather-t09.webp', 'images/beat-quest-armor/inst-feather-t10.webp']),
-  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp', 'images/beat-quest-armor/inst-gear-t05.webp', 'images/beat-quest-armor/inst-gear-t06.webp', 'images/beat-quest-armor/inst-gear-t07.webp', 'images/beat-quest-armor/inst-gear-t08.webp', 'images/beat-quest-armor/inst-gear-t09.webp', 'images/beat-quest-armor/inst-gear-t10.webp']),
-  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp', 'images/beat-quest-armor/inst-drum-t05.webp', 'images/beat-quest-armor/inst-drum-t06.webp', 'images/beat-quest-armor/inst-drum-t07.webp', 'images/beat-quest-armor/inst-drum-t08.webp', 'images/beat-quest-armor/inst-drum-t09.webp', 'images/beat-quest-armor/inst-drum-t10.webp']),
+  'arm-gauntlet': Object.freeze(['images/beat-quest-armor/arm-gauntlet-N.webp', 'images/beat-quest-armor/arm-gauntlet-U.webp', 'images/beat-quest-armor/arm-gauntlet-R.webp', 'images/beat-quest-armor/arm-gauntlet-L.webp', 'images/beat-quest-armor/arm-gauntlet-t05.webp', 'images/beat-quest-armor/arm-gauntlet-t06.webp', 'images/beat-quest-armor/arm-gauntlet-t07.webp', 'images/beat-quest-armor/arm-gauntlet-t08.webp', 'images/beat-quest-armor/arm-gauntlet-t09.webp', 'images/beat-quest-armor/arm-gauntlet-t10.webp', 'images/beat-quest-armor/arm-gauntlet-t11.webp', 'images/beat-quest-armor/arm-gauntlet-t12.webp', 'images/beat-quest-armor/arm-gauntlet-t13.webp', 'images/beat-quest-armor/arm-gauntlet-t14.webp']),
+  'arm-bangle': Object.freeze(['images/beat-quest-armor/arm-bangle-N.webp', 'images/beat-quest-armor/arm-bangle-U.webp', 'images/beat-quest-armor/arm-bangle-R.webp', 'images/beat-quest-armor/arm-bangle-L.webp', 'images/beat-quest-armor/arm-bangle-t05.webp', 'images/beat-quest-armor/arm-bangle-t06.webp', 'images/beat-quest-armor/arm-bangle-t07.webp', 'images/beat-quest-armor/arm-bangle-t08.webp', 'images/beat-quest-armor/arm-bangle-t09.webp', 'images/beat-quest-armor/arm-bangle-t10.webp', 'images/beat-quest-armor/arm-bangle-t11.webp', 'images/beat-quest-armor/arm-bangle-t12.webp', 'images/beat-quest-armor/arm-bangle-t13.webp', 'images/beat-quest-armor/arm-bangle-t14.webp']),
+  'arm-ring': Object.freeze(['images/beat-quest-armor/arm-ring-N.webp', 'images/beat-quest-armor/arm-ring-U.webp', 'images/beat-quest-armor/arm-ring-R.webp', 'images/beat-quest-armor/arm-ring-L.webp', 'images/beat-quest-armor/arm-ring-t05.webp', 'images/beat-quest-armor/arm-ring-t06.webp', 'images/beat-quest-armor/arm-ring-t07.webp', 'images/beat-quest-armor/arm-ring-t08.webp', 'images/beat-quest-armor/arm-ring-t09.webp', 'images/beat-quest-armor/arm-ring-t10.webp', 'images/beat-quest-armor/arm-ring-t11.webp', 'images/beat-quest-armor/arm-ring-t12.webp', 'images/beat-quest-armor/arm-ring-t13.webp', 'images/beat-quest-armor/arm-ring-t14.webp']),
+  'arm-band': Object.freeze(['images/beat-quest-armor/arm-band-N.webp', 'images/beat-quest-armor/arm-band-U.webp', 'images/beat-quest-armor/arm-band-R.webp', 'images/beat-quest-armor/arm-band-L.webp', 'images/beat-quest-armor/arm-band-t05.webp', 'images/beat-quest-armor/arm-band-t06.webp', 'images/beat-quest-armor/arm-band-t07.webp', 'images/beat-quest-armor/arm-band-t08.webp', 'images/beat-quest-armor/arm-band-t09.webp', 'images/beat-quest-armor/arm-band-t10.webp', 'images/beat-quest-armor/arm-band-t11.webp', 'images/beat-quest-armor/arm-band-t12.webp', 'images/beat-quest-armor/arm-band-t13.webp', 'images/beat-quest-armor/arm-band-t14.webp']),
+  'arm-tool': Object.freeze(['images/beat-quest-armor/arm-tool-N.webp', 'images/beat-quest-armor/arm-tool-U.webp', 'images/beat-quest-armor/arm-tool-R.webp', 'images/beat-quest-armor/arm-tool-L.webp', 'images/beat-quest-armor/arm-tool-t05.webp', 'images/beat-quest-armor/arm-tool-t06.webp', 'images/beat-quest-armor/arm-tool-t07.webp', 'images/beat-quest-armor/arm-tool-t08.webp', 'images/beat-quest-armor/arm-tool-t09.webp', 'images/beat-quest-armor/arm-tool-t10.webp', 'images/beat-quest-armor/arm-tool-t11.webp', 'images/beat-quest-armor/arm-tool-t12.webp', 'images/beat-quest-armor/arm-tool-t13.webp', 'images/beat-quest-armor/arm-tool-t14.webp']),
+  'chest-shield': Object.freeze(['images/beat-quest-armor/chest-shield-N.webp', 'images/beat-quest-armor/chest-shield-U.webp', 'images/beat-quest-armor/chest-shield-R.webp', 'images/beat-quest-armor/chest-shield-L.webp', 'images/beat-quest-armor/chest-shield-t05.webp', 'images/beat-quest-armor/chest-shield-t06.webp', 'images/beat-quest-armor/chest-shield-t07.webp', 'images/beat-quest-armor/chest-shield-t08.webp', 'images/beat-quest-armor/chest-shield-t09.webp', 'images/beat-quest-armor/chest-shield-t10.webp', 'images/beat-quest-armor/chest-shield-t11.webp', 'images/beat-quest-armor/chest-shield-t12.webp', 'images/beat-quest-armor/chest-shield-t13.webp', 'images/beat-quest-armor/chest-shield-t14.webp']),
+  'chest-vest': Object.freeze(['images/beat-quest-armor/chest-vest-N.webp', 'images/beat-quest-armor/chest-vest-U.webp', 'images/beat-quest-armor/chest-vest-R.webp', 'images/beat-quest-armor/chest-vest-L.webp', 'images/beat-quest-armor/chest-vest-t05.webp', 'images/beat-quest-armor/chest-vest-t06.webp', 'images/beat-quest-armor/chest-vest-t07.webp', 'images/beat-quest-armor/chest-vest-t08.webp', 'images/beat-quest-armor/chest-vest-t09.webp', 'images/beat-quest-armor/chest-vest-t10.webp', 'images/beat-quest-armor/chest-vest-t11.webp', 'images/beat-quest-armor/chest-vest-t12.webp', 'images/beat-quest-armor/chest-vest-t13.webp', 'images/beat-quest-armor/chest-vest-t14.webp']),
+  'chest-mantle': Object.freeze(['images/beat-quest-armor/chest-mantle-N.webp', 'images/beat-quest-armor/chest-mantle-U.webp', 'images/beat-quest-armor/chest-mantle-R.webp', 'images/beat-quest-armor/chest-mantle-L.webp', 'images/beat-quest-armor/chest-mantle-t05.webp', 'images/beat-quest-armor/chest-mantle-t06.webp', 'images/beat-quest-armor/chest-mantle-t07.webp', 'images/beat-quest-armor/chest-mantle-t08.webp', 'images/beat-quest-armor/chest-mantle-t09.webp', 'images/beat-quest-armor/chest-mantle-t10.webp', 'images/beat-quest-armor/chest-mantle-t11.webp', 'images/beat-quest-armor/chest-mantle-t12.webp', 'images/beat-quest-armor/chest-mantle-t13.webp', 'images/beat-quest-armor/chest-mantle-t14.webp']),
+  'chest-pendant': Object.freeze(['images/beat-quest-armor/chest-pendant-N.webp', 'images/beat-quest-armor/chest-pendant-U.webp', 'images/beat-quest-armor/chest-pendant-R.webp', 'images/beat-quest-armor/chest-pendant-L.webp', 'images/beat-quest-armor/chest-pendant-t05.webp', 'images/beat-quest-armor/chest-pendant-t06.webp', 'images/beat-quest-armor/chest-pendant-t07.webp', 'images/beat-quest-armor/chest-pendant-t08.webp', 'images/beat-quest-armor/chest-pendant-t09.webp', 'images/beat-quest-armor/chest-pendant-t10.webp', 'images/beat-quest-armor/chest-pendant-t11.webp', 'images/beat-quest-armor/chest-pendant-t12.webp', 'images/beat-quest-armor/chest-pendant-t13.webp', 'images/beat-quest-armor/chest-pendant-t14.webp']),
+  'chest-mask': Object.freeze(['images/beat-quest-armor/chest-mask-N.webp', 'images/beat-quest-armor/chest-mask-U.webp', 'images/beat-quest-armor/chest-mask-R.webp', 'images/beat-quest-armor/chest-mask-L.webp', 'images/beat-quest-armor/chest-mask-t05.webp', 'images/beat-quest-armor/chest-mask-t06.webp', 'images/beat-quest-armor/chest-mask-t07.webp', 'images/beat-quest-armor/chest-mask-t08.webp', 'images/beat-quest-armor/chest-mask-t09.webp', 'images/beat-quest-armor/chest-mask-t10.webp', 'images/beat-quest-armor/chest-mask-t11.webp', 'images/beat-quest-armor/chest-mask-t12.webp', 'images/beat-quest-armor/chest-mask-t13.webp', 'images/beat-quest-armor/chest-mask-t14.webp']),
+  'charm-pouch': Object.freeze(['images/beat-quest-armor/charm-pouch-N.webp', 'images/beat-quest-armor/charm-pouch-U.webp', 'images/beat-quest-armor/charm-pouch-R.webp', 'images/beat-quest-armor/charm-pouch-L.webp', 'images/beat-quest-armor/charm-pouch-t05.webp', 'images/beat-quest-armor/charm-pouch-t06.webp', 'images/beat-quest-armor/charm-pouch-t07.webp', 'images/beat-quest-armor/charm-pouch-t08.webp', 'images/beat-quest-armor/charm-pouch-t09.webp', 'images/beat-quest-armor/charm-pouch-t10.webp', 'images/beat-quest-armor/charm-pouch-t11.webp', 'images/beat-quest-armor/charm-pouch-t12.webp', 'images/beat-quest-armor/charm-pouch-t13.webp', 'images/beat-quest-armor/charm-pouch-t14.webp']),
+  'charm-flower': Object.freeze(['images/beat-quest-armor/charm-flower-N.webp', 'images/beat-quest-armor/charm-flower-U.webp', 'images/beat-quest-armor/charm-flower-R.webp', 'images/beat-quest-armor/charm-flower-L.webp', 'images/beat-quest-armor/charm-flower-t05.webp', 'images/beat-quest-armor/charm-flower-t06.webp', 'images/beat-quest-armor/charm-flower-t07.webp', 'images/beat-quest-armor/charm-flower-t08.webp', 'images/beat-quest-armor/charm-flower-t09.webp', 'images/beat-quest-armor/charm-flower-t10.webp', 'images/beat-quest-armor/charm-flower-t11.webp', 'images/beat-quest-armor/charm-flower-t12.webp', 'images/beat-quest-armor/charm-flower-t13.webp', 'images/beat-quest-armor/charm-flower-t14.webp']),
+  'charm-jewel': Object.freeze(['images/beat-quest-armor/charm-jewel-N.webp', 'images/beat-quest-armor/charm-jewel-U.webp', 'images/beat-quest-armor/charm-jewel-R.webp', 'images/beat-quest-armor/charm-jewel-L.webp', 'images/beat-quest-armor/charm-jewel-t05.webp', 'images/beat-quest-armor/charm-jewel-t06.webp', 'images/beat-quest-armor/charm-jewel-t07.webp', 'images/beat-quest-armor/charm-jewel-t08.webp', 'images/beat-quest-armor/charm-jewel-t09.webp', 'images/beat-quest-armor/charm-jewel-t10.webp', 'images/beat-quest-armor/charm-jewel-t11.webp', 'images/beat-quest-armor/charm-jewel-t12.webp', 'images/beat-quest-armor/charm-jewel-t13.webp', 'images/beat-quest-armor/charm-jewel-t14.webp']),
+  'charm-horn': Object.freeze(['images/beat-quest-armor/charm-horn-N.webp', 'images/beat-quest-armor/charm-horn-U.webp', 'images/beat-quest-armor/charm-horn-R.webp', 'images/beat-quest-armor/charm-horn-L.webp', 'images/beat-quest-armor/charm-horn-t05.webp', 'images/beat-quest-armor/charm-horn-t06.webp', 'images/beat-quest-armor/charm-horn-t07.webp', 'images/beat-quest-armor/charm-horn-t08.webp', 'images/beat-quest-armor/charm-horn-t09.webp', 'images/beat-quest-armor/charm-horn-t10.webp', 'images/beat-quest-armor/charm-horn-t11.webp', 'images/beat-quest-armor/charm-horn-t12.webp', 'images/beat-quest-armor/charm-horn-t13.webp', 'images/beat-quest-armor/charm-horn-t14.webp']),
+  'charm-nut': Object.freeze(['images/beat-quest-armor/charm-nut-N.webp', 'images/beat-quest-armor/charm-nut-U.webp', 'images/beat-quest-armor/charm-nut-R.webp', 'images/beat-quest-armor/charm-nut-L.webp', 'images/beat-quest-armor/charm-nut-t05.webp', 'images/beat-quest-armor/charm-nut-t06.webp', 'images/beat-quest-armor/charm-nut-t07.webp', 'images/beat-quest-armor/charm-nut-t08.webp', 'images/beat-quest-armor/charm-nut-t09.webp', 'images/beat-quest-armor/charm-nut-t10.webp', 'images/beat-quest-armor/charm-nut-t11.webp', 'images/beat-quest-armor/charm-nut-t12.webp', 'images/beat-quest-armor/charm-nut-t13.webp', 'images/beat-quest-armor/charm-nut-t14.webp']),
+  'inst-bell': Object.freeze(['images/beat-quest-armor/inst-bell-N.webp', 'images/beat-quest-armor/inst-bell-U.webp', 'images/beat-quest-armor/inst-bell-R.webp', 'images/beat-quest-armor/inst-bell-L.webp', 'images/beat-quest-armor/inst-bell-t05.webp', 'images/beat-quest-armor/inst-bell-t06.webp', 'images/beat-quest-armor/inst-bell-t07.webp', 'images/beat-quest-armor/inst-bell-t08.webp', 'images/beat-quest-armor/inst-bell-t09.webp', 'images/beat-quest-armor/inst-bell-t10.webp', 'images/beat-quest-armor/inst-bell-t11.webp', 'images/beat-quest-armor/inst-bell-t12.webp', 'images/beat-quest-armor/inst-bell-t13.webp', 'images/beat-quest-armor/inst-bell-t14.webp']),
+  'inst-staff': Object.freeze(['images/beat-quest-armor/inst-staff-N.webp', 'images/beat-quest-armor/inst-staff-U.webp', 'images/beat-quest-armor/inst-staff-R.webp', 'images/beat-quest-armor/inst-staff-L.webp', 'images/beat-quest-armor/inst-staff-t05.webp', 'images/beat-quest-armor/inst-staff-t06.webp', 'images/beat-quest-armor/inst-staff-t07.webp', 'images/beat-quest-armor/inst-staff-t08.webp', 'images/beat-quest-armor/inst-staff-t09.webp', 'images/beat-quest-armor/inst-staff-t10.webp', 'images/beat-quest-armor/inst-staff-t11.webp', 'images/beat-quest-armor/inst-staff-t12.webp', 'images/beat-quest-armor/inst-staff-t13.webp', 'images/beat-quest-armor/inst-staff-t14.webp']),
+  'inst-feather': Object.freeze(['images/beat-quest-armor/inst-feather-N.webp', 'images/beat-quest-armor/inst-feather-U.webp', 'images/beat-quest-armor/inst-feather-R.webp', 'images/beat-quest-armor/inst-feather-L.webp', 'images/beat-quest-armor/inst-feather-t05.webp', 'images/beat-quest-armor/inst-feather-t06.webp', 'images/beat-quest-armor/inst-feather-t07.webp', 'images/beat-quest-armor/inst-feather-t08.webp', 'images/beat-quest-armor/inst-feather-t09.webp', 'images/beat-quest-armor/inst-feather-t10.webp', 'images/beat-quest-armor/inst-feather-t11.webp', 'images/beat-quest-armor/inst-feather-t12.webp', 'images/beat-quest-armor/inst-feather-t13.webp', 'images/beat-quest-armor/inst-feather-t14.webp']),
+  'inst-gear': Object.freeze(['images/beat-quest-armor/inst-gear-N.webp', 'images/beat-quest-armor/inst-gear-U.webp', 'images/beat-quest-armor/inst-gear-R.webp', 'images/beat-quest-armor/inst-gear-L.webp', 'images/beat-quest-armor/inst-gear-t05.webp', 'images/beat-quest-armor/inst-gear-t06.webp', 'images/beat-quest-armor/inst-gear-t07.webp', 'images/beat-quest-armor/inst-gear-t08.webp', 'images/beat-quest-armor/inst-gear-t09.webp', 'images/beat-quest-armor/inst-gear-t10.webp', 'images/beat-quest-armor/inst-gear-t11.webp', 'images/beat-quest-armor/inst-gear-t12.webp', 'images/beat-quest-armor/inst-gear-t13.webp', 'images/beat-quest-armor/inst-gear-t14.webp']),
+  'inst-drum': Object.freeze(['images/beat-quest-armor/inst-drum-N.webp', 'images/beat-quest-armor/inst-drum-U.webp', 'images/beat-quest-armor/inst-drum-R.webp', 'images/beat-quest-armor/inst-drum-L.webp', 'images/beat-quest-armor/inst-drum-t05.webp', 'images/beat-quest-armor/inst-drum-t06.webp', 'images/beat-quest-armor/inst-drum-t07.webp', 'images/beat-quest-armor/inst-drum-t08.webp', 'images/beat-quest-armor/inst-drum-t09.webp', 'images/beat-quest-armor/inst-drum-t10.webp', 'images/beat-quest-armor/inst-drum-t11.webp', 'images/beat-quest-armor/inst-drum-t12.webp', 'images/beat-quest-armor/inst-drum-t13.webp', 'images/beat-quest-armor/inst-drum-t14.webp']),
 });
 // 形の表に入らない、品そのものの絵(ききのリボン・r1217-008・ダンジョンの品と同じ絵)。位の順(Ⅰ〜Ⅳ は N・U・R・L、Ⅴ〜Ⅹ は t05〜t10・tools/art/kiki-ribbon-cut.py)
 const BQG_KIKI_RIBBON_ART = Object.freeze(['images/accessory/kiki-ribbon-N.webp', 'images/accessory/kiki-ribbon-U.webp', 'images/accessory/kiki-ribbon-R.webp', 'images/accessory/kiki-ribbon-L.webp', 'images/accessory/kiki-ribbon-t05.webp', 'images/accessory/kiki-ribbon-t06.webp', 'images/accessory/kiki-ribbon-t07.webp', 'images/accessory/kiki-ribbon-t08.webp', 'images/accessory/kiki-ribbon-t09.webp', 'images/accessory/kiki-ribbon-t10.webp']);
@@ -55019,13 +55142,13 @@ const BEAT_QUEST_ARMOR_FORM_OF = Object.freeze({
   twin_bell: 'bell', hold_staff: 'staff', flick_wing: 'feather', metronome: 'gear',
 });
 // 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<位>.webp・形 × 位・台帳 r1217-009)。形の無い物は ''(今の絵のまま)。
-//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜Ⅹ は -t05〜-t10。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
+//   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜ⅩⅣ は -t05〜-t14(Ⅺ〜ⅩⅣ は 12/19)。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
 const beatQuestArmorArtOf = (it) => {
   const b = beatGearBaseOf(it); if (!b || it.from === 'dungeon') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[b.id], slot = beatGearSlotOf(it);
   if (!form || !BEAT_QUEST_ARMOR_FORMS[slot] || !BEAT_QUEST_ARMOR_FORMS[slot].includes(form)) return '';
   const rank = (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : 0) || 1;
-  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(10, rank)).padStart(2, '0')}`}.webp`;
+  return `images/beat-quest-armor/${slot}-${form}-${rank <= 4 ? 'NURL'[rank - 1] : `t${String(Math.min(14, rank)).padStart(2, '0')}`}.webp`;
 };
 // レア度(§2・Q5): id は今のまま(保存を壊さない)。名前と色はビートクエストの4段にそろえる(ダンジョンの「めずらしい」は「レア」、「レア」は「エピック」と出る)
 const BEAT_GEAR_RARITIES = Object.freeze([
@@ -88336,7 +88459,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   117: Object.freeze({ sp: 'BqNoise', name: '幕を引く大影' }),
   118: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   119: Object.freeze({ sp: 'Melody', name: '開演の音合わせ' }),
-  120: Object.freeze({ sp: 'Iblis', name: '魔王ムー', look: 'BqMoo' }),
+  120: Object.freeze({ sp: 'Iblis', name: 'ムー', look: 'BqMoo' }), // 第120話は変身しても表示名は「ムー」だけ(社長 12/19)
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -88503,9 +88626,9 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   119: Object.freeze({ hp: 243750, atk: 4.26, adventureTaken: 4.79, crowdAtkScale: 0.22 }),
   120: Object.freeze({ hp: 266000, atk: 6.75, adventureTaken: 4.82, crowdAtkScale: 0.22,
     phases: Object.freeze([
-      Object.freeze({ hp: 88500, name: '魔王ムー', look: 'BqMoo' }),
-      Object.freeze({ hp: 88750, name: '覚醒ムー', look: 'BqAwakeMoo' }),
-      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 最後の姿の表示名は「ムー」だけ(社長 12/19「変身してもムーのまま」)
+      Object.freeze({ hp: 88500, name: 'ムー', look: 'BqMoo' }), // 1つ目の姿(絵は魔王ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqAwakeMoo' }), // 2つ目の姿(絵は覚醒ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 3つ目の姿(絵は♪ぽっけ♪の A 案)
     ]),
   }),
 });

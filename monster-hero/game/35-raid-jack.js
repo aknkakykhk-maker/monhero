@@ -4619,7 +4619,8 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       const level = Number(d && d.level),
         order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN;
       if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
-      if (Array.isArray(d.notes) && d.notes.length === 0) continue;
+      const lazy = typeof mhChartLazyOf === 'function' && mhChartLazyOf(d);
+      if (lazy ? d.totalNotes === 0 : Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue;
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
       out.push({
