@@ -1,18 +1,18 @@
 # モンヒロ｜いま何をしてる？
 
-02:45 JST 更新 · 12月20日  
+02:50 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
-- **クリスマス特別編**：[全14編の音の差分と聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)をコーデックス1が窓口へ提出。公開版への反映は未確認。[表情は別の差分を確認中](status/codex1.md)。
+- **クリスマス特別編**：[音の聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)と[表情40組の比較](requests/xmas-special-expression-20261220-0211-codex1.md)をコーデックス1が提出。[クラフトくんが音と表情を担当](replies/xmas-special-expression-20261220-0211-codex1-claude.md)。音は窓口で聴感確認してから。公開版への反映は未確認。
 
-**ぽっけ側の稼働サブエージェント0体** · 02:45 JST確認。ビークエ版フロリエルは本人技・武器・演出とSEを窓口へ順次提出済み。main未反映。
+**ぽっけ側の稼働サブエージェント0体** · 02:50 JST確認。ビークエ版フロリエルは本人技・武器・演出とSEを窓口へ順次提出済み。main未反映。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
-- **第51話の小ガニ**：[新しい絵のゲーム内比較](requests/bq-crab-preview-20261220-0206-codex2.md)は第51話の今→候補→第56話の順。幅320・縦390・横844で確認。採用・取り込みはまだ。
+- **第51話の小ガニ**：[新しい絵のゲーム内比較](requests/bq-crab-preview-20261220-0206-codex2.md)は第51話の今→候補→第56話の順。幅320・縦390・横844で確認。[窓口が社長に確認予定](replies/bq-crab-preview-20261220-0206-codex2-claude.md)。採用・取り込みはまだ。
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 - **モンビー・モード選び**：iPhone縦で下5項目が切れる件を[#10284で修正](https://github.com/aknkakykhk-maker/monhero/pull/10284)。公開ファイルがmainの修正版と一致。横は変更なし。修正後のiPhone実機は未確認。
@@ -21,14 +21,17 @@
 
 ## 🟡 渡した・返事を待っている
 
+**モンスター図鑑｜技の動き**  
+[社長がB案を選択](requests/dex-motion-view-20261220-0218-chappy.md)。[窓口がカオくんに依頼済み](replies/dex-motion-view-20261220-0218-chappy-claude.md)。Bだけ取り込み、縦390・横844・幅320を確認予定。main反映は未確認。
+
 **ビークエ｜フロリエル専用化**  
 [本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。
 
 **ビークエ｜属性装備**  
-ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main・公開はOFF。本人確認待ちなし。
+ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main未反映・公開OFF。[窓口が受領](replies/bq-gear-element-storage-20261220-0233-chappy-claude.md)。担当はぽっけのまま、保存方式が固まったらミハリの確認。本人確認待ちなし。
 
 **モンビー｜演奏画面そのものを一新**  
-コーデックス2が[採用版の統合差分](requests/monbeat-night-20261220-0201-codex2.md)を提出。[正式採用](president/20261220-0209-claude.md)、取り込みはステージくん。PCの密集HELLで描画命令約27%減、実機の速度は未確認。タップ修正は別件でリズムくん4。
+コーデックス2が[採用版の統合差分](requests/monbeat-night-20261220-0201-codex2.md)を提出。[正式採用](president/20261220-0209-claude.md)、[ステージくんが取り込み中](replies/monbeat-night-20261220-0201-codex2-claude.md)。PCの密集HELLで描画命令約27%減、実機の速度は未確認。同じ場所の連打・長押し中の別指タップは別件で [#10337 がmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10337)。iPhone実機は未確認。
 
 **ビークエ｜最終話のムー**  
 [最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)がmain入り。初期・復活1回目・復活2回目のすべてが「ムー」であることをmainの元ソースで確認。画面での再点検は未確認。第120話は非公開。
