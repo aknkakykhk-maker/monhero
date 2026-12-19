@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e2bf68e41bd5d018
+// generated-sha256: 4820aab64382495c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7092,6 +7092,14 @@ const Audio_ = (() => {
     "audio/se-bt-floriel-skill-n6.mp3": "45ca28dde4c0",
     "audio/se-bt-floriel-skill-n7.mp3": "9b9a8a56331b",
     "audio/se-bt-floriel-skill-n8.mp3": "921ad701f1d2",
+    "audio/se-bt-floriel-skill-u0.mp3": "2243e76d1f82",
+    "audio/se-bt-floriel-skill-u1.mp3": "0646040864f1",
+    "audio/se-bt-floriel-skill-u2.mp3": "3c8cfdf87e61",
+    "audio/se-bt-floriel-skill-u3.mp3": "05ea221c73ee",
+    "audio/se-bt-floriel-skill-u4.mp3": "da91c132db9b",
+    "audio/se-bt-floriel-skill-u6.mp3": "44af9ca991f0",
+    "audio/se-bt-floriel-skill-u7.mp3": "52cc0c647c13",
+    "audio/se-bt-floriel-skill-u8.mp3": "a8241b8a3400",
     "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
@@ -21592,6 +21600,14 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'floriel-skill-n6': { src: 'images/fx/battle/floriel-skill-n6.webp', n: 4, w: 224, h: 224, lazy: true },
   'floriel-skill-n7': { src: 'images/fx/battle/floriel-skill-n7.webp', n: 4, w: 224, h: 224, lazy: true },
   'floriel-skill-n8': { src: 'images/fx/battle/floriel-skill-n8.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-u0': { src: 'images/fx/battle/floriel-skill-u0.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u1': { src: 'images/fx/battle/floriel-skill-u1.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u2': { src: 'images/fx/battle/floriel-skill-u2.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u3': { src: 'images/fx/battle/floriel-skill-u3.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u4': { src: 'images/fx/battle/floriel-skill-u4.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-u6': { src: 'images/fx/battle/floriel-skill-u6.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u7': { src: 'images/fx/battle/floriel-skill-u7.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u8': { src: 'images/fx/battle/floriel-skill-u8.webp', n: 4, w: 224, h: 224, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -21620,6 +21636,14 @@ const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-
   'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
   'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
   'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3',
+  'floriel:u0': 'audio/se-bt-floriel-skill-u0.mp3',
+  'floriel:u1': 'audio/se-bt-floriel-skill-u1.mp3',
+  'floriel:u2': 'audio/se-bt-floriel-skill-u2.mp3',
+  'floriel:u3': 'audio/se-bt-floriel-skill-u3.mp3',
+  'floriel:u4': 'audio/se-bt-floriel-skill-u4.mp3',
+  'floriel:u6': 'audio/se-bt-floriel-skill-u6.mp3',
+  'floriel:u7': 'audio/se-bt-floriel-skill-u7.mp3',
+  'floriel:u8': 'audio/se-bt-floriel-skill-u8.mp3',
 });
 const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
@@ -21684,6 +21708,14 @@ const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
   n6: { size: 1.7, y: -0.05 },             // 白華よ天を衝け: 霜から白銀の柱
   n7: { size: 1.7, y: -0.1, hit: 522, ms: 900, rain: true }, // 冬虹よ夜空に架かれ: 三色の弧が架かって霜に
   n8: { size: 1.6 },                       // 花弁よ蒼穹を舞え: 青い風で花びらが舞い、敵の位置で弾ける
+  u0: { size: 1.6, y: -0.35, se: 28 },     // 戴け凍て星の花冠: 小花が集まって冠になり散る
+  u1: { size: 1.8, y: -0.1 },              // 銀百合よ夜天を貫け: 銀のつぼみから銀の柱
+  u2: { size: 1.6, y: 0.12 },              // 目醒めよ氷棺の花: 氷棺の蓋が開いて一輪が咲く
+  u3: { size: 1.6, y: -0.15 },             // 聖夜の花鐘よ雪天に鳴れ: 花鐘が鳴って雪の音波
+  u4: { size: 1.8 },                       // 蒼き翼よ吹雪を纏え: 蒼い羽根の二筋から吹雪
+  u6: { size: 1.8, y: 0.25 },              // 終わらぬ冬よ万花に還れ: 氷の割れ目が花びらにほどける
+  u7: { size: 1.7 },                       // 花束よ誓いの剣と成れ: 薔薇色の一閃と花びら
+  u8: { size: 1.9, y: -0.05, se: 10 },     // 幽幻なる氷華の大輪: 光輪に咲く氷華
 });
 // フロリエルの技なら表の枠('n0' など)を返す。isUnique: 固有技か(固有技の放つときは anim.charge === false)
 const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
@@ -21699,7 +21731,9 @@ const BATTLE_FX_RENEW_FLORIEL_HIDE = ['.thm-atk__core', '.thm-atk__ring', '.thm-
 const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
   const t = BATTLE_FX_RENEW_FLORIEL[key];
   const H = Math.max(120, Number(hit) || 400), L = Math.max(H + 200, Number(ms) || H + 400);
-  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  // 当たりの早い技(300ms 未満・通常 Lv.1 と固有 Lv.7)は1・2コマ目を早めて、2コマ目も見える長さを取る
+  const early = H < 300;
+  const at = [Math.round(H * (early ? 0.15 : 0.3)), Math.round(H * (early ? 0.5 : 0.65))];
   at.push(Math.max(at[1] + 40, H - 30));
   at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
   // 次のコマへは少し重ねて渡す(重ねる長さはコマの間隔の2割まで・最大 30〜40ms。当たりの早い技で前のコマが残りすぎない)
@@ -28859,7 +28893,7 @@ const RhythmSongName=({song,clip=false})=>{
 //   前は幅 900px の原寸で開き、絵が画面からはみ出して全体が見えなかった。はじめは画面に全体が収まる大きさで出し、
 //   2本の指で広げる・縮める(最大5倍)、広げたら1本の指で動かす、2回たたくと 2.5倍 ⇔ 全体 を切り替える。
 //   「🔄 横」で絵を回しているときも、指の位置は RHYTHM_VIEW_ROTATION.point で絵の向きへ直してから使う
-const RhythmLyricZoomView=({src,onClose})=>{
+const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
   const [view,setView]=React.useState({s:1,x:0,y:0});
   const viewRef=React.useRef(view);
   const boxRef=React.useRef(null);
@@ -28927,14 +28961,14 @@ const RhythmLyricZoomView=({src,onClose})=>{
     }
   };
   const up=(e)=>{if(!pts.current.delete(e.pointerId))return;begin();};
-  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label="歌詞カード"
+  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label={label}
     className="fixed inset-0 z-[9001] bg-black"
     style={{position:'fixed',inset:0,zIndex:9001,backgroundColor:'#000',overflow:'hidden'}}>
     <div ref={boxRef} data-rhythm-song-lyric-full-box
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className="absolute overflow-hidden"
       style={{position:'absolute',top:'max(8px, var(--mh-sa-top, 0px))',bottom:'max(8px, var(--mh-sa-bottom, 0px))',left:'max(8px, var(--mh-sa-left, 0px))',right:'max(8px, var(--mh-sa-right, 0px))',touchAction:'none',overflow:'hidden'}}>
-      <img src={src} alt="歌詞カード" draggable={false} data-rhythm-song-lyric-full-img
+      <img src={src} alt={label} draggable={false} data-rhythm-song-lyric-full-img
         className="block h-full w-full select-none object-contain"
         style={{width:'100%',height:'100%',objectFit:'contain',transform:`translate(${view.x}px, ${view.y}px) scale(${view.s})`,transformOrigin:'50% 50%',willChange:'transform',userSelect:'none',WebkitUserSelect:'none',pointerEvents:'none'}}/>
     </div>
@@ -29964,8 +29998,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const artSrc=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):song.artwork;
         const lyrics=typeof rhythmSongLyricCards==='function'?rhythmSongLyricCards(song):[];
         // 歌詞カードの無い曲は今までどおり、ジャケット1枚だけ
-        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`}
-          onClick={e=>e.stopPropagation()}
+        // ジャケットは押すと原寸の窓で大きく見られる(歌詞カードと同じ窓・閉じると戻る。社長 12/19 14:30「アップできなくなってる」)
+        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`} data-rhythm-song-art-open role="button" tabIndex={0}
+          aria-label={`${rhythmSongFullName(song)}のジャケットを大きく見る`} style={{cursor:'zoom-in'}}
+          onClick={e=>{e.stopPropagation();setLyricFull(artSrc);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setLyricFull(artSrc);}}}
           className="max-h-[var(--mh-art-max-h)] min-h-[120px] w-auto max-w-[92%] shrink-0 rounded-2xl border border-white/25 object-contain landscape:max-h-[88%] landscape:max-w-[55%]"/>;
         // 歌詞カードのある曲: ジャケット → 歌詞カード を横に並べ、指で横に送るか ◀ ▶・●○ で移る。
         //   歌詞カードは字が細かいので、押すと原寸で開き、上下左右に動かして読める
@@ -29974,7 +30010,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div ref={artPagesRef} data-rhythm-song-art-pager
             onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
-            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
@@ -29982,7 +30018,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
-                :<img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>}
+                :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
+                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                </button>}
             </div>)}
           </div>
         </div>;
@@ -30066,7 +30104,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       </div>
     </div>;})()}
     {/* 歌詞カードを原寸で見る幕。上下左右に動かして読む。閉じると拡大画面(歌詞カードのページ)に戻る */}
-    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} onClose={()=>setLyricFull(null)}/>}
+    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} label={song&&typeof rhythmSongLyricCards==='function'&&rhythmSongLyricCards(song).includes(lyricFull)?'歌詞カード':'ジャケット'} onClose={()=>setLyricFull(null)}/>}
     {artZoom&&mvOpen&&song&&<RhythmSongMvView song={song} wide={viewWide} onClose={()=>setMvOpen(false)}/>}
     {/* ジャンルのシート。並び替えと同じ形で下から出す。選んだらすぐ閉じる */}
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
@@ -65856,6 +65894,48 @@ function RhythmEventRewardModal({ prize, onClaim, claiming }) {
   );
 }
 
+// 全国ランキングの「この曲」だけ。集計・通信・順位や詳細値は既存どおり。
+const RHYTHM_SONG_BOARD_CSS=`/* モンヒロビート 全国ランキング：順位は一枚の掲示板。操作・値・送信は変更しない。 */
+main[data-rhythm-ranking][data-rhythm-song-board-skin]{--board:#131729;--board-rule:#474f70;--board-lamp:#91f4ff;background:#101225;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header{background:#15132b;border-bottom:2px solid #69739b;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{
+  min-height:44px; min-width:44px;border-radius:0;border:0;border-inline-start:1px solid #535b7b;
+  padding-inline:10px;background:none;box-shadow:none;color:#e3eaff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-tabs]{background:#15132b;border-color:var(--board-rule);gap:2px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){
+ border:1px solid transparent;border-bottom-color:#525a7b;border-radius:0;background:none;box-shadow:none;color:#cfd6f0;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab][class*="border-amber"],[data-rhythm-ranking-diff][aria-pressed="true"]){
+ border-color:transparent;border-bottom:2px solid var(--board-lamp);background:#223249;color:#f1fcff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-head]{
+  border-radius:0;border:0;border-left:3px solid #8e9ae3;background:#1e2038;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-art]{border-radius:2px;border-color:#7480a4;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]{
+  border-block:1px solid var(--board-rule);background:var(--board);margin-top:12px;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li{
+  margin:0!important;border-bottom:1px solid #343956;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li:last-child{border-bottom:0;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]>*{border:0;border-radius:0;box-shadow:none;background:none;min-height:48px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]:first-child>*{background:#212b45;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]{box-shadow:inset -2px 0 #687ca3;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]:active{background:#2a4160;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > :is(b,div)>b,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]>span>b{font-variant-numeric:tabular-nums;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-modal]>div{
+ border-radius:2px;border-color:#7984a3;background:#1b2239;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-close]{
+ border-radius:0;background:#293950;color:#eefaff;border:1px solid #8eacd1;box-shadow:inset 0 -3px #162437;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] button:focus-visible{outline:2px solid var(--board-lamp);outline-offset:-3px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header button,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){min-height:44px!important;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{margin-inline-start:auto;}`;
 function RhythmRankingScreen({
   loadRhythmEventRanking, loadRhythmRanking, loadRhythmTotalRanking, onBackToSongSelect, onGoToSongSelect,
   rankingBreederIcon, rhythmEventDivision, rhythmEventRanking, rhythmRanking, rhythmRankingDetail,
@@ -66081,7 +66161,8 @@ function RhythmRankingScreen({
       );
       const eventRow=(entry,rank,mine)=>eventSongId?eventSongRow(entry,rank,mine):eventTotalRow(entry,rank,mine);
       return (
-      <main data-rhythm-ranking className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+        {songTab&&<style data-rhythm-song-board-theme>{RHYTHM_SONG_BOARD_CSS}</style>}
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" onClick={onBackToSongSelect} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           {/* 飾りの🏆と字間を外し、戻るの右に画面の名前だけ(2026-12-05 r1205-045・手本 monsuc-rank.md) */}
@@ -82793,6 +82874,15 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
   body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
 
+/* 縦(ゲーム内の横を除く): ソロライブの板は固定の高さで取らず、画面の残りの高さに合わせて伸び縮みする。
+   見出し・みんなで遊ぶ・挑戦と順位・セッションの行・下の5つの段が、スクロールなしで1画面に収まるように(社長 12/19 14:23 iPhone の実機)。
+   全身絵は板の中で縮む。残りが下限より狭い端末だけ、本文を送れる */
+@media (orientation:portrait){
+  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-board]{flex:1 0 auto}
+  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
+  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
+  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
+}
 `;
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
