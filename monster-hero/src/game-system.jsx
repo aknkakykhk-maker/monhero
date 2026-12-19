@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: aef412169d3f3aa7
+// generated-sha256: 3fed5db98df1ce03
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -127891,7 +127891,9 @@ const ambbTierOf = (rating) => { const r = Number.isFinite(Number(rating)) ? Num
 const AMBB_CARE_JP = Object.freeze({ view: '見に来た', pick: '自分で決めた', ask: '相談', ranch: 'M/B管理' });
 
 // β その2(フレンド対戦+ランキング): 印 assistantMasmonBattlePvp も真のときだけ。サーバの口(56-assistant-masmon-pvp.jsx)は表を読む口が印を見ないので、ここで必ず絞る
-const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function';
+const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function' && !(typeof masmonPvpPaused === 'function' && masmonPvpPaused());
+// お休み中(公開の印は真・MASMON_PVP_PAUSE.on が真)。入口を消さずに「お休み中」と出すときだけ真
+const ambbPvpRest = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpPaused === 'function' && masmonPvpPaused();
 const AMBB_KINDS = Object.freeze([{ id: 'raw', label: '育ったまま', note: '育てた能力そのままで戦う' }, { id: 'fair', label: '公平', note: '能力の合計とLvをそろえて、戦い方で勝負' }]);
 // 鍵が作り直されて前の登録に入れないときは、サポートへの案内(行を消すのは窓口が社長に確かめてから)
 const ambbPvpReason = (reason) => (reason === 'locked' ? 'この端末では登録できません。お問い合わせ(サポート)へ連絡してください' : typeof masmonPvpReasonText === 'function' ? masmonPvpReasonText(reason) : 'うまくいきませんでした');
@@ -128378,7 +128380,10 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
 
   // 確かめ(印が偽)ではフレンド対戦を出さない。デバッグの「フレンド対戦を試す」だけは出す(この端末の保存はしないまま)
   const pvp = (ambbPvpOn() && !preview) || (!!tryPvp && typeof masmonPvpChallenge === 'function');
+  // フレンド対戦のお休み(MASMON_PVP_PAUSE.on): タブは残し、押すと「お休み中」を出す(通信しない・登録や記録には触れない)
+  const rest = !pvp && !preview && ambbPvpRest();
   const srcNow = pvp ? (src || (presetFriend ? 'friend' : foes.length ? 'local' : 'friend')) : 'local';
+  const restFriend = rest && src === 'friend';
   // フレンド対戦: サーバが回した試合(種と編成)を同じ計算で見返す。勝ち負けはサーバの返りが正本
   const startPvp = (m, foe) => {
     if (!ready || !catalog || !m || !m.teamA || !m.teamB) return;
@@ -128531,12 +128536,19 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
     const plan = AMBB_PLANS.find(p => p.id === sel.plan) || AMBB_PLANS[0];
     body = (
       <div data-ambb-prep>
-        {pvp && (
+        {(pvp || rest) && (
           <div className="ambb-tabs" style={{ marginBottom: 8 }}>
-            <button data-ambb-src="local" className={srcNow === 'local' ? 'on' : ''} onClick={() => setSrc('local')}>🏠 この端末の助手</button>
-            <button data-ambb-src="friend" className={srcNow === 'friend' ? 'on' : ''} onClick={() => setSrc('friend')}>👥 フレンドの助手</button>
+            <button data-ambb-src="local" className={srcNow === 'local' && !restFriend ? 'on' : ''} onClick={() => setSrc('local')}>🏠 この端末の助手</button>
+            <button data-ambb-src="friend" className={srcNow === 'friend' || restFriend ? 'on' : ''} onClick={() => setSrc('friend')}>👥 フレンドの助手</button>
           </div>
         )}
+        {restFriend && (
+          <div className="ambw-card" data-ambb-pvp-rest style={{ textAlign: 'center' }}>
+            <b style={{ fontSize: 15 }}>フレンド対戦はお休み中</b>
+            <p className="ambw-small" style={{ marginTop: 6 }}>いまはフレンドの助手と対戦できません。再開は更新履歴でお知らせします。この端末の助手どうしの対戦は、いつもどおり遊べます。</p>
+          </div>
+        )}
+        {!restFriend && <>
         {srcNow === 'local' && <div className="ambw-card">
           <div className="ambb-vs">
             <img src={faceOf(meId)} alt=""/>
@@ -128595,9 +128607,10 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
           </div>
         )}
         <AmbbSettings set={set} onSet={setSet} local={srcNow === 'local'} size={size} sizeMax={sizeMax} onSize={(n) => setSel({ size: n, order: picked.slice(0, n) })} speed={speed} onSpeed={setSpeed} engine={engine}/>
+        </>}
         {srcNow === 'friend' && <AmbbFriendPanel me={me} meId={meId} engine={engine} catalog={catalog} units={chosen} size={size} plan={modeNow === 'auto' ? 'omakase' : sel.plan} swap={modeNow === 'auto' ? 'omakase' : sel.swap} tactics={ambbTacticsOf(meId, chosen.map(u => u.row))} reg={save.reg[meId]} preset={presetFriend} onBattle={startPvp}/>}
         <div className="ambw-ctl">
-          {srcNow === 'local' && <button className="ambw-btn" data-ambb-start disabled={!foeId} onClick={start}>⚔ 対戦する</button>}
+          {srcNow === 'local' && !restFriend && <button className="ambw-btn" data-ambb-start disabled={!foeId} onClick={start}>⚔ 対戦する</button>}
           <button className="ambw-btn2" data-ambb-rank-open onClick={() => setPhase('rank')}>🏆 ランキング</button>
         </div>
         {preview && <p className="ambw-small" style={{ textAlign: 'center', marginTop: 8 }}>公開前の確かめです。戦績も設定も保存しません。{tryPvp ? 'フレンド対戦は本物のサーバに登録・記録されます。' : ''}</p>}
@@ -128610,7 +128623,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
       <div data-ambb-rank>
         <div className="ambw-card" style={{ textAlign: 'center' }}>
           <b style={{ fontSize: 16 }}>🏆 ランキング<span className="ambb-beta">β</span></b>
-          <p className="ambw-small" style={{ marginTop: 6 }}>β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。</p>
+          <p className="ambw-small" style={{ marginTop: 6 }}>{rest ? 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします。' : <>β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。</>}</p>
         </div>
         <div className="ambw-card">
           <div className="ambw-small">段(ポイントで決まります・はじめは 1500)</div>
@@ -139425,6 +139438,11 @@ function AlfMsRoomLink({ friend, aid, land = false }) {
 // ---------- 家から挑む入口(2026-11-14・案 docs/progress/assistant-peer/friend-battle-entry/PLAN.md)----------
 // 「⚔ ◯◯のマスモンに挑む ›」→ 既存の対戦画面(assistantMasmonBattleOpen)を、フレンドの助手の側・この相手を選んだ状態で開く。新しい対戦の仕組みは作らない
 function AlfMsBattleLink({ friend, aid }) {
+  // フレンド対戦のお休み中(MASMON_PVP_PAUSE.on): ボタンは残し、押せない形で「お休み中」と出す
+  if (typeof ambbPvpRest === 'function' && ambbPvpRest() && friend && alfSafeOther(friend.id) && ALF_IDS.includes(aid)) return (<>
+    <button type="button" className="mhl-btn mt-2 w-full bg-slate-600" data-alf-battle-rest={aid} disabled>{assistantLifeName(aid)}のマスモンに挑む(お休み中)</button>
+    <p className="mt-0.5 text-center text-[10px] text-slate-300"><span className="whitespace-nowrap">フレンド対戦は、いまお休み中です。</span></p>
+  </>);
   if (typeof ambbPvpOn !== 'function' || !ambbPvpOn() || typeof assistantMasmonBattleOpen !== 'function' || !friend || !alfSafeOther(friend.id) || !ALF_IDS.includes(aid)) return null;
   return (<>
     <button type="button" className="mhl-btn mt-2 w-full bg-rose-600" data-alf-battle-open={aid} onClick={() => { assistantMasmonBattleOpen({ from: 'friend-house', friendId: friend.id, friendAssistantId: aid }); }}>⚔ {assistantLifeName(aid)}のマスモンに挑む ›</button>
@@ -139440,13 +139458,20 @@ function AlfMsBattleLink({ friend, aid }) {
 //   ★ブリーダーIDと持ち主の鍵はこの中に閉じる(画面に出さない・渡さない)
 //   保存: 新しいキー mh_masmon_pvp_owner_key_v1(持ち主の鍵。はじめて登録するときに作る)だけ
 //   公開の印: RELEASE_FLAGS.assistantMasmonBattlePvp が真のときだけ通信する(偽なら reason 'off')
+//   お休み: MASMON_PVP_PAUSE.on が真のあいだは印が真でも通信しない(reason 'pause')。入口は消さず「お休み中」と出す(56-assistant-masmon-battle-beta.jsx)
 // 返り値の reason は masmonPvpReasonText で日本語にできる
 const MASMON_PVP_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/masmon-pvp`;
 const MASMON_PVP_KEY = 'mh_masmon_pvp_owner_key_v1';
 const MASMON_PVP_TIMEOUT_MS = 12000;
+// フレンド対戦のお休み(2026-12-19 社長「いったん停止していいよ」→「遊べないように閉じる」)。
+//   新しいモンスターの公開でサーバの関数を配り直すため。再開は on を false にするだけ(保存・記録・表には触れていない)
+//   検査(tools/assistant/assistant-masmon-battle-pvp-view-check.js)は、この値を書き換えて開いているときの画面も確かめる
+const MASMON_PVP_PAUSE = { on: true };
+const masmonPvpPaused = () => MASMON_PVP_PAUSE.on === true;
 const MASMON_PVP_CHALLENGE_DAILY = 20;      // サーバの CHALLENGE_DAILY_LIMIT と同じ(残りの目安に使う。決めるのはサーバ)
 const MASMON_PVP_REASON_TEXT = Object.freeze({
   off: 'フレンド対戦は準備中です',
+  pause: 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします',
   network: 'つながりませんでした。少し待ってからもう1度ためしてね',
   server: 'サーバーが混んでいるみたい。少し待ってからもう1度ためしてね',
   no_id: 'この端末ではまだ登録できません',
@@ -139461,7 +139486,7 @@ const MASMON_PVP_REASON_TEXT = Object.freeze({
   self: '自分とは対戦できません',
 });
 const masmonPvpReasonText = (reason) => MASMON_PVP_REASON_TEXT[reason] || MASMON_PVP_REASON_TEXT.server;
-const masmonPvpOn = () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
+const masmonPvpOn = () => !masmonPvpPaused() && typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
 const masmonPvpSafeId = (v) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null);
 
 // 持ち主の鍵(16進48字)。無ければ create のときだけ作る
@@ -139515,7 +139540,7 @@ const masmonPvpRead = async (path) => {
 // 自分の助手の編成を登録する(登録し直しも同じ)。members は出る順。1体 = { slot, species, name, lv(育成の Lv・1〜99), stats, techs?, mastery? }
 //   plan は作戦('attack'|'guard'|'range'|'big')・swapPace は交代の早さ('early'|'late')。無くてよい(計算の表 PLANS・SWAP_PACES の名前)。size は登録する体数(1〜3。members の先頭から)
 const masmonPvpRegister = async ({ assistantId, size, members, plan, swapPace, tactics, userName, icon } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(true);
   if (!me) return { ok: false, reason: 'no_id' };
   const n = Math.max(1, Math.min(3, Number.isInteger(size) ? size : 3));
@@ -139530,7 +139555,7 @@ const masmonPvpRegister = async ({ assistantId, size, members, plan, swapPace, t
 
 // 登録をやめる(みんなに見せない)
 const masmonPvpUnregister = async ({ assistantId } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(false);
   if (!me) return { ok: false, reason: 'no_entry' };
   const r = await masmonPvpPost({ action: 'unregister', owner: me.owner, key: me.key, assistant: assistantId });
@@ -139548,7 +139573,7 @@ const masmonPvpEntriesOf = async (ownerIds) => {
 // フレンドに挑む。friendAssistantId が無ければ、そのフレンドがいちばん新しく登録した助手。kind は 'raw'(育成値そのまま)|'fair'(公平)
 //   返り: そのまま simulate({ seed, catalog, teamA, teamB, balance }) に渡せば見返せる形
 const masmonPvpChallenge = async ({ assistantId, friendId, friendAssistantId, kind = 'raw', size = 3 } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(false);
   if (!me) return { ok: false, reason: 'no_entry' };
   const fid = masmonPvpSafeId(friendId);
@@ -139597,7 +139622,7 @@ const masmonPvpRatings = async ({ kind = 'raw', limit = 50, week = null } = {}) 
 
 // 挑めるフレンドの一覧(名前・アイコン・登録している助手・今日あと何回)
 const masmonPvpFriends = async () => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off', friends: [], remaining: 0 };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off', friends: [], remaining: 0 };
   const self = masmonPvpSafeId(typeof ensureBreederId === 'function' ? await ensureBreederId() : null);
   if (!self || typeof sbFetchFriendRoster !== 'function') return { ok: false, reason: 'no_id', friends: [], remaining: 0 };
   let roster = [];

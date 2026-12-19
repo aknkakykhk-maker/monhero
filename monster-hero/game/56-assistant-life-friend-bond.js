@@ -1493,6 +1493,16 @@ function AlfMsBattleLink({
   friend,
   aid
 }) {
+  if (typeof ambbPvpRest === 'function' && ambbPvpRest() && friend && alfSafeOther(friend.id) && ALF_IDS.includes(aid)) return React.createElement(React.Fragment, null, React.createElement("button", {
+    type: "button",
+    className: "mhl-btn mt-2 w-full bg-slate-600",
+    "data-alf-battle-rest": aid,
+    disabled: true
+  }, assistantLifeName(aid), "のマスモンに挑む(お休み中)"), React.createElement("p", {
+    className: "mt-0.5 text-center text-[10px] text-slate-300"
+  }, React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, "フレンド対戦は、いまお休み中です。")));
   if (typeof ambbPvpOn !== 'function' || !ambbPvpOn() || typeof assistantMasmonBattleOpen !== 'function' || !friend || !alfSafeOther(friend.id) || !ALF_IDS.includes(aid)) return null;
   return React.createElement(React.Fragment, null, React.createElement("button", {
     type: "button",
@@ -1514,9 +1524,14 @@ function AlfMsBattleLink({
 const MASMON_PVP_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/masmon-pvp`;
 const MASMON_PVP_KEY = 'mh_masmon_pvp_owner_key_v1';
 const MASMON_PVP_TIMEOUT_MS = 12000;
+const MASMON_PVP_PAUSE = {
+  on: true
+};
+const masmonPvpPaused = () => MASMON_PVP_PAUSE.on === true;
 const MASMON_PVP_CHALLENGE_DAILY = 20;
 const MASMON_PVP_REASON_TEXT = Object.freeze({
   off: 'フレンド対戦は準備中です',
+  pause: 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします',
   network: 'つながりませんでした。少し待ってからもう1度ためしてね',
   server: 'サーバーが混んでいるみたい。少し待ってからもう1度ためしてね',
   no_id: 'この端末ではまだ登録できません',
@@ -1531,7 +1546,7 @@ const MASMON_PVP_REASON_TEXT = Object.freeze({
   self: '自分とは対戦できません'
 });
 const masmonPvpReasonText = reason => MASMON_PVP_REASON_TEXT[reason] || MASMON_PVP_REASON_TEXT.server;
-const masmonPvpOn = () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
+const masmonPvpOn = () => !masmonPvpPaused() && typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
 const masmonPvpSafeId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null;
 const masmonPvpOwnerKey = async (create = false) => {
   let key = null;
@@ -1619,7 +1634,7 @@ const masmonPvpRegister = async ({
 } = {}) => {
   if (!masmonPvpOn()) return {
     ok: false,
-    reason: 'off'
+    reason: masmonPvpPaused() ? 'pause' : 'off'
   };
   const me = await masmonPvpSelf(true);
   if (!me) return {
@@ -1656,7 +1671,7 @@ const masmonPvpUnregister = async ({
 } = {}) => {
   if (!masmonPvpOn()) return {
     ok: false,
-    reason: 'off'
+    reason: masmonPvpPaused() ? 'pause' : 'off'
   };
   const me = await masmonPvpSelf(false);
   if (!me) return {
@@ -1691,7 +1706,7 @@ const masmonPvpChallenge = async ({
 } = {}) => {
   if (!masmonPvpOn()) return {
     ok: false,
-    reason: 'off'
+    reason: masmonPvpPaused() ? 'pause' : 'off'
   };
   const me = await masmonPvpSelf(false);
   if (!me) return {
@@ -1791,7 +1806,7 @@ const masmonPvpRatings = async ({
 const masmonPvpFriends = async () => {
   if (!masmonPvpOn()) return {
     ok: false,
-    reason: 'off',
+    reason: masmonPvpPaused() ? 'pause' : 'off',
     friends: [],
     remaining: 0
   };

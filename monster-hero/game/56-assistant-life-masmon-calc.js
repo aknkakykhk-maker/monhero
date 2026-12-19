@@ -5329,7 +5329,8 @@ const AMBB_CARE_JP = Object.freeze({
   ask: '相談',
   ranch: 'M/B管理'
 });
-const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function';
+const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function' && !(typeof masmonPvpPaused === 'function' && masmonPvpPaused());
+const ambbPvpRest = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpPaused === 'function' && masmonPvpPaused();
 const AMBB_KINDS = Object.freeze([{
   id: 'raw',
   label: '育ったまま',
@@ -6220,7 +6221,9 @@ function AssistantMasmonBattleBeta({
     }));
   };
   const pvp = ambbPvpOn() && !preview || !!tryPvp && typeof masmonPvpChallenge === 'function';
+  const rest = !pvp && !preview && ambbPvpRest();
   const srcNow = pvp ? src || (presetFriend ? 'friend' : foes.length ? 'local' : 'friend') : 'local';
+  const restFriend = rest && src === 'friend';
   const startPvp = (m, foe) => {
     if (!ready || !catalog || !m || !m.teamA || !m.teamB) return;
     const teamA = {
@@ -6557,20 +6560,35 @@ function AssistantMasmonBattleBeta({
     const plan = AMBB_PLANS.find(p => p.id === sel.plan) || AMBB_PLANS[0];
     body = React.createElement("div", {
       "data-ambb-prep": true
-    }, pvp && React.createElement("div", {
+    }, (pvp || rest) && React.createElement("div", {
       className: "ambb-tabs",
       style: {
         marginBottom: 8
       }
     }, React.createElement("button", {
       "data-ambb-src": "local",
-      className: srcNow === 'local' ? 'on' : '',
+      className: srcNow === 'local' && !restFriend ? 'on' : '',
       onClick: () => setSrc('local')
     }, "🏠 この端末の助手"), React.createElement("button", {
       "data-ambb-src": "friend",
-      className: srcNow === 'friend' ? 'on' : '',
+      className: srcNow === 'friend' || restFriend ? 'on' : '',
       onClick: () => setSrc('friend')
-    }, "👥 フレンドの助手")), srcNow === 'local' && React.createElement("div", {
+    }, "👥 フレンドの助手")), restFriend && React.createElement("div", {
+      className: "ambw-card",
+      "data-ambb-pvp-rest": true,
+      style: {
+        textAlign: 'center'
+      }
+    }, React.createElement("b", {
+      style: {
+        fontSize: 15
+      }
+    }, "フレンド対戦はお休み中"), React.createElement("p", {
+      className: "ambw-small",
+      style: {
+        marginTop: 6
+      }
+    }, "いまはフレンドの助手と対戦できません。再開は更新履歴でお知らせします。この端末の助手どうしの対戦は、いつもどおり遊べます。")), !restFriend && React.createElement(React.Fragment, null, srcNow === 'local' && React.createElement("div", {
       className: "ambw-card"
     }, React.createElement("div", {
       className: "ambb-vs"
@@ -6744,7 +6762,7 @@ function AssistantMasmonBattleBeta({
       speed: speed,
       onSpeed: setSpeed,
       engine: engine
-    }), srcNow === 'friend' && React.createElement(AmbbFriendPanel, {
+    })), srcNow === 'friend' && React.createElement(AmbbFriendPanel, {
       me: me,
       meId: meId,
       engine: engine,
@@ -6759,7 +6777,7 @@ function AssistantMasmonBattleBeta({
       onBattle: startPvp
     }), React.createElement("div", {
       className: "ambw-ctl"
-    }, srcNow === 'local' && React.createElement("button", {
+    }, srcNow === 'local' && !restFriend && React.createElement("button", {
       className: "ambw-btn",
       "data-ambb-start": true,
       disabled: !foeId,
@@ -6801,7 +6819,7 @@ function AssistantMasmonBattleBeta({
       style: {
         marginTop: 6
       }
-    }, "β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。")), React.createElement("div", {
+    }, rest ? 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします。' : React.createElement(React.Fragment, null, "β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。"))), React.createElement("div", {
       className: "ambw-card"
     }, React.createElement("div", {
       className: "ambw-small"

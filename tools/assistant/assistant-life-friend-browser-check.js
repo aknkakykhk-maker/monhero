@@ -259,6 +259,18 @@ const badgeProblems = (page) => page.evaluate(() => {
         await page.locator('[data-alf-visit] [data-assistant-life-room="dra"]').click(); }
       await page.locator('[data-alf-visit-room="dra"]').click();
       // r1115-004: 部屋のシートに「⚔ ◯◯のマスモンに挑む」(対戦の印が真のときだけ)。字が切れない・言葉の途中で折れない・押すと対戦の画面が開く
+      // 2026-12-19 フレンド対戦のお休み(MASMON_PVP_PAUSE.on): ボタンは残り、押せない「お休み中」になる。確かめたらお休みを外して開き直し、元の確かめへ
+      { const rb = page.locator('[data-alf-battle-rest="dra"]');
+        await rb.waitFor({ timeout: 3000 }).catch(() => {});
+        check(`⑳ お休み中: 「⚔ ドラのマスモンに挑む(お休み中)」が押せない形で出る(${v.id})`, (await rb.count()) === 1 && /お休み中/.test(await rb.innerText()) && await rb.isDisabled() && (await page.locator('[data-alf-battle-open]').count()) === 0);
+        const rng = await page.evaluate(() => { const b = document.querySelector('[data-alf-battle-rest]'); if (!b) return ['無い']; const r = b.getBoundingClientRect(); return (r.left < -1 || r.right > innerWidth + 1 || b.scrollWidth > b.clientWidth + 1) ? [`はみ出し ${Math.round(r.left)}〜${Math.round(r.right)} / ${innerWidth}`] : []; });
+        check(`⑳ お休み中のボタンが画面からはみ出さない(${v.id})`, rng.length === 0, rng.join(' / '));
+        await shot(page, `${v.id}-20-battle-rest`);
+        await page.evaluate(() => { MASMON_PVP_PAUSE.on = false; });
+        await page.locator('[data-alf-visit-sheet] .mhl-sheet button:has-text("閉じる")').click();
+        if (!(await page.locator('[data-alf-visit-room="dra"]').count())) await page.locator('[data-alf-visit] [data-assistant-life-room="dra"]').click();
+        await page.locator('[data-alf-visit-room="dra"]').click();
+      }
       { const bt = page.locator('[data-alf-battle-open="dra"]');
         await bt.waitFor({ timeout: 3000 }).catch(() => {});
         check(`⑳ 部屋のシートに「⚔ ドラのマスモンに挑む」が出る(${v.id})`, (await bt.count()) === 1 && /マスモンに挑む/.test(await bt.innerText()));

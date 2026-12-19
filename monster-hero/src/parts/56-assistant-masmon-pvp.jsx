@@ -5,13 +5,20 @@
 //   ★ブリーダーIDと持ち主の鍵はこの中に閉じる(画面に出さない・渡さない)
 //   保存: 新しいキー mh_masmon_pvp_owner_key_v1(持ち主の鍵。はじめて登録するときに作る)だけ
 //   公開の印: RELEASE_FLAGS.assistantMasmonBattlePvp が真のときだけ通信する(偽なら reason 'off')
+//   お休み: MASMON_PVP_PAUSE.on が真のあいだは印が真でも通信しない(reason 'pause')。入口は消さず「お休み中」と出す(56-assistant-masmon-battle-beta.jsx)
 // 返り値の reason は masmonPvpReasonText で日本語にできる
 const MASMON_PVP_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/masmon-pvp`;
 const MASMON_PVP_KEY = 'mh_masmon_pvp_owner_key_v1';
 const MASMON_PVP_TIMEOUT_MS = 12000;
+// フレンド対戦のお休み(2026-12-19 社長「いったん停止していいよ」→「遊べないように閉じる」)。
+//   新しいモンスターの公開でサーバの関数を配り直すため。再開は on を false にするだけ(保存・記録・表には触れていない)
+//   検査(tools/assistant/assistant-masmon-battle-pvp-view-check.js)は、この値を書き換えて開いているときの画面も確かめる
+const MASMON_PVP_PAUSE = { on: true };
+const masmonPvpPaused = () => MASMON_PVP_PAUSE.on === true;
 const MASMON_PVP_CHALLENGE_DAILY = 20;      // サーバの CHALLENGE_DAILY_LIMIT と同じ(残りの目安に使う。決めるのはサーバ)
 const MASMON_PVP_REASON_TEXT = Object.freeze({
   off: 'フレンド対戦は準備中です',
+  pause: 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします',
   network: 'つながりませんでした。少し待ってからもう1度ためしてね',
   server: 'サーバーが混んでいるみたい。少し待ってからもう1度ためしてね',
   no_id: 'この端末ではまだ登録できません',
@@ -26,7 +33,7 @@ const MASMON_PVP_REASON_TEXT = Object.freeze({
   self: '自分とは対戦できません',
 });
 const masmonPvpReasonText = (reason) => MASMON_PVP_REASON_TEXT[reason] || MASMON_PVP_REASON_TEXT.server;
-const masmonPvpOn = () => typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
+const masmonPvpOn = () => !masmonPvpPaused() && typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.assistantMasmonBattlePvp === true;
 const masmonPvpSafeId = (v) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null);
 
 // 持ち主の鍵(16進48字)。無ければ create のときだけ作る
@@ -80,7 +87,7 @@ const masmonPvpRead = async (path) => {
 // 自分の助手の編成を登録する(登録し直しも同じ)。members は出る順。1体 = { slot, species, name, lv(育成の Lv・1〜99), stats, techs?, mastery? }
 //   plan は作戦('attack'|'guard'|'range'|'big')・swapPace は交代の早さ('early'|'late')。無くてよい(計算の表 PLANS・SWAP_PACES の名前)。size は登録する体数(1〜3。members の先頭から)
 const masmonPvpRegister = async ({ assistantId, size, members, plan, swapPace, tactics, userName, icon } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(true);
   if (!me) return { ok: false, reason: 'no_id' };
   const n = Math.max(1, Math.min(3, Number.isInteger(size) ? size : 3));
@@ -95,7 +102,7 @@ const masmonPvpRegister = async ({ assistantId, size, members, plan, swapPace, t
 
 // 登録をやめる(みんなに見せない)
 const masmonPvpUnregister = async ({ assistantId } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(false);
   if (!me) return { ok: false, reason: 'no_entry' };
   const r = await masmonPvpPost({ action: 'unregister', owner: me.owner, key: me.key, assistant: assistantId });
@@ -113,7 +120,7 @@ const masmonPvpEntriesOf = async (ownerIds) => {
 // フレンドに挑む。friendAssistantId が無ければ、そのフレンドがいちばん新しく登録した助手。kind は 'raw'(育成値そのまま)|'fair'(公平)
 //   返り: そのまま simulate({ seed, catalog, teamA, teamB, balance }) に渡せば見返せる形
 const masmonPvpChallenge = async ({ assistantId, friendId, friendAssistantId, kind = 'raw', size = 3 } = {}) => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off' };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off' };
   const me = await masmonPvpSelf(false);
   if (!me) return { ok: false, reason: 'no_entry' };
   const fid = masmonPvpSafeId(friendId);
@@ -162,7 +169,7 @@ const masmonPvpRatings = async ({ kind = 'raw', limit = 50, week = null } = {}) 
 
 // 挑めるフレンドの一覧(名前・アイコン・登録している助手・今日あと何回)
 const masmonPvpFriends = async () => {
-  if (!masmonPvpOn()) return { ok: false, reason: 'off', friends: [], remaining: 0 };
+  if (!masmonPvpOn()) return { ok: false, reason: masmonPvpPaused() ? 'pause' : 'off', friends: [], remaining: 0 };
   const self = masmonPvpSafeId(typeof ensureBreederId === 'function' ? await ensureBreederId() : null);
   if (!self || typeof sbFetchFriendRoster !== 'function') return { ok: false, reason: 'no_id', friends: [], remaining: 0 };
   let roster = [];

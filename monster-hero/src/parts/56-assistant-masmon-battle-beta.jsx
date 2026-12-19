@@ -75,7 +75,9 @@ const ambbTierOf = (rating) => { const r = Number.isFinite(Number(rating)) ? Num
 const AMBB_CARE_JP = Object.freeze({ view: '見に来た', pick: '自分で決めた', ask: '相談', ranch: 'M/B管理' });
 
 // β その2(フレンド対戦+ランキング): 印 assistantMasmonBattlePvp も真のときだけ。サーバの口(56-assistant-masmon-pvp.jsx)は表を読む口が印を見ないので、ここで必ず絞る
-const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function';
+const ambbPvpOn = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpChallenge === 'function' && !(typeof masmonPvpPaused === 'function' && masmonPvpPaused());
+// お休み中(公開の印は真・MASMON_PVP_PAUSE.on が真)。入口を消さずに「お休み中」と出すときだけ真
+const ambbPvpRest = () => ambbOn() && typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantMasmonBattlePvp === true && typeof masmonPvpPaused === 'function' && masmonPvpPaused();
 const AMBB_KINDS = Object.freeze([{ id: 'raw', label: '育ったまま', note: '育てた能力そのままで戦う' }, { id: 'fair', label: '公平', note: '能力の合計とLvをそろえて、戦い方で勝負' }]);
 // 鍵が作り直されて前の登録に入れないときは、サポートへの案内(行を消すのは窓口が社長に確かめてから)
 const ambbPvpReason = (reason) => (reason === 'locked' ? 'この端末では登録できません。お問い合わせ(サポート)へ連絡してください' : typeof masmonPvpReasonText === 'function' ? masmonPvpReasonText(reason) : 'うまくいきませんでした');
@@ -562,7 +564,10 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
 
   // 確かめ(印が偽)ではフレンド対戦を出さない。デバッグの「フレンド対戦を試す」だけは出す(この端末の保存はしないまま)
   const pvp = (ambbPvpOn() && !preview) || (!!tryPvp && typeof masmonPvpChallenge === 'function');
+  // フレンド対戦のお休み(MASMON_PVP_PAUSE.on): タブは残し、押すと「お休み中」を出す(通信しない・登録や記録には触れない)
+  const rest = !pvp && !preview && ambbPvpRest();
   const srcNow = pvp ? (src || (presetFriend ? 'friend' : foes.length ? 'local' : 'friend')) : 'local';
+  const restFriend = rest && src === 'friend';
   // フレンド対戦: サーバが回した試合(種と編成)を同じ計算で見返す。勝ち負けはサーバの返りが正本
   const startPvp = (m, foe) => {
     if (!ready || !catalog || !m || !m.teamA || !m.teamB) return;
@@ -715,12 +720,19 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
     const plan = AMBB_PLANS.find(p => p.id === sel.plan) || AMBB_PLANS[0];
     body = (
       <div data-ambb-prep>
-        {pvp && (
+        {(pvp || rest) && (
           <div className="ambb-tabs" style={{ marginBottom: 8 }}>
-            <button data-ambb-src="local" className={srcNow === 'local' ? 'on' : ''} onClick={() => setSrc('local')}>🏠 この端末の助手</button>
-            <button data-ambb-src="friend" className={srcNow === 'friend' ? 'on' : ''} onClick={() => setSrc('friend')}>👥 フレンドの助手</button>
+            <button data-ambb-src="local" className={srcNow === 'local' && !restFriend ? 'on' : ''} onClick={() => setSrc('local')}>🏠 この端末の助手</button>
+            <button data-ambb-src="friend" className={srcNow === 'friend' || restFriend ? 'on' : ''} onClick={() => setSrc('friend')}>👥 フレンドの助手</button>
           </div>
         )}
+        {restFriend && (
+          <div className="ambw-card" data-ambb-pvp-rest style={{ textAlign: 'center' }}>
+            <b style={{ fontSize: 15 }}>フレンド対戦はお休み中</b>
+            <p className="ambw-small" style={{ marginTop: 6 }}>いまはフレンドの助手と対戦できません。再開は更新履歴でお知らせします。この端末の助手どうしの対戦は、いつもどおり遊べます。</p>
+          </div>
+        )}
+        {!restFriend && <>
         {srcNow === 'local' && <div className="ambw-card">
           <div className="ambb-vs">
             <img src={faceOf(meId)} alt=""/>
@@ -779,9 +791,10 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
           </div>
         )}
         <AmbbSettings set={set} onSet={setSet} local={srcNow === 'local'} size={size} sizeMax={sizeMax} onSize={(n) => setSel({ size: n, order: picked.slice(0, n) })} speed={speed} onSpeed={setSpeed} engine={engine}/>
+        </>}
         {srcNow === 'friend' && <AmbbFriendPanel me={me} meId={meId} engine={engine} catalog={catalog} units={chosen} size={size} plan={modeNow === 'auto' ? 'omakase' : sel.plan} swap={modeNow === 'auto' ? 'omakase' : sel.swap} tactics={ambbTacticsOf(meId, chosen.map(u => u.row))} reg={save.reg[meId]} preset={presetFriend} onBattle={startPvp}/>}
         <div className="ambw-ctl">
-          {srcNow === 'local' && <button className="ambw-btn" data-ambb-start disabled={!foeId} onClick={start}>⚔ 対戦する</button>}
+          {srcNow === 'local' && !restFriend && <button className="ambw-btn" data-ambb-start disabled={!foeId} onClick={start}>⚔ 対戦する</button>}
           <button className="ambw-btn2" data-ambb-rank-open onClick={() => setPhase('rank')}>🏆 ランキング</button>
         </div>
         {preview && <p className="ambw-small" style={{ textAlign: 'center', marginTop: 8 }}>公開前の確かめです。戦績も設定も保存しません。{tryPvp ? 'フレンド対戦は本物のサーバに登録・記録されます。' : ''}</p>}
@@ -794,7 +807,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
       <div data-ambb-rank>
         <div className="ambw-card" style={{ textAlign: 'center' }}>
           <b style={{ fontSize: 16 }}>🏆 ランキング<span className="ambb-beta">β</span></b>
-          <p className="ambw-small" style={{ marginTop: 6 }}>β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。</p>
+          <p className="ambw-small" style={{ marginTop: 6 }}>{rest ? 'フレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします。' : <>β のあいだは準備中です。フレンドの助手と対戦できるようになったら、ポイントの順位と段がここに出ます。</>}</p>
         </div>
         <div className="ambw-card">
           <div className="ambw-small">段(ポイントで決まります・はじめは 1500)</div>

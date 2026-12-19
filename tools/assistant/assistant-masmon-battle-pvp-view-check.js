@@ -7,6 +7,7 @@
 //   ② 印が真: じゅんびに「この端末/フレンド」・フレンドの助手が並ぶ・区分2つ・挑むと登録してから挑む・観戦と振り返りにポイントの増減
 //   ③ 見返しがサーバの結果と合う(版がちがう、が出ない)・この端末の戦績は増えない
 //   ④ ランキング: 区分2つ×ポイント/今週・自分の行が分かる・locked のときサポートへの案内
+//   ⓪ お休み(MASMON_PVP_PAUSE.on が真・2026-12-19): 入口は残り、押すと「お休み中」・サーバを呼ばない・保存を変えない。②〜⑤はお休みを外して確かめる
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -128,8 +129,28 @@ const routeServer = async (page) => {
     check('印が偽: フレンドの欄・本物のランキングが出ず、サーバを呼ばない', await page.evaluate(() => !document.querySelector('[data-ambb-src]') && !document.querySelector('[data-ambb-rank-live]')) && calls.post.length === 0 && !calls.read.some(t => /^masmon_pvp_/.test(t)), JSON.stringify(calls));
     await page.evaluate(() => AMBB_HOST.set(null));
 
-    // ② 印が真
+    // ⓪ お休み: 印が真でも、入口は残して「お休み中」と出す・サーバを呼ばない・保存を変えない
     await page.evaluate(() => { RELEASE_FLAGS.assistantMasmonBattlePvp = true; });
+    check('お休み: 出している版ではお休みが入っている', await page.evaluate(() => typeof MASMON_PVP_PAUSE !== 'undefined' && MASMON_PVP_PAUSE.on === true));
+    calls.post.length = 0; calls.read.length = 0;
+    const restSave = await page.evaluate(() => localStorage.getItem('mh_assistant_masmon_battle_v1'));
+    const restApi = await page.evaluate(async () => ({ ch: await masmonPvpChallenge({ assistantId: 'mua', friendId: 'aoi-0001', friendAssistantId: 'kiki' }), fr: await masmonPvpFriends(), on: ambbPvpOn(), rest: ambbPvpRest(), text: masmonPvpReasonText('pause') }));
+    check('お休み: 口は通信せず「お休み中」を返す', restApi.ch.reason === 'pause' && restApi.fr.reason === 'pause' && !restApi.on && restApi.rest && /お休み中/.test(restApi.text), JSON.stringify(restApi));
+    await page.evaluate(() => assistantMasmonBattleOpen({ assistantId: 'mua', from: 'room' }));
+    await page.waitForFunction(() => !!document.querySelector('[data-ambb-prep]'), { timeout: 20000 }).catch(() => {});
+    check('お休み: 「フレンドの助手」の入口は残る', await page.evaluate(() => !!document.querySelector('[data-ambb-src="friend"]')));
+    await clickSel('[data-ambb-src="friend"]');
+    await page.waitForTimeout(500);
+    await shot('0-rest');
+    check('お休み: 押すと「お休み中」が出て、挑む・登録のボタンは出ない', await page.evaluate(() => /お休み中/.test(document.querySelector('[data-ambb-pvp-rest]')?.textContent || '') && !document.querySelector('[data-ambb-friend]') && !document.querySelector('[data-ambb-challenge]') && !document.querySelector('[data-ambb-register]')));
+    await clickSel('[data-ambb-rank-open]');
+    await page.waitForTimeout(800);
+    check('お休み: ランキングは「お休み中」の案内だけ(表を読まない)', await page.evaluate(() => /お休み中/.test(document.querySelector('[data-ambb-rank]')?.textContent || '') && !document.querySelector('[data-ambb-rank-row]')));
+    check('お休み: サーバの関数も表も呼ばない・保存は変わらない', calls.post.length === 0 && calls.read.filter(t => /^masmon_pvp_/.test(t)).length === 0 && (await page.evaluate(() => localStorage.getItem('mh_assistant_masmon_battle_v1'))) === restSave, JSON.stringify(calls));
+    await page.evaluate(() => AMBB_HOST.set(null));
+
+    // ② 印が真(お休みを外す)
+    await page.evaluate(() => { RELEASE_FLAGS.assistantMasmonBattlePvp = true; MASMON_PVP_PAUSE.on = false; });
     check('端末の中に相手がいなくても、入口は押せる(フレンド対戦がある)', await page.evaluate(() => assistantMasmonBattleRowInfo('mua').disabled === false));
     await page.evaluate(() => assistantMasmonBattleOpen({ assistantId: 'mua', from: 'room' }));
     await page.waitForFunction(() => !!document.querySelector('[data-ambb-friend-opt]'), { timeout: 20000 }).catch(() => {});

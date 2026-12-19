@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 18:08", type:'update', title:'助手のマスモンのフレンド対戦は、いまお休み中です', status:'new', group:'assistant', releaseFlag:'assistantMasmonBattlePvp',
+    items:[
+      '助手のマスモンのフレンド対戦は、いまお休み中です。再開は更新履歴でお知らせします。',
+      'お休みのあいだも、これまでの登録・戦績・ランキングはそのまま残ります。',
+      'この端末の助手どうしのマスモン対戦は、いつもどおり遊べます。',
+    ],
+  },
+  {
     date: "2026-12-19 12:02", type:'update', title:'寿命が来たマスモンにも、トレーニングチケットが使えるようになりました', status:'new', group:'assistant', releaseFlag:'assistantMasmonBond',
     items:[
       'M/B管理で、寿命が来た助手のマスモンにもトレーニングチケット・重トレーニングチケットを使えるようになりました。',
