@@ -1304,9 +1304,9 @@ const Audio_ = (() => {
         if(long){
           rhythmGain.connect(masterOut||ctx.destination);
           // 曲の終わりまで鳴ったら、輪にする試聴は頭から鳴らし直す。演奏は終わりにする
-          // Android の単発演奏だけ先頭を解放。試聴・BGM の周回は頭が必要。
+          // 単発の Android と、通常演奏の iPhone・iPad では先頭を解放。試聴・BGM の周回は頭が必要。
           // 巻き戻しは seek / restart / resume の prepareAt が再度用意する。
-          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&androidDevice()});
+          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&(androidDevice()||(!autoStart&&!quest&&!chunked&&options?.atMs==null&&iosDevice()))});
           if(t0===false){dropGainEntry();return false;}
           offsetSeconds=offset; startedAt=t0; playing=true;
           return true;
