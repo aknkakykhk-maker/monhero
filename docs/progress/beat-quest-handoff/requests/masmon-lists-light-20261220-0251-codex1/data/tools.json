@@ -1,0 +1,101 @@
+{
+  "tools/masu/monster-list-filter-check.js": {
+    "blob": "a79c14cbee4efc0ff1af18883940936036ddc92f",
+    "current": {
+      "exit": 0,
+      "okLines": 11
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 11
+    }
+  },
+  "tools/monster/monster-list-filter-check.js": {
+    "blob": "e0aa86c42eb165c457e281321923cdf22456a3c3",
+    "current": {
+      "exit": 0,
+      "okLines": 22
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 22
+    }
+  },
+  "tools/masu/monster-power-check.js": {
+    "blob": "11e841d01385a713c9563d60baf976d620bab87b",
+    "current": {
+      "exit": 0,
+      "okLines": 48
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 48
+    }
+  },
+  "tools/masu/monster-detail-unified-check.js": {
+    "blob": "1ef561f3df4a7f81df81f6b6f340d32371b93cfa",
+    "current": {
+      "exit": 0,
+      "okLines": 96
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 96
+    }
+  },
+  "tools/monster/monster-card-consistency-check.js": {
+    "blob": "dc60ddbf4e463dcb189414cbda75af64c1081ad5",
+    "current": {
+      "exit": 0,
+      "okLines": 40
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 40
+    }
+  },
+  "tools/monster/monster-art-fit-check.js": {
+    "blob": "e2585717bd8379e46090890464e49a847ff8b983",
+    "current": {
+      "exit": 0,
+      "okLines": 116
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 116
+    }
+  },
+  "tools/masu/masu-lock-check.js": {
+    "blob": "09390d551647fac37458ae9930cc2edd07166ce3",
+    "current": {
+      "exit": 0,
+      "okLines": 31
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 31
+    }
+  },
+  "tools/masu/party-set-check.js": {
+    "blob": "b7ab228e4f96271fa8334447e43ce174f137717a",
+    "current": {
+      "exit": 0,
+      "okLines": 0
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 0
+    }
+  },
+  "tools/masu/monster-detail-actions-check.js": {
+    "blob": "3bfec0312b1da86d9002a7300311d78336ceb2e4",
+    "current": {
+      "exit": 0,
+      "okLines": 9
+    },
+    "trial": {
+      "exit": 0,
+      "okLines": 9
+    }
+  }
+}

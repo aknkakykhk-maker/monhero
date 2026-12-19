@@ -1,0 +1,2378 @@
+[
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "5866d740ad6adfdd0375680e9320b66cb55cc9c0c60a492b3348ae22ffd02a70",
+    "trial": "5866d740ad6adfdd0375680e9320b66cb55cc9c0c60a492b3348ae22ffd02a70",
+    "cardData": "96f12e9a83ebc1af634cfdb20356c69a3979fff78763aad187b461a9580ce085",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "a41226a30239ae72f94443ebc13e5fdcfbed73d1fcafba6eab07604ac118dcbc",
+    "trial": "a41226a30239ae72f94443ebc13e5fdcfbed73d1fcafba6eab07604ac118dcbc",
+    "cardData": "e43a2706e51f847f35576da1111e111e0a3f573b9addf69d01a386bccdb44977",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "4e929d8e1a2f72188978634b4f3e0cf382124ce4ca94defb1083773d6fcd5d50",
+    "trial": "4e929d8e1a2f72188978634b4f3e0cf382124ce4ca94defb1083773d6fcd5d50",
+    "cardData": "9f798451e806574eb7bcc0793baae496e93b95e4f72490220e4f727f45a733e5",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "d6f0bac290167fb243a40f6ca611a1a994c6c992b00b8c762ef5e3fc361ac295",
+    "trial": "d6f0bac290167fb243a40f6ca611a1a994c6c992b00b8c762ef5e3fc361ac295",
+    "cardData": "c1017900fba9fb7676ecbd219cc162cf4379295ce88798ac306374eeb185f9a8",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "cac8bf948ec05dcd413cb3949f219b7f71b2e91ce77d58f01684447965244e34",
+    "trial": "cac8bf948ec05dcd413cb3949f219b7f71b2e91ce77d58f01684447965244e34",
+    "cardData": "cdad0ebcb6cc9e1155532f352acee01e856306d6938f2ce4fa2f622513a65ff2",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "552cdca2f66b4a752700ca87a23be0c15d4d7d878856ba062baad2f6f73a1dc1",
+    "trial": "552cdca2f66b4a752700ca87a23be0c15d4d7d878856ba062baad2f6f73a1dc1",
+    "cardData": "417ab1ef18945fff90de12323502de35fcb237cac658c3e7ec31b3a15f564c98",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "3f2b07f2cd971a8b72818b0cf304258c52d10695dc10510b7425e03245e77118",
+    "trial": "3f2b07f2cd971a8b72818b0cf304258c52d10695dc10510b7425e03245e77118",
+    "cardData": "7f3fe464977255a57395b66d1301c6c3afc71bcfa2d1dbd85cbd87524d09961f",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "d85a14dfa51ccb09ca2ec31e266af898dcac2cd42dbcf4674c8eaf6c31dfaffd",
+    "trial": "d85a14dfa51ccb09ca2ec31e266af898dcac2cd42dbcf4674c8eaf6c31dfaffd",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "58c03bb7b2db74590173e5bd8dcfe1fc758025845787b685ce66776d460ce284",
+    "trial": "58c03bb7b2db74590173e5bd8dcfe1fc758025845787b685ce66776d460ce284",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "ac682b800981ffd691b024fbf3e6acb5e302600749b4ebceb5b7bb75676f668b",
+    "trial": "ac682b800981ffd691b024fbf3e6acb5e302600749b4ebceb5b7bb75676f668b",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "8ed67a978fad5e86f9058797007ea8bb93a5ea176798901bc70ada8d115a0070",
+    "trial": "8ed67a978fad5e86f9058797007ea8bb93a5ea176798901bc70ada8d115a0070",
+    "cardData": "9015b490d89d70363497590b399de60f1bd513f9c4aa5245fdb264c4c3eb9523",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 390,
+    "height": 844,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "e1a4fa04aa840ba488faac941250f68cf83289ed7e9d882355ff74d8fc161a19",
+    "trial": "e1a4fa04aa840ba488faac941250f68cf83289ed7e9d882355ff74d8fc161a19",
+    "cardData": "010653236d7a0ae7fce1bcd0ac17f0a7378f980cdb06877bc9420a5a01cab6b7",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "f11dd662b4a31b61dd464f8f83596ca7502dfd9802e9f804a0947dac30e0a89f",
+    "trial": "f11dd662b4a31b61dd464f8f83596ca7502dfd9802e9f804a0947dac30e0a89f",
+    "cardData": "1a4f3b62c654e1cdd18be77cab78ae4c6f6f4025404a7749ab1ffcc975886819",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "6a4fa2c584b82dbdd1b475aa53785aa9d4014ae7bb70c772c20d6893aa8ea11a",
+    "trial": "6a4fa2c584b82dbdd1b475aa53785aa9d4014ae7bb70c772c20d6893aa8ea11a",
+    "cardData": "e95defa2cdfb59d083c58395d25fa9ca2fb6a019a0e4fc5db0b3ada3998b9e6a",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "a9ad6cb4e234d7d88bd34e057950eaa79c11e4cdc8ee4e917fe807b03d432061",
+    "trial": "a9ad6cb4e234d7d88bd34e057950eaa79c11e4cdc8ee4e917fe807b03d432061",
+    "cardData": "ff4b9c0fee6e41b2410111d8ad2fe3265564f26031f794ad26cb5096aad99dd1",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "bb41805b9b90762994848545b67bc403bc0450718236d4acafe3061b9224ef9b",
+    "trial": "bb41805b9b90762994848545b67bc403bc0450718236d4acafe3061b9224ef9b",
+    "cardData": "c1017900fba9fb7676ecbd219cc162cf4379295ce88798ac306374eeb185f9a8",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "06afc53a73c30fd5e7eaf8aae1ccf16360f6b65beff7a7a43a02da507aff0495",
+    "trial": "06afc53a73c30fd5e7eaf8aae1ccf16360f6b65beff7a7a43a02da507aff0495",
+    "cardData": "30920eeba9751f65b9853ed5557d4901551e3313a8fcb9e743a9379fc1bafb14",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "64f7fe3276a8e31a2de42639c87424a5c851bd5c5c7b8cd38f4c2b8db3ef4c46",
+    "trial": "64f7fe3276a8e31a2de42639c87424a5c851bd5c5c7b8cd38f4c2b8db3ef4c46",
+    "cardData": "5c94ed8957df8f7086271f75127c52cb0993faf4d6ad5a0fd0b1383ed240996f",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "cb56a742c5c521df32cffa5e4df6894e0aa98c687038e81ab4b867cf579a603f",
+    "trial": "cb56a742c5c521df32cffa5e4df6894e0aa98c687038e81ab4b867cf579a603f",
+    "cardData": "11a8c10eaca84435f2697ca9b433441f9b3639c788e1a28147d43d5dcce9bf7a",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "6029891eab33a7f8301b63d97256b6fcc99515d0e6fb905316bc0cefb216486a",
+    "trial": "6029891eab33a7f8301b63d97256b6fcc99515d0e6fb905316bc0cefb216486a",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "6791bce2291b8573b9f021d140c50f86aafa99611997b7035852a0fee0e30bcf",
+    "trial": "6791bce2291b8573b9f021d140c50f86aafa99611997b7035852a0fee0e30bcf",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "81bb8371ff4e172fc4f20a829f7d56ed0ff9281e126d3aca46c52a6775aeba43",
+    "trial": "81bb8371ff4e172fc4f20a829f7d56ed0ff9281e126d3aca46c52a6775aeba43",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "6ff09957ae9f05ea2a203ac97810ff8a6545ad1ae4ea3810f5ada540670ea3b7",
+    "trial": "6ff09957ae9f05ea2a203ac97810ff8a6545ad1ae4ea3810f5ada540670ea3b7",
+    "cardData": "74cbf644f7fd6102b554cf3ce407a788fca460f5c75f6f66c379115af920f6cd",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 390,
+    "height": 844,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "b825e9f1afcffed720fe3d49ff241fa6e4f8a2d68ff820269d759addceb510e0",
+    "trial": "b825e9f1afcffed720fe3d49ff241fa6e4f8a2d68ff820269d759addceb510e0",
+    "cardData": "010653236d7a0ae7fce1bcd0ac17f0a7378f980cdb06877bc9420a5a01cab6b7",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "252863693bcf1d7787656817570072201b7406eeefc7d0cc8bb82ec1e46c8c21",
+    "trial": "252863693bcf1d7787656817570072201b7406eeefc7d0cc8bb82ec1e46c8c21",
+    "cardData": "8cc610eb2da7a14a6e0cca035c533ab44898b1beed47fa81476deb3ae472e0f9",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "d5727fe297cc0cc8256f42b1556b7d663c5f288b3b6745aadea8ed25810902c2",
+    "trial": "d5727fe297cc0cc8256f42b1556b7d663c5f288b3b6745aadea8ed25810902c2",
+    "cardData": "0daf2817c7692c5057866f2253ff9f0e4795887b9bfbcdff34a76334bdce604a",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "b775b70fb23a3b9fc6a420f622a5b3f60159f9abdf769d1a8c2e66cd6a448290",
+    "trial": "b775b70fb23a3b9fc6a420f622a5b3f60159f9abdf769d1a8c2e66cd6a448290",
+    "cardData": "9519b3f14d9e6b18b06c9f9900f890f4ee9872b69cfcb4bbb3a6be0e8a1fce6a",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "c6cbc376a02f17c5be52d8c9938ad3375790afce3aec15f4fae0dfe4cc25f46d",
+    "trial": "c6cbc376a02f17c5be52d8c9938ad3375790afce3aec15f4fae0dfe4cc25f46d",
+    "cardData": "0b4cc78d6efdc703daa95e81910f33e7618532a5411329a057675559ddc06de3",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "6bd38edfb7f4b89932794c3e11359c2d5283b7e01e30c6b1f76a2f403d5a9dbc",
+    "trial": "6bd38edfb7f4b89932794c3e11359c2d5283b7e01e30c6b1f76a2f403d5a9dbc",
+    "cardData": "237b403e9fa80efd81428fb72b13a02b8a2f00d323ceeae02597d7d7909b5f97",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "fa631639bdf3a08dac6d0437c770fb01d616543458165ce1bd8e5e64ddc42e5c",
+    "trial": "fa631639bdf3a08dac6d0437c770fb01d616543458165ce1bd8e5e64ddc42e5c",
+    "cardData": "4b27589575ea2fe44993be4b75d28ab0e680275ac4e680adf7dfab3231d1b850",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "b8671891030fe50ce3d98d622b49f9e6a8f61fc0671f3795ea0937f2ff390f70",
+    "trial": "b8671891030fe50ce3d98d622b49f9e6a8f61fc0671f3795ea0937f2ff390f70",
+    "cardData": "685986581c8d0bba37521fedfc2c79196ee599e1ca876ec469be1d7fe8713cc7",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "748d2df632c336cd26e075b0d0ff2fc32138c876e94e50ab3396c6f1d8c1f219",
+    "trial": "748d2df632c336cd26e075b0d0ff2fc32138c876e94e50ab3396c6f1d8c1f219",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "fc37811283ae5c275fd25894f81e3e54dcaa5a204bb3eae73b1ca445a845fd19",
+    "trial": "fc37811283ae5c275fd25894f81e3e54dcaa5a204bb3eae73b1ca445a845fd19",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "45505db1421dde4ee61f4a6746b6100a3cbcf8bbc42df13cbe709f4c40c8aa22",
+    "trial": "45505db1421dde4ee61f4a6746b6100a3cbcf8bbc42df13cbe709f4c40c8aa22",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "8eef73f4279f85bbee3a5a25dc627f8aae58996186f933794dbee8027a93a3f8",
+    "trial": "8eef73f4279f85bbee3a5a25dc627f8aae58996186f933794dbee8027a93a3f8",
+    "cardData": "3c6460e4d70e0f47ede7af09ac5192ce04b60ac864362f7d2e9125950cff51ca",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 320,
+    "height": 568,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "26a16cc12745856efa366815ca32b5a2faab1fe23291a5019f16bee7fefd722f",
+    "trial": "26a16cc12745856efa366815ca32b5a2faab1fe23291a5019f16bee7fefd722f",
+    "cardData": "df8d9a7c2077f54eade3fd3e5b5527db66b54a9de3f30a06ca8f670e07ec61e1",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "c22b6829202a8d1c5820c92450735ba0f5d23e6a1e8008be8bce69ebf6aa61d2",
+    "trial": "c22b6829202a8d1c5820c92450735ba0f5d23e6a1e8008be8bce69ebf6aa61d2",
+    "cardData": "c798165a6f32883252a0b25be7e203c1746d744c4b28e5487dda917d9855fb21",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "8b13d4fa587a69e9cf440afd2ca2ce8c3b754fe41812de3ad30b85a203ddd94f",
+    "trial": "8b13d4fa587a69e9cf440afd2ca2ce8c3b754fe41812de3ad30b85a203ddd94f",
+    "cardData": "5e9a10577c594dc2cc744dfc8614643545192fc70a044f0bac7686345a0d419c",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "a5d75d989844c2b5c78c0e19385acf3e0f6c0682c789d52eebdeeefca05165be",
+    "trial": "a5d75d989844c2b5c78c0e19385acf3e0f6c0682c789d52eebdeeefca05165be",
+    "cardData": "fc5f147cba36567318f912b8187298fdce05705295c99c54088c551b402f27a3",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "8df52089d2f1b54351365ea74c0aae2be23592c8d00f0dfbcb23a39dc9d68679",
+    "trial": "8df52089d2f1b54351365ea74c0aae2be23592c8d00f0dfbcb23a39dc9d68679",
+    "cardData": "a32927c5532f010557f445f8b6e2258017b7a95790036c57e08e858b52784f71",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "d1fa81ce286703d4d6a2555f46fb3996fc89bd00b25ddedd60683031083ffc19",
+    "trial": "d1fa81ce286703d4d6a2555f46fb3996fc89bd00b25ddedd60683031083ffc19",
+    "cardData": "f021fffb31ea365c7f34e46dcf29a52a185e5defe0d1df8ded25331af68a9676",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "6b68f90c693ee1cece923ffb47dcf5352824fc0f196b15171b9e0f0a9de9c121",
+    "trial": "6b68f90c693ee1cece923ffb47dcf5352824fc0f196b15171b9e0f0a9de9c121",
+    "cardData": "b561c46caada138608856d06595edb5ff2693f35ed138aaf1c81c4eeaa068d11",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "47982c969aa042024bdb6b5878cf2e4339765bd13edf2eea5035cc24571b5234",
+    "trial": "47982c969aa042024bdb6b5878cf2e4339765bd13edf2eea5035cc24571b5234",
+    "cardData": "c13443bd2ba3d7929c53fc586328c6c52207b1e86c1938436911bdb030e06a00",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "b7d93e67362a4a2e22ffc234d70471703c6b63f6484471d51b800634d2c98438",
+    "trial": "b7d93e67362a4a2e22ffc234d70471703c6b63f6484471d51b800634d2c98438",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "5956ab90e76ceef791d9fbcd09e4c000589d81ca10e097ab93e278d0a848ad79",
+    "trial": "5956ab90e76ceef791d9fbcd09e4c000589d81ca10e097ab93e278d0a848ad79",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "bdf28e067c92e2d74d3b109b892f2fd78d32fc722634ca5d2ce57e97691501f6",
+    "trial": "bdf28e067c92e2d74d3b109b892f2fd78d32fc722634ca5d2ce57e97691501f6",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "8e358dd0702f36dbf21b3e47d36ad40e38e74d5b9b26de6899d4bd56e287ac23",
+    "trial": "8e358dd0702f36dbf21b3e47d36ad40e38e74d5b9b26de6899d4bd56e287ac23",
+    "cardData": "a2cefafa4c16436db6b9da1e7e16736659569cf4a332b75c87c19a851df5008a",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 320,
+    "height": 568,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "23936637a92eb56c37eac1e96b1dcefbb3fd8ea7a009459468a91b180ba6ee8f",
+    "trial": "23936637a92eb56c37eac1e96b1dcefbb3fd8ea7a009459468a91b180ba6ee8f",
+    "cardData": "df8d9a7c2077f54eade3fd3e5b5527db66b54a9de3f30a06ca8f670e07ec61e1",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "6653929ecc7a8094f1bd0731cccb4a1a8492f2d0baae434f7a6ed6eeba1656bf",
+    "trial": "6653929ecc7a8094f1bd0731cccb4a1a8492f2d0baae434f7a6ed6eeba1656bf",
+    "cardData": "d7459b054e95e19c841b45f89747e9c0cc2f5fb5c675a82f148ae0a1e8dc291e",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "fe1414c334f3e21f2b75f246fee379857f5ea8d5e84d2de590304dfa17329f4f",
+    "trial": "fe1414c334f3e21f2b75f246fee379857f5ea8d5e84d2de590304dfa17329f4f",
+    "cardData": "ef7d8783bd231d97cb860856275f0964893702d360178c692514f34e1cfefa01",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "5fbe186d8f2fb7802a7bb00cc317b5ba19dd6622e5088d9887ac476e35ccaf4f",
+    "trial": "5fbe186d8f2fb7802a7bb00cc317b5ba19dd6622e5088d9887ac476e35ccaf4f",
+    "cardData": "19a4c568111947d0c1af30f86a9a3070df0a42e49c6a023cf9adf4b194c271a8",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "820cc4070d2b482cb8aeda320f6a38723a3805b91780f2fb1bf41b391c39f50c",
+    "trial": "820cc4070d2b482cb8aeda320f6a38723a3805b91780f2fb1bf41b391c39f50c",
+    "cardData": "42c8d64e400855fac2a64e03beb095c8b4cf9a65957928547a4baf58d1b338c3",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "eb390eeec210e2df0785ec58b7a7125f3295bcc5f3c6f175eb804e310e081c78",
+    "trial": "eb390eeec210e2df0785ec58b7a7125f3295bcc5f3c6f175eb804e310e081c78",
+    "cardData": "b532365a47b606fb3e60621594eed09583275e1715ef39752cf0626571c560f1",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "3a04ee628ed988f9cdc4799238ae8553cac8da0e8440e04ec922ffd58006e4ce",
+    "trial": "3a04ee628ed988f9cdc4799238ae8553cac8da0e8440e04ec922ffd58006e4ce",
+    "cardData": "e41d2d9f4501af80b432284bc8e9f0128672975e3fa4d7219b48475f06b91ba6",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "61a9f27c2c05c43c74c20e808095f0834ab66e8eddfc997d2407897257f52d89",
+    "trial": "61a9f27c2c05c43c74c20e808095f0834ab66e8eddfc997d2407897257f52d89",
+    "cardData": "ac9962b945e2980354c69a5804cde1eee0002a301dd62f161ef97ec81056f087",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "fd36320bc08d136acd538809166226a0c41aa19012b75ff30c7bba0b132845d4",
+    "trial": "fd36320bc08d136acd538809166226a0c41aa19012b75ff30c7bba0b132845d4",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "7e16ee0879f310733e65fe2135d382d4ec874477948f732057680e9ca5cb6692",
+    "trial": "7e16ee0879f310733e65fe2135d382d4ec874477948f732057680e9ca5cb6692",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "29d2576ddd81e4f987a0c7ac52228fd8a48fc2febe5112bda9adcaac5ec603ee",
+    "trial": "29d2576ddd81e4f987a0c7ac52228fd8a48fc2febe5112bda9adcaac5ec603ee",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "28a4566b45fea2a9f5f7baa74fe4a83ace1c9f641bd34049fcb4c33741cc7b52",
+    "trial": "28a4566b45fea2a9f5f7baa74fe4a83ace1c9f641bd34049fcb4c33741cc7b52",
+    "cardData": "a7b5f3601862c371d7e7f0800d3266a838ee85dd1547ec95000c3b09d2141606",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "width": 844,
+    "height": 390,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "309e6ae52690e38d8e675b4b933e8056998699339851058d08271be680db0682",
+    "trial": "309e6ae52690e38d8e675b4b933e8056998699339851058d08271be680db0682",
+    "cardData": "544487f25464d0195df4e9e5f926248d627e4acbca506cc158bc4b0f8b8d4785",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "roster",
+    "case": "モンスター編成",
+    "cards": 32,
+    "different": 0,
+    "current": "4e115540c401c75c8e48324d626ecc2065c1b383e3db78188da761984a76082a",
+    "trial": "4e115540c401c75c8e48324d626ecc2065c1b383e3db78188da761984a76082a",
+    "cardData": "e25ea515d7a3829d9075ae139e021dc4e85d790fb2242bb72b71aa30f80d4e0b",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "choice",
+    "case": "同じ種を選び直した直後",
+    "cards": 32,
+    "different": 0,
+    "current": "8e9e41113fb13a9285a7e9b263409066c4ad8ed43af2cf2c08e0c39fb5e9ea04",
+    "trial": "8e9e41113fb13a9285a7e9b263409066c4ad8ed43af2cf2c08e0c39fb5e9ea04",
+    "cardData": "a4cbadd5dbe612aa65509d0c95c01909a7980ae14f3979fca768e8841e928467",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "masu",
+    "case": "マスモン一覧",
+    "cards": 24,
+    "different": 0,
+    "current": "6e93d8ff81415027bbc193e9cbcc6ca80ad0ff31bb9ade72531a5f9efbe08a43",
+    "trial": "6e93d8ff81415027bbc193e9cbcc6ca80ad0ff31bb9ade72531a5f9efbe08a43",
+    "cardData": "f788c84e68bd15c0d62035cc842a17f953711fb31d875b49ff587fb19cbc97d0",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "base",
+    "case": "ベースモン一覧",
+    "cards": 8,
+    "different": 0,
+    "current": "5e007bf6e3f18b5b24a36799c37045ecf22662421e568550b5250a37b3cc6295",
+    "trial": "5e007bf6e3f18b5b24a36799c37045ecf22662421e568550b5250a37b3cc6295",
+    "cardData": "5264befc6653e9e9f0b6becb7afc398258555b3664807f01f550b4e74a914b6d",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "power",
+    "case": "総合力順に並べ替え",
+    "cards": 32,
+    "different": 0,
+    "current": "5034b47b655cad3dad6c67d06d19c5d9ae69e3cc7059c1f67b02f3877f59fba9",
+    "trial": "5034b47b655cad3dad6c67d06d19c5d9ae69e3cc7059c1f67b02f3877f59fba9",
+    "cardData": "dde7fd48d38394bf8de53e673a5b6bdb6791def2b7fe90e99865715e660a6dd7",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "lineage",
+    "case": "モッチー種だけに絞り込み",
+    "cards": 4,
+    "different": 0,
+    "current": "0f506283e2c3ae756f880ca32a6babb54e3031d118ccd7277ced30ff2735300e",
+    "trial": "0f506283e2c3ae756f880ca32a6babb54e3031d118ccd7277ced30ff2735300e",
+    "cardData": "1fdfc371546918fb778268564eb12db9af6eb3bd045903d6c4a53ed16e4ab9fe",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "active",
+    "case": "編成中だけを表示",
+    "cards": 1,
+    "different": 0,
+    "current": "b7600eca7a0b05112e489a3ce01b4666ce4691d4076c1fcc4c23d4d20b6efa0d",
+    "trial": "b7600eca7a0b05112e489a3ce01b4666ce4691d4076c1fcc4c23d4d20b6efa0d",
+    "cardData": "e86aee2a340cf3e291c9821d795a1d4c4a46e2d2a21997e5395b9018d25119af",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "no-roster",
+    "case": "該当なし　編成",
+    "cards": 0,
+    "different": 0,
+    "current": "2af777cd018cf5679630e01953044f62527d3e4361f1b2de41ab609c61b2e017",
+    "trial": "2af777cd018cf5679630e01953044f62527d3e4361f1b2de41ab609c61b2e017",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "no-base",
+    "case": "該当なし　ベースモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "29b964db5205288c27334ee2b43b97f2e4dadaf4a0ad11fff79836042c9efb11",
+    "trial": "29b964db5205288c27334ee2b43b97f2e4dadaf4a0ad11fff79836042c9efb11",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "no-masu",
+    "case": "該当なし　マスモン一覧",
+    "cards": 0,
+    "different": 0,
+    "current": "f385c0e60a1b4d98481bdbbc99303b2540826de47d5bcce70cc42af7135f4c07",
+    "trial": "f385c0e60a1b4d98481bdbbc99303b2540826de47d5bcce70cc42af7135f4c07",
+    "cardData": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "masu-revisit",
+    "case": "条件を引き継いだマスモン一覧",
+    "cards": 2,
+    "different": 0,
+    "current": "c84888ef40d7d6676b72adefc5a171746eca88a53c4e3446802273282fa44170",
+    "trial": "c84888ef40d7d6676b72adefc5a171746eca88a53c4e3446802273282fa44170",
+    "cardData": "29a855c569c7d195c39e4cd7bf574bc4cc4a7a273aae23a2763e31bb951d5e57",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "width": 844,
+    "height": 390,
+    "id": "base-revisit",
+    "case": "条件を引き継いだベースモン一覧",
+    "cards": 1,
+    "different": 0,
+    "current": "edf2753d177fda7668c27c6a5fd4d1040e15642d71bc0f1a3ee07fa9ed406f38",
+    "trial": "edf2753d177fda7668c27c6a5fd4d1040e15642d71bc0f1a3ee07fa9ed406f38",
+    "cardData": "544487f25464d0195df4e9e5f926248d627e4acbca506cc158bc4b0f8b8d4785",
+    "saveSame": true,
+    "state": "running",
+    "enabled": true,
+    "song": [
+      {
+        "kind": "bgm",
+        "key": "original_profile",
+        "src": "bgm-profile.mp3",
+        "name": "プロフィールテーマ"
+      }
+    ],
+    "bgm": 30,
+    "se": 30,
+    "gains": [
+      [
+        1,
+        0.004455,
+        1
+      ]
+    ]
+  }
+]

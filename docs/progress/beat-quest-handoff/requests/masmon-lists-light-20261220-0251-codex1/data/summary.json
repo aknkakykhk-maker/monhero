@@ -1,0 +1,200 @@
+{
+  "final-count": {
+    "select": {
+      "current": {
+        "samples": 8,
+        "normalizeMasuProgression": 672.0,
+        "masuBondLevelInfo": 192.0,
+        "masuPowerOf": 192.0,
+        "monsterPowerOf": 254.0
+      },
+      "trial": {
+        "samples": 8,
+        "normalizeMasuProgression": 0.0,
+        "masuBondLevelInfo": 0.0,
+        "masuPowerOf": 0.0,
+        "monsterPowerOf": 0.0
+      }
+    },
+    "open-roster": {
+      "current": {
+        "samples": 4,
+        "normalizeMasuProgression": 672.0,
+        "masuBondLevelInfo": 192.0,
+        "masuPowerOf": 192.0,
+        "monsterPowerOf": 254.0
+      },
+      "trial": {
+        "samples": 4,
+        "normalizeMasuProgression": 96.0,
+        "masuBondLevelInfo": 0.0,
+        "masuPowerOf": 0.0,
+        "monsterPowerOf": 0.0
+      }
+    },
+    "open-masu": {
+      "current": {
+        "samples": 4,
+        "normalizeMasuProgression": 576.0,
+        "masuBondLevelInfo": 96.0,
+        "masuPowerOf": 96.0,
+        "monsterPowerOf": 96.0
+      },
+      "trial": {
+        "samples": 4,
+        "normalizeMasuProgression": 96.0,
+        "masuBondLevelInfo": 0.0,
+        "masuPowerOf": 0.0,
+        "monsterPowerOf": 0.0
+      }
+    },
+    "open-base": {
+      "current": {
+        "samples": 4,
+        "normalizeMasuProgression": 0.0,
+        "masuBondLevelInfo": 0.0,
+        "masuPowerOf": 0.0,
+        "monsterPowerOf": 31.0
+      },
+      "trial": {
+        "samples": 4,
+        "normalizeMasuProgression": 0.0,
+        "masuBondLevelInfo": 0.0,
+        "masuPowerOf": 0.0,
+        "monsterPowerOf": 0.0
+      }
+    }
+  },
+  "final-96": {
+    "select": {
+      "current": {
+        "samples": 112,
+        "domMs": 16.0,
+        "layoutMs": 35.0,
+        "layoutQ1": 32.0,
+        "layoutQ3": 39.0
+      },
+      "trial": {
+        "samples": 112,
+        "domMs": 7.0,
+        "layoutMs": 25.0,
+        "layoutQ1": 23.0,
+        "layoutQ3": 31.0
+      }
+    },
+    "open-roster": {
+      "current": {
+        "samples": 56,
+        "domMs": 76.0,
+        "layoutMs": 76.0,
+        "layoutQ1": 64.0,
+        "layoutQ3": 96.25
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 72.0,
+        "layoutMs": 72.0,
+        "layoutQ1": 63.0,
+        "layoutQ3": 96.75
+      }
+    },
+    "open-masu": {
+      "current": {
+        "samples": 56,
+        "domMs": 53.0,
+        "layoutMs": 53.0,
+        "layoutQ1": 48.0,
+        "layoutQ3": 69.75
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 50.0,
+        "layoutMs": 50.0,
+        "layoutQ1": 46.0,
+        "layoutQ3": 62.0
+      }
+    },
+    "open-base": {
+      "current": {
+        "samples": 56,
+        "domMs": 19.0,
+        "layoutMs": 19.0,
+        "layoutQ1": 17.0,
+        "layoutQ3": 22.0
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 18.0,
+        "layoutMs": 18.0,
+        "layoutQ1": 16.0,
+        "layoutQ3": 22.0
+      }
+    }
+  },
+  "final-24": {
+    "select": {
+      "current": {
+        "samples": 112,
+        "domMs": 9.0,
+        "layoutMs": 15.0,
+        "layoutQ1": 14.0,
+        "layoutQ3": 17.0
+      },
+      "trial": {
+        "samples": 112,
+        "domMs": 6.0,
+        "layoutMs": 12.0,
+        "layoutQ1": 11.0,
+        "layoutQ3": 14.25
+      }
+    },
+    "open-roster": {
+      "current": {
+        "samples": 56,
+        "domMs": 26.0,
+        "layoutMs": 26.0,
+        "layoutQ1": 24.0,
+        "layoutQ3": 33.25
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 25.5,
+        "layoutMs": 26.0,
+        "layoutQ1": 23.0,
+        "layoutQ3": 32.0
+      }
+    },
+    "open-masu": {
+      "current": {
+        "samples": 56,
+        "domMs": 22.0,
+        "layoutMs": 22.0,
+        "layoutQ1": 20.0,
+        "layoutQ3": 27.25
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 22.0,
+        "layoutMs": 22.0,
+        "layoutQ1": 18.75,
+        "layoutQ3": 26.25
+      }
+    },
+    "open-base": {
+      "current": {
+        "samples": 56,
+        "domMs": 11.0,
+        "layoutMs": 11.0,
+        "layoutQ1": 10.0,
+        "layoutQ3": 13.0
+      },
+      "trial": {
+        "samples": 56,
+        "domMs": 11.0,
+        "layoutMs": 11.0,
+        "layoutQ1": 10.0,
+        "layoutQ3": 13.25
+      }
+    }
+  }
+}
