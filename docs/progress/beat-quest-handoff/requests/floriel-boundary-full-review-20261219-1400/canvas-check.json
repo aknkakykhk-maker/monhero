@@ -1,0 +1,718 @@
+{
+  "maskPaths": [
+    "/floriel-dye-mask.PNG",
+    "/floriel-base-dye-mask.PNG",
+    "/floriel-dye-mask.PNG"
+  ],
+  "regions": [
+    7,
+    5
+  ],
+  "diffs": [
+    {
+      "i": 1,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 2,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 3,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 4,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 5,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 6,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 7,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 8,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 9,
+      "guard": "d620baf7a34843f431ec58777f55e3bd4e091d91ed2ff774a937819d13b100da",
+      "changed": false,
+      "oldCoreMatches": true
+    }
+  ],
+  "spriteSHA": "263bbe9b86b52aecf02287f5a7e6a5b6231ae2ab8dc0414405b9470b1a543a30",
+  "maskSHA": "5aedec2de51935ba794a3cf30c3898e6045405edfb3a215b0aaccb875b3a2742",
+  "canvasPointIsolation": [
+    {
+      "sample": 0,
+      "expected": 4,
+      "actual": [
+        4
+      ],
+      "match": true
+    },
+    {
+      "sample": 1,
+      "expected": 4,
+      "actual": [
+        4
+      ],
+      "match": true
+    },
+    {
+      "sample": 2,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 3,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 4,
+      "expected": 6,
+      "actual": [
+        6
+      ],
+      "match": true
+    },
+    {
+      "sample": 5,
+      "expected": 6,
+      "actual": [
+        6
+      ],
+      "match": true
+    },
+    {
+      "sample": 6,
+      "expected": 6,
+      "actual": [
+        6
+      ],
+      "match": true
+    },
+    {
+      "sample": 7,
+      "expected": 1,
+      "actual": [
+        1
+      ],
+      "match": true
+    },
+    {
+      "sample": 8,
+      "expected": 2,
+      "actual": [
+        2
+      ],
+      "match": true
+    },
+    {
+      "sample": 9,
+      "expected": 7,
+      "actual": [
+        7
+      ],
+      "match": true
+    },
+    {
+      "sample": 10,
+      "expected": 1,
+      "actual": [
+        1
+      ],
+      "match": true
+    },
+    {
+      "sample": 11,
+      "expected": 1,
+      "actual": [
+        1
+      ],
+      "match": true
+    },
+    {
+      "sample": 12,
+      "expected": 1,
+      "actual": [
+        1
+      ],
+      "match": true
+    },
+    {
+      "sample": 13,
+      "expected": 2,
+      "actual": [
+        2
+      ],
+      "match": true
+    },
+    {
+      "sample": 14,
+      "expected": 1,
+      "actual": [
+        1
+      ],
+      "match": true
+    },
+    {
+      "sample": 15,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 16,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 17,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 18,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 19,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 20,
+      "expected": 5,
+      "actual": [
+        5
+      ],
+      "match": true
+    },
+    {
+      "sample": 21,
+      "expected": 6,
+      "actual": [
+        6
+      ],
+      "match": true
+    },
+    {
+      "sample": 22,
+      "expected": 5,
+      "actual": [
+        5,
+        6
+      ],
+      "match": false
+    },
+    {
+      "sample": 23,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 24,
+      "expected": 0,
+      "actual": [
+        4
+      ],
+      "match": false
+    },
+    {
+      "sample": 25,
+      "expected": 4,
+      "actual": [
+        4
+      ],
+      "match": true
+    },
+    {
+      "sample": 26,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 27,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 28,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 29,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 30,
+      "expected": 4,
+      "actual": [
+        4
+      ],
+      "match": true
+    },
+    {
+      "sample": 31,
+      "expected": 7,
+      "actual": [
+        7
+      ],
+      "match": true
+    },
+    {
+      "sample": 32,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    },
+    {
+      "sample": 33,
+      "expected": 0,
+      "actual": [],
+      "match": true
+    }
+  ],
+  "edgeSample350x525": {
+    "oldHair": 128,
+    "newHair": 208,
+    "oldWing": 49,
+    "newWing": 0
+  },
+  "locals": {
+    "15": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        196,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        220,
+        0,
+        0
+      ]
+    },
+    "16": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        143,
+        76,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        226,
+        0,
+        0
+      ]
+    },
+    "17": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        81,
+        123,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        216,
+        0,
+        0
+      ]
+    },
+    "18": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        180,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        208,
+        0,
+        0
+      ]
+    },
+    "19": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        135,
+        63,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        207,
+        0,
+        0
+      ]
+    },
+    "20": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        125,
+        63,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        198,
+        0,
+        0
+      ]
+    },
+    "21": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        235,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        235,
+        0
+      ]
+    },
+    "22": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        243,
+        1,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        243,
+        1,
+        0
+      ]
+    },
+    "23": {
+      "before": [
+        0,
+        0,
+        0,
+        325,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "24": {
+      "before": [
+        0,
+        0,
+        0,
+        295,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        39,
+        0,
+        0,
+        0
+      ]
+    },
+    "25": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        33,
+        0,
+        0,
+        0
+      ]
+    },
+    "26": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "27": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "28": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "29": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "30": {
+      "before": [
+        0,
+        0,
+        0,
+        315,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        315,
+        0,
+        0,
+        0
+      ]
+    },
+    "31": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        151
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        151
+      ]
+    },
+    "32": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "33": {
+      "before": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "baseEqual": true,
+  "blankEqual": true
+}
