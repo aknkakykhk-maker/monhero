@@ -16811,7 +16811,7 @@ const BEAT_QUEST_STORY_CH7 = Object.freeze({
         { who:"takt", e:"normal", t:"位のお話は、あとで伺いましょう。今は、あの音が帰るところを先に。" },
         { band:true, fxText:"ライガーは「雷の打楽器」を差し出した。雷を止めると空の雲が割れ、ムーが初めて影ではなく姿を現す。ライガーをかばうように手をかざした。", holdMs:2500 },
         { who:"npc_mu_revealed", e:"normal", t:"むー♪" },
-        { band:true, fxText:"みゅあが固まる。小さい頃から勝手に口に出た、同じ節。", holdMs:2500 },
+        { band:true, fxText:"みゅあが固まる。小さい頃から勝手に口に出た、同じメロディ。", holdMs:2500 },
         { who:"npc_mu_revealed", e:"normal", t:"……朝の鐘は、鳴らせなかったな。" },
         { band:true, fxText:"声が一度だけやわらぐ。雲が閉じ、ムーの姿が消える。", figOut:true, holdMs:2500 },
         { who:"npc_liger", e:"normal", t:"あのお方は、もとは城の鐘守りだったと聞いた。歌を消えないように守るのだと、ずっと言っておられる。" },
