@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 14022c9335c3bc1a
+// generated-sha256: 643bb146fa962d75
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -28893,7 +28893,7 @@ const RhythmSongName=({song,clip=false})=>{
 //   前は幅 900px の原寸で開き、絵が画面からはみ出して全体が見えなかった。はじめは画面に全体が収まる大きさで出し、
 //   2本の指で広げる・縮める(最大5倍)、広げたら1本の指で動かす、2回たたくと 2.5倍 ⇔ 全体 を切り替える。
 //   「🔄 横」で絵を回しているときも、指の位置は RHYTHM_VIEW_ROTATION.point で絵の向きへ直してから使う
-const RhythmLyricZoomView=({src,onClose})=>{
+const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
   const [view,setView]=React.useState({s:1,x:0,y:0});
   const viewRef=React.useRef(view);
   const boxRef=React.useRef(null);
@@ -28961,14 +28961,14 @@ const RhythmLyricZoomView=({src,onClose})=>{
     }
   };
   const up=(e)=>{if(!pts.current.delete(e.pointerId))return;begin();};
-  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label="歌詞カード"
+  return <div data-rhythm-song-lyric-full role="dialog" aria-modal="true" aria-label={label}
     className="fixed inset-0 z-[9001] bg-black"
     style={{position:'fixed',inset:0,zIndex:9001,backgroundColor:'#000',overflow:'hidden'}}>
     <div ref={boxRef} data-rhythm-song-lyric-full-box
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className="absolute overflow-hidden"
       style={{position:'absolute',top:'max(8px, var(--mh-sa-top, 0px))',bottom:'max(8px, var(--mh-sa-bottom, 0px))',left:'max(8px, var(--mh-sa-left, 0px))',right:'max(8px, var(--mh-sa-right, 0px))',touchAction:'none',overflow:'hidden'}}>
-      <img src={src} alt="歌詞カード" draggable={false} data-rhythm-song-lyric-full-img
+      <img src={src} alt={label} draggable={false} data-rhythm-song-lyric-full-img
         className="block h-full w-full select-none object-contain"
         style={{width:'100%',height:'100%',objectFit:'contain',transform:`translate(${view.x}px, ${view.y}px) scale(${view.s})`,transformOrigin:'50% 50%',willChange:'transform',userSelect:'none',WebkitUserSelect:'none',pointerEvents:'none'}}/>
     </div>
@@ -29998,8 +29998,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const artSrc=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):song.artwork;
         const lyrics=typeof rhythmSongLyricCards==='function'?rhythmSongLyricCards(song):[];
         // 歌詞カードの無い曲は今までどおり、ジャケット1枚だけ
-        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`}
-          onClick={e=>e.stopPropagation()}
+        // ジャケットは押すと原寸の窓で大きく見られる(歌詞カードと同じ窓・閉じると戻る。社長 12/19 14:30「アップできなくなってる」)
+        if(!lyrics.length)return <img src={artSrc} alt={`${rhythmSongFullName(song)}のジャケット`} data-rhythm-song-art-open role="button" tabIndex={0}
+          aria-label={`${rhythmSongFullName(song)}のジャケットを大きく見る`} style={{cursor:'zoom-in'}}
+          onClick={e=>{e.stopPropagation();setLyricFull(artSrc);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setLyricFull(artSrc);}}}
           className="max-h-[var(--mh-art-max-h)] min-h-[120px] w-auto max-w-[92%] shrink-0 rounded-2xl border border-white/25 object-contain landscape:max-h-[88%] landscape:max-w-[55%]"/>;
         // 歌詞カードのある曲: ジャケット → 歌詞カード を横に並べ、指で横に送るか ◀ ▶・●○ で移る。
         //   歌詞カードは字が細かいので、押すと原寸で開き、上下左右に動かして読める
@@ -30008,7 +30010,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div ref={artPagesRef} data-rhythm-song-art-pager
             onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
-            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+            style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
@@ -30016,7 +30018,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
-                :<img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>}
+                :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
+                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                </button>}
             </div>)}
           </div>
         </div>;
@@ -30100,7 +30104,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       </div>
     </div>;})()}
     {/* 歌詞カードを原寸で見る幕。上下左右に動かして読む。閉じると拡大画面(歌詞カードのページ)に戻る */}
-    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} onClose={()=>setLyricFull(null)}/>}
+    {artZoom&&lyricFull&&<RhythmLyricZoomView src={lyricFull} label={song&&typeof rhythmSongLyricCards==='function'&&rhythmSongLyricCards(song).includes(lyricFull)?'歌詞カード':'ジャケット'} onClose={()=>setLyricFull(null)}/>}
     {artZoom&&mvOpen&&song&&<RhythmSongMvView song={song} wide={viewWide} onClose={()=>setMvOpen(false)}/>}
     {/* ジャンルのシート。並び替えと同じ形で下から出す。選んだらすぐ閉じる */}
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
