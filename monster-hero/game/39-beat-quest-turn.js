@@ -781,6 +781,30 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqSandCrab: Object.freeze({
+    id: 'BqSandCrab',
+    name: '砂かきの大ガニ',
+    imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png',
+    baseGuts: 100
+  }),
+  BqNestBird: Object.freeze({
+    id: 'BqNestBird',
+    name: '屋根の巣作り鳥',
+    imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png',
+    baseGuts: 100
+  }),
+  BqHermitCrab: Object.freeze({
+    id: 'BqHermitCrab',
+    name: '波止場の大ヤドカリ',
+    imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png',
+    baseGuts: 100
+  }),
+  BqTagSerpent: Object.freeze({
+    id: 'BqTagSerpent',
+    name: '荷札の大蛇',
+    imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png',
+    baseGuts: 100
   })
 });
 const BEAT_QUEST_FOE_USE = Object.freeze({
@@ -2971,6 +2995,9 @@ const beatQuestTurnStart = ({
   };
   const foe = {
     sp: boss.sp,
+    ...(boss.look ? {
+      look: boss.look
+    } : {}),
     name: boss.name,
     kind,
     el: beatQuestElOf(boss.sp),
@@ -3484,6 +3511,9 @@ const beatQuestRunPlan = ({
       kind,
       id: boss.id,
       sp: boss.sp,
+      ...(boss.look ? {
+        look: boss.look
+      } : {}),
       name: boss.name,
       songId: boss.songId,
       hp: boss.hp,

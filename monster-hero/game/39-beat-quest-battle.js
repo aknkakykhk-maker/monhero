@@ -879,9 +879,9 @@ const BeatQuestScene = ({
   }), React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
@@ -1813,10 +1813,10 @@ const BeatQuestFoeCard = ({
   }, React.createElement("div", {
     className: "artbox"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     key: `art${b.log.length}`,
     className: `art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), live ? null : React.createElement(BeatQuestAllyAct, {
     key: `act${b.log.length}`,
     log: hit ? b.log[b.log.length - 1] : null,
@@ -2214,8 +2214,8 @@ const BeatQuestPlayBack = ({
   }, React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
-    src: beatQuestMonImg(b.foe.sp)
+    sp: b.foe.look || b.foe.sp,
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   })), heroes.length === 1 ? React.createElement("div", {
     className: "hero",
     "data-i": heroes[0]
@@ -2443,7 +2443,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("span", {
     className: "face"
   }, React.createElement("img", {
-    src: beatQuestFaceSrc(b.foe.sp),
+    src: beatQuestFaceSrc(b.foe.look || b.foe.sp),
     alt: "",
     draggable: false
   })), React.createElement("div", {
