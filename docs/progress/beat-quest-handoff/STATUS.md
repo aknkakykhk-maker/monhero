@@ -1,36 +1,38 @@
 # モンヒロ｜いま何をしてる？
 
-03:28 JST 更新 · 12月20日  
-ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
+03:50 JST 更新 · 12月20日  
+ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
-- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)は実装・提出済み。同じPC周回で画面更新326→230回、実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。残りは本番セーブ・旧タブ・Google復元への安全な接続、戦闘前に進行中の周回を止める仕組み、実機点検。main未反映。
+- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)は実装・提出済み。[ケイリョウくんに引き継ぎ](replies/quick-light-20261220-0311-chappy-claude.md)。同じPC周回で画面更新326→230回、実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。残りは本番セーブ・旧タブ・Google復元への安全な接続、戦闘前に進行中の周回を止める仕組み、実機点検。main未反映。
 
 - **クリスマス特別編**：[音の聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)と[表情40組の比較](requests/xmas-special-expression-20261220-0211-codex1.md)をコーデックス1が提出。[クラフトくんが音と表情を担当](replies/xmas-special-expression-20261220-0211-codex1-claude.md)。音は窓口で聴感確認してから。公開版への反映は未確認。
 
-**ぽっけ側の稼働サブエージェント0体** · 03:28 JST確認。今回の独立PC点検が完了。
+**ぽっけ側の稼働サブエージェント0体** · 03:50 JST確認。引き継ぎとmainの反映を確認。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
-- **第51話の小ガニ**：[新しい絵のゲーム内比較](requests/bq-crab-preview-20261220-0206-codex2.md)は第51話の今→候補→第56話の順。幅320・縦390・横844で確認。[窓口が社長に確認予定](replies/bq-crab-preview-20261220-0206-codex2-claude.md)。採用・取り込みはまだ。
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 - **モンビー・モード選び**：iPhone縦で下5項目が切れる件を[#10284で修正](https://github.com/aknkakykhk-maker/monhero/pull/10284)。公開ファイルがmainの修正版と一致。横は変更なし。修正後のiPhone実機は未確認。
 
 - **ビークエ第4章の絵**：ぽっけが[地図と第31話の城門の候補](requests/bq-ch4-map-and-gate-20261219-chappy/README.md)を窓口に共有。縦横の切り出しを確認。本体への取り込みはまだ。次は訓練庭、残りの場面、新規敵5体。トオシくん側で[第31〜40話の本体がmain入り（#10291）](https://github.com/aknkakykhk-maker/monhero/pull/10291)。絵はすべて仮。縦のPC点検は第40話まで、横は第39話で点検の記録が一度止まり、第39〜40話をやり直して通過。体験版は第1章まで。
 
-## 🟡 渡した・返事を待っている
+## 🟡 渡した・取り込みを待っている
+
+**モンサク｜フロリエル**  
+[育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。main・実機は未確認。
+
+**譜面生成ツール｜Rev.50**  
+[メロくん3へ引き継ぎ](replies/chart-engine-20261220-0312-codex8-claude.md)。動きの型28→44、公開684譜面の指紋が一致した提出結果。既存曲は変えない。main取り込みは未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
 コーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・正式ビルド・main反映は未確認。
 
-**モンスター図鑑｜技の動き**  
-[社長がB案を選択](requests/dex-motion-view-20261220-0218-chappy.md)。[窓口がカオくんに依頼済み](replies/dex-motion-view-20261220-0218-chappy-claude.md)。Bだけ取り込み、縦390・横844・幅320を確認予定。main反映は未確認。
-
 **ビークエ｜フロリエル専用化**  
-[本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。
+[本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。[窓口が3点をトオシくんに引き継ぎ](replies/bq-floriel-fx-20261220-0244-chappy-claude.md)。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。
 
 **ビークエ｜属性装備**  
 ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main未反映・公開OFF。[窓口が受領](replies/bq-gear-element-storage-20261220-0233-chappy-claude.md)。担当はぽっけのまま、保存方式が固まったらミハリの確認。本人確認待ちなし。
@@ -110,6 +112,12 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器の絵80枚は[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)。防具・アクセの絵は[窓口受領](replies/bq-armor-1-20261219-1920-codex3-claude.md)、80枚がランクくん2の[#10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)でmain入り。ききのリボンはこのPRでもⅪ以降はⅩの絵のまま。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。
 
 ## ✅ 先に終わったもの
+
+**モンスター図鑑｜技モーションのB案**  
+[舞台と技一覧がmain入り #10352](https://github.com/aknkakykhk-maker/monhero/pull/10352)。図鑑だけ。縦390・横844・幅320の比較写真あり。実機・配信は未確認。
+
+**ビークエ｜第51話の小ガニ**  
+[絵の差し替えがmain入り #10349](https://github.com/aknkakykhk-maker/monhero/pull/10349)。幅320・縦390・横844の比較あり。体験版は非公開。
 
 - **ビークエ第5章**：[第41〜50話が仮絵でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10294)。PCでは最後まで通過。横画面で持ち物が満杯のとき、戦利品ボタンの下端が切れる点は操作確認が残る。体験版は第1章まで。
 
