@@ -143,13 +143,16 @@ function BreederMarketScreen({
   // まとめの定義は data/breeder.js の BREEDER_ICON_GROUPS。代表(いちばん先の中身)の商品を、名前だけ「◯◯のアイコン」にして1枚で出す
   const breederPointItems = (()=>{
     const icons=marketItems.filter(item=>item.type==='icon');
+    // 商品の表示順は元のまま。グループの中身だけを、従来の find と同じ先頭一致で引く。
+    const iconById=new Map();
+    for(const icon of icons) if(!iconById.has(icon.id)) iconById.set(icon.id,icon);
     const seen=new Set(); const out=[];
     icons.forEach(item=>{
       const group=breederIconGroupOf(item.id);
       if(!group){ out.push(item); return; }
       if(seen.has(group.id)) return;
       seen.add(group.id);
-      const members=group.memberIds.map(id=>icons.find(m=>m.id===id)).filter(Boolean);
+      const members=group.memberIds.map(id=>iconById.get(id)).filter(Boolean);
       out.push({ ...members[0], name:`${group.name}のアイコン`, groupMembers:members, groupId:group.id });
     });
     return out;

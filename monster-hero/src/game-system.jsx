@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e30791d873ad18a5
+// generated-sha256: ae9f16aba1d74a20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -63856,6 +63856,8 @@ function GiftBoxScreen({ gifts, giftTab, onSelectTab, onBack, onClaim, onOpenLog
 // ・一覧に出す品(BREEDER_MARKET_ITEMS / HERO_PROOF_ITEM / speciesTranscendFruitItems)と
 //   難易度の表示(DIFFICULTY_SETTINGS)は共有層の持ち物なので props にしない
 // ・この画面にタイマーは無い(docs/refactor/SCREEN_EFFECTS_MAP.md に ITEM_INVENTORY の行が無い)
+// 説明文が同じ行は、文節の分割と折り返し用の要素を再利用する。
+const InventoryItemDescription = ({ text }) => React.useMemo(() => helpWrap(text), [text]);
 function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
   // 超越の実(虹・種族別)はマーケットで売る商品ではなく種族チャレンジの初回クリア報酬でしか
   // 増えないため、種族別ぶんはBREEDER_MARKET_ITEMSに登録していない(虹だけは購入もできるので
@@ -63893,7 +63895,7 @@ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
                       <div className="flex-1 min-w-0 text-[13px] leading-snug font-black text-white">{item.name}</div>
                       <span className="shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300">所持数: {ownedItems[item.id]}</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 leading-relaxed mt-1">{helpWrap(typeof assistantLifeItemDesc==='function'?assistantLifeItemDesc(item):item.desc)}</div>
+                    <div className="text-[10px] text-slate-400 leading-relaxed mt-1"><InventoryItemDescription text={typeof assistantLifeItemDesc==='function'?assistantLifeItemDesc(item):item.desc}/></div>
                   </div>
                   {/* スキップチケットや超越の実はマスモン詳細の別の場所で使うものなので、使う場所だけ案内する */}
                   {item.usage==='battleSkip'
@@ -64073,13 +64075,16 @@ function BreederMarketScreen({
   // まとめの定義は data/breeder.js の BREEDER_ICON_GROUPS。代表(いちばん先の中身)の商品を、名前だけ「◯◯のアイコン」にして1枚で出す
   const breederPointItems = (()=>{
     const icons=marketItems.filter(item=>item.type==='icon');
+    // 商品の表示順は元のまま。グループの中身だけを、従来の find と同じ先頭一致で引く。
+    const iconById=new Map();
+    for(const icon of icons) if(!iconById.has(icon.id)) iconById.set(icon.id,icon);
     const seen=new Set(); const out=[];
     icons.forEach(item=>{
       const group=breederIconGroupOf(item.id);
       if(!group){ out.push(item); return; }
       if(seen.has(group.id)) return;
       seen.add(group.id);
-      const members=group.memberIds.map(id=>icons.find(m=>m.id===id)).filter(Boolean);
+      const members=group.memberIds.map(id=>iconById.get(id)).filter(Boolean);
       out.push({ ...members[0], name:`${group.name}のアイコン`, groupMembers:members, groupId:group.id });
     });
     return out;
@@ -167714,7 +167719,7 @@ const cardPackDisplayRows = (db, pack, rows) => {
   const users = [...pack.species, 'any', 'breeder'];
   const kinds = ['pow', 'int', 'spe', 'blk', 'dge', 'fld'];
   const orderOf = (list, key) => { const i = list.indexOf(key); return i < 0 ? list.length : i; };
-  const numberOrder = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+  const numberOrder = new Intl.Collator('en', { numeric: true }).compare;
   const keyed = rows.map((row) => {
     const m = db.monsters[row.no];
     if (m) return { row, group: orderOf(users, m.main || m.species), hybrid: m.main ? 1 : 0,
@@ -167976,19 +167981,22 @@ const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
   // カードパック券(96 の tickets。カードランクのごほうび)。1枚でどの弾も1パック。開けて戻ると読み直す(この部品は作り直される)
   const [tickets, setTickets] = useState(0);
   useEffect(() => { if (typeof cardTacticsLoad === 'function') void cardTacticsLoad().then((d) => setTickets(d.tactics.tickets)).catch(() => {}); }, []);
+  // 中身や提供割合の開閉では、各弾の血統と残り枚数を数え直さない。
+  const speciesLabels = React.useMemo(() => CARD_PACKS.map((pack) => cardPackSpeciesLabel(db, pack)), [db]);
+  const progress = React.useMemo(() => collection && CARD_PACKS.map((pack) => cardPackProgress(db, pack, collection)), [db, collection]);
   return (
     <div data-card-shop-packs className="space-y-2 pb-2">
       {tickets > 0 && <p data-card-shop-tickets className="rounded-xl border border-amber-300/50 bg-amber-500/10 px-2.5 py-1.5 text-[12px] font-black text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(`カードパック券 ${tickets}枚。1枚で、どの弾も1パック開けられます(戦術カードのパックにも使えます)`)}</p>}
-      {CARD_PACKS.map((pack) => (
+      {CARD_PACKS.map((pack, i) => (
         <div key={pack.id} data-card-shop-pack={pack.id} className={SCREEN_PANEL_CLASS} style={{ borderColor: `${pack.color}88` }}>
           <div className="flex items-center gap-2">
             <CardPackArt db={db} pack={pack} width={64} className="shrink-0"/>
             <div className="min-w-0 flex-1">
               <div className="text-[14px] font-black text-white">{pack.name}</div>
-              <div data-card-shop-pack-species className="text-[11px] font-black text-amber-100">{cardPackSpeciesLabel(db, pack)}</div>
+              <div data-card-shop-pack-species className="text-[11px] font-black text-amber-100">{speciesLabels[i]}</div>
               {/* コンプの印(2026-10-31 社長)。引くのは止めない。持っている数を読み込むまでは出さない */}
               {collection && (() => {
-                const pg = cardPackProgress(db, pack, collection);
+                const pg = progress[i];
                 const done = pg.tech === 0 && pg.mon === 0;
                 const text = done ? '✅ コンプ済み・回す必要なし'
                   : pg.tech === 0 ? `✅ 技カード コンプ済み・あとモンスター${pg.mon}体`

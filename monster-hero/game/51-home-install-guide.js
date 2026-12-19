@@ -649,6 +649,9 @@ function GiftBoxScreen({
     }, g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`));
   })));
 }
+const InventoryItemDescription = ({
+  text
+}) => React.useMemo(() => helpWrap(text), [text]);
 function ItemInventoryScreen({
   ownedItems,
   onBack,
@@ -699,7 +702,9 @@ function ItemInventoryScreen({
     className: "shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300"
   }, "所持数: ", ownedItems[item.id])), React.createElement("div", {
     className: "text-[10px] text-slate-400 leading-relaxed mt-1"
-  }, helpWrap(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc))), item.usage === 'battleSkip' ? React.createElement("div", {
+  }, React.createElement(InventoryItemDescription, {
+    text: typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc
+  }))), item.usage === 'battleSkip' ? React.createElement("div", {
     className: usageNoteClass
   }, "バトルの", React.createElement("br", null), DIFFICULTY_SETTINGS[item.skipDifficulty]?.label, React.createElement("br", null), "スキップで使用") : item.usage === 'breakthrough' ? React.createElement("div", {
     className: usageNoteClass
@@ -909,6 +914,8 @@ function BreederMarketScreen({
   const diamondItems = marketItems.filter(item => item.type === activeDiamondTab && item.type !== 'icon' && item.currency !== 'psyche');
   const breederPointItems = (() => {
     const icons = marketItems.filter(item => item.type === 'icon');
+    const iconById = new Map();
+    for (const icon of icons) if (!iconById.has(icon.id)) iconById.set(icon.id, icon);
     const seen = new Set();
     const out = [];
     icons.forEach(item => {
@@ -919,7 +926,7 @@ function BreederMarketScreen({
       }
       if (seen.has(group.id)) return;
       seen.add(group.id);
-      const members = group.memberIds.map(id => icons.find(m => m.id === id)).filter(Boolean);
+      const members = group.memberIds.map(id => iconById.get(id)).filter(Boolean);
       out.push({
         ...members[0],
         name: `${group.name}のアイコン`,
