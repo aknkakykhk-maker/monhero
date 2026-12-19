@@ -115,6 +115,12 @@ if (process.argv.includes('--check')) {
       const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js'), '--check'], { encoding: 'utf8' });
       if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
     }
+    // 譜面のノーツの数の表(data/rhythm-mode.js の <lazy-note-counts>・tools/mode/rhythm-lazy-note-counts.js)が、今の譜面と合っているか。
+    // 古いままだと、曲えらびのノーツ数などが違って出る(2026-12-19 軽量化の案2)
+    {
+      const r = require('./mode/rhythm-lazy-note-counts').run({ check: true });
+      if (!r.ok) { console.error(`NG: ${r.reason}。node tools/build.js を実行してください`); process.exit(1); }
+    }
     const r = require('./build-asset-manifest').run({ check: true });
     if (!r.ok) { console.error(`NG: ${r.reason}。node tools/build.js を実行してください`); process.exit(1); }
   }
@@ -216,6 +222,11 @@ if (process.argv.includes('--materialize')) {
   // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を data/rhythm-mode.js に書く。2026-12-05 r1205-039)
   const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
   if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
+  // 譜面のノーツの数を前もって数え、data/rhythm-mode.js の <lazy-note-counts> に書く(起動のときに数えない・2026-12-19 軽量化の案2)。
+  // rhythm-mode.js を書くので、?v= を打つ stamp-version より前に置く
+  const t3 = require('./mode/rhythm-lazy-note-counts').run();
+  if (!t3.ok) { console.error(`NG: ${t3.reason}`); process.exit(1); }
+  if (t3.changed) console.log(`譜面のノーツの数の表を書き直しました(${t3.size}本)`);
 }
 
 // 助手とおしゃべりの材料(ヘルプの中身・助手の人柄)を、いまの data/help.js・data/assistants.js から作り直す。

@@ -6051,7 +6051,27 @@ const mhSlideV2=(timeMs,endTimeMs,points,endFlick,nodeMs)=>{
 const MH_LAZY_NOTES_KEEP=24;
 const mhLazyNotesLive=[];
 let mhLazyNotesBuilds=0; // 組み立てた回数(検査・測りで見る)
-const mhLazyNotes=(build,...parts)=>({__mhLazyNotes:true,build,parts,list:null,count:-1,countOf:null});
+let mhLazyNotesCounts=0; // ノーツの数を知るために、仮の部品で譜面を走らせた回数(検査・測りで見る)
+// ★ノーツの数は、ビルドのときに前もって数えた表(<lazy-note-counts> の間・tools/mode/rhythm-lazy-note-counts.js が書く)から入れる
+//   (2026-12-19 軽量化の案2)。起動のときに全部の譜面を仮の部品で走らせて数えると、約670回の仮の配列づくりで重い。
+//   表は書いた順(下の mhLazyNotesAll の並び)で持つ。数が合わない・読めない表は使わず、今までどおりその場で数える
+const mhLazyNotesAll=[];
+const mhLazyNotes=(build,...parts)=>{const z={__mhLazyNotes:true,build,parts,list:null,count:-1,countOf:null};mhLazyNotesAll.push(z);return z;};
+let mhLazyNotesPresetAt=-1; // 表を読んだ時点で書かれていた譜面の本数(作る道具・検査が見る)。-1 … 表を読んでいない
+let mhLazyNotesPresetUsed=false; // 表を使えたか
+const mhLazyNotesPreset=(counts)=>{
+  const all=mhLazyNotesAll,n=all.length;
+  mhLazyNotesPresetAt=n;
+  if(!Array.isArray(counts)||counts.length!==n)return false;
+  for(let i=0;i<n;i++){
+    const c=counts[i];
+    if(!Number.isInteger(c)||c<0)return false;
+    if(all[i].count>=0&&all[i].count!==c)return false; // もう数えた譜面と食い違う表は古い
+  }
+  for(let i=0;i<n;i++)if(all[i].count<0)all[i].count=counts[i];
+  mhLazyNotesPresetUsed=true;
+  return true;
+};
 // 組み立てを待つ譜面から作る別の譜面(道の幅へ寄せるなど)。make … ノーツの一覧を作る / countOf … ノーツの数(作らずに出す)
 const mhLazyDerived=(make,countOf)=>({__mhLazyNotes:true,build:make,parts:[],list:null,count:-1,countOf});
 // 譜面 → その組み立てを待つ入れ物。組み立てを待つ譜面を、加工の関数が組み立てずに写すために使う
@@ -6067,7 +6087,10 @@ const mhLazyNotesList=(z)=>{
   return list;
 };
 const mhLazyNotesCount=(z)=>{
-  if(z.count<0)z.count=z.countOf?z.countOf():z.build(...z.parts.map(()=>mhLazyNotesZero)).length;
+  if(z.count<0){
+    if(z.countOf)z.count=z.countOf();
+    else{z.count=z.build(...z.parts.map(()=>mhLazyNotesZero)).length;mhLazyNotesCounts+=1;}
+  }
   return z.count;
 };
 // Object.freeze({...chart,...over}) と同じ形(項目の並びも同じ)の譜面を、ノーツを組み立てずに作る。z … 新しい譜面のノーツの入れ物
@@ -6087,7 +6110,7 @@ const mhChartWith=(chart,over,z)=>{
 // 譜面にノーツがあるか。組み立てを待つ譜面は数だけで見る(選曲で全曲の譜面を見ても組み立てない)
 const rhythmChartHasNotes=chart=>!!chart&&(mhChartLazyOf(chart)?chart.totalNotes>0:Array.isArray(chart.notes)&&chart.notes.length>0);
 // いま持っている組み立て済みの譜面(検査・測り用)
-const mhLazyNotesStats=()=>({live:mhLazyNotesLive.length,builds:mhLazyNotesBuilds,keep:MH_LAZY_NOTES_KEEP});
+const mhLazyNotesStats=()=>({live:mhLazyNotesLive.length,builds:mhLazyNotesBuilds,keep:MH_LAZY_NOTES_KEEP,counts:mhLazyNotesCounts,preset:mhLazyNotesPresetUsed});
 // 譜面の項目を写す。notes・totalNotes は取り出さない(組み立てを待つ譜面の getter を呼ぶと、その場で組み立ててしまう)
 const mhChartFields=chart=>{const out={};for(const k of Object.keys(chart))if(k!=='notes'&&k!=='totalNotes')out[k]=chart[k];return out;};
 const mhChart=(level,notes,durationMs,laneCount,extra)=>{
@@ -99014,6 +99037,29 @@ const monsterShortHellNotes=mhLazyNotes((t,h,f,s,T,F,S)=>[
 // </monster-short-v3-hell-notes>
 ],mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterShortHellChart=mhChart(34,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
+// <lazy-note-counts>
+// 上に書いた譜面(mhLazyNotes)のノーツの数を、書いた順に並べた表。tools/mode/rhythm-lazy-note-counts.js が作る(手で書かない)
+mhLazyNotesPreset([
+176,212,266,231,264,355,455,504,286,322,451,537,616,359,435,569,704,789,213,244,333,401,456,419,482,673,811,927,324,371,503,613,676,397,451,623,757,873,80,90,
+129,168,191,175,202,280,336,385,323,368,510,609,705,245,278,383,465,541,210,245,334,407,480,74,83,116,136,156,136,160,216,259,297,290,336,466,568,650,161,183,
+249,308,349,291,338,471,568,641,375,474,556,732,804,160,184,253,309,352,325,376,522,628,726,338,383,548,654,751,309,357,490,584,633,273,316,432,473,536,146,169,
+227,282,325,345,400,538,651,768,176,208,281,343,393,206,231,322,389,454,243,292,395,491,564,318,368,497,592,628,138,163,220,273,307,359,412,585,705,796,193,217,
+301,368,424,106,124,166,201,229,313,366,487,594,694,126,144,194,235,276,211,254,353,441,569,233,287,398,627,731,121,522,706,259,312,384,535,624,130,158,210,337,
+397,437,159,196,268,424,521,638,113,131,183,286,356,434,351,402,551,652,746,774,143,162,219,269,299,296,179,200,281,334,484,548,207,245,328,401,455,508,476,557,
+762,904,1072,1249,267,308,417,499,570,678,549,648,861,1037,1206,1419,233,268,354,431,504,562,427,493,672,812,1297,1168,281,323,440,534,780,720,592,689,930,1135,1303,1551,
+230,263,363,431,499,570,218,247,343,408,561,462,247,317,358,444,606,615,362,442,495,617,797,728,329,376,515,618,866,853,121,139,190,228,319,310,425,487,610,732,
+846,971,224,261,361,427,497,587,333,380,502,621,708,840,117,133,182,222,250,289,415,475,649,797,911,1044,152,178,244,292,338,399,300,340,463,557,636,760,97,110,
+146,177,207,234,323,374,515,608,700,840,197,222,316,393,435,523,281,330,459,577,621,593,256,298,416,496,559,707,133,151,205,250,283,309,290,328,451,548,612,645,
+385,449,559,658,761,875,166,194,266,318,355,369,423,486,620,755,863,915,370,453,621,769,935,864,407,446,669,812,924,906,196,227,309,377,441,444,242,273,372,427,
+556,522,409,479,642,906,1155,1251,240,276,384,464,618,712,251,298,411,574,606,591,776,134,165,223,357,449,581,218,268,366,458,610,567,1698,1912,2619,2850,3460,2855,446,
+500,654,720,878,713,416,479,646,791,912,1032,246,288,382,474,545,615,207,237,361,483,541,501,328,407,549,871,1044,1333,174,212,290,463,555,709,473,537,729,909,995,
+963,186,213,287,339,403,340,448,530,736,1155,1257,1186,143,173,240,378,413,398,339,408,564,896,1105,1136,134,163,220,350,428,443,330,381,478,575,654,637,817,961,1252,
+1795,1939,1733,341,410,540,764,866,738,337,397,488,586,683,664,281,322,444,522,641,656,255,315,381,526,588,613,159,180,253,314,350,414,492,573,802,904,1030,1030,190,
+228,317,346,404,418,222,258,355,432,496,535,207,239,329,392,456,455,178,207,310,338,390,462,210,253,346,451,496,477,291,348,434,573,642,759,352,415,568,660,768,
+752,250,286,391,477,561,81,94,126,167,193,193,161,187,260,311,356,242,274,375,460,514,202,230,316,385,400,373,652,586,804,524,829,979,425,812,633,543,421,187,
+356,762,385,729,887,644,477,655,782,282,714,439,492,470,589,363,936,482,253,806,317
+]);
+// </lazy-note-counts>
 const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,reason:reasonHellChart,reason_short:reasonShortHellChart,nnrt:nnrtHellChart,thunderbolt:thunderboltHellChart,almagest:almagestHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart,coconatsu:coconatsuHellChart,sweet_trap:sweetTrapHellChart,sweet_trap_short:sweetTrapShortHellChart,neji_wa_ippon:nejiWaIpponHellChart,datte_sukidamon:datteSukidamonHellChart,matane_no_atode:mataneNoAtodeHellChart,make_room:makeRoomHellChart,mu_itsuwari_no_gaika:muItsuwariNoGaikaHellChart,the_kiosk_beat:theKioskBeatHellChart});
 // はじめての HELL の目安(2026-10-21 改善部 N6・社長の決定)。HELL は MASTER を1回クリアで開くが、MASTER と HELL の Lv. の差が大きい曲がある
 //   (デュラハンテーマ MASTER 25 → HELL 59 など)。HELL の譜面のうち Lv. がいちばん低い公開曲を、実データから選ぶ(曲名・Lv. を手で書かない)
