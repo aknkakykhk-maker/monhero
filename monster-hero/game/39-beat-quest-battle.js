@@ -396,6 +396,28 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsCut{to{width:var(--a)}}
 @keyframes mhqsShield{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}50%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhqs *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* フロリエルは花束の立ち絵(染色も維持)を使い、本人の4コマを小さな1層で送る。
+   着弾の3コマ目を数字と同じ1.35秒に置く。回復のときは敵でなく味方の側。 */
+.mhqs .bq-floriel-bloom{position:absolute;z-index:2;left:50%;top:53%;width:min(92%,42vmin,320px);aspect-ratio:1;transform:translate(-50%,-50%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;opacity:0;animation:bqFlorielBloom .93s .94s steps(1,end) forwards}
+.mhqs-heal .bq-floriel-bloom{left:34%;top:59%;width:min(48%,42vmin,320px)}
+.mhqs .bq-floriel-charge{position:absolute;z-index:0;left:31%;bottom:22%;width:min(48%,33vmin,260px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,transparent 44%,#f2dfff77 54%,transparent 56%,#ffd79055 63%,transparent 67%);opacity:0;pointer-events:none;animation:bqFlorielCharge .74s .2s ease-in-out}
+.mhqs .hero[class*="m-floriel-"]{left:3%;width:64%;--fl-motion:bqFlorielCast;animation:mhqsEnter .3s ease-out both,var(--fl-motion) .85s .58s ease-in-out}
+.mhqs[data-bq-floriel-scene] .band em{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:clamp(12px,3.4vmin,16px)}
+.mhqs .hero.m-floriel-cut{--fl-motion:bqFlorielCut}.mhqs .hero.m-floriel-lift,.mhqs .hero.m-floriel-rise{--fl-motion:bqFlorielLift}
+.mhqs .hero.m-floriel-swing{--fl-motion:bqFlorielSwing}
+.mhqs[data-bq-floriel-armed-ready]{--fl-bouquet:0;--fl-armed:1}
+.mhqs .hero.bq-floriel-bouquet{animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+.mhqs .hero.bq-floriel-armed{opacity:0;--fl-before:0;--fl-during:var(--fl-armed,0);animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+@keyframes bqFlorielSwap{0%,100%{opacity:var(--fl-before,1)}70%{opacity:var(--fl-during,var(--fl-bouquet,1))}}
+@keyframes bqFlorielCut{0%,100%{transform:none}30%{transform:translate(-3%,2%) rotate(-4deg)}62%{transform:translate(12%,-7%) rotate(4deg)}}
+@keyframes bqFlorielLift{0%,100%{transform:none}55%{transform:translate(2%,-9%) rotate(-2deg)}}
+@keyframes bqFlorielSwing{0%,100%{transform:none}33%{transform:translate(-3%,2%) rotate(-5deg)}73%{transform:translate(11%,-7%) rotate(6deg)}}
+@keyframes bqFlorielCast{0%,100%{transform:none}28%{transform:translate(-1%,2%) rotate(-2deg)}68%{transform:translate(5%,-5%) rotate(3deg)}}
+@keyframes bqFlorielCharge{0%,100%{opacity:0}45%{opacity:.9}}
+@keyframes bqFlorielBloom{0%{opacity:1;background-position:0 0}20%{background-position:33.3333% 0}44%{background-position:66.6667% 0}70%{background-position:100% 0}100%{background-position:100% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.mhqs .bq-floriel-charge{display:none}.mhqs .hero[class*="m-floriel-"]{animation:none!important}.mhqs .hero.bq-floriel-armed{display:none}.mhqs .bq-floriel-bloom{animation:bqFlorielStill .46s 1.35s steps(1,end) forwards!important}@keyframes bqFlorielStill{0%{background-position:66.6667% 0;opacity:1}100%{background-position:66.6667% 0;opacity:0}}}
+
 `;
 const BEAT_QUEST_FX = 'images/fx/battle/';
 const BeatQuestAllyAct = ({
@@ -739,9 +761,52 @@ const BeatQuestFinishMark = ({
 };
 const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = last => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
-const beatQuestSceneSe = last => {
+const beatQuestFlorielScene = (b, last) => {
+  if (!(b?.run?.story || b?.run?.train) || !['ally', 'heal'].includes(last?.k) || b.members?.[last.i]?.sp !== 'Floriel' || !last.tech || typeof beatQuestWeaponNamesOf !== 'function' || typeof BATTLE_FX_RENEW_SHEETS === 'undefined' || typeof BATTLE_FX_RENEW_SE_LAZY === 'undefined') return null;
+  const names = beatQuestWeaponNamesOf('Floriel');
+  if (!names) return null;
+  const w = /^wq:[\w-]{1,40}:([nuL])$/.exec(last.id || '');
+  let slot = null,
+    i = -1;
+  for (const k of ['n', 'u']) {
+    const j = names[k].indexOf(last.tech);
+    if (j >= 0) {
+      slot = k;
+      i = j;
+      break;
+    }
+  }
+  if (!slot || i > 8) return null;
+  if (w) {
+    if ((w[1] === 'n' ? 'n' : 'u') !== slot) return null;
+  } else if (!beatQuestTechsOf('Floriel').some(t => t.name === last.tech && (t.id === last.id || !last.id && last.k === 'heal' && last.onAttack))) return null;
+  const key = slot + i,
+    snow = key === 'u5';
+  const sheet = BATTLE_FX_RENEW_SHEETS[snow ? 'floriel-u6' : 'floriel-skill-' + key];
+  const src = BATTLE_FX_RENEW_SE_LAZY[snow ? 'florielU6' : 'floriel:' + key];
+  if (!sheet || sheet.n !== 4 || !src) return null;
+  return {
+    key,
+    sheet: sheet.src,
+    src,
+    seAt: snow ? 430 : 940 + (typeof BATTLE_FX_RENEW_FLORIEL !== 'undefined' ? BATTLE_FX_RENEW_FLORIEL[key]?.se || 0 : 0),
+    unique: slot === 'u'
+  };
+};
+const beatQuestSceneSe = (last, floriel = null) => {
   if (!last || last.k === 'rest') return [];
   const a = f => `audio/${f}.mp3`;
+  if (floriel) return [{
+    at: 0,
+    src: a(beatQuestSceneBig(last) ? 'se-ms-big-rise' : 'se-ms-cut-rise')
+  }, ...(floriel.unique && floriel.key !== 'u5' ? [{
+    at: 270,
+    src: a('se-ms-kiki-charge')
+  }] : []), {
+    at: floriel.seAt,
+    src: floriel.src,
+    local: true
+  }];
   if (last.k === 'foe') return [{
     at: 0,
     src: a('se-bt-magic-cast')
@@ -836,8 +901,16 @@ const BeatQuestScene = ({
   const numRef = React.useRef(null);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
+  const florielSe = React.useRef(null);
+  const stopFlorielSe = () => {
+    if (florielSe.current) {
+      florielSe.current.stop(0);
+      florielSe.current = null;
+    }
+  };
   const finish = () => {
     if (doneRef.current) return;
+    stopFlorielSe();
     doneRef.current = true;
     timers.current.forEach(clearTimeout);
     onDone();
@@ -848,16 +921,29 @@ const BeatQuestScene = ({
   const big = beatQuestSceneBig(last);
   const ko = beatQuestSceneKo(b, last),
     sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+  const floriel = beatQuestFlorielScene(b, last);
+  const [armedReady, setArmedReady] = React.useState(false);
   React.useEffect(() => {
+    let active = true;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{
+      for (const se of [...beatQuestSceneSe(last, floriel), ...(ko ? [{
         at: 1950,
         src: 'audio/se-bt-ko.mp3'
       }, {
         at: 2600,
         src: 'audio/se-raid-boom-big.mp3'
       }] : [])]) timers.current.push(setTimeout(() => {
-        if (!doneRef.current) Audio_.fgPlaySeFile(se.src);
+        if (!doneRef.current) {
+          if (!se.local) Audio_.fgPlaySeFile(se.src);else {
+            const wanted = () => active && !doneRef.current;
+            Promise.resolve(Audio_.fgPlaySeFile(se.src, {
+              wanted
+            })).then(h => {
+              if (!h) return;
+              if (wanted()) florielSe.current = h;else h.stop(0);
+            }).catch(() => {});
+          }
+        }
       }, se.at));
     }
     let counter = 0,
@@ -878,6 +964,8 @@ const BeatQuestScene = ({
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, sceneMs));
     return () => {
+      active = false;
+      stopFlorielSe();
       clearTimeout(counter);
       timers.current.forEach(clearTimeout);
     };
@@ -887,7 +975,7 @@ const BeatQuestScene = ({
   const pct = (v, max) => `${Math.max(0, Math.min(100, v / max * 100))}%`;
   const foeAfter = b.foe.hp,
     foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
-  const finishMark = shown > 0 ? beatQuestFinishLook(last) : null;
+  const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : {
     sure: 'aim',
     crit: 'dash',
@@ -895,11 +983,24 @@ const BeatQuestScene = ({
     drain: 'sway',
     eco: 'bob'
   }[last.habit] || 'bob';
+  const swing = floriel && (floriel.key === 'u7' || floriel.key === 'u8');
+  const swordArt = swing && !who?.colors?.some(Boolean);
+  const florielMove = swing ? 'swing' : floriel?.unique ? 'lift' : ['n1', 'n2', 'n8'].includes(floriel?.key) ? 'cut' : ['n3', 'n6', 'n7'].includes(floriel?.key) ? 'rise' : 'cast';
+  const bloom = floriel && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: "bq-floriel-bloom",
+    "data-bq-floriel-fx": floriel.key,
+    style: {
+      backgroundImage: 'url("' + floriel.sheet + '")'
+    },
+    "aria-hidden": "true"
+  }) : null;
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
   return React.createElement("div", {
     "data-beat-quest-scene": last.k,
+    "data-bq-floriel-scene": floriel?.key,
+    "data-bq-floriel-armed-ready": armedReady || undefined,
     "data-beat-quest-scene-big": big ? '1' : undefined,
     "data-beat-quest-scene-ko": ko ? '1' : undefined,
     className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`,
@@ -919,13 +1020,23 @@ const BeatQuestScene = ({
     sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
     src: beatQuestMonImg(b.foe.look || b.foe.sp)
-  }), finishMark ? React.createElement(BeatQuestFinishMark, {
+  }), last.k === 'ally' ? bloom : null, finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
-  }) : null), ally && who ? React.createElement(BeatQuestSceneArt, {
+  }) : null), floriel?.unique ? React.createElement("i", {
+    className: "bq-floriel-charge",
+    "aria-hidden": "true"
+  }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
-    className: `hero m-${motion}`
-  }) : null, !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
+  }) : null, swordArt ? React.createElement("img", {
+    className: "hero m-floriel-swing bq-floriel-armed",
+    src: "images/xmas-special-2026/armed.webp",
+    alt: "",
+    "aria-hidden": "true",
+    draggable: false,
+    onLoad: () => setArmedReady(true)
+  }) : null, !floriel && !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
     className: "painted-hit",
     "aria-hidden": "true"
   }) : null, last.k === 'ally' && last.crit && shown > 0 ? React.createElement("i", {

@@ -110,6 +110,9 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   check('橙=⑦ を読む', near(c3.f(px(255, 128, 0, 255), 0, 7), [[6, 1]]));
   check('部位の数より大きい番号は染めない', near(c3.f(px(255, 128, 0, 255), 0, 5), []));
 }
+// 戦いの盤面の札だけの表示の倍率(2026-12-19 社長「フロリエルなんか小さくない？」)。フロリエルだけ・印の内側・battleArt の所だけ
+check('戦いの札の倍率はフロリエルだけ(公開の印の内側)', /const MONSTER_BATTLE_ART_SCALE = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: Object\.freeze\(\{ scale: [\d.]+, tx: [-\d.]+, ty: [-\d.]+ \}\) \} : \{\}\),\s*\}\);/.test(dye));
+check('戦いの札の倍率は battleArt の時だけ(図鑑・一覧は今までどおり)', dye.includes('const shownScale = (!debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src)) || artScale;'));
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
 check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
 
