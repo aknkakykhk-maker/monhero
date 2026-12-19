@@ -27,7 +27,8 @@ const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({
 const beatQuestStoryBattleBgStyle = b => {
   const run = b?.run;
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  const key = b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story] || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  const place = run.story >= 31 && run.story <= 40 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
+  const key = place ? BEAT_QUEST_STORY_BG[place] || place : b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story] || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
   return src ? {
     '--bq-ch2-battle-bg': `url("${src}")`
