@@ -6087,6 +6087,19 @@ function RhythmWatchChat({
     className: "min-h-[40px] shrink-0 rounded-xl bg-gradient-to-b from-cyan-500 to-cyan-700 px-3 text-[13px] font-black disabled:opacity-40"
   }, "送信")));
 }
+const RHYTHM_WATCH_VIEW_CSS = `[data-rhythm-watch] [data-rhythm-watch-band] { border-bottom:1px solid #554b69; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send],[data-rhythm-watch-chat-input]) { min-height:44px; }
+[data-rhythm-watch] [data-rhythm-watch-close] { background:#201a31;color:#eee8fa;border:1px solid #685d80;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-join] { background:#166681;border:1px solid #60b9ce;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-message] { max-width:32rem;padding:14px 16px;border-block:1px solid #71608d;background:#171426;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-row][aria-pressed="true"] { border-inline-start-width:3px; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send]):focus-visible { outline:2px solid #bcf9ff;outline-offset:-3px; }
+/* 背が低い縦でスタンプを開いても、画面に必要な縦幅を譜面・判定の側へ先に残す。
+   5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(100dvh - 470px), 96px); }
+`;
 function RhythmWatchScreen({
   songs = [],
   resolveIconUrl = null
@@ -6140,7 +6153,9 @@ function RhythmWatchScreen({
       paddingTop: 'max(var(--mh-sa-top), 6px)',
       paddingBottom: 'max(var(--mh-sa-bottom), 6px)'
     }
-  }, React.createElement("style", null, '@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'), React.createElement("header", {
+  }, React.createElement("style", null, '@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'), React.createElement("style", {
+    "data-rhythm-watch-view-css": true
+  }, RHYTHM_WATCH_VIEW_CSS), React.createElement("header", {
     "data-rhythm-watch-band": true,
     className: "flex shrink-0 items-center gap-2 px-3"
   }, React.createElement("button", {
@@ -6167,6 +6182,7 @@ function RhythmWatchScreen({
     className: "flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"
   }, React.createElement("p", {
     "data-rhythm-watch-message": true,
+    role: "status",
     className: "text-[14px] font-black leading-snug text-amber-100",
     style: JA_WRAP_STYLE
   }, jaWrap(rhythmWatchPhaseText(v.phase)))), playing && React.createElement("div", {
@@ -6234,8 +6250,10 @@ function RhythmWatchScreen({
   }))), v.phase === 'ended' && React.createElement("p", {
     className: "text-center text-[12px] font-black text-amber-200"
   }, "この曲の演奏が終わりました")), React.createElement("section", {
+    "data-rhythm-watch-side": short ? 'short' : wide ? 'wide' : 'normal',
     className: `flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`
   }, React.createElement("div", {
+    "data-rhythm-watch-standings": true,
     className: wide ? 'min-h-0 flex-1 overflow-y-auto' : ''
   }, React.createElement("div", {
     className: "flex items-center gap-2 text-[11px] font-black tabular-nums text-slate-300"
@@ -6256,6 +6274,7 @@ function RhythmWatchScreen({
       key: x.id,
       type: "button",
       "data-rhythm-watch-row": x.id,
+      "aria-pressed": on,
       onClick: () => RHYTHM_WATCH.focus(x.id),
       className: `flex min-h-[40px] min-w-0 items-center gap-1.5 rounded-xl border px-1.5 text-left ${on ? 'border-cyan-300 bg-cyan-950' : 'border-slate-700 bg-slate-900'}`
     }, React.createElement("b", {
