@@ -1,0 +1,4286 @@
+{
+  "320": {
+    "before": {
+      "w": 320,
+      "h": 568,
+      "variant": "before",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 入れた順番が、そのまま出てくる順番になるよ。",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            144.375,
+            48,
+            48
+          ],
+          [
+            68,
+            130.875,
+            188,
+            61.5
+          ],
+          [
+            264,
+            138.625,
+            44,
+            44
+          ],
+          [
+            29,
+            221.875,
+            181,
+            20
+          ],
+          [
+            29,
+            410.625,
+            262,
+            180.5
+          ],
+          [
+            40,
+            536.125,
+            55.5,
+            44
+          ],
+          [
+            101.5,
+            536.125,
+            55.5,
+            44
+          ],
+          [
+            163,
+            536.125,
+            55.5,
+            44
+          ],
+          [
+            224.5,
+            536.125,
+            55.5,
+            44
+          ],
+          [
+            29,
+            599.125,
+            262,
+            162.625
+          ],
+          [
+            40,
+            706.75,
+            55.5,
+            44
+          ],
+          [
+            101.5,
+            706.75,
+            55.5,
+            44
+          ],
+          [
+            163,
+            706.75,
+            55.5,
+            44
+          ],
+          [
+            224.5,
+            706.75,
+            55.5,
+            44
+          ],
+          [
+            29,
+            769.75,
+            262,
+            72.75
+          ],
+          [
+            29,
+            769.75,
+            262,
+            72.75
+          ],
+          [
+            29,
+            850.5,
+            262,
+            72.75
+          ],
+          [
+            29,
+            850.5,
+            262,
+            72.75
+          ],
+          [
+            29,
+            969.25,
+            262,
+            44
+          ],
+          [
+            29,
+            1059.25,
+            262,
+            44
+          ]
+        ],
+        "scroll": [
+          320,
+          320,
+          320,
+          320
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 入れた順番が、そのまま出てくる順番になるよ。",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            -351.625,
+            48,
+            48
+          ],
+          [
+            68,
+            -365.125,
+            188,
+            61.5
+          ],
+          [
+            264,
+            -357.375,
+            44,
+            44
+          ],
+          [
+            29,
+            -274.125,
+            181,
+            20
+          ],
+          [
+            29,
+            -85.375,
+            262,
+            180.5
+          ],
+          [
+            40,
+            40.125,
+            55.5,
+            44
+          ],
+          [
+            101.5,
+            40.125,
+            55.5,
+            44
+          ],
+          [
+            163,
+            40.125,
+            55.5,
+            44
+          ],
+          [
+            224.5,
+            40.125,
+            55.5,
+            44
+          ],
+          [
+            29,
+            103.125,
+            262,
+            162.625
+          ],
+          [
+            40,
+            210.75,
+            55.5,
+            44
+          ],
+          [
+            101.5,
+            210.75,
+            55.5,
+            44
+          ],
+          [
+            163,
+            210.75,
+            55.5,
+            44
+          ],
+          [
+            224.5,
+            210.75,
+            55.5,
+            44
+          ],
+          [
+            29,
+            273.75,
+            262,
+            72.75
+          ],
+          [
+            29,
+            273.75,
+            262,
+            72.75
+          ],
+          [
+            29,
+            354.5,
+            262,
+            72.75
+          ],
+          [
+            29,
+            354.5,
+            262,
+            72.75
+          ],
+          [
+            34,
+            69.296875,
+            252,
+            24
+          ],
+          [
+            34,
+            124.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            195.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            266.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            337.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            408.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            479.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            550.296875,
+            252,
+            65
+          ],
+          [
+            34,
+            448.6875,
+            252,
+            48
+          ],
+          [
+            29,
+            473.25,
+            262,
+            44
+          ],
+          [
+            29,
+            563.25,
+            262,
+            44
+          ]
+        ],
+        "scroll": [
+          320,
+          320,
+          320,
+          320
+        ],
+        "panel": {
+          "w": 284,
+          "max": 320,
+          "list": 252,
+          "listFull": 253,
+          "navBottom": 496.6875,
+          "canvasH": 568
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    },
+    "after": {
+      "w": 320,
+      "h": 568,
+      "variant": "after",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 画面確認さんのいちばん好きなモンスターでもいいんだよ。かわいいぢゃんｗ",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            770.3125,
+            48,
+            48
+          ],
+          [
+            68,
+            740.5625,
+            188,
+            77.75
+          ],
+          [
+            264,
+            756.4375,
+            44,
+            44
+          ],
+          [
+            26,
+            80.421875,
+            168,
+            20
+          ],
+          [
+            19,
+            117.84375,
+            282,
+            155.75
+          ],
+          [
+            30,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            97.25,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            164.5,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            231.75,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            19,
+            278.59375,
+            282,
+            137.875
+          ],
+          [
+            30,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            97.25,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            164.5,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            231.75,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            19,
+            421.46875,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            421.46875,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            484.03125,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            484.03125,
+            282,
+            57.5625
+          ],
+          [
+            22,
+            835.3125,
+            276,
+            44
+          ],
+          [
+            22,
+            901.3125,
+            276,
+            44
+          ]
+        ],
+        "scroll": [
+          320,
+          320,
+          320,
+          320
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 画面確認さんのいちばん好きなモンスターでもいいんだよ。かわいいぢゃんｗ",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            770.3125,
+            48,
+            48
+          ],
+          [
+            68,
+            740.5625,
+            188,
+            77.75
+          ],
+          [
+            264,
+            756.4375,
+            44,
+            44
+          ],
+          [
+            26,
+            80.421875,
+            168,
+            20
+          ],
+          [
+            19,
+            117.84375,
+            282,
+            155.75
+          ],
+          [
+            30,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            97.25,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            164.5,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            231.75,
+            226.59375,
+            63.25,
+            44
+          ],
+          [
+            19,
+            278.59375,
+            282,
+            137.875
+          ],
+          [
+            30,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            97.25,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            164.5,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            231.75,
+            369.46875,
+            63.25,
+            44
+          ],
+          [
+            19,
+            421.46875,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            421.46875,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            484.03125,
+            282,
+            57.5625
+          ],
+          [
+            19,
+            484.03125,
+            282,
+            57.5625
+          ],
+          [
+            27,
+            62.28125,
+            266,
+            35
+          ],
+          [
+            27,
+            125.28125,
+            266,
+            67.5
+          ],
+          [
+            27,
+            193.78125,
+            266,
+            67.5
+          ],
+          [
+            27,
+            262.28125,
+            266,
+            58
+          ],
+          [
+            27,
+            321.28125,
+            266,
+            58
+          ],
+          [
+            27,
+            380.28125,
+            266,
+            67.5
+          ],
+          [
+            27,
+            448.78125,
+            266,
+            58
+          ],
+          [
+            27,
+            507.78125,
+            266,
+            58
+          ],
+          [
+            27,
+            460.71875,
+            266,
+            48
+          ],
+          [
+            22,
+            835.3125,
+            276,
+            44
+          ],
+          [
+            22,
+            901.3125,
+            276,
+            44
+          ]
+        ],
+        "scroll": [
+          320,
+          320,
+          320,
+          320
+        ],
+        "panel": {
+          "w": 286,
+          "max": 320,
+          "list": 266,
+          "listFull": 266,
+          "navBottom": 508.71875,
+          "canvasH": 568
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    }
+  },
+  "390": {
+    "before": {
+      "w": 390,
+      "h": 844,
+      "variant": "before",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            129.75,
+            48,
+            48
+          ],
+          [
+            68,
+            116.25,
+            258,
+            61.5
+          ],
+          [
+            334,
+            124,
+            44,
+            44
+          ],
+          [
+            29,
+            207.25,
+            181,
+            20
+          ],
+          [
+            29,
+            366,
+            332,
+            162.625
+          ],
+          [
+            40,
+            473.625,
+            73,
+            44
+          ],
+          [
+            119,
+            473.625,
+            73,
+            44
+          ],
+          [
+            198,
+            473.625,
+            73,
+            44
+          ],
+          [
+            277,
+            473.625,
+            73,
+            44
+          ],
+          [
+            29,
+            536.625,
+            332,
+            162.625
+          ],
+          [
+            40,
+            644.25,
+            73,
+            44
+          ],
+          [
+            119,
+            644.25,
+            73,
+            44
+          ],
+          [
+            198,
+            644.25,
+            73,
+            44
+          ],
+          [
+            277,
+            644.25,
+            73,
+            44
+          ],
+          [
+            29,
+            707.25,
+            332,
+            72.75
+          ],
+          [
+            29,
+            707.25,
+            332,
+            72.75
+          ],
+          [
+            29,
+            788,
+            332,
+            72.75
+          ],
+          [
+            29,
+            788,
+            332,
+            72.75
+          ],
+          [
+            29,
+            906.75,
+            332,
+            44
+          ],
+          [
+            29,
+            996.75,
+            332,
+            44
+          ]
+        ],
+        "scroll": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            129.75,
+            48,
+            48
+          ],
+          [
+            68,
+            116.25,
+            258,
+            61.5
+          ],
+          [
+            334,
+            124,
+            44,
+            44
+          ],
+          [
+            29,
+            207.25,
+            181,
+            20
+          ],
+          [
+            29,
+            366,
+            332,
+            162.625
+          ],
+          [
+            40,
+            473.625,
+            73,
+            44
+          ],
+          [
+            119,
+            473.625,
+            73,
+            44
+          ],
+          [
+            198,
+            473.625,
+            73,
+            44
+          ],
+          [
+            277,
+            473.625,
+            73,
+            44
+          ],
+          [
+            29,
+            536.625,
+            332,
+            162.625
+          ],
+          [
+            40,
+            644.25,
+            73,
+            44
+          ],
+          [
+            119,
+            644.25,
+            73,
+            44
+          ],
+          [
+            198,
+            644.25,
+            73,
+            44
+          ],
+          [
+            277,
+            644.25,
+            73,
+            44
+          ],
+          [
+            29,
+            707.25,
+            332,
+            72.75
+          ],
+          [
+            29,
+            707.25,
+            332,
+            72.75
+          ],
+          [
+            29,
+            788,
+            332,
+            72.75
+          ],
+          [
+            29,
+            788,
+            332,
+            72.75
+          ],
+          [
+            34,
+            131.40625,
+            322,
+            24
+          ],
+          [
+            34,
+            186.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            257.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            328.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            399.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            470.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            541.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            612.40625,
+            322,
+            65
+          ],
+          [
+            34,
+            662.59375,
+            322,
+            48
+          ],
+          [
+            29,
+            906.75,
+            332,
+            44
+          ],
+          [
+            29,
+            996.75,
+            332,
+            44
+          ]
+        ],
+        "scroll": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "panel": {
+          "w": 354,
+          "max": 390,
+          "list": 322,
+          "listFull": 322,
+          "navBottom": 710.59375,
+          "canvasH": 844
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    },
+    "after": {
+      "w": 390,
+      "h": 844,
+      "variant": "after",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            733.5625,
+            48,
+            48
+          ],
+          [
+            68,
+            720.0625,
+            258,
+            61.5
+          ],
+          [
+            334,
+            727.8125,
+            44,
+            44
+          ],
+          [
+            28,
+            80.421875,
+            181,
+            20
+          ],
+          [
+            21,
+            117.84375,
+            348,
+            143.875
+          ],
+          [
+            32,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            115.75,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            199.5,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            283.25,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            21,
+            266.71875,
+            348,
+            143.875
+          ],
+          [
+            32,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            115.75,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            199.5,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            283.25,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            21,
+            415.59375,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            415.59375,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            478.15625,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            478.15625,
+            348,
+            57.5625
+          ],
+          [
+            22,
+            798.5625,
+            346,
+            44
+          ],
+          [
+            22,
+            864.5625,
+            346,
+            44
+          ]
+        ],
+        "scroll": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            733.5625,
+            48,
+            48
+          ],
+          [
+            68,
+            720.0625,
+            258,
+            61.5
+          ],
+          [
+            334,
+            727.8125,
+            44,
+            44
+          ],
+          [
+            28,
+            80.421875,
+            181,
+            20
+          ],
+          [
+            21,
+            117.84375,
+            348,
+            143.875
+          ],
+          [
+            32,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            115.75,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            199.5,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            283.25,
+            214.71875,
+            79.75,
+            44
+          ],
+          [
+            21,
+            266.71875,
+            348,
+            143.875
+          ],
+          [
+            32,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            115.75,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            199.5,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            283.25,
+            363.59375,
+            79.75,
+            44
+          ],
+          [
+            21,
+            415.59375,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            415.59375,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            478.15625,
+            348,
+            57.5625
+          ],
+          [
+            21,
+            478.15625,
+            348,
+            57.5625
+          ],
+          [
+            27,
+            144.25,
+            336,
+            35
+          ],
+          [
+            27,
+            207.25,
+            336,
+            67.5
+          ],
+          [
+            27,
+            275.75,
+            336,
+            67.5
+          ],
+          [
+            27,
+            344.25,
+            336,
+            58
+          ],
+          [
+            27,
+            403.25,
+            336,
+            58
+          ],
+          [
+            27,
+            462.25,
+            336,
+            67.5
+          ],
+          [
+            27,
+            530.75,
+            336,
+            58
+          ],
+          [
+            27,
+            589.75,
+            336,
+            58
+          ],
+          [
+            27,
+            654.75,
+            336,
+            48
+          ],
+          [
+            22,
+            798.5625,
+            346,
+            44
+          ],
+          [
+            22,
+            864.5625,
+            346,
+            44
+          ]
+        ],
+        "scroll": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "panel": {
+          "w": 356,
+          "max": 390,
+          "list": 336,
+          "listFull": 336,
+          "navBottom": 702.75,
+          "canvasH": 844
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    }
+  },
+  "844": {
+    "before": {
+      "w": 844,
+      "h": 390,
+      "variant": "before",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 取れなくても能力が出ないだけ。ライフは減らないから安心して。",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            77,
+            48,
+            48
+          ],
+          [
+            68,
+            79.75,
+            712,
+            45.25
+          ],
+          [
+            788,
+            78,
+            44,
+            44
+          ],
+          [
+            29,
+            154.5,
+            181,
+            20
+          ],
+          [
+            29,
+            280.75,
+            786,
+            162.625
+          ],
+          [
+            40,
+            388.375,
+            186.5,
+            44
+          ],
+          [
+            232.5,
+            388.375,
+            186.5,
+            44
+          ],
+          [
+            425,
+            388.375,
+            186.5,
+            44
+          ],
+          [
+            617.5,
+            388.375,
+            186.5,
+            44
+          ],
+          [
+            29,
+            451.375,
+            786,
+            162.625
+          ],
+          [
+            40,
+            559,
+            186.5,
+            44
+          ],
+          [
+            232.5,
+            559,
+            186.5,
+            44
+          ],
+          [
+            425,
+            559,
+            186.5,
+            44
+          ],
+          [
+            617.5,
+            559,
+            186.5,
+            44
+          ],
+          [
+            29,
+            622,
+            786,
+            72.75
+          ],
+          [
+            29,
+            622,
+            786,
+            72.75
+          ],
+          [
+            29,
+            702.75,
+            786,
+            72.75
+          ],
+          [
+            29,
+            702.75,
+            786,
+            72.75
+          ],
+          [
+            29,
+            821.5,
+            786,
+            44
+          ],
+          [
+            29,
+            911.5,
+            786,
+            44
+          ]
+        ],
+        "scroll": [
+          844,
+          844,
+          844,
+          844
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ 取れなくても能力が出ないだけ。ライフは減らないから安心して。",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            58,
+            44
+          ],
+          [
+            12,
+            -360,
+            48,
+            48
+          ],
+          [
+            68,
+            -357.25,
+            712,
+            45.25
+          ],
+          [
+            788,
+            -359,
+            44,
+            44
+          ],
+          [
+            29,
+            -282.5,
+            181,
+            20
+          ],
+          [
+            29,
+            -156.25,
+            786,
+            162.625
+          ],
+          [
+            40,
+            -48.625,
+            186.5,
+            44
+          ],
+          [
+            232.5,
+            -48.625,
+            186.5,
+            44
+          ],
+          [
+            425,
+            -48.625,
+            186.5,
+            44
+          ],
+          [
+            617.5,
+            -48.625,
+            186.5,
+            44
+          ],
+          [
+            29,
+            14.375,
+            786,
+            162.625
+          ],
+          [
+            40,
+            122,
+            186.5,
+            44
+          ],
+          [
+            232.5,
+            122,
+            186.5,
+            44
+          ],
+          [
+            425,
+            122,
+            186.5,
+            44
+          ],
+          [
+            617.5,
+            122,
+            186.5,
+            44
+          ],
+          [
+            29,
+            185,
+            786,
+            72.75
+          ],
+          [
+            29,
+            185,
+            786,
+            72.75
+          ],
+          [
+            29,
+            265.75,
+            786,
+            72.75
+          ],
+          [
+            29,
+            265.75,
+            786,
+            72.75
+          ],
+          [
+            248,
+            29.25,
+            348,
+            24
+          ],
+          [
+            248,
+            84.25,
+            348,
+            65
+          ],
+          [
+            248,
+            155.25,
+            348,
+            65
+          ],
+          [
+            248,
+            226.25,
+            348,
+            65
+          ],
+          [
+            248,
+            297.25,
+            348,
+            65
+          ],
+          [
+            248,
+            368.25,
+            348,
+            65
+          ],
+          [
+            248,
+            439.25,
+            348,
+            65
+          ],
+          [
+            248,
+            510.25,
+            348,
+            65
+          ],
+          [
+            248,
+            310.75,
+            348,
+            48
+          ],
+          [
+            29,
+            384.5,
+            786,
+            44
+          ],
+          [
+            29,
+            474.5,
+            786,
+            44
+          ]
+        ],
+        "scroll": [
+          844,
+          844,
+          844,
+          844
+        ],
+        "panel": {
+          "w": 380,
+          "max": 844,
+          "list": 348,
+          "listFull": 348,
+          "navBottom": 358.75,
+          "canvasH": 390
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    },
+    "after": {
+      "w": 844,
+      "h": 390,
+      "variant": "after",
+      "newBoard": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            428.375,
+            48,
+            48
+          ],
+          [
+            68,
+            431.125,
+            712,
+            45.25
+          ],
+          [
+            788,
+            429.375,
+            44,
+            44
+          ],
+          [
+            28,
+            80.421875,
+            181,
+            20
+          ],
+          [
+            21,
+            117.84375,
+            398.5,
+            143.875
+          ],
+          [
+            32,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            128.375,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            224.75,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            321.125,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            424.5,
+            117.84375,
+            398.5,
+            143.875
+          ],
+          [
+            435.5,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            531.875,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            628.25,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            724.625,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            21,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            21,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            424.5,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            424.5,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            22,
+            493.375,
+            800,
+            44
+          ],
+          [
+            22,
+            559.375,
+            800,
+            44
+          ]
+        ],
+        "scroll": [
+          844,
+          844,
+          844,
+          844
+        ],
+        "panel": null
+      },
+      "newPick": {
+        "present": [
+          {
+            "text": "戻る",
+            "disabled": false,
+            "aria": "戻る",
+            "visible": true
+          },
+          {
+            "text": "👾 マスモン設定",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": "みゅあに話しかける",
+            "visible": true
+          },
+          {
+            "text": "みゅあ GREAT以上の判定で取れたら、そのモンスターの能力が出るよ(ΦωΦ)ﾌﾌﾌ…",
+            "disabled": false,
+            "aria": "みゅあの説明を開く",
+            "visible": true
+          },
+          {
+            "text": "たたむ",
+            "disabled": false,
+            "aria": "ひとことをたたむ",
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツ用マスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "2 / 4体",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": true,
+            "aria": "1枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": false,
+            "aria": "1枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "1枠目のもちまるを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "もちまるを外す",
+            "visible": true
+          },
+          {
+            "text": "💚 元気 — 取るとライフが +500",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "↑ 前へ",
+            "disabled": false,
+            "aria": "2枠目を前へ",
+            "visible": true
+          },
+          {
+            "text": "↓ 後へ",
+            "disabled": true,
+            "aria": "2枠目を後ろへ",
+            "visible": true
+          },
+          {
+            "text": "入れ替え",
+            "disabled": false,
+            "aria": "2枠目のあおライガーを入れ替える",
+            "visible": true
+          },
+          {
+            "text": "外す",
+            "disabled": false,
+            "aria": "あおライガーを外す",
+            "visible": true
+          },
+          {
+            "text": "3番目 曲の約60% ＋ マスモンを選ぶ",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "4番目 曲の約80% 未設定",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "3番目に出すマスモン",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちまるモッチー 🧱我慢 1番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "あおライガーライガー 💚元気 2番目に設定中",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ピクシィピクシー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "ゴーレムゴーレム 🧱我慢",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "もちのすけモッチー 🧱我慢 同じモンスターは重ねて設定できません",
+            "disabled": true,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "スエゾースエゾー 💚元気",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モノリスモノリス 🛡️無敵",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "閉じる",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "モンスターノーツとは 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          },
+          {
+            "text": "どの能力が付くか（能力の一覧） 詳しく ▼",
+            "disabled": false,
+            "aria": null,
+            "visible": true
+          }
+        ],
+        "geometry": [
+          [
+            12,
+            4,
+            59,
+            44
+          ],
+          [
+            12,
+            428.375,
+            48,
+            48
+          ],
+          [
+            68,
+            431.125,
+            712,
+            45.25
+          ],
+          [
+            788,
+            429.375,
+            44,
+            44
+          ],
+          [
+            28,
+            80.421875,
+            181,
+            20
+          ],
+          [
+            21,
+            117.84375,
+            398.5,
+            143.875
+          ],
+          [
+            32,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            128.375,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            224.75,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            321.125,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            424.5,
+            117.84375,
+            398.5,
+            143.875
+          ],
+          [
+            435.5,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            531.875,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            628.25,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            724.625,
+            214.71875,
+            92.375,
+            44
+          ],
+          [
+            21,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            21,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            424.5,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            424.5,
+            266.71875,
+            398.5,
+            57.5625
+          ],
+          [
+            103,
+            27,
+            638,
+            35
+          ],
+          [
+            103,
+            90,
+            314.5,
+            67.5
+          ],
+          [
+            426.5,
+            90,
+            314.5,
+            67.5
+          ],
+          [
+            103,
+            158.5,
+            314.5,
+            58
+          ],
+          [
+            426.5,
+            158.5,
+            314.5,
+            58
+          ],
+          [
+            103,
+            217.5,
+            314.5,
+            67.5
+          ],
+          [
+            426.5,
+            217.5,
+            314.5,
+            58
+          ],
+          [
+            103,
+            286,
+            314.5,
+            58
+          ],
+          [
+            103,
+            318,
+            638,
+            48
+          ],
+          [
+            22,
+            493.375,
+            800,
+            44
+          ],
+          [
+            22,
+            559.375,
+            800,
+            44
+          ]
+        ],
+        "scroll": [
+          844,
+          844,
+          844,
+          844
+        ],
+        "panel": {
+          "w": 658,
+          "max": 844,
+          "list": 638,
+          "listFull": 638,
+          "navBottom": 366,
+          "canvasH": 390
+        }
+      },
+      "orderText": [
+        "1番目\n曲の約20%\nもちまる\nモッチー / モッチー血統\n\n🧱 我慢 — 15秒のあいだライフの減りが50%小さくなる\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "2番目\n曲の約40%\nあおライガー\nライガー / ライガー血統\n\n💚 元気 — 取るとライフが +500\n\n↑ 前へ\n↓ 後へ\n入れ替え\n外す",
+        "3番目\n曲の約60%\n＋ マスモンを選ぶ",
+        "4番目\n曲の約80%\n未設定"
+      ],
+      "observations": [
+        [
+          "cancel",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ],
+        [
+          "add",
+          [
+            "test-01",
+            "test-02",
+            "test-03"
+          ]
+        ],
+        [
+          "move",
+          [
+            "test-01",
+            "test-03",
+            "test-02"
+          ]
+        ],
+        [
+          "replace",
+          [
+            "test-01",
+            "test-04",
+            "test-02"
+          ]
+        ],
+        [
+          "four-loaded",
+          [
+            "test-01",
+            "test-04",
+            "test-02",
+            "test-07"
+          ]
+        ],
+        [
+          "remove",
+          [
+            "test-01",
+            "test-02"
+          ]
+        ]
+      ],
+      "checks": "実入口・追加・順番変更・入れ替え・最後の枠・外す・取消・説明・戻る・再読込",
+      "rankingWrites": [],
+      "pageErrors": [],
+      "blocked": [
+        "cdnjs.cloudflare.com",
+        "cdnjs.cloudflare.com"
+      ],
+      "missing": []
+    }
+  }
+}

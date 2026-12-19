@@ -1,0 +1,267 @@
+--- a/monster-hero/src/parts/58-screen-rhythm.jsx
++++ b/monster-hero/src/parts/58-screen-rhythm.jsx
+@@ -621,12 +621,264 @@
+       );
+ }
+ 
++// モンヒロビートの通常マスモン設定専用。共用の編成・能力・保存の処理はそのまま。
++const RHYTHM_MONSTER_LINEUP_SKIN_CSS=`/* モンヒロビートのマスモン設定だけ。編成・能力・保存の元の処理はそのまま。 */
++main[data-rhythm-demo-monsters-screen] {
++  --team-floor:#0f0e1c;
++  --team-board:#1a1527;
++  --team-ink:#f1e9fc;
++  --team-muted:#bbb1cf;
++  --team-line:#534461;
++  --team-hair:#3d324d;
++  --team-cyan:#93eaf5;
++  --team-gold:#f1c577;
++  background:#0f0d1b;color:var(--team-ink);
++}
++main[data-rhythm-demo-monsters-screen] > header {
++  background:#140f22;
++  border-bottom:2px solid #665478;
++  box-shadow:inset 0 -1px #9b7dbc3b;
++}
++main[data-rhythm-demo-monsters-screen] > header button {
++  border-inline-end:1px solid #685676;
++  color:var(--team-muted);
++}
++main[data-rhythm-demo-monsters-screen] > header h2 {
++  color:var(--team-ink);font-size:18px;letter-spacing:.035em;
++}
++main[data-rhythm-demo-monsters-screen] > header+div {
++  width:100%;max-width:1050px;margin-inline:auto;
++  display:flex; flex-direction:column;gap:12px;
++}
++main[data-rhythm-demo-monsters-screen] > header+div > * { margin-block:0 !important; }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] {
++  order:-1;
++  display:flex;flex-direction:column;
++  background:var(--team-board);
++  padding:10px 8px 8px;
++  border:1px solid var(--team-line);
++  border-radius:6px 6px 2px 2px;
++  box-shadow:inset 0 2px #8f739b75,0 3px #080610;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child {
++  align-items:center;
++  margin:0 4px 8px;padding:3px 3px 8px;
++  border-bottom:1px solid var(--team-line);
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 {
++  color:#eadcf5;font-size:14px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-count] {
++  background:#100c1c;color:#f3d499;border:1px solid #806a53;border-radius:2px;
++  font-size:11px;line-height:1.35;padding:2px 6px;font-variant-numeric:tabular-nums;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) {
++  order:1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
++  margin:0;padding:0 0 4px; align-items:start;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) > li {
++  min-width:0;margin:0 !important;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] {
++  position:relative;color:var(--team-ink);background:#1f182d;border:0;border-radius:2px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) {
++  padding:6px 6px 2px 9px;
++  border-left:2px solid #bc9966;
++  border-bottom:1px solid #4a3b55;
++  box-shadow:inset 0 1px #6b586f5c;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:first-child {
++  gap:7px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child,
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child {
++  border-radius:0;border:0;border-inline-end:1px solid #785e46;
++  width:48px;text-align:left;padding:4px 3px 4px 0;
++  color:#f1d39c;font-size:11px;line-height:1.18;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child > span,
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child > span {
++  margin-top:3px;color:#d2b591;font-size:10px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) {
++  width:64px;height:61px;overflow:hidden;
++  background:linear-gradient(140deg,#352845 0 20%,#241b36 20% 74%,#322641 74%);
++  border-radius:2px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(3) {
++  min-width:0;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child b {
++  color:var(--team-ink);font-size:15px;line-height:1.18;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child small {
++  margin-top:3px;color:var(--team-muted);
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-ability] {
++  border-radius:0;border-width:0 0 0 2px;margin:5px 0 0;
++  padding:3px 6px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child {
++  margin-top:1px;gap:4px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button {
++  border-radius:0;border-color:transparent;
++  min-height:44px;
++  background:transparent;box-shadow:none;color:#ddd2eb;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button:disabled { opacity:.45; }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-replace] {
++  border-bottom-color:#7288a9;color:#b9e7f4;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-remove] {
++  color:#e3b9c8;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] {
++  isolation:isolate;position:relative;
++  min-height:49px;padding:4px 8px;gap:8px; border-radius:0;border:1px solid transparent;
++  background:transparent;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)::before {
++  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
++  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
++  background:#233850;border-left:3px solid var(--team-cyan);
++  box-shadow:inset 0 -2px #516e90;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)>span:last-child { color:#d9f9ff; }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled { border-top-color:#493c56; }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled > span:last-child { color:var(--team-muted); }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-message] {
++  order:2;margin:2px 4px 0;padding-left:5px;
++  border-left:2px solid var(--team-cyan);color:#c3e8ee;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] {
++  order:3;
++  margin-top:7px;
++  gap:0;
++  color:#e6d9f0;
++  padding-block:4px 0;
++  border-top:1px solid var(--team-hair);
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li {
++  border:0;border-start-start-radius:0;border-end-start-radius:0;
++  border-inline-end:1px solid var(--team-hair);
++  background:transparent;padding:2px 4px 5px;line-height:1.33;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:last-child {
++  border-inline-end:0;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span {
++  font-size:0; height:13px; margin-bottom:2px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span::before {
++  content:"";display:inline-block;border-color:#b2a3c6;border-style:solid;
++  width:10px;height:10px;vertical-align:top;border-width:1px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(2) > span::before {
++  border-color:var(--team-gold);transform:rotate(45deg);width:8px;height:8px;margin-top:1px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(3) > span::before {
++  width:12px;height:7px;border-top:0;border-right:0;transform:rotate(-45deg);border-color:#9bcad1;margin-top:2px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > p:not([data-rhythm-monster-message]) {
++  order:4;margin:4px 4px 0;color:var(--team-muted);line-height:1.45;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] details {
++  border-radius:1px;border-color:#59486b;background:#1a1527;padding:4px 9px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary {
++  color:#ede4f4;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary > span {
++  color:#bbabc8;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-ability] {
++  border-radius:2px;border-width:0 0 0 2px;
++}
++/* 候補はジャケット一覧のように高さの揃った横レール。範囲は同じ画面の窓だけ。 */
++main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) {
++  background-color:#090712de !important;
++}
++main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div {
++  display:flex;flex-direction:column;min-height:0;max-height:100%;
++  border:1px solid #79668b;border-radius:7px 7px 2px 2px;background:#171324;
++  padding:10px 10px 5px;
++  box-shadow:inset 0 2px #9682a8,0 8px 28px #0706109c;
++}
++main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 {
++  flex:none;
++  border-bottom:1px solid #5d4b70;padding:3px 3px 7px;text-align:left;
++  color:#f2e8f8;
++}
++main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 + p {
++  flex:none;text-align:left;color:#d8c29d;padding:0 3px 0 3px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] {
++  overflow:auto;overscroll-behavior:contain;min-height:0;flex:auto;margin-top:9px;
++  max-height:min(58vh,490px);
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li {
++  margin:0 !important;
++  min-width:0;border-bottom:1px solid #453c54;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button {
++  display:grid; grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto;
++  gap:2px 8px;width:100%;min-height:54px;padding:4px 5px;
++  background:#1c182c;color:#f1e7fa;border-color:transparent;border-radius:0;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:not(:disabled) {
++  border-left-color:var(--team-cyan);
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:disabled {
++  opacity:1;background:#151222;color:#b6a8c4;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:first-child {
++  width:48px;height:48px; grid-area:1 / 1 / span 2 / 2;border-radius:1px;background:#231b35;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) {
++  grid-column:2;grid-row:1/-1;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) > span {
++  border-radius:0;border-width:0 0 0 2px;padding:1px 4px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) b {
++  white-space:normal; word-break:normal;overflow-wrap:anywhere;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:has(>small) > div:nth-child(2) { grid-row:1; }
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > small {
++  grid-area:2 / 2;text-align:left;color:#dec1d4;font-size:10px;line-height:1.25;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div {
++  flex:none;border-top:1px solid #6a557e;padding:3px 0 0;margin-top:2px;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin {
++  background:transparent;color:#e8d9f4;border-radius:0;border-color:transparent;box-shadow:none;
++}
++main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin::before { display:none; }
++main[data-rhythm-demo-monsters-screen] :is(button,summary):focus-visible {
++  outline:2px solid #c1f7fc;outline-offset:-3px;
++}
++@media (orientation:landscape) and (max-height:540px) {
++  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
++  main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
++  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
++}
++[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
++[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
++[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
++@media(max-width:355px) {
++  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] { padding-inline:6px; }
++  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 { font-size:13px; }
++  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) { width:54px;height:55px; }
++}`;
+ function RhythmMonstersScreen({
+   applyRhythmMonsterSlots, masuMons, onBackToSongSelect, rhythmMonsterMessage, rhythmMonsterPickerOpen,
+   rhythmMonsterSlotIdsInUse, rhythmMonsterSlots, setRhythmMonsterMessage, setRhythmMonsterPickerOpen,
+ }) {
+   return (
+       <main data-rhythm-demo-monsters-screen className="flex h-full flex-1 flex-col bg-slate-950 text-white">
++        <style data-rhythm-monster-lineup-skin>{RHYTHM_MONSTER_LINEUP_SKIN_CSS}</style>
+         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-fuchsia-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
+           <button aria-label="戻る" onClick={()=>{setRhythmMonsterPickerOpen(false);onBackToSongSelect();}} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
+           <h2 className="text-sm font-black tracking-widest text-fuchsia-200">👾 マスモン設定</h2>
