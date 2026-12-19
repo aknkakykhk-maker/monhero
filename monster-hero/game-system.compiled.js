@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f514d9798b58967d
+// source-sha256: 58170fab281da973
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -110556,6 +110556,47 @@ function RhythmEventRewardModal({
     className: "mt-2 text-center text-[9px] leading-relaxed text-slate-400"
   }, jaWrap('報酬はHOMEの「ギフト」へ届きます。ギフトボックスで「受け取る」を押すと、アイテムとダイヤが入ります。'), weekly && jaWrap('勇者の証片はマーケットで20個ごとに「勇者の証」1個と交換できます。'))));
 }
+const RHYTHM_SONG_BOARD_CSS = `/* モンヒロビート 全国ランキング：順位は一枚の掲示板。操作・値・送信は変更しない。 */
+main[data-rhythm-ranking][data-rhythm-song-board-skin]{--board:#131729;--board-rule:#474f70;--board-lamp:#91f4ff;background:#101225;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header{background:#15132b;border-bottom:2px solid #69739b;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{
+  min-height:44px; min-width:44px;border-radius:0;border:0;border-inline-start:1px solid #535b7b;
+  padding-inline:10px;background:none;box-shadow:none;color:#e3eaff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-tabs]{background:#15132b;border-color:var(--board-rule);gap:2px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){
+ border:1px solid transparent;border-bottom-color:#525a7b;border-radius:0;background:none;box-shadow:none;color:#cfd6f0;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab][class*="border-amber"],[data-rhythm-ranking-diff][aria-pressed="true"]){
+ border-color:transparent;border-bottom:2px solid var(--board-lamp);background:#223249;color:#f1fcff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-head]{
+  border-radius:0;border:0;border-left:3px solid #8e9ae3;background:#1e2038;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-art]{border-radius:2px;border-color:#7480a4;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]{
+  border-block:1px solid var(--board-rule);background:var(--board);margin-top:12px;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li{
+  margin:0!important;border-bottom:1px solid #343956;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li:last-child{border-bottom:0;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]>*{border:0;border-radius:0;box-shadow:none;background:none;min-height:48px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]:first-child>*{background:#212b45;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]{box-shadow:inset -2px 0 #687ca3;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]:active{background:#2a4160;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > :is(b,div)>b,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]>span>b{font-variant-numeric:tabular-nums;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-modal]>div{
+ border-radius:2px;border-color:#7984a3;background:#1b2239;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-close]{
+ border-radius:0;background:#293950;color:#eefaff;border:1px solid #8eacd1;box-shadow:inset 0 -3px #162437;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] button:focus-visible{outline:2px solid var(--board-lamp);outline-offset:-3px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header button,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){min-height:44px!important;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{margin-inline-start:auto;}`;
 function RhythmRankingScreen({
   loadRhythmEventRanking,
   loadRhythmRanking,
@@ -110761,8 +110802,11 @@ function RhythmRankingScreen({
   const eventRow = (entry, rank, mine) => eventSongId ? eventSongRow(entry, rank, mine) : eventTotalRow(entry, rank, mine);
   return React.createElement("main", {
     "data-rhythm-ranking": true,
+    "data-rhythm-song-board-skin": songTab ? true : undefined,
     className: "flex h-full flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, songTab && React.createElement("style", {
+    "data-rhythm-song-board-theme": true
+  }, RHYTHM_SONG_BOARD_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
