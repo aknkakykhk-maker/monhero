@@ -685,7 +685,8 @@ const Audio_ = (() => {
     })).then(bytes => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
-      if (!data) {
+      const minSec = Math.min(rhythm ? rhythmLongSec() : LONG_SONG_SEC, sceneBgm ? BGM_LONG_SEC : Infinity);
+      if (!data && bytes.byteLength >= minSec * 900) {
         const entry = longEntryOf(url, new Uint8Array(bytes), rhythm ? rhythmLongSec() : LONG_SONG_SEC);
         if (entry.long) throw longSongError(entry);
         if (sceneBgm && entry.sec > BGM_LONG_SEC) {
@@ -963,7 +964,10 @@ const Audio_ = (() => {
     try {
       let buffer = null,
         longEntry = longSongBytes.get(track.src) || null;
-      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
+      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) {
+        releaseIdleSongBuffers();
+        longEntry = reuseSceneLong(track.src, rhythmLongSec());
+      }
       if (!longEntry) {
         try {
           buffer = await loadBuffer(track.src, null, false, true);
@@ -1317,13 +1321,30 @@ const Audio_ = (() => {
     }
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
     const long = !!(map && sec > longSec);
-    const entry = {
+    return rememberLongEntry({
       url,
       bytes,
       map,
       long,
       sec
-    };
+    });
+  };
+  const reuseSceneLong = (url, longSec) => {
+    const entry = bgmLongBytes.get(url);
+    return entry && entry.sec > longSec ? rememberLongEntry({
+      url,
+      bytes: entry.bytes,
+      map: entry.map,
+      long: true,
+      sec: entry.sec
+    }) : null;
+  };
+  const rememberLongEntry = entry => {
+    const {
+      url,
+      long,
+      sec
+    } = entry;
     if (long && sec <= rhythmLongSec()) {
       forcedSongBytes.clear();
       forcedSongBytes.set(url, entry);
@@ -1341,6 +1362,8 @@ const Audio_ = (() => {
   const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
     const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null);
     if (hit) return hit;
+    const scene = reuseSceneLong(url, longSec);
+    if (scene) return scene;
     const res = await fetch(audioUrlWithKey(url), {
       cache: 'force-cache'
     });
@@ -2364,7 +2387,13 @@ const Audio_ = (() => {
     });
     MEM_HELD.add('音・区切る曲の中身', () => {
       let n = 0;
-      for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += e && e.bytes && e.bytes.byteLength || 0;
+      const seen = new Set();
+      for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) {
+        if (e && e.bytes && !seen.has(e.bytes)) {
+          seen.add(e.bytes);
+          n += e.bytes.byteLength;
+        }
+      }
       return n;
     });
   } catch (e) {}
