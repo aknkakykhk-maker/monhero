@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a344b820ba1f35d2
+// generated-sha256: 5c086024a13f1ed5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5789,13 +5789,15 @@ const rhythmTransformChart = (chart,{mirror=false,assist=false}={}) => {
 // 曲をいくつかの区間に分けて、区間ごとの出来を数える(アワーノーツのライブログ)。log は [ノーツの時刻, 判定] の並び。
 // 返すのは区間ごとの {fromMs,toMs,total,good,bad,miss,rate}。rate は MARVELOUS・EXCELLENT の割合(0〜1)
 const RHYTHM_LIVE_LOG_SECTIONS = 8;
-const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS) => {
+// 演奏終了時は判定済みのノーツを直接数える。先に倒れた回の候補には downMs までの判定を使う。
+const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS,fromNotes=false,downMs=null) => {
   const total=Math.max(1,Number(endMs)||0),n=Math.max(1,Math.floor(count));
   const sections=Array.from({length:n},(_,i)=>({fromMs:Math.round(total*i/n),toMs:Math.round(total*(i+1)/n),total:0,good:0,bad:0,miss:0,rate:null}));
   (Array.isArray(log)?log:[]).forEach(entry=>{
-    if(!Array.isArray(entry))return;
-    const t=Number(entry[0]),judgment=String(entry[1]||'');
-    if(!Number.isFinite(t))return;
+    if(fromNotes ? !entry?._rhythmFinalJudgment : !Array.isArray(entry))return;
+    const t=fromNotes?(Number(entry.timeMs)||0):Number(entry[0]);
+    if(!Number.isFinite(t)||(downMs!=null&&t>downMs))return;
+    const judgment=fromNotes?entry._rhythmFinalJudgment:String(entry[1]||'');
     const section=sections[Math.max(0,Math.min(n-1,Math.floor(t/total*n)))];
     section.total++;
     if(judgment==='MARVELOUS'||judgment==='EXCELLENT')section.good++;
@@ -5811,10 +5813,9 @@ const rhythmLiveLogSections = (log,endMs,count=RHYTHM_LIVE_LOG_SECTIONS) => {
 //   棒(rhythmLiveLogSections)は全曲のまま。根性で生き返った回は downMs が null で、全部が候補
 // ・DOWNを含む区間を選んだときは、区間の終わりをDOWNの時刻で切る
 // 返すのは {downMs,early,worst:{index,fromMs,toMs,count}|null}。early は1つ目の区間の中でDOWNしたとき
-const rhythmLiveLogPick = (log,endMs,downMs=null,count=RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogPick = (log,endMs,downMs=null,count=RHYTHM_LIVE_LOG_SECTIONS,fromNotes=false) => {
   const down=downMs==null||!Number.isFinite(Number(downMs))?null:Number(downMs);
-  const entries=(Array.isArray(log)?log:[]).filter(entry=>Array.isArray(entry)&&Number.isFinite(Number(entry[0]))&&(down==null||Number(entry[0])<=down));
-  const sections=rhythmLiveLogSections(entries,endMs,count);
+  const sections=rhythmLiveLogSections(log,endMs,count,fromNotes,down);
   let worst=null;
   sections.forEach((section,index)=>{const n=section.bad+section.miss;if(n>0&&(!worst||n>worst.count))worst={index,fromMs:section.fromMs,toMs:down!=null&&down<section.toMs?Math.max(section.fromMs,down):section.toMs,count:n};});
   const first=sections[0];
@@ -8070,9 +8071,9 @@ const Audio_ = (() => {
         if(long){
           rhythmGain.connect(masterOut||ctx.destination);
           // 曲の終わりまで鳴ったら、輪にする試聴は頭から鳴らし直す。演奏は終わりにする
-          // Android の単発演奏だけ先頭を解放。試聴・BGM の周回は頭が必要。
+          // 単発の Android と、通常演奏の iPhone・iPad では先頭を解放。試聴・BGM の周回は頭が必要。
           // 巻き戻しは seek / restart / resume の prepareAt が再度用意する。
-          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&androidDevice()});
+          const t0=long.playFrom(offset,rhythmGain,()=>{if(!playing||stopped)return;if(loop){startSource(0);return;}playing=false;naturallyEnded=true;},{freeHead:!loop&&(androidDevice()||(!autoStart&&!quest&&!chunked&&options?.atMs==null&&iosDevice()))});
           if(t0===false){dropGainEntry();return false;}
           offsetSeconds=offset; startedAt=t0; playing=true;
           return true;
@@ -33898,8 +33899,6 @@ if(assistOn){const guard=run.assistGuard??RHYTHM_ASSIST_GUARD_MAX;run._assistJud
   if(keptCombo===0&&nextCombo===0&&run.combo>0&&(judgment==='BAD'||judgment==='MISS')&&guard>0){run.assistGuard=guard-1;run.assistGuarded=(run.assistGuarded||0)+1;run._assistLastGuardAt=run._assistJudged;run._assistStreak=0;keptCombo=run.combo;}
   else if(nextCombo>0){run.assistGuard=guard;run._assistStreak=(run._assistStreak||0)+1;const struggling=run._assistLastGuardAt!=null&&run._assistJudged-run._assistLastGuardAt<40;if(guard<RHYTHM_ASSIST_GUARD_MAX&&run._assistStreak>=(struggling?RHYTHM_ASSIST_GUARD_RECHARGE_STRUGGLING:RHYTHM_ASSIST_GUARD_RECHARGE)){run.assistGuard=guard+1;run._assistStreak=0;}}
   else{run.assistGuard=guard;run._assistStreak=0;}}
-/* ライブログ(アワーノーツの演奏後の振り返り)。ノーツの時刻と判定だけを控え、リザルトで区間ごとに数える。記録には残さない */
-(run.liveLog||(run.liveLog=[])).push([Number(note.timeMs)||0,judgment]);
 /* ラッキーラッシュ。うまく叩くほどゲージがたまり、満タンで抽選。RUSH中は2倍でたまり、当たりやすい。
    ★スコア・判定・コンボ・ライフには一切触らない。点数(ラッキーpt)は曲の終わりのおまけにだけ使う */
 if(luckOn){const luckNow=run.audio?.songTimeMs?.()??0;const rushActive=run.luckRushUntil!=null&&luckNow<run.luckRushUntil;
@@ -34059,10 +34058,10 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
     const touchReport=touchDiag&&touchDiag.platform!=='other'?{playId:touchDiag.stats.playId,song_id:touchDiag.song_id,difficulty:touchDiag.difficulty,note_count:touchDiag.note_count,platform:touchDiag.platform,standalone:touchDiag.standalone}:null;
     const liveLogEndMs=Number.isFinite(Number(song.playDurationMs))?Number(song.playDurationMs):chart.durationMs;
-    const liveLog=rhythmLiveLogSections(run.liveLog,liveLogEndMs);
+    const liveLog=rhythmLiveLogSections(run.notes,liveLogEndMs,RHYTHM_LIVE_LOG_SECTIONS,true);
     // DOWNしたまま終えたときだけ、その判定の時刻を渡す。根性で生き返った回(failed でない)は null で、全部が候補のまま(2026-12-10 社長)
     const liveLogDownMs=failed&&Number.isFinite(run.liveLogDownMs)?run.liveLogDownMs:null;
-    const liveLogPick=rhythmLiveLogPick(run.liveLog,liveLogEndMs,liveLogDownMs);
+    const liveLogPick=rhythmLiveLogPick(run.notes,liveLogEndMs,liveLogDownMs,RHYTHM_LIVE_LOG_SECTIONS,true);
     // フルコンボ等を達成していれば、リザルトの数字を出す前に一度「FULL COMBO!」等を
     // 大きく見せる(2026-09-04、ユーザーからの要望)。演出量MINIMAL・軽量モードでは
     // 従来どおりそのままリザルトへ進む(演出だけの分岐で、判定・保存には関わらない)。

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0e54bef6e20e3dca
+// source-sha256: c9987f513f551062
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7685,7 +7685,7 @@ const rhythmTransformChart = (chart, {
   };
 };
 const RHYTHM_LIVE_LOG_SECTIONS = 8;
-const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false, downMs = null) => {
   const total = Math.max(1, Number(endMs) || 0),
     n = Math.max(1, Math.floor(count));
   const sections = Array.from({
@@ -7700,10 +7700,10 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
     rate: null
   }));
   (Array.isArray(log) ? log : []).forEach(entry => {
-    if (!Array.isArray(entry)) return;
-    const t = Number(entry[0]),
-      judgment = String(entry[1] || '');
-    if (!Number.isFinite(t)) return;
+    if (fromNotes ? !entry?._rhythmFinalJudgment : !Array.isArray(entry)) return;
+    const t = fromNotes ? Number(entry.timeMs) || 0 : Number(entry[0]);
+    if (!Number.isFinite(t) || downMs != null && t > downMs) return;
+    const judgment = fromNotes ? entry._rhythmFinalJudgment : String(entry[1] || '');
     const section = sections[Math.max(0, Math.min(n - 1, Math.floor(t / total * n)))];
     section.total++;
     if (judgment === 'MARVELOUS' || judgment === 'EXCELLENT') section.good++;else if (judgment === 'BAD') section.bad++;else if (judgment === 'MISS') section.miss++;
@@ -7713,10 +7713,9 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
   });
   return sections;
 };
-const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false) => {
   const down = downMs == null || !Number.isFinite(Number(downMs)) ? null : Number(downMs);
-  const entries = (Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && Number.isFinite(Number(entry[0])) && (down == null || Number(entry[0]) <= down));
-  const sections = rhythmLiveLogSections(entries, endMs, count);
+  const sections = rhythmLiveLogSections(log, endMs, count, fromNotes, down);
   let worst = null;
   sections.forEach((section, index) => {
     const n = section.bad + section.miss;
@@ -10922,7 +10921,7 @@ const Audio_ = (() => {
             playing = false;
             naturallyEnded = true;
           }, {
-            freeHead: !loop && androidDevice()
+            freeHead: !loop && (androidDevice() || !autoStart && !quest && !chunked && options?.atMs == null && iosDevice())
           });
           if (t0 === false) {
             dropGainEntry();
@@ -56183,7 +56182,6 @@ const RhythmTapTest = ({
         run._assistStreak = 0;
       }
     }
-    (run.liveLog || (run.liveLog = [])).push([Number(note.timeMs) || 0, judgment]);
     if (luckOn) {
       const luckNow = run.audio?.songTimeMs?.() ?? 0;
       const rushActive = run.luckRushUntil != null && luckNow < run.luckRushUntil;
@@ -56612,9 +56610,9 @@ const RhythmTapTest = ({
       standalone: touchDiag.standalone
     } : null;
     const liveLogEndMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
-    const liveLog = rhythmLiveLogSections(run.liveLog, liveLogEndMs);
+    const liveLog = rhythmLiveLogSections(run.notes, liveLogEndMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const liveLogDownMs = failed && Number.isFinite(run.liveLogDownMs) ? run.liveLogDownMs : null;
-    const liveLogPick = rhythmLiveLogPick(run.liveLog, liveLogEndMs, liveLogDownMs);
+    const liveLogPick = rhythmLiveLogPick(run.notes, liveLogEndMs, liveLogDownMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const celebrateTitle = achievements.allMarvelous ? 'ALL MARVELOUS!!' : achievements.allExcellent ? 'ALL EXCELLENT!!' : achievements.fullCombo ? 'FULL COMBO!' : null;
     const showCelebrate = !!celebrateTitle && !failed && rhythmFxOn(settings, 'fullComboBig', true);
     const previousBestScore = Math.max(0, Math.floor(Number(run.startBestScore) || 0));
