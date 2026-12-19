@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8bdb260276f05427
+// generated-sha256: ef865ec739a5f5d4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10621,6 +10621,10 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
 };
+// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
+//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 // 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);
@@ -140388,7 +140392,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       </label>
       {nameErr && <div className="msx-note" style={{ color: '#fca5a5' }}>{nameErr}</div>}
       <div className="v-card" style={{ maxHeight: '34%', overflowY: 'auto' }}>
-        {typeof DyeRegionColorControls === 'function' ? <DyeRegionColorControls baseId={species} colors={colors} onChange={onDye} onCustom={onCustom} big tone="yellow" names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[species] ? ASSISTANT_MASMON_DYE_PARTS[species].map((x) => x[0]) : null}/> : <div className="msx-note">染色はこの端末では使えません</div>}
+        {typeof DyeRegionColorControls === 'function' ? <DyeRegionColorControls baseId={species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(species) : null} colors={colors} onChange={onDye} onCustom={onCustom} big tone="yellow" names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[species] ? ASSISTANT_MASMON_DYE_PARTS[species].map((x) => x[0]) : null}/> : <div className="msx-note">染色はこの端末では使えません</div>}
       </div>
       </div>
     </>);
@@ -145758,7 +145762,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       </label>
       {edit.err ? <div className="msx-note" style={{ color: '#fca5a5' }}>{edit.err}</div> : null}
       {typeof DyeRegionColorControls === 'function'
-        ? <DyeRegionColorControls baseId={cur.species} colors={edit.colors} tone="yellow"
+        ? <DyeRegionColorControls baseId={cur.species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(cur.species) : null} colors={edit.colors} tone="yellow"
           onChange={(idx, colorId) => { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = colorId; setEdit({ ...edit, colors: n }); }}
           onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(edit.colors[idx]) : null; const h = p ? (p.h + 40) % 360 : 200; if (typeof _encodeCustomColorId === 'function') { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = _encodeCustomColorId(h, 70, 55); setEdit({ ...edit, colors: n }); } }}
           big names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[cur.species] ? ASSISTANT_MASMON_DYE_PARTS[cur.species].map((x) => x[0]) : null}/>

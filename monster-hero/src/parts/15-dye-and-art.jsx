@@ -1657,6 +1657,10 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
 };
+// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
+//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 // 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);

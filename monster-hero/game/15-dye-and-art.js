@@ -1995,6 +1995,8 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some(a => _plainArtUrl(a) === _plainArtUrl(src)));
 };
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = baseId => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);
   const before = isMonsterBeforeArt(baseId, src) ? MONSTER_BEFORE_REGION_COUNT[baseId] : null;

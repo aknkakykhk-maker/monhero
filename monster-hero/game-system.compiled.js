@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bb05ec50ddd9feb5
+// source-sha256: 9fce770eb2ac3138
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16026,6 +16026,8 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some(a => _plainArtUrl(a) === _plainArtUrl(src)));
 };
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = baseId => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);
   const before = isMonsterBeforeArt(baseId, src) ? MONSTER_BEFORE_REGION_COUNT[baseId] : null;
@@ -305745,6 +305747,7 @@ function MsxStart({
       }
     }, typeof DyeRegionColorControls === 'function' ? React.createElement(DyeRegionColorControls, {
       baseId: species,
+      count: typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(species) : null,
       colors: colors,
       onChange: onDye,
       onCustom: onCustom,
@@ -320078,6 +320081,7 @@ function MsxR3Box({
       }
     }, edit.err) : null, typeof DyeRegionColorControls === 'function' ? React.createElement(DyeRegionColorControls, {
       baseId: cur.species,
+      count: typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(cur.species) : null,
       colors: edit.colors,
       tone: "yellow",
       onChange: (idx, colorId) => {

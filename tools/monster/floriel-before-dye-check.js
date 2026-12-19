@@ -86,6 +86,11 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   const lib = read('tools/image/dye-mask-lib.js');
   check('マスクを書く道具も7色', lib.includes('[0, 255, 255], [255, 128, 0]]'));
 }
+// モンサクは6色まで(⑦は本編だけ・窓口の決め 案1)
+{
+  const mm = read('monster-hero/src/parts/56-monhero-success-mm.jsx'), st = read('monster-hero/src/parts/56-monhero-success-start.jsx');
+  check('モンサクの染めのタブは6つまで', dye.includes('const MONSUC_DYE_REGION_MAX = 6;') && mm.includes('count={typeof monsucDyeRegionCount') && st.includes('count={typeof monsucDyeRegionCount'));
+}
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
 check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
 
