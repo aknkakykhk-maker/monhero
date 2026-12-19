@@ -1587,7 +1587,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
+const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   // 小さい札(48px)は小さい版を出す(2026-12-05 r1205-039)。元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリを使い端末が熱くなる。
@@ -1598,7 +1598,7 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,
   const inner=<>
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
-      ?<img src={shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      ?<img key={deferThumb?shownSrc:undefined} data-rhythm-thumb-src={deferThumb?shownSrc:undefined} src={deferThumb?undefined:shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -2193,7 +2193,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
     ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
     :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
-    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map(row=>{
+    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map((row,index)=>{
           const entry=row.entry;
           const main=copy===1;
           const selected=!!song&&entry.songId===song.songId;
@@ -2205,7 +2205,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
+              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
@@ -2288,6 +2288,29 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </li>;
         })}</ul>)}</div>,
     [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on]);
+  // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
+  // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
+  React.useLayoutEffect(()=>{
+    const list=listRef.current;
+    if(!list)return;
+    const pending=list.querySelectorAll('img[data-rhythm-thumb-src]:not([src])');
+    if(!pending.length)return;
+    const load=img=>{if(!img.hasAttribute('src'))img.src=img.getAttribute('data-rhythm-thumb-src');};
+    let observer;
+    try{
+      observer=new IntersectionObserver(entries=>{
+        for(const e of entries)if(e.isIntersecting&&list.contains(e.target)){
+          observer.unobserve(e.target);
+          load(e.target);
+        }
+      },{root:list,rootMargin:'720px 0px'});
+      pending.forEach(img=>observer.observe(img));
+      return ()=>observer.disconnect();
+    }catch{
+      if(observer)observer.disconnect();
+      pending.forEach(load);
+    }
+  },[songRowsList]);
   return <div data-rhythm-song-select data-rhythm-song-genre={genre?genre.id:'all'} className="flex min-h-0 flex-1 flex-col landscape:flex-row">
     {/* 曲の一覧。案内(notice)はスクロールの**外**へ置き、動くのは曲の並びだけにする。
         中に入れていたときは、曲を探して指を動かすと案内も一緒に流れて場所を食っていた

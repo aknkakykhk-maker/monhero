@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 17069e88ebeb9ccc
+// source-sha256: 719f176d6627685c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -46972,6 +46972,7 @@ const RhythmFitLabel = ({
 };
 const RhythmSongArt = ({
   song,
+  deferThumb = false,
   large = false,
   marked = true,
   onZoom = null,
@@ -46984,7 +46985,9 @@ const RhythmSongArt = ({
   const initial = String(song && song.displayName || '♪').trim().charAt(0) || '♪';
   const zoomable = !!src && typeof onZoom === 'function';
   const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", _extends({
-    src: shownSrc,
+    key: deferThumb ? shownSrc : undefined,
+    "data-rhythm-thumb-src": deferThumb ? shownSrc : undefined,
+    src: deferThumb ? undefined : shownSrc,
     alt: ""
   }, large ? {} : {
     loading: 'lazy',
@@ -47664,7 +47667,7 @@ const RhythmSongSelect = ({
       contentVisibility: 'auto',
       containIntrinsicSize: `${mainBlockH}px`
     } : undefined
-  }, rows.map(row => {
+  }, rows.map((row, index) => {
     const entry = row.entry;
     const main = copy === 1;
     const selected = !!song && entry.songId === song.songId;
@@ -47685,6 +47688,7 @@ const RhythmSongSelect = ({
       onClick: () => setSongId(selected ? entry.songId : row.pick.songId),
       className: `flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected ? 'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]' : eventSong ? 'border-amber-300/50 bg-amber-500/[0.07]' : 'border-transparent border-b-white/10 bg-transparent'}`
     }), React.createElement(RhythmSongArt, {
+      deferThumb: index >= 12 && !selected && typeof IntersectionObserver === 'function',
       song: entry,
       marked: main,
       newMark: row.members.every(item => rhythmSongNeverPlayed(bestRecords, item.songId))
@@ -47807,6 +47811,32 @@ const RhythmSongSelect = ({
       className: "[@container(max-width:380px)]:hidden"
     }, " イベント対象"))))));
   })))), [mainBlockH, shadowLive, rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const pending = list.querySelectorAll('img[data-rhythm-thumb-src]:not([src])');
+    if (!pending.length) return;
+    const load = img => {
+      if (!img.hasAttribute('src')) img.src = img.getAttribute('data-rhythm-thumb-src');
+    };
+    let observer;
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const e of entries) if (e.isIntersecting && list.contains(e.target)) {
+          observer.unobserve(e.target);
+          load(e.target);
+        }
+      }, {
+        root: list,
+        rootMargin: '720px 0px'
+      });
+      pending.forEach(img => observer.observe(img));
+      return () => observer.disconnect();
+    } catch {
+      if (observer) observer.disconnect();
+      pending.forEach(load);
+    }
+  }, [songRowsList]);
   return React.createElement("div", {
     "data-rhythm-song-select": true,
     "data-rhythm-song-genre": genre ? genre.id : 'all',
