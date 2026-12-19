@@ -1,0 +1,18 @@
+--- a/monster-hero/src/parts/69-screen-home.jsx
++++ b/monster-hero/src/parts/69-screen-home.jsx
+@@ -591,5 +591,6 @@
+   React.useEffect(()=>{ if(typeof ASSISTANT_LIFE_LINKS!=='undefined'&&ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.goPlace={ranch:onOpenManagement,temple:onOpenTemple,market:onOpenMarket,battle:onOpenBattle}; });
+   const homeSceneRef=React.useRef(null);
+-  const [homeSceneShape,setHomeSceneShape]=React.useState('portrait');
++  // 横長のスマホでは HOME が最初に読む絵をタイトルの先読みとそろえる。実測値での補正はそのまま。
++  const [homeSceneShape,setHomeSceneShape]=React.useState(()=>typeof window!=='undefined'&&window.innerHeight<=600&&window.innerWidth>1.2*window.innerHeight?'wide':'portrait');
+   React.useEffect(()=>{
+     const el=homeSceneRef.current;
+@@ -825,5 +826,6 @@
+   React.useEffect(()=>{ if(typeof ASSISTANT_LIFE_LINKS!=='undefined'&&ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.goPlace={ranch:onOpenManagement,temple:onOpenTemple,market:onOpenMarket,battle:onOpenBattle}; });
+   const homeSceneRef=React.useRef(null);
+-  const [homeSceneShape,setHomeSceneShape]=React.useState('portrait');
++  // 横長のスマホでは HOME が最初に読む絵をタイトルの先読みとそろえる。実測値での補正はそのまま。
++  const [homeSceneShape,setHomeSceneShape]=React.useState(()=>typeof window!=='undefined'&&window.innerHeight<=600&&window.innerWidth>1.2*window.innerHeight?'wide':'portrait');
+   React.useEffect(()=>{
+     const el=homeSceneRef.current;

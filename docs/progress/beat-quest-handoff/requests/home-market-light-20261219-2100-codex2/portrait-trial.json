@@ -1,0 +1,376 @@
+{
+  "engine": "webkit",
+  "variant": "trial",
+  "phases": {
+    "home": {
+      "accessible": true,
+      "nextReady": true,
+      "greeting": null,
+      "firstSeen": 1626,
+      "firstReady": 1626,
+      "duration": 8032,
+      "frames": {
+        "n": 266,
+        "p95": 47,
+        "over34": 22,
+        "max": 982
+      },
+      "first": {
+        "n": 22,
+        "p95": 787,
+        "over34": 5,
+        "max": 982
+      },
+      "later": {
+        "n": 244,
+        "p95": 40,
+        "over34": 17,
+        "max": 722
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.9,
+        "音・区切る曲の中身": 5.2,
+        "握る絵": 11.9,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 31,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "art": [
+        "data/images/home-background-xmas.jpg",
+        853,
+        1516,
+        390,
+        844
+      ],
+      "controls": [
+        [
+          "battle",
+          "モンヒロバトル",
+          false
+        ],
+        [
+          "rhythm",
+          "モンヒロビート",
+          false
+        ],
+        [
+          "card",
+          "MFバトルカード",
+          false
+        ],
+        [
+          "management",
+          "M/B管理",
+          false
+        ],
+        [
+          "temple",
+          "神殿",
+          false
+        ],
+        [
+          "market",
+          "マーケット",
+          false
+        ],
+        [
+          "life",
+          "助手ライフ",
+          false
+        ]
+      ],
+      "low": [
+        "images/monster-icons/face/suezo.png?v=696938ca7d63",
+        "images/monster-icons/face/suezo.png?v=696938ca7d63",
+        "images/monster-icons/face/golem.png?v=8ef71840d1d5",
+        "images/monster-icons/face/tiger.png?v=1557ff181186",
+        "images/monster-icons/face/ham.png?v=fbe8e4f70214",
+        "images/monster-icons/face/pixie.png?v=d33b92e39fa0",
+        "images/monster-icons/monol.png?v=849c58f7025b",
+        "images/monster-icons/oboro.png?v=3a736ad4ffae"
+      ],
+      "marketRuns": 0,
+      "iconCalls": 0,
+      "before": {
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 1.9,
+          "握る絵": 0,
+          "演奏の光の絵": 0,
+          "演奏の字の取り置き": 0
+        },
+        "heldTotal": 1.9,
+        "audio": 0
+      },
+      "bytes": 6191889,
+      "count": 69,
+      "files": {
+        "monster-hero/images/events/xmas-2026-event-wide.jpg": 243910,
+        "monster-hero/images/home/facility-success.webp": 45058,
+        "monster-hero/images/home/facility-battle.webp": 52702,
+        "monster-hero/images/home/facility-beat.webp": 39474,
+        "monster-hero/images/home/facility-card.webp": 43098,
+        "monster-hero/images/home/facility-management.webp": 49308,
+        "monster-hero/images/home/facility-temple.webp": 61662,
+        "monster-hero/images/home/facility-market.webp": 36970,
+        "monster-hero/images/home/facility-life.webp": 58648,
+        "monster-hero/images/assistant/face/myua_normal.PNG": 137453,
+        "monster-hero/data/monhero-success.js": 283826,
+        "monster-hero/data/monhero-success-script-engine.js": 14299,
+        "monster-hero/data/monhero-success-regulars.js": 17056,
+        "monster-hero/data/success-scenes.js": 6252,
+        "monster-hero/data/monhero-success-events.js": 53785,
+        "monster-hero/data/monhero-success-assist.js": 43001,
+        "monster-hero/data/monhero-success-arc.js": 3202,
+        "monster-hero/images/ui/battle-cards/frame-red.webp": 32730,
+        "monster-hero/images/ui/battle-cards/frame-blue.webp": 32364,
+        "monster-hero/images/ui/battle-cards/frame-green.webp": 30844,
+        "monster-hero/images/ui/battle-cards/frame-purple.webp": 32044,
+        "monster-hero/images/ui/battle-cards/frame-gold.webp": 52612,
+        "monster-hero/images/ui/battle-cards/atk-1.webp": 8700,
+        "monster-hero/images/ui/battle-cards/atk-2.webp": 9126,
+        "monster-hero/images/ui/battle-cards/atk-3.webp": 9772,
+        "monster-hero/images/ui/battle-cards/atk-4.webp": 9542,
+        "monster-hero/images/ui/battle-cards/atk-5.webp": 9578,
+        "monster-hero/images/ui/battle-cards/atk-6.webp": 9696,
+        "monster-hero/images/ui/battle-cards/atk-7.webp": 9614,
+        "monster-hero/images/ui/battle-cards/atk-8.webp": 9884,
+        "monster-hero/images/ui/battle-cards/atk-9.webp": 9940,
+        "monster-hero/images/ui/battle-cards/guard-1.webp": 8960,
+        "monster-hero/images/ui/battle-cards/guard-2.webp": 9614,
+        "monster-hero/images/ui/battle-cards/guard-3.webp": 9296,
+        "monster-hero/images/ui/battle-cards/guard-4.webp": 9428,
+        "monster-hero/images/ui/battle-cards/guard-5.webp": 9784,
+        "monster-hero/images/ui/battle-cards/guard-6.webp": 8818,
+        "monster-hero/images/ui/battle-cards/guard-7.webp": 9212,
+        "monster-hero/images/ui/battle-cards/guard-8.webp": 9870,
+        "monster-hero/images/ui/battle-cards/guard-9.webp": 8884,
+        "monster-hero/images/ui/battle-cards/range-0.webp": 8326,
+        "monster-hero/images/ui/battle-cards/range-1.webp": 8238,
+        "monster-hero/images/ui/battle-cards/range-2.webp": 8404,
+        "monster-hero/images/ui/battle-cards/range-3.webp": 8738,
+        "monster-hero/images/ui/battle-cards/plate-red.webp": 8350,
+        "monster-hero/images/ui/battle-cards/plate-blue.webp": 8744,
+        "monster-hero/images/ui/battle-cards/plate-green.webp": 8702,
+        "monster-hero/images/ui/battle-cards/plate-purple.webp": 8438,
+        "monster-hero/images/ui/battle-cards/plate-gold.webp": 8720,
+        "monster-hero/images/ui/battle-cards/rule-red.webp": 5194,
+        "monster-hero/images/ui/battle-cards/rule-blue.webp": 5236,
+        "monster-hero/images/ui/battle-cards/rule-green.webp": 5192,
+        "monster-hero/images/ui/battle-cards/rule-purple.webp": 5202,
+        "monster-hero/images/ui/battle-cards/rule-gold.webp": 5190,
+        "monster-hero/audio/bgm-dear-santa.mp3": 3502497,
+        "monster-hero/images/monster-icons/face/suezo.png": 17608,
+        "monster-hero/images/assistant/face/kiki_normal.PNG": 105632,
+        "monster-hero/images/assistant/face/dra_normal.PNG": 31784,
+        "monster-hero/images/assistant/face/atsu_normal.PNG": 34656,
+        "monster-hero/images/assistant/face/erubin_normal.PNG": 98068,
+        "monster-hero/images/small-art/enemies/santa-black.png": 220573,
+        "monster-hero/images/monster-icons/face/golem.png": 22691,
+        "monster-hero/images/monster-icons/face/tiger.png": 19665,
+        "monster-hero/images/monster-icons/face/ham.png": 25368,
+        "monster-hero/images/monster-icons/face/pixie.png": 20945,
+        "monster-hero/images/monster-icons/monol.png": 24348,
+        "monster-hero/images/monster-icons/oboro.png": 24488,
+        "monster-hero/images/assistant/fullbody-view/mua__happy.webp": 251628,
+        "monster-hero/images/assistant/fullbody-view/kiki__happy.webp": 149248
+      }
+    },
+    "market": {
+      "accessible": true,
+      "nextReady": true,
+      "greeting": [
+        "アイコンはブリーダーP、ほかはダイヤだよ。",
+        16,
+        48
+      ],
+      "firstSeen": 526,
+      "firstReady": 664,
+      "duration": 8021,
+      "frames": {
+        "n": 449,
+        "p95": 18,
+        "over34": 6,
+        "max": 373
+      },
+      "first": {
+        "n": 138,
+        "p95": 21,
+        "over34": 6,
+        "max": 373
+      },
+      "later": {
+        "n": 311,
+        "p95": 17,
+        "over34": 0,
+        "max": 27
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 14,
+        "音・区切る曲の中身": 4.6,
+        "握る絵": 17.4,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 36,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "art": [
+        "images/small-art/home/market-scene.webp",
+        1200,
+        1200,
+        354,
+        517
+      ],
+      "controls": [
+        [
+          "diamond",
+          "ダイヤショップ",
+          false
+        ],
+        [
+          "breeder",
+          "ブリーダーP交換所",
+          false
+        ],
+        [
+          "exchange",
+          "アイテム交換所",
+          false
+        ],
+        [
+          "event",
+          "ビートP交換所",
+          false
+        ]
+      ],
+      "low": [],
+      "marketRuns": 2,
+      "iconCalls": 0,
+      "before": {
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 13.9,
+          "音・区切る曲の中身": 5.2,
+          "握る絵": 11.9,
+          "演奏の光の絵": 0,
+          "演奏の字の取り置き": 0
+        },
+        "heldTotal": 31,
+        "audio": 14
+      },
+      "bytes": 1698463,
+      "count": 5,
+      "files": {
+        "monster-hero/images/small-art/home/market-scene.webp": 150412,
+        "monster-hero/audio/bgm-market.mp3": 1310119,
+        "monster-hero/images/assistant/fullbody/momosuke__happy.webp": 103990,
+        "monster-hero/images/assistant/fullbody/atsu__happy.webp": 42554,
+        "monster-hero/images/assistant/fullbody-view/kyuko__happy.webp": 91388
+      }
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "closed": 0,
+  "readyMs": 6607,
+  "beforeHomeMs": 8908,
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "boot": {
+    "bytes": 37619759,
+    "count": 36,
+    "files": {
+      "monster-hero/index.html": 331598,
+      "monster-hero/manifest.json": 502,
+      "monster-hero/images/ui/boot-mocchi-walk.webp": 27390,
+      "monster-hero/data/images/title-screen-xmas.jpg": 377894,
+      "monster-hero/tailwind.css": 324398,
+      "monster-hero/vendor/react.production.min.js": 10751,
+      "monster-hero/vendor/react-dom.production.min.js": 131835,
+      "monster-hero/data/images/images-ally.js": 134568,
+      "monster-hero/data/images/images-enemy.js": 7218,
+      "monster-hero/data/ally-monsters.js": 62443,
+      "monster-hero/data/lineages.js": 26919,
+      "monster-hero/data/breeder.js": 169978,
+      "monster-hero/data/enemy-monsters.js": 7879,
+      "monster-hero/data/skills.js": 4375,
+      "monster-hero/data/rhythm-mode.js": 8468440,
+      "monster-hero/data/rhythm-lane-svg.js": 13321,
+      "monster-hero/data/rhythm-geometry-calibration.js": 15552,
+      "monster-hero/data/rhythm-result-replay-remount.js": 5743,
+      "monster-hero/data/rhythm-event.js": 110426,
+      "monster-hero/data/rhythm-lyrics.js": 42851,
+      "monster-hero/data/changelog.js": 2305638,
+      "monster-hero/data/help.js": 1140340,
+      "monster-hero/data/mhsave-backup.js": 16120,
+      "monster-hero/data/rhythm-step3-release.js": 8517,
+      "monster-hero/data/assistants.js": 2621981,
+      "monster-hero/data/card-battle-cards.js": 124624,
+      "monster-hero/data/assistant-masmon-techs.js": 122170,
+      "monster-hero/data/assistant-life-rel-talks.js": 225977,
+      "monster-hero/data/success-sounds.js": 19367,
+      "monster-hero/images/monsters/mocchi.png": 231270,
+      "monster-hero/game-system.compiled.js": 17940917,
+      "monster-hero/images/ui/breakthrough-rainbow-star.PNG": 199081,
+      "monster-hero/data/images/home-background-xmas.jpg": 394523,
+      "monster-hero/version.json": 30,
+      "monster-hero/audio/bgm-monster-hero-theme-alt.mp3": 1970778,
+      "monster-hero/images/monster-icons/face/mocchi.png": 24345
+    }
+  },
+  "betweenMs": 8,
+  "between": {
+    "bytes": 0,
+    "count": 0,
+    "files": {}
+  },
+  "heightProbe": {
+    "original": [
+      16,
+      48,
+      517
+    ],
+    "one": [
+      16,
+      48,
+      517
+    ],
+    "two": [
+      33,
+      62,
+      503
+    ],
+    "restored": [
+      16,
+      48,
+      517
+    ]
+  },
+  "breeder": {
+    "labels": [
+      "アイコン",
+      "フレーム"
+    ],
+    "iconCalls": 1
+  },
+  "missing": 0
+}

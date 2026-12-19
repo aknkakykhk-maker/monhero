@@ -1,0 +1,57 @@
+--- a/monster-hero/src/parts/20-market-notices-help.jsx
++++ b/monster-hero/src/parts/20-market-notices-help.jsx
+@@ -632,4 +632,5 @@
+   const MAX_CONCURRENT = 2;
+   const LOW_CONCURRENT = 1;
++  let homeOpen = false;
+   const YIELD_RETRY_MS = 300;
+   const YIELD_MAX_MS = 8000;
+@@ -686,5 +687,5 @@
+     scheduled = false;
+     while (active < MAX_CONCURRENT && urgentPending.length) start(urgentPending.shift());
+-    if (urgentPending.length || !pending.length || active >= LOW_CONCURRENT) return;
++    if (!homeOpen || urgentPending.length || !pending.length || active >= LOW_CONCURRENT) return;
+     const loading = screenImagesLoading();
+     if (!loading) gaveUp = false;
+@@ -704,5 +705,5 @@
+   const requestRun = () => {
+     if (scheduled) return;
+-    if (!urgentPending.length && (!pending.length || active >= LOW_CONCURRENT)) return;
++    if (!urgentPending.length && (!homeOpen || !pending.length || active >= LOW_CONCURRENT)) return;
+     if (urgentPending.length && active >= MAX_CONCURRENT) return;
+     scheduled = true;
+@@ -710,4 +711,10 @@
+   };
+   return {
++    // HOME で予約した裏の先読みは、画面を離れたら次の1枚を始めない。急ぎの絵は止めない。
++    setHomeOpen(on) {
++      homeOpen = on;
++      if (on) requestRun();
++      else { yieldingSince = 0; gaveUp = false; }
++    },
+     add(urls, { urgent=false }={}) {
+       const additions = [];
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -5039,4 +5039,5 @@
+       ...rankingEntries.map(entry=>resolveIconUrl(entry?.icon)),
+     ];
++    imagePreloadQueue.setHomeOpen(true);
+     imagePreloadQueue.add(rankingIconUrls);
+
+@@ -5052,8 +5053,11 @@
+       return monster ? [monster.imgUrl, monster.iconUrl] : [];
+     });
+-    imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
+-    imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
+-    const later = setTimeout(() => { imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly))); }, 15000);
+-    return () => clearTimeout(later);
++    // 編成・所持の絵も HOME に15秒とどまったら優先順のまま先読みする。
++    const later = setTimeout(() => {
++      imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
++      imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
++      imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
++    }, 15000);
++    return () => { clearTimeout(later); imagePreloadQueue.setHomeOpen(false); };
+   }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
+   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };

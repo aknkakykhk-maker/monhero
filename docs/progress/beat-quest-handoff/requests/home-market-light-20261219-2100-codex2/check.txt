@@ -1,0 +1,4 @@
+HOME OK: urgent at title, 15 s delay, cancellation, paused while idle or in flight, resume, order, duplicate and debug exclusion.
+HOME OK: both shape initializers, identical resize logic, Moo retained only on fresh profile flow.
+Market gift frames OK: 1 in breeder shop and none at the entrance
+Market OK: 108 cases with real item data. Items 312 / icons on sale 117 / top eligible rows 182 -> 0 / icon ID comparisons per top render 6798 -> 0
