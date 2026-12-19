@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-19 09:20", type:'update', group:'other', title:'【予告】『光の輪に花が咲くまで』', status:'new',
+    date: "2026-12-19 09:20", type:'content', group:'event', title:'【予告】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
     assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-31T04:00:00+09:00' },
     items:[
