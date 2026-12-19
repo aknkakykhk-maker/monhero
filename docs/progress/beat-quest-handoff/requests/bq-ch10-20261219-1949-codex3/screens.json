@@ -1,0 +1,899 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 0/10話"
+      },
+      "chapters": [
+        10,
+        1,
+        10
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        101
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 91,
+          "label": "第1話・クリア\n夜の門\n山場 月門の見張り影・推奨 Lv.91\nゴーストが開けた見張り門から、夜の城へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 92,
+          "label": "第2話・クリア\n待ち明かり\n山場 石庭の夜鳥・推奨 Lv.92\n明かりを落とした回廊へ、石の縁を渡る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 93,
+          "label": "第3話・クリア\n小さな宿の歌\n山場 宿裏の影ネズミ・推奨 Lv.93\n厩へ抜けるには宿の裏を通る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 94,
+          "label": "第4話・クリア\n足音の先\n山場 夜番の足音・推奨 Lv.94\n音のつながる裏階段から、大広間を目指す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 95,
+          "label": "第5話・クリア\n窓へ歌う人\n山場 広間の音喰らい・推奨 Lv.95\n歌が聞こえる大広間へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-noise.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 96,
+          "label": "第6話・クリア\n夜番の荷\n山場 荷棚の鎧・推奨 Lv.96\n宿へ戻り、夜番への荷をまとめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/henger.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 97,
+          "label": "第7話・クリア\n空の額縁\n山場 譜面棚を守る鎧・推奨 Lv.97\n高窓の奥にある昔の演奏の棚へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c038.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 98,
+          "label": "第8話・クリア\n団長の印\n山場 黒い楽団の下っぱ隊長・推奨 Lv.98\n回廊の上、団長の印のある台へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 99,
+          "label": "第9話・クリア\n夜明け前の席\n山場 夜番への引き継ぎ・推奨 Lv.99\n宿から城門の段へ。戻れる道を残す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 100,
+          "label": "第10話・クリア\n割れない夜\n山場 デュラハン・推奨 Lv.100\n広間の歌を背にして、上段へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/durahan.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.92",
+          "推奨 Lv.93",
+          "推奨 Lv.92"
+        ],
+        [
+          "推奨 Lv.94",
+          "推奨 Lv.95",
+          "推奨 Lv.94"
+        ],
+        [
+          "推奨 Lv.96",
+          "推奨 Lv.97",
+          "推奨 Lv.96"
+        ],
+        [
+          "推奨 Lv.98",
+          "推奨 Lv.99",
+          "推奨 Lv.98"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第10章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 91,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate"
+        },
+        {
+          "n": 92,
+          "margin": 221.7,
+          "h": 100.53094482421875,
+          "sheetTop": 544,
+          "width": 327.1824951171875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge"
+        },
+        {
+          "n": 93,
+          "margin": 221.7,
+          "h": 100.53396606445312,
+          "sheetTop": 544,
+          "width": 327.1923828125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 94,
+          "margin": 221,
+          "h": 101.98191833496094,
+          "sheetTop": 544,
+          "width": 331.90478515625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 95,
+          "margin": 221.7,
+          "h": 100.53131103515625,
+          "sheetTop": 544,
+          "width": 327.1837158203125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 96,
+          "margin": 221.7,
+          "h": 100.53146362304688,
+          "sheetTop": 544,
+          "width": 327.18426513671875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 97,
+          "margin": 221,
+          "h": 101.98805236816406,
+          "sheetTop": 544,
+          "width": 331.92474365234375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 98,
+          "margin": 222.5,
+          "h": 99,
+          "sheetTop": 544,
+          "width": 322.199951171875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 99,
+          "margin": 221.7,
+          "h": 100.53201293945312,
+          "sheetTop": 544,
+          "width": 327.18603515625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 100,
+          "margin": 221,
+          "h": 101.97712707519531,
+          "sheetTop": 544,
+          "width": 331.88916015625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "dra",
+        "step": 9,
+        "sub": 0,
+        "bg": "bq_field_gate"
+      },
+      "after": {
+        "step": 10,
+        "sub": 0,
+        "who": "momosuke",
+        "bg": "bq_field_gate"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 0/10話"
+      },
+      "chapters": [
+        10,
+        1,
+        10
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        101
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 91,
+          "label": "第1話・クリア\n夜の門\n山場 月門の見張り影・推奨 Lv.91\nゴーストが開けた見張り門から、夜の城へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 92,
+          "label": "第2話・クリア\n待ち明かり\n山場 石庭の夜鳥・推奨 Lv.92\n明かりを落とした回廊へ、石の縁を渡る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 93,
+          "label": "第3話・クリア\n小さな宿の歌\n山場 宿裏の影ネズミ・推奨 Lv.93\n厩へ抜けるには宿の裏を通る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 94,
+          "label": "第4話・クリア\n足音の先\n山場 夜番の足音・推奨 Lv.94\n音のつながる裏階段から、大広間を目指す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 95,
+          "label": "第5話・クリア\n窓へ歌う人\n山場 広間の音喰らい・推奨 Lv.95\n歌が聞こえる大広間へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-noise.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 96,
+          "label": "第6話・クリア\n夜番の荷\n山場 荷棚の鎧・推奨 Lv.96\n宿へ戻り、夜番への荷をまとめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/henger.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 97,
+          "label": "第7話・クリア\n空の額縁\n山場 譜面棚を守る鎧・推奨 Lv.97\n高窓の奥にある昔の演奏の棚へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c038.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 98,
+          "label": "第8話・クリア\n団長の印\n山場 黒い楽団の下っぱ隊長・推奨 Lv.98\n回廊の上、団長の印のある台へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 99,
+          "label": "第9話・クリア\n夜明け前の席\n山場 夜番への引き継ぎ・推奨 Lv.99\n宿から城門の段へ。戻れる道を残す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 100,
+          "label": "第10話・クリア\n割れない夜\n山場 デュラハン・推奨 Lv.100\n広間の歌を背にして、上段へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/durahan.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.92",
+          "推奨 Lv.93",
+          "推奨 Lv.92"
+        ],
+        [
+          "推奨 Lv.94",
+          "推奨 Lv.95",
+          "推奨 Lv.94"
+        ],
+        [
+          "推奨 Lv.96",
+          "推奨 Lv.97",
+          "推奨 Lv.96"
+        ],
+        [
+          "推奨 Lv.98",
+          "推奨 Lv.99",
+          "推奨 Lv.98"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第10章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 91,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate"
+        },
+        {
+          "n": 92,
+          "margin": 83,
+          "h": 101.97882843017578,
+          "sheetTop": 268,
+          "width": 266.9991455078125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge"
+        },
+        {
+          "n": 93,
+          "margin": 83.7,
+          "h": 100.5311279296875,
+          "sheetTop": 268,
+          "width": 263.208740234375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 94,
+          "margin": 83.7,
+          "h": 100.52826690673828,
+          "sheetTop": 268,
+          "width": 263.2012939453125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 95,
+          "margin": 83.7,
+          "h": 100.53433990478516,
+          "sheetTop": 268,
+          "width": 263.2171630859375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 96,
+          "margin": 83.7,
+          "h": 100.53147888183594,
+          "sheetTop": 268,
+          "width": 263.209716796875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 97,
+          "margin": 83.7,
+          "h": 100.53165435791016,
+          "sheetTop": 268,
+          "width": 263.21014404296875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 98,
+          "margin": 83.7,
+          "h": 100.52880859375,
+          "sheetTop": 268,
+          "width": 263.20269775390625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 99,
+          "margin": 83.7,
+          "h": 100.52897644042969,
+          "sheetTop": 268,
+          "width": 263.203125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 100,
+          "margin": 83.7,
+          "h": 100.53504943847656,
+          "sheetTop": 268,
+          "width": 263.218994140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "dra",
+        "step": 9,
+        "sub": 0,
+        "bg": "bq_field_gate"
+      },
+      "after": {
+        "step": 10,
+        "sub": 0,
+        "who": "momosuke",
+        "bg": "bq_field_gate"
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 0/10話"
+      },
+      "chapters": [
+        10,
+        1,
+        10
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        101
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 91,
+          "label": "第1話・クリア\n夜の門\n山場 月門の見張り影・推奨 Lv.91\nゴーストが開けた見張り門から、夜の城へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 92,
+          "label": "第2話・クリア\n待ち明かり\n山場 石庭の夜鳥・推奨 Lv.92\n明かりを落とした回廊へ、石の縁を渡る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 93,
+          "label": "第3話・クリア\n小さな宿の歌\n山場 宿裏の影ネズミ・推奨 Lv.93\n厩へ抜けるには宿の裏を通る。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 94,
+          "label": "第4話・クリア\n足音の先\n山場 夜番の足音・推奨 Lv.94\n音のつながる裏階段から、大広間を目指す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 95,
+          "label": "第5話・クリア\n窓へ歌う人\n山場 広間の音喰らい・推奨 Lv.95\n歌が聞こえる大広間へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-noise.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 96,
+          "label": "第6話・クリア\n夜番の荷\n山場 荷棚の鎧・推奨 Lv.96\n宿へ戻り、夜番への荷をまとめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/henger.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 97,
+          "label": "第7話・クリア\n空の額縁\n山場 譜面棚を守る鎧・推奨 Lv.97\n高窓の奥にある昔の演奏の棚へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c038.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 98,
+          "label": "第8話・クリア\n団長の印\n山場 黒い楽団の下っぱ隊長・推奨 Lv.98\n回廊の上、団長の印のある台へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 99,
+          "label": "第9話・クリア\n夜明け前の席\n山場 夜番への引き継ぎ・推奨 Lv.99\n宿から城門の段へ。戻れる道を残す。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kenshi-mocchi.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 100,
+          "label": "第10話・クリア\n割れない夜\n山場 デュラハン・推奨 Lv.100\n広間の歌を背にして、上段へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/durahan.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.92",
+          "推奨 Lv.93",
+          "推奨 Lv.92"
+        ],
+        [
+          "推奨 Lv.94",
+          "推奨 Lv.95",
+          "推奨 Lv.94"
+        ],
+        [
+          "推奨 Lv.96",
+          "推奨 Lv.97",
+          "推奨 Lv.96"
+        ],
+        [
+          "推奨 Lv.98",
+          "推奨 Lv.99",
+          "推奨 Lv.98"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第10章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 91,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate"
+        },
+        {
+          "n": 92,
+          "margin": 15.7,
+          "h": 64.6677474975586,
+          "sheetTop": 96,
+          "width": 385.6886901855469,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge"
+        },
+        {
+          "n": 93,
+          "margin": 16.1,
+          "h": 63.744285583496094,
+          "sheetTop": 96,
+          "width": 380.1810302734375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 94,
+          "margin": 16.1,
+          "h": 63.748138427734375,
+          "sheetTop": 96,
+          "width": 380.2038879394531,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 95,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 96,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 97,
+          "margin": 16.1,
+          "h": 63.74655532836914,
+          "sheetTop": 96,
+          "width": 380.1944580078125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 98,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 99,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night"
+        },
+        {
+          "n": 100,
+          "margin": 16.1,
+          "h": 63.74678039550781,
+          "sheetTop": 96,
+          "width": 380.19580078125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "dra",
+        "step": 9,
+        "sub": 0,
+        "bg": "bq_field_gate"
+      },
+      "after": {
+        "step": 10,
+        "sub": 0,
+        "who": "momosuke",
+        "bg": "bq_field_gate"
+      }
+    }
+  ],
+  "errors": [],
+  "assets": [
+    "views/tailwind.css",
+    "views/vendor/react.production.min.js",
+    "views/vendor/react-dom.production.min.js",
+    "views/images/ui/beat-quest-battle/battle-bg.png",
+    "views/images/story-bg/bq_field_gate.jpg",
+    "views/images/story-bg/bq_windmill_hill.jpg",
+    "views/images/story-bg/bq_wheat_maze.jpg",
+    "views/images/story-bg/bq_whisper_cave.jpg",
+    "views/images/ui/beat-quest-battle/battle-header.png",
+    "views/images/ui/beat-quest-battle/battle-btn.png",
+    "views/images/ui/beat-quest-battle/battle-foe-note.png",
+    "views/images/monster-icons/face/golem.png",
+    "views/images/ui/beat-quest-battle/battle-btn-act.png",
+    "views/images/story-bg/bq0_bell_tower.jpg",
+    "views/images/story-bg/bq2_bg_breakwater_dawn.jpg",
+    "views/images/story-bg/bq2_bg_fog_bridge.jpg",
+    "views/images/story-bg/bq_great_rock.jpg",
+    "views/images/story-bg/bq_castle_hall.jpg",
+    "views/images/story-bg/bq3_bg_storehouse.jpg",
+    "views/images/story-bg/bq_castle_cellar.jpg",
+    "views/images/story-bg/bq2_bg_lighthouse_night.jpg",
+    "views/images/monster-icons/face/ghost.png",
+    "views/images/story-bg/bq_watchtower.jpg",
+    "views/images/story-bg/bq2_bg_harbor_inn.jpg",
+    "views/images/monster-icons/monol.png",
+    "views/images/monster-icons/face/durahan.png",
+    "views/images/monster-icons/face/iblis.png",
+    "views/images/monster-icons/face/ham.png",
+    "views/images/monster-icons/face/kenshi-mocchi.png",
+    "views/images/monsters/bq-noise.png",
+    "views/images/monster-icons/face/henger.png",
+    "views/images/monster-icons/face/c038.png",
+    "views/images/monsters/bq-blackband-member.png",
+    "views/images/assistant/face/dra_normal.PNG"
+  ]
+}

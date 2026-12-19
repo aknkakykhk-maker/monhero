@@ -1,0 +1,540 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -11667,4 +11667,7 @@
+   { id: 'npc_clock_guest', name: '宿の客', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+   { id: 'npc_clockkeeper', name: '時計番', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  // 第10章。石庭の人は名前だけで話す。デュラハンは第100話で初めて姿を見せる。
++  { id: 'npc_night_keeper', name: '石庭の人', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  { id: 'npc_durahan', name: 'デュラハン', role: 'ゲスト', speakBottom: true, accent: '#a5b4fc', image: 'images/monster-icons/face/durahan.png', storyFigure: 'images/monsters/durahan.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+@@ -16808,4 +16811,385 @@
+ });
+ // </beat-quest-story-ch8>
++
++// <beat-quest-story-ch10>
++// 第10章。台本は docs/progress/beat-quest-astra-2026-12-12/received/ch10-script-draft_v2.md。
++// 劇中の歌い手はイチーカ。デュラハンが語る父と譜面の話は、第100話の勝利後に初めて明かす。
++const BEAT_QUEST_STORY_CH10 = Object.freeze({
++  chapter: 10, title: "夜の城",
++  out0: [
++    { band:true, fxText:"差出人のない追加ディスク。開けると、黒ではなく深い藍色の紙で包まれていた。", holdMs:2500, bg:"monhero_plaza", frame:"none", bgm:"default" },
++    { who:"dra", e:"troubled", t:"もも、次も暗いやつだけど、夜って怖くないか？" },
++    { who:"momosuke", e:"wink", t:"そう聞かれるの今日二回目！ w" },
++    { who:"kiki", e:"normal", t:"電気はつけたまま始めましょう。" },
++    { who:"dra", e:"troubled", t:"そうだな。おでが先にスイッチの場所だけ見とくぞ。" },
++    { who:"momosuke", e:"wink", t:"三回目を聞かれる前に、ももがつけとく w" },
++    { who:"mua", e:"normal", t:"{name}、つづき、見るね。電気はそのままでいいよ♪" },
++    { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第1話 夜の門", holdMs:1500, bg:"<night_gate・仮>", frameLabel:"ビートクエスト" },
++  ],
++  episodes: [
++    { no: 1, title: "夜の門",
++      start: [
++        { band:true, fxText:"ゴーストが屋根の端から身を乗り出す。音もなく走って逃げる見張り。門には、人が通れる幅だけすき間がある。", holdMs:2500, bg:"<night_gate・仮>" },
++        { who:"dra", e:"normal", t:"もも、夜って怖くないか？" },
++        { who:"momosuke", e:"normal", t:"ももは前見るね。ドラちゃんは門の後ろ、開いたままか見てて。" },
++        { who:"dra", e:"troubled", t:"分かった。おで、閉まる音には気づくからな。" },
++        { who:"momosuke", e:"wink", t:"まだ門しか見てないのにもう聞く？ w" },
++        { who:"takt", e:"normal", t:"わたくしの光は下へ向けます。高い所に気づかれないように。" },
++        { who:"mua", e:"normal", t:"足元が見えれば大丈夫。{name}、次に渡って〜。" },
++        { who:"takt", e:"normal", t:"わたくしの光は、石の段差が見える高さまで下げました。" },
++        { who:"mua", e:"happy", t:"お、足の先が見えた。これならぶつからないね✨" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"ゴーストが開けた見張り門から、夜の城へ。" },
++      ],
++      side: [
++        { band:true, fxText:"向こうへ向いていた案内燈を、帰り道側に半分だけ向け直す。遠い見張りからは見えない角度。", holdMs:2500 },
++        { who:"dra", e:"normal", t:"こっち向きなら外からでも分かるな。あっちへ向けすぎると、屋根まで光るぞ。" },
++        { who:"momosuke", e:"happy", t:"うん、その角度！ ドラちゃん、後ろの目印覚えたじゃん w" },
++      ],
++      boss: [
++        { band:true, fxText:"門の見張り影だけが、主が逃げた後も道を動かない。", holdMs:2500, bg:"<night_gate・仮>" },
++        { who:"takt", e:"normal", t:"上へ光を向けません。こちらの足だけ見て渡ってください。" },
++        { who:"mua", e:"normal", t:"{name}、段の上だけ見よ。通れたら手で合図ね。" },
++      ],
++      end: [
++        { band:true, fxText:"門をくぐると、深い紺の空に星がひとつ。同じ位置から動かない。", holdMs:2500, bg:"<night_star・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"troubled", t:"夜の次が来ないって、空だけでも分かるね。" },
++        { who:"takt", e:"normal", t:"ここで見上げたときと同じ位置です。雲の方だけが動いていますね。" },
++        { who:"mua", e:"troubled", t:"夜が長いんじゃなくて、先がないみたい。……進もっか。" },
++      ],
++    },
++    { no: 2, title: "待ち明かり",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第2話 待ち明かり", holdMs:1500, bg:"<night_garden・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"庭の石燈が三つ灯る。人を待つ明かりだが、同じ手でいつも火を入れ直す。", holdMs:2500, bg:"<night_garden・仮>" },
++        { who:"npc_night_keeper", e:"normal", t:"もう何度か朝ごはんの時間を過ぎたのに、窓を開けても夜なんです。" },
++        { who:"npc_mia", e:"normal", t:"最後に窓を開けたときから、石燈はこの三つだけ？" },
++        { who:"npc_night_keeper", e:"normal", t:"ええ。数は増やさずに、消えた分だけ戻しています。" },
++        { who:"erubin", e:"normal", t:"明るくなるまで、食べなくていいわけじゃないしね。" },
++        { who:"kiki", e:"normal", t:"灯を切らさずにいてくれて、ありがとうございまつ。" },
++        { who:"erubin", e:"normal", t:"おけ。油を手前に置けば、火が消える前に取りに行けるね。" },
++        { who:"mua", e:"happy", t:"三つ覚えれば大丈夫ぢゃん。いちばん端から見てくね♪" },
++        { band:true, fxText:"一番奥の戸の向こうで、途切れずに続く歌が聞こえた。", holdMs:2500 },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"2階", t:"明かりを落とした回廊へ、石の縁を渡る。" },
++      ],
++      side: [
++        { band:true, fxText:"余った油を回廊の手前へ届ける。新しい火を増やすのでなく、いまある明かりを持たせる。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"油はここでよいですか？　戻るときに、足で倒さない位置にしまつ。" },
++        { who:"npc_night_keeper", e:"normal", t:"助かります。そこなら、暗いままでも手が届きます。" },
++      ],
++      boss: [
++        { band:true, fxText:"石庭の夜鳥が、火の入った石燈を風で消そうとする。", holdMs:2500, bg:"<night_garden・仮>" },
++        { who:"npc_mia", e:"normal", t:"翼が広がったら、火ではなく下の石を押さえて。" },
++        { who:"erubin", e:"normal", t:"下が動かなければ、火が消える前にまた戻せるね。" },
++      ],
++      end: [
++        { band:true, fxText:"石燈が戻る。歌は同じ戸の後ろから、同じ強さで聞こえている。", holdMs:2500, bg:"<night_garden・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"surprise", t:"一晩ぶんの長さじゃないね。誰か、ずっと歌ってる。" },
++        { who:"npc_mia", e:"normal", t:"扉を急に開けるのはやめましょう。中の人に、こちらから知らせた方がよさそうね。" },
++        { who:"mua", e:"normal", t:"うん。どんな人か、会ってから聞こ♪" },
++      ],
++    },
++    { no: 3, title: "小さな宿の歌",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第3話 小さな宿の歌", holdMs:1500, bg:"<night_inn・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"夜が明けないまま、宿の窓だけが小さく明るい。", holdMs:2500, bg:"<night_inn・仮>" },
++        { who:"atsu", e:"happy", t:"暗いから小さい声で。チャララ〜ラ……。" },
++        { who:"momosuke", e:"happy", t:"寝かしつける歌みたい。もも、起きたのに眠くなった w" },
++        { who:"atsu", e:"wink", t:"寝てくれたら成功じゃない？　俺の歌、小さくして正解だった笑" },
++        { who:"dra", e:"normal", t:"もも、夜って怖くないか？ おでは今、静かすぎるから聞いただけな。" },
++        { who:"momosuke", e:"wink", t:"ほらね、ドラちゃんが次に聞きそうなとこで、もも起きちゃった w" },
++        { who:"mua", e:"happy", t:"聞いてくれる人がいると思うと、少しくらい暗くてもいいぢゃん♪" },
++        { who:"atsu", e:"normal", t:"起きてる人だけで聞けたらそれでいいよ！　廊下までは響かせないようにね！" },
++        { who:"mua", e:"happy", t:"ほら、窓のとこまでなら聞こえる。外にいる人は迷わないね✨" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"3階", t:"厩へ抜けるには宿の裏を通る。" },
++      ],
++      side: [
++        { band:true, fxText:"寝ている人の部屋は開けず、廊下で落とした宿の鍵を返す。あつが声を出さず親指を立てる。", holdMs:2500 },
++        { who:"atsu", e:"normal", t:"おけ、鍵ここ！　返したことだけ、朝になったら教えて！" },
++        { who:"mua", e:"happy", t:"そっと戻せたね。床が鳴らなかったのえらい♪" },
++      ],
++      boss: [
++        { band:true, fxText:"影ネズミが宿の裏戸をかじり、小屋の灯りに向かって走る。", holdMs:2500, bg:"<night_star・仮>" },
++        { who:"atsu", e:"normal", t:"奥の人を起こさないように、足元まで寄せてから！" },
++        { who:"dra", e:"normal", t:"戸はおでが押さえる。かじられた方を動かすと、音が出るからな。" },
++      ],
++      end: [
++        { band:true, fxText:"裏戸が閉じ、宿はまた静かになる。", holdMs:2500, bg:"<night_inn・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"atsu", e:"normal", t:"最後まで歌わなくても、あの明るさで帰り道は分かるね！" },
++        { who:"momosuke", e:"normal", t:"もも、今度は歌わなくても戻れるよ。あの窓が見えたら宿だもん。" },
++        { who:"atsu", e:"happy", t:"いいね！　みんな帰ったら、最後のとこだけ歌おっか笑" },
++        { band:true, fxText:"みゅあは静かに戸を押して出る。向かう先は厩と廊下。", holdMs:2500 },
++      ],
++    },
++    { no: 4, title: "足音の先",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第4話 足音の先", holdMs:1500, bg:"<night_stable・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"古い厩の壁へ石が当たる。中には馬のいななきも、足音もない。", holdMs:2500, bg:"<night_stable・仮>" },
++        { who:"sorashido", e:"normal", t:"足音に似てますが、同じところを回っただけですねー。" },
++        { who:"kyuko", e:"normal", t:"足があるなら、止まる場所は床に近い。今のは壁の上で止まったね。" },
++        { who:"sorashido", e:"normal", t:"ほほー！　音の出る方じゃなくて、消える方を目印にするんですねー。" },
++        { who:"kyuko", e:"normal", t:"音が出た場所より、次に止まる場所を見た方がいいかも笑" },
++        { who:"dra", e:"troubled", t:"もも、大広間まで夜なら怖くないか？" },
++        { who:"momosuke", e:"normal", t:"ももは怖くても進むよ。ドラちゃん、後ろから一緒に来たら？" },
++        { who:"dra", e:"normal", t:"そりゃそうだな。じゃ、おで、前が止まったら一段あけるぞ。" },
++        { who:"momosuke", e:"happy", t:"えらい！　ももが止まっても、背中にいきなりくっつかないでね w" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"4階", t:"音のつながる裏階段から、大広間を目指す。" },
++      ],
++      side: [
++        { band:true, fxText:"鐘代わりの木片を結び直す。風で鳴らず、人が押した時だけ厩に聞こえる。", holdMs:2500 },
++        { who:"kyuko", e:"normal", t:"ほい、手で押せば一回だけ鳴るね。風じゃ鳴らない。" },
++        { who:"sorashido", e:"normal", t:"これなら、誰かが通ったって分かりますねー。" },
++      ],
++      boss: [
++        { band:true, fxText:"夜番は声音を真似ない。階段を上る人の間隔を見て、前に一人分の場所ができたら扉を開ける。", holdMs:2500, bg:"<night_stable・仮>" },
++        { who:"momosuke", e:"normal", t:"最初の人が上がったら手を上げて。もも、後ろにも知らせるね。" },
++      ],
++      end: [
++        { band:true, fxText:"誰も追い越さず、全員が段の上へ出た。", holdMs:2500, bg:"<night_stable・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"dra", e:"normal", t:"おで、一番後ろでも前が見えたぞ。" },
++        { who:"momosuke", e:"normal", t:"よかったね。戻る人がいたら、次も教えてあげて。" },
++        { who:"dra", e:"happy", t:"おで、さっきの段は覚えたぞ。降りる方が暗いから、そっちもちゃんと見るな。" },
++      ],
++    },
++    { no: 5, title: "窓へ歌う人",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第5話 窓へ歌う人", holdMs:1500, bg:"<night_hall・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"大広間の窓辺に、イチーカがひとり。見送る誰かに聞かせるくらいの声で、同じ歌を繰り返していた。", holdMs:2500, bg:"<night_hall・仮>" },
++        { who:"ichika_bq", e:"normal", t:"扉の外が夜のままでも、帰って来る人には、声があったほうがいいと思って。" },
++        { who:"npc_mia", e:"normal", t:"あなたが、聞こえていた歌の人だったのね。" },
++        { who:"ichika_bq", e:"normal", t:"ここなら、向こうへ歩いていても聞こえるの。いつ戻るかは分からないから。" },
++        { who:"mua", e:"troubled", t:"ずっと一人で歌ってて……声、痛くない？" },
++        { who:"ichika_bq", e:"normal", t:"少し休めば、また歌えるわ。それでいいの。" },
++        { who:"takt", e:"normal", t:"窓の下まで来るあいだにも、聞こえておりました。ここから歌っていたのですね。" },
++        { who:"npc_mia", e:"normal", t:"しばらく私たちがいるわ。一人で歌っている間に、ずっと窓を見ていなくてもいいのよ。" },
++        { who:"mua", e:"normal", t:"うん。窓は開けたままにしとこ。あたしたちは静かにしてるね。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"5階", t:"歌が聞こえる大広間へ。" },
++      ],
++      side: [
++        { band:true, fxText:"イチーカが声を休ませるあいだ、水を窓辺へ運ぶ。窓は閉めず、歌の届く高さで一つ開けたままにする。", holdMs:2500 },
++        { who:"ichika_bq", e:"normal", t:"ありがとう。水を飲んでも窓の外は逃げないって、分かっていてもね。" },
++        { who:"mua", e:"normal", t:"あたし、窓のとこ見とくよ。ひと口ずつでいいからね。" },
++      ],
++      boss: [
++        { band:true, fxText:"音喰らいが最後の声に吸いつき、窓の外を黒くふさぐ。", holdMs:2500, bg:"<night_hall・仮>" },
++        { who:"npc_mia", e:"normal", t:"続きはわたしが。イチーカさんは、息を吸ってからでいいわ。" },
++        { who:"takt", e:"normal", t:"歌が通る所だけを開けます。窓枠には触れないようにしてください。" },
++      ],
++      end: [
++        { band:true, fxText:"窓の黒さが抜け、歌は途中のまま外へ出る。", holdMs:2500, bg:"<night_hall・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"ichika_bq", e:"normal", t:"間に休む所があると、聞く人も息をつけるのね。" },
++        { who:"mua", e:"normal", t:"……休んでも、歌がちゃんと続いた。" },
++        { who:"ichika_bq", e:"normal", t:"うん。お休みのあとに出す声の方が、遠くまで届く気がするわ。" },
++        { who:"mua", e:"happy", t:"今の、さっきよりやわらかかった。……届くといいね✨" },
++      ],
++    },
++    { no: 6, title: "夜番の荷",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第6話 夜番の荷", holdMs:1500, bg:"<night_load・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"ドラが夜番の荷をひとりで全部取ろうとする。風呂敷の端がほどけ、皿が一枚のぞいた。", holdMs:2500, bg:"<night_load・仮>" },
++        { who:"momosuke", e:"troubled", t:"ドラちゃん、ももが見てるからって、それ全部持たなくていいんだよ？" },
++        { who:"atsu", e:"surprise", t:"待って、皿のとこだけ俺が押さえるよ！　落ちたら先に音で分かるって！" },
++        { who:"dra", e:"troubled", t:"おで、伝説の勇者なら、見てくれるかなって思ってたんだな。" },
++        { who:"momosuke", e:"normal", t:"あのさ、勇者かどうかより、しんどくても戻って来てくれた方が、ももはうれしいよ。" },
++        { who:"dra", e:"troubled", t:"おでが先に持って行けたら、ももがあとで気づくかなって思ったんだな。" },
++        { who:"momosuke", e:"normal", t:"ちゃんと気づいてたよ。さっき皿を押し戻した手も、ももは見てた。" },
++        { who:"dra", e:"normal", t:"……じゃあ、おで、半分だけ持つ。残りは一緒にいく。" },
++        { who:"erubin", e:"happy", t:"おけ。半分にしたら、どっちも片手は空くね。扉も開けられるしね。" },
++        { who:"atsu", e:"happy", t:"とりあえず皿は真ん中でいこう！　手が滑ったら言って！" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"6階", t:"宿へ戻り、夜番への荷をまとめる。" },
++      ],
++      side: [
++        { band:true, fxText:"役に立つ棒を風呂敷に添えて、二人で運ぶ。棒は飾りではなく、端を持つ場所にする。", holdMs:2500 },
++        { who:"momosuke", e:"happy", t:"いいね、同じとこ持てば、ももとドラちゃんで高さがそろうじゃん w" },
++        { who:"dra", e:"happy", t:"おでが上げすぎたら言ってくれ。半分って、重さだけじゃないな。" },
++      ],
++      boss: [
++        { band:true, fxText:"荷棚の鎧が裏階段を行き来し、戻る人を門番と間違える。", holdMs:2500, bg:"<night_back・仮>" },
++        { who:"erubin", e:"normal", t:"真ん中で押し合わないように、一度荷を置こうかな。" },
++        { who:"atsu", e:"normal", t:"うんうん。横に置こう！　一段空ければ鎧の通る方が見える！" },
++      ],
++      end: [
++        { band:true, fxText:"無事に荷が届く。ドラが名乗らずに戸を叩くと、ももが内側から開けた。", holdMs:2500, bg:"<night_load・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"momosuke", e:"normal", t:"おかえり。それで十分だよ。 w" },
++        { who:"dra", e:"normal", t:"おで、次は帰ってくるまでが勇者って言うぞ。" },
++        { who:"momosuke", e:"happy", t:"それなら、もも次も戸を開けるよ。名乗りは外でしてきてね♡" },
++      ],
++    },
++    { no: 7, title: "空の額縁",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第7話 空の額縁", holdMs:1500, bg:"<night_frame・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"額縁に譜面を飾った跡。いま入っているのは、二人分の立ち位置を示す小さな印だけ。", holdMs:2500, bg:"<night_frame・仮>" },
++        { who:"ichika_bq", e:"normal", t:"昔ここで歌う人は、相手の声が返ってくる所に立ったそうよ。" },
++        { who:"takt", e:"normal", t:"二人分ありますね。一人が離れたら、どちらかの印だけ空いてしまいます。" },
++        { who:"takt", e:"normal", t:"鐘の音が空で返る場所と、似ています。" },
++        { who:"mua", e:"troubled", t:"二人で歌ったことがある人なら、一人で集めるのが変だって分かるはずなのに。" },
++        { who:"ichika_bq", e:"normal", t:"同じ声を二度聞くのではなくて、相手の声を待つための印だったのでしょうね。" },
++        { band:true, bg:"bq0_mua_room", fxText:"みゅあは、あの朝を思い出した。「むー♪」と父の鼻歌が近づく。布団にもぐって、「もう起きてるかな？」を待っていた。", holdMs:3900 },
++        { who:"mua", e:"normal", t:"そっか。重なるところも、返事までの間も、二人で決めるんだ。", bg:"<night_frame・仮>" },
++        { who:"kiki", e:"normal", t:"ここでは、音を増やさずに見ておきましょう。まだ残っている印ですから。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"7階", t:"高窓の奥にある昔の演奏の棚へ。" },
++      ],
++      side: [
++        { band:true, fxText:"落ちた縁だけを拾い、額を立て直す。空いている場所は、勝手に埋めない。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"飾りの縁だけ戻しましょう。この二つの印は、そのままにしておきます。" },
++        { who:"mua", e:"normal", t:"うん。空いたとこは空いたままがいいね。見やすくなった♪" },
++      ],
++      boss: [
++        { band:true, fxText:"譜面棚を守る鎧が空の額をかばい、階段を塞ぐ。", holdMs:2500, bg:"<night_frame・仮>" },
++        { who:"kiki", e:"normal", t:"奪いに来たのではありまてん。後ろの紙を見せてください。" },
++        { who:"takt", e:"normal", t:"わたくしが階段を照らします。額に向かう光ではありません。" },
++      ],
++      end: [
++        { band:true, fxText:"鎧が揺れる。額縁の裏に、大広間からさらに上へ向かう細い道。", holdMs:2500, bg:"<night_frame・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"ichika_bq", e:"normal", t:"高窓を過ぎたら、もとの歌い手を知っている人がいます。私は、ここで歌を続けるわ。" },
++        { who:"mua", e:"normal", t:"教えてくれてありがと。あたしたち、帰りもその窓のそばを通るね♪" },
++        { band:true, fxText:"イチーカが窓辺へ戻る。歌は一行を追うのでなく、外へ向いた。", holdMs:2500 },
++      ],
++    },
++    { no: 8, title: "団長の印",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第8話 団長の印", holdMs:1500, bg:"<night_platform・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"壁に、黒い楽団の団長が押す印。下っぱの名札には、名前を書かない約束の線だけが入る。", holdMs:2500, bg:"<night_platform・仮>" },
++        { who:"npc_minion_boss", e:"normal", t:"第三の四天王には、聞かれなければ昔のことを言わないように、と。" },
++        { who:"kiki", e:"normal", t:"それは誰に言われたのですか？" },
++        { who:"npc_minion_boss", e:"normal", t:"誰が来ても、先に尋ねられるまでは答えない、という決まりです。" },
++        { who:"npc_minion_boss", e:"normal", t:"団長ご本人です。だから、先にここでお引き取りを。" },
++        { who:"npc_clockkeeper", e:"normal", t:"印があるなら、話した人が分かる所まで進める。" },
++        { who:"atsu", e:"normal", t:"じゃあ聞きに行けばいいんだね！　俺たち、印の人に会いたいだけだから！" },
++        { who:"npc_clockkeeper", e:"normal", t:"この回廊のどこから来たかが分かれば、帰りも印を探せるよ。" },
++        { who:"kiki", e:"normal", t:"名前の書いてない所まで、勝手に埋める必要はありまてん。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"8階", t:"回廊の上、団長の印のある台へ。" },
++      ],
++      side: [
++        { band:true, fxText:"台の側に積まれた譜面の控えを並べる。譜面の持ち主の欄は、空いたまま戻す。", holdMs:2500 },
++        { who:"atsu", e:"happy", t:"向きだけそろえた！　これなら、探してる人が来てもすぐ取れるね！" },
++        { who:"npc_clockkeeper", e:"normal", t:"うん。書いていない欄は空けたまま、台へ戻しておこう。" },
++      ],
++      boss: [
++        { band:true, fxText:"隊長は回廊の燭台を回し、上の階への影を深くする。", holdMs:2500, bg:"<night_platform・仮>" },
++        { who:"atsu", e:"surprise", t:"影の下の階段は動いてないよ！ 大きい音より先に足元！" },
++        { who:"kiki", e:"troubled", t:"火はそのままに。段が見えた側から、一段ずつ進んでください。" },
++      ],
++      end: [
++        { band:true, fxText:"隊長が台を離れる。黒い印の下から、団長の部屋へ向かう矢印が現れる。", holdMs:2500, bg:"<night_platform・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kiki", e:"normal", t:"話を聞いたら、戻って伝える所も決めましょう。" },
++        { who:"atsu", e:"normal", t:"おけ、来た方の印も見ておくね！　話が終わったらここで合流！" },
++      ],
++    },
++    { no: 9, title: "夜明け前の席",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第9話 夜明け前の席", holdMs:1500, bg:"<night_parlor・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"宿の談話室に誰も座っていない席。灯りは、夜番の交代まで消さない決まりだ。", holdMs:2500, bg:"<night_parlor・仮>" },
++        { who:"atsu", e:"happy", t:"ここで待ってる人がいるなら、帰りに座っとこうか！" },
++        { who:"erubin", e:"normal", t:"扉に近い方がいいかな。先に戻った人が、すぐ見つけられるしね。" },
++        { who:"dra", e:"normal", t:"もも、今も……。いや、おでが怖くても、戻ってから話せばいいな。" },
++        { who:"atsu", e:"normal", t:"うん。それは戻ってから聞く！　今は俺に言ってもいいよ！" },
++        { who:"dra", e:"troubled", t:"おで、さっき一人になったと思ってただけだ。呼ぶ声が近いと平気だな。" },
++        { who:"erubin", e:"normal", t:"空いた席は、夜が明ける方に向けておこうかな。" },
++        { who:"mua", e:"troubled", t:"あたしも、上へ行く。お父さんを知ってる人なら、聞かないで帰れない。" },
++        { who:"atsu", e:"normal", t:"先に進んでいいよ。帰りの灯りだけちゃんと残しとこ！" },
++        { who:"mua", e:"normal", t:"うん、あそこなら覚えられる。行きと帰りで、同じ灯りだね✨" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"9階", t:"宿から城門の段へ。戻れる道を残す。" },
++      ],
++      side: [
++        { band:true, fxText:"交代へ向かう人に灯りを一つ貸す。持ち帰れるよう、落としても見える印を結ぶ。", holdMs:2500 },
++        { who:"erubin", e:"normal", t:"目の高さじゃなく、灯りの持ち手の下へ結ぼうかな。置いたときも目印が見えるしね。" },
++        { who:"mua", e:"happy", t:"お、すぐ分かるぢゃん。返してもらったら、その印だけ外そ♪" },
++      ],
++      boss: [
++        { band:true, fxText:"夜番の引き継ぎは声を立てず、上の段に着いた人が灯りを返して知らせる。", holdMs:2500, bg:"<night_watch・仮>" },
++        { who:"erubin", e:"normal", t:"曲がった所で見えなくても、戻って来たら前の人に知らせてね。" },
++      ],
++      end: [
++        { band:true, fxText:"灯りが全員の手を通って戻った。", holdMs:2500, bg:"<night_watch・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"normal", t:"うん、待つならこうやって待てばいいんだ。戻ってくる道を作ってから。" },
++        { who:"dra", e:"normal", t:"おでが下で預かる番になっても、合図するからな。" },
++      ],
++    },
++    { no: 10, title: "割れない夜",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第10章 夜の城\n第10話 割れない夜", holdMs:1500, bg:"<night_knight・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"上段に首のない騎士。残された空の額を、影がかばう。", holdMs:2500, bg:"<night_knight・仮>" },
++        { who:"npc_durahan", e:"normal", t:"黒い楽団の団長、四天王の三人目。これより先に、わたしが預かった夜は渡さない。" },
++        { who:"mua", e:"troubled", t:"夜を返してほしいのと、聞きたいことがあるの。鐘守りのこと。" },
++        { who:"npc_durahan", e:"normal", t:"その名は、ここで呼ぶな。夜を取りに来たのなら、ここまでだ。" },
++        { who:"mua", e:"troubled", t:"知らないなら、それでいい。でも、知ってて黙ってるなら、聞いてから帰りたい。" },
++        { band:true, fxText:"騎士の肩がわずかに下がる。握った盾だけが、夜を延ばす方へ向いた。", holdMs:2500 },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"10階", t:"広間の歌を背にして、上段へ。" },
++      ],
++      side: [
++        { band:true, fxText:"戦いの前に、広間へ降りる踊り場の灯りを一つだけ残す。イチーカの歌はここまでは聞こえない。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"わたくしは上段から踊り場まで、足元の明かりを分けておきます。" },
++        { who:"mua", e:"normal", t:"うん。上で話が終わったら、あの灯りから降りよう。" },
++      ],
++      boss: [
++        { who:"takt", e:"normal", t:"わたくしたちは、舞台へ行く道を尋ねに来たのです。", bg:"<night_knight・仮>" },
++        { band:true, fxText:"{name}のマスモンたちが一段上がる。盾が夜の残りをすくい、舞台を暗く閉じた。", holdMs:2500 },
++      ],
++      end: [
++        { band:true, fxText:"戦いのあと、デュラハンは頭を下げようとして止まり、無い首の位置に手を当ててから片膝をついた。", holdMs:2500, bg:"<night_knight・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"dra", e:"normal", t:"おで、分かるぞ。ちゃんと挨拶してくれたな。" },
++        { who:"npc_durahan", e:"normal", t:"……いつも、そこで手が止まる。今のは、挨拶でいい。" },
++        { who:"npc_durahan", e:"normal", t:"鐘守りだったころ、あいつとはよく歌った。あの夜、歌は消してはいけないと言って、黒い譜面に手をのばした。" },
++        { who:"npc_durahan", e:"normal", t:"もう戻ると言えないほど、体を譜面の中へ取られている。" },
++        { who:"npc_durahan", e:"normal", t:"黒い譜面を割れば、歌は世界へ帰る。だが、あいつの体も、もう譜面と一緒だ。" },
++        { who:"mua", e:"troubled", t:"歌を消したかったんじゃ、なかったんだ……。" },
++        { band:true, fxText:"{name}は足もとに落ちた歌のかけら「夜の調べ」を拾う。夜の向こうで初めて空が白み、みゅあは光の方を向かない。", holdMs:2500, bg:"<night_dawn・仮>", figOut:true },
++        { who:"mua", e:"troubled", t:"割れば、あたしのお父さんも……。ねえ、知らないふりで帰れないよね。" },
++        { who:"takt", e:"normal", t:"ここではまだ割りません。いま聞いたことは持って帰れます。次に会う人にも、話を聞きましょう。" },
++        { who:"dra", e:"normal", t:"おで、地図は下まで持つぞ。戻る道から先に、一緒に見るな。" },
++        { band:true, fxText:"デュラハンが地図を広げ、迷わず戻れる道から指す。夜明けが届いた先に、黒い楽団の本拠が立っている。", holdMs:2500 },
++      ],
++    },
++  ],
++  outEnd: [
++    { band:true, fxText:"画面の前。ももが先に部屋の灯りを明るくした。", holdMs:2500, bg:"monhero_plaza", frame:"none", bgm:"default" },
++    { who:"dra", e:"normal", t:"夜が怖いって言いたかったの、おでの方だったな。" },
++    { who:"momosuke", e:"normal", t:"うん。次はそう言えばいいよ。" },
++    { who:"dra", e:"troubled", t:"うん。おで、誰かが平気だって言えば、ついて行きやすかったんだな。" },
++    { who:"momosuke", e:"normal", t:"じゃあ次は、ももも隣で見る。怖くないって言い張らなくていいし。" },
++    { who:"kiki", e:"normal", t:"地図、行くためだけでなく、戻る道もありまちたね。" },
++    { who:"mua", e:"normal", t:"{name}、あたし、一人なら地図を閉じてたかも。……次も見たいよ。" },
++    { band:true, fxText:"箱の裏に「第11章 黒い楽団の本拠」。", holdMs:2500 },
++  ],
++});
++// </beat-quest-story-ch10>
+ // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
+ // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
+@@ -16834,5 +17218,6 @@
+   41: ['field', 'calm'], 42: ['bright', 'field'], 43: ['calm', 'bright'], 44: ['field', 'bright'], 45: ['tense', 'calm'], 46: ['calm', 'field'], 47: ['field', 'tense'], 48: ['tense', 'tense'], 49: ['tense', 'calm'], 50: ['tense', 'bright'],
+   61: ['field', 'calm'], 62: ['bright', 'bright'], 63: ['calm', 'field'], 64: ['field', 'bright'], 65: ['tense', 'calm'], 66: ['calm', 'calm'], 67: ['field', 'tense'], 68: ['tense', 'tense'], 69: ['bright', 'calm'], 70: ['tense', 'farewell'],
+-  71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'] });
++  71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'],
++  91: ['title', 'tense'], 92: ['calm', 'calm'], 93: ['calm', 'bright'], 94: ['field', 'calm'], 95: ['calm', 'calm'], 96: ['bright', 'bright'], 97: ['calm', 'tense'], 98: ['tense', 'tense'], 99: ['calm', 'calm'], 100: ['tense', 'farewell'] });
+ const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+ // 台本の背景名を data/breeder.js の絵に対応させる。
+@@ -16890,4 +17275,20 @@
+   '<clock_gate・仮>': 'bq2_undersea_passage',
+ });
++const BEAT_QUEST_STORY_BG_CH10 = Object.freeze({
++  '<night_gate・仮>': 'bq_field_gate',
++  '<night_garden・仮>': 'bq2_fog_bridge',
++  '<night_inn・仮>': 'bq2_inn_room_night',
++  '<night_stable・仮>': 'bq3_storehouse',
++  '<night_hall・仮>': 'bq_castle_hall',
++  '<night_load・仮>': 'bq2_inn_room_night',
++  '<night_frame・仮>': 'bq2_library',
++  '<night_platform・仮>': 'bq_castle_cellar',
++  '<night_parlor・仮>': 'bq2_inn_room_night',
++  '<night_knight・仮>': 'bq_castle_hall',
++  '<night_star・仮>': 'bq_village_night',
++  '<night_back・仮>': 'bq_castle_cellar',
++  '<night_watch・仮>': 'bq2_lighthouse_night',
++  '<night_dawn・仮>': 'bq2_breakwater_dawn',
++});
+ const BEAT_QUEST_STORY_BG = Object.freeze({
+   ...BEAT_QUEST_STORY_BG_CH4,
+@@ -16895,4 +17296,5 @@
+   ...BEAT_QUEST_STORY_BG_CH7,
+   ...BEAT_QUEST_STORY_BG_CH8,
++  ...BEAT_QUEST_STORY_BG_CH10,
+   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
+   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
+@@ -16910,5 +17312,5 @@
+ });
+ // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
+-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8)]);
++const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH10)]);
+ // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
+ //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+@@ -16942,4 +17344,6 @@
+     typeof BEAT_QUEST_STORY_CH7 === 'object' ? BEAT_QUEST_STORY_CH7 : null,
+     typeof BEAT_QUEST_STORY_CH8 === 'object' ? BEAT_QUEST_STORY_CH8 : null,
++    typeof BEAT_QUEST_STORY_CH9 === 'object' ? BEAT_QUEST_STORY_CH9 : null,
++    typeof BEAT_QUEST_STORY_CH10 === 'object' ? BEAT_QUEST_STORY_CH10 : null,
+   ];
+   // 未収録の章で止める。後ろの章を前に詰めると通し番号と回想がずれる。
+@@ -17096,4 +17500,15 @@
+   { id: 'bq_ch8_ep9', date: '2026-12-19 17:09', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[8]; return `ビートクエスト 第8章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(79); }, unlockedKey: 'beatQuestCh8Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   { id: 'bq_ch8_ep10', date: '2026-12-19 17:10', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[9]; return `ビートクエスト 第8章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(80); }, unlockedKey: 'beatQuestCh8Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  // 第10章 夜の城。各話を見た印で回想が開く。
++  { id: 'bq_ch10_ep1', date: '2026-12-19 19:01', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[0]; return `ビートクエスト 第10章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(91); }, unlockedKey: 'beatQuestCh10Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep2', date: '2026-12-19 19:02', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[1]; return `ビートクエスト 第10章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(92); }, unlockedKey: 'beatQuestCh10Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep3', date: '2026-12-19 19:03', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[2]; return `ビートクエスト 第10章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(93); }, unlockedKey: 'beatQuestCh10Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep4', date: '2026-12-19 19:04', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[3]; return `ビートクエスト 第10章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(94); }, unlockedKey: 'beatQuestCh10Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep5', date: '2026-12-19 19:05', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[4]; return `ビートクエスト 第10章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(95); }, unlockedKey: 'beatQuestCh10Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep6', date: '2026-12-19 19:06', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[5]; return `ビートクエスト 第10章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(96); }, unlockedKey: 'beatQuestCh10Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep7', date: '2026-12-19 19:07', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[6]; return `ビートクエスト 第10章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(97); }, unlockedKey: 'beatQuestCh10Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep8', date: '2026-12-19 19:08', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[7]; return `ビートクエスト 第10章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(98); }, unlockedKey: 'beatQuestCh10Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep9', date: '2026-12-19 19:09', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[8]; return `ビートクエスト 第10章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(99); }, unlockedKey: 'beatQuestCh10Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch10_ep10', date: '2026-12-19 19:10', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[9]; return `ビートクエスト 第10章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(100); }, unlockedKey: 'beatQuestCh10Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
+   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
+diff --git a/monster-hero/src/parts/39-beat-quest-turn.jsx b/monster-hero/src/parts/39-beat-quest-turn.jsx
+--- a/monster-hero/src/parts/39-beat-quest-turn.jsx
++++ b/monster-hero/src/parts/39-beat-quest-turn.jsx
+@@ -196,4 +196,8 @@
+ // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
+ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
++  // 第10章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
++  Henger: Object.freeze({ id: 'Henger', name: 'ヘンガー', imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png', faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png' }),
++  DarkHenger: Object.freeze({ id: 'DarkHenger', name: 'ダークヘンガー', imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png', faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png' }),
++  Durahan: Object.freeze({ id: 'Durahan', name: 'デュラハン', imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png', faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png' }),
+   Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
+   // ビートクエストだけの敵(設計 PLAN.md §E-3・2026-12-12 チャッピー作の全身の絵・色替えの型は images-enemy.js の BEAT_QUEST_FOE_DYE_MASKS)。
+diff --git a/monster-hero/src/parts/70-bootstrap.jsx b/monster-hero/src/parts/70-bootstrap.jsx
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3480,4 +3480,7 @@
+       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
++      /* 第10章。横長の画面でも題と章名が重ならないようにする。 */
++      [data-event-story^="bq_ch10_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
++      [data-event-story^="bq_ch10_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+     }
+     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1278,4 +1278,11 @@
+     Object.freeze({ id: 'c8_dial', lo: 78, hi: 86, name: '文字盤の足場', lord: '足場の主', after: 77, lv: 79, pic: 'images/story-bg/bq0_bell_tower.jpg', foes: Object.freeze(['Pixie', 'MelWhip', 'Suezo']) }),
+   ]),
++  // 夜の城。第91・93・95・97話のあと、石庭、厩、荷置き場、高窓で修行できる。
++  10: Object.freeze([
++    Object.freeze({ id: 'c10_garden', lo: 92, hi: 100, name: '石庭の小径', lord: '石庭の主', after: 91, lv: 93, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Ghost', 'Monol', 'Spooky']) }),
++    Object.freeze({ id: 'c10_stable', lo: 94, hi: 102, name: '厩の裏庭', lord: '厩の主', after: 93, lv: 95, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Ham', 'Zan', 'Suezo']) }),
++    Object.freeze({ id: 'c10_load', lo: 96, hi: 104, name: '夜番の荷置き場', lord: '荷置き場の主', after: 95, lv: 97, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip']) }),
++    Object.freeze({ id: 'c10_window', lo: 98, hi: 106, name: '高窓の渡り廊下', lord: '高窓の主', after: 97, lv: 99, pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg', foes: Object.freeze(['Pixie', 'Spooky', 'Ghost']) }),
++  ]),
+ });
+ const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
+@@ -1493,5 +1500,22 @@
+   Object.freeze({ train: 'c8_dial', x: 90, y: 62, wx: 91, wy: 62 }),
+ ]);
+-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7, 8]);
++// 門から宿、厩を通って右奥の大広間へ。回廊で折り返し、最上階の騎士を訪ねる。
++const BEAT_QUEST_MAP_CH10 = Object.freeze([
++  Object.freeze({ ep: 91, x: 10, y: 86, wx: 9, wy: 85 }),
++  Object.freeze({ ep: 92, x: 30, y: 86, wx: 29, wy: 85 }),
++  Object.freeze({ ep: 93, x: 50, y: 86, wx: 50, wy: 85 }),
++  Object.freeze({ ep: 94, x: 70, y: 62, wx: 71, wy: 62 }),
++  Object.freeze({ ep: 95, x: 90, y: 37, wx: 91, wy: 37 }),
++  Object.freeze({ ep: 96, x: 70, y: 37, wx: 71, wy: 37 }),
++  Object.freeze({ ep: 97, x: 50, y: 37, wx: 50, wy: 37 }),
++  Object.freeze({ ep: 98, x: 30, y: 37, wx: 29, wy: 37 }),
++  Object.freeze({ ep: 99, x: 30, y: 13, wx: 29, wy: 14 }),
++  Object.freeze({ ep: 100, x: 50, y: 13, wx: 50, wy: 14 }),
++  Object.freeze({ train: 'c10_garden', x: 10, y: 62, wx: 9, wy: 62 }),
++  Object.freeze({ train: 'c10_stable', x: 70, y: 86, wx: 71, wy: 85 }),
++  Object.freeze({ train: 'c10_load', x: 90, y: 62, wx: 91, wy: 62 }),
++  Object.freeze({ train: 'c10_window', x: 50, y: 62, wx: 50, wy: 62 }),
++]);
++const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7, 8, 10]);
+ const BEAT_QUEST_MAPS = Object.freeze({
+   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
+@@ -1502,4 +1526,5 @@
+   7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.jpg', nodes: BEAT_QUEST_MAP_CH7 }),
+   8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
++  10: Object.freeze({ pic: 'images/story-bg/bq_castle_hall.jpg', nodes: BEAT_QUEST_MAP_CH10 }),
+ });
+ const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+diff --git a/tools/mode/beat-quest-train-check.js b/tools/mode/beat-quest-train-check.js
+--- a/tools/mode/beat-quest-train-check.js
++++ b/tools/mode/beat-quest-train-check.js
+@@ -6,5 +6,5 @@
+ const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
+ const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
+-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86]];
++const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86],[92,100],[94,102],[96,104],[98,106]];
+ assert.equal(spots.length, ranges.length);
+ assert.equal(spots[0].after, 2);

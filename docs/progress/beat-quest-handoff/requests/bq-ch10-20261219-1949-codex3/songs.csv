@@ -1,0 +1,20 @@
+﻿曲ID,曲名,音源ID,登録先,山場・修行の使用先,味方の譜面,敵の通常譜面,敵の短縮譜面,音符数,最初の音符ms,最後の音符の終わりms
+rpg,RPG,melo_rpg,audio/bgm-rpg.mp3,厩の裏庭,460,284,284,28855,9490,233378
+sweet_trap,Sweet trap or spicy bullet,melo_sweet_trap,audio/bgm-sweet-trap.mp3,95,100,67,67,6230,15484,245867
+rising_hope,Rising Hope,melo_rising_hope,audio/bgm-rising-hope.mp3,道中のみ,55,58,58,5845,13815,78867
+neji_wa_ippon,ネジは1本,melo_neji_wa_ippon,audio/bgm-neji-wa-ippon.mp3,96,100,84,84,8538,13582,131806
+coconatsu,ココ☆ナツ,melo_coconatsu,audio/bgm-coconatsu.mp3,93,100,85,85,7406,9666,87178
+haruka,ハルカ,melo_haruka,audio/bgm-haruka.mp3,道中のみ,55,63,63,6251,9106,87421
+hopes_and_dreams,Hopes and Dreams,melo_hopes_and_dreams,audio/bgm-hopes-and-dreams.mp3,夜番の荷置き場,460,256,256,27419,9792,170795
+battle_5,Battle #5,melo_battle_5,audio/bgm-battle-5.mp3,道中のみ,55,56,56,4528,12424,239981
+dullahan_clockwork,呪われた騎士の時計仕掛け,melo_dullahan_clockwork,audio/bgm-dullahan-clockwork.mp3,91 / 石庭の小径 / 高窓の渡り廊下,910,534,534,67837,19836,267991
+midnight_studio,Midnight Studio,melo_midnight_studio,audio/bgm-midnight-studio.mp3,道中のみ,55,30,30,3861,20143,203728
+eiki_boss_remix,綺季一閃 ～花雪に舞う詠姫～ battle remix,eiki_boss_remix,audio/bgm-eiki-boss-remix.mp3,道中のみ,55,29,29,3838,28236,204445
+zenbu_hissatsuwaza,全部必殺技でつ( `･ω･),melo_zenbu_hissatsuwaza,audio/bgm-zenbu-hissatsuwaza.mp3,94 / 97 / 99 / 100,235,154,154,18985,11786,101693
+sad_song,SAD SONG,melo_sad_song,audio/bgm-sad-song.mp3,道中のみ,55,57,57,4622,11959,207996
+dr_wily_stage_1,Dr.WILY STAGE 1,melo_dr_wily_stage_1,audio/bgm-dr-wily-stage-1.mp3,道中のみ,55,28,28,3123,9712,152720
+almagest,Almagest,melo_almagest,audio/bgm-almagest.mp3,道中のみ,55,30,30,3301,11477,85960
+nothing_without_you,Nothing Without You,melo_nothing_without_you,audio/bgm-nothing-without-you.mp3,92,100,55,55,7680,9361,177836
+bq_pro2,プロ戦闘BGM 2,original_pro_battle_02,audio/bgm-pro-battle-02.mp3,道中のみ,55,28,28,3208,11583,148417
+three_y_three_s,3y3s,melo_three_y_three_s,audio/bgm-three-y-three-s.mp3,道中のみ,55,31,31,4176,19232,112461
+light_player,light player,melo_light_player,audio/bgm-light-player.mp3,98,100,52,52,7062,19628,254767
