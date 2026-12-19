@@ -1,0 +1,24 @@
+PASS: six assistant effects, rank gates and caps, support/attack/defense triggers, simultaneous effects, replay, story/training and weekly exclusions.
+PASS: 2000 baseline comparisons of complete battle state.
+PASS: matched {"rank":1,"rarity":"N","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_n"],"cases":36,"defenseEvents":0,"featherAttackLead8NoSupport":[88,184],"minFlowerRecoveryLead":1435,"maxHPOverPlain":-46}
+PASS: matched {"rank":2,"rarity":"N","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_n","soracido-tablet"],"cases":48,"defenseEvents":0,"featherAttackLead8NoSupport":[112,224],"minFlowerRecoveryLead":1436,"maxHPOverPlain":-47}
+PASS: matched {"rank":5,"rarity":"N","assistants":["kyuko-boombox"],"cases":12,"defenseEvents":4,"featherAttackLead8NoSupport":[160,160],"minFlowerRecoveryLead":1441,"maxHPOverPlain":-205}
+PASS: matched {"rank":6,"rarity":"N","assistants":["erubin-oil"],"cases":12,"defenseEvents":2,"featherAttackLead8NoSupport":[416,416],"minFlowerRecoveryLead":1443,"maxHPOverPlain":-197}
+PASS: matched {"rank":1,"rarity":"U","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_u"],"cases":36,"defenseEvents":0,"featherAttackLead8NoSupport":[96,192],"minFlowerRecoveryLead":1435,"maxHPOverPlain":-46}
+PASS: matched {"rank":2,"rarity":"U","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_u","soracido-tablet"],"cases":48,"defenseEvents":0,"featherAttackLead8NoSupport":[120,232],"minFlowerRecoveryLead":1436,"maxHPOverPlain":-45}
+PASS: matched {"rank":5,"rarity":"U","assistants":["kyuko-boombox"],"cases":12,"defenseEvents":4,"featherAttackLead8NoSupport":[176,176],"minFlowerRecoveryLead":1442,"maxHPOverPlain":-206}
+PASS: matched {"rank":6,"rarity":"U","assistants":["erubin-oil"],"cases":12,"defenseEvents":2,"featherAttackLead8NoSupport":[424,424],"minFlowerRecoveryLead":1444,"maxHPOverPlain":-197}
+PASS: matched {"rank":6,"rarity":"R","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_r","soracido-tablet","kyuko-boombox","erubin-oil"],"cases":72,"defenseEvents":6,"featherAttackLead8NoSupport":[176,440],"minFlowerRecoveryLead":1444,"maxHPOverPlain":25}
+PASS: matched {"rank":10,"rarity":"R","assistants":["mua-bunny-ears","soland-tablet","kiki_ribbon_r","soracido-tablet","kyuko-boombox","erubin-oil"],"cases":72,"defenseEvents":6,"featherAttackLead8NoSupport":[288,736],"minFlowerRecoveryLead":1454,"maxHPOverPlain":102}
+PASS: 216 first-appearance and early comparisons + 144 prior comparisons, each with 3 ordinary accessories (2/8 rounds, self/other/all, support on/off).
+PASS: simultaneous {"selection":"copy","kr":2,"cr":10,"copy":36,"cheer":12,"bonus":36,"second":12,"lastBonus":0,"burnBase":750}
+PASS: simultaneous {"selection":"cheer","kr":10,"cr":2,"copy":12,"cheer":28,"bonus":28,"second":28,"lastBonus":0,"burnBase":750}
+PASS: simultaneous {"selection":"tie","kr":2,"cr":2,"copy":12,"cheer":12,"bonus":12,"second":12,"lastBonus":0,"burnBase":750}
+PASS: cheer on first hit excluded from recorded damage {"bonus":12,"direct":541,"recorded":541,"second":12}
+PASS: ordinary enemy actions without injected debuffs {"episodes":120,"tier":2,"normal":798,"boss":579,"defenses":1377,"skills":223,"activations":0}
+PASS: simulated debuff only {"rank":1,"id":"atkDown","incoming":20,"first":17,"turns":3,"repeat":20}
+PASS: simulated debuff only {"rank":1,"id":"defDown","incoming":20,"first":17,"turns":3,"repeat":20}
+PASS: simulated debuff only {"rank":2,"id":"atkDown","incoming":20,"first":17,"turns":3,"repeat":20}
+PASS: simulated debuff only {"rank":2,"id":"defDown","incoming":20,"first":17,"turns":3,"repeat":20}
+PASS: simulated debuff only {"rank":10,"id":"atkDown","incoming":20,"first":14.6,"turns":3,"repeat":20}
+PASS: simulated debuff only {"rank":10,"id":"defDown","incoming":20,"first":14.6,"turns":3,"repeat":20}
