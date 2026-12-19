@@ -23,6 +23,7 @@ const INIT = () => {
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_rhythm_dungeon_intro_seen_v1', true);
   put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
   put('mh_rhythm_hell_story_seen_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true);
+  if (window.__msPreview) localStorage.setItem('mh_beat_quest_preview_proto', '1');
   window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ms_seeded', '1');
 };
 // 曲の時計: 鳴り始めた曲を覚え、あとで終わりまで進める(結果の画面を早く出すため。点はノーツを叩かないので MISS ばかり)
@@ -42,6 +43,7 @@ const CLOCK = () => {
     const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     await page.route(/supabase\.co|functions\/v1|rest\/v1/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
+    if (args.includes('--preview')) await page.addInitScript(() => { window.__msPreview = true; }); // ビートクエストの帯が出る端末(見る印)
     await page.addInitScript(INIT); await page.addInitScript(CLOCK);
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     const ev = (fn, a) => page.evaluate(fn, a).catch(() => null);

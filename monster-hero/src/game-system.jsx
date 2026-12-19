@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 78c3e373daf7cfac
+// generated-sha256: f15c6c4b4a1816c7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81346,6 +81346,315 @@ function RhythmWatchRoomList({ songs = [], friendIds = null, resolveIconUrl = nu
   );
 }
 // 観戦の画面は部屋の画面とは別の層(body)に出す。部屋の画面はそのまま下で動く
+// モード選びの静止意匠。この画面以外ではスタイルを挿さない。
+const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだけ。見た目の試作。外部素材・JS・保存なし。 */
+[data-rhythm-mode-select].mhms-stage{
+  --mode-ink:#f8f3ff;
+  --mode-muted:#ccbfdd;
+  --mode-edge:#65567e;
+  --mode-top:#241942;
+  --mode-bottom:#18112d;
+  --mode-cyan:#8cf2ff;
+  color:var(--mode-ink);
+  background:#140a2b;
+}
+[data-rhythm-mode-select]>.mhms-fx{display:none}
+[data-rhythm-mode-select]>header{
+  background:#130923!important;
+  border-bottom-color:#665581!important;
+  box-shadow:inset 0 -2px #2d1b48;
+}
+[data-rhythm-mode-select]>header .mhms-title{
+  background:none;color:var(--mode-ink);filter:none;letter-spacing:.025em;
+}
+[data-rhythm-mode-select]>header .mhms-title::before{content:none}
+[data-rhythm-mode-select]>header small:has(+.mhms-title){color:#aa9ac1!important}
+[data-rhythm-mode-select]>header [data-rhythm-back],
+[data-rhythm-mode-select]>header [data-rhythm-orientation-toggle]{
+  color:#e9e0f6!important;background-color:#231738!important;box-shadow:inset 0 0 0 1px #5f507a,inset 0 -3px #0f0920;
+  border-radius:5px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+  background:#180e30;box-shadow:inset 0 0 0 1px #4b3665;
+  border-color:#4b3665;border-radius:10px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+  /* 舞台の奥行きは助手の後ろにだけ。静止した一枚絵のように扱う。 */
+  background:
+    linear-gradient(147deg,transparent 64%,#101e53 64.3% 65.1%,transparent 65.4%),
+    linear-gradient(19deg,transparent 52%,#442156 52.3% 52.8%,transparent 53.2%),
+    radial-gradient(ellipse at 53% 48%,#43215e 0%,#271044 47%,#100920 78%);
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]::before{
+  content:"";position:absolute;pointer-events:none;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 27px,#9973c20e 27px 28px);
+  border-top:1px solid #52376a;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-glow{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{animation:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+  background:#211532!important;
+  box-shadow:0 2px 0 #080610, inset 0 1px 0 #60456b!important;border-radius:6px;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub]){
+  --mode-trim:#65567e;--mode-stamp:#d5c5eb;
+  clip-path:none;
+  border-radius:6px;
+  color:var(--mode-ink)!important;
+  background:linear-gradient(180deg,var(--mode-top) 58%,var(--mode-bottom) 58%)!important;
+  box-shadow:inset 0 0 0 1px var(--mode-trim),inset 0 2px 0 #fff1,inset 0 -4px #080616,0 2px 0 #0b0617!important;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>b{
+  color:#f8f3ff!important;font-style:normal;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>small{color:var(--mode-muted)!important}
+[data-rhythm-mode-select] .mhms-card .mhms-mark,
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub])::after{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card:not([data-rhythm-mode-hub]){
+  --mode-top:#13264e;--mode-bottom:#0b1530;--mode-trim:#83e8fb;--mode-stamp:#b4f6ff;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff2d!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card>span.relative.min-w-0>b{color:#f8fdff!important}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-stamp:#eac4ee}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-stamp:#dac8f4}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-stamp:#f0dbaa}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-stamp:#c0d9fa}
+[data-rhythm-mode-select] [data-rhythm-multi-lobby-count]{
+  color:#f7edff!important;background-color:#130e27!important;border-color:#776584!important;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-solo] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-multi-free] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-private] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-ranking] .mhms-ico{
+  position:relative;
+  filter:none;
+  color:transparent;
+  text-shadow:none;
+  font-family:sans-serif;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-dungeon]) .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico svg{
+  color:var(--mode-stamp);fill:none;filter:none;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V6l15-2v12M4%207l15-2M4%2019c0%201-2%202-3%201s0-3%203-3m15-1c0%201-2%202-3%201s0-3%203-3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%208h16l2%209-4%201-3-4H9l-3%204-4-1%202-9ZM7%2010v5m-2-2h4m7-2h.01m2%202h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206a4%204%200%201%200%204%204l-2%202h-3l-6%206H3v-3l6-6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%204h10v6a5%205%200%200%201-10%200V4ZM7%206H3v2a4%204%200%200%200%204%204m10-6h4v2a4%204%200%200%201-4%204m-5%203v4m-4%201h8%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is([data-rhythm-demo-monsters],[data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options]).mhms-glass{
+  background:#211737!important;color:#f0e5f8;
+  border-color:#5f4f76;border-radius:6px;box-shadow:inset 0 1px #ffffff19,inset 0 -3px #0c0918,0 2px #080511;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]{
+  position:relative;color:transparent;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-help]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206c-2-2-5-3-8-2v14c3-1%206%200%208%202%202-2%205-3%208-2V4c-3-1-6%200-8%202Zm0%200v14%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-record]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M6%204h12v16H6V4Zm3%204h6m-6%204h6m-6%204h4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-buddy]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V5m0%2014h16M7%2015l4-4%203%202%205-6m-3%200h3v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-options]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M3%206h18M3%2012h18M3%2018h18M8%204v4m8%202v4m-6%202v4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):focus-visible,
+[data-rhythm-mode-select]>header button:focus-visible{outline:2px solid var(--mode-cyan);outline-offset:-3px}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):active{
+  box-shadow:inset 0 1px 0 #090518,inset 0 0 0 1px var(--mode-trim,#83709b)!important;
+}
+@media(forced-colors:active){
+  [data-rhythm-mode-select] .mhms-card,[data-rhythm-mode-select] button.mhms-glass{outline:1px solid ButtonText;outline-offset:-2px}
+  [data-rhythm-mode-select] .mhms-ico::before,[data-rhythm-mode-select] button>span[aria-hidden]::after{background:ButtonText;forced-color-adjust:none}
+}
+@media(prefers-reduced-motion:reduce){[data-rhythm-mode-select] .mhms-in,[data-rhythm-mode-select] .mhms-in-left{animation:none!important}}
+
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%2010V7a5%205%200%200%201%2010%200v3m-1%2010H8a3%203%200%200%201-3-3v-4a3%203%200%200%201%203-3h8a3%203%200%200%201%203%203v4a3%203%200%200%201-3%203Zm-4-6v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%2021V8a7%207%200%200%201%2014%200v13M3%2021h18M8%2021V8a4%204%200%200%201%208%200v13m-3-7h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon] .mhms-ico svg{visibility:hidden}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span{
+  color:transparent;position:relative;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  --mask-mon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2012v7h16v-7l-4-4V4l-4%203-4-3v4l-4%204Zm4%201h.01m8%200h.01m-5%203h2%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask:var(--mask-mon) center/contain no-repeat;mask:var(--mask-mon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button{
+  color:#eadef4;background:#211733!important;border-color:#615075!important;
+  border-radius:5px;box-shadow:inset 0 -2px #0b0816;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button[aria-pressed="true"]{
+  color:#f1fff9;background:#173137!important;border-color:#74bfba!important;
+}
+/* 見出しの既存の英字は表示しない。背の比と配置は維持する。 */
+[data-rhythm-mode-select]>header small:has(+.mhms-title){visibility:hidden}
+
+
+/* モード選びV2。ルートカード、みんなの遊び、挑戦、道具の順。 */
+[data-rhythm-mode-select] [data-mode-v2-board]{display:flex;flex-direction:column;justify-content:flex-start!important;gap:8px;min-width:0;padding:10px 12px}
+[data-rhythm-mode-select] [data-mode-v2-board]>*{margin-block-start:0!important}
+[data-rhythm-mode-select] [data-mode-v2-grid]{display:flex!important;flex-direction:column;gap:10px;width:100%;margin:0!important}
+[data-rhythm-mode-select] [data-mode-v2-group]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2{
+  grid-column:1/-1;font-size:11px;font-weight:800;color:#c1afd7;letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;line-height:1.2;padding:0 1px;margin:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2::after{content:"";height:1px;background:#4d3b66;flex:1;pointer-events:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  position:relative;min-height:139px!important;padding:19px!important;justify-content:flex-end!important;
+  display:flex!important;align-items:flex-start!important;flex-direction:column!important;
+  background:radial-gradient(ellipse at 76% 43%,#203573,#101a3a 47%,#0b1028 80%)!important;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff27!important;
+  isolation:isolate;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{
+  position:absolute;inset:0;pointer-events:none;content:"";z-index:-1;
+  background-image:linear-gradient(90deg,#090e20 1%,#0b1229 26%,#0b122922 69%),var(--mode-hero-art,none);
+  background-position:center,right center;background-size:100% 100%,cover;background-repeat:no-repeat;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mhms-ico{display:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]>.mode-hero-target{
+  position:absolute;right:12px;bottom:12px;color:#bef4ff;pointer-events:none;z-index:2;
+  width:28px;height:28px;border:1px solid #79c8de;border-radius:3px;
+  background:#07152be8;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span b{
+  font-size:clamp(23px,6.4vw,29px)!important;letter-spacing:.03em;line-height:1.18;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span small{
+  font-size:11px!important;color:#deebff!important;margin-top:4px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{
+  min-height:57px!important;min-width:0!important;
+  align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;
+  column-gap:7px!important;padding:7px 8px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card.mhdg-one{grid-column:auto!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{
+  width:20px!important;height:22px!important;align-self:center!important;flex:0 0 20px;
+  font-size:21px!important;line-height:22px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:14px!important;line-height:1.2!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:9px!important;line-height:1.25!important}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{
+  min-height:65px!important;overflow:visible;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free] .mhms-ico{align-self:flex-start!important;margin-top:2px}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  font-size:9px!important;border:none!important;background:none!important;padding:0!important;
+  display:block!important;text-align:left!important;line-height:1.15!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group="solo-side"] .mhms-card{
+  background:#17112b!important;
+  box-shadow:inset 0 0 0 1px #504467,inset 0 -3px #0c091b!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock]{
+  border-top:1px solid #56456b;padding-top:7px;margin-top:2px!important;
+  gap:0!important;background:none!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass{
+  padding:3px 1px!important;
+  background:#170f29!important;border:0!important;border-right:1px solid #39294e!important;
+  box-shadow:none!important;border-radius:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass:last-child{border-right:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{white-space:normal;min-height:12px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    order:2;flex:none!important;
+    width:auto!important;min-height:0!important;margin:0 12px 10px;
+    display:grid!important;grid-template-columns:78px minmax(0,1fr);
+    gap:0;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]:not(:has([data-rhythm-mode-assistant-art-box])){display:block!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{min-height:98px!important;max-height:116px}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 30px!important;max-height:65px;overflow:hidden;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:110%!important;height:auto!important;top:0!important;left:48%!important;transform:translate(-50%,-8%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:26px!important;padding:0 2px!important;font-size:9px;white-space:nowrap;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+    align-self:center;font-size:11px;margin:5px 6px;padding:6px;line-height:1.45;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line].mhms-bubble::before{display:none}
+}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-mode-v2-board]{padding:6px 12px;gap:5px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:6px}
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{min-height:97px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:47px!important;padding:5px 9px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:51px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:15px!important}
+  [data-rhythm-mode-select] [data-mode-v2-dock]{padding-top:3px}
+}
+
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  --mode-hero-art:url('images/ui/monbee-solo-mode-hero.webp');
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{inset:3px;border-radius:4px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+    min-height:clamp(142px,26dvh,219px)!important;
+    justify-content:flex-end!important; padding-bottom:24px!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    grid-template-columns:108px minmax(0,1fr);
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+    min-height:clamp(108px,20dvh,170px)!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 47px!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:126%!important;height:auto!important;transform:translate(-50%,-5%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;padding:1px 2px!important;white-space:normal;
+  }
+}
+@media(orientation:portrait) and (min-height:730px){
+  [data-rhythm-mode-select] [data-mode-v2-board]{gap:10px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:12px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:62px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:70px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:16px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:10px!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{font-size:12px}
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  padding-right:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{
+  white-space:nowrap;flex-wrap:wrap;column-gap:6px;row-gap:3px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]>b{white-space:nowrap}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;
+  }
+}`;
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
 }
@@ -82184,6 +82493,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
       <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+        <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
           {/* 戻るとHOMEへ。裏でクイック∞周回が回っているときは、締めてから戻る(曲えらびにあった戻るボタンの役目をここへ移した) */}
@@ -82222,7 +82532,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 <RhythmBeatVisitorFaces where="art" assistants={beatAssistants} max={3} size={32} className="flex-col gap-1 max-[359px]:flex-row" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} />
               </span>
             ) : null} />
-          <div className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2">
+          <div data-mode-v2-board className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2">
             {!(ms.assistant && (ms.showArt || ms.showComment)) && assistToggles('justify-end', true)}
             {friendsOn && friendInvites.length > 0 && (
               <section data-rhythm-multi-friend-invites className={`${card} space-y-2 border-pink-400/60`}>
@@ -82235,7 +82545,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 ))}
               </section>
             )}
-            <div data-rhythm-mode-grid={ms.multi ? '1' : undefined} className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div data-mode-v2-grid data-rhythm-mode-grid={ms.multi ? '1' : undefined} className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
@@ -82243,42 +82553,49 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
                 <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
                 <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎵</span>
+                <span aria-hidden="true" className="mode-hero-target">›</span>
                 <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ソロライブ</b><small className="block text-[10px] font-black leading-tight text-slate-800/80">ひとりで好きな曲を演奏</small></span>
               </button>
-              {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}
-              {ms.multi && <button data-rhythm-multi-free type="button" onClick={() => { setMessage(''); setFreeList(false); setFreeOpen(true); }}
-                className="mhms-card free mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.12s' }}>
-                <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
-                {/* いまモンヒロビートにいるフレンド(プレイヤー)の顔。右上の角。立ち絵を出していないときは、練習中の助手もここへ */}
-                {/* 縦は右上の角。横向き(🔄横も)は中身が横並びで題に重なるので、説明の下の行へ(下の span の中) */}
-                <RhythmBeatVisitorFaces where="free" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={2} size={20} names
-                  className="absolute right-1 top-0.5 z-10 items-start landscape:hidden" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
-                {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small><RhythmMultiLobbyCount />
-                  <RhythmBeatVisitorFaces where="free-row" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3} size={22} names
-                    className="relative z-10 mt-0.5 hidden items-start landscape:flex" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} /></span>
-              </button>}
-              {/* ビートダンジョン(2026-12-10): ダンジョンと無限回廊の2枚。公開の印かデバッグの見る印のときだけ(本体が onDungeon を渡す) */}
-              {/* ビートクエスト(2026-12-11 段1・r1211-022): 見る印の端末だけ、2枚を「ビートダンジョン」1枚にまとめる(本体が onHub を渡す) */}
-              {/* 見る印の端末は、ビートクエストの帯をいちばん上に出す(社長 12/13「ビートクエストを1番上にして、その下にソロライブとか」)ので、ここには出さない */}
-              {/* 追記53(社長 12/15・本番も「今まとめる」): 無限回廊をダンジョンの段「無限」にまとめた「ダンジョン」1枚 */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? (typeof RhythmDungeonModeTiles === 'function' ? <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} /> : null)
-                : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
-              {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
-              {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
-                className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
-                <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">合言葉でフレンドと遊ぶ</small></span>
-              </button>}
-              {/* ランキング: 全国ランキングとマスモンランキング */}
-              {ms.multi && <button data-rhythm-mode-ranking type="button" onClick={() => openRankHub('national')}
-                className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
-                <span aria-hidden="true" className="mhms-mark">RANKING</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
-                <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">全国とマスモンの順位</small></span>
-              </button>}
+              {ms.multi && <section data-mode-v2-group="multi" aria-label="みんなで遊ぶ">
+                <h2>みんなで遊ぶ</h2>
+                {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}
+                {ms.multi && <button data-rhythm-multi-free type="button" onClick={() => { setMessage(''); setFreeList(false); setFreeOpen(true); }}
+                  className="mhms-card free mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 max-[359px]:gap-0.5 bg-gradient-to-br from-pink-300 via-fuchsia-400 to-violet-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.12s' }}>
+                  <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
+                  {/* いまモンヒロビートにいるフレンド(プレイヤー)の顔。右上の角。立ち絵を出していないときは、練習中の助手もここへ */}
+                  {/* 縦は右上の角。横向き(🔄横も)は中身が横並びで題に重なるので、説明の下の行へ(下の span の中) */}
+                  <RhythmBeatVisitorFaces where="free" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={2} size={20} names
+                    className="absolute right-1 top-0.5 z-10 items-start landscape:hidden" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
+                  {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small><RhythmMultiLobbyCount />
+                    <RhythmBeatVisitorFaces where="free-row" assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3} size={22} names
+                      className="relative z-10 mt-0.5 hidden items-start landscape:flex" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} /></span>
+                </button>}
+                {/* プライベートルーム: 友だちと遊ぶ。作成と、コードを入れての入室は、押すと開くシートへ(2026-10-07・「ダサいので一新して」) */}
+                {ms.multi && <button data-rhythm-mode-private data-rhythm-mode-private-open type="button" onClick={() => { setMessage(''); setPrivateOpen(true); }}
+                  className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
+                  <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">合言葉でフレンドと遊ぶ</small></span>
+                </button>}
+              </section>}
+              {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
+                <h2>挑戦と順位</h2>
+                {/* ビートダンジョン(2026-12-10): ダンジョンと無限回廊の2枚。公開の印かデバッグの見る印のときだけ(本体が onDungeon を渡す) */}
+                {/* ビートクエスト(2026-12-11 段1・r1211-022): 見る印の端末だけ、2枚を「ビートダンジョン」1枚にまとめる(本体が onHub を渡す) */}
+                {/* 見る印の端末は、ビートクエストの帯をいちばん上に出す(社長 12/13「ビートクエストを1番上にして、その下にソロライブとか」)ので、ここには出さない */}
+                {/* 追記53(社長 12/15・本番も「今まとめる」): 無限回廊をダンジョンの段「無限」にまとめた「ダンジョン」1枚 */}
+                {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? (typeof RhythmDungeonModeTiles === 'function' ? <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} /> : null)
+                  : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} />}
+                {/* ランキング: 全国ランキングとマスモンランキング */}
+                {ms.multi && <button data-rhythm-mode-ranking type="button" onClick={() => openRankHub('national')}
+                  className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
+                  <span aria-hidden="true" className="mhms-mark">RANKING</span>
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">全国とマスモンの順位</small></span>
+                </button>}
+              </section>}
             </div>
             {message && !privateOpen && <p data-rhythm-multi-message className="text-[12px] font-black text-rose-300">{message}</p>}
             {ms.multi && !buddyIntroSeen && masuMons.length > 0 && (
@@ -82305,7 +82622,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               </div>
             )}
             {/* マスモン・遊びかた・オプション(曲えらびの上の帯から、マスモンと遊びかたをここへ移した) */}
-            <div className={`mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`} style={{ animationDelay: '.28s' }}>
+            <div data-mode-v2-dock aria-label="メニュー" className={`mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`} style={{ animationDelay: '.28s' }}>
               <button data-rhythm-demo-monsters type="button" aria-label={`マスモン設定(${ms.monsterCount}/${ms.monsterMax}体)`} onClick={ms.onMonsters} className={`${tile} mhms-glass min-w-0 text-fuchsia-100`}>
                 <span data-rhythm-demo-monsters-faces aria-hidden="true" className="flex h-6 items-center">{ms.monsterFaces.length
                   ? ms.monsterFaces.map((face, i) => <span key={face.id} className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-fuchsia-200/70 bg-slate-950" style={i ? { marginLeft: '-7px' } : undefined}>{face.src && <img src={face.src} alt="" draggable={false} className="h-full w-full object-cover" />}</span>)
