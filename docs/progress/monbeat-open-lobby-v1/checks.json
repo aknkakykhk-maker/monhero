@@ -1,0 +1,113 @@
+[
+  {
+    "size": "320x568",
+    "state": "full",
+    "rooms": [
+      "ABCD",
+      "CDES",
+      "BCDE"
+    ],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": true,
+    "observerOpened": true
+  },
+  {
+    "size": "320x568",
+    "state": "empty",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  },
+  {
+    "size": "320x568",
+    "state": "failure",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": true,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  },
+  {
+    "size": "390x844",
+    "state": "full",
+    "rooms": [
+      "ABCD",
+      "CDES",
+      "BCDE"
+    ],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": true,
+    "observerOpened": true
+  },
+  {
+    "size": "390x844",
+    "state": "empty",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  },
+  {
+    "size": "390x844",
+    "state": "failure",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": true,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  },
+  {
+    "size": "844x390",
+    "state": "full",
+    "rooms": [
+      "ABCD",
+      "CDES",
+      "BCDE"
+    ],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": true,
+    "observerOpened": true
+  },
+  {
+    "size": "844x390",
+    "state": "empty",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": false,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  },
+  {
+    "size": "844x390",
+    "state": "failure",
+    "rooms": [],
+    "returnAndClose": true,
+    "contentsAndOrderSame": true,
+    "realConnections": 0,
+    "lobbyConnectionFixtureFailed": true,
+    "penaltyBlocksEntryCreationAuto": false,
+    "observerOpened": false
+  }
+]
