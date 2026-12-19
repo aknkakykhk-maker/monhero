@@ -279,9 +279,16 @@ const BGM_TRACKS = [{
   loop: true
 }, {
   id: 'melo_the_city_beneath_the_comets',
-  name: 'The City Beneath the Comets',
+  name: 'The City Beneath the Comets short ver.',
   creator: 'オリジナル',
   src: 'audio/bgm-the-city-beneath-the-comets.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'melo_the_city_beneath_the_comets_full',
+  name: 'The City Beneath the Comets',
+  creator: 'オリジナル',
+  src: 'audio/bgm-the-city-beneath-the-comets-full.mp3',
   gain: 1,
   loop: true
 }, {
