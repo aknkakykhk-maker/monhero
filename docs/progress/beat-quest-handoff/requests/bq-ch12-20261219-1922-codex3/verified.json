@@ -1,0 +1,770 @@
+{
+  "chapter": 12,
+  "conditions": "隔離した記録。仮のタップ結果で敵の体力を減らして進行を検査。",
+  "episodes": [
+    {
+      "n": 111,
+      "title": "階段のてっぺん",
+      "foes": [
+        "イブリース",
+        "ドリーミィ",
+        "風脚の見張り"
+      ],
+      "exp": [
+        184295,
+        184295,
+        184295
+      ],
+      "tracks": 1,
+      "start": 23,
+      "end": 5,
+      "memory": 28,
+      "id": "bq_ch12_ep1"
+    },
+    {
+      "n": 112,
+      "title": "音を預ける棚",
+      "foes": [
+        "スプーキー",
+        "ミミック",
+        "預かり棚の番"
+      ],
+      "exp": [
+        188391,
+        188391,
+        188391
+      ],
+      "tracks": 1,
+      "start": 13,
+      "end": 5,
+      "memory": 18,
+      "id": "bq_ch12_ep2"
+    },
+    {
+      "n": 113,
+      "title": "朝を待つ席",
+      "foes": [
+        "イルミネ",
+        "ピクシー",
+        "廊下の風除け"
+      ],
+      "exp": [
+        192524,
+        192524,
+        192524
+      ],
+      "tracks": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep3"
+    },
+    {
+      "n": 114,
+      "title": "合図を渡して",
+      "foes": [
+        "剣士モッチー",
+        "メロディー",
+        "合図の渡り"
+      ],
+      "exp": [
+        196693,
+        196693,
+        196693
+      ],
+      "tracks": 2,
+      "start": 14,
+      "end": 5,
+      "memory": 19,
+      "id": "bq_ch12_ep4"
+    },
+    {
+      "n": 115,
+      "title": "ひとりの凱歌",
+      "foes": [
+        "ザン",
+        "ミミック",
+        "音返しの壁守り"
+      ],
+      "exp": [
+        200898,
+        200898,
+        200898
+      ],
+      "tracks": 3,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep5"
+    },
+    {
+      "n": 116,
+      "title": "戻るための印",
+      "foes": [
+        "モノリス",
+        "音を食べる影",
+        "戻り口の黒札"
+      ],
+      "exp": [
+        205139,
+        205139,
+        205139
+      ],
+      "tracks": 3,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep6"
+    },
+    {
+      "n": 117,
+      "title": "返事の客席",
+      "foes": [
+        "ザン",
+        "ミミック",
+        "幕を引く大影"
+      ],
+      "exp": [
+        209417,
+        209417,
+        209417
+      ],
+      "tracks": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep7"
+    },
+    {
+      "n": 118,
+      "title": "そろう音",
+      "foes": [
+        "キュービ",
+        "イブリース",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        213731,
+        213731,
+        213731
+      ],
+      "tracks": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep8"
+    },
+    {
+      "n": 119,
+      "title": "もう一度、聞く",
+      "foes": [
+        "メルホイップ",
+        "ウンディーネ",
+        "開演の音合わせ"
+      ],
+      "exp": [
+        218081,
+        218081,
+        218081
+      ],
+      "tracks": 4,
+      "start": 19,
+      "end": 5,
+      "memory": 24,
+      "id": "bq_ch12_ep9"
+    },
+    {
+      "n": 120,
+      "title": "朝を鳴らす",
+      "foes": [
+        "メロディー",
+        "ザン",
+        "ムー",
+        "ムー",
+        "ムー"
+      ],
+      "exp": [
+        222467,
+        222467,
+        222467
+      ],
+      "tracks": 4,
+      "start": 10,
+      "end": 32,
+      "memory": 56,
+      "id": "bq_ch12_ep10"
+    }
+  ],
+  "train": [
+    {
+      "spot": "風の踊り場",
+      "lv": 112,
+      "target": "weapon",
+      "left": 4
+    },
+    {
+      "spot": "足音の橋の下",
+      "lv": 114,
+      "target": "armor",
+      "left": 3
+    },
+    {
+      "spot": "音返しの石庭",
+      "lv": 116,
+      "target": "accessory",
+      "left": 2
+    },
+    {
+      "spot": "舞台袖の通路",
+      "lv": 118,
+      "target": "blade",
+      "left": 1
+    }
+  ],
+  "replays": [
+    "beatQuestCh12Ep1Seen",
+    "beatQuestCh12Ep2Seen",
+    "beatQuestCh12Ep3Seen",
+    "beatQuestCh12Ep4Seen",
+    "beatQuestCh12Ep5Seen",
+    "beatQuestCh12Ep6Seen",
+    "beatQuestCh12Ep7Seen",
+    "beatQuestCh12Ep8Seen",
+    "beatQuestCh12Ep9Seen",
+    "beatQuestCh12Ep10Seen"
+  ],
+  "drops": [
+    {
+      "n": 111,
+      "step": 0,
+      "choice": "flower_crown"
+    },
+    {
+      "n": 111,
+      "step": 1,
+      "choice": "w:Zan:dagger:U:t14"
+    },
+    {
+      "n": 111,
+      "step": 2,
+      "choice": "w:Orihime:bow:R:all:t13"
+    },
+    {
+      "n": 112,
+      "step": 0,
+      "choice": "w:Undine:fan:R:all:t12"
+    },
+    {
+      "n": 112,
+      "step": 1,
+      "choice": "w:Yggdrasil:staff:U:t14"
+    },
+    {
+      "n": 112,
+      "step": 2,
+      "choice": "w:Ghost:chakram:U:t13"
+    },
+    {
+      "n": 113,
+      "step": 0,
+      "choice": "w:Pixie:staff:N:t12"
+    },
+    {
+      "n": 113,
+      "step": 1,
+      "choice": "plain_sword"
+    },
+    {
+      "n": 113,
+      "step": 2,
+      "choice": "w:Oboro:whip:U:t14"
+    },
+    {
+      "n": 114,
+      "step": 0,
+      "choice": "stone_pendant"
+    },
+    {
+      "n": 114,
+      "step": 0,
+      "choice": "gamble_ring"
+    },
+    {
+      "n": 114,
+      "step": 1,
+      "choice": "hold_staff"
+    },
+    {
+      "n": 114,
+      "step": 2,
+      "choice": "w:Orihime:bow:U:t13"
+    },
+    {
+      "n": 115,
+      "step": 0,
+      "choice": "kiki_ribbon_n"
+    },
+    {
+      "n": 115,
+      "step": 1,
+      "choice": "w:Pixie:staff:U:t12"
+    },
+    {
+      "n": 115,
+      "step": 2,
+      "choice": "w:Iblis:scythe:R:el:t14"
+    },
+    {
+      "n": 116,
+      "step": 0,
+      "choice": "twin_bell"
+    },
+    {
+      "n": 116,
+      "step": 1,
+      "choice": "kiki_ribbon_u"
+    },
+    {
+      "n": 116,
+      "step": 2,
+      "choice": "w:Monol:axe:U:t12"
+    },
+    {
+      "n": 117,
+      "step": 0,
+      "choice": "mu_horn"
+    },
+    {
+      "n": 117,
+      "step": 1,
+      "choice": "kiki_ribbon_r"
+    },
+    {
+      "n": 117,
+      "step": 2,
+      "choice": "w:Mitarashi:stick:U:t12"
+    },
+    {
+      "n": 118,
+      "step": 0,
+      "choice": "mu_horn"
+    },
+    {
+      "n": 118,
+      "step": 1,
+      "choice": "w:Mocchi:bell:U:t12"
+    },
+    {
+      "n": 118,
+      "step": 2,
+      "choice": "w:Golem:gauntlet:U:t14"
+    },
+    {
+      "n": 119,
+      "step": 0,
+      "choice": "plain_sword"
+    },
+    {
+      "n": 119,
+      "step": 1,
+      "choice": "acorn_charm"
+    },
+    {
+      "n": 119,
+      "step": 2,
+      "choice": "w:Kyubi:bell:R:all:t13"
+    },
+    {
+      "n": 120,
+      "step": 0,
+      "choice": "drum_stick"
+    },
+    {
+      "n": 120,
+      "step": 1,
+      "choice": "w:Yaobikuni:spear:N:t12"
+    },
+    {
+      "n": 120,
+      "step": 2,
+      "choice": "w:KenshiMocchi:sword:L:guts:t14"
+    },
+    {
+      "n": 120,
+      "step": 0,
+      "choice": "plain_sword"
+    },
+    {
+      "n": 120,
+      "step": 0,
+      "choice": "plain_charm"
+    },
+    {
+      "n": 120,
+      "step": 0,
+      "choice": "w:Yaobikuni:bell:U:t12"
+    },
+    {
+      "n": "c12_stair",
+      "step": 0,
+      "choice": "w:Pandora:staff:L:all:t12"
+    },
+    {
+      "n": "c12_stair",
+      "step": 0,
+      "choice": "earring"
+    },
+    {
+      "n": "c12_stair",
+      "step": 0,
+      "choice": "w:Kuromy:stick:R:all:t12"
+    },
+    {
+      "n": "c12_span",
+      "step": 0,
+      "choice": "plain_sword"
+    },
+    {
+      "n": "c12_span",
+      "step": 0,
+      "choice": "heavy_shield"
+    },
+    {
+      "n": "c12_span",
+      "step": 0,
+      "choice": "w:KenshiMocchi:sword:U:t13"
+    },
+    {
+      "n": "c12_wall",
+      "step": 0,
+      "choice": "gamble_ring"
+    },
+    {
+      "n": "c12_wall",
+      "step": 0,
+      "choice": "w:Mitarashi:stick:R:guts:t14"
+    },
+    {
+      "n": "c12_wall",
+      "step": 0,
+      "choice": "w:Snegurochka:staff:U:t12"
+    },
+    {
+      "n": "c12_wings",
+      "step": 0,
+      "choice": "w:Monol:axe:U:t13"
+    },
+    {
+      "n": "c12_wings",
+      "step": 0,
+      "choice": "plain_charm"
+    },
+    {
+      "n": "c12_wings",
+      "step": 0,
+      "choice": "w:Melody:flute:U:t14"
+    }
+  ],
+  "reload": [
+    "end 115",
+    "start 116",
+    "train"
+  ],
+  "judgments": 62,
+  "revivals": [
+    {
+      "n": 120,
+      "isReplay": false,
+      "name": "ムー",
+      "next": 1
+    },
+    {
+      "n": 120,
+      "isReplay": false,
+      "name": "ムー",
+      "next": 2
+    },
+    {
+      "n": 120,
+      "isReplay": true,
+      "name": "ムー",
+      "next": 1
+    },
+    {
+      "n": 120,
+      "isReplay": true,
+      "name": "ムー",
+      "next": 2
+    }
+  ],
+  "trial": [
+    1
+  ],
+  "from110": {
+    "foes": [
+      "クロミー",
+      "スネグーラチカ",
+      "ギガロン"
+    ],
+    "start": 12,
+    "end": 17
+  },
+  "initial": [
+    [
+      "Mocchi",
+      180235
+    ],
+    [
+      "Tiger",
+      180235
+    ],
+    [
+      "Suezo",
+      180235
+    ]
+  ],
+  "lossRetry": 114,
+  "forms": [
+    {
+      "name": "ムー",
+      "look": "BqMoo",
+      "phase": 0,
+      "hpMax": 88500,
+      "isReplay": false
+    },
+    {
+      "name": "ムー",
+      "look": "BqAwakeMoo",
+      "phase": 1,
+      "hpMax": 88750,
+      "isReplay": false
+    },
+    {
+      "name": "ムー",
+      "look": "BqFadingMoo",
+      "phase": 2,
+      "hpMax": 88750,
+      "isReplay": false
+    },
+    {
+      "name": "ムー",
+      "look": "BqMoo",
+      "phase": 0,
+      "hpMax": 88500,
+      "isReplay": true
+    },
+    {
+      "name": "ムー",
+      "look": "BqAwakeMoo",
+      "phase": 1,
+      "hpMax": 88750,
+      "isReplay": true
+    },
+    {
+      "name": "ムー",
+      "look": "BqFadingMoo",
+      "phase": 2,
+      "hpMax": 88750,
+      "isReplay": true
+    }
+  ],
+  "replayAdded": 14,
+  "replay": [
+    "ムー",
+    "ムー",
+    "ムー"
+  ],
+  "unchangedRank": true,
+  "screens": [
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 0/10話"
+      },
+      "chapterTaps": [
+        12,
+        1,
+        12
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 10/10話"
+      },
+      "songs": [
+        "曲：4U ～ひたすら～",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 10/10話"
+      },
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第12章 10/10話"
+      },
+      "title": {
+        "top": 217,
+        "bottom": 327,
+        "sheetTop": 544
+      },
+      "answers": [
+        "all",
+        "short",
+        "beside",
+        "short",
+        "stage"
+      ]
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 0/10話"
+      },
+      "chapterTaps": [
+        12,
+        1,
+        12
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 10/10話"
+      },
+      "songs": [
+        "曲：4U ～ひたすら～",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 10/10話"
+      },
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第12章 10/10話"
+      },
+      "title": {
+        "top": 79,
+        "bottom": 189,
+        "sheetTop": 268
+      },
+      "answers": [
+        "all",
+        "short",
+        "beside",
+        "short",
+        "stage"
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 0/10話"
+      },
+      "chapterTaps": [
+        12,
+        1,
+        12
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 10/10話"
+      },
+      "songs": [
+        "曲：4U ～ひたすら～",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 10/10話"
+      },
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第12章 10/10話"
+      },
+      "title": {
+        "top": 13.125,
+        "bottom": 82.875,
+        "sheetTop": 96
+      },
+      "answers": [
+        "all",
+        "short",
+        "beside",
+        "short",
+        "stage"
+      ]
+    }
+  ],
+  "screenErrors": []
+}
