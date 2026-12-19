@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3b7af467709ef1d4
+// source-sha256: 93061ec456140498
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16194,6 +16194,20 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
     key: ready ? [baseId, src, ...layers.map(l => l ? `${l.url}#${l.alpha}` : '-')].join('|') : ''
   };
 };
+const MONSTER_BATTLE_ART_SCALE = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      scale: 1.45,
+      tx: 0,
+      ty: 0.05
+    })
+  } : {})
+});
+const monsterBattleArtScaleOf = (baseId, src) => {
+  const def = baseId && Object.prototype.hasOwnProperty.call(MONSTER_BATTLE_ART_SCALE, baseId) ? MONSTER_BATTLE_ART_SCALE[baseId] : null;
+  const base = def && typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
+};
 const monsterBattleArtUrl = (baseId, src) => {
   const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
@@ -16211,9 +16225,10 @@ const DyedMonsterImage = ({
   battleArt = false
 }) => {
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
-  const rawStyle = artScale ? {
+  const shownScale = !debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src) || artScale;
+  const rawStyle = shownScale ? {
     ...(givenStyle || {}),
-    transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform)
+    transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform)
   } : givenStyle;
   const style = monsterArtFitStyle(baseId, rawStyle);
   const maskSize = monsterArtMaskSize(className, style);
@@ -79770,7 +79785,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
       hp: 100,
       spd: 51,
       skill: 'heal',
-      skillName: '祈れ輪廻の環よ'
+      skillName: '雪原の花よ奇跡を灯せ'
     })
   } : {})
 });
@@ -81357,9 +81372,50 @@ const beatQuestFoeLookTechById = id => {
   }
   return null;
 };
+const BEAT_QUEST_FLORIEL_SELF_MOTION = Object.freeze({
+  'sk-0125': 'n1',
+  'sk-0111': 'n2',
+  'sk-0110': 'n3',
+  'sk-0113': 'u2',
+  'sk-0114': 'n4',
+  'sk-0112': 'u1',
+  'sk-0115': 'u3',
+  'sk-0118': 'n5',
+  'sk-0117': 'n6',
+  'sk-0116': 'u4',
+  'sk-0120': 'n8',
+  'sk-0119': 'u5',
+  'sk-0122': 'u6',
+  'sk-0124': 'n7',
+  'sk-0123': 'u7',
+  'sk-0121': 'u8',
+  'sk-0129': 'u9'
+});
+const beatQuestFlorielSelfCard = (t, names) => {
+  const motion = BEAT_QUEST_FLORIEL_SELF_MOTION[t.id],
+    name = motion && names?.[motion[0]]?.[Number(motion[1]) - 1];
+  return name ? {
+    ...t,
+    name,
+    bqRuleName: t.name,
+    florielMotion: motion
+  } : t;
+};
+const beatQuestTechRuleName = t => t?.bqRuleName ?? t?.name;
+let beatQuestFlorielSelfCache = null;
 const beatQuestTechsOf = sp => {
-  const list = beatQuestTechTable()[sp];
-  return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
+  const shared = beatQuestTechTable()[sp],
+    list = Array.isArray(shared) ? shared : [];
+  const names = sp === 'Floriel' && typeof beatQuestWeaponNamesOf === 'function' && beatQuestWeaponNamesOf(sp);
+  if (names && (beatQuestFlorielSelfCache?.list !== list || beatQuestFlorielSelfCache.n !== names.n || beatQuestFlorielSelfCache.u !== names.u)) {
+    beatQuestFlorielSelfCache = {
+      list,
+      n: names.n,
+      u: names.u,
+      rows: list.map(t => beatQuestFlorielSelfCard(t, names))
+    };
+  }
+  return [...(names ? beatQuestFlorielSelfCache.rows : list), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   Worm: Object.freeze({
@@ -81556,6 +81612,7 @@ const beatQuestTechNameKey = name => {
       return name;
   }
 };
+const beatQuestTechMatchKey = t => beatQuestTechNameKey(beatQuestTechRuleName(t));
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {};
 const beatQuestOwnTechs = sp => {
@@ -81565,7 +81622,7 @@ const beatQuestOwnTechs = sp => {
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
     for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) {
-      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n));
+      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechMatchKey(t) === beatQuestTechNameKey(n));
       if (o && !out.includes(o)) out.push(o);
     }
     const r1 = all.filter(t => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
@@ -81582,27 +81639,27 @@ const beatQuestWeaponTechChoices = extra => {
   const stage = t => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   for (const t of list) {
-    const key = beatQuestTechNameKey(t.name) || t.id,
+    const key = beatQuestTechMatchKey(t) || t.id,
       old = best.get(key);
     if (!old || better(t, old)) best.set(key, t);
   }
   return list.filter(t => {
-    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechMatchKey(t) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id);
     return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestWeaponTechChoices(extra),
-    names = new Set(ex.map(t => beatQuestTechNameKey(t.name)));
-  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechNameKey(t.name))), ...ex];
+    names = new Set(ex.map(t => beatQuestTechMatchKey(t)));
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechMatchKey(t))), ...ex];
 };
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map(t => [t.id, t]));
-  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechNameKey(t.name), t]));
+  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechMatchKey(t), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map(t => [t.id, t]));
-  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
+  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechMatchKey(original.get(id))) || null;
   return {
     byId,
     read
@@ -81644,13 +81701,13 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
   const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
-    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechNameKey(t.name)));
+    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechMatchKey(t)));
   const own = beatQuestTechsOf(sp),
     out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
     const o = own.find(t => t.id === id);
-    if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some(x => x.id === o.id)) continue;
+    if (!o || byName.has(beatQuestTechMatchKey(o)) || out.some(x => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -81783,7 +81840,7 @@ const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({
 const beatQuestTechSort = t => {
   if (!t) return 'atk';
   if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
-  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  const k = BEAT_QUEST_TECH_KINDS[beatQuestTechRuleName(t)];
   return k && k[0] || 'atk';
 };
 const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
@@ -82135,7 +82192,7 @@ const beatQuestFxOfRole = (sp, first, habit, sort) => {
 const beatQuestTechFxIds = (t, sp = null) => {
   if (!t || typeof t.name !== 'string') return [];
   const s = t && t.sp || sp;
-  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find(x => x[0] === t.name) : null;
+  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find(x => x[0] === beatQuestTechRuleName(t)) : null;
   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
   if (t.slot === 'f' && Array.isArray(t.fxIds) && t.fxIds.length) {
     const out = t.fxIds.filter(id => BEAT_QUEST_TECH_FX[id]).slice(0, 2),
@@ -82145,7 +82202,7 @@ const beatQuestTechFxIds = (t, sp = null) => {
     return third ? [...out, third] : out;
   }
   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
-  return beatQuestFxOfNamed(s, t.name, t.habit).map(x => x[0]);
+  return beatQuestFxOfNamed(s, beatQuestTechRuleName(t), t.habit).map(x => x[0]);
 };
 const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
   const F = BEAT_QUEST_TECH_FX[id];
@@ -83583,7 +83640,7 @@ const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveT
 const beatQuestWeaponTechsMerged = (sp, wt) => {
   const own = beatQuestTechsOf(sp);
   return wt.map(t => {
-    const o = own.find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+    const o = own.find(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
       power: o.power,
@@ -83600,8 +83657,8 @@ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
   return o ? o.id : t.id;
 };
 const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
@@ -86228,6 +86285,28 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsCut{to{width:var(--a)}}
 @keyframes mhqsShield{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}50%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhqs *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* フロリエルは花束の立ち絵(染色も維持)を使い、本人の4コマを小さな1層で送る。
+   着弾の3コマ目を数字と同じ1.35秒に置く。回復のときは敵でなく味方の側。 */
+.mhqs .bq-floriel-bloom{position:absolute;z-index:2;left:50%;top:53%;width:min(92%,42vmin,320px);aspect-ratio:1;transform:translate(-50%,-50%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;opacity:0;animation:bqFlorielBloom .93s .94s steps(1,end) forwards}
+.mhqs-heal .bq-floriel-bloom{left:34%;top:59%;width:min(48%,42vmin,320px)}
+.mhqs .bq-floriel-charge{position:absolute;z-index:0;left:31%;bottom:22%;width:min(48%,33vmin,260px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,transparent 44%,#f2dfff77 54%,transparent 56%,#ffd79055 63%,transparent 67%);opacity:0;pointer-events:none;animation:bqFlorielCharge .74s .2s ease-in-out}
+.mhqs .hero[class*="m-floriel-"]{left:3%;width:64%;--fl-motion:bqFlorielCast;animation:mhqsEnter .3s ease-out both,var(--fl-motion) .85s .58s ease-in-out}
+.mhqs[data-bq-floriel-scene] .band em{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:clamp(12px,3.4vmin,16px)}
+.mhqs .hero.m-floriel-cut{--fl-motion:bqFlorielCut}.mhqs .hero.m-floriel-lift,.mhqs .hero.m-floriel-rise{--fl-motion:bqFlorielLift}
+.mhqs .hero.m-floriel-swing{--fl-motion:bqFlorielSwing}
+.mhqs[data-bq-floriel-armed-ready]{--fl-bouquet:0;--fl-armed:1}
+.mhqs .hero.bq-floriel-bouquet{animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+.mhqs .hero.bq-floriel-armed{opacity:0;--fl-before:0;--fl-during:var(--fl-armed,0);animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+@keyframes bqFlorielSwap{0%,100%{opacity:var(--fl-before,1)}70%{opacity:var(--fl-during,var(--fl-bouquet,1))}}
+@keyframes bqFlorielCut{0%,100%{transform:none}30%{transform:translate(-3%,2%) rotate(-4deg)}62%{transform:translate(12%,-7%) rotate(4deg)}}
+@keyframes bqFlorielLift{0%,100%{transform:none}55%{transform:translate(2%,-9%) rotate(-2deg)}}
+@keyframes bqFlorielSwing{0%,100%{transform:none}33%{transform:translate(-3%,2%) rotate(-5deg)}73%{transform:translate(11%,-7%) rotate(6deg)}}
+@keyframes bqFlorielCast{0%,100%{transform:none}28%{transform:translate(-1%,2%) rotate(-2deg)}68%{transform:translate(5%,-5%) rotate(3deg)}}
+@keyframes bqFlorielCharge{0%,100%{opacity:0}45%{opacity:.9}}
+@keyframes bqFlorielBloom{0%{opacity:1;background-position:0 0}20%{background-position:33.3333% 0}44%{background-position:66.6667% 0}70%{background-position:100% 0}100%{background-position:100% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.mhqs .bq-floriel-charge{display:none}.mhqs .hero[class*="m-floriel-"]{animation:none!important}.mhqs .hero.bq-floriel-armed{display:none}.mhqs .bq-floriel-bloom{animation:bqFlorielStill .46s 1.35s steps(1,end) forwards!important}@keyframes bqFlorielStill{0%{background-position:66.6667% 0;opacity:1}100%{background-position:66.6667% 0;opacity:0}}}
+
 `;
 const BEAT_QUEST_FX = 'images/fx/battle/';
 const BeatQuestAllyAct = ({
@@ -86571,9 +86650,52 @@ const BeatQuestFinishMark = ({
 };
 const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = last => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
-const beatQuestSceneSe = last => {
+const beatQuestFlorielScene = (b, last) => {
+  if (!(b?.run?.story || b?.run?.train) || !['ally', 'heal'].includes(last?.k) || b.members?.[last.i]?.sp !== 'Floriel' || !last.tech || typeof beatQuestWeaponNamesOf !== 'function' || typeof BATTLE_FX_RENEW_SHEETS === 'undefined' || typeof BATTLE_FX_RENEW_SE_LAZY === 'undefined') return null;
+  const names = beatQuestWeaponNamesOf('Floriel');
+  if (!names) return null;
+  const w = /^wq:[\w-]{1,40}:([nuL])$/.exec(last.id || '');
+  let slot = null,
+    i = -1;
+  for (const k of ['n', 'u']) {
+    const j = names[k].indexOf(last.tech);
+    if (j >= 0) {
+      slot = k;
+      i = j;
+      break;
+    }
+  }
+  if (!slot || i > 8) return null;
+  if (w) {
+    if ((w[1] === 'n' ? 'n' : 'u') !== slot) return null;
+  } else if (!beatQuestTechsOf('Floriel').some(t => t.name === last.tech && (t.id === last.id || !last.id && last.k === 'heal' && last.onAttack))) return null;
+  const key = slot + i,
+    snow = key === 'u5';
+  const sheet = BATTLE_FX_RENEW_SHEETS[snow ? 'floriel-u6' : 'floriel-skill-' + key];
+  const src = BATTLE_FX_RENEW_SE_LAZY[snow ? 'florielU6' : 'floriel:' + key];
+  if (!sheet || sheet.n !== 4 || !src) return null;
+  return {
+    key,
+    sheet: sheet.src,
+    src,
+    seAt: snow ? 430 : 940 + (typeof BATTLE_FX_RENEW_FLORIEL !== 'undefined' ? BATTLE_FX_RENEW_FLORIEL[key]?.se || 0 : 0),
+    unique: slot === 'u'
+  };
+};
+const beatQuestSceneSe = (last, floriel = null) => {
   if (!last || last.k === 'rest') return [];
   const a = f => `audio/${f}.mp3`;
+  if (floriel) return [{
+    at: 0,
+    src: a(beatQuestSceneBig(last) ? 'se-ms-big-rise' : 'se-ms-cut-rise')
+  }, ...(floriel.unique && floriel.key !== 'u5' ? [{
+    at: 270,
+    src: a('se-ms-kiki-charge')
+  }] : []), {
+    at: floriel.seAt,
+    src: floriel.src,
+    local: true
+  }];
   if (last.k === 'foe') return [{
     at: 0,
     src: a('se-bt-magic-cast')
@@ -86668,8 +86790,16 @@ const BeatQuestScene = ({
   const numRef = React.useRef(null);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
+  const florielSe = React.useRef(null);
+  const stopFlorielSe = () => {
+    if (florielSe.current) {
+      florielSe.current.stop(0);
+      florielSe.current = null;
+    }
+  };
   const finish = () => {
     if (doneRef.current) return;
+    stopFlorielSe();
     doneRef.current = true;
     timers.current.forEach(clearTimeout);
     onDone();
@@ -86680,16 +86810,29 @@ const BeatQuestScene = ({
   const big = beatQuestSceneBig(last);
   const ko = beatQuestSceneKo(b, last),
     sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+  const floriel = beatQuestFlorielScene(b, last);
+  const [armedReady, setArmedReady] = React.useState(false);
   React.useEffect(() => {
+    let active = true;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{
+      for (const se of [...beatQuestSceneSe(last, floriel), ...(ko ? [{
         at: 1950,
         src: 'audio/se-bt-ko.mp3'
       }, {
         at: 2600,
         src: 'audio/se-raid-boom-big.mp3'
       }] : [])]) timers.current.push(setTimeout(() => {
-        if (!doneRef.current) Audio_.fgPlaySeFile(se.src);
+        if (!doneRef.current) {
+          if (!se.local) Audio_.fgPlaySeFile(se.src);else {
+            const wanted = () => active && !doneRef.current;
+            Promise.resolve(Audio_.fgPlaySeFile(se.src, {
+              wanted
+            })).then(h => {
+              if (!h) return;
+              if (wanted()) florielSe.current = h;else h.stop(0);
+            }).catch(() => {});
+          }
+        }
       }, se.at));
     }
     let counter = 0,
@@ -86710,6 +86853,8 @@ const BeatQuestScene = ({
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, sceneMs));
     return () => {
+      active = false;
+      stopFlorielSe();
       clearTimeout(counter);
       timers.current.forEach(clearTimeout);
     };
@@ -86719,7 +86864,7 @@ const BeatQuestScene = ({
   const pct = (v, max) => `${Math.max(0, Math.min(100, v / max * 100))}%`;
   const foeAfter = b.foe.hp,
     foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
-  const finishMark = shown > 0 ? beatQuestFinishLook(last) : null;
+  const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : {
     sure: 'aim',
     crit: 'dash',
@@ -86727,11 +86872,24 @@ const BeatQuestScene = ({
     drain: 'sway',
     eco: 'bob'
   }[last.habit] || 'bob';
+  const swing = floriel && (floriel.key === 'u7' || floriel.key === 'u8');
+  const swordArt = swing && !who?.colors?.some(Boolean);
+  const florielMove = swing ? 'swing' : floriel?.unique ? 'lift' : ['n1', 'n2', 'n8'].includes(floriel?.key) ? 'cut' : ['n3', 'n6', 'n7'].includes(floriel?.key) ? 'rise' : 'cast';
+  const bloom = floriel && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: "bq-floriel-bloom",
+    "data-bq-floriel-fx": floriel.key,
+    style: {
+      backgroundImage: 'url("' + floriel.sheet + '")'
+    },
+    "aria-hidden": "true"
+  }) : null;
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
   return React.createElement("div", {
     "data-beat-quest-scene": last.k,
+    "data-bq-floriel-scene": floriel?.key,
+    "data-bq-floriel-armed-ready": armedReady || undefined,
     "data-beat-quest-scene-big": big ? '1' : undefined,
     "data-beat-quest-scene-ko": ko ? '1' : undefined,
     className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`,
@@ -86751,13 +86909,23 @@ const BeatQuestScene = ({
     sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
     src: beatQuestMonImg(b.foe.look || b.foe.sp)
-  }), finishMark ? React.createElement(BeatQuestFinishMark, {
+  }), last.k === 'ally' ? bloom : null, finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
-  }) : null), ally && who ? React.createElement(BeatQuestSceneArt, {
+  }) : null), floriel?.unique ? React.createElement("i", {
+    className: "bq-floriel-charge",
+    "aria-hidden": "true"
+  }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
-    className: `hero m-${motion}`
-  }) : null, !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
+  }) : null, swordArt ? React.createElement("img", {
+    className: "hero m-floriel-swing bq-floriel-armed",
+    src: "images/xmas-special-2026/armed.webp",
+    alt: "",
+    "aria-hidden": "true",
+    draggable: false,
+    onLoad: () => setArmedReady(true)
+  }) : null, !floriel && !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
     className: "painted-hit",
     "aria-hidden": "true"
   }) : null, last.k === 'ally' && last.crit && shown > 0 ? React.createElement("i", {
@@ -92167,6 +92335,15 @@ const BeatQuestGearForge = ({
     }
   }, reSure ? '本当に作り直す' : '作り直す')));
 };
+const bqgWeaponDetailCaption = (w, fallback) => {
+  if (w?.sp !== 'Floriel') return fallback;
+  const motif = {
+    sword: '花の剣',
+    staff: '花束の杖',
+    bell: '聖夜の鈴'
+  }[w.form];
+  return motif ? `フロリエルの${motif}` : fallback;
+};
 const BeatQuestWeaponForge = ({
   st,
   w,
@@ -92260,7 +92437,7 @@ const BeatQuestWeaponForge = ({
     draggable: false
   })), React.createElement("div", {
     className: "mhqg-forge-info"
-  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+  }, React.createElement("p", null, bqgWeaponDetailCaption(w, beatQuestMonName(w.sp) + 'の武器')), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
     className: "mhqg-rows"
   }, React.createElement(BeatQuestFlatForgeRows, {
     now: beatQuestWeaponFx(w),
@@ -92315,7 +92492,7 @@ const BeatQuestWeaponForge = ({
     className: "cap"
   }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement("p", {
     className: "sub"
-  }, beatQuestWeaponSubName(w)), React.createElement("p", {
+  }, bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))), React.createElement("p", {
     className: "lean",
     "data-beat-quest-wforge-lean": true
   }, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("img", {
