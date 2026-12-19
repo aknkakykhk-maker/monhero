@@ -6098,7 +6098,7 @@ const RHYTHM_WATCH_VIEW_CSS = `[data-rhythm-watch] [data-rhythm-watch-band] { bo
    5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
 [data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
 [data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(100dvh - 470px), 96px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(var(--mh-vh) - 470px), 96px); }
 `;
 function RhythmWatchScreen({
   songs = [],
