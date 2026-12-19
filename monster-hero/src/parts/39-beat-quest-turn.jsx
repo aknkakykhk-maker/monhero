@@ -217,9 +217,9 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
   BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
   // 第120話の戦闘絵のみ。技は3姿とも同じ種族。戻りかけの絵が届くまでは覚醒の絵を縮める。
-  BqMoo: Object.freeze({ id: 'BqMoo', name: '魔王ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
-  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: '覚醒ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
-  BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ほどけるムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqMoo: Object.freeze({ id: 'BqMoo', name: 'ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
+  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: 'ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ムー', imgUrl: 'images/enemies/moo-final.png', baseGuts: 100 }), // 第120話の最後の姿(表示名は「ムー」だけ・社長 12/19)
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
 //   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)

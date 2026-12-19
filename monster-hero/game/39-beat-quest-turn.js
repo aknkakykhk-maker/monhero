@@ -808,20 +808,20 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   }),
   BqMoo: Object.freeze({
     id: 'BqMoo',
-    name: '魔王ムー',
+    name: 'ムー',
     imgUrl: 'images/enemies/moo.png',
     baseGuts: 100
   }),
   BqAwakeMoo: Object.freeze({
     id: 'BqAwakeMoo',
-    name: '覚醒ムー',
+    name: 'ムー',
     imgUrl: 'images/enemies/awakened-moo.png',
     baseGuts: 100
   }),
   BqFadingMoo: Object.freeze({
     id: 'BqFadingMoo',
-    name: 'ほどけるムー',
-    imgUrl: 'images/enemies/awakened-moo.png',
+    name: 'ムー',
+    imgUrl: 'images/enemies/moo-final.png',
     baseGuts: 100
   })
 });
