@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d842328d14c65150
+// source-sha256: 8f76795365cb323d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -60230,25 +60230,214 @@ const BEAT_QUEST_TRIAL_RANKS = Object.freeze([Object.freeze({
   counts: [3, 3, 4, 3, 3, 4, 3, 3, 4, 3, 4, 3, 4, 3, 3, 4, 1]
 })]);
 const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
-const beatQuestTrialRankSong = rank => {
+const BEAT_QUEST_TRIAL_EXTRA_GRID = Object.freeze({
+  black_shout: Object.freeze({
+    bpm: 185.07,
+    zeroMs: 2285.8,
+    startMs: 74906.97,
+    endMs: 109188
+  }),
+  brand_new_sky: Object.freeze({
+    bpm: 146.143,
+    zeroMs: 438.1,
+    startMs: 138385.18,
+    endMs: 150024
+  }),
+  close_to_your_heart: Object.freeze({
+    bpm: 129.967,
+    zeroMs: 570.5,
+    startMs: 17190.1,
+    endMs: 120204
+  }),
+  kiki_issen: Object.freeze({
+    bpm: 155.011,
+    zeroMs: 188.4,
+    startMs: 189078.22,
+    endMs: 261841
+  }),
+  emerald_rush: Object.freeze({
+    bpm: 151.507,
+    zeroMs: 487.8,
+    startMs: 87612.49,
+    endMs: 146052
+  }),
+  makutsu_no_senritsu: Object.freeze({
+    bpm: 143.903,
+    zeroMs: 38,
+    startMs: 28390.43,
+    endMs: 148584
+  }),
+  monster_hero_another: Object.freeze({
+    bpm: 171.097,
+    zeroMs: 1268.3,
+    startMs: 72806.67,
+    endMs: 154720
+  }),
+  mou_hitotsu_no_sekai_e: Object.freeze({
+    bpm: 187.5,
+    zeroMs: 384.1,
+    startMs: 145024.1,
+    endMs: 226980
+  }),
+  seasons_of_a_little_plaza: Object.freeze({
+    bpm: 169.505,
+    zeroMs: 417.8,
+    startMs: 25903.77,
+    endMs: 149304
+  }),
+  senjou_no_shippuu: Object.freeze({
+    bpm: 139.966,
+    zeroMs: 321.3,
+    startMs: 15753.62,
+    endMs: 193593
+  }),
+  six_eternel_remix: Object.freeze({
+    bpm: 162.641,
+    zeroMs: 1452.6,
+    startMs: 70807.81,
+    endMs: 150408
+  }),
+  the_kiosk_beat: Object.freeze({
+    bpm: 196.98,
+    zeroMs: 1082.2,
+    startMs: 113174.8,
+    endMs: 185760
+  }),
+  winter_fall: Object.freeze({
+    bpm: 166.09,
+    zeroMs: 2010,
+    startMs: 38134.99,
+    endMs: 291866
+  }),
+  anima: Object.freeze({
+    bpm: 183.5,
+    zeroMs: 200,
+    startMs: 59055.59,
+    endMs: 115344
+  }),
+  monster: Object.freeze({
+    bpm: 135.01,
+    zeroMs: 494,
+    startMs: 238698.58,
+    endMs: 265068
+  }),
+  crazy_party_night_full: Object.freeze({
+    bpm: 127.992,
+    zeroMs: 456,
+    startMs: 186092.6,
+    endMs: 245160
+  }),
+  mf_ichika_mix: Object.freeze({
+    bpm: 169,
+    zeroMs: 40,
+    startMs: 12821.07,
+    endMs: 144640
+  }),
+  kindan_no_resistance: Object.freeze({
+    bpm: 179.997,
+    zeroMs: 76.1,
+    startMs: 36076.7,
+    endMs: 163440
+  }),
+  the_city_beneath_the_comets: Object.freeze({
+    bpm: 170.466,
+    zeroMs: 1054.3,
+    startMs: 110870.92,
+    endMs: 160020
+  }),
+  pandora_boss_remix: Object.freeze({
+    bpm: 161.718,
+    zeroMs: 452.7,
+    startMs: 117693.82,
+    endMs: 199414
+  }),
+  crossing_field: Object.freeze({
+    bpm: 178.97,
+    zeroMs: 792.7,
+    startMs: 12861.76,
+    endMs: 89208
+  }),
+  big_bridge_no_shitou: Object.freeze({
+    bpm: 177.72,
+    zeroMs: 349.6,
+    startMs: 97581.2,
+    endMs: 144612
+  }),
+  lamia: Object.freeze({
+    bpm: 199.03,
+    zeroMs: 155.9,
+    startMs: 12214.38,
+    endMs: 143491
+  })
+});
+const beatQuestTrialRankSongs = owned => {
+  const listed = new Set((typeof rhythmDemoSongs === 'function' ? rhythmDemoSongs(RHYTHM_SONGS) : RHYTHM_SONGS).map(song => song.songId));
+  const out = [];
+  for (const songId of [...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)]) {
+    const grid = BEAT_QUEST_SONG_GRID[songId],
+      track = RHYTHM_SONGS.find(song => song.songId === songId);
+    if (grid && grid.bgm && !track) {
+      out.push({
+        songId,
+        name: grid.name || songId
+      });
+      continue;
+    }
+    if (!track || !listed.has(songId)) continue;
+    if (typeof rhythmSongLocked === 'function' && rhythmSongLocked(songId, owned)) continue;
+    out.push({
+      songId,
+      name: track.displayName || songId
+    });
+  }
+  return out.sort((a, z) => a.songId === 'sheriruth' ? -1 : z.songId === 'sheriruth' ? 1 : a.name.localeCompare(z.name, 'ja'));
+};
+const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
   const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
   const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
-  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const extra = BEAT_QUEST_TRIAL_EXTRA_GRID[songId],
+    grid = BEAT_QUEST_SONG_GRID[songId];
+  const listed = RHYTHM_SONGS.find(song => song.songId === songId);
+  const track = listed ? {
+    bgmTrackId: listed.bgmTrackId,
+    artwork: listed.artwork,
+    name: listed.displayName
+  } : grid && grid.bgm ? {
+    bgmTrackId: grid.bgm,
+    artwork: '',
+    name: grid.name || songId
+  } : null;
   const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
   if (!sample || !technique || !track || !difficulty) return null;
-  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  const extraBeat = extra ? 60000 / extra.bpm : 0;
+  const base = extra ? {
+    section: {
+      startMs: extra.startMs,
+      endMs: extra.startMs + 20 * extraBeat,
+      beatMs: extraBeat,
+      bars: 5
+    },
+    level: 1,
+    durationMs: Math.round(extra.startMs + 20 * extraBeat),
+    laneCount: 6
+  } : beatQuestTechChart(technique, songId, 3, false);
   if (!base) return null;
-  const section = base.section,
-    beat = section.beatMs,
-    start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  const original = base.section,
+    beat = original.beatMs;
+  const section = songId === 'sheriruth' ? original : {
+    ...original,
+    bars: Math.max(5, original.bars || 0),
+    endMs: Math.max(original.endMs, original.startMs + 20 * beat)
+  };
+  const start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
   let step = 0;
   const notes = sample.counts.flatMap((n, k) => {
     const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
     const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? k % 2 ? [0, .25, .5] : [0, .5, .75] : [0, .25, .5, .75];
     return times.map((delta, i) => {
       const hand = step++ % 2,
-        timeMs = Math.round(start + (k + delta) * beat);
-      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3);
+        timeMs = Math.round(start + (k + (songId !== 'sheriruth' && rank === 5 && beat < 320 && k === 5 && delta === .5 ? .375 : delta)) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3 && (songId === 'sheriruth' || beat >= 320));
       const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
       const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || rank > 2 && k === 8);
       if (flick) {
@@ -60287,13 +60476,15 @@ const beatQuestTrialRankSong = rank => {
   }, section, 5, false, 2);
   const chart = beatQuestWithFx({
     ...base,
+    section,
+    durationMs: Math.round(section.endMs),
     notes,
     totalNotes: notes.length,
     fx
   });
   const song = {
     songId: 'beat_quest_debug_rank_trial',
-    displayName: `Sheriruth・技ランク${rank}`,
+    displayName: `${track.name}・技ランク${rank}`,
     bgmTrackId: track.bgmTrackId,
     artwork: track.artwork,
     chunkAudio: true,
@@ -60304,6 +60495,7 @@ const beatQuestTrialRankSong = rank => {
   };
   return {
     rank,
+    songId,
     song,
     difficulty,
     atMs: Math.max(0, Math.round(section.startMs - 400))
@@ -60328,9 +60520,14 @@ const BeatQuestTrialRankScreen = ({
     [error, setError] = useState(false);
   const lock = useRef(false),
     runBgm = useRef(null);
+  const owned = useRhythmOwnedSongs();
+  const songs = useMemo(() => beatQuestTrialRankSongs(owned), [owned]);
+  const [songId, setSongId] = useState('sheriruth');
+  const pick = songs.some(x => x.songId === songId) ? songId : songs[0] && songs[0].songId || 'sheriruth';
+  const songName = (songs.find(x => x.songId === pick) || {}).name || 'Sheriruth';
   const choose = rank => {
     if (lock.current) return;
-    const plan = beatQuestTrialRankSong(rank);
+    const plan = beatQuestTrialRankSong(rank, pick);
     if (!plan) {
       setError(true);
       return;
@@ -60350,11 +60547,12 @@ const BeatQuestTrialRankScreen = ({
   const complete = result => {
     if (!active || !lock.current) return;
     const values = beatQuestTrialRankResult(result);
+    const key = `${active.songId}:${active.rank}`;
     setResults(prev => ({
       ...prev,
-      [active.rank]: {
+      [key]: {
         ...values,
-        plays: (prev[active.rank]?.plays || 0) + 1
+        plays: (prev[key]?.plays || 0) + 1
       }
     }));
     returnFromPlay();
@@ -60396,16 +60594,26 @@ const BeatQuestTrialRankScreen = ({
     className: "text-base font-black text-amber-100"
   }, "技ランク譜面の試し打ち"), React.createElement("p", {
     className: "text-[11px] text-slate-300"
-  }, "Sheriruth・同じ区間を5つの譜面で"))), React.createElement("div", {
+  }, songName, "・同じ区間を5つの譜面で"))), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto px-3 pt-2",
     style: {
       paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
     }
   }, React.createElement("div", {
     className: "mx-auto max-w-2xl"
-  }, React.createElement("p", {
+  }, React.createElement("label", {
+    className: "mb-2 block text-xs text-slate-300"
+  }, "曲(", songs.length, "曲)", React.createElement("select", {
+    "data-bq-rank-trial-song": true,
+    value: pick,
+    onChange: e => setSongId(e.target.value),
+    className: "mt-1 block w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-sm text-amber-50"
+  }, songs.map(x => React.createElement("option", {
+    key: x.songId,
+    value: x.songId
+  }, x.name)))), React.createElement("p", {
     className: "mb-2 text-xs text-slate-300"
-  }, "各ランクの直近の成績。保存・送信はしません。"), React.createElement("table", {
+  }, "曲とランクごとの直近の成績。保存・送信はしません。"), React.createElement("table", {
     className: "w-full table-fixed border-collapse text-left text-xs"
   }, React.createElement("colgroup", null, React.createElement("col", {
     style: {
@@ -60436,7 +60644,7 @@ const BeatQuestTrialRankScreen = ({
     scope: "col"
   }, "ミス"))), React.createElement("tbody", null, BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
     const rank = index + 1,
-      score = results[rank],
+      score = results[`${pick}:${rank}`],
       n = beatQuestTrialRankTotal(row);
     return React.createElement("tr", {
       "data-bq-rank-trial-row": rank,
@@ -402153,7 +402361,7 @@ function MonsterHeroGame() {
     }, React.createElement(DebugMenuRow, {
       "data-debug-bq-rank-trial": true,
       label: "技ランク譜面の試し打ち",
-      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      desc: "選べる曲で5段階を試す。成績はこの画面を閉じると消えます。",
       onClick: () => setBqRankTrialOpen(true)
     }), React.createElement("button", {
       "data-debug-rhythm-demo": true,
