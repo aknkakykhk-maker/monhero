@@ -1299,6 +1299,12 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-battle-lock{display:contents}
 .bqv-camp .bqv-panel .head.bqv-noted-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
 .bqv-camp .bqv-noted-head>div{min-width:0}
+/* 物語の専用技だけ。横幅が足りない時は敵の名前を先に縮めて、構えている技は最後まで読めるようにする。 */
+.bqv-original-foe-head{container-type:inline-size}
+.bqv-original-foe-head h3{display:flex;align-items:baseline}
+.bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqv-original-foe-head .bqv-original-move{flex:0 0 auto;white-space:nowrap;font-size:min(1em,8.9cqw)}
+
 .bqv-camp .bqv-noted-head>div>small{display:block}
 .bqv-camp .bqv-options{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:4px;flex:none}
 .bqv-camp .bqv-wide .bqv-options{margin-top:auto}
@@ -2484,7 +2490,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
                 : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
           </div>
         </>) : foeTech ? (<>
-          <div className="head bqv-noted-head"><div><h3>{b.foe.name}の「{foeTech.name}」</h3></div>{logKnob}</div>
+          <div className="head bqv-noted-head">{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
+            <div className="bqv-original-foe-head"><h3 title={b.foe.name + 'の「' + foeTech.name + '」'}><span className="bqv-original-actor">{b.foe.name}の</span><span className="bqv-original-move">「{foeTech.name}」</span></h3></div>
+          ) : <div><h3>{b.foe.name}の「{foeTech.name}」</h3></div>}{logKnob}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
             <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>
