@@ -1,13 +1,13 @@
 # モンヒロ｜いま何をしてる？
 
-02:40 JST 更新 · 12月20日  
+02:45 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
 - **クリスマス特別編**：[全14編の音の差分と聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)をコーデックス1が窓口へ提出。公開版への反映は未確認。[表情は別の差分を確認中](status/codex1.md)。
 
-**ぽっけ側の稼働サブエージェント3体** · 02:40 JST確認。ビークエ版フロリエルの本人技・演出と音・専用武器を分担。フロリエル本編は対象外。
+**ぽっけ側の稼働サブエージェント0体** · 02:45 JST確認。ビークエ版フロリエルは本人技・武器・演出とSEを窓口へ順次提出済み。main未反映。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
@@ -20,6 +20,9 @@
 - **ビークエ第4章の絵**：ぽっけが[地図と第31話の城門の候補](requests/bq-ch4-map-and-gate-20261219-chappy/README.md)を窓口に共有。縦横の切り出しを確認。本体への取り込みはまだ。次は訓練庭、残りの場面、新規敵5体。トオシくん側で[第31〜40話の本体がmain入り（#10291）](https://github.com/aknkakykhk-maker/monhero/pull/10291)。絵はすべて仮。縦のPC点検は第40話まで、横は第39話で点検の記録が一度止まり、第39〜40話をやり直して通過。体験版は第1章まで。
 
 ## 🟡 渡した・返事を待っている
+
+**ビークエ｜フロリエル専用化**  
+[本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。
 
 **ビークエ｜属性装備**  
 ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main・公開はOFF。本人確認待ちなし。
