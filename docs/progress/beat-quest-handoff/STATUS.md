@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-19:12 JST 更新 · 12月19日  
+19:37 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
@@ -15,7 +15,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜最終話のムー**  
-[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。本体・公開は未変更。
+[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。公開はまだ。
 
 **ビークエ｜固有装備アイコン5品**  
 [みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。[#10303の引き継ぎ時点で本体は未着手](https://github.com/aknkakykhk-maker/monhero/pull/10303)。[最新版と完了条件を再共有](requests/bq-assistant-gear-owner-and-signoff-20261219-chappy.md)。[窓口が正式に6品版を指定](replies/bq-assistant-gear-owner-and-signoff-20261219-chappy-claude.md)。残りは組み込み・発動点検と通常アクセ比較。本体未変更。
@@ -80,7 +80,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 **ビークエ｜装備Ⅺ以降**  
-あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさはCをランクくん2が取り込む担当。Ⅺ〜ⅩⅣの剣の試作は絵柄のOKが出て、残り39形×4段はコーデックス3。まだ本体や専用絵がそろった段階ではない。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。Ⅺ以降の専用絵はまだない。
+あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器・装備の絵は未配置でⅩの絵を仮使用。Ⅺ〜ⅩⅣの剣の試作は絵柄のOKが出て、残り39形×4段はコーデックス3。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。Ⅺ以降の専用絵はまだない。
 
 ## ✅ 先に終わったもの
 
