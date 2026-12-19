@@ -33,6 +33,14 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'floriel-skill-n6': { src: 'images/fx/battle/floriel-skill-n6.webp', n: 4, w: 224, h: 224, lazy: true },
   'floriel-skill-n7': { src: 'images/fx/battle/floriel-skill-n7.webp', n: 4, w: 224, h: 224, lazy: true },
   'floriel-skill-n8': { src: 'images/fx/battle/floriel-skill-n8.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-u0': { src: 'images/fx/battle/floriel-skill-u0.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u1': { src: 'images/fx/battle/floriel-skill-u1.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u2': { src: 'images/fx/battle/floriel-skill-u2.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u3': { src: 'images/fx/battle/floriel-skill-u3.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u4': { src: 'images/fx/battle/floriel-skill-u4.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-u6': { src: 'images/fx/battle/floriel-skill-u6.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u7': { src: 'images/fx/battle/floriel-skill-u7.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-u8': { src: 'images/fx/battle/floriel-skill-u8.webp', n: 4, w: 224, h: 224, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -61,6 +69,14 @@ const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-
   'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
   'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
   'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3',
+  'floriel:u0': 'audio/se-bt-floriel-skill-u0.mp3',
+  'floriel:u1': 'audio/se-bt-floriel-skill-u1.mp3',
+  'floriel:u2': 'audio/se-bt-floriel-skill-u2.mp3',
+  'floriel:u3': 'audio/se-bt-floriel-skill-u3.mp3',
+  'floriel:u4': 'audio/se-bt-floriel-skill-u4.mp3',
+  'floriel:u6': 'audio/se-bt-floriel-skill-u6.mp3',
+  'floriel:u7': 'audio/se-bt-floriel-skill-u7.mp3',
+  'floriel:u8': 'audio/se-bt-floriel-skill-u8.mp3',
 });
 const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
@@ -125,6 +141,14 @@ const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
   n6: { size: 1.7, y: -0.05 },             // 白華よ天を衝け: 霜から白銀の柱
   n7: { size: 1.7, y: -0.1, hit: 522, ms: 900, rain: true }, // 冬虹よ夜空に架かれ: 三色の弧が架かって霜に
   n8: { size: 1.6 },                       // 花弁よ蒼穹を舞え: 青い風で花びらが舞い、敵の位置で弾ける
+  u0: { size: 1.6, y: -0.35, se: 28 },     // 戴け凍て星の花冠: 小花が集まって冠になり散る
+  u1: { size: 1.8, y: -0.1 },              // 銀百合よ夜天を貫け: 銀のつぼみから銀の柱
+  u2: { size: 1.6, y: 0.12 },              // 目醒めよ氷棺の花: 氷棺の蓋が開いて一輪が咲く
+  u3: { size: 1.6, y: -0.15 },             // 聖夜の花鐘よ雪天に鳴れ: 花鐘が鳴って雪の音波
+  u4: { size: 1.8 },                       // 蒼き翼よ吹雪を纏え: 蒼い羽根の二筋から吹雪
+  u6: { size: 1.8, y: 0.25 },              // 終わらぬ冬よ万花に還れ: 氷の割れ目が花びらにほどける
+  u7: { size: 1.7 },                       // 花束よ誓いの剣と成れ: 薔薇色の一閃と花びら
+  u8: { size: 1.9, y: -0.05, se: 10 },     // 幽幻なる氷華の大輪: 光輪に咲く氷華
 });
 // フロリエルの技なら表の枠('n0' など)を返す。isUnique: 固有技か(固有技の放つときは anim.charge === false)
 const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
@@ -140,7 +164,9 @@ const BATTLE_FX_RENEW_FLORIEL_HIDE = ['.thm-atk__core', '.thm-atk__ring', '.thm-
 const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
   const t = BATTLE_FX_RENEW_FLORIEL[key];
   const H = Math.max(120, Number(hit) || 400), L = Math.max(H + 200, Number(ms) || H + 400);
-  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  // 当たりの早い技(300ms 未満・通常 Lv.1 と固有 Lv.7)は1・2コマ目を早めて、2コマ目も見える長さを取る
+  const early = H < 300;
+  const at = [Math.round(H * (early ? 0.15 : 0.3)), Math.round(H * (early ? 0.5 : 0.65))];
   at.push(Math.max(at[1] + 40, H - 30));
   at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
   // 次のコマへは少し重ねて渡す(重ねる長さはコマの間隔の2割まで・最大 30〜40ms。当たりの早い技で前のコマが残りすぎない)
