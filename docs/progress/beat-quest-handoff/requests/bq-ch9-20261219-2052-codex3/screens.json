@@ -1,0 +1,1206 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 0/10話"
+      },
+      "chapters": [
+        9,
+        1,
+        9
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        91
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 81,
+          "label": "第1話・クリア\n石の門\n山場 門前の夜すずめ・推奨 Lv.81\nモノリスが開けた扉の先へ。足元の石を数える。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/pixie.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep1_start",
+            "title": "ビートクエスト 第9章 第1話 ～石の門～",
+            "replayId": "bq_ch9_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 26
+          },
+          "issues": []
+        },
+        {
+          "n": 82,
+          "label": "第2話・クリア\n後ろの勇者\n山場 石橋の灯の影・推奨 Lv.82\n灯籠が二つずつ並ぶ道を行く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep2_start",
+            "title": "ビートクエスト 第9章 第2話 ～後ろの勇者～",
+            "replayId": "bq_ch9_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 83,
+          "label": "第3話・クリア\n注文の多い灯\n山場 かすれた名前の影・推奨 Lv.83\n休み所で明かりを借り、石の縁へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep3_start",
+            "title": "ビートクエスト 第9章 第3話 ～注文の多い灯～",
+            "replayId": "bq_ch9_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 84,
+          "label": "第4話・クリア\n露の渡し\n山場 露の渡し守り・推奨 Lv.84\n浅い池の端、沈まない石の道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/snegurochka.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep4_start",
+            "title": "ビートクエスト 第9章 第4話 ～露の渡し～",
+            "replayId": "bq_ch9_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 85,
+          "label": "第5話・クリア\n名のない花\n山場 花を隠す白い尾・推奨 Lv.85\n花の多い墓列へ。目印を動かさない。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/kyubi.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep5_start",
+            "title": "ビートクエスト 第9章 第5話 ～名のない花～",
+            "replayId": "bq_ch9_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 86,
+          "label": "第6話・クリア\nおやすみの場所\n山場 眠れない灯守り・推奨 Lv.86\n休み所で、子守歌がなくなった夜を聞く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/dreamy.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep6_start",
+            "title": "ビートクエスト 第9章 第6話 ～おやすみの場所～",
+            "replayId": "bq_ch9_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 87,
+          "label": "第7話・クリア\n光の手前\n山場 石穴のまもり手・推奨 Lv.87\n霧の下を通る音だけが届く穴へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep7_start",
+            "title": "ビートクエスト 第9章 第7話 ～光の手前～",
+            "replayId": "bq_ch9_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 88,
+          "label": "第8話・クリア\n眠りの取り分\n山場 黒い楽団の下っぱ隊長・推奨 Lv.88\n歌の控え所を抜け、墓列の奥へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep8_start",
+            "title": "ビートクエスト 第9章 第8話 ～眠りの取り分～",
+            "replayId": "bq_ch9_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 89,
+          "label": "第9話・クリア\n静かな合図\n山場 灯籠の見守り・推奨 Lv.89\n休み所から、少ない灯りをつないで歩く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep9_start",
+            "title": "ビートクエスト 第9章 第9話 ～静かな合図～",
+            "replayId": "bq_ch9_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 90,
+          "label": "第10話・クリア\n帰る子守歌\n山場 ゴースト・推奨 Lv.90\n霧の舞台へ。声を返す道を一つだけ残す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep10_start",
+            "title": "ビートクエスト 第9章 第10話 ～帰る子守歌～",
+            "replayId": "bq_ch9_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 33
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：ハルカ",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.82",
+          "推奨 Lv.83",
+          "推奨 Lv.82"
+        ],
+        [
+          "推奨 Lv.84",
+          "推奨 Lv.85",
+          "推奨 Lv.84"
+        ],
+        [
+          "推奨 Lv.86",
+          "推奨 Lv.87",
+          "推奨 Lv.86"
+        ],
+        [
+          "推奨 Lv.88",
+          "推奨 Lv.89",
+          "推奨 Lv.88"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第9章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 81,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 82,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 83,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn",
+          "scene": "bq2_bg_harbor_inn.jpg"
+        },
+        {
+          "n": 84,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 85,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_herb_hill",
+          "scene": "bq3_bg_herb_hill.jpg"
+        },
+        {
+          "n": 86,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night",
+          "scene": "bq2_bg_inn_room_night.jpg"
+        },
+        {
+          "n": 87,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        },
+        {
+          "n": 88,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 89,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night",
+          "scene": "bq_village_night.jpg"
+        },
+        {
+          "n": 90,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "kiki",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 11,
+        "sub": 0,
+        "who": "mua",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 0/10話"
+      },
+      "chapters": [
+        9,
+        1,
+        9
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        91
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 81,
+          "label": "第1話・クリア\n石の門\n山場 門前の夜すずめ・推奨 Lv.81\nモノリスが開けた扉の先へ。足元の石を数える。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/pixie.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep1_start",
+            "title": "ビートクエスト 第9章 第1話 ～石の門～",
+            "replayId": "bq_ch9_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 26
+          },
+          "issues": []
+        },
+        {
+          "n": 82,
+          "label": "第2話・クリア\n後ろの勇者\n山場 石橋の灯の影・推奨 Lv.82\n灯籠が二つずつ並ぶ道を行く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep2_start",
+            "title": "ビートクエスト 第9章 第2話 ～後ろの勇者～",
+            "replayId": "bq_ch9_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 83,
+          "label": "第3話・クリア\n注文の多い灯\n山場 かすれた名前の影・推奨 Lv.83\n休み所で明かりを借り、石の縁へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep3_start",
+            "title": "ビートクエスト 第9章 第3話 ～注文の多い灯～",
+            "replayId": "bq_ch9_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 84,
+          "label": "第4話・クリア\n露の渡し\n山場 露の渡し守り・推奨 Lv.84\n浅い池の端、沈まない石の道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/snegurochka.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep4_start",
+            "title": "ビートクエスト 第9章 第4話 ～露の渡し～",
+            "replayId": "bq_ch9_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 85,
+          "label": "第5話・クリア\n名のない花\n山場 花を隠す白い尾・推奨 Lv.85\n花の多い墓列へ。目印を動かさない。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/kyubi.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep5_start",
+            "title": "ビートクエスト 第9章 第5話 ～名のない花～",
+            "replayId": "bq_ch9_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 86,
+          "label": "第6話・クリア\nおやすみの場所\n山場 眠れない灯守り・推奨 Lv.86\n休み所で、子守歌がなくなった夜を聞く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/dreamy.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep6_start",
+            "title": "ビートクエスト 第9章 第6話 ～おやすみの場所～",
+            "replayId": "bq_ch9_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 87,
+          "label": "第7話・クリア\n光の手前\n山場 石穴のまもり手・推奨 Lv.87\n霧の下を通る音だけが届く穴へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep7_start",
+            "title": "ビートクエスト 第9章 第7話 ～光の手前～",
+            "replayId": "bq_ch9_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 88,
+          "label": "第8話・クリア\n眠りの取り分\n山場 黒い楽団の下っぱ隊長・推奨 Lv.88\n歌の控え所を抜け、墓列の奥へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep8_start",
+            "title": "ビートクエスト 第9章 第8話 ～眠りの取り分～",
+            "replayId": "bq_ch9_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 89,
+          "label": "第9話・クリア\n静かな合図\n山場 灯籠の見守り・推奨 Lv.89\n休み所から、少ない灯りをつないで歩く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep9_start",
+            "title": "ビートクエスト 第9章 第9話 ～静かな合図～",
+            "replayId": "bq_ch9_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 90,
+          "label": "第10話・クリア\n帰る子守歌\n山場 ゴースト・推奨 Lv.90\n霧の舞台へ。声を返す道を一つだけ残す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep10_start",
+            "title": "ビートクエスト 第9章 第10話 ～帰る子守歌～",
+            "replayId": "bq_ch9_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 33
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：ハルカ",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.82",
+          "推奨 Lv.83",
+          "推奨 Lv.82"
+        ],
+        [
+          "推奨 Lv.84",
+          "推奨 Lv.85",
+          "推奨 Lv.84"
+        ],
+        [
+          "推奨 Lv.86",
+          "推奨 Lv.87",
+          "推奨 Lv.86"
+        ],
+        [
+          "推奨 Lv.88",
+          "推奨 Lv.89",
+          "推奨 Lv.88"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第9章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 81,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 82,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 83,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn",
+          "scene": "bq2_bg_harbor_inn.jpg"
+        },
+        {
+          "n": 84,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 85,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_herb_hill",
+          "scene": "bq3_bg_herb_hill.jpg"
+        },
+        {
+          "n": 86,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night",
+          "scene": "bq2_bg_inn_room_night.jpg"
+        },
+        {
+          "n": 87,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        },
+        {
+          "n": 88,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 89,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night",
+          "scene": "bq_village_night.jpg"
+        },
+        {
+          "n": 90,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "kiki",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 10,
+        "sub": 1,
+        "who": "kiki",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 0/10話"
+      },
+      "chapters": [
+        9,
+        1,
+        9
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        91
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 81,
+          "label": "第1話・クリア\n石の門\n山場 門前の夜すずめ・推奨 Lv.81\nモノリスが開けた扉の先へ。足元の石を数える。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/pixie.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep1_start",
+            "title": "ビートクエスト 第9章 第1話 ～石の門～",
+            "replayId": "bq_ch9_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 26
+          },
+          "issues": []
+        },
+        {
+          "n": 82,
+          "label": "第2話・クリア\n後ろの勇者\n山場 石橋の灯の影・推奨 Lv.82\n灯籠が二つずつ並ぶ道を行く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep2_start",
+            "title": "ビートクエスト 第9章 第2話 ～後ろの勇者～",
+            "replayId": "bq_ch9_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 83,
+          "label": "第3話・クリア\n注文の多い灯\n山場 かすれた名前の影・推奨 Lv.83\n休み所で明かりを借り、石の縁へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep3_start",
+            "title": "ビートクエスト 第9章 第3話 ～注文の多い灯～",
+            "replayId": "bq_ch9_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 84,
+          "label": "第4話・クリア\n露の渡し\n山場 露の渡し守り・推奨 Lv.84\n浅い池の端、沈まない石の道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/snegurochka.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep4_start",
+            "title": "ビートクエスト 第9章 第4話 ～露の渡し～",
+            "replayId": "bq_ch9_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 85,
+          "label": "第5話・クリア\n名のない花\n山場 花を隠す白い尾・推奨 Lv.85\n花の多い墓列へ。目印を動かさない。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/kyubi.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep5_start",
+            "title": "ビートクエスト 第9章 第5話 ～名のない花～",
+            "replayId": "bq_ch9_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 86,
+          "label": "第6話・クリア\nおやすみの場所\n山場 眠れない灯守り・推奨 Lv.86\n休み所で、子守歌がなくなった夜を聞く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/dreamy.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep6_start",
+            "title": "ビートクエスト 第9章 第6話 ～おやすみの場所～",
+            "replayId": "bq_ch9_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 21
+          },
+          "issues": []
+        },
+        {
+          "n": 87,
+          "label": "第7話・クリア\n光の手前\n山場 石穴のまもり手・推奨 Lv.87\n霧の下を通る音だけが届く穴へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep7_start",
+            "title": "ビートクエスト 第9章 第7話 ～光の手前～",
+            "replayId": "bq_ch9_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 88,
+          "label": "第8話・クリア\n眠りの取り分\n山場 黒い楽団の下っぱ隊長・推奨 Lv.88\n歌の控え所を抜け、墓列の奥へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep8_start",
+            "title": "ビートクエスト 第9章 第8話 ～眠りの取り分～",
+            "replayId": "bq_ch9_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 89,
+          "label": "第9話・クリア\n静かな合図\n山場 灯籠の見守り・推奨 Lv.89\n休み所から、少ない灯りをつないで歩く。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep9_start",
+            "title": "ビートクエスト 第9章 第9話 ～静かな合図～",
+            "replayId": "bq_ch9_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 17
+          },
+          "issues": []
+        },
+        {
+          "n": 90,
+          "label": "第10話・クリア\n帰る子守歌\n山場 ゴースト・推奨 Lv.90\n霧の舞台へ。声を返す道を一つだけ残す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch9_ep10_start",
+            "title": "ビートクエスト 第9章 第10話 ～帰る子守歌～",
+            "replayId": "bq_ch9_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 33
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：呪われた騎士の時計仕掛け",
+        "曲：ハルカ",
+        "曲：Hopes and Dreams",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.82",
+          "推奨 Lv.83",
+          "推奨 Lv.82"
+        ],
+        [
+          "推奨 Lv.84",
+          "推奨 Lv.85",
+          "推奨 Lv.84"
+        ],
+        [
+          "推奨 Lv.86",
+          "推奨 Lv.87",
+          "推奨 Lv.86"
+        ],
+        [
+          "推奨 Lv.88",
+          "推奨 Lv.89",
+          "推奨 Lv.88"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第9章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 81,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 7,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 82,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 83,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn",
+          "scene": "bq2_bg_harbor_inn.jpg"
+        },
+        {
+          "n": 84,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        },
+        {
+          "n": 85,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_herb_hill",
+          "scene": "bq3_bg_herb_hill.jpg"
+        },
+        {
+          "n": 86,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_inn_room_night",
+          "scene": "bq2_bg_inn_room_night.jpg"
+        },
+        {
+          "n": 87,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        },
+        {
+          "n": 88,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 89,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night",
+          "scene": "bq_village_night.jpg"
+        },
+        {
+          "n": 90,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_fog_bridge",
+          "scene": "bq2_bg_fog_bridge.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "kiki",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 11,
+        "sub": 0,
+        "who": "mua",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    }
+  ],
+  "errors": [],
+  "assets": [
+    "views/tailwind.css",
+    "views/vendor/react.production.min.js",
+    "views/vendor/react-dom.production.min.js",
+    "views/images/ui/beat-quest-battle/battle-bg.png",
+    "views/images/story-bg/bq_field_gate.jpg",
+    "views/images/story-bg/bq_windmill_hill.jpg",
+    "views/images/story-bg/bq_wheat_maze.jpg",
+    "views/images/story-bg/bq_whisper_cave.jpg",
+    "views/images/ui/beat-quest-battle/battle-header.png",
+    "views/images/ui/beat-quest-battle/battle-btn.png",
+    "views/images/ui/beat-quest-battle/battle-foe-note.png",
+    "views/images/monster-icons/face/golem.png",
+    "views/images/ui/beat-quest-battle/battle-btn-act.png",
+    "views/images/story-bg/bq0_bell_tower.jpg",
+    "views/images/story-bg/bq2_bg_breakwater_dawn.jpg",
+    "views/images/story-bg/bq2_bg_fog_bridge.jpg",
+    "views/images/story-bg/bq_great_rock.jpg",
+    "views/images/story-bg/bq_castle_hall.jpg",
+    "views/images/story-bg/bq3_bg_herb_hill.jpg",
+    "views/images/monster-icons/face/pixie.png",
+    "views/images/story-bg/bq3_bg_storehouse.jpg",
+    "views/images/story-bg/bq_castle_cellar.jpg",
+    "views/images/story-bg/bq2_bg_lighthouse_night.jpg",
+    "views/images/monster-icons/face/ghost.png",
+    "views/images/monster-icons/face/spooky.png",
+    "views/images/monster-icons/face/snegurochka.png",
+    "views/images/monster-icons/face/kyubi.png",
+    "views/images/monster-icons/face/dreamy.png",
+    "views/images/monster-icons/monol.png",
+    "views/images/monsters/bq-blackband-member.png",
+    "views/images/story-bg/bq2_bg_harbor_inn.jpg",
+    "views/images/story-bg/bq2_bg_inn_room_night.jpg",
+    "views/images/story-bg/bq_village_night.jpg",
+    "views/images/assistant/face/kiki_normal.PNG",
+    "views/images/assistant/face/myua_normal.PNG"
+  ]
+}

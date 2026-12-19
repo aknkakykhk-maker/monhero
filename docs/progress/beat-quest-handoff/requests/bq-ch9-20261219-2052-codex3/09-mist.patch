@@ -1,0 +1,520 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -11669,4 +11669,7 @@
+   // 第6章の商人。仮の顔を付けず、話し手の名前だけを出す。
+   { id: 'npc_sand_vendor', name: '商人', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  // 第9章。灯りを抱えた幽霊と、子守歌を守るゴーストは別の話し手。
++  { id: 'npc_mist_spirit', name: '幽霊', role: 'ゲスト', accent: '#b9e3f0', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  { id: 'npc_mist_ghost', name: 'ゴースト', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/monster-icons/face/ghost.png', storyFigure: 'images/monsters/ghost.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+@@ -17191,4 +17194,379 @@
+ });
+ // </beat-quest-story-ch8>
++
++// <beat-quest-story-ch9>
++// 第9章。台本は docs/progress/beat-quest-astra-2026-12-12/received/ch9-script-draft_v3.md。
++// 母の声は第90話の勝利後に一小節だけ。その後にタクトが光へ変わる。
++const BEAT_QUEST_STORY_CH9 = Object.freeze({
++  chapter: 9, title: "霧の墓所",
++  out0: [
++    { band:true, fxText:"追加ディスクの包みは灰色。窓にかざすと、白い小花の絵が見える。差出人はない。", holdMs:2500, bg:"monhero_plaza", frame:"none", bgm:"default" },
++    { who:"dra", e:"troubled", t:"おで、怖いゲームなら昼にする主義だな。" },
++    { who:"momosuke", e:"wink", t:"いま昼だけど？ w" },
++    { who:"npc_mia", e:"normal", t:"聞こえない所へ行く時は、話すのを少しだけやめてみるのもいいわ。" },
++    { who:"momosuke", e:"normal", t:"じゃ、ももも最初は黙ってる。ドラちゃん、横で実況しないでね w" },
++    { who:"dra", e:"troubled", t:"おでがしゃべるのは、何も聞こえない方が怖いからだな。" },
++    { who:"mua", e:"normal", t:"{name}、開けよっ。急がなくていいから♪" },
++    { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第1話 石の門", holdMs:1500, bg:"<mist_gate・仮>", frameLabel:"ビートクエスト" },
++  ],
++  episodes: [
++    { no: 1, title: "石の門",
++      start: [
++        { band:true, fxText:"モノリスは刻まれた譜面の最後を読み、門の前で座った。石の間から白い霧があふれる。", holdMs:2500, bg:"<mist_gate・仮>" },
++        { who:"npc_clockkeeper", e:"normal", t:"そこから先は、歌で眠っていた場所。時計の音も、少し遠くなるだろう。" },
++        { who:"kiki", e:"normal", t:"足音は、ちゃんと聞こえまつ。{name}さん、順に入りますね。" },
++        { who:"mua", e:"normal", t:"花、折らないで。そこ、石の間から出てる。" },
++        { who:"kiki", e:"normal", t:"踏むのは平らな石だけにしましょう。花のある方は、手で示しますね。" },
++        { who:"takt", e:"normal", t:"足元だけ照らします。光が目に入ったら、わたくしに教えてください。" },
++        { who:"mua", e:"happy", t:"おお、花のとこだけ避けられるぢゃん✨" },
++        { who:"kiki", e:"happy", t:"では前を見て。下りるのは、私の足が着いてからでつ。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"モノリスが開けた扉の先へ。足元の石を数える。" },
++      ],
++      side: [
++        { band:true, fxText:"門で倒れていた目印を起こす。花の咲いた隙間には石を足さず、横に小さな目印を置く。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"目印は、花ではなく歩ける石の側です。帰るときにも見えますね。" },
++        { who:"mua", e:"happy", t:"うん、ちっちゃい花はそのまま。今の向きなら、帰りも迷わなそう♪" },
++      ],
++      boss: [
++        { band:true, fxText:"夜すずめが門の下で羽を広げる。霧が低く押され、歩ける場所が消えた。", holdMs:2500, bg:"<mist_gate・仮>" },
++        { who:"takt", e:"normal", t:"音が止んだ方ではなく、羽音の途切れたすき間です。" },
++        { who:"kiki", e:"troubled", t:"羽が止んでからでつ。前の人の足音を追ってください。" },
++      ],
++      end: [
++        { band:true, fxText:"夜すずめが木の陰に移る。門の近くの石に、正面の道と横道が刻まれていた。", holdMs:2500, bg:"<mist_gate・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"normal", t:"一人じゃ来る方、分からなかったかも💦" },
++        { who:"takt", e:"normal", t:"正面の印は、門の外からは見えませんでしたね。" },
++        { who:"mua", e:"normal", t:"うん。帰る方の印も、今のうちに覚えとこ。" },
++      ],
++    },
++    { no: 2, title: "後ろの勇者",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第2話 後ろの勇者", holdMs:1500, bg:"<mist_bridge・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"灯籠の影が風で伸びる。ドラが音もなく、ももの真後ろに入った。", holdMs:2500, bg:"<mist_bridge・仮>" },
++        { who:"momosuke", e:"surprise", t:"ドラちゃん、踏む場所、ももの足と同じなんだけど！" },
++        { who:"dra", e:"normal", t:"後ろはおでが守るんだな。前は、よろしくな。" },
++        { who:"momosuke", e:"wink", t:"まって、ももが右にずれたら、ドラちゃんも右に来るの？ w" },
++        { who:"dra", e:"troubled", t:"影がこっちに来ただろ。おで、前の人から離れないだけだからな。" },
++        { who:"kyuko", e:"excited", t:"頼もしいね。あれ、後ろからも離れたくない感じ？ 笑" },
++        { who:"sorashido", e:"normal", t:"この道、影が伸びる方に人はいないですねー。ゆっくり行きましょう。" },
++        { who:"kyuko", e:"normal", t:"ほい、橋まで同じ間隔で歩こ。並ぶなら、足先は一つぶん空けてねぇ。" },
++        { who:"sorashido", e:"normal", t:"なるほど、影の長さと歩幅は別ですねー。足の方を見ましょう。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"2階", t:"灯籠が二つずつ並ぶ道を行く。" },
++      ],
++      side: [
++        { band:true, fxText:"橋の真ん中で消えた灯籠を、端の明かりから灯す。風は無いのに、明かりが静かに揺れる。", holdMs:2500 },
++        { who:"momosuke", e:"normal", t:"もも、端っこの灯りは持ってるね。真ん中、ついたら教えて。" },
++        { who:"dra", e:"happy", t:"ついたぞ。……おでが見てたの、ちゃんとみんなの後ろだからな。" },
++      ],
++      boss: [
++        { band:true, fxText:"石橋の影が灯りを片側ずつ隠す。ももが橋の手すりを一度叩いて合図する。", holdMs:2500, bg:"<mist_bridge・仮>" },
++        { who:"momosuke", e:"normal", t:"ももの後ろはそのまま。横に道がある時だけ、声かけて！" },
++        { who:"dra", e:"normal", t:"分かった。手すりを叩いた方が、もものいる方だな。" },
++      ],
++      end: [
++        { band:true, fxText:"橋を渡ると、影は渡り切った人の背中から離れた。", holdMs:2500, bg:"<mist_bridge・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"dra", e:"happy", t:"おで、後ろは最後まで無事だったな！" },
++        { who:"momosuke", e:"wink", t:"うん。ももの靴を踏みそうになった以外は、ばっちり。" },
++        { who:"dra", e:"troubled", t:"靴まで近かったのは……灯りが少なかったからな。えへへ。" },
++        { who:"kyuko", e:"happy", t:"おけ。次はドラの後ろにも、靴一つぶん取っとくね笑" },
++      ],
++    },
++    { no: 3, title: "注文の多い灯",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第3話 注文の多い灯", holdMs:1500, bg:"<mist_rest・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"休み所に、小さな灯を抱えた幽霊。", holdMs:2500, bg:"<mist_rest・仮>" },
++        { who:"npc_mist_spirit", e:"normal", t:"頼みがあるんです。花は三本、白だけ、茎は斜め。置く向きは明け方の側、でも朝日が当たる一つ手前に。" },
++        { who:"atsu", e:"normal", t:"あ、悪い。三本のあと、一回書かせて？" },
++        { who:"npc_mist_spirit", e:"normal", t:"三本です。できたら、いちばん短いのを真ん中に。" },
++        { who:"atsu", e:"surprise", t:"「三本」だけで一行使っちゃだめだったね笑" },
++        { who:"kiki", e:"normal", t:"花から始めましょう。置く向きは、一緒に確かめてよいですか？" },
++        { who:"mua", e:"normal", t:"待ってる人のこと、よく覚えてるんだね。" },
++        { who:"npc_mist_spirit", e:"normal", t:"渡す相手が、短い茎も捨てずに取っておく人だったものですから。" },
++        { who:"mua", e:"happy", t:"じゃあ、短いのもちゃんと真ん中ね。覚えた♪" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"3階", t:"休み所で明かりを借り、石の縁へ。" },
++      ],
++      side: [
++        { band:true, fxText:"花は白いものを三本だけ。案内してもらった場所に置くと、幽霊はさらに半歩だけ右へと教えてくれる。", holdMs:2500 },
++        { who:"atsu", e:"wink", t:"今の半歩は書く？ もう置いたからいらない？笑" },
++        { who:"npc_mist_spirit", e:"normal", t:"半歩は、わたしが覚えておきます。来てくださって、ありがとう。" },
++      ],
++      boss: [
++        { band:true, fxText:"かすれた名前の影が、置きかけの花を持って石垣の向こうへ隠す。", holdMs:2500, bg:"<mist_edge・仮>" },
++        { who:"npc_mist_spirit", e:"normal", t:"茎、もし折れたら短い方もそのままでいいです。拾える所だけで……。" },
++        { who:"kiki", e:"troubled", t:"取りやすい方からでつ。縁の石に足を取られないように。" },
++      ],
++      end: [
++        { band:true, fxText:"三本とも戻る。幽霊が、花を受け取る小さな皿を自分で傾けた。", holdMs:2500, bg:"<mist_edge・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"atsu", e:"normal", t:"あとの向きはお任せしていい？" },
++        { who:"npc_mist_spirit", e:"normal", t:"はい。……ここで、朝を待っています。" },
++        { who:"atsu", e:"normal", t:"大丈夫。紙に書いた向きより、自分で向けたい方でいいよ！" },
++        { who:"mua", e:"happy", t:"置けたね。あたしたち、灯りのあるとこまで戻ろ♪" },
++      ],
++    },
++    { no: 4, title: "露の渡し",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第4話 露の渡し", holdMs:1500, bg:"<mist_pond・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"道の端に、露を手で運ぶ人。透明な杯を、池の向こうへ持っていくところだ。", holdMs:2500, bg:"<mist_pond・仮>" },
++        { who:"erubin", e:"normal", t:"揺らして落とさないというより、落ちそうな時に歩かないんだね。" },
++        { who:"kyuko", e:"normal", t:"先に行こうとしたら、石が見えなくなった。待つ作戦にする。" },
++        { who:"erubin", e:"normal", t:"先に足を出すと、戻すときに杯が揺れるからね。見えてからでいいよ。" },
++        { who:"mua", e:"normal", t:"歩けるとこまででいいよ。先、あたしが見てる。" },
++        { who:"kyuko", e:"normal", t:"じゃ、こっちの石は俺が見る。見えた方から教え合お。" },
++        { who:"mua", e:"surprise", t:"え、白いと思ったの、石じゃなくて水に映ってるやつだ💦" },
++        { who:"erubin", e:"normal", t:"水が揺れたら像も揺れるね。動かない方に足を置こうかな。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"4階", t:"浅い池の端、沈まない石の道へ。" },
++      ],
++      side: [
++        { band:true, fxText:"片方だけ欠けた杯を拾い、池の入口の石に戻す。迷った人の目印になる。", holdMs:2500 },
++        { who:"kyuko", e:"normal", t:"欠けた側を池に向けたら、帰りもどっちが水か分かるね。" },
++        { who:"mua", e:"happy", t:"あ、いいぢゃん。置いたら見えやすくなった✨" },
++      ],
++      boss: [
++        { band:true, fxText:"渡し守りが霧の中の石を照らす。水面が見えなくなった時に止まり、露の入った杯をそのまま渡せば合格。", holdMs:2500, bg:"<mist_pond・仮>" },
++        { who:"kyuko", e:"normal", t:"ほい。霧で見えないときの一歩だけ、待てばいいんだね。" },
++      ],
++      end: [
++        { band:true, fxText:"向こう岸で、杯の露が風に光る。渡し守りは礼の代わりに、白い花びらを一枚、台へ置いた。", holdMs:2500, bg:"<mist_pond・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"erubin", e:"normal", t:"先へ行く道が、静かな方から見えたね。" },
++        { who:"mua", e:"happy", t:"白い花びら、見えた。杯のとこだけ先に春が来たみたい♪" },
++      ],
++    },
++    { no: 5, title: "名のない花",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第5話 名のない花", holdMs:1500, bg:"<mist_flower・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"みゅあが、手すりのある墓の前で止まった。白い花。手すりの低い所だけ、小さな手が何度も触れたように丸い。", holdMs:2500, bg:"<mist_flower・仮>" },
++        { who:"mua", e:"troubled", t:"……ここ、お母さんのお墓。" },
++        { who:"takt", e:"normal", t:"では、わたくしの光を落としますね。" },
++        { who:"mua", e:"troubled", t:"ありがと。あたし、来たらなんか言おうって思ってたんだけど、いま出てこない。" },
++        { who:"takt", e:"normal", t:"花は、この先で増えていました。お持ちしましょうか。" },
++        { who:"mua", e:"normal", t:"ううん。今日は顔だけ見にきたって、言っときたい。" },
++        { who:"takt", e:"normal", t:"それなら、まだお時間を取ってください。わたくしはここを照らしています。" },
++        { who:"mua", e:"normal", t:"{name}、そこにいてくれる？　近すぎなくて、そのくらいがいい。" },
++        { band:true, fxText:"{name}は少し離れた所に立つ。名前を読み上げる人はいない。", holdMs:2500 },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"5階", t:"花の多い墓列へ。目印を動かさない。" },
++      ],
++      side: [
++        { band:true, fxText:"手すりの近くに散った花びらを寄せる。墓に触れず、風で散らない浅い器を横に置く。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"器は手すりより低い所へ。風が当たったら、少しだけ後ろへ引きます。" },
++        { who:"mua", e:"normal", t:"そこ、置いていいよ。石の字は隠れないから。" },
++      ],
++      boss: [
++        { band:true, fxText:"白い尾が霧を引き、墓列の目印を隠す。", holdMs:2500, bg:"<mist_flower・仮>" },
++        { who:"takt", e:"normal", t:"雨に濡れていない石が本物です。踏まずに横へ。" },
++      ],
++      end: [
++        { band:true, fxText:"霧が薄くなり、みゅあは石に向かって軽く手を振った。", holdMs:2500, bg:"<mist_flower・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"troubled", t:"歌ってた人だったの。病気で声が出なくなって……帰ってこなくなった。" },
++        { who:"takt", e:"normal", t:"ここまでの道は、わたくしが覚えました。帰るときにも、また寄れますよ。" },
++        { who:"mua", e:"normal", t:"うん。……次は、もうちょっと何か言えるといいな。" },
++        { band:true, fxText:"みゅあはそれ以上を言わなかった。向こうの石の間で、眠れない人たちの声がした。", holdMs:2500 },
++      ],
++    },
++    { no: 6, title: "おやすみの場所",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第6話 おやすみの場所", holdMs:1500, bg:"<mist_door・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"休み所には、眠れない幽霊が遠慮がちに並んでいる。", holdMs:2500, bg:"<mist_door・仮>" },
++        { who:"npc_mist_spirit", e:"normal", t:"歌が戻ってきたら、置く場所はどこですか。私、よく聞こえる方がいいです。" },
++        { who:"npc_mia", e:"normal", t:"ここから外まで届くよう、一緒に考えましょう。" },
++        { who:"npc_mist_spirit", e:"normal", t:"外がいい人もいるけど、わたしは扉の近くが落ち着くんです。" },
++        { who:"kiki", e:"normal", t:"では扉を空けておきましょう。どちらからでも、近すぎたら離れられまつ。" },
++        { who:"mua", e:"normal", t:"ね、いちばん最初に無くなったのも、その歌？" },
++        { who:"npc_mist_spirit", e:"normal", t:"そうです。誰かの足音が夜中に一度だけ。それから、毎晩鳴らなくなった。" },
++        { band:true, bg:"bq0_birthday_door", memory:true, figOut:true, fxText:"みゅあは誕生日の朝を思い出した。枕の端には日が差していた。いつもなら近づいてくる、お父さんの足音がしなかった。", holdMs:3900 },
++        { who:"mua", e:"troubled", t:"足音のあと、誰も歌いに来なかったの？", bg:"<mist_door・仮>" },
++        { who:"npc_mist_spirit", e:"normal", t:"来ると思って、何晩か起きていました。でも、もう待ち方も忘れそうで。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"6階", t:"休み所で、子守歌がなくなった夜を聞く。" },
++      ],
++      side: [
++        { band:true, fxText:"遠くで聞きたい幽霊、近くで聞きたい幽霊に、別々の腰掛けを置く。距離を選べても歌は一つ。", holdMs:2500 },
++        { who:"mua", e:"normal", t:"近くでも遠くでも聞けるなら、同じ場所にぎゅうぎゅうにならなくていいね✨" },
++        { who:"npc_mia", e:"normal", t:"そうね。歌が戻ったら、座る所はみんなで決めましょう。" },
++      ],
++      boss: [
++        { band:true, fxText:"灯守りが灯りを集めすぎ、寝場所がまぶしくなる。", holdMs:2500, bg:"<mist_door・仮>" },
++        { who:"kiki", e:"normal", t:"少し暗くしましょう。怖いなら、みんな同じ灯のそばに。" },
++        { who:"mua", e:"normal", t:"{name}、入口の灯は残そ。帰る人がここを見つけられるように。" },
++      ],
++      end: [
++        { band:true, fxText:"小さな灯を一つ残して、休み所が静かになる。", holdMs:2500, bg:"<mist_door・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"troubled", t:"お父さん、最初にあの歌を取りに来たんだね。" },
++        { who:"npc_mia", e:"normal", t:"確かめられるまでは、そうかもしれない、で持っていていいと思うわ。" },
++        { who:"mua", e:"normal", t:"うん。取りに来た人を知ってるかは、この先で聞いてみる。" },
++      ],
++    },
++    { no: 7, title: "光の手前",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第7話 光の手前", holdMs:1500, bg:"<mist_stone・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"古い石穴の底に、銀のタクトの光が筋になって落ちる。光の先に、細い音の通り道。", holdMs:2500, bg:"<mist_stone・仮>" },
++        { who:"npc_clockkeeper", e:"normal", t:"歌は一か所にしまうより、ここみたいに小さな道を通した方が遠くに届くらしい。" },
++        { who:"takt", e:"normal", t:"わたくしは、光る方法を覚えたつもりでいました。それだけでは、先へ進めないのですね。" },
++        { who:"sorashido", e:"normal", t:"ほほー、石を挟んだ向こうだけ音が返ってますねー。大きさじゃなくて、穴の向きか。" },
++        { who:"mua", e:"normal", t:"照らすだけでも助かったよ。今度は聞こえるとこまで、ついて来てね♪" },
++        { who:"takt", e:"normal", t:"では{name}さん、わたくしは声がした方を照らしましょう。" },
++        { who:"sorashido", e:"normal", t:"聞こえる所で止まってみます。反対側まで押し込む必要は無さそうです。" },
++        { who:"mua", e:"happy", t:"うん、聞こえたら合図して〜。光が当たったとこ、あたし見てるね♪" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"7階", t:"霧の下を通る音だけが届く穴へ。" },
++      ],
++      side: [
++        { band:true, fxText:"石穴の口に、転がっていた小石を寄せる。音の出る穴だけは一つもふさがない。", holdMs:2500 },
++        { who:"sorashido", e:"normal", t:"目印は口からちょっと離しましょう。残したいのは石じゃなく、すき間の方ですね。" },
++        { who:"takt", e:"normal", t:"ありがとうございます。小さく音を出して、向こうで返るか確かめます。" },
++      ],
++      boss: [
++        { band:true, fxText:"まもり手が石穴をふさぐ。音が途中で切れ、反対側の霧が跳ねる。", holdMs:2500, bg:"<mist_stone・仮>" },
++        { who:"sorashido", e:"normal", t:"割ってしまうと向こうが聞こえないですねー。音の通る石だけ動かしましょう。" },
++        { who:"takt", e:"normal", t:"塞がっていない穴が一つ。わたくしが、先を照らします。" },
++      ],
++      end: [
++        { band:true, fxText:"石穴の向こうに、ゴーストの台へ続く細い霧の筋。", holdMs:2500, bg:"<mist_stone・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"takt", e:"normal", t:"銀のままで、まだ行けます。曲がる所はお知らせいたします。" },
++        { who:"mua", e:"normal", t:"見えた見えた。あたしたちが歩いた側からも、ちゃんと聞こえるね♪" },
++      ],
++    },
++    { no: 8, title: "眠りの取り分",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第8話 眠りの取り分", holdMs:1500, bg:"<mist_stand・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"台の横に、ほかの歌の荷札より古い荷札が一枚。何度も触って、角が丸くなっている。", holdMs:2500, bg:"<mist_stand・仮>" },
++        { who:"npc_minion_boss", e:"normal", t:"いちばん古い荷です。順番を変えないでください。" },
++        { who:"mua", e:"normal", t:"大事に触ってたのは誰？" },
++        { who:"npc_minion_boss", e:"normal", t:"受取人の名前を聞いていません。後から来た歌も、みんな同じように包むように、と。" },
++        { who:"erubin", e:"normal", t:"包み方がやさしくても、聞きたい人に戻ってないんだよね。" },
++        { who:"npc_minion_boss", e:"normal", t:"取り違えないようにしてあるんです。古い荷札から順に持って行きます。" },
++        { who:"kiki", e:"normal", t:"順番は分かりました。では、どなたが返しに来るのですか？" },
++        { who:"npc_minion_boss", e:"normal", t:"返す方の話は聞いていません。頼まれたのは、先へ送ることだけです。" },
++        { who:"mua", e:"troubled", t:"そっか。先に取りに来た人のことしか、書いてないんだ。" },
++        { who:"erubin", e:"normal", t:"古い順なのは、ここまで届いた順だよね。受け取る順じゃないよ。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"8階", t:"歌の控え所を抜け、墓列の奥へ。" },
++      ],
++      side: [
++        { band:true, fxText:"眠れない人を近い灯籠まで送る。名前を呼ばず、灯りの数が減ったら戻ってきていいと伝える。", holdMs:2500 },
++        { who:"erubin", e:"normal", t:"いいね。戻ってきていい場所がある方が、先の灯まで歩けるからね。" },
++        { who:"kiki", e:"normal", t:"足音で呼ばずにすむよう、こちらが見えれば手を上げますね。" },
++      ],
++      boss: [
++        { band:true, fxText:"隊長は古い荷札を台の溝へ押し込み、歌を送ろうとする。", holdMs:2500, bg:"<mist_stand・仮>" },
++        { who:"kiki", e:"normal", t:"荷札が先へ行っても歌が戻る道は作れまつ。台の線を外しに行きましょう。" },
++      ],
++      end: [
++        { band:true, fxText:"古い荷札は落ちず、台の上に残った。歌は、空でなく墓列の奥にある。", holdMs:2500, bg:"<mist_stand・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"normal", t:"通り過ぎないように、あの石を見てから行こう。" },
++        { who:"mua", e:"normal", t:"一回立ち止まってから行こ。……間違えて別の荷札を触りたくない。" },
++      ],
++    },
++    { no: 9, title: "静かな合図",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第9話 静かな合図", holdMs:1500, bg:"<mist_garden・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"幽霊の一人が、今夜は灯りを増やさないでほしいと頼む。眠れそうな人が、ようやく一人いるから。", holdMs:2500, bg:"<mist_garden・仮>" },
++        { who:"dra", e:"troubled", t:"おで、怖くてもさっきより小さい声でいけるぞ。" },
++        { who:"momosuke", e:"normal", t:"じゃあ後ろお願いね。かくれる方じゃなくて、最後まで守る方。" },
++        { who:"npc_mia", e:"normal", t:"歌も声もいらないときは、手を振るだけでいいわ。" },
++        { who:"dra", e:"normal", t:"手なら振れるぞ。後ろの人が見えたら、止まるからな。" },
++        { who:"momosuke", e:"happy", t:"えらい。もも、振り返ったらちゃんと手を上げるね。" },
++        { who:"kiki", e:"normal", t:"前が暗くても、先の方が手を上げるまで待っていてください。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"9階", t:"休み所から、少ない灯りをつないで歩く。" },
++      ],
++      side: [
++        { band:true, fxText:"灯籠庭の腕試しは、起こさずに通り過ぎること。眠った幽霊のそばをよける白い石を一つ置く。", holdMs:2500 },
++        { who:"npc_mia", e:"normal", t:"明かりを増やす代わりの石ね。その人が起きない場所に置きましょう。" },
++        { who:"momosuke", e:"normal", t:"もも、手すりの陰に置くね。通る人の足先には見えると思う。" },
++      ],
++      boss: [
++        { band:true, fxText:"灯籠の見守りが道の半分を暗くする。手を振って、見えるまで互いを待つ。", holdMs:2500, bg:"<mist_garden・仮>" },
++        { who:"dra", e:"troubled", t:"急がないぞ。おでが見えなくなっても、ちゃんとそこで止まってるからな。" },
++        { who:"momosuke", e:"normal", t:"うん、見えてるよ。そのまま、ももが手を振るまで待ってね。" },
++      ],
++      end: [
++        { band:true, fxText:"ドラが最後に通り、静かに手を振った。ももも短く振り返す。", holdMs:2500, bg:"<mist_garden・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kiki", e:"normal", t:"次の道を、眠ってる場所と分けて進めまつ。" },
++        { who:"npc_mia", e:"normal", t:"振った手が返ってきたわ。もう、向こうの道へ進んで大丈夫ね。" },
++      ],
++    },
++    { no: 10, title: "帰る子守歌",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第9章 霧の墓所\n第10話 帰る子守歌", holdMs:1500, bg:"<mist_stage・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"ゴーストの背中に古い荷札。台の下に、小さな声が鳴りそうな場所が一つ残っている。", holdMs:2500, bg:"<mist_stage・仮>" },
++        { who:"npc_mist_ghost", e:"normal", t:"これはムー様が最初にお預けになった歌です。わたしが四天王の二人目として守ります。" },
++        { who:"mua", e:"troubled", t:"……やっぱり、最初だったんだ。" },
++        { who:"npc_mist_ghost", e:"normal", t:"何をお預けになったかは、開けずとも分かっています。長く守ってきましたから。" },
++        { who:"mua", e:"troubled", t:"守らないで。あたしが聞けるくらいのところに、返して。" },
++        { who:"npc_mia", e:"normal", t:"返してほしいと願う人が、ここに来たのよ。" },
++        { who:"npc_mist_ghost", e:"normal", t:"返したあと、消えてしまったら？　わたしには、そのとき戻す荷札がありません。" },
++        { who:"npc_mia", e:"normal", t:"聞いた人は覚えていられるわ。それは、荷札の中に置いたままにするのとは違うでしょう。" },
++        { band:true, fxText:"霧が二つに割れ、片方だけに暗い光が満ちる。", holdMs:2500 },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"10階", t:"霧の舞台へ。声を返す道を一つだけ残す。" },
++      ],
++      side: [
++        { band:true, fxText:"帰りの道に灯を一つ残す。戻った声を誰かに聞かせるなら、まずどこで立ち止まるか、みゅあが選ぶ。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"ここなら、戻る人の足を先に照らせます。" },
++        { who:"mua", e:"normal", t:"うん、ここで待ってて。聞けなかったら、それでもここへ戻ってくるから。" },
++      ],
++      boss: [
++        { who:"mua", e:"troubled", t:"全部取り返さなくていい。ちょっとだけでいいから、あたし、もう一度聞きたい。", bg:"<mist_stage・仮>" },
++        { band:true, fxText:"{name}のマスモンたちが、古い荷札をかばうゴーストの前へ。", holdMs:2500 },
++      ],
++      end: [
++        { band:true, fxText:"ゴーストが倒れ、すぐ起きかける。", holdMs:2500, bg:"<mist_stage・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"npc_mist_ghost", e:"normal", t:"わたし、もともと死んでるので……。いえ、今度はお返しします。" },
++        { who:"takt", e:"normal", t:"お渡しくださるなら、荷札はそこに。わたくしは動かさずにおきます。" },
++        { band:true, fxText:"古い荷札から母の声で一小節だけ子守歌が流れる。歌詞はなく、続きは聞こえない。みゅあが目を閉じる。", holdMs:2500, figOut:true, bgm:"melo_erfolg_piano" },
++        { who:"mua", e:"troubled", t:"お母さんの歌を、閉じ込めたままにしちゃだめだよ、お父さん。" },
++        { band:true, fxText:"{name}の手に「子守歌」が戻る。銀のタクトからやわらかい光が広がり、綱を留めていた先まで照らす。", holdMs:2500 },
++        { band:true, fxText:"みゅあが振り返る。銀色だったタクトは光そのものになり、「光のタクト」の姿でふわりと浮いた。", holdMs:2500, bg:"<mist_dawn・仮>" },
++        { who:"takt", e:"normal", t:"歌がもう一度届くように、わたくしも光をお貸しします。" },
++        { who:"mua", e:"normal", t:"……あったかい。{name}、ちゃんと先が見えるね。" },
++        { band:true, fxText:"ゴーストが先へ浮かび、遠くの城の見張りをわっと驚かせて道を空けた。城の上では夜が明けない。次は、夜の城。", holdMs:2500, bg:"<mist_castle・仮>", figOut:true },
++      ],
++    },
++  ],
++  outEnd: [
++    { band:true, fxText:"画面の前で、曲が終わってから一度だけ、ドラが深く息を吐いた。", holdMs:2500, bg:"monhero_plaza", frame:"none", bgm:"default" },
++    { who:"dra", e:"normal", t:"おで、途中までは本当に怖かったけど、最後は聞いてたぞ。" },
++    { who:"momosuke", e:"normal", t:"うん。ももも最後まで聞いた。" },
++    { who:"dra", e:"normal", t:"次の箱、開ける前に教えてな。黙って聞く準備するから。" },
++    { who:"momosuke", e:"normal", t:"うん。じゃ、ももが灯りの方に持ってくね。" },
++    { who:"kiki", e:"normal", t:"一小節だけなのに、長く残る気がしまつ。" },
++    { who:"mua", e:"normal", t:"{name}、次のは明るいとこで開こ。画面が暗いからじゃないよ。" },
++    { band:true, fxText:"箱の裏に「第10章 夜の城」。", holdMs:2500 },
++  ],
++});
++// </beat-quest-story-ch9>
+ // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
+ // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
+@@ -17218,5 +17596,6 @@
+   51: ['title', 'field'], 52: ['bright', 'bright'], 53: ['calm', 'calm'], 54: ['bright', 'bright'], 55: ['field', 'calm'], 56: ['calm', 'bright'], 57: ['field', 'tense'], 58: ['tense', 'tense'], 59: ['bright', 'field'], 60: ['tense', 'festival'],
+   61: ['field', 'calm'], 62: ['bright', 'bright'], 63: ['calm', 'field'], 64: ['field', 'bright'], 65: ['tense', 'calm'], 66: ['calm', 'calm'], 67: ['field', 'tense'], 68: ['tense', 'tense'], 69: ['bright', 'calm'], 70: ['tense', 'farewell'],
+-  71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'] });
++  71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'],
++  81: ['title', 'calm'], 82: ['bright', 'bright'], 83: ['calm', 'calm'], 84: ['field', 'calm'], 85: ['calm', 'farewell'], 86: ['calm', 'calm'], 87: ['tense', 'field'], 88: ['tense', 'tense'], 89: ['calm', 'calm'], 90: ['tense', 'calm'] });
+ const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+ // 台本の背景名を data/breeder.js の絵に対応させる。
+@@ -17288,4 +17667,19 @@
+   '<sand_slope・仮>': 'bq_great_rock',
+ });
++const BEAT_QUEST_STORY_BG_CH9 = Object.freeze({
++  '<mist_gate・仮>': 'bq_field_gate',
++  '<mist_bridge・仮>': 'bq2_fog_bridge',
++  '<mist_rest・仮>': 'bq2_harbor_inn',
++  '<mist_pond・仮>': 'bq2_fog_bridge',
++  '<mist_flower・仮>': 'bq3_herb_hill',
++  '<mist_door・仮>': 'bq2_inn_room_night',
++  '<mist_stone・仮>': 'bq_whisper_cave',
++  '<mist_stand・仮>': 'bq3_storehouse',
++  '<mist_garden・仮>': 'bq_village_night',
++  '<mist_stage・仮>': 'bq2_fog_bridge',
++  '<mist_edge・仮>': 'bq_great_rock',
++  '<mist_dawn・仮>': 'bq2_breakwater_dawn',
++  '<mist_castle・仮>': 'bq_watchtower',
++});
+ const BEAT_QUEST_STORY_BG = Object.freeze({
+   ...BEAT_QUEST_STORY_BG_CH4,
+@@ -17294,4 +17688,5 @@
+   ...BEAT_QUEST_STORY_BG_CH7,
+   ...BEAT_QUEST_STORY_BG_CH8,
++  ...BEAT_QUEST_STORY_BG_CH9,
+   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
+   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
+@@ -17309,5 +17704,5 @@
+ });
+ // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
+-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH6), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8)]);
++const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH6), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH9)]);
+ // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
+ //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+@@ -17341,4 +17736,5 @@
+     typeof BEAT_QUEST_STORY_CH7 === 'object' ? BEAT_QUEST_STORY_CH7 : null,
+     typeof BEAT_QUEST_STORY_CH8 === 'object' ? BEAT_QUEST_STORY_CH8 : null,
++    typeof BEAT_QUEST_STORY_CH9 === 'object' ? BEAT_QUEST_STORY_CH9 : null,
+   ];
+   // 未収録の章で止める。後ろの章を前に詰めると通し番号と回想がずれる。
+@@ -17506,4 +17902,15 @@
+   { id: 'bq_ch8_ep9', date: '2026-12-19 17:09', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[8]; return `ビートクエスト 第8章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(79); }, unlockedKey: 'beatQuestCh8Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   { id: 'bq_ch8_ep10', date: '2026-12-19 17:10', get title() { const e = BEAT_QUEST_STORY_CH8.episodes[9]; return `ビートクエスト 第8章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(80); }, unlockedKey: 'beatQuestCh8Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  // 第9章 霧の墓所。各話を見た印で回想が開く。
++  { id: 'bq_ch9_ep1', date: '2026-12-19 18:01', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[0]; return `ビートクエスト 第9章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(81); }, unlockedKey: 'beatQuestCh9Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep2', date: '2026-12-19 18:02', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[1]; return `ビートクエスト 第9章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(82); }, unlockedKey: 'beatQuestCh9Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep3', date: '2026-12-19 18:03', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[2]; return `ビートクエスト 第9章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(83); }, unlockedKey: 'beatQuestCh9Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep4', date: '2026-12-19 18:04', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[3]; return `ビートクエスト 第9章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(84); }, unlockedKey: 'beatQuestCh9Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep5', date: '2026-12-19 18:05', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[4]; return `ビートクエスト 第9章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(85); }, unlockedKey: 'beatQuestCh9Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep6', date: '2026-12-19 18:06', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[5]; return `ビートクエスト 第9章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(86); }, unlockedKey: 'beatQuestCh9Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep7', date: '2026-12-19 18:07', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[6]; return `ビートクエスト 第9章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(87); }, unlockedKey: 'beatQuestCh9Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep8', date: '2026-12-19 18:08', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[7]; return `ビートクエスト 第9章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(88); }, unlockedKey: 'beatQuestCh9Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep9', date: '2026-12-19 18:09', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[8]; return `ビートクエスト 第9章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(89); }, unlockedKey: 'beatQuestCh9Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch9_ep10', date: '2026-12-19 18:10', get title() { const e = BEAT_QUEST_STORY_CH9.episodes[9]; return `ビートクエスト 第9章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(90); }, unlockedKey: 'beatQuestCh9Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
+   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
+diff --git a/monster-hero/src/parts/70-bootstrap.jsx b/monster-hero/src/parts/70-bootstrap.jsx
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3483,4 +3483,7 @@
+       [data-event-story^="bq_ch6_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+       [data-event-story^="bq_ch6_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
++      /* 第9章の横画面。章名と題が台詞欄に重ならないようにする。 */
++      [data-event-story^="bq_ch9_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
++      [data-event-story^="bq_ch9_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+     }
+     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1285,4 +1285,11 @@
+     Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴の主', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
+   ]),
++  // 霧の墓所。第81・83・85・87話のあと、霧門、池、花の小道、石穴で修行できる。
++  9: Object.freeze([
++    Object.freeze({ id: 'c9_mist', lo: 82, hi: 90, name: '霧門の脇道', lord: '霧門の主', after: 81, lv: 83, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Pixie', 'Monol', 'Spooky']) }),
++    Object.freeze({ id: 'c9_pond', lo: 84, hi: 92, name: '露の池のほとり', lord: '水鏡の主', after: 83, lv: 85, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Melody', 'Orihime']) }),
++    Object.freeze({ id: 'c9_flower', lo: 86, hi: 94, name: '白い花の小道', lord: '小道の主', after: 85, lv: 87, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Kyubi', 'Suezo', 'MelWhip']) }),
++    Object.freeze({ id: 'c9_echo', lo: 88, hi: 96, name: '石穴の響き道', lord: 'こだまの主', after: 87, lv: 89, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Monol', 'Ark', 'Ghost']) }),
++  ]),
+ });
+ const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
+@@ -1517,5 +1524,22 @@
+   Object.freeze({ train: 'c6_tunnel', x: 70, y: 13, wx: 71, wy: 14 }),
+ ]);
+-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 6, 7, 8]);
++// 入口の石の門から、灯籠をたどって池を越え、白い花の墓列を巡って霧の舞台へ。
++const BEAT_QUEST_MAP_CH9 = Object.freeze([
++  Object.freeze({ ep: 81, x: 10, y: 86, wx: 9, wy: 85 }),
++  Object.freeze({ ep: 82, x: 30, y: 86, wx: 29, wy: 85 }),
++  Object.freeze({ ep: 83, x: 50, y: 86, wx: 50, wy: 85 }),
++  Object.freeze({ ep: 84, x: 70, y: 86, wx: 71, wy: 85 }),
++  Object.freeze({ ep: 85, x: 90, y: 62, wx: 91, wy: 62 }),
++  Object.freeze({ ep: 86, x: 70, y: 62, wx: 71, wy: 62 }),
++  Object.freeze({ ep: 87, x: 50, y: 62, wx: 50, wy: 62 }),
++  Object.freeze({ ep: 88, x: 30, y: 62, wx: 29, wy: 62 }),
++  Object.freeze({ ep: 89, x: 30, y: 37, wx: 29, wy: 37 }),
++  Object.freeze({ ep: 90, x: 50, y: 13, wx: 50, wy: 14 }),
++  Object.freeze({ train: 'c9_mist', x: 10, y: 62, wx: 9, wy: 62 }),
++  Object.freeze({ train: 'c9_pond', x: 90, y: 86, wx: 91, wy: 85 }),
++  Object.freeze({ train: 'c9_flower', x: 90, y: 37, wx: 91, wy: 37 }),
++  Object.freeze({ train: 'c9_echo', x: 50, y: 37, wx: 50, wy: 37 }),
++]);
++const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 6, 7, 8, 9]);
+ const BEAT_QUEST_MAPS = Object.freeze({
+   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
+@@ -1527,4 +1551,5 @@
+   8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
+   6: Object.freeze({ pic: 'images/story-bg/bq_town_shop.jpg', nodes: BEAT_QUEST_MAP_CH6 }),
++  9: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', nodes: BEAT_QUEST_MAP_CH9 }),
+ });
+ const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+diff --git a/tools/mode/beat-quest-train-check.js b/tools/mode/beat-quest-train-check.js
+--- a/tools/mode/beat-quest-train-check.js
++++ b/tools/mode/beat-quest-train-check.js
+@@ -6,5 +6,5 @@
+ const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
+ const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
+-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[52,60],[54,62],[56,64],[58,66],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86]];
++const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[52,60],[54,62],[56,64],[58,66],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86],[82,90],[84,92],[86,94],[88,96]];
+ assert.equal(spots.length, ranges.length);
+ assert.equal(spots[0].after, 2);

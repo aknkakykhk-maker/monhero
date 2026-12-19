@@ -1,0 +1,420 @@
+{
+  "chapter": 9,
+  "isolated": false,
+  "fixtures": [],
+  "conditions": "仮の成績と体力で進みを点検。記録はメモリ上のみ。",
+  "episodes": [
+    {
+      "n": 81,
+      "title": "石の門",
+      "foes": [
+        "エイキ",
+        "ミミック",
+        "門前の夜すずめ"
+      ],
+      "exp": [
+        99840,
+        99840,
+        99840
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 4,
+      "memory": 26,
+      "id": "bq_ch9_ep1",
+      "key": "beatQuestCh9Ep1Seen"
+    },
+    {
+      "n": 82,
+      "title": "後ろの勇者",
+      "foes": [
+        "音を食べる影",
+        "剣士モッチー",
+        "石橋の灯の影"
+      ],
+      "exp": [
+        102849,
+        102849,
+        102849
+      ],
+      "spots": 1,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch9_ep2",
+      "key": "beatQuestCh9Ep2Seen"
+    },
+    {
+      "n": 83,
+      "title": "注文の多い灯",
+      "foes": [
+        "ミタラシ",
+        "ミミック",
+        "かすれた名前の影"
+      ],
+      "exp": [
+        105894,
+        105894,
+        105894
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch9_ep3",
+      "key": "beatQuestCh9Ep3Seen"
+    },
+    {
+      "n": 84,
+      "title": "露の渡し",
+      "foes": [
+        "ミーア",
+        "パンドラ",
+        "露の渡し守り"
+      ],
+      "exp": [
+        108975,
+        108975,
+        108975
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 3,
+      "memory": 17,
+      "id": "bq_ch9_ep4",
+      "key": "beatQuestCh9Ep4Seen"
+    },
+    {
+      "n": 85,
+      "title": "名のない花",
+      "foes": [
+        "ミーア",
+        "メロディー",
+        "花を隠す白い尾"
+      ],
+      "exp": [
+        112093,
+        112093,
+        112093
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch9_ep5",
+      "key": "beatQuestCh9Ep5Seen"
+    },
+    {
+      "n": 86,
+      "title": "おやすみの場所",
+      "foes": [
+        "クロミー",
+        "ミミック",
+        "眠れない灯守り"
+      ],
+      "exp": [
+        115247,
+        115247,
+        115247
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 4,
+      "memory": 21,
+      "id": "bq_ch9_ep6",
+      "key": "beatQuestCh9Ep6Seen"
+    },
+    {
+      "n": 87,
+      "title": "光の手前",
+      "foes": [
+        "プラント",
+        "剣士モッチー",
+        "石穴のまもり手"
+      ],
+      "exp": [
+        118437,
+        118437,
+        118437
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 3,
+      "memory": 18,
+      "id": "bq_ch9_ep7",
+      "key": "beatQuestCh9Ep7Seen"
+    },
+    {
+      "n": 88,
+      "title": "眠りの取り分",
+      "foes": [
+        "アーク",
+        "ドリーミィ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        121663,
+        121663,
+        121663
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch9_ep8",
+      "key": "beatQuestCh9Ep8Seen"
+    },
+    {
+      "n": 89,
+      "title": "静かな合図",
+      "foes": [
+        "音を食べる影",
+        "ミミック",
+        "灯籠の見守り"
+      ],
+      "exp": [
+        124926,
+        124926,
+        124926
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 3,
+      "memory": 17,
+      "id": "bq_ch9_ep9",
+      "key": "beatQuestCh9Ep9Seen"
+    },
+    {
+      "n": 90,
+      "title": "帰る子守歌",
+      "foes": [
+        "メルホイップ",
+        "音を食べる影",
+        "ゴースト"
+      ],
+      "exp": [
+        128225,
+        128225,
+        128225
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 18,
+      "memory": 33,
+      "id": "bq_ch9_ep10",
+      "key": "beatQuestCh9Ep10Seen"
+    }
+  ],
+  "train": [
+    {
+      "spot": "霧門の脇道",
+      "after": 81,
+      "lv": 82,
+      "lo": 82,
+      "hi": 90,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "spot": "露の池のほとり",
+      "after": 83,
+      "lv": 92,
+      "lo": 84,
+      "hi": 92,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "spot": "白い花の小道",
+      "after": 85,
+      "lv": 86,
+      "lo": 86,
+      "hi": 94,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "spot": "石穴の響き道",
+      "after": 87,
+      "lv": 96,
+      "lo": 88,
+      "hi": 96,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    }
+  ],
+  "reload": [
+    {
+      "label": "前章の終幕後",
+      "started": 80,
+      "cleared": 80
+    },
+    {
+      "label": "第85話の終幕後",
+      "started": 85,
+      "cleared": 85
+    },
+    {
+      "label": "第86話の冒頭後",
+      "started": 86,
+      "cleared": 85
+    },
+    {
+      "label": "第89話の終幕後",
+      "started": 89,
+      "cleared": 89
+    },
+    {
+      "label": "第90話の冒頭後",
+      "started": 90,
+      "cleared": 89
+    },
+    {
+      "label": "第90話の終幕後",
+      "started": 90,
+      "cleared": 90
+    },
+    {
+      "label": "修行後",
+      "started": 90,
+      "cleared": 90
+    },
+    {
+      "label": "第91話の終幕後",
+      "started": 91,
+      "cleared": 91
+    }
+  ],
+  "rewards": [
+    {
+      "n": 80,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 81,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 82,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 83,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 84,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 85,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 86,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 87,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 88,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 89,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 90,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 90,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 91,
+      "replay": false,
+      "count": 3
+    }
+  ],
+  "judgments": 63,
+  "original": {
+    "started": 99,
+    "cleared": 99
+  },
+  "trial": [
+    1
+  ],
+  "map": {
+    "pic": "images/story-bg/bq2_bg_fog_bridge.jpg",
+    "episodes": 10,
+    "spots": 4,
+    "connections": 9,
+    "openAt": [
+      81,
+      83,
+      85,
+      87
+    ]
+  },
+  "prev": {
+    "n": 80,
+    "title": "町の秒針",
+    "foes": [
+      "ウンディーネ",
+      "ゴーレム",
+      "モノリス"
+    ],
+    "start": 14,
+    "end": 17
+  },
+  "initial": [
+    [
+      "Mocchi",
+      96867
+    ],
+    [
+      "Tiger",
+      96867
+    ],
+    [
+      "Suezo",
+      96867
+    ]
+  ],
+  "lossRetry": 84,
+  "replay": [
+    "ゴースト"
+  ],
+  "next": {
+    "n": 91,
+    "title": "夜の門",
+    "foes": [
+      "ヤオビクニ",
+      "スプーキー",
+      "月門の見張り影"
+    ],
+    "start": 23,
+    "end": 4
+  },
+  "unchangedRank": true
+}

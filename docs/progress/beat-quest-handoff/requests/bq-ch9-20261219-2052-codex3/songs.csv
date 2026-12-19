@@ -1,0 +1,21 @@
+﻿曲ID,曲名,音源ID,登録先,山場・修行の使用先,味方の譜面,敵の通常譜面,敵の短縮譜面,音符数,最初の音符ms,最後の音符の終わりms
+rpg,RPG,melo_rpg,audio/bgm-rpg.mp3,道中のみ,70,59,59,5148,9490,233378
+sweet_trap,Sweet trap or spicy bullet,melo_sweet_trap,audio/bgm-sweet-trap.mp3,道中のみ,70,45,45,4389,15484,245867
+rising_hope,Rising Hope,melo_rising_hope,audio/bgm-rising-hope.mp3,道中のみ,70,58,58,6440,13815,78867
+neji_wa_ippon,ネジは1本,melo_neji_wa_ippon,audio/bgm-neji-wa-ippon.mp3,道中のみ,70,59,59,5940,13582,131806
+coconatsu,ココ☆ナツ,melo_coconatsu,audio/bgm-coconatsu.mp3,84,115,85,85,7787,9666,87178
+three_y_three_s,3y3s,melo_three_y_three_s,audio/bgm-three-y-three-s.mp3,85,115,56,56,8239,19232,112461
+dullahan_clockwork,呪われた騎士の時計仕掛け,melo_dullahan_clockwork,audio/bgm-dullahan-clockwork.mp3,82 / 83 / 89 / 90 / 霧門の脇道 / 石穴の響き道,1060,609,609,78220,19836,267991
+hopes_and_dreams,Hopes and Dreams,melo_hopes_and_dreams,audio/bgm-hopes-and-dreams.mp3,白い花の小道,475,256,256,27879,9792,170795
+battle_5,Battle #5,melo_battle_5,audio/bgm-battle-5.mp3,道中のみ,70,56,56,4999,12424,239981
+midnight_studio,Midnight Studio,melo_midnight_studio,audio/bgm-midnight-studio.mp3,86,115,55,55,7694,20143,203728
+zenbu_hissatsuwaza,全部必殺技でつ( `･ω･),melo_zenbu_hissatsuwaza,audio/bgm-zenbu-hissatsuwaza.mp3,道中のみ,70,54,54,6020,11786,101693
+eiki_boss_remix,綺季一閃 ～花雪に舞う詠姫～ battle remix,eiki_boss_remix,audio/bgm-eiki-boss-remix.mp3,道中のみ,70,29,29,4368,28236,204445
+dr_wily_stage_1,Dr.WILY STAGE 1,melo_dr_wily_stage_1,audio/bgm-dr-wily-stage-1.mp3,87,115,53,53,6301,9712,152720
+almagest,Almagest,melo_almagest,audio/bgm-almagest.mp3,道中のみ,70,30,30,3784,11477,85960
+sad_song,SAD SONG,melo_sad_song,audio/bgm-sad-song.mp3,道中のみ,70,57,57,5087,11959,207996
+nothing_without_you,Nothing Without You,melo_nothing_without_you,audio/bgm-nothing-without-you.mp3,道中のみ,70,30,30,4811,9361,177836
+haruka,ハルカ,melo_haruka,audio/bgm-haruka.mp3,露の池のほとり,475,288,288,38232,9106,87421
+bq_pro2,プロ戦闘BGM 2,original_pro_battle_02,audio/bgm-pro-battle-02.mp3,道中のみ,70,28,28,3680,11583,148417
+light_player,light player,melo_light_player,audio/bgm-light-player.mp3,88,115,52,52,7666,19628,254767
+4u_hitasura,4U ～ひたすら～,melo_4u_hitasura,audio/bgm-4u-hitasura.mp3,81,45,25,25,3177,8891,105724
