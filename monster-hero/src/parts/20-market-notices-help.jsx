@@ -621,6 +621,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 //   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
 //   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
 //   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
+// 通常服のあつの顔と同一のアイコン。取得に成功したものだけ、画像を保持せずURLで覚える。
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -675,6 +677,11 @@ const imagePreloadQueue = (() => {
     //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
     //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
