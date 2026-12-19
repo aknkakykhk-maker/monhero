@@ -1,0 +1,11 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -834,7 +834,7 @@
+   115: Object.freeze({ sp: 'Golem', name: '音返しの壁守り' }),
+   116: Object.freeze({ sp: 'Spooky', name: '戻り口の黒い紙', art: 'new' }),
+   117: Object.freeze({ sp: 'BqNoise', name: '幕を引く大影' }),
+-  118: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
++  118: Object.freeze({ sp: 'BqBandMember', name: '最後の見張り' }),
+   119: Object.freeze({ sp: 'Melody', name: '開演の音合わせ' }),
+   120: Object.freeze({ sp: 'Iblis', name: 'ムー', look: 'BqMoo' }),
+ });
