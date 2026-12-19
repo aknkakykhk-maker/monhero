@@ -1,24 +1,21 @@
 # モンヒロ｜いま何をしてる？
 
-12:20 JST 更新 · 12月19日  
+12:34 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント0体＋ぽっけ1体** · 12:20確認
+**サブエージェント0体＋ぽっけ1体** · 12:34確認
 
-- **ぽっけ**：窓口・main・公開サイトを照合。終わった検査から引き継ぎ。
+- **ぽっけ**：#10271後の最新mainに、体験版の残り2件を当てて独立合格版と一致を確認。[正式取り込みをハモくんへ依頼](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。
 
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜未受取でページを再読み込みしたときの注意書き（正式取り込み：ハモくん）**  
-候補だけ消え、クリアや確定済みの品は保持と実画面で確認。物語・修行で未受取がある間だけ注記。[写真と差分を窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/9d149163c845977905f0483fc0e050e373306159)。報酬やセーブの処理は変えない。
+物語・修行で未受取があるときだけ表示。[#10271後に適用できる更新差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。正式取り込み待ち。報酬・セーブは変えない。
 
 **ビークエ｜満杯時の戦利品案内（正式取り込み：ハモくん）**  
-受取不可の詳細から『戦利品の一覧へ』、一覧は空きのある種類か明示的な辞退を案内。週ボスの見出しまで変わる初版を差し替え、元の表示を保つ[V2をハモくんへ提出](https://github.com/aknkakykhk-maker/monhero/commit/b8b1de76e70cf579b8736607adb6373b61563ea7)。2件を重ねた[独立点検](https://github.com/aknkakykhk-maker/monhero/commit/f164b702f9bed6c07a0f11b7a005e447372b2681)も合格。報酬・上限・保存は変えない。正式検査・取り込み待ち。
-
-**ビークエ｜演奏途中の復帰（正式取り込み：ハモくん）**  
-物語で止まったときに、判定を進めず「この番をやり直す」を出す候補。別担当の検査は合格、週ボス・修行・モンビーは従来どおり。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/1addff9175150e10709df04a329632fc59839c7a)済み。[ひとりリザルトと共存する最新版も検査して提出](https://github.com/aknkakykhk-maker/monhero/commit/d71f7de6aa0d85dba3965761902b4a5f93dff235)。[最新のフロリエル音対応の上でも共存を確認して再提出](https://github.com/aknkakykhk-maker/monhero/commit/8a967816a91208df177eb94198eeb56f862f1251)。正式検査・main反映・実iPhoneはまだ。
+[#10271でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10271)した版は週ボスの表示にも及ぶと確認。週ボスの元表示を保つ[追補を最新mainに合わせて提出](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。戦利品の判定・得点・上限・保存は変えない。ハモくんの正式取り込み待ち。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
@@ -78,6 +75,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 ## ✅ 先に終わったもの
+
+- ビークエの演奏途中の復帰：[main入り（#10270）](https://github.com/aknkakykhk-maker/monhero/pull/10270)。同じ位置から再開、進まない場合は「この番をやり直す」。実iPhoneは未確認。
 
 - ビークエの敗北案内：序盤はまだ使えない修行へ誘導せず、第10話は拾った防具などを案内。[#10267でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10267)。戦闘・保存の処理は変更なし。
 - ビークエ第2章の戦闘背景：承認された右案を第11〜20話の戦闘・技・結果へ。[#10265でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10265)。修行・週ボスはそのまま。
