@@ -454,8 +454,6 @@
       main[data-rhythm-star-road] [data-rhythm-judgment-line]::before,main[data-rhythm-star-road] [data-rhythm-judgment-line]::after{content:"";position:absolute;top:50%;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff4b1;pointer-events:none;border-radius:50%;background:#03142b;box-shadow:0 0 0 1px #03112b,0 0 0 3px #74fbff}
       main[data-rhythm-star-road] [data-rhythm-judgment-line]::before{left:0;right:auto!important;filter:none!important}
       main[data-rhythm-star-road] [data-rhythm-judgment-line]::after{left:100%}
-      main[data-rhythm-star-road] [data-rhythm-judgment-band]{background:none!important;border:none!important}
-      main[data-rhythm-star-road] [data-rhythm-judgment-core],main[data-rhythm-star-road] [data-rhythm-judgment-edge]{background:none!important}
       main[data-rhythm-star-road] [data-rhythm-rank-badge]{border-radius:50%!important;color:#ffde91!important;background:linear-gradient(145deg,#092346,#03142b)!important;border:2px solid #ffde91!important;box-shadow:inset 0 0 0 2px #092346,inset 0 0 0 3px #ffdf945c!important}
       main[data-rhythm-star-road] [data-rhythm-score]{font-style:italic;letter-spacing:-.025em!important;font-weight:950;text-shadow:0 2px 0 #092346!important}
       main[data-rhythm-star-road] [data-rhythm-mode-label]{color:#ffde91!important}
