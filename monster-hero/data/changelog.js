@@ -35,6 +35,15 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 12:02", type:'update', title:'寿命が来たマスモンにも、トレーニングチケットが使えるようになりました', status:'new', group:'assistant', releaseFlag:'assistantMasmonBond',
+    items:[
+      'M/B管理で、寿命が来た助手のマスモンにもトレーニングチケット・重トレーニングチケットを使えるようになりました。',
+      '寿命が来たマスモンの伸びは少しだけです(いつもの約4分の1)。チケットを選ぶ画面にも「伸びは少しだけです」と出ます。',
+      'チケットの窓とM/B管理の欄に、寿命が来たかと、寿命までの残りの目安(あと約◯日)が出るようになりました。',
+      '寿命が来たあと自分で能力が伸びないのは、これまでどおりです。',
+    ],
+  },
+  {
     date: "2026-12-19 10:34", type:'content', group:'monster', title:'新モンスター「フロリエル」実装予告', status:'new',
     image:'images/events/floriel-notice.jpg?v=7154dfb11b9a',
     items:[
