@@ -1104,8 +1104,8 @@ const RhythmOptions = ({
   };
   return React.createElement("main", {
     "data-rhythm-options": true,
-    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     className: "flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white",
+    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     style: {
       paddingTop: 'var(--mh-sa-top)',
       paddingLeft: 'var(--mh-sa-left, 0px)',
