@@ -57,7 +57,7 @@
 縦横3サイズで点・自己ベスト・判定は変わらず、戻る／再演奏も操作できた。**トオシくんが正式検査・取り込み担当。**
 
 **モンビー｜曲選び**  
-右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。トオシくんが正規生成。配信反映・実機の確認は別。
+右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで選曲・難易度・曲順・閉じるを再確認。先の配信はmainの前進で見送り、[新しい配信ジョブ](https://github.com/aknkakykhk-maker/monhero/actions/runs/50430333919)待ち。公開サイトはまだ10:42版。実機未確認。
 
 **フロリエル｜18/18技の素材完了**  
 担当：クロード側・スコアくん  
