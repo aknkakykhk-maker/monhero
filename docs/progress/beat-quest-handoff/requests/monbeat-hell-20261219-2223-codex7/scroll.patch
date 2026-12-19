@@ -1,0 +1,28 @@
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -3262,5 +3262,5 @@
+   if(canvasReady){const lines=roadLinesRef.current,areaH=travel.rect.height,areaW=travel.rect.width;let count=0;
+     const scrollNow=rhythmScrollPos(visualTime),beatFrom=rhythmScrollTimeAt(scrollNow-travelMs*.35);for(let k=Math.ceil(((Number.isFinite(beatFrom)?beatFrom:visualTime)-rhythmBeatZeroAt(roadGrid,visualTime))/beatMs)-1;count<64;k++){const t=rhythmBeatLineTime(roadGrid,zeroMs+k*beatMs),st=rhythmScrollPos(t);if(st<scrollNow-travelMs*.35)continue;if(st>scrollNow+travelMs*1.05){if(!RHYTHM_SCROLL.back||rhythmScrollMinAfter(t)>scrollNow+travelMs*1.05)break;continue;}if(t<0)continue;
+-      const progress=1-(rhythmScrollPos(t)-rhythmScrollPos(visualTime))/travelMs,y=travel.spawnY+rhythmProjectTravelProgress(progress)*travel.travelPx+travel.noteHeight/2;
++      const progress=1-(st-scrollNow)/travelMs,y=travel.spawnY+rhythmProjectTravelProgress(progress)*travel.travelPx+travel.noteHeight/2;
+       if(!(y>=0&&y<=areaH))continue;const yr=y/areaH,o=count*6;
+       lines[o]=y;lines[o+1]=rhythmProjectBoundary(0,yr)*areaW;lines[o+2]=rhythmProjectBoundary(RHYTHM_LANE_COUNT,yr)*areaW;lines[o+3]=((k%bar)+bar)%bar===0?1:0;lines[o+4]=rhythmProjectionScale(yr);
+@@ -3293,5 +3293,6 @@
+   // 2026-10-13 社長「消すなんてルール決めたことない」(10/13 午前の「約0.3秒で消す」は受け取り違いだったので戻した)。終わりを過ぎたら片付ける
+   if(note.done&&!failedTrail&&!clearFlash){note._rhythmCanvasSettled=true;return;}
+-  const progress=1-(rhythmScrollPos(note.timeMs,note.scrollGroup)-rhythmScrollPos(visualTime,note.scrollGroup))/travelMs,visible=failedTrail||note.activePointerId!==null||(progress>=-.1&&progress<=1.18);
++  const here=rhythmScrollPos(visualTime,note.scrollGroup);
++  const progress=1-(rhythmScrollPos(note.timeMs,note.scrollGroup)-here)/travelMs,visible=failedTrail||note.activePointerId!==null||(progress>=-.1&&progress<=1.18);
+   if(!visible||!travel||!canvasReady)return;
+   perfDrawn++;
+@@ -3300,7 +3301,9 @@
+   if(clearFlash)yPx=travel.judgmentY;
+   yPx=Math.round(yPx);
+-  const releaseTargetMs=rhythmReleaseTargetMs(note),releaseProgress=1-(rhythmScrollPos(releaseTargetMs,note.scrollGroup)-rhythmScrollPos(visualTime,note.scrollGroup))/travelMs,releaseYpx=Math.round(travel.spawnY+rhythmProjectTravelProgress(releaseProgress)*travel.travelPx),bodyPx=Math.max(0,yPx-releaseYpx);
+   // 帯を持つかは元の種類で決める。触った FLICK は判定のため type が 'HOLD' に化けているが帯は無い
+   const hasBody=rhythmNoteHasBody(note);
++  // 帯のない粒は終端の座標を使わない。帯は先頭と同じスクロール表の現在位置を使う。
++  const releaseYpx=hasBody?Math.round(travel.spawnY+rhythmProjectTravelProgress(1-(rhythmScrollPos(rhythmReleaseTargetMs(note),note.scrollGroup)-here)/travelMs)*travel.travelPx):null;
++  const bodyPx=hasBody?Math.max(0,yPx-releaseYpx):0;
+   const activeSlideLane=RHYTHM_GESTURE_RUNTIME.slideVisualLaneForIndex(note.index),visualLane=activeSlideLane===null?note.lane:activeSlideLane;
+   const geo=rhythmNoteCanvasGeometry(note,yPx,visualLane,travel.rect,travel.noteHeight,hasBody?releaseYpx:null,{chartNowMs:songTimeMs-settings.judgmentTimingOffsetMs,visualTime,travelMs,spawnY:travel.spawnY,travelPx:travel.travelPx,gpu:gpuBandNow},hasBody?bodyPx:0);

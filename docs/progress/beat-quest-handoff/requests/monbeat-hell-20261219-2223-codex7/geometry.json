@@ -1,0 +1,59 @@
+[
+  {
+    "width": 390,
+    "totals": [
+      {
+        "beat": 11565,
+        "note": 37064
+      },
+      {
+        "beat": 4815,
+        "note": 18623
+      }
+    ],
+    "mismatch": 0,
+    "heads": 9266,
+    "bodies": 91,
+    "extra": 24,
+    "visible": 21,
+    "pixels": 0
+  },
+  {
+    "width": 844,
+    "totals": [
+      {
+        "beat": 11565,
+        "note": 37064
+      },
+      {
+        "beat": 4815,
+        "note": 18623
+      }
+    ],
+    "mismatch": 0,
+    "heads": 9266,
+    "bodies": 91,
+    "extra": 24,
+    "visible": 21,
+    "pixels": 0
+  },
+  {
+    "width": 320,
+    "totals": [
+      {
+        "beat": 11565,
+        "note": 37064
+      },
+      {
+        "beat": 4815,
+        "note": 18623
+      }
+    ],
+    "mismatch": 0,
+    "heads": 9266,
+    "bodies": 91,
+    "extra": 24,
+    "visible": 21,
+    "pixels": 0
+  }
+]

@@ -1,0 +1,680 @@
+[
+  {
+    "id": "zenbu_hissatsuwaza",
+    "total": 776,
+    "peak": 86,
+    "at": 82377
+  },
+  {
+    "id": "mu_itsuwari_no_gaika",
+    "total": 684,
+    "peak": 80,
+    "at": 22567
+  },
+  {
+    "id": "three_y_three_s",
+    "total": 637,
+    "peak": 77,
+    "at": 26144
+  },
+  {
+    "id": "grievous_lady",
+    "total": 634,
+    "peak": 73,
+    "at": 55597
+  },
+  {
+    "id": "walkure",
+    "total": 2855,
+    "peak": 72,
+    "at": 576587
+  },
+  {
+    "id": "megalovania_sans",
+    "total": 971,
+    "peak": 70,
+    "at": 50451
+  },
+  {
+    "id": "almagest",
+    "total": 613,
+    "peak": 70,
+    "at": 64053
+  },
+  {
+    "id": "lamia",
+    "total": 728,
+    "peak": 69,
+    "at": 23670
+  },
+  {
+    "id": "dr_wily_stage_1",
+    "total": 915,
+    "peak": 68,
+    "at": 107551
+  },
+  {
+    "id": "nnrt",
+    "total": 664,
+    "peak": 67,
+    "at": 34710
+  },
+  {
+    "id": "dullahan",
+    "total": 543,
+    "peak": 66,
+    "at": 63003
+  },
+  {
+    "id": "rose",
+    "total": 638,
+    "peak": 66,
+    "at": 146836
+  },
+  {
+    "id": "tsuki_ga_michiru_mae_ni",
+    "total": 1419,
+    "peak": 66,
+    "at": 256438
+  },
+  {
+    "id": "humanoid",
+    "total": 615,
+    "peak": 66,
+    "at": 38907
+  },
+  {
+    "id": "dr_wily_stage_1_okkussenman",
+    "total": 864,
+    "peak": 66,
+    "at": 149152
+  },
+  {
+    "id": "reason_short",
+    "total": 738,
+    "peak": 66,
+    "at": 14340
+  },
+  {
+    "id": "amakakeru_tsubasa",
+    "total": 522,
+    "peak": 65,
+    "at": 12129
+  },
+  {
+    "id": "light_player",
+    "total": 1249,
+    "peak": 64,
+    "at": 52822
+  },
+  {
+    "id": "gourmet_race_64",
+    "total": 875,
+    "peak": 64,
+    "at": 122662
+  },
+  {
+    "id": "tsuki_ga_michiru_mae_ni_short",
+    "total": 562,
+    "peak": 63,
+    "at": 33798
+  },
+  {
+    "id": "beyond_the_same_sky",
+    "total": 1251,
+    "peak": 63,
+    "at": 99727
+  },
+  {
+    "id": "reason",
+    "total": 1733,
+    "peak": 63,
+    "at": 72710
+  },
+  {
+    "id": "freedom_dive",
+    "total": 782,
+    "peak": 62,
+    "at": 63838
+  },
+  {
+    "id": "big_bridge_no_shitou",
+    "total": 714,
+    "peak": 62,
+    "at": 8319
+  },
+  {
+    "id": "sheriruth",
+    "total": 624,
+    "peak": 62,
+    "at": 94122
+  },
+  {
+    "id": "light_player_short",
+    "total": 678,
+    "peak": 61,
+    "at": 50267
+  },
+  {
+    "id": "glass_crown_short",
+    "total": 443,
+    "peak": 61,
+    "at": 81643
+  },
+  {
+    "id": "the_city_beneath_the_comets",
+    "total": 655,
+    "peak": 60,
+    "at": 146244
+  },
+  {
+    "id": "hopes_and_dreams",
+    "total": 840,
+    "peak": 60,
+    "at": 81241
+  },
+  {
+    "id": "erfolg",
+    "total": 906,
+    "peak": 60,
+    "at": 144179
+  },
+  {
+    "id": "glass_crown",
+    "total": 1136,
+    "peak": 60,
+    "at": 201360
+  },
+  {
+    "id": "monster_hero",
+    "total": 652,
+    "peak": 58,
+    "at": 140198
+  },
+  {
+    "id": "kindan_no_resistance",
+    "total": 762,
+    "peak": 58,
+    "at": 62411
+  },
+  {
+    "id": "black_shout",
+    "total": 508,
+    "peak": 58,
+    "at": 56265
+  },
+  {
+    "id": "rebellion",
+    "total": 1168,
+    "peak": 58,
+    "at": 151910
+  },
+  {
+    "id": "midnight_studio",
+    "total": 760,
+    "peak": 58,
+    "at": 197139
+  },
+  {
+    "id": "dear_santa",
+    "total": 963,
+    "peak": 58,
+    "at": 147992
+  },
+  {
+    "id": "thunderbolt",
+    "total": 656,
+    "peak": 58,
+    "at": 40651
+  },
+  {
+    "id": "eiki_boss_remix",
+    "total": 812,
+    "peak": 57,
+    "at": 201818
+  },
+  {
+    "id": "anima",
+    "total": 522,
+    "peak": 57,
+    "at": 26849
+  },
+  {
+    "id": "altar_world_tree",
+    "total": 1551,
+    "peak": 57,
+    "at": 343413
+  },
+  {
+    "id": "megalovania_smash",
+    "total": 587,
+    "peak": 57,
+    "at": 108761
+  },
+  {
+    "id": "six_eternel_beat",
+    "total": 804,
+    "peak": 56,
+    "at": 105892
+  },
+  {
+    "id": "rising_hope",
+    "total": 439,
+    "peak": 56,
+    "at": 64973
+  },
+  {
+    "id": "journey",
+    "total": 706,
+    "peak": 56,
+    "at": 92147
+  },
+  {
+    "id": "altar_world_tree_short",
+    "total": 570,
+    "peak": 56,
+    "at": 83946
+  },
+  {
+    "id": "seasons_of_a_little_plaza",
+    "total": 707,
+    "peak": 56,
+    "at": 125635
+  },
+  {
+    "id": "kiki_issen",
+    "total": 979,
+    "peak": 55,
+    "at": 214819
+  },
+  {
+    "id": "rose_short",
+    "total": 434,
+    "peak": 55,
+    "at": 86716
+  },
+  {
+    "id": "rpg_short",
+    "total": 399,
+    "peak": 55,
+    "at": 13776
+  },
+  {
+    "id": "hopes_and_dreams_short",
+    "total": 523,
+    "peak": 55,
+    "at": 73376
+  },
+  {
+    "id": "beyond_the_same_sky_short",
+    "total": 712,
+    "peak": 55,
+    "at": 60036
+  },
+  {
+    "id": "dear_santa_short",
+    "total": 340,
+    "peak": 55,
+    "at": 67896
+  },
+  {
+    "id": "the_kiosk_beat",
+    "total": 752,
+    "peak": 55,
+    "at": 69322
+  },
+  {
+    "id": "rpg",
+    "total": 1044,
+    "peak": 54,
+    "at": 197549
+  },
+  {
+    "id": "kiss_mystery",
+    "total": 1333,
+    "peak": 54,
+    "at": 221199
+  },
+  {
+    "id": "mou_hitotsu_no_sekai_e",
+    "total": 887,
+    "peak": 53,
+    "at": 137984
+  },
+  {
+    "id": "sparkling_pink_overture",
+    "total": 593,
+    "peak": 53,
+    "at": 50866
+  },
+  {
+    "id": "haruka",
+    "total": 492,
+    "peak": 52,
+    "at": 41287
+  },
+  {
+    "id": "emerald_rush",
+    "total": 482,
+    "peak": 52,
+    "at": 43820
+  },
+  {
+    "id": "against_my_own_shadow",
+    "total": 437,
+    "peak": 52,
+    "at": 8415
+  },
+  {
+    "id": "evans",
+    "total": 462,
+    "peak": 52,
+    "at": 94580
+  },
+  {
+    "id": "walkure_short",
+    "total": 713,
+    "peak": 52,
+    "at": 151669
+  },
+  {
+    "id": "crazy_party_night",
+    "total": 363,
+    "peak": 51,
+    "at": 68641
+  },
+  {
+    "id": "rebellion_short",
+    "total": 720,
+    "peak": 51,
+    "at": 5111
+  },
+  {
+    "id": "saudade_short",
+    "total": 310,
+    "peak": 51,
+    "at": 63102
+  },
+  {
+    "id": "eiyuu_no_akashi_milktea",
+    "total": 645,
+    "peak": 51,
+    "at": 90545
+  },
+  {
+    "id": "winter_fall",
+    "total": 1186,
+    "peak": 51,
+    "at": 177578
+  },
+  {
+    "id": "monster_hero_another",
+    "total": 586,
+    "peak": 50,
+    "at": 125233
+  },
+  {
+    "id": "crazy_party_night_full",
+    "total": 936,
+    "peak": 50,
+    "at": 223361
+  },
+  {
+    "id": "desert_crown",
+    "total": 581,
+    "peak": 50,
+    "at": 137719
+  },
+  {
+    "id": "battle_5",
+    "total": 1032,
+    "peak": 50,
+    "at": 164717
+  },
+  {
+    "id": "kiss_mystery_short",
+    "total": 709,
+    "peak": 50,
+    "at": 123975
+  },
+  {
+    "id": "neji_wa_ippon",
+    "total": 535,
+    "peak": 50,
+    "at": 109619
+  },
+  {
+    "id": "close_to_your_heart",
+    "total": 425,
+    "peak": 49,
+    "at": 27231
+  },
+  {
+    "id": "crossing_field",
+    "total": 385,
+    "peak": 49,
+    "at": 36497
+  },
+  {
+    "id": "nothing_without_you",
+    "total": 729,
+    "peak": 49,
+    "at": 172502
+  },
+  {
+    "id": "make_room",
+    "total": 477,
+    "peak": 49,
+    "at": 19480
+  },
+  {
+    "id": "senjou_no_shippuu",
+    "total": 644,
+    "peak": 48,
+    "at": 153894
+  },
+  {
+    "id": "brand_new_sky",
+    "total": 567,
+    "peak": 48,
+    "at": 133356
+  },
+  {
+    "id": "battle_5_short",
+    "total": 615,
+    "peak": 48,
+    "at": 24424
+  },
+  {
+    "id": "sweet_trap",
+    "total": 1030,
+    "peak": 48,
+    "at": 152337
+  },
+  {
+    "id": "matane_no_atode",
+    "total": 462,
+    "peak": 48,
+    "at": 93427
+  },
+  {
+    "id": "dullahan_clockwork",
+    "total": 421,
+    "peak": 47,
+    "at": 39573
+  },
+  {
+    "id": "coconatsu",
+    "total": 414,
+    "peak": 47,
+    "at": 3506
+  },
+  {
+    "id": "monster",
+    "total": 806,
+    "peak": 46,
+    "at": 220478
+  },
+  {
+    "id": "saudade",
+    "total": 853,
+    "peak": 46,
+    "at": 65320
+  },
+  {
+    "id": "winter_fall_short",
+    "total": 398,
+    "peak": 46,
+    "at": 50237
+  },
+  {
+    "id": "4u_hitasura",
+    "total": 356,
+    "peak": 45,
+    "at": 85654
+  },
+  {
+    "id": "toward_the_stars_short",
+    "total": 548,
+    "peak": 45,
+    "at": 42956
+  },
+  {
+    "id": "datte_sukidamon",
+    "total": 455,
+    "peak": 45,
+    "at": 62194
+  },
+  {
+    "id": "pandora_boss_remix",
+    "total": 633,
+    "peak": 44,
+    "at": 142552
+  },
+  {
+    "id": "makutsu_no_senritsu",
+    "total": 477,
+    "peak": 44,
+    "at": 134712
+  },
+  {
+    "id": "sad_song",
+    "total": 774,
+    "peak": 44,
+    "at": 208344
+  },
+  {
+    "id": "midnight_studio_short",
+    "total": 234,
+    "peak": 44,
+    "at": 51605
+  },
+  {
+    "id": "sweet_trap_short",
+    "total": 418,
+    "peak": 44,
+    "at": 77778
+  },
+  {
+    "id": "kiki_issen_short",
+    "total": 589,
+    "peak": 43,
+    "at": 118452
+  },
+  {
+    "id": "mf_ichika_mix",
+    "total": 373,
+    "peak": 42,
+    "at": 130336
+  },
+  {
+    "id": "only_my_railgun",
+    "total": 282,
+    "peak": 42,
+    "at": 2775
+  },
+  {
+    "id": "monster_short",
+    "total": 317,
+    "peak": 42,
+    "at": 93820
+  },
+  {
+    "id": "gourmet_race_dx",
+    "total": 369,
+    "peak": 42,
+    "at": 78837
+  },
+  {
+    "id": "six_eternel_remix",
+    "total": 524,
+    "peak": 41,
+    "at": 131694
+  },
+  {
+    "id": "stay_with_me",
+    "total": 829,
+    "peak": 41,
+    "at": 75268
+  },
+  {
+    "id": "erfolg_piano",
+    "total": 444,
+    "peak": 39,
+    "at": 65755
+  },
+  {
+    "id": "sad_song_short",
+    "total": 296,
+    "peak": 38,
+    "at": 66026
+  },
+  {
+    "id": "departure",
+    "total": 840,
+    "peak": 38,
+    "at": 125517
+  },
+  {
+    "id": "kimimachi_loop",
+    "total": 501,
+    "peak": 38,
+    "at": 90774
+  },
+  {
+    "id": "eiyuu_no_akashi",
+    "total": 309,
+    "peak": 37,
+    "at": 29519
+  },
+  {
+    "id": "toriko",
+    "total": 187,
+    "peak": 36,
+    "at": 41146
+  },
+  {
+    "id": "wrath_of_the_thorn_king",
+    "total": 253,
+    "peak": 34,
+    "at": 85180
+  },
+  {
+    "id": "stay_with_me_short",
+    "total": 470,
+    "peak": 33,
+    "at": 104407
+  },
+  {
+    "id": "departure_short",
+    "total": 289,
+    "peak": 33,
+    "at": 75425
+  },
+  {
+    "id": "kaze_ga_soyogu",
+    "total": 193,
+    "peak": 29,
+    "at": 41848
+  }
+]
