@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 902799e962fb6759
+// source-sha256: 80e62be4b1542920
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -31486,7 +31486,7 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
         over: 'bloom',
         burst: 'petal'
       })],
-      unique: [...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0, 6), skm('dash', {
+      unique: [...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0, 6), SKILL_MOTION_SETS_BASE.Ark.unique[8], skm('dash', {
         c: 'sakura',
         fx: skmFx('orbit', 'sakura', 10),
         over: 'sword',
@@ -31496,7 +31496,7 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
         fx: skmFx('orbit', 'ring', 6),
         over: 'bloom',
         burst: 'petal'
-      }), SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+      })]
     }
   } : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
