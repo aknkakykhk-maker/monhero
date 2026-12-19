@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 285d12fb6fa82b2b
+// source-sha256: 478288146b40ae97
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -39306,7 +39306,7 @@ const ASSET_CACHE = (() => {
       listen();
       if (settings.enabled) {
         register();
-        setTimeout(startAuto, 8000);
+        setTimeout(startAuto, 45000);
       }
       return settings.enabled;
     },
@@ -85163,7 +85163,7 @@ const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({
 const beatQuestStoryBattleBgStyle = b => {
   const run = b?.run;
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  const place = run.story >= 31 && run.story <= 40 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
+  const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
   const key = place ? BEAT_QUEST_STORY_BG[place] || place : b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story] || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
   return src ? {
@@ -152010,6 +152010,47 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lv: 39,
     pic: 'images/story-bg/bq_castle_hall.jpg',
     foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet'])
+  })]),
+  5: Object.freeze([Object.freeze({
+    id: 'c5_canopy',
+    lo: 42,
+    hi: 50,
+    name: '木立の縁',
+    lord: '木立の主',
+    after: 41,
+    lv: 43,
+    pic: 'images/story-bg/forest_morning.jpg',
+    foes: Object.freeze(['Ham', 'Mocchi', 'Pixie'])
+  }), Object.freeze({
+    id: 'c5_roots',
+    lo: 44,
+    hi: 52,
+    name: '木の根の広場',
+    lord: '広場の主',
+    after: 43,
+    lv: 45,
+    pic: 'images/story-bg/forest_deep.jpg',
+    foes: Object.freeze(['Mocchi', 'Pixie', 'Plant'])
+  }), Object.freeze({
+    id: 'c5_brook',
+    lo: 46,
+    hi: 54,
+    name: '小川の飛び石',
+    lord: '小川の主',
+    after: 45,
+    lv: 47,
+    pic: 'images/story-bg/bq3_bg_grove.jpg',
+    foes: Object.freeze(['Oboro', 'Ham', 'Undine'])
+  }), Object.freeze({
+    id: 'c5_hollow',
+    lo: 48,
+    hi: 56,
+    name: '切り株の根穴',
+    lord: '根穴の主',
+    after: 47,
+    lv: 49,
+    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil'])
   })])
 });
 const beatQuestTrainSpot = id => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(x => x.id === id) || null;
@@ -152499,7 +152540,92 @@ const BEAT_QUEST_MAP_CH4 = Object.freeze([Object.freeze({
   wx: 18,
   wy: 27
 })]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4]);
+const BEAT_QUEST_MAP_CH5 = Object.freeze([Object.freeze({
+  ep: 41,
+  x: 10,
+  y: 86,
+  wx: 8,
+  wy: 85
+}), Object.freeze({
+  ep: 42,
+  x: 30,
+  y: 86,
+  wx: 26,
+  wy: 84
+}), Object.freeze({
+  ep: 43,
+  x: 30,
+  y: 62,
+  wx: 28,
+  wy: 59
+}), Object.freeze({
+  ep: 44,
+  x: 10,
+  y: 37,
+  wx: 12,
+  wy: 35
+}), Object.freeze({
+  ep: 45,
+  x: 30,
+  y: 13,
+  wx: 30,
+  wy: 13
+}), Object.freeze({
+  ep: 46,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+}), Object.freeze({
+  ep: 47,
+  x: 70,
+  y: 13,
+  wx: 70,
+  wy: 13
+}), Object.freeze({
+  ep: 48,
+  x: 90,
+  y: 37,
+  wx: 88,
+  wy: 37
+}), Object.freeze({
+  ep: 49,
+  x: 70,
+  y: 62,
+  wx: 72,
+  wy: 62
+}), Object.freeze({
+  ep: 50,
+  x: 90,
+  y: 86,
+  wx: 92,
+  wy: 85
+}), Object.freeze({
+  train: 'c5_canopy',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 60
+}), Object.freeze({
+  train: 'c5_roots',
+  x: 50,
+  y: 62,
+  wx: 48,
+  wy: 67
+}), Object.freeze({
+  train: 'c5_brook',
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 13
+}), Object.freeze({
+  train: 'c5_hollow',
+  x: 90,
+  y: 13,
+  wx: 91,
+  wy: 13
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -152517,6 +152643,10 @@ const BEAT_QUEST_MAPS = Object.freeze({
   4: Object.freeze({
     pic: 'images/story-bg/bq_watchtower.jpg',
     nodes: BEAT_QUEST_MAP_CH4
+  }),
+  5: Object.freeze({
+    pic: 'images/story-bg/forest_deep.jpg',
+    nodes: BEAT_QUEST_MAP_CH5
   })
 });
 const beatQuestMapOf = chNo => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
@@ -152782,7 +152912,7 @@ const BeatQuestMapScreen = ({
     }
   }, React.createElement(ScreenHead, {
     title: ch.title,
-    wrapTitle: ch.chapter === 4,
+    wrapTitle: ch.chapter >= 4,
     onBack: onBack,
     backLabel: "クエストへ",
     compact: true,
@@ -152900,7 +153030,7 @@ const BeatQuestMapScreen = ({
     "aria-hidden": "true"
   }, "?"), React.createElement("div", {
     className: "txt"
-  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`), epOpen && ch.chapter === 4 && ep.map?.[0]?.t ? React.createElement("span", null, ep.map[0].t) : null)), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
+  }, React.createElement("small", null, "第", ep.no, "話", p && p.cleared.includes(epNo) ? '・クリア' : ''), React.createElement("b", null, epOpen ? ep.title : '？？？'), React.createElement("span", null, epOpen && foe ? React.createElement(React.Fragment, null, "山場 ", foe.name, "・", lvNote(epNo)) : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`), epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? React.createElement("span", null, ep.map[0].t) : null)), epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? React.createElement("div", {
     className: "mhbq-story-actions"
   }, React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
@@ -153327,6 +153457,14 @@ const BEAT_QUEST_TRAVEL_CSS = `
   .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .prog{width:42px;font-size:10px}
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .chs button{padding:0 2px;min-width:40px;font-size:11px}
+}
+/* 5章を開いた検査端末では、章の進み具合を2行に収めて末尾の章まで見せる。 */
+@media(max-width:420px){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]){padding:0 2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .prog{flex:0 0 42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs button{min-width:34px;padding:0 2px;font-size:11px;flex:1}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs{flex:1;max-width:228px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .mhbq-map-tech{font-size:12px;padding:5px 3px}
 }
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
@@ -377728,7 +377866,10 @@ function MonsterHeroGame() {
     });
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
-    imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
+    const later = setTimeout(() => {
+      imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
+    }, 15000);
+    return () => clearTimeout(later);
   }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => {
     setDraftHomePastureIds([...homePastureIds]);
@@ -416864,6 +417005,9 @@ const createAnimationStyle = () => {
     @media (orientation: landscape) and (max-height: 520px) {
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
+      /* 迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
+      [data-event-story^="bq_ch5_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch5_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
