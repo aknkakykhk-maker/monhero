@@ -184,7 +184,7 @@ check('端末の音の事情(info)を返す',/info:\(\)=>\(\{outLatMs:/.test(aud
   check('あとから届いた自分の touchstart は数え直さず、時刻の差を残す',B.lateFollow(7,1950)===true&&B.lateFollow(7,1950)===false&&B.lateFollow(99,1)===false&&(b=B.snapshot()).lsFollow===1&&b.lsFollowEarlier===1&&b.lsFollowMaxMs===50,JSON.stringify(b));
   check('足した数を入れても、突き合わせの数は小さい',JSON.stringify(B.snapshot()).length<520,String(JSON.stringify(B.snapshot()).length));
   // 演奏画面のつなぎ
-  check('離しの合図なしに消えた指が戻っても、iPhone では新しく押した扱いにしない',/const ownStart=e\.type==='touchstart'&&Array\.from\(e\.changedTouches\|\|\[\]\)\.some\(t=>t\.identifier===touch\.identifier\);/.test(play)&&/guarded=back&&rhythmTouchPlatform\(\)==='ios'/.test(play)&&/if\(guarded\)\{RHYTHM_INPUT_REC\.event\('back',\{key:inputKey\}\);return;\}/.test(play));
+  check('離しの合図なしに消えた指が戻っても、iPhone では新しく押した扱いにしない',/const changedStarts=e\.type==='touchstart'\?Array\.from\(e\.changedTouches\|\|\[\]\):null;/.test(play)&&/const ownStart=e\.type==='touchstart'&&changedStarts\.some\(t=>t\.identifier===touch\.identifier\);/.test(play)&&/guarded=back&&rhythmTouchPlatform\(\)==='ios'/.test(play)&&/if\(guarded\)\{RHYTHM_INPUT_REC\.event\('back',\{key:inputKey\}\);return;\}/.test(play));
   check('消えた指を覚えるのは、自分の離しの合図が無かったときだけ',/if\(!ownEnd\)\{current\.droppedNoEnd=current\.droppedNoEnd\|\|new Map\(\);/.test(play));
   check('戻ったと見る長さは 1.5秒',/const RHYTHM_TOUCH_BACK_MS=1500;/.test(runtime));
   // 報告ツール
@@ -338,7 +338,7 @@ check('端末の音の事情(info)を返す',/info:\(\)=>\(\{outLatMs:/.test(aud
   check('50〜80ms の帯の単押しを、ほかの指あり/なしで分ける',t.midN===2&&t.midMultiN===1&&t.midMultiActMs===-40&&t.midSingleN===1&&t.midSingleActMs===-20,JSON.stringify({n:t.midN,mn:t.midMultiN,ma:t.midMultiActMs,sn:t.midSingleN,sa:t.midSingleActMs}));
   check('診断の大きさは小さいまま(足したあと)',JSON.stringify(t).length<700,String(JSON.stringify(t).length));
   // 演奏画面のつなぎ
-  check('離しの合図だけ届いた接触を数える(一覧から消えていた指の遅れた離しは数えない)',/if\(e\.type==='touchend'\|\|e\.type==='touchcancel'\)Array\.from\(e\.changedTouches\|\|\[\]\)\.forEach\(t=>\{const key=rhythmInputKey\('touch',t\.identifier\);if\(current\.activeTouchInputs\.has\(key\)\)return;if\(current\.droppedNoEnd\?\.has\(key\)\)\{current\.droppedNoEnd\.delete\(key\);return;\}RHYTHM_TOUCH_BRIDGE\.endOnly\(/.test(play));
+  check('離しの合図だけ届いた接触を数える(一覧から消えていた指の遅れた離しは数えない)',/if\(e\.type==='touchend'\|\|e\.type==='touchcancel'\)Array\.from\(e\.changedTouches\|\|\[\]\)\.forEach\(t=>\{\s*RHYTHM_TOUCH_BRIDGE\.forgetTouch\(t\.identifier,e\.timeStamp\);\s*const key=rhythmInputKey\('touch',t\.identifier\);if\(current\.activeTouchInputs\.has\(key\)\)return;if\(current\.droppedNoEnd\?\.has\(key\)\)\{current\.droppedNoEnd\.delete\(key\);return;\}RHYTHM_TOUCH_BRIDGE\.endOnly\(/.test(play));
   check('入力の経路を数える(自分の touchstart・見えた指・取り戻し・疑似タップ)',/RHYTHM_TOUCH_BRIDGE\.route\(revealedStart\?'rev':'own'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('rec'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('syn'\)/.test(play));
   check('入力の時刻・位置・取ったノーツを覚え、診断の行へ内訳を入れる',/log\.push\(\[now,Number\(input\.subLaneCoordinate\),target\?Number\(target\.index\):-1,/.test(play)&&/tapMiss:rhythmTapMissBreakdown\(notes,inputLog\)/.test(play)&&/inputLog:run\.inputLog/.test(play));
   // 報告ツール

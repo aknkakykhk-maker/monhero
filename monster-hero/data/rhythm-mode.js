@@ -4015,20 +4015,27 @@ const RHYTHM_TOUCH_BRIDGE=(()=>{
   const revealed=new Map();
   let stats=zero();
   // pointers: 突き合わせ待ちのポインタ。touches: 最近のタッチ(突き合わせ済みかを持つ)。recovered: 取り戻したポインタ
-  const pointers=new Map(),touches=[],recovered=new Map();
+  const pointers=new Map(),touches=[],recovered=new Map(),endedTouches=new Map();
   const near=(a,b)=>Math.abs(Number(a.x)-Number(b.x))<=RHYTHM_TOUCH_BRIDGE_MATCH_PX&&Math.abs(Number(a.y)-Number(b.y))<=RHYTHM_TOUCH_BRIDGE_MATCH_PX;
   const within=(a,b,ms)=>Math.abs(Number(a)-Number(b))<=ms;
+  // 別経路の通知が遅れても、元の押下時刻で照合する。離した後の新しい打鍵を前の指と組にしない。
+  const afterRelease=(entry,stamp)=>entry.upStamp!=null&&Number.isFinite(Number(entry.upStamp))&&Number(stamp)>Number(entry.upStamp)+RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS;
   const prune=now=>{
     for(let i=touches.length-1;i>=0;i--)if(now-touches[i].at>RHYTHM_TOUCH_BRIDGE_KEEP_MS){if(!touches[i].matched)stats.touchOnly++;touches.splice(i,1);}
     for(const [id,entry] of recovered)if(entry.upAt!=null&&now-entry.upAt>RHYTHM_TOUCH_BRIDGE_KEEP_MS)recovered.delete(id);
   };
   const api={
-    reset(){stats=zero();pointers.clear();touches.length=0;recovered.clear();revealed.clear();},
+    reset(){stats=zero();pointers.clear();touches.length=0;recovered.clear();revealed.clear();endedTouches.clear();},
+    // ほかの合図で先に見えて、すでに離した指の古い touchstart を補わない。
+    endedBeforeDelivery(id,stamp){
+      const end=endedTouches.get(id);
+      return Number(stamp)<end&&within(stamp,end,RHYTHM_TOUCH_BRIDGE_KEEP_MS);
+    },
     // ポインタ(pointerType==='touch')が演奏エリアで下りた
     pointerDown(id,x,y,stamp,now){
       prune(now);stats.pointerDowns++;
       // タッチのほうが先に届いていたら、それと組にする(取り戻さない)
-      const touch=touches.find(t=>!t.matched&&near(t,{x,y})&&within(t.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS));
+      const touch=touches.find(t=>!t.matched&&!afterRelease(t,stamp)&&near(t,{x,y})&&within(t.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS));
       if(touch){touch.matched=true;stats.matched++;return;}
       pointers.set(id,{id,x,y,stamp,at:now,upAt:null,upStamp:null});
     },
@@ -4049,15 +4056,31 @@ const RHYTHM_TOUCH_BRIDGE=(()=>{
         if(Number.isFinite(edge)&&edge>=0){stats.edgeAll[edgeBucket(edge)]++;if(late)stats.edgeLate[edgeBucket(edge)]++;}
         if(multi){stats.multiAll++;if(late)stats.multiLate++;}
       }
-      for(const [id,p] of pointers)if(near(p,{x,y})&&within(p.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS)){pointers.delete(id);stats.matched++;touches.push({id:identifier,x,y,stamp,at:now,matched:true});return 'normal';}
-      // 【2026-11-17・r1117-002】取り戻した接触に遅れて届いたタッチかどうか。もう離した接触(upAt あり)は、合図の時刻が「その接触が離れた時刻」までのものだけ同じ接触と見る。
-    //   それまでは、離して 600ms のあいだ、近くに触れた新しい接触(時刻が離したあと)まで「遅れて届いた同じ接触」として無視していた(本番では全期間で1回。主因ではないが欠陥)。
-    //   離した時刻が分からないときは今までどおり。結んだかどうかは null で見る(番号 0 の指を「まだ結んでいない」と見て、近くの別の接触まで無視していた)
-    for(const [,entry] of recovered){
-      if(entry.touchId!=null||!near(entry,{x,y})||!within(entry.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS))continue;
-      if(entry.upAt!=null&&Number.isFinite(Number(entry.upStamp))&&Number(stamp)>Number(entry.upStamp)+RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS){stats.newAfterRecovered++;continue;}
-      entry.touchId=identifier;stats.ignoredLateTouches++;return 'ignore';
-    }
+      // 先に補った打鍵の古い touch が、次の打鍵の pointer を消さないよう、押下時刻で組を選ぶ。
+      // 差が同程度なら従来どおり待機中を優先する。時刻も位置も一致する通常経路では探索を打ち切る。
+      let pending=null,gap=Infinity;
+      for(const p of pointers.values()){
+        if(afterRelease(p,stamp)||!near(p,{x,y}))continue;
+        const d=Math.abs(Number(p.stamp)-Number(stamp));
+        if(d<=RHYTHM_TOUCH_BRIDGE_KEEP_MS&&d<gap){pending=p;gap=d;if(!d)break;}
+      }
+      // 他の指の touchstart で見えた場合はその指自身の時刻ではない。待機中との照合だけ行う。
+      let late=null;
+      if(!info?.revealedByStart&&gap>RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS){
+        for(const entry of recovered.values()){
+          // 指の番号 0 も照合済み。離したあとの新しい接触は通す（r1117-002）。
+          if(entry.touchId!=null||!near(entry,{x,y})||!within(entry.stamp,stamp,RHYTHM_TOUCH_BRIDGE_KEEP_MS))continue;
+          if(afterRelease(entry,stamp)){if(!pending)stats.newAfterRecovered++;continue;}
+          const d=Math.abs(Number(entry.stamp)-Number(stamp));
+          if(d+(pending?RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS:0)<gap){late=entry;gap=d;pending=null;}
+        }
+      }
+      if(late){late.touchId=identifier;stats.ignoredLateTouches++;return 'ignore';}
+      if(pending){
+        pointers.delete(pending.id);stats.matched++;
+        touches.push({id:identifier,x,y,stamp,at:now,matched:true});return 'normal';
+      }
+      if(info?.revealedByStart)return 'normal';
       touches.push({id:identifier,x,y,stamp,at:now,matched:false});
       return 'normal';
     },
@@ -4071,7 +4094,7 @@ const RHYTHM_TOUCH_BRIDGE=(()=>{
     hasPending(){return pointers.size>0;},
     lateCount(){return stats.lateDelivery;},
     isRecoveredPointer(id){return recovered.has(id)&&recovered.get(id).upAt==null;},
-    isIgnoredTouch(identifier){for(const [,entry] of recovered)if(entry.touchId===identifier)return true;return false;},
+    isIgnoredTouch(identifier){for(const [,entry] of recovered)if(entry.touchId===identifier&&!entry.touchEnded)return true;return false;},
     touchCancel(count){stats.cancels++;stats.cancelledTouches+=Number(count)||0;},
       // 自分の touchstart なしに見えた指。info … {id, type: 見えた合図の種類, stamp: その合図の時刻, back: 離しの合図なしに消えていた指が戻った, guarded: 新しく押した扱いにしなかった}
       // lateStart の数え方(touchstart 以外の合図で見えた指)は今までどおり
@@ -4090,7 +4113,21 @@ const RHYTHM_TOUCH_BRIDGE=(()=>{
         if(Number.isFinite(gap)){if(gap>8)stats.lsFollowEarlier++;if(gap>stats.lsFollowMaxMs&&gap<5000)stats.lsFollowMaxMs=Math.round(gap);}
         return true;
       },
-      forgetTouch(identifier){revealed.delete(identifier);},
+      forgetTouch(identifier,stamp){
+        revealed.delete(identifier);
+        if(Number.isFinite(stamp)){
+          if(endedTouches.size>=64)endedTouches.delete(endedTouches.keys().next().value);
+          endedTouches.set(identifier,stamp);
+        }
+        // 照合済みの印は残し、指の番号を使い回す端末で次の打鍵まで無視しない。
+        for(const entry of recovered.values())if(entry.touchId===identifier)entry.touchEnded=true;
+        for(let i=touches.length-1;i>=0;i--){
+          const t=touches[i];
+          if(t.id!==identifier)continue;
+          if(!t.matched&&t.upStamp==null)t.upStamp=stamp;
+          break;
+        }
+      },
     endOnly(others){stats.endOnly[Number(others)>0?1:0]++;},
     route(kind){const i=kind==='own'?0:kind==='rev'?1:kind==='rec'?2:kind==='syn'?3:-1;if(i>=0)stats.routes[i]++;},
     liveTouches(count){const n=Number(count)||0;if(n>stats.maxTouches)stats.maxTouches=n;},

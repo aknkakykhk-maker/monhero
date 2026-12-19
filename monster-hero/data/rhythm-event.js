@@ -680,6 +680,8 @@ const rhythmEventDiscOffer = (monsterId, name, opts = {}) => Object.freeze(Objec
 // ★2026-10-08 メロディー・クロミーをここで先行公開し、同じ日にいったん取り下げたあと、ユーザー指示「公開して」で再公開した(1,500P。いちばん新しいので先頭)
 // ★2026-10-23 イルミネ・ドリーミィを正式実装し、ゴースト・スプーキーと同じくここで先行公開した(社長「ダイヤでは近日で、まずはビートポイントでしか買えない」。1,500P。いちばん新しいので先頭)
 const RHYTHM_EVENT_POINT_SHOP_DISC_OFFERS = Object.freeze([
+  // ★2026-12-20 フロリエル(クリスマス特別編)。社長「ビートポイントで先行販売してダイヤはあとにする」。1,500P。いちばん新しいので先頭
+  rhythmEventDiscOffer('Floriel', 'フロリエル'),
   rhythmEventDiscOffer('Illumine', 'イルミネ'),
   rhythmEventDiscOffer('Dreamy', 'ドリーミィ'),
   rhythmEventDiscOffer('Melody', 'メロディー'),
