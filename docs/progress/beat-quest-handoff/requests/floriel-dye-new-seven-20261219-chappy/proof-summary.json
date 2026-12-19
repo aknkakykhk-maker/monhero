@@ -1,0 +1,167 @@
+{
+  "regions": [
+    {
+      "id": 1,
+      "source_visible": 76227,
+      "changed_px": 76147
+    },
+    {
+      "id": 2,
+      "source_visible": 115588,
+      "changed_px": 115569
+    },
+    {
+      "id": 3,
+      "source_visible": 13286,
+      "changed_px": 13226
+    },
+    {
+      "id": 4,
+      "source_visible": 26425,
+      "changed_px": 26410
+    },
+    {
+      "id": 5,
+      "source_visible": 3785,
+      "changed_px": 3785
+    },
+    {
+      "id": 6,
+      "source_visible": 2739,
+      "changed_px": 2739
+    },
+    {
+      "id": 7,
+      "source_visible": 11300,
+      "changed_px": 11299
+    }
+  ],
+  "overlap": [
+    {
+      "i": 1,
+      "j": 2,
+      "nonzero": 4,
+      "core": 0
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "nonzero": 4,
+      "core": 0
+    },
+    {
+      "i": 1,
+      "j": 5,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "nonzero": 30,
+      "core": 0
+    },
+    {
+      "i": 2,
+      "j": 5,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 2,
+      "j": 6,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 2,
+      "j": 7,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 3,
+      "j": 6,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 3,
+      "j": 7,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "nonzero": 41,
+      "core": 0
+    },
+    {
+      "i": 4,
+      "j": 6,
+      "nonzero": 6,
+      "core": 0
+    },
+    {
+      "i": 4,
+      "j": 7,
+      "nonzero": 463,
+      "core": 0
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "nonzero": 104,
+      "core": 0
+    },
+    {
+      "i": 5,
+      "j": 7,
+      "nonzero": 0,
+      "core": 0
+    },
+    {
+      "i": 6,
+      "j": 7,
+      "nonzero": 0,
+      "core": 0
+    }
+  ]
+}
