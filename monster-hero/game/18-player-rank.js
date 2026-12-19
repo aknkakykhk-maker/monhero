@@ -3278,8 +3278,8 @@ const HomeProfileIcon = ({
     })
   }));
 };
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? {
     transform: monsterArtScaleTransform(def)
   } : null;
@@ -3289,7 +3289,8 @@ const DexMonsterIcon = ({
   alt = '',
   hidden = false,
   lineage = false,
-  faceMon = null
+  faceMon = null,
+  idsByPath = null
 }) => React.createElement("span", {
   className: `${lineage ? 'w-7 h-7' : 'w-14 h-14'} rounded-full overflow-hidden border ${lineage ? 'border-amber-300/40' : 'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`
 }, faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id] ? React.createElement(MonsterFaceImage, {
@@ -3308,7 +3309,7 @@ const DexMonsterIcon = ({
   className: "w-full h-full object-contain",
   style: {
     padding: '10%',
-    ...(dexIconArtScale(src, lineage) || {}),
+    ...(dexIconArtScale(src, lineage, idsByPath) || {}),
     ...(hidden ? {
       filter: 'brightness(0)',
       opacity: 0.6

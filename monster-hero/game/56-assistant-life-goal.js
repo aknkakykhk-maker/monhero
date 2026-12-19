@@ -5410,22 +5410,24 @@ function AssistantLifeRoomLayoutLayer({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return React.createElement(React.Fragment, null, list.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    return React.createElement("button", {
-      key: it.k,
-      type: "button",
-      "data-assistant-life-roomview-furn": it.k,
-      "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
-      "aria-label": f.name,
-      onClick: () => {
-        if (onTip) onTip(`${f.emoji} ${f.name}`);
-      },
-      style: assistantLifeLayoutStyle(it, geom)
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return React.createElement(React.Fragment, null, list.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      return React.createElement("button", {
+        key: it.k,
+        type: "button",
+        "data-assistant-life-roomview-furn": it.k,
+        "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
+        "aria-label": f.name,
+        onClick: () => {
+          if (onTip) onTip(`${f.emoji} ${f.name}`);
+        },
+        style: assistantLifeLayoutStyle(it, geom)
+      }, f.emoji);
+    }));
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 function AssistantLifeRoomLayoutHandles({
   items,
@@ -5572,35 +5574,37 @@ function AssistantLifeRoomLayoutMini({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
-  const g = {
-    W: w,
-    top: 2,
-    floorY: Math.round(h * 0.62),
-    bottom: h - 4
-  };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return React.createElement(React.Fragment, null, items.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    const p = assistantLifeLayoutPx(it, g);
-    return React.createElement("span", {
-      key: it.k,
-      "aria-hidden": "true",
-      "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
-      style: {
-        position: 'absolute',
-        left: p.left,
-        top: p.top,
-        zIndex: 0,
-        pointerEvents: 'none',
-        lineHeight: 1,
-        fontSize: Math.round(base * Math.min(1.6, it.s)),
-        transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
-        filter: assistantLifeLayoutColorFilter(it).trim() || undefined
-      }
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
+    const g = {
+      W: w,
+      top: 2,
+      floorY: Math.round(h * 0.62),
+      bottom: h - 4
+    };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return React.createElement(React.Fragment, null, items.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      const p = assistantLifeLayoutPx(it, g);
+      return React.createElement("span", {
+        key: it.k,
+        "aria-hidden": "true",
+        "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
+        style: {
+          position: 'absolute',
+          left: p.left,
+          top: p.top,
+          zIndex: 0,
+          pointerEvents: 'none',
+          lineHeight: 1,
+          fontSize: Math.round(base * Math.min(1.6, it.s)),
+          transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
+          filter: assistantLifeLayoutColorFilter(it).trim() || undefined
+        }
+      }, f.emoji);
+    }));
+  }, [id, st, giftSt, given, w, h]);
 }
 function AssistantLifeRoomEditor({
   id,

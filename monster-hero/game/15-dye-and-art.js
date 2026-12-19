@@ -1897,11 +1897,27 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = style && style.objectFit || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
-const monsterArtScaleBySrc = src => {
+const monsterArtScaleSources = () => [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }

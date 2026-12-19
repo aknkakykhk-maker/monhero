@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f0a10ff1bc8a42a7
+// generated-sha256: ae98429c82033322
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10591,12 +10591,33 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
+const monsterArtScaleSources = () => [
+  typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS,
+  typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS,
+];
+// 図鑑の一覧では1枚ごとに全員の絵を探さず、その描画中だけ絵から種を引く。
+// 同じ絵が複数あるときは元の探索と同じ順で最初の1件を残す。
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
 // 素の <img> で baseId を持たない所(図鑑の一覧の丸い絵)向け: 絵の道からその子を引いて、倍率を返す
-const monsterArtScaleBySrc = (src) => {
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -16140,15 +16161,15 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 図鑑一覧・血統チップ・立ち絵は本番とDEBUGで同じ収め方を使う。
 // 一覧の丸い絵も、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(2026-10-30 社長「MB管理の図鑑で全部血統ごとに…サイズを同じぐらいに」)。
 // 血統の札の小さい顔(lineage)には掛けない
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
-const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null }) => (
+const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
   <span className={`${lineage?'w-7 h-7':'w-14 h-14'} rounded-full overflow-hidden border ${lineage?'border-amber-300/40':'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`}>
     {faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id]
       ? <MonsterFaceImage baseId={faceMon.id} src={faceMon.imgUrl} faceSrc={src} alt={alt} draggable={false} className="w-full h-full object-cover"/>
-      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
+      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage, idsByPath)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
   </span>
 );
 // 血統名は「…」で切らず、2行まで折り返す(2026-10-26。幅320pxでは28体中13種が「モッ…」「ライ…」と切れ、
@@ -29209,9 +29230,10 @@ const rhythmSortSongs=(songs,{sort='added',desc=false,levelOf=null,difficulties=
   const list=(songs||[]).map((song,index)=>({song,index}));
   const compare=(a,b)=>{
     if(sort==='level'){
-      const av=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
-      const bv=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
-      if(av!==bv)return av-bv;
+      // 並べ替えの間だけ各曲のLv.を作業用の行に控える。元の曲や譜面には書き込まない。
+      if(a.level===undefined)a.level=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
+      if(b.level===undefined)b.level=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
+      if(a.level!==b.level)return a.level-b.level;
     }else if(sort==='name'){
       const an=rhythmSongFullName(a.song),bn=rhythmSongFullName(b.song);
       // 日本語も並べたいので localeCompare を使う。使えない環境では素の比較へ落ちる
@@ -65533,6 +65555,8 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
       const entries=dexScreenEntries(unlockedMonsterIds);
       const filters=dexScreenMainLineages();
       const shown=dexLineageFilter==='all'?entries:entries.filter(mon=>dexEntryLineageOf(mon).main.id===dexLineageFilter);
+      // 4体以上なら、この描画の間だけ絵の道から種を引く表を作る(1〜3体は短い元の探索のまま・コーデックス3の差分)
+      const idsByPath=shown.length>=4 && typeof monsterArtIdsByPath==='function' ? monsterArtIdsByPath() : null;
       const sections=DEX_ENTRY_STATUSES.map(s=>({...s,list:shown.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===s.id)})).filter(s=>s.list.length>0);
       const chipClass=(on)=>`shrink-0 snap-start min-h-[44px] px-3 rounded-xl border text-[11px] font-black whitespace-nowrap active:scale-95 ${on?'bg-amber-600 border-amber-300 text-white':'bg-slate-900 border-white/10 text-amber-200/80'}`;
       return (
@@ -65577,7 +65601,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
-                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc}/>}</DexListIcon>
+                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc} idsByPath={idsByPath}/>}</DexListIcon>
                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>
@@ -124475,10 +124499,13 @@ const assistantLifeLayoutStyle = (it, g) => {
 function AssistantLifeRoomLayoutLayer({ who, items = null, geom, front = false, onTip = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
-    <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
-      onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  // 家具・配置・前後と押した先が同じなら、吹き出しの更新で家具を作り直さない。
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
+      <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
+        onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 // 模様替えの間、家具をつまむ所(見えない札を家具と同じ位置に、いちばん前の層へ置く。助手やマスモンの後ろの家具もつまめる)
 function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, onDrop, onScale = null }) {
@@ -124525,12 +124552,15 @@ function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, on
 function AssistantLifeRoomLayoutMini({ id, w, h, given = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
-  const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
-    <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
-      fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  // 家の8部屋。家具と部屋の寸法が同じ間は、同じ表示を使う。
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
+    const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
+      <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
+        fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  }, [id, st, giftSt, given, w, h]);
 }
 
 // ----- 模様替えの画面 -----
