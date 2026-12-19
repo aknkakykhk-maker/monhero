@@ -105494,6 +105494,173 @@ const rhythmBuildCanvasRenderer=()=>{
   // 以前は DOM の要素を canvas の上へ重ねて毎フレーム動かしていた(2026-09-25にやめた)
   const faces=[];
   const sprites=new Map();
+  // 色・形の別設定と3D表示は元の描き方を優先。古い端末も従来の描画へ戻す。
+  const nightDefault=SHAPE==='STANDARD'&&RHYTHM_NOTE_COLORS===RHYTHM_NOTE_PALETTES.STANDARD&&
+    typeof Path2D!=='undefined'&&typeof Path2D.prototype.roundRect==='function';
+  const nightOn=()=>nightDefault&&!floor3d&&!case3&&!sky3dWanted;
+  // 星渡りの夜。板と星の描き置きは既存の sprites と同じ寿命。実寸・当たり判定は元の値を使う。
+  const nightArt=(()=>{
+   const pairs=new Map();
+   const pad=15;
+   const ratio=(w,h)=>Math.min(16,Math.max(1,Math.round(2*w/h)/2));
+   function gradient(g,len,stops,across=false){
+     const v=g.createLinearGradient(0,0,across?len:0,across?0:len);
+     stops.forEach((s,i)=>v.addColorStop(Array.isArray(s)?s[1]:i/(stops.length-1),Array.isArray(s)?s[0]:s));return v;
+   }
+   function stroke(g,p,col,w){g.strokeStyle=col;g.lineWidth=w;g.stroke(p)}
+   function fill(g,p,col){g.fillStyle=col;g.fill(p)}
+   function poly(g,col,...pts){
+     const path=new Path2D();
+     path.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)path.lineTo(pts[i],pts[i+1]);
+     path.closePath();fill(g,path,col);
+   }
+   function star(g,x,y,w,h,col){
+     poly(g,col,x-w,y,x-w*.2,y-h*.18,x,y-h,x+w*.2,y-h*.18,x+w,y,x+w*.2,y+h*.18,x,y+h,x-w*.2,y+h*.18);
+   }
+   function plate(a,rgb,face,kind,sky=false,pressed=false){
+     const W=Math.round(a*20),H=20,canvas=document.createElement('canvas');
+     canvas.width=(W+pad*2)*2;canvas.height=(H+pad*2)*2;
+     const g=canvas.getContext('2d');g.scale(2,2);g.translate(pad,pad);g.lineJoin='round';g.lineCap='round';
+     const f=Math.min(7,W*.14),path=new Path2D();
+     if(sky){
+       path.moveTo(0,0);path.lineTo(W,0);path.lineTo(W-f*.4,13);path.lineTo(W-f,20);
+       path.lineTo(f,20);path.lineTo(f*.4,13);path.closePath();
+     }else path.roundRect(0,0,W,20,kind==='TAP'||kind==='FLICK'?7:4);
+     const dye='rgb('+rgb+')',deep=sky?'#410815':'#061738';
+     // Cast a soft pool of the selected color behind a very narrow dark seating edge.
+     g.save();g.shadowColor=dye;g.shadowBlur=glowLevel==='WEAK'?5:glowLevel==='STRONG'?26:19;g.shadowOffsetY=1;fill(g,path,dye);
+     if(glowLevel!=='WEAK'){g.shadowBlur=8;stroke(g,path,dye,3);}g.restore();
+     stroke(g,path,deep,4.7);fill(g,path,gradient(g,20,face));
+     g.save();g.clip(path);
+     g.fillStyle=gradient(g,W,['#07092482','#06153200','#fff0','#06153200','#07092485'],true);
+     g.fillRect(0,0,W,20);
+     // Refracted ends, polished upper lip and front bevel. Keep the broad center clear.
+     for(const sign of [1,-1]){
+       g.save();if(sign<0){g.translate(W,0);g.scale(-1,1)}
+       poly(g,'#ffffff70',0,0,2.15*f,0,1.2*f,7,.48*f,16,0,9);
+       poly(g,'#ffffff8b',0,4,.6*f,10,1.25*f,18,0,19);
+       poly(g,'#ffffff38',2*f,1,3.3*f,1,1.25*f,16,.8*f,16);
+       poly(g,'#14052c40',f,17,2.6*f,9,2*f,17);
+       g.restore();
+     }
+     poly(g,'#ffffff52',0,0,W,0,W,4,W*.6,5,W*.23,8,0,6);
+     poly(g,'#fff8',W*.24,0,W*.28,0,W*.18,11,W*.16,11);
+     g.fillStyle='#07132855';g.fillRect(0,16,W,4);
+     g.fillStyle=gradient(g,W,['#ffffff25','#ffffffef','#ffffff5c','#ffffffec','#ffffff25'],true);
+     g.fillRect(1,1,W-2,1.55);g.fillRect(f,15.5,W-2*f,1.05);
+     if(pressed){g.fillStyle='#ffffff70';g.fillRect(0,0,W,H)}
+     g.restore();
+     stroke(g,path,sky?'#ffd0d0':'#f3fcff',1.7);
+     const mid=W/2;
+     // The center mark belongs to the plate. Arrows always float outside it.
+     g.save();g.translate(mid,10);g.scale(Math.min(1,W/54),1);
+     if(kind==='SKY'){
+       const wings=new Path2D('M-19 -4L-6 -3 -3 4 -11 3 -15 0 -10 0 -16 -1Z M19 -4L6 -3 3 4 11 3 15 0 10 0 16 -1Z M0 -6L3.7 0 0 5 -3.7 0Z');
+       stroke(g,wings,'#650417',2.7);fill(g,wings,'#fffdf9');
+     }else if(kind==='TAP'){
+       const bead=new Path2D();bead.arc(0,0,6.4,0,Math.PI*2);
+       stroke(g,bead,'#ffffff',2);fill(g,bead,'#062e59');
+       star(g,0,0,5.3,6,'#bcfaff');star(g,0,0,2.9,4,'white');
+     }else if(kind==='SLIDE'||kind==='HOLD'||kind==='CHAIN'){
+       const glyph=new Path2D(kind==='SLIDE'?'M-10 4Q-6 -7 0 0T10 -4':kind==='CHAIN'?'M0 0C-14 -15 -14 15 0 0C14 -15 14 15 0 0':'M-4 -4V4M4 -4V4');
+       stroke(g,glyph,'#ffffff',5.6);stroke(g,glyph,'#0c2346',3.1);
+     }else if(kind==='FLICK'){
+       const rim=new Path2D('M-9 1L0 -2 9 1');
+       stroke(g,rim,sky?'#8a0e24':'#632453',4);stroke(g,rim,'#ffffff',2.3);
+     }
+     g.restore();
+     if(W>=50){star(g,f*1.45,1.3,8,4,'#fff');star(g,W-f*1.7,16,5,2.3,'#fff')}
+     return canvas;
+   }
+   function show(ctx,canvas,a,x,y,w,h,alpha){
+     const m=w/(a*20)*pad,n=h/20*pad;
+     ctx.globalAlpha=alpha;ctx.drawImage(canvas,x-w*.5-m,y-h*.5-n,w+2*m,h+2*n);ctx.globalAlpha=1;
+   }
+   function sky(ctx,hd,o,L,faceH,thick,w,arrow){
+     const h=faceH+thick,a=ratio(w,h);
+     const key='night:sky:'+a+':'+arrow+':'+L.fill+':'+L.frontFill+':'+glowLevel;
+     if(!sprites.has(key)){
+       const face=['#fff4f5',['#ffbabc',.18],['rgb('+L.fill+')',.28],['rgb('+L.fill+')',.74],'rgb('+L.frontFill+')'];
+       sprites.set(key,{canvas:plate(a,L.fill,face,arrow?'AIR_FLICK':'SKY',true)});
+     }
+     const near=Math.max(0,Math.min(1,((Number(o.depthScale)||1)-.56)/.44));
+     show(ctx,sprites.get(key).canvas,a,hd.cx,hd.cy+thick/2,w,h,o.alpha*(L.farDim+(1-L.farDim)*near));
+   }
+   function head(ctx,n,kind,style,x,y,w,h,o){
+     if(!(w>0&&h>0))return;
+     if(n.timeMs!=null&&o.pop===null&&!o.pressed){
+       const prev=pairs.get(n.timeMs);
+       if(prev&&Math.abs(prev.y-y)<1.1){
+         const l=prev.x<x?prev.x+prev.w/2:x+w/2,r=prev.x<x?x-w/2:prev.x-prev.w/2;
+         if(r>l+1){
+           ctx.globalAlpha=o.alpha;ctx.fillStyle='rgba(149,232,255,.32)';ctx.fillRect(l,y-2,r-l,4);
+           ctx.fillStyle='#edfaff';ctx.fillRect(l,y-.75,r-l,1.5);
+         }
+       }
+       pairs.set(n.timeMs,{x,y,w});
+     }
+     const a=ratio(w,h),key='night:head:'+style.rgb+':'+kind+':'+a+':'+!!o.pressed+':'+glowLevel;
+     if(!sprites.has(key))sprites.set(key,{canvas:plate(a,style.rgb,style.gradient,kind,false,o.pressed)});
+     show(ctx,sprites.get(key).canvas,a,x,y,w,h,o.alpha);
+   }
+   // Each hit gets two texture samples for a short halo and an expanding spray.
+   // Draw with the original hit clock, before the falling heads and HUD, never during a miss.
+   function buildBurst(air){
+     const light=air?'#ceb1ff':'#75ebff',brilliant=air?'#f7eeff':'#e3ffff';
+     function sheet(draw){
+       const c=document.createElement('canvas');c.width=320;c.height=208;
+       const g=c.getContext('2d');g.scale(2,2);g.translate(80,76);draw(g);return c;
+     }
+     const wave=sheet(g=>{
+       g.shadowColor=light;g.shadowBlur=8;
+       for(const [radius,width,col] of [[58,1.25,brilliant],[53,.7,light],[44,.6,light]]){
+         const p=new Path2D();p.ellipse(0,0,radius,radius*.235,0,0,Math.PI*2);
+         stroke(g,p,col,width);
+       }
+       for(const sign of [1,-1]){
+         poly(g,light,0,-1,sign*79,0,0,1.5);
+         star(g,sign*56,0,10,6,'#fff');
+       }
+       star(g,0,0,36,air?14:21,'white');
+     });
+     const sparks=sheet(g=>{
+       g.shadowColor=light;g.shadowBlur=6;
+       for(const [x,y,k] of [[-43,-21,.84],[29,-31,.64],[-18,-52,.53],[14,-62,.42],[49,-9,.65],[-45,9,.46],[37,13,.5],[-28,-40,.42],[37,-46,.28]]){
+         const dy=air?y*.84:y;
+         star(g,x,dy,7*k,11*k,light);star(g,x,dy,4*k,7*k,'white');
+         poly(g,brilliant,x-1,dy,x+1,dy,x*.64,dy*.63);
+       }
+       for(const [x,y] of [[-54,-9],[47,-23],[-9,-35],[23,-42],[-35,7],[44,6],[-33,-29],[6,-52]]){
+         poly(g,brilliant,x-1.7,y,x,y-2.1,x+1.7,y,x,y+2.1);
+       }
+     });
+     return {wave,sparks};
+   }
+   function hit(ctx,h,t,hitY,width,height,dpr,lift,hitScale){
+     if(t<0||t>=.88||h.big||h.beamOnly||!h.flare)return;
+     const air=!!h.sky;
+     const key=air?'night:air':'night:ground';
+     if(!sprites.has(key)){
+       const burst=buildBurst(air);
+       sprites.set(key,{canvas:burst.wave});
+       sprites.set(key+':spark',{canvas:burst.sparks});
+     }
+     const wave=sprites.get(key).canvas,sparks=sprites.get(key+':spark').canvas;
+     const x=h.center*width,y=hitY-(air?height*lift:0)-2;
+     const p=t/.88,k=1-(1-p)**3;
+     const size=Math.min(1.12,Math.max(.58,h.width*width/64))*hitScale,sy=Math.min(1,height/670);
+     const alpha=Math.min(1,p*9)*(1-p);
+     ctx.setTransform(dpr,0,0,dpr,0,0);
+     let r=size*(.27+.73*k);
+     ctx.globalAlpha=alpha*.94;
+     ctx.drawImage(wave,x-80*r,y-76*r*sy,160*r,104*r*sy);
+     const z=(.25+.8*k)*sy;
+     r=size*(.18+.85*k);ctx.globalAlpha=Math.min(1,alpha*1.4);
+     ctx.drawImage(sparks,x-80*r,y-76*z+16*sy*p*p,160*r,104*z);
+     ctx.globalAlpha=1;
+   }
+   return {head,sky,hit,reset:()=>pairs.clear()};
+  })();
   // ★焼いた光の絵を演奏をまたいで使い回す(2026-12-13 r1210-002 追記・落ちる件の第2段)。前は演奏の終わり(release)で必ず捨て、
   //   次の演奏の warmSprites で同じ絵を焼き直していた(1回あたり canvas 約40枚)。鍵は種類・色・画素密度で、ノーツの形と色の組を
   //   変えると描き手ごと作り直される(rhythmSetNotePalette / rhythmSetNoteShape)ので、同じ描き手の中なら焼き上がりは同じ。
@@ -105652,7 +105819,10 @@ const rhythmBuildCanvasRenderer=()=>{
     for(const [blur,color] of glows){c.save();c.shadowBlur=blur;c.shadowColor=color;c.fillStyle=color;tri();c.fill();c.restore();}
     const g=c.createLinearGradient(0,margin,0,margin+h);gradientStops.forEach(([offset,color])=>g.addColorStop(offset,color));
     c.fillStyle=g;tri();c.fill();
-    if(edge){c.lineWidth=2.2;c.lineJoin='round';c.strokeStyle=edge;tri();c.stroke();}
+    if(key==='endAirTip'){
+       c.lineWidth=4.6;c.lineJoin='round';c.strokeStyle='#47143f';tri();c.stroke();
+       c.lineWidth=1.7;c.strokeStyle='#fff8ff';tri();c.stroke();
+     }else if(edge){c.lineWidth=2.2;c.lineJoin='round';c.strokeStyle=edge;tri();c.stroke();}
     const sprite={...s,margin,tw:w,th:h};sprites.set(id,sprite);return sprite;
   };
   // モンスターノーツの外周の光(::before / ::after 相当)。粒の箱に対する内外の差(dx,dy)で描く。
@@ -105779,6 +105949,13 @@ const rhythmBuildCanvasRenderer=()=>{
     const finale=note._mhCharge===2&&!failed,finW=finale&&(Number(note.subLaneWidth)||2)<=4?2.6:1,finH=finale?1.9:1;
     const w=geo.head.w*sizeMul*finW,h=HEAD_H*HEAD_THICK*depthScale*sizeMul*finH,cx=geo.head.cx,cy=geo.head.cy,radius=(wide?7:style.radius)*sizeMul;
     const x=cx-w/2,y=cy-h/2;
+    if(nightOn()&&!failed&&!monster&&!note._mhCharge&&!note._rhythmNodePlate&&!isSkyPlate(note)){
+      const kind=rhythmNoteIsNodeBand(note)?'CHAIN':rhythmNoteVisualType(note);
+      nightArt.head(ctx,note,kind,style,cx,cy,w,h,opts);
+      ctx.globalAlpha=alpha;
+      drawHeadArrow(note,failed,cx,w,y,sizeMul,depthScale);
+      return;
+    }
     ctx.globalAlpha=alpha;
     // 光の絵(3分割で貼るもの)を、描く順に並べる。使い回しの入れ物へ入れる(ノーツごとに配列を作らない)
     headGlowCount=0;
@@ -105863,6 +106040,9 @@ const rhythmBuildCanvasRenderer=()=>{
       // 押さえている最中は粒を白く明るくする(以前は .22)
       if(pressed){hp(ctx,x,y,w,h,radius);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fill();}
     }
+    drawHeadArrow(note,failed,cx,w,y,sizeMul,depthScale);
+  };
+  const drawHeadArrow=(note,failed,cx,w,y,sizeMul,depthScale)=>{
     const sideDir=rhythmNoteVisualType(note)==='FLICK'&&!failed?rhythmFlickDir(note):'';
     if(sideDir){
       // 横フリック: 向きの山形は粒の**すぐ上**に並べる(上フリックの矢印と同じ置き方)。
@@ -106344,19 +106524,29 @@ const rhythmBuildCanvasRenderer=()=>{
     ctx.fillStyle=`rgba(${L.fill},.55)`;ctx.fillRect(x0,y0,W,H);ctx.fillStyle='rgba(255,255,255,.62)';ctx.fillRect(x0,y0,W,H*.55);
     ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.3;box();ctx.globalAlpha=1;
   };
-  // 空中のフリックの印を箱の真ん中へ重ねる(上の案Zの箱の描き方の続き。r1119-148 案A)。箱の幅に合わせて大きさを決め、奥の小さい箱でも潰れすぎないよう下限を持つ
+  // 標準は箱のすぐ上、別の表示設定では今までどおり箱の真ん中に印を重ねる(上の案Zの箱の描き方の続き。r1119-148 案A)。箱の幅に合わせて大きさを決め、奥の小さい箱でも潰れすぎないよう下限を持つ
   const drawSkyFlickMark=(note,hd,opts)=>{
     if(!hd)return;
     const {faceH,thick,W}=skyBoxDims(hd,opts),dir=rhythmFlickDir(note);
     const sprite=dir?sideChevronSprite(dir):arrowSprite('flick',26,19,FLICK_ARROW_GLOWS,FLICK_ARROW_FILL);
+    if(nightOn()&&RHYTHM_SKY_LOOK.box.fill==='200,30,30'){
+      const ds=Number(opts.depthScale)||1,scale=sizeScale*ds;
+      const aw=dir?Math.min((sprite.tw+sprite.margin*2)*sizeScale,W+sprite.margin*2):(sprite.tw+sprite.margin*2)*sizeScale;
+      const ah=(sprite.th+sprite.margin*2)*scale,ay=hd.cy-faceH/2-((dir?2:3)+sprite.th+sprite.margin)*scale;
+      ctx.globalAlpha=opts.alpha;ctx.drawImage(sprite.canvas,hd.cx-aw/2,ay,aw,ah);ctx.globalAlpha=1;
+      return;
+    }
     const k=Math.max(.45,(W*(dir?.72:.34))/sprite.tw),aw=(sprite.tw+sprite.margin*2)*k,ah=(sprite.th+sprite.margin*2)*k,cy=hd.cy-faceH/2+(faceH+thick)/2;
     ctx.globalAlpha=Number(opts.alpha)>=0?Number(opts.alpha):1;ctx.drawImage(sprite.canvas,hd.cx-aw/2,cy-ah/2,aw,ah);ctx.globalAlpha=1;
   };
-  const drawGlassBox=(hd,opts)=>{
+  const drawGlassBox=(hd,opts,arrow=false)=>{
     if(case3){drawSkyPlateGlow(hd,opts);return;}
     if(drawSkyCube3d(hd,opts))return;
     if(floor3d){drawGlassBox3d(hd,opts);return;}
     const L=RHYTHM_SKY_LOOK.box,{faceH,thick,W}=skyBoxDims(hd,opts),x0=hd.cx-W/2,y0=hd.cy-faceH/2;
+    if(nightOn()&&!opts.failed&&L.fill==='200,30,30'){
+      nightArt.sky(ctx,hd,opts,L,faceH,thick,W,arrow);return;
+    }
     // 奥の箱ほど枠・面を少し暗く(込み合う所で白い枠が格子のように交わって数えにくくならないように)
     const near=Math.max(0,Math.min(1,((Number(opts.depthScale)||1)-.56)/.44));
     ctx.globalAlpha=opts.alpha*(L.farDim+(1-L.farDim)*near);
@@ -106861,10 +107051,10 @@ const rhythmBuildCanvasRenderer=()=>{
     ctx.fillStyle=g;ctx.fill();
     ctx.lineWidth=skyFlick?1.8:1;ctx.strokeStyle=failed?'rgba(148,163,184,.6)':skyFlick?'#ffffff':'rgba(255,255,255,.85)';ctx.stroke();
     if(flick&&!failed){
-      const sprite=skyFlick?arrowSprite('endFlickSky',SKY_END_FLICK.arrowW,SKY_END_FLICK.arrowH,SKY_END_FLICK_ARROW_GLOWS,END_FLICK_ARROW_FILL,'#ffffff')
+      const sprite=skyFlick&&nightOn()?arrowSprite('endAirTip',SKY_END_FLICK.arrowW,SKY_END_FLICK.arrowH,FLICK_ARROW_GLOWS,FLICK_ARROW_FILL,'#ffffff'):skyFlick?arrowSprite('endFlickSky',SKY_END_FLICK.arrowW,SKY_END_FLICK.arrowH,SKY_END_FLICK_ARROW_GLOWS,END_FLICK_ARROW_FILL,'#ffffff')
         :arrowSprite('endFlick',24,17,END_FLICK_ARROW_GLOWS,END_FLICK_ARROW_FILL);
       const aw=sprite.tw+sprite.margin*2,ah=sprite.th+sprite.margin*2;
-      ctx.drawImage(sprite.canvas,end.cx-aw/2,top-2-(sprite.th+sprite.margin),aw,ah);
+      ctx.drawImage(sprite.canvas,end.cx-aw/2,top-(skyFlick&&nightOn()?4:2)-(sprite.th+sprite.margin),aw,ah);
     }
     ctx.globalAlpha=1;
   };
@@ -107482,7 +107672,7 @@ const rhythmBuildCanvasRenderer=()=>{
       let made=0;for(const note of list)if(band.prepare(note))made++;
       return made;
     },
-    release(){if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();canvas=null;ctx=null;backend='2d';spriteHold();if(sprites.size)spriteIdleTimer=setTimeout(()=>{spriteIdleTimer=0;sprites.clear();},SPRITE_IDLE_MS);hitArea=null;skyHitArea=null;skyPressed=[];hitSlots.fill(null);},
+    release(){nightArt.reset();if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();canvas=null;ctx=null;backend='2d';spriteHold();if(sprites.size)spriteIdleTimer=setTimeout(()=>{spriteIdleTimer=0;sprites.clear();},SPRITE_IDLE_MS);hitArea=null;skyHitArea=null;skyPressed=[];hitSlots.fill(null);},
     // 叩いたときの光をこの canvas で描くか(検証用・WebGL のときだけ演奏画面が area を渡す)。null で DOM の部品へ戻す
     enableHits(area){hitArea=area&&ctx?area:null;hitSlots.fill(null);hitNext=0;tickSlots.fill(null);tickNext=0;if(hitArea)readHitFilters(hitArea);},
     hitsFor(area){return !!hitArea&&!!ctx&&area===hitArea;},
@@ -107537,7 +107727,11 @@ const rhythmBuildCanvasRenderer=()=>{
         const hit=hitSlots[slot];if(!hit)continue;
         const elapsed=now-hit.start,t=elapsed/hit.ms,end=hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;
         if(elapsed>=end){hitSlots[slot]=null;continue;}
-        touch();glowBegin();if(hit.sky){
+        touch();glowBegin();
+          if(nightOn()&&!hitLight&&!lightweight&&effect!=='MINIMAL'&&hitLevel!=='MINIMAL'){
+            nightArt.hit(ctx,hit,t,hitY,cssW,cssH,dpr,RHYTHM_SKY_LIFT.ratio,hitScale);
+          }
+          if(hit.sky){
           // 案A(RHYTHM_HELL_SKY_HIT が on): 空中の線の高さに、地上と同じレーンの柱の光を白紫で。写しは光ごとに1回だけ作る。
           // 白い十字の光(190×110px の絵)は空中の星と重なるので出さない(重さを増やさないため)
           if(RHYTHM_HELL_SKY_HIT.id!=='off'){const col=hit._skyColumn||(hit._skyColumn={...hit,sky:false,precise:false,big:false,plume:false,flick:'',flare:false,color:'#e9d5ff',far:RHYTHM_HELL_SKY_HIT.id==='far'});drawOneHit(col,Math.max(0,Math.min(1,t)),hitY-cssH*RHYTHM_SKY_LIFT.ratio,Math.max(0,elapsed));}
@@ -107601,6 +107795,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // ★画素密度の上限は RHYTHM_NOTE_CANVAS_MAX_DPR(2)。options.maxDpr を渡すとさらに下げられる
     //   (warmSprites にも同じ値を渡すこと)
     begin(rect,options={}){
+      nightArt.reset();
       if(!canvas||!ctx||!rect||!(rect.width>0&&rect.height>0))return false;
       const nextDpr=Math.min(Number(options.dpr)||(typeof devicePixelRatio==='number'?devicePixelRatio:1)||1,RHYTHM_NOTE_CANVAS_MAX_DPR,Number(options.maxDpr)>0?Number(options.maxDpr):RHYTHM_NOTE_CANVAS_MAX_DPR);
       if(nextDpr!==dpr){dpr=nextDpr;sprites.clear();}
@@ -107661,6 +107856,7 @@ const rhythmBuildCanvasRenderer=()=>{
         }else if(kind==='SKY_LINE'){
           // 上の判定ライン(空の判定ライン)。演奏画面と同じ値(RHYTHM_SKY_LOOK.line の帯と芯)で、横いっぱいに引く
           const L=RHYTHM_SKY_LOOK.line,y=28;
+    if(nightOn()){c.fillStyle='#9160ea';c.fillRect(4,y-3,VW-8,6);c.fillStyle='#fff5ff';c.fillRect(4,y-1,VW-8,2);return true;}
           c.fillStyle=`rgba(${L.bandRgb},${L.bandAlpha})`;c.fillRect(4,y-L.bandPx/2,VW-8,L.bandPx);
           c.fillStyle=`rgba(${L.coreRgb},${L.coreAlpha})`;c.fillRect(4,y-L.corePx/2,VW-8,L.corePx);
         }
@@ -107757,10 +107953,8 @@ const rhythmBuildCanvasRenderer=()=>{
       // 案Z: 空中のタップ/フリックは半透明のガラスの箱(叩いて弾けるとき=popのときだけ従来の頭で描く)
       const skyGlass=skyPlate&&o.pop===null&&!o.failed&&skyZOn();
       if(skyGlass){
-        const gopts=trackDim<1?{...o,alpha:o.alpha*trackDim}:o;drawGlassBox(geo.head,gopts);
-        // 空中のフリックの印(2026-11-23 r1119-148 社長の選択「案A 地上と同じ山形」)。前は箱の上の小さな白い三角だけで、空中のタップと見分けにくかった。
-        // 地上の横フリックと同じ山形(地上と同じ色 RHYTHM_NOTE_COLORS.LEFT/RIGHT)、上フリックは地上と同じ桃色の矢印を、箱の真ん中へ大きく重ねる。
-        // 絵は地上と同じ焼いた絵(sideChevronSprite・arrowSprite)を貼るだけなので、2D でも GPU(webgl の描き口)でも同じに出る
+        const gopts=trackDim<1?{...o,alpha:o.alpha*trackDim}:o;drawGlassBox(geo.head,gopts,note.type==='FLICK'||note._rhythmOriginalType==='FLICK');
+        // 標準は地上と同じ矢印を板の上に出す。空中の高さは赤い板で示す。
         if(note.type==='FLICK'||note._rhythmOriginalType==='FLICK')drawSkyFlickMark(note,geo.head,o);
       }else if(skyPlate||!(geo.skyShadow&&!isSlide&&o.pop===null))drawHead(note,geo,headOpts);
       // CHAIN SLIDE の節の印は、押さえている光と頭の板の上に描く(押さえている間、頭の板は判定ラインに留まるので、下に描くと重なった瞬間が隠れる)
@@ -107820,7 +108014,7 @@ const rhythmBuildCanvasRenderer=()=>{
       for(const d of cover.dividers)stroke(d,cover.div,cover.divPx);
       for(const e of cover.edges)stroke(e,cover.edge,cover.edgePx);
       const L=cover.line,ln=[L.x0,L.y,L.x1,L.y];
-      stroke(ln,L.band,L.bandPx);stroke(ln,L.core,L.corePx);
+      if(nightOn()){stroke(ln,'rgba(140,88,241,.76)',6);stroke(ln,'#fff2ff',2);}else{stroke(ln,L.band,L.bandPx);stroke(ln,L.core,L.corePx);}
       ctx.restore();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
     },
     drawFace(bitmap,cx,cy,size,alpha=1){
