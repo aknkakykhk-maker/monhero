@@ -48,8 +48,10 @@ const CHANGELOG = [
     ],
   },
   {
-    // フロリエルの公開(印 FLORIEL_OPEN)。★日時は公開の日に実時刻へ直す。紹介の絵(floriel-profile.jpg)は #10241 が入ってから gallery に足す
+    // フロリエルの公開(印 FLORIEL_OPEN)。★日時は公開の日に実時刻へ直す。
+    //   絵は tools/image/make-floriel-lineage-notice.js(RELEASE=1)と make-floriel-release-notice.js(紹介カード。技を直したら流し直す)
     date: "2026-12-19 13:40", type:'update', group:'monster', title:'新モンスター「フロリエル」が仲間になりました', status:'new',
+    image:'images/events/floriel-release-notice.jpg?v=c1039b452998',
     items:[
       '雪うさぎのような姿をした珍しいアーク「フロリエル」が登場。マーケットに円盤石が並びます。',
       '勇者特性「花開く意志」は、防御したターンに花が咲き、EXで花を使うほど、ちからが上がります。',
@@ -57,6 +59,7 @@ const CHANGELOG = [
       'タクティクスのEX「花結びの輪舞」は、花を全部使って、仲間の固有技を手札に呼びます。',
     ],
     gallery:[
+      { caption:'フロリエルの紹介', image:'images/events/floriel-profile.jpg?v=b204739e3fc7' },
       { caption:'フロリエル 染色イメージ「桜の天使」', image:'images/events/floriel-dye-preview.jpg?v=0aa93a849568' },
     ],
     assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market' },
