@@ -26266,11 +26266,28 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 回想でも最後まで見たら「見たことがある」として扱う。
         // ももすけ登場を本編より先にここで見た人は、この時点でももすけが解放され、
         // あとから本編で同じ会話が重ねて流れることもなくなる
+        // 第119話の誘い。返事はこの場面だけに残す。本編と回想で同じ行を使い、ページの途中ではまだ選ばせない。
+        const bqOffer = !!line.bqOffer && !storyMore;
+        const bqReply = (yes) => {
+          const stop = yes ? (eventReplay.bqWarned ? 'short' : 'all') : line.bqOffer;
+          const target = script.findIndex(l => l?.bqStop === stop);
+          if (target < 0) return;
+          setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+            ...r, step:target, sub:0, shownAt:Date.now(), bqWarned:yes || r.bqWarned, bqReturn:yes ? step : null,
+          });
+        };
         // holdMs を書いた行は、出てからその時間はタップしても進まない(2026-10-22 社長「Toward the Stars が流れ出して数秒止まる」。きゅうこの加入のお話)。
         //   行が出た時刻は、次へ進めたときに eventReplay.shownAt へ入れる(最初の行には無いので止まらない)
         const next=()=>{
           const holdMs=Number(line.holdMs);
           if(Number.isFinite(holdMs)&&holdMs>0&&Date.now()-(Number(eventReplay.shownAt)||0)<holdMs) return;
+          if (bqOffer) return;
+          if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {
+            setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+              ...r, step:r.bqReturn, sub:0, shownAt:Date.now(), bqReturn:null,
+            });
+            return;
+          }
           if(!last){ setEventReplay(r=>r&&({...r,shownAt:Date.now(),...(storyMore?{sub:storyCurSub+1}:{step:r.step+1,sub:0})})); return; }
           // お話の締め: 続きもののお話は、最後のページのあとに終わりの札を出す(札の「閉じる」で、もう一度ここへ来て閉じる)
           if(storyEnding&&!eventReplay.ending){ setEventReplay(r=>r&&({...r,ending:true,endingAt:Date.now()})); if(typeof Audio_!=='undefined'&&Audio_.setStoryEndFade) Audio_.setStoryEndFade(true); return; }
@@ -26480,10 +26497,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* 「○○は「…」と呼び合います」の案内は出さない(2026-10-22 社長「ストーリー上に出さないでほしい」)。呼び方の表(EVENT_REPLAYS の calls)は台本を書く人の控えとしてデータに残す */}
             </p>
             </div>
+            {bqOffer ? <div data-story-buttons className="relative mt-3 grid shrink-0 grid-cols-2 gap-2" style={{pointerEvents:'auto',zIndex:2}}>
+              <button type="button" data-bq-reply="yes" onClick={e=>{e.stopPropagation();bqReply(true);}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">はい</button>
+              <button type="button" data-bq-reply="no" onClick={e=>{e.stopPropagation();bqReply(false);}} className="min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]">いいえ</button>
+            </div> :
             <div data-story-buttons className={`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
               {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">スキップ</button>}
               <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className="min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]">{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
-            </div>
+            </div>}
           </div>
           {/* お話の締め(終わりの札)。題字のように「第◯話 ～副題～ おわり」を出し、音はゆっくり小さくする。
               'next'・'pull' は、次のお話の予告(題と公開の時刻)と、次にやることのボタン(本編で流したときだけ)も出す。最終話は「おしまい」と、全話を見た印 */}

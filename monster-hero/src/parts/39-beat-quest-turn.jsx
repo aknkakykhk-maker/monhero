@@ -197,6 +197,14 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
 const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
 // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  // 第60話の見た目だけ。戦闘の種族・技と仲間の一覧には使わない。
+  Worm: Object.freeze({ id: 'Worm', name: 'ワーム', imgUrl: typeof MF_WORM_IMG === 'string' ? MF_WORM_IMG : 'images/monsters/worm.png', faceIconUrl: typeof MF_WORM_FACE_ICON === 'string' ? MF_WORM_FACE_ICON : 'images/monster-icons/face/worm.png' }),
+  // 第10章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
+  Henger: Object.freeze({ id: 'Henger', name: 'ヘンガー', imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png', faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png' }),
+  DarkHenger: Object.freeze({ id: 'DarkHenger', name: 'ダークヘンガー', imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png', faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png' }),
+  Durahan: Object.freeze({ id: 'Durahan', name: 'デュラハン', imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png', faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png' }),
+  // 第11章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
+  Gigalon: Object.freeze({ id: 'Gigalon', name: 'ギガロン', imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png', faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png' }),
   Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
   // ビートクエストだけの敵(設計 PLAN.md §E-3・2026-12-12 チャッピー作の全身の絵・色替えの型は images-enemy.js の BEAT_QUEST_FOE_DYE_MASKS)。
   //   味方には選べない(パーティの候補は技表と ALL_PLAYER_MONSTERS から)。baseGuts は素早さの元。
