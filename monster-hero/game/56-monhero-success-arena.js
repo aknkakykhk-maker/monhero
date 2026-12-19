@@ -1760,6 +1760,7 @@ const monsucMotionKind = (species, tech) => {
   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
   return kind;
 };
+const msaStandSrc = sp => typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
 const msaFlorielRain = kind => kind === 'Floriel-n7' || kind === 'Floriel-u5';
 const msaMotionMs = kind => {
   if (msaFlorielRain(kind)) return {
@@ -2284,9 +2285,17 @@ function MsaFighter({
     };
   }, [blownRow ? e.k : -1]);
   const sp = member ? member.species : '';
-  const src = mscMonImg(sp);
+  const formAttack = !!(e && e.ev === 'tech' && e.side === side);
+  const hasForms = !!(sp && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp));
+  const src = hasForms && !formAttack ? monsterBeforeArtUrl(sp) || mscMonImg(sp) : mscMonImg(sp);
+  const formFlashStyle = hasForms ? {
+    animation: 'mhFormFlash 320ms ease-out'
+  } : undefined;
   const fitSz = typeof monsterStageFit === 'function' && fwPx > 0 ? monsterStageFit(sp, fwPx, Math.round(fwPx / 0.82) - 10) : null;
-  const img = member && Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
+  const img = Array.isArray(dyedNow) && dyedNow.some(Boolean) ? React.createElement(DyedMonsterImage, {
+    key: src,
+    formFlash: hasForms,
     baseId: sp,
     src: src,
     masuColors: member.colors,
@@ -2294,6 +2303,9 @@ function MsaFighter({
     draggable: false,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`
   }) : React.createElement("img", {
+    key: src,
+    "data-form": hasForms ? formAttack ? 'after' : 'before' : undefined,
+    style: formFlashStyle,
     className: `msa-img ${side === 'A' ? 'msa-flip' : ''}`,
     src: src,
     alt: member ? member.name : '',
@@ -3370,27 +3382,27 @@ function MsaStage({
     className: "ttl"
   }, introTitle || '試合開始'), React.createElement("div", {
     className: "pa"
-  }, mA ? Array.isArray(mA.colors) && mA.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mA ? Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mA.species,
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     masuColors: mA.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mA.species),
+    src: msaStandSrc(mA.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
   }, mA ? mA.name : '')), React.createElement("div", {
     className: "pb"
-  }, mB ? Array.isArray(mB.colors) && mB.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+  }, mB ? Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
     baseId: mB.species,
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     masuColors: mB.colors,
     alt: "",
     draggable: false
   }) : React.createElement("img", {
-    src: mscMonImg(mB.species),
+    src: msaStandSrc(mB.species),
     alt: ""
   }) : null, React.createElement("span", {
     className: "nm"
