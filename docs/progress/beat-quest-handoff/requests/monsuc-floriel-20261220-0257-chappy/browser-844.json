@@ -1,0 +1,231 @@
+[
+  {
+    "w": 844,
+    "h": 390,
+    "base": {
+      "sp": "Floriel",
+      "supported": true,
+      "illumine": true,
+      "floriel": true,
+      "withUnlocked": [
+        "Mocchi",
+        "Illumine",
+        "Floriel"
+      ],
+      "withoutUnlocked": [
+        "Mocchi",
+        "Illumine"
+      ],
+      "actualRun": "Floriel",
+      "persisted": "Floriel",
+      "initial": {
+        "life": 110,
+        "pow": 118,
+        "wise": 116,
+        "hit": 91,
+        "eva": 127,
+        "tough": 135
+      },
+      "after": {
+        "life": 119,
+        "pow": 121,
+        "wise": 116,
+        "hit": 91,
+        "eva": 127,
+        "tough": 137
+      },
+      "restored": "Floriel",
+      "techs": [
+        "sk-0125",
+        "sk-0111"
+      ],
+      "constants": [
+        "FEATURES",
+        "VERSION",
+        "VERSION_PLAIN",
+        "MOVE_ATTACK",
+        "STAT_KEYS",
+        "STAT_MAX",
+        "STAT_MAX_RULE",
+        "DIST_NAMES",
+        "TEAM_MAX",
+        "GUTS_MAX",
+        "GUTS_REGEN_MIN",
+        "GUTS_REGEN_MAX",
+        "GUTS_REGEN_GRADES",
+        "GUTS_REGEN_GRADES_UP",
+        "SPECIES_TRAITS",
+        "MOVE_SPEED_FIRST"
+      ]
+    },
+    "realSaved": "Floriel",
+    "codexText": "← 戻る\nベースモン\n3体\nモッチー\nまだ育てていない\nイルミネ\nまだ育てていない\nフロリエル\nまだ育てていない\nフロリエル\nベースモン\n総合力\n2,113\nF\n基礎\n特徴\n能力\n素質\n❤️ライフ\n110/999\nC\n🏋️ちから\n110/999\nC\n📖かしこさ\n110/999\nC\n🎯命中\n85/999\nD\n👣回避\n110/999\nC\n🛡️丈夫さ\n135/999\nB\n技\n初めから使える技 2/18\nⓘ 技の見方\n遠\nB\n中\nA\n近\nA\n零\nD\n1\n1\n×\n1\n×\n2\n⇄2\n2\n2\n3\n3\n3\n3\n×\n4\n4\n×\n5\n⇄2\n5\n5\n5\n霜華よ我が刃となれ\n技種\nかしこ",
+    "retire": {
+      "ok": true,
+      "repeat": true,
+      "one": 1,
+      "species": "Floriel",
+      "best": true,
+      "rec": true,
+      "rank": {
+        "ok": false,
+        "reason": "skip"
+      },
+      "recKeys": [
+        "v",
+        "list",
+        "total"
+      ]
+    },
+    "cup": {
+      "winner": "A",
+      "op": "Mocchi",
+      "firstTech": {
+        "r": 5,
+        "d": 2,
+        "ev": "tech",
+        "side": "A",
+        "i": 0,
+        "ti": 0,
+        "p": 63.8,
+        "why": "attack",
+        "move": "sk-0125",
+        "name": "霜華よ我が刃となれ",
+        "kind": "wise",
+        "hit": false,
+        "crit": false,
+        "dmg": 0,
+        "guarded": false,
+        "guts": 83,
+        "foeHp": 172,
+        "gd": 0,
+        "foeGuts": 99,
+        "ga": 83,
+        "gb": 99,
+        "cands": [
+          {
+            "type": "tech",
+            "key": "sk-0125",
+            "score": 39.9,
+            "why": "attack",
+            "eval": 37
+          },
+          {
+            "type": "guard",
+            "score": -19,
+            "why": "block",
+            "eval": -6.3
+          }
+        ]
+      },
+      "n": 46,
+      "own": "Floriel",
+      "ids": [
+        "sk-0125",
+        "sk-0111",
+        "sk-0110",
+        "sk-0113",
+        "sk-0114",
+        "sk-0112",
+        "sk-0115",
+        "sk-0118",
+        "sk-0117",
+        "sk-0116",
+        "sk-0120",
+        "sk-0119",
+        "sk-0122",
+        "sk-0124",
+        "sk-0123",
+        "sk-0121",
+        "sk-0129",
+        "floriel-ms-n3"
+      ]
+    },
+    "motion": {
+      "idx": 8,
+      "ev": {
+        "r": 3,
+        "d": 3,
+        "ev": "tech",
+        "side": "A",
+        "i": 0,
+        "ti": 0,
+        "p": 73.6,
+        "why": "finish",
+        "move": "sk-0129",
+        "name": "幽幻なる氷華の大輪",
+        "kind": "wise",
+        "hit": true,
+        "crit": false,
+        "dmg": 219,
+        "guarded": false,
+        "guts": 31,
+        "foeHp": 0,
+        "gd": 31,
+        "foeGuts": 28,
+        "ga": 31,
+        "gb": 28,
+        "cands": [
+          {
+            "type": "tech",
+            "key": "sk-0129",
+            "score": 151.5,
+            "why": "finish",
+            "eval": 151.48064042684163
+          },
+          {
+            "type": "charge",
+            "score": 158.2,
+            "why": "saveUp"
+          }
+        ]
+      },
+      "kind": "Floriel-u8",
+      "fx": {
+        "pre": 2020,
+        "stop": 230,
+        "fin": true,
+        "big": true,
+        "rank": 5,
+        "cut": 1400
+      },
+      "ms": {
+        "ms": 1195,
+        "hit": 635
+      },
+      "move": "sk-0129",
+      "name": "幽幻なる氷華の大輪"
+    },
+    "ui": {
+      "outbounds": [],
+      "scroll": 844,
+      "inner": 844,
+      "broken": [],
+      "fx": [
+        [
+          "msa-img msa-flip",
+          "http://127.0.0.1:18581/images/monsters/floriel.png?v=4f3703dce210"
+        ],
+        [
+          "msa-flip",
+          "http://127.0.0.1:18581/images/monsters/floriel.png?v=4f3703dce210"
+        ]
+      ]
+    },
+    "err": [],
+    "ext": [
+      "GET zrzevudkbgtxlbvmuziy.supabase.co",
+      "POST zrzevudkbgtxlbvmuziy.supabase.co"
+    ],
+    "missing": [
+      "images/home/facility-success.webp",
+      "audio/bgm-home-2.mp3?v=71bf51ba1f71",
+      "audio/se-ms-strike-s.mp3?v=5323808ea091",
+      "audio/se-ms-cut-rise.mp3?v=3c1b180bb900",
+      "audio/se-ms-big-rise.mp3?v=4d1f4de5bc34"
+    ],
+    "audio": [
+      "se-bt-floriel-skill-u8.mp3?v=a8241b8a3400"
+    ]
+  }
+]

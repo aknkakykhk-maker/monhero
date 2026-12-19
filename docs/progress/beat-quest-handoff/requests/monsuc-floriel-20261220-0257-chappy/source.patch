@@ -1,0 +1,389 @@
+diff --git a/monster-hero/data/monhero-success.js b/monster-hero/data/monhero-success.js
+index b1791d8..7282405 100644
+--- a/monster-hero/data/monhero-success.js
++++ b/monster-hero/data/monhero-success.js
+@@ -756,16 +756,42 @@
+     })();
+     // 段 lv の効き目(表の段数より上の段は、表のいちばん上の段の値)
+     const aOf = (id, key, lv) => { const arr = ASSISTS[id] && ASSISTS[id][key]; return Array.isArray(arr) && lv > 0 ? arr[Math.min(lv, arr.length) - 1] : undefined; };
+-    const APT = (deps && deps.apt) || {};
++    // フロリエルの血統は ark/unknown。モンサク用6能力・育ちやすさが無ければ純血アークの既存値を使う。
++    // カード戦の4能力は別の単位なので換算しない。共有の助手育成表、所持・交換の判定は変えない。
++    const floriel = deps && deps.monsters && deps.monsters.Floriel;
++    const florielOpen = !!(floriel && !floriel.draft);
++    const apt0 = (deps && deps.apt) || {};
++    const APT = florielOpen && !apt0.Floriel && apt0.Ark ? { ...apt0, Floriel: apt0.Ark } : apt0;
+     const BENCH_USE = Object.freeze({ ...BENCH, ...((deps && deps.bench) || {}) }); // 試算で基準を探すときだけ外から渡す
+-    const INIT = (deps && deps.init) || {};
++    const init0 = (deps && deps.init) || {};
++    const INIT = florielOpen && !Array.isArray(init0.Floriel) && Array.isArray(init0.Ark)
++      ? { ...init0, Floriel: init0.Ark } : init0; // 末尾に足し、古い種族の並びは保つ
+     const TECHS = (deps && deps.techs && deps.techs.species) || {}; // 助手マスモンの技表(無ければ技なしで動く)
+     // 技表の第2版(2026-11-13 キズナ): 技 id が変わる。古い id は canon で新しい id へ読み替える(無い表では読み替えない)。保存は書き換えない
+     const techCanon = (id) => { try { return deps && deps.techs && typeof deps.techs.canon === 'function' ? deps.techs.canon(id) : id; } catch (e) { return id; } };
+     // 技の並び(と熟練)を読み替える。2つの古い技が1つの新しい技に当たるときは、重ねず・熟練は大きい方
+     const canonTechList = (ids) => (Array.isArray(ids) ? ids : []).filter(t => typeof t === 'string').map(techCanon).filter((t, i, a) => a.indexOf(t) === i);
+     const canonMastery = (m) => { const o = {}; if (m && typeof m === 'object' && !Array.isArray(m)) for (const [k, v] of Object.entries(m)) { const c = techCanon(k); const x = Number(v); if (Number.isFinite(x)) o[c] = Math.max(o[c] == null ? -Infinity : o[c], x); } return o; };
+-    const techsOf = (sp) => (Array.isArray(TECHS[sp]) ? TECHS[sp] : []);
++    // 既存17技は ID・熟練・習得条件・威力を維持。モンサク内だけ、正式な18段の名前と専用演出へつなぐ。
++    // n3だけは追加枠。中距離のかしこさ技 sk-0112 とまったく同じ性能・習得条件で、旧IDは奪わない。
++    const florielTechs = (() => {
++      const old = TECHS.Floriel, normal = deps && deps.atkNames && deps.atkNames.Floriel, unique = floriel && floriel.unique && floriel.unique.names;
++      if (!florielOpen || !Array.isArray(old) || !Array.isArray(normal) || !Array.isArray(unique)) return null;
++      const slots = [
++        ['sk-0111','sk-0113','sk-0125','floriel-ms-n3','sk-0110','sk-0117','sk-0114','sk-0112','sk-0118'],
++        ['sk-0119','sk-0116','sk-0115','sk-0124','sk-0120','sk-0122','sk-0121','sk-0123','sk-0129'],
++      ];
++      const byId = new Map(old.map(t => [t.id, t]));
++      const rows = slots.flatMap((ids, kind) => ids.map((id, i) => {
++        const t = byId.get(id) || (id === 'floriel-ms-n3' && byId.get('sk-0112'));
++        const name = (kind ? unique : normal)[i];
++        return t && typeof name === 'string' && name ? { ...t, id, name, motionId: 'Floriel-' + (kind ? 'u' : 'n') + i } : null;
++      }));
++      if (rows.some(t => !t)) return null; // 読み込みが不完全なら、既存IDを保存から落とさない
++      const view = new Map(rows.map(t => [t.id, t]));
++      return [...old.map(t => view.get(t.id) || t), ...rows.filter(t => !byId.has(t.id))]; // 固定seedの抽選と既存並びを尊重
++    })();
++    const techsOf = (sp) => sp === 'Floriel' && florielTechs ? florielTechs : (Array.isArray(TECHS[sp]) ? TECHS[sp] : []);
+     const startTechs = (sp) => techsOf(sp).filter(t => t && t.learn && t.learn.start).map(t => t.id);
+     // 育成を始めるときの技(START_TECH_FIT)。表の「初めの技」+ 能力に合わない技の間合いを埋める技(1つの技につき1つまで)
+     const startTechsRun = (sp) => {
+@@ -788,11 +814,13 @@
+     const GROW_BY_SPECIES = Object.freeze({
+       Suezo: 1, Tiger: 1, Pixie: 1, Mia: 1, Pandora: 1, Plant: 1, Mitarashi: 1, Ghost: 1, Spooky: 1, Illumine: 1,
+       Mocchi: 2, Ham: 2, Monol: 2, Oboro: 2, Zan: 2, Eiki: 2, KenshiMocchi: 2, Yaobikuni: 2, Dreamy: 2, Kyubi: 2, Orihime: 2,
+-      Golem: 3, Ark: 3, Iblis: 3, Snegurochka: 3, Undine: 3, Yggdrasil: 3, MelWhip: 3, Melody: 3, Kuromy: 3,
++      Golem: 3, Ark: 3, Floriel: 3, Iblis: 3, Snegurochka: 3, Undine: 3, Yggdrasil: 3, MelWhip: 3, Melody: 3, Kuromy: 3,
+     });
+     const speciesType = (sp) => (Number.isInteger(GROW_BY_SPECIES[sp]) ? GROW_BY_SPECIES[sp] : 2);
+     const APT_MULT = Object.freeze({ A: 1.3, B: 1.15, C: 1, D: 0.85, E: 0.7 }); // AMG_APT_MULT と同じ値
+-    const speciesList = Object.keys(INIT).filter(k => Array.isArray(INIT[k])).filter(k => !(deps && deps.monsters && deps.monsters[k] && deps.monsters[k].draft)); // 下書きの子は出さない
++    const speciesList = Object.keys(INIT).filter(k => Array.isArray(INIT[k]) && (k !== 'Floriel' || florielOpen)).filter(k => !(deps && deps.monsters && deps.monsters[k] && deps.monsters[k].draft)); // 下書きの子は出さない
++    // 無名CPUの抽選母集団・旧seedの対戦表はそのまま。所持個体のライバル・指名常連は種族一覧で判定する。
++    const cpuSpecies = speciesList.filter(sp => sp !== 'Floriel');
+     const RIVALS_OK0 = (x) => x && typeof x === 'object' && speciesList.includes(x.species);
+     // ライバル候補の切りそろえ(r1116-002): 個体の印 id(所有者の種類:所有者:枠:種)を残し、同名の別の子と取り違えないようにする。
+     //   rawSum は能力を 999 に丸める前の元の合計(元が強い子ほど手強くする補正の材料)。一度付いたら restore でも消さない
+@@ -2366,7 +2394,7 @@
+         boost = 1 + width * starF * clamp((rv.rawSum - 2000) / 2000, 0, 1);
+       }
+       const total = sum * boost * (1 + (rng() * 2 - 1) * OPP_JITTER);
+-      const sp = rv ? rv.species : who ? who.species : (speciesList[Math.floor(rng() * speciesList.length)] || 'Mocchi');
++      const sp = rv ? rv.species : who ? who.species : (cpuSpecies[Math.floor(rng() * cpuSpecies.length)] || 'Mocchi');
+       // 配り方: ライバルはもとの子の6能力の形のまま期の基準に寄せる・ほかは種の伸びやすさ(自慢の大会はその能力を +15%)
+       const sy = CUP_SYS[cup] || {};
+       const w = KEYS.map(k => (rv && rv.stats ? Math.max(1, num(rv.stats[k], 100)) : aptMult(sp, k) * (0.85 + rng() * 0.3)) * (sy.stat === k ? 1.15 : 1));
+@@ -2420,7 +2448,7 @@
+       const champs = regs.filter(r => r.champ).map(r => ({ name: r.mon, breeder: r.breeder, species: r.species, champ: true }));
+       const rest = regs.filter(r => !r.champ).map(r => ({ name: r.mon, breeder: r.breeder, species: r.species }));
+       const others = [...champs, ...rest];
+-      while (others.length < 6) others.push({ name: null, breeder: null, species: speciesList[Math.floor(rng() * speciesList.length)] || 'Mocchi' });
++      while (others.length < 6) others.push({ name: null, breeder: null, species: cpuSpecies[Math.floor(rng() * cpuSpecies.length)] || 'Mocchi' });
+       const you = { you: true, species: s.species };
+       const foe = { name: opp ? opp.name : null, breeder: opp ? opp.breeder : null, species: opp ? opp.species : 'Mocchi', champ: opp ? opp.champ : false, rival: opp ? opp.rival : false, ...(opp && opp.colors ? { colors: opp.colors } : {}) };
+       // ほかの6体: 王者(決勝の相手でないとき)は自分の山の1〜3番、残りはばらばらに
+@@ -2583,7 +2611,9 @@
+       if (!lm || !lt) return [{ species: mainSp, sub: null, chance: 1 }];
+       const subs = [lt.main, lt.sub].filter((v, i, a) => a.indexOf(v) === i);
+       const pick = (sub) => {
+-        const hit = speciesList.filter(sp => { const l = lineOf(sp); return l && l.main === lm.main && l.sub === sub; }).sort();
++        // 未所持の限定種を、別種の親どうしから新たに出さない（円盤石の入手経路は不変）。
++        const pool = mainSp === 'Floriel' || matSp === 'Floriel' ? speciesList : cpuSpecies;
++        const hit = pool.filter(sp => { const l = lineOf(sp); return l && l.main === lm.main && l.sub === sub; }).sort();
+         return hit.includes(mainSp) ? mainSp : (hit[0] || mainSp);
+       };
+       return subs.map(sub => ({ species: pick(sub), sub, chance: 1 / subs.length }));
+@@ -2638,7 +2668,7 @@
+     return Object.freeze({
+       events: EV,
+       VERSION, FIT_AT, FIT_MUL, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
+-      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
++      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
+       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
+       AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
+       act, ARRANGE, DISCIPLE, DSC_TECH, dscOf, dscRank, dscTech, dscChoices, dscChoose, arrLeft, arrPromise, arrCallOk, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,
+diff --git a/monster-hero/src/parts/56-monhero-success-arena.jsx b/monster-hero/src/parts/56-monhero-success-arena.jsx
+index 6aaed4f..a862a8e 100644
+--- a/monster-hero/src/parts/56-monhero-success-arena.jsx
++++ b/monster-hero/src/parts/56-monhero-success-arena.jsx
+@@ -1145,6 +1145,13 @@ const MONSUC_SPECIES_MOTIONS = {
+   },
+ };
+ const monsucMotionKind = (species, tech) => {
++  // モンサクのフロリエルだけ、公式の技名から枠へ。ほかの種族の共通IDを横取りしない。
++  if (species === 'Floriel' && tech?.name) {
++    const i = typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES.Floriel?.indexOf(tech.name) ?? -1 : -1;
++    if (i >= 0) return 'Floriel-n' + i;
++    const j = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS.Floriel?.unique?.names?.indexOf(tech.name) ?? -1 : -1;
++    if (j >= 0) return 'Floriel-u' + j;
++  }
+   const id = tech?.id;
+   const own = MONSUC_SPECIES_MOTIONS[species];
+   if (!own || !id) return msaMotionKind(species, tech);
+@@ -1155,11 +1162,40 @@ const monsucMotionKind = (species, tech) => {
+   if (!SKILL_FX_SPEC_CACHE[kind]) SKILL_FX_SPEC_CACHE[kind] = skmNormalize(motion);
+   return kind;
+ };
++const msaFlorielRain = (kind) => kind === 'Floriel-n7' || kind === 'Floriel-u5';
+ const msaMotionMs = (kind) => {
++  // 見せ場の2枠は型の表にない。既存の光の雨の尺、専用絵の着弾コマにそろえる。
++  if (msaFlorielRain(kind)) return { ms: BATTLE_FX_RENEW_FLORIEL.n7.ms, hit: kind === 'Floriel-u5' ? BATTLE_FX_RENEW.florielU6.fx[2].at : BATTLE_FX_RENEW_FLORIEL.n7.hit };
+   const sp = kind && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(kind) : null;
+   return { ms: (sp && sp.ms) || 650, hit: (sp && sp.hit) || 300 };
+ };
+ 
++// 標準バトルと同じ4コマ・SEの正本を参照する。u5 は溜めから余韻までが1本なので放つ時には重ねない。
++const msaFlorielFx = (kind) => {
++  const slot = /^Floriel-([nu][0-8])$/.exec(kind || '')?.[1];
++  if (!slot) return null;
++  if (slot === 'u5') return { spec: BATTLE_FX_RENEW.florielU6, se: BATTLE_FX_RENEW.florielU6Charge.se[0], charge: true };
++  const { hit, ms } = msaMotionMs(kind);
++  const spec = battleFxRenewFlorielSpec(slot, hit, ms, slot[0] === 'u');
++  return { spec, se: spec.se[0], charge: false };
++};
++// 敵の位置に置く。画面全体へ貼らず、相手の移動・カメラ・画面回転と同じ座標で動く。
++function MsaFlorielHit({ recipe, x, width, height, fw, fh, fill, pre, hit }) {
++  const { spec } = recipe;
++  const unit = Math.max(42, Math.min(fw, 150));
++  const floor = fill ? height * .75 : height - 30;
++  const y = floor - fh * .5;
++  return <div aria-hidden="true" style={{position:'absolute', inset:0, zIndex:6, pointerEvents:'none'}}>
++    <style>{BATTLE_FX_RENEW_CSS + spec.hide.split(',').map(s => '[data-msa-floriel] ' + s.trim()).join(',') + '{display:none!important}'}</style>
++    {hit && spec.fx.map((p, i) => {
++      const size = Math.min(unit * (p.size || 1), width - 8, height - 8);
++      const safe = (v, max) => Math.max(size / 2 + 2, Math.min(max - size / 2 - 2, v));
++      return <BattleFxRenewSprite key={i} k={p.s} x={safe(x * width + (p.x || 0) * unit, width)} y={safe(y + (p.y || 0) * unit, height)}
++        size={size} delay={pre + p.at} dur={p.dur} f={p.f}/>;
++    })}
++  </div>;
++}
++
+ // ---- 技のランク(1〜5)ごとの演出(2026-11-15 r1115-157 社長「技演出はさっぱりしすぎてるからランク毎にもっと派手にしたい。カットイン付きとか」) ----
+ //   見た目だけ。試合の芯(assistant-masmon-battle.js)の計算は読まない・変えない。ランクは技表(ASSISTANT_MASMON_TECHS)の rank を見せる側で引く
+ //   2026-11-15 r1115-163 社長「もっと派手に」(とくに4・5。1〜3も段の差が分かるように)・短くするのは速さで決める・ランク5は毎回全画面
+@@ -1175,6 +1211,11 @@ const MSA_RANK_FX = Object.freeze({
+ let MSA_RANK_MAP = null; // 技 id → ランク(種をまたいで同じ id は同じ技)
+ const msaRankOf = (log, e, species) => {
+   if (!e || e.ev !== 'tech') return 0;
++  // モンサクだけの追加枠も、育成と同じ表の段を読む（記録の技行には rank を保存しない）。
++  if (String(e.move || '').startsWith('floriel-ms-') && typeof msxSuc !== 'undefined' && msxSuc?.SUC) {
++    const row = msxSuc.SUC.techsOf('Floriel').find(t => t.id === e.move);
++    if (row && Number.isFinite(row.rank)) return Math.max(1, Math.min(5, row.rank));
++  }
+   const T = typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null;
+   if (!T || !T.species) return 1;
+   const own = species && Array.isArray(T.species[species]) ? T.species[species].find((t) => t.id === e.move) : null;
+@@ -1414,7 +1455,9 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
+       if (dx > 0) dx = Math.min(dx, Math.max(0, (w - half - MSA_SAFE - cxPx) / 1.2));
+       else if (dx < 0) dx = Math.max(dx, Math.min(0, (half + MSA_SAFE - cxPx) / 1.2));
+       style = { ...style, ...(typeof attackAimVars === 'function' ? attackAimVars(dx, -8) : { '--atk-dx': `${Math.round(dx)}px`, '--atk-dy': '-8px' }) };
+-      body = <SkillFxMotion key={`m-${e.k}`} kind={kind} image={img}/>;
++      body = msaFlorielRain(kind)
++        ? <ArkHolyRainMotion key={`m-${e.k}`} image={img} empowered={kind === 'Floriel-u5'}/>
++        : <SkillFxMotion key={`m-${e.k}`} kind={kind} image={img}/>;
+     }
+   }
+   const delay = tech ? (reduce ? 0 : fx.pre + msaMotionMs(e.motionKind).hit) : 0;
+@@ -1476,7 +1519,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
+ }
+ 
+ // 1行ぶんの効果音。pos が前へ進んだときだけ鳴らす(見返しで戻した・止めているときは鳴らさない)
+-function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind) {
++function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind, pauseSkillSe = false) {
+   const lastRef = useRef(-1);
+   const timers = useRef([]);
+   useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
+@@ -1487,6 +1530,35 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
+     const later = (ms, k) => { if (ms <= 0) { msaSe(k); return; } timers.current.push(setTimeout(() => msaSe(k), ms)); };
+     // 一新(56-monsuc-btfx.jsx)が出ているときは、技の構え・当たり・ガード・KO を録音の音にする(はずれ・会心の決めの音・ほかの行は今のまま)
+     const rnw = typeof msbActive === 'function' && typeof msbRowSe === 'function' && msbActive(reduce);
++    if (motionKindOf === monsucMotionKind && e.ev === 'tech') {
++      const m = teams[e.side]?.members?.[Number.isFinite(e.i) ? e.i : 0];
++      const kind = motionKindOf(m?.species, msaTechInfo(log, e));
++      const recipe = msaFlorielFx(kind);
++      if (recipe) {
++        if (pauseSkillSe) return;
++        const fx = msaFxOf(log, e, reduce, sf);
++        const at = reduce ? 0 : fx.pre + msaMotionMs(kind).hit;
++        let open = true, handle = null;
++        const pending = [];
++        const queue = (ms, f) => { if (ms > 0) pending.push(setTimeout(f, ms)); else f(); };
++        const wanted = () => open && lastRef.current === pos;
++        const [key, delay] = recipe.se;
++        const start = reduce ? 0 : (recipe.charge ? fx.cut : fx.pre) + delay;
++        // u5 専用音は溜めを含む。他の技は大会の溜めを残し、汎用の当たり音に二重に重ねない。
++        if (rnw && fx.cut > 0) msbSe('cutRise', 0, pending);
++        if (!recipe.charge && rnw && fx.rank >= 4 && at - fx.cut > 300) msbSe('bigRise', fx.cut, pending);
++        queue(start, () => {
++          if (!wanted() || typeof SuccessSound === 'undefined' || !SuccessSound.seFileHandle) return;
++          SuccessSound.seFileHandle(battleFxRenewSeSrc(key), { wanted }).then(h => { if (wanted()) handle = h; else h?.stop?.(); });
++        });
++        if (!e.hit || e.guarded || e.crit) queue(at, () => {
++          if (!wanted()) return;
++          if (!e.hit) msaSe('miss');
++          else { if (e.guarded) msaSe('guard'); if (e.crit) msaSe('crit'); }
++        });
++        return () => { open = false; pending.forEach(clearTimeout); handle?.stop?.(); };
++      }
++    }
+     if (rnw && (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'ko')) {
+       const m = e.ev === 'tech' ? ((teams[e.side] && teams[e.side].members && teams[e.side].members[e.i]) || {}) : {};
+       const mk = e.ev === 'tech' ? motionKindOf(m.species, msaTechInfo(log, e)) : null;
+@@ -1507,7 +1579,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
+     else if (e.ev === 'swap') msaSe('swap');
+     else if (e.ev === 'ko') msaSe('ko');
+     else if (e.ev === 'start') { if (reduce || sf <= MSA_FAST_F) msaSe('matchGo'); else { msaSe('matchReady'); later(1750, 'matchGo'); } }
+-  }, [pos, on]);
++  }, [pos, on, pauseSkillSe]);
+ }
+ 
+ // ---- 場の中のライフ・ガッツの棒(2026-11-13 社長「片側が攻撃してから相手がすぐ動き出すから、もう少しなんかほしい。ライフ、ガッツの変動演出とか」) ----
+@@ -1639,7 +1711,7 @@ const msaCamFrames = (pts, total) => {
+ //   sound … 効果音を鳴らすか(止めて見返しているときなどは false)
+ //   introTitle … 試合の入りの題字(無ければ「試合開始」) / speedF … 見せる速さ(1行の長さに掛ける。×2 は 0.55)
+ // fill … 親の高さいっぱいに広げる(助手マスモン対戦 β の観戦・2026-11-13 段2「場を画面いっぱいに」)/ lite … 演出を少なめ(端末の動きを減らす設定と同じ扱い)
+-function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null, endSub = '', sound = true, introTitle = '', speedF = 1, fill = false, lite = false, wide = false, liveGuts = null, motionKindOf = msaMotionKind, onEndGo = null, roundMax = 0 }) {
++function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null, endSub = '', sound = true, pauseSkillSe = false, introTitle = '', speedF = 1, fill = false, lite = false, wide = false, liveGuts = null, motionKindOf = msaMotionKind, onEndGo = null, roundMax = 0 }) {
+   const reduce = useMemo(() => !!lite || msaReduce(), [lite]);
+   const [stageW, setStageW] = useState(340);
+   const [stageH, setStageH] = useState(300);
+@@ -1658,7 +1730,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
+     if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }
+     const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
+   }, []);
+-  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf);
++  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended);
+   const endSaid = useRef(false);
+   useEffect(() => {
+     if (!ended || endSaid.current) return;
+@@ -1838,8 +1910,9 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
+     );
+   };
+   const mA = memberOf('A'); const mB = memberOf('B');
++  const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
+   return (
+-    <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
++    <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
+      <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
+       <div className="msa-cam" ref={camRef} data-msa-cam>
+       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
+@@ -1855,7 +1928,9 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
+       {e.ev === 'tech' && !reduce && fx.rank >= 3 && fx.pre > fx.cut && preAt !== pos && <MsaSpeedLines key={`sl-${pos}`} x={e.side === 'A' ? xA : xB} kind={e.kind} pre={fx.pre - fx.cut} at={fx.cut} rank={fx.rank}/>}
+       {e.ev === 'tech' && !reduce && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
+       {e.ev === 'tech' && msbNow && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
+-      {e.ev === 'tech' && !reduce && (msbNow
++      {florielFx && <MsaFlorielHit key={`flr-${pos}`} recipe={florielFx} x={e.side === 'A' ? xB : xA} width={stageW} height={stageH}
++        fw={wide ? bigFw : fill ? 140 : 96} fh={wide ? bigFh : fill ? 176 : 120} fill={wide} pre={fx.pre} hit={e.hit}/>}
++      {e.ev === 'tech' && !reduce && !florielFx && (msbNow
+         ? <MsbHit key={`mh-${pos}`} e={e} x={e.side === 'A' ? xB : xA} motionKind={e.motionKind} rank={fx.rank || 1} at={hitMs} fin={fx.fin}/>
+         : <MsaHitFx key={`hx-${pos}`} x={e.side === 'A' ? xB : xA} kind={e.kind} lv={rkFx.hit} delay={hitMs} hit={!!e.hit}/>)}
+       {e.ev === 'ko' && msbNow && (e.side === 'A' || e.side === 'B') && <MsbKo key={`mk-${pos}`} x={e.side === 'A' ? xA : xB}/>}
+@@ -2112,7 +2187,7 @@ function MonsucArena({ s, info, engine, input, watch, onEnd }) {
+     <MsaMatchView className="msc-wrap" mode={manual ? (auto ? 'auto' : 'manual') : 'watch'} attrs={{ 'data-msc-match': '', 'data-msa-pos': pos }}
+       head={<><b className="msc-ttl">{info.title} {MSC_STARS(info.star)}</b>{info.buffs ? <i className="msc-buff">✨ 特別な1話</i> : null}</>}
+       foe={foeOn ? { list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: lastTechOf('B'), hitAt: hitAtB, danger: foeDanger, onOpen: (d) => setFoeSheet(d) } : null}
+-      stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide liveGuts={liveGuts} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
++      stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide liveGuts={liveGuts} pauseSkillSe={paused} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
+       say={call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>🎙 {call.t}</div> : sayNow}
+       mine={cardsOn ? { list: itemsA, rep: msaRepIds(itemsA, null), dist: f.d, guts: f.g.A, lastMove: lastTechOf('A'), hitAt: hitAtA, note: '命中はガッツで上下(▲▼)', onOpen: (d) => setTechSheet(d) } : null}
+       controls={<><div ref={barRef}>{showBar ? <MsxManualBar opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
+diff --git a/monster-hero/src/parts/56-monhero-success-cup.jsx b/monster-hero/src/parts/56-monhero-success-cup.jsx
+index ddeec6c..d8a1a88 100644
+--- a/monster-hero/src/parts/56-monhero-success-cup.jsx
++++ b/monster-hero/src/parts/56-monhero-success-cup.jsx
+@@ -155,6 +155,15 @@ const monsucCupInfo = (suc, s, me) => {
+ };
+ 
+ // 対戦の芯の入力に直す(育てる子 = 手前 A・相手 = 奥 B)
++// 通常の助手マスモン表は変えない。大会の入力・技札・予想だけ、育成で実際に覚えるフロリエルの技を使う。
++const monsucBattleCatalog = (engine, suc) => {
++  const base = ambwTechTable();
++  const own = suc && typeof suc.techsOf === 'function' ? suc.techsOf('Floriel') : null;
++  const table = base && base.species && Array.isArray(own) && own.length && own !== base.species.Floriel
++    ? { ...base, species: { ...base.species, Floriel: own } } : base;
++  return engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: table });
++};
++
+ const monsucTeams = (catalog, suc, s, info) => {
+   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 100;
+   const mine = { species: s.species, name: info.meName, lv: mscNum(s.lv, 1), stats: s.stats, ...(s.techFrom && typeof s.techFrom === 'object' ? { techFrom: s.techFrom } : {}), ...(typeof suc.aptSendOf === 'function' ? { aptUp: suc.aptSendOf(s) } : {}), techs: Array.isArray(s.techs) ? s.techs.slice() : undefined, mastery: s.mastery || {}, loy, pop: mscNum(s.pop), ...(s.awake ? { awake: s.awake } : {}) }; // awake … 覚醒の印(見せる側のキラだけ。試合の芯は読まない)
+@@ -861,8 +870,8 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
+   }, [suc, s]);
+   const catalog = useMemo(() => {
+     if (!engine || typeof engine.buildCatalog !== 'function') return null;
+-    try { return engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: ambwTechTable() }); } catch (_) { return null; }
+-  }, [engine]);
++    try { return monsucBattleCatalog(engine, suc); } catch (_) { return null; }
++  }, [engine, suc]);
+   // 回3の結果は毎回聞き直す(回3の計算の読み込みが終わるまでは null。null を「負け」として覚えない)
+   const fightRes = (() => { if (typeof fight !== 'function') return undefined; try { return fight(s) || null; } catch (_) { return null; } })();
+   const match = useMemo(() => {
+diff --git a/monster-hero/src/parts/56-monhero-success-r3-store.jsx b/monster-hero/src/parts/56-monhero-success-r3-store.jsx
+index a212b94..fc9f51f 100644
+--- a/monster-hero/src/parts/56-monhero-success-r3-store.jsx
++++ b/monster-hero/src/parts/56-monhero-success-r3-store.jsx
+@@ -55,11 +55,12 @@ const msxR3Band = (rank) => (['G', 'F', 'E', 'D'].includes(rank) ? 1 : ['C', 'B'
+ 
+ // ---- 試合(1対1)。同じ育成・同じ大会・同じやり直しの回なら、何度開いても同じ試合 ----
+ let msxR3CatCache = null;
+-const msxR3Catalog = (engine) => {
+-  if (!msxR3CatCache && engine && typeof ambwTechTable === 'function') {
+-    try { msxR3CatCache = engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: ambwTechTable() }); } catch (e) { msxR3CatCache = null; }
++const msxR3Catalog = (engine, suc) => {
++  if (!engine || typeof ambwTechTable !== 'function') return null;
++  if (!msxR3CatCache || msxR3CatCache.engine !== engine || msxR3CatCache.suc !== suc) {
++    try { msxR3CatCache = { engine, suc, catalog: monsucBattleCatalog(engine, suc) }; } catch (e) { msxR3CatCache = null; }
+   }
+-  return msxR3CatCache;
++  return msxR3CatCache && msxR3CatCache.catalog;
+ };
+ const msxR3LoadEngine = () => (typeof ambwLoadEngine === 'function' ? ambwLoadEngine() : Promise.resolve(null));
+ // 熟練の効き目の渡し方(2026-11-13 社長): 芯に techBoost の口があれば、熟練から作った補正をそこへ渡し、芯の熟練は空にする(二重にしない)。
+@@ -70,7 +71,7 @@ const msxR3TechGear = (engine, SUC, s, ts) => (msxR3BoostOn(engine) && typeof SU
+   : { mastery: Object.fromEntries(ts.map((t) => [t, (s.mastery && s.mastery[t]) || 0])) });
+ const msxR3Fight = (engine, SUC, run) => {
+   const s = run.s; const b = s.battle; if (!engine || !b) return null;
+-  const cat = msxR3Catalog(engine); if (!cat || !cat.species) return null;
++  const cat = msxR3Catalog(engine, SUC); if (!cat || !cat.species) return null;
+   const opp = (SUC.opponents(s) || [])[0]; if (!opp) return null;
+   const spOf = (sp) => (cat.species[sp] ? sp : 'Mocchi');
+   const sp = spOf(s.species); const own = (cat.species[sp].techs || []).map((t) => t.id);
+diff --git a/monster-hero/src/parts/56-monhero-success-start.jsx b/monster-hero/src/parts/56-monhero-success-start.jsx
+index 62ebacd..6b2d411 100644
+--- a/monster-hero/src/parts/56-monhero-success-start.jsx
++++ b/monster-hero/src/parts/56-monhero-success-start.jsx
+@@ -69,7 +69,9 @@ const msxNameGuard = (raw) => {
+   if (typeof ASSISTANT_CALLNAME_PERSONAL_RE !== 'undefined' && ASSISTANT_CALLNAME_PERSONAL_RE.test(t)) return null;
+   return t;
+ };
+-const msxAptOf = (sp) => { const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC'; return a.split(''); };
++const msxAptOf = (sp) => {
++  if (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.aptStr === 'function') return msxSuc.SUC.aptStr(sp).split(''); // 芯の育ちやすさと同じ表示
++  const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC'; return a.split(''); };
+ // 編成の1体の元 → 芯の memberOf に渡す形
+ const msxTeamSrc = (slot, box, own, assist) => {
+   // メモリアルモンスター(合体の親・お別れしたモンスター。mh_monsuc_assist_v1)も、マスモンボックスの子と同じ形で編成に入る
+diff --git a/monster-hero/src/parts/56-monhero-success-store.jsx b/monster-hero/src/parts/56-monhero-success-store.jsx
+index 3aa79f6..3635574 100644
+--- a/monster-hero/src/parts/56-monhero-success-store.jsx
++++ b/monster-hero/src/parts/56-monhero-success-store.jsx
+@@ -92,6 +92,7 @@ const msxLoad = () => {
+         // 大会名・相手の名前・技に要る表も渡す(無ければ芯が既定で動く)
+         const SUC = core.create({
+           calc: MASMON_CALC, apt: AMG_APT, init: AMG_INIT,
++          atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null, // 本編の通常技名を参照するだけ
+           techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null,
+           types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : null,
+           monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : null,
+diff --git a/monster-hero/src/parts/56-monsuc-fuse.jsx b/monster-hero/src/parts/56-monsuc-fuse.jsx
+index 98e8a93..c478cc3 100644
+--- a/monster-hero/src/parts/56-monsuc-fuse.jsx
++++ b/monster-hero/src/parts/56-monsuc-fuse.jsx
+@@ -24,6 +24,7 @@ const monsucFuseCore = () => {
+     const core = typeof globalThis !== 'undefined' ? globalThis.MONHERO_SUCCESS : null; // 芯 data/monhero-success.js(読まれていなければ使えない)
+     if (!core || typeof core.create !== 'function' || typeof MASMON_CALC === 'undefined') return null;
+     monsucFuseCoreCache = core.create({ calc: MASMON_CALC, apt: typeof AMG_APT !== 'undefined' ? AMG_APT : {}, init: typeof AMG_INIT !== 'undefined' ? AMG_INIT : {},
++      atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null, // 受け継ぎの技表も育成と同じ18枠
+       techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null, monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : {},
+       lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : {}, types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : {},
+       assist: typeof globalThis !== 'undefined' ? globalThis.MONHERO_SUCCESS_ASSIST || null : null }); // 第2版の表(読まれていなければ第1版。持ち物の段は削らない)

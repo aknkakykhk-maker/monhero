@@ -1,0 +1,210 @@
+[
+  {
+    "sp": "Illumine",
+    "initial": {
+      "life": 65,
+      "pow": 128,
+      "wise": 57,
+      "hit": 160,
+      "eva": 126,
+      "tough": 85
+    },
+    "final": {
+      "life": 227,
+      "pow": 456,
+      "wise": 219,
+      "hit": 499,
+      "eva": 305,
+      "tough": 182
+    },
+    "turn": 44,
+    "over": "lost",
+    "hist": [
+      {
+        "turn": 5,
+        "kind": "debut",
+        "op": "Mocchi",
+        "winner": "A",
+        "hero": "Illumine",
+        "ownTech": [
+          "ヴェノムエッジ",
+          "プラズマ",
+          "プラズマ"
+        ]
+      },
+      {
+        "turn": 17,
+        "kind": "junior",
+        "op": "Mocchi",
+        "winner": "A",
+        "hero": "Illumine",
+        "ownTech": [
+          "プラズマ",
+          "プラズマ",
+          "プラズマ"
+        ]
+      },
+      {
+        "turn": 29,
+        "kind": "middle",
+        "op": "Mocchi",
+        "winner": "B",
+        "hero": "Illumine",
+        "ownTech": [
+          "プラズマ",
+          "プラズマ",
+          "プラズマ"
+        ]
+      },
+      {
+        "turn": 41,
+        "kind": "pro",
+        "op": "Golem",
+        "winner": "B",
+        "hero": "Illumine",
+        "ownTech": [
+          "ヴェノムエッジ",
+          "ヴェノムエッジ",
+          "ヴェノムエッジ"
+        ]
+      },
+      {
+        "turn": 44,
+        "kind": "summit",
+        "op": "Kyubi",
+        "winner": "B",
+        "hero": "Illumine",
+        "ownTech": [
+          "ヴェノムエッジ",
+          "ヴェノムエッジ",
+          "ヴェノムエッジ"
+        ]
+      }
+    ],
+    "trainingTurns": 44,
+    "save": true,
+    "duplicate": true,
+    "one": 1,
+    "colors": [
+      "#4872a4",
+      null,
+      null,
+      null,
+      null,
+      "#176080"
+    ],
+    "record": [
+      [
+        "Illumine",
+        "イルミネ",
+        "C"
+      ]
+    ],
+    "rankSkipped": "skip",
+    "best": "qa-monsuc-full-Illumine"
+  },
+  {
+    "sp": "Floriel",
+    "initial": {
+      "life": 110,
+      "pow": 118,
+      "wise": 122,
+      "hit": 95,
+      "eva": 116,
+      "tough": 135
+    },
+    "final": {
+      "life": 235,
+      "pow": 350,
+      "wise": 430,
+      "hit": 386,
+      "eva": 325,
+      "tough": 263
+    },
+    "turn": 44,
+    "over": "lost",
+    "hist": [
+      {
+        "turn": 5,
+        "kind": "debut",
+        "op": "Mocchi",
+        "winner": "A",
+        "hero": "Floriel",
+        "ownTech": [
+          "雪芽よ闇に灯れ",
+          "雪芽よ闇に灯れ",
+          "霜華よ我が刃となれ"
+        ]
+      },
+      {
+        "turn": 17,
+        "kind": "junior",
+        "op": "Mocchi",
+        "winner": "A",
+        "hero": "Floriel",
+        "ownTech": [
+          "雪芽よ闇に灯れ",
+          "雪芽よ闇に灯れ",
+          "霜華よ我が刃となれ"
+        ]
+      },
+      {
+        "turn": 29,
+        "kind": "middle",
+        "op": "Mocchi",
+        "winner": "A",
+        "hero": "Floriel",
+        "ownTech": [
+          "雪芽よ闇に灯れ",
+          "霜華よ我が刃となれ",
+          "雪芽よ闇に灯れ"
+        ]
+      },
+      {
+        "turn": 41,
+        "kind": "pro",
+        "op": "Golem",
+        "winner": "A",
+        "hero": "Floriel",
+        "ownTech": [
+          "霜華よ我が刃となれ",
+          "霜華よ我が刃となれ",
+          "霜華よ我が刃となれ"
+        ]
+      },
+      {
+        "turn": 44,
+        "kind": "summit",
+        "op": "Kyubi",
+        "winner": "B",
+        "hero": "Floriel",
+        "ownTech": [
+          "雪芽よ闇に灯れ",
+          "霜華よ我が刃となれ",
+          "霜華よ我が刃となれ"
+        ]
+      }
+    ],
+    "trainingTurns": 44,
+    "save": true,
+    "duplicate": true,
+    "one": 1,
+    "colors": [
+      "#4872a4",
+      null,
+      null,
+      null,
+      null,
+      "#176080"
+    ],
+    "record": [
+      [
+        "Floriel",
+        "フロリエル",
+        "C"
+      ]
+    ],
+    "rankSkipped": "skip",
+    "best": "qa-monsuc-full-Floriel"
+  }
+]

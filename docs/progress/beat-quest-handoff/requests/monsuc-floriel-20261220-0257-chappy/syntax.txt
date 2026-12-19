@@ -1,0 +1,7 @@
+OK monster-hero/data/monhero-success.js
+OK monster-hero/src/parts/56-monhero-success-arena.jsx
+OK monster-hero/src/parts/56-monhero-success-cup.jsx
+OK monster-hero/src/parts/56-monhero-success-r3-store.jsx
+OK monster-hero/src/parts/56-monhero-success-start.jsx
+OK monster-hero/src/parts/56-monhero-success-store.jsx
+OK monster-hero/src/parts/56-monsuc-fuse.jsx

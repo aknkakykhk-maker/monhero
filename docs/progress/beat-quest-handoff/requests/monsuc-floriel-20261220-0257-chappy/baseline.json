@@ -1,0 +1,355 @@
+{
+  "regularCount": 104,
+  "cups": 26,
+  "regularsHash": "7f470100649cc3d42fa6a886568765b2563eca889ffcfda61f1c6aa546368cbc",
+  "fixedAndRerollOpponents": 624,
+  "opponentHash": "e522dd7cf9c6f5369e4b6d365efe7e682f02d434c08a66308339157d720eb4ab",
+  "sample": {
+    "Mocchi": {
+      "real": "Mocchi",
+      "startST": {
+        "life": 110,
+        "pow": 108,
+        "wise": 140,
+        "hit": 146,
+        "eva": 155,
+        "tough": 130
+      },
+      "startSum": 789,
+      "initialTechs": [
+        "sk-0402",
+        "sk-0400"
+      ],
+      "catalog": [
+        "sk-0402",
+        "sk-0400",
+        "sk-0401",
+        "sk-0405",
+        "sk-0406",
+        "sk-0403",
+        "sk-0404",
+        "sk-0409",
+        "sk-0408",
+        "sk-0407",
+        "sk-0413",
+        "sk-0410",
+        "sk-0411",
+        "sk-0412",
+        "sk-0416",
+        "sk-0415",
+        "sk-0414"
+      ],
+      "turn5": {
+        "life": 124,
+        "pow": 121,
+        "wise": 170,
+        "hit": 175,
+        "eva": 175,
+        "tough": 132
+      },
+      "grades": [
+        "C",
+        "C",
+        "C",
+        "C"
+      ],
+      "classEligibility": {
+        "supporter": false,
+        "attacker": true,
+        "tank": true,
+        "shadow": false,
+        "dist0": true,
+        "dist1": true,
+        "dist2": true,
+        "dist3": true
+      },
+      "growth": 2,
+      "trials": 24,
+      "wins": 24,
+      "losses": 0,
+      "minTurn5Sum": 867,
+      "maxTurn5Sum": 911,
+      "meanTurn5Sum": 895.9166666666666,
+      "wSample": {
+        "seed": "floriel-début-0",
+        "foe": "ハジマリ",
+        "foeSpecies": "Mocchi",
+        "foeSum": 469,
+        "winner": "A",
+        "turn": 5,
+        "turnAfter": 6,
+        "fame": 1000,
+        "tickets": 3,
+        "logEvents": 32,
+        "used": {
+          "sk-0402": 7
+        }
+      }
+    },
+    "Illumine": {
+      "real": "Illumine",
+      "startST": {
+        "life": 65,
+        "pow": 128,
+        "wise": 57,
+        "hit": 156,
+        "eva": 131,
+        "tough": 85
+      },
+      "startSum": 622,
+      "initialTechs": [
+        "sk-0040",
+        "sk-0039"
+      ],
+      "catalog": [
+        "sk-0040",
+        "sk-0039",
+        "sk-0053",
+        "sk-0064",
+        "sk-0041",
+        "sk-0042",
+        "sk-0045",
+        "sk-0046",
+        "sk-0044",
+        "sk-0043",
+        "sk-0047",
+        "sk-0048",
+        "sk-0049",
+        "sk-0054",
+        "sk-0050",
+        "sk-0052",
+        "sk-0051"
+      ],
+      "turn5": {
+        "life": 80,
+        "pow": 147,
+        "wise": 82,
+        "hit": 196,
+        "eva": 158,
+        "tough": 87
+      },
+      "grades": [
+        "B",
+        "C",
+        "A",
+        "E"
+      ],
+      "classEligibility": {
+        "supporter": false,
+        "attacker": true,
+        "tank": false,
+        "shadow": true,
+        "dist0": true,
+        "dist1": true,
+        "dist2": true,
+        "dist3": true
+      },
+      "growth": 1,
+      "trials": 24,
+      "wins": 22,
+      "losses": 2,
+      "minTurn5Sum": 719,
+      "maxTurn5Sum": 766,
+      "meanTurn5Sum": 749.5833333333334,
+      "wSample": {
+        "seed": "floriel-début-1",
+        "foe": "ハジマリ",
+        "foeSpecies": "Mocchi",
+        "foeSum": 425,
+        "winner": "A",
+        "turn": 5,
+        "turnAfter": 6,
+        "fame": 1000,
+        "tickets": 3,
+        "logEvents": 25,
+        "used": {
+          "sk-0040": 6
+        }
+      },
+      "lSample": {
+        "seed": "floriel-début-0",
+        "foe": "ハジマリ",
+        "foeSpecies": "Mocchi",
+        "foeSum": 424,
+        "winner": "B",
+        "turn": 5,
+        "turnAfter": 6,
+        "fame": 0,
+        "tickets": 2,
+        "logEvents": 24,
+        "used": {
+          "sk-0040": 3
+        }
+      }
+    },
+    "Ark": {
+      "real": "Ark",
+      "startST": {
+        "life": 110,
+        "pow": 118,
+        "wise": 122,
+        "hit": 91,
+        "eva": 121,
+        "tough": 135
+      },
+      "startSum": 697,
+      "initialTechs": [
+        "sk-0125",
+        "sk-0111"
+      ],
+      "catalog": [
+        "sk-0125",
+        "sk-0111",
+        "sk-0110",
+        "sk-0113",
+        "sk-0114",
+        "sk-0112",
+        "sk-0115",
+        "sk-0118",
+        "sk-0117",
+        "sk-0116",
+        "sk-0120",
+        "sk-0119",
+        "sk-0122",
+        "sk-0124",
+        "sk-0123",
+        "sk-0121",
+        "sk-0129"
+      ],
+      "turn5": {
+        "life": 120,
+        "pow": 128,
+        "wise": 145,
+        "hit": 108,
+        "eva": 134,
+        "tough": 137
+      },
+      "grades": [
+        "E",
+        "B",
+        "C",
+        "B"
+      ],
+      "classEligibility": {
+        "supporter": true,
+        "attacker": true,
+        "tank": false,
+        "shadow": false,
+        "dist0": true,
+        "dist1": true,
+        "dist2": true,
+        "dist3": true
+      },
+      "growth": 3,
+      "trials": 24,
+      "wins": 24,
+      "losses": 0,
+      "minTurn5Sum": 750,
+      "maxTurn5Sum": 783,
+      "meanTurn5Sum": 770.5416666666666,
+      "wSample": {
+        "seed": "floriel-début-0",
+        "foe": "ハジマリ",
+        "foeSpecies": "Mocchi",
+        "foeSum": 411,
+        "winner": "A",
+        "turn": 5,
+        "turnAfter": 6,
+        "fame": 1000,
+        "tickets": 3,
+        "logEvents": 26,
+        "used": {
+          "sk-0125": 3,
+          "sk-0111": 1
+        }
+      }
+    },
+    "Floriel": {
+      "real": "Mocchi",
+      "startST": {
+        "life": 110,
+        "pow": 108,
+        "wise": 140,
+        "hit": 146,
+        "eva": 155,
+        "tough": 130
+      },
+      "startSum": 789,
+      "initialTechs": [
+        "sk-0402",
+        "sk-0400"
+      ],
+      "catalog": [
+        "sk-0402",
+        "sk-0400",
+        "sk-0401",
+        "sk-0405",
+        "sk-0406",
+        "sk-0403",
+        "sk-0404",
+        "sk-0409",
+        "sk-0408",
+        "sk-0407",
+        "sk-0413",
+        "sk-0410",
+        "sk-0411",
+        "sk-0412",
+        "sk-0416",
+        "sk-0415",
+        "sk-0414"
+      ],
+      "turn5": {
+        "life": 124,
+        "pow": 121,
+        "wise": 170,
+        "hit": 175,
+        "eva": 175,
+        "tough": 132
+      },
+      "grades": [
+        "C",
+        "C",
+        "C",
+        "C"
+      ],
+      "classEligibility": {
+        "supporter": false,
+        "attacker": true,
+        "tank": true,
+        "shadow": false,
+        "dist0": true,
+        "dist1": true,
+        "dist2": true,
+        "dist3": true
+      },
+      "growth": 2,
+      "trials": 24,
+      "wins": 24,
+      "losses": 0,
+      "minTurn5Sum": 867,
+      "maxTurn5Sum": 911,
+      "meanTurn5Sum": 895.9166666666666,
+      "wSample": {
+        "seed": "floriel-début-0",
+        "foe": "ハジマリ",
+        "foeSpecies": "Mocchi",
+        "foeSum": 469,
+        "winner": "A",
+        "turn": 5,
+        "turnAfter": 6,
+        "fame": 1000,
+        "tickets": 3,
+        "logEvents": 32,
+        "used": {
+          "sk-0402": 7
+        }
+      }
+    }
+  },
+  "originalRuns": {
+    "Mocchi": "8d93b3f10e636c9df4b342ecac35d7074e8db14c08de2534771dad7eda6b0299",
+    "Illumine": "320947dbca472d816a7c96b5e20d3ce86ba3afaf8a6ec568100d4e41399d9b73",
+    "Ark": "a045c8159afaa0ef057cc9c1632c7de32124f844d429efe860118c52f14537c7",
+    "Floriel": "8d93b3f10e636c9df4b342ecac35d7074e8db14c08de2534771dad7eda6b0299"
+  }
+}

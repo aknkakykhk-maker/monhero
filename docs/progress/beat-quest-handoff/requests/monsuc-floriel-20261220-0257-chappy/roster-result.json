@@ -1,0 +1,226 @@
+{
+  "passed": true,
+  "base": "809bc13aea0e25fad5014f059ca741c8bcdaad21",
+  "speciesBefore": 30,
+  "speciesAfter": 31,
+  "oldPairsUnchanged": 900,
+  "legacyRunsUnchanged": 30,
+  "initialFallbackBefore": "Mocchi",
+  "unlockedOnPurchaseHandledBy": "msxReadAll (browser QA)",
+  "motionCount": 18,
+  "saved18": true,
+  "inheritedNewId": true,
+  "bookRoundTrip": true,
+  "balance": {
+    "Ark": {
+      "species": "Ark",
+      "start": {
+        "stats": {
+          "life": 110,
+          "pow": 118,
+          "wise": 122,
+          "hit": 91,
+          "eva": 121,
+          "tough": 135
+        },
+        "sum": 697,
+        "type": 3,
+        "turn": 1
+      },
+      "checkpoints": {
+        "5": {
+          "stats": {
+            "life": 119,
+            "pow": 133,
+            "wise": 145,
+            "hit": 102,
+            "eva": 139,
+            "tough": 139
+          },
+          "sum": 777,
+          "type": 3,
+          "turn": 5
+        },
+        "20": {
+          "stats": {
+            "life": 157,
+            "pow": 181,
+            "wise": 210,
+            "hit": 138,
+            "eva": 169,
+            "tough": 200
+          },
+          "sum": 1055,
+          "type": 3,
+          "turn": 20
+        },
+        "40": {
+          "stats": {
+            "life": 247,
+            "pow": 330,
+            "wise": 361,
+            "hit": 224,
+            "eva": 241,
+            "tough": 312
+          },
+          "sum": 1715,
+          "type": 3,
+          "turn": 40
+        }
+      },
+      "end": {
+        "stats": {
+          "life": 284,
+          "pow": 399,
+          "wise": 438,
+          "hit": 295,
+          "eva": 309,
+          "tough": 374
+        },
+        "sum": 2099,
+        "type": 3,
+        "turn": 47
+      }
+    },
+    "Illumine": {
+      "species": "Illumine",
+      "start": {
+        "stats": {
+          "life": 65,
+          "pow": 128,
+          "wise": 57,
+          "hit": 156,
+          "eva": 131,
+          "tough": 85
+        },
+        "sum": 622,
+        "type": 1,
+        "turn": 1
+      },
+      "checkpoints": {
+        "5": {
+          "stats": {
+            "life": 77,
+            "pow": 154,
+            "wise": 84,
+            "hit": 183,
+            "eva": 162,
+            "tough": 89
+          },
+          "sum": 749,
+          "type": 1,
+          "turn": 5
+        },
+        "20": {
+          "stats": {
+            "life": 125,
+            "pow": 242,
+            "wise": 159,
+            "hit": 271,
+            "eva": 215,
+            "tough": 171
+          },
+          "sum": 1183,
+          "type": 1,
+          "turn": 20
+        },
+        "40": {
+          "stats": {
+            "life": 174,
+            "pow": 362,
+            "wise": 236,
+            "hit": 374,
+            "eva": 276,
+            "tough": 233
+          },
+          "sum": 1655,
+          "type": 1,
+          "turn": 40
+        }
+      },
+      "end": {
+        "stats": {
+          "life": 210,
+          "pow": 421,
+          "wise": 289,
+          "hit": 442,
+          "eva": 333,
+          "tough": 282
+        },
+        "sum": 1977,
+        "type": 1,
+        "turn": 47
+      }
+    },
+    "Floriel": {
+      "species": "Floriel",
+      "start": {
+        "stats": {
+          "life": 110,
+          "pow": 118,
+          "wise": 122,
+          "hit": 91,
+          "eva": 121,
+          "tough": 135
+        },
+        "sum": 697,
+        "type": 3,
+        "turn": 1
+      },
+      "checkpoints": {
+        "5": {
+          "stats": {
+            "life": 119,
+            "pow": 133,
+            "wise": 145,
+            "hit": 102,
+            "eva": 139,
+            "tough": 139
+          },
+          "sum": 777,
+          "type": 3,
+          "turn": 5
+        },
+        "20": {
+          "stats": {
+            "life": 157,
+            "pow": 181,
+            "wise": 210,
+            "hit": 138,
+            "eva": 169,
+            "tough": 200
+          },
+          "sum": 1055,
+          "type": 3,
+          "turn": 20
+        },
+        "40": {
+          "stats": {
+            "life": 247,
+            "pow": 330,
+            "wise": 361,
+            "hit": 224,
+            "eva": 241,
+            "tough": 312
+          },
+          "sum": 1715,
+          "type": 3,
+          "turn": 40
+        }
+      },
+      "end": {
+        "stats": {
+          "life": 284,
+          "pow": 399,
+          "wise": 438,
+          "hit": 295,
+          "eva": 309,
+          "tough": 374
+        },
+        "sum": 2099,
+        "type": 3,
+        "turn": 47
+      }
+    }
+  }
+}
