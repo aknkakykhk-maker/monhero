@@ -143,6 +143,14 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     }
   }
   for(const base of kiki) for(let i=0;i<20;i++){ const o=Q.beatQuestArmorOfferRoll(base,2,i%2===0,()=>((i*0.137)%1)); assert.equal(o.rarity,baseProfile[base].rarity,'ききのリボンのレア度が土台と違う'); }
+  // 落ちる装備ランク(社長 12/19「1〜3、2〜4、3〜5みたいに」): 章 c は c〜c+2(第8章から Ⅷ〜Ⅹ)・まれに上・Ⅹを越えない。全部の章で付く(武器と同じ幅)
+  { let x=12345; const r=()=>((x=(x*1103515245+12345)>>>0)/4294967296); const rows=[];
+    for(let ch=1;ch<=12;ch++){ const lo=Math.min(ch,8), seen={road:{},boss:{}};
+      for(const boss of [false,true]) for(let i=0;i<4000;i++){ const o=Q.beatQuestArmorOfferRoll('leather_vest',ch,boss,r); assert(o,'第'+ch+'章で装備ランクが付かない'); const k=boss?'boss':'road'; seen[k][o.armorTier]=(seen[k][o.armorTier]||0)+1; }
+      for(const k of ['road','boss']){ const ts=Object.keys(seen[k]).map(Number), main=[lo,lo+1,lo+2].reduce((a,t)=>a+(seen[k][t]||0),0)/4000;
+        assert(Math.min(...ts)===lo && Math.max(...ts)<=Math.min(10,lo+4) && main>0.95,'第'+ch+'章 '+k+' の装備ランク: '+JSON.stringify(seen[k])); }
+      rows.push('第'+ch+'章 道中 '+Math.min(...Object.keys(seen.road).map(Number))+'〜'+Math.max(...Object.keys(seen.road).map(Number))+' / ボス '+Math.min(...Object.keys(seen.boss).map(Number))+'〜'+Math.max(...Object.keys(seen.boss).map(Number))); }
+    console.log('OK 防具・アクセの装備ランクの幅(4000回ずつ): '+rows.join(' | ')); }
   console.log('OK 防具・アクセの26土台(ききのリボン4つ)・10位・4色',accN,'固定値だけ位で伸び、助手の品は×1.10、効き目・演奏・今の品の数字は不変・名前は重ならない');
   await Q.BEAT_QUEST_GEAR_BAG.ready(); assert(Q.BEAT_QUEST_GEAR_BAG.get());
   assert.equal(Q.writes.length,0);
