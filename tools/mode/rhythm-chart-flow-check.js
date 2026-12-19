@@ -46,12 +46,17 @@ ok(`Rev.${FLOW_FIRST_REVISION} 以上の曲(新曲)は flowPlacement:true を書
       if(!(m.jumpRate<=JUMP_MAX))bad.push(`${id} ${d} 跳び${m.jumpRate}(上限${JUMP_MAX})`);}}
   ok(`公開中の新曲の EXPERT・MASTER は流れで押せる(流れ EXPERT≥${FLOW_MIN.EXPERT}・MASTER≥${FLOW_MIN.MASTER}・跳び≤${JUMP_MAX})`,measured>0&&bad.length===0,bad.slice(0,8).join(' / ')||`${measured}譜面`);}
 // ①② 実際に作って比べる(短い曲の HARD・書き込みなし)
+// toriko は Rev.38 で flowPlacement:true。未指定の曲と指定済みの曲の両方を検査する。
 const track='toriko',diff='HARD';
-const plain=generate(track,diff,0,false);
-const defaultRun=(()=>{const os=require('os'),{spawnSync}=require('child_process');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-flow-'));
-  const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',track,'--difficulty',diff,'--output-dir',dir,'--write'],{encoding:'utf8',maxBuffer:64*1024*1024});
-  const text=r.status===0?fs.readFileSync(path.join(dir,`${track}-v3-chart-${diff.toLowerCase()}.json`),'utf8'):'';fs.rmSync(dir,{recursive:true,force:true});return text?JSON.parse(text):null;})();
-ok(`指定なしは --no-flow と1バイトも同じ(${track} ${diff})`,!!defaultRun&&JSON.stringify(defaultRun.notes)===JSON.stringify(plain.notes),defaultRun?`${defaultRun.notes.length}ノーツ`:'作れなかった');
+for(const [id,enabled] of [['only_my_railgun',false],[track,true]]){
+  const configured=generate(id,diff,0,enabled);
+  const defaultRun=(()=>{const os=require('os'),{spawnSync}=require('child_process');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-flow-'));
+    const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',id,'--difficulty',diff,'--output-dir',dir,'--write'],{encoding:'utf8',maxBuffer:64*1024*1024});
+    const text=r.status===0?fs.readFileSync(path.join(dir,`${id.replace(/_/g,'-')}-v3-chart-${diff.toLowerCase()}.json`),'utf8'):'';fs.rmSync(dir,{recursive:true,force:true});return text?JSON.parse(text):null;})();
+  ok(`曲の一覧の指定どおり、引数なしは ${enabled?'--flow':'--no-flow'} と1バイトも同じ(${id} ${diff})`,
+    !!defaultRun&&!!songs[id]&&(songs[id].flowPlacement===true)===enabled&&JSON.stringify(defaultRun.notes)===JSON.stringify(configured.notes),
+    defaultRun?`${defaultRun.notes.length}ノーツ`:'作れなかった');
+}
 const flowed=generate(track,'MASTER',0,true),flowOff=generate(track,'MASTER',0,false);
 const a=flowStats(flowOff.notes,4),b=flowStats(flowed.notes,4);
 ok(`--flow を付けると譜面が変わり、流れの割合が下がらない(${track} MASTER)`,JSON.stringify(flowed.notes)!==JSON.stringify(flowOff.notes)&&b.flowRatio>=a.flowRatio,`流れ ${(a.flowRatio*100).toFixed(1)}% → ${(b.flowRatio*100).toFixed(1)}%・跳び ${a.jump} → ${b.jump}`);

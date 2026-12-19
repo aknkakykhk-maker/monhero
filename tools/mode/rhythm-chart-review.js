@@ -46,7 +46,10 @@ const toRuntimeChart=(chart,audio)=>{
   const conv=n=>{
     if(n.type==='SLIDE'){const pts=n.slidePoints.map(p=>({timeMs:T(p.grid),lane:p.lane,subLaneWidth:p.subLaneWidth??2,...(p.ease?{ease:p.ease}:{})}));
       return {type:'SLIDE',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:pts[0].lane,endLane:pts[pts.length-1].lane,subLaneWidth:pts[0].subLaneWidth,slidePoints:pts,...(n.endFlick?{endFlick:true}:{})};}
-    if(n.type==='HOLD')return {type:'HOLD',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.endFlick?{endFlick:true}:{})};
+    if(n.type==='HOLD')return {type:'HOLD',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,
+      ...(Array.isArray(n.holdPoints)&&n.holdPoints.length>=2?{holdPoints:n.holdPoints.map(p=>({
+        timeMs:T(p.grid),subLane:p.subLane,subLaneWidth:p.subLaneWidth}))}:{}),
+      ...(n.endFlick?{endFlick:true}:{})};
     if(n.type==='FLICK')return {type:'FLICK',timeMs:T(n.grid),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.flickDir?{flickDir:n.flickDir}:{})};
     return {type:'TAP',timeMs:T(n.grid),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.monsterSlot?{monsterSlot:n.monsterSlot}:{})};
   };
