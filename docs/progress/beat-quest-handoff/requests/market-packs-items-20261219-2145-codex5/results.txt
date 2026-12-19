@@ -1,0 +1,77 @@
+390 market 3 2
+{'runs': 15, 'scan': 148590, 'look': 0, 'wrap': 0, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 1950, 'wrap': 0, 'pack': 0}
+390 items 3 2
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 1050, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+390 packs 5 2
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 120}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+844 market 4 3
+{'runs': 15, 'scan': 148590, 'look': 0, 'wrap': 0, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 1950, 'wrap': 0, 'pack': 0}
+844 items 3 1
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 1050, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+844 packs 5 1
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 120}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+320 market 5 5
+{'runs': 15, 'scan': 148590, 'look': 0, 'wrap': 0, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 1950, 'wrap': 0, 'pack': 0}
+320 items 3 1
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 1050, 'pack': 0}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+320 packs 7 2
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 120}
+{'runs': 15, 'scan': 0, 'look': 0, 'wrap': 0, 'pack': 0}
+24 matched pairs
+6ddf7298df631f67c1bed3b98d7ae8c85139d892f253c9d0cfe95e12af04a35f shots2/now390market.png
+6ddf7298df631f67c1bed3b98d7ae8c85139d892f253c9d0cfe95e12af04a35f shots2/fix390market.png
+bed15ff2d18bb6576af23ea39ee251308a630206a935a8d494be472d5a26c4b9 shots2/now390marketEnd.png
+bed15ff2d18bb6576af23ea39ee251308a630206a935a8d494be472d5a26c4b9 shots2/fix390marketEnd.png
+88f50e403e05d84de8b489f0bd4c6282064984feaecfc32f39c246743644b012 shots2/now390items.png
+88f50e403e05d84de8b489f0bd4c6282064984feaecfc32f39c246743644b012 shots2/fix390items.png
+8f2d080097d62a15966df1397b5a1dcad815b8fa676fa979f8090b4b50234f17 shots2/now390itemsEnd.png
+8f2d080097d62a15966df1397b5a1dcad815b8fa676fa979f8090b4b50234f17 shots2/fix390itemsEnd.png
+f41e40bd631a88d23c69b5cc77dd85fb58118b19cf9571a212c77f7894418d77 shots2/now390packs.png
+f41e40bd631a88d23c69b5cc77dd85fb58118b19cf9571a212c77f7894418d77 shots2/fix390packs.png
+10dfdf0a41e5ce47afb90c3b068c1f9cdb579fa033d20364e1a5f51b62dde98a shots2/now390contents.png
+10dfdf0a41e5ce47afb90c3b068c1f9cdb579fa033d20364e1a5f51b62dde98a shots2/fix390contents.png
+b3c7c37227a8f80bdb40dc3fb7ed840754117e62babe3380948bd2dba84dd1db shots2/now390rates.png
+b3c7c37227a8f80bdb40dc3fb7ed840754117e62babe3380948bd2dba84dd1db shots2/fix390rates.png
+3e5c8dc4de820261c40d768916b64843115af03b437c6b767edaf2f66eee1883 shots2/now390packsEnd.png
+3e5c8dc4de820261c40d768916b64843115af03b437c6b767edaf2f66eee1883 shots2/fix390packsEnd.png
+fe6856c4afe05e683926fbfdf0c32098e28bcf3a63f50527927bd817755c8f52 shots2/now844market.png
+fe6856c4afe05e683926fbfdf0c32098e28bcf3a63f50527927bd817755c8f52 shots2/fix844market.png
+61bebe4f3c541924ae149f1815224e94df94a7c1cb9e1979bb22fe26b595863b shots2/now844marketEnd.png
+61bebe4f3c541924ae149f1815224e94df94a7c1cb9e1979bb22fe26b595863b shots2/fix844marketEnd.png
+396c0a75e11924559a1e4b3eb1c5ab4b003b0bc0ac2510d85b1d86c826d79974 shots2/now844items.png
+396c0a75e11924559a1e4b3eb1c5ab4b003b0bc0ac2510d85b1d86c826d79974 shots2/fix844items.png
+da682bf4d7da1a8135357f6c7679885eb1ac77b43818a1e20498b68e09a975c3 shots2/now844itemsEnd.png
+da682bf4d7da1a8135357f6c7679885eb1ac77b43818a1e20498b68e09a975c3 shots2/fix844itemsEnd.png
+59d472bb85fb32e4749fe84f86a0b1fee6dd2eeb591cb808d2cb6910d870d0c3 shots2/now844packs.png
+59d472bb85fb32e4749fe84f86a0b1fee6dd2eeb591cb808d2cb6910d870d0c3 shots2/fix844packs.png
+c54dfa41203bff437a9b57a22c5951a0dee9a2178243e472bb7099f0b9bcb64a shots2/now844contents.png
+c54dfa41203bff437a9b57a22c5951a0dee9a2178243e472bb7099f0b9bcb64a shots2/fix844contents.png
+675d5bbab74a06f314de260cc150c96c3c0809e6fda728f158d738a1409c15b5 shots2/now844rates.png
+675d5bbab74a06f314de260cc150c96c3c0809e6fda728f158d738a1409c15b5 shots2/fix844rates.png
+c7d1376e5ed48736dbeaa81f3b626e2a455ef3761a6bb52a0cf4f333f6656f9f shots2/now844packsEnd.png
+c7d1376e5ed48736dbeaa81f3b626e2a455ef3761a6bb52a0cf4f333f6656f9f shots2/fix844packsEnd.png
+3e6415bf8431247ad6f2e392aadd06fb27bb65be904ac5ac3a90ece3873a97b0 shots2/now320market.png
+3e6415bf8431247ad6f2e392aadd06fb27bb65be904ac5ac3a90ece3873a97b0 shots2/fix320market.png
+9d2055358fd601b430f350d0d8fb0134c3532de05afb631f6b3d9b1c651db0cc shots2/now320marketEnd.png
+9d2055358fd601b430f350d0d8fb0134c3532de05afb631f6b3d9b1c651db0cc shots2/fix320marketEnd.png
+fa82e44bfdd977e804933176cee95cdc6579ea8ca265267b86c9527e9204846c shots2/now320items.png
+fa82e44bfdd977e804933176cee95cdc6579ea8ca265267b86c9527e9204846c shots2/fix320items.png
+e3b7ddb54e2899a2f12c34c4bf9c4901529b1ed254995d5cd89d63f2704c98c3 shots2/now320itemsEnd.png
+e3b7ddb54e2899a2f12c34c4bf9c4901529b1ed254995d5cd89d63f2704c98c3 shots2/fix320itemsEnd.png
+48264cb3ac005656eecce629fd07516ed3b4d191bc1304cb629962057327d26b shots2/now320packs.png
+48264cb3ac005656eecce629fd07516ed3b4d191bc1304cb629962057327d26b shots2/fix320packs.png
+19252c230acaee589de036762845ee917e5b4027ff9e1e4f6f8eefe804dbd2e6 shots2/now320contents.png
+19252c230acaee589de036762845ee917e5b4027ff9e1e4f6f8eefe804dbd2e6 shots2/fix320contents.png
+402f3485bf8ce407f60458922a4ca0833fbb02cf32b2b910d60c89d24a8c5c65 shots2/now320rates.png
+402f3485bf8ce407f60458922a4ca0833fbb02cf32b2b910d60c89d24a8c5c65 shots2/fix320rates.png
+c44ef81695c31ffa0fe36d0624064e92088bb9a442d11813478b0f4f11990336 shots2/now320packsEnd.png
+c44ef81695c31ffa0fe36d0624064e92088bb9a442d11813478b0f4f11990336 shots2/fix320packsEnd.png
+Fixed-clock check passed

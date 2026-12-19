@@ -1,0 +1,20 @@
+--- a/monster-hero/src/parts/54-screen-item-inventory.jsx
++++ b/monster-hero/src/parts/54-screen-item-inventory.jsx
+@@ -10,6 +10,8 @@
+ // ・一覧に出す品(BREEDER_MARKET_ITEMS / HERO_PROOF_ITEM / speciesTranscendFruitItems)と
+ //   難易度の表示(DIFFICULTY_SETTINGS)は共有層の持ち物なので props にしない
+ // ・この画面にタイマーは無い(docs/refactor/SCREEN_EFFECTS_MAP.md に ITEM_INVENTORY の行が無い)
++// 説明文が同じ行は、文節の分割と折り返し用の要素を再利用する。
++const InventoryItemDescription = ({ text }) => React.useMemo(() => helpWrap(text), [text]);
+ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
+   // 超越の実(虹・種族別)はマーケットで売る商品ではなく種族チャレンジの初回クリア報酬でしか
+   // 増えないため、種族別ぶんはBREEDER_MARKET_ITEMSに登録していない(虹だけは購入もできるので
+@@ -47,7 +49,7 @@
+                       <div className="flex-1 min-w-0 text-[13px] leading-snug font-black text-white">{item.name}</div>
+                       <span className="shrink-0 rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-teal-300">所持数: {ownedItems[item.id]}</span>
+                     </div>
+-                    <div className="text-[10px] text-slate-400 leading-relaxed mt-1">{helpWrap(typeof assistantLifeItemDesc==='function'?assistantLifeItemDesc(item):item.desc)}</div>
++                    <div className="text-[10px] text-slate-400 leading-relaxed mt-1"><InventoryItemDescription text={typeof assistantLifeItemDesc==='function'?assistantLifeItemDesc(item):item.desc}/></div>
+                   </div>
+                   {/* スキップチケットや超越の実はマスモン詳細の別の場所で使うものなので、使う場所だけ案内する */}
+                   {item.usage==='battleSkip'
