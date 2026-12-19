@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d5c019931727ff87
+// source-sha256: 1d247ef132666b78
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -156576,6 +156576,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
