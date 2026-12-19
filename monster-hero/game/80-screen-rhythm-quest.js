@@ -6601,7 +6601,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-title": true
   }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
     className: "no"
-  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
   }, beatQuestTurnButton())), React.createElement("div", {
