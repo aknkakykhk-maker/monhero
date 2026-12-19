@@ -35,6 +35,20 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-19 10:34", type:'update', group:'monster', title:'新モンスター「フロリエル」実装予告', status:'new',
+    image:'images/events/floriel-notice.jpg?v=7154dfb11b9a',
+    items:[
+      '新しいモンスター「フロリエル」を近日実装します。',
+      'フロリエルは、雪うさぎのような姿をした珍しいアーク。戦いになると、自らが憧れた姿へと変身するといわれています。',
+      '能力や技は、公開のときにお知らせします。',
+      'フロリエルは、5つの部位を別々の色に染められます。下に染色イメージを載せました。',
+      "染め方：HOMEの「M/B管理」→「マスモン一覧(バトル)」で染めたいモンスターを選び、「育成・カスタム」の「🎨 染色」を押します(マーケットの「染色もどき」を1つ使います)。①〜⑤の部位ごとに色と濃さを選び、「この色に染める」で決まります。",
+    ],
+    gallery:[
+      { caption:'フロリエル 染色イメージ「桜の天使」(①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服・スカート・裾・リボン ⑤花束)', image:'images/events/floriel-dye-preview.jpg?v=91f148aead72' },
+    ],
+  },
+  {
     date: "2026-12-19 09:20", type:'content', group:'event', title:'【予告】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
     assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-31T04:00:00+09:00' },
