@@ -28,6 +28,11 @@ const LIST = [
   ['blackband_member', 'bq-blackband-member'],
   ['blackband_conductor', 'bq-blackband-conductor'],
   ['score_avatar', 'bq-score-avatar'],
+  // 第3章「宝箱の島」の山場の敵(2026-12-19 ぽっけ作)。種族は仮のまま、絵だけを替える(BEAT_QUEST_STORY_FOES の look)
+  ['bq3_sand_crab', 'bq3-sand-crab'],
+  ['bq3_nest_bird', 'bq3-nest-bird'],
+  ['bq3_hermit_crab', 'bq3-hermit-crab'],
+  ['bq3_tag_serpent', 'bq3-tag-serpent'],
 ];
 const SOLID = 64, NEAR = 3, CORE = 200, CLEAR_AT = 5, CHIP = 0.0005;
 const MARGIN = 0.06, MARGIN_BOTTOM = 0.05;
