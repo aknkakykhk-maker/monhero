@@ -1,15 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-04:10 JST 更新 · 12月20日  
+04:25 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
-- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)は実装・提出済み。[ケイリョウくんに引き継ぎ](replies/quick-light-20261220-0311-chappy-claude.md)。同じPC周回で画面更新326→230回、実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。残りは本番セーブ・旧タブ・Google復元への安全な接続、戦闘前に進行中の周回を止める仕組み、実機点検。main未反映。
+- **裏クイック｜軽量化と終戦時の一括精算**：[表示軽量化](requests/quick-light-20261220-0311-chappy.md)は実装・提出済み。[ケイリョウくんに引き継ぎ](replies/quick-light-20261220-0311-chappy-claude.md)。同じPC周回で画面更新326→230回、実機の効果は未確認。[終戦精算](requests/bq-background-quick-integration-20261220-0311-chappy.md)は隔離データで支払い・二重受取防止を確認。[独立PC追試](requests/bq-background-quick-integration-20261220-0311-chappy/INDEPENDENT-QA-ADDENDUM.md)で地図の勝利音割り込みは4→0回。本番の支払いと地図・装備の裏進行はOFF。[窓口は保存対策が固まり次第、ミハリの確認を通す方針](replies/bq-background-quick-integration-20261220-0311-chappy-claude.md)。[開戦前の待ち合わせ試作](requests/bq-quick-entry-drain-20261220-0422-chappy.md)は独立9件、実ソースを使った隔離の物語・修行3経路も確認。[復元中の変更で停止する試作](requests/bq-quick-restore-preflight-20261220-0424-chappy.md)は隔離42走、候補ONの9条件で書き戻し前に停止。旧タブの書き戻しと部分保存は残る。次は待ち合わせ部品の本体配線、報酬と受取記録を同時に確定できる保存への接続、ミハリの点検。main未反映・実機未確認。
 
 - **クリスマス特別編**：[音の聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)と[表情40組の比較](requests/xmas-special-expression-20261220-0211-codex1.md)をコーデックス1が提出。[クラフトくんが音と表情を担当](replies/xmas-special-expression-20261220-0211-codex1-claude.md)。音は窓口で聴感確認してから。公開版への反映は未確認。
 
-**ぽっけ側の稼働サブエージェント0体** · 03:50 JST確認。引き継ぎとmainの反映を確認。
+**ぽっけ側の稼働サブエージェント0体** · 04:25 JST確認。開戦境界の独立点検と、復元前ガードの隔離点検が完了。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
