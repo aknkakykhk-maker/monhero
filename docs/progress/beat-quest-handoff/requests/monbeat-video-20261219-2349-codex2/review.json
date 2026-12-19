@@ -1,0 +1,220 @@
+{
+  "scenes": [
+    {
+      "name": "rush",
+      "duration": 7,
+      "frames": 420,
+      "common": 210,
+      "counts": {
+        "base": {
+          "hudMismatches": 0,
+          "firstScore": "126,568",
+          "endScore": "216,509",
+          "endLife": "1000",
+          "hitChange": 65
+        },
+        "gold": {
+          "hudMismatches": 0,
+          "firstScore": "126,568",
+          "endScore": "216,509",
+          "endLife": "1000",
+          "hitChange": 65
+        },
+        "prism": {
+          "hudMismatches": 0,
+          "firstScore": "126,568",
+          "endScore": "216,509",
+          "endLife": "1000",
+          "hitChange": 65
+        }
+      },
+      "bounds": {
+        "judgment-display": [
+          92.04141235351562,
+          600.4031372070312,
+          274.5562438964844,
+          36.79998779296875
+        ],
+        "combo-box": [
+          312.5390625,
+          118.15625,
+          61.8671875,
+          56
+        ],
+        "judgment-line": [
+          36.6953125,
+          671.203125,
+          316.609375,
+          4
+        ],
+        "sky-judgment-display": [
+          92.04141235351562,
+          567.3640747070312,
+          274.5562438964844,
+          36.79998779296875
+        ]
+      }
+    },
+    {
+      "name": "chain",
+      "duration": 9.5,
+      "frames": 570,
+      "common": 285,
+      "counts": {
+        "base": {
+          "hudMismatches": 0,
+          "firstScore": "67,734",
+          "endScore": "133,211",
+          "endLife": "1000",
+          "hitChange": 21
+        },
+        "gold": {
+          "hudMismatches": 0,
+          "firstScore": "67,734",
+          "endScore": "133,211",
+          "endLife": "1000",
+          "hitChange": 21
+        },
+        "prism": {
+          "hudMismatches": 0,
+          "firstScore": "67,734",
+          "endScore": "133,211",
+          "endLife": "1000",
+          "hitChange": 21
+        }
+      },
+      "bounds": {
+        "judgment-display": [
+          92.04141235351562,
+          600.4031372070312,
+          274.5562438964844,
+          36.79998779296875
+        ],
+        "combo-box": [
+          312.5390625,
+          118.15625,
+          61.8671875,
+          56
+        ],
+        "judgment-line": [
+          36.6953125,
+          671.203125,
+          316.609375,
+          4
+        ],
+        "sky-judgment-display": [
+          92.04141235351562,
+          567.3640747070312,
+          274.5562438964844,
+          36.79998779296875
+        ]
+      }
+    },
+    {
+      "name": "sky",
+      "duration": 5,
+      "frames": 300,
+      "common": 150,
+      "counts": {
+        "base": {
+          "hudMismatches": 0,
+          "firstScore": "68,925",
+          "endScore": "91,058",
+          "endLife": "1000",
+          "hitChange": 29
+        },
+        "gold": {
+          "hudMismatches": 0,
+          "firstScore": "68,925",
+          "endScore": "91,058",
+          "endLife": "1000",
+          "hitChange": 29
+        },
+        "prism": {
+          "hudMismatches": 0,
+          "firstScore": "68,925",
+          "endScore": "91,058",
+          "endLife": "1000",
+          "hitChange": 29
+        }
+      },
+      "bounds": {
+        "judgment-display": [
+          92.04141235351562,
+          600.4031372070312,
+          274.5562438964844,
+          36.79998779296875
+        ],
+        "combo-box": [
+          312.5390625,
+          118.15625,
+          61.8671875,
+          56
+        ],
+        "judgment-line": [
+          36.6953125,
+          671.203125,
+          316.609375,
+          4
+        ],
+        "sky-judgment-display": [
+          92.04141235351562,
+          567.3640747070312,
+          274.5562438964844,
+          36.79998779296875
+        ]
+      }
+    }
+  ],
+  "videos": [
+    {
+      "file": "star-ring.mp4",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 780,
+          "height": 1688,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "60/1",
+          "duration": "21.500000",
+          "nb_frames": "1290",
+          "side_data_list": [
+            {}
+          ]
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "duration": "21.500000",
+          "nb_frames": "1009"
+        }
+      ],
+      "bytes": 9804444
+    },
+    {
+      "file": "compare.mp4",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1704,
+          "height": 1350,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "duration": "21.500000",
+          "nb_frames": "645"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "duration": "21.500000",
+          "nb_frames": "1009"
+        }
+      ],
+      "bytes": 9780641
+    }
+  ]
+}
