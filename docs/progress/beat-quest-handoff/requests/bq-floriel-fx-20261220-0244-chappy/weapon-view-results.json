@@ -1,0 +1,422 @@
+{
+  "status": "PASS",
+  "mode": "React source component, stub outer screen controls, synthetic gear; Chromium",
+  "count": 18,
+  "errors": [],
+  "view": [
+    {
+      "width": 320,
+      "height": 568,
+      "form": "sword",
+      "mode": "detail",
+      "title": "フロリエルの花の剣",
+      "box": [
+        10,
+        310,
+        310,
+        334
+      ],
+      "text": [
+        10,
+        154,
+        315,
+        332
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "form": "sword",
+      "mode": "forge",
+      "title": "フロリエルの花の剣",
+      "box": [
+        10,
+        310,
+        119,
+        135
+      ],
+      "text": [
+        111,
+        210,
+        121,
+        133
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "form": "staff",
+      "mode": "detail",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        10,
+        310,
+        292,
+        316
+      ],
+      "text": [
+        10,
+        170,
+        297,
+        314
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "form": "staff",
+      "mode": "forge",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        10,
+        310,
+        119,
+        135
+      ],
+      "text": [
+        105,
+        215,
+        121,
+        133
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "form": "bell",
+      "mode": "detail",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        10,
+        310,
+        264,
+        288
+      ],
+      "text": [
+        10,
+        170,
+        269,
+        286
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "form": "bell",
+      "mode": "forge",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        10,
+        310,
+        119,
+        135
+      ],
+      "text": [
+        105,
+        215,
+        121,
+        133
+      ],
+      "screenWidth": 320,
+      "docWidth": 320,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "sword",
+      "mode": "detail",
+      "title": "フロリエルの花の剣",
+      "box": [
+        16,
+        374,
+        580,
+        604
+      ],
+      "text": [
+        16,
+        160,
+        585,
+        602
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "sword",
+      "mode": "forge",
+      "title": "フロリエルの花の剣",
+      "box": [
+        16,
+        374,
+        119,
+        135
+      ],
+      "text": [
+        146,
+        245,
+        121,
+        133
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "staff",
+      "mode": "detail",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        16,
+        374,
+        580,
+        604
+      ],
+      "text": [
+        16,
+        176,
+        585,
+        602
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "staff",
+      "mode": "forge",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        16,
+        374,
+        119,
+        135
+      ],
+      "text": [
+        140,
+        250,
+        121,
+        133
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "bell",
+      "mode": "detail",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        16,
+        374,
+        552,
+        576
+      ],
+      "text": [
+        16,
+        176,
+        557,
+        574
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "form": "bell",
+      "mode": "forge",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        16,
+        374,
+        119,
+        135
+      ],
+      "text": [
+        140,
+        250,
+        121,
+        133
+      ],
+      "screenWidth": 390,
+      "docWidth": 390,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "sword",
+      "mode": "detail",
+      "title": "フロリエルの花の剣",
+      "box": [
+        332,
+        832,
+        65,
+        89
+      ],
+      "text": [
+        332,
+        476,
+        70,
+        87
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "sword",
+      "mode": "forge",
+      "title": "フロリエルの花の剣",
+      "box": [
+        12,
+        324,
+        72,
+        88
+      ],
+      "text": [
+        118,
+        217,
+        74,
+        86
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "staff",
+      "mode": "detail",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        332,
+        832,
+        65,
+        89
+      ],
+      "text": [
+        332,
+        492,
+        70,
+        87
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "staff",
+      "mode": "forge",
+      "title": "フロリエルの花束の杖",
+      "box": [
+        12,
+        324,
+        72,
+        88
+      ],
+      "text": [
+        113,
+        223,
+        74,
+        86
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "bell",
+      "mode": "detail",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        332,
+        832,
+        65,
+        89
+      ],
+      "text": [
+        332,
+        492,
+        70,
+        87
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "form": "bell",
+      "mode": "forge",
+      "title": "フロリエルの聖夜の鈴",
+      "box": [
+        12,
+        324,
+        72,
+        88
+      ],
+      "text": [
+        113,
+        223,
+        74,
+        86
+      ],
+      "screenWidth": 844,
+      "docWidth": 844,
+      "access": true,
+      "img": 256
+    }
+  ]
+}
