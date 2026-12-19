@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9ae8f961732dab5e
+// generated-sha256: 89d46c4a88e83946
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48571,6 +48571,31 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     Object.freeze({ id: 'bq-score-05', name: '終止線', kind: 'wise', dist: [3], power: 52, rank: 5, habit: 'crit' }),
   ]),
 });
+// 見た目(look)で技を替える敵(2026-12-19 社長「オリジナルモンスターはオリジナルわざ」「ヒノトリの技性能を参考にバランスはうまくとって」)。
+//   戦いの種族(sp・曲・丈夫さ)は今のまま、敵の技だけをここから選ぶ。味方には付かない。
+//   ヒノトリ … 資料(monster-skills-by-blood/14_ヒノトリ.json)の共通技16。数字は docs/progress/beat-quest-hinotori-techs-2026-12-19/make.js が作る
+//   (段→数字は技表の中央値・型は技表と同じ決め方・威力は今のイブリースの技と1回の総ダメージがそろうよう rank ごとに合わせた)
+const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+  BqPhoenix: Object.freeze([
+    Object.freeze({ id: 'bq-phoenix-01', name: '雄叫び', kind: 'wise', dist: [2], power: 23, hit: -18, guts: 16, crit: 8, gd: 19, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-02', name: 'かぎづめ', kind: 'pow', dist: [1], power: 22, hit: -22, guts: 14, crit: 6, gd: 3, rank: 1, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-03', name: 'くちばし', kind: 'pow', dist: [0], power: 23, hit: -8, guts: 13, crit: 6, gd: 3, rank: 1, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-04', name: 'フレイムビーム', kind: 'wise', dist: [3], power: 30, hit: -8, guts: 20, crit: 6, gd: 3, rank: 2, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-05', name: '爆裂落とし', kind: 'pow', dist: [2], power: 25, hit: -20, guts: 38, crit: 30, gd: 6, rank: 2, habit: 'crit' }),
+    Object.freeze({ id: 'bq-phoenix-06', name: 'ファイヤキャノン', kind: 'wise', dist: [1], power: 14, hit: 18, guts: 18, crit: 10, gd: 19, rank: 2, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-07', name: 'ファイヤーバード', kind: 'pow', dist: [3], power: 47, hit: 3, guts: 40, crit: 10, gd: 9, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-08', name: 'フレイムライン', kind: 'wise', dist: [2], power: 23, hit: 18, guts: 25, crit: 30, gd: 12, rank: 3, habit: 'crit' }),
+    Object.freeze({ id: 'bq-phoenix-09', name: '連続かぎづめ', kind: 'pow', dist: [1], power: 28, hit: -13, guts: 25, crit: 10, gd: 19, rank: 3, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-10', name: 'ヴェノムクロウ', kind: 'wise', dist: [0], power: 28, hit: 17, guts: 22, crit: 10, gd: 19, rank: 3, habit: 'eco' }),
+    Object.freeze({ id: 'bq-phoenix-11', name: 'ファイアウェーブ', kind: 'wise', dist: [3], power: 43, hit: 3, guts: 43, crit: 12, gd: 12, rank: 4, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-12', name: 'エタニティフレア', kind: 'wise', dist: [2], power: 24, hit: 9, guts: 45, crit: 10, gd: 12, rank: 4, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-13', name: 'フレイムタイフーン', kind: 'wise', dist: [1], power: 22, hit: 12, guts: 30, crit: 30, gd: 9, rank: 4, habit: 'sure' }),
+    Object.freeze({ id: 'bq-phoenix-14', name: 'ファントムブレイク', kind: 'wise', dist: [0], power: 13, hit: -8, guts: 40, crit: 15, gd: 45, rank: 4, habit: 'drain' }),
+    Object.freeze({ id: 'bq-phoenix-15', name: 'エボニーノヴァ', kind: 'wise', dist: [3], power: 68, hit: 7, guts: 54, crit: 30, gd: 3, rank: 5, habit: 'heavy' }),
+    Object.freeze({ id: 'bq-phoenix-16', name: 'アブソリュートゼロ', kind: 'wise', dist: [1], power: 38, hit: -8, guts: 40, crit: 30, gd: 45, rank: 5, habit: 'drain' }),
+  ]),
+});
+const beatQuestFoeLookTechById = (id) => { for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) { const t = L.find((x) => x.id === id); if (t) return t; } return null; };
 const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
 // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
@@ -49794,7 +49819,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
+  const foeTechs = [...((boss.look && BEAT_QUEST_FOE_LOOK_TECHS[boss.look]) || beatQuestTechsOf(boss.sp))].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
@@ -49821,7 +49846,7 @@ const beatQuestTurnOrder = (st) => {
   return list.filter((x) => x.up).sort((a, b) => b.speed - a.speed || (a.who === 'ally' ? -1 : 1)).map(({ who, i }) => ({ who, i }));
 };
 // m … 戦いの隊員(専用武器の技 m.wt を引くため・無ければその子自身の技だけ)
-const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && id.startsWith('wq:') ? (m && m.wt && m.wt[id]) || null : beatQuestTechsOf(sp).find((t) => t.id === id) || null);
+const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && id.startsWith('wq:') ? (m && m.wt && m.wt[id]) || null : beatQuestTechsOf(sp).find((t) => t.id === id) || beatQuestFoeLookTechById(id) || null);
 // いまの番(だれ)
 const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
 // 敵が使う技(決まった順で回す。予告に出す)
