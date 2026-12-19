@@ -1,0 +1,5 @@
+source data/rhythm-mode.js?v=ae3907f090b3 table bytes 20307 HTML gzip6 delta 5052
+defs 701 primed 689 existing 12 drift and fallback checks OK
+same values 2706 [compile, init, prime, fullScan, total] ms, 1 warmup + 5
+base median [ 214.75, 118.76, 0, 298.09, 632.09 ] totals [ 632.09, 619.53, 599.27, 650.87, 676 ]
+table median [ 227.65, 126.96, 9.38, 70.52, 439.94 ] totals [ 397.08, 449.47, 449.86, 434.25, 439.94 ]
