@@ -2546,7 +2546,7 @@ function FriendsScreen({
       key: view.otherId
     }, extra || {}, {
       className: `${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`
-    }), avatar(view.otherId, 'h-10 w-10'), React.createElement("div", {
+    }), avatar(view.otherId, 'h-[52px] w-[52px] -my-1'), React.createElement("div", {
       className: "min-w-0 flex-1"
     }, React.createElement("b", {
       className: "block truncate text-[12px] font-black text-white"

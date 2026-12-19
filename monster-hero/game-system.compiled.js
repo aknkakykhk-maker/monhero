@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 78415c8ed3b03df6
+// source-sha256: 29e217c5cf3f663d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -109429,6 +109429,97 @@ const DexTryDyeSheet = ({
   onClick: onClose,
   className: "shrink-0 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]"
 }, "閉じる")));
+const DEX_SKILL_STAGE_CSS = `
+[data-dex-skill-stage]{padding:8px;gap:6px;min-width:0}
+[data-dex-skill-stage] .mh-screen-head{margin:0;padding-bottom:4px}
+[data-dex-skill-stage] [data-attack-preview-stage]{flex:1 1 0;min-width:0;min-height:0;position:relative;isolation:isolate;overflow:hidden;border:1px solid #7c6950;border-radius:16px;background:#101a28}
+[data-dex-skill-stage] [data-dex-detached-flower]{--dex-body-x:var(--dex-flower-x);--dex-body-y:var(--dex-flower-y);--dex-hit-x:var(--dex-flower-hit-x);--dex-hit-y:var(--dex-flower-hit-y);--dex-sheet-unit:var(--dex-flower-unit)}
+[data-dex-skill-stage] [data-attack-preview-art]{position:absolute;left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y,66%));width:var(--dex-body,176px);height:var(--dex-body,176px);transform:translate(-50%,-50%) scale(var(--dex-motion-fit,1));transform-origin:center}
+[data-dex-skill-stage] [data-dex-skill-target]{position:absolute;pointer-events:none;left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit,48%));width:var(--dex-sheet-unit,120px);height:0;transform:translateX(-50%)}
+[data-dex-skill-stage] .spm__gather{left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y));scale:var(--dex-charge-fit,1)}
+[data-dex-skill-stage] .spm__finish,[data-dex-skill-stage] .spm__shock{left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit));scale:var(--dex-impact-fit,1)}
+[data-dex-skill-stage] .spm__finish:has(.fin-col,.fin-bolt,.fin-spike,.fin-fall){scale:var(--dex-column-fit,1)}
+[data-dex-skill-stage] .spm__flash{--spm-tx:var(--dex-hit-x,50%);--spm-ty:var(--dex-hit-y,var(--dex-base-hit))}
+[data-dex-skill-stage] .spm__shade{--spm-fx:var(--dex-body-x,50%);--spm-fy:var(--dex-body-y,var(--dex-base-y))}
+[data-dex-skill-stage] .spm__band{top:6%;gap:6px;padding-inline:calc(10% + 8px)}
+[data-dex-skill-stage] .spm__text{flex:1}
+[data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
+[data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
+[data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
+[data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
+[data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
+[data-dex-skill-stage] .dex-skill-row[data-kind=unique] .dex-skill-basic{background:#5c4934;border-color:#8c7454;box-shadow:inset 0 -2px #3d3025}
+[data-dex-skill-stage] .dex-skill-button[aria-current=true]{border-color:#f3cf85;outline:1px solid #f3cf85;outline-offset:-2px;color:#ffe6a9}
+[data-dex-skill-stage] .dex-skill-button:focus-visible{outline:2px solid white;outline-offset:-3px}
+[data-dex-skill-stage] .dex-skill-button:active:not(:disabled){transform:translateY(1px)}
+@media(orientation:landscape) and (min-width:540px){
+  [data-dex-skill-stage]{display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,31%);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  [data-dex-skill-stage] .mh-screen-head{grid-column:2;grid-row:1;flex-wrap:wrap;align-items:center}
+  [data-dex-skill-stage] .mh-screen-head>div{flex-basis:100%}
+  [data-dex-skill-stage] .mh-screen-head h2{font-size:16px}
+  [data-dex-skill-stage] [data-attack-preview-stage]{grid-column:1;grid-row:1/3;height:100%}
+  [data-dex-skill-stage] .dex-skill-shelf{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  [data-dex-skill-stage] .dex-skill-row{display:block}
+  [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
+  [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+}
+`;
+function useDexSkillStageFit(caster) {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      if (!w || !h) return;
+      const blade = caster === 'KenshiMocchi' || caster === 'Eiki',
+        thunder = caster === 'Pandora',
+        rain = caster === 'Ark' || caster === 'Iblis' || caster === 'Floriel';
+      const body = Math.min(w * (blade ? .59 : .69), h * .54, 330);
+      let motion = Math.min(w / 365, h / 410, 1.36);
+      if (blade) motion = Math.min(motion, w / 1000, (w / 2 - 10 - .468 * body) / 94);
+      if (rain) motion = Math.min(motion, (h - body - 24) / 270);
+      if (thunder) motion = Math.min(motion, (h - 60) / 655, w / 480);
+      const flower = caster === 'Floriel',
+        across = flower && w > h * 1.18;
+      const attackerX = across ? w * .29 : w * .5,
+        hitX = across ? w * .72 : w * .5;
+      const sheet = Math.min(170, (2 * Math.min(hitX, w - hitX) - 16) / 1.9, (h - 16) / 2.4, flower && !across ? h * .24 : 170);
+      const hit = Math.max(8 + sheet * 1.15, Math.min(h * (flower && !across ? .25 : .48), h - 8 - sheet * 1.2));
+      const center = flower ? h - 10 - body / 2 : Math.min(h - 8 - body / 2, Math.max(hit + 120 * motion, rain ? body / 2 + 270 * motion + 12 : 0));
+      const defaultHit = h * .48,
+        defaultCenter = thunder ? Math.min(h * .73, h - 8 - body / 2) : Math.min(h - 8 - body / 2, Math.max(defaultHit + 120 * motion, rain ? body / 2 + 270 * motion + 12 : 0));
+      const v = {
+        '--dex-flower-x': attackerX + 'px',
+        '--dex-flower-hit-x': hitX + 'px',
+        '--dex-flower-y': center + 'px',
+        '--dex-flower-hit-y': hit + 'px',
+        '--dex-flower-unit': sheet + 'px',
+        '--dex-body': body / motion + 'px',
+        '--dex-base-y': defaultCenter + 'px',
+        '--dex-base-hit': defaultHit + 'px',
+        '--dex-motion-fit': motion,
+        '--dex-impact-fit': Math.min(1, (w - 16) / 720, hit / 205, (h - hit - 8) / 205),
+        '--dex-column-fit': Math.min(1, (w - 16) / 470, (hit - 8) / 500),
+        '--dex-charge-fit': Math.min(1, (w - 16) / 336, (h - center - 8) / 168)
+      };
+      Object.entries(v).forEach(([key, val]) => el.style.setProperty(key, String(val)));
+    };
+    fit();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(fit);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [caster]);
+  return ref;
+}
 function MonsterAttackPreviewScreen({
   dexMonsterId,
   dexAttackPreview,
@@ -109443,6 +109534,7 @@ function MonsterAttackPreviewScreen({
   onPlayPreview
 }) {
   const [idleMotion] = useDexIdleMotion();
+  const stageRef = useDexSkillStageFit(dexMonsterId);
   const monsters = dexMonsterList();
   const mon = monsters.find(m => m.id === dexMonsterId) || null;
   if (!mon || !unlockedMonsterIds.includes(mon.id)) {
@@ -109462,39 +109554,29 @@ function MonsterAttackPreviewScreen({
     await onPlayPreview(mon, kind, atkMotion, skillName);
   };
   const skillMotionLists = skillMotionListsOf(mon);
-  const kindButton = (kind, label) => React.createElement("button", {
-    key: kind,
-    type: "button",
-    "data-attack-preview-play": kind,
-    onClick: () => {
-      Audio_.se.tap();
-      playAttackPreview(kind);
-    },
-    disabled: !!playingKind,
-    className: `flex-1 min-w-0 min-h-[52px] rounded-xl border px-2 text-[12px] font-black active:scale-95 disabled:opacity-40 ${playingKind === kind ? 'border-cyan-200 bg-cyan-700 text-white' : 'border-cyan-400/60 bg-slate-900 text-cyan-100'}`
-  }, playingKind === kind ? '再生中…' : label);
+  const detachedFlower = mon.id === 'Floriel' && !!playing?.skillName && typeof battleFxRenewOn === 'function' && battleFxRenewOn() && (typeof battleFxRenewFlorielKeyOf === 'function' && !!battleFxRenewFlorielKeyOf(mon.id, playing.skillName, playingKind === 'unique') || playingKind === 'unique' && typeof battleFxRenewIsFlorielU6 === 'function' && battleFxRenewIsFlorielU6(mon.id, playing.skillName));
+  const play = (kind, name = null) => {
+    Audio_.se.tap();
+    playAttackPreview(kind, name);
+  };
   return React.createElement("div", {
     "data-mh-screen": true,
+    "data-dex-skill-stage": true,
     className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: `${mon.name}の攻撃アクション`,
+  }, React.createElement("style", null, DEX_SKILL_STAGE_CSS), React.createElement(ScreenHead, {
+    title: mon.name,
     accent: "text-amber-100",
-    note: "Attack Action",
+    note: "攻撃アクション",
     onBack: backToDetail,
-    backLabel: "図鑑の詳細へ戻る"
+    backLabel: "図鑑の詳細へ戻る",
+    compact: true,
+    wrapTitle: true
   }), React.createElement("div", {
+    ref: stageRef,
     "data-attack-preview-stage": true,
-    className: "relative flex-1 min-h-0 overflow-hidden rounded-2xl border border-cyan-500/60 bg-gradient-to-b from-slate-900 to-slate-950"
+    "data-dex-detached-flower": detachedFlower ? '' : undefined
   }, React.createElement("div", {
-    "data-attack-preview-art": true,
-    className: "absolute left-1/2",
-    style: {
-      bottom: '11%',
-      width: 'clamp(132px, 44vw, 184px)',
-      height: 'clamp(132px, 44vw, 184px)',
-      transform: 'translateX(-50%) scale(1.15)',
-      transformOrigin: 'bottom center'
-    }
+    "data-attack-preview-art": true
   }, React.createElement(BattleAttackMotionPreview, {
     image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {
       enabled: idleMotion && monsterIdleAllowedDuring(previewAnim),
@@ -109506,15 +109588,17 @@ function MonsterAttackPreviewScreen({
     }),
     anim: previewAnim,
     baseId: mon.id
-  })), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+  })), React.createElement("span", {
+    "data-dex-skill-target": true,
+    "aria-hidden": "true"
+  }), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
     ids: [mon.id]
   }), previewAnim && typeof BattleFxRenewLayer === 'function' && React.createElement(BattleFxRenewLayer, {
     anim: previewAnim,
     attackerId: mon.id,
     skillName: playing.skillName || null,
     only: typeof BATTLE_FX_RENEW_DEX_KINDS !== 'undefined' ? BATTLE_FX_RENEW_DEX_KINDS : ['florielU6Charge', 'florielU6'],
-    target: "[data-attack-preview-stage]",
-    targetLift: 0.22
+    target: "[data-dex-skill-target]"
   }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
     compact: true,
     slotSkill: {
@@ -109526,17 +109610,38 @@ function MonsterAttackPreviewScreen({
     attackAnim: previewAnim,
     mon: mon,
     ownerId: mon.id
-  }), React.createElement("span", {
-    className: "absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400"
-  }, "バトルと同じ演出です（ダメージや性能は変わりません）")), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("div", {
-    className: "w-full max-w-md mx-auto flex gap-2"
-  }, kindButton('normal', '通常攻撃'), kindButton('unique', '固有技')), React.createElement(SkillMotionPicker, {
-    lists: skillMotionLists,
-    playingName: playing?.skillName || null,
-    disabled: !!playingKind,
-    onPlay: (kind, name) => playAttackPreview(kind, name)
+  })), React.createElement("div", {
+    className: "dex-skill-shelf",
+    "data-skill-motion-picker": true,
+    role: "group",
+    "aria-label": "再生する技"
+  }, [['normal', '通常攻撃'], ['unique', '固有技']].map(([kind, label]) => {
+    const names = skillMotionLists?.find(row => row[0] === kind)?.[2] || [];
+    return React.createElement("div", {
+      key: kind,
+      "data-kind": kind,
+      className: "dex-skill-row"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      "data-attack-preview-play": kind,
+      className: "dex-skill-button dex-skill-basic",
+      "aria-current": playingKind === kind && !playing?.skillName ? true : undefined,
+      disabled: !!playingKind,
+      onClick: () => play(kind)
+    }, label), names.length > 0 && React.createElement("div", {
+      className: "dex-skill-strip mh-scroll",
+      role: "group",
+      "aria-label": kind === 'unique' ? '固有技の一覧' : '通常技の一覧'
+    }, names.map((name, lvl) => React.createElement("button", {
+      type: "button",
+      key: name,
+      "data-skill-motion": name,
+      "data-monster-check-skill-motion": name,
+      className: "dex-skill-button",
+      "aria-current": playingKind === kind && playing?.skillName === name ? true : undefined,
+      disabled: !!playingKind,
+      onClick: () => play(kind, name)
+    }, React.createElement("span", null, name), React.createElement("small", null, "Lv.", lvl)))));
   })));
 }
 function MonsterTypeBadge({
@@ -135128,7 +135233,7 @@ function FriendsScreen({
       key: view.otherId
     }, extra || {}, {
       className: `${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`
-    }), avatar(view.otherId, 'h-10 w-10'), React.createElement("div", {
+    }), avatar(view.otherId, 'h-[52px] w-[52px] -my-1'), React.createElement("div", {
       className: "min-w-0 flex-1"
     }, React.createElement("b", {
       className: "block truncate text-[12px] font-black text-white"
@@ -400584,19 +400689,19 @@ function MonsterHeroGame() {
   const rankingPlace = index => React.createElement("div", {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
-  const rankingBreederIcon = entry => {
+  const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
     const avatar = resolveIconUrl(entry?.icon) ? React.createElement(ProfileAvatar, {
       src: resolveIconUrl(entry.icon),
       id: entry.icon,
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0"
+      className: `${sizeClass} shrink-0`
     }) : React.createElement(ProfileAvatar, {
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0",
+      className: `${sizeClass} shrink-0`,
       fallback: React.createElement("span", {
         className: "flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs"
       }, "👤")
@@ -400677,7 +400782,7 @@ function MonsterHeroGame() {
       key: `breeder-${entry?.userName || 'unknown'}-${index}`,
       "data-ranking-kind": "breeder",
       className: `${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-11 h-11 -my-1.5'), React.createElement("b", {
       className: "flex-1 min-w-0 truncate text-[11px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "shrink-0 text-xs text-indigo-300"
@@ -400699,13 +400804,17 @@ function MonsterHeroGame() {
       "data-ranking-kind": "bond",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "text-xs text-pink-300 whitespace-nowrap"
     }, "絆Lv.", level)), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -400728,7 +400837,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-bond-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const renderPowerRankingEntry = (entry, index) => {
     const level = Number(entry?.bondLevel);
@@ -400746,8 +400855,12 @@ function MonsterHeroGame() {
       "data-ranking-kind": "power",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "flex items-baseline gap-1 whitespace-nowrap"
@@ -400756,7 +400869,7 @@ function MonsterHeroGame() {
     }, "総合力"), React.createElement("span", {
       className: "font-mono text-xs tabular-nums text-amber-200"
     }, formatMonsterPower(entry?.power)))), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -400781,7 +400894,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-power-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const modeRecordFor = (mode, diff) => isTacticsMode(mode) ? {
     score: tacticsRecordsOf(mode).hs[diff] || 0,

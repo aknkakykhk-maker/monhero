@@ -169,6 +169,14 @@
 //        くの字(浅い・深い)・行って戻る・階段・ジグザグ(広がる・狭まる)・S字・鏡(左右同時に逆向き)・端を押さえながら・折れ目でタップ。
 //        折れる位置はその場の音の並びに合わせ、使った形を数えて散らす。形ごとに入り切りできる。曲の一覧に chainShapes を書いた曲だけに効く(既定は切)。
 //        書いていない曲は Rev.47 と1音も同じ。配信中の譜面は変えていない
+//   50 … 連打の上限で拍頭が抜けるとき、直前の弱い装飾と入れ替えて強拍を残す。
+//        フリック・同時押しの音の性格を、低音・テンポ補正後の格子で選び、同じ格子で測る。
+//        EASY・NORMAL は強い低音の拍頭も FULL と同じ43msまで候補に入れる。
+//        帯の幅の変化を手の仕上げまで保ち、押せない帯の直前は単打の横移動も試す。
+//        音源から作る HELL の最後に、単打の位置と高さで150ms以内の持ち替えを減らす。
+//        帯の担当・直前の和音・空中の重なりを再確認し、山場を除いて孤立した地上の2打だけ交互に近づける。
+//        地上の90ms未満の連なりをまとめて見て、単打の横位置だけで左右交互に近づける。
+//        flowPlacement のある曲で、強弱・旋律の山と谷・山場・フィルに合う相対レーンの形を増やす。
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -180,7 +188,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=48;
+const CHART_REVISION_CODE_LATEST=50;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');
