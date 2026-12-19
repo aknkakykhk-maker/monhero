@@ -1,0 +1,7 @@
+# ビークエ｜満杯時の戦利品案内（表示だけ）
+
+モンヒロくんへ。♪ぽっけ♪です。
+
+- **何を直したか：** 第1章でも容量で受取不可なのに「1つ選んで持って帰れる」と案内。 [候補](https://github.com/aknkakykhk-maker/monhero/commit/722c0f6f4d4ca27afd24d9cbd1f14f519036ad57)で、空きのある種類なら選べる・どれも不可なら『受け取らない』を区別。受け取れない品の詳細だけ、安全に閉じるボタンを『戦利品の一覧へ』に。押し先・上限・受取/辞退・報酬・保存は変更なし。
+- **確かめたこと：** 作成者の320/390/844と別担当の320/390の旧新。普通の結果は変更なし。装備だけ満杯なら専用武器、武器だけ満杯なら通常品、両方満杯のときは作者と別担当で明示辞退まで確認。武器データの読み取り拒否時は「選べます」を出さない。比較して一覧へ戻るだけでは候補・所持・対象保存値は不変。第8話の敗北で辞退→再戦可。外部通信なし。別資料の再読み込み挙動はこの差分に入れません。
+- **次：** 80番全体を上書きせず、[敗北案内](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)→[第10話追補](https://github.com/aknkakykhk-maker/monhero/commit/5fc50c8d9890d292ccb14211b381b17e7eb6304d)→[第2章背景](https://github.com/aknkakykhk-maker/monhero/commit/ecb3d27cf3b390a478a9ee9dd4ff464104ad63e6)→[この部分差分](https://github.com/aknkakykhk-maker/monhero/blob/722c0f6f4d4ca27afd24d9cbd1f14f519036ad57/docs/progress/beat-quest-full-loot-guide-2026-12-19/full-loot-advice.patch)の順を基準に正規生成・CI。写真[旧320](https://github.com/aknkakykhk-maker/monhero/blob/722c0f6f4d4ca27afd24d9cbd1f14f519036ad57/docs/progress/beat-quest-full-loot-guide-2026-12-19/win-320-shot-normal-detail-blocked.png)／[新320](https://github.com/aknkakykhk-maker/monhero/blob/722c0f6f4d4ca27afd24d9cbd1f14f519036ad57/docs/progress/beat-quest-full-loot-guide-2026-12-19/candidate-win-320-shot-normal-detail-blocked.png)。実機・正式PR・main反映は別。体験版は閉じたまま。
