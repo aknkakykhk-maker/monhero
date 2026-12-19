@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 460e7af3887249d4
+// source-sha256: 2ca495732e3e428d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -147674,6 +147674,50 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
     sp: 'Oboro',
     name: 'ワーム',
     art: 'new'
+  }),
+  61: Object.freeze({
+    sp: 'Kuromy',
+    name: '岩陰の雷ヤモリ',
+    art: 'new'
+  }),
+  62: Object.freeze({
+    sp: 'Zan',
+    name: '雨鳴りの大ムカデ',
+    art: 'new'
+  }),
+  63: Object.freeze({
+    sp: 'Monol',
+    name: '標石担ぎ'
+  }),
+  64: Object.freeze({
+    sp: 'Undine',
+    name: '沢渡りの番人'
+  }),
+  65: Object.freeze({
+    sp: 'KenshiMocchi',
+    name: '雷樋の走り獣'
+  }),
+  66: Object.freeze({
+    sp: 'Mitarashi',
+    name: '薪置き場の火の玉',
+    art: 'new'
+  }),
+  67: Object.freeze({
+    sp: 'Pixie',
+    name: '脊の雷ツバメ',
+    art: 'new'
+  }),
+  68: Object.freeze({
+    sp: 'BqBandMember',
+    name: '黒い楽団の下っぱ隊長'
+  }),
+  69: Object.freeze({
+    sp: 'Golem',
+    name: '峠の荷降ろし'
+  }),
+  70: Object.freeze({
+    sp: 'Tiger',
+    name: 'ライガー'
   })
 });
 const beatQuestStoryChapterAll = () => typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : [];
@@ -148072,6 +148116,66 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     atk: 2.06,
     adventureTaken: 3.02,
     crowdAtkScale: 0.92
+  }),
+  61: Object.freeze({
+    hp: 57000,
+    atk: 2,
+    adventureTaken: 3.05,
+    crowdAtkScale: 0.8
+  }),
+  62: Object.freeze({
+    hp: 68500,
+    atk: 1.3,
+    adventureTaken: 3.08,
+    crowdAtkScale: 0.79
+  }),
+  63: Object.freeze({
+    hp: 51500,
+    atk: 1.23,
+    adventureTaken: 3.11,
+    crowdAtkScale: 0.78
+  }),
+  64: Object.freeze({
+    hp: 64000,
+    atk: 4.27,
+    adventureTaken: 3.14,
+    crowdAtkScale: 0.77
+  }),
+  65: Object.freeze({
+    hp: 72000,
+    atk: 0.8,
+    adventureTaken: 3.17,
+    crowdAtkScale: 0.76
+  }),
+  66: Object.freeze({
+    hp: 81000,
+    atk: 1.83,
+    adventureTaken: 3.2,
+    crowdAtkScale: 0.74
+  }),
+  67: Object.freeze({
+    hp: 86000,
+    atk: 4.5,
+    adventureTaken: 3.23,
+    crowdAtkScale: 0.73
+  }),
+  68: Object.freeze({
+    hp: 75500,
+    atk: 4.61,
+    adventureTaken: 3.26,
+    crowdAtkScale: 0.72
+  }),
+  69: Object.freeze({
+    hp: 69000,
+    atk: 0.67,
+    adventureTaken: 3.29,
+    crowdAtkScale: 0.7
+  }),
+  70: Object.freeze({
+    hp: 74000,
+    atk: 1.13,
+    adventureTaken: 3.32,
+    crowdAtkScale: 0.68
   })
 });
 const beatQuestStoryBossBaseOf = no => {
