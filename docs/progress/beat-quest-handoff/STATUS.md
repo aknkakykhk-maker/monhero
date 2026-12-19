@@ -1,7 +1,7 @@
 # モンヒロ｜いま何をしてる？
 
-18:59 JST 更新 · 12月19日  
-**あつくんの返事待ち：最終話のムー A／B の絵だけ。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
+19:01 JST 更新 · 12月19日  
+**あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
@@ -15,7 +15,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜最終話のムー**  
-[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。あつくんの選択待ち。本体・公開は未変更。
+[最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。本体・公開は未変更。
 
 **ビークエ｜固有装備アイコン5品**  
 [みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。[#10303の引き継ぎ時点で本体は未着手](https://github.com/aknkakykhk-maker/monhero/pull/10303)。[最新版と完了条件を再共有](requests/bq-assistant-gear-owner-and-signoff-20261219-chappy.md)。残りは組み込み・発動点検と通常アクセ比較。本体未変更。
