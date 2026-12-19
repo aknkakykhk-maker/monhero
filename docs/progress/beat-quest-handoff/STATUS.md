@@ -1,18 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-12:48 JST 更新 · 12月19日  
+12:55 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント0体＋ぽっけ1体** · 12:48確認
+**サブエージェント0体＋ぽっけ1体** · 12:55確認
 
-- **ぽっけ**：注意書きのmain入りを確認。残りの週ボス表示だけを[最新mainに合わせてハモくんへ提出](https://github.com/aknkakykhk-maker/monhero/commit/d76f34ee4731bc099e93c8f2b2fb798c2432698f)。
+- **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 
 ## 🟡 渡した・返事を待っている
-
-**ビークエ｜満杯時の戦利品案内（正式取り込み：ハモくん）**  
-[#10271でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10271)した版は週ボスの表示にも及ぶと確認。週ボスの元表示を保つ[追補だけ最新mainに合わせて提出](https://github.com/aknkakykhk-maker/monhero/commit/d76f34ee4731bc099e93c8f2b2fb798c2432698f)。戦利品の判定・得点・上限・保存は変えない。ハモくんの正式取り込み待ち。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
@@ -72,6 +69,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 ## ✅ 先に終わったもの
+
+- ビークエの満杯案内：[最後の修正がmain入り（#10276）](https://github.com/aknkakykhk-maker/monhero/pull/10276)。新しい案内は物語・修行だけで、週ボスは元の表示。独立合格した候補と元ソースが全バイト一致。
 
 - ビークエの未受取の注意：[main入り（#10273）](https://github.com/aknkakykhk-maker/monhero/pull/10273)。物語・修行で受け取っていない候補があるときだけ表示。保存処理は変更なし。
 
