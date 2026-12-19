@@ -1,0 +1,243 @@
+[
+  [
+    "afterBoot",
+    {
+      "p": {
+        "v": 1,
+        "started": [
+          1,
+          2
+        ],
+        "cleared": [
+          1,
+          2
+        ]
+      },
+      "starter": {
+        "v": 1,
+        "pick": "Mocchi",
+        "joined": [
+          "Tiger"
+        ]
+      },
+      "tut": null,
+      "b": null,
+      "ui": [
+        "戻る",
+        "横画面",
+        "今週のボスの曲\nキュービ\nSheriruth\n弱点",
+        "モッチー\nLv.1\n攻撃\n280\n防御\n220\nライフ\n595\n素早さ\n52",
+        "ライガー\nLv.1\n攻撃\n320\n防御\n153\nライフ\n505\n素早さ\n58",
+        "物語 ▶︎\n第3話 太鼓の鳴らない村",
+        "今週のボス\nキュービ\nあと2日",
+        "酒場",
+        "装備工房",
+        "ビートアタック\n準備中",
+        "無限回廊\n準備中",
+        "分かった"
+      ]
+    }
+  ],
+  [
+    "episodeOpen",
+    {
+      "ep": 2,
+      "open": "1"
+    }
+  ],
+  [
+    "story",
+    "bq_ch1_ep2_start"
+  ],
+  [
+    "coach",
+    "ep2-map"
+  ],
+  [
+    "coach",
+    "element"
+  ],
+  [
+    "outcome",
+    {
+      "ep": 2,
+      "result": "lose",
+      "nMock": 1,
+      "summary": {
+        "p": {
+          "v": 1,
+          "started": [
+            1,
+            2
+          ],
+          "cleared": [
+            1,
+            2
+          ]
+        },
+        "starter": {
+          "v": 1,
+          "pick": "Mocchi",
+          "joined": [
+            "Tiger"
+          ]
+        },
+        "tut": null,
+        "b": {
+          "scene": "foe",
+          "foeHp": 320,
+          "story": 2,
+          "stage": 0,
+          "end": true,
+          "drop": [
+            "plain_charm",
+            "drum_stick",
+            "kiki_ribbon_n"
+          ],
+          "over": "lose"
+        },
+        "ui": [
+          "横画面",
+          "ふつう\n草のお守り\nライフ +5%",
+          "レア\n太鼓のばち\n攻撃 +3%",
+          "ふつう\nききのリボン\n攻撃 +3%",
+          "受け取らない"
+        ]
+      }
+    }
+  ],
+  [
+    "initial",
+    {
+      "hint": "修行の場で Lv を上げるか、装備を見直してから、もう一度",
+      "pending": true,
+      "result": "lose",
+      "title": "クエスト失敗\n色の抜けた草原",
+      "bodyWidth": 390,
+      "bodyScroll": 390,
+      "trainOpen": true,
+      "cleared": [
+        1,
+        2
+      ],
+      "replay": false,
+      "firstClear": false,
+      "best": "{\"week\":\"2026-12-14\",\"bossId\":\"lamia\",\"best\":0,\"wins\":0,\"plays\":0}",
+      "rank": "{\"week\":\"\",\"bossId\":\"\",\"best\":0,\"sent\":0,\"party\":[]}",
+      "release": false
+    }
+  ],
+  [
+    "final",
+    {
+      "hint": "修行の場で Lv を上げるか、装備を見直してから、もう一度",
+      "close": "修行の場へ ▶",
+      "gear": "装備",
+      "retry": "もう一度戦う",
+      "pending": false,
+      "result": "lose",
+      "title": "クエスト失敗\n色の抜けた草原",
+      "bodyWidth": 390,
+      "bodyScroll": 390,
+      "trainOpen": true,
+      "cleared": [
+        1,
+        2
+      ],
+      "replay": false,
+      "firstClear": false,
+      "best": "{\"week\":\"2026-12-14\",\"bossId\":\"lamia\",\"best\":0,\"wins\":0,\"plays\":0}",
+      "rank": "{\"week\":\"\",\"bossId\":\"\",\"best\":0,\"sent\":0,\"party\":[]}",
+      "release": false
+    }
+  ],
+  [
+    "destination",
+    {
+      "card": "修行の場・1日5回まで\n城門の外の草原\n草原の主と1戦・残り5/5回",
+      "goDisabled": false,
+      "open": "1"
+    }
+  ],
+  [
+    "debug",
+    {
+      "p": {
+        "v": 1,
+        "started": [
+          1,
+          2
+        ],
+        "cleared": [
+          1,
+          2
+        ]
+      },
+      "starter": {
+        "v": 1,
+        "pick": "Mocchi",
+        "joined": [
+          "Tiger"
+        ]
+      },
+      "tut": null,
+      "b": null,
+      "ui": [
+        "横画面",
+        "技セット",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "修行",
+        "修行",
+        "修行",
+        "修行",
+        "−",
+        "＋",
+        "おまかせ",
+        "武器",
+        "防具",
+        "アクセ",
+        "武器：剣・刃物",
+        "武器：杖・魔導書",
+        "武器：遠距離",
+        "武器：楽器・舞具",
+        "武器：重武器・手甲",
+        "修行に出る ▶"
+      ]
+    }
+  ],
+  [
+    "summary",
+    {
+      "rows": 10,
+      "errors": [],
+      "blocked": [
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/raid_jack_tier_totals",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/raid_jack_contributions",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/breeder_profiles",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/friend_links",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rankings",
+        "POST https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rpc/rhythm_week_score_totals",
+        "GET https://cdnjs.cloudflare.com /ajax/libs/tone/14.8.49/Tone.js",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/breeder_levels",
+        "POST https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rpc/card_tournament_list",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/assistant_life_friend_switch",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/bond_levels",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/friend_invites",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/assistant_life_friend_visits"
+      ],
+      "missing": [],
+      "fetched": [
+        "candidate:monster-hero/game-system.compiled.js"
+      ]
+    }
+  ]
+]

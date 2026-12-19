@@ -1,0 +1,217 @@
+[
+  [
+    "afterBoot",
+    {
+      "p": {
+        "v": 1,
+        "started": [
+          1
+        ],
+        "cleared": [
+          1
+        ]
+      },
+      "starter": {
+        "v": 1,
+        "pick": "Mocchi",
+        "joined": []
+      },
+      "tut": null,
+      "b": null,
+      "ui": [
+        "戻る",
+        "横画面",
+        "今週のボスの曲\nキュービ\nSheriruth\n弱点",
+        "モッチー\nLv.1\n攻撃\n280\n防御\n220\nライフ\n595\n素早さ\n52",
+        "物語 ▶︎\n第2話 色の抜けた草原",
+        "今週のボス\nキュービ\nあと2日",
+        "酒場",
+        "装備工房",
+        "ビートアタック\n準備中",
+        "無限回廊\n準備中",
+        "分かった"
+      ]
+    }
+  ],
+  [
+    "episodeOpen",
+    {
+      "ep": 2,
+      "open": "1"
+    }
+  ],
+  [
+    "story",
+    "bq_ch1_ep2_start"
+  ],
+  [
+    "coach",
+    "ep2-guts"
+  ],
+  [
+    "coach",
+    "ep2-order"
+  ],
+  [
+    "outcome",
+    {
+      "ep": 2,
+      "result": "lose",
+      "nMock": 4,
+      "summary": {
+        "p": {
+          "v": 1,
+          "started": [
+            1,
+            2
+          ],
+          "cleared": [
+            1
+          ]
+        },
+        "starter": {
+          "v": 1,
+          "pick": "Mocchi",
+          "joined": [
+            "Tiger"
+          ]
+        },
+        "tut": null,
+        "b": {
+          "scene": "foe",
+          "foeHp": 320,
+          "story": 2,
+          "stage": 0,
+          "end": true,
+          "drop": [
+            "plain_charm",
+            "kiki_ribbon_n",
+            "plain_sword"
+          ],
+          "over": "lose"
+        },
+        "ui": [
+          "横画面",
+          "ふつう\n草のお守り\nライフ +5%",
+          "ふつう\nききのリボン\n攻撃 +3%",
+          "ふつう\n木の剣\n攻撃 +3%",
+          "受け取らない"
+        ]
+      }
+    }
+  ],
+  [
+    "initial",
+    {
+      "hint": "戦利品を確認してから、もう一度",
+      "pending": true,
+      "result": "lose",
+      "title": "クエスト失敗\n色の抜けた草原",
+      "bodyWidth": 390,
+      "bodyScroll": 390,
+      "trainOpen": false,
+      "cleared": [
+        1
+      ],
+      "replay": false,
+      "firstClear": true,
+      "best": "{\"week\":\"2026-12-14\",\"bossId\":\"lamia\",\"best\":0,\"wins\":0,\"plays\":0}",
+      "rank": "{\"week\":\"\",\"bossId\":\"\",\"best\":0,\"sent\":0,\"party\":[]}",
+      "release": false
+    }
+  ],
+  [
+    "final",
+    {
+      "hint": "装備を見直してから、もう一度",
+      "close": "地図へ ▶",
+      "gear": "装備",
+      "retry": "もう一度戦う",
+      "pending": false,
+      "result": "lose",
+      "title": "クエスト失敗\n色の抜けた草原",
+      "bodyWidth": 390,
+      "bodyScroll": 390,
+      "trainOpen": false,
+      "cleared": [
+        1
+      ],
+      "replay": false,
+      "firstClear": true,
+      "best": "{\"week\":\"2026-12-14\",\"bossId\":\"lamia\",\"best\":0,\"wins\":0,\"plays\":0}",
+      "rank": "{\"week\":\"\",\"bossId\":\"\",\"best\":0,\"sent\":0,\"party\":[]}",
+      "release": false
+    }
+  ],
+  [
+    "destination",
+    "gear screen"
+  ],
+  [
+    "debug",
+    {
+      "p": {
+        "v": 1,
+        "started": [
+          1,
+          2
+        ],
+        "cleared": [
+          1
+        ]
+      },
+      "starter": {
+        "v": 1,
+        "pick": "Mocchi",
+        "joined": [
+          "Tiger"
+        ]
+      },
+      "tut": null,
+      "b": null,
+      "ui": [
+        "クエストへ",
+        "持ち物 0/60",
+        "横画面",
+        "モッチー\nLv.1",
+        "ライガー\nLv.1",
+        "物語・修行",
+        "今週のボス",
+        "覚醒",
+        "名前",
+        "染める",
+        "武器を選ぶ",
+        "防具を選ぶ",
+        "アクセ1を選ぶ",
+        "アクセ2を選ぶ",
+        "アクセ3を選ぶ"
+      ]
+    }
+  ],
+  [
+    "summary",
+    {
+      "rows": 10,
+      "errors": [],
+      "blocked": [
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/raid_jack_tier_totals",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/raid_jack_contributions",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/breeder_profiles",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/friend_links",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rankings",
+        "POST https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rpc/rhythm_week_score_totals",
+        "GET https://cdnjs.cloudflare.com /ajax/libs/tone/14.8.49/Tone.js",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/breeder_levels",
+        "POST https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/rpc/card_tournament_list",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/assistant_life_friend_switch",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/bond_levels",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/friend_invites",
+        "GET https://zrzevudkbgtxlbvmuziy.supabase.co /rest/v1/assistant_life_friend_visits"
+      ],
+      "missing": [],
+      "fetched": [
+        "candidate:monster-hero/game-system.compiled.js"
+      ]
+    }
+  ]
+]
