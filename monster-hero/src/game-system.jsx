@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f15c6c4b4a1816c7
+// generated-sha256: 01d6d890c73ba831
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50116,6 +50116,21 @@ const beatQuestDropChoices = ({ won = true, mimic = false, extra = 0, tier = 2 }
 //   終わり   … 勝ち負け・与えたダメージ・経験値 →「戻る」
 // 技を叩き終えて戻ると、直前の番の結果(成績・ダメージ / 防いだ割合・傷)と当たりの動きを出す。
 
+// 第2章の物語の戦いだけ、すでにある場面絵を使う。章の数字だけではその章での修行・今週のボスも入るので、物語の通し番号で選ぶ。
+const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
+  11: 'bq2_fog_bridge', 12: 'bq2_lighthouse_day', 13: 'bq2_harbor_inn',
+  14: 'bq2_pier', 15: 'bq2_pier', 16: 'bq2_lighthouse_day', 17: 'bq2_lighthouse_night',
+  18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall'
+});
+const beatQuestCh2BattleBgStyle = (b) => {
+  const run = b?.run;
+  if (!Number.isInteger(run?.story) || run.story < 11 || run.story > 20 || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
+  // 潮がひらく道は夜明けの防波堤から出て、海底通路の門で山場。決着の結果も最後に立った場所で。
+  const key = run.story === 18 && b.foe?.kind === 'boss' ? 'bq2_undersea_passage' : BEAT_QUEST_CH2_BATTLE_BG[run.story];
+  const src = STORY_SCENE_IMAGES[key];
+  return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
+};
+
 const BEAT_QUEST_BATTLE_CSS = `
 .bqb{position:relative;width:100%;min-height:54px;margin:4px 0 5px;padding:0 12px 0 60px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--e);color:#fff;font-size:20px;font-weight:900;line-height:1;white-space:nowrap;
   background:linear-gradient(180deg,var(--f1) 0 54%,var(--f2) 54% 100%);box-shadow:0 4px 0 var(--u);text-shadow:0 2px 0 var(--u),0 0 1px var(--u);transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -50307,7 +50322,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs-foe{--bq-fx-wash:linear-gradient(155deg,rgba(56,15,24,.78),rgba(35,15,27,.47) 48%,rgba(20,11,25,.83))}
 .mhqs-heal{--bq-fx-wash:linear-gradient(160deg,rgba(15,39,39,.64),rgba(14,43,31,.42) 55%,rgba(12,27,29,.8))}
 .mhqs-ally,.mhqs-foe,.mhqs-heal{background:#09090f}
-.mhqs .field-bg{position:absolute;inset:-18px;background-image:var(--bq-fx-wash),url(images/ui/beat-quest-battle/battle-bg.png);background-position:center,center 57%;background-size:cover,cover;pointer-events:none}
+.mhqs .field-bg{position:absolute;inset:-18px;background-image:var(--bq-fx-wash),var(--bq-ch2-battle-bg,url(images/ui/beat-quest-battle/battle-bg.png));background-position:center,center 57%;background-size:cover,cover;pointer-events:none}
 .mhqs .ui{position:absolute;inset:0;pointer-events:none}
 .mhqs .painted-hit,.mhqs .impact-flare{max-width:100%;pointer-events:none}
 .mhqs .painted-hit{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent)}
@@ -50676,7 +50691,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   return (
-    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp }} onClick={finish}>
+    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestCh2BattleBgStyle(b) }} onClick={finish}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
@@ -50993,6 +51008,7 @@ main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLan
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
 .bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
 .bqv-back .bqv-faint .artbox{animation:bqvGone .3s ease-out both}
+.bqv-back .bqv-main[data-bq-ch2-battle-bg]{background:var(--bq-ch2-battle-bg) center 59%/cover no-repeat}
 .bqv-stage{position:absolute;inset:0;z-index:6;pointer-events:none}
 .bqv-stage .foe,.bqv-stage .hero{position:absolute;top:calc(74px + var(--mh-sa-top,0px));width:40%;height:28%;display:flex;align-items:flex-end;justify-content:center}
 .bqv-stage .foe{left:0;animation:bqvInL .35s ease-out both}
@@ -51060,6 +51076,9 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
 .bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
 .bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
+.bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background:#586577 var(--bq-ch2-battle-bg) center top/max(100%,min(62cqh,118cqw)) auto no-repeat}
+@container bqcamp (max-height:640px){.bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background-position:center -62px;background-size:100% auto}}
+.bqv-camp .bqv-main.bqv-wide[data-bq-ch2-battle-bg]{background-position:center 73%;background-size:cover}
 .bqv-camp .bqv-scroll{min-width:0;min-height:0;position:relative;padding:0;gap:0;overflow-x:hidden;scrollbar-width:thin}
 .bqv-camp .bqv-R{position:relative;display:flex;flex:1 0 auto;flex-direction:column;min-width:0}
 .bqv-camp .bqv-L{display:flex;flex:none;flex-direction:column;min-width:0}
@@ -51550,8 +51569,9 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
       {beatQuestBattleLogText(last, b, true)}
     </div>
   ) : null;
+  const backdrop = beatQuestCh2BattleBgStyle(b);
   return (
-    <div className={`bqv-main${wide ? ' bqv-wide' : ''}`} data-bq-turn={active ? active.who : undefined}>
+    <div className={`bqv-main${wide ? ' bqv-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-bq-ch2-battle-bg={backdrop ? '1' : undefined} style={backdrop}>
       <div className="bqv-cue-slot">{!live ? <BeatQuestTurnCue token={turnToken} label={turnLabel} foe={foeTurn} paused={cuePaused} /> : null}</div>
       <div className="bqv-scroll">
         <div className="bqv-R">
@@ -88991,7 +89011,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
       </header>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className="stage" aria-hidden="true">
+        <div className="stage" aria-hidden="true" style={beatQuestCh2BattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
@@ -89064,7 +89084,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-body{padding:0 max(8px,var(--mh-sa-right,0px)) 8px max(8px,var(--mh-sa-left,0px));gap:6px;overflow:auto;overscroll-behavior:contain;background:#3e2c1d}
 .mhbq-result .mhbq-body > :not(.col){flex:none}
 .mhbq-result .col{display:contents}
-.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
+.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 65%/cover no-repeat;isolation:isolate}
 .mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
 .mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
 .mhbq-result .stage .mon:nth-child(2){z-index:1}
