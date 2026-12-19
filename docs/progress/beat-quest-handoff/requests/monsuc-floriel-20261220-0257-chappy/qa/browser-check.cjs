@@ -1,0 +1,63 @@
+const fs=require('fs'),path=require('path'),assert=require('assert'),{chromium}=require(process.env.PW||'playwright-core');
+const cp=require('child_process');const srv=cp.spawn('python',['serve.py'],{cwd:__dirname,stdio:'ignore'});const out=process.env.OUT||'shots-stage';fs.mkdirSync(out,{recursive:true});
+const SP=process.env.SP||'Floriel'; const own=sp=>({id:'monsuc-floriel-qa',species:sp});
+async function main(){
+const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});const dims=process.env.SIZE?[process.env.SIZE.split('x').map(Number)]:process.env.ONE?[[390,844]]:[[390,844],[844,390],[320,568]]; const rows=[];
+for(const [w,h] of dims){ const ctx=await browser.newContext({viewport:w>h?{width:h,height:w}:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true,locale:'ja-JP',serviceWorkers:'block'}),page=await ctx.newPage(); const err=[],ext=[],missing=[],audio=[];
+ page.on('pageerror',e=>err.push(String(e)));page.on('response',r=>{if(r.status()===404)missing.push(r.url().replace(/^.+18581\//,''));if(r.url().includes('floriel')&&r.url().includes('.mp3'))audio.push(r.url().split('/').pop())});
+ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1:18581)/,r=>{ext.push(r.request().method()+' '+new URL(r.request().url()).host);return r.abort()});
+ await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js',r=>r.fulfill({path:process.env.TONE_FILE||__dirname+'/Tone-14.8.49.js',contentType:'application/javascript'}));await page.addInitScript(()=>{const seen=Object.fromEntries('open firstend start scn prep team bring turn train result rest shugyo cup rank meal match rematch event awake retire'.split(' ').map(k=>[k,1]));localStorage.setItem('mh_monsuc_beta_v1',JSON.stringify({v:1,seen}));localStorage.setItem('mh_unlocked_monsters',JSON.stringify(['Mocchi','Illumine','Floriel']));});
+ await page.goto('http://127.0.0.1:18581/index.html',{waitUntil:'domcontentloaded',timeout:75000});
+ await page.waitForFunction(()=>typeof MonheroSuccessScreen==='function',undefined,{timeout:30000});
+ const base=await page.evaluate(async sp=>{
+ const {SUC}=await msxLoad(); const engine=await ambwLoadEngine(); if(!engine)throw Error('no engine');
+ const data=await msxReadAll(SUC), run=SUC.newRun({id:'monsuc-floriel-qa',species:sp,aid:'mua',team:[{kind:'base',species:'Mocchi'}]});
+ const dList=data.unlocked.slice();localStorage.setItem('mh_unlocked_monsters',JSON.stringify(['Mocchi','Illumine']));const without=(await msxReadAll(SUC)).unlocked.slice();localStorage.setItem('mh_unlocked_monsters',JSON.stringify(['Mocchi','Illumine','Floriel']));
+ const before=run.stats, p=SUC.peek(run); const pick=Object.values(p.cards).find(t=>t.kind==='light')||Object.values(p.cards).find(t=>t.kind==='train'); const after=SUC.act(run,{kind:pick.kind,stat:pick.stat}).state;
+ const rr=SUC.restore(JSON.parse(JSON.stringify(after)));
+ const opts={v:1,id:run.id,s:run,nick:ALL_PLAYER_MONSTERS[sp].name,colors:[],from:{base:sp},items:[],used:0,phase:'main',out:null,log:[],startAt:1};
+ await msxSaveRun(opts,true); const persisted=await msxReadAll(SUC);localStorage.removeItem(MSX_KEYS.run);
+ window.fxQa={sp,s:run,run:opts,engine,SUC,mount(ui){if(this.root){this.root.unmount();}let el=document.getElementById('qa-mount');if(!el){el=document.createElement('div');el.id='qa-mount';document.body.appendChild(el);} el.style.cssText='position:fixed;inset:0;z-index:2147483647;isolation:isolate;overflow:hidden;background:#111827'; this.root=ReactDOM.createRoot(el);this.root.render(ui);}};
+ fxQa.mount(React.createElement(MonheroSuccessHomeEntry,{callNameOf:()=>'',bondLvOf:()=>1}));return {sp,supported:SUC.speciesList.includes(sp),illumine:SUC.speciesList.includes('Illumine'),floriel:SUC.speciesList.includes('Floriel'),withUnlocked:dList,withoutUnlocked:without,actualRun:run.species,persisted:persisted.run?.s?.species,initial:before,after:after.stats,restored:rr.species,techs:run.techs,constants:Object.keys(engine).slice(0,16)};
+ },SP);
+ console.log('BASE',w,JSON.stringify(base));assert.equal(base.actualRun,SP);assert.equal(base.persisted,SP);assert.equal(base.restored,SP);assert.deepStrictEqual(base.withoutUnlocked,['Mocchi','Illumine']);assert(base.withUnlocked.includes(SP));assert.notDeepEqual(base.initial,base.after);
+ await page.addStyleTag({content:'#qa-mount:empty{display:none!important} #qa-mount:has([data-home-monhero-success]){z-index:1!important} #root,#loading{visibility:hidden!important}'});await page.locator('#qa-mount [data-home-monhero-success]').click();await page.locator('[data-msx-view="home"]').waitFor();const home='[data-monhero-success] ';
+ await page.locator('[data-msx-home-basemon]').click();await page.locator('[data-msx-basemon="'+SP+'"]').click();await page.waitForTimeout(200);
+ const codexText=await page.locator('[data-monhero-success]').innerText();assert(codexText.includes(SP==='Floriel'?'フロリエル':'イルミネ'));
+ if(w<h)await page.screenshot({path:out+'/dex-'+w+'x'+h+'.png'});
+ await page.evaluate(()=>{fxQa.mount(React.createElement(MonheroSuccessScreen,{onClose(){},debug:false}));});await page.locator('[data-msx-home-new]').click();await page.locator('[data-msx-scenario-next]').click();
+ await page.locator('[data-msx-pick-mon="'+SP+'"]').click(); assert.equal(await page.locator('[data-msx-pick-mon="'+SP+'"]').getAttribute('aria-pressed'),'true');
+ for(let i=0;i<12;i++){await page.waitForTimeout(150);const r=await page.evaluate(()=>{const root=document.querySelector('.msx');if(root.dataset.msxView==='play')return 'ready';const big=[...root.querySelectorAll('button.v-big')].find(b=>!b.disabled&&/育成を(?:始|はじ)める$/.test(b.innerText.trim()));if(big){big.click();return 'start'}const b=root.querySelector('.v-ft button.go:not([disabled])');if(b){b.click();return 'go'}return root.innerText.slice(-320)});if(r==='ready')break;console.log('newrun',w,i,r)}
+ await page.locator('[data-msx-view="play"]').waitFor({timeout:9000});if(await page.locator('[data-msx-birth]').count()){await page.locator('[data-msx-birth-skip]').click();await page.waitForTimeout(450);await page.locator('[data-msx-birth-next]').click();}
+ await page.waitForTimeout(600);
+ for(let i=0;i<15;i++){let b=page.locator('[data-msx-intro-skip],[data-msx-intro-next]').first();if(!(await b.count()))break;await b.click();await page.waitForTimeout(120);}await page.waitForTimeout(380);const realSaved=await page.evaluate(()=>JSON.parse(localStorage.getItem(MSX_KEYS.run))?.s?.species);assert.equal(realSaved,SP);
+ if(w>h)await page.setViewportSize({width:w,height:h});await page.waitForTimeout(350);if(w>h)await page.locator('[data-msx-portrait-only]').waitFor({state:'visible'});console.log('training',w,(await page.locator('[data-monhero-success]').innerText()).slice(0,300),await page.locator('[data-monhero-success] img').evaluateAll(a=>a.map(i=>[i.getAttribute('src')?.slice(0,80),i.naturalWidth]).filter(i=>i[0]).slice(0,14)));
+ await page.screenshot({path:out+'/'+(w>h?'landscape-official-guide-':'training-')+w+'x'+h+'.png'});
+ const cup=await page.evaluate(async()=>{Audio_.setEnabled(true);
+ const q=window.fxQa,{SUC,sp}=q;const s={...q.s,turn:6,battle:{kind:'debut',id:'debut',round:0,retry:0}};const h=React.createElement;
+ q.cupS=s;const cat=typeof monsucBattleCatalog==='function'?monsucBattleCatalog(q.engine,SUC):q.engine.buildCatalog({ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS:ambwTechTable()});const info=monsucCupInfo(SUC,s,{name:q.run.nick});const m=monsucCupMatch(q.engine,cat,SUC,s,{name:q.run.nick},info);
+ q.sim={cat,info,m};q.mount(h(MonsucCupShow,{suc:SUC,s,me:{name:q.run.nick,colors:[]},onClose(){},onNext(){},startAt:'card'}));
+ return {winner:m.r.winner,op:info.opp?.species,firstTech:m.r.log.find(e=>e.ev==='tech'&&e.side==='A'),n:m.r.log.length,own:m.teamA.members[0].species,ids:cat.species[sp].techs.map(t=>t.id)};
+ });console.log('cup',w,JSON.stringify(cup).slice(0,1000));assert.equal(cup.own,SP);assert(cup.n>1);
+ await page.locator('#qa-mount [data-msc-phase=card]').waitFor();await page.waitForTimeout(300);console.log('card',w,(await page.locator('#qa-mount').innerText()).slice(0,210));await page.screenshot({path:out+'/'+(w>h?'landscape-fixture-cup-':'cup-')+w+'x'+h+'.png'});
+ const motion=await page.evaluate(async()=>{
+ const q=window.fxQa,{s:orig,SUC,sp}=q;const {cat,info,m}=q.sim;let picked;
+ // A photo of an actual tournament engine log, at a fixed attack line, for a reproducible midpoint.
+ const preferred=cat.species[sp].techs.slice().reverse().find(t=>t.kind==='wise')||cat.species[sp].techs.at(-1);
+ for(const t of [preferred,...cat.species[sp].techs.slice().reverse()]){for(let n=0;n<4&&!picked;n++){const me={...m.teamA,members:[{...m.teamA.members[0],techs:[t.id],mastery:{[t.id]:100}}]};const B=m.teamB;let r=q.engine.simulate({...MONSUC_MATCH_RULE,seed:'floriel-shot-'+n,catalog:cat,teamA:me,teamB:B,balance:'A',trace:true});const idx=r.log.findIndex(e=>e.ev==='tech'&&e.side==='A'&&e.move===t.id&&e.hit);if(idx>0)picked={r,idx,me,B,t};} if(picked)break;}
+ if(!picked)throw Error('could not obtain an actual hit');
+ const {r,idx,me,B,t}=picked,cfg={log:r.log,frames:ambwFramesOf(r.log),pos:idx,teams:{A:me,B},venueImg:msaVenueBg('debut','arena'),sound:true,fill:true,wide:true,motionKindOf:monsucMotionKind};
+ const e=r.log[idx],kind=monsucMotionKind(sp,msaTechInfo(r.log,e)),fx=msaFxOf(r.log,e,false,1),ms=msaMotionMs(kind);
+ q.shotFx={idx,ev:e,kind,fx,ms,move:t.id,name:t.name};q.replay={r,teamA:me,teamB:B};
+ const h=React.createElement;q.mount(h(function SoundedReplay(){msxUseSound('match');return h(MonsucCupShow,{suc:q.SUC,s:q.cupS,me:{name:q.run.nick,colors:[]},startAt:'match',autoOnly:true,fight:()=>q.replay,onClose(){},onNext(){}})}));
+ return q.shotFx;
+ }); console.log('motion',w,JSON.stringify(motion).slice(0,480));await page.locator('[data-msa-pos="'+motion.idx+'"]').waitFor({timeout:25000});
+ if(SP==='Floriel'){await page.locator('[data-msa-floriel="'+motion.kind+'"] [data-btfx-frame]').first().waitFor({state:'attached',timeout:6000});const t=await page.evaluate(()=>{const f=document.querySelector('[data-msa-floriel] [data-btfx-frame]');return f?.getAnimations({subtree:true}).map(a=>({t:a.currentTime,delay:a.effect.getTiming().delay,dur:a.effect.getTiming().duration}));});console.log('fx-animation',t)}
+ if(SP==='Floriel'){await page.waitForFunction(()=>{const els=[...document.querySelectorAll('[data-msa-floriel] [data-btfx-frame="2"]')];return els.some(e=>+getComputedStyle(e).opacity>.70)},{},{polling:16,timeout:6000});}else await page.waitForTimeout(motion.fx.pre+160);
+ await page.screenshot({path:out+'/'+(w>h?'landscape-fixture-motion-':'motion-')+w+'x'+h+'.png'});
+ const ui=await page.evaluate(()=>({outbounds:[...document.querySelectorAll('[data-msc-root] *')].map(e=>({tag:e.tagName,cls:e.className?.toString().slice(0,60),r:Math.round(e.getBoundingClientRect().right),l:Math.round(e.getBoundingClientRect().left),text:e.childElementCount?'':e.textContent.trim().slice(0,48)})).filter(e=>e.r>innerWidth+1&&e.l>=0&&e.tag!=='I'&&e.tag!=='B').slice(0,16),scroll:document.querySelector('[data-msc-root]')?.scrollWidth,inner:innerWidth,broken:[...document.querySelectorAll('#qa-mount img')].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src),fx:[...document.querySelectorAll('#qa-mount [class*=floriel],#qa-mount img[src*=floriel i]')].map(e=>[e.className,e.src?.slice(-90)]).slice(0,20)}));
+ const retire=await page.evaluate(async ()=>{const q=fxQa;await msxR3LoadTables();const s={...q.s,over:'done'};const run={...q.run,s};const ev=q.SUC.evaluate(s);const r0=await msxR3Retire(run,s,ev,[],true),r1=await msxR3Retire(run,s,ev,[],true);const box=await msxR3ReadBox(),meta=await msxR3ReadMeta(),rec=JSON.parse(localStorage.getItem('mh_monsuc_record_v1'));return {ok:r0.ok,repeat:r1.already||false,one:box.mons.filter(m=>m.id===run.id).length,species:box.mons.find(m=>m.id===run.id)?.species,best:meta.best[q.sp]?.id===run.id,rec:JSON.stringify(rec).includes(q.sp),rank:r0.rank,recKeys:Object.keys(rec||{})}});
+ assert(retire.ok&&retire.one===1&&retire.repeat&&retire.best&&retire.rec);
+ console.log('RETIRE',w,JSON.stringify(retire).slice(0,490));console.log('END',w,JSON.stringify({ui,err,ext:[...new Set(ext)],missing:[...new Set(missing)].slice(-30)}));rows.push({w,h,base,realSaved,codexText:codexText.slice(0,290),retire,cup,motion,ui,err,ext:[...new Set(ext)],missing:[...new Set(missing)],audio:[...new Set(audio)]});await ctx.close();}
+fs.writeFileSync(out+'/results.json',JSON.stringify(rows,null,2));await browser.close();}
+main().then(()=>{srv.kill()}).catch(e=>{console.error(e.stack);srv.kill();process.exit(1)});
