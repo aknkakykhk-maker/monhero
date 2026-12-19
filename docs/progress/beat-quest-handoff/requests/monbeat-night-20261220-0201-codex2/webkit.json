@@ -1,0 +1,100 @@
+{
+  "engine": "webkit",
+  "version": "26.5",
+  "samples": [
+    {
+      "name": "portrait",
+      "stars": true,
+      "bg": 162137,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 390,
+      "scale": "scale(2.5641025641025643 1.1848560585022678)",
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "rotated",
+      "stars": true,
+      "bg": 202525,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 844,
+      "scale": "scale(1.1848341232227488 2.5641025641025643)",
+      "pressed": 6,
+      "line": 683
+    },
+    {
+      "name": "returned",
+      "stars": true,
+      "bg": 162137,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 390,
+      "scale": "scale(2.5641025641025643 1.1848560585022678)",
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "data-rhythm-listen-mv-on",
+      "stars": false,
+      "bg": 0,
+      "trim": 0,
+      "sky": 0,
+      "gradients": 0,
+      "width": 390,
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "restored",
+      "stars": true,
+      "bg": 162137,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 390,
+      "scale": "scale(2.5641025641025643 1.1848560585022678)",
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "data-rhythm-quest-back",
+      "stars": false,
+      "bg": 0,
+      "trim": 0,
+      "sky": 0,
+      "gradients": 0,
+      "width": 390,
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "restored",
+      "stars": true,
+      "bg": 162137,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 390,
+      "scale": "scale(2.5641025641025643 1.1848560585022678)",
+      "pressed": 6,
+      "line": 316.625
+    },
+    {
+      "name": "remounted",
+      "stars": true,
+      "bg": 162137,
+      "trim": 1,
+      "sky": 1,
+      "gradients": 5,
+      "width": 390,
+      "scale": "scale(2.5641025641025643 1.1848560585022678)",
+      "pressed": 6,
+      "line": 316.625
+    }
+  ]
+}

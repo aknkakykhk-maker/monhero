@@ -1,0 +1,18 @@
+{
+  "settings": 32,
+  "compared": 448,
+  "unchanged": 437,
+  "standardChanges": [
+    "TAP",
+    "CHORD",
+    "HOLD",
+    "SLIDE",
+    "CHAIN_SLIDE",
+    "FLICK",
+    "FLICK_LEFT",
+    "FLICK_RIGHT",
+    "END_FLICK",
+    "SKY_TAP",
+    "SKY_LINE"
+  ]
+}
