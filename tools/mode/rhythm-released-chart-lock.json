@@ -591,7 +591,7 @@
   "nothing_without_you/hell": "57582435d886ee3f",
   "freedom_dive/hell": "68bfe54148e352ca",
   "the_city_beneath_the_comets/hell": "5c5b0655c38bb409",
-  "the_city_beneath_the_comets_full/hell": "60115c3a89ac8401",
+  "the_city_beneath_the_comets_full/hell": "d9a5861b352949cf",
   "mou_hitotsu_no_sekai_e/hell": "9349c763cd23a48a",
   "senjou_no_shippuu/hell": "a62a604a9cc1c50e",
   "makutsu_no_senritsu/hell": "d3acc8f2b273cfbc",
@@ -1785,6 +1785,13 @@
     "the_city_beneath_the_comets_full/hard",
     "the_city_beneath_the_comets_full/expert",
     "the_city_beneath_the_comets_full/master",
+    "the_city_beneath_the_comets_full/hell"
+   ]
+  },
+  {
+   "at": "2026-12-19 21:56",
+   "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」(HELL のスライドの始まりを0.5刻みへ)",
+   "changed": [
     "the_city_beneath_the_comets_full/hell"
    ]
   }
