@@ -108,6 +108,8 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
   'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
   'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
+  // 第3章「宝箱の島」の地図(2026-12-19)
+  'images/story-bg/bq3_map_island.jpg':'images/small-art/story-bg/bq3_map_island.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト第3章の背景(ぽっけの絵)が出る場面を撮る(2026-12-19 浜・浜の林・鈴の通りの差し替え)。
 //   node tools/mode/beat-quest-ch3-bg-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390] [--before] [--only ep5-herb-hill,ep6-island-inn]
-// 第1話(浜)・第2話(浜の林)・第3話(鈴の通り)・第5話(薬草畑)・第6話(島の宿)の始まりのお話を流し、その背景が出た所で止めて撮る。<話>-<幅>x<高さ>-<before|after>.png
+// 第1話(浜)・第2話(浜の林)・第3話(鈴の通り)・第4話(岬)・第5話(薬草畑)・第6話(島の宿・荷揚げ場)・第7話(倉庫)の始まりと第10話の終わり(色の戻った岬)のお話を流し、その背景が出た所で止めて撮る。<話>-<幅>x<高さ>-<before|after>.png
 // --before … 配る台本(data/assistants.js)の当て先だけを前の仮の絵(第2章の絵)に戻して撮る(ファイルは書き換えない)
 // 保存データは撮るブラウザの中だけ。Supabase は空で返す
 'use strict';
@@ -20,6 +20,10 @@ const EPS = [
   { tag: 'ep3-bell-town', id: 'bq_ch3_ep3_start', key: 'bell_town', bg: 'bq3_bell_town', old: 'bq2_harbor_clear' },
   { tag: 'ep5-herb-hill', id: 'bq_ch3_ep5_start', key: 'herb_hill', bg: 'bq3_herb_hill', old: 'bq2_fog_bridge' },
   { tag: 'ep6-island-inn', id: 'bq_ch3_ep6_start', key: 'island_inn', bg: 'bq3_island_inn', old: 'bq2_harbor_inn' },
+  { tag: 'ep4-cape', id: 'bq_ch3_ep4_start', key: 'chest_cape', bg: 'bq3_chest_cape', old: 'bq2_lighthouse_day' },
+  { tag: 'ep6-quay', id: 'bq_ch3_ep6_start', key: 'island_quay', bg: 'bq3_island_quay', old: 'bq2_pier' },
+  { tag: 'ep7-storehouse', id: 'bq_ch3_ep7_start', key: 'chest_storehouse', bg: 'bq3_storehouse', old: 'bq2_library' },
+  { tag: 'ep10-cape-color', id: 'bq_ch3_ep10_end', key: 'chest_cape_color', bg: 'bq3_chest_cape_color', old: 'bq2_harbor_clear' },
 ].filter((e) => !ONLY.length || ONLY.includes(e.tag));
 // --before: 台本の当て先 '<名前・仮>': 'bq3_*' を前の仮の絵へ戻す
 const toBefore = (src) => EPS.reduce((t, e) => t.replace(`'<${e.key}・仮>': '${e.bg}'`, `'<${e.key}・仮>': '${e.old}'`), src);
@@ -75,7 +79,7 @@ fs.mkdirSync(OUT, { recursive: true });
       for (let i = 0; i < 30 && !(await page.locator(`[data-event-story="${ep.id}"]`).count()); i++) await page.waitForTimeout(200);
       const want = BEFORE ? ep.old : ep.bg;
       let bg = '';
-      for (let k = 0; k < 60; k++) {
+      for (let k = 0; k < 140; k++) {
         bg = await page.evaluate(() => document.querySelector('[data-event-story] [data-story-bg]')?.getAttribute('data-story-bg') || '');
         if (bg === want) break;
         await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^次へ$/.test((x.innerText || '').trim())); if (b) b.click(); });

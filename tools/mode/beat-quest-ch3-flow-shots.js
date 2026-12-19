@@ -79,7 +79,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const card = await page.evaluate(() => (document.querySelector('[data-beat-quest-map-card]')?.innerText || '').replace(/\s+/g, ' '));
     check('② 下の欄に第3章第1話の題(山場の敵の表が届くまでは「山場は準備中」)', /第1話/.test(card) && /波打ち際の箱/.test(card) && (/山場は準備中/.test(card) || /山場 /.test(card)) && !/クリアすると開く/.test(card), card);
     const standin = await page.evaluate(() => ({ bg: BEAT_QUEST_STORY_BG_STANDIN.length, map: BEAT_QUEST_MAP_STANDIN.includes(3) }));
-    check('② 仮の絵の印(背景・地図)が残っている(ぽっけの絵が届いたら外す)', standin.bg > 0 && standin.map, JSON.stringify(standin));
+    check('② 仮の絵の印(背景・地図)が無い(2026-12-19 ぽっけの島の絵が全部届いた)', standin.bg === 0 && !standin.map, JSON.stringify(standin));
     await shot(page, '2-map');
     await page.evaluate(() => document.querySelector('[data-beat-quest-map-ch="2"]')?.click());
     await page.waitForTimeout(400);
