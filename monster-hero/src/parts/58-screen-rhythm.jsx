@@ -1314,6 +1314,48 @@ function RhythmEventRewardModal({ prize, onClaim, claiming }) {
   );
 }
 
+// 全国ランキングの「この曲」だけ。集計・通信・順位や詳細値は既存どおり。
+const RHYTHM_SONG_BOARD_CSS=`/* モンヒロビート 全国ランキング：順位は一枚の掲示板。操作・値・送信は変更しない。 */
+main[data-rhythm-ranking][data-rhythm-song-board-skin]{--board:#131729;--board-rule:#474f70;--board-lamp:#91f4ff;background:#101225;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header{background:#15132b;border-bottom:2px solid #69739b;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{
+  min-height:44px; min-width:44px;border-radius:0;border:0;border-inline-start:1px solid #535b7b;
+  padding-inline:10px;background:none;box-shadow:none;color:#e3eaff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-tabs]{background:#15132b;border-color:var(--board-rule);gap:2px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){
+ border:1px solid transparent;border-bottom-color:#525a7b;border-radius:0;background:none;box-shadow:none;color:#cfd6f0;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab][class*="border-amber"],[data-rhythm-ranking-diff][aria-pressed="true"]){
+ border-color:transparent;border-bottom:2px solid var(--board-lamp);background:#223249;color:#f1fcff;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-head]{
+  border-radius:0;border:0;border-left:3px solid #8e9ae3;background:#1e2038;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-song-art]{border-radius:2px;border-color:#7480a4;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]{
+  border-block:1px solid var(--board-rule);background:var(--board);margin-top:12px;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li{
+  margin:0!important;border-bottom:1px solid #343956;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-list]>li:last-child{border-bottom:0;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]>*{border:0;border-radius:0;box-shadow:none;background:none;min-height:48px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row]:first-child>*{background:#212b45;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]{box-shadow:inset -2px 0 #687ca3;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]:active{background:#2a4160;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > :is(b,div)>b,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-row] > [data-rhythm-ranking-detail]>span>b{font-variant-numeric:tabular-nums;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-modal]>div{
+ border-radius:2px;border-color:#7984a3;background:#1b2239;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-detail-close]{
+ border-radius:0;background:#293950;color:#eefaff;border:1px solid #8eacd1;box-shadow:inset 0 -3px #162437;
+}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] button:focus-visible{outline:2px solid var(--board-lamp);outline-offset:-3px;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin]>header button,
+main[data-rhythm-ranking][data-rhythm-song-board-skin] :is([data-rhythm-ranking-tab],[data-rhythm-ranking-diff]){min-height:44px!important;}
+main[data-rhythm-ranking][data-rhythm-song-board-skin] [data-rhythm-ranking-refresh]{margin-inline-start:auto;}`;
 function RhythmRankingScreen({
   loadRhythmEventRanking, loadRhythmRanking, loadRhythmTotalRanking, onBackToSongSelect, onGoToSongSelect,
   rankingBreederIcon, rhythmEventDivision, rhythmEventRanking, rhythmRanking, rhythmRankingDetail,
@@ -1539,7 +1581,8 @@ function RhythmRankingScreen({
       );
       const eventRow=(entry,rank,mine)=>eventSongId?eventSongRow(entry,rank,mine):eventTotalRow(entry,rank,mine);
       return (
-      <main data-rhythm-ranking className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+        {songTab&&<style data-rhythm-song-board-theme>{RHYTHM_SONG_BOARD_CSS}</style>}
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" onClick={onBackToSongSelect} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           {/* 飾りの🏆と字間を外し、戻るの右に画面の名前だけ(2026-12-05 r1205-045・手本 monsuc-rank.md) */}
