@@ -1,0 +1,146 @@
+[
+  {
+    "size": "320x568",
+    "rows": 30,
+    "summary": [
+      "32回",
+      "9回",
+      "SS",
+      "5曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": true,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  },
+  {
+    "size": "320x568",
+    "rows": 0,
+    "summary": [
+      "0回",
+      "0回",
+      "—",
+      "0曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": false,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  },
+  {
+    "size": "390x844",
+    "rows": 30,
+    "summary": [
+      "32回",
+      "9回",
+      "SS",
+      "5曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": true,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  },
+  {
+    "size": "390x844",
+    "rows": 0,
+    "summary": [
+      "0回",
+      "0回",
+      "—",
+      "0曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": false,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  },
+  {
+    "size": "844x390",
+    "rows": 30,
+    "summary": [
+      "32回",
+      "9回",
+      "SS",
+      "5曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": true,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  },
+  {
+    "size": "844x390",
+    "rows": 0,
+    "summary": [
+      "0回",
+      "0回",
+      "—",
+      "0曲"
+    ],
+    "saveUnchanged": true,
+    "resultOrderAndAllContentIdentical": true,
+    "scrollToLast": false,
+    "close": [
+      "内側の閉じる",
+      "窓の外側"
+    ],
+    "closeButtonSize": [
+      65,
+      44
+    ],
+    "horizontalOverflow": 0,
+    "errors": [],
+    "networkFromSheet": 0
+  }
+]
