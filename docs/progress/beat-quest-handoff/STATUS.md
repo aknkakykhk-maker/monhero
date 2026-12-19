@@ -1,7 +1,7 @@
 # モンヒロ｜いま何をしてる？
 
-16:10 JST 更新 · 12月19日  
-**あつくんの返事待ち：いまはなし。** フロリエルの染色はアストラ新案で決定。ズカンくん2の取り込み・検査待ち。体験版は非公開。
+16:39 JST 更新 · 12月19日  
+**あつくんの返事待ち：いまはなし。** フロリエルの染色はアストラ新案がmain入り。公開前の告知と再検査はモンヒロくん側。体験版は非公開。
 
 ## 🟢 いま動いてる
 
@@ -15,7 +15,7 @@
 ## 🟡 渡した・返事を待っている
 
 **フロリエル｜変身後の染め分けはアストラ新案**  
-[15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)をズカンくん2が専用枝に取り込む担当。花と包み紙、ドレスとリボンを別々に染められる案。ぽっけの試作と再比較は終了。main反映・実機確認・公開はまだ。
+[15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)がズカンくん2の [#10292でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10292)。花と包み紙、ドレスとリボンは別々に染められる。実機と公開はまだ。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
@@ -55,7 +55,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 
 **フロリエル｜18/18技がmain入り、公開OFF**  
-通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。**残り：アストラ新染色を反映して再検査、ミハリ確認。** 実機・公開はまだ。
+通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。**残り：新染色に合わせて告知画像・部位説明を直し、再検査とミハリ確認。** [差し替える場所を窓口に共有](requests/floriel-astra-release-gallery-20261219-chappy.md)済み。実機・公開はまだ。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
