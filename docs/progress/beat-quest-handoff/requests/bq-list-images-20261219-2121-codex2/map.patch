@@ -1,0 +1,23 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1574,4 +1574,6 @@
+   const ch = at ? at.ch : null, base = at ? at.base : 0;
+   const chList = beatQuestStoryChapterList();
++  // 進み具合を読む前の仮の最終章では絵を読まない。1章だけのときはすぐ読む。
++  const mapArtReady = !!(p || fail || chPick || chList.length <= 1);
+   const map = beatQuestMapOf(ch ? ch.chapter : 1);
+   // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
+@@ -1619,5 +1621,5 @@
+       {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onClose={() => setAdventureTechOpen(false)} /> : null}
+       <div className="mhbq-map-area" data-beat-quest-map-area>
+-        <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
++        <img className="bg" src={mapArtReady ? (map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)) : undefined} alt="" draggable={false} />
+         <BeatQuestMapRoad map={map} wide={false} harbor={ch.chapter === 2} />
+         <BeatQuestMapRoad map={map} wide harbor={ch.chapter === 2} />
+@@ -1639,5 +1641,5 @@
+             <button key={n.train} type="button" data-beat-quest-train={n.train} data-open={open ? '1' : undefined} aria-pressed={on}
+               className={`node tr${open ? ' open' : ' lock'}`} style={pos} onClick={() => setSel({ train: n.train })}>
+-              <img src={typeof mhSmallArt === 'function' ? mhSmallArt(sp.pic) : sp.pic} alt="" draggable={false} /><small>修行</small>
++              <img src={mapArtReady ? (typeof mhSmallArt === 'function' ? mhSmallArt(sp.pic) : sp.pic) : undefined} alt="" draggable={false} /><small>修行</small>
+             </button>
+           );
