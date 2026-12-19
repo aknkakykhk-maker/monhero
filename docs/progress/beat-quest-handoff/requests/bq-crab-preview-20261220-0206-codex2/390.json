@@ -1,0 +1,342 @@
+{
+  "before": [
+    {
+      "mode": "current",
+      "width": 390,
+      "height": 844,
+      "no": 51,
+      "s": "map",
+      "props": {
+        "sp": "Yaobikuni",
+        "look": "BqSandCrab",
+        "name": "砂棚の小ガニ",
+        "hp": 41500,
+        "atk": 737,
+        "def": 400,
+        "techs": [
+          "sk-0483",
+          "sk-0487",
+          "sk-0488",
+          "sk-0486",
+          "sk-0489"
+        ],
+        "song": "sad_song",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "第1話\n声が揃わない\n山場 砂棚の小ガニ・推奨 Lv.51\n市場の入口へ。先に布の屋根を目印に。\n出発 ▶︎",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          28,
+          706.5,
+          56,
+          56
+        ],
+        "box": [
+          16,
+          689,
+          358,
+          147
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "current",
+      "width": 390,
+      "height": 844,
+      "no": 51,
+      "s": "battle",
+      "props": {
+        "sp": "Yaobikuni",
+        "look": "BqSandCrab",
+        "name": "砂棚の小ガニ",
+        "hp": 41500,
+        "atk": 737,
+        "def": 400,
+        "techs": [
+          "sk-0483",
+          "sk-0487",
+          "sk-0488",
+          "sk-0486",
+          "sk-0489"
+        ],
+        "song": "sad_song",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "砂棚の小ガニ\nボス\n\nライフ\n41,500 / 41,500\n攻撃737\n防御400\n素早さ106\n苦手\n弱体なし\nターン 1\n味方の攻撃\n味方のターンまで待つ\n敵のターン\nアクアブラスト\n全員に\n−64〜173ずつ",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          183.1,
+          95.7,
+          199.9,
+          333.5
+        ],
+        "box": [
+          0,
+          67,
+          390,
+          368.5
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "current",
+      "width": 390,
+      "height": 844,
+      "no": 56,
+      "s": "map",
+      "props": {
+        "sp": "Monol",
+        "look": "BqSandCrab",
+        "name": "井戸わきの砂カニ",
+        "hp": 52750,
+        "atk": 299,
+        "def": 764,
+        "techs": [
+          "sk-0518",
+          "sk-0521",
+          "sk-0524",
+          "sk-0523",
+          "sk-0522"
+        ],
+        "song": "dr_wily_stage_1",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "第6話\n分ける水\n山場 井戸わきの砂カニ・推奨 Lv.56\n井戸で水を足し、砂門へ向かう。\n出発 ▶︎",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          28,
+          706.5,
+          56,
+          56
+        ],
+        "box": [
+          16,
+          689,
+          358,
+          147
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "current",
+      "width": 390,
+      "height": 844,
+      "no": 56,
+      "s": "battle",
+      "props": {
+        "sp": "Monol",
+        "look": "BqSandCrab",
+        "name": "井戸わきの砂カニ",
+        "hp": 52750,
+        "atk": 299,
+        "def": 764,
+        "techs": [
+          "sk-0518",
+          "sk-0521",
+          "sk-0524",
+          "sk-0523",
+          "sk-0522"
+        ],
+        "song": "dr_wily_stage_1",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "井戸わきの砂カニ\nボス\n\nライフ\n52,750 / 52,750\n攻撃299\n防御764\n素早さ102\n苦手\n弱体なし\nターン 1\n味方の攻撃\n味方のターンまで待つ\n敵のターン\n超針ぶっさし\n狙い モッチー\n−293〜877",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          183.1,
+          95.7,
+          199.9,
+          333.5
+        ],
+        "box": [
+          0,
+          67,
+          390,
+          368.5
+        ],
+        "overflow": 0
+      }
+    }
+  ],
+  "after": [
+    {
+      "mode": "candidate",
+      "width": 390,
+      "height": 844,
+      "no": 51,
+      "s": "map",
+      "props": {
+        "sp": "Yaobikuni",
+        "look": "BqSandShelfCrab",
+        "name": "砂棚の小ガニ",
+        "hp": 41500,
+        "atk": 737,
+        "def": 400,
+        "techs": [
+          "sk-0483",
+          "sk-0487",
+          "sk-0488",
+          "sk-0486",
+          "sk-0489"
+        ],
+        "song": "sad_song",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "第1話\n声が揃わない\n山場 砂棚の小ガニ・推奨 Lv.51\n市場の入口へ。先に布の屋根を目印に。\n出発 ▶︎",
+        "src": "images/monsters/bq6-sand-shelf-crab.webp",
+        "nw": 1000,
+        "image": [
+          28,
+          706.5,
+          56,
+          56
+        ],
+        "box": [
+          16,
+          689,
+          358,
+          147
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "candidate",
+      "width": 390,
+      "height": 844,
+      "no": 51,
+      "s": "battle",
+      "props": {
+        "sp": "Yaobikuni",
+        "look": "BqSandShelfCrab",
+        "name": "砂棚の小ガニ",
+        "hp": 41500,
+        "atk": 737,
+        "def": 400,
+        "techs": [
+          "sk-0483",
+          "sk-0487",
+          "sk-0488",
+          "sk-0486",
+          "sk-0489"
+        ],
+        "song": "sad_song",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "砂棚の小ガニ\nボス\n\nライフ\n41,500 / 41,500\n攻撃737\n防御400\n素早さ106\n苦手\n弱体なし\nターン 1\n味方の攻撃\n味方のターンまで待つ\n敵のターン\nアクアブラスト\n全員に\n−64〜173ずつ",
+        "src": "images/monsters/bq6-sand-shelf-crab.webp",
+        "nw": 1000,
+        "image": [
+          183.1,
+          95.7,
+          199.9,
+          333.5
+        ],
+        "box": [
+          0,
+          67,
+          390,
+          368.5
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "candidate",
+      "width": 390,
+      "height": 844,
+      "no": 56,
+      "s": "map",
+      "props": {
+        "sp": "Monol",
+        "look": "BqSandCrab",
+        "name": "井戸わきの砂カニ",
+        "hp": 52750,
+        "atk": 299,
+        "def": 764,
+        "techs": [
+          "sk-0518",
+          "sk-0521",
+          "sk-0524",
+          "sk-0523",
+          "sk-0522"
+        ],
+        "song": "dr_wily_stage_1",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "第6話\n分ける水\n山場 井戸わきの砂カニ・推奨 Lv.56\n井戸で水を足し、砂門へ向かう。\n出発 ▶︎",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          28,
+          706.5,
+          56,
+          56
+        ],
+        "box": [
+          16,
+          689,
+          358,
+          147
+        ],
+        "overflow": 0
+      }
+    },
+    {
+      "mode": "candidate",
+      "width": 390,
+      "height": 844,
+      "no": 56,
+      "s": "battle",
+      "props": {
+        "sp": "Monol",
+        "look": "BqSandCrab",
+        "name": "井戸わきの砂カニ",
+        "hp": 52750,
+        "atk": 299,
+        "def": 764,
+        "techs": [
+          "sk-0518",
+          "sk-0521",
+          "sk-0524",
+          "sk-0523",
+          "sk-0522"
+        ],
+        "song": "dr_wily_stage_1",
+        "ep21": "BqSandCrab"
+      },
+      "view": {
+        "text": "井戸わきの砂カニ\nボス\n\nライフ\n52,750 / 52,750\n攻撃299\n防御764\n素早さ102\n苦手\n弱体なし\nターン 1\n味方の攻撃\n味方のターンまで待つ\n敵のターン\n超針ぶっさし\n狙い モッチー\n−293〜877",
+        "src": "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4",
+        "nw": 1341,
+        "image": [
+          183.1,
+          95.7,
+          199.9,
+          333.5
+        ],
+        "box": [
+          0,
+          67,
+          390,
+          368.5
+        ],
+        "overflow": 0
+      }
+    }
+  ]
+}
