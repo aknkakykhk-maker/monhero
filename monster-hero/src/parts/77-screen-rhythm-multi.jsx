@@ -2200,6 +2200,94 @@ function RhythmMultiLobbyCount() {
   );
 }
 
+const RHYTHM_MULTI_FREE_LOBBY_LOOK = `/* フリーマッチの窓だけ。入口の札・対戦中・プライベート・観戦画面には適用しない。 */
+[data-rhythm-mode-free-sheet]{
+  --fl-ink:#f2edff;--fl-muted:#cac1dd;--fl-rule:#625672;--fl-accent:#a8f0ff;--fl-gold:#f2d7a6;
+  color:var(--fl-ink);background:#151126;border-color:#827399;border-radius:3px 3px 0 0;
+  box-shadow:0 -4px #262039;gap:10px;padding-inline:clamp(12px,4vw,18px);overscroll-behavior:contain;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head]{
+  min-width:0;padding-bottom:8px;border-bottom:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] b{font-size:19px;color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] small{font-size:11px;color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] button:focus-visible{outline:2px solid var(--fl-accent);outline-offset:-3px;}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] > button,
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-back]{
+  min-width:65px;min-height:44px;border:1px solid #75688c;border-radius:2px;background:#231c36;color:var(--fl-ink);
+  box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions]{gap:7px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button{
+  min-height:52px;padding:7px 10px;gap:10px;border:1px solid #75688c;border-radius:2px;
+  border-inline-start:3px solid #847499;background:#211b34;box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[aria-disabled="true"]{opacity:.6}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[data-rhythm-multi-free-create-hot],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{
+  color:var(--fl-ink);background:#392951;border:1px solid #9776b4;border-inline-start:3px solid #c8a4ed;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-list-open]:has([data-rhythm-multi-free-room-count]:not([data-rhythm-multi-free-room-count=""]):not([data-rhythm-multi-free-room-count="0"])){
+  background:#203144;border-inline-start-color:var(--fl-accent);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button > span:first-child{width:25px;flex:none;text-align:center;font-size:17px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button small:not([data-rhythm-multi-free-room-count]){color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count]{min-width:0;flex-wrap:wrap;font-size:11px;line-height:1.35}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count] > span:not([class="flex"]){color:var(--fl-gold)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list]{gap:8px;min-width:0}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child{gap:10px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child > b{color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > p{
+  color:var(--fl-muted);font-size:12px;line-height:1.4;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-empty]{
+  border-radius:2px;border-color:#857893;background:#211a33;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > ul{
+  min-width:0;gap:0;border-top:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]{
+  display:grid;grid-template-columns:36px minmax(0,1fr) max-content max-content max-content;
+  border-bottom:1px solid var(--fl-rule);border-radius:0;background:#1c172e;gap:6px;padding:6px 4px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]:not(:has([data-rhythm-multi-room-watch])){
+  grid-template-columns:36px minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > *{
+  white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > small{
+  color:var(--fl-muted);font-weight:600;line-height:1.35;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(3){
+  background:none;color:var(--fl-accent);border-inline-start:1px solid var(--fl-rule);
+  border-radius:0;padding:2px 0 2px 5px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-invite]{
+  min-width:44px;min-height:44px;border:1px solid #6d89a7;border-radius:2px;color:var(--fl-ink);background:#253a52;padding-inline:6px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open]{
+  border-color:#92774d;background:#342338;color:var(--fl-gold);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-rooms],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{
+  border:0;border-inline-start:2px solid #9b855a;border-bottom:1px solid var(--fl-rule);
+  border-radius:2px;background:#21192f;padding-inline:8px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{border-inline-start-color:#85c3ad}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{border-radius:2px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-message]{
+  border-inline-start:2px solid #d98c9d;padding:5px 8px;background:#402538;color:#ffd1d9;
+}
+@media (orientation:landscape){
+  [data-rhythm-mode-free-sheet]{border-radius:3px;box-shadow:-4px 0 #262039}
+}`;
+
 // フリーマッチの「部屋に入る」の一覧(2026-11-07 社長「部屋を作ると入るで一覧が見れるような感じ」)。
 //   受付の知らせ(RHYTHM_MULTI.watchRooms)から作る。サーバーの表は使わない。古い版の部屋は名前が無いので「部屋 ◯◯◯◯」と出す
 function RhythmMultiRoomList({ onJoin, onWatch = null, onCreate, onBack, resolveIconUrl }) {
@@ -3750,6 +3838,20 @@ function RhythmWatchChat({ member = false, wide = false, short = false }) {
     </div>
   );
 }
+// 観戦の表示だけ。演奏・通信・同期待ちの処理は上のまま。
+const RHYTHM_WATCH_VIEW_CSS=`[data-rhythm-watch] [data-rhythm-watch-band] { border-bottom:1px solid #554b69; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send],[data-rhythm-watch-chat-input]) { min-height:44px; }
+[data-rhythm-watch] [data-rhythm-watch-close] { background:#201a31;color:#eee8fa;border:1px solid #685d80;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-join] { background:#166681;border:1px solid #60b9ce;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-message] { max-width:32rem;padding:14px 16px;border-block:1px solid #71608d;background:#171426;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-row][aria-pressed="true"] { border-inline-start-width:3px; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send]):focus-visible { outline:2px solid #bcf9ff;outline-offset:-3px; }
+/* 背が低い縦でスタンプを開いても、画面に必要な縦幅を譜面・判定の側へ先に残す。
+   5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(var(--mh-vh) - 470px), 96px); }
+`;
 function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
   const v = useRhythmWatchView();
   const [waiting, setWaiting] = React.useState(false);
@@ -3786,6 +3888,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
     <div data-rhythm-watch data-rhythm-watch-phase={v.phase} className="fixed inset-0 z-[95000] flex flex-col bg-slate-950 text-white" style={{ paddingTop: 'max(var(--mh-sa-top), 6px)', paddingBottom: 'max(var(--mh-sa-bottom), 6px)' }}>
       {/* コンボの上端は場の高さの割合(14%)で決まるので、場が低い(背の低い縦の画面)とライフ(上から決まった位置)に重なる。観戦の画面だけ、ライフの下より上へ来ないようにする(r1115-189 ミハリ・320×568) */}
       <style>{'@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'}</style>
+      <style data-rhythm-watch-view-css>{RHYTHM_WATCH_VIEW_CSS}</style>
       <header data-rhythm-watch-band className="flex shrink-0 items-center gap-2 px-3">
         <button data-rhythm-watch-close type="button" aria-label="観戦をやめる" onClick={close} className="min-h-[40px] shrink-0 rounded-xl bg-slate-700 px-3 text-[12px] font-black text-slate-100 max-[359px]:px-2 max-[359px]:text-[11px]">観戦をやめる</button>
         {/* 縦横の切り替え(プレイ画面・部屋の見出しと同じ部品。2026-11-15 r1115-190②) */}
@@ -3796,7 +3899,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
       </header>
       {!playing && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p data-rhythm-watch-message className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
+          <p data-rhythm-watch-message role="status" className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
           {/* 観戦の出口は見出しの左上だけにそろえる(戻る系ボタン統一・2026-11-18 社長決定)。
               待機中の真ん中にも同じボタンがあったのを廃止した */}
         </div>
@@ -3827,8 +3930,8 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-life className="h-full rounded-full bg-emerald-400" style={{ width: `${focusRow && focusRow.l != null ? Math.max(0, Math.min(100, (focusRow.l / lifeMax) * 100)) : 100}%` }} /></div></div>}
             {v.phase === 'ended' && <p className="text-center text-[12px] font-black text-amber-200">この曲の演奏が終わりました</p>}
           </section>
-          <section className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
-            <div className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
+          <section data-rhythm-watch-side={short ? 'short' : wide ? 'wide' : 'normal'} className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
+            <div data-rhythm-watch-standings className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
             <div className="flex items-center gap-2 text-[11px] font-black tabular-nums text-slate-300">
               <span>{rhythmWatchClock(pos)}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-progress className="h-full rounded-full bg-cyan-400" style={{ width: `${total > 0 ? Math.min(100, (pos / total) * 100) : 0}%` }} /></div>
@@ -3839,7 +3942,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
                 const r = v.rows[x.id];
                 const on = x.id === v.focus;
                 return (
-                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} onClick={() => RHYTHM_WATCH.focus(x.id)}
+                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} aria-pressed={on} onClick={() => RHYTHM_WATCH.focus(x.id)}
                     className={`flex min-h-[40px] min-w-0 items-center gap-1.5 rounded-xl border px-1.5 text-left ${on ? 'border-cyan-300 bg-cyan-950' : 'border-slate-700 bg-slate-900'}`}>
                     <b className="w-3 shrink-0 text-center text-[12px] font-black">{n + 1}</b>
                     {icon(x, 22)}
@@ -5204,7 +5307,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <button type="button" aria-label="閉じる" className="absolute inset-0 bg-slate-950/70" onClick={() => { setFreeOpen(false); setFreeList(false); }} />
             {/* 横は右に浮かせた札で、高さは中身に合わせる(点検 N31: 画面の高さいっぱいで下の6〜7割が空いていた)。右の切り欠きもよける */}
             <div data-rhythm-mode-free-sheet className="absolute inset-x-0 bottom-0 flex max-h-[90%] flex-col gap-3 overflow-y-auto rounded-t-3xl border-t border-fuchsia-300/40 bg-slate-900 p-4 shadow-2xl landscape:inset-y-auto landscape:bottom-auto landscape:left-auto landscape:top-3 landscape:right-[calc(.75rem+var(--mh-sa-right))] landscape:max-h-[calc(100%-1.5rem)] landscape:w-[min(420px,60%)] landscape:rounded-3xl landscape:border" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
-              <div className="flex items-center gap-2">
+              <style data-monbeat-lobby-look>{RHYTHM_MULTI_FREE_LOBBY_LOOK}</style>
+              <div data-monbeat-lobby-head className="flex items-center gap-2">
                 <span aria-hidden="true" className="text-2xl leading-none">🎮</span>
                 <div className="min-w-0 flex-1 leading-tight"><b className="block text-base font-black text-fuchsia-100">フリーマッチ</b><small className="block text-[11px] font-bold text-slate-400">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small></div>
                 <button type="button" onClick={() => { setFreeOpen(false); setFreeList(false); }} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-3 text-[12px] font-black">閉じる</button>
@@ -5238,7 +5342,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 onWatch={(code) => { setMessage(''); setFreeOpen(false); setFreeList(false); RHYTHM_WATCH.start(code, { joinable: true, name: profile.name }); }} />}
               {freeList
                 ? <RhythmMultiRoomList onJoin={joinFreeRoom} onWatch={(code) => { setMessage(''); RHYTHM_WATCH.start(code, { joinable: true, name: profile.name }); }} onCreate={createFree} onBack={() => setFreeList(false)} resolveIconUrl={resolveIconUrl} />
-                : <div className="flex flex-col gap-2">
+                : <div data-monbeat-lobby-actions className="flex flex-col gap-2">
                   <button type="button" data-rhythm-multi-free-create data-rhythm-multi-free-create-hot={freeRoomCount === 0 ? '1' : undefined} onClick={createFree} className={`flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-gradient-to-b from-fuchsia-500 to-violet-700 px-4 text-left active:scale-[.98] ${freeRoomCount === 0 ? 'ring-4 ring-amber-300 shadow-[0_0_18px_rgba(252,211,77,.6)]' : ''}`}>
                     <span aria-hidden="true" className="text-2xl">🏠</span><span className="min-w-0 flex-1 leading-tight"><b className="block text-base font-black">部屋を作る</b><small className="block text-[11px] font-bold opacity-90" style={JA_WRAP_STYLE}>{jaWrap('自分の部屋を作って、人が来るのを待つ')}</small></span></button>
                   <button type="button" data-rhythm-multi-free-list-open onClick={() => setFreeList(true)} className="flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-700 px-4 text-left active:scale-[.98]">
