@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fc04346cbc4cfa9c
+// source-sha256: 99d92ea3474f284a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -109374,6 +109374,41 @@ const rhythmNoteDexHelpRow = entry => {
   };
 };
 const rhythmNoteDexHelpText = entry => rhythmNoteDexHelpRow(entry).text;
+const RHYTHM_PRACTICE_GUIDE_CSS = `/* モンヒロビートの練習台。譜面見本は実物の描画部品のまま、操作だけを区別。 */
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]){
+ --practice-ink:#111629;--practice-line:#505e7e;--practice-paper:#1b2340;--practice-lamp:#88f2ff;background:var(--practice-ink);
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex])>header{border-bottom:2px solid #636994;background:#1a1735;}
+main[data-rhythm-demo-help] [data-rhythm-demo-practice]{
+ clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ border-radius:0;background:var(--practice-lamp);color:#081527;box-shadow:inset 0 -4px #329dbb;
+}
+main[data-rhythm-demo-help] :is([data-rhythm-demo-note-dex],[data-rhythm-demo-help-tutorial],[data-rhythm-demo-help-list-back]){
+ border-radius:0;border:1px solid var(--practice-line);background:#1b2541;color:#e6f2ff;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-tutorial]{
+ border-inline:0;border-top:0;border-bottom:1px solid var(--practice-line);background:none;text-align:left;padding-inline:12px;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-group]{
+ padding:.5rem .6rem .3rem;background:#192443;color:#cce1ff!important;border-bottom:2px solid #4e729e;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]{
+ border:0;border-bottom:1px solid #455071!important;box-shadow:none;border-radius:0;
+ background:#151e36!important;margin-top:0;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]>span:first-child{display:none;}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-item]{
+ border-radius:0;border:0;border-left:3px solid #8899cb;background:var(--practice-paper);
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-swatch]{
+ display:grid;place-items:center;background:#111729;border:1px solid #7783a7;min-width:76px;min-height:60px;
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-play]{
+ background:#2b365a;color:#dffaff;border:0;border-radius:0;box-shadow:inset 0 -3px #151f38;align-self:end;width:auto;min-width:112px;padding-inline:15px;
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
+ outline:2px solid #effdff;outline-offset:-4px;
+}`;
 function RhythmNoteDexScreen({
   onBack,
   onPlay
@@ -109381,7 +109416,9 @@ function RhythmNoteDexScreen({
   return React.createElement("main", {
     "data-rhythm-note-dex": true,
     className: "flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, React.createElement("style", {
+    "data-rhythm-practice-theme": true
+  }, RHYTHM_PRACTICE_GUIDE_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -109463,7 +109500,9 @@ function RhythmHelpScreen({
   return React.createElement("main", {
     "data-rhythm-demo-help": true,
     className: "flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, React.createElement("style", {
+    "data-rhythm-practice-theme": true
+  }, RHYTHM_PRACTICE_GUIDE_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'

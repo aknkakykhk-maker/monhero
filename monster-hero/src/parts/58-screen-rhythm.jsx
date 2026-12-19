@@ -846,10 +846,47 @@ const rhythmNoteDexHelpRow=(entry)=>{
 };
 const rhythmNoteDexHelpText=(entry)=>rhythmNoteDexHelpRow(entry).text;
 
+// 遊びかた・ノーツ図鑑だけの意匠。説明・見本・練習処理は既存のまま。
+const RHYTHM_PRACTICE_GUIDE_CSS=`/* モンヒロビートの練習台。譜面見本は実物の描画部品のまま、操作だけを区別。 */
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]){
+ --practice-ink:#111629;--practice-line:#505e7e;--practice-paper:#1b2340;--practice-lamp:#88f2ff;background:var(--practice-ink);
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex])>header{border-bottom:2px solid #636994;background:#1a1735;}
+main[data-rhythm-demo-help] [data-rhythm-demo-practice]{
+ clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ border-radius:0;background:var(--practice-lamp);color:#081527;box-shadow:inset 0 -4px #329dbb;
+}
+main[data-rhythm-demo-help] :is([data-rhythm-demo-note-dex],[data-rhythm-demo-help-tutorial],[data-rhythm-demo-help-list-back]){
+ border-radius:0;border:1px solid var(--practice-line);background:#1b2541;color:#e6f2ff;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-tutorial]{
+ border-inline:0;border-top:0;border-bottom:1px solid var(--practice-line);background:none;text-align:left;padding-inline:12px;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-group]{
+ padding:.5rem .6rem .3rem;background:#192443;color:#cce1ff!important;border-bottom:2px solid #4e729e;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]{
+ border:0;border-bottom:1px solid #455071!important;box-shadow:none;border-radius:0;
+ background:#151e36!important;margin-top:0;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]>span:first-child{display:none;}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-item]{
+ border-radius:0;border:0;border-left:3px solid #8899cb;background:var(--practice-paper);
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-swatch]{
+ display:grid;place-items:center;background:#111729;border:1px solid #7783a7;min-width:76px;min-height:60px;
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-play]{
+ background:#2b365a;color:#dffaff;border:0;border-radius:0;box-shadow:inset 0 -3px #151f38;align-self:end;width:auto;min-width:112px;padding-inline:15px;
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
+ outline:2px solid #effdff;outline-offset:-4px;
+}`;
 // ノーツ図鑑の画面。ノーツを選ぶと、本物の演奏画面でそのノーツだけが流れてきて試し打ちできる(記録には残らない)
 function RhythmNoteDexScreen({onBack,onPlay}){
   return (
     <main data-rhythm-note-dex className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
       <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
         <button aria-label="戻る" data-rhythm-note-dex-back onClick={onBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
         <div className="min-w-0 flex-1">
@@ -892,6 +929,7 @@ function RhythmHelpScreen({
       const nextTopic=topicIndex>=0?topics[topicIndex+1]:null;
       return (
       <main data-rhythm-demo-help className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" data-rhythm-demo-help-back onClick={()=>{if(topic)setRhythmHelpTopicId(null);else onBackToSongSelect();}} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           <div className="min-w-0 flex-1">
