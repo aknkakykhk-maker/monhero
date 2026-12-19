@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d5c019931727ff87
+// source-sha256: 29d836668756ff02
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -78187,7 +78187,8 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       const level = Number(d && d.level),
         order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN;
       if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
-      if (Array.isArray(d.notes) && d.notes.length === 0) continue;
+      const lazy = typeof mhChartLazyOf === 'function' && mhChartLazyOf(d);
+      if (lazy ? d.totalNotes === 0 : Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue;
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
       out.push({
