@@ -2510,11 +2510,12 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
 const _bakeDyedMonsterCanvasRaw = async ({
   baseId,
   src,
-  masuColors
+  masuColors,
+  loadedBase
 }, size) => {
   const held = [];
   const _loadArtImage = async url => {
-    const img = await _loadDyeArtImage(url);
+    const img = url === src && loadedBase ? loadedBase : await _loadDyeArtImage(url);
     if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try {
       const bmp = await window.createImageBitmap(img);

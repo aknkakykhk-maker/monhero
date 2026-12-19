@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c9987f513f551062
+// source-sha256: c106cf115c7a2527
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16627,11 +16627,12 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
 const _bakeDyedMonsterCanvasRaw = async ({
   baseId,
   src,
-  masuColors
+  masuColors,
+  loadedBase
 }, size) => {
   const held = [];
   const _loadArtImage = async url => {
-    const img = await _loadDyeArtImage(url);
+    const img = url === src && loadedBase ? loadedBase : await _loadDyeArtImage(url);
     if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try {
       const bmp = await window.createImageBitmap(img);
@@ -89952,6 +89953,7 @@ const bqgArmorArt = (baseId, rank = 0) => {
 };
 const BeatQuestItemArt = ({
   baseId,
+  deferArt = false,
   rank = 0,
   className = ''
 }) => {
@@ -89966,7 +89968,9 @@ const BeatQuestItemArt = ({
   });
   return React.createElement("img", {
     className: `wart${className ? ` ${className}` : ''}`,
-    src: src,
+    key: src,
+    "data-bq-bag-art": deferArt ? src : undefined,
+    src: deferArt ? undefined : src,
     alt: "",
     draggable: false,
     decoding: "async",
@@ -90780,6 +90784,7 @@ const bqgArmorRoman = it => {
 };
 const BeatQuestGearTile = ({
   it,
+  deferArt = false,
   on = false,
   owner = '',
   cmp = 0,
@@ -90800,7 +90805,8 @@ const BeatQuestGearTile = ({
     onClick: onClick
   }), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
-    rank: bqgRank(it)
+    rank: bqgRank(it),
+    deferArt: deferArt
   }), owner ? React.createElement("img", {
     className: "own",
     src: beatQuestFaceSrc(owner),
@@ -92319,6 +92325,33 @@ const BeatQuestGearScreen = ({
   const commitGuard = React.useRef(false);
   const [slot, setSlot] = React.useState(0);
   const [view, setView] = React.useState('loadout');
+  const bagRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const root = bagRef.current;
+    if (!root) return;
+    const pending = root.querySelectorAll('img[data-bq-bag-art]:not([src])');
+    if (!pending.length) return;
+    const load = img => {
+      if (!img.hasAttribute('src')) img.src = img.dataset.bqBagArt;
+    };
+    let observer;
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting && root.contains(entry.target)) {
+          observer.unobserve(entry.target);
+          load(entry.target);
+        }
+      }, {
+        root,
+        rootMargin: '144px 0px'
+      });
+      pending.forEach(img => observer.observe(img));
+      return () => observer.disconnect();
+    } catch {
+      if (observer) observer.disconnect();
+      pending.forEach(load);
+    }
+  });
   const [pick, setPick] = React.useState('');
   const [tab, setTab] = React.useState('all');
   const [detail, setDetail] = React.useState('');
@@ -92652,7 +92685,8 @@ const BeatQuestGearScreen = ({
     }, "✕"))), React.createElement("span", {
       className: "cnt num"
     }, list.length, "個")) : null), React.createElement("div", {
-      className: "mhqg-list"
+      className: "mhqg-list",
+      ref: bagRef
     }, tab === 'weapon' && allW.length && !salv ? React.createElement("div", {
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
@@ -92678,8 +92712,9 @@ const BeatQuestGearScreen = ({
       "data-beat-quest-gear-inv-weapon-note": true
     }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
-    }, list.map(it => React.createElement(BeatQuestGearTile, {
+    }, list.map((it, index) => React.createElement(BeatQuestGearTile, {
       key: it.uid,
+      deferArt: index >= 12 && typeof IntersectionObserver === 'function',
       "data-beat-quest-gear-item": it.base,
       "data-beat-quest-gear-uid": it.uid,
       it: it,
@@ -155527,7 +155562,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const full = await _bakeDyedMonsterCanvasRaw({
         baseId: sp,
         src: mon.imgUrl,
-        masuColors: cs
+        masuColors: cs,
+        loadedBase: img
       }, px);
       if (!full) return null;
       const k = px / Math.max(w, h),
