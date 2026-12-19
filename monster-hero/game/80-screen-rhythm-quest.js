@@ -5685,7 +5685,8 @@ const BeatQuestRunResult = ({
     className: "col l"
   }, React.createElement("div", {
     className: "stage",
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    style: beatQuestCh2BattleBgStyle(b)
   }, fought.map((m, i) => React.createElement("span", {
     key: i,
     className: "mon",
@@ -5857,7 +5858,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-body{padding:0 max(8px,var(--mh-sa-right,0px)) 8px max(8px,var(--mh-sa-left,0px));gap:6px;overflow:auto;overscroll-behavior:contain;background:#3e2c1d}
 .mhbq-result .mhbq-body > :not(.col){flex:none}
 .mhbq-result .col{display:contents}
-.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 url('images/ui/beat-quest-battle/battle-bg.png') center 65%/cover no-repeat;isolation:isolate}
+.mhbq-result .stage{order:1;flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;height:clamp(156px,calc(var(--mh-vh) - 440px),405px);max-height:min(calc(var(--mh-vh) * .54),455px);min-width:0;margin-inline:-8px;padding:13px 4.5% 4px;background:#758467 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 65%/cover no-repeat;isolation:isolate}
 .mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
 .mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
 .mhbq-result .stage .mon:nth-child(2){z-index:1}

@@ -1,0 +1,188 @@
+[
+  {
+    "w": 320,
+    "h": 568,
+    "captures": {
+      "live": {
+        "controls": 111,
+        "movedFromMain": 104,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "display": {
+        "controls": 104,
+        "movedFromMain": 97,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "volume": {
+        "controls": 84,
+        "movedFromMain": 77,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "system": {
+        "controls": 71,
+        "movedFromMain": 64,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      }
+    },
+    "check": "entry/same DOM and V2 geometry, save key painted/mixer both channels/help/nudge/slider (if visible)/discard/save/return/segment/switch",
+    "previewTest": "省略",
+    "modal": {
+      "main": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      },
+      "candidate": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      }
+    },
+    "rankingReads": 6,
+    "rankingWrites": [],
+    "pageErrors": [],
+    "missingNonTestAssets": []
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "captures": {
+      "live": {
+        "controls": 111,
+        "movedFromMain": 104,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "display": {
+        "controls": 104,
+        "movedFromMain": 97,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "volume": {
+        "controls": 84,
+        "movedFromMain": 77,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "system": {
+        "controls": 71,
+        "movedFromMain": 64,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      }
+    },
+    "check": "entry/same DOM and V2 geometry, save key painted/mixer both channels/help/nudge/slider (if visible)/discard/save/return/segment/switch",
+    "previewTest": "見てみる→設定へ戻る：下書き保持、未保存",
+    "modal": {
+      "main": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      },
+      "candidate": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      }
+    },
+    "rankingReads": 6,
+    "rankingWrites": [],
+    "pageErrors": [],
+    "missingNonTestAssets": []
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "captures": {
+      "live": {
+        "controls": 106,
+        "movedFromMain": 100,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "display": {
+        "controls": 101,
+        "movedFromMain": 95,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "volume": {
+        "controls": 78,
+        "movedFromMain": 72,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      },
+      "system": {
+        "controls": 116,
+        "movedFromMain": 110,
+        "movedFromV2": 0,
+        "ink": "rgb(220, 250, 255)"
+      }
+    },
+    "check": "entry/same DOM and V2 geometry, save key painted/mixer both channels/help/nudge/slider (if visible)/discard/save/return/segment/switch",
+    "previewTest": "省略",
+    "modal": {
+      "main": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      },
+      "candidate": {
+        "start": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        },
+        "escape": {
+          "open": true,
+          "focusInModal": false,
+          "active": "戻る"
+        }
+      }
+    },
+    "rankingReads": 6,
+    "rankingWrites": [],
+    "pageErrors": [],
+    "missingNonTestAssets": []
+  }
+]

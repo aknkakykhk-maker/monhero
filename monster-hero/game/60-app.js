@@ -31125,6 +31125,7 @@ function MonsterHeroGame() {
       onClose: closeRhythmViewSheet,
       onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
     }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+      soloOptionsSkin: rhythmOptionsBack === 'RHYTHM_DEMO_HOME',
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -32105,7 +32106,7 @@ function MonsterHeroGame() {
     }, React.createElement(DebugMenuRow, {
       "data-debug-bq-rank-trial": true,
       label: "技ランク譜面の試し打ち",
-      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      desc: "選べる曲で5段階を試す。成績はこの画面を閉じると消えます。",
       onClick: () => setBqRankTrialOpen(true)
     }), React.createElement("button", {
       "data-debug-rhythm-demo": true,
