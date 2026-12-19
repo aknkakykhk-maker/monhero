@@ -1,0 +1,28 @@
+{
+  js: 33658031,
+  defs: 701,
+  atLoad: 12,
+  excluded: [
+    'evansEasyNotes',
+    'evansNormalNotes',
+    'evansHardNotes',
+    'evansExpertNotes',
+    'evansMasterNotes',
+    'evansHellNotes',
+    'muItsuwariNoGaikaEasyNotes',
+    'muItsuwariNoGaikaNormalNotes',
+    'muItsuwariNoGaikaHardNotes',
+    'muItsuwariNoGaikaExpertNotes',
+    'muItsuwariNoGaikaMasterNotes',
+    'muItsuwariNoGaikaHellNotes'
+  ]
+}
+base { bytes: 8467243, gzip: 2353084, jsPct: 0 }
+count { bytes: 8490605, gzip: 2359414, jsPct: -0.06940988318657143 }
+catalog { bytes: 1703166, gzip: 469276, jsPct: 20.096472666508625 }
+base { live: 12, builds: 12, keep: 24 } 2706
+count { live: 12, builds: 12, keep: 24 } 2706
+catalog { live: 12, builds: 12, keep: 24 } 2706
+base median 5 after warm-up [compile,init,fullScan,total] ms [ 203.67, 118.99, 330.77, 653.77 ] scans [ 330.77, 355.93, 355.92, 315.63, 267.67 ]
+count median 5 after warm-up [compile,init,fullScan,total] ms [ 219.46, 130.75, 69.51, 422.84 ] scans [ 65.43, 87.66, 69.51, 69.48, 73.88 ]
+catalog median 5 after warm-up [compile,init,fullScan,total] ms [ 37.46, 117.59, 64.88, 242 ] scans [ 56.27, 78.17, 64.88, 80.12, 63.86 ]
