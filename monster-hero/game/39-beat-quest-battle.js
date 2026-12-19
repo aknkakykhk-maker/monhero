@@ -2167,7 +2167,7 @@ const BeatQuestBattleView = ({
   }, beatQuestBattleLogText(last, b, true)) : showLog && !live && b.foe.phase === 0 ? React.createElement("div", {
     className: "mhqb-log foe",
     role: "status"
-  }, "魔王ムー「この歌だけは、終わらせぬ。」") : null;
+  }, "ムー「この歌だけは、終わらせぬ。」") : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return React.createElement("div", {
     className: `bqv-main${wide ? ' bqv-wide' : ''}`,
