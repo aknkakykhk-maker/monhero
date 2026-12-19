@@ -6,7 +6,7 @@
 // キュービ・オリヒメの染色イメージ(make-kyubi-orihime-dye-preview.js)を写して、1体と色・背景だけ差し替えた。
 // 染めた姿は**ゲームと同じ処理で作る**(getDyeRegionMasks で部位マスクを作り、getRecoloredImage で
 // 色を置き換えた絵をマスクで切り抜いて元絵へ重ねる。DyedMonsterImage と同じ重ね方)。手で塗らない。
-// 部位: ①髪 ②翼 ③うさ耳・スカート・裾(花の輪・剣・金のふちは染めない)
+// 部位: ①髪 ②翼 ③うさ耳 ④服の上・リボン・靴 ⑤スカートの青・裾(花の輪・剣・金のふちは染めない。社長「5色ぐらいにしたい」2026-12-19)
 // 遊ぶ人が染色の画面でそのまま選べるよう、カスタムではなく色の札と濃さだけで染める。
 // フロリエルは公開の印(FLORIEL_OPEN)が false の間 ALL_PLAYER_MONSTERS に居ないので、絵は FLORIEL_IMG を直に読む。
 //
@@ -27,10 +27,10 @@ registerFont(FONT, { family: 'MPR' });
 // 社長に選んでもらう配色の案(A〜D)。選ばれた案を CHOSEN に書く
 const DYE_CANDIDATES = {
   Floriel: {
-    A: { style: '桜の天使', colors: ['pink_light@90', 'pink@70', 'magenta@75'], bg: ['#3a1024', '#c25a86', '#ffe4ee'], accent: '#ffe0ec', dots: ['rgba(255,210,230,.7)', 'rgba(255,255,255,.5)'] },
-    B: { style: '月夜の天使', colors: ['sky_light@60', 'purple@75', 'blue@85'], bg: ['#05081e', '#1e2a6a', '#d8e0f0'], accent: '#e4ecff', dots: ['rgba(230,240,255,.65)', 'rgba(160,180,255,.45)'] },
-    C: { style: '若葉の天使', colors: ['lime_light@85', 'green_light@85', 'teal@80'], bg: ['#06200f', '#2f7a3f', '#e0f7b0'], accent: '#dcffc8', dots: ['rgba(220,255,190,.6)', 'rgba(255,255,255,.4)'] },
-    D: { style: '夕やけの天使', colors: ['orange_light@90', 'orange@70', 'red@80'], bg: ['#2a0a14', '#b04a3a', '#ffd38a'], accent: '#ffe0b0', dots: ['rgba(255,210,150,.6)', 'rgba(255,150,120,.5)'] },
+    A: { style: '桜の天使', colors: ['pink_light@90', 'pink@70', 'magenta_light@85', 'red_light@80', 'magenta@75'], bg: ['#3a1024', '#c25a86', '#ffe4ee'], accent: '#ffe0ec', dots: ['rgba(255,210,230,.7)', 'rgba(255,255,255,.5)'] },
+    B: { style: '月夜の天使', colors: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@80'], bg: ['#05081e', '#1e2a6a', '#d8e0f0'], accent: '#e4ecff', dots: ['rgba(230,240,255,.65)', 'rgba(160,180,255,.45)'] },
+    C: { style: '若葉の天使', colors: ['lime_light@85', 'green_light@85', 'teal_light@85', 'green@80', 'teal@80'], bg: ['#06200f', '#2f7a3f', '#e0f7b0'], accent: '#dcffc8', dots: ['rgba(220,255,190,.6)', 'rgba(255,255,255,.4)'] },
+    D: { style: '夕やけの天使', colors: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'red_light@85'], bg: ['#2a0a14', '#b04a3a', '#ffd38a'], accent: '#ffe0b0', dots: ['rgba(255,210,150,.6)', 'rgba(255,150,120,.5)'] },
   },
 };
 // 予告に載せる配色(社長が選ぶまでは仮で A)
@@ -38,7 +38,7 @@ const CHOSEN = { Floriel: 'A' };
 const NAMES = { Floriel: 'フロリエル' };
 // 部位の名前。染色イメージの下の表に、この順で ①〜③ を並べる
 const REGION_NAMES = {
-  Floriel: ['①髪', '②翼', '③うさ耳・スカート・裾'],
+  Floriel: ['①髪', '②翼', '③うさ耳', '④服の上・リボン・靴', '⑤スカートの青・裾'],
 };
 // 染色イメージの下に「どの色の札・どの濃さで染めたか」の表を描く(2026-10-27 社長「どの色と透明度とかわかるようにして」)。
 // 値は手で書かず、染めるのに使った colors から出す。色の札の名前と見本の色はゲームの MASU_COLOR_LABELS・MASU_COLOR_SWATCH を

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3c230bc32a5922e7
+// source-sha256: 8be2077dc5175e9f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -14746,9 +14746,26 @@ const MASU_COLOR_REGION_HUES = {
       notBbox: [0.3, 0.0, 0.7, 0.16],
       noEdgeGuard: true
     }, {
-      hue: [215, 235, 250],
+      hue: 222,
+      sMin: 0.12,
+      bbox: [0.38, 0.10, 0.62, 0.27],
+      noEdgeGuard: true
+    }, [{
+      white: true,
+      sMax: 0.12,
+      vMin: 0.85,
+      bbox: [0.42, 0.45, 0.6, 0.58]
+    }, {
+      hue: 240,
+      sMin: 0.25,
+      vMax: 0.62,
+      bbox: [0.3, 0.45, 0.72, 1.0],
+      noEdgeGuard: true
+    }], {
+      hue: [205, 214, 230, 250],
       sMin: 0.15,
-      bbox: [[0.25, 0.55, 0.75, 1.0], [0.38, 0.10, 0.62, 0.30]],
+      vMin: 0.45,
+      bbox: [0.25, 0.55, 0.75, 1.0],
       noEdgeGuard: true
     }]
   } : {}),
@@ -15478,6 +15495,8 @@ const MASU_COLOR_REGION_DYE = {
     }, {
       gloss: 0.3
     }, {
+      gloss: 0.3
+    }, {}, {
       gloss: 0.45
     }]
   } : {}),
