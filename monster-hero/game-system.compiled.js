@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cafe1ddd8cbb0e43
+// source-sha256: 3d27ad98a35018f2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16194,6 +16194,20 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
     key: ready ? [baseId, src, ...layers.map(l => l ? `${l.url}#${l.alpha}` : '-')].join('|') : ''
   };
 };
+const MONSTER_BATTLE_ART_SCALE = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      scale: 1.45,
+      tx: 0,
+      ty: 0.05
+    })
+  } : {})
+});
+const monsterBattleArtScaleOf = (baseId, src) => {
+  const def = baseId && Object.prototype.hasOwnProperty.call(MONSTER_BATTLE_ART_SCALE, baseId) ? MONSTER_BATTLE_ART_SCALE[baseId] : null;
+  const base = def && typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
+};
 const monsterBattleArtUrl = (baseId, src) => {
   const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
@@ -16211,9 +16225,10 @@ const DyedMonsterImage = ({
   battleArt = false
 }) => {
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
-  const rawStyle = artScale ? {
+  const shownScale = !debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src) || artScale;
+  const rawStyle = shownScale ? {
     ...(givenStyle || {}),
-    transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform)
+    transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform)
   } : givenStyle;
   const style = monsterArtFitStyle(baseId, rawStyle);
   const maskSize = monsterArtMaskSize(className, style);
@@ -79773,7 +79788,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
       hp: 100,
       spd: 51,
       skill: 'heal',
-      skillName: '祈れ輪廻の環よ'
+      skillName: '雪原の花よ奇跡を灯せ'
     })
   } : {})
 });
@@ -81360,9 +81375,50 @@ const beatQuestFoeLookTechById = id => {
   }
   return null;
 };
+const BEAT_QUEST_FLORIEL_SELF_MOTION = Object.freeze({
+  'sk-0125': 'n1',
+  'sk-0111': 'n2',
+  'sk-0110': 'n3',
+  'sk-0113': 'u2',
+  'sk-0114': 'n4',
+  'sk-0112': 'u1',
+  'sk-0115': 'u3',
+  'sk-0118': 'n5',
+  'sk-0117': 'n6',
+  'sk-0116': 'u4',
+  'sk-0120': 'n8',
+  'sk-0119': 'u5',
+  'sk-0122': 'u6',
+  'sk-0124': 'n7',
+  'sk-0123': 'u7',
+  'sk-0121': 'u8',
+  'sk-0129': 'u9'
+});
+const beatQuestFlorielSelfCard = (t, names) => {
+  const motion = BEAT_QUEST_FLORIEL_SELF_MOTION[t.id],
+    name = motion && names?.[motion[0]]?.[Number(motion[1]) - 1];
+  return name ? {
+    ...t,
+    name,
+    bqRuleName: t.name,
+    florielMotion: motion
+  } : t;
+};
+const beatQuestTechRuleName = t => t?.bqRuleName ?? t?.name;
+let beatQuestFlorielSelfCache = null;
 const beatQuestTechsOf = sp => {
-  const list = beatQuestTechTable()[sp];
-  return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
+  const shared = beatQuestTechTable()[sp],
+    list = Array.isArray(shared) ? shared : [];
+  const names = sp === 'Floriel' && typeof beatQuestWeaponNamesOf === 'function' && beatQuestWeaponNamesOf(sp);
+  if (names && (beatQuestFlorielSelfCache?.list !== list || beatQuestFlorielSelfCache.n !== names.n || beatQuestFlorielSelfCache.u !== names.u)) {
+    beatQuestFlorielSelfCache = {
+      list,
+      n: names.n,
+      u: names.u,
+      rows: list.map(t => beatQuestFlorielSelfCard(t, names))
+    };
+  }
+  return [...(names ? beatQuestFlorielSelfCache.rows : list), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   Worm: Object.freeze({
@@ -81559,6 +81615,7 @@ const beatQuestTechNameKey = name => {
       return name;
   }
 };
+const beatQuestTechMatchKey = t => beatQuestTechNameKey(beatQuestTechRuleName(t));
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {};
 const beatQuestOwnTechs = sp => {
@@ -81568,7 +81625,7 @@ const beatQuestOwnTechs = sp => {
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
     for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) {
-      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n));
+      const o = all.find(t => Number(t.rank) === 1 && beatQuestTechMatchKey(t) === beatQuestTechNameKey(n));
       if (o && !out.includes(o)) out.push(o);
     }
     const r1 = all.filter(t => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
@@ -81585,27 +81642,27 @@ const beatQuestWeaponTechChoices = extra => {
   const stage = t => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   for (const t of list) {
-    const key = beatQuestTechNameKey(t.name) || t.id,
+    const key = beatQuestTechMatchKey(t) || t.id,
       old = best.get(key);
     if (!old || better(t, old)) best.set(key, t);
   }
   return list.filter(t => {
-    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechMatchKey(t) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id);
     return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
   const ex = beatQuestWeaponTechChoices(extra),
-    names = new Set(ex.map(t => beatQuestTechNameKey(t.name)));
-  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechNameKey(t.name))), ...ex];
+    names = new Set(ex.map(t => beatQuestTechMatchKey(t)));
+  return [...beatQuestOwnTechs(sp).filter(t => !names.has(beatQuestTechMatchKey(t))), ...ex];
 };
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map(t => [t.id, t]));
-  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechNameKey(t.name), t]));
+  const weaponsByName = new Map(choices.filter(t => t.from === 'weapon').map(t => [beatQuestTechMatchKey(t), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map(t => [t.id, t]));
-  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
+  const read = id => byId.get(id) || weaponsByName.get(beatQuestTechMatchKey(original.get(id))) || null;
   return {
     byId,
     read
@@ -81647,13 +81704,13 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
   const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter(t => !t.auto).map(t => t.id)),
-    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechNameKey(t.name)));
+    byName = new Set(beatQuestExtraTechs(extra).map(t => beatQuestTechMatchKey(t)));
   const own = beatQuestTechsOf(sp),
     out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
     const o = own.find(t => t.id === id);
-    if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some(x => x.id === o.id)) continue;
+    if (!o || byName.has(beatQuestTechMatchKey(o)) || out.some(x => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -81786,7 +81843,7 @@ const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({
 const beatQuestTechSort = t => {
   if (!t) return 'atk';
   if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
-  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  const k = BEAT_QUEST_TECH_KINDS[beatQuestTechRuleName(t)];
   return k && k[0] || 'atk';
 };
 const beatQuestTechRank = t => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
@@ -82138,7 +82195,7 @@ const beatQuestFxOfRole = (sp, first, habit, sort) => {
 const beatQuestTechFxIds = (t, sp = null) => {
   if (!t || typeof t.name !== 'string') return [];
   const s = t && t.sp || sp;
-  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find(x => x[0] === t.name) : null;
+  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find(x => x[0] === beatQuestTechRuleName(t)) : null;
   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
   if (t.slot === 'f' && Array.isArray(t.fxIds) && t.fxIds.length) {
     const out = t.fxIds.filter(id => BEAT_QUEST_TECH_FX[id]).slice(0, 2),
@@ -82148,7 +82205,7 @@ const beatQuestTechFxIds = (t, sp = null) => {
     return third ? [...out, third] : out;
   }
   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
-  return beatQuestFxOfNamed(s, t.name, t.habit).map(x => x[0]);
+  return beatQuestFxOfNamed(s, beatQuestTechRuleName(t), t.habit).map(x => x[0]);
 };
 const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
   const F = BEAT_QUEST_TECH_FX[id];
@@ -83586,7 +83643,7 @@ const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveT
 const beatQuestWeaponTechsMerged = (sp, wt) => {
   const own = beatQuestTechsOf(sp);
   return wt.map(t => {
-    const o = own.find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+    const o = own.find(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
     return o && Number(o.power) > Number(t.power) ? {
       ...t,
       power: o.power,
@@ -83603,8 +83660,8 @@ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => {
 };
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find(x => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+  if (beatQuestExtraTechs(extra).filter(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find(x => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
   return o ? o.id : t.id;
 };
 const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
@@ -86231,6 +86288,28 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsCut{to{width:var(--a)}}
 @keyframes mhqsShield{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}50%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhqs *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* フロリエルは花束の立ち絵(染色も維持)を使い、本人の4コマを小さな1層で送る。
+   着弾の3コマ目を数字と同じ1.35秒に置く。回復のときは敵でなく味方の側。 */
+.mhqs .bq-floriel-bloom{position:absolute;z-index:2;left:50%;top:53%;width:min(92%,42vmin,320px);aspect-ratio:1;transform:translate(-50%,-50%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;opacity:0;animation:bqFlorielBloom .93s .94s steps(1,end) forwards}
+.mhqs-heal .bq-floriel-bloom{left:34%;top:59%;width:min(48%,42vmin,320px)}
+.mhqs .bq-floriel-charge{position:absolute;z-index:0;left:31%;bottom:22%;width:min(48%,33vmin,260px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,transparent 44%,#f2dfff77 54%,transparent 56%,#ffd79055 63%,transparent 67%);opacity:0;pointer-events:none;animation:bqFlorielCharge .74s .2s ease-in-out}
+.mhqs .hero[class*="m-floriel-"]{left:3%;width:64%;--fl-motion:bqFlorielCast;animation:mhqsEnter .3s ease-out both,var(--fl-motion) .85s .58s ease-in-out}
+.mhqs[data-bq-floriel-scene] .band em{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:clamp(12px,3.4vmin,16px)}
+.mhqs .hero.m-floriel-cut{--fl-motion:bqFlorielCut}.mhqs .hero.m-floriel-lift,.mhqs .hero.m-floriel-rise{--fl-motion:bqFlorielLift}
+.mhqs .hero.m-floriel-swing{--fl-motion:bqFlorielSwing}
+.mhqs[data-bq-floriel-armed-ready]{--fl-bouquet:0;--fl-armed:1}
+.mhqs .hero.bq-floriel-bouquet{animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+.mhqs .hero.bq-floriel-armed{opacity:0;--fl-before:0;--fl-during:var(--fl-armed,0);animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+@keyframes bqFlorielSwap{0%,100%{opacity:var(--fl-before,1)}70%{opacity:var(--fl-during,var(--fl-bouquet,1))}}
+@keyframes bqFlorielCut{0%,100%{transform:none}30%{transform:translate(-3%,2%) rotate(-4deg)}62%{transform:translate(12%,-7%) rotate(4deg)}}
+@keyframes bqFlorielLift{0%,100%{transform:none}55%{transform:translate(2%,-9%) rotate(-2deg)}}
+@keyframes bqFlorielSwing{0%,100%{transform:none}33%{transform:translate(-3%,2%) rotate(-5deg)}73%{transform:translate(11%,-7%) rotate(6deg)}}
+@keyframes bqFlorielCast{0%,100%{transform:none}28%{transform:translate(-1%,2%) rotate(-2deg)}68%{transform:translate(5%,-5%) rotate(3deg)}}
+@keyframes bqFlorielCharge{0%,100%{opacity:0}45%{opacity:.9}}
+@keyframes bqFlorielBloom{0%{opacity:1;background-position:0 0}20%{background-position:33.3333% 0}44%{background-position:66.6667% 0}70%{background-position:100% 0}100%{background-position:100% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.mhqs .bq-floriel-charge{display:none}.mhqs .hero[class*="m-floriel-"]{animation:none!important}.mhqs .hero.bq-floriel-armed{display:none}.mhqs .bq-floriel-bloom{animation:bqFlorielStill .46s 1.35s steps(1,end) forwards!important}@keyframes bqFlorielStill{0%{background-position:66.6667% 0;opacity:1}100%{background-position:66.6667% 0;opacity:0}}}
+
 `;
 const BEAT_QUEST_FX = 'images/fx/battle/';
 const BeatQuestAllyAct = ({
@@ -86574,9 +86653,52 @@ const BeatQuestFinishMark = ({
 };
 const beatQuestSceneKey = b => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = last => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
-const beatQuestSceneSe = last => {
+const beatQuestFlorielScene = (b, last) => {
+  if (!(b?.run?.story || b?.run?.train) || !['ally', 'heal'].includes(last?.k) || b.members?.[last.i]?.sp !== 'Floriel' || !last.tech || typeof beatQuestWeaponNamesOf !== 'function' || typeof BATTLE_FX_RENEW_SHEETS === 'undefined' || typeof BATTLE_FX_RENEW_SE_LAZY === 'undefined') return null;
+  const names = beatQuestWeaponNamesOf('Floriel');
+  if (!names) return null;
+  const w = /^wq:[\w-]{1,40}:([nuL])$/.exec(last.id || '');
+  let slot = null,
+    i = -1;
+  for (const k of ['n', 'u']) {
+    const j = names[k].indexOf(last.tech);
+    if (j >= 0) {
+      slot = k;
+      i = j;
+      break;
+    }
+  }
+  if (!slot || i > 8) return null;
+  if (w) {
+    if ((w[1] === 'n' ? 'n' : 'u') !== slot) return null;
+  } else if (!beatQuestTechsOf('Floriel').some(t => t.name === last.tech && (t.id === last.id || !last.id && last.k === 'heal' && last.onAttack))) return null;
+  const key = slot + i,
+    snow = key === 'u5';
+  const sheet = BATTLE_FX_RENEW_SHEETS[snow ? 'floriel-u6' : 'floriel-skill-' + key];
+  const src = BATTLE_FX_RENEW_SE_LAZY[snow ? 'florielU6' : 'floriel:' + key];
+  if (!sheet || sheet.n !== 4 || !src) return null;
+  return {
+    key,
+    sheet: sheet.src,
+    src,
+    seAt: snow ? 430 : 940 + (typeof BATTLE_FX_RENEW_FLORIEL !== 'undefined' ? BATTLE_FX_RENEW_FLORIEL[key]?.se || 0 : 0),
+    unique: slot === 'u'
+  };
+};
+const beatQuestSceneSe = (last, floriel = null) => {
   if (!last || last.k === 'rest') return [];
   const a = f => `audio/${f}.mp3`;
+  if (floriel) return [{
+    at: 0,
+    src: a(beatQuestSceneBig(last) ? 'se-ms-big-rise' : 'se-ms-cut-rise')
+  }, ...(floriel.unique && floriel.key !== 'u5' ? [{
+    at: 270,
+    src: a('se-ms-kiki-charge')
+  }] : []), {
+    at: floriel.seAt,
+    src: floriel.src,
+    local: true
+  }];
   if (last.k === 'foe') return [{
     at: 0,
     src: a('se-bt-magic-cast')
@@ -86671,8 +86793,16 @@ const BeatQuestScene = ({
   const numRef = React.useRef(null);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
+  const florielSe = React.useRef(null);
+  const stopFlorielSe = () => {
+    if (florielSe.current) {
+      florielSe.current.stop(0);
+      florielSe.current = null;
+    }
+  };
   const finish = () => {
     if (doneRef.current) return;
+    stopFlorielSe();
     doneRef.current = true;
     timers.current.forEach(clearTimeout);
     onDone();
@@ -86683,16 +86813,29 @@ const BeatQuestScene = ({
   const big = beatQuestSceneBig(last);
   const ko = beatQuestSceneKo(b, last),
     sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+  const floriel = beatQuestFlorielScene(b, last);
+  const [armedReady, setArmedReady] = React.useState(false);
   React.useEffect(() => {
+    let active = true;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{
+      for (const se of [...beatQuestSceneSe(last, floriel), ...(ko ? [{
         at: 1950,
         src: 'audio/se-bt-ko.mp3'
       }, {
         at: 2600,
         src: 'audio/se-raid-boom-big.mp3'
       }] : [])]) timers.current.push(setTimeout(() => {
-        if (!doneRef.current) Audio_.fgPlaySeFile(se.src);
+        if (!doneRef.current) {
+          if (!se.local) Audio_.fgPlaySeFile(se.src);else {
+            const wanted = () => active && !doneRef.current;
+            Promise.resolve(Audio_.fgPlaySeFile(se.src, {
+              wanted
+            })).then(h => {
+              if (!h) return;
+              if (wanted()) florielSe.current = h;else h.stop(0);
+            }).catch(() => {});
+          }
+        }
       }, se.at));
     }
     let counter = 0,
@@ -86713,6 +86856,8 @@ const BeatQuestScene = ({
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, sceneMs));
     return () => {
+      active = false;
+      stopFlorielSe();
       clearTimeout(counter);
       timers.current.forEach(clearTimeout);
     };
@@ -86722,7 +86867,7 @@ const BeatQuestScene = ({
   const pct = (v, max) => `${Math.max(0, Math.min(100, v / max * 100))}%`;
   const foeAfter = b.foe.hp,
     foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
-  const finishMark = shown > 0 ? beatQuestFinishLook(last) : null;
+  const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : {
     sure: 'aim',
     crit: 'dash',
@@ -86730,11 +86875,24 @@ const BeatQuestScene = ({
     drain: 'sway',
     eco: 'bob'
   }[last.habit] || 'bob';
+  const swing = floriel && (floriel.key === 'u7' || floriel.key === 'u8');
+  const swordArt = swing && !who?.colors?.some(Boolean);
+  const florielMove = swing ? 'swing' : floriel?.unique ? 'lift' : ['n1', 'n2', 'n8'].includes(floriel?.key) ? 'cut' : ['n3', 'n6', 'n7'].includes(floriel?.key) ? 'rise' : 'cast';
+  const bloom = floriel && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: "bq-floriel-bloom",
+    "data-bq-floriel-fx": floriel.key,
+    style: {
+      backgroundImage: 'url("' + floriel.sheet + '")'
+    },
+    "aria-hidden": "true"
+  }) : null;
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? last.target === 'all' ? Math.round(last.v / 3) : last.v : 0;
   return React.createElement("div", {
     "data-beat-quest-scene": last.k,
+    "data-bq-floriel-scene": floriel?.key,
+    "data-bq-floriel-armed-ready": armedReady || undefined,
     "data-beat-quest-scene-big": big ? '1' : undefined,
     "data-beat-quest-scene-ko": ko ? '1' : undefined,
     className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`,
@@ -86754,13 +86912,23 @@ const BeatQuestScene = ({
     sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
     src: beatQuestMonImg(b.foe.look || b.foe.sp)
-  }), finishMark ? React.createElement(BeatQuestFinishMark, {
+  }), last.k === 'ally' ? bloom : null, finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
-  }) : null), ally && who ? React.createElement(BeatQuestSceneArt, {
+  }) : null), floriel?.unique ? React.createElement("i", {
+    className: "bq-floriel-charge",
+    "aria-hidden": "true"
+  }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
-    className: `hero m-${motion}`
-  }) : null, !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
+    className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
+  }) : null, swordArt ? React.createElement("img", {
+    className: "hero m-floriel-swing bq-floriel-armed",
+    src: "images/xmas-special-2026/armed.webp",
+    alt: "",
+    "aria-hidden": "true",
+    draggable: false,
+    onLoad: () => setArmedReady(true)
+  }) : null, !floriel && !finishMark && (shown > 0 || last.k === 'heal') ? React.createElement("i", {
     className: "painted-hit",
     "aria-hidden": "true"
   }) : null, last.k === 'ally' && last.crit && shown > 0 ? React.createElement("i", {
@@ -92170,6 +92338,15 @@ const BeatQuestGearForge = ({
     }
   }, reSure ? '本当に作り直す' : '作り直す')));
 };
+const bqgWeaponDetailCaption = (w, fallback) => {
+  if (w?.sp !== 'Floriel') return fallback;
+  const motif = {
+    sword: '花の剣',
+    staff: '花束の杖',
+    bell: '聖夜の鈴'
+  }[w.form];
+  return motif ? `フロリエルの${motif}` : fallback;
+};
 const BeatQuestWeaponForge = ({
   st,
   w,
@@ -92263,7 +92440,7 @@ const BeatQuestWeaponForge = ({
     draggable: false
   })), React.createElement("div", {
     className: "mhqg-forge-info"
-  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+  }, React.createElement("p", null, bqgWeaponDetailCaption(w, beatQuestMonName(w.sp) + 'の武器')), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
     className: "mhqg-rows"
   }, React.createElement(BeatQuestFlatForgeRows, {
     now: beatQuestWeaponFx(w),
@@ -92318,7 +92495,7 @@ const BeatQuestWeaponForge = ({
     className: "cap"
   }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement("p", {
     className: "sub"
-  }, beatQuestWeaponSubName(w)), React.createElement("p", {
+  }, bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))), React.createElement("p", {
     className: "lean",
     "data-beat-quest-wforge-lean": true
   }, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("img", {
@@ -109247,6 +109424,97 @@ const DexTryDyeSheet = ({
   onClick: onClose,
   className: "shrink-0 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]"
 }, "閉じる")));
+const DEX_SKILL_STAGE_CSS = `
+[data-dex-skill-stage]{padding:8px;gap:6px;min-width:0}
+[data-dex-skill-stage] .mh-screen-head{margin:0;padding-bottom:4px}
+[data-dex-skill-stage] [data-attack-preview-stage]{flex:1 1 0;min-width:0;min-height:0;position:relative;isolation:isolate;overflow:hidden;border:1px solid #7c6950;border-radius:16px;background:#101a28}
+[data-dex-skill-stage] [data-dex-detached-flower]{--dex-body-x:var(--dex-flower-x);--dex-body-y:var(--dex-flower-y);--dex-hit-x:var(--dex-flower-hit-x);--dex-hit-y:var(--dex-flower-hit-y);--dex-sheet-unit:var(--dex-flower-unit)}
+[data-dex-skill-stage] [data-attack-preview-art]{position:absolute;left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y,66%));width:var(--dex-body,176px);height:var(--dex-body,176px);transform:translate(-50%,-50%) scale(var(--dex-motion-fit,1));transform-origin:center}
+[data-dex-skill-stage] [data-dex-skill-target]{position:absolute;pointer-events:none;left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit,48%));width:var(--dex-sheet-unit,120px);height:0;transform:translateX(-50%)}
+[data-dex-skill-stage] .spm__gather{left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y));scale:var(--dex-charge-fit,1)}
+[data-dex-skill-stage] .spm__finish,[data-dex-skill-stage] .spm__shock{left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit));scale:var(--dex-impact-fit,1)}
+[data-dex-skill-stage] .spm__finish:has(.fin-col,.fin-bolt,.fin-spike,.fin-fall){scale:var(--dex-column-fit,1)}
+[data-dex-skill-stage] .spm__flash{--spm-tx:var(--dex-hit-x,50%);--spm-ty:var(--dex-hit-y,var(--dex-base-hit))}
+[data-dex-skill-stage] .spm__shade{--spm-fx:var(--dex-body-x,50%);--spm-fy:var(--dex-body-y,var(--dex-base-y))}
+[data-dex-skill-stage] .spm__band{top:6%;gap:6px;padding-inline:calc(10% + 8px)}
+[data-dex-skill-stage] .spm__text{flex:1}
+[data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
+[data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
+[data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
+[data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
+[data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
+[data-dex-skill-stage] .dex-skill-row[data-kind=unique] .dex-skill-basic{background:#5c4934;border-color:#8c7454;box-shadow:inset 0 -2px #3d3025}
+[data-dex-skill-stage] .dex-skill-button[aria-current=true]{border-color:#f3cf85;outline:1px solid #f3cf85;outline-offset:-2px;color:#ffe6a9}
+[data-dex-skill-stage] .dex-skill-button:focus-visible{outline:2px solid white;outline-offset:-3px}
+[data-dex-skill-stage] .dex-skill-button:active:not(:disabled){transform:translateY(1px)}
+@media(orientation:landscape) and (min-width:540px){
+  [data-dex-skill-stage]{display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,31%);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  [data-dex-skill-stage] .mh-screen-head{grid-column:2;grid-row:1;flex-wrap:wrap;align-items:center}
+  [data-dex-skill-stage] .mh-screen-head>div{flex-basis:100%}
+  [data-dex-skill-stage] .mh-screen-head h2{font-size:16px}
+  [data-dex-skill-stage] [data-attack-preview-stage]{grid-column:1;grid-row:1/3;height:100%}
+  [data-dex-skill-stage] .dex-skill-shelf{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  [data-dex-skill-stage] .dex-skill-row{display:block}
+  [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
+  [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+}
+`;
+function useDexSkillStageFit(caster) {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      if (!w || !h) return;
+      const blade = caster === 'KenshiMocchi' || caster === 'Eiki',
+        thunder = caster === 'Pandora',
+        rain = caster === 'Ark' || caster === 'Iblis' || caster === 'Floriel';
+      const body = Math.min(w * (blade ? .59 : .69), h * .54, 330);
+      let motion = Math.min(w / 365, h / 410, 1.36);
+      if (blade) motion = Math.min(motion, w / 1000, (w / 2 - 10 - .468 * body) / 94);
+      if (rain) motion = Math.min(motion, (h - body - 24) / 270);
+      if (thunder) motion = Math.min(motion, (h - 60) / 655, w / 480);
+      const flower = caster === 'Floriel',
+        across = flower && w > h * 1.18;
+      const attackerX = across ? w * .29 : w * .5,
+        hitX = across ? w * .72 : w * .5;
+      const sheet = Math.min(170, (2 * Math.min(hitX, w - hitX) - 16) / 1.9, (h - 16) / 2.4, flower && !across ? h * .24 : 170);
+      const hit = Math.max(8 + sheet * 1.15, Math.min(h * (flower && !across ? .25 : .48), h - 8 - sheet * 1.2));
+      const center = flower ? h - 10 - body / 2 : Math.min(h - 8 - body / 2, Math.max(hit + 120 * motion, rain ? body / 2 + 270 * motion + 12 : 0));
+      const defaultHit = h * .48,
+        defaultCenter = thunder ? Math.min(h * .73, h - 8 - body / 2) : Math.min(h - 8 - body / 2, Math.max(defaultHit + 120 * motion, rain ? body / 2 + 270 * motion + 12 : 0));
+      const v = {
+        '--dex-flower-x': attackerX + 'px',
+        '--dex-flower-hit-x': hitX + 'px',
+        '--dex-flower-y': center + 'px',
+        '--dex-flower-hit-y': hit + 'px',
+        '--dex-flower-unit': sheet + 'px',
+        '--dex-body': body / motion + 'px',
+        '--dex-base-y': defaultCenter + 'px',
+        '--dex-base-hit': defaultHit + 'px',
+        '--dex-motion-fit': motion,
+        '--dex-impact-fit': Math.min(1, (w - 16) / 720, hit / 205, (h - hit - 8) / 205),
+        '--dex-column-fit': Math.min(1, (w - 16) / 470, (hit - 8) / 500),
+        '--dex-charge-fit': Math.min(1, (w - 16) / 336, (h - center - 8) / 168)
+      };
+      Object.entries(v).forEach(([key, val]) => el.style.setProperty(key, String(val)));
+    };
+    fit();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(fit);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [caster]);
+  return ref;
+}
 function MonsterAttackPreviewScreen({
   dexMonsterId,
   dexAttackPreview,
@@ -109261,6 +109529,7 @@ function MonsterAttackPreviewScreen({
   onPlayPreview
 }) {
   const [idleMotion] = useDexIdleMotion();
+  const stageRef = useDexSkillStageFit(dexMonsterId);
   const monsters = dexMonsterList();
   const mon = monsters.find(m => m.id === dexMonsterId) || null;
   if (!mon || !unlockedMonsterIds.includes(mon.id)) {
@@ -109280,39 +109549,29 @@ function MonsterAttackPreviewScreen({
     await onPlayPreview(mon, kind, atkMotion, skillName);
   };
   const skillMotionLists = skillMotionListsOf(mon);
-  const kindButton = (kind, label) => React.createElement("button", {
-    key: kind,
-    type: "button",
-    "data-attack-preview-play": kind,
-    onClick: () => {
-      Audio_.se.tap();
-      playAttackPreview(kind);
-    },
-    disabled: !!playingKind,
-    className: `flex-1 min-w-0 min-h-[52px] rounded-xl border px-2 text-[12px] font-black active:scale-95 disabled:opacity-40 ${playingKind === kind ? 'border-cyan-200 bg-cyan-700 text-white' : 'border-cyan-400/60 bg-slate-900 text-cyan-100'}`
-  }, playingKind === kind ? '再生中…' : label);
+  const detachedFlower = mon.id === 'Floriel' && !!playing?.skillName && typeof battleFxRenewOn === 'function' && battleFxRenewOn() && (typeof battleFxRenewFlorielKeyOf === 'function' && !!battleFxRenewFlorielKeyOf(mon.id, playing.skillName, playingKind === 'unique') || playingKind === 'unique' && typeof battleFxRenewIsFlorielU6 === 'function' && battleFxRenewIsFlorielU6(mon.id, playing.skillName));
+  const play = (kind, name = null) => {
+    Audio_.se.tap();
+    playAttackPreview(kind, name);
+  };
   return React.createElement("div", {
     "data-mh-screen": true,
+    "data-dex-skill-stage": true,
     className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
-    title: `${mon.name}の攻撃アクション`,
+  }, React.createElement("style", null, DEX_SKILL_STAGE_CSS), React.createElement(ScreenHead, {
+    title: mon.name,
     accent: "text-amber-100",
-    note: "Attack Action",
+    note: "攻撃アクション",
     onBack: backToDetail,
-    backLabel: "図鑑の詳細へ戻る"
+    backLabel: "図鑑の詳細へ戻る",
+    compact: true,
+    wrapTitle: true
   }), React.createElement("div", {
+    ref: stageRef,
     "data-attack-preview-stage": true,
-    className: "relative flex-1 min-h-0 overflow-hidden rounded-2xl border border-cyan-500/60 bg-gradient-to-b from-slate-900 to-slate-950"
+    "data-dex-detached-flower": detachedFlower ? '' : undefined
   }, React.createElement("div", {
-    "data-attack-preview-art": true,
-    className: "absolute left-1/2",
-    style: {
-      bottom: '11%',
-      width: 'clamp(132px, 44vw, 184px)',
-      height: 'clamp(132px, 44vw, 184px)',
-      transform: 'translateX(-50%) scale(1.15)',
-      transformOrigin: 'bottom center'
-    }
+    "data-attack-preview-art": true
   }, React.createElement(BattleAttackMotionPreview, {
     image: mon.imgUrl ? withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {
       enabled: idleMotion && monsterIdleAllowedDuring(previewAnim),
@@ -109324,15 +109583,17 @@ function MonsterAttackPreviewScreen({
     }),
     anim: previewAnim,
     baseId: mon.id
-  })), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+  })), React.createElement("span", {
+    "data-dex-skill-target": true,
+    "aria-hidden": "true"
+  }), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
     ids: [mon.id]
   }), previewAnim && typeof BattleFxRenewLayer === 'function' && React.createElement(BattleFxRenewLayer, {
     anim: previewAnim,
     attackerId: mon.id,
     skillName: playing.skillName || null,
     only: typeof BATTLE_FX_RENEW_DEX_KINDS !== 'undefined' ? BATTLE_FX_RENEW_DEX_KINDS : ['florielU6Charge', 'florielU6'],
-    target: "[data-attack-preview-stage]",
-    targetLift: 0.22
+    target: "[data-dex-skill-target]"
   }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
     compact: true,
     slotSkill: {
@@ -109344,17 +109605,38 @@ function MonsterAttackPreviewScreen({
     attackAnim: previewAnim,
     mon: mon,
     ownerId: mon.id
-  }), React.createElement("span", {
-    className: "absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400"
-  }, "バトルと同じ演出です（ダメージや性能は変わりません）")), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("div", {
-    className: "w-full max-w-md mx-auto flex gap-2"
-  }, kindButton('normal', '通常攻撃'), kindButton('unique', '固有技')), React.createElement(SkillMotionPicker, {
-    lists: skillMotionLists,
-    playingName: playing?.skillName || null,
-    disabled: !!playingKind,
-    onPlay: (kind, name) => playAttackPreview(kind, name)
+  })), React.createElement("div", {
+    className: "dex-skill-shelf",
+    "data-skill-motion-picker": true,
+    role: "group",
+    "aria-label": "再生する技"
+  }, [['normal', '通常攻撃'], ['unique', '固有技']].map(([kind, label]) => {
+    const names = skillMotionLists?.find(row => row[0] === kind)?.[2] || [];
+    return React.createElement("div", {
+      key: kind,
+      "data-kind": kind,
+      className: "dex-skill-row"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      "data-attack-preview-play": kind,
+      className: "dex-skill-button dex-skill-basic",
+      "aria-current": playingKind === kind && !playing?.skillName ? true : undefined,
+      disabled: !!playingKind,
+      onClick: () => play(kind)
+    }, label), names.length > 0 && React.createElement("div", {
+      className: "dex-skill-strip mh-scroll",
+      role: "group",
+      "aria-label": kind === 'unique' ? '固有技の一覧' : '通常技の一覧'
+    }, names.map((name, lvl) => React.createElement("button", {
+      type: "button",
+      key: name,
+      "data-skill-motion": name,
+      "data-monster-check-skill-motion": name,
+      className: "dex-skill-button",
+      "aria-current": playingKind === kind && playing?.skillName === name ? true : undefined,
+      disabled: !!playingKind,
+      onClick: () => play(kind, name)
+    }, React.createElement("span", null, name), React.createElement("small", null, "Lv.", lvl)))));
   })));
 }
 function MonsterTypeBadge({
