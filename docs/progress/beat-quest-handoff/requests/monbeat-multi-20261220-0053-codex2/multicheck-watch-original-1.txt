@@ -1,0 +1,6 @@
+---- mid1 ----
+summon probe original {"initial":{"status":"connecting","can":false,"buddies":0,"members":1},"first":false,"before":{"status":"open","can":true,"buddies":0,"members":1},"ok":true,"final":{"status":"open","can":true,"buddies":1,"members":2},"wait":60.100000001490116}
+OK: mid1 助手(ソラシド)を呼べる
+OK: 画面のエラーが出ていない
+
+すべて OK

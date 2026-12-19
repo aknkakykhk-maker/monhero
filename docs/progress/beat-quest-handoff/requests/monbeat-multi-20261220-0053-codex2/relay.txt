@@ -1,0 +1,10 @@
+OK: 難易度えらびに「演奏中のみんなのスコア」の切り替えがあり、はじめは ON — {"pressed":"true","text":"演奏中のみんなのスコア","h":26}
+OK: 部屋の上の帯に 📊 の切り替えがあり、はじめは ON・画面に収まる — {"pressed":"true","text":"スコア","in":true}
+Input {"song":"mf_ichika_mix","times":[1815,2525],"grades":["MARVELOUS","MARVELOUS"],"score":6899,"routes":[1,0,1,0],"endOnly":[0,0]}
+OK: B で変更一覧のみとポインタのみを1打ずつ判定
+Remote A sees 6899 A personal {"score":0,"routes":[0,0,0,0]}
+OK: A の相手欄に B と同じスコアが届く
+OK: A の入力と得点に混ざらない
+OK: ページの実行エラーなし
+
+すべて OK

@@ -1,0 +1,7 @@
+OK: 曲選びの一覧が出る(曲が5つ以上) — 80
+OK: 曲を選ぶと、新しいキー mh_rhythm_multi_last_song_v1 に覚える — beyond_the_same_sky
+OK: 次に曲選びを開くと、前に選んだ曲が選ばれている — {"top":3596,"copies":2,"sel":"beyond_the_same_sky","inView":true,"first":"mf_ichika_mix"}
+OK: 一覧は、その曲の行が見える位置で開く(いちばん上へ戻らない) — {"top":3596,"copies":2,"sel":"beyond_the_same_sky","inView":true,"first":"mf_ichika_mix"}
+OK: 覚えた値が壊れているときは使わない(読めない形は空)
+OK: おまかせ(*)は覚えない
+OK: 画面のエラーが出ていない

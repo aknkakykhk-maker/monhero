@@ -1,0 +1,18 @@
+---- mid1 ----
+summon probe patched {"initial":{"status":"connecting","can":false,"buddies":0,"members":1},"first":false,"before":{"status":"open","can":true,"buddies":0,"members":1},"ok":true,"final":{"status":"open","can":true,"buddies":1,"members":2},"wait":86.39999999850988}
+OK: mid1 助手(ソラシド)を呼べる
+  (mid1 の曲: {"id":"humanoid","diff":"NORMAL","ms":98847,"now":0})
+OK: mid1: 観戦の行は部屋の人の数だけ — ["きゅこ"]
+OK: mid1: だれも選ばないままでも、4秒以内に曲の位置と判定の数が届く — {"after":6,"p":20998}
+OK: mid1: 判定の数が「-」のままにならない — ["8","1","0","0","0","0"]
+OK: mid1: 進みの棒が 0:00 のままにならない — {"bar":23.2663,"p":22998}
+OK: mid1: 観戦している曲が鳴る(待機の曲のままにならない) — {"want":"melo_humanoid","key":"melo_humanoid","started":true,"on":true}
+OK: mid1: 観戦の道に、ノーツが描かれている — 5044
+OK: mid1: 判定をためる箱が消えても、見られているあいだは用意し直す(2曲目でも判定が届く)
+OK: mid1: 見ている人がたたいた判定が、1.5秒おくれで観戦の画面に文字で出る — {"hits":10,"text":"MARVELOUS"}
+OK: mid1: だれからも細かい知らせが届かないときは、「譜面は届いていません」の案内が出る
+OK: mid1: また届くようになると、案内は消えて流れ直す
+OK: mid1: 観戦をやめると、観戦の曲を止めて元の曲へ戻す側になる
+OK: 画面のエラーが出ていない
+
+すべて OK
