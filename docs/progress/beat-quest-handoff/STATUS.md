@@ -59,7 +59,7 @@
 
 **フロリエル｜18/18技の素材完了**  
 担当：クロード側・スコアくん  
-18技の演出と専用音をクロードが[受け取り済み](https://github.com/aknkakykhk-maker/monhero/commit/eea91f48bfb42acd29b989fa5ae89f8a24842a50)。次はゲーム本体への組み込みと実戦確認。**本体への18技反映・公開はまだ。**
+18技の演出と専用音をクロードが[受け取り済み](https://github.com/aknkakykhk-maker/monhero/commit/eea91f48bfb42acd29b989fa5ae89f8a24842a50)。承認済みの固有Lv.5の花束演出・専用音が[main入り（#10251）](https://github.com/aknkakykhk-maker/monhero/pull/10251)。ほか17技の新演出・音の本体反映は未確認。公開印はOFFのまま。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
