@@ -1,0 +1,11 @@
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1575,6 +1575,6 @@
+   const chList = beatQuestStoryChapterList();
+   const map = beatQuestMapOf(ch ? ch.chapter : 1);
+-  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
+-  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1]) : null; return n ? { ep: n } : null; };
++  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話、章が開く前は開放条件が分かる第1話)。番号は通し
++  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.some((no) => beatQuestStoryOpenNo(p, no)) ? eps[eps.length - 1] : eps[0])) : null; return n ? { ep: n } : null; };
+   const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
+   const cur = (inCh(sel) && sel) || firstSel();
