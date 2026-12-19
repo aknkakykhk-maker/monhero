@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: af31eaee448af217
+// generated-sha256: c612fa463f6f44f0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -30991,6 +30991,109 @@ const rhythmChartFingerprint=chart=>{
 };
 // 結果の画面で、下の帯より下にまだ続き(ビートP・ライブログなど)があるあいだだけ、帯の上に「▼ …」の印を出す
 // (2026-10-20 改善部 M8。幅320ほどの画面では、帯が判定の表のすぐ下に来て、続きがあることに気づけなかった)。
+// 通常ソロのリザルトだけで使うスコア票。点・判定・操作のDOMは共用。
+const RHYTHM_SOLO_RESULT_CSS=`/* 適用はソロ通常演奏だけ。変更するのは見た目で、DOM・成績・操作はそのまま。 */
+[data-rhythm-result][data-mb-ticket=solo] {
+ --bqt-night:#101126;--bqt-ink:#121629;--bqt-line:#444b67;--bqt-text:#eef1ff;--bqt-paper:#e9ebfd;--bqt-frost:#92f4fd;
+ background:#111225;color:var(--bqt-text);
+}
+[data-mb-ticket=solo] [data-rhythm-result-backdrop] {opacity:.09}
+[data-mb-ticket=solo] [data-rhythm-result-scroll] {padding-inline:clamp(9px,2.6cqw,18px);}
+[data-mb-ticket=solo] [data-rhythm-result-song] {
+ position:relative;isolation:isolate; background:linear-gradient(115deg,#303161 0%,#252355 54%,#322359 100%);
+ border:0; border-radius:0; padding:10px 12px; min-width:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-song]::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:repeating-linear-gradient(-62deg,transparent 0 13px,#9380ff12 13px 14px);
+ clip-path:polygon(64% 0,100% 0,100% 100%,48% 100%);
+}
+[data-mb-ticket=solo] [data-rhythm-result-jacket] {border:1px solid #9391bc88;border-radius:0;box-shadow:3px 3px #101225;}
+[data-mb-ticket=solo] [data-rhythm-result-song-name] {font-size:clamp(15px,4.2cqw,22px);font-weight:900;}
+[data-mb-ticket=solo] [data-rhythm-result-rank] {
+ transform:none; border:0;border-left:1px solid #a7a7ed7a;border-radius:0;
+ width:clamp(54px,17cqw,80px);height:65px; font-size:43px;line-height:1; background:transparent;box-shadow:none;
+}
+[data-mb-ticket=solo] [data-rhythm-result-title-ribbon] {
+ transform:none;bottom:-1px;right:-1px;box-shadow:none;background:#ffcd54;
+ font-size:8px;padding:2px 4px;border-radius:0;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] {
+ color:#101629; margin-top:0; padding:9px 12px 10px;border:0;border-radius:0;
+ background:var(--bqt-paper);border-bottom:4px solid #aaa8d5;position:relative;
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] > div:first-child small:first-child {color:#424765;font-style:normal;letter-spacing:.2em;}
+[data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:55px;color:#121629;text-shadow:none; font-weight:950;letter-spacing:-.045em;line-height:.99;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] {border:0;border-radius:0;padding:0;background:none;column-gap:7px;margin-block:4px 2px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] b{background:#096958;color:white;-webkit-text-fill-color:white;border-radius:0;padding:3px 7px;letter-spacing:.06em;font-size:12px;line-height:1;text-shadow:none;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear] small {color:#2c3c52;font-size:10px;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-clear][data-cleared=false] b {background:#8c1850;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-prev]{color:#493023}
+[data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-record-gain]{color:#173f33;background:#d8f4e5;border-color:#527b6b;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) { border-color:#aaaac8; padding-top:5px; }
+[data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]) > * {color:#252d49;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] {color:#354460;}
+[data-mb-ticket=solo] [data-rhythm-next-rank] b{color:#53318a;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff]{color:#70305b;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best] [data-rhythm-best-diff][data-reached="1"]{color:#155c4f;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-gauge]{background:#b9bddb;border-radius:0;height:4px;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-fill]{background:#5e49ac;box-shadow:none;border-radius:0;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark]{background:#271f58;box-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-vs-best-mark] small {color:#392e54}
+[data-mb-ticket=solo] [data-rhythm-result-ratio]{height:3px;border-radius:0;margin-bottom:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgments]{gap:0;border-color:transparent;background:#17182e;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table]{border:0;background:none;border-radius:0;gap:0;padding:5px 9px;align-content:stretch;font-size:12px;font-style:normal;line-height:1.3;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd){padding-block:3px;border-bottom:1px solid #343752;align-content:center;min-width:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] :is(dt,dd):nth-last-child(-n+2){border:0;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dt {letter-spacing:.015em;}
+[data-mb-ticket=solo] [data-rhythm-result-judgment-table] dd {font-weight:800;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]{border-radius:0;background:#26233e;border:0;border-left:1px solid #67617d;width:36%;padding:8px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo]>small:first-child {color:#f3defc;font-size:10px;letter-spacing:.07em;}
+[data-mb-ticket=solo] [data-rhythm-max-combo] {font-size:34px;color:#fff5ff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] :is([data-rhythm-result-fast],[data-rhythm-result-slow]){border-radius:0;background:none;text-align:start;border-top:2px solid currentColor;padding-top:2px;font-size:9px;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-fast]{color:#a1efff;}
+[data-mb-ticket=solo] [data-rhythm-result-combo] [data-rhythm-result-slow]{color:#f0b4ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions]{background:#131529;border-top:1px solid #666280;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate{position:relative;isolation:isolate;background:transparent;border:0;border-radius:0;box-shadow:none;color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin)::before{
+ display:block;content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;background:var(--bqt-frost);border:0;border-radius:0;opacity:1;
+ clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ box-shadow:inset 0 -3px #4cb7cf;
+}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:not(.thin) span{color:#081c2c;text-shadow:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin{background:#15182b;color:#dbe8ff;border:1px solid #626987;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin::before{display:none;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate.thin span{color:#dbe8ff;}
+[data-mb-ticket=solo] [data-rhythm-result-actions] .mhg-plate:active{transform:translateY(1px);}
+[data-mb-ticket=solo] [data-rhythm-result-actions] button:focus-visible{outline:2px solid white;outline-offset:-3px;}
+@container (min-width:680px){
+ [data-mb-ticket=solo] [data-rhythm-result-song]{padding-block:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{min-height:190px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score]{--mh-result-score-max:39px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:12px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:36%;}
+}
+@container (max-width:350px){
+ [data-mb-ticket=solo] [data-rhythm-result-scroll]{padding-inline:8px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]{padding-inline:9px;}
+ [data-mb-ticket=solo] [data-rhythm-result-judgment-table]{font-size:11.5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-combo]{width:37%;}
+}
+/* 縦はスコアの下を目標2列に分け、自己ベスト線と「次のランク」を区別して読む。 */
+@container (max-width:679px) {
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 13px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:first-child{grid-column:1/-1;padding-bottom:5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]>div:has(>[data-rhythm-result-best]){
+  grid-column:1;grid-row:2;display:flex;align-items:flex-start;flex-direction:column;justify-content:start;gap:0;margin:0;
+ }
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-best]{font-size:16px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-next-rank]{grid-row:3;grid-column:1;line-height:1.25;font-size:10px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-result-vs-best]{grid-column:2;grid-row:2/span 2;border-top:1px solid #aaaac8;margin:0;padding:9px 4px 0 5px;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card] [data-rhythm-best-diff]{font-size:10.5px;line-height:1.4;}
+ [data-mb-ticket=solo] [data-rhythm-result-score-card]:not(:has([data-rhythm-result-vs-best])) [data-rhythm-next-rank]{grid-column:1/-1;}
+}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-result-score]{background:none;color:#46247a;-webkit-text-fill-color:currentColor;filter:none;}
+[data-mb-ticket=solo] [data-rhythm-result-score-card][data-new-record="1"]{border-bottom-color:#8062a0;}`;
 // スクロールの箱(data-rhythm-result-scroll)を見て、いちばん下まで来たら消す
 const RhythmResultMoreHint=({label,inline=false})=>{
   const [more,setMore]=React.useState(false);
@@ -31507,7 +31610,7 @@ const rhythmRecordSeDelayOf=(isNewRecord,failed,practice,celebrateSeWhen)=>!isNe
 const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComboBig');if(v==='OFF'||v==='NONE')return 'off';
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
-const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,dungeon=null})=>{
+const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */
   const dungeonCursedSettings=useMemo(()=>dungeon&&Array.isArray(dungeon.curses)&&dungeon.curses.length&&typeof rhythmDungeonCurseSettings==='function'?rhythmDungeonCurseSettings(settingsIn,dungeon.curses,dungeon.coverHalf===true):settingsIn,[settingsIn,dungeon]);settingsIn=dungeonCursedSettings;
@@ -33851,9 +33954,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     const crossMs=countOn&&result.isNewRecord?(rhythmResultCrossMs(prevBest,view.score)??RHYTHM_RESULT_COUNT.janAt):null;
     const titleTier=rhythmCelebrateTierOf(result);
     const RC=RHYTHM_RESULT_COUNT;
-    return <main ref={resultRootRef} data-rhythm-result data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
+    return <main ref={resultRootRef} data-rhythm-result data-mb-ticket={regularSolo?'solo':undefined} data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
       data-rhythm-effect={settings.effectAmount} data-rhythm-lightweight={settings.lightweightMode?'true':'false'}
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white [container-type:inline-size] landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)]" style={{paddingTop:'var(--mh-sa-top)',...(crossMs!==null?{'--mh-record-badge-delay':`${crossMs}ms`}:{}),'--mh-count-score-at':`${RC.scoreAt}ms`,'--mh-count-jan':`${RC.janAt}ms`,'--mh-count-stamp':`${RC.stampAt}ms`,'--mh-count-ribbon':`${RC.ribbonAt}ms`,'--mh-count-rest':`${RC.restAt}ms`,'--mh-count-combo-pop':`${RC.comboAt+RC.comboMs}ms`,'--mh-row-ms':`${RC.rowMs}ms`}}>
+{regularSolo&&<style data-rhythm-solo-result-skin>{RHYTHM_SOLO_RESULT_CSS}</style>}
 {/* ===== リザルトの並び(2026-09-26・ユーザー依頼「リザルト画面や曲選択画面をこれを参考にしたい」＝バンドリ！のリザルト) =====
     上から「曲の札(ジャケット・曲名・難易度・ランクのゲージ・ランク)」→「SCORE と自己ベスト」→「判定の表と MAX COMBO」。
     そのあとに周回・ビートP・解放・ライブログを並べ、ボタンは下の帯へ固定する(スクロールしても隠れない・中身も隠さない)。
@@ -195752,7 +195856,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)

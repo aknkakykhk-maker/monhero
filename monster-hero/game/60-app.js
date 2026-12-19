@@ -30660,6 +30660,7 @@ function MonsterHeroGame() {
       onClose: () => setBeatRankFx(null)
     }), gameState === 'RHYTHM_PLAY' && rhythmPlay && React.createElement(RhythmTapTest, {
       dungeon: rhythmPlay.from === 'dungeon' || rhythmPlay.from === 'quest' ? rhythmPlay.dungeon || null : null,
+      regularSolo: rhythmPlay.from === 'demo',
       key: rhythmPlay.from === 'lineAdjust' && rhythmLineAdjust ? `line-adjust-${rhythmLineAdjust.key}` : rhythmPlay.from === 'preview' && rhythmPreview ? `option-preview-${rhythmPreview.key}` : rhythmPlay.from === 'listen' ? `listen-${rhythmListenGen}` : undefined,
       raidPlay: rhythmPlay.from === 'raid',
       holdResultCount: rhythmPlay.from === 'raid' && !!raidDamageFx,
