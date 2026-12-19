@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: da5e3a94e70ce317
+// generated-sha256: b57215ceacfa3ff4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -197657,7 +197657,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </details>);}),
             ...rows.map(row=>{
               const open=changelogOpenId===row.key;
-              const unreadCount=row.entries.filter(entry=>unreadHere.has(entry.id)).length;
+              // 行に出すのは未読の有無だけ。詳細の既読判定は項目ごとに行う。
+              const hasUnread=unreadHere.size>0 && row.entries.some(entry=>unreadHere.has(entry.id));
               // まとめた行にも種類の札を出す。折りたたんだままでも、新機能なのか不具合修正なのかが
               // 分かるようにしておく(2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との
               // 区別がついてない」)。1つのまとまりに種類が混ざることがあるので、
@@ -197670,10 +197671,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               shownDay=row.day;
               return (<React.Fragment key={row.key}>
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
-                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
+                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
                     <b>{row.label}</b>
-                    <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
+                    <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
                     <small>{open?'たたむ ▲':'詳細 ▼'}</small>
                   </button>
@@ -197797,9 +197798,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // sizeClass … ブリーダーLv・絆Lv・総合力の一覧だけ大きく出す(2026-12-20 社長「けっこうスペースあいてるから」)。ほかのランキングは今までどおり w-8 h-8。
   //   絆Lv・総合力は幅320で個体の名前が「モ..」まで縮んだので、幅360未満だけ 40px にして間も詰める
   const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
-    const avatar = resolveIconUrl(entry?.icon)
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      ? <ProfileAvatar src={iconSrc} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
       : <ProfileAvatar frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`} fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
     return (
