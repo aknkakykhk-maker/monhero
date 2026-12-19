@@ -1,0 +1,5096 @@
+{
+ "baseline": "5284521a7e4b7e4c576b0f055e5801741c2a0064",
+ "methodJa": "3画面。Chromiumで実際の部品に対してゲーム本体の技順・技の状態を使い、Web Animations APIで時間を固定して計測。フロリエル全18技は放出中16ms刻み、DOMシート矩形（不透明度0.1以上）と実画像α>32/255の凸包、表示される分身も含む。剣士・アーク光の雨・ウンディーネ水弾・エイキ桜花・ミーア音符・パンドラ雷は8ms刻み。フィルターのほのかな残光は数値に含まない。実端末試験ではない。値はstage左・右・上・下の余白pxの最小値。負は枠外。",
+ "variants": {
+  "A": {
+   "patchSha256": "8b5563892464fa6b12ff0258e83daeb51528e54b2a4a9fa596318ee4e241b6e9",
+   "geometry": [
+    {
+     "case": "a-kenshi-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        43.5,
+        200
+       ],
+       [
+        54.3,
+        400
+       ],
+       [
+        105.3,
+        400
+       ],
+       [
+        114.5,
+        40
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        11.4,
+        200
+       ],
+       [
+        18,
+        400
+       ],
+       [
+        178.8,
+        200
+       ],
+       [
+        148.9,
+        80
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        77.3,
+        256
+       ],
+       [
+        100.7,
+        400
+       ],
+       [
+        212.1,
+        416
+       ],
+       [
+        172.1,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        117.2,
+        488
+       ],
+       [
+        130.1,
+        488
+       ],
+       [
+        185.9,
+        480
+       ],
+       [
+        182.3,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        124.9,
+        544
+       ],
+       [
+        142.8,
+        552
+       ],
+       [
+        205.9,
+        480
+       ],
+       [
+        179.5,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-ark-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        112.2,
+        832
+       ],
+       [
+        112.2,
+        832
+       ],
+       [
+        54.8,
+        832
+       ],
+       [
+        358.3,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        87.4,
+        296
+       ],
+       [
+        80.9,
+        672
+       ],
+       [
+        61.2,
+        240
+       ],
+       [
+        291.1,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        100.4,
+        752
+       ],
+       [
+        100.4,
+        752
+       ],
+       [
+        71.8,
+        752
+       ],
+       [
+        263.4,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-projectile-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        72.8,
+        152
+       ],
+       [
+        86.7,
+        392
+       ],
+       [
+        168,
+        336
+       ],
+       [
+        174.7,
+        368
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        135.9,
+        656
+       ],
+       [
+        135.9,
+        656
+       ],
+       [
+        180.5,
+        656
+       ],
+       [
+        225.9,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-kenshi-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        51.7,
+        200
+       ],
+       [
+        64.9,
+        400
+       ],
+       [
+        237.2,
+        400
+       ],
+       [
+        249.1,
+        40
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        12.3,
+        200
+       ],
+       [
+        20.3,
+        400
+       ],
+       [
+        327.6,
+        200
+       ],
+       [
+        291.4,
+        80
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        93.3,
+        256
+       ],
+       [
+        122,
+        400
+       ],
+       [
+        368.6,
+        416
+       ],
+       [
+        320,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        142.4,
+        488
+       ],
+       [
+        158.2,
+        488
+       ],
+       [
+        336.3,
+        480
+       ],
+       [
+        332.5,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        151.8,
+        544
+       ],
+       [
+        173.8,
+        552
+       ],
+       [
+        361,
+        480
+       ],
+       [
+        329,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-ark-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        136.2,
+        832
+       ],
+       [
+        136.2,
+        832
+       ],
+       [
+        175.1,
+        832
+       ],
+       [
+        549.1,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        105.7,
+        288
+       ],
+       [
+        97.7,
+        664
+       ],
+       [
+        182.9,
+        256
+       ],
+       [
+        466.3,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        121.6,
+        752
+       ],
+       [
+        121.6,
+        752
+       ],
+       [
+        195.9,
+        752
+       ],
+       [
+        432.3,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-projectile-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        87.7,
+        160
+       ],
+       [
+        104.8,
+        400
+       ],
+       [
+        314.4,
+        336
+       ],
+       [
+        323.1,
+        128
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        165.4,
+        656
+       ],
+       [
+        165.4,
+        656
+       ],
+       [
+        329.7,
+        656
+       ],
+       [
+        386.1,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-kenshi-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        169.2,
+        200
+       ],
+       [
+        184.7,
+        400
+       ],
+       [
+        19,
+        400
+       ],
+       [
+        33,
+        48
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        123,
+        200
+       ],
+       [
+        132.5,
+        400
+       ],
+       [
+        124.9,
+        200
+       ],
+       [
+        82.4,
+        80
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        217.9,
+        256
+       ],
+       [
+        251.5,
+        400
+       ],
+       [
+        172.9,
+        416
+       ],
+       [
+        116,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        275.4,
+        488
+       ],
+       [
+        294,
+        488
+       ],
+       [
+        135.1,
+        480
+       ],
+       [
+        130.6,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        286.4,
+        544
+       ],
+       [
+        312.2,
+        552
+       ],
+       [
+        163.9,
+        480
+       ],
+       [
+        126.5,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-ark-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        294.6,
+        832
+       ],
+       [
+        294.6,
+        832
+       ],
+       [
+        41.6,
+        832
+       ],
+       [
+        311.6,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        272.5,
+        312
+       ],
+       [
+        266.8,
+        696
+       ],
+       [
+        47.3,
+        240
+       ],
+       [
+        251.9,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        284,
+        752
+       ],
+       [
+        284,
+        752
+       ],
+       [
+        56.7,
+        752
+       ],
+       [
+        227.4,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-projectile-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        251,
+        160
+       ],
+       [
+        264.7,
+        400
+       ],
+       [
+        136.3,
+        328
+       ],
+       [
+        143.4,
+        368
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        313.3,
+        656
+       ],
+       [
+        313.3,
+        656
+       ],
+       [
+        148.6,
+        656
+       ],
+       [
+        193.9,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-eiki-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        43.6,
+        296
+       ],
+       [
+        23.3,
+        152
+       ],
+       [
+        71.7,
+        304
+       ],
+       [
+        132.3,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-mia-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        69.9,
+        32
+       ],
+       [
+        186.3,
+        32
+       ],
+       [
+        408.3,
+        32
+       ],
+       [
+        27.8,
+        664
+       ]
+      ],
+      "": [
+       [
+        75.6,
+        640
+       ],
+       [
+        75.6,
+        640
+       ],
+       [
+        222.7,
+        616
+       ],
+       [
+        43.1,
+        360
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        114.8,
+        232
+       ],
+       [
+        105.5,
+        448
+       ],
+       [
+        222.8,
+        568
+       ],
+       [
+        127.3,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        112.5,
+        624
+       ],
+       [
+        112.5,
+        624
+       ],
+       [
+        204.3,
+        624
+       ],
+       [
+        155.3,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        117.5,
+        664
+       ],
+       [
+        116.4,
+        696
+       ],
+       [
+        205.1,
+        672
+       ],
+       [
+        188.6,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        112.8,
+        712
+       ],
+       [
+        112.8,
+        712
+       ],
+       [
+        204.5,
+        712
+       ],
+       [
+        155.5,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-pandora-320",
+     "stage": [
+      320,
+      454.5
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        119.7,
+        408
+       ],
+       [
+        119.7,
+        408
+       ],
+       [
+        220.4,
+        408
+       ],
+       [
+        206.5,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        129.1,
+        608
+       ],
+       [
+        129.1,
+        608
+       ],
+       [
+        206.4,
+        608
+       ],
+       [
+        187,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        149.8,
+        624
+       ],
+       [
+        149.8,
+        624
+       ],
+       [
+        38,
+        504
+       ],
+       [
+        242.9,
+        624
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        95.7,
+        672
+       ],
+       [
+        95.7,
+        672
+       ],
+       [
+        147.3,
+        672
+       ],
+       [
+        178.6,
+        672
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-eiki-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        51.8,
+        296
+       ],
+       [
+        26.8,
+        152
+       ],
+       [
+        195.9,
+        304
+       ],
+       [
+        270.9,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-mia-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        80.7,
+        32
+       ],
+       [
+        228.3,
+        32
+       ],
+       [
+        616.9,
+        32
+       ],
+       [
+        134.8,
+        664
+       ]
+      ],
+      "": [
+       [
+        87.9,
+        360
+       ],
+       [
+        87.9,
+        360
+       ],
+       [
+        381.4,
+        616
+       ],
+       [
+        154.2,
+        360
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        137.7,
+        232
+       ],
+       [
+        125.9,
+        448
+       ],
+       [
+        381.5,
+        568
+       ],
+       [
+        261,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        134.8,
+        624
+       ],
+       [
+        134.8,
+        624
+       ],
+       [
+        358,
+        624
+       ],
+       [
+        296.5,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        141.1,
+        664
+       ],
+       [
+        139.7,
+        696
+       ],
+       [
+        359,
+        672
+       ],
+       [
+        338.8,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        135.1,
+        712
+       ],
+       [
+        135.1,
+        712
+       ],
+       [
+        358.3,
+        712
+       ],
+       [
+        296.8,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-pandora-390",
+     "stage": [
+      390,
+      775
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        145.4,
+        408
+       ],
+       [
+        145.4,
+        408
+       ],
+       [
+        378.8,
+        408
+       ],
+       [
+        362.3,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        156.9,
+        424
+       ],
+       [
+        156.9,
+        424
+       ],
+       [
+        361.5,
+        608
+       ],
+       [
+        338.2,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        182.4,
+        472
+       ],
+       [
+        182.4,
+        472
+       ],
+       [
+        154.4,
+        624
+       ],
+       [
+        407,
+        472
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        115.9,
+        672
+       ],
+       [
+        115.9,
+        672
+       ],
+       [
+        288.9,
+        672
+       ],
+       [
+        327.9,
+        672
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-eiki-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        191.1,
+        296
+       ],
+       [
+        165.6,
+        152
+       ],
+       [
+        24.1,
+        304
+       ],
+       [
+        51.8,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-mia-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        260.2,
+        32
+       ],
+       [
+        359.4,
+        32
+       ],
+       [
+        349,
+        32
+       ],
+       [
+        25.3,
+        664
+       ]
+      ],
+      "": [
+       [
+        265.1,
+        640
+       ],
+       [
+        265.1,
+        640
+       ],
+       [
+        190.9,
+        616
+       ],
+       [
+        38.4,
+        640
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        298.5,
+        232
+       ],
+       [
+        290.6,
+        448
+       ],
+       [
+        191,
+        568
+       ],
+       [
+        110.1,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        296.5,
+        624
+       ],
+       [
+        296.5,
+        624
+       ],
+       [
+        175.2,
+        624
+       ],
+       [
+        133.9,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        300.8,
+        664
+       ],
+       [
+        299.9,
+        696
+       ],
+       [
+        175.9,
+        672
+       ],
+       [
+        162.3,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        296.8,
+        712
+       ],
+       [
+        296.8,
+        712
+       ],
+       [
+        175.4,
+        712
+       ],
+       [
+        134.1,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "a-pandora-844",
+     "stage": [
+      674,
+      390
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        291.8,
+        408
+       ],
+       [
+        291.8,
+        408
+       ],
+       [
+        228.6,
+        408
+       ],
+       [
+        130.5,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        302.3,
+        424
+       ],
+       [
+        302.3,
+        424
+       ],
+       [
+        212.8,
+        424
+       ],
+       [
+        108.5,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        325.5,
+        472
+       ],
+       [
+        325.5,
+        472
+       ],
+       [
+        24,
+        504
+       ],
+       [
+        171.3,
+        624
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        264.9,
+        672
+       ],
+       [
+        264.9,
+        672
+       ],
+       [
+        146.6,
+        672
+       ],
+       [
+        99.1,
+        672
+       ]
+      ]
+     }
+    }
+   ],
+   "floriel": [
+    {
+     "case": "a-320-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      84,
+      85,
+      179,
+      124.5
+     ],
+     "opaqueBodyExtentPx": [
+      83.5,
+      91.6,
+      216.4,
+      20.6
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "a-320-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      103,
+      102.5
+     ],
+     "opaqueBodyExtentPx": [
+      63.7,
+      64.9,
+      135.5,
+      21.6
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "a-320-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      43,
+      43,
+      111,
+      109.5
+     ],
+     "opaqueBodyExtentPx": [
+      83.5,
+      91.7,
+      216.7,
+      20.5
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      288,
+      352,
+      208
+     ]
+    },
+    {
+     "case": "a-320-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      90,
+      115.5
+     ],
+     "opaqueBodyExtentPx": [
+      83.6,
+      91.5,
+      216.1,
+      20.7
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "a-320-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      51,
+      51,
+      119,
+      117.5
+     ],
+     "opaqueBodyExtentPx": [
+      74.2,
+      76.4,
+      51.4,
+      26.2
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "a-320-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      19,
+      20,
+      133,
+      40.5
+     ],
+     "opaqueBodyExtentPx": [
+      83.7,
+      90.7,
+      212.9,
+      21.5
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      480,
+      640,
+      352
+     ]
+    },
+    {
+     "case": "a-320-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      27,
+      28,
+      87,
+      102.5
+     ],
+     "opaqueBodyExtentPx": [
+      83.6,
+      91.3,
+      215.4,
+      20.9
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      368,
+      464,
+      272
+     ]
+    },
+    {
+     "case": "a-320-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      27,
+      28,
+      79,
+      110.5
+     ],
+     "opaqueBodyExtentPx": [
+      77.8,
+      82.9,
+      174.5,
+      35.7
+     ],
+     "bodyWorstTimeMs": [
+      480,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "a-320-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      103,
+      102.5
+     ],
+     "opaqueBodyExtentPx": [
+      73,
+      77.2,
+      52.8,
+      26.2
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "a-320-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      36,
+      36,
+      23,
+      183.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.7,
+      98.8,
+      188.4,
+      71.6
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      656,
+      320
+     ]
+    },
+    {
+     "case": "a-320-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      20,
+      21,
+      46,
+      129.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.7,
+      98.6,
+      187.9,
+      71.7
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      704,
+      336
+     ]
+    },
+    {
+     "case": "a-320-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      36,
+      36,
+      96,
+      110.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.7,
+      98.6,
+      187.9,
+      71.7
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      704,
+      336
+     ]
+    },
+    {
+     "case": "a-320-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      36,
+      36,
+      54,
+      152.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.6,
+      92.7,
+      177.4,
+      76
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      0
+     ]
+    },
+    {
+     "case": "a-320-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      20,
+      21,
+      62,
+      113.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.7,
+      98.7,
+      188.2,
+      71.6
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-320-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      28,
+      29,
+      51,
+      140.5
+     ],
+     "opaqueBodyExtentPx": [
+      77.3,
+      83,
+      136.8,
+      84.2
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      336,
+      512,
+      864
+     ]
+    },
+    {
+     "case": "a-320-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      20,
+      21,
+      100,
+      75.5
+     ],
+     "opaqueBodyExtentPx": [
+      92.7,
+      98.7,
+      188.2,
+      71.6
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-320-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      28,
+      29,
+      70,
+      121.5
+     ],
+     "opaqueBodyExtentPx": [
+      74.8,
+      75.5,
+      117.9,
+      71.9
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "a-320-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      13,
+      13,
+      47,
+      113.5
+     ],
+     "opaqueBodyExtentPx": [
+      84.2,
+      85.6,
+      44.7,
+      76
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      0
+     ]
+    },
+    {
+     "case": "a-390-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      112,
+      113,
+      326,
+      284
+     ],
+     "opaqueBodyExtentPx": [
+      98,
+      108.2,
+      373.4,
+      125.7
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "a-390-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      257,
+      256
+     ],
+     "opaqueBodyExtentPx": [
+      72.8,
+      74.3,
+      270.7,
+      127
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "a-390-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      72,
+      72,
+      265,
+      264
+     ],
+     "opaqueBodyExtentPx": [
+      98,
+      108.3,
+      373.8,
+      125.6
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      288,
+      352,
+      208
+     ]
+    },
+    {
+     "case": "a-390-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      243,
+      270
+     ],
+     "opaqueBodyExtentPx": [
+      98,
+      108.1,
+      373,
+      125.8
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "a-390-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      80,
+      80,
+      273,
+      272
+     ],
+     "opaqueBodyExtentPx": [
+      86.1,
+      88.9,
+      164.1,
+      132.8
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "a-390-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      47,
+      48,
+      289,
+      191
+     ],
+     "opaqueBodyExtentPx": [
+      98.2,
+      107.1,
+      369,
+      126.7
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      480,
+      656,
+      352
+     ]
+    },
+    {
+     "case": "a-390-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      55,
+      56,
+      239,
+      257
+     ],
+     "opaqueBodyExtentPx": [
+      98.1,
+      107.9,
+      372.2,
+      126
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      368,
+      480,
+      272
+     ]
+    },
+    {
+     "case": "a-390-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      55,
+      56,
+      231,
+      265
+     ],
+     "opaqueBodyExtentPx": [
+      93.8,
+      100.2,
+      322.3,
+      152.2
+     ],
+     "bodyWorstTimeMs": [
+      464,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "a-390-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      257,
+      256
+     ],
+     "opaqueBodyExtentPx": [
+      84.7,
+      89.9,
+      165.8,
+      132.8
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "a-390-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      173,
+      340
+     ],
+     "opaqueBodyExtentPx": [
+      98.1,
+      106.9,
+      342.6,
+      152.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      656,
+      320
+     ]
+    },
+    {
+     "case": "a-390-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      47,
+      48,
+      197,
+      283
+     ],
+     "opaqueBodyExtentPx": [
+      98.2,
+      106.6,
+      341.9,
+      152.5
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "a-390-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      250,
+      263
+     ],
+     "opaqueBodyExtentPx": [
+      98.2,
+      106.6,
+      341.9,
+      152.5
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "a-390-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      64,
+      64,
+      204,
+      304.5
+     ],
+     "opaqueBodyExtentPx": [
+      98.1,
+      98.2,
+      324.8,
+      156.3
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      16
+     ]
+    },
+    {
+     "case": "a-390-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      47,
+      48,
+      214,
+      266
+     ],
+     "opaqueBodyExtentPx": [
+      98.1,
+      106.8,
+      342.4,
+      152.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-390-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      55,
+      56,
+      202,
+      294
+     ],
+     "opaqueBodyExtentPx": [
+      84.2,
+      91.9,
+      274.9,
+      187.5
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      336,
+      512,
+      864
+     ]
+    },
+    {
+     "case": "a-390-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      47,
+      48,
+      253,
+      222.5
+     ],
+     "opaqueBodyExtentPx": [
+      98.1,
+      106.8,
+      340.4,
+      149.9
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-390-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      55,
+      56,
+      222,
+      274
+     ],
+     "opaqueBodyExtentPx": [
+      72.4,
+      73.4,
+      241.2,
+      152.9
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "a-390-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      39,
+      39,
+      197,
+      266
+     ],
+     "opaqueBodyExtentPx": [
+      86,
+      87.9,
+      135.8,
+      158.8
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      16
+     ]
+    },
+    {
+     "case": "a-844-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      270,
+      271,
+      153,
+      104
+     ],
+     "opaqueBodyExtentPx": [
+      271.9,
+      278.7,
+      185.5,
+      19.2
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "a-844-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      217,
+      218,
+      75,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      255,
+      256,
+      116.6,
+      20.1
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "a-844-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      225,
+      225,
+      83,
+      83
+     ],
+     "opaqueBodyExtentPx": [
+      271.9,
+      278.8,
+      185.8,
+      19.1
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      272,
+      352,
+      208
+     ]
+    },
+    {
+     "case": "a-844-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      217,
+      218,
+      63,
+      88
+     ],
+     "opaqueBodyExtentPx": [
+      271.9,
+      278.6,
+      185.3,
+      19.2
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "a-844-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      232,
+      233,
+      90,
+      91
+     ],
+     "opaqueBodyExtentPx": [
+      263.9,
+      265.8,
+      45,
+      24
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "a-844-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      202,
+      203,
+      105,
+      16
+     ],
+     "opaqueBodyExtentPx": [
+      272,
+      278,
+      182.5,
+      19.9
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      496,
+      640,
+      352
+     ]
+    },
+    {
+     "case": "a-844-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      210,
+      210,
+      61,
+      75
+     ],
+     "opaqueBodyExtentPx": [
+      271.9,
+      278.5,
+      184.7,
+      19.4
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      368,
+      464,
+      272
+     ]
+    },
+    {
+     "case": "a-844-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      210,
+      210,
+      53,
+      83
+     ],
+     "opaqueBodyExtentPx": [
+      264,
+      268.5,
+      147.9,
+      25.2
+     ],
+     "bodyWorstTimeMs": [
+      480,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "a-844-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      217,
+      218,
+      75,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      262.9,
+      266.4,
+      46.1,
+      24
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "a-844-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      234,
+      234,
+      21,
+      163
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      286,
+      158.1,
+      70
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      656,
+      304
+     ]
+    },
+    {
+     "case": "a-844-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      221,
+      221,
+      40,
+      118
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      285.9,
+      157.6,
+      70.1
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      320
+     ]
+    },
+    {
+     "case": "a-844-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      234,
+      234,
+      81,
+      103
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      285.9,
+      157.6,
+      70.1
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      320
+     ]
+    },
+    {
+     "case": "a-844-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      234,
+      234,
+      47,
+      137
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      281,
+      148.9,
+      73.7
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      0
+     ]
+    },
+    {
+     "case": "a-844-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      221,
+      221,
+      53,
+      105
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      286,
+      157.9,
+      70
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-844-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      227,
+      228,
+      44,
+      127
+     ],
+     "opaqueBodyExtentPx": [
+      268.2,
+      272.9,
+      115.2,
+      80.6
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      336,
+      512,
+      880
+     ]
+    },
+    {
+     "case": "a-844-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      221,
+      221,
+      85,
+      73
+     ],
+     "opaqueBodyExtentPx": [
+      281,
+      286,
+      157.9,
+      70
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "a-844-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      227,
+      228,
+      59,
+      112
+     ],
+     "opaqueBodyExtentPx": [
+      266.1,
+      266.7,
+      99.5,
+      70.3
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "a-844-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      214,
+      215,
+      40,
+      105
+     ],
+     "opaqueBodyExtentPx": [
+      274,
+      275.1,
+      38.5,
+      73.7
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      0
+     ]
+    }
+   ]
+  },
+  "B": {
+   "patchSha256": "13ad5bb5962ff99430864eaa1352186b3d6a006d4143765ff56809ee93343c45",
+   "geometry": [
+    {
+     "case": "b-kenshi-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        41.4,
+        200
+       ],
+       [
+        39.6,
+        400
+       ],
+       [
+        78.3,
+        400
+       ],
+       [
+        91.8,
+        48
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        14.6,
+        200
+       ],
+       [
+        13.3,
+        400
+       ],
+       [
+        160.1,
+        200
+       ],
+       [
+        120.3,
+        80
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        83,
+        256
+       ],
+       [
+        91.4,
+        400
+       ],
+       [
+        183.1,
+        416
+       ],
+       [
+        151.7,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        115,
+        488
+       ],
+       [
+        115,
+        488
+       ],
+       [
+        162.2,
+        480
+       ],
+       [
+        159.8,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        121.1,
+        544
+       ],
+       [
+        125.1,
+        552
+       ],
+       [
+        178.2,
+        480
+       ],
+       [
+        157.5,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-ark-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        98.9,
+        832
+       ],
+       [
+        98.9,
+        832
+       ],
+       [
+        33.9,
+        832
+       ],
+       [
+        318.1,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        75.9,
+        312
+       ],
+       [
+        69.8,
+        664
+       ],
+       [
+        39.9,
+        392
+       ],
+       [
+        254.7,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        87.7,
+        752
+       ],
+       [
+        87.7,
+        752
+       ],
+       [
+        49.9,
+        752
+       ],
+       [
+        228.6,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-projectile-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        63.2,
+        152
+       ],
+       [
+        78.9,
+        400
+       ],
+       [
+        150.7,
+        336
+       ],
+       [
+        114.1,
+        368
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        116.8,
+        656
+       ],
+       [
+        116.8,
+        656
+       ],
+       [
+        160.5,
+        656
+       ],
+       [
+        176.1,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-kenshi-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        51.3,
+        200
+       ],
+       [
+        49.1,
+        400
+       ],
+       [
+        184,
+        400
+       ],
+       [
+        208,
+        48
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        17.9,
+        200
+       ],
+       [
+        16.3,
+        400
+       ],
+       [
+        285.8,
+        400
+       ],
+       [
+        243.6,
+        80
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        103.1,
+        256
+       ],
+       [
+        113.5,
+        400
+       ],
+       [
+        314.5,
+        408
+       ],
+       [
+        282.6,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        142.9,
+        488
+       ],
+       [
+        142.9,
+        488
+       ],
+       [
+        288.4,
+        480
+       ],
+       [
+        292.7,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        150.4,
+        544
+       ],
+       [
+        155.4,
+        552
+       ],
+       [
+        308.3,
+        480
+       ],
+       [
+        289.9,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-ark-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        108.2,
+        832
+       ],
+       [
+        108.2,
+        832
+       ],
+       [
+        83.8,
+        832
+       ],
+       [
+        521.9,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        92.7,
+        392
+       ],
+       [
+        83.1,
+        696
+       ],
+       [
+        93.3,
+        248
+       ],
+       [
+        422.2,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        90.6,
+        752
+       ],
+       [
+        90.6,
+        752
+       ],
+       [
+        109,
+        752
+       ],
+       [
+        381.2,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-projectile-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        78.4,
+        160
+       ],
+       [
+        98,
+        400
+       ],
+       [
+        274.2,
+        336
+       ],
+       [
+        235.7,
+        128
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        145.2,
+        656
+       ],
+       [
+        145.2,
+        656
+       ],
+       [
+        286.4,
+        656
+       ],
+       [
+        313,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-kenshi-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "actor": [
+       [
+        136,
+        200
+       ],
+       [
+        133,
+        400
+       ],
+       [
+        45.6,
+        400
+       ],
+       [
+        34.4,
+        40
+       ]
+      ],
+      "kenshi-twin-slash__speed": [
+       [
+        89.3,
+        200
+       ],
+       [
+        72,
+        400
+       ],
+       [
+        112.3,
+        200
+       ],
+       [
+        78.1,
+        40
+       ]
+      ],
+      "kenshi-twin-slash__blade": [
+       [
+        158.9,
+        256
+       ],
+       [
+        175,
+        400
+       ],
+       [
+        170.8,
+        416
+       ],
+       [
+        95.2,
+        304
+       ]
+      ],
+      "kenshi-twin-slash__impact-ring": [
+       [
+        220.3,
+        488
+       ],
+       [
+        220.3,
+        488
+       ],
+       [
+        130.4,
+        480
+       ],
+       [
+        110.8,
+        488
+       ]
+      ],
+      "kenshi-twin-slash__shard": [
+       [
+        232,
+        544
+       ],
+       [
+        239.7,
+        552
+       ],
+       [
+        161.3,
+        480
+       ],
+       [
+        106.5,
+        552
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-ark-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "ark-holy-rain__sky": [
+       [
+        236.6,
+        832
+       ],
+       [
+        236.6,
+        832
+       ],
+       [
+        31.3,
+        832
+       ],
+       [
+        308.5,
+        832
+       ]
+      ],
+      "ark-holy-rain__ray": [
+       [
+        207.6,
+        392
+       ],
+       [
+        202.2,
+        696
+       ],
+       [
+        36.6,
+        392
+       ],
+       [
+        252.8,
+        728
+       ]
+      ],
+      "ark-holy-rain__impact-ring": [
+       [
+        226.8,
+        752
+       ],
+       [
+        226.8,
+        752
+       ],
+       [
+        45.3,
+        752
+       ],
+       [
+        229.9,
+        752
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-projectile-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "water-burst-motion__shot": [
+       [
+        191.7,
+        160
+       ],
+       [
+        209.9,
+        400
+       ],
+       [
+        115.1,
+        336
+       ],
+       [
+        112.8,
+        128
+       ]
+      ],
+      "water-burst-motion__impact": [
+       [
+        244.7,
+        656
+       ],
+       [
+        244.7,
+        656
+       ],
+       [
+        124.2,
+        656
+       ],
+       [
+        186.9,
+        656
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-eiki-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        43.5,
+        296
+       ],
+       [
+        28.9,
+        152
+       ],
+       [
+        69,
+        304
+       ],
+       [
+        116.8,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-mia-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        56.9,
+        32
+       ],
+       [
+        169.4,
+        32
+       ],
+       [
+        359,
+        32
+       ],
+       [
+        13.3,
+        664
+       ]
+      ],
+      "": [
+       [
+        62.4,
+        360
+       ],
+       [
+        62.4,
+        360
+       ],
+       [
+        156.4,
+        616
+       ],
+       [
+        29,
+        640
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        93.8,
+        232
+       ],
+       [
+        82.4,
+        448
+       ],
+       [
+        158.5,
+        568
+       ],
+       [
+        104.2,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        85.7,
+        624
+       ],
+       [
+        85.7,
+        624
+       ],
+       [
+        129.4,
+        624
+       ],
+       [
+        145,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        91.8,
+        664
+       ],
+       [
+        90.5,
+        696
+       ],
+       [
+        130.4,
+        672
+       ],
+       [
+        185.9,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        86,
+        712
+       ],
+       [
+        86,
+        712
+       ],
+       [
+        129.7,
+        712
+       ],
+       [
+        145.3,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-pandora-320",
+     "stage": [
+      288,
+      391
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        101.4,
+        408
+       ],
+       [
+        101.4,
+        408
+       ],
+       [
+        232.2,
+        408
+       ],
+       [
+        129.7,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        111.3,
+        608
+       ],
+       [
+        111.3,
+        608
+       ],
+       [
+        217.3,
+        608
+       ],
+       [
+        109,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        133.2,
+        472
+       ],
+       [
+        133.2,
+        472
+       ],
+       [
+        39.3,
+        624
+       ],
+       [
+        168.1,
+        472
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        76,
+        672
+       ],
+       [
+        76,
+        672
+       ],
+       [
+        154.9,
+        672
+       ],
+       [
+        100.2,
+        672
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-eiki-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        53.9,
+        296
+       ],
+       [
+        35.7,
+        152
+       ],
+       [
+        172.4,
+        304
+       ],
+       [
+        239.1,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-mia-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        70.6,
+        32
+       ],
+       [
+        210.6,
+        32
+       ],
+       [
+        533.4,
+        32
+       ],
+       [
+        110.4,
+        664
+       ]
+      ],
+      "": [
+       [
+        77.5,
+        640
+       ],
+       [
+        77.5,
+        640
+       ],
+       [
+        281.2,
+        616
+       ],
+       [
+        129.8,
+        360
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        116.6,
+        232
+       ],
+       [
+        102.3,
+        448
+       ],
+       [
+        283.9,
+        568
+       ],
+       [
+        223.5,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        106.4,
+        624
+       ],
+       [
+        106.4,
+        624
+       ],
+       [
+        247.6,
+        624
+       ],
+       [
+        274.2,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        114.1,
+        664
+       ],
+       [
+        112.4,
+        696
+       ],
+       [
+        248.8,
+        672
+       ],
+       [
+        325.2,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        106.8,
+        712
+       ],
+       [
+        106.8,
+        712
+       ],
+       [
+        248,
+        712
+       ],
+       [
+        274.6,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-pandora-390",
+     "stage": [
+      358,
+      667
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        116,
+        408
+       ],
+       [
+        116,
+        408
+       ],
+       [
+        410.9,
+        408
+       ],
+       [
+        213.1,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        130.7,
+        608
+       ],
+       [
+        130.7,
+        608
+       ],
+       [
+        388.9,
+        424
+       ],
+       [
+        182.6,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        163.1,
+        624
+       ],
+       [
+        163.1,
+        624
+       ],
+       [
+        126.1,
+        624
+       ],
+       [
+        269.9,
+        624
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        78.6,
+        672
+       ],
+       [
+        78.6,
+        672
+       ],
+       [
+        296.7,
+        672
+       ],
+       [
+        169.5,
+        672
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-eiki-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "eiki-sakura__petal": [
+       [
+        131.6,
+        296
+       ],
+       [
+        107.3,
+        152
+       ],
+       [
+        6.3,
+        304
+       ],
+       [
+        60.1,
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-mia-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "mia-song-notes__mic-base": [
+       [
+        187.5,
+        32
+       ],
+       [
+        302,
+        32
+       ],
+       [
+        343.1,
+        32
+       ],
+       [
+        11.2,
+        664
+       ]
+      ],
+      "": [
+       [
+        193.1,
+        360
+       ],
+       [
+        193.1,
+        360
+       ],
+       [
+        121.6,
+        616
+       ],
+       [
+        27.7,
+        360
+       ]
+      ],
+      "mia-song-notes__note": [
+       [
+        220.8,
+        232
+       ],
+       [
+        207.6,
+        448
+       ],
+       [
+        125.2,
+        560
+       ],
+       [
+        100.3,
+        144
+       ]
+      ],
+      "mia-song-notes__impact-ring": [
+       [
+        208.6,
+        624
+       ],
+       [
+        208.6,
+        624
+       ],
+       [
+        88.1,
+        624
+       ],
+       [
+        150.8,
+        624
+       ]
+      ],
+      "mia-song-notes__spark": [
+       [
+        215.7,
+        664
+       ],
+       [
+        214.2,
+        696
+       ],
+       [
+        89.3,
+        672
+       ],
+       [
+        198.2,
+        704
+       ]
+      ],
+      "mia-song-notes__impact-ring mia-song-notes__impact-ring--late": [
+       [
+        209,
+        712
+       ],
+       [
+        209,
+        712
+       ],
+       [
+        88.5,
+        712
+       ],
+       [
+        151.2,
+        712
+       ]
+      ]
+     }
+    },
+    {
+     "case": "b-pandora-844",
+     "stage": [
+      552.28125,
+      374
+     ],
+     "boundaryPxAndWorstTimeMs": {
+      "pandora-dual-orb": [
+       [
+        235.7,
+        408
+       ],
+       [
+        235.7,
+        408
+       ],
+       [
+        216,
+        408
+       ],
+       [
+        130.4,
+        408
+       ]
+      ],
+      "pandora-dual-bolt": [
+       [
+        245.1,
+        424
+       ],
+       [
+        245.1,
+        424
+       ],
+       [
+        201.9,
+        424
+       ],
+       [
+        110.7,
+        648
+       ]
+      ],
+      "pandora-dual-strike__bolt": [
+       [
+        265.9,
+        624
+       ],
+       [
+        265.9,
+        624
+       ],
+       [
+        33.1,
+        624
+       ],
+       [
+        166.8,
+        472
+       ]
+      ],
+      "pandora-dual-strike__ring": [
+       [
+        211.7,
+        672
+       ],
+       [
+        211.7,
+        672
+       ],
+       [
+        142.7,
+        672
+       ],
+       [
+        102.3,
+        672
+       ]
+      ]
+     }
+    }
+   ],
+   "floriel": [
+    {
+     "case": "b-320-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      92,
+      93,
+      92,
+      196
+     ],
+     "opaqueBodyExtentPx": [
+      70.1,
+      77.7,
+      173.2,
+      7.5
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "b-320-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      41,
+      201
+     ],
+     "opaqueBodyExtentPx": [
+      51,
+      51.9,
+      94.4,
+      8.5
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "b-320-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      74,
+      74,
+      46,
+      205
+     ],
+     "opaqueBodyExtentPx": [
+      70.1,
+      77.9,
+      173.5,
+      7.4
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      288,
+      352,
+      208
+     ]
+    },
+    {
+     "case": "b-320-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      34,
+      208
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      77.7,
+      172.9,
+      7.5
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "b-320-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      78,
+      79,
+      50,
+      210
+     ],
+     "opaqueBodyExtentPx": [
+      61.1,
+      63.1,
+      12.7,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "b-320-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      60,
+      60,
+      60,
+      163
+     ],
+     "opaqueBodyExtentPx": [
+      70.3,
+      76.9,
+      169.8,
+      8.3
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      480,
+      640,
+      352
+     ]
+    },
+    {
+     "case": "b-320-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      64,
+      65,
+      32,
+      200
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      77.5,
+      172.3,
+      7.7
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      368,
+      480,
+      272
+     ]
+    },
+    {
+     "case": "b-320-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      64,
+      65,
+      27,
+      205
+     ],
+     "opaqueBodyExtentPx": [
+      66.9,
+      71.6,
+      148.9,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      464,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "b-320-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      41,
+      201
+     ],
+     "opaqueBodyExtentPx": [
+      60,
+      63.8,
+      14,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "b-320-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      9,
+      233
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      76.7,
+      169.5,
+      8
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      512,
+      656,
+      304
+     ]
+    },
+    {
+     "case": "b-320-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      60,
+      60,
+      23,
+      200
+     ],
+     "opaqueBodyExtentPx": [
+      70.3,
+      76.6,
+      169,
+      8.1
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      544,
+      688,
+      320
+     ]
+    },
+    {
+     "case": "b-320-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      53,
+      189
+     ],
+     "opaqueBodyExtentPx": [
+      70.3,
+      76.6,
+      169,
+      8.1
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      544,
+      688,
+      320
+     ]
+    },
+    {
+     "case": "b-320-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      69,
+      70,
+      27,
+      215
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      70.1,
+      157.3,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      0
+     ]
+    },
+    {
+     "case": "b-320-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      60,
+      60,
+      32,
+      191
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      76.7,
+      169.4,
+      8
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-320-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      64,
+      65,
+      25,
+      207
+     ],
+     "opaqueBodyExtentPx": [
+      59.6,
+      65.3,
+      132.5,
+      20
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      336,
+      512,
+      864
+     ]
+    },
+    {
+     "case": "b-320-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      60,
+      60,
+      56,
+      167
+     ],
+     "opaqueBodyExtentPx": [
+      70.2,
+      76.7,
+      169.4,
+      8
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-320-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      64,
+      65,
+      36,
+      196
+     ],
+     "opaqueBodyExtentPx": [
+      50.7,
+      51.2,
+      91.7,
+      8.4
+     ],
+     "bodyWorstTimeMs": [
+      208,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "b-320-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      55,
+      56,
+      23,
+      191
+     ],
+     "opaqueBodyExtentPx": [
+      61,
+      62.2,
+      11,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      0
+     ]
+    },
+    {
+     "case": "b-390-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      91,
+      91,
+      152,
+      339
+     ],
+     "opaqueBodyExtentPx": [
+      87,
+      96.1,
+      399.5,
+      5.7
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "b-390-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      65,
+      347
+     ],
+     "opaqueBodyExtentPx": [
+      63.2,
+      64.4,
+      271.3,
+      5.2
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "b-390-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      59,
+      60,
+      73,
+      355
+     ],
+     "opaqueBodyExtentPx": [
+      87.1,
+      96.3,
+      399.9,
+      5.6
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      288,
+      368,
+      208
+     ]
+    },
+    {
+     "case": "b-390-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      52,
+      360
+     ],
+     "opaqueBodyExtentPx": [
+      87.1,
+      96.1,
+      399.2,
+      5.7
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "b-390-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      67,
+      68,
+      81,
+      363
+     ],
+     "opaqueBodyExtentPx": [
+      75.8,
+      78.3,
+      149.4,
+      13.4
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "b-390-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      96,
+      284
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      95.1,
+      395,
+      6.7
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      480,
+      944,
+      352
+     ]
+    },
+    {
+     "case": "b-390-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      43,
+      44,
+      49,
+      347
+     ],
+     "opaqueBodyExtentPx": [
+      87.1,
+      95.9,
+      398.3,
+      6
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      368,
+      480,
+      272
+     ]
+    },
+    {
+     "case": "b-390-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      43,
+      44,
+      41,
+      355
+     ],
+     "opaqueBodyExtentPx": [
+      81.9,
+      87.3,
+      361.2,
+      13.4
+     ],
+     "bodyWorstTimeMs": [
+      480,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "b-390-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      65,
+      347
+     ],
+     "opaqueBodyExtentPx": [
+      74.4,
+      79.2,
+      151,
+      13.4
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "b-390-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      9,
+      403
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      94.9,
+      394.9,
+      6.3
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      656,
+      304
+     ]
+    },
+    {
+     "case": "b-390-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      33,
+      347
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      94.7,
+      394.2,
+      6.5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "b-390-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      84,
+      328
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      94.7,
+      394.2,
+      6.5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "b-390-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      51,
+      52,
+      41,
+      371
+     ],
+     "opaqueBodyExtentPx": [
+      87.1,
+      87.1,
+      373.6,
+      13.4
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      0
+     ]
+    },
+    {
+     "case": "b-390-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      49,
+      331
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      94.8,
+      394.7,
+      6.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-390-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      43,
+      44,
+      37,
+      359
+     ],
+     "opaqueBodyExtentPx": [
+      72.2,
+      79,
+      339.3,
+      22.3
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      336,
+      512,
+      880
+     ]
+    },
+    {
+     "case": "b-390-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      35,
+      36,
+      88,
+      292
+     ],
+     "opaqueBodyExtentPx": [
+      87.2,
+      94.8,
+      394.7,
+      6.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-390-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      43,
+      44,
+      57,
+      339
+     ],
+     "opaqueBodyExtentPx": [
+      62.8,
+      63.6,
+      267.9,
+      5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "b-390-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      27,
+      28,
+      33,
+      331
+     ],
+     "opaqueBodyExtentPx": [
+      75.6,
+      77.3,
+      147.3,
+      13.4
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      0
+     ]
+    },
+    {
+     "case": "b-844-normal-0",
+     "visibleCelSamples": 45,
+     "bodySamples": 48,
+     "visibleCelsExtentPx": [
+      315,
+      74.3,
+      142,
+      69
+     ],
+     "opaqueBodyExtentPx": [
+      85.3,
+      324.5,
+      152,
+      7.8
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      304,
+      384,
+      224
+     ]
+    },
+    {
+     "case": "b-844-normal-1",
+     "visibleCelSamples": 47,
+     "bodySamples": 32,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      61,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      65.8,
+      298,
+      84.8,
+      9.5
+     ],
+     "bodyWorstTimeMs": [
+      80,
+      160,
+      272,
+      64
+     ]
+    },
+    {
+     "case": "b-844-normal-2",
+     "visibleCelSamples": 41,
+     "bodySamples": 44,
+     "visibleCelsExtentPx": [
+      286,
+      44.3,
+      69,
+      83
+     ],
+     "opaqueBodyExtentPx": [
+      85.3,
+      324.6,
+      152.4,
+      7.7
+     ],
+     "bodyWorstTimeMs": [
+      112,
+      288,
+      368,
+      208
+     ]
+    },
+    {
+     "case": "b-844-normal-3",
+     "visibleCelSamples": 45,
+     "bodySamples": 50,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      49,
+      88
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      324.4,
+      151.8,
+      7.9
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      320,
+      416,
+      240
+     ]
+    },
+    {
+     "case": "b-844-normal-4",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      293,
+      51.3,
+      76,
+      90
+     ],
+     "opaqueBodyExtentPx": [
+      76.1,
+      309.3,
+      10.3,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      704,
+      592,
+      0
+     ]
+    },
+    {
+     "case": "b-844-normal-5",
+     "visibleCelSamples": 66,
+     "bodySamples": 75,
+     "visibleCelsExtentPx": [
+      263,
+      22.3,
+      90,
+      17
+     ],
+     "opaqueBodyExtentPx": [
+      85.5,
+      323.6,
+      148.6,
+      8.6
+     ],
+     "bodyWorstTimeMs": [
+      176,
+      480,
+      640,
+      352
+     ]
+    },
+    {
+     "case": "b-844-normal-6",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      271,
+      29.3,
+      46,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      324.2,
+      151.1,
+      8
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      368,
+      464,
+      272
+     ]
+    },
+    {
+     "case": "b-844-normal-7",
+     "visibleCelSamples": 52,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      271,
+      29.3,
+      39,
+      83
+     ],
+     "opaqueBodyExtentPx": [
+      82.6,
+      318.7,
+      130.8,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      464,
+      320,
+      496,
+      0
+     ]
+    },
+    {
+     "case": "b-844-normal-8",
+     "visibleCelSamples": 59,
+     "bodySamples": 66,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      61,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      75,
+      310.1,
+      11.7,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      608,
+      608,
+      512,
+      0
+     ]
+    },
+    {
+     "case": "b-844-unique-0",
+     "visibleCelSamples": 63,
+     "bodySamples": 201,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      9,
+      128
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      323.4,
+      148.3,
+      8.3
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      512,
+      656,
+      304
+     ]
+    },
+    {
+     "case": "b-844-unique-1",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      263,
+      22.3,
+      31,
+      76
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      323.3,
+      147.8,
+      8.5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "b-844-unique-2",
+     "visibleCelSamples": 66,
+     "bodySamples": 213,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      78,
+      59
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      323.3,
+      147.8,
+      8.5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      544,
+      688,
+      336
+     ]
+    },
+    {
+     "case": "b-844-unique-3",
+     "visibleCelSamples": 71,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      278,
+      37.3,
+      38,
+      99
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      316.5,
+      138.6,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      144,
+      1008,
+      384,
+      0
+     ]
+    },
+    {
+     "case": "b-844-unique-4",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      263,
+      22.3,
+      46,
+      61
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      323.4,
+      148.2,
+      8.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-844-unique-5",
+     "visibleCelSamples": 63,
+     "bodySamples": 57,
+     "visibleCelsExtentPx": [
+      271,
+      29.3,
+      36,
+      86
+     ],
+     "opaqueBodyExtentPx": [
+      75.4,
+      312.4,
+      114.8,
+      20.1
+     ],
+     "bodyWorstTimeMs": [
+      128,
+      336,
+      512,
+      864
+     ]
+    },
+    {
+     "case": "b-844-unique-6",
+     "visibleCelSamples": 63,
+     "bodySamples": 204,
+     "visibleCelsExtentPx": [
+      263,
+      22.3,
+      83,
+      24
+     ],
+     "opaqueBodyExtentPx": [
+      85.4,
+      323.4,
+      148.2,
+      8.4
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      528,
+      672,
+      320
+     ]
+    },
+    {
+     "case": "b-844-unique-7",
+     "visibleCelSamples": 66,
+     "bodySamples": 150,
+     "visibleCelsExtentPx": [
+      271,
+      29.3,
+      54,
+      68
+     ],
+     "opaqueBodyExtentPx": [
+      65.5,
+      297.3,
+      82,
+      9.5
+     ],
+     "bodyWorstTimeMs": [
+      160,
+      352,
+      528,
+      112
+     ]
+    },
+    {
+     "case": "b-844-unique-8",
+     "visibleCelSamples": 69,
+     "bodySamples": 225,
+     "visibleCelsExtentPx": [
+      256,
+      14.3,
+      31,
+      61
+     ],
+     "opaqueBodyExtentPx": [
+      76,
+      308.5,
+      8.6,
+      12.9
+     ],
+     "bodyWorstTimeMs": [
+      688,
+      784,
+      688,
+      0
+     ]
+    }
+   ]
+  }
+ }
+}

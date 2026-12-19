@@ -1,0 +1,157 @@
+--- a/monster-hero/src/parts/57-screen-monster-dex.jsx
++++ b/monster-hero/src/parts/57-screen-monster-dex.jsx
+@@ -170,8 +170,105 @@
+   </div>
+ );
+ 
++// 図鑑の試写室だけで使うカメラ。本体・飛ぶ物・着弾を含む座標系を一緒に収める。
++// 1再生中は同じ画角。溜め・放つ瞬間・帰還で画角を変えず、技の距離と順番には触れない。
++function DexMotionTheater({ mon, take, playing, image, onClose, onReplay }) {
++  const frame = React.useRef(null);
++  const closeBtn = React.useRef(null);
++  const againBtn = React.useRef(null);
++  const motion = skillAttackMotionOf(mon.id, mon.atkMotion || 'default', take.skillName, take.kind === 'unique');
++  const blades = motion==='kenshiTwinBlade';
++  const body = blades ? 480 : 320;
++  const wide = ['kenshiTwinBlade','zanCombo','eikiSakuraCombo','waterBurst','pandoraDualThunder'].includes(motion);
++  React.useLayoutEffect(() => {
++    const el=frame.current;
++    // 1枚の正方形の立ち絵。上に飛ぶ光の雨は絵の上端よりさらに226px上まで使う。
++    // 剣士の斬り返しは左右±92px＋回転する全身・残像のぶんも空ける。
++    const fit=() => {
++      const w=el.clientWidth, h=el.clientHeight;
++      const named=take.kind==='unique';
++      const strip=named ? 52 : 0;
++      // 横の低い画面では、花びらの宙返りと分身雷の広がりも上まで収める。
++      const shortWide = w>h && h<=500;
++      const top = shortWide && motion==='eikiSakuraCombo' ? 442
++        : shortWide && motion==='pandoraDualThunder' ? 516
++        : blades ? 456 : motion === 'arkHolyRain' ? 454 : wide ? 360 : 502;
++      const below = blades ? 270 : 186;
++      const across = blades ? 850 : motion==='waterBurst' ? 438 : wide ? 640 : 462;
++      const scale=Math.max(.05,Math.min((w-16)/across,(h-strip-16)/(top+below),1.65));
++      el.style.setProperty('--dex-camera-scale',String(scale));
++      el.style.setProperty('--dex-camera-x',(w/2-(blades?18*scale:0))+'px');
++      el.style.setProperty('--dex-camera-y',((h-strip+(top-below)*scale)/2)+'px');
++      el.style.setProperty('--dex-impact-y',((h-strip)/2)+'px');
++      el.style.setProperty('--dex-fx-fit',String(Math.min(1,(w-12)/420,(h-strip-12)/420)));
++      el.style.setProperty('--dex-target-size',Math.max(1,Math.min(164,(w-16)/1.95,(h-strip-16)/2.5))+'px');
++    };
++    fit();
++    const ro=typeof ResizeObserver==='function' ? new ResizeObserver(fit) : null;
++    ro?.observe(el);
++    window.addEventListener('resize',fit);
++    return ()=>{ro?.disconnect();window.removeEventListener('resize',fit);};
++  },[motion,wide,blades,take.kind]);
++  React.useLayoutEffect(()=>{closeBtn.current?.focus({preventScroll:true});},[]);
++  const keys=e=>{
++    if(e.key==='Escape'){e.preventDefault();onClose();return;}
++    if(e.key==='Tab'){
++      e.preventDefault();
++      const next=againBtn.current;
++      (document.activeElement===closeBtn.current && !next?.disabled ? next : closeBtn.current)?.focus();
++    }
++  };
++  const title=take.skillName || (take.kind==='unique' ? mon.unique?.names?.[0]||'固有技' : '通常攻撃');
++  return ReactDOM.createPortal(
++    <section data-dex-theater role="dialog" aria-modal="true" aria-labelledby="dex-motion-title" onKeyDown={keys}
++      style={{position:'fixed',inset:0,zIndex:9500,display:'flex',flexDirection:'column',background:'#101827',color:'white',
++        padding:'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'}}>
++      <style>{`
++        [data-dex-theater] .spm__band{left:12px;right:auto;top:auto;bottom:9px;width:min(68%,244px);height:36px;padding:0 8px;gap:6px;justify-content:center}
++        [data-dex-theater] .spm__face{width:30px;height:30px;margin-top:0}
++        [data-dex-theater] .spm__name{font-size:clamp(12px,4cqw,16px)!important}
++        [data-dex-theater] .spm__shock,[data-dex-theater] .spm__finish{top:var(--dex-impact-y);scale:var(--dex-fx-fit);transform-origin:0 0}
++        [data-dex-theater] .spm__gather{top:var(--dex-camera-y);scale:var(--dex-fx-fit);transform-origin:0 0}
++        @media (orientation:landscape) and (max-height:500px) {
++          [data-dex-theater]{display:grid!important;grid-template-columns:minmax(0,1fr) 170px}
++          [data-dex-theater] footer{display:flex;align-items:center;border-top:0!important;border-left:1px solid #796745}
++          [data-dex-theater] footer>div,[data-dex-theater] footer>div>div:last-child{display:grid!important;width:100%;gap:10px!important}
++          [data-dex-theater] footer>div{gap:18px!important}
++        }
++      `}</style>
++      <div ref={frame} data-attack-preview-stage className="relative flex-1 min-h-0 overflow-hidden"
++        style={{containerType:'size',background:'radial-gradient(ellipse at 50% 78%,#233048 0%,#141e30 44%,#0c1220 86%)'}}>
++        <div data-attack-preview-art className="absolute" style={{left:'var(--dex-camera-x,50%)',top:'var(--dex-camera-y,64%)',width:body,height:body,
++          transform:'translate(-50%,-50%) scale(var(--dex-camera-scale,0.5))',transformOrigin:'center'}}>
++          <BattleAttackMotionPreview image={image} anim={playing?.anim||null} baseId={mon.id}/>
++        </div>
++        {/* 固有の絵は共有部品がbodyに重ねる。測る目印だけを画面に合わせる(最大1.9倍、上下最大1.2倍)。 */}
++        <span aria-hidden="true" data-dex-fx-target style={{position:'absolute',left:'50%',top:'var(--dex-impact-y,47%)',height:1,
++          width:'var(--dex-target-size,min(150px,43cqw,31cqh))',transform:'translate(-50%,-50%)'}}/>
++        {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
++        {playing?.anim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={playing.anim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-dex-fx-target]"/>}
++        {playing?.kind==='unique'&&playing.anim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={playing.anim} mon={mon} ownerId={mon.id}/>}
++      </div>
++      <footer style={{flex:'none',borderTop:'1px solid #796745',background:'#131a26',padding:'8px 12px'}}>
++        <div style={{maxWidth:768,margin:'auto',display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
++          <div style={{flex:'1 0 112px',minWidth:0}}>
++            <div className="text-[11px] font-bold text-slate-300">{mon.name}</div>
++            <h2 id="dex-motion-title" className="text-base font-black text-amber-100 leading-tight">{title}</h2>
++          </div>
++          <div style={{display:'flex',alignItems:'center',gap:8,marginLeft:'auto'}}>
++            <button ref={closeBtn} type="button" data-dex-motion-close className="mhg-plate thin" onClick={onClose}>技選択へ戻る</button>
++            <button ref={againBtn} type="button" data-dex-motion-replay className="mhg-plate" disabled={!!playing} onClick={()=>{closeBtn.current?.focus({preventScroll:true});onReplay();}} style={{fontSize:13,minWidth:84,padding:'0 10px'}}>{playing?'再生中…':'もう一度'}</button>
++          </div>
++        </div>
++      </footer>
++    </section>,document.body);
++}
++
+ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMonsterIds, masuMons, dexColorKey, getAtkSkillLevels, getUniqueSkillLevels, onMissing, onBackToDetail, onStopPreview, onPlayPreview }) {
+       const [idleMotion]=useDexIdleMotion();
++      const [take,setTake]=React.useState(null);
++      const trigger=React.useRef(null);
++      React.useLayoutEffect(()=>{if(!take&&trigger.current){trigger.current.focus({preventScroll:true});trigger.current=null;}},[take]);
+       const monsters=dexMonsterList();
+       const mon=monsters.find(m=>m.id===dexMonsterId)||null;
+       if(!mon||!unlockedMonsterIds.includes(mon.id)){ onMissing(); return null; }
+@@ -184,6 +281,7 @@
+       // 進行中の setTimeout を画面のライフサイクルで止めると、演出が途中で固まるため
+       const playAttackPreview=async(kind,skillName=null)=>{
+         if(playingKind)return;
++        setTake({kind,skillName});
+         await onPlayPreview(mon,kind,atkMotion,skillName);
+       };
+       // 技ごとに動きが違う子は、技を1つずつ選んで見られる(デバッグ画面と同じ部品。対象の子が増えれば自動で出る)
+@@ -194,33 +292,25 @@
+           {playingKind===kind?'再生中…':label}
+         </button>
+       );
+-      return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
++      const image=mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>;
++      return <><div data-mh-screen className={SCREEN_SHELL_CLASS} style={take?{display:'none'}:undefined}>
+         <ScreenHead title={`${mon.name}の攻撃アクション`} accent="text-amber-100" note="Attack Action"
+           onBack={backToDetail} backLabel="図鑑の詳細へ戻る"/>
+         {/* 演出の舞台。立ち絵は下寄りに置き、音符や光が上へ抜けるぶんの余白を上に残す */}
+-        <div data-attack-preview-stage className="relative flex-1 min-h-0 overflow-hidden rounded-2xl border border-cyan-500/60 bg-gradient-to-b from-slate-900 to-slate-950">
+-          {/* 立ち絵も演出も、まとめて少しだけ拡大して見せる(演出の移動量はpx固定なので、
+-              ここを大きくしないと図鑑の枠と同じ大きさのままになる)。
+-              拡大の基準は足元にして、伸びるぶんはすべて上の余白へ向ける */}
++        {!take&&<div data-attack-preview-stage className="relative flex-1 min-h-0 overflow-hidden rounded-2xl border border-cyan-500/60 bg-gradient-to-b from-slate-900 to-slate-950">
+           <div data-attack-preview-art className="absolute left-1/2" style={{bottom:'11%',width:'clamp(132px, 44vw, 184px)',height:'clamp(132px, 44vw, 184px)',transform:'translateX(-50%) scale(1.15)',transformOrigin:'bottom center'}}>
+-            {/* 待機アニメ(翼の羽ばたきなど)もバトルと同じ場面で重ねる。持たない子は今までどおり1枚の絵 */}
+-            <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
++            <BattleAttackMotionPreview image={image} anim={null} baseId={mon.id}/>
+           </div>
+-          {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
+-          {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+           {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
+-          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
+-          {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
+-          <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
+-        </div>
+-        <div className={SCREEN_FOOTER_CLASS}>
++        </div>}
++        <div className={SCREEN_FOOTER_CLASS} onClickCapture={e=>{const b=e.target.closest?.('button');if(b)trigger.current=b;}}>
+           <div className="w-full max-w-md mx-auto flex gap-2">
+             {kindButton('normal','通常攻撃')}
+             {kindButton('unique','固有技')}
+           </div>
+           <SkillMotionPicker lists={skillMotionLists} playingName={playing?.skillName||null} disabled={!!playingKind} onPlay={(kind,name)=>playAttackPreview(kind,name)}/>
+         </div>
+-      </div>;}
++      </div>{take&&<DexMotionTheater mon={mon} take={take} playing={playing} image={image} onClose={()=>{onStopPreview();setTake(null);}} onReplay={()=>{if(!playingKind){Audio_.se.tap();playAttackPreview(take.kind,take.skillName);}}}/>}</>;}
+ 
+ // モンスターのタイプの小さな印(確認待ちの試作 MONSTER_TYPES。切のときは何も出さない)
+ // compact … サブはアイコンだけ(図鑑の一覧のような狭い場所)
