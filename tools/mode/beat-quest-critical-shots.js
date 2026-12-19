@@ -84,6 +84,7 @@ const INIT = () => {
         const party = { members: [{ sp: 'Tiger', exp: 400 }, { sp: 'Kyubi', exp: 400 }, { sp: 'Suezo', exp: 400 }] };
         const b = beatQuestRunStart({ party, boss: BEAT_QUEST_TURN_BOSSES[0], tier: 2, seed: 7 });
         b.run.story = 3; b.foe = { ...b.foe, sp: 'Kyubi', name: 'キュウビ', hpMax: 9000, hp: 4000 };
+        if (foeNo) b.run.story = foeNo; // 話ごとの戦いの背景(第2章など)もその話で出す
         if (foeNo) { const f = BEAT_QUEST_STORY_FOES[foeNo]; const { look: _l, ...rest } = b.foe; b.foe = { ...rest, sp: f.sp, name: f.name, ...(f.look && !foeBefore ? { look: f.look } : {}) }; }
         // ko … 当てた数字で敵の体力が0になる(撃破の札)/ big … 7けたの数字(高い桁)
         if (k === 'ko') { b.foe = { ...b.foe, hp: 0 }; b.over = 'win'; } // 撃破の札は体力0で勝った時だけ(beatQuestSceneKo)
