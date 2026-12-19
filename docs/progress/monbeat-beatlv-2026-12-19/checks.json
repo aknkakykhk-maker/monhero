@@ -1,0 +1,113 @@
+[
+  {
+    "size": "320x568",
+    "roster": [
+      "試演モッチー ビートLv.21 譜面Lv.27まで 普通",
+      "試演ライガー ビートLv.15 譜面Lv.24まで 普通",
+      "試演ピクシー ビートLv.3 譜面Lv.16まで 普通",
+      "試演スエゾー まだ一緒に遊んでいない 譜面Lv.14まで ご機嫌"
+    ],
+    "detailsCompared": 4,
+    "wholeListAndDetailTextMatches": true,
+    "navigation": {
+      "fromMonBeat": "return to mode selection",
+      "fromManagement": "return to M/B management",
+      "managementUnstyled": true
+    },
+    "listRowSize": [
+      [
+        276,
+        51
+      ],
+      [
+        276,
+        51
+      ],
+      [
+        276,
+        51
+      ],
+      [
+        276,
+        51
+      ]
+    ],
+    "storedValuesUnchanged": true,
+    "horizontalOverflow": 0,
+    "errors": []
+  },
+  {
+    "size": "390x844",
+    "roster": [
+      "試演モッチー ビートLv.21 譜面Lv.27まで 普通",
+      "試演ライガー ビートLv.15 譜面Lv.24まで 普通",
+      "試演ピクシー ビートLv.3 譜面Lv.16まで 普通",
+      "試演スエゾー まだ一緒に遊んでいない 譜面Lv.14まで ご機嫌"
+    ],
+    "detailsCompared": 4,
+    "wholeListAndDetailTextMatches": true,
+    "navigation": {
+      "fromMonBeat": "return to mode selection",
+      "fromManagement": "return to M/B management",
+      "managementUnstyled": true
+    },
+    "listRowSize": [
+      [
+        346,
+        51
+      ],
+      [
+        346,
+        51
+      ],
+      [
+        346,
+        51
+      ],
+      [
+        346,
+        51
+      ]
+    ],
+    "storedValuesUnchanged": true,
+    "horizontalOverflow": 0,
+    "errors": []
+  },
+  {
+    "size": "844x390",
+    "roster": [
+      "試演モッチー ビートLv.21 譜面Lv.27まで 普通",
+      "試演ライガー ビートLv.15 譜面Lv.24まで 普通",
+      "試演ピクシー ビートLv.3 譜面Lv.16まで 普通",
+      "試演スエゾー まだ一緒に遊んでいない 譜面Lv.14まで ご機嫌"
+    ],
+    "detailsCompared": 4,
+    "wholeListAndDetailTextMatches": true,
+    "navigation": {
+      "fromMonBeat": "return to mode selection",
+      "fromManagement": "return to M/B management",
+      "managementUnstyled": true
+    },
+    "listRowSize": [
+      [
+        493.6875,
+        51
+      ],
+      [
+        493.6875,
+        51
+      ],
+      [
+        493.6875,
+        51
+      ],
+      [
+        493.6875,
+        51
+      ]
+    ],
+    "storedValuesUnchanged": true,
+    "horizontalOverflow": 0,
+    "errors": []
+  }
+]
