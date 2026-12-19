@@ -1,0 +1,525 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -11670,4 +11670,7 @@
+   { id: 'npc_night_keeper', name: '石庭の人', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+   { id: 'npc_durahan', name: 'デュラハン', role: 'ゲスト', speakBottom: true, accent: '#a5b4fc', image: 'images/monster-icons/face/durahan.png', storyFigure: 'images/monsters/durahan.png', expressions: [], defaultExpression: 'normal' },
++  // 第11章。塔の下の宿の人は役名だけ。ギガロンは山場と同じ姿を使う。
++  { id: 'npc_tower_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
++  { id: 'npc_gigalon', name: 'ギガロン', role: 'ゲスト', speakBottom: true, accent: '#67e8f9', image: 'images/monster-icons/face/c065.png', storyFigure: 'images/monsters/c065.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+@@ -17192,4 +17195,377 @@
+ });
+ // </beat-quest-story-ch10>
++
++// <beat-quest-story-ch11>
++// 第11章。台本は docs/progress/beat-quest-astra-2026-12-12/received/ch11-script-draft_v3.md。
++// 第107話の思い出は序章の約束。父の譜面の最後の小節は白紙のまま第12章へ。
++const BEAT_QUEST_STORY_CH11 = Object.freeze({
++  chapter: 11, title: "黒い楽団の本拠",
++  out0: [
++    { band:true, fxText:"差出人のない追加ディスク。黒い包み紙は、ほどくと裏が白かった。", holdMs:2500, bg:"monhero_plaza", bgm:"default", frame:"none" },
++    { who:"sorashido", e:"normal", t:"夜の城からもらった地図、帰り道から見直しておきましたよ。" },
++    { who:"sorashido", e:"troubled", t:"ただ、上へ行く印のほうが大きいんです。帰り道も見えるようにしておきましょう。" },
++    { who:"dra", e:"normal", t:"おで、今度は誰かを置いていかないぞ。" },
++    { who:"atsu", e:"happy", t:"宿があったら、歌は俺に任せてよ笑" },
++    { who:"momosuke", e:"happy", t:"じゃあ、ももはお客さん。途中で外れたら拍手で知らせるね。" },
++    { who:"mua", e:"normal", t:"{name}、白い方も取っておいて。開けたら、見えなくなりそうだから。" },
++    { who:"mua", e:"happy", t:"なにそれ、最後まで歌わせてあげてｗ" },
++    { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第1話 登る五線", holdMs:1500, bg:"<tower_ladder・仮>", frameLabel:"ビートクエスト" },
++  ],
++  episodes: [
++    { no: 1, title: "登る五線",
++      start: [
++        { band:true, fxText:"黒い楽団の塔に、五本の線が巻きつく。歌が上へ送られるたび、ごく小さな色が一つずつ離れた。", holdMs:2500, bg:"<tower_ladder・仮>" },
++        { who:"sorashido", e:"troubled", t:"……次から数える時は、まず、何を数えるか言います。戻せる歌の数を見ますね。" },
++        { who:"mua", e:"happy", t:"戻す分なら、あたしも指で数えられるぢゃん♪" },
++        { who:"mua", e:"normal", t:"ありがと。あたしも、途中で分かんなくなったら言うね♪" },
++        { who:"sorashido", e:"happy", t:"では、自分が読み上げます。みゅあさんが途中で止めてくださいねー。" },
++        { who:"atsu", e:"happy", t:"帰る道にも目印つけよ！ 先の道だけじゃなくて！" },
++        { who:"atsu", e:"troubled", t:"あ、裏返すと同じ矢印になっちゃう。字で書いとくか！" },
++        { who:"takt", e:"normal", t:"それなら、地図の表と裏の両方を見ましょう。" },
++        { who:"kiki", e:"normal", t:"登る前に「宿」と書きまつ。向きが変わっても、字なら読めますから。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"デュラハンの地図を見て、塔の最初の足場へ。" },
++      ],
++      side: [
++        { band:true, fxText:"塔の足もとの荷札を拾い、歌が来た方を写す。出ていく方向は、空欄のまま。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"譜面の足場の番が、荷の上を歩く者だけを見張っている。歌の荷は壊さず、足場を横へ広げる。", holdMs:2500, bg:"<tower_ladder・仮>" },
++        { who:"takt", e:"troubled", t:"足場が揺れている時は、次へ足を出さずに待ってください。" },
++        { who:"kiki", e:"normal", t:"私が下を見ていまつ。{name}さんは、上だけ見てて大丈夫でつ。" },
++      ],
++      end: [
++        { band:true, fxText:"外梯子が開く。先には音を一つずつ教わる楽団員。全員が手を上げたまま、始まる合図を待っていた。", holdMs:2500, bg:"<tower_ladder・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kiki", e:"troubled", t:"一人も、合図を出す人がいまてん。" },
++        { who:"atsu", e:"happy", t:"じゃあ「宿」の看板、いちばん上からも見えるとこにつけようよ！" },
++        { who:"mua", e:"happy", t:"ほんとだ。上がってから振り返ると、帰れるって分かるね♪" },
++      ],
++    },
++    { no: 2, title: "出だしの練習",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第2話 出だしの練習", holdMs:1500, bg:"<tower_practice・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"楽団員は七人。音を出すたび、最初の一人と最後の一人が入れ替わった。", holdMs:2500, bg:"<tower_practice・仮>" },
++        { who:"npc_minion", e:"excited", t:"やり直しです！ 今度は先生のつもりで、お互いを見ないように！" },
++        { who:"npc_minion", e:"troubled", t:"あれ。いま早かったの、わたしじゃなかったんですか。" },
++        { who:"npc_mia", e:"normal", t:"逆ね。始める人の肩が下がったら、みんなで入りましょう。" },
++        { who:"npc_mia", e:"normal", t:"誰か一人のせいにしても、また同じところでつまずくわ。" },
++        { who:"atsu", e:"normal", t:"そうそう。口に出す前に、一回だけ周り見るんだよ笑" },
++        { who:"atsu", e:"happy", t:"まず目が合った人からね。全員が先生を待ってたら、夕方になるよ笑" },
++        { who:"kiki", e:"surprise", t:"私たち、止めに来たのでつが……教えていまつね。" },
++        { who:"kiki", e:"surprise", t:"あ、今のは前よりそろってまつ。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"合図を探し、稽古場の奥へ。" },
++      ],
++      side: [
++        { band:true, fxText:"一人だけいつも最後になる団員の椅子を、みんなの手が見える所へ動かす。譜面は変えない。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"稽古場の音箱は、揃った声まで片端から吸い込む。", holdMs:2500, bg:"<tower_practice・仮>" },
++        { who:"npc_mia", e:"happy", t:"上手くいった声を隠さないで。一回だけ、この場に返して。" },
++        { who:"npc_minion", e:"troubled", t:"取っておくための棚に入れなくても、いいんですか？" },
++        { who:"npc_mia", e:"normal", t:"次に歌うためなら、今も耳に置いておけるわ。" },
++      ],
++      end: [
++        { band:true, fxText:"七人の出だしが揃う。誰も先生を呼ばず、最後まで歌えた。", holdMs:2500, bg:"<tower_practice・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"npc_minion", e:"troubled", t:"また練習していいのかな。" },
++        { who:"atsu", e:"happy", t:"そりゃいいよ。俺も、うまくいった日ほどもう一回やりたいもん笑" },
++        { who:"npc_mia", e:"happy", t:"ええ。歌ったのは、みんなの声だもの。" },
++        { who:"kiki", e:"normal", t:"今度は誰かの番まで、ちゃんと待てそうでつね。" },
++      ],
++    },
++    { no: 3, title: "下りる名札",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第3話 下りる名札", holdMs:1500, bg:"<tower_inn・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"塔の近くの宿に、帰ってきた人だけが裏返す名札。空欄の名札は湯気の前に残る。", holdMs:2500, bg:"<tower_inn・仮>" },
++        { who:"erubin", e:"normal", t:"戻れる所はある。下りることを、負けだったみたいに書かなくていいね。" },
++        { who:"npc_tower_inn", e:"troubled", t:"ここの名札、下りた人の名前だけ赤く書く決まりでして。" },
++        { who:"erubin", e:"normal", t:"じゃあ、赤い線は消さなくていいから、次に座る椅子の目印にしようか。" },
++        { who:"atsu", e:"happy", t:"お茶もう一個ある？ 最後の人の分、別にしとこうよ！" },
++        { who:"atsu", e:"happy", t:"ぬるくなったのが好きな人もいるし、ふた置いとこう！" },
++        { who:"kiki", e:"normal", t:"いいでつね。上の方で声が聞こえなくなったら、この名札を目印にしましょう。" },
++        { who:"kiki", e:"normal", t:"いつ帰ってきても、腰を下ろせるようにしておきまつ。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"塔の下まで一度戻り、下りる名札を確かめる。" },
++      ],
++      side: [
++        { band:true, fxText:"名前が読めなくなった名札を、木目の印で持ち主へ返す。どちらの側を表にするかは、持ち主が決める。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"引き手が名札を集めて上へ運ぶ。空になった棚を見た宿の人の手が止まる。", holdMs:2500, bg:"<tower_inn・仮>" },
++        { who:"erubin", e:"normal", t:"使っている名札は、持っていっていい物じゃないよ。こっちに一度返して。" },
++        { who:"npc_tower_inn", e:"troubled", t:"よく動く棚です。右からだと名札が押しつぶされますよ。" },
++        { who:"kiki", e:"normal", t:"名札を落とさない方に回りまつ。{name}さん、こっちでつ。" },
++      ],
++      end: [
++        { band:true, fxText:"名札が棚に戻る。表を向いたばかりの名札の前に、えるびんが湯気の立つ杯を置いた。", holdMs:2500, bg:"<tower_inn・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kiki", e:"happy", t:"帰る人の場所は、まだありまつ。" },
++        { who:"npc_tower_inn", e:"happy", t:"名札を掛け直したら、扉の前で待つ人がひとり減りました。" },
++        { who:"erubin", e:"happy", t:"よかった。呼ばれない席も、空いてていいんだよ。" },
++      ],
++    },
++    { no: 4, title: "降ろす荷台",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第4話 降ろす荷台", holdMs:1500, bg:"<tower_lift・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"塔には上がる荷台と、下ろす荷台。同じ大きさの箱が並ぶ。", holdMs:2500, bg:"<tower_lift・仮>" },
++        { who:"dra", e:"surprise", t:"おで、登らない荷物なんて無いと思ってたぞ。" },
++        { who:"momosuke", e:"troubled", t:"ドラちゃん、箱の「こちらが上」って、行き先のことじゃないからね？" },
++        { who:"npc_clockkeeper", e:"normal", t:"下りる荷台も動かさないと、下で待つ人に何も届かない。" },
++        { who:"dra", e:"surprise", t:"おで、それならずっと逆に見てたな。" },
++        { who:"momosuke", e:"normal", t:"ドラちゃん、今日は先頭と最後尾、どっち？" },
++        { who:"dra", e:"happy", t:"おで、最後尾がいい。荷がずれたら、最後に止められるからな。" },
++        { who:"kyuko", e:"happy", t:"じゃあ声だけ後ろからお願い。前はわたしが見とくね。" },
++        { who:"npc_clockkeeper", e:"normal", t:"引く綱と、止める綱は別だ。止める方を先に渡そう。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"上りと下りの荷台を見分ける。" },
++      ],
++      side: [
++        { band:true, fxText:"休みから戻った楽団員に、下りの荷台を一度貸す。上から見ると同じ色なので、下の角にだけ白布を結ぶ。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"綱持ちの腕試しは荷を落とさず、下の足場に戻すこと。きゅうこが途中で止まって、揺れが収まってから綱を進める。", holdMs:2500, bg:"<tower_lift・仮>" },
++        { who:"dra", e:"troubled", t:"箱が足もとで滑ってる！ おで、綱を離さないぞ。" },
++        { who:"momosuke", e:"normal", t:"止まった。今のうちに、横から降ろそ！" },
++      ],
++      end: [
++        { band:true, fxText:"荷台が底についた。上がる人と下りる人が初めて同じ綱を使わずに通れる。", holdMs:2500, bg:"<tower_lift・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kyuko", e:"happy", t:"出口の方まで先にできたね。あとは上だけ笑" },
++        { who:"dra", e:"happy", t:"おでがいちばん最後でも、下までちゃんと見えたぞ。" },
++        { who:"momosuke", e:"happy", t:"うん。じゃあそのまま上の階でも、後ろお願いね。" },
++      ],
++    },
++    { no: 5, title: "返せない箱",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第5話 返せない箱", holdMs:1500, bg:"<tower_store・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"倉庫の箱に、島と同じ白い荷札。宛名の欄には何も書かれていない。", holdMs:2500, bg:"<tower_store・仮>" },
++        { who:"mua", e:"troubled", t:"これ、返す人の名前を書かなかったんだ。" },
++        { who:"mua", e:"troubled", t:"箱を返しても、届ける家が分かんなかったら困るぢゃん。" },
++        { who:"npc_mia", e:"normal", t:"呼べる人がいれば、持って帰れるわ。歌も、そうだったらいい。" },
++        { who:"npc_mia", e:"normal", t:"思い出せる所からでいいわ。海のそばか、窓の下か。" },
++        { who:"mua", e:"happy", t:"港の宿なら分かるよ。洗濯物が目印♪" },
++        { band:true, fxText:"パンドラが小さな箱を一度だけ開けた。中身はからっぽだが、今度は誰も落胆しなかった。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"返すために、空けて置くこともあるのですね。" },
++        { who:"takt", e:"normal", t:"分からない分にも、戻る先を選び直せる余白を残しましょう。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"預けられた歌を探し、箱のあいだへ。" },
++      ],
++      side: [
++        { band:true, fxText:"箱を整理するだけの手伝い。聞いたことのない歌は勝手に開けず、表の荷札に見つけた場所だけ書き添える。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"歌箱の番は、荷札から指を離したとたん次の箱を開けないよう留め具をかける。", holdMs:2500, bg:"<tower_store・仮>" },
++        { who:"mua", e:"angry", t:"そのまま留めていいから、地面へ戻す道だけ開けて！" },
++        { who:"takt", e:"troubled", t:"運ぶ途中の箱です。荷札が散らない方から開けてください。" },
++        { who:"mua", e:"troubled", t:"うん、返す先をまた忘れたらいやだもん。" },
++      ],
++      end: [
++        { band:true, fxText:"動かせる箱だけ、下りの荷台にのせる。上へ送る線はまだ止まらない。", holdMs:2500, bg:"<tower_store・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"npc_mia", e:"normal", t:"音の続きは、いまはまだあっちにある。空を向いた管が一本残ってる。" },
++        { who:"mua", e:"surprise", t:"見て、管の先だけ、風が逆に吹いてる。" },
++        { who:"takt", e:"normal", t:"ええ。まだ外へ出ていない音の行き先が、そこにあります。" },
++      ],
++    },
++    { no: 6, title: "最後の宿屋",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第6話 最後の宿屋", holdMs:1500, bg:"<tower_bench・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"最後の宿屋の前に、一行が座る。あつは最初の音を、今度は慌てず探した。", holdMs:2500, bg:"<tower_bench・仮>" },
++        { who:"atsu", e:"happy", t:"チャララ〜ラ〜ラ〜、ララ〜〜ン♪" },
++        { who:"npc_tower_inn", e:"normal", t:"窓、少し開けましょうか。外でも聞きたい人がいそうです。" },
++        { band:true, fxText:"途中で音が裏返らない。最後まで、誰も息を足さなかった。", holdMs:2500 },
++        { who:"momosuke", e:"surprise", t:"……あつ、全部合ってた。いまの、ももも知ってる音だった。" },
++        { who:"kiki", e:"happy", t:"最後の音までいったら、ももさんが先に息を吐きました。" },
++        { who:"atsu", e:"happy", t:"俺もちゃんと聞こえたよ。父ちゃんのより上手いかは、帰って歌ってからね笑" },
++        { who:"momosuke", e:"happy", t:"声、出さないで待ってたの。いいとこに入っちゃいそうで。" },
++        { who:"mua", e:"happy", t:"帰ったら、窓辺のお客さん役だもんね♪" },
++        { who:"atsu", e:"happy", t:"絶対ね。父ちゃんに聞かれると思うと、そこで外すかも笑" },
++        { who:"mua", e:"happy", t:"そのときは、窓開ける役もあたしがやる♪" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"宿の外で身体を休め、上の管へ向かう。" },
++      ],
++      side: [
++        { band:true, fxText:"宿の外に空いた椅子を並べる。帰ったら歌を聞かせたい人の分。唱えた願いは一人ずつ胸の中にしまう。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"黒栓が宿の灯りを一つずつ吸い上げる。歌い終えた声が消えないうちに、栓の下へ回る。", holdMs:2500, bg:"<tower_bench・仮>" },
++        { who:"atsu", e:"troubled", t:"宿の曲まで上に持っていってどうすんの。閉めるのはそっちだよ！" },
++      ],
++      end: [
++        { band:true, fxText:"宿の窓が灯り直す。あつは次の一声を足さず、歌の後の静けさをそのままにした。", holdMs:2500, bg:"<tower_bench・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"kiki", e:"happy", t:"いまの終わり、きれいでつ。" },
++        { who:"npc_tower_inn", e:"happy", t:"あの。次に寄ったら、窓を開けたままで待っています。" },
++        { who:"atsu", e:"happy", t:"うん。開いてたら、外からでも歌うよ！" },
++        { band:true, fxText:"宿の人が、塔の風穴へ入る短い鍵を渡す。", holdMs:2500 },
++      ],
++    },
++    { no: 7, title: "白い小節",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第7話 白い小節", holdMs:1500, bg:"<tower_desk・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"風の流れから隠すように、古い机が壁を背にしている。引き出しの奥に、折りたたんだ楽譜が一枚。", holdMs:2500, bg:"<tower_desk・仮>" },
++        { who:"kiki", e:"surprise", t:"題が……「みゅあの誕生日の朝の鐘」。" },
++        { band:true, bg:"bq0_mua_room", fxText:"朝。布団の端から、みゅあがお父さんを見上げた。", memory:true, figOut:true, holdMs:2500 },
++        { who:"bq0_young_mua", e:"excited", memory:true, figOut:true, t:"ね、あたしの誕生日も、お父さんが来てくれる？" },
++        { band:true, memory:true, figOut:true, fxText:"お父さんの声。「うん。誕生日の朝は、いちばんきれいな鐘を鳴らして、起こしに来るよ」", holdMs:3500 },
++        { who:"takt", e:"troubled", t:"インクの跡が、線の途中で止まっています。", bg:"<tower_desk・仮>", figOut:true },
++        { band:true, fxText:"最後の小節だけ、薄い黒線の上に何も書かれていない。みゅあの指がそこまで進んで止まる。", holdMs:2500 },
++        { who:"mua", e:"troubled", t:"これ、続きを書けなかったんだね。" },
++        { who:"mua", e:"troubled", t:"ここ、何度か書き直した跡あるね。どこまで考えてたんだろ。" },
++        { who:"takt", e:"troubled", t:"はい。書き終えられなかったのだと思います。" },
++        { who:"kiki", e:"normal", t:"あわてて読まなくていいでつ。風がやむまで、私が戸を持っていまつ。" },
++        { who:"mua", e:"normal", t:"うん。紙だけは折りたくない。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"黒い管に入る手前、古い机のある部屋へ。" },
++      ],
++      side: [
++        { band:true, fxText:"机の引き出しを閉じ、紙の下に敷いていた布だけ借りる。消し跡や書き損じはそのまま残す。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"風が譜面棚の紙を一度に巻き上げる。{name}は落ちてきた譜面を両手で受け、みゅあに返す。", holdMs:2500, bg:"<tower_desk・仮>" },
++        { who:"mua", e:"normal", t:"あたし、それ持ったまま走れるよ。先、行こ。" },
++        { who:"takt", e:"normal", t:"曲がらないように、下をお支えします。" },
++        { who:"kiki", e:"normal", t:"{name}さん、先に踏める道を見ましょう。両手を空けておきまつ。" },
++      ],
++      end: [
++        { band:true, fxText:"道が静まる。みゅあが紙を畳まないで構えると、白い小節だけが灯りを返した。", holdMs:2500, bg:"<tower_desk・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"mua", e:"troubled", t:"まだ、どうするか決めてない。だけど、ここには置いていかないよ。" },
++        { who:"takt", e:"normal", t:"書き足す場所は、まだ消えずに残っています。" },
++        { who:"mua", e:"normal", t:"あとでちゃんと広げる。いまは、手ぇ離さない。" },
++        { band:true, fxText:"階段の上から、黒い管を揺らす大きな足音。", holdMs:2500 },
++      ],
++    },
++    { no: 8, title: "送る先は空",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第8話 送る先は空", holdMs:1500, bg:"<tower_core・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"控えの壁の名札は四つ。そのうち三つの席が空いている。", holdMs:2500, bg:"<tower_core・仮>" },
++        { who:"npc_minion_boss", e:"normal", t:"歌は上へ。戻す欄は作っていませんから。" },
++        { who:"sorashido", e:"troubled", t:"上に送ったら、どれが届いたかも分からないんですか。" },
++        { who:"npc_minion_boss", e:"normal", t:"番号を一つ消します。履歴はそれで全部です。" },
++        { who:"sorashido", e:"troubled", t:"それは最初にルールを間違えたからですねー。欄が無い理由にはなりますが、返さない理由にはならない。" },
++        { who:"mua", e:"angry", t:"歌う人のこと、一回も数えてないぢゃん。" },
++        { who:"erubin", e:"normal", t:"ここまで運んだ人にも、帰る道があるよ。下りの荷台、もう通れるからね。" },
++        { who:"npc_minion_boss", e:"troubled", t:"下りたら、戻れと言われると思っていました。" },
++        { who:"mua", e:"normal", t:"あたしたちは、空まで行く。" },
++        { who:"erubin", e:"happy", t:"ゆっくりでいいよ。下の宿に、座れるとこがあるから。" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"太い管の元まで進み、荷の流れを止める。" },
++      ],
++      side: [
++        { band:true, fxText:"下りの荷台に通じる戸を一枚開けておく。逃げた人を追わず、町へ向かう道の案内だけ渡す。", holdMs:2500 },
++      ],
++      boss: [
++        { band:true, fxText:"隊長が机のレバーを引く。歌の管の口が順番を変え、下り道が消えかける。", holdMs:2500, bg:"<tower_core・仮>" },
++        { who:"sorashido", e:"normal", t:"元に戻さなくていいです。帰れる向きを一つ、先に残してください。" },
++        { who:"mua", e:"normal", t:"返す口、まず一つでいい。そこから名前を呼べばいいよ。" },
++      ],
++      end: [
++        { band:true, fxText:"下り道が残った。隊長は上へ逃げず、自分で荷台を下ろし始める。", holdMs:2500, bg:"<tower_core・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"sorashido", e:"happy", t:"横に出口が一つできました。自分が帰りの方を見ておきますねー。" },
++        { band:true, fxText:"黒い管のひとつ上。空を向いた階段が、重みを失ってきしんだ。", holdMs:2500 },
++        { who:"mua", e:"happy", t:"よかった。じゃあ上の風、こっちで見てくる♪" },
++      ],
++    },
++    { no: 9, title: "まだ書かない",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第9話 まだ書かない", holdMs:1500, bg:"<tower_square・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"みゅあは宿へ寄ると、最後の小節を卓の端に広げた。", holdMs:2500, bg:"<tower_inn・仮>" },
++        { who:"mua", e:"troubled", t:"書いたら、お父さんの続きじゃなくなるかなって思った。でも、何も書かないまま空に持ってくのも、ちがう気がする。" },
++        { who:"kiki", e:"troubled", t:"手元の紙ではなく、向こうで会ったら聴いてみるのはどうでつか。" },
++        { who:"takt", e:"normal", t:"聞いておられた方は、まだいると思います。" },
++        { who:"mua", e:"normal", t:"聞いた人がいたら、音を思い出せるかも。あたしだけじゃなくて。" },
++        { who:"mua", e:"normal", t:"……お父さんの最後の小節は、あたしたちで書く。" },
++        { who:"takt", e:"normal", t:"そこで初めて、お父さまに返せる音がそろうのかもしれません。" },
++        { band:true, fxText:"鉛筆は置いた。代わりに、譜面を曲げずに持って上がれる袋を借りた。", holdMs:2500 },
++        { who:"atsu", e:"normal", t:"なら鉛筆、俺が袋に入れとくよ。要る時だけ出そう！" },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"短く休み、天空へ続く階段の下まで。" },
++      ],
++      side: [
++        { band:true, fxText:"階段に置いてあった板を裏返し、ひびのない方を歩く目印にする。空に行く人が急がなくていいように。", holdMs:2500, bg:"<tower_square・仮>" },
++      ],
++      boss: [
++        { band:true, fxText:"支え板の返し手と、荷を乗せたまま板を元の向きへ戻す腕試し。止まれる人がいるまで、次へ歩かない。", holdMs:2500, bg:"<tower_square・仮>" },
++        { who:"kiki", e:"troubled", t:"下りの人がいる間は、板を引かないでください。" },
++      ],
++      end: [
++        { who:"atsu", e:"happy", t:"これで帰りも、ふたりぶんの幅はあるね！", bg:"<tower_square・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { who:"atsu", e:"happy", t:"塔に着いてから、床を広くする仕事ばっかしてる気がする笑" },
++        { who:"mua", e:"happy", t:"うん。どっちへ行く時も、一人じゃ渡らない。" },
++        { who:"mua", e:"happy", t:"いい仕事してるぢゃん♪ これ、帰りも使うんだもん。" },
++        { who:"kiki", e:"normal", t:"道を開けた順に、灯を消さずにおきまつ。" },
++        { band:true, fxText:"みゅあが譜面を袋の奥まで入れた。小節は、まだ白い。", holdMs:2500 },
++      ],
++    },
++    { no: 10, title: "空への序曲",
++      card: [
++        { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第10話 空への序曲", holdMs:1500, bg:"<tower_summit・仮>", frameLabel:"ビートクエスト" },
++      ],
++      start: [
++        { band:true, fxText:"塔の上に、階段をふさぐギガロン。自分の後ろへと声をかける。", holdMs:2500, bg:"<tower_summit・仮>" },
++        { who:"npc_gigalon", e:"surprise", t:"わたしが四天王の最後。わたしを倒しても、先に三人が……あ、もう全員やられてる？" },
++        { who:"npc_gigalon", e:"troubled", t:"……聞けば分かったのか。報告、ずいぶん待ったぞ。" },
++        { who:"kiki", e:"normal", t:"みんな、それぞれの場所で、いまは道を開けてくれまつ。" },
++        { who:"takt", e:"normal", t:"みなさんから、もう戻る方の道を教わりました。" },
++        { band:true, fxText:"ギガロンが背を向ける。体に沿って、空へ何本もの歌が流れる。", holdMs:2500 },
++      ],
++      map: [
++        { who:"takt", e:"normal", floor:"1階", t:"空へ歌を送る管を越え、階段の根元へ。" },
++      ],
++      side: [
++        { band:true, fxText:"階段を上らない人の足場を広くしておく。足場の上に、もとの町への道しるべをしっかり結ぶ。", holdMs:2500, figOut:true },
++      ],
++      boss: [
++        { who:"mua", e:"troubled", t:"やめてほしいのは、歌を閉じ込めることだけだよ。", bg:"<tower_summit・仮>" },
++        { who:"mua", e:"troubled", t:"あそこに行くのに、誰かの歌を預ける決まりはいらないよ。" },
++        { who:"npc_gigalon", e:"normal", t:"階段を守っている間、誰が歌を閉じたか見えなかった。" },
++        { band:true, fxText:"{name}のマスモンたちが前に出る。黒い管が震え、階段の端がほどけていく。", holdMs:2500, figOut:true },
++      ],
++      end: [
++        { band:true, fxText:"戦いのあと、ギガロンは「楽団の序曲」を {name} の手に置いた。古い管の出口を空から外す。", holdMs:2500, bg:"<tower_summit・仮>", frame:"game", frameLabel:"ビートクエスト" },
++        { band:true, fxText:"階段がほどけ落ちそうになる。ギガロンは背を向け、自分の体ごと下へ入って支えにした。", holdMs:2500 },
++        { who:"takt", e:"normal", t:"では、わたくしは足もとを照らします。重い方は、おまかせします。" },
++        { who:"kiki", e:"normal", t:"{name}さん、先の足場が止まったのを見てから渡りましょう。" },
++        { who:"mua", e:"normal", t:"ありがと。ここから先は、あたしたちが行く。" },
++        { who:"mua", e:"happy", t:"落ちそうなら言うね。そしたら、下から声かけて♪" },
++        { who:"npc_gigalon", e:"normal", t:"見える間は、ここで持っている。心配せずに、渡れ。" },
++        { band:true, fxText:"袋の中で、最後の小節は何も鳴らない。階段の上には天空の舞台が待っている。", holdMs:2500, figOut:true },
++      ],
++    },
++  ],
++  outEnd: [
++    { band:true, fxText:"画面の前に、さっきまで聞こえていた宿の音楽が、終わりの音だけ流れる。", holdMs:2500, bg:"monhero_plaza", frame:"none", figOut:true, bgm:"default" },
++    { who:"atsu", e:"surprise", t:"あれ、今度は音外さなかったね！" },
++    { who:"momosuke", e:"happy", t:"あつが歌いきったとこ、もも、ちゃんと聞いたよ。" },
++    { who:"atsu", e:"happy", t:"もう一回は、帰ってからね。いま歌うと飛びそう笑" },
++    { who:"kiki", e:"normal", t:"白いところは、画面の中でもまだそのままです。" },
++    { who:"takt", e:"normal", t:"まだ書いていない所を、音が通れるようにします。" },
++    { who:"mua", e:"normal", t:"{name}、次、最後かも。ちゃんと最後まで聞こう。" },
++    { who:"momosuke", e:"normal", t:"うん。最後の文字が出ても、ちょっと待ってよう。" },
++    { band:true, fxText:"ソフトの箱の裏に「第12章 天空の舞台」。", holdMs:2500 },
++  ],
++});
++// </beat-quest-story-ch11>
+ // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
+ // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
+@@ -17219,5 +17595,6 @@
+   61: ['field', 'calm'], 62: ['bright', 'bright'], 63: ['calm', 'field'], 64: ['field', 'bright'], 65: ['tense', 'calm'], 66: ['calm', 'calm'], 67: ['field', 'tense'], 68: ['tense', 'tense'], 69: ['bright', 'calm'], 70: ['tense', 'farewell'],
+   71: ['field', 'calm'], 72: ['bright', 'bright'], 73: ['calm', 'calm'], 74: ['bright', 'bright'], 75: ['calm', 'tense'], 76: ['calm', 'bright'], 77: ['tense', 'calm'], 78: ['tense', 'tense'], 79: ['field', 'bright'], 80: ['tense', 'bright'],
+-  91: ['title', 'tense'], 92: ['calm', 'calm'], 93: ['calm', 'bright'], 94: ['field', 'calm'], 95: ['calm', 'calm'], 96: ['bright', 'bright'], 97: ['calm', 'tense'], 98: ['tense', 'tense'], 99: ['calm', 'calm'], 100: ['tense', 'farewell'] });
++  91: ['title', 'tense'], 92: ['calm', 'calm'], 93: ['calm', 'bright'], 94: ['field', 'calm'], 95: ['calm', 'calm'], 96: ['bright', 'bright'], 97: ['calm', 'tense'], 98: ['tense', 'tense'], 99: ['calm', 'calm'], 100: ['tense', 'farewell'],
++  101: ['title', 'field'], 102: ['bright', 'bright'], 103: ['calm', 'calm'], 104: ['field', 'bright'], 105: ['tense', 'calm'], 106: ['calm', 'calm'], 107: ['calm', 'tense'], 108: ['tense', 'field'], 109: ['calm', 'bright'], 110: ['tense', 'title'] });
+ const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
+ // 台本の背景名を data/breeder.js の絵に対応させる。
+@@ -17291,4 +17668,16 @@
+   '<night_dawn・仮>': 'bq2_breakwater_dawn',
+ });
++const BEAT_QUEST_STORY_BG_CH11 = Object.freeze({
++  '<tower_ladder・仮>': 'bq_watchtower',
++  '<tower_practice・仮>': 'bq_castle_hall',
++  '<tower_inn・仮>': 'bq2_harbor_inn',
++  '<tower_lift・仮>': 'bq2_pier',
++  '<tower_store・仮>': 'bq3_storehouse',
++  '<tower_bench・仮>': 'bq_village_night',
++  '<tower_desk・仮>': 'bq2_library',
++  '<tower_core・仮>': 'bq_castle_cellar',
++  '<tower_square・仮>': 'bq3_bell_town',
++  '<tower_summit・仮>': 'bq0_bell_tower',
++});
+ const BEAT_QUEST_STORY_BG = Object.freeze({
+   ...BEAT_QUEST_STORY_BG_CH4,
+@@ -17297,4 +17686,5 @@
+   ...BEAT_QUEST_STORY_BG_CH8,
+   ...BEAT_QUEST_STORY_BG_CH10,
++  ...BEAT_QUEST_STORY_BG_CH11,
+   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
+   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
+@@ -17312,5 +17702,5 @@
+ });
+ // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
+-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH10)]);
++const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5), ...Object.keys(BEAT_QUEST_STORY_BG_CH7), ...Object.keys(BEAT_QUEST_STORY_BG_CH8), ...Object.keys(BEAT_QUEST_STORY_BG_CH10), ...Object.keys(BEAT_QUEST_STORY_BG_CH11)]);
+ // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
+ //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
+@@ -17346,4 +17736,5 @@
+     typeof BEAT_QUEST_STORY_CH9 === 'object' ? BEAT_QUEST_STORY_CH9 : null,
+     typeof BEAT_QUEST_STORY_CH10 === 'object' ? BEAT_QUEST_STORY_CH10 : null,
++    typeof BEAT_QUEST_STORY_CH11 === 'object' ? BEAT_QUEST_STORY_CH11 : null,
+   ];
+   // 未収録の章で止める。後ろの章を前に詰めると通し番号と回想がずれる。
+@@ -17511,4 +17902,15 @@
+   { id: 'bq_ch10_ep9', date: '2026-12-19 19:09', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[8]; return `ビートクエスト 第10章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(99); }, unlockedKey: 'beatQuestCh10Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   { id: 'bq_ch10_ep10', date: '2026-12-19 19:10', get title() { const e = BEAT_QUEST_STORY_CH10.episodes[9]; return `ビートクエスト 第10章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(100); }, unlockedKey: 'beatQuestCh10Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  // 第11章 黒い楽団の本拠。各話を見たら回想に加える。
++  { id: 'bq_ch11_ep1', date: '2026-12-19 20:01', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[0]; return `ビートクエスト 第11章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(101); }, unlockedKey: 'beatQuestCh11Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep2', date: '2026-12-19 20:02', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[1]; return `ビートクエスト 第11章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(102); }, unlockedKey: 'beatQuestCh11Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep3', date: '2026-12-19 20:03', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[2]; return `ビートクエスト 第11章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(103); }, unlockedKey: 'beatQuestCh11Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep4', date: '2026-12-19 20:04', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[3]; return `ビートクエスト 第11章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(104); }, unlockedKey: 'beatQuestCh11Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep5', date: '2026-12-19 20:05', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[4]; return `ビートクエスト 第11章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(105); }, unlockedKey: 'beatQuestCh11Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep6', date: '2026-12-19 20:06', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[5]; return `ビートクエスト 第11章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(106); }, unlockedKey: 'beatQuestCh11Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep7', date: '2026-12-19 20:07', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[6]; return `ビートクエスト 第11章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(107); }, unlockedKey: 'beatQuestCh11Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep8', date: '2026-12-19 20:08', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[7]; return `ビートクエスト 第11章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(108); }, unlockedKey: 'beatQuestCh11Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep9', date: '2026-12-19 20:09', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[8]; return `ビートクエスト 第11章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(109); }, unlockedKey: 'beatQuestCh11Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
++  { id: 'bq_ch11_ep10', date: '2026-12-19 20:10', get title() { const e = BEAT_QUEST_STORY_CH11.episodes[9]; return `ビートクエスト 第11章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(110); }, unlockedKey: 'beatQuestCh11Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
+   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
+diff --git a/monster-hero/src/parts/39-beat-quest-turn.jsx b/monster-hero/src/parts/39-beat-quest-turn.jsx
+--- a/monster-hero/src/parts/39-beat-quest-turn.jsx
++++ b/monster-hero/src/parts/39-beat-quest-turn.jsx
+@@ -200,4 +200,6 @@
+   DarkHenger: Object.freeze({ id: 'DarkHenger', name: 'ダークヘンガー', imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png', faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png' }),
+   Durahan: Object.freeze({ id: 'Durahan', name: 'デュラハン', imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png', faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png' }),
++  // 第11章の山場の見た目だけ。戦いの種族や技、仲間にできる子は変えない。
++  Gigalon: Object.freeze({ id: 'Gigalon', name: 'ギガロン', imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png', faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png' }),
+   Jack: Object.freeze({ id: 'Jack', name: 'ジャック', imgUrl: 'images/enemies/jack.png', faceIconUrl: 'images/raid/jack-icon.png', baseGuts: 130 }),
+   // ビートクエストだけの敵(設計 PLAN.md §E-3・2026-12-12 チャッピー作の全身の絵・色替えの型は images-enemy.js の BEAT_QUEST_FOE_DYE_MASKS)。
+diff --git a/monster-hero/src/parts/70-bootstrap.jsx b/monster-hero/src/parts/70-bootstrap.jsx
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3483,4 +3483,7 @@
+       [data-event-story^="bq_ch10_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+       [data-event-story^="bq_ch10_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
++      /* 第11章。横長の画面でも題と章名が重ならないようにする。 */
++      [data-event-story^="bq_ch11_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
++      [data-event-story^="bq_ch11_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+     }
+     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1285,4 +1285,11 @@
+     Object.freeze({ id: 'c10_window', lo: 98, hi: 106, name: '高窓の渡り廊下', lord: '高窓の主', after: 97, lv: 99, pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg', foes: Object.freeze(['Pixie', 'Spooky', 'Ghost']) }),
+   ]),
++  // 黒い楽団の本拠。塔の外梯子、宿、倉庫、送風室で修行が開く。
++  11: Object.freeze([
++    Object.freeze({ id: 'c11_ladder', lo: 102, hi: 110, name: '外梯子の踊り場', lord: '梯子の主', after: 101, lv: 103, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi']) }),
++    Object.freeze({ id: 'c11_inn', lo: 104, hi: 112, name: '宿の連絡棚', lord: '連絡棚の主', after: 103, lv: 105, pic: 'images/story-bg/bq2_bg_harbor_inn.jpg', foes: Object.freeze(['Pixie', 'Suezo', 'Orihime']) }),
++    Object.freeze({ id: 'c11_store', lo: 106, hi: 114, name: '歌箱の倉庫', lord: '歌箱の主', after: 105, lv: 107, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Golem', 'KenshiMocchi', 'Pixie']) }),
++    Object.freeze({ id: 'c11_wind', lo: 108, hi: 116, name: '送風室の通路', lord: '風穴の主', after: 107, lv: 109, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo']) }),
++  ]),
+ });
+ const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
+@@ -1517,5 +1524,22 @@
+   Object.freeze({ train: 'c10_window', x: 50, y: 62, wx: 50, wy: 62 }),
+ ]);
+-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7, 8, 10]);
++// 塔の足もとから荷台に乗り、送風室を通って塔のてっぺんへ。
++const BEAT_QUEST_MAP_CH11 = Object.freeze([
++  Object.freeze({ ep: 101, x: 10, y: 86, wx: 9, wy: 85 }),
++  Object.freeze({ ep: 102, x: 30, y: 86, wx: 29, wy: 85 }),
++  Object.freeze({ ep: 103, x: 50, y: 86, wx: 50, wy: 85 }),
++  Object.freeze({ ep: 104, x: 70, y: 86, wx: 71, wy: 85 }),
++  Object.freeze({ ep: 105, x: 90, y: 62, wx: 91, wy: 62 }),
++  Object.freeze({ ep: 106, x: 70, y: 62, wx: 71, wy: 62 }),
++  Object.freeze({ ep: 107, x: 50, y: 62, wx: 50, wy: 62 }),
++  Object.freeze({ ep: 108, x: 30, y: 62, wx: 29, wy: 62 }),
++  Object.freeze({ ep: 109, x: 30, y: 37, wx: 29, wy: 37 }),
++  Object.freeze({ ep: 110, x: 50, y: 13, wx: 50, wy: 14 }),
++  Object.freeze({ train: 'c11_ladder', x: 10, y: 62, wx: 9, wy: 62 }),
++  Object.freeze({ train: 'c11_inn', x: 90, y: 86, wx: 91, wy: 85 }),
++  Object.freeze({ train: 'c11_store', x: 90, y: 37, wx: 91, wy: 37 }),
++  Object.freeze({ train: 'c11_wind', x: 50, y: 37, wx: 50, wy: 37 }),
++]);
++const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 7, 8, 10, 11]);
+ const BEAT_QUEST_MAPS = Object.freeze({
+   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
+@@ -1527,4 +1551,5 @@
+   8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
+   10: Object.freeze({ pic: 'images/story-bg/bq_castle_hall.jpg', nodes: BEAT_QUEST_MAP_CH10 }),
++  11: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH11 }),
+ });
+ const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
+diff --git a/tools/mode/beat-quest-train-check.js b/tools/mode/beat-quest-train-check.js
+--- a/tools/mode/beat-quest-train-check.js
++++ b/tools/mode/beat-quest-train-check.js
+@@ -6,5 +6,5 @@
+ const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
+ const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
+-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86],[92,100],[94,102],[96,104],[98,106]];
++const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36],[32,40],[34,42],[36,44],[38,46],[42,50],[44,52],[46,54],[48,56],[62,70],[64,72],[66,74],[68,76],[72,80],[74,82],[76,84],[78,86],[92,100],[94,102],[96,104],[98,106],[102,110],[104,112],[106,114],[108,116]];
+ assert.equal(spots.length, ranges.length);
+ assert.equal(spots[0].after, 2);

@@ -1,0 +1,897 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 0/10話"
+      },
+      "chapters": [
+        11,
+        1,
+        11
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        111
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 101,
+          "label": "第1話・クリア\n登る五線\n山場 譜面の足場の番・推奨 Lv.101\nデュラハンの地図を見て、塔の最初の足場へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 102,
+          "label": "第2話・クリア\n出だしの練習\n山場 練習場の音箱・推奨 Lv.102\n合図を探し、稽古場の奥へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-mimic.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 103,
+          "label": "第3話・クリア\n下りる名札\n山場 連絡棚の引き手・推奨 Lv.103\n塔の下まで一度戻り、下りる名札を確かめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 104,
+          "label": "第4話・クリア\n降ろす荷台\n山場 荷台の綱持ち・推奨 Lv.104\n上りと下りの荷台を見分ける。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 105,
+          "label": "第5話・クリア\n返せない箱\n山場 歌箱の番・推奨 Lv.105\n預けられた歌を探し、箱のあいだへ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 106,
+          "label": "第6話・クリア\n最後の宿屋\n山場 宿口の黒栓・推奨 Lv.106\n宿の外で身体を休め、上の管へ向かう。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kuromy.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 107,
+          "label": "第7話・クリア\n白い小節\n山場 譜面棚をさらう風・推奨 Lv.107\n黒い管に入る手前、古い机のある部屋へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 108,
+          "label": "第8話・クリア\n送る先は空\n山場 黒い楽団の下っぱ隊長・推奨 Lv.108\n太い管の元まで進み、荷の流れを止める。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 109,
+          "label": "第9話・クリア\nまだ書かない\n山場 支え板の返し手・推奨 Lv.109\n短く休み、天空へ続く階段の下まで。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 110,
+          "label": "第10話・クリア\n空への序曲\n山場 ギガロン・推奨 Lv.110\n空へ歌を送る管を越え、階段の根元へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c065.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：全部必殺技でつ( `･ω･)",
+        "曲：ハルカ",
+        "曲：4U ～ひたすら～",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.102",
+          "推奨 Lv.103",
+          "推奨 Lv.102"
+        ],
+        [
+          "推奨 Lv.104",
+          "推奨 Lv.105",
+          "推奨 Lv.104"
+        ],
+        [
+          "推奨 Lv.106",
+          "推奨 Lv.107",
+          "推奨 Lv.106"
+        ],
+        [
+          "推奨 Lv.108",
+          "推奨 Lv.109",
+          "推奨 Lv.108"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第11章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 101,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 8,
+          "sub": 0,
+          "bg": "bq_watchtower"
+        },
+        {
+          "n": 102,
+          "margin": 221.7,
+          "h": 100.53379821777344,
+          "sheetTop": 544,
+          "width": 327.19183349609375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 103,
+          "margin": 221.7,
+          "h": 100.53396606445312,
+          "sheetTop": 544,
+          "width": 327.1923828125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn"
+        },
+        {
+          "n": 104,
+          "margin": 221.7,
+          "h": 100.528076171875,
+          "sheetTop": 544,
+          "width": 327.1732177734375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_pier"
+        },
+        {
+          "n": 105,
+          "margin": 221.7,
+          "h": 100.53414916992188,
+          "sheetTop": 544,
+          "width": 327.1929931640625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 106,
+          "margin": 221.7,
+          "h": 100.53433227539062,
+          "sheetTop": 544,
+          "width": 327.19354248046875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night"
+        },
+        {
+          "n": 107,
+          "margin": 221.7,
+          "h": 100.53146362304688,
+          "sheetTop": 544,
+          "width": 327.18426513671875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 108,
+          "margin": 221,
+          "h": 101.97952270507812,
+          "sheetTop": 544,
+          "width": 331.89697265625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 109,
+          "margin": 221.7,
+          "h": 100.52880859375,
+          "sheetTop": 544,
+          "width": 327.175537109375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_bell_town"
+        },
+        {
+          "n": 110,
+          "margin": 221.7,
+          "h": 100.53201293945312,
+          "sheetTop": 544,
+          "width": 327.18603515625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq0_bell_tower"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "sorashido",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_watchtower"
+      },
+      "after": {
+        "step": 11,
+        "sub": 0,
+        "who": "mua",
+        "bg": "bq_watchtower"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 0/10話"
+      },
+      "chapters": [
+        11,
+        1,
+        11
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        111
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 101,
+          "label": "第1話・クリア\n登る五線\n山場 譜面の足場の番・推奨 Lv.101\nデュラハンの地図を見て、塔の最初の足場へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 102,
+          "label": "第2話・クリア\n出だしの練習\n山場 練習場の音箱・推奨 Lv.102\n合図を探し、稽古場の奥へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-mimic.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 103,
+          "label": "第3話・クリア\n下りる名札\n山場 連絡棚の引き手・推奨 Lv.103\n塔の下まで一度戻り、下りる名札を確かめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 104,
+          "label": "第4話・クリア\n降ろす荷台\n山場 荷台の綱持ち・推奨 Lv.104\n上りと下りの荷台を見分ける。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 105,
+          "label": "第5話・クリア\n返せない箱\n山場 歌箱の番・推奨 Lv.105\n預けられた歌を探し、箱のあいだへ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 106,
+          "label": "第6話・クリア\n最後の宿屋\n山場 宿口の黒栓・推奨 Lv.106\n宿の外で身体を休め、上の管へ向かう。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kuromy.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 107,
+          "label": "第7話・クリア\n白い小節\n山場 譜面棚をさらう風・推奨 Lv.107\n黒い管に入る手前、古い机のある部屋へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 108,
+          "label": "第8話・クリア\n送る先は空\n山場 黒い楽団の下っぱ隊長・推奨 Lv.108\n太い管の元まで進み、荷の流れを止める。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 109,
+          "label": "第9話・クリア\nまだ書かない\n山場 支え板の返し手・推奨 Lv.109\n短く休み、天空へ続く階段の下まで。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 110,
+          "label": "第10話・クリア\n空への序曲\n山場 ギガロン・推奨 Lv.110\n空へ歌を送る管を越え、階段の根元へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c065.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：全部必殺技でつ( `･ω･)",
+        "曲：ハルカ",
+        "曲：4U ～ひたすら～",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.102",
+          "推奨 Lv.103",
+          "推奨 Lv.102"
+        ],
+        [
+          "推奨 Lv.104",
+          "推奨 Lv.105",
+          "推奨 Lv.104"
+        ],
+        [
+          "推奨 Lv.106",
+          "推奨 Lv.107",
+          "推奨 Lv.106"
+        ],
+        [
+          "推奨 Lv.108",
+          "推奨 Lv.109",
+          "推奨 Lv.108"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第11章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 101,
+          "margin": 62.5,
+          "h": 143,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 8,
+          "sub": 0,
+          "bg": "bq_watchtower"
+        },
+        {
+          "n": 102,
+          "margin": 68.7,
+          "h": 130.69000244140625,
+          "sheetTop": 268,
+          "width": 263.20782470703125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 103,
+          "margin": 68.7,
+          "h": 130.68630981445312,
+          "sheetTop": 268,
+          "width": 263.2003173828125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn"
+        },
+        {
+          "n": 104,
+          "margin": 67.7,
+          "h": 132.57626342773438,
+          "sheetTop": 268,
+          "width": 267.0067138671875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_pier"
+        },
+        {
+          "n": 105,
+          "margin": 68.7,
+          "h": 130.69439697265625,
+          "sheetTop": 268,
+          "width": 263.2166748046875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 106,
+          "margin": 68.7,
+          "h": 130.690673828125,
+          "sheetTop": 268,
+          "width": 263.209228515625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night"
+        },
+        {
+          "n": 107,
+          "margin": 68.7,
+          "h": 130.69091796875,
+          "sheetTop": 268,
+          "width": 263.209716796875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 108,
+          "margin": 68.7,
+          "h": 130.6872100830078,
+          "sheetTop": 268,
+          "width": 263.2022705078125,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 109,
+          "margin": 68.7,
+          "h": 130.691162109375,
+          "sheetTop": 268,
+          "width": 263.21014404296875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_bell_town"
+        },
+        {
+          "n": 110,
+          "margin": 67.7,
+          "h": 132.5736083984375,
+          "sheetTop": 268,
+          "width": 267.0013427734375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq0_bell_tower"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "sorashido",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_watchtower"
+      },
+      "after": {
+        "step": 10,
+        "sub": 1,
+        "who": "sorashido",
+        "bg": "bq_watchtower"
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 0/10話"
+      },
+      "chapters": [
+        11,
+        1,
+        11
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        111
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 101,
+          "label": "第1話・クリア\n登る五線\n山場 譜面の足場の番・推奨 Lv.101\nデュラハンの地図を見て、塔の最初の足場へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/monol.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 102,
+          "label": "第2話・クリア\n出だしの練習\n山場 練習場の音箱・推奨 Lv.102\n合図を探し、稽古場の奥へ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-mimic.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 103,
+          "label": "第3話・クリア\n下りる名札\n山場 連絡棚の引き手・推奨 Lv.103\n塔の下まで一度戻り、下りる名札を確かめる。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 104,
+          "label": "第4話・クリア\n降ろす荷台\n山場 荷台の綱持ち・推奨 Lv.104\n上りと下りの荷台を見分ける。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 105,
+          "label": "第5話・クリア\n返せない箱\n山場 歌箱の番・推奨 Lv.105\n預けられた歌を探し、箱のあいだへ。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 106,
+          "label": "第6話・クリア\n最後の宿屋\n山場 宿口の黒栓・推奨 Lv.106\n宿の外で身体を休め、上の管へ向かう。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/kuromy.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 107,
+          "label": "第7話・クリア\n白い小節\n山場 譜面棚をさらう風・推奨 Lv.107\n黒い管に入る手前、古い机のある部屋へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ghost.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 108,
+          "label": "第8話・クリア\n送る先は空\n山場 黒い楽団の下っぱ隊長・推奨 Lv.108\n太い管の元まで進み、荷の流れを止める。\n物語から見る\nバトルへ",
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 109,
+          "label": "第9話・クリア\nまだ書かない\n山場 支え板の返し手・推奨 Lv.109\n短く休み、天空へ続く階段の下まで。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/ham.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        },
+        {
+          "n": 110,
+          "label": "第10話・クリア\n空への序曲\n山場 ギガロン・推奨 Lv.110\n空へ歌を送る管を越え、階段の根元へ。\n物語から見る\nバトルへ",
+          "img": "images/monster-icons/face/c065.png",
+          "ready": true,
+          "clip": [],
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：全部必殺技でつ( `･ω･)",
+        "曲：ハルカ",
+        "曲：4U ～ひたすら～",
+        "曲：RPG"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.102",
+          "推奨 Lv.103",
+          "推奨 Lv.102"
+        ],
+        [
+          "推奨 Lv.104",
+          "推奨 Lv.105",
+          "推奨 Lv.104"
+        ],
+        [
+          "推奨 Lv.106",
+          "推奨 Lv.107",
+          "推奨 Lv.106"
+        ],
+        [
+          "推奨 Lv.108",
+          "推奨 Lv.109",
+          "推奨 Lv.108"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第11章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 101,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 8,
+          "sub": 0,
+          "bg": "bq_watchtower"
+        },
+        {
+          "n": 102,
+          "margin": 15.7,
+          "h": 64.66222381591797,
+          "sheetTop": 96,
+          "width": 385.6557312011719,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_hall"
+        },
+        {
+          "n": 103,
+          "margin": 16.1,
+          "h": 63.74790954589844,
+          "sheetTop": 96,
+          "width": 380.2026062011719,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_harbor_inn"
+        },
+        {
+          "n": 104,
+          "margin": 16.1,
+          "h": 63.742366790771484,
+          "sheetTop": 96,
+          "width": 380.1695556640625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_pier"
+        },
+        {
+          "n": 105,
+          "margin": 16.1,
+          "h": 63.74620819091797,
+          "sheetTop": 96,
+          "width": 380.1924133300781,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse"
+        },
+        {
+          "n": 106,
+          "margin": 16.1,
+          "h": 63.74632263183594,
+          "sheetTop": 96,
+          "width": 380.193115234375,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_night"
+        },
+        {
+          "n": 107,
+          "margin": 15.7,
+          "h": 64.67164611816406,
+          "sheetTop": 96,
+          "width": 385.7119140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq2_library"
+        },
+        {
+          "n": 108,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_castle_cellar"
+        },
+        {
+          "n": 109,
+          "margin": 16.6,
+          "h": 62.774993896484375,
+          "sheetTop": 96,
+          "width": 374.4000244140625,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_bell_town"
+        },
+        {
+          "n": 110,
+          "margin": 16.1,
+          "h": 63.746665954589844,
+          "sheetTop": 96,
+          "width": 380.1951904296875,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq0_bell_tower"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "sorashido",
+        "step": 10,
+        "sub": 0,
+        "bg": "bq_watchtower"
+      },
+      "after": {
+        "step": 11,
+        "sub": 0,
+        "who": "mua",
+        "bg": "bq_watchtower"
+      }
+    }
+  ],
+  "errors": [],
+  "assets": [
+    "views/tailwind.css",
+    "views/vendor/react.production.min.js",
+    "views/vendor/react-dom.production.min.js",
+    "views/images/ui/beat-quest-battle/battle-bg.png",
+    "views/images/story-bg/bq_field_gate.jpg",
+    "views/images/story-bg/bq_windmill_hill.jpg",
+    "views/images/story-bg/bq_wheat_maze.jpg",
+    "views/images/story-bg/bq_whisper_cave.jpg",
+    "views/images/ui/beat-quest-battle/battle-header.png",
+    "views/images/ui/beat-quest-battle/battle-btn.png",
+    "views/images/ui/beat-quest-battle/battle-foe-note.png",
+    "views/images/monster-icons/face/golem.png",
+    "views/images/ui/beat-quest-battle/battle-btn-act.png",
+    "views/images/story-bg/bq0_bell_tower.jpg",
+    "views/images/story-bg/bq2_bg_breakwater_dawn.jpg",
+    "views/images/story-bg/bq2_bg_fog_bridge.jpg",
+    "views/images/story-bg/bq_great_rock.jpg",
+    "views/images/story-bg/bq_castle_hall.jpg",
+    "views/images/story-bg/bq_watchtower.jpg",
+    "views/images/story-bg/bq2_bg_harbor_inn.jpg",
+    "views/images/story-bg/bq3_bg_storehouse.jpg",
+    "views/images/story-bg/bq_castle_cellar.jpg",
+    "views/images/monster-icons/monol.png",
+    "views/images/monster-icons/face/pixie.png",
+    "views/images/monster-icons/face/c065.png",
+    "views/images/monsters/bq-mimic.png",
+    "views/images/monster-icons/face/spooky.png",
+    "views/images/monsters/bq-blackband-member.png",
+    "views/images/monster-icons/face/kuromy.png",
+    "views/images/monster-icons/face/ghost.png",
+    "views/images/monster-icons/face/ham.png",
+    "views/images/assistant/face/sorashido_troubled.PNG"
+  ]
+}

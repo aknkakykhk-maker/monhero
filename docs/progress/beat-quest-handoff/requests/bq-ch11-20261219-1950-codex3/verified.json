@@ -1,0 +1,526 @@
+{
+  "chapter": 11,
+  "isolated": true,
+  "fixtures": [
+    "第99話で止まる読込を検査時だけ120話までとした",
+    "第6章に10話分の仮枠",
+    "第9章に10話分の仮枠。第90話のみ第3稿から読込"
+  ],
+  "conditions": "仮の成績と体力で進みを点検。記録はメモリ上のみ。",
+  "episodes": [
+    {
+      "n": 101,
+      "title": "登る五線",
+      "foes": [
+        "エイキ",
+        "ミミック",
+        "譜面の足場の番"
+      ],
+      "exp": [
+        153780,
+        153780,
+        153780
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 4,
+      "memory": 26,
+      "id": "bq_ch11_ep1",
+      "key": "beatQuestCh11Ep1Seen"
+    },
+    {
+      "n": 102,
+      "title": "出だしの練習",
+      "foes": [
+        "音を食べる影",
+        "剣士モッチー",
+        "練習場の音箱"
+      ],
+      "exp": [
+        157514,
+        157514,
+        157514
+      ],
+      "spots": 1,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch11_ep2",
+      "key": "beatQuestCh11Ep2Seen"
+    },
+    {
+      "n": 103,
+      "title": "下りる名札",
+      "foes": [
+        "ミタラシ",
+        "ミミック",
+        "連絡棚の引き手"
+      ],
+      "exp": [
+        161284,
+        161284,
+        161284
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch11_ep3",
+      "key": "beatQuestCh11Ep3Seen"
+    },
+    {
+      "n": 104,
+      "title": "降ろす荷台",
+      "foes": [
+        "モノリス",
+        "パンドラ",
+        "荷台の綱持ち"
+      ],
+      "exp": [
+        165090,
+        165090,
+        165090
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch11_ep4",
+      "key": "beatQuestCh11Ep4Seen"
+    },
+    {
+      "n": 105,
+      "title": "返せない箱",
+      "foes": [
+        "ミーア",
+        "メロディー",
+        "歌箱の番"
+      ],
+      "exp": [
+        168933,
+        168933,
+        168933
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch11_ep5",
+      "key": "beatQuestCh11Ep5Seen"
+    },
+    {
+      "n": 106,
+      "title": "最後の宿屋",
+      "foes": [
+        "メロディー",
+        "ミミック",
+        "宿口の黒栓"
+      ],
+      "exp": [
+        172812,
+        172812,
+        172812
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch11_ep6",
+      "key": "beatQuestCh11Ep6Seen"
+    },
+    {
+      "n": 107,
+      "title": "白い小節",
+      "foes": [
+        "オボロゲソウ",
+        "剣士モッチー",
+        "譜面棚をさらう風"
+      ],
+      "exp": [
+        176727,
+        176727,
+        176727
+      ],
+      "spots": 4,
+      "start": 18,
+      "end": 5,
+      "memory": 23,
+      "id": "bq_ch11_ep7",
+      "key": "beatQuestCh11Ep7Seen"
+    },
+    {
+      "n": 108,
+      "title": "送る先は空",
+      "foes": [
+        "アーク",
+        "ドリーミィ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        180678,
+        180678,
+        180678
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch11_ep8",
+      "key": "beatQuestCh11Ep8Seen"
+    },
+    {
+      "n": 109,
+      "title": "まだ書かない",
+      "foes": [
+        "音を食べる影",
+        "ミミック",
+        "支え板の返し手"
+      ],
+      "exp": [
+        184666,
+        184666,
+        184666
+      ],
+      "spots": 4,
+      "start": 13,
+      "end": 6,
+      "memory": 19,
+      "id": "bq_ch11_ep9",
+      "key": "beatQuestCh11Ep9Seen"
+    },
+    {
+      "n": 110,
+      "title": "空への序曲",
+      "foes": [
+        "メルホイップ",
+        "音を食べる影",
+        "ギガロン"
+      ],
+      "exp": [
+        188690,
+        188690,
+        188690
+      ],
+      "spots": 4,
+      "start": 12,
+      "end": 17,
+      "memory": 29,
+      "id": "bq_ch11_ep10",
+      "key": "beatQuestCh11Ep10Seen"
+    }
+  ],
+  "train": [
+    {
+      "spot": "外梯子の踊り場",
+      "after": 101,
+      "lv": 102,
+      "lo": 102,
+      "hi": 110,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "spot": "宿の連絡棚",
+      "after": 103,
+      "lv": 112,
+      "lo": 104,
+      "hi": 112,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "spot": "歌箱の倉庫",
+      "after": 105,
+      "lv": 106,
+      "lo": 106,
+      "hi": 114,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "spot": "送風室の通路",
+      "after": 107,
+      "lv": 116,
+      "lo": 108,
+      "hi": 116,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    }
+  ],
+  "reload": [
+    {
+      "label": "前章の終幕後",
+      "started": 100,
+      "cleared": 100
+    },
+    {
+      "label": "第105話の終幕後",
+      "started": 105,
+      "cleared": 105
+    },
+    {
+      "label": "第106話の冒頭後",
+      "started": 106,
+      "cleared": 105
+    },
+    {
+      "label": "第109話の終幕後",
+      "started": 109,
+      "cleared": 109
+    },
+    {
+      "label": "第110話の冒頭後",
+      "started": 110,
+      "cleared": 109
+    },
+    {
+      "label": "第110話の終幕後",
+      "started": 110,
+      "cleared": 110
+    },
+    {
+      "label": "修行後",
+      "started": 110,
+      "cleared": 110
+    },
+    {
+      "label": "第111話の終幕後",
+      "started": 111,
+      "cleared": 111
+    }
+  ],
+  "rewards": [
+    {
+      "n": 100,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 101,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 102,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 103,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 104,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 105,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 106,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 107,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 108,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 109,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 110,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 110,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 111,
+      "replay": false,
+      "count": 3
+    }
+  ],
+  "judgments": 156,
+  "original": {
+    "started": 99,
+    "cleared": 99
+  },
+  "trial": [
+    1
+  ],
+  "map": {
+    "pic": "images/story-bg/bq_watchtower.jpg",
+    "episodes": 10,
+    "spots": 4,
+    "connections": 9
+  },
+  "prev": {
+    "n": 100,
+    "title": "割れない夜",
+    "foes": [
+      "スネグーラチカ",
+      "ゴーレム",
+      "デュラハン"
+    ],
+    "start": 12,
+    "end": 20
+  },
+  "initial": [
+    [
+      "Mocchi",
+      150082
+    ],
+    [
+      "Tiger",
+      150082
+    ],
+    [
+      "Suezo",
+      150082
+    ]
+  ],
+  "lossRetry": 104,
+  "replay": [
+    "ギガロン"
+  ],
+  "next": {
+    "n": 111,
+    "title": "階段のてっぺん",
+    "foes": [
+      "ユグドラシル",
+      "スプーキー",
+      "風脚の見張り"
+    ],
+    "start": 23,
+    "end": 5
+  },
+  "unchangedRank": true,
+  "through": {
+    "members": [
+      [
+        "Mocchi",
+        118726
+      ],
+      [
+        "Tiger",
+        118726
+      ],
+      [
+        "Suezo",
+        118726
+      ]
+    ],
+    "checkpoints": [
+      {
+        "n": 90,
+        "boss": "ゴースト",
+        "exp": [
+          122025,
+          122025,
+          122025
+        ],
+        "items": 3,
+        "next": 91
+      },
+      {
+        "n": 91,
+        "boss": "月門の見張り影",
+        "exp": [
+          125360,
+          125360,
+          125360
+        ],
+        "items": 6,
+        "next": 92
+      },
+      {
+        "n": 99,
+        "boss": "夜番への引き継ぎ",
+        "exp": [
+          153346,
+          153346,
+          153346
+        ],
+        "items": 30,
+        "next": 100
+      },
+      {
+        "n": 100,
+        "boss": "デュラハン",
+        "exp": [
+          157007,
+          157007,
+          157007
+        ],
+        "items": 33,
+        "next": 101
+      },
+      {
+        "n": 101,
+        "boss": "譜面の足場の番",
+        "exp": [
+          160705,
+          160705,
+          160705
+        ],
+        "items": 36,
+        "next": 102
+      },
+      {
+        "n": 109,
+        "boss": "支え板の返し手",
+        "exp": [
+          191591,
+          191591,
+          191591
+        ],
+        "items": 60,
+        "next": 110
+      },
+      {
+        "n": 110,
+        "boss": "ギガロン",
+        "exp": [
+          195615,
+          195615,
+          195615
+        ],
+        "items": 63,
+        "next": 111
+      },
+      {
+        "n": 111,
+        "boss": "風脚の見張り",
+        "exp": [
+          199675,
+          199675,
+          199675
+        ],
+        "items": 66,
+        "next": 112
+      }
+    ],
+    "episodes": 22,
+    "battles": 66
+  }
+}
