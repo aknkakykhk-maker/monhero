@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c9987f513f551062
+// source-sha256: 28da6a86b39b356c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -80994,6 +80994,208 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     habit: 'crit'
   })])
 });
+const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+  BqPhoenix: Object.freeze([Object.freeze({
+    id: 'bq-phoenix-01',
+    name: '雄叫び',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: -18,
+    guts: 16,
+    crit: 8,
+    gd: 19,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-02',
+    name: 'かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 22,
+    hit: -22,
+    guts: 14,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-03',
+    name: 'くちばし',
+    kind: 'pow',
+    dist: [0],
+    power: 23,
+    hit: -8,
+    guts: 13,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-04',
+    name: 'フレイムビーム',
+    kind: 'wise',
+    dist: [3],
+    power: 30,
+    hit: -8,
+    guts: 20,
+    crit: 6,
+    gd: 3,
+    rank: 2,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-05',
+    name: '爆裂落とし',
+    kind: 'pow',
+    dist: [2],
+    power: 25,
+    hit: -20,
+    guts: 38,
+    crit: 30,
+    gd: 6,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-06',
+    name: 'ファイヤキャノン',
+    kind: 'wise',
+    dist: [1],
+    power: 14,
+    hit: 18,
+    guts: 18,
+    crit: 10,
+    gd: 19,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-07',
+    name: 'ファイヤーバード',
+    kind: 'pow',
+    dist: [3],
+    power: 47,
+    hit: 3,
+    guts: 40,
+    crit: 10,
+    gd: 9,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-08',
+    name: 'フレイムライン',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: 18,
+    guts: 25,
+    crit: 30,
+    gd: 12,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-09',
+    name: '連続かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 28,
+    hit: -13,
+    guts: 25,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-10',
+    name: 'ヴェノムクロウ',
+    kind: 'wise',
+    dist: [0],
+    power: 28,
+    hit: 17,
+    guts: 22,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-11',
+    name: 'ファイアウェーブ',
+    kind: 'wise',
+    dist: [3],
+    power: 43,
+    hit: 3,
+    guts: 43,
+    crit: 12,
+    gd: 12,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-12',
+    name: 'エタニティフレア',
+    kind: 'wise',
+    dist: [2],
+    power: 24,
+    hit: 9,
+    guts: 45,
+    crit: 10,
+    gd: 12,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-13',
+    name: 'フレイムタイフーン',
+    kind: 'wise',
+    dist: [1],
+    power: 22,
+    hit: 12,
+    guts: 30,
+    crit: 30,
+    gd: 9,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-14',
+    name: 'ファントムブレイク',
+    kind: 'wise',
+    dist: [0],
+    power: 13,
+    hit: -8,
+    guts: 40,
+    crit: 15,
+    gd: 45,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-phoenix-15',
+    name: 'エボニーノヴァ',
+    kind: 'wise',
+    dist: [3],
+    power: 68,
+    hit: 7,
+    guts: 54,
+    crit: 30,
+    gd: 3,
+    rank: 5,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-16',
+    name: 'アブソリュートゼロ',
+    kind: 'wise',
+    dist: [1],
+    power: 38,
+    hit: -8,
+    guts: 40,
+    crit: 30,
+    gd: 45,
+    rank: 5,
+    habit: 'drain'
+  })])
+});
+const beatQuestFoeLookTechById = id => {
+  for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) {
+    const t = L.find(x => x.id === id);
+    if (t) return t;
+  }
+  return null;
+};
 const beatQuestTechsOf = sp => {
   const list = beatQuestTechTable()[sp];
   return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
@@ -83325,7 +83527,7 @@ const beatQuestTurnStart = ({
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
+  const foeTechs = [...(boss.look && BEAT_QUEST_FOE_LOOK_TECHS[boss.look] || beatQuestTechsOf(boss.sp))].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? {
     ...boss,
@@ -83409,7 +83611,7 @@ const beatQuestTurnOrder = st => {
     i
   }));
 };
-const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || beatQuestFoeLookTechById(id) || null;
 const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
 const beatQuestFoeTechNow = st => {
   const ids = st.foe.techs;
