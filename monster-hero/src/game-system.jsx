@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 14022c9335c3bc1a
+// generated-sha256: 65fc22f0c32c7034
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5145,7 +5145,9 @@ const BGM_TRACKS = [
   // モンビーの新曲(2026-09-13)。同じくmp4で受け取った音源から映像を落として入れたもの
   { id:'melo_freedom_dive', name:'FREEDOM DiVE↓', creator:'オリジナル', src:'audio/bgm-freedom-dive.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-14)。m4aで受け取った音源から映像とタグを落として入れたもの
-  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  { id:'melo_the_city_beneath_the_comets', name:'The City Beneath the Comets short ver.', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets.mp3', gain:1, loop:true },
+  // フル版(2026-12-19 社長)。元の音源(m4a・48kHz)は tools/art-sources/song-audio/the_city_beneath_the_comets_full/。上の曲はショート版になった
+  { id:'melo_the_city_beneath_the_comets_full', name:'The City Beneath the Comets', creator:'オリジナル', src:'audio/bgm-the-city-beneath-the-comets-full.mp3', gain:1, loop:true },
   // 「ドラ」さんのゲーム「CREATE MONSTERS」の曲(2026-09-14)。本人の許可を得て入れている
   { id:'melo_mou_hitotsu_no_sekai_e', name:'もう1つの世界へ', creator:'ドラ', src:'audio/bgm-mou-hitotsu-no-sekai-e.mp3', gain:1, loop:true },
   // モンビーの新曲(2026-09-28)。mp4で受け取った音源から映像とタグを落として入れたもの
@@ -7045,6 +7047,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
+    "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",

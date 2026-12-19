@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c667797604d600c8
+// source-sha256: 5cddeab68a74fe1d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6466,9 +6466,16 @@ const BGM_TRACKS = [{
   loop: true
 }, {
   id: 'melo_the_city_beneath_the_comets',
-  name: 'The City Beneath the Comets',
+  name: 'The City Beneath the Comets short ver.',
   creator: 'オリジナル',
   src: 'audio/bgm-the-city-beneath-the-comets.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'melo_the_city_beneath_the_comets_full',
+  name: 'The City Beneath the Comets',
+  creator: 'オリジナル',
+  src: 'audio/bgm-the-city-beneath-the-comets-full.mp3',
   gain: 1,
   loop: true
 }, {
@@ -9311,6 +9318,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
+    "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
