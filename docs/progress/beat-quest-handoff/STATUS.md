@@ -16,7 +16,7 @@
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
 
 **ビークエ｜敗北後の案内**  
-未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認済み。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)。窓口が受領。通し担当トオシくんへ共有済み。正式検査・main反映待ち。
+未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認済み。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)。窓口が受領。窓口から通し担当トオシくんへ共有予定。正式検査・main反映待ち。
 
 **モンビー｜観戦の判定表示**  
 小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認し、[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
