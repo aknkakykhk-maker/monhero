@@ -55,6 +55,7 @@ const CHANGELOG = [
     ],
     gallery:[
       { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
+      { caption:'フロリエル 変身前の染色イメージ「月夜のうさぎ」(①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様)', image:'images/events/floriel-dye-preview-before.jpg?v=5bf7af4b1f10' },
     ],
   },
   {
