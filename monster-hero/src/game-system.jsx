@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c06b93a486a03948
+// generated-sha256: 028be8c53140eebc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -123107,6 +123107,12 @@ const amgbLifeFrac = (b) => (b ? Math.min(1, b.life / 1000) : 0);
 // けが・病気・家出の長さ(回): 軽い1回・ふつう3回・重い6回。load = けがは疲れ・病気と家出はストレス。印が偽なら null(今の長さ)
 const amgbCondLen = (load, r) => (amgbLive() ? MASMON_CALC.condLen(load, r) : null);
 const amgbLifeOver = (aid, row) => { if (!amgbLive()) return false; const b = amgbEntryOf(aid, row); return !!b && b.life >= 1000; };
+// 寿命の見え方(社長 12/19「寿命が分かるようにもしてほしい」): 来たか・残りの目安(日)・もうすぐか(warnDays 以下)。数え方は amgbLifeOver・くわしい画面と同じ。印が偽なら null
+const amgbLifeLeftOf = (aid, row) => {
+  if (!amgbLive() || !row) return null; const b = amgbEntryOf(aid, row); if (!b) return null;
+  const f = amgbLifeFrac(b); const left = Math.max(0, Math.ceil((1 - f) * MASMON_CALC.lifeLen(b.pol, AMGB_NUM.baseLife)));
+  return { over: f >= 1, left, soon: f < 1 && left <= AMGB_NUM.warnDays };
+};
 
 // ---- 育成(56-assistant-life-masmon-grow.jsx の amgCatchUp・amgDo)から呼ぶ受け口。印が偽なら何もしない ----
 // その回の前に、日が変わっていれば年齢と寿命を進める・関わらない日の忠誠度/人気を下げる(冬眠中の子は rows に無いので進まない)
@@ -123259,6 +123265,12 @@ const amgPowerOf = (aid, row) => {
 const amgbStars = (pop) => (pop >= 90 ? '★★★' : pop >= 60 ? '★★' : pop >= 30 ? '★' : '');
 
 // ---- 画面 ----
+// 寿命の印: 来た子は「⏳ 寿命」(灰)・もうすぐ(残り warnDays 日以下)は「⏳ 寿命まで あと約N日」(橙)・まだ長い子は同じ字を控えめに
+function AmgbLifeChip({ aid, row }) {
+  const x = amgbLifeLeftOf(aid, row); if (!x) return null;
+  const cls = x.over ? 'bg-slate-600 text-slate-100' : x.soon ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 border border-white/15';
+  return <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-black leading-none ${cls}`} data-amgb-life-chip={x.over ? 'over' : x.soon ? 'soon' : 'long'}>{x.over ? '⏳ 寿命' : `⏳ 寿命まで あと約${x.left}日`}</span>;
+}
 const useAmgbState = () => {
   const [st, setSt] = React.useState(AMGB_STORE.state);
   React.useEffect(() => { AMGB_STORE.subs.add(setSt); if (amgbOn()) void AMGB_STORE.load(); return () => { AMGB_STORE.subs.delete(setSt); }; }, []);
@@ -123315,7 +123327,7 @@ function AmgbBedPanel({ bed }) {
         <p>忠誠度 <b className="text-amber-200" data-amgb-bed-loy>{Math.round(b.loy)}</b></p>
         <p>人気 <b className="text-amber-200" data-amgb-bed-pop>{Math.round(b.pop)}</b></p>
         <p data-amgb-bed-age={b.age}>🎂 {MASMON_CALC.ageLabel(b.age)}</p>
-        <p data-amgb-bed-life={b.life}>{f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
+        <p data-amgb-bed-life={b.life}>{f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
       </div>
       <p className="mt-0.5 text-[9.5px] font-bold text-slate-400">眠っている間は年をとりません</p>
     </div>);
@@ -123358,7 +123370,7 @@ function AmgbPanel({ who, t }) {
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-x-3 text-[10.5px] font-bold text-slate-200">
         <p data-amgb-age={b.age}>🎂 {MASMON_CALC.ageLabel(b.age)}</p>
-        <p data-amgb-life={b.life}>{f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
+        <p data-amgb-life={b.life}>{f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
       </div>
       <p className="mt-1 text-[10.5px] font-bold text-emerald-200" data-amgb-type={gt.key}>📊 成長の型: {gt.name}{f >= 1 ? '' : inPeak ? ` ・ いまピーク(伸び ×${mult})` : toPeak > 0 ? ` ・ ピークまで あと約${toPeak}日` : ` ・ 伸び ×${mult}`}</p>
       <AmgbCurve gt={b.gt} frac={f}/>
@@ -128262,6 +128274,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {['light', 'heavy'].map(x => <button key={x} type="button" onClick={() => setKind(x)} data-amgr-kind={x} className={`min-h-[44px] rounded-xl border text-[12px] font-black ${kind === x ? (x === 'heavy' ? 'border-orange-300 bg-orange-800' : 'border-emerald-300 bg-emerald-800') : 'border-white/20 bg-slate-800'}`}>{x === 'heavy' ? '🎟️ 重トレーニング' : '🎫 トレーニング'}<small className="block text-[10px] font-bold text-slate-200">残り {info ? info[x] : 0}枚</small></button>)}
           </div>
+          {row && typeof AmgbLifeChip === 'function' && <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-black" data-amgr-life-row><span className="min-w-0 truncate">{row.nick || (ALL_PLAYER_MONSTERS[row.monster] && ALL_PLAYER_MONSTERS[row.monster].name) || ''}</span><AmgbLifeChip aid={aid} row={row}/></p>}
           <div className="mt-2 grid grid-cols-3 gap-1.5" data-amgr-stats>
             {AMG_KEYS.map(s => <button key={s} type="button" onClick={() => setK(s)} data-amgr-stat={s} className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border text-[12px] font-black ${k === s ? 'border-2 border-emerald-300 bg-emerald-900' : 'border-white/15 bg-slate-800'}`}>
               {info && row && s === info.ask.k && amgMonKey(row.slot, row.monster) === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
@@ -128293,6 +128306,7 @@ function AssistantMasmonRanchBand() {
     <div className="w-full max-w-md mx-auto mb-2 rounded-2xl border border-emerald-300/70 bg-emerald-950/90 p-2.5 text-white" data-amgr-band>
       <p className="text-[12px] font-black">🥚 {ids.map(nm).join('・')}が来ています</p>
       {first && <p className="text-[11.5px] font-bold text-emerald-100">{nm(open[0])}「{assistantMasmonRanchAskText(open[0], first.ask, first.abs)}」</p>}
+      {first && typeof AmgbLifeChip === 'function' && (() => { const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key); return r ? <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100" data-amgr-band-life><span className="min-w-0 truncate">{first.ask.nick}</span><AmgbLifeChip aid={open[0]} row={r}/></p> : null; })()}
       {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95">🎫 助手マスモンにチケットを使う(あと{open.length}人)</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>

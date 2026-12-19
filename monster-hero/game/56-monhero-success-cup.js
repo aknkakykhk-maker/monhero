@@ -3219,7 +3219,15 @@ function AssistantMasmonRanchSheet({
     className: `min-h-[44px] rounded-xl border text-[12px] font-black ${kind === x ? x === 'heavy' ? 'border-orange-300 bg-orange-800' : 'border-emerald-300 bg-emerald-800' : 'border-white/20 bg-slate-800'}`
   }, x === 'heavy' ? '🎟️ 重トレーニング' : '🎫 トレーニング', React.createElement("small", {
     className: "block text-[10px] font-bold text-slate-200"
-  }, "残り ", info ? info[x] : 0, "枚")))), React.createElement("div", {
+  }, "残り ", info ? info[x] : 0, "枚")))), row && typeof AmgbLifeChip === 'function' && React.createElement("p", {
+    className: "mt-2 flex items-center gap-1.5 text-[11.5px] font-black",
+    "data-amgr-life-row": true
+  }, React.createElement("span", {
+    className: "min-w-0 truncate"
+  }, row.nick || ALL_PLAYER_MONSTERS[row.monster] && ALL_PLAYER_MONSTERS[row.monster].name || ''), React.createElement(AmgbLifeChip, {
+    aid: aid,
+    row: row
+  })), React.createElement("div", {
     className: "mt-2 grid grid-cols-3 gap-1.5",
     "data-amgr-stats": true
   }, AMG_KEYS.map(s => React.createElement("button", {
@@ -3276,7 +3284,18 @@ function AssistantMasmonRanchBand() {
     className: "text-[12px] font-black"
   }, "🥚 ", ids.map(nm).join('・'), "が来ています"), first && React.createElement("p", {
     className: "text-[11.5px] font-bold text-emerald-100"
-  }, nm(open[0]), "「", assistantMasmonRanchAskText(open[0], first.ask, first.abs), "」"), open.length ? React.createElement("button", {
+  }, nm(open[0]), "「", assistantMasmonRanchAskText(open[0], first.ask, first.abs), "」"), first && typeof AmgbLifeChip === 'function' && (() => {
+    const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key);
+    return r ? React.createElement("p", {
+      className: "mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100",
+      "data-amgr-band-life": true
+    }, React.createElement("span", {
+      className: "min-w-0 truncate"
+    }, first.ask.nick), React.createElement(AmgbLifeChip, {
+      aid: open[0],
+      row: r
+    })) : null;
+  })(), open.length ? React.createElement("button", {
     type: "button",
     onClick: () => assistantMasmonRanchOpen(open[0]),
     "data-amgr-band-open": true,

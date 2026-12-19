@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a39c0747abb6a2c5
+// source-sha256: 8b46de63112e966e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -270802,6 +270802,18 @@ const amgbLifeOver = (aid, row) => {
   const b = amgbEntryOf(aid, row);
   return !!b && b.life >= 1000;
 };
+const amgbLifeLeftOf = (aid, row) => {
+  if (!amgbLive() || !row) return null;
+  const b = amgbEntryOf(aid, row);
+  if (!b) return null;
+  const f = amgbLifeFrac(b);
+  const left = Math.max(0, Math.ceil((1 - f) * MASMON_CALC.lifeLen(b.pol, AMGB_NUM.baseLife)));
+  return {
+    over: f >= 1,
+    left,
+    soon: f < 1 && left <= AMGB_NUM.warnDays
+  };
+};
 const amgbTick = (aid, row, slot) => {
   if (!amgbLive() || !row) return false;
   const day = typeof amgSlotDay === 'function' ? amgSlotDay(slot) : Math.floor(slot / 3);
@@ -271110,6 +271122,18 @@ const amgPowerOf = (aid, row) => {
   };
 };
 const amgbStars = pop => pop >= 90 ? '★★★' : pop >= 60 ? '★★' : pop >= 30 ? '★' : '';
+function AmgbLifeChip({
+  aid,
+  row
+}) {
+  const x = amgbLifeLeftOf(aid, row);
+  if (!x) return null;
+  const cls = x.over ? 'bg-slate-600 text-slate-100' : x.soon ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 border border-white/15';
+  return React.createElement("span", {
+    className: `inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-black leading-none ${cls}`,
+    "data-amgb-life-chip": x.over ? 'over' : x.soon ? 'soon' : 'long'
+  }, x.over ? '⏳ 寿命' : `⏳ 寿命まで あと約${x.left}日`);
+}
 const useAmgbState = () => {
   const [st, setSt] = React.useState(AMGB_STORE.state);
   React.useEffect(() => {
@@ -271260,7 +271284,7 @@ function AmgbBedPanel({
     "data-amgb-bed-age": b.age
   }, "🎂 ", MASMON_CALC.ageLabel(b.age)), React.createElement("p", {
     "data-amgb-bed-life": b.life
-  }, f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
+  }, f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
     className: "mt-0.5 text-[9.5px] font-bold text-slate-400"
   }, "眠っている間は年をとりません"));
 }
@@ -271375,7 +271399,7 @@ function AmgbPanel({
     "data-amgb-age": b.age
   }, "🎂 ", MASMON_CALC.ageLabel(b.age)), React.createElement("p", {
     "data-amgb-life": b.life
-  }, f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
+  }, f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
     className: "mt-1 text-[10.5px] font-bold text-emerald-200",
     "data-amgb-type": gt.key
   }, "📊 成長の型: ", gt.name, f >= 1 ? '' : inPeak ? ` ・ いまピーク(伸び ×${mult})` : toPeak > 0 ? ` ・ ピークまで あと約${toPeak}日` : ` ・ 伸び ×${mult}`), React.createElement(AmgbCurve, {
@@ -281503,7 +281527,15 @@ function AssistantMasmonRanchSheet({
     className: `min-h-[44px] rounded-xl border text-[12px] font-black ${kind === x ? x === 'heavy' ? 'border-orange-300 bg-orange-800' : 'border-emerald-300 bg-emerald-800' : 'border-white/20 bg-slate-800'}`
   }, x === 'heavy' ? '🎟️ 重トレーニング' : '🎫 トレーニング', React.createElement("small", {
     className: "block text-[10px] font-bold text-slate-200"
-  }, "残り ", info ? info[x] : 0, "枚")))), React.createElement("div", {
+  }, "残り ", info ? info[x] : 0, "枚")))), row && typeof AmgbLifeChip === 'function' && React.createElement("p", {
+    className: "mt-2 flex items-center gap-1.5 text-[11.5px] font-black",
+    "data-amgr-life-row": true
+  }, React.createElement("span", {
+    className: "min-w-0 truncate"
+  }, row.nick || ALL_PLAYER_MONSTERS[row.monster] && ALL_PLAYER_MONSTERS[row.monster].name || ''), React.createElement(AmgbLifeChip, {
+    aid: aid,
+    row: row
+  })), React.createElement("div", {
     className: "mt-2 grid grid-cols-3 gap-1.5",
     "data-amgr-stats": true
   }, AMG_KEYS.map(s => React.createElement("button", {
@@ -281560,7 +281592,18 @@ function AssistantMasmonRanchBand() {
     className: "text-[12px] font-black"
   }, "🥚 ", ids.map(nm).join('・'), "が来ています"), first && React.createElement("p", {
     className: "text-[11.5px] font-bold text-emerald-100"
-  }, nm(open[0]), "「", assistantMasmonRanchAskText(open[0], first.ask, first.abs), "」"), open.length ? React.createElement("button", {
+  }, nm(open[0]), "「", assistantMasmonRanchAskText(open[0], first.ask, first.abs), "」"), first && typeof AmgbLifeChip === 'function' && (() => {
+    const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key);
+    return r ? React.createElement("p", {
+      className: "mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100",
+      "data-amgr-band-life": true
+    }, React.createElement("span", {
+      className: "min-w-0 truncate"
+    }, first.ask.nick), React.createElement(AmgbLifeChip, {
+      aid: open[0],
+      row: r
+    })) : null;
+  })(), open.length ? React.createElement("button", {
     type: "button",
     onClick: () => assistantMasmonRanchOpen(open[0]),
     "data-amgr-band-open": true,
