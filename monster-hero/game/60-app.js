@@ -37853,9 +37853,34 @@ function MonsterHeroGame() {
           if (i < step) storyPageNo += n;
         }
       }
+      const bqOffer = !!line.bqOffer && !storyMore;
+      const bqReply = yes => {
+        const stop = yes ? eventReplay.bqWarned ? 'short' : 'all' : line.bqOffer;
+        const target = script.findIndex(l => l?.bqStop === stop);
+        if (target < 0) return;
+        setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+          ...r,
+          step: target,
+          sub: 0,
+          shownAt: Date.now(),
+          bqWarned: yes || r.bqWarned,
+          bqReturn: yes ? step : null
+        });
+      };
       const next = () => {
         const holdMs = Number(line.holdMs);
         if (Number.isFinite(holdMs) && holdMs > 0 && Date.now() - (Number(eventReplay.shownAt) || 0) < holdMs) return;
+        if (bqOffer) return;
+        if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {
+          setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+            ...r,
+            step: r.bqReturn,
+            sub: 0,
+            shownAt: Date.now(),
+            bqReturn: null
+          });
+          return;
+        }
         if (!last) {
           setEventReplay(r => r && {
             ...r,
@@ -38360,7 +38385,30 @@ function MonsterHeroGame() {
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
       }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
-      }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
+      }, storyPageNo, " / ", storyPageTotal)), bqOffer ? React.createElement("div", {
+        "data-story-buttons": true,
+        className: "relative mt-3 grid shrink-0 grid-cols-2 gap-2",
+        style: {
+          pointerEvents: 'auto',
+          zIndex: 2
+        }
+      }, React.createElement("button", {
+        type: "button",
+        "data-bq-reply": "yes",
+        onClick: e => {
+          e.stopPropagation();
+          bqReply(true);
+        },
+        className: "min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]"
+      }, "はい"), React.createElement("button", {
+        type: "button",
+        "data-bq-reply": "no",
+        onClick: e => {
+          e.stopPropagation();
+          bqReply(false);
+        },
+        className: "min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]"
+      }, "いいえ")) : React.createElement("div", {
         "data-story-buttons": true,
         className: `relative mt-3 grid shrink-0 ${last ? 'grid-cols-1' : 'grid-cols-[1fr_2fr]'} gap-2`,
         style: {

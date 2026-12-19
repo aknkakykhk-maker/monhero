@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2e66e198f90e32fb
+// source-sha256: 7826a0f217d45e59
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6466,9 +6466,16 @@ const BGM_TRACKS = [{
   loop: true
 }, {
   id: 'melo_the_city_beneath_the_comets',
-  name: 'The City Beneath the Comets',
+  name: 'The City Beneath the Comets short ver.',
   creator: 'オリジナル',
   src: 'audio/bgm-the-city-beneath-the-comets.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'melo_the_city_beneath_the_comets_full',
+  name: 'The City Beneath the Comets',
+  creator: 'オリジナル',
+  src: 'audio/bgm-the-city-beneath-the-comets-full.mp3',
   gain: 1,
   loop: true
 }, {
@@ -9311,6 +9318,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-sweet-trap-short.mp3": "f5c6c2092219",
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
+    "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
@@ -47223,12 +47231,14 @@ const RhythmSongSelect = ({
     };
   }, []);
   const [artPage, setArtPage] = React.useState(0);
+  const [loadLyrics, setLoadLyrics] = React.useState(false);
   const [lyricFull, setLyricFull] = React.useState(null);
   const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
+      setLoadLyrics(false);
       setLyricFull(null);
       setMvOpen(false);
     }
@@ -47236,6 +47246,7 @@ const RhythmSongSelect = ({
   const goArtPage = i => {
     const el = artPagesRef.current;
     if (!el) return;
+    if (i > 0) setLoadLyrics(true);
     el.scrollTo({
       left: i * el.clientWidth,
       behavior: 'smooth'
@@ -48321,6 +48332,7 @@ const RhythmSongSelect = ({
         onScroll: e => {
           const el = e.currentTarget;
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (!loadLyrics && el.scrollLeft > 0) setLoadLyrics(true);
           if (i !== artPage) setArtPage(i);
         },
         className: "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
@@ -48338,11 +48350,12 @@ const RhythmSongSelect = ({
       }, page.lyric ? React.createElement("button", {
         type: "button",
         "data-rhythm-song-lyric-open": true,
+        onFocus: () => setLoadLyrics(true),
         onClick: () => setLyricFull(page.src),
         "aria-label": `${page.alt}を大きく見る`,
         className: "relative"
       }, React.createElement("img", {
-        src: page.src,
+        src: loadLyrics || typeof onListen !== 'function' ? page.src : undefined,
         alt: page.alt,
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
       }), React.createElement("span", {
@@ -80947,6 +80960,36 @@ const beatQuestTechsOf = sp => {
   return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
 };
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+  Worm: Object.freeze({
+    id: 'Worm',
+    name: 'ワーム',
+    imgUrl: typeof MF_WORM_IMG === 'string' ? MF_WORM_IMG : 'images/monsters/worm.png',
+    faceIconUrl: typeof MF_WORM_FACE_ICON === 'string' ? MF_WORM_FACE_ICON : 'images/monster-icons/face/worm.png'
+  }),
+  Henger: Object.freeze({
+    id: 'Henger',
+    name: 'ヘンガー',
+    imgUrl: typeof MF_HENGER_IMG === 'string' ? MF_HENGER_IMG : 'images/monsters/henger.png',
+    faceIconUrl: typeof MF_HENGER_FACE_ICON === 'string' ? MF_HENGER_FACE_ICON : 'images/monster-icons/face/henger.png'
+  }),
+  DarkHenger: Object.freeze({
+    id: 'DarkHenger',
+    name: 'ダークヘンガー',
+    imgUrl: typeof HYBRID_C038_IMG === 'string' ? HYBRID_C038_IMG : 'images/monsters/c038.png',
+    faceIconUrl: typeof HYBRID_C038_FACE_ICON === 'string' ? HYBRID_C038_FACE_ICON : 'images/monster-icons/face/c038.png'
+  }),
+  Durahan: Object.freeze({
+    id: 'Durahan',
+    name: 'デュラハン',
+    imgUrl: typeof MF_DURAHAN_IMG === 'string' ? MF_DURAHAN_IMG : 'images/monsters/durahan.png',
+    faceIconUrl: typeof MF_DURAHAN_FACE_ICON === 'string' ? MF_DURAHAN_FACE_ICON : 'images/monster-icons/face/durahan.png'
+  }),
+  Gigalon: Object.freeze({
+    id: 'Gigalon',
+    name: 'ギガロン',
+    imgUrl: typeof HYBRID_C065_IMG === 'string' ? HYBRID_C065_IMG : 'images/monsters/c065.png',
+    faceIconUrl: typeof HYBRID_C065_FACE_ICON === 'string' ? HYBRID_C065_FACE_ICON : 'images/monster-icons/face/c065.png'
+  }),
   Jack: Object.freeze({
     id: 'Jack',
     name: 'ジャック',
@@ -85757,7 +85800,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsSway{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(12deg) scale(1.12)}}
 @keyframes mhqsBob{0%,100%{transform:none}12%,45%,78%{transform:translate(18%,-16%) scale(1.08)}28%,62%{transform:none}}
 @keyframes mhqsLunge{0%,100%{transform:none}45%{transform:translate(-18%,34%) scale(1.3)}}
-@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:none}}
+@keyframes mhqsKnock{0%,100%{transform:none}15%{transform:translate(calc(18px * var(--amp)),calc(-6px * var(--amp))) rotate(calc(4deg * var(--amp)));filter:brightness(2.2)}35%{transform:translate(calc(-12px * var(--amp)),calc(4px * var(--amp)));filter:brightness(1.4)}60%{transform:translate(calc(6px * var(--amp)),0);filter:brightness(1)}}
 @keyframes mhqsOrb{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(calc(18% - var(--x)),-320%) scale(.4)}}
 @keyframes mhqsDrop{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:translate(0,190%) scale(1.5)}}
 @keyframes mhqsHeal{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:translateY(60%) scale(1.8)}}
@@ -108452,6 +108495,38 @@ function ProfileScreen({
   }, "件")))), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
 }
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+function DexListIcon({
+  children
+}) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) {
+      setShow(true);
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, {
+      root,
+      rootMargin: '264px 0px'
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? children() : React.createElement("span", {
+    ref: ref,
+    "aria-hidden": "true",
+    "data-dex-pending": "",
+    className: "w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"
+  });
+}
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -108979,9 +109054,9 @@ function MonsterDexScreen({
         onOpenDetail(mon.id);
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
-    }, React.createElement(DexMonsterIcon, {
+    }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
       src: iconSrc
-    }), React.createElement("div", {
+    })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
       className: "text-[10px] font-black text-amber-400/80 leading-tight"
@@ -151212,6 +151287,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   51: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂棚の小ガニ',
+    look: 'BqSandCrab',
     art: 'new'
   }),
   52: Object.freeze({
@@ -151236,6 +151312,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   56: Object.freeze({
     sp: 'Monol',
     name: '井戸わきの砂カニ',
+    look: 'BqSandCrab',
     art: 'new'
   }),
   57: Object.freeze({
@@ -151254,7 +151331,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   60: Object.freeze({
     sp: 'Oboro',
     name: 'ワーム',
-    art: 'new'
+    look: 'Worm'
   }),
   61: Object.freeze({
     sp: 'Kuromy',
@@ -151268,7 +151345,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   63: Object.freeze({
     sp: 'Monol',
-    name: '標石担ぎ'
+    name: '標石かつぎ'
   }),
   64: Object.freeze({
     sp: 'Undine',
@@ -151503,7 +151580,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   118: Object.freeze({
     sp: 'BqBandMember',
-    name: '黒い楽団の下っぱ隊長'
+    name: '最後の見張り'
   }),
   119: Object.freeze({
     sp: 'Melody',
@@ -152833,6 +152910,293 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lv: 49,
     pic: 'images/story-bg/bq_whisper_cave.jpg',
     foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil'])
+  })]),
+  7: Object.freeze([Object.freeze({
+    id: 'c7_turn',
+    lo: 62,
+    hi: 70,
+    name: 'つづら折り',
+    lord: '岩棚の主',
+    after: 61,
+    lv: 63,
+    pic: 'images/story-bg/bq_great_rock.jpg',
+    foes: Object.freeze(['Kuromy', 'Zan', 'Monol'])
+  }), Object.freeze({
+    id: 'c7_stones',
+    lo: 64,
+    hi: 72,
+    name: '道直し場の石段',
+    lord: '石段の主',
+    after: 63,
+    lv: 65,
+    pic: 'images/story-bg/bq_watchtower.jpg',
+    foes: Object.freeze(['Golem', 'Monol', 'KenshiMocchi'])
+  }), Object.freeze({
+    id: 'c7_gorge',
+    lo: 66,
+    hi: 74,
+    name: '稲妻沢の淵',
+    lord: '沢の主',
+    after: 65,
+    lv: 67,
+    pic: 'images/story-bg/bq2_bg_fog_bridge.jpg',
+    foes: Object.freeze(['Undine', 'Pixie', 'Mitarashi'])
+  }), Object.freeze({
+    id: 'c7_ridge',
+    lo: 68,
+    hi: 76,
+    name: '黒旗の尾根',
+    lord: '尾根の主',
+    after: 67,
+    lv: 69,
+    pic: 'images/story-bg/bq_op_04_rock.jpg',
+    foes: Object.freeze(['Zan', 'Kuromy', 'Golem'])
+  })]),
+  8: Object.freeze([Object.freeze({
+    id: 'c8_bridge',
+    lo: 72,
+    hi: 80,
+    name: '導線橋の下',
+    lord: '導線の主',
+    after: 71,
+    lv: 73,
+    pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg',
+    foes: Object.freeze(['Ark', 'Spooky', 'MelWhip'])
+  }), Object.freeze({
+    id: 'c8_bench',
+    lo: 74,
+    hi: 82,
+    name: '工房の作業台',
+    lord: '作業台の主',
+    after: 73,
+    lv: 75,
+    pic: 'images/story-bg/bq_town_shop.jpg',
+    foes: Object.freeze(['Monol', 'Suezo', 'Ark'])
+  }), Object.freeze({
+    id: 'c8_cog',
+    lo: 76,
+    hi: 84,
+    name: '歯車の置き場',
+    lord: '歯車の主',
+    after: 75,
+    lv: 77,
+    pic: 'images/story-bg/bq3_bg_storehouse.jpg',
+    foes: Object.freeze(['KenshiMocchi', 'Golem', 'Monol'])
+  }), Object.freeze({
+    id: 'c8_dial',
+    lo: 78,
+    hi: 86,
+    name: '文字盤の足場',
+    lord: '足場の主',
+    after: 77,
+    lv: 79,
+    pic: 'images/story-bg/bq0_bell_tower.jpg',
+    foes: Object.freeze(['Pixie', 'MelWhip', 'Suezo'])
+  })]),
+  6: Object.freeze([Object.freeze({
+    id: 'c6_awning',
+    lo: 52,
+    hi: 60,
+    name: '布屋根の横丁',
+    lord: '横丁の主',
+    after: 51,
+    lv: 53,
+    pic: 'images/story-bg/bq_town_shop.jpg',
+    foes: Object.freeze(['Suezo', 'Ham', 'Melody'])
+  }), Object.freeze({
+    id: 'c6_shade',
+    lo: 54,
+    hi: 62,
+    name: '水差しの休み場',
+    lord: '日陰の主',
+    after: 53,
+    lv: 55,
+    pic: 'images/story-bg/bq_inn_room.jpg',
+    foes: Object.freeze(['Pixie', 'Undine', 'Suezo'])
+  }), Object.freeze({
+    id: 'c6_ridge',
+    lo: 56,
+    hi: 64,
+    name: '砂見台の岩場',
+    lord: '岩場の主',
+    after: 55,
+    lv: 57,
+    pic: 'images/story-bg/bq_great_rock.jpg',
+    foes: Object.freeze(['Monol', 'Ark', 'Golem'])
+  }), Object.freeze({
+    id: 'c6_tunnel',
+    lo: 58,
+    hi: 66,
+    name: '荷道の風穴',
+    lord: '風穴の主',
+    after: 57,
+    lv: 59,
+    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    foes: Object.freeze(['Golem', 'Ghost', 'Spooky'])
+  })]),
+  9: Object.freeze([Object.freeze({
+    id: 'c9_mist',
+    lo: 82,
+    hi: 90,
+    name: '霧門の脇道',
+    lord: '霧門の主',
+    after: 81,
+    lv: 83,
+    pic: 'images/story-bg/bq_field_gate.jpg',
+    foes: Object.freeze(['Pixie', 'Monol', 'Spooky'])
+  }), Object.freeze({
+    id: 'c9_pond',
+    lo: 84,
+    hi: 92,
+    name: '露の池のほとり',
+    lord: '水鏡の主',
+    after: 83,
+    lv: 85,
+    pic: 'images/story-bg/bq2_bg_fog_bridge.jpg',
+    foes: Object.freeze(['Undine', 'Melody', 'Orihime'])
+  }), Object.freeze({
+    id: 'c9_flower',
+    lo: 86,
+    hi: 94,
+    name: '白い花の小道',
+    lord: '小道の主',
+    after: 85,
+    lv: 87,
+    pic: 'images/story-bg/bq3_bg_herb_hill.jpg',
+    foes: Object.freeze(['Kyubi', 'Suezo', 'MelWhip'])
+  }), Object.freeze({
+    id: 'c9_echo',
+    lo: 88,
+    hi: 96,
+    name: '石穴の響き道',
+    lord: 'こだまの主',
+    after: 87,
+    lv: 89,
+    pic: 'images/story-bg/bq_whisper_cave.jpg',
+    foes: Object.freeze(['Monol', 'Ark', 'Ghost'])
+  })]),
+  10: Object.freeze([Object.freeze({
+    id: 'c10_garden',
+    lo: 92,
+    hi: 100,
+    name: '石庭の小径',
+    lord: '石庭の主',
+    after: 91,
+    lv: 93,
+    pic: 'images/story-bg/bq2_bg_fog_bridge.jpg',
+    foes: Object.freeze(['Ghost', 'Monol', 'Spooky'])
+  }), Object.freeze({
+    id: 'c10_stable',
+    lo: 94,
+    hi: 102,
+    name: '厩の裏庭',
+    lord: '厩の主',
+    after: 93,
+    lv: 95,
+    pic: 'images/story-bg/bq3_bg_storehouse.jpg',
+    foes: Object.freeze(['Ham', 'Zan', 'Suezo'])
+  }), Object.freeze({
+    id: 'c10_load',
+    lo: 96,
+    hi: 104,
+    name: '夜番の荷置き場',
+    lord: '荷置き場の主',
+    after: 95,
+    lv: 97,
+    pic: 'images/story-bg/bq_castle_cellar.jpg',
+    foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip'])
+  }), Object.freeze({
+    id: 'c10_window',
+    lo: 98,
+    hi: 106,
+    name: '高窓の渡り廊下',
+    lord: '高窓の主',
+    after: 97,
+    lv: 99,
+    pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg',
+    foes: Object.freeze(['Pixie', 'Spooky', 'Ghost'])
+  })]),
+  11: Object.freeze([Object.freeze({
+    id: 'c11_ladder',
+    lo: 102,
+    hi: 110,
+    name: '外梯子の踊り場',
+    lord: '梯子の主',
+    after: 101,
+    lv: 103,
+    pic: 'images/story-bg/bq_watchtower.jpg',
+    foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi'])
+  }), Object.freeze({
+    id: 'c11_inn',
+    lo: 104,
+    hi: 112,
+    name: '宿の連絡棚',
+    lord: '連絡棚の主',
+    after: 103,
+    lv: 105,
+    pic: 'images/story-bg/bq2_bg_harbor_inn.jpg',
+    foes: Object.freeze(['Pixie', 'Suezo', 'Orihime'])
+  }), Object.freeze({
+    id: 'c11_store',
+    lo: 106,
+    hi: 114,
+    name: '歌箱の倉庫',
+    lord: '歌箱の主',
+    after: 105,
+    lv: 107,
+    pic: 'images/story-bg/bq3_bg_storehouse.jpg',
+    foes: Object.freeze(['Golem', 'KenshiMocchi', 'Pixie'])
+  }), Object.freeze({
+    id: 'c11_wind',
+    lo: 108,
+    hi: 116,
+    name: '送風室の通路',
+    lord: '風穴の主',
+    after: 107,
+    lv: 109,
+    pic: 'images/story-bg/bq_castle_cellar.jpg',
+    foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo'])
+  })]),
+  12: Object.freeze([Object.freeze({
+    id: 'c12_stair',
+    lo: 112,
+    hi: 120,
+    name: '風の踊り場',
+    lord: '風の主',
+    after: 111,
+    lv: 113,
+    pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg',
+    foes: Object.freeze(['Orihime', 'Illumine', 'Pixie'])
+  }), Object.freeze({
+    id: 'c12_span',
+    lo: 114,
+    hi: 122,
+    name: '足音の橋の下',
+    lord: '合図の主',
+    after: 113,
+    lv: 115,
+    pic: 'images/story-bg/bq2_bg_fog_bridge.jpg',
+    foes: Object.freeze(['Monol', 'Spooky', 'MelWhip'])
+  }), Object.freeze({
+    id: 'c12_wall',
+    lo: 116,
+    hi: 124,
+    name: '音返しの石庭',
+    lord: '石庭の主',
+    after: 115,
+    lv: 117,
+    pic: 'images/story-bg/bq_great_rock.jpg',
+    foes: Object.freeze(['Golem', 'Pixie', 'Ghost'])
+  }), Object.freeze({
+    id: 'c12_wings',
+    lo: 118,
+    hi: 126,
+    name: '舞台袖の通路',
+    lord: '幕の主',
+    after: 117,
+    lv: 119,
+    pic: 'images/story-bg/bq_castle_hall.jpg',
+    foes: Object.freeze(['Melody', 'KenshiMocchi', 'Suezo'])
   })])
 });
 const beatQuestTrainSpot = id => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(x => x.id === id) || null;
@@ -153407,7 +153771,602 @@ const BEAT_QUEST_MAP_CH5 = Object.freeze([Object.freeze({
   wx: 91,
   wy: 13
 })]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5]);
+const BEAT_QUEST_MAP_CH7 = Object.freeze([Object.freeze({
+  ep: 61,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 62,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 63,
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+}), Object.freeze({
+  ep: 64,
+  x: 30,
+  y: 62,
+  wx: 29,
+  wy: 62
+}), Object.freeze({
+  ep: 65,
+  x: 10,
+  y: 37,
+  wx: 9,
+  wy: 37
+}), Object.freeze({
+  ep: 66,
+  x: 30,
+  y: 13,
+  wx: 29,
+  wy: 14
+}), Object.freeze({
+  ep: 67,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+}), Object.freeze({
+  ep: 68,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 69,
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  ep: 70,
+  x: 70,
+  y: 13,
+  wx: 71,
+  wy: 14
+}), Object.freeze({
+  train: 'c7_turn',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c7_stones',
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  train: 'c7_gorge',
+  x: 10,
+  y: 13,
+  wx: 9,
+  wy: 14
+}), Object.freeze({
+  train: 'c7_ridge',
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+})]);
+const BEAT_QUEST_MAP_CH8 = Object.freeze([Object.freeze({
+  ep: 71,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 72,
+  x: 30,
+  y: 62,
+  wx: 29,
+  wy: 62
+}), Object.freeze({
+  ep: 73,
+  x: 10,
+  y: 37,
+  wx: 9,
+  wy: 37
+}), Object.freeze({
+  ep: 74,
+  x: 30,
+  y: 13,
+  wx: 29,
+  wy: 14
+}), Object.freeze({
+  ep: 75,
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 14
+}), Object.freeze({
+  ep: 76,
+  x: 70,
+  y: 13,
+  wx: 71,
+  wy: 14
+}), Object.freeze({
+  ep: 77,
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  ep: 78,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 79,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 80,
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+}), Object.freeze({
+  train: 'c8_bridge',
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  train: 'c8_bench',
+  x: 10,
+  y: 13,
+  wx: 9,
+  wy: 14
+}), Object.freeze({
+  train: 'c8_cog',
+  x: 90,
+  y: 13,
+  wx: 91,
+  wy: 14
+}), Object.freeze({
+  train: 'c8_dial',
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+})]);
+const BEAT_QUEST_MAP_CH6 = Object.freeze([Object.freeze({
+  ep: 51,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 52,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 53,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 54,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 55,
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+}), Object.freeze({
+  ep: 56,
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  ep: 57,
+  x: 70,
+  y: 37,
+  wx: 71,
+  wy: 37
+}), Object.freeze({
+  ep: 58,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+}), Object.freeze({
+  ep: 59,
+  x: 30,
+  y: 37,
+  wx: 29,
+  wy: 37
+}), Object.freeze({
+  ep: 60,
+  x: 10,
+  y: 13,
+  wx: 9,
+  wy: 14
+}), Object.freeze({
+  train: 'c6_awning',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c6_shade',
+  x: 70,
+  y: 86,
+  wx: 71,
+  wy: 85
+}), Object.freeze({
+  train: 'c6_ridge',
+  x: 90,
+  y: 86,
+  wx: 91,
+  wy: 85
+}), Object.freeze({
+  train: 'c6_tunnel',
+  x: 70,
+  y: 13,
+  wx: 71,
+  wy: 14
+})]);
+const BEAT_QUEST_MAP_CH9 = Object.freeze([Object.freeze({
+  ep: 81,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 82,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 83,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 84,
+  x: 70,
+  y: 86,
+  wx: 71,
+  wy: 85
+}), Object.freeze({
+  ep: 85,
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+}), Object.freeze({
+  ep: 86,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 87,
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+}), Object.freeze({
+  ep: 88,
+  x: 30,
+  y: 62,
+  wx: 29,
+  wy: 62
+}), Object.freeze({
+  ep: 89,
+  x: 30,
+  y: 37,
+  wx: 29,
+  wy: 37
+}), Object.freeze({
+  ep: 90,
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 14
+}), Object.freeze({
+  train: 'c9_mist',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c9_pond',
+  x: 90,
+  y: 86,
+  wx: 91,
+  wy: 85
+}), Object.freeze({
+  train: 'c9_flower',
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  train: 'c9_echo',
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+})]);
+const BEAT_QUEST_MAP_CH10 = Object.freeze([Object.freeze({
+  ep: 91,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 92,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 93,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 94,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 95,
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  ep: 96,
+  x: 70,
+  y: 37,
+  wx: 71,
+  wy: 37
+}), Object.freeze({
+  ep: 97,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+}), Object.freeze({
+  ep: 98,
+  x: 30,
+  y: 37,
+  wx: 29,
+  wy: 37
+}), Object.freeze({
+  ep: 99,
+  x: 30,
+  y: 13,
+  wx: 29,
+  wy: 14
+}), Object.freeze({
+  ep: 100,
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 14
+}), Object.freeze({
+  train: 'c10_garden',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c10_stable',
+  x: 70,
+  y: 86,
+  wx: 71,
+  wy: 85
+}), Object.freeze({
+  train: 'c10_load',
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+}), Object.freeze({
+  train: 'c10_window',
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+})]);
+const BEAT_QUEST_MAP_CH11 = Object.freeze([Object.freeze({
+  ep: 101,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 102,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 103,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 104,
+  x: 70,
+  y: 86,
+  wx: 71,
+  wy: 85
+}), Object.freeze({
+  ep: 105,
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+}), Object.freeze({
+  ep: 106,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 107,
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+}), Object.freeze({
+  ep: 108,
+  x: 30,
+  y: 62,
+  wx: 29,
+  wy: 62
+}), Object.freeze({
+  ep: 109,
+  x: 30,
+  y: 37,
+  wx: 29,
+  wy: 37
+}), Object.freeze({
+  ep: 110,
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 14
+}), Object.freeze({
+  train: 'c11_ladder',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c11_inn',
+  x: 90,
+  y: 86,
+  wx: 91,
+  wy: 85
+}), Object.freeze({
+  train: 'c11_store',
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  train: 'c11_wind',
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 37
+})]);
+const BEAT_QUEST_MAP_CH12 = Object.freeze([Object.freeze({
+  ep: 111,
+  x: 10,
+  y: 86,
+  wx: 9,
+  wy: 85
+}), Object.freeze({
+  ep: 112,
+  x: 30,
+  y: 86,
+  wx: 29,
+  wy: 85
+}), Object.freeze({
+  ep: 113,
+  x: 50,
+  y: 86,
+  wx: 50,
+  wy: 85
+}), Object.freeze({
+  ep: 114,
+  x: 70,
+  y: 86,
+  wx: 71,
+  wy: 85
+}), Object.freeze({
+  ep: 115,
+  x: 90,
+  y: 62,
+  wx: 91,
+  wy: 62
+}), Object.freeze({
+  ep: 116,
+  x: 70,
+  y: 62,
+  wx: 71,
+  wy: 62
+}), Object.freeze({
+  ep: 117,
+  x: 50,
+  y: 62,
+  wx: 50,
+  wy: 62
+}), Object.freeze({
+  ep: 118,
+  x: 30,
+  y: 62,
+  wx: 29,
+  wy: 62
+}), Object.freeze({
+  ep: 119,
+  x: 30,
+  y: 37,
+  wx: 29,
+  wy: 37
+}), Object.freeze({
+  ep: 120,
+  x: 50,
+  y: 13,
+  wx: 50,
+  wy: 14
+}), Object.freeze({
+  train: 'c12_stair',
+  x: 10,
+  y: 62,
+  wx: 9,
+  wy: 62
+}), Object.freeze({
+  train: 'c12_span',
+  x: 90,
+  y: 86,
+  wx: 91,
+  wy: 85
+}), Object.freeze({
+  train: 'c12_wall',
+  x: 90,
+  y: 37,
+  wx: 91,
+  wy: 37
+}), Object.freeze({
+  train: 'c12_wings',
+  x: 70,
+  y: 37,
+  wx: 71,
+  wy: 37
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([4, 5, 6, 7, 8, 9, 10, 11, 12]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -153429,6 +154388,34 @@ const BEAT_QUEST_MAPS = Object.freeze({
   5: Object.freeze({
     pic: 'images/story-bg/forest_deep.jpg',
     nodes: BEAT_QUEST_MAP_CH5
+  }),
+  7: Object.freeze({
+    pic: 'images/story-bg/bq_great_rock.jpg',
+    nodes: BEAT_QUEST_MAP_CH7
+  }),
+  8: Object.freeze({
+    pic: 'images/story-bg/bq0_bell_tower.jpg',
+    nodes: BEAT_QUEST_MAP_CH8
+  }),
+  6: Object.freeze({
+    pic: 'images/story-bg/bq_town_shop.jpg',
+    nodes: BEAT_QUEST_MAP_CH6
+  }),
+  9: Object.freeze({
+    pic: 'images/story-bg/bq2_bg_fog_bridge.jpg',
+    nodes: BEAT_QUEST_MAP_CH9
+  }),
+  10: Object.freeze({
+    pic: 'images/story-bg/bq_castle_hall.jpg',
+    nodes: BEAT_QUEST_MAP_CH10
+  }),
+  11: Object.freeze({
+    pic: 'images/story-bg/bq_watchtower.jpg',
+    nodes: BEAT_QUEST_MAP_CH11
+  }),
+  12: Object.freeze({
+    pic: 'images/story-bg/bq0_bell_tower.jpg',
+    nodes: BEAT_QUEST_MAP_CH12
   })
 });
 const beatQuestMapOf = chNo => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
@@ -153711,12 +154698,17 @@ const BeatQuestMapScreen = ({
     key: c.chapter,
     type: "button",
     "data-beat-quest-map-ch": c.chapter,
+    "aria-label": "第" + c.chapter + "章",
     "aria-pressed": c.chapter === ch.chapter,
     onClick: () => {
       setChPick(c.chapter);
       setSel(null);
     }
-  }, "第", c.chapter, "章"))) : null, starter && p?.cleared.includes(1) && typeof BeatQuestTechSheet === 'function' ? React.createElement(PlateButton, {
+  }, React.createElement("span", {
+    className: "chapter-word"
+  }, "第"), c.chapter, React.createElement("span", {
+    className: "chapter-word"
+  }, "章")))) : null, starter && p?.cleared.includes(1) && typeof BeatQuestTechSheet === 'function' ? React.createElement(PlateButton, {
     thin: true,
     className: "mhbq-map-tech",
     "data-beat-quest-map-techs-open": true,
@@ -154247,6 +155239,23 @@ const BEAT_QUEST_TRAVEL_CSS = `
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs button{min-width:34px;padding:0 2px;font-size:11px;flex:1}
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .chs{flex:1;max-width:228px}
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="5"]) .mhbq-map-tech{font-size:12px;padding:5px 3px}
+}
+/* 狭い画面では章の数字を並べる。読み上げは「第○章」のまま。 */
+@media (max-width: 519px) {
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]){margin-inline:8px;gap:2px;padding-inline:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]) .prog{flex:0 0 42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]) .chs{flex:1;gap:1px;max-width:none;min-width:0}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]) .chs button{flex:1 0 24px;min-width:24px;padding:0;font-size:14px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]) .chapter-word{display:none}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="7"]) .mhbq-map-tech{flex:none;padding:5px 2px;font-size:11px}
+}
+.mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));flex:1;min-width:0;max-width:none}
+.mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs button{min-width:0;padding:0}
+.mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chapter-word{display:none}
+/* 章が増えたら狭い画面では6つずつ並べ、技セットの横でも最後の章まで押せるように。 */
+@media (max-width:519px){
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs button{min-height:28px}
 }
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
@@ -156396,7 +157405,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-title": true
   }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
     className: "no"
-  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
   }, beatQuestTurnButton())), React.createElement("div", {
@@ -156689,6 +157698,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
@@ -411004,9 +412019,34 @@ function MonsterHeroGame() {
           if (i < step) storyPageNo += n;
         }
       }
+      const bqOffer = !!line.bqOffer && !storyMore;
+      const bqReply = yes => {
+        const stop = yes ? eventReplay.bqWarned ? 'short' : 'all' : line.bqOffer;
+        const target = script.findIndex(l => l?.bqStop === stop);
+        if (target < 0) return;
+        setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+          ...r,
+          step: target,
+          sub: 0,
+          shownAt: Date.now(),
+          bqWarned: yes || r.bqWarned,
+          bqReturn: yes ? step : null
+        });
+      };
       const next = () => {
         const holdMs = Number(line.holdMs);
         if (Number.isFinite(holdMs) && holdMs > 0 && Date.now() - (Number(eventReplay.shownAt) || 0) < holdMs) return;
+        if (bqOffer) return;
+        if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {
+          setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {
+            ...r,
+            step: r.bqReturn,
+            sub: 0,
+            shownAt: Date.now(),
+            bqReturn: null
+          });
+          return;
+        }
         if (!last) {
           setEventReplay(r => r && {
             ...r,
@@ -411511,7 +412551,30 @@ function MonsterHeroGame() {
         className: `flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones ? ' min-w-0 flex-1' : ''}`
       }, bq0Route ? '' : '▲ 上のことばを読んでね')), React.createElement("p", {
         className: "mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300"
-      }, storyPageNo, " / ", storyPageTotal)), React.createElement("div", {
+      }, storyPageNo, " / ", storyPageTotal)), bqOffer ? React.createElement("div", {
+        "data-story-buttons": true,
+        className: "relative mt-3 grid shrink-0 grid-cols-2 gap-2",
+        style: {
+          pointerEvents: 'auto',
+          zIndex: 2
+        }
+      }, React.createElement("button", {
+        type: "button",
+        "data-bq-reply": "yes",
+        onClick: e => {
+          e.stopPropagation();
+          bqReply(true);
+        },
+        className: "min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]"
+      }, "はい"), React.createElement("button", {
+        type: "button",
+        "data-bq-reply": "no",
+        onClick: e => {
+          e.stopPropagation();
+          bqReply(false);
+        },
+        className: "min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]"
+      }, "いいえ")) : React.createElement("div", {
         "data-story-buttons": true,
         className: `relative mt-3 grid shrink-0 ${last ? 'grid-cols-1' : 'grid-cols-[1fr_2fr]'} gap-2`,
         style: {
@@ -417816,6 +418879,24 @@ const createAnimationStyle = () => {
       /* 迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
       [data-event-story^="bq_ch5_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       [data-event-story^="bq_ch5_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 雷の峠・からくりの町の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
+      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第6章の横画面。章名と題が台詞欄に重ならないようにする。 */
+      [data-event-story^="bq_ch6_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch6_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第9章の横画面。章名と題が台詞欄に重ならないようにする。 */
+      [data-event-story^="bq_ch9_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch9_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第10章。横長の画面でも題と章名が重ならないようにする。 */
+      [data-event-story^="bq_ch10_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch10_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第11章。横長の画面でも題と章名が重ならないようにする。 */
+      [data-event-story^="bq_ch11_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch11_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 天空の舞台の横長の題札。長い題でも枠の中に収める。 */
+      [data-event-story^="bq_ch12_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      [data-event-story^="bq_ch12_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}

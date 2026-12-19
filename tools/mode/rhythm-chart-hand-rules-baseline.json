@@ -4312,6 +4312,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 31,
    "heldHandSwitch": 0
+  },
+  "the_city_beneath_the_comets_full/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "the_city_beneath_the_comets_full/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "the_city_beneath_the_comets_full/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 98,
+   "heldHandSwitch": 0
+  },
+  "the_city_beneath_the_comets_full/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 65,
+   "heldHandSwitch": 0
+  },
+  "the_city_beneath_the_comets_full/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 83,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4553,6 +4588,11 @@
   {
    "at": "2026-12-10T14:56",
    "reason": "新曲 the kiosk beat を公開(台帳 r1210-097)・この曲の行だけ足した",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-19T12:12",
+   "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
    "changed": 5
   }
  ]

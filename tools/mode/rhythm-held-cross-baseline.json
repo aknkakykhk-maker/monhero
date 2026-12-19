@@ -229,7 +229,9 @@
   "mu_itsuwari_no_gaika/MASTER": 0,
   "mu_itsuwari_no_gaika/HELL": 0,
   "the_kiosk_beat/MASTER": 0,
-  "the_kiosk_beat/HELL": 0
+  "the_kiosk_beat/HELL": 0,
+  "the_city_beneath_the_comets_full/MASTER": 0,
+  "the_city_beneath_the_comets_full/HELL": 0
  },
  "history": [
   {
@@ -325,6 +327,11 @@
   {
    "at": "2026-12-10T14:56",
    "reason": "新曲 the kiosk beat を公開(台帳 r1210-097)・この曲の行だけ足した",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-19T12:12",
+   "reason": "新曲 The City Beneath the Comets のフル版を公開 台帳「r1219-009」",
    "changed": 2
   }
  ]
