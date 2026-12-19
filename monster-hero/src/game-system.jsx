@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9fd66c9e499a4e47
+// generated-sha256: 58d5b2ea832422ed
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10591,12 +10591,33 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
+const monsterArtScaleSources = () => [
+  typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS,
+  typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS,
+];
+// 図鑑の一覧では1枚ごとに全員の絵を探さず、その描画中だけ絵から種を引く。
+// 同じ絵が複数あるときは元の探索と同じ順で最初の1件を残す。
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
 // 素の <img> で baseId を持たない所(図鑑の一覧の丸い絵)向け: 絵の道からその子を引いて、倍率を返す
-const monsterArtScaleBySrc = (src) => {
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -16140,15 +16161,15 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 図鑑一覧・血統チップ・立ち絵は本番とDEBUGで同じ収め方を使う。
 // 一覧の丸い絵も、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(2026-10-30 社長「MB管理の図鑑で全部血統ごとに…サイズを同じぐらいに」)。
 // 血統の札の小さい顔(lineage)には掛けない
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
-const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null }) => (
+const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
   <span className={`${lineage?'w-7 h-7':'w-14 h-14'} rounded-full overflow-hidden border ${lineage?'border-amber-300/40':'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`}>
     {faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id]
       ? <MonsterFaceImage baseId={faceMon.id} src={faceMon.imgUrl} faceSrc={src} alt={alt} draggable={false} className="w-full h-full object-cover"/>
-      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
+      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage, idsByPath)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
   </span>
 );
 // 血統名は「…」で切らず、2行まで折り返す(2026-10-26。幅320pxでは28体中13種が「モッ…」「ライ…」と切れ、
@@ -16575,6 +16596,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 //   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
 //   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
 //   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
+// 通常服のあつの顔と同一のアイコン。取得に成功したものだけ、画像を保持せずURLで覚える。
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -16629,6 +16652,11 @@ const imagePreloadQueue = (() => {
     //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
     //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
@@ -16841,6 +16869,9 @@ const rhythmAbilityEffectText=ability=>{
   return '';
 };
 const helpDataRows = (id) => {
+  // 曲一覧と難易度の幅には譜面の有無だけが必要。旧データでは元の判定を使う。
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function'
+    ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS) || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -17145,7 +17176,7 @@ const helpDataRows = (id) => {
       // HELL がある曲は「6難易度」と数える(譜面が無い難易度は下で外れる)
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return list.map(song => {
-        const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+        const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
         if (!charts.length) return null;
         const levels = charts.map(chart => Number(chart.level) || 0);
         const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -17164,7 +17195,7 @@ const helpDataRows = (id) => {
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return ids.map(id => {
         const entries = list.map(song => ({ song, chart: song.difficulties[id] }))
-          .filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0
+          .filter(entry => hasNotes(entry.chart)
             && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
         if (!entries.length) return null;
         const levels = entries.map(entry => Number(entry.chart.level));
@@ -17491,6 +17522,16 @@ const assistantFaceSrc = (who, expression) => (typeof assistantFaceImage === 'fu
   : (who.image || null);
 // 助手の顔。表情の画像が読めなかったときは既定の表情へ、それも駄目なら絵文字で代用する。
 // size は px。who.imageFit が 'contain' の話し手(全身の絵のゲスト)は、枠いっぱいに切り抜かず全身を収める
+// 吹き出しの顔を描くときだけ共有。衣装や読み込み前・失敗時は元の絵を使う。
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
   const wanted = assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
@@ -17502,7 +17543,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          // シークレットの話し手は、枠の中を夕方の砂漠の空の色にして、影(頭布と髪の形)が浮かぶようにする(暗い枠に暗い影だと、空っぽの箱に見えた。2026-11-05 社長「？はなしのほうがいい」)
          style={{ width:`${size}px`, height:`${size}px`, borderColor:accent, boxShadow:`0 0 12px ${accent}55`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
-        ? <img src={src} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+        ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
                data-story-secret={who.secret ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}
@@ -29192,9 +29233,10 @@ const rhythmSortSongs=(songs,{sort='added',desc=false,levelOf=null,difficulties=
   const list=(songs||[]).map((song,index)=>({song,index}));
   const compare=(a,b)=>{
     if(sort==='level'){
-      const av=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
-      const bv=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
-      if(av!==bv)return av-bv;
+      // 並べ替えの間だけ各曲のLv.を作業用の行に控える。元の曲や譜面には書き込まない。
+      if(a.level===undefined)a.level=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
+      if(b.level===undefined)b.level=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
+      if(a.level!==b.level)return a.level-b.level;
     }else if(sort==='name'){
       const an=rhythmSongFullName(a.song),bn=rhythmSongFullName(b.song);
       // 日本語も並べたいので localeCompare を使う。使えない環境では素の比較へ落ちる
@@ -65518,6 +65560,8 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
       const entries=dexScreenEntries(unlockedMonsterIds);
       const filters=dexScreenMainLineages();
       const shown=dexLineageFilter==='all'?entries:entries.filter(mon=>dexEntryLineageOf(mon).main.id===dexLineageFilter);
+      // 4体以上なら、この描画の間だけ絵の道から種を引く表を作る(1〜3体は短い元の探索のまま・コーデックス3の差分)
+      const idsByPath=shown.length>=4 && typeof monsterArtIdsByPath==='function' ? monsterArtIdsByPath() : null;
       const sections=DEX_ENTRY_STATUSES.map(s=>({...s,list:shown.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===s.id)})).filter(s=>s.list.length>0);
       const chipClass=(on)=>`shrink-0 snap-start min-h-[44px] px-3 rounded-xl border text-[11px] font-black whitespace-nowrap active:scale-95 ${on?'bg-amber-600 border-amber-300 text-white':'bg-slate-900 border-white/10 text-amber-200/80'}`;
       return (
@@ -65562,7 +65606,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
-                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc}/>}</DexListIcon>
+                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc} idsByPath={idsByPath}/>}</DexListIcon>
                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>
@@ -124526,10 +124570,13 @@ const assistantLifeLayoutStyle = (it, g) => {
 function AssistantLifeRoomLayoutLayer({ who, items = null, geom, front = false, onTip = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
-    <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
-      onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  // 家具・配置・前後と押した先が同じなら、吹き出しの更新で家具を作り直さない。
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
+      <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
+        onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 // 模様替えの間、家具をつまむ所(見えない札を家具と同じ位置に、いちばん前の層へ置く。助手やマスモンの後ろの家具もつまめる)
 function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, onDrop, onScale = null }) {
@@ -124576,12 +124623,15 @@ function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, on
 function AssistantLifeRoomLayoutMini({ id, w, h, given = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
-  const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
-    <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
-      fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  // 家の8部屋。家具と部屋の寸法が同じ間は、同じ表示を使う。
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
+    const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
+      <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
+        fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  }, [id, st, giftSt, given, w, h]);
 }
 
 // ----- 模様替えの画面 -----
@@ -197675,7 +197725,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </details>);}),
             ...rows.map(row=>{
               const open=changelogOpenId===row.key;
-              const unreadCount=row.entries.filter(entry=>unreadHere.has(entry.id)).length;
+              // 行に出すのは未読の有無だけ。詳細の既読判定は項目ごとに行う。
+              const hasUnread=unreadHere.size>0 && row.entries.some(entry=>unreadHere.has(entry.id));
               // まとめた行にも種類の札を出す。折りたたんだままでも、新機能なのか不具合修正なのかが
               // 分かるようにしておく(2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との
               // 区別がついてない」)。1つのまとまりに種類が混ざることがあるので、
@@ -197688,10 +197739,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               shownDay=row.day;
               return (<React.Fragment key={row.key}>
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
-                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
+                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
                     <b>{row.label}</b>
-                    <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
+                    <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
                     <small>{open?'たたむ ▲':'詳細 ▼'}</small>
                   </button>
@@ -197815,9 +197866,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // sizeClass … ブリーダーLv・絆Lv・総合力の一覧だけ大きく出す(2026-12-20 社長「けっこうスペースあいてるから」)。ほかのランキングは今までどおり w-8 h-8。
   //   絆Lv・総合力は幅320で個体の名前が「モ..」まで縮んだので、幅360未満だけ 40px にして間も詰める
   const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
-    const avatar = resolveIconUrl(entry?.icon)
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      ? <ProfileAvatar src={iconSrc} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
       : <ProfileAvatar frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`} fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
     return (
