@@ -737,7 +737,8 @@ const BEAT_QUEST_KIND_CELLS = Object.freeze({
   guts: Object.freeze({ trill: 6, alt16: 2, alt8: 1 }),
 });
 const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech) : 'atk'; return k === 'atk' ? '' : k; }; // 種類の表から(攻撃は型のまま)
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+// plain … 技ランク1を素直な流れにする場面(物語・修行)なら真。今週のボスは偽のまま(社長の決めは「第1話などで出るランク1は素直な動き」で、週ボスは変えない)
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
   // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
   const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
@@ -875,9 +876,9 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  // 技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
-  //   味方・敵どちらの技でも、ランク1なら流れは一定。判定・ダメージ・点の式は変えない。ランク2から今のまま
-  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
+  // 物語・修行の技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
+  //   味方・敵どちらの技でも。今週のボス(plain が偽)は今までどおり。判定・ダメージ・点の式は変えない。ランク2から今のまま
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
 };
 
@@ -926,12 +927,13 @@ const beatQuestShortChart = (chart, frac = 0.6) => {
   const fx = Array.isArray(chart.fx) ? chart.fx.filter((f) => f.at < cut - chart.section.beatMs * 3) : [];
   return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut }, fx: Object.freeze(fx) };
 };
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+// plain … 物語・修行の戦い(技ランク1を素直な流れにする)。今週のボスは偽
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
   const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
   const g = BEAT_QUEST_SONG_GRID[boss.songId];
   // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
   const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
   // 防ぐ譜面の長さは技の強さで(★1 60%・★2 80%・★3 と大技 全部)。弱った敵(short)はさらに短く
   const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
   const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
@@ -1989,7 +1991,7 @@ const beatQuestArmorProfileOf = (base, tier) => {
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
 // 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。Ⅹを越えた重みはⅩに。
+// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -2010,7 +2012,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度

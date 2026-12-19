@@ -1788,7 +1788,7 @@ const beatQuestChartKindOf = tech => {
   const k = tech ? beatQuestTechSort(tech) : 'atk';
   return k === 'atk' ? '' : k;
 };
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
   const sec = beatQuestTechSection(tech, songId);
   if (!sec) return null;
   const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
@@ -2102,7 +2102,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
@@ -2242,14 +2242,14 @@ const beatQuestShortChart = (chart, frac = 0.6) => {
     fx: Object.freeze(fx)
   };
 };
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
   const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find(s => s.songId === boss.songId) : null;
   const g = BEAT_QUEST_SONG_GRID[boss.songId];
   const song = rs || (g && g.bgm ? {
     bgmTrackId: g.bgm,
     artwork: ''
   } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
   const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
   const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
   if (!song || !chart) return null;
@@ -4349,7 +4349,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);

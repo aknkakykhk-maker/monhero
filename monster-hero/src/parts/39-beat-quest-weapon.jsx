@@ -407,8 +407,11 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
 // ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
 //   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
+// 落ちる装備ランクの上限(いまは Ⅹ)。Ⅺ以上の名前と絵を足したら、ここ1か所を上げれば第9章から先も c〜c+2 で上がる(社長「11以降は追って作ろう」12/19)。
+//   武器の形ごとの最終段(beatQuestWeaponTierClamp)と防具の品の上限(BEAT_QUEST_ARMOR_TIER_MAX)も同じ数まで足すこと
+const BEAT_QUEST_RANK_DROP_TOP = 10;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  width: 3, top: 10,
+  width: 3, top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
