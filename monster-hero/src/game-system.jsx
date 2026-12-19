@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f0985b3cd82265ef
+// generated-sha256: cb83b21c77f9b809
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10788,11 +10788,21 @@ const monsterBattleArtScaleOf = (baseId, src) => {
   return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
 };
 const monsterBattleArtUrl = (baseId, src) => {
-  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const table = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART : null;
+  // 変身前の姿の絵(フロリエル)は、変身前の戦い用の縮めた版(「<id>:before」)
+  if (table && typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(baseId, src) && table[`${baseId}:before`]) return table[`${baseId}:before`];
+  const art = table ? table[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
   return art && base && src && base.imgUrl === src ? art : src;
 };
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
+// 戦いの盤面で出す姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」)。
+//   変身前の姿がある子(monsterHasBeforeForm)は、攻撃の動きの間だけ変身後(立ち絵 imgUrl)、それ以外は変身前の絵。
+//   染めた色は絵で選ばれる(変身前の絵には変身前の色・_dyedColorsOf)。ほかの子は今までどおり立ち絵
+const monsterBattleFormSrc = (baseId, imgUrl, attacking) => (
+  !attacking && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(baseId) ? (monsterBeforeArtUrl(baseId) || imgUrl) : imgUrl);
+// formFlash: 姿が切り替わったときに一瞬光らせる(戦いの盤面の変身・切り替わるたびに key を替えて付け直す)
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false }) => {
+  const givenStyle = formFlash ? { ...(flashlessStyle || {}), animation: 'mhFormFlash 320ms ease-out' } : flashlessStyle;
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   // 戦いの盤面の札(battleArt)だけの倍率(MONSTER_BATTLE_ART_SCALE)があれば、そちらを使う
@@ -76549,6 +76559,9 @@ function BattleScreen({
               // ★AIコピーが打つあいだは、元の子ではなくコピーの絵が動く。本編は aiCopyHitting(5人目の札)、
               //   タクティクス/レイドは attackAnim.aiCopy で、その枠に子がいる(=コピーは盤の外の5列目か重なり)ときは元の子を動かさない(2026-10-28 社長)
               const isAnimating = !ecoBattleView && attackAnim && attackAnim.slotIndex === i && !(classicAiCopy && aiCopyHitting) && !(attackAnim.aiCopy && s && Array.isArray(tacticsUnits));
+              // 変身前の姿がある子(フロリエル)は、攻撃の動きの間だけ変身後の姿。それ以外は変身前の姿で札に出す(2026-12-20 社長)
+              const slotHasForms = !!(s && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(s.id));
+              const slotSrc = s ? monsterBattleFormSrc(s.id, s.imgUrl, isAnimating) : '';
               // 敵の位置へ向けるためのCSS変数。測れなかったときは :root の既定値(真上)で動く
               // 新しい盤面は枠が2段に並ぶ。攻撃中の子の枠だけ前へ出さないと、沈み込み・横滑りのときに
               // あとから描かれる隣や下の枠の裏へ絵が回る(古い盤面は枠ごと z-index:9999 で前へ出している)
@@ -76924,28 +76937,28 @@ function BattleScreen({
                       大きくなって飛び、名前の行を隠していた。古い盤面は今までどおり枠ごと動かす */}
                   {/* 足元の魔法陣(新しい盤面の飾り)。絵と一緒に跳ねないよう、動く絵の外に置く */}
                   {tacticsNewLayout&&s&&<span aria-hidden="true" data-slot-circle/>}
-                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
-                    ?<PandoraDualThunder image={<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
+                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} data-form={slotHasForms?(isAnimating?'after':'before'):undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
+                    ?<PandoraDualThunder image={<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
                     :isAnimating&&attackAnim.motion==='arkHolyRain'
                       ?<ArkHolyRainMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         charging={attackAnim.charge===true}
                         empowered={attackAnim.charge===false}/>
                     :isAnimating&&attackAnim.motion==='waterBurst'
                       ?<WaterBurstMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :isAnimating&&attackAnim.motion==='miaSongNotes'
                       ?<MiaSongNotesMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :themedAttack
-                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
+                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
                       :tacticsNewLayout&&!ecoBattleView&&!idleMotionOff&&s.colors==null
-                        ?<TacticsSlotIdleArt baseId={s.id} src={s.imgUrl} alt={s.name}/>
-                        :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
+                        ?<TacticsSlotIdleArt baseId={s.id} src={slotSrc} alt={s.name}/>
+                        :slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
                   {/* 剣士モッチーの二刀流の軌跡。エイキの桜と同じく攻撃中だけ重ねる。
                       ★動く絵の中に置く。新しい盤面は絵だけが敵へ飛ぶので、枠の側に置くと斬撃が枠に残って敵に届かない */}
                   {/* ガードのバリア(2026-09-29 ユーザー選択「案A バリア」)。構えているあいだは idle、敵の攻撃を受けたら
@@ -209413,6 +209426,10 @@ const createAnimationStyle = () => {
     @keyframes noticeCalm {
       0%,100% { opacity: 0.75; transform: scale(0.98); }
       50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes mhFormFlash {
+      0% { filter: brightness(2.4) saturate(0.4); }
+      100% { filter: brightness(1) saturate(1); }
     }
     @keyframes idleAuraPulse {
       0%,100% { transform: scale(0.92); opacity: 0.5; }

@@ -31,7 +31,7 @@ const THUMB_SHORT_SIDE = 192;
 const SETS = [
   { dir: 'monster-thumbs', short: THUMB_SHORT_SIDE, constName: 'MONSTER_THUMBS', tag: 'monster-thumbs',
     note: '小さい枠(64px 以下)で使うモンスターの小さい版' },
-  { dir: 'monster-battle', short: 256, constName: 'MONSTER_BATTLE_ART', tag: 'monster-battle-art',
+  { dir: 'monster-battle', short: 256, constName: 'MONSTER_BATTLE_ART', tag: 'monster-battle-art', withBefore: true,
     note: '戦いの盤面(画面で 85px 以下)で使うモンスターの絵' },
 ];
 
@@ -51,6 +51,10 @@ function monsterSources() {
   for (const m of ally.matchAll(/^\s*([A-Za-z0-9_]+)\s*:\s*\{\s*id\s*:\s*'([^']+)'[^\n]*?\bimgUrl\s*:\s*([A-Z0-9_]+_IMG)\b/gm)) {
     const rel = constPath.get(m[3]);
     if (rel) out.push({ id: m[2], rel });
+    // 変身前の姿の絵(X_BASE_IMG。フロリエル・2026-12-19 社長「バトル中は変身前、攻撃のときだけ変身」)。戦いの盤面用だけ作る。
+    //   一覧の名前は「<id>:before」、ファイルは <id>-base.png
+    const before = constPath.get(m[3].replace(/_IMG$/, '_BASE_IMG'));
+    if (rel && before && before !== rel) out.push({ id: `${m[2]}:before`, rel: before, before: true });
   }
   return out;
 }
@@ -78,7 +82,8 @@ async function run({ check = false } = {}) {
   let images = fs.readFileSync(IMAGES_ALLY, 'utf8');
   for (const set of SETS) {
     const entries = [];
-    for (const { id, rel } of sources) {
+    for (const { id, rel, before } of sources) {
+      if (before && !set.withBefore) continue;
       const src = path.join(GAME, rel);
       if (!fs.existsSync(src)) { problems.push(`${id} の立ち絵が見つかりません(${rel})`); continue; }
       const buf = fs.readFileSync(src);
@@ -86,7 +91,7 @@ async function run({ check = false } = {}) {
       if (!size || Math.min(size.w, size.h) < set.short * 1.5) continue;
       // 名前は種族の id から付ける(立ち絵には SNEGUROCHKA.PNG と snegurochka.png のように大文字小文字だけ違う別の絵があり、
       // ファイル名から付けると大文字小文字を区別しない端末でぶつかる)
-      const name = `${id.toLowerCase()}.png`;
+      const name = `${id.toLowerCase().replace(/:before$/, '-base')}.png`;
       const thumbRel = `images/${set.dir}/${name}`;
       const thumbAbs = path.join(GAME, thumbRel);
       const v = hashOf(buf);

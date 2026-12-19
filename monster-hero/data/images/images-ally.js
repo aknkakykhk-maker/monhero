@@ -1773,6 +1773,7 @@ const MONSTER_BATTLE_ART = {
   "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
   "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
   "Floriel": "images/monster-battle/floriel.png?v=b3cb5955e292",
+  "Floriel:before": "images/monster-battle/floriel-base.png?v=6957c8a99634",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
   "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",

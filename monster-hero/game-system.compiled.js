@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 437d9369412a5402
+// source-sha256: 29e217c5cf3f663d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16209,21 +16209,29 @@ const monsterBattleArtScaleOf = (baseId, src) => {
   return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
 };
 const monsterBattleArtUrl = (baseId, src) => {
-  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const table = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART : null;
+  if (table && typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(baseId, src) && table[`${baseId}:before`]) return table[`${baseId}:before`];
+  const art = table ? table[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
   return art && base && src && base.imgUrl === src ? art : src;
 };
+const monsterBattleFormSrc = (baseId, imgUrl, attacking) => !attacking && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(baseId) ? monsterBeforeArtUrl(baseId) || imgUrl : imgUrl;
 const DyedMonsterImage = ({
   baseId,
   src,
   masuColors,
   alt,
   className,
-  style: givenStyle,
+  style: flashlessStyle,
   draggable,
   debugMaskPlacement = null,
-  battleArt = false
+  battleArt = false,
+  formFlash = false
 }) => {
+  const givenStyle = formFlash ? {
+    ...(flashlessStyle || {}),
+    animation: 'mhFormFlash 320ms ease-out'
+  } : flashlessStyle;
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   const shownScale = !debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src) || artScale;
   const rawStyle = shownScale ? {
@@ -130634,6 +130642,8 @@ function BattleScreen({
       });
     }
     const isAnimating = !ecoBattleView && attackAnim && attackAnim.slotIndex === i && !(classicAiCopy && aiCopyHitting) && !(attackAnim.aiCopy && s && Array.isArray(tacticsUnits));
+    const slotHasForms = !!(s && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(s.id));
+    const slotSrc = s ? monsterBattleFormSrc(s.id, s.imgUrl, isAnimating) : '';
     const attackAimStyle = isAnimating && attackAim && attackAim.slotIndex === i ? attackAimVars(attackAim.dx, attackAim.dy) : null;
     const slotArt = img => !ecoBattleView && !idleMotionOff ? React.createElement(MonsterIdleArt, {
       baseId: s?.id,
@@ -131279,6 +131289,7 @@ function BattleScreen({
       "data-slot-circle": true
     }), React.createElement("div", {
       "data-tactics-attack-image": tacticsNewLayout ? i : undefined,
+      "data-form": slotHasForms ? isAnimating ? 'after' : 'before' : undefined,
       className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}${!tacticsNewLayout ? ' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]' : ''}`,
       style: {
         ...(s ? slotArtBox : {}),
@@ -131296,9 +131307,11 @@ function BattleScreen({
       className: `is-battle${fxLoad === 'STANDARD' ? ' is-still' : ''}`
     }), pandoraArt ? pandoraArt : s?.imgUrl ? isAnimating && s.id === 'Pandora' && attackAnim.motion === 'pandoraDualThunder' ? React.createElement(PandoraDualThunder, {
       image: React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -131309,9 +131322,11 @@ function BattleScreen({
       })
     }) : isAnimating && attackAnim.motion === 'arkHolyRain' ? React.createElement(ArkHolyRainMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -131324,9 +131339,11 @@ function BattleScreen({
       empowered: attackAnim.charge === false
     }) : isAnimating && attackAnim.motion === 'waterBurst' ? React.createElement(WaterBurstMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -131339,9 +131356,11 @@ function BattleScreen({
       charging: attackAnim.charge === true
     }) : isAnimating && attackAnim.motion === 'miaSongNotes' ? React.createElement(MiaSongNotesMotion, {
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -131356,9 +131375,11 @@ function BattleScreen({
       kind: themedAttack,
       lunge: attackAnim.charge === false,
       image: slotArt(React.createElement(DyedMonsterImage, {
+        key: slotSrc,
+        formFlash: slotHasForms,
         battleArt: true,
         baseId: s.id,
-        src: s.imgUrl,
+        src: slotSrc,
         alt: s.name,
         masuColors: s.colors,
         style: {
@@ -131369,12 +131390,14 @@ function BattleScreen({
       }))
     }) : tacticsNewLayout && !ecoBattleView && !idleMotionOff && s.colors == null ? React.createElement(TacticsSlotIdleArt, {
       baseId: s.id,
-      src: s.imgUrl,
+      src: slotSrc,
       alt: s.name
     }) : slotArt(React.createElement(DyedMonsterImage, {
+      key: slotSrc,
+      formFlash: slotHasForms,
       battleArt: true,
       baseId: s.id,
-      src: s.imgUrl,
+      src: slotSrc,
       alt: s.name,
       masuColors: s.colors,
       style: {
@@ -420800,6 +420823,10 @@ const createAnimationStyle = () => {
     @keyframes noticeCalm {
       0%,100% { opacity: 0.75; transform: scale(0.98); }
       50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes mhFormFlash {
+      0% { filter: brightness(2.4) saturate(0.4); }
+      100% { filter: brightness(1) saturate(1); }
     }
     @keyframes idleAuraPulse {
       0%,100% { transform: scale(0.92); opacity: 0.5; }
