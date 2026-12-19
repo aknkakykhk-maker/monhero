@@ -64,8 +64,15 @@ ok('判定の窓・スコアの数え方には入れていない',
 
 // ---- 設定の通り道(2026-11-07 社長「オプションの判定ラインの位置の設定が、ゲームとちゃんとリンクできているか」) ----
 // 演奏画面を出すのは1か所だけで、マルチのとき以外は保存した設定(rhythmSettings)をそのまま渡す
+// 2026-12-19: デバッグの「ビートクエストの技ランクの試し」(31-debug-ui.jsx・debugPlay の印付き)は別に演奏画面を出す。
+//   それはデバッグ設定の中だけで、自分の設定(rhythmSettings)をそのまま渡していることを見たうえで、通常の入口の数からは外す
+const rhythmTapTags=[...game.matchAll(/<RhythmTapTest [^>]*?\/?>/g)].map(m=>m[0]);
+const rhythmDebugTaps=rhythmTapTags.filter(t=>/\bdebugPlay\b/.test(t));
+const rhythmDebugTapsOk=rhythmDebugTaps.every(t=>t.includes('settings={settings}'))
+  &&(rhythmDebugTaps.length===0||game.includes("{gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} "));
 ok('演奏画面へ渡す設定は、マルチは自分の設定に見た目の組を重ねたもの・それ以外は自分の設定',
-  (game.match(/<RhythmTapTest /g)||[]).length===1
+  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length===1
+  &&rhythmDebugTapsOk
   // 2026-11-11: オプションの「▶ 見てみる」(#5279)は保存前の設定(rhythmPreview.draft)で見本を流す。それ以外は今までどおり
   &&(game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmSettings}")
     ||game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")
