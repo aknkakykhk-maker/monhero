@@ -38,7 +38,7 @@ const CHANGELOG = [
     date: "2026-12-19 08:41", type:'event', group:'other', title:'【予告】クリスマス特別編『光の輪に花が咲くまで』', status:'new',
     pinEmoji:'🎄', listTitle:'クリスマス特別編『光の輪に花が咲くまで』', bannerPos:'50% 50%',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
-    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content' },
+    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-31T04:00:00+09:00' },
     items:[
       'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が近日加わります。',
       '白いうさぎとみゅあの、クリスマスの物語です。',
