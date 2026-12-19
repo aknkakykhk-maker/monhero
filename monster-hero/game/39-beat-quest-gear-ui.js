@@ -2361,6 +2361,15 @@ const BeatQuestGearForge = ({
     }
   }, reSure ? '本当に作り直す' : '作り直す')));
 };
+const bqgWeaponDetailCaption = (w, fallback) => {
+  if (w?.sp !== 'Floriel') return fallback;
+  const motif = {
+    sword: '花の剣',
+    staff: '花束の杖',
+    bell: '聖夜の鈴'
+  }[w.form];
+  return motif ? `フロリエルの${motif}` : fallback;
+};
 const BeatQuestWeaponForge = ({
   st,
   w,
@@ -2454,7 +2463,7 @@ const BeatQuestWeaponForge = ({
     draggable: false
   })), React.createElement("div", {
     className: "mhqg-forge-info"
-  }, React.createElement("p", null, beatQuestMonName(w.sp), "の武器"), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
+  }, React.createElement("p", null, bqgWeaponDetailCaption(w, beatQuestMonName(w.sp) + 'の武器')), React.createElement("p", null, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("div", {
     className: "mhqg-rows"
   }, React.createElement(BeatQuestFlatForgeRows, {
     now: beatQuestWeaponFx(w),
@@ -2509,7 +2518,7 @@ const BeatQuestWeaponForge = ({
     className: "cap"
   }, React.createElement("b", null, beatQuestWeaponTierName(w)), React.createElement("span", null, r.name, star > 1 ? `・★${star}` : '')), React.createElement("p", {
     className: "sub"
-  }, beatQuestWeaponSubName(w)), React.createElement("p", {
+  }, bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))), React.createElement("p", {
     className: "lean",
     "data-beat-quest-wforge-lean": true
   }, bqgStatCaption(beatQuestWeaponLeanText(w.form))), React.createElement("img", {
