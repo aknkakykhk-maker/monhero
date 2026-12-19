@@ -1,15 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-13:06 JST 更新 · 12月19日  
+13:12 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント2体＋ぽっけ1体** · 13:06確認
+**サブエージェント2体＋ぽっけ1体** · 13:12確認
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 - **モンビー・モード選び担当**：縦横の助手枠をソロライブの絵にまとめ、操作が1画面に収まる並びへ修正中。
-- **モンビー・別の点検担当**：実機画像の強制横を再現。横の余白・会話の大きさ・操作の届き方を点検。
+- **モンビー・別の点検担当**：実機画像の強制横を再現。横の余白・会話の大きさ・操作の届き方を点検。窓口と分担済み。縦320・390と横844の比較写真を用意してから正式取り込み。
 
 ## 🟡 渡した・返事を待っている
 
@@ -17,7 +17,7 @@
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
 
 **モンビー｜観戦の判定表示**  
-小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認。[正式PR #10274](https://github.com/aknkakykhk-maker/monhero/pull/10274)は検査中。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
+小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認。[#10274でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10274)。配信と実機は未確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
 
 **モンビー｜見た目9候補の統合監査**  
 縦横3サイズで入口・選曲・1曲完走を確認。結果と一時停止の重複2行を避ける[取り込み手順](https://github.com/aknkakykhk-maker/monhero/commit/c1a0556963a528e3e3b13a46d6a2d9cb1361c882)を窓口へ提出済み。正式CI・実機・main反映は別。
@@ -29,7 +29,7 @@
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[#10268でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは[#10269でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10269)。配信と実機は未確認。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
+対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[#10268でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは[#10269でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10269)。配信と実機は未確認。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
