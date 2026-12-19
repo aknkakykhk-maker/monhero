@@ -1,0 +1,68 @@
+{
+  "before": "5b3b13893a06f0ab6e950a1a4243e9508bc2a30e1b61b800f89dcbde946dc6db",
+  "after": "2447d830d23ae28469112b90c89640018982f76d95e0de602b103831e9c20a65",
+  "story": "ba1954e3b54f615ce7fd5c634dc2ac0d8b5dfeacb0402c13defe814379036c48",
+  "images": 146,
+  "paths": 103,
+  "actors": [
+    "atsu",
+    "sorashido",
+    "mua",
+    "momosuke",
+    "dra",
+    "kiki",
+    "erubin",
+    "kyuko",
+    "issa"
+  ],
+  "rows": 4282,
+  "renderings": 8564,
+  "illustrations": 231,
+  "stills": 18,
+  "band": 258,
+  "oldBands": 257,
+  "gesture": 3,
+  "changed": 1550,
+  "otherSleep": 10,
+  "added": 68,
+  "force": 20,
+  "groups": {
+    "halo": 1629,
+    "flowers": 1532,
+    "bouquet": 23,
+    "bare": 216,
+    "sword": 1,
+    "armed": 52
+  },
+  "modes": [
+    {
+      "last": 0,
+      "thoughts": false,
+      "visible": 4235,
+      "returns": 4235,
+      "continuations": 4282
+    },
+    {
+      "last": 0,
+      "thoughts": true,
+      "visible": 4275,
+      "returns": 4275,
+      "continuations": 4282
+    },
+    {
+      "last": 13,
+      "thoughts": false,
+      "visible": 4235,
+      "returns": 4235,
+      "continuations": 4282
+    },
+    {
+      "last": 13,
+      "thoughts": true,
+      "visible": 4282,
+      "returns": 4282,
+      "continuations": 4282
+    }
+  ],
+  "passed": true
+}
