@@ -63,7 +63,7 @@ const CHANGELOG = [
       { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
       { caption:'フロリエル 変身前の染色イメージ「月夜のうさぎ」(①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様)', image:'images/events/floriel-dye-preview-before.jpg?v=5bf7af4b1f10' },
     ],
-    assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market' },
+    assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market', notifyFrom:'2026-12-19T21:53:00+09:00' },
   },
   {
     date: "2026-12-19 12:02", type:'update', title:'寿命が来たマスモンにも、トレーニングチケットが使えるようになりました', status:'new', group:'assistant', releaseFlag:'assistantMasmonBond',
