@@ -1,0 +1,166 @@
+{
+  "started": "2026-12-19T14:26:59.928Z",
+  "finished": "2026-12-19T14:27:04.455Z",
+  "browser": "156.0.8078.79",
+  "summary": {
+    "base": {
+      "calls": 80110,
+      "medianMs": 119.2,
+      "min": 107.3,
+      "max": 120.4,
+      "medianPerFrameMs": 0.24833
+    },
+    "ring": {
+      "calls": 13151,
+      "medianMs": 28.45,
+      "min": 25.5,
+      "max": 32.3,
+      "medianPerFrameMs": 0.05927
+    },
+    "prism": {
+      "calls": 14285,
+      "medianMs": 34.9,
+      "min": 25.2,
+      "max": 39.2,
+      "medianPerFrameMs": 0.07271
+    }
+  },
+  "hit": 673.203125,
+  "travelMs": 2150,
+  "backend": "2d",
+  "dpr": 2,
+  "width": 390,
+  "height": 844,
+  "frames": 480,
+  "notes": 80,
+  "uniqueDrawn": 80,
+  "counts": {
+    "TAP": 79,
+    "FLICK": 1
+  },
+  "heads": 9767,
+  "runs": [
+    [
+      {
+        "skin": "base",
+        "ms": 118.7
+      },
+      {
+        "skin": "ring",
+        "ms": 32.3
+      },
+      {
+        "skin": "prism",
+        "ms": 34.9
+      }
+    ],
+    [
+      {
+        "skin": "ring",
+        "ms": 28.3
+      },
+      {
+        "skin": "prism",
+        "ms": 34.9
+      },
+      {
+        "skin": "base",
+        "ms": 120.2
+      }
+    ],
+    [
+      {
+        "skin": "prism",
+        "ms": 30.5
+      },
+      {
+        "skin": "base",
+        "ms": 120.4
+      },
+      {
+        "skin": "ring",
+        "ms": 28.6
+      }
+    ],
+    [
+      {
+        "skin": "prism",
+        "ms": 36
+      },
+      {
+        "skin": "ring",
+        "ms": 28.3
+      },
+      {
+        "skin": "base",
+        "ms": 110.4
+      }
+    ],
+    [
+      {
+        "skin": "ring",
+        "ms": 31.1
+      },
+      {
+        "skin": "base",
+        "ms": 107.3
+      },
+      {
+        "skin": "prism",
+        "ms": 39.2
+      }
+    ],
+    [
+      {
+        "skin": "base",
+        "ms": 119.7
+      },
+      {
+        "skin": "prism",
+        "ms": 25.2
+      },
+      {
+        "skin": "ring",
+        "ms": 25.5
+      }
+    ]
+  ],
+  "calls": {
+    "base": {
+      "clearRect": 478,
+      "fillRect": 19534,
+      "strokeRect": 0,
+      "drawImage": 21030,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 19534,
+      "stroke": 19534,
+      "putImageData": 0,
+      "total": 80110
+    },
+    "ring": {
+      "clearRect": 478,
+      "fillRect": 0,
+      "strokeRect": 0,
+      "drawImage": 9820,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 1134,
+      "stroke": 1719,
+      "putImageData": 0,
+      "total": 13151
+    },
+    "prism": {
+      "clearRect": 478,
+      "fillRect": 2268,
+      "strokeRect": 0,
+      "drawImage": 9820,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 0,
+      "stroke": 1719,
+      "putImageData": 0,
+      "total": 14285
+    }
+  }
+}

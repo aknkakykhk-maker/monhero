@@ -1,0 +1,711 @@
+{
+  "w": 320,
+  "id": "black_shout",
+  "what": "sky",
+  "geo": {
+    "judgment-line": [
+      30.28125,
+      450.40625,
+      259.4375,
+      4
+    ],
+    "sky-stage": [
+      0,
+      0,
+      320,
+      568
+    ],
+    "judgment-display": [
+      75.52186584472656,
+      379.60626220703125,
+      225.27500915527344,
+      36.79998779296875
+    ],
+    "sky-judgment-display": [
+      75.52186584472656,
+      390.73126220703125,
+      225.27500915527344,
+      36.79998779296875
+    ],
+    "combo-box": [
+      245.328125,
+      79.515625,
+      61.875,
+      50.796875
+    ],
+    "skyY": "63.65"
+  },
+  "ms": 14460,
+  "frame": 14477.717829842724,
+  "trace": [
+    {
+      "type": "TAP",
+      "time": 14524,
+      "x": 129.16901408450707,
+      "y": 428,
+      "w": 48.09633802816901,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "HOLD",
+      "time": 14768,
+      "end": 15092,
+      "x": 144.03051643192487,
+      "y": 323,
+      "w": 24.912394366197184,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "TAP",
+      "time": 15254,
+      "x": 169.8131455399061,
+      "y": 182,
+      "w": 30.617014084507034,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "FLICK",
+      "time": 15659,
+      "x": 147.18497652582158,
+      "y": 104,
+      "w": 9.995718309859152,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "TAP",
+      "time": 15983,
+      "x": 162.1995305164319,
+      "y": 58,
+      "w": 10.293802816901398,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "TAP",
+      "time": 16226,
+      "x": 156.86713615023476,
+      "y": 29,
+      "w": 9.774535211267596,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "TAP",
+      "time": 16632,
+      "x": 154.4,
+      "y": -10,
+      "w": 3.7333333333333307,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "TAP",
+      "time": 16713,
+      "x": 158.13333333333333,
+      "y": -17,
+      "w": 3.7333333333333307,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 0,
+      "inAir": false
+    },
+    {
+      "type": "SLIDE",
+      "time": 15335,
+      "end": 16551,
+      "x": 187.08169014084504,
+      "y": 164,
+      "w": 11.554854460093907,
+      "sky": 0,
+      "chord": false,
+      "nodes": 0,
+      "pressed": false,
+      "flick": "",
+      "endFlick": false,
+      "segments": 150,
+      "inAir": true
+    }
+  ],
+  "labels": [
+    [
+      "over",
+      2.1600000858306885,
+      0,
+      0,
+      2.1600000858306885,
+      516.899658203125,
+      187.84426879882812,
+      61,
+      0,
+      61,
+      86,
+      -7,
+      -21.4,
+      30.5,
+      42.8
+    ],
+    [
+      "over",
+      2.1600000858306885,
+      0,
+      0,
+      2.1600000858306885,
+      516.899658203125,
+      187.84426879882812,
+      305,
+      0,
+      61,
+      86,
+      9.5,
+      -21.4,
+      30.5,
+      42.8
+    ],
+    [
+      "over",
+      1.5999994277954102,
+      0,
+      0,
+      1.5999994277954102,
+      376.3187255859375,
+      773.6124877929688,
+      -184.74675720214844,
+      -88,
+      369.4935144042969,
+      176
+    ],
+    [
+      "over",
+      1.5999994277954102,
+      0,
+      0,
+      1.5999994277954102,
+      376.3187255859375,
+      773.6124877929688,
+      -184.74675720214844,
+      -88,
+      369.4935144042969,
+      176
+    ],
+    [
+      "over",
+      1.5999994277954102,
+      0,
+      0,
+      1.5999994277954102,
+      376.3187255859375,
+      820.0125122070312,
+      -24.854116210937498,
+      -10,
+      49.708232421874996,
+      20
+    ]
+  ],
+  "rendererCount": {
+    "total": 820,
+    "drawImage": 51,
+    "fill": 715,
+    "stroke": 34,
+    "fillRect": 19,
+    "strokeRect": 0,
+    "clearRect": 1,
+    "fillText": 0,
+    "strokeText": 0,
+    "putImageData": 0
+  },
+  "score": "77,705",
+  "life": "800",
+  "combo": "00",
+  "canvas": 640,
+  "hud": true,
+  "measure": {
+    "base": {
+      "first": {
+        "counts": {
+          "total": 819,
+          "drawImage": 51,
+          "fill": 714,
+          "stroke": 34,
+          "fillRect": 19,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 0
+      },
+      "a": {
+        "counts": {
+          "total": 819,
+          "drawImage": 51,
+          "fill": 714,
+          "stroke": 34,
+          "fillRect": 19,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 0
+      },
+      "b": {
+        "counts": {
+          "total": 819,
+          "drawImage": 51,
+          "fill": 714,
+          "stroke": 34,
+          "fillRect": 19,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 0
+      }
+    },
+    "ring": {
+      "first": {
+        "counts": {
+          "total": 197,
+          "drawImage": 43,
+          "fill": 114,
+          "stroke": 33,
+          "fillRect": 6,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 9
+      },
+      "a": {
+        "counts": {
+          "total": 154,
+          "drawImage": 43,
+          "fill": 96,
+          "stroke": 14,
+          "fillRect": 0,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 9
+      },
+      "b": {
+        "counts": {
+          "total": 154,
+          "drawImage": 43,
+          "fill": 96,
+          "stroke": 14,
+          "fillRect": 0,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 9
+      }
+    },
+    "prism": {
+      "first": {
+        "counts": {
+          "total": 197,
+          "drawImage": 43,
+          "fill": 117,
+          "stroke": 34,
+          "fillRect": 2,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 18
+      },
+      "a": {
+        "counts": {
+          "total": 155,
+          "drawImage": 43,
+          "fill": 96,
+          "stroke": 15,
+          "fillRect": 0,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 18
+      },
+      "b": {
+        "counts": {
+          "total": 155,
+          "drawImage": 43,
+          "fill": 96,
+          "stroke": 15,
+          "fillRect": 0,
+          "strokeRect": 0,
+          "clearRect": 1,
+          "fillText": 0,
+          "strokeText": 0,
+          "putImageData": 0
+        },
+        "positions": {
+          "judgment-line": [
+            30.28125,
+            450.40625,
+            259.4375,
+            4
+          ],
+          "sky-stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "judgment-display": [
+            75.52186584472656,
+            379.60626220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "sky-judgment-display": [
+            75.52186584472656,
+            390.73126220703125,
+            225.27500915527344,
+            36.79998779296875
+          ],
+          "combo-box": [
+            245.328125,
+            79.515625,
+            61.875,
+            50.796875
+          ],
+          "skyY": "63.65"
+        },
+        "atlas": 18
+      }
+    }
+  }
+}
