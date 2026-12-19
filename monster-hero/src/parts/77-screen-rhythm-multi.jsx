@@ -3838,6 +3838,20 @@ function RhythmWatchChat({ member = false, wide = false, short = false }) {
     </div>
   );
 }
+// 観戦の表示だけ。演奏・通信・同期待ちの処理は上のまま。
+const RHYTHM_WATCH_VIEW_CSS=`[data-rhythm-watch] [data-rhythm-watch-band] { border-bottom:1px solid #554b69; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send],[data-rhythm-watch-chat-input]) { min-height:44px; }
+[data-rhythm-watch] [data-rhythm-watch-close] { background:#201a31;color:#eee8fa;border:1px solid #685d80;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-join] { background:#166681;border:1px solid #60b9ce;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-message] { max-width:32rem;padding:14px 16px;border-block:1px solid #71608d;background:#171426;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-row][aria-pressed="true"] { border-inline-start-width:3px; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send]):focus-visible { outline:2px solid #bcf9ff;outline-offset:-3px; }
+/* 背が低い縦でスタンプを開いても、画面に必要な縦幅を譜面・判定の側へ先に残す。
+   5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(var(--mh-vh) - 470px), 96px); }
+`;
 function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
   const v = useRhythmWatchView();
   const [waiting, setWaiting] = React.useState(false);
@@ -3874,6 +3888,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
     <div data-rhythm-watch data-rhythm-watch-phase={v.phase} className="fixed inset-0 z-[95000] flex flex-col bg-slate-950 text-white" style={{ paddingTop: 'max(var(--mh-sa-top), 6px)', paddingBottom: 'max(var(--mh-sa-bottom), 6px)' }}>
       {/* コンボの上端は場の高さの割合(14%)で決まるので、場が低い(背の低い縦の画面)とライフ(上から決まった位置)に重なる。観戦の画面だけ、ライフの下より上へ来ないようにする(r1115-189 ミハリ・320×568) */}
       <style>{'@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'}</style>
+      <style data-rhythm-watch-view-css>{RHYTHM_WATCH_VIEW_CSS}</style>
       <header data-rhythm-watch-band className="flex shrink-0 items-center gap-2 px-3">
         <button data-rhythm-watch-close type="button" aria-label="観戦をやめる" onClick={close} className="min-h-[40px] shrink-0 rounded-xl bg-slate-700 px-3 text-[12px] font-black text-slate-100 max-[359px]:px-2 max-[359px]:text-[11px]">観戦をやめる</button>
         {/* 縦横の切り替え(プレイ画面・部屋の見出しと同じ部品。2026-11-15 r1115-190②) */}
@@ -3884,7 +3899,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
       </header>
       {!playing && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p data-rhythm-watch-message className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
+          <p data-rhythm-watch-message role="status" className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
           {/* 観戦の出口は見出しの左上だけにそろえる(戻る系ボタン統一・2026-11-18 社長決定)。
               待機中の真ん中にも同じボタンがあったのを廃止した */}
         </div>
@@ -3915,8 +3930,8 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-life className="h-full rounded-full bg-emerald-400" style={{ width: `${focusRow && focusRow.l != null ? Math.max(0, Math.min(100, (focusRow.l / lifeMax) * 100)) : 100}%` }} /></div></div>}
             {v.phase === 'ended' && <p className="text-center text-[12px] font-black text-amber-200">この曲の演奏が終わりました</p>}
           </section>
-          <section className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
-            <div className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
+          <section data-rhythm-watch-side={short ? 'short' : wide ? 'wide' : 'normal'} className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
+            <div data-rhythm-watch-standings className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
             <div className="flex items-center gap-2 text-[11px] font-black tabular-nums text-slate-300">
               <span>{rhythmWatchClock(pos)}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-progress className="h-full rounded-full bg-cyan-400" style={{ width: `${total > 0 ? Math.min(100, (pos / total) * 100) : 0}%` }} /></div>
@@ -3927,7 +3942,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
                 const r = v.rows[x.id];
                 const on = x.id === v.focus;
                 return (
-                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} onClick={() => RHYTHM_WATCH.focus(x.id)}
+                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} aria-pressed={on} onClick={() => RHYTHM_WATCH.focus(x.id)}
                     className={`flex min-h-[40px] min-w-0 items-center gap-1.5 rounded-xl border px-1.5 text-left ${on ? 'border-cyan-300 bg-cyan-950' : 'border-slate-700 bg-slate-900'}`}>
                     <b className="w-3 shrink-0 text-center text-[12px] font-black">{n + 1}</b>
                     {icon(x, 22)}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ec2a42068555a069
+// source-sha256: 8e1dec277bf3bdc3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -45159,8 +45159,8 @@ const RhythmOptions = ({
   };
   return React.createElement("main", {
     "data-rhythm-options": true,
-    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     className: "flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white",
+    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     style: {
       paddingTop: 'var(--mh-sa-top)',
       paddingLeft: 'var(--mh-sa-left, 0px)',
@@ -140183,6 +140183,19 @@ function RhythmWatchChat({
     className: "min-h-[40px] shrink-0 rounded-xl bg-gradient-to-b from-cyan-500 to-cyan-700 px-3 text-[13px] font-black disabled:opacity-40"
   }, "送信")));
 }
+const RHYTHM_WATCH_VIEW_CSS = `[data-rhythm-watch] [data-rhythm-watch-band] { border-bottom:1px solid #554b69; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send],[data-rhythm-watch-chat-input]) { min-height:44px; }
+[data-rhythm-watch] [data-rhythm-watch-close] { background:#201a31;color:#eee8fa;border:1px solid #685d80;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-join] { background:#166681;border:1px solid #60b9ce;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-message] { max-width:32rem;padding:14px 16px;border-block:1px solid #71608d;background:#171426;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-row][aria-pressed="true"] { border-inline-start-width:3px; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send]):focus-visible { outline:2px solid #bcf9ff;outline-offset:-3px; }
+/* 背が低い縦でスタンプを開いても、画面に必要な縦幅を譜面・判定の側へ先に残す。
+   5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(var(--mh-vh) - 470px), 96px); }
+`;
 function RhythmWatchScreen({
   songs = [],
   resolveIconUrl = null
@@ -140236,7 +140249,9 @@ function RhythmWatchScreen({
       paddingTop: 'max(var(--mh-sa-top), 6px)',
       paddingBottom: 'max(var(--mh-sa-bottom), 6px)'
     }
-  }, React.createElement("style", null, '@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'), React.createElement("header", {
+  }, React.createElement("style", null, '@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'), React.createElement("style", {
+    "data-rhythm-watch-view-css": true
+  }, RHYTHM_WATCH_VIEW_CSS), React.createElement("header", {
     "data-rhythm-watch-band": true,
     className: "flex shrink-0 items-center gap-2 px-3"
   }, React.createElement("button", {
@@ -140263,6 +140278,7 @@ function RhythmWatchScreen({
     className: "flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"
   }, React.createElement("p", {
     "data-rhythm-watch-message": true,
+    role: "status",
     className: "text-[14px] font-black leading-snug text-amber-100",
     style: JA_WRAP_STYLE
   }, jaWrap(rhythmWatchPhaseText(v.phase)))), playing && React.createElement("div", {
@@ -140330,8 +140346,10 @@ function RhythmWatchScreen({
   }))), v.phase === 'ended' && React.createElement("p", {
     className: "text-center text-[12px] font-black text-amber-200"
   }, "この曲の演奏が終わりました")), React.createElement("section", {
+    "data-rhythm-watch-side": short ? 'short' : wide ? 'wide' : 'normal',
     className: `flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`
   }, React.createElement("div", {
+    "data-rhythm-watch-standings": true,
     className: wide ? 'min-h-0 flex-1 overflow-y-auto' : ''
   }, React.createElement("div", {
     className: "flex items-center gap-2 text-[11px] font-black tabular-nums text-slate-300"
@@ -140352,6 +140370,7 @@ function RhythmWatchScreen({
       key: x.id,
       type: "button",
       "data-rhythm-watch-row": x.id,
+      "aria-pressed": on,
       onClick: () => RHYTHM_WATCH.focus(x.id),
       className: `flex min-h-[40px] min-w-0 items-center gap-1.5 rounded-xl border px-1.5 text-left ${on ? 'border-cyan-300 bg-cyan-950' : 'border-slate-700 bg-slate-900'}`
     }, React.createElement("b", {
@@ -154087,6 +154106,7 @@ const BeatQuestResultDropDetail = ({
   busy,
   blocked,
   failed,
+  adventureLootGuide,
   onClose,
   onTake
 }) => {
@@ -154196,7 +154216,7 @@ const BeatQuestResultDropDetail = ({
       "data-beat-quest-drop-back": true,
       "aria-disabled": busy || undefined,
       onClick: onClose
-    }, blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。' ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
+    }, adventureLootGuide && (blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。') ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-drop-confirm": true,
       disabled: !!blocked || busy,
@@ -154350,7 +154370,8 @@ const BeatQuestRunResult = ({
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
   const hasGearDrop = pending.some(id => !beatQuestIsWeaponDrop(id));
-  const capacityGuide = full && hasGearDrop || st.wok && wFull && hasWeaponDrop ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
+  const adventureLootGuide = kind === 'story' || kind === 'train';
+  const capacityGuide = adventureLootGuide && (full && hasGearDrop || st.wok && wFull && hasWeaponDrop) ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
   const resultRef = React.useRef(null),
     focusAfterDrop = React.useRef(null),
     takeInFlight = React.useRef(false);
@@ -154521,7 +154542,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? capacityGuide?.[0] || (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -154622,6 +154643,7 @@ const BeatQuestRunResult = ({
     busy: dropBusy,
     blocked: dropBlocked,
     failed: dropFailure,
+    adventureLootGuide: adventureLootGuide,
     onClose: closeDrop,
     onTake: takeDrop
   }) : null);
