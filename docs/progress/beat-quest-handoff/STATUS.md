@@ -66,7 +66,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
-48曲×5ランクの譜面点検は済み。次は選曲画面をつないで実際に叩くこと。[選曲PR #10255](https://github.com/aknkakykhk-maker/monhero/pull/10255)が出た。デバッグ限定で32曲／購入・解放済みなら最大48曲。32/48曲と2曲×5ランクを別担当が確認。追加点検で48曲のMP3と240譜面の音源範囲が一致。PCで代表4曲を通過し、実際の音の区切りをさらに調査中。旧1曲の説明修正を含め[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10255)。デバッグのみ。配信と実機で音の区切りは未確認。
+48曲×5ランクの譜面点検は済み。次は選曲画面をつないで実際に叩くこと。[選曲PR #10255](https://github.com/aknkakykhk-maker/monhero/pull/10255)が出た。デバッグ限定で32曲／購入・解放済みなら最大48曲。32/48曲と2曲×5ランクを別担当が確認。追加点検で48曲のMP3と240譜面の音源範囲が一致。PCで代表4曲を通過。全曲の開始と23曲の区切り、計71点の音を[独立照合し窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/66b9daff5e38d4b351b9bf9b545da9b35da61d7c)。旧1曲の説明修正を含め[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10255)。デバッグのみ。配信と実機で音の区切りは未確認。
 
 
 ## 🟠 取り込みを止めている
