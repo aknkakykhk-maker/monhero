@@ -86,6 +86,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
       for (let i = 0; i < 20 && (await page.locator('[data-beat-quest-play-gate-next]').count()); i++) { await page.evaluate(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await page.waitForTimeout(400); }
       await page.waitForTimeout(900);
+      // 物語の戦い(b.run.story)で、いま流れているランク1の譜面に速さの表が付いていない(今週のボスは別・12/19 窓口)
+      const st2 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return { story: !!(b && b.run && b.run.story) }; }).catch(() => ({}));
+      check(`${scene}: 物語の戦いとして演奏している(b.run.story)`, st2.story === true);
       for (let k = 0; k < FRAMES; k++) { await page.screenshot({ path: path.join(OUT, `${TAG}-${scene}-${String(k + 1).padStart(2, '0')}.png`) }); await page.waitForTimeout(EVERY); }
       console.log(`  ${scene}: ${JSON.stringify(tech)}`);
       for (let i = 0; i < 80 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(250);

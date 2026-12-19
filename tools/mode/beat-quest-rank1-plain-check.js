@@ -16,7 +16,8 @@ const boss = Q.beatQuestStoryBossOf(1);
 const rows = {}; // tier -> { n, fx, minN, maxN }
 let foeRank1 = 0, foeRank1Fx = 0, upper = 0, upperFx = 0;
 // 実戦用の譜面(beatQuestTechSong の chart)。node の中には曲の表(RHYTHM_SONGS)が無く song が null になることがあるので、そのときは作り手の譜面を使う(演出の有無は同じ)
-const chartOf = (t, scene, tier, foe) => { const song = Q.beatQuestTechSong(t, scene, tier, foe, 'NORMAL'); return song ? song.chart : Q.beatQuestTechChart(t, scene.songId, tier, foe); };
+// 物語の戦いなので plain(技ランク1を素直に)を真で渡す(今週のボスは偽のまま・12/19 窓口)
+const chartOf = (t, scene, tier, foe) => { const song = Q.beatQuestTechSong(t, scene, tier, foe, 'NORMAL', false, true); return song ? song.chart : Q.beatQuestTechChart(t, scene.songId, tier, foe, true); };
 const add = (tier, chart) => {
   const r = rows[tier] || (rows[tier] = { n: 0, fx: 0, minN: Infinity, maxN: 0 });
   r.n++; if (chart.fx && chart.fx.length) r.fx++;
