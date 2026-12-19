@@ -2287,7 +2287,15 @@ const buildRunBondAwards = ({
   return awards;
 };
 const masuBondLevelInfo = masu => bondLevelInfo(cappedBondXp(masu));
-const getMasuColors = masu => masu && masu.colors || (masu && masu.color ? [masu.color] : []);
+const _withMasuColorsBefore = (masu, colors) => {
+  const before = masu && Array.isArray(masu.colorsBefore) ? masu.colorsBefore : null;
+  if (!before || !before.some(c => typeof c === 'string' && c) || typeof withMonsterBeforeColors !== 'function') return colors;
+  return withMonsterBeforeColors(colors, before);
+};
+const getMasuColors = masu => {
+  const colors = masu && masu.colors || (masu && masu.color ? [masu.color] : []);
+  return typeof _withMasuColorsBefore === 'function' ? _withMasuColorsBefore(masu, colors) : colors;
+};
 const resolveMasuIndividualStats = (masu, base) => {
   const transcend = normalizeTranscendStatPoints(masu?.transcendStatPoints);
   const offsets = masu?.individualStatOffsets;

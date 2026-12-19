@@ -84,6 +84,12 @@ const MARKET_PROFILE_ICON_STYLES = {
   Illumine: { scale: 0.95, x: 0, y: 0 },
   dreamy_disc_icon: { scale: 0.95, x: 0, y: 0 },
   Dreamy: { scale: 0.95, x: 0, y: 0 },
+  // フロリエル(公開の印 FLORIEL_OPEN の内側。値は tools/image/disc-icon-values.js)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    floriel_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    floriel_base_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    Floriel: { scale: 0.95, x: 0.1, y: 0.1 },
+  } : {}),
 };
 const DEFAULT_PROFILE_ICON_STYLE = Object.freeze({ scale:1, x:0, y:0 });
 // 実際のプロフィール選択と調整Debugが共有するアイコン一覧。Debugだけの一覧は持たない。
