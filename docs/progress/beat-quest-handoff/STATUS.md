@@ -1,16 +1,18 @@
 # モンヒロ｜いま何をしてる？
 
-11:20 JST 更新 · 12月19日  
+11:22 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント2体（ぽっけを含め3体）** · 11:20確認
+**サブエージェント0体（ぽっけ1体）** · 11:22確認
 
-- **ビークエの音の別検査担当**：物語だけに絞った修正は合格。証跡を整理。
-- **第10話の装備案内担当**：装備で勝ちやすさが大きく変わるため、未クリアで負けたときの一文だけ追加。別担当が再戦と既クリアの挙動を確認。
+- **ぽっけ**：背景・音の復帰・敗北案内は独立点検を完了し、窓口の正式PR・取り込み状況を確認中。モンビー曲選びの配信も継続照合。
 
 ## 🟡 渡した・返事を待っている
+
+**ビークエ｜第10話の装備案内**  
+未クリアで負け、戦利品を処理した後にだけ、装備や武器強化を具体的に案内。再敗北・既クリア後とも別担当が確認し、[先の敗北案内と順番を指定して窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/5fc50c8d9890d292ccb14211b381b17e7eb6304d)。戦闘の数値は変更なし。
 
 **ビークエ｜演奏途中の復帰**  
 物語で止まったときに、判定を進めず「この番をやり直す」を出す候補。別担当の検査は合格、週ボス・修行・モンビーは従来どおり。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/1addff9175150e10709df04a329632fc59839c7a)済み。正式検査・main反映・実iPhoneはまだ。
@@ -37,7 +39,7 @@
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録、鑑賞、遊びかた／図鑑、ビートLvは検査済み。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
+対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)が開いた。鑑賞、遊びかた／図鑑、ビートLvは候補の点検済み、リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
