@@ -60,7 +60,7 @@ const CHANGELOG = [
     ],
     gallery:[
       { caption:'フロリエルの紹介', image:'images/events/floriel-profile.jpg?v=b204739e3fc7' },
-      { caption:'フロリエル 染色イメージ「桜の天使」', image:'images/events/floriel-dye-preview.jpg?v=0aa93a849568' },
+      { caption:'フロリエル 染色イメージ「森のいちご」', image:'images/events/floriel-release-dye-preview.jpg?v=496259320803' },
     ],
     assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market' },
   },
