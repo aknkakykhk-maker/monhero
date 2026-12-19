@@ -4561,6 +4561,10 @@ const createAnimationStyle = () => {
       0%,100% { opacity: 0.75; transform: scale(0.98); }
       50% { opacity: 1; transform: scale(1.03); }
     }
+    @keyframes mhFormFlash {
+      0% { filter: brightness(2.4) saturate(0.4); }
+      100% { filter: brightness(1) saturate(1); }
+    }
     @keyframes idleAuraPulse {
       0%,100% { transform: scale(0.92); opacity: 0.5; }
       50% { transform: scale(1.08); opacity: 0.85; }

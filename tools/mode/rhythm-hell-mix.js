@@ -634,6 +634,153 @@ const uncrossNotes=(notes,{beat,crossWindows=[],samePlaceWeight=50})=>{const HR=
         let best=null;for(const v of vs){const sc=scoreOf(local(t,n,v));if(sc<base&&(!best||sc<best.sc))best={sc,v};}
         if(best){Object.assign(n,best.v);if(n.k==='s')n.pts=best.v.pts;if(n.k==='f'&&n.args)n.args=[n.t,n.sub,n.w,...n.args.slice(3)];done=true;moved++;}}}
     return moved;};
+// HELL の最終段。空中を付けた後や横へずらした後に残る、同じ側での速い持ち替えと山場の外の見分けにくい形を直す。
+// 隣の単打と左右を交換・単打を横へ移動・段をそろえる候補を比べる。時刻、音の数、帯の経路、モンスターはそのまま。
+function settleFastSide(notes,beat,windows=[],samePlaceLimit=Infinity,songId=''){
+  const R=require('./rhythm-chart-hand-rules.js'),{fromRuntime}=require('./rhythm-ref-tiers.js');
+  const {heldCrosses}=require('./rhythm-held-cross.js');
+  const actions=[];
+  const measure=(rt,limit=samePlaceLimit)=>{
+    const {sideHeightSwitch,skyAfterGround,besideHeldBand,heldHandSwitch,fastSameSide}=R.analyze(rt);
+    const issues=sideHeightSwitch.concat(heldHandSwitch.filter(x=>x.gapMs<=R.SIDE_GAP_MS).map(x=>({...x,anySide:true})));
+    const confuses=R.skyConfusable(rt),same=R.samePlace(rt);
+    const skySame=same.filter(x=>x.kind==='skyPath'||x.kind==='stacked');
+    const outside=confuses.filter(x=>!windows.some(([a,b])=>x.at>=a&&x.at<=b));
+    issues.push(...outside.map(x=>({at:x.at,gapMs:x.gapMs,anySide:true,why:'見分けにくい'})));
+    // Lv.ごとの許容数を超えた分だけ直す。候補は同位置のどれからでも選べる。
+    const left=issues.length+Math.max(0,skySame.length-limit);
+    if(skySame.length>limit)issues.push(...skySame.map(x=>({at:x.at,gapMs:0,anySide:true,why:'同位置'})));
+    return {issues,left,skySame:skySame.length,limits:[sideHeightSwitch.length,skyAfterGround.length,besideHeldBand.length,heldHandSwitch.length,fastSameSide.length,R.heldBandBlocked(rt).length,R.flatCross(rt).length,confuses.length,outside.length,same.length,skySame.length]};
+  };
+  const checks=rt=>{
+    const d=fromRuntime(rt),held=heldCrosses(rt),thumb=p=>thumbCheck(d,THUMB_PROFILES[p],beat).issues;
+    const sim=simulateRuntime(rt.filter(n=>!(n.skyHeight>0)&&!n.slidePoints?.some(p=>p.sky>0))).impossible;
+    const count=(list,k)=>list.filter(i=>i.kind===k).length;
+    return [sim,held.list.length,...[held.issues,thumb('landscape'),thumb('portrait'),thumbCheck(d,HELL_LANDSCAPE,beat).issues].flatMap(list=>[count(list,'impossible'),count(list,'cross')])];
+  };
+  const better=(a,b)=>a.left<b.left&&a.limits.every((x,i)=>x<=b.limits[i]);
+  const move=({n,sub,sky,peer,from,old,width,oldWidth},undo=false)=>{
+    n.w=undo?oldWidth:width;
+    n.sub=undo?from:sub;n.sky=undo?old:sky;
+    if(peer)peer.sub=undo?sub:from;
+  };
+  const initial=toRuntime(notes),cur0=measure(initial),before=cur0.left;
+  let cur=cur0,costs=before?checks(initial):null;
+  // 採った回ごとに持ち替えと見分けにくい所の合計は必ず減る。
+  while(cur.left){
+    let done=false;
+    for(const v of cur.issues){
+      const window=notes.filter(n=>endOf(n)>=v.at-3000&&startOf(n)<=v.at+3000);
+      const taps=window.filter(n=>n.k==='t'&&!n.mon&&!window.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2));
+      const limit=cur.skySame>samePlaceLimit?0:Infinity;
+      const base=measure(toRuntime(window),limit),candidates=[];
+      // 短い範囲で手の決まりに反する候補を落とし、直せる数、横移動、空中の維持を比べる。
+      const offer=(n,sub,sky,peer,width=n.w)=>{
+        const from=n.sub,old=n.sky||0,c={n,from,old,sub,sky,peer,width,oldWidth:n.w};
+        move(c);const m=measure(toRuntime(window),limit);move(c,true);
+        if(better(m,base))candidates.push({...c,left:m.left,same:m.skySame,cost:Math.abs(sub-from)*(peer?2:1)+(sky===old?0:sky?3:5)});
+      };
+      for(const n of taps){
+        if((!v.anySide&&sideOf(n)!==v.side)||Math.min(Math.abs(n.t-v.at),Math.abs(n.t-v.at+v.gapMs))>2)continue;
+        for(const o of taps)if(o.w===n.w&&sideOf(o)!==sideOf(n)&&Math.abs(o.t-n.t)<R.FAST_SAME_SIDE_MS)offer(n,o.sub,n.sky||0,o);
+        for(const sky of [n.sky||0,n.sky?0:1])for(let sub=0;sub+n.w<=12;sub++)if(sky!==n.sky||sub!==n.sub)offer(n,sub,sky);
+      }
+      // 空中との重なりで、幅を保てる案がどれも通らないときだけ、単打を最大1レーン細くする。
+      if(v.why)for(const n of taps){
+        if(n.w<=2||Math.min(Math.abs(n.t-v.at),Math.abs(n.t-v.at+v.gapMs))>2)continue;
+        for(let w=n.w-1;w>=Math.max(2,n.w-2);w--)
+          for(let sub=0;sub+w<=12;sub++)offer(n,sub,n.sky||0,null,w);
+      }
+      // 全曲でも持ち替えが減り、他の検査がどれも悪化しない案だけ採る。
+      for(const c of candidates.sort((a,b)=>(a.oldWidth-a.width)-(b.oldWidth-b.width)||a.left-b.left||a.same-b.same||a.cost-b.cost)){
+        move(c);const rt=toRuntime(notes),next=measure(rt);
+        if(better(next,cur)){
+          const check=checks(rt);
+          if(check.every((x,i)=>x<=costs[i])){
+            const {n,from,old,sub,sky,peer}=c;
+            actions.push({at:n.t,from,old,sub,sky,peer:peer?.t,...(c.width!==c.oldWidth?{width:c.width,oldWidth:c.oldWidth}:{})});cur=next;costs=check;done=true;break;
+          }
+        }
+        move(c,true);
+      }
+      if(done)break;
+    }
+    if(!done)break;
+  }
+  // 最後に残った交差や帯の頭。単音だけの平行移動では、帯を担当する手が逆だと直らない。
+  // 1本だけの地上スライドで担当を替え、その間の打点を1つ動かす案も試す。
+  // 2本同時の帯を片手に寄せない。押せない帯の手前なら、直前の和音の片方も候補。
+  const {mustOf}=require('./rhythm-chart-flow-fix.js');
+  let must=mustOf(toRuntime(notes),beat);
+  const blockedBefore=must.total;
+  if(blockedBefore&&!costs)costs=checks(initial);
+  const noWorse=(a,b)=>a.every((v,i)=>v<=b[i]);
+  while(must.at.length){
+    let done=false;
+    for(const issue of must.at){
+      const t=issue.t,local=notes.filter(n=>endOf(n)>=t-3000&&startOf(n)<=t+3000);
+      const rt=toRuntime(local),base=mustOf(rt,beat);
+      if(!base.total)continue;
+      const slide=local.find(n=>n.k==='s'&&startOf(n)<t&&endOf(n)>t&&!n.pts.some(p=>p[3]>0));
+      const solo=slide&&slide.hand&&!local.some(o=>o!==slide&&(o.k==='s'||o.k==='h')
+        &&startOf(o)<endOf(slide)&&endOf(o)>startOf(slide));
+      const taps=local.filter(n=>n.k==='t'&&!n.mon&&(n.t>=t-beat&&n.t<=t||
+        solo&&n.t>startOf(slide)&&n.t<endOf(slide)));
+      const changes=[];
+      // 時刻・高さ・幅は固定。同時の相方との左右を入れ替えず、重なりを作らない。
+      for(const n of taps){
+        const from=n.sub;
+        for(let sub=0;sub+n.w<=12;sub++){
+          if(local.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2&&
+            (o.k!=='t'||(from<o.sub?sub+n.w>o.sub:sub<o.sub+o.w))))continue;
+          if(sub!==from)changes.push({n,sub,from});
+          if(solo)changes.push({n,sub,from,swap:true});
+        }
+      }
+      const hand=slide?.hand;
+      for(const c of changes.sort((a,b)=>Math.abs(a.sub-a.from)-Math.abs(b.sub-b.from))){
+        const {n,sub,from,swap}=c;
+        n.sub=sub;
+        if(swap)slide.hand=hand==='L'?'R':'L';
+        if(mustOf(toRuntime(local),beat).total<base.total){
+          const all=toRuntime(notes),m=mustOf(all,beat),next=measure(all);
+          const check=m.total<must.total&&noWorse(next.limits,cur.limits)?checks(all):null;
+          if(check&&noWorse(check,costs)){
+            actions.push({at:n.t,from,sub,...(swap?{slide:startOf(slide),hand:slide.hand}:{})});
+            cur=next;must=m;costs=check;done=true;break;
+          }
+        }
+        if(swap)slide.hand=hand;
+        n.sub=from;
+      }
+      if(done)break;
+    }
+    if(!done)break;
+  }
+  // HELL で長い連打まで交互にすると難度が大幅に落ちる。前後に間がある地上の2打だけを試す。
+  // 空中や帯と重なる連打、山場、モンスターは対象外。Lv. の境界を越えて同位置の許容数が
+  // 減ることもあるので、実際に残す位置で測り直す。通らなければ動かす組を半分ずつ減らす。
+  if(!must.total&&!cur.left){
+    const flow=require('./rhythm-chart-flow-fix.js'),same=require('./rhythm-hell-sameplace-fix.js');
+    const rt=toRuntime(notes),draft=flow.fromRuntime(rt);
+    const pairs=flow.alternateQuickTaps(draft,beat,{pairsOnly:true,windows});
+    const byTime=new Map(notes.filter(n=>n.k==='t').map(n=>[n.t,n]));
+    const original=pairs.length?checks(rt):null;
+    for(let count=pairs.length;count>0;count=Math.floor(count/2)){
+      const batch=pairs.slice(0,count);
+      for(const a of batch)byTime.get(a.at).sub=a.to;
+      const all=toRuntime(notes),next=measure(all);
+      const level=require('./rhythm-chart-level.js').chartLevel({notes:all,laneCount:6},{difficulty:'HELL',formula:'v3',songId}).level;
+      if(next.skySame<=same.SAME_PLACE_ALLOW(level)&&noWorse(next.limits,cur.limits)&&noWorse(checks(all),original)){
+        for(const a of batch)actions.push({at:a.at,from:a.from,sub:a.to});
+        break;
+      }
+      for(const a of batch)byTime.get(a.at).sub=a.from;
+    }
+  }
+  return {before,after:cur.left,actions,left:cur.issues,blockedBefore,blockedAfter:must.total};
+}
+
 // 書いた HELL のマーカーの内側を、下書きの形で読む(空中のノーツも読む。uncross の後直し用)
 const readHellBlock=(source,marker)=>{const block=rt0.markerBlock(source,marker);if(!block)throw new Error(`<${marker}-notes> が無い`);const notes=[];
   const tap=sky=>(at,sub,w,x)=>notes.push({k:'t',t:at,sub,w,sky,...(!sky&&x?{mon:x}:{})});
@@ -939,7 +1086,16 @@ if(require.main===module){
     //   人が手でしていたやり方(横へずらす → だめなら抜く。モンスターノーツは横へずらすだけ)で直す(rhythm-chart-flow-fix.js の lastResortDraft)。何をしたかを出す
     {const cur=fs.readFileSync(rt0.RUNTIME,'utf8'),{notes:wn,block}=readHellBlock(cur,`${conf.marker}-hell`);
       const LR=require('./rhythm-chart-flow-fix.js').lastResortDraft(wn,toRuntime,conf.beat);
-      if(LR.actions.length){const nx=cur.slice(0,block.from)+render(wn)+cur.slice(block.to);
+      // 音源から作る HELL のみ。1.5拍の段変え(levelSettle)とは別に、150ms の安全を最後に確かめる。
+      const fast=conf.source==='audio'?settleFastSide(wn,conf.beat,args.includes('--keep-mixed')?[[0,Infinity]]:mixedWindows,
+        require('./rhythm-hell-sameplace-fix.js').SAME_PLACE_ALLOW(level),songId):null;
+      if(fast)console.log(`速い持ち替え・山場外の見分けにくい所・同位置の超過 ${fast.before}→${fast.after}件`
+        +(fast.after?'・要確認 '+fast.left.map(x=>(x.at/1000).toFixed(3)+'秒').join(' / '):''));
+      if(fast?.blockedBefore)console.log(`帯の担当と直前の打点を再確認 ${fast.blockedBefore}→${fast.blockedAfter}件`);
+      if(fast)for(const a of fast.actions)console.log(`  ${(a.at/1000).toFixed(3)}秒 仕上げ ${a.from}→${a.sub}`
+        +(a.width?` 幅${a.oldWidth}→${a.width}`:'')+(a.slide!=null?` 帯${a.slide}msを${a.hand}手`:'')
+        +(a.sky!==a.old?` 高さ${a.old}→${a.sky}`:'')+(a.peer!=null?` ${a.peer}msと交換`:''));
+      if(LR.actions.length||fast?.actions.length){const nx=cur.slice(0,block.from)+render(wn)+cur.slice(block.to);
         const names=t=>[...t.matchAll(/\/\/ <([a-z0-9-]+)-notes>/g)].map(m=>m[1]).filter(n=>n!==`${conf.marker}-hell`);
         const bad3=names(cur).filter(n=>(rt0.markerBlock(cur,n)||{}).body!==(rt0.markerBlock(nx,n)||{}).body);
         if(bad3.length)throw new Error(`HELL のほかのマーカーまで変わりそうなので止めた: ${bad3.join(' ')}`);
@@ -966,4 +1122,4 @@ if(require.main===module){
     console.log(`書いた: ${path.relative(rt0.ROOT,rt0.RUNTIME)} の <${conf.marker}-hell-notes> と HELL の Lv.${finalLevel}(ほかのマーカーは1バイトも変えていない)。この後 node tools/build.js`);
   }catch(e){console.error('止まった:',e.message);process.exit(1);}
 }
-module.exports={applyPeakSky,peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};
+module.exports={settleFastSide,applyPeakSky,peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};

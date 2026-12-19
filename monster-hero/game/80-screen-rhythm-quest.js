@@ -1421,8 +1421,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   51: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂棚の小ガニ',
-    look: 'BqSandCrab',
-    art: 'new'
+    look: 'BqSandShelfCrab'
   }),
   52: Object.freeze({
     sp: 'Spooky',

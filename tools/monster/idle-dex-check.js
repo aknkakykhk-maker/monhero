@@ -73,14 +73,15 @@ check('図鑑の詳細の立ち絵は待機アニメ版を使い、ページの�
 check('詳細のページに動かす・止めるのボタンが1つある', (dex.match(/data-dex-idle-toggle/g) || []).length === 1 && dex.includes("<DexSideLabel text={idleMotion?'⏸ 動きを止める':'▶ 動かす'}/>") && dex.includes('onClick={()=>{Audio_.se.tap();toggleIdleMotion();}}'));
 check('最初は動く・新しい保存キーに true/false で残す', dex.includes("const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';") && dex.includes('useState(true)') && dex.includes('storeGet(DEX_IDLE_MOTION_KEY, true).then(v => { if (alive) setMotion(v !== false); });') && dex.includes('storeSet(DEX_IDLE_MOTION_KEY, next)'));
 check('保存キーを保存データの資料に載せた', fs.readFileSync(path.join(root, 'docs/spec/SAVE_DATA.md'), 'utf8').includes('`mh_dex_idle_motion_v1`'));
-check('詳細も攻撃アクションもフックは早い return より前で呼ぶ', (dex.match(/const \[idleMotion(,toggleIdleMotion)?\]=useDexIdleMotion\(\);\n      const monsters=(?:dexMonsterList\(\)|dexScreenEntries\(unlockedMonsterIds\));/g) || []).length === 2);
+check('詳細も攻撃アクションもフックは早い return より前で呼ぶ', (dex.match(/const \[idleMotion(,toggleIdleMotion)?\]=useDexIdleMotion\(\);\n(?:      const stageRef=useDexSkillStageFit\(dexMonsterId\);\n)?      const monsters=(?:dexMonsterList\(\)|dexScreenEntries\(unlockedMonsterIds\));/g) || []).length === 2);
 check('図鑑の攻撃アクションも待機アニメを重ねる',
   dex.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true})'));
 check('図鑑は絵の要素そのものを渡す(部品を複製しない)',
   dexArt.includes('const dexMonsterArtImage =') && dexArt.includes('withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors), {fill:true, own:true})') && dexArt.includes('(motion && mon.imgUrl && monsterIdleRigOf(mon.id))'));
 check('図鑑の立ち絵は正方形の箱に入れる(軸の % が正方形の枠での値のため)',
   /data-dex-idle-art className="[^"]*aspect-square/.test(dexArt));
-check('図鑑の攻撃アクションの舞台も正方形', /data-attack-preview-art[^>]*width:'clamp\(132px, 44vw, 184px\)',height:'clamp\(132px, 44vw, 184px\)'/.test(dex));
+// 2026-12-20 社長が B案「舞台と技一覧」を選んだ: 大きさは舞台に合わせて測った --dex-body を縦横同じに使う
+check('図鑑の攻撃アクションの舞台も正方形', /\[data-dex-skill-stage\] \[data-attack-preview-art\]\{[^}]*width:var\(--dex-body,176px\);height:var\(--dex-body,176px\)/.test(dex));
 check('大きさを持たない絵は入れ物いっぱいに広げる', css.includes('.mon-idle--fill, .mon-idle--fill > .mon-idle__body { width:100%; height:100%; }'));
 // 図鑑はページのボタンだけで決める(ユーザー指示)。バトルの設定・軽量表示・「動きを減らす」の止める規則は図鑑(data-idle-own)に効かない
 const stopRules = css.split('\n').filter(l => /\.mon-idle[^{]*\{\s*animation:none;\s*\}/.test(l));

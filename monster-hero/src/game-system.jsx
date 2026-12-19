@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5bb53e8f0e7c8907
+// generated-sha256: 5a49a1e9dd12a7a1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10775,15 +10775,39 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
 // battleArt: 戦いの盤面(画面で 85px 以下)に出すとき。染めていない元の立ち絵なら、出す絵だけを戦い用に縮めた版(MONSTER_BATTLE_ART)にする
 //   (2026-12-10 r1210-002 いちかの端末でグランドスラム2戦で絵の置き場が 47→122MB に増えて落ちた)。
 //   大きさの倍率・体の中心・型などの表は元の絵のパス(src)で引くので、見た目の決め方は変わらない。染める絵は元のまま
+// 戦いの盤面の札(battleArt)だけに掛ける表示の倍率(2026-12-19 社長「フロリエルなんか小さくない？」・公開の印の内側)。
+//   フロリエルの変身後は、翼・光の輪・長い裾が絵の上下左右いっぱいに広がり、体は細い。同じ血統の大きさそろえ(monsterArtScaleTable)は
+//   血統でいちばん背の高い子を基準にするので、フロリエル自身には倍率が掛からず、札の中で体が小さく見えていた。
+//   絵は描き直さない(表示の倍率だけ)。図鑑の大きな立ち絵・一覧・マーケットなどには効かない(battleArt を付けた所だけ)
+const MONSTER_BATTLE_ART_SCALE = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ scale: 1.45, tx: 0, ty: 0.05 }) } : {}),
+});
+const monsterBattleArtScaleOf = (baseId, src) => {
+  const def = baseId && Object.prototype.hasOwnProperty.call(MONSTER_BATTLE_ART_SCALE, baseId) ? MONSTER_BATTLE_ART_SCALE[baseId] : null;
+  const base = def && typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
+};
 const monsterBattleArtUrl = (baseId, src) => {
-  const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
+  const table = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART : null;
+  // 変身前の姿の絵(フロリエル)は、変身前の戦い用の縮めた版(「<id>:before」)
+  if (table && typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(baseId, src) && table[`${baseId}:before`]) return table[`${baseId}:before`];
+  const art = table ? table[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
   return art && base && src && base.imgUrl === src ? art : src;
 };
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
+// 戦いの盤面で出す姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」)。
+//   変身前の姿がある子(monsterHasBeforeForm)は、攻撃の動きの間だけ変身後(立ち絵 imgUrl)、それ以外は変身前の絵。
+//   染めた色は絵で選ばれる(変身前の絵には変身前の色・_dyedColorsOf)。ほかの子は今までどおり立ち絵
+const monsterBattleFormSrc = (baseId, imgUrl, attacking) => (
+  !attacking && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(baseId) ? (monsterBeforeArtUrl(baseId) || imgUrl) : imgUrl);
+// formFlash: 姿が切り替わったときに一瞬光らせる(戦いの盤面の変身・切り替わるたびに key を替えて付け直す)
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false }) => {
+  const givenStyle = formFlash ? { ...(flashlessStyle || {}), animation: 'mhFormFlash 320ms ease-out' } : flashlessStyle;
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
-  const rawStyle = artScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform) } : givenStyle;
+  // 戦いの盤面の札(battleArt)だけの倍率(MONSTER_BATTLE_ART_SCALE)があれば、そちらを使う
+  const shownScale = (!debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src)) || artScale;
+  const rawStyle = shownScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform) } : givenStyle;
   const style = monsterArtFitStyle(baseId, rawStyle);
   const maskSize = monsterArtMaskSize(className, style);
   const hues = MASU_COLOR_REGION_HUES[baseId];
@@ -48064,7 +48088,7 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   Melody: Object.freeze({ id: 'Melody', el: 'light', atk: 12, hp: 115, spd: 48, skill: 'heal', skillName: 'ピアノワルツ' }),
   Kuromy: Object.freeze({ id: 'Kuromy', el: 'dark', atk: 17, hp: 110, spd: 49, skill: 'blast', skillName: 'ドクロボム' }),
   // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。アーク(水・癒し)とイブリース(闇)の間の支え役。数字は今の幅の中
-  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ id: 'Floriel', el: 'light', atk: 13, hp: 100, spd: 51, skill: 'heal', skillName: '祈れ輪廻の環よ' }) } : {}),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ id: 'Floriel', el: 'light', atk: 13, hp: 100, spd: 51, skill: 'heal', skillName: '雪原の花よ奇跡を灯せ' }) } : {}),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
@@ -49267,7 +49291,30 @@ const beatQuestStoryFoeOriginals = (() => {
   };
 })();
 const beatQuestFoeLookTechById = (id) => { for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) { const t = L.find((x) => x.id === id); if (t) return t; } return null; };
-const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
+// ビークエ内だけのフロリエルの札。共通のマスモン技表と技IDは変えない。
+// 旧17枠を決め打ちのIDで対応させる。18枠目を増やすと種族の能力比・敵の技抽選が変わる。
+// 通常9段目は既存の武器の流れのまま。武器と同様、名前の正本は本編の通常9・固有9。
+const BEAT_QUEST_FLORIEL_SELF_MOTION = Object.freeze({
+  'sk-0125':'n1', 'sk-0111':'n2', 'sk-0110':'n3', 'sk-0113':'u2', 'sk-0114':'n4',
+  'sk-0112':'u1', 'sk-0115':'u3', 'sk-0118':'n5', 'sk-0117':'n6', 'sk-0116':'u4',
+  'sk-0120':'n8', 'sk-0119':'u5', 'sk-0122':'u6', 'sk-0124':'n7', 'sk-0123':'u7',
+  'sk-0121':'u8', 'sk-0129':'u9',
+});
+const beatQuestFlorielSelfCard = (t, names) => {
+  const motion = BEAT_QUEST_FLORIEL_SELF_MOTION[t.id], name = motion && names?.[motion[0]]?.[Number(motion[1]) - 1];
+  // 表示・演出のみ専用化。種類・効果・同名技の保存読み替えには元の比較名を渡す。
+  return name ? { ...t, name, bqRuleName:t.name, florielMotion:motion } : t;
+};
+const beatQuestTechRuleName = t => t?.bqRuleName ?? t?.name;
+let beatQuestFlorielSelfCache = null;
+const beatQuestTechsOf = (sp) => {
+  const shared = beatQuestTechTable()[sp], list = Array.isArray(shared) ? shared : [];
+  const names = sp === 'Floriel' && typeof beatQuestWeaponNamesOf === 'function' && beatQuestWeaponNamesOf(sp);
+  if (names && (beatQuestFlorielSelfCache?.list !== list || beatQuestFlorielSelfCache.n !== names.n || beatQuestFlorielSelfCache.u !== names.u)) {
+    beatQuestFlorielSelfCache = { list, n:names.n, u:names.u, rows:list.map(t => beatQuestFlorielSelfCard(t, names)) };
+  }
+  return [...(names ? beatQuestFlorielSelfCache.rows : list), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
+};
 // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
 const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   // 第60話の見た目だけ。戦闘の種族・技と仲間の一覧には使わない。
@@ -49297,6 +49344,7 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqPhoenix: Object.freeze({ id: 'BqPhoenix', name: 'ヒノトリ', imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png', faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png', baseGuts: 100 }),
   // 第3章の山場の敵の見た目だけ(2026-12-19 ぽっけ作)。戦いの種族(技・曲・丈夫さ)は BEAT_QUEST_STORY_FOES の sp のまま、絵だけをここから引く(look)。
   //   技表に無いので、味方・手下・今週のボスの候補には出ない
+  BqSandShelfCrab: Object.freeze({ id: 'BqSandShelfCrab', name: '砂棚の小ガニ', imgUrl: typeof BQ6_SAND_SHELF_CRAB_IMG === 'string' ? BQ6_SAND_SHELF_CRAB_IMG : 'images/monsters/bq6-sand-shelf-crab.png', baseGuts: 100 }),
   BqSandCrab: Object.freeze({ id: 'BqSandCrab', name: '砂かきの大ガニ', imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png', baseGuts: 100 }),
   BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
@@ -49343,6 +49391,7 @@ const beatQuestTechNameKey = (name) => {
     default: return name;
   }
 };
+const beatQuestTechMatchKey = t => beatQuestTechNameKey(beatQuestTechRuleName(t));
 const BEAT_QUEST_OWN_TECH_N = 2;
 const BEAT_QUEST_OWN_TECH_IDS = {}; // 種族 → 自身の2つの id(使う時に作ってためる)
 const beatQuestOwnTechs = (sp) => {
@@ -49351,7 +49400,7 @@ const beatQuestOwnTechs = (sp) => {
   if (!names) return all;
   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
     const out = [];
-    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n)); if (o && !out.includes(o)) out.push(o); }
+    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => Number(t.rank) === 1 && beatQuestTechMatchKey(t) === beatQuestTechNameKey(n)); if (o && !out.includes(o)) out.push(o); }
     const r1 = all.filter((t) => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
     while (out.length < BEAT_QUEST_OWN_TECH_N && r1.length) out.push(r1.shift());
     BEAT_QUEST_OWN_TECH_IDS[sp] = out.map((t) => t.id);
@@ -49365,23 +49414,23 @@ const beatQuestWeaponTechChoices = (extra) => {
   const stage = (t) => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
   // 完全同点は先にある方。元の並びはメイン、サブ1、サブ2、サブ3(beatQuestWeaponTechsFor)。
-  for (const t of list) { const key = beatQuestTechNameKey(t.name) || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
+  for (const t of list) { const key = beatQuestTechMatchKey(t) || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
   return list.filter((t) => {
-    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
+    if (best.get(beatQuestTechMatchKey(t) || t.id) !== t || used.has(t.id)) return false;
     used.add(t.id); return true;
   });
 };
 const beatQuestLearnedTechs = (sp, lv, extra = null) => {
-  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => beatQuestTechNameKey(t.name)));
-  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(beatQuestTechNameKey(t.name))), ...ex];
+  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => beatQuestTechMatchKey(t)));
+  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(beatQuestTechMatchKey(t))), ...ex];
 };
 // いま装備していて同名で隠れた技だけ、使う時に代表へ読み替える。外した武器の技は従来どおり読まない。
 const beatQuestTechSelection = (sp, lv, extra) => {
   const choices = beatQuestLearnedTechs(sp, lv, extra);
   const byId = new Map(choices.map((t) => [t.id, t]));
-  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [beatQuestTechNameKey(t.name), t]));
+  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [beatQuestTechMatchKey(t), t]));
   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map((t) => [t.id, t]));
-  const read = (id) => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
+  const read = (id) => byId.get(id) || weaponsByName.get(beatQuestTechMatchKey(original.get(id))) || null;
   return { byId, read };
 };
 // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
@@ -49412,11 +49461,11 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
 // 保存にあるが、もう使えないわざ(名前の分かる物だけ・技セットの窓で「使えない」と出す)
 const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
   if (!Array.isArray(saved)) return [];
-  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => beatQuestTechNameKey(t.name)));
+  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => beatQuestTechMatchKey(t)));
   const own = beatQuestTechsOf(sp), out = [];
   for (const id of saved) {
     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
-    const o = own.find((t) => t.id === id); if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some((x) => x.id === o.id)) continue;
+    const o = own.find((t) => t.id === id); if (!o || byName.has(beatQuestTechMatchKey(o)) || out.some((x) => x.id === o.id)) continue;
     out.push(o);
   }
   return out;
@@ -49484,7 +49533,7 @@ const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({ heal: 'heal', guts: 'guts', buff
 const beatQuestTechSort = (t) => {
   if (!t) return 'atk';
   if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
-  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
+  const k = BEAT_QUEST_TECH_KINDS[beatQuestTechRuleName(t)];
   return (k && k[0]) || 'atk';
 };
 // わざのランク(社長 12/14・案R1)。技表のわざは技表のランク(モンヒロサクセスと同じ 1〜5)・武器のわざは段から(家族で上がる所は上げた値が t.rank に入る)
@@ -49601,7 +49650,7 @@ const beatQuestFxOfRole = (sp, first, habit, sort) => {
 const beatQuestTechFxIds = (t, sp = null) => {
   if (!t || typeof t.name !== 'string') return [];
   const s = (t && t.sp) || sp;
-  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === t.name) : null;
+  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === beatQuestTechRuleName(t)) : null;
   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
   // 役目で引くのは武器の形のわざ・添えのわざ(枠 f・x)だけ(技表のわざの role は light など別の意味)
   // 形のわざ(r1216-001・PLAN.md §14-2): 1つ目・2つ目は形で決め打ち(t.fxIds)、3つ目は子の個性(重なれば次)
@@ -49611,7 +49660,7 @@ const beatQuestTechFxIds = (t, sp = null) => {
     return third ? [...out, third] : out;
   }
   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
-  return beatQuestFxOfNamed(s, t.name, t.habit).map((x) => x[0]);
+  return beatQuestFxOfNamed(s, beatQuestTechRuleName(t), t.habit).map((x) => x[0]);
 };
 // 効果の数字(熟練0〜5 の間をまっすぐ × レア度の倍率・小数1桁)
 const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
@@ -50447,13 +50496,13 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
 //   (窓と戦いで候補がずれないように・#9983 の残り)
 const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
 // 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
-const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
+const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
 const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp, lv); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
 // 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
 const beatQuestTechSaveId = (sp, extra, t) => {
   if (!t || t.from !== 'weapon') return t && t.id;
-  if (beatQuestExtraTechs(extra).filter((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
-  const o = beatQuestTechsOf(sp).find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
+  if (beatQuestExtraTechs(extra).filter((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)).length !== 1) return t.id;
+  const o = beatQuestTechsOf(sp).find((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
   return o ? o.id : t.id;
 };
 // 別の技を付け外ししても、同名で隠れていた選択は元のIDと順序で残す(依頼05・11・窓口が合格 12/17)。
@@ -51926,6 +51975,28 @@ const BEAT_QUEST_BATTLE_CSS = `
 @keyframes mhqsCut{to{width:var(--a)}}
 @keyframes mhqsShield{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}50%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.mhqs *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* フロリエルは花束の立ち絵(染色も維持)を使い、本人の4コマを小さな1層で送る。
+   着弾の3コマ目を数字と同じ1.35秒に置く。回復のときは敵でなく味方の側。 */
+.mhqs .bq-floriel-bloom{position:absolute;z-index:2;left:50%;top:53%;width:min(92%,42vmin,320px);aspect-ratio:1;transform:translate(-50%,-50%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;opacity:0;animation:bqFlorielBloom .93s .94s steps(1,end) forwards}
+.mhqs-heal .bq-floriel-bloom{left:34%;top:59%;width:min(48%,42vmin,320px)}
+.mhqs .bq-floriel-charge{position:absolute;z-index:0;left:31%;bottom:22%;width:min(48%,33vmin,260px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,transparent 44%,#f2dfff77 54%,transparent 56%,#ffd79055 63%,transparent 67%);opacity:0;pointer-events:none;animation:bqFlorielCharge .74s .2s ease-in-out}
+.mhqs .hero[class*="m-floriel-"]{left:3%;width:64%;--fl-motion:bqFlorielCast;animation:mhqsEnter .3s ease-out both,var(--fl-motion) .85s .58s ease-in-out}
+.mhqs[data-bq-floriel-scene] .band em{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:clamp(12px,3.4vmin,16px)}
+.mhqs .hero.m-floriel-cut{--fl-motion:bqFlorielCut}.mhqs .hero.m-floriel-lift,.mhqs .hero.m-floriel-rise{--fl-motion:bqFlorielLift}
+.mhqs .hero.m-floriel-swing{--fl-motion:bqFlorielSwing}
+.mhqs[data-bq-floriel-armed-ready]{--fl-bouquet:0;--fl-armed:1}
+.mhqs .hero.bq-floriel-bouquet{animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+.mhqs .hero.bq-floriel-armed{opacity:0;--fl-before:0;--fl-during:var(--fl-armed,0);animation:var(--fl-motion) .85s .58s ease-in-out,bqFlorielSwap 1.43s steps(1,end) both}
+@keyframes bqFlorielSwap{0%,100%{opacity:var(--fl-before,1)}70%{opacity:var(--fl-during,var(--fl-bouquet,1))}}
+@keyframes bqFlorielCut{0%,100%{transform:none}30%{transform:translate(-3%,2%) rotate(-4deg)}62%{transform:translate(12%,-7%) rotate(4deg)}}
+@keyframes bqFlorielLift{0%,100%{transform:none}55%{transform:translate(2%,-9%) rotate(-2deg)}}
+@keyframes bqFlorielSwing{0%,100%{transform:none}33%{transform:translate(-3%,2%) rotate(-5deg)}73%{transform:translate(11%,-7%) rotate(6deg)}}
+@keyframes bqFlorielCast{0%,100%{transform:none}28%{transform:translate(-1%,2%) rotate(-2deg)}68%{transform:translate(5%,-5%) rotate(3deg)}}
+@keyframes bqFlorielCharge{0%,100%{opacity:0}45%{opacity:.9}}
+@keyframes bqFlorielBloom{0%{opacity:1;background-position:0 0}20%{background-position:33.3333% 0}44%{background-position:66.6667% 0}70%{background-position:100% 0}100%{background-position:100% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.mhqs .bq-floriel-charge{display:none}.mhqs .hero[class*="m-floriel-"]{animation:none!important}.mhqs .hero.bq-floriel-armed{display:none}.mhqs .bq-floriel-bloom{animation:bqFlorielStill .46s 1.35s steps(1,end) forwards!important}@keyframes bqFlorielStill{0%{background-position:66.6667% 0;opacity:1}100%{background-position:66.6667% 0;opacity:0}}}
+
 `;
 
 // 攻撃の動き(PLAN §7b・T2)。技を叩き終えて戻った直後に約1秒。成績が低いと小さく・薄く
@@ -52058,9 +52129,35 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
 const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
-const beatQuestSceneSe = (last) => {
+// 物語・修行のフロリエル本人のみ。アークと同じ旧IDだけでは判定しない。
+// 個体武器の技は保存時点の札名で照合する。戦闘記録に新しい項目は足さない。
+const beatQuestFlorielScene = (b, last) => {
+  if (!(b?.run?.story || b?.run?.train) || !['ally','heal'].includes(last?.k) ||
+      b.members?.[last.i]?.sp !== 'Floriel' || !last.tech ||
+      typeof beatQuestWeaponNamesOf !== 'function' || typeof BATTLE_FX_RENEW_SHEETS === 'undefined' ||
+      typeof BATTLE_FX_RENEW_SE_LAZY === 'undefined') return null;
+  const names = beatQuestWeaponNamesOf('Floriel'); if (!names) return null;
+  const w = /^wq:[\w-]{1,40}:([nuL])$/.exec(last.id || '');
+  let slot = null, i = -1;
+  for (const k of ['n','u']) { const j = names[k].indexOf(last.tech); if (j >= 0) { slot = k; i = j; break; } }
+  if (!slot || i > 8) return null;
+  if (w) { if ((w[1] === 'n' ? 'n' : 'u') !== slot) return null; }
+  else if (!beatQuestTechsOf('Floriel').some(t => t.name === last.tech && (t.id === last.id || (!last.id && last.k === 'heal' && last.onAttack)))) return null;
+  const key = slot + i, snow = key === 'u5';
+  const sheet = BATTLE_FX_RENEW_SHEETS[snow ? 'floriel-u6' : 'floriel-skill-' + key];
+  const src = BATTLE_FX_RENEW_SE_LAZY[snow ? 'florielU6' : 'floriel:' + key];
+  if (!sheet || sheet.n !== 4 || !src) return null;
+  // 第3コマをビークエの既存の着弾(1350ms)に合わせる。第6固有の音は溜めから1本。
+  return { key, sheet:sheet.src, src, seAt:snow ? 430 : 940 + (typeof BATTLE_FX_RENEW_FLORIEL !== 'undefined' ? BATTLE_FX_RENEW_FLORIEL[key]?.se || 0 : 0), unique:slot === 'u' };
+};
+const beatQuestSceneSe = (last, floriel = null) => {
   if (!last || last.k === 'rest') return [];
   const a = (f) => `audio/${f}.mp3`;
+  if (floriel) return [
+    { at: 0, src: a(beatQuestSceneBig(last) ? 'se-ms-big-rise' : 'se-ms-cut-rise') },
+    ...(floriel.unique && floriel.key !== 'u5' ? [{at: 270, src:a('se-ms-kiki-charge')}] : []),
+    { at: floriel.seAt, src: floriel.src, local: true },
+  ];
   if (last.k === 'foe') return [
     { at: 0, src: a('se-bt-magic-cast') }, { at: 420, src: a('se-raid-whoosh') }, { at: 1150, src: a('se-bt-guard') },
     ...(last.v > 0 ? [{ at: 1350, src: a('se-bt-dark-hit') }] : []), { at: 1780, src: a('se-ms-strike-s') },
@@ -52087,15 +52184,24 @@ const BeatQuestScene = ({ b, onDone }) => {
   const numRef = React.useRef(null);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
-  const finish = () => { if (doneRef.current) return; doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
+  const florielSe = React.useRef(null);
+  const stopFlorielSe = () => { if (florielSe.current) { florielSe.current.stop(0); florielSe.current = null; } };
+  const finish = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last); const shown = last.k === 'ally' ? split.fin : last.v;
   const big = beatQuestSceneBig(last);
   const ko = beatQuestSceneKo(b, last), sceneMs = ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+  const floriel = beatQuestFlorielScene(b,last);
+  const [armedReady,setArmedReady] = React.useState(false);
   React.useEffect(() => {
+    let active = true;
     // 音(押して飛ばしたら、まだ鳴っていない音は鳴らさない)
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      for (const se of [...beatQuestSceneSe(last), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(se.src); }, se.at));
+      for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
+        if (!se.local) Audio_.fgPlaySeFile(se.src);
+        else { const wanted = () => active && !doneRef.current;
+          Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
+      } }, se.at));
     }
     let counter = 0, lastNumber = null;
     const t0 = performance.now(), from = 1350, to = 1750;
@@ -52111,29 +52217,40 @@ const BeatQuestScene = ({ b, onDone }) => {
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, sceneMs));
-    return () => { clearTimeout(counter); timers.current.forEach(clearTimeout); };
+    return () => { active = false; stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
   }, []);
   // 叩いた光は演奏の途中に敵へ飛ばした(BeatQuestPlayBack)。フィニッシュでは集めない(下に並ぶ粒は説明が無いと総点検 14)
   const ally = last.k === 'ally' || last.k === 'heal';
   const who = ally ? b.members[last.i] : null;
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   const foeAfter = b.foe.hp, foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
-  const finishMark = shown > 0 ? beatQuestFinishLook(last) : null;
+  const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
+  // 剣を振る2技だけ公式の剣姿を一瞬出す。専用の剣姿には染色マスクがないため、染めた子は色を消さず花束のまま踏み込む。
+  const swing = floriel && (floriel.key === 'u7' || floriel.key === 'u8');
+  const swordArt = swing && !who?.colors?.some(Boolean);
+  const florielMove = swing ? 'swing' : floriel?.unique ? 'lift' :
+    (['n1','n2','n8'].includes(floriel?.key) ? 'cut' : ['n3','n6','n7'].includes(floriel?.key) ? 'rise' : 'cast');
+  const bloom = floriel && (shown > 0 || last.k === 'heal') ?
+    <i className="bq-floriel-bloom" data-bq-floriel-fx={floriel.key} style={{backgroundImage:'url("' + floriel.sheet + '")'}} aria-hidden="true" /> : null;
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   const hurtEach = last.k === 'foe' ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0;
   return (
-    <div data-beat-quest-scene={last.k} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
+    <div data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`} style={{ '--amp': amp, ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
         <div className="foe">
           <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />
+          {last.k === 'ally' ? bloom : null}
           {finishMark ? <BeatQuestFinishMark mark={finishMark} superHit={sup} /> : null}
         </div>
-        {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${motion}`} /> : null}
-        {!finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
+        {floriel?.unique ? <i className="bq-floriel-charge" aria-hidden="true" /> : null}
+        {last.k === 'heal' ? bloom : null}
+        {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
+        {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
+        {!floriel && !finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
 
       </div>
@@ -55233,6 +55350,13 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
   );
 };
 
+// 詳細の副見出しだけ。段ごとの品名・札の絵・技・抽選・所持IDは共通のまま。
+// 花束が変わる花の剣、花束の杖、聖夜の鈴（39-beat-quest-weapon.jsx の種族設定）。
+const bqgWeaponDetailCaption = (w, fallback) => {
+  if (w?.sp !== 'Floriel') return fallback;
+  const motif = ({ sword: '花の剣', staff: '花束の杖', bell: '聖夜の鈴' })[w.form];
+  return motif ? `フロリエルの${motif}` : fallback;
+};
 // 武器の鍛冶場(強化・進化。r1215-010 ④)。強化の上限は段で決まる(1段 +10・3段 +14・10段 +28)。+5 までは押しっぱなしで続けて鍛える
 //   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)
 const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ', onWield = null }) => {
@@ -55266,7 +55390,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
     <div className="mhqg-hd"><ScreenHead title="武器の詳細" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
     <div className="mhqg-forge two-pane"><div className={`mhqg-stage wpn r${w.rarity}`}>
       <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}</span></p><img className="wart" src={bqgWeaponArt(w)} alt="" draggable={false} />
-    </div><div className="mhqg-forge-info"><p>{beatQuestMonName(w.sp)}の武器</p><p>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
+    </div><div className="mhqg-forge-info"><p>{bqgWeaponDetailCaption(w, beatQuestMonName(w.sp) + 'の武器')}</p><p>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
       <div className="mhqg-rows"><BeatQuestFlatForgeRows now={beatQuestWeaponFx(w)} next={null} /></div><p>使える技：{beatQuestWeaponActiveTechs(w).map((t) => t.name).join('・')}</p>
     </div></div>{onWield ? <div className="mhqg-ft"><PlateButton data-beat-quest-wforge-wield onClick={onWield}>持たせる</PlateButton></div> : null}</div>;
   return (
@@ -55278,7 +55402,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
       <div className="mhqg-forge two-pane">
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
-          <p className="sub">{beatQuestWeaponSubName(w)}</p>
+          <p className="sub">{bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))}</p>
           <p className="lean" data-beat-quest-wforge-lean>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
@@ -65222,8 +65346,82 @@ const DexTryDyeSheet = ({ mon, draft, onChange, onCustom, onApply, onReset, onCl
   </div>
 );
 
+// 図鑑だけの技棚。手前に技を出しすぎず、縦は舞台の下に二段、横は舞台の右に置く。
+const DEX_SKILL_STAGE_CSS = `
+[data-dex-skill-stage]{padding:8px;gap:6px;min-width:0}
+[data-dex-skill-stage] .mh-screen-head{margin:0;padding-bottom:4px}
+[data-dex-skill-stage] [data-attack-preview-stage]{flex:1 1 0;min-width:0;min-height:0;position:relative;isolation:isolate;overflow:hidden;border:1px solid #7c6950;border-radius:16px;background:#101a28}
+[data-dex-skill-stage] [data-dex-detached-flower]{--dex-body-x:var(--dex-flower-x);--dex-body-y:var(--dex-flower-y);--dex-hit-x:var(--dex-flower-hit-x);--dex-hit-y:var(--dex-flower-hit-y);--dex-sheet-unit:var(--dex-flower-unit)}
+[data-dex-skill-stage] [data-attack-preview-art]{position:absolute;left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y,66%));width:var(--dex-body,176px);height:var(--dex-body,176px);transform:translate(-50%,-50%) scale(var(--dex-motion-fit,1));transform-origin:center}
+[data-dex-skill-stage] [data-dex-skill-target]{position:absolute;pointer-events:none;left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit,48%));width:var(--dex-sheet-unit,120px);height:0;transform:translateX(-50%)}
+[data-dex-skill-stage] .spm__gather{left:var(--dex-body-x,50%);top:var(--dex-body-y,var(--dex-base-y));scale:var(--dex-charge-fit,1)}
+[data-dex-skill-stage] .spm__finish,[data-dex-skill-stage] .spm__shock{left:var(--dex-hit-x,50%);top:var(--dex-hit-y,var(--dex-base-hit));scale:var(--dex-impact-fit,1)}
+[data-dex-skill-stage] .spm__finish:has(.fin-col,.fin-bolt,.fin-spike,.fin-fall){scale:var(--dex-column-fit,1)}
+[data-dex-skill-stage] .spm__flash{--spm-tx:var(--dex-hit-x,50%);--spm-ty:var(--dex-hit-y,var(--dex-base-hit))}
+[data-dex-skill-stage] .spm__shade{--spm-fx:var(--dex-body-x,50%);--spm-fy:var(--dex-body-y,var(--dex-base-y))}
+[data-dex-skill-stage] .spm__band{top:6%;gap:6px;padding-inline:calc(10% + 8px)}
+[data-dex-skill-stage] .spm__text{flex:1}
+[data-dex-skill-stage] .spm__name{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
+[data-dex-skill-stage] .dex-skill-shelf{display:grid;gap:6px;flex:none;min-width:0}
+[data-dex-skill-stage] .dex-skill-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+[data-dex-skill-stage] .dex-skill-strip{display:flex;flex:1;min-width:0;gap:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+[data-dex-skill-stage] .dex-skill-button{min-width:44px;min-height:44px;flex:none;border:1px solid #494b52;border-radius:8px;padding:3px 9px;background:#242d39;color:#f1f2f4;font-size:13px;font-weight:800;line-height:1.18;scroll-snap-align:start}
+[data-dex-skill-stage] .dex-skill-button small{display:block;font-size:11px;font-weight:700;line-height:1.3;color:#c7ced7}
+[data-dex-skill-stage] .dex-skill-basic{width:72px;background:#39475b;border-color:#708296;box-shadow:inset 0 -2px #202937}
+[data-dex-skill-stage] .dex-skill-row[data-kind=unique] .dex-skill-basic{background:#5c4934;border-color:#8c7454;box-shadow:inset 0 -2px #3d3025}
+[data-dex-skill-stage] .dex-skill-button[aria-current=true]{border-color:#f3cf85;outline:1px solid #f3cf85;outline-offset:-2px;color:#ffe6a9}
+[data-dex-skill-stage] .dex-skill-button:focus-visible{outline:2px solid white;outline-offset:-3px}
+[data-dex-skill-stage] .dex-skill-button:active:not(:disabled){transform:translateY(1px)}
+@media(orientation:landscape) and (min-width:540px){
+  [data-dex-skill-stage]{display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,31%);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  [data-dex-skill-stage] .mh-screen-head{grid-column:2;grid-row:1;flex-wrap:wrap;align-items:center}
+  [data-dex-skill-stage] .mh-screen-head>div{flex-basis:100%}
+  [data-dex-skill-stage] .mh-screen-head h2{font-size:16px}
+  [data-dex-skill-stage] [data-attack-preview-stage]{grid-column:1;grid-row:1/3;height:100%}
+  [data-dex-skill-stage] .dex-skill-shelf{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  [data-dex-skill-stage] .dex-skill-row{display:block}
+  [data-dex-skill-stage] .dex-skill-basic{width:100%;text-align:left}
+  [data-dex-skill-stage] .dex-skill-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;margin-top:4px;gap:4px}
+  [data-dex-skill-stage] .dex-skill-strip .dex-skill-button{min-width:0;padding:3px 4px;overflow-wrap:anywhere}
+}
+`;
+// 矩形を読むのは開いた時・舞台の寸法が変わった時だけ。再生中のコマ・座標・時間表は変更しない。
+function useDexSkillStageFit(caster){
+  const ref=React.useRef(null);
+  React.useLayoutEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const fit=()=>{
+      const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+      // 剣士は左右へ刀を振り抜き、アーク系は全身のさらに上から光の雨が降る。
+      const blade=caster==='KenshiMocchi'||caster==='Eiki',thunder=caster==='Pandora',rain=caster==='Ark'||caster==='Iblis'||caster==='Floriel';
+      const body=Math.min(w*(blade ? .59 : .69),h*.54,330);
+      let motion=Math.min(w/365,h/410,1.36);
+      if(blade)motion=Math.min(motion,w/1000,(w/2-10-.468*body)/94);
+      if(rain)motion=Math.min(motion,(h-body-24)/270);
+      if(thunder)motion=Math.min(motion,(h-60)/655,w/480);
+      // 描き下ろしの花は大きく咲く。術者を消さないよう、横は左右、縦は上下に分ける。
+      const flower=caster==='Floriel',across=flower&&w>h*1.18;
+      const attackerX=across ? w*.29 : w*.5,hitX=across ? w*.72 : w*.5;
+      const sheet=Math.min(170,(2*Math.min(hitX,w-hitX)-16)/1.9,(h-16)/2.4,flower&&!across ? h*.24 : 170);
+      const hit=Math.max(8+sheet*1.15,Math.min(h*(flower&&!across ? .25 : .48),h-8-sheet*1.2));
+      const center=flower ? h-10-body/2 : Math.min(h-8-body/2,Math.max(hit+120*motion,rain?body/2+270*motion+12:0));
+      const defaultHit=h*.48,defaultCenter=thunder ? Math.min(h*.73,h-8-body/2) : Math.min(h-8-body/2,Math.max(defaultHit+120*motion,rain?body/2+270*motion+12:0));
+      const v={'--dex-flower-x':attackerX+'px','--dex-flower-hit-x':hitX+'px','--dex-flower-y':center+'px','--dex-flower-hit-y':hit+'px','--dex-flower-unit':sheet+'px',
+        '--dex-body':(body/motion)+'px','--dex-base-y':defaultCenter+'px','--dex-base-hit':defaultHit+'px','--dex-motion-fit':motion,
+        '--dex-impact-fit':Math.min(1,(w-16)/720,hit/205,(h-hit-8)/205),
+        '--dex-column-fit':Math.min(1,(w-16)/470,(hit-8)/500),'--dex-charge-fit':Math.min(1,(w-16)/336,(h-center-8)/168)};
+      Object.entries(v).forEach(([key,val])=>el.style.setProperty(key,String(val)));
+    };
+    fit();
+    if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(fit);ro.observe(el);return ()=>ro.disconnect();}
+    window.addEventListener('resize',fit);return ()=>window.removeEventListener('resize',fit);
+  },[caster]);
+  return ref;
+}
+
 function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMonsterIds, masuMons, dexColorKey, getAtkSkillLevels, getUniqueSkillLevels, onMissing, onBackToDetail, onStopPreview, onPlayPreview }) {
       const [idleMotion]=useDexIdleMotion();
+      const stageRef=useDexSkillStageFit(dexMonsterId);
       const monsters=dexMonsterList();
       const mon=monsters.find(m=>m.id===dexMonsterId)||null;
       if(!mon||!unlockedMonsterIds.includes(mon.id)){ onMissing(); return null; }
@@ -65240,37 +65438,41 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
       };
       // 技ごとに動きが違う子は、技を1つずつ選んで見られる(デバッグ画面と同じ部品。対象の子が増えれば自動で出る)
       const skillMotionLists=skillMotionListsOf(mon);
-      const kindButton=(kind,label)=>(
-        <button key={kind} type="button" data-attack-preview-play={kind} onClick={()=>{Audio_.se.tap();playAttackPreview(kind);}} disabled={!!playingKind}
-          className={`flex-1 min-w-0 min-h-[52px] rounded-xl border px-2 text-[12px] font-black active:scale-95 disabled:opacity-40 ${playingKind===kind?'border-cyan-200 bg-cyan-700 text-white':'border-cyan-400/60 bg-slate-900 text-cyan-100'}`}>
-          {playingKind===kind?'再生中…':label}
-        </button>
-      );
-      return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title={`${mon.name}の攻撃アクション`} accent="text-amber-100" note="Attack Action"
-          onBack={backToDetail} backLabel="図鑑の詳細へ戻る"/>
-        {/* 演出の舞台。立ち絵は下寄りに置き、音符や光が上へ抜けるぶんの余白を上に残す */}
-        <div data-attack-preview-stage className="relative flex-1 min-h-0 overflow-hidden rounded-2xl border border-cyan-500/60 bg-gradient-to-b from-slate-900 to-slate-950">
-          {/* 立ち絵も演出も、まとめて少しだけ拡大して見せる(演出の移動量はpx固定なので、
-              ここを大きくしないと図鑑の枠と同じ大きさのままになる)。
-              拡大の基準は足元にして、伸びるぶんはすべて上の余白へ向ける */}
-          <div data-attack-preview-art className="absolute left-1/2" style={{bottom:'11%',width:'clamp(132px, 44vw, 184px)',height:'clamp(132px, 44vw, 184px)',transform:'translateX(-50%) scale(1.15)',transformOrigin:'bottom center'}}>
+      const detachedFlower=mon.id==='Floriel' && !!playing?.skillName && typeof battleFxRenewOn==='function' && battleFxRenewOn()
+        && ((typeof battleFxRenewFlorielKeyOf==='function' && !!battleFxRenewFlorielKeyOf(mon.id,playing.skillName,playingKind==='unique'))
+          || (playingKind==='unique' && typeof battleFxRenewIsFlorielU6==='function' && battleFxRenewIsFlorielU6(mon.id,playing.skillName)));
+      const play=(kind,name=null)=>{Audio_.se.tap();playAttackPreview(kind,name);};
+      return <div data-mh-screen data-dex-skill-stage className={SCREEN_SHELL_CLASS}>
+        <style>{DEX_SKILL_STAGE_CSS}</style>
+        <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
+          onBack={backToDetail} backLabel="図鑑の詳細へ戻る" compact wrapTitle/>
+        <div ref={stageRef} data-attack-preview-stage data-dex-detached-flower={detachedFlower?'':undefined}>
+          {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
+          <div data-attack-preview-art>
             {/* 待機アニメ(翼の羽ばたきなど)もバトルと同じ場面で重ねる。持たない子は今までどおり1枚の絵 */}
             <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
           {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+          <span data-dex-skill-target aria-hidden="true"/>
           {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
-          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
+          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-dex-skill-target]"/>}
           {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
-          <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
         </div>
-        <div className={SCREEN_FOOTER_CLASS}>
-          <div className="w-full max-w-md mx-auto flex gap-2">
-            {kindButton('normal','通常攻撃')}
-            {kindButton('unique','固有技')}
-          </div>
-          <SkillMotionPicker lists={skillMotionLists} playingName={playing?.skillName||null} disabled={!!playingKind} onPlay={(kind,name)=>playAttackPreview(kind,name)}/>
+        <div className="dex-skill-shelf" data-skill-motion-picker role="group" aria-label="再生する技">
+          {[['normal','通常攻撃'],['unique','固有技']].map(([kind,label])=>{
+            const names=skillMotionLists?.find(row=>row[0]===kind)?.[2]||[];
+            return <div key={kind} data-kind={kind} className="dex-skill-row">
+              <PlateButton thin data-attack-preview-play={kind} className="dex-skill-button dex-skill-basic"
+                aria-current={playingKind===kind&&!playing?.skillName?true:undefined} disabled={!!playingKind}
+                onClick={()=>play(kind)}>{label}</PlateButton>
+              {names.length>0&&<div className="dex-skill-strip mh-scroll" role="group" aria-label={kind==='unique'?'固有技の一覧':'通常技の一覧'}>
+                {names.map((name,lvl)=><button type="button" key={name} data-skill-motion={name} data-monster-check-skill-motion={name}
+                  className="dex-skill-button" aria-current={playingKind===kind&&playing?.skillName===name?true:undefined}
+                  disabled={!!playingKind} onClick={()=>play(kind,name)}><span>{name}</span><small>Lv.{lvl}</small></button>)}
+              </div>}
+            </div>;
+          })}
         </div>
       </div>;}
 
@@ -76357,6 +76559,9 @@ function BattleScreen({
               // ★AIコピーが打つあいだは、元の子ではなくコピーの絵が動く。本編は aiCopyHitting(5人目の札)、
               //   タクティクス/レイドは attackAnim.aiCopy で、その枠に子がいる(=コピーは盤の外の5列目か重なり)ときは元の子を動かさない(2026-10-28 社長)
               const isAnimating = !ecoBattleView && attackAnim && attackAnim.slotIndex === i && !(classicAiCopy && aiCopyHitting) && !(attackAnim.aiCopy && s && Array.isArray(tacticsUnits));
+              // 変身前の姿がある子(フロリエル)は、攻撃の動きの間だけ変身後の姿。それ以外は変身前の姿で札に出す(2026-12-20 社長)
+              const slotHasForms = !!(s && typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(s.id));
+              const slotSrc = s ? monsterBattleFormSrc(s.id, s.imgUrl, isAnimating) : '';
               // 敵の位置へ向けるためのCSS変数。測れなかったときは :root の既定値(真上)で動く
               // 新しい盤面は枠が2段に並ぶ。攻撃中の子の枠だけ前へ出さないと、沈み込み・横滑りのときに
               // あとから描かれる隣や下の枠の裏へ絵が回る(古い盤面は枠ごと z-index:9999 で前へ出している)
@@ -76732,28 +76937,28 @@ function BattleScreen({
                       大きくなって飛び、名前の行を隠していた。古い盤面は今までどおり枠ごと動かす */}
                   {/* 足元の魔法陣(新しい盤面の飾り)。絵と一緒に跳ねないよう、動く絵の外に置く */}
                   {tacticsNewLayout&&s&&<span aria-hidden="true" data-slot-circle/>}
-                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
-                    ?<PandoraDualThunder image={<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
+                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} data-form={slotHasForms?(isAnimating?'after':'before'):undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
+                    ?<PandoraDualThunder image={<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
                     :isAnimating&&attackAnim.motion==='arkHolyRain'
                       ?<ArkHolyRainMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         charging={attackAnim.charge===true}
                         empowered={attackAnim.charge===false}/>
                     :isAnimating&&attackAnim.motion==='waterBurst'
                       ?<WaterBurstMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :isAnimating&&attackAnim.motion==='miaSongNotes'
                       ?<MiaSongNotesMotion
-                        image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
+                        image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}
                         lunge={attackAnim.charge===false}
                         charging={attackAnim.charge===true}/>
                     :themedAttack
-                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
+                      ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
                       :tacticsNewLayout&&!ecoBattleView&&!idleMotionOff&&s.colors==null
-                        ?<TacticsSlotIdleArt baseId={s.id} src={s.imgUrl} alt={s.name}/>
-                        :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
+                        ?<TacticsSlotIdleArt baseId={s.id} src={slotSrc} alt={s.name}/>
+                        :slotArt(<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
                   {/* 剣士モッチーの二刀流の軌跡。エイキの桜と同じく攻撃中だけ重ねる。
                       ★動く絵の中に置く。新しい盤面は絵だけが敵へ飛ぶので、枠の側に置くと斬撃が枠に残って敵に届かない */}
                   {/* ガードのバリア(2026-09-29 ユーザー選択「案A バリア」)。構えているあいだは idle、敵の攻撃を受けたら
@@ -79096,7 +79301,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const look = lookOf(view.otherId);
     return (
       <div key={view.otherId} {...(extra || {})} className={`${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`}>
-        {avatar(view.otherId, 'h-10 w-10')}
+        {/* 行の高さ(62px)を変えずに 52px へ(上下の余白へ少しかぶせる・2026-12-20 社長「けっこうスペースあいてるから」) */}
+        {avatar(view.otherId, 'h-[52px] w-[52px] -my-1')}
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[12px] font-black text-white">{look.userName}</b>
           {notes[view.otherId] ? <small data-friend-note-label className="block truncate text-[9px] font-bold text-amber-200">📝 {notes[view.otherId]}</small> : null}
@@ -89193,7 +89399,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   49: Object.freeze({ sp: 'Ghost', name: '呼び声の番人' }),
   50: Object.freeze({ sp: 'Kyubi', name: 'キュービ' }),
   // 第6章 砂の楽市(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch6-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
-  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandCrab', art: 'new' }),
+  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandShelfCrab' }),
   52: Object.freeze({ sp: 'Spooky', name: '呼び込み名人' }),
   53: Object.freeze({ sp: 'Eiki', name: '日除けの砂ヤモリ', art: 'new' }),
   54: Object.freeze({ sp: 'Plant', name: 'ひも食いの砂虫', art: 'new' }),
@@ -197921,11 +198127,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // フレームを持たない記録・列がまだ無い環境では 'none' になり、これまでと同じ見た目になる
   // フレンド機能が公開されていて相手のIDが分かる行は、アイコンをタップするとフレンド申請の確認が出る
   // (ボタンの入れ子を避けるため span の role="button")
-  const rankingBreederIcon = entry => {
+  // sizeClass … ブリーダーLv・絆Lv・総合力の一覧だけ大きく出す(2026-12-20 社長「けっこうスペースあいてるから」)。ほかのランキングは今までどおり w-8 h-8。
+  //   絆Lv・総合力は幅320で個体の名前が「モ..」まで縮んだので、幅360未満だけ 40px にして間も詰める
+  const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
     const avatar = resolveIconUrl(entry?.icon)
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0"/>
-      : <ProfileAvatar frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0" fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
+      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      : <ProfileAvatar frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`} fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
     return (
       <span role="button" tabIndex={0} data-friend-candidate aria-label={`${entry?.userName||'名無しのブリーダー'}さんにフレンド申請`}
@@ -197976,7 +198184,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // ブリーダーLv専用カード。編成・スコア・絆情報をDOMへ一切出さず、1行でコンパクトに表示する。
   const renderBreederRankingEntry = (entry, index) => {
     const level = Number(entry?.level);
-    return <article key={`breeder-${entry?.userName||'unknown'}-${index}`} data-ranking-kind="breeder" className={`${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`}>{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="flex-1 min-w-0 truncate text-[11px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="shrink-0 text-xs text-indigo-300">{Number.isFinite(level)&&level>0?`ブリーダーLv.${level}`:'Lvの記録なし'}</strong></article>;
+    return <article key={`breeder-${entry?.userName||'unknown'}-${index}`} data-ranking-kind="breeder" className={`${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`}>{rankingPlace(index)}{rankingBreederIcon(entry,'w-11 h-11 -my-1.5')}<b className="flex-1 min-w-0 truncate text-[11px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="shrink-0 text-xs text-indigo-300">{Number.isFinite(level)&&level>0?`ブリーダーLv.${level}`:'Lvの記録なし'}</strong></article>;
   };
   // 絆Lv専用カード。スコアや編成・役割は表示せず、ブリーダーと個体だけを表示する。
   const renderBondRankingEntry = (entry, index) => {
@@ -197988,7 +198196,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           masuId: entry.masuId, bondLevel: level, detail: entry.detail,
           colors: Array.isArray(entry.colors) ? entry.colors : [] }
       : null;
-    return <article key={`bond-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="bond" className={`${rankingCardClass(index)} p-2`}><div className="grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="text-xs text-pink-300 whitespace-nowrap">絆Lv.{level}</strong></div><div className="ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{/* 育て方が記録に残っている個体だけ開ける。古い記録は押せない状態にして理由をその場に出す */}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-bond-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></article>;
+    return <article key={`bond-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="bond" className={`${rankingCardClass(index)} p-2`}><div className="flex items-center gap-2 max-[359px]:gap-1.5 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry,'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10')}<div className="min-w-0 flex-1"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"><b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="text-xs text-pink-300 whitespace-nowrap">絆Lv.{level}</strong></div><div className="mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{/* 育て方が記録に残っている個体だけ開ける。古い記録は押せない状態にして理由をその場に出す */}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-bond-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></div></div></article>;
   };
   // 総合力専用カード。絆Lvのカードと同じ並び(順位・アイコン・名前・数字／下に個体)で、
   // いちばん大きく出す数字だけが絆Lvから総合力へ替わる。絆Lvは個体の行へ小さく添える。
@@ -198001,7 +198209,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           masuId: entry.masuId, bondLevel: level, detail: entry.detail,
           colors: Array.isArray(entry.colors) ? entry.colors : [] }
       : null;
-    return <article key={`power-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="power" className={`${rankingCardClass(index)} p-2`}><div className="grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry)}<b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="flex items-baseline gap-1 whitespace-nowrap"><span className="text-[9px] font-black uppercase tracking-widest text-amber-400/80">総合力</span><span className="font-mono text-xs tabular-nums text-amber-200">{formatMonsterPower(entry?.power)}</span></strong></div><div className="ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{Number.isFinite(level)&&level>0&&<span className="shrink-0 text-[9px] font-black text-pink-300 whitespace-nowrap">絆Lv.{level}</span>}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-power-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></article>;
+    return <article key={`power-${entry?.userName||'unknown'}-${entry?.masuId||entry?.monsterId||entry?.monName}-${index}`} data-ranking-kind="power" className={`${rankingCardClass(index)} p-2`}><div className="flex items-center gap-2 max-[359px]:gap-1.5 min-w-0">{rankingPlace(index)}{rankingBreederIcon(entry,'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10')}<div className="min-w-0 flex-1"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"><b className="truncate text-[10px]">{entry?.userName||'名無しのブリーダー'}</b><strong className="flex items-baseline gap-1 whitespace-nowrap"><span className="text-[9px] font-black uppercase tracking-widest text-amber-400/80">総合力</span><span className="font-mono text-xs tabular-nums text-amber-200">{formatMonsterPower(entry?.power)}</span></strong></div><div className="mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"><span data-ranking-soul-badge className="relative w-7 h-7 shrink-0 overflow-visible">{entry?.imgUrl?<img src={entry.imgUrl} alt="" className="w-7 h-7 object-contain"/>:<span className="block w-7 text-center">{entry?.emoji||'❓'}</span>}{entry?.detail&&<TranscendenceBadge transcended={entry.detail?.transcended===true} soulRankStage={entry.detail?.soulRankStage} small/>}</span><b className="truncate flex-1 text-[10px]">{entry.monName}</b>{Number.isFinite(level)&&level>0&&<span className="shrink-0 text-[9px] font-black text-pink-300 whitespace-nowrap">絆Lv.{level}</span>}<button onClick={()=>{ if (detailMember) setRankingMonsterDetail(detailMember); }} disabled={!detailMember} data-power-detail={detailMember?'open':'none'} className={`shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>{detailMember?'詳細 ›':'記録なし'}</button></div></div></div></article>;
   };
   // そのモード・難易度の端末記録。画面のあちこちで if を並べないための小さな入口。
   // 保存先はモードごとに分かれている(mh_ / mh_quick_ / mh_pro_)
@@ -209601,6 +209809,10 @@ const createAnimationStyle = () => {
     @keyframes noticeCalm {
       0%,100% { opacity: 0.75; transform: scale(0.98); }
       50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes mhFormFlash {
+      0% { filter: brightness(2.4) saturate(0.4); }
+      100% { filter: brightness(1) saturate(1); }
     }
     @keyframes idleAuraPulse {
       0%,100% { transform: scale(0.92); opacity: 0.5; }

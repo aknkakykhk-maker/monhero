@@ -19,10 +19,59 @@ let LANES=5;
 const setLaneCount=count=>{LANES=count===6?6:5;};
 const laneCount=()=>LANES;
 
+// Rev.50。参考調査の階段・折り返し・左右の役割分けを、6レーン・親指2本用に組み直す。
+// 反転と平行移動は別の型に数えない。合う音のときだけ候補にする(末尾の総当たりからも除く)。
+const phrasePatterns=[
+  ['early_turn',   [0,2,1,0,-1,0,1,2],3],  // 前の山を強調して戻る
+  ['late_turn',    [0,1,-1,0,1,2,1,0],3],  // 弱い入りから大きく戻す
+  ['lift_off',     [0,1,3,2,1,0,1,2],3],   // 2歩目で跳ぶ
+  ['land_soft',    [0,2,3,2,1,2,3,4],3],   // 1歩目で跳ぶ
+  ['hook',         [0,1,2,0,1,2,3,2],4],   // ためて戻る
+  ['rebound',      [0,2,1,2,3,2,1,0],4],   // 頭を打ってから切り返す
+  ['pivot_open',   [0,1,0,2,0,1,0,2],4],   // 一方を軸に開閉
+  ['pivot_close',  [0,2,0,1,0,2,0,1],4],
+  ['relay',        [0,1,-1,1,0,1,-1,1],4], // 後打ち側を軸に受け渡す
+  ['answer',       [0,2,1,3,1,2,0,2],5],   // 上昇に下降で答える
+  ['short_wave',   [0,1,2,1,2,1,0,1],5],   // 近い音を小さくうねらせる
+  ['long_wave',    [0,1,0,1,0,-1,0,1],6],
+  ['scoop',        [0,1,0,-1,-2,-1,0,1],5],
+  ['skip_back',    [0,2,1,-1,0,2,1,0],4],  // 2歩ずつ前後に進む
+  ['fan_return',   [0,1,-1,2,0,1,-1,0],4], // サビで外へ
+  ['fan_gather',   [0,3,1,2,0,1,2,1],4],
+].map(([id,seq,minLength])=>Object.freeze({id,minLength,maxLength:seq.length,phrase:true,lanes:n=>seq.slice(0,n)}));
+
+// 旋律の跳ねる場所、打点の強弱、区切り前後で、合う型とその根拠を返す。
+const phraseChoices=({heights,traits,role,fill,fastest})=>{
+  const choices=new Map(),add=(why,...ids)=>{for(const id of ids)if(!choices.has(id))choices.set(id,why);};
+  const a=traits[0],b=traits[1],c=traits[2];
+  if(!c)return choices;
+  const [x,y,z]=heights;
+  if(fill)add('区切り前の打ち込み','fan_gather','pivot_close','skip_back');
+  if(role==='climax'&&traits.some(t=>t?.accent||t?.crash))add('山場の強打','fan_return','pivot_open','lift_off');
+  if([x,y,z].every(Number.isFinite)&&Math.max(x,y,z)-Math.min(x,y,z)>=.06){
+    const first=Math.abs(y-x)>=Math.abs(z-y);
+    if((y-x)*(z-y)<0){
+      if(first)add('前で大きく折り返す','early_turn','rebound','skip_back');
+      else add('後ろで大きく折り返す','late_turn','relay','scoop');
+    }else if(first)add('出だしで跳ぶ','land_soft','hook','short_wave');
+    else add('後ろで跳ぶ','lift_off','answer','hook');
+  }
+  if(a&&b&&Math.abs(a.strength-c.strength)>=.18){
+    if(a.strength<c.strength)add('強くなる','pivot_open','lift_off');
+    else add('弱くなる','pivot_close','land_soft');
+  }
+  if(fastest&&traits.some(t=>t?.character==='PUNCH'||t?.character==='FULL'))
+    add('速い打音の受け渡し','relay','rebound','answer','pivot_close');
+  if(traits.length>=6&&traits.at(-1)?.phraseEnd)add('長い旋律の終わり','long_wave');
+  if(traits.some(t=>t?.phraseEnd||t?.release))add('語尾と余白','scoop','short_wave','hook');
+  return choices;
+};
+
 // --- 形の語彙 ---
 // lanes(length) … 相対レーンの並び（0起点。負にもなる）
 // centered      … 中央に置くことを前提にした形（起点は中央寄りを優先する）
 const PATTERNS=Object.freeze([
+  ...phrasePatterns,
   // 階段: 音階が動くところ。いちばん読みやすい形
   Object.freeze({id:'stair_up',   minLength:3, maxLength:5,
     lanes:length=>Array.from({length},(_,i)=>i)}),
@@ -143,7 +192,7 @@ const baseRange=offsets=>{
 // allowJack  … 同じ場所の連打を許す間隔か（1本の指で叩ける速さか）
 // recent     … 直前に使った形のid（続けて同じ形にしないため）
 // 返り値: 形の候補（好ましい順）。それぞれ {pattern, offsets, step}
-const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,rhythmShape=null,rotate=0,recent=null})=>{
+const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,rhythmShape=null,rotate=0,recent=null,phrase=null})=>{
   const build=pattern=>{
     if(length<pattern.minLength||length>pattern.maxLength)return null;
     // 同じ場所を続けて叩く形は、1本の指で叩き直せる速さのときだけ
@@ -166,6 +215,8 @@ const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,
     if(built)order.push(built);
   };
 
+  // 上位をすべて新しい形で埋めず、従来の旋律に沿う形と競わせる。
+  if(phrase)for(const id of phrase.keys()){push(id);if(order.length===2)break;}
   const known=(heights||[]).filter(value=>value!=null);
   // 音の高さは、その区切りの中での**動きの形**で見る。絶対値で見ると、
   // 曲全体では動いていても1つの区切りの中では「ほぼ平ら」に見えてしまい、
@@ -229,7 +280,7 @@ const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,
   push('stair_up');push('stair_down');push('fold_up');push('fold_down');
   push('bounce');push('plateau_up');push('plateau_down');
   push('trill');push('jack');
-  for(const pattern of PATTERNS)push(pattern.id);
+  for(const pattern of PATTERNS)if(!pattern.phrase)push(pattern.id);
   // 同じ条件がずっと続く区間で、毎回まったく同じ形にならないようにする。
   // 乱数は使わず「何番目の区切りか」で上位2つを入れ替えるだけなので、結果は毎回同じになる。
   if(rotate%2===1&&order.length>=2)[order[0],order[1]]=[order[1],order[0]];
@@ -433,7 +484,7 @@ const heldPairShapeCandidates=({level,bassMove,melodyMove,usage=null,previousId=
   return scored.map(entry=>entry.shape);
 };
 
-module.exports={LANES,setLaneCount,laneCount,PATTERNS,PATTERN_BY_ID,mirror,fitToLanes,baseRange,maxStepOf,shapeCandidatesFor,rankShapes,hash32,FRESH_WINDOW,
+module.exports={phraseChoices,LANES,setLaneCount,laneCount,PATTERNS,PATTERN_BY_ID,mirror,fitToLanes,baseRange,maxStepOf,shapeCandidatesFor,rankShapes,hash32,FRESH_WINDOW,
   HELD_PAIR_SHAPES,heldPairShapeCandidates,heldPairMoveScale,HELD_PAIR_MOVE_UNIT};
 
 

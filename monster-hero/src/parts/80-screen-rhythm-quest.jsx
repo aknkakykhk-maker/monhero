@@ -761,7 +761,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   49: Object.freeze({ sp: 'Ghost', name: '呼び声の番人' }),
   50: Object.freeze({ sp: 'Kyubi', name: 'キュービ' }),
   // 第6章 砂の楽市(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch6-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
-  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandCrab', art: 'new' }),
+  51: Object.freeze({ sp: 'Yaobikuni', name: '砂棚の小ガニ', look: 'BqSandShelfCrab' }),
   52: Object.freeze({ sp: 'Spooky', name: '呼び込み名人' }),
   53: Object.freeze({ sp: 'Eiki', name: '日除けの砂ヤモリ', art: 'new' }),
   54: Object.freeze({ sp: 'Plant', name: 'ひも食いの砂虫', art: 'new' }),

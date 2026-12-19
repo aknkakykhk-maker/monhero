@@ -112,20 +112,78 @@ const mustOf=(rt,beat)=>{const sorted=fromRuntime(rt).sort((a,b)=>startOf(a)-sta
   const at=[...held.map(x=>({t:x.at,why:'押さえ中の交差',note:x.note})),...imp('landscape').map(x=>({t:x.t,x:x.x,why:'押せない(横持ち)'})),
     ...imp('portrait').map(x=>({t:x.t,x:x.x,why:'押せない(縦持ち)'})),...band.map(x=>({t:x.at,why:'帯の中'})),...flat.map(x=>({t:x.at,why:'水平クロス'}))];
   return {total:at.length+sim,sim,at:at.sort((a,b)=>a.t-b.t)};};
+// 90ms未満で続く打点は、1音だけ横へ動かすと次の音と同じ側になる。
+// 連なり単位で左右の開始を両方試す。単打の位置だけを動かし、時刻・幅・フリック・同時押しは守る。
+const alternateQuickTaps=(notes,beat,{pairsOnly=false,windows=[]}={})=>{
+  const ordered=notes.slice().sort((a,b)=>startOf(a)-startOf(b)),actions=[];
+  const assess=local=>{
+    const rt=toRuntime(local),issues=thumbCheck(local,THUMB_PROFILES.landscape,beat).issues;
+    const {sideHeightSwitch,skyAfterGround,besideHeldBand,heldHandSwitch,fastSameSide}=HR.analyze(rt);
+    const flow=flowBreaks(local,beat);
+    return {fast:fastSameSide.length,limits:[mustOf(rt,beat).total,HR.heldBandBlocked(rt).length,
+      sideHeightSwitch.length,skyAfterGround.length,heldHandSwitch.length,besideHeldBand.length,
+      HR.skyConfusable(rt).length,HR.samePlace(rt).length,flow.jump,
+      issues.filter(x=>x.kind==='cross'||x.kind==='reach').length]};
+  };
+  for(let i=0,j;i<ordered.length;i=j){
+    j=i+1;
+    while(j<ordered.length&&startOf(ordered[j])-startOf(ordered[j-1])<HR.FAST_SAME_SIDE_MS)j++;
+    if(j===i+1)continue;
+    const run=ordered.slice(i,j);
+    if(pairsOnly&&(run.length!==2||run.some(n=>n.k!=='t'||n.sky||n.mon||
+      windows.some(([a,b])=>n.t>=a&&n.t<=b))))continue;
+    if(!HR.fastSameSide(toRuntime(run)).length)continue;
+    const local=ordered.filter(n=>endOf(n)>=startOf(run[0])-3000&&startOf(n)<=startOf(run.at(-1))+3000);
+    if(pairsOnly&&local.some(n=>(n.k==='s'||n.k==='h')&&endOf(n)>=run[0].t&&startOf(n)<=run[1].t))continue;
+    const before=assess(local);
+    let best=null;
+    for(const left of [true,false]){
+      const moves=[];
+      run.forEach((n,k)=>{
+        if(n.k!=='t'||n.mon||run.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2))return;
+        const wantLeft=k%2?!left:left;
+        if((xOf(n)<3)===wantLeft)return;
+        // 反対の手で取れる中央寄りの位置。太い音は道から出さない。
+        const sub=Math.round((wantLeft?4:8)-n.w/2);
+        if(sub<0||sub+n.w>12)return;
+        moves.push({n,from:n.sub,sub});
+      });
+      if(!moves.length)continue;
+      for(const m of moves)m.n.sub=m.sub;
+      const after=assess(local);
+      for(const m of moves)m.n.sub=m.from;
+      if(after.fast>=before.fast||after.limits.some((v,k)=>v>before.limits[k]))continue;
+      if(!best||after.fast<best.fast||(after.fast===best.fast&&moves.length<best.moves.length))best={fast:after.fast,moves};
+    }
+    if(best)for(const {n,from,sub} of best.moves){
+      n.sub=sub;
+      actions.push({at:n.t,what:'ずらす(横)',why:'速い単打を左右へ',from,to:sub});
+    }
+  }
+  return actions;
+};
 // HELL(rhythm-hell-mix.js の下書きの形 {k,t,sub,w,sky,mon}・toRt で同じ順のゲームの形にする)用の同じ最後の手段。
 //   押さえ中の交差・押せない・帯の中・水平クロスが残る所のタップ・フリックを横へずらす → だめなら抜く(モンスターノーツは横へずらすだけ)
 const lastResortDraft=(notes,toRt,beat)=>{const actions=[],tried=new Set(),s0=n=>n.k==='s'?n.pts[0][0]:n.t,e0=n=>n.k==='s'?n.pts[n.pts.length-1][0]:n.k==='h'?n.end:n.t;
   const before=mustOf(toRt(notes),beat).total;
   for(let r=0;r<400;r++){const rt=toRt(notes),m=mustOf(rt,beat);if(!m.total)break;
     const issue=m.at.find(x=>!tried.has(`${Math.round(x.t)}|${x.why}`));if(!issue)break;tried.add(`${Math.round(issue.t)}|${issue.why}`);
-    const local=(t,drop=null)=>mustOf(toRt(notes.filter(n=>n!==drop&&e0(n)>=t-3000&&s0(n)<=t+3000)),beat).total;
+    const nearby=(t,drop=null)=>toRt(notes.filter(n=>n!==drop&&e0(n)>=t-3000&&s0(n)<=t+3000));
+    const local=(t,drop)=>mustOf(nearby(t,drop),beat).total;
     const own=issue.note?notes[rt.indexOf(issue.note)]:null;
     const cands=[own,...notes.filter(n=>n!==own&&(n.k==='t'||n.k==='f')&&Math.abs(n.t-issue.t)<=5)].filter(n=>n&&(n.k==='t'||n.k==='f'));
     let done=false;
     for(const n of cands){const base=local(n.t),from=n.sub;let best=null;
       for(let sb=0;sb+n.w<=12;sb++){if(sb===from)continue;
         if(notes.some(o=>o!==n&&o.k!=='s'&&Math.abs(o.t-n.t)<=5&&(o.sky||0)===(n.sky||0)&&sb<o.sub+o.w&&o.sub<sb+n.w))continue;
-        n.sub=sb;const sc=local(n.t);if(sc<base&&(!best||sc<best.sc||(sc===best.sc&&Math.abs(sb-from)<Math.abs(best.s-from))))best={sc,s:sb};}
+        n.sub=sb;
+        const near=nearby(n.t),sc=mustOf(near,beat).total;
+        if(sc>=base)continue;
+        // 同点なら、前段で取り除いた空中の重なりを戻さない位置を優先。
+        const hits=require('./rhythm-hell-sameplace-fix.js').skyHits(near).length;
+        if(!best||sc<best.sc||(sc===best.sc&&(hits<best.hits||
+          (hits===best.hits&&Math.abs(sb-from)<Math.abs(best.s-from)))))best={sc,s:sb,hits};
+      }
       n.sub=from;
       if(best){n.sub=best.s;if(n.k==='f'&&n.args)n.args=[n.t,n.sub,n.w,...n.args.slice(3)];actions.push({at:n.t,what:'ずらす(横)',why:issue.why+(n.mon?'・モンスターノーツ':''),from,to:best.s});done=true;break;}
       if(n.mon)continue;
@@ -156,6 +214,11 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
     const cands=(issue.note?[issue.note]:[]).concat(rt.filter(n=>Math.abs(n.timeMs-issue.t)<=5&&(n.type==='TAP'||n.type==='FLICK')&&n!==issue.note)
       .sort((a,b)=>issue.x==null?0:Math.abs((a.subLane+a.subLaneWidth/2)/2-issue.x)-Math.abs((b.subLane+b.subLaneWidth/2)/2-issue.x)))
       .filter(n=>n&&(n.type==='TAP'||n.type==='FLICK'));
+    // 押せないのが帯の頭なら、直前の単打を横へ逃がす。帯と音の時刻は守る。
+    const beforeHold=!cands.length&&issue.why.startsWith('押せない')&&rt.some(n=>
+      Math.abs(n.timeMs-issue.t)<=5&&(n.type==='HOLD'||n.type==='SLIDE'));
+    if(beforeHold)cands.push(...rt.filter(n=>n.type==='TAP'&&!n.monsterSlot&&n.timeMs<issue.t-5
+      &&n.timeMs>=issue.t-beat&&!rt.some(o=>o!==n&&o.timeMs===n.timeMs)).reverse());
     let done=false;
     for(const n of cands){const a=n.src,base=local(n.timeMs),w=Number(a.subLaneWidth)||2;
       // ずらす(横): 同じ時刻のノーツと重ならない位置で、直さないと出せない所がいちばん減る所(同点なら近い所)
@@ -167,7 +230,7 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
       n.subLane=from;n.lane=Math.floor(from/2);
       if(best){a.subLane=best.s;a.lane=Math.floor(best.s/2);actions.push({at:n.timeMs,what:'ずらす(横)',why:issue.why+(a.monsterSlot?'・モンスターノーツ':''),from,to:best.s});done=true;break;}
       // モンスターノーツは横へずらすだけ(時刻を変えない・抜かない)
-      if(a.monsterSlot)continue;
+      if(a.monsterSlot||beforeHold)continue;
       // ずらす(時刻): 隣の鳴っている格子で、そこにノーツが無いとき
       const g0=a.grid;let bestG=null;
       for(const d of [-1,1]){const g=g0+d;if(!onsetGrids.has(g)||chart.notes.some(o=>o!==a&&o.grid===g))continue;
@@ -178,6 +241,11 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
       const sc=mustOf(win(n.timeMs).filter(o=>o!==n),beat).total;
       if(sc<base){chart.notes.splice(chart.notes.indexOf(a),1);actions.push({at:n.timeMs,what:'抜く',why:issue.why,type:a.type,subLane:a.subLane});done=true;break;}}
     if(done)tried.clear();}
+  const taps=fromRuntime(rtOf());
+  actions.push(...alternateQuickTaps(taps,beat));
+  for(const n of taps)if(n.k==='t'&&n.sub!==n.src.subLane){
+    n.src.src.subLane=n.sub;n.src.src.lane=Math.floor(n.sub/2);
+  }
   const left=mustOf(rtOf(),beat);
   // MASTER のタップの割合
   if(difficulty==='MASTER'&&!keepTapShare&&tapShare(chart.notes)>MIX_TAP_MAX){
@@ -263,4 +331,4 @@ if(require.main===module&&argOf('--track')){
     if(bad.length)throw new Error(`ほかの目印まで変わりそうなので止めた: ${bad.join(' ')}`);
     fs.writeFileSync(RUNTIME,next);console.log(`書いた: ${name} の目印の内側だけ(Lv. は rhythm-chart-level.js --write で)`);}
 }
-module.exports={flowFix,fromRuntime,toRuntime,counts,finishAuthoring,lastResort,lastResortDraft,mustOf,climaxRanges,FINISH_MODES,DEFAULT_FINISH};
+module.exports={alternateQuickTaps,flowFix,fromRuntime,toRuntime,counts,finishAuthoring,lastResort,lastResortDraft,mustOf,climaxRanges,FINISH_MODES,DEFAULT_FINISH};
