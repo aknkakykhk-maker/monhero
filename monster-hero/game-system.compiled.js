@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 93061ec456140498
+// source-sha256: 437d9369412a5402
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -135210,7 +135210,7 @@ function FriendsScreen({
       key: view.otherId
     }, extra || {}, {
       className: `${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`
-    }), avatar(view.otherId, 'h-10 w-10'), React.createElement("div", {
+    }), avatar(view.otherId, 'h-[52px] w-[52px] -my-1'), React.createElement("div", {
       className: "min-w-0 flex-1"
     }, React.createElement("b", {
       className: "block truncate text-[12px] font-black text-white"
@@ -400666,19 +400666,19 @@ function MonsterHeroGame() {
   const rankingPlace = index => React.createElement("div", {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
-  const rankingBreederIcon = entry => {
+  const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
     const avatar = resolveIconUrl(entry?.icon) ? React.createElement(ProfileAvatar, {
       src: resolveIconUrl(entry.icon),
       id: entry.icon,
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0"
+      className: `${sizeClass} shrink-0`
     }) : React.createElement(ProfileAvatar, {
       frameId: entry?.profileFrame,
       fit: true,
       small: true,
-      className: "w-8 h-8 shrink-0",
+      className: `${sizeClass} shrink-0`,
       fallback: React.createElement("span", {
         className: "flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs"
       }, "👤")
@@ -400759,7 +400759,7 @@ function MonsterHeroGame() {
       key: `breeder-${entry?.userName || 'unknown'}-${index}`,
       "data-ranking-kind": "breeder",
       className: `${rankingCardClass(index)} px-2 py-2 flex items-center gap-2 min-w-0`
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-11 h-11 -my-1.5'), React.createElement("b", {
       className: "flex-1 min-w-0 truncate text-[11px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "shrink-0 text-xs text-indigo-300"
@@ -400781,13 +400781,17 @@ function MonsterHeroGame() {
       "data-ranking-kind": "bond",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "text-xs text-pink-300 whitespace-nowrap"
     }, "絆Lv.", level)), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -400810,7 +400814,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-bond-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const renderPowerRankingEntry = (entry, index) => {
     const level = Number(entry?.bondLevel);
@@ -400828,8 +400832,12 @@ function MonsterHeroGame() {
       "data-ranking-kind": "power",
       className: `${rankingCardClass(index)} p-2`
     }, React.createElement("div", {
-      className: "grid grid-cols-[28px_32px_minmax(0,1fr)_auto] items-center gap-2 min-w-0"
-    }, rankingPlace(index), rankingBreederIcon(entry), React.createElement("b", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5 min-w-0"
+    }, rankingPlace(index), rankingBreederIcon(entry, 'w-16 h-16 max-[359px]:w-10 max-[359px]:h-10'), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("div", {
+      className: "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0"
+    }, React.createElement("b", {
       className: "truncate text-[10px]"
     }, entry?.userName || '名無しのブリーダー'), React.createElement("strong", {
       className: "flex items-baseline gap-1 whitespace-nowrap"
@@ -400838,7 +400846,7 @@ function MonsterHeroGame() {
     }, "総合力"), React.createElement("span", {
       className: "font-mono text-xs tabular-nums text-amber-200"
     }, formatMonsterPower(entry?.power)))), React.createElement("div", {
-      className: "ml-[76px] mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
+      className: "mt-1 flex items-center gap-2 min-w-0 rounded-lg bg-black/35 px-2 py-1"
     }, React.createElement("span", {
       "data-ranking-soul-badge": true,
       className: "relative w-7 h-7 shrink-0 overflow-visible"
@@ -400863,7 +400871,7 @@ function MonsterHeroGame() {
       disabled: !detailMember,
       "data-power-detail": detailMember ? 'open' : 'none',
       className: `shrink-0 px-2 py-1 rounded-lg border text-[9px] font-black leading-none ${detailMember ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95' : 'border-white/10 bg-black/20 text-slate-600'}`
-    }, detailMember ? '詳細 ›' : '記録なし')));
+    }, detailMember ? '詳細 ›' : '記録なし')))));
   };
   const modeRecordFor = (mode, diff) => isTacticsMode(mode) ? {
     score: tacticsRecordsOf(mode).hs[diff] || 0,
