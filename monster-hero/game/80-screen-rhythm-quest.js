@@ -1717,7 +1717,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   120: Object.freeze({
     sp: 'Iblis',
-    name: '魔王ムー',
+    name: 'ムー',
     look: 'BqMoo'
   })
 });
@@ -2479,11 +2479,11 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     crowdAtkScale: 0.22,
     phases: Object.freeze([Object.freeze({
       hp: 88500,
-      name: '魔王ムー',
+      name: 'ムー',
       look: 'BqMoo'
     }), Object.freeze({
       hp: 88750,
-      name: '覚醒ムー',
+      name: 'ムー',
       look: 'BqAwakeMoo'
     }), Object.freeze({
       hp: 88750,
