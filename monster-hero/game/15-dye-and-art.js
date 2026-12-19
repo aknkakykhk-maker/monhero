@@ -706,27 +706,29 @@ const MASU_COLOR_REGION_HUES = {
     vMax: 0.34,
     bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]]
   }],
-  Floriel: [{
-    hue: 45,
-    sMin: 0.08,
-    sMax: 0.5,
-    vMin: 0.78,
-    bbox: [0.15, 0.12, 0.85, 0.9],
-    notBbox: [0.435, 0.315, 0.565, 0.43],
-    noEdgeGuard: true
-  }, {
-    hue: [190, 265, 320],
-    sMin: 0.08,
-    vMin: 0.7,
-    bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]],
-    notBbox: [0.3, 0.0, 0.7, 0.16],
-    noEdgeGuard: true
-  }, {
-    hue: [215, 235, 250],
-    sMin: 0.15,
-    bbox: [[0.25, 0.55, 0.75, 1.0], [0.38, 0.10, 0.62, 0.30]],
-    noEdgeGuard: true
-  }],
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: [{
+      hue: 45,
+      sMin: 0.08,
+      sMax: 0.5,
+      vMin: 0.78,
+      bbox: [0.15, 0.12, 0.85, 0.9],
+      notBbox: [0.435, 0.315, 0.565, 0.43],
+      noEdgeGuard: true
+    }, {
+      hue: [190, 265, 320],
+      sMin: 0.08,
+      vMin: 0.7,
+      bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]],
+      notBbox: [0.3, 0.0, 0.7, 0.16],
+      noEdgeGuard: true
+    }, {
+      hue: [215, 235, 250],
+      sMin: 0.15,
+      bbox: [[0.25, 0.55, 0.75, 1.0], [0.38, 0.10, 0.62, 0.30]],
+      noEdgeGuard: true
+    }]
+  } : {}),
   Undine: [{
     hue: 218,
     sMin: 0.45,
@@ -1447,13 +1449,15 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
   return promise;
 };
 const MASU_COLOR_REGION_DYE = {
-  Floriel: [{
-    gloss: 0.3
-  }, {
-    gloss: 0.3
-  }, {
-    gloss: 0.45
-  }],
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: [{
+      gloss: 0.3
+    }, {
+      gloss: 0.3
+    }, {
+      gloss: 0.45
+    }]
+  } : {}),
   Ark: [{
     gloss: 1.0,
     sat: 0.45

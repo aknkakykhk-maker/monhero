@@ -1,6 +1,7 @@
 // 新モンスター「フロリエル」の実装予告に付ける「染色イメージ」の画像を作る(2026-12-19)。
 //
-//   node image/make-floriel-dye-preview.js <太字フォントのパス>
+//   MH_OPEN_FLAGS=FLORIEL_OPEN node image/make-floriel-dye-preview.js <太字フォントのパス>
+//   (公開前は染色の表のフロリエルの行も印の内側なので、MH_OPEN_FLAGS で印を真にして読む。tools/harness.js)
 //
 // キュービ・オリヒメの染色イメージ(make-kyubi-orihime-dye-preview.js)を写して、1体と色・背景だけ差し替えた。
 // 染めた姿は**ゲームと同じ処理で作る**(getDyeRegionMasks で部位マスクを作り、getRecoloredImage で
