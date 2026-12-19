@@ -1,11 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-20:50 JST 更新 · 12月19日  
-**あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。告知の前の候補は公式検査を通過。最新候補は再検査中。モンヒロくん側に共有済み。体験版は非公開。
+21:12 JST 更新 · 12月19日  
+**あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。最新の告知候補も公式検査合格。公開承認と最終確認は別。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
-**ぽっけ側の稼働サブエージェント0体** · 20:50確認。コーデックス側は進捗報告で3担当を確認（アストラ分はコーデックス3が兼務）。
+**ぽっけ側の稼働サブエージェント0体** · 21:12確認。コーデックス側は進捗報告で3担当を確認（アストラ分はコーデックス3が兼務）。
 
 - **コーデックス1**：[第0章〜第2章の総点検を開始](status/codex1.md)。進行・報酬・再開と、320／390／横844での操作・見た目。第2章は手元だけで開いて点検（既存点検の `__mhBeatQuestAllChapters`）。公開版はいじらない。今回の結果は未提出。
 - **コーデックス2**：[ビークエの戦闘・技・結果の軽量化を測定中](status/codex2.md)。
@@ -22,7 +22,7 @@
 [最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)では初期・復活1回目・復活2回目がすべて「ムー」になったことを元ソースで確認。まだmain未反映。画面での再点検は未確認。第120話は非公開。
 
 **ビークエ｜第10〜12章**  
-コーデックス3が[第10章](requests/bq-ch10-20261219-1949-codex3.md)・[第11章](requests/bq-ch11-20261219-1950-codex3.md)を提出し[窓口が受領](replies/bq-ch11-20261219-1950-codex3-claude.md)。[第12章も窓口が受領](replies/bq-ch12-20261219-1922-codex3-claude.md)。絵は仮、正式版の第6・9章と第100話以降の記録の修正 [#10309](https://github.com/aknkakykhk-maker/monhero/pull/10309) を待って順に取り込み。第10・11章の66戦は同じ隔離点検。正式版で第99→100話・110→111話と再起動後の進行を確認する。体験版とは別。
+コーデックス3が[第10章](requests/bq-ch10-20261219-1949-codex3.md)・[第11章](requests/bq-ch11-20261219-1950-codex3.md)を提出し[窓口が受領](replies/bq-ch11-20261219-1950-codex3-claude.md)。[第12章も窓口が受領](replies/bq-ch12-20261219-1922-codex3-claude.md)。絵は仮、[第6章](requests/bq-ch6-20261219-2051-codex3.md)・[第9章](requests/bq-ch9-20261219-2052-codex3.md)も窓口が受領。第100話以降の記録の修正 [#10309](https://github.com/aknkakykhk-maker/monhero/pull/10309) を待って順に取り込み。第10・11章の66戦は同じ隔離点検。正式版で第99→100話・110→111話と再起動後の進行を確認する。体験版とは別。
 
 **ビークエ｜助手装備6品**  
 [みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。[#10303の引き継ぎ時点で本体は未着手](https://github.com/aknkakykhk-maker/monhero/pull/10303)。[最新版と完了条件を再共有](requests/bq-assistant-gear-owner-and-signoff-20261219-chappy.md)。[窓口が正式に6品版を指定](replies/bq-assistant-gear-owner-and-signoff-20261219-chappy-claude.md)。残りは組み込み・発動点検と通常アクセ比較。本体未変更。
@@ -49,7 +49,7 @@
 対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[#10268でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは[#10269でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10269)。配信と実機は未確認。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。**
 
 **ビークエ｜体験版の通し確認**  
-新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。横画面の装備満杯ボタンは[#10300で修正済み](https://github.com/aknkakykhk-maker/monhero/pull/10300)。第1話の隔離ブラウザで両サイズ・両操作が通過。iPhone実機は未確認。まだ公開しません。
+新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。[今回の再点検で見つかった修正4本](replies/bq-ch1-2-audit-20261219-2053-codex1-claude.md)と撃破時のWebKit終了を確認中。実iPhoneでの音・打鍵・復帰も未確認。横画面の装備満杯ボタンは[#10300で修正済み](https://github.com/aknkakykhk-maker/monhero/pull/10300)。第1話の隔離ブラウザで両サイズ・両操作が通過。iPhone実機は未確認。まだ公開しません。
 
 **モンビー｜一時停止**  
 担当：ぽっけが[検査済みの差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/728bcf33020246eb7068dc9fdf4e282afc7633c3)  
@@ -68,7 +68,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 
 **フロリエル｜18/18技がmain入り、公開OFF**  
-通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。アストラ新案の「森のいちご」に合わせ、候補の告知画像・2か所の部位説明・画像の更新番号は一致を確認。[クラフトくん・テンポくんの分担](replies/floriel-astra-release-gallery-20261219-chappy-claude.md)。結果演出の検査修正後、[前の候補の公式CIはすべて合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50478924830)。告知に「森のいちご」「月夜のうさぎ」を載せた[最新候補の公式CIは再検査中](https://github.com/aknkakykhk-maker/monhero/actions/runs/50481927474)。ミハリ確認・承認後に告知時刻を調整。 実機・公開はまだ。
+通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。アストラ新案の「森のいちご」に合わせ、候補の告知画像・2か所の部位説明・画像の更新番号は一致を確認。[クラフトくん・テンポくんの分担](replies/floriel-astra-release-gallery-20261219-chappy-claude.md)。結果演出の検査修正後、[前の候補の公式CIはすべて合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50478924830)。告知に「森のいちご」「月夜のうさぎ」を載せた[最新候補の公式CIも合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50481927474)。ミハリ確認・承認後に告知時刻を調整。 実機・公開はまだ。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
@@ -78,13 +78,13 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 ## 🟠 取り込みを止めている
 
 **モンビー｜軽量化**  
-先読み調整と[譜面数の事前集計 #10304](https://github.com/aknkakykhk-maker/monhero/pull/10304)がmain入り。PCでは実行時の数え直しが665→6回、その処理時間は約291→30ms。起動全体の改善とは別。演奏中のiPhone入力遅れ対策は、[光の柱の準備を前倒しする試作](replies/monbeat-iphone-20261219-1842-codex2-claude.md)は[main入り #10308](https://github.com/aknkakykhk-maker/monhero/pull/10308)。iPhoneの入力遅れが減るかは実機比較待ち。コーデックス2が[縦横切替後の文字画像を16.2→7.9 MiBに戻すWebKit試作](requests/monbeat-rotate-20261219-1947-codex2.md)を提出。[#10313でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10313)。切替直後の最大量は同じ。3秒経って向きを戻すと画像を作り直すため、実機での引っ掛かりは別に確認。[5画面の比較を提出](requests/monbeat-screens-20261219-2000-codex2.md)。縦390のWebKit、1条件1回で、曲選びの画像保持増分12.1→3.2 MiB、ダンジョン入口の譜面展開299→0回。[リズムくん4が順に取り込み予定](replies/monbeat-screens-20261219-2000-codex2-claude.md)。指の微動による光の再計算を省く修正は[#10311でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10311)。入力遅れが減るかは実機未確認。曲一覧のジャケット後読みは[#10314で確認中](https://github.com/aknkakykhk-maker/monhero/pull/10314)。ダンジョン入口の試作は取り込み待ち。  
+先読み調整と[譜面数の事前集計 #10304](https://github.com/aknkakykhk-maker/monhero/pull/10304)がmain入り。PCでは実行時の数え直しが665→6回、その処理時間は約291→30ms。起動全体の改善とは別。演奏中のiPhone入力遅れ対策は、[光の柱の準備を前倒しする試作](replies/monbeat-iphone-20261219-1842-codex2-claude.md)は[main入り #10308](https://github.com/aknkakykhk-maker/monhero/pull/10308)。iPhoneの入力遅れが減るかは実機比較待ち。コーデックス2が[縦横切替後の文字画像を16.2→7.9 MiBに戻すWebKit試作](requests/monbeat-rotate-20261219-1947-codex2.md)を提出。[#10313でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10313)。切替直後の最大量は同じ。3秒経って向きを戻すと画像を作り直すため、実機での引っ掛かりは別に確認。[5画面の比較を提出](requests/monbeat-screens-20261219-2000-codex2.md)。縦390のWebKit、1条件1回で、曲選びの画像保持増分12.1→3.2 MiB、ダンジョン入口の譜面展開299→0回。[リズムくん4が順に取り込み予定](replies/monbeat-screens-20261219-2000-codex2-claude.md)。指の微動による光の再計算を省く修正は[#10311でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10311)。入力遅れが減るかは実機未確認。曲一覧のジャケット後読みは[#10314でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10314)。ダンジョン入口は[#10315で確認中](https://github.com/aknkakykhk-maker/monhero/pull/10315)。  
 背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。[試作と窓口の返信](replies/monbeat-light-20261219-1634-codex2-claude.md)：使わない画像の先読み後回しと、譜面件数の事前集計を先に検査。画像の先読み調整は[main入り #10295](https://github.com/aknkakykhk-maker/monhero/pull/10295)。PCで選曲までに読んだ画像は43.9%減、ファイル全体は12.7%減。起動全体や演奏中の改善率ではない。実機での改善は未確認。
 
 
 **突然落ちる件**  
 担当：ぽっけ・クラッシュ点検  
-音の復帰対策はmain済み。コーデックス2の[前面停止・背景移行・例外を分ける試作](requests/monbeat-life-20261219-2001-codex2.md)は未取り込み。終わりまで戻れなかった回はこの方法では拾えない。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
+音の復帰対策はmain済み。ビークエの撃破時にWebKitが終了するケースは[別に再現し、修正案を提出](requests/bq-ko-cause-20261219-2110-codex2.md)。過去に実機で起きた突然終了と同じ原因かは未確認。コーデックス2の[前面停止・背景移行・例外を分ける試作](requests/monbeat-life-20261219-2001-codex2.md)は未取り込み。終わりまで戻れなかった回はこの方法では拾えない。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 **ビークエ｜装備Ⅺ以降**  
 あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器の絵80枚は[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)。防具・アクセの絵は[窓口受領](replies/bq-armor-1-20261219-1920-codex3-claude.md)、80枚がランクくん2の[#10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)で確認中。mainではまだⅩの絵を仮使用。ききのリボンはこのPRでもⅪ以降はⅩの絵のまま。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。
