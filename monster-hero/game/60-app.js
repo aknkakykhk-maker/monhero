@@ -34195,6 +34195,7 @@ function MonsterHeroGame() {
         className: "mhg-plate wide w-full max-w-md mx-auto"
       }, "決定")));
     })(), gameState === 'RHYTHM_MASU_BEAT' && React.createElement(MasuBeatScreen, {
+      monbeatLook: masuBeatBack === 'RHYTHM_MODE_SELECT',
       masuMons: masuMons,
       songs: rhythmDemoSongs(RHYTHM_SONGS),
       tickets: ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID),

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fbb93619ec971f04
+// source-sha256: b1f2370f1ecc92a2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -144916,7 +144916,95 @@ function RhythmBuddySheet({
     className: roomy ? '' : 'landscape:hidden'
   }, multiBar)));
 }
+const RHYTHM_MASU_BEAT_LOOK = `/* ビートLv: モード選びから来た時だけ。M/B管理側とセッション中の一覧には適用しない。 */
+[data-masu-beat][data-monbeat-buddy-look]{
+ --buddy-ink:#f2ecff;--buddy-surface:#161227;--buddy-rule:#55506e;--buddy-key:#9ff5fc;--buddy-quiet:#c6bbd8;
+ color:var(--buddy-ink);background:#110d21;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] button{
+ min-height:44px;min-width:44px;background:#1d1831 none;color:#e8e0f5;
+ border-radius:0;border-color:transparent;border-bottom-color:#8b7fa5;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] button:active{
+ background:#2c2540;border-bottom-color:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] [data-rhythm-buddy-view-toggle]{
+ border-inline-start-color:#655e7b;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row].mh-mb-card{
+ min-height:64px;border-radius:0;border:0;border-bottom:1px solid var(--buddy-rule);
+ background:var(--buddy-surface) none;box-shadow:none;color:var(--buddy-ink);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button{
+ min-height:48px;min-width:44px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span:first-of-type >small:first-of-type{
+ color:var(--buddy-key);font-variant-numeric:tabular-nums;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span:first-of-type >small:last-of-type{
+ color:var(--buddy-quiet);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span[aria-label]{
+ border-left:1px solid #5a516c;padding-inline-start:6px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-cards] [data-rhythm-buddy-card] >button{
+ border-radius:2px;border-color:#665c7a;background:#1f1832 none;
+ box-shadow:inset 0 -3px #100c1d;color:var(--buddy-ink);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-card] >button >small{
+ color:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child{
+ background:#241b39;border-radius:1px;border-color:#635879;border-left:3px solid #a9e9f7;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>small:first-of-type{
+ color:var(--buddy-key);font-size:17px;font-variant-numeric:tabular-nums;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span,
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span>span{
+ border-radius:1px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span>span{
+ background:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >section:not([data-rhythm-buddy-seed]),
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:nth-of-type(2)>section{
+ background:#1b162c;border:0;border-radius:0;box-shadow:inset 0 -1px var(--buddy-rule);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] :is(h4,dt,small.text-slate-500){
+ color:var(--buddy-quiet);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] :is([data-rhythm-buddy-traits-toggle],[data-rhythm-buddy-songs-all]){
+ min-height:44px;border-radius:0;border-bottom:1px solid #8a7a9b;background:#211832;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] [data-rhythm-buddy-seed]{
+ border-radius:2px;
+}
+[data-masu-beat][data-monbeat-buddy-look] button:focus-visible{outline:2px solid var(--buddy-key);outline-offset:-3px}
+
+[data-masu-beat][data-monbeat-buddy-look]>.mh-screen-head>div>h2{
+ color:var(--buddy-ink);font-style:normal;
+}
+[data-masu-beat][data-monbeat-buddy-look]>.mh-screen-head>button{
+ min-height:44px;background:none;border-radius:0;border-color:transparent;border-inline-end-color:#625575;box-shadow:none;color:#eee8f7;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-mb-hero].mhp-hero{
+ border-color:#6e6183;border-radius:2px;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood{
+ background:#16142deb;color:#eee8f7;border:1px solid #80788d;border-inline-start:3px solid #9ff5fc;border-radius:0;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood .mh-mb-plate-ink{
+ color:#eee8f7!important;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row].is-tap::after{
+ width:10px;height:10px;background:#aba6c8;clip-path:polygon(100% 0,100% 100%,0 100%);
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood .mh-mb-plate-ink :is(b,span,p){
+ color:#eee8f7!important;
+}`;
 function MasuBeatScreen({
+  monbeatLook = false,
   masuMons = [],
   songs = [],
   tickets = 0,
@@ -144939,8 +145027,11 @@ function MasuBeatScreen({
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-masu-beat": true,
+    "data-monbeat-buddy-look": monbeatLook ? "1" : undefined,
     className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
+  }, monbeatLook && React.createElement("style", {
+    "data-monbeat-beatlv-skin": true
+  }, RHYTHM_MASU_BEAT_LOOK), React.createElement(ScreenHead, {
     title: "マスモン一覧",
     accent: "text-lime-300",
     note: "モンヒロビート",
@@ -405004,6 +405095,7 @@ function MonsterHeroGame() {
         className: "mhg-plate wide w-full max-w-md mx-auto"
       }, "決定")));
     })(), gameState === 'RHYTHM_MASU_BEAT' && React.createElement(MasuBeatScreen, {
+      monbeatLook: masuBeatBack === 'RHYTHM_MODE_SELECT',
       masuMons: masuMons,
       songs: rhythmDemoSongs(RHYTHM_SONGS),
       tickets: ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID),
