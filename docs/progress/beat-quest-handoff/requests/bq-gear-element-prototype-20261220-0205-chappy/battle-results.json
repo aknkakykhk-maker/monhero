@@ -1,0 +1,27 @@
+{
+  "eligible weapon and negative control fixtures": {
+    "pass": true,
+    "n": 192,
+    "qualifying": 28
+  },
+  "outgoing matching owning weapon only 6 x 7 / actual forecast": {
+    "pass": true,
+    "n": 42
+  },
+  "weekly never applies marks from equipped item": {
+    "pass": true,
+    "n": 1
+  },
+  "incoming matching per wearer 4/6% and 12% cap, 6 x 7, guard": {
+    "pass": true,
+    "n": 252
+  },
+  "per-recipient forecast includes all targets, matches actual after guard": {
+    "pass": true,
+    "n": 18
+  },
+  "weapon swap to indistinguishable different UID / re-equip old and remove old": {
+    "pass": true,
+    "n": 4
+  }
+}

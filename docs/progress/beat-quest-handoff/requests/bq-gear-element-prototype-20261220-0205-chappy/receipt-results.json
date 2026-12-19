@@ -1,0 +1,20 @@
+{
+  "weapon": {
+    "pass": true,
+    "base": "w:Mocchi:stick:R:all:t2",
+    "el": "fire",
+    "recordedSlots": 3
+  },
+  "gear": {
+    "pass": true,
+    "base": "kiki_ribbon_u",
+    "el": "light",
+    "recordedSlots": 2
+  },
+  "empty": {
+    "pass": true,
+    "base": "plain_charm",
+    "el": null,
+    "recordedSlots": 0
+  }
+}

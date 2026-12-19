@@ -1,0 +1,45 @@
+{
+  "disabled reward/offer/selection fixed-seed story": {
+    "pass": true,
+    "n": 1440
+  },
+  "disabled reward/offer/selection fixed-seed weekly": {
+    "pass": true,
+    "n": 1440
+  },
+  "disabled reward/offer/selection fixed-seed train": {
+    "pass": true,
+    "n": 1440
+  },
+  "disabled equipped battles story 10": {
+    "pass": true,
+    "n": 24,
+    "wins": {
+      "1": 8,
+      "0.6": 8,
+      "0.8": 8
+    }
+  },
+  "disabled equipped battles story 20": {
+    "pass": true,
+    "n": 24,
+    "wins": {
+      "1": 8,
+      "0.6": 8,
+      "0.8": 8
+    }
+  },
+  "disabled equipped battles weekly 10": {
+    "pass": true,
+    "n": 24,
+    "wins": {
+      "1": 8,
+      "0.6": 8,
+      "0.8": 8
+    }
+  },
+  "release default remains closed": {
+    "pass": true,
+    "n": 1
+  }
+}

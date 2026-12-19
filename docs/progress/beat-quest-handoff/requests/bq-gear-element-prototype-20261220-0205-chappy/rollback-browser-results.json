@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "restored": [
+    {
+      "el": "water",
+      "pct": 4,
+      "slot": 0
+    },
+    {
+      "el": "water",
+      "pct": 5,
+      "slot": 0
+    },
+    {
+      "el": "water",
+      "pct": 0,
+      "slot": 0
+    }
+  ],
+  "legacyDelta": {
+    "shards": 11,
+    "gearPlus": 1,
+    "weaponPlus": 1
+  },
+  "oldFullBundleActualStore": true,
+  "isolatedSyntheticShadowProjection": true,
+  "remote": [],
+  "errors": [],
+  "notes": "Synthetic explicit bridge, not production migration; no real-world save, no cloud/device."
+}

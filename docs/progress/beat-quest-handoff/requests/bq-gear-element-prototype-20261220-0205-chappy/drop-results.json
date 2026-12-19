@@ -1,0 +1,32 @@
+{
+  "eligible items (not slots) and uniform six: >50k guaranteed-engraved candidate items": {
+    "pass": true,
+    "n": 54000,
+    "total": 1059,
+    "rate": 0.01961111111111111,
+    "each": {
+      "fire": 194,
+      "light": 179,
+      "water": 184,
+      "dark": 179,
+      "wind": 168,
+      "earth": 155
+    },
+    "byItem": [
+      343,
+      363,
+      353
+    ],
+    "anyPerGroup": 0.05761111111111111,
+    "reopened": 30
+  },
+  "blocked source gates: six real groups, 3000 seeds": {
+    "pass": true,
+    "n": 18000
+  },
+  "training/replay item identity and zero ordinary slot stays empty": {
+    "pass": true,
+    "n": 5000,
+    "empty": 51
+  }
+}

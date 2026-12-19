@@ -1,0 +1,150 @@
+{
+  "pass": true,
+  "n": 144,
+  "wins": 144,
+  "detail": {
+    "10": {
+      "enemy": "ゴーレム",
+      "enemyEl": "earth",
+      "targetWearer": "Pixie",
+      "armament": "sword",
+      "cases": [
+        {
+          "kit": "standard",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 16
+        },
+        {
+          "kit": "standard",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 10.13
+        },
+        {
+          "kit": "standard",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 7
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 15.88
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 9.75
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 7
+        },
+        {
+          "kit": "mismatched",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 16
+        },
+        {
+          "kit": "mismatched",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 10.13
+        },
+        {
+          "kit": "mismatched",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 7
+        }
+      ]
+    },
+    "20": {
+      "enemy": "グジラ",
+      "enemyEl": "",
+      "targetWearer": "Pixie",
+      "armament": "sword",
+      "cases": [
+        {
+          "kit": "standard",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 17.63
+        },
+        {
+          "kit": "standard",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 10.5
+        },
+        {
+          "kit": "standard",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 6
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 17.63
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 10.5
+        },
+        {
+          "kit": "weakness+guard",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 6
+        },
+        {
+          "kit": "mismatched",
+          "pct": 60,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 17.63
+        },
+        {
+          "kit": "mismatched",
+          "pct": 80,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 10.5
+        },
+        {
+          "kit": "mismatched",
+          "pct": 100,
+          "runs": 8,
+          "wins": 8,
+          "meanBossTurns": 6
+        }
+      ]
+    }
+  },
+  "scope": "Fixed synthetic moderate equipment; not a population win-rate estimate or balance across all chapters."
+}

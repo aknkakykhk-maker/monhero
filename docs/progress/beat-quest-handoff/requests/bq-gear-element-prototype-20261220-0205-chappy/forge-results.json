@@ -1,0 +1,23 @@
+{
+  "6-element all slot types handles quote, cost once/reject stale and unchanged other keys": {
+    "pass": true,
+    "n": 18
+  },
+  "inherit same class consumes source once, does not duplicate, rejects equipped/locked/source-unavailable": {
+    "pass": true,
+    "n": 2
+  },
+  "select gate, no funds, invalid/missing slot, deliberate failing and throwing writes preserve": {
+    "pass": true,
+    "n": 5
+  },
+  "restoring serialized trial after legacy unrelated saves retains 3 types / stale removal": {
+    "pass": true,
+    "n": 5,
+    "scope": "Production old normalizers, not old production bundle save writes or mobile backup"
+  },
+  "default binary denies writes even valid-looking packets": {
+    "pass": true,
+    "n": 3
+  }
+}
