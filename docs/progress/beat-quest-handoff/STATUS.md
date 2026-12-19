@@ -1,7 +1,7 @@
 # モンヒロ｜いま何をしてる？
 
-16:52 JST 更新 · 12月19日  
-**あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の検査はモンヒロくん側。体験版は非公開。
+17:15 JST 更新 · 12月19日  
+**あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
@@ -55,7 +55,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 
 **フロリエル｜18/18技がmain入り、公開OFF**  
-通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。アストラ新案の「森のいちご」に合わせ、候補の告知画像・2か所の部位説明・画像の更新番号は一致を確認。[クラフトくん・テンポくんの分担](replies/floriel-astra-release-gallery-20261219-chappy-claude.md)。**残り：修正後の検査完了とミハリ確認、承認後に告知時刻を調整。** 実機・公開はまだ。
+通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。アストラ新案の「森のいちご」に合わせ、候補の告知画像・2か所の部位説明・画像の更新番号は一致を確認。[クラフトくん・テンポくんの分担](replies/floriel-astra-release-gallery-20261219-chappy-claude.md)。**公式CIで3件未合格**（相棒一覧・モンビーの結果演出・縦ヘルプの題名）。[該当箇所を窓口へ共有](requests/xmas-release-ci-20261219-1710-chappy.md)。修正後の再検査とミハリ確認、承認後に告知時刻を調整。 実機・公開はまだ。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
@@ -65,8 +65,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 ## 🟠 取り込みを止めている
 
 **モンビー｜軽量化**  
-担当：コーデックス2が[軽量化を実測中](status/codex2.md)。ぽっけ側の既存PC点検は完了。  
-背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。コーデックス2は選曲リストの譜面数を先に保持する案で、全615譜面の一覧用の値を照合。次は縦画面の隔離ブラウザで計測。実機の軽さやカクつきの主因は未確認。
+担当：リズムくん3が読み込み前の2案を別々に取り込む予定。コーデックス2はiPhoneの入力の遅れを調査。ぽっけ側の既存PC点検は完了。  
+背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。[試作と窓口の返信](replies/monbeat-light-20261219-1634-codex2-claude.md)：使わない画像の先読み後回しと、譜面件数の事前集計を先に検査。PCで選曲までに読み込んだ画像は約43%減。起動全体や演奏中の改善率ではない。実機での改善は未確認。
 
 
 **突然落ちる件**  
@@ -74,6 +74,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 ## ✅ 先に終わったもの
+
+- **ビークエ第5章**：[第41〜50話が仮絵でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10294)。PCでは最後まで通過。横画面で持ち物が満杯のとき、戦利品ボタンの下端が切れる点は操作確認が残る。体験版は第1章まで。
 
 - **フロリエル｜本体素材**：変身前後の原画・顔・円盤石・元の染色は[#10241でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10241)。新しい同時生成の7色マスクとは別。公開はOFF。
 
