@@ -1,7 +1,7 @@
 # モンヒロ｜いま何をしてる？
 
-23:50 JST 更新 · 12月19日  
-**あつくんの確認待ち：いまはなし。** モンビーの全体案はAに決定、ノーツは動画準備中。 第51話のカニはゲーム内の比較写真を出してから。 フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。フロリエルの最新候補も公式検査合格。公開承認は別。モンヒロくん側に共有済み。体験版は非公開。
+00:10 JST 更新 · 12月20日  
+**あつくんの確認待ち：いまはなし。** モンビーの全体案はAに決定、ノーツは動画準備中。 第51話のカニはゲーム内の比較写真を出してから。 フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。クリスマス特別編・フロリエルは窓口が公開。ビークエ体験版は引き続き非公開。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
@@ -20,7 +20,7 @@
 ## 🟡 渡した・返事を待っている
 
 **モンビー｜演奏画面そのものを一新**  
-[22:31の指示](president/20261219-2231-claude.md)。[コーデックス2](status/codex2.md)が現行と2〜3案を縦390・横844・幅320で比較済み。[密集HELLと静かな場面で同じ条件を使う手本](requests/monbee-play-design-comparison-fixture-20261219-chappy.md)を共有。[現行・A「星渡りの夜」・B「夕桜の城下」](requests/monbeat-stage-20261219-2251-codex2.md)を提出し、[Aに決定](president/20261219-2309-claude.md)。判定・コンボの文字と判定線は今の位置。全ノーツとレーンも対象。次の候補は星環＋金色の押下光で、[コーデックス2が動画を準備中](status/codex2.md)。このノーツ案の採用は未定。描画命令はPCで66〜68%減。実機の速さは未確認。判定・譜面・音・スコアは変えない。
+[22:31の指示](president/20261219-2231-claude.md)。[コーデックス2](status/codex2.md)が現行と2〜3案を縦390・横844・幅320で比較済み。[密集HELLと静かな場面で同じ条件を使う手本](requests/monbee-play-design-comparison-fixture-20261219-chappy.md)を共有。[現行・A「星渡りの夜」・B「夕桜の城下」](requests/monbeat-stage-20261219-2251-codex2.md)を提出し、[Aに決定](president/20261219-2309-claude.md)。判定・コンボの文字と判定線は今の位置。全ノーツとレーンも対象。星環＋金色の押下光の[音付き動画を提出](requests/monbeat-video-20261219-2349-codex2.md)。採用の記録と本体反映は別。コーデックス2は[iPhoneのタップ抜けを見た目と切り分けて検証中](status/codex2.md)。PC WebKitの再現試験は改善、実機の原因は未確認。描画命令はPCで66〜68%減。実機の速さは未確認。判定・譜面・音・スコアは変えない。
 
 **ビークエ｜最終話のムー**  
 [最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)がmain入り。初期・復活1回目・復活2回目のすべてが「ムー」であることをmainの元ソースで確認。画面での再点検は未確認。第120話は非公開。
@@ -32,7 +32,7 @@
 [みゅあのうさみみ・きゅうこのラジカセ・ソラシドのタブレット・ソランドのタブレット・えるびんのオイル](requests/bq-assistant-gear-five-20261219-chappy/README.md)の絵を試作し窓口に共有。ソランドはⅠ位の壊れかけタブレットに更新。[4レア度×5品・登場に合わせた初出案](requests/bq-assistant-gear-start-ranks-20261219-chappy.md)も共有済み。[位ごとの絵40点と能力160組・固有效果5種](requests/bq-assistant-gear-rank-art-20261219-chappy/README.md)を提出。絵は同じ。能力は[モンバトのアシカに寄せた6品版](requests/bq-assistant-gear-assist-card-balance-20261219-chappy/README.md)に改訂（ききのリボン含む）。[#10303の引き継ぎ時点で本体は未着手](https://github.com/aknkakykhk-maker/monhero/pull/10303)。[最新版と完了条件を再共有](requests/bq-assistant-gear-owner-and-signoff-20261219-chappy.md)。[窓口が正式に6品版を指定](replies/bq-assistant-gear-owner-and-signoff-20261219-chappy-claude.md)。[コーデックス7が6品の差分・発動点検・3サイズの写真を提出](requests/bq-assistant-gear-20261219-2243-codex7.md)。旧セーブ・週ボスや通常アクセとの比較は隔離試験で確認（現行版から旧版への書き戻しは未保証）。ソランドは今の敵に発動相手なし。[最新mainへの取り込みと序盤の通常アクセ比較を窓口に依頼](requests/bq-assistant-gear-integration-qa-20261219-chappy.md)。[旧版で別の素材を保存し直すと新5品が消失](requests/bq-assistant-gear-rollback-20261219-2257-codex7.md)。架空のテストデータだけの結果。互換の確認が通るまで配布OFF。ゲーム本体・実機・公開はまだ。
 
 **フロリエル｜変身後の染め分けはアストラ新案**  
-[15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)がズカンくん2の [#10292でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10292)。花と包み紙、ドレスとリボンは別々に染められる。実機と公開はまだ。
+[15:50の決定](president/20261219-1550-claude.md)。[アストラ新案](requests/floriel-dye-astra-20261219_v2/README.md)がズカンくん2の [#10292でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10292)。花と包み紙、ドレスとリボンは別々に染められる。公開済み。修正後のiPhone実機は未確認。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
@@ -71,8 +71,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 **モンビー｜曲選び**  
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 
-**フロリエル｜18/18技がmain入り、公開OFF**  
-通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) は修正後の手元検査478本OK（従来の染色）。アストラ新案の「森のいちご」に合わせ、候補の告知画像・2か所の部位説明・画像の更新番号は一致を確認。[クラフトくん・テンポくんの分担](replies/floriel-astra-release-gallery-20261219-chappy-claude.md)。結果演出の検査修正後、[前の候補の公式CIはすべて合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50478924830)。告知に「森のいちご」「月夜のうさぎ」を載せた[前版の公式CIは合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50481927474)。最新候補 `44798ebc` の[公式CIも合格](https://github.com/aknkakykhk-maker/monhero/actions/runs/50499779927)。ミハリ確認・承認後に告知時刻を調整。 実機・公開はまだ。
+**フロリエルとクリスマス特別編｜公開**  
+18技の専用SE・演出、アストラ染色、告知を含む[公開用 #10282](https://github.com/aknkakykhk-maker/monhero/pull/10282)がmain入り。[窓口の公開台帳 #10330](https://github.com/aknkakykhk-maker/monhero/pull/10330)で12/19 23:33公開を確認。ビークエの公開設定は変更なし。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
@@ -113,7 +113,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 - ビークエ相棒の名前・染色画面：**main入り**。
 - ビークエ第3章：原画14点・背景・地図に加え、山場の敵4体の絵も[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10254)。戦闘・技・結果の島背景と修行4か所も[#10287でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10287)。第25話は装備なしLv.10のPC点検で苦戦、Lv.20では第30話まで通過。標準装備での難しさは未確認。体験版は第1章まで。
 
-- フロリエルの資料・確定技名：**main入り**。新演出・専用音も**18技がmain入り、公開OFF**。
+- フロリエルの資料・確定技名：**main入り**。新演出・専用音も**18技がmain入り**、フロリエルの公開に含む。
 
-**体験版とフロリエルの公開はまだOFF。**  
+**ビークエ体験版はまだOFF。フロリエルとクリスマス特別編は公開済み。**  
 このページは同じURLで更新します。スマホではSafariのお気に入りに置けば、チャットをさかのぼらず開けます。
