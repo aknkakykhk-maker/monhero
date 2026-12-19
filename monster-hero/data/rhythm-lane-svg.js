@@ -22,6 +22,391 @@
   const edgePoints = boundary => rhythmProjectionEdgeRatios().map(y => point(rhythmProjectBoundary(boundary, y), y));
   const spanPoints = (leftBoundary, rightBoundary) => [...edgePoints(rightBoundary), ...edgePoints(leftBoundary).reverse()].join(' ');
   const lanePoints = lane => spanPoints(lane, lane + 1);
+  // 演奏面の大きさに合わせて描く、星渡りの夜の背景。
+  function starNightSky(w,h) {
+    const landscape=w>h
+    const u=landscape?h/390:Math.min(w/390,h/735)
+    const x0=w-(landscape?95:61)*u, y0=(landscape?.459:.289)*h
+    const horizon=h*(landscape?.645:.532)
+    let seed=53817
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const f=v=>Math.round(v*100)/100
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>`
+    const gradient=(name,colors,radial=false,dir='x1="0" x2="0" y1="0" y2="1"')=>{
+      const type=radial?'radialGradient':'linearGradient'
+      svg+=`<${type} id="bkA${name}" ${radial?'':dir}>`
+      for(const [pos,col,op=1] of colors) svg+=`<stop offset="${pos}%" stop-color="${col}" stop-opacity="${op}"/>`
+      svg+=`</${type}>`
+    }
+    const ref=id=>`url(#bkA${id})`
+    const path=(d,color,line='none',sw=1,op=1,attrs='')=>{
+      svg+=`<path d="${d}" fill="${color}" stroke="${line}" stroke-width="${sw}" opacity="${op}" ${attrs}/>`
+    }
+    const line=(d,c,t=1,a=1,attrs='')=>path(d,'none',c,t,a,attrs)
+    const orb=(x,y,r,c,op=1)=>{svg+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" opacity="${op}"/>`}
+    const group=(x=0,y=0,s=1,angle=0,op=1)=>{svg+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(angle)}) scale(${f(s)})" opacity="${op}">`}
+    const end=()=>{svg+='</g>'}
+    gradient('sky',
+      [[0,'#030617'],[18,'#0a143d'],[27,'#103668'],[39,'#127497'],[46,'#6ad0d1'],[53,'#f2cfbb'],[63,'#304473'],[100,'#050b23']])
+    gradient('shade',[[0,'#08051a',.95],[56,'#08051a',.52],[100,'#0d0921',0]])
+    gradient('ground',[[0,'#070822',0],[100,'#030416',.92]])
+    gradient('mist',[[0,'#fff9db',.62],[100,'#fff9db',0]],true)
+    gradient('bloom',[[0,'#fff9d8'],[14,'#4bfeff',.75],[50,'#25dae8',.19],[100,'#23ceee',0]],true)
+    gradient('metal',[[0,'#ffeb97'],[28,'#bd8738'],[47,'#fff2a9'],[65,'#f5a94d'],[100,'#fff8d7']],false,'x1="0" y1="0" x2=".6" y2="1"')
+    gradient('sun',[[0,'#fffde4'],[52,'#ffec9a'],[100,'#ffab55']])
+    gradient('orb',[[0,'#293682'],[45,'#0c355e'],[80,'#109097'],[100,'#98fce7']])
+    gradient('flame',[[0,'#fff'],[20,'#cafffc',.85],[100,'#3ebaff',0]],false,'x1="0" y1="0" x2="1" y2="0"')
+    gradient('silk',[[0,'#88edff',0],[54,'#50f7cc',.09],[100,'#62f6df',.5]])
+    svg+='</defs>'
+    const rect=(y,ht,c)=>{svg+=`<rect width="${w}" y="${y}" height="${ht}" fill="${c}"/>`}
+    rect(0,h,ref('sky'))
+    if(landscape) rect(h*.11,h,'#10092b33')
+    const sparkle=(x,y,r,c,op=1)=>{
+      group(x,y,r,0,op)
+      path('M0-1.6 Q.08-.12 .96 0 Q.08.12 0 1.6 Q-.08.12-.96 0 Q-.08-.12 0-1.6Z',c)
+      end()
+    }
+    {
+      // Very faint celestial orbits around the upper edge of the sky.
+      for(let n=0;n<3;n++){
+        group(w*.15,h*.138,1,0,.42)
+        svg+='<ellipse rx="'+(w*(.346+n*.04))+'" ry="'+(h*(.095+n*.012))+'" fill="none" transform="rotate(-24)" stroke="#8fbddf" stroke-width=".7" stroke-dasharray="'+(n===1?'2 5':'none')+'"/>'
+        end()
+      }
+      // A pair of distant, translucent curtains of aurora.
+      group(0,0)
+      svg+=`<g transform="scale(${w/390} ${h/844})">`
+      for(let i=0;i<3;i++){
+        group(0,-i*9,1,0,.8-i*.23)
+        path('M-40 8 H422 V345 Q301 396 250 301 T60 224 Q9 214-40 152Z',ref('silk'))
+        end()
+      }
+      end();end()
+      for(let i=0;i<320*(landscape?1.4:1);i++){
+        const x=rand()*w,y=rand()*h*.47,r=(rand()**4*1.25+.25)*u
+        if(y>h*.39&&rand()>.3) continue
+        let c=rand()<.28?'#ffe7a4':'#ddfffb'
+        if(i%13===0){orb(x,y,10*u,ref('bloom'),.72);sparkle(x,y,2.9*u,c)}
+        else orb(x,y,r,c,f(.4+rand()*.6))
+      }
+      for(const [x,y,s] of [[.065,.338,1],[.155,.262,.6],[.872,.44,.73],[.038,.386,.38],[.708,.152,.75]]){
+        group(w*x,h*y,u*s,-36)
+        path('M0 -1.65L165 0L0 1.65Z',ref('flame'))
+        path('M0 -5L118 0L0 5Z',ref('flame'),'none',0,.15)
+        orb(0,0,15,ref('bloom'));sparkle(0,0,4,'#ffffea')
+        end()
+      }
+      // The brass instrument, tilted equator and luminous crescent.
+      group(x0,y0,u*(landscape?.78:.93),-17)
+      orb(0,0,106,ref('bloom'),.95)
+      const gold=ref('metal'), ivory='#fff4be'
+      for(const [r,t,d,op] of [[78,.55,'7 5 1 5',.51],[61,.55,'',.8],[55,1.4,'',1],[52,.7,'',.9],[44,.5,'1 4',.9]]){
+        svg+=`<circle r="${r}" stroke="${gold}" fill="none" stroke-width="${t}" stroke-dasharray="${d||'none'}" opacity="${op}"/>`
+      }
+      for(let k=0;k<60;k++){
+        if(k%15===0)continue
+        line(`M0 -55v-${k%5===0?5:2}`,ivory,k%5===0?1.2:.7,.9,`transform="rotate(${6*k})"`)
+      }
+      for(let k=0;k<4;k++){
+        group(0,0,1,k*90)
+        path('M0-77 L5-57 L0-48 L-5-57Z',gold)
+        path('M0-64 L2-57 L0-54 L-2-57Z','#075485')
+        line('M0-48V-28',ivory,.8,.85);end()
+      }
+      svg+=`<ellipse rx="71" ry="18" fill="none" stroke="${gold}" stroke-width="1.45"/><ellipse rx="13" ry="48" fill="none" stroke="${gold}" stroke-width="1" transform="rotate(42)"/>`
+      orb(-64,-8,5,gold);orb(-64,-8,3,'#35baa9')
+      orb(0,0,29,gold);orb(0,0,27,ref('orb'))
+      path('M-5-27 A27.5 27.5 0 1 0 27 2 A24 24 0 1 1-5-27',ref('sun'))
+      orb(4,-5,20,ref('bloom'))
+      sparkle(4,-5,11,ivory)
+      sparkle(13,-13,2.9,ivory)
+      line('M-71 0 C-71 23 71 23 71 0',gold,1.9)
+      for(const [x,y] of [[41,15],[-37,-40],[-5,53]]){
+        orb(x,y,10,ref('bloom'));sparkle(x,y,5.2,ivory)
+      }
+      end()
+    }
+    // Cloud streaks in front of the sun, below the astrolabe.
+    for(let i=0;i<27;i++){
+      const x=rand()*w,y=h*(rand()*.18+.372)
+      group(x,y,u*(.25+rand()*.85),-6,(landscape?.035:.2)+rand()*(landscape?.085:.38))
+      path('M-90 5Q-76 3-51 1 Q-34-3-31-1Q-28-6-23-4 Q-15-11-4-10 Q4-16 15-12 Q27-12 32-5 L75-4 L40-2 Q26 1-32 3Z','#d3ffff')
+      end()
+    }
+    const mountains=['#557aa4','#364e85','#203664','#0e2242','#07142d']
+    function ridge(y,s,shade,detail,phase) {
+      const peaks=[]
+      let x=-65*u
+      for(let n=0;x<w+70*u;n++){
+        const width=u*(62+rand()*75)
+        const start=y+rand()*s*.18
+        const tip=y-s*(.37+rand()*.49)
+        peaks.push([x,start],[x+width*.21,(start+tip)*.5],[x+width*.3,(start+tip)*.57],[x+width*.55,tip],[x+width*.65,tip+s*.19],[x+width*.73,tip+s*.15],[x+width*.8,tip+s*.39])
+        x+=width
+      }
+      let d=''
+      for(let i=0;i<peaks.length;i++){
+        const [x,y]=peaks[i]
+        if(!i)d+=`M${f(x)} ${f(y)}`
+        else {
+          const [a,b]=peaks[i-1]
+          const step=Math.max(4,Math.floor((x-a)/2.2))
+          for(let j=1;j<=step;j++){
+            let t=j/step
+            d+=`L${f(a+(x-a)*t)} ${f(b+(y-b)*t+(j===step?0:(rand()-.5)*detail*u))}`
+          }
+        }
+      }
+      path(`${d} V${h} H-100Z`,shade)
+      if(phase<2){
+        line(d,'#d7e7ff',.85*u,.44)
+        for(let i=3;i<peaks.length-2;i+=7){
+          let [x,y]=peaks[i]
+          group(x,y,s/72,0,.64)
+          path('M0 0l-3 17 6-5 -2 20 5-7 11 22 -2-19 15 10-9-15L9 11 6 15Z','#93c7e0','none',0,.58)
+          path('M0 0l-14 13 6-3-5 13L2 7l5 3Z','#d4f1ff','none',0,.85)
+          end()
+        }
+      }
+    }
+    ridge(horizon+u*7,64*u,mountains[0],4,0)
+    for(const x of [0,w]){
+      svg+=`<ellipse cx="${x}" cy="${horizon+5*u}" rx="${183*u}" ry="${37*u}" fill="${ref('mist')}"/>`
+    }
+    ridge(horizon+42*u,63*u,mountains[1],4,1)
+    // Pale layers of cloud threaded between the peaks.
+    function haze(y) {
+      for(let i=0;i<36;i++){
+        const x=(i%2?w:0)+(rand()-.5)*250*u, a=y+(rand()-.5)*u*34
+        group(x,a,u*(.3+.8*rand()),-1,.14+rand()*.24)
+        svg+=`<ellipse rx="78" ry="9" fill="${ref('mist')}"/>`
+        path('M-56 0L-15-1Q-10-4-3-3Q10-8 17-4 Q32-3 37-1L75-2L-7 2Z','#9ef7ff')
+        end()
+      }
+    }
+    haze(horizon+28*u)
+    ridge(horizon+77*u,73*u,mountains[2],7,2)
+    function evergreen(x,y,s,ink) {
+      group(x,y,s)
+      path('M0-69L3-53 2-54 7-45 4-45 9-37 6-38 12-28 7-30 16-16 8-20 18-9 2-14 1 0-1 0-2-13-16-9-9-18-14-16-7-27-11-25-5-36-9-34-4-46-6-45-2-55-3-53Z',ink)
+      end()
+    }
+    {
+      // Little floating pieces of the sky-realm, with crystal-tipped towers.
+      function isle(x,y,s){
+        group(x,y,s)
+        path('M-44-3 Q-30-8 4-7L40-4 30 8 26 6 17 26 11 20 3 45-4 22-8 31-23 10-30 19Z','#17275a')
+        path('M-40-2L-26 7-29 16Z M-23 3L-4 4-10 25Z M1 4L10 1 4 37Z M15 0L31-2 17 23Z','#385d90')
+        path('M-46-1L-25-8-8-6 3-11 29-8 43-3 12 2-23 2Z','#239998')
+        path('M-32-4V-16H-29V-13H-26V-16H-22V-13H29V-16H33V-4Z','#275684')
+        path('M-37-2L-32-11-26-1Z M16-5L20-21 22-8Z','#31c4c0')
+        for(const [a,b] of [[-17,26],[-3,50],[9,35],[22,19]]){
+          group(a,-4)
+          path(`M-5 0V-${b}H5V0Z`,'#29366e')
+          path(`M-4-${b}h3v${b}h-3z`,'#59a9c8')
+          path(`M-8-${b}l8-27 8 27Z`,'#18204e')
+          path(`M-8-${b}l8-27-3 27Z`,'#76d2e4')
+          path('M1-'+(b-5)+'h2v6H1Z M1-'+(b-14)+'h2v4H1Z','#ffe29b')
+          line('M-7-'+b+'h14','#ffdd9c',1.25)
+          if(b===50){
+            path('M0-77V-89Q7-95 14-89Q7-89 0-83Z','#fff1a5')
+            orb(0,-89,6,ref('bloom'))
+            sparkle(0,-89,3.4,'#fffbc8')
+            path('M-11 0V-14H11V0Z','#10396b')
+            path('M-4 0V-7L0-12 4-7V0Z',ref('metal'))
+            path('M-2 0V-6L0-9 2-6V0Z','#2e508d')
+            line('M-12-14H12','#80d9df',1.6)
+          }
+          end()
+        }
+        line('M-16 3L-15 51 M-12 4V35 M21 3L22 54','#acfdff',1.6,.68)
+        orb(0,0,12,ref('bloom'),.65)
+        end()
+      }
+      isle(u*(landscape?101:41),h*.448,u*.89)
+      isle(w-u*(landscape?32:29),h*(landscape?.549:.477),u*.47)
+    }
+    haze(horizon+68*u)
+    ridge(horizon+133*u,97*u,mountains[3],8,3)
+    for(const dir of [1,-1]){
+      for(let i=0;i<28;i++){
+        const x=rand()*148*u,y=h*(landscape?.87:.72)+f(rand()*22)*u+x*.63
+        evergreen((dir===1?0:w)+dir*x,y,(.35+rand())*u,mountains[3])
+      }
+    }
+    ridge(horizon+188*u,122*u,mountains[4],13,4)
+    for(const dir of [1,-1])for(let i=0;i<18;i++){
+      const x=rand()*104*u,y=h*.84+f(rand()*20)*u+x*1.2
+      evergreen((dir===1?0:w)+dir*x,y,(.55+rand()*1.4)*u,'#060c21')
+    }
+    for(let i=0;i<68;i++){
+      const x=(i%2?w:0)+(i%2?-1:1)*u*rand()*119,y=h*(.51+rand()*.41)
+      orb(x,y,u*(rand()*2+2),ref('bloom'),.8);orb(x,y,u*.83,'#fcfabb')
+    }
+    rect(0,landscape?120:154,ref('shade'))
+    rect(h*.68,h*.32,ref('ground'))
+    // Strip redundant attributes to keep the embedded SVG short.
+    return svg.replaceAll(' stroke="none" stroke-width="0"','')
+      .replaceAll(' stroke="none" stroke-width="1"','')
+      .replaceAll(' opacity="1"','').replaceAll(' rotate(0)','').replaceAll(' scale(1)','')+'</svg>'
+  }
+
+  function drawNightLanes(ground,air,frame,hit){
+   const W=frame.width,H=frame.height;
+   const gx=hit.left-frame.left,gw=hit.width,gy=hit.top-frame.top+hit.height/2;
+   function elem(parent,tag,attrs){
+     const el=svgEl(tag,attrs);
+     parent.appendChild(el);return el;
+   }
+   function wash(parent,id,stops,across=false){
+     const g=elem(parent.querySelector('defs'),'linearGradient',{'data-night-gradient':'',id,x1:0,x2:across?1:0,y1:0,y2:across?0:1});
+     for(const [at,c,a] of stops)elem(g,'stop',{offset:at,'stop-color':c,'stop-opacity':a});
+   }
+   function overlay(svg,n,label){
+     return elem(svg,'g',{[label]:'','pointer-events':'none',transform:'scale('+n/W+' '+n/H+')'});
+   }
+   function draw(parent,d,stroke,width,opacity=1,fill='none'){
+     return elem(parent,'path',{d,stroke,fill,opacity,'stroke-width':width,'stroke-linejoin':'round'});
+   }
+   function rim(parent,x,y,width,upper){
+     const color=upper?'#c5a8ff':'#51e9ff',shadow=upper?'#2a144f':'#031a37';
+     const scale=H<500?.74:1;
+     const p=elem(parent,'g',{transform:'translate('+x+' '+y+') scale(1 '+scale+')'});
+     const bar=(offset,weight,c,a)=>draw(p,'M0 '+offset+'h'+width,c,weight,a);
+     // Light along the plane, a narrow solid face and the shadow cast below its lip.
+     bar(6,8,shadow,.62);bar(5,4,shadow,.93);bar(4.6,1,color,.95);
+     bar(2.4,1.7,color,.8);bar(-3.2,.75,color,.82);
+     let seams='',reflections='';
+     for(let k=0;k<6;k++){
+       const lx=width*k/6,w=width/6;
+       if(k)seams+='M'+lx+' -4.8v10M'+(lx-2.1)+' 3l2.1 2.5 2.1 -2.5';
+       reflections+='M'+(lx+w*.18)+' 3.7h'+w*.64;
+     }
+     draw(p,reflections,'white',.85,.85);
+     draw(p,seams,'white',1.15,.94);
+     for(const s of [1,-1]){
+       const port=elem(p,'g',{transform:'translate('+(s>0?0:width)+' 0) scale('+s+' 1)'});
+       if(upper){
+         draw(port,'M-10 -8L-1 -5 8 1 16 4 3 6 -5 3Z',shadow,2,1,color);
+         draw(port,'M-9 -7L0 -3 6 2 -5 0Z','#fdf9ff',1,1,'white');
+         draw(port,'M-6 2L3 4 14 4','#fff',1.25);
+       }else{
+         draw(port,'M-6 0L-2 -6 6 -5 14 0 6 5 -2 6Z','#093245',1.8,1,color);
+         draw(port,'M-4 0L1 -4 10 0 1 4Z','#fff',1,1,'#074472');
+       }
+     }
+   }
+   wash(ground,'mhNightGroundFloor',[[0,'#090e28',1],[.47,'#131c43',1],[.72,'#0a2248',1],[.795,'#0e4163',1],[.82,'#072047',1],[1,'#030c25',1]]);
+   wash(ground,'mhNightGroundGlaze',[[0,'#185188',.12],[.10,'#82efff',.11],[.46,'#204ea3',.03],[.89,'#408cc9',.07],[1,'#07142c',.25]],true);
+   const floor=overlay(ground,1000,'data-ground-trim');
+   const lines=Array.from(ground.querySelectorAll(':scope > polyline'));
+   for(const edge of [lines[0],lines.at(-1)]){
+     if(!edge)continue;
+     const pts=Array.from(edge.points,q=>[q.x*W/1000,q.y*H/1000]);
+     if(pts.length<2)continue;
+     const sign=pts[0][0]<W/2?1:-1;
+     const track=dist=>pts.map(([x,y],i)=>(i?'L':'M')+(x+dist*sign*(.09+.91*y/H))+' '+y).join('');
+     draw(floor,track(3),'#063b69',4,.95);draw(floor,track(5),'#5bddff',1,.78);
+     draw(floor,track(0),'#c8fdff',1.45,.93);
+   }
+   rim(floor,gx,gy,gw,false);
+
+   const face=air?.querySelector('[data-rhythm-sky-lane-look="em"]');
+   const core=air?.querySelector(':scope > line:last-of-type');
+   if(!face||!core||!air.querySelector('defs'))return;
+   const x1=+core.getAttribute('x1')*W/100,x2=+core.getAttribute('x2')*W/100,y=+core.getAttribute('y1')*H/100;
+   if(!(y>0&&x2>x1))return;
+   wash(air,'mhNightAirDeck',[[0,'#292053',0],[.2,'#514599',.35],[.64,'#655ac3',.35],[.90,'#7857d2',.44],[.977,'#996df7',.53],[1,'#dacbff',.7]]);
+   wash(air,'mhNightAirBelow',[[0,'#110f36',.76],[.3,'#241655',.42],[.78,'#53379d',.09],[1,'#5763c7',0]]);
+   wash(air,'mhNightAirRib',[[0,'#b69bff',.08],[.34,'#9580ff',.35],[.8,'#c6afff',.62],[1,'#ece3ff',1]]);
+   const upper=overlay(air,100,'data-sky-bevel');
+   const divs=Array.from(face.querySelectorAll('polyline'));
+   for(const edge of divs.slice(-2)){
+     const pts=Array.from(edge.points,q=>[q.x*W/100,q.y*H/100]);
+     if(pts.length<2)continue;
+     const sign=pts[0][0]<W/2?1:-1;
+     const track=dist=>pts.map(([x,v],i)=>(i?'L':'M')+(x+dist*sign*(.09+.91*v/y))+' '+v).join('');
+     draw(upper,track(1.8),'#462989',5.6,.52);
+     draw(upper,track(4.4),'url(#mhNightAirRib)',1,.84);
+     draw(upper,track(0),'url(#mhNightAirRib)',2);
+     const [x,v]=pts.at(-1);
+     // A short return on the outside edge shows thickness without a vertical line in a playable lane.
+     draw(upper,'M'+x+' '+v+' l'+sign*6+' 6.5 h'+sign*20+' l'+(-sign*7)+' -6.5Z','#ae98f9',1,.84,'#3a236e');
+   }
+   rim(upper,x1,y,x2-x1,true);
+   air.setAttribute('data-night-glass','');
+  }
+
+  // 手前の縁は飾り。判定線そのもの、指の座標、投影には触れない。
+  let unmountNight=null;
+  const clearNight=()=>{
+    if(unmountNight)unmountNight();
+    unmountNight=null;
+  };
+  function mountNight(area,ground){
+    const main=area.closest('main[data-rhythm-tap-test]');
+    if(!main)return;
+    let last='',lastSky=null,lastSize='',pending=0;
+    // レーンが光るたびに背景の複雑な SVG まで塗り直さないよう、静止画を一番奥の別の層にする。
+    const art=document.createElement('div');
+    art.setAttribute('data-rhythm-night-sky','');
+    art.setAttribute('aria-hidden','true');
+    const clearTrim=()=>{
+      for(const layer of [ground,lastSky]){
+        if(!layer)continue;
+        layer.querySelectorAll('[data-night-gradient],[data-ground-trim],[data-sky-bevel]').forEach(n=>n.remove());
+        layer.removeAttribute('data-night-glass');
+      }
+      lastSky=null;last='';
+    };
+    const restore=()=>{
+      clearTrim();
+      art.remove();
+      lastSize='';
+      main.removeAttribute('data-rhythm-star-road');
+    };
+    const rect=el=>typeof RHYTHM_VIEW_ROTATION!=='undefined'?RHYTHM_VIEW_ROTATION.rectOf(el):el.getBoundingClientRect();
+    const draw=()=>{
+      pending=0;
+      if(!ground.isConnected||ground.parentNode!==area)return;
+      if(main.hasAttribute('data-rhythm-listen-mv-on')||main.hasAttribute('data-rhythm-quest-back')||area.querySelector('[data-rhythm-grand-stage]')){
+        restore();return;
+      }
+      const line=area.querySelector('[data-rhythm-judgment-line]');
+      if(!line)return;
+      const frame=rect(ground),hit=rect(line);
+      if(!frame||!hit||!(frame.width>0&&frame.height>0&&hit.width>0))return;
+      const air=area.querySelector('[data-rhythm-sky-stage]');
+      const key=[frame.width,frame.height,hit.left-frame.left,hit.top-frame.top,hit.width,hit.height,
+        air?.querySelector(':scope > line:last-of-type')?.getAttribute('y1')].join('|');
+      if(key===last&&air===lastSky)return;
+      clearTrim();
+      last=key;lastSky=air;
+      const w=Math.round(frame.width),h=Math.round(frame.height),size=w+'x'+h;
+      if(size!==lastSize){
+        art.style.backgroundImage='url("data:image/svg+xml;base64,'+btoa(starNightSky(w,h))+'")';
+        if(!art.isConnected)area.insertBefore(art,ground);
+        lastSize=size;
+      }
+      main.setAttribute('data-rhythm-star-road','');
+      drawNightLanes(ground,air,frame,hit);
+    };
+    // ResizeObserver は画面の回転と譜面の幅に追従。ノーツの増減は監視しない。
+    const schedule=()=>{if(!pending)pending=requestAnimationFrame(draw);};
+    const sizes=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
+    sizes?.observe(area);
+    const attributes=new MutationObserver(schedule);
+    attributes.observe(main,{attributes:true,attributeFilter:['data-rhythm-listen-mv-on','data-rhythm-quest-back']});
+    const line=area.querySelector('[data-rhythm-judgment-line]');
+    if(line)attributes.observe(line,{attributes:true,attributeFilter:['style']});
+    window.addEventListener('resize',schedule);
+    unmountNight=()=>{
+      if(pending)cancelAnimationFrame(pending);
+      sizes?.disconnect();attributes.disconnect();window.removeEventListener('resize',schedule);
+      restore();
+    };
+    draw();
+  }
   const installStyle = () => {
     if (document.head.querySelector('[data-rhythm-lane-svg-style]')) return;
     const style = document.createElement('style');
@@ -49,6 +434,42 @@
       @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
       [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-lane-intro],
       [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lane-intro]{display:none}
+      /* 星渡りの夜。演奏面だけを対象にする。 */
+      main[data-rhythm-star-road] [data-rhythm-play-area]{background:#03142b!important;isolation:isolate}
+      [data-rhythm-night-sky]{position:absolute;inset:0;pointer-events:none;z-index:-2;background-size:100% 100%;transform:translateZ(0)}
+      main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon:first-of-type{fill:url(#mhNightGroundFloor);fill-opacity:1}
+      main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:url(#mhNightGroundGlaze);fill-opacity:1}
+      main[data-rhythm-star-road] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]:nth-of-type(4n+2){fill-opacity:.6}
+      main[data-rhythm-star-road] [data-rhythm-lane-svg]>polyline[stroke="#ffffff"]{stroke:#ffde91;stroke-width:3}
+      main[data-rhythm-star-road] [data-rhythm-lane-svg]>polyline[stroke="#a5f3fc"]{stroke:#84f9fd}
+      main[data-rhythm-star-road] [data-rhythm-play-area]:not([data-fx-lane-line]) [data-lane-divider]{stroke:#7adfff;stroke-opacity:.31;stroke-width:1.55}
+      main[data-rhythm-star-road] [data-rhythm-play-area]:not([data-fx-lane-line]) [data-lane-divider]:nth-of-type(5){stroke:#a1ecff;stroke-opacity:.47;stroke-width:1.9}
+      [data-night-glass]>polygon{fill:url(#mhNightAirBelow);fill-opacity:1}
+      [data-night-glass]>g[data-rhythm-sky-lane-look="em"] polygon{fill:url(#mhNightAirDeck);fill-opacity:1}
+      [data-night-glass]>g[data-rhythm-sky-lane-look="em"] polyline{stroke:#d2c9ff;stroke-opacity:.36}
+      [data-night-glass]>g[data-rhythm-sky-lane-look="em"] polyline[stroke-width="1.2"]{stroke:#f6ecff;stroke-opacity:.88;stroke-width:1.45}
+      [data-night-glass]>line:not(:last-of-type){stroke:#9463ff;stroke-width:6;stroke-opacity:.91}
+      [data-night-glass]>line:last-of-type{stroke:#fff2ff;stroke-width:2;stroke-opacity:1}
+      main[data-rhythm-star-road] [data-rhythm-judgment-line]{background:linear-gradient(#95ffff,white 36%,#fff 59%,#4cdfff)!important;box-shadow:0 -1px 6px #32d9ff,0 1px 13px #1bc1ff!important}
+      main[data-rhythm-star-road] [data-rhythm-judgment-line]::before,main[data-rhythm-star-road] [data-rhythm-judgment-line]::after{content:"";position:absolute;top:50%;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff4b1;pointer-events:none;border-radius:50%;background:#03142b;box-shadow:0 0 0 1px #03112b,0 0 0 3px #74fbff}
+      main[data-rhythm-star-road] [data-rhythm-judgment-line]::before{left:0;right:auto!important;filter:none!important}
+      main[data-rhythm-star-road] [data-rhythm-judgment-line]::after{left:100%}
+      main[data-rhythm-star-road] [data-rhythm-rank-badge]{border-radius:50%!important;color:#ffde91!important;background:linear-gradient(145deg,#092346,#03142b)!important;border:2px solid #ffde91!important;box-shadow:inset 0 0 0 2px #092346,inset 0 0 0 3px #ffdf945c!important}
+      main[data-rhythm-star-road] [data-rhythm-score]{font-style:italic;letter-spacing:-.025em!important;font-weight:950;text-shadow:0 2px 0 #092346!important}
+      main[data-rhythm-star-road] [data-rhythm-mode-label]{color:#ffde91!important}
+      main[data-rhythm-star-road] [data-rhythm-hud-row2]{flex-wrap:wrap;gap:4px;row-gap:4px}
+      main[data-rhythm-star-road] [data-rhythm-hud-songline]{opacity:1!important;flex-basis:100%;color:white!important}
+      main[data-rhythm-star-road] [data-rhythm-song-clock]{top:87px!important;align-items:start!important;max-width:34vw}
+      main[data-rhythm-star-road] [data-rhythm-life-track]{border-radius:3px!important;transform:skewX(-12deg);border-color:#ffde91!important}
+      main[data-rhythm-star-road] [data-rhythm-life-bar]{border-radius:2px!important;background:linear-gradient(90deg,#15b6c8,#76ffe3)!important}
+      main[data-rhythm-star-road] [data-rhythm-life-value]{color:#76ffe3!important}
+      main[data-rhythm-star-road] [data-rhythm-pause]{color:#ffde91!important;border-color:#ffde91!important;background:#092346!important;border-radius:50%!important;box-shadow:inset 0 0 0 3px #03142b!important}
+      main[data-rhythm-star-road] [data-rhythm-song-clock]{left:12px!important;right:auto!important;transform:none!important}
+      main[data-rhythm-star-road] [data-rhythm-song-clock]>div{justify-content:flex-start!important}
+      @media (orientation:landscape){
+        main[data-rhythm-star-road] [data-rhythm-hud-songline]{flex-basis:auto}
+        main[data-rhythm-star-road] [data-rhythm-song-clock]{top:66px!important;max-width:25vw}
+      }
     `;
     document.head.appendChild(style);
   };
@@ -146,7 +567,9 @@
     // プレイ中は判定ラインとノーツだけを見るので、番号は目の邪魔になるだけだった。
     // (以前プレイ画面側の数字を消したときに、こちらのSVGが残っていて実機に出ていた)
 
+    clearNight();
     area.insertBefore(svg, area.firstChild);
+    mountNight(area,svg);
     currentArea = area;
     currentSvg = svg;
     document.documentElement.dataset.rhythmPlayActive='true';
@@ -160,6 +583,7 @@
   const scan = () => {
     installStyle();
     if (currentArea && currentArea.isConnected && currentSvg && currentSvg.isConnected) return;
+    clearNight();
     currentArea = document.querySelector('[data-rhythm-play-area]');
     currentSvg = currentArea?.querySelector(':scope > [data-rhythm-lane-svg]') || null;
     // 同じ値なら書かない(書くたびに属性の変化として、ほかの見張りやスタイルの計算を起こすため)
