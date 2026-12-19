@@ -1,0 +1,30 @@
+--- a/monster-hero/src/parts/56-assistant-life-masmon.jsx
++++ b/monster-hero/src/parts/56-assistant-life-masmon.jsx
+@@ -1516,14 +1516,14 @@
+
+ const ASSISTANT_MASMON_TABS = Object.freeze([['mons', '🐾 マスモン'], ['team', '⚔ 編成'], ['deck', '🃏 デッキ'], ['taste', '💗 好み']]);
+
+-function AssistantMasmonPic({ t, size }) {
++function AssistantMasmonPic({ t, size, battleArt = false }) {
+   const m = assistantMasmonMon(t.monster);
+   if (!m) return null;
+   const box = { width: size, height: size };
+   return (
+     <div className="mhm-pic" style={box}>
+       {typeof DyedMonsterImage === 'function'
+-        ? <DyedMonsterImage baseId={t.monster} src={m.imgUrl} masuColors={t.dye && t.dye.colors} alt={m.name} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
++        ? <DyedMonsterImage baseId={t.monster} src={m.imgUrl} masuColors={t.dye && t.dye.colors} battleArt={battleArt} alt={m.name} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
+         : <img src={m.imgUrl} alt={m.name} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>}
+     </div>);
+ }
+--- a/monster-hero/src/parts/56-assistant-life-roomview.jsx
++++ b/monster-hero/src/parts/56-assistant-life-roomview.jsx
+@@ -577,7 +577,7 @@
+           <button key={`${t.monster}-${i}`} type="button" data-assistant-life-roomview-masmon={i} aria-label={t.nick || 'マスモン'} onClick={() => (onMasmon ? onMasmon(i) : setTip(t.nick))} className="absolute"
+             style={{ left: g.left, top: y, width: s, height: s, pointerEvents: layoutOn && layoutEdit ? 'none' : undefined, '--d': `${d}px`, animation: calm ? 'none' : `mhlRvWalk ${7 + (i % 3) * 2}s ease-in-out ${i * 0.7}s infinite` }}>
+             <span aria-hidden="true" style={{ position: 'absolute', left: 6, right: 6, bottom: -3, height: 10, borderRadius: '50%', background: 'radial-gradient(#0006,transparent 70%)' }}/>
+-            {typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={mt} size={s}/> : null}
++            {typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={mt} size={s} battleArt={['Mocchi', 'Pixie', 'Golem'].includes(mt.monster)}/> : null}
+           </button>); })}
+       {/* ミニキャラ(夜の暗さの上=暗くしない) */}
+       {minis.map((m, j) => { const g = rvSlot(j); return (

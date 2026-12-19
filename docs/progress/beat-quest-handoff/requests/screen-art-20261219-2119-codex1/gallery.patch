@@ -1,0 +1,33 @@
+--- a/monster-hero/src/parts/29-rhythm-screens.jsx
++++ b/monster-hero/src/parts/29-rhythm-screens.jsx
+@@ -1796,10 +1796,12 @@
+   // 拡大画面のページ(0=ジャケット、1〜=歌詞カード)と、歌詞カードを原寸で見ている絵(2026-11-02 社長)
+   const [artPage,setArtPage]=React.useState(0);
++  // ソロの鑑賞では、歌詞へ送る操作が始まるまで原寸の歌詞カードを読まない。閉じるまでは残して往復時に再利用する。
++  const [loadLyrics,setLoadLyrics]=React.useState(false);
+   const [lyricFull,setLyricFull]=React.useState(null);
+   // 曲の MV を見ている窓(r1126-106 追記3)。拡大画面の上に重ねるだけで、閉じると拡大画面に戻る
+   const [mvOpen,setMvOpen]=React.useState(false);
+   const artPagesRef=React.useRef(null);
+-  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLyricFull(null);setMvOpen(false);}},[artZoom]);
+-  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
++  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLoadLyrics(false);setLyricFull(null);setMvOpen(false);}},[artZoom]);
++  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;if(i>0)setLoadLyrics(true);el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
+   const playable=(songs||[]).filter(song=>(difficulties||[]).some(difficulty=>rhythmChartPlayable(song,difficulty.id)));
+   // 曲を選ぶ口は、いちばん新しい onSongId を呼ぶ(2026-11-28 r1126-104 案A)。
+@@ -2560,5 +2562,5 @@
+         return <div data-rhythm-song-art-pages onClick={e=>e.stopPropagation()} className="flex w-full max-w-[92%] shrink-0 flex-col items-center [--mh-art-page-h:var(--mh-art-page-h-p)] landscape:max-w-[55%] landscape:[--mh-art-page-h:88cqh]">
+           <div ref={artPagesRef} data-rhythm-song-art-pager
+-            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
++            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(!loadLyrics&&el.scrollLeft>0)setLoadLyrics(true);if(i!==artPage)setArtPage(i);}}
+             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+             style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
+@@ -2566,6 +2568,6 @@
+               className="flex w-full shrink-0 snap-center items-center justify-center">
+               {page.lyric
+-                ?<button type="button" data-rhythm-song-lyric-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
+-                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
++                ?<button type="button" data-rhythm-song-lyric-open onFocus={()=>setLoadLyrics(true)} onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
++                  <img src={loadLyrics||typeof onListen!=='function'?page.src:undefined} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
+                 </button>

@@ -1,0 +1,247 @@
+diff --git a/tools/mode/screen-art-probe/images.cjs b/tools/mode/screen-art-probe/images.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/screen-art-probe/images.cjs
+@@ -0,0 +1,67 @@
++const b=require('./bench/bench.cjs'),fs=require('node:fs')
++const root=(process.env.GAME||process.cwd())+'/monster-hero/',fix=process.argv[2]==='fix',id=process.argv[3]||'1',sizes=process.argv.slice(4).map(Number)
++process.chdir(__dirname)
++;(async()=>{
++ const browser=await b.launch()
++ let code=fs.readFileSync(root+'game-system.compiled.js','utf8')
++ if(fix)for(let n of ['dex','gallery','room'])if(fs.existsSync(n+'/'+n+'.cjs'))code=require('./'+n+'/'+n+'.cjs')(code)
++ code=code.replace(/function AssistantLifeRoomScene\(\{[\s\S]*?\}\) \{/,m=>m+"\n  team=['Mocchi','Pixie','Golem'].map(monster=>({monster,nick:monster,colors:[]}));")
++ for(let width of (sizes.length?sizes:[390,844])){
++  let events=[],phase='boot'
++  const site=await b.serve({override:{'game-system.compiled.js':code},onRequest:(rel)=>{if(/\.(png|webp|jpe?g|svg|gif|avif)$/i.test(rel)&&fs.existsSync(root+rel))events.push({phase,rel,size:fs.statSync(root+rel).size})}})
++  const {page:p,close,errors}=await b.session(browser,site,width), key=width+'-'+(fix?'new':'old')+id
++  try{
++   await b.boot(p,site);await b.home(p);await p.waitForTimeout(700)
++   for(let name of ['room','dex','gallery']){
++     phase=name+'Before'
++     await b.before(p,name)
++     if(name==='gallery')await p.evaluate(()=>{const x=document.querySelector('[data-rhythm-song-row="make_room"], [data-rhythm-song-row="make_room_short"]');if(x)x.click();else throw Error([...document.querySelectorAll('[data-rhythm-song-row]')].map(x=>x.getAttribute('data-rhythm-song-row')).filter(x=>x.includes('room')).join(','))})
++     await p.waitForTimeout(800)
++     const selector=b.screens[name]
++     const measure=async()=>p.evaluate(async sel=>{
++       const area=document.querySelector(sel),box=area.getBoundingClientRect()
++       const visible=x=>{const r=x.getBoundingClientRect();return !x.closest('[data-rhythm-song-lyric-open]')&&r.height>0&&r.width>0&&r.top<Math.min(box.bottom,innerHeight)&&r.bottom>Math.max(box.top,0)&&r.left<innerWidth&&r.right>0}
++       for(let i=0;i<120&&Array.from(area.querySelectorAll('[data-dex-pending]')).some(visible);i++)await new Promise(r=>requestAnimationFrame(r))
++       const list=Array.from(area.querySelectorAll('img')).filter(visible)
++       for(let i=0;i<180&&list.some(x=>!x.complete||!x.naturalWidth);i++)await new Promise(r=>requestAnimationFrame(r))
++       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
++       return {ms:Math.round(performance.now()-window.t0),shown:list.length,total:area.querySelectorAll('img,[data-dex-pending]').length,ready:Array.from(area.querySelectorAll('img')).filter(x=>x.naturalWidth>0).length,missing:Array.from(area.querySelectorAll('[data-dex-pending]')).filter(visible).length+list.filter(x=>!x.naturalWidth).length}
++     },selector)
++     await p.evaluate(sel=>{const btn=document.querySelector(sel);btn.addEventListener('pointerdown',()=>{window.t0=performance.now()},{once:true,capture:true})},b.buttons[name])
++     phase=name
++     await b.open(p,name)
++     const row=await measure()
++     await p.waitForTimeout(1000)
++     for(let k of [name+'Before',name]){
++       let list=new Map(events.filter(x=>x.phase===k).map(x=>[x.rel,x.size]))
++       row[k]=[list.size,[...list.values()].reduce((x,y)=>x+y,0)]
++     }
++     const targets=await p.locator(({dex:'[data-dex-list] img',gallery:'[data-rhythm-song-art-modal] img',room:'[data-assistant-life-roomview-masmon] img'})[name]).evaluateAll(imgs=>imgs.map(x=>x.getAttribute('src')).filter(Boolean).map(x=>decodeURIComponent(new URL(x,document.baseURI).pathname.replace(/^\/monster-hero\//,''))))
++     const files=[...new Set(targets)].filter(f=>fs.existsSync(root+f))
++     for(const [k,fileset] of Object.entries({src:files,requested:files.filter(f=>events.some(x=>x.phase===name&&x.rel===f))})){
++       row[k]=[fileset.length,fileset.reduce((n,f)=>n+fs.statSync(root+f).size,0)]
++     }
++     console.log(JSON.stringify({key,name,...row}))
++     if(id==='1')await p.screenshot({path:key+name+'.jpg',quality:82})
++     phase=name+'after'
++     if(name==='dex'){
++       await p.evaluate(()=>{let x=document.querySelector('[data-dex-list]');x.scrollTop=x.scrollHeight;window.t0=performance.now()})
++       await p.waitForTimeout(450)
++       console.log('bottom',key,await measure())
++       await p.locator('[data-dex-lineage-chips] button').nth(1).tap();await p.waitForTimeout(450)
++       console.log('filter',key,await measure())
++     }
++     if(name==='gallery'){
++       await p.locator('[data-rhythm-song-art-next]').tap()
++       await p.waitForFunction(()=>document.querySelector('[data-rhythm-song-lyric-open] img')?.naturalWidth>0)
++       await p.waitForTimeout(450)
++       console.log('lyrics',key,await p.locator('[data-rhythm-song-lyric-open] img').first().evaluate(x=>[x.naturalWidth,x.naturalHeight,x.getBoundingClientRect().left]))
++     }
++     if(name==='room')console.log('pets',key,await p.locator('[data-assistant-life-roomview-masmon] img').evaluateAll(list=>list.map(x=>[x.getAttribute('src')?.slice(0,75),x.naturalWidth,x.naturalHeight])))
++     await b.back(p,name);await p.waitForTimeout(400)
++   }
++  }catch(e){console.log('ERROR',key,e.message.slice(0,360),await p.evaluate(()=>document.body.innerText.slice(-190)));await p.screenshot({path:key+'-error.jpg'})}
++  finally{console.log('exceptions',key,errors.slice(0,4));fs.writeFileSync(key+'.json',JSON.stringify(events));await close();site.close()}
++ }
++ await browser.close()
++})().catch(e=>{console.error(e);process.exit(1)})
+diff --git a/tools/mode/screen-art-probe/bench/bench.cjs b/tools/mode/screen-art-probe/bench/bench.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/screen-art-probe/bench/bench.cjs
+@@ -0,0 +1,94 @@
++'use strict'
++const fs=require('node:fs'), http=require('node:http'), path=require('node:path')
++const {webkit}=require('playwright')
++const GAME=process.env.GAME || process.cwd()
++const seeds=require(path.resolve(GAME,'tools/boot/quiet-boot-seed'))
++const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.mp3':'audio/mpeg','.ogg':'audio/ogg','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.mp4':'video/mp4'}
++async function serve({root=path.join(GAME,'monster-hero'),override={},transform,onRequest}={}){
++  root=path.resolve(root)
++  const server=http.createServer((req,res)=>{
++    const error=(status=404)=>{res.writeHead(status);res.end()}
++    try{
++      const url=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname)
++      if(!url.startsWith('/monster-hero/'))return error()
++      const rel=url.slice('/monster-hero/'.length)||'index.html'
++      const f=path.resolve(root,rel)
++      if(!f.startsWith(root+path.sep))return error(403)
++      if(onRequest)onRequest(rel,req,res)
++      const exists=Object.hasOwn(override,rel)
++      if(!exists&&(!fs.existsSync(f)||!fs.statSync(f).isFile()))return error()
++      let bytes=exists?Buffer.from(override[rel]):null
++      if(transform&&/\.(html|js|css)$/.test(rel))bytes=Buffer.from(transform(rel,(bytes||fs.readFileSync(f)).toString('utf8')))
++      const n=bytes?bytes.length:fs.statSync(f).size
++      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
++      let start=0,end=n-1
++      if(range){
++        start=+range[1];if(range[2])end=Math.min(end,+range[2])
++        if(start>end)return error(416)
++        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+n)
++      }
++      res.writeHead(range?206:200,{'Content-Type':mime[path.extname(f).toLowerCase()]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes','Cache-Control':'no-store'})
++      if(req.method==='HEAD'||!n)return res.end()
++      if(bytes)return res.end(bytes.subarray(start,end+1))
++      const stream=fs.createReadStream(f,{start,end})
++      stream.on('error',()=>res.destroy());res.once('close',()=>stream.destroy());stream.pipe(res)
++    }catch(e){console.error(e);if(!res.headersSent)error(500);else res.destroy()}
++  })
++  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
++  let origin='http://127.0.0.1:'+server.address().port
++  return {origin,url:origin+'/monster-hero/index.html',server,close(){server.close();server.closeAllConnections()}}
++}
++const launch=()=>webkit.launch({executablePath:webkit.executablePath()})
++async function session(browser,site,width=390,options={}){
++ const context=await browser.newContext({viewport:{width,height:width===844?390:width===320?568:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block',locale:'ja-JP',timezoneId:'Asia/Tokyo',...options})
++ await context.route(/^https?:/,route=>new URL(route.request().url()).origin===site.origin?route.continue():route.fulfill({json:[]}))
++ await context.routeWebSocket(/.*/,ws=>ws.close())
++ const page=await context.newPage()
++ page.setDefaultTimeout(12000)
++ const errors=[]
++ page.on('pageerror',e=>errors.push(e.message))
++ for(const k of ['quietBootSeed','loginBonusDoneSeed','updateNoticeSeed'])await page.addInitScript(seeds[k]())
++ await page.addInitScript(()=>{
++   const put=(s,v)=>localStorage.setItem('mh_'+s,JSON.stringify(v))
++   for(const s of ['onboarded','tutorial_seen_v1','battle_tutorial_seen_v1','inherited_unique_level_compensation_v1','first_battle_done_v1','rhythm_tutorial_seen_v1','quick_rhythm_intro_seen_v1','quick_rhythm_bg_seen_v1','rhythm_six_lane_seen_v1','rhythm_look_intro_seen_v1','assistant_life_item_intro_v1','assistant_life_guide_seen_v1'])put(s,true)
++   put('breeder_name','検査');put('breeder_icon','Mocchi');put('monster_roster',['Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi'])
++   put('battle_tutorial_more_v1',{offered:true,done:true})
++ })
++ return {context,page,errors,close:()=>context.close()}
++}
++const tap=(p,s)=>p.locator(s).first().tap()
++const wait=(p,s)=>p.locator(s).first().waitFor({state:'visible'})
++async function boot(p,site){
++ await p.goto(site.url,{waitUntil:'domcontentloaded',timeout:60000})
++ await p.locator('.mhb-start, .mh-title-start, .mh-home-player').first().waitFor({timeout:50000})
++}
++async function home(p){
++ if(await p.locator('.mhb-start').count())await tap(p,'.mhb-start')
++ await wait(p,'.mh-title-start, .mh-home-player')
++ if(await p.locator('.mh-title-start').count())await tap(p,'.mh-title-start')
++ await wait(p,'.mh-home-player')
++}
++const screens={dex:'[data-dex-list]',gallery:'[data-rhythm-song-art-modal]',room:'[data-assistant-life-roomview]'}
++async function before(p,name){
++ if(name==='dex')await tap(p,'[data-home-fac="management"]')
++ else if(name==='gallery'){
++   await tap(p,'[data-home-fac="rhythm"]')
++   await tap(p,'[data-rhythm-mode-solo]')
++ }else if(name==='room'){
++   await tap(p,'[data-home-fac="life"]')
++   await wait(p,'[data-assistant-life-screen]')
++   await p.locator('[data-assistant-life-intro]').waitFor({state:'detached'})
++ }else throw Error('unknown screen '+name)
++ await wait(p,buttons[name])
++}
++const buttons={dex:'[aria-label="モンスター図鑑"]',gallery:'[data-rhythm-song-art-zoom]',room:'[data-assistant-life-room="mua"]'}
++async function open(p,name){await tap(p,buttons[name]);await wait(p,screens[name])}
++async function back(p,name){
++ for(const s of ({
++ dex:['.mh-screen-head [aria-label="M/B管理"]','.mh-screen-head [aria-label="HOMEへ戻る"]'],
++ gallery:['[data-rhythm-song-art-close]','[data-rhythm-song-select-back]','[data-rhythm-back]'],
++ room:['[data-assistant-life-roomview-close]','[data-assistant-life-close]']
++ })[name])await tap(p,s)
++ await wait(p,'.mh-home-player')
++}
++module.exports={launch,serve,session,boot,home,before,open,back,screens,buttons,tap,wait}
+diff --git a/tools/mode/screen-art-probe/dex/dex.cjs b/tools/mode/screen-art-probe/dex/dex.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/screen-art-probe/dex/dex.cjs
+@@ -0,0 +1,31 @@
++const component=`// 一覧の表示域と上下およそ2行だけ絵を取り寄せる。詳細画面・血統の札は対象外。
++function DexListIcon({ src }) {
++  const ref = React.useRef(null);
++  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
++  React.useEffect(() => {
++    if (show) return;
++    const el = ref.current;
++    const root = el && el.closest('[data-dex-list]');
++    if (!root) { setShow(true); return; }
++    const io = new IntersectionObserver(entries => {
++      if (entries.some(e => e.isIntersecting)) {
++        io.disconnect();
++        setShow(true);
++      }
++    }, { root, rootMargin: '264px 0px' });
++    io.observe(el);
++    return () => io.disconnect();
++  }, [show]);
++  return show
++    ? React.createElement(DexMonsterIcon, { src })
++    : React.createElement('span', { ref, 'aria-hidden': true, 'data-dex-pending': '', className: 'w-14 h-14 shrink-0' });
++}
++
++`
++module.exports=text=>{
++ const src=text.includes('<DexMonsterIcon src={iconSrc}/>')
++ const old=src?'<DexMonsterIcon src={iconSrc}/>':'React.createElement(DexMonsterIcon, {\n      src: iconSrc'
++ const start='const useDexIdleMotion = '
++ if(text.split(old).length!==2||text.split(start).length!==2)throw Error('dex marker')
++ return text.replace(start,component+start).replace(old,old.replace('DexMonsterIcon','DexListIcon'))
++}
+diff --git a/tools/mode/screen-art-probe/room/room.cjs b/tools/mode/screen-art-probe/room/room.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/screen-art-probe/room/room.cjs
+@@ -0,0 +1,12 @@
++module.exports=text=>{
++ const repl=(old,neu)=>{
++  if(text.split(old).length!==2)throw Error('room missing '+old)
++  text=text.replace(old,neu)
++ }
++ repl('function AssistantMasmonPic({\n  t,\n  size\n}) {','function AssistantMasmonPic({\n  t,\n  size,\n  battleArt = false\n}) {')
++ const props='    baseId: t.monster,\n    src: m.imgUrl,\n    masuColors: t.dye && t.dye.colors,'
++ repl(props,props+'\n    battleArt: battleArt,')
++ const slot='React.createElement(AssistantMasmonPic, {\n      t: mt,'
++ repl(slot,slot+'\n      battleArt: ["Mocchi", "Pixie", "Golem"].includes(mt.monster),')
++ return text
++}
+diff --git a/tools/mode/screen-art-probe/gallery/gallery.cjs b/tools/mode/screen-art-probe/gallery/gallery.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/screen-art-probe/gallery/gallery.cjs
+@@ -0,0 +1,18 @@
++module.exports = text => {
++  const inject = (a, b) => {
++    const i=text.indexOf(a)
++    if(i<0||text.indexOf(a,i+1)>=0) throw Error('Unexpected gallery marker '+a)
++    text=text.slice(0,i)+b+text.slice(i+a.length)
++  }
++  inject('  const [artPage, setArtPage] = React.useState(0);', '  const [artPage, setArtPage] = React.useState(0);\n  const [loadLyrics, setLoadLyrics] = React.useState(false);')
++  inject('      setArtPage(0);\n      setLyricFull(null);','      setArtPage(0);\n      setLoadLyrics(false);\n      setLyricFull(null);')
++  inject('    if (!el) return;\n    el.scrollTo({\n      left: i * el.clientWidth,', '    if (!el) return;\n    if (i > 0) setLoadLyrics(true);\n    el.scrollTo({\n      left: i * el.clientWidth,')
++  inject('          if (i !== artPage) setArtPage(i);','          if (!loadLyrics && el.scrollLeft > 0) setLoadLyrics(true);\n          if (i !== artPage) setArtPage(i);')
++  inject('        "data-rhythm-song-lyric-open": true,','        "data-rhythm-song-lyric-open": true,\n        onFocus: () => setLoadLyrics(true),')
++  const before=text.indexOf('"data-rhythm-song-lyric-open": true,')
++  const marker='src: page.src,'
++  const idx=text.indexOf(marker,before)
++  if(idx<=before||idx>before+500)throw Error('Unexpected lyric image')
++  text=text.slice(0,idx)+'src: loadLyrics || typeof onListen !== \'function\' ? page.src : undefined,'+text.slice(idx+marker.length)
++  return text
++}
