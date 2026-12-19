@@ -16,29 +16,29 @@
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
 
 **ビークエ｜敗北後の案内**  
-未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認済み。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)。正式検査・main反映待ち。
+未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認済み。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)。窓口が受領。通し担当トオシくんへ共有済み。正式検査・main反映待ち。
 
 **モンビー｜観戦の判定表示**  
-小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認し、[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。正式検査と取り込み待ち。
+小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認し、[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
 
 **モンビー｜見た目9候補の統合監査**  
 縦横3サイズで入口・選曲・1曲完走を確認。結果と一時停止の重複2行を避ける[取り込み手順](https://github.com/aknkakykhk-maker/monhero/commit/c1a0556963a528e3e3b13a46d6a2d9cb1361c882)を窓口へ提出済み。正式CI・実機・main反映は別。
 
 **モンビー｜マスモン設定と対戦ロビー**  
-4枠の入れ替え・再読込復元、募集あり／空／接続失敗を縦横3サイズで比較。[先行9候補と重ねる監査](https://github.com/aknkakykhk-maker/monhero/commit/f90d24f01547cd72df0d3415d859f579eb6c0316)も390pxで通過。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/59e609074b1b76eaadd7b50fa1827645e996cea6)済み。正式検査・取り込み待ち。
+4枠の入れ替え・再読込復元、募集あり／空／接続失敗を縦横3サイズで比較。[先行9候補と重ねる監査](https://github.com/aknkakykhk-maker/monhero/commit/f90d24f01547cd72df0d3415d859f579eb6c0316)も390pxで通過。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/59e609074b1b76eaadd7b50fa1827645e996cea6)済み。トオシくん・リズムくん側で分担。正式検査・取り込み待ち。
 
 **モンビー｜曲別の全国ランキング**  
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録、鑑賞、遊びかた／図鑑、ビートLvは検査済み。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**窓口の担当決め・正式検査待ち。**
+対戦記録、鑑賞、遊びかた／図鑑、ビートLvは検査済み。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
 
 **モンビー｜一時停止**  
 担当：ぽっけが[検査済みの差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/728bcf33020246eb7068dc9fdf4e282afc7633c3)  
-縦横で再開・やり直し・曲選びへの復帰を確認。**窓口の取り込み担当・正式検査待ち。**
+縦横で再開・やり直し・曲選びへの復帰を確認。**トオシくん・リズムくん側で分担。正式検査待ち。**
 
 **モンビー｜モード選び**  
 担当：ぽっけが[候補を提出](https://github.com/aknkakykhk-maker/monhero/commit/e1dc338e6dce18999fed9c02d2838d739e2c5396)  
