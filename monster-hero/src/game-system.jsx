@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5bb99755bbe20e30
+// generated-sha256: 5f93fed5a2bd8515
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11045,13 +11045,14 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
   sctx.drawImage(out, (out.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
   return scaled;
 };
-const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
+const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }, size) => {
   // 読んだ絵は ImageBitmap にしてから描き、焼き終えたら close() で手放す(2026-12-13 r1210-002 追記8)。
   //   <img> のまま canvas へ描くと、原寸の元絵・染め絵・型(1枚 3〜5MB)が canvas の側の「ほどいた絵の置き場」に残り続け、
   //   助手ライフの床のマスモン4体で約100MB が閉じても戻らなかった。描く画素と縮め方は同じ(焼いた絵は変わらない)
   const held = [];
   const _loadArtImage = async (url) => {
-    const img = await _loadDyeArtImage(url);
+    // 顔の寸法を測った元絵があれば、同じ絵をもう一度読むのを省く。染め絵や型は従来どおり。
+    const img = url === src && loadedBase ? loadedBase : await _loadDyeArtImage(url);
     if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try { const bmp = await window.createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
   };
@@ -53536,12 +53537,12 @@ const bqgArmorArt = (baseId, rank = 0) => {
   const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null;
   return set ? pick(set) : '';
 };
-const BeatQuestItemArt = ({ baseId, rank = 0, className = '' }) => {
+const BeatQuestItemArt = ({ baseId, deferArt = false, rank = 0, className = '' }) => {
   const src = bqgArmorArt(baseId, rank);
   const [bad, setBad] = React.useState(false);
   React.useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) return <BeatQuestGearIcon baseId={baseId} className={className} />;
-  return <img className={`wart${className ? ` ${className}` : ''}`} src={src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
+  return <img className={`wart${className ? ` ${className}` : ''}`} key={src} data-bq-bag-art={deferArt ? src : undefined} src={deferArt ? undefined : src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
 };
 // 武器の仮の絵(SVG): 下の BQG_WEAPON_ART の絵が無い・読めないときの戻り先。形 → 今の装備の形の近い物 / レア度 → 素材と差し色
 const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', stick: 'sticks', bell: 'bell', staff: 'rod', bow: 'bow', gauntlet: 'gauntlet', spear: 'fork', flute: 'leafflute', axe: 'axe',
@@ -54167,11 +54168,11 @@ const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQ
 // 防具・アクセの装備ランクは、武器と同じく札の右下にローマ数字(Ⅰ〜Ⅹ)だけを出す。「○段」の字は出さない(社長 12/17・r1217-002 と同じ)
 //   位の項目が無い今の品も、その品が当たる位で出す(beatQuestGearRankOf・台帳 r1217-009)
 const bqgArmorRoman = (it) => { const t = typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : bqgArmorTier(it); return t ? (BEAT_QUEST_WEAPON_ROMAN[t] || String(t)) : ''; };
-const BeatQuestGearTile = ({ it, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
+const BeatQuestGearTile = ({ it, deferArt = false, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], tier = bqgArmorRoman(it);
   return (
     <button type="button" {...rest} className={`mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestItemName(it) || b.name} onClick={onClick}>
-      <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} />
+      <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} deferArt={deferArt} />
       {owner ? <img className="own" src={beatQuestFaceSrc(owner)} alt="" draggable={false} /> : null}
       {cmp ? <i className={`cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`}>{cmp > 0 ? '▲' : '▼'}{Math.abs(cmp)}</i> : null}
       {it.plus ? <i className="pl num">+{it.plus}</i> : null}
@@ -54735,6 +54736,30 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   const commitGuard = React.useRef(false);
   const [slot, setSlot] = React.useState(0); // 見ている子(0〜2)
   const [view, setView] = React.useState('loadout'); // loadout | inv
+  // 持ち物の先頭12品はすぐ読む。以降は枠の上下144pxに来たら読む。
+  // タブ・絞り込み・並べ替えで一覧が変われば未読の絵だけを登録し直す。
+  const bagRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const root = bagRef.current;
+    if (!root) return;
+    const pending = root.querySelectorAll('img[data-bq-bag-art]:not([src])');
+    if (!pending.length) return;
+    const load = img => { if (!img.hasAttribute('src')) img.src = img.dataset.bqBagArt; };
+    let observer;
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting && root.contains(entry.target)) {
+          observer.unobserve(entry.target);
+          load(entry.target);
+        }
+      }, { root, rootMargin: '144px 0px' });
+      pending.forEach(img => observer.observe(img));
+      return () => observer.disconnect();
+    } catch {
+      if (observer) observer.disconnect();
+      pending.forEach(load);
+    }
+  });
   const [pick, setPick] = React.useState(''); // 選んでいる枠の id(空 = 選んでいない)
   const [tab, setTab] = React.useState('all');
   const [detail, setDetail] = React.useState(''); // 詳細を開いている物の uid
@@ -54878,7 +54903,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
           </div>
         ) : null}
         </>)}
-        <div className="mhqg-list">
+        <div className="mhqg-list" ref={bagRef}>
           {tab === 'weapon' && allW.length && !salv ? (
             <div className="mhqg-grid" data-beat-quest-gear-inv-weapons>
               {bqgWeaponsSorted(allW).map((w) => {
@@ -54891,7 +54916,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
           {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示'}（暗いのは隊にいないモンスター用）</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
-              {list.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
+              {list.map((it, index) => <BeatQuestGearTile key={it.uid} deferArt={index >= 12 && typeof IntersectionObserver === 'function'} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
           ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの戦利品で手に入る'}</p>}
         </div>
@@ -90079,7 +90104,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const cw = (crop[2] - crop[0]) * w, ch = (crop[3] - crop[1]) * h;
       // 全身を焼く大きさ(長い辺): 顔の範囲の短い辺が side になるだけ。大きくても 1024 まで
       const px = Math.min(1024, Math.ceil(side * Math.max(w, h) / Math.max(1, Math.min(cw, ch))));
-      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs }, px);
+      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs, loadedBase: img }, px);
       if (!full) return null;
       const k = px / Math.max(w, h), ox = (px - w * k) / 2, oy = (px - h * k) / 2;
       const out = document.createElement('canvas'); out.width = side; out.height = side;
