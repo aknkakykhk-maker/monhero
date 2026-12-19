@@ -813,6 +813,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
   }),
+  BqPhoenix: Object.freeze({
+    id: 'BqPhoenix',
+    name: 'ヒノトリ',
+    imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png',
+    faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
+    baseGuts: 100
+  }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
     name: '砂かきの大ガニ',
