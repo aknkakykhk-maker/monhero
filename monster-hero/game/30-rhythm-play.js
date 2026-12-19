@@ -1865,6 +1865,104 @@ const rhythmTouchDiagWithMon = (diag, mon) => {
     }
   } : diag;
 };
+const rhythmLifeBegin = (run, doc) => {
+  if (!run) return;
+  const s = run._touchLife || (run._touchLife = {
+    g: 0,
+    m: 0,
+    h: 0,
+    p: 0,
+    e: 0,
+    u: 0,
+    r: 0,
+    away: false
+  });
+  s.visible = doc.visibilityState === 'visible';
+  s.last = null;
+};
+const rhythmLifeFrame = (s, now) => {
+  if (!s.visible || s.away) return;
+  if (s.last !== null) {
+    const gap = now - s.last;
+    if (gap >= 1000) {
+      s.g++;
+      s.m = Math.max(s.m, Math.round(gap));
+    }
+  }
+  s.last = now;
+};
+const rhythmLifeLayout = (run, prev, next) => {
+  if (prev !== next && run?._touchLife && !run.finished && !run.paused) run._touchLife.r++;
+};
+const rhythmLifeObserve = (readRun, win, doc) => {
+  const observe = ev => {
+    const run = readRun(),
+      s = run?._touchLife;
+    if (!s || run.finished) return;
+    switch (ev.type) {
+      case 'visibilitychange':
+        s.visible = doc.visibilityState === 'visible';
+        s.last = null;
+        if (doc.visibilityState === 'hidden') s.h++;
+        break;
+      case 'pagehide':
+        s.away = true;
+        s.last = null;
+        s.p++;
+        break;
+      case 'pageshow':
+        s.away = false;
+        s.visible = doc.visibilityState === 'visible';
+        s.last = null;
+        break;
+      case 'error':
+        if (!run.paused && ev.target === win) s.e++;
+        break;
+      case 'unhandledrejection':
+        if (!run.paused) s.u++;
+        break;
+    }
+  };
+  const types = ['pagehide', 'pageshow', 'error', 'unhandledrejection'];
+  for (const type of types) win.addEventListener(type, observe);
+  doc.addEventListener('visibilitychange', observe);
+  return () => {
+    for (const type of types) win.removeEventListener(type, observe);
+    doc.removeEventListener('visibilitychange', observe);
+  };
+};
+const rhythmLifeLines = new WeakMap();
+const rhythmLifeRemember = (diag, run, dungeon) => {
+  try {
+    const s = run._touchLife,
+      scr = diag.stats.scr;
+    if (!s || !Array.isArray(scr) || !scr.length || scr.length >= 10 || !scr[0].startsWith('0:play:start:')) return;
+    const items = MH_SCREEN_TRAIL.sinceLast('play', 'start');
+    if (items.length !== scr.length) return;
+    const elapsed = Math.round((Date.now() - items[0].t) / 100) / 10;
+    if (!Number.isFinite(elapsed) || elapsed < 0) return;
+    const n = v => Math.min(99, v);
+    const q = dungeon?.quest ? 2 : dungeon ? 1 : 0;
+    const line = elapsed + ':life1:g' + n(s.g) + ',m' + Math.min(60000, s.m) + ',h' + n(s.h) + ',p' + n(s.p) + ',e' + n(s.e) + ',u' + n(s.u) + ',r' + n(s.r) + ',q' + q;
+    if (line.length <= 60 && scr.reduce((len, v) => len + v.length, line.length) <= 400) rhythmLifeLines.set(diag, line);
+  } catch {}
+};
+const rhythmLifeForPost = diag => {
+  try {
+    const line = rhythmLifeLines.get(diag);
+    if (line) {
+      const stats = {
+        ...diag.stats,
+        scr: [...diag.stats.scr, line]
+      };
+      if (rhythmJsonbSizeEstimate(stats) <= RHYTHM_TOUCH_DIAG_STATS_MAX) return {
+        ...diag,
+        stats
+      };
+    }
+  } catch {}
+  return diag;
+};
 const rhythmTouchDiagRecord = async diag => {
   try {
     const saved = await storeGet(RHYTHM_TOUCH_DIAG_KEY, []);
@@ -1877,6 +1975,7 @@ const rhythmTouchDiagRecord = async diag => {
   } catch {}
   try {
     if (typeof sbSendRhythmTouchDiag !== 'function' || !RHYTHM_DEMO_SONG_IDS.includes(diag.song_id)) return false;
+    diag = rhythmLifeForPost(diag);
     const deviceKey = await rhythmPlayLogDeviceKey();
     return await sbSendRhythmTouchDiag({
       device_key: deviceKey,
@@ -5810,6 +5909,7 @@ const RhythmTapTest = ({
       cleared: !failed,
       frame: rhythmFrameDiagOf()
     }), RHYTHM_FRAME_DIAG.monSnapshot()) : null;
+    if (touchDiag) rhythmLifeRemember(touchDiag, run, dungeonRef.current);
     if (touchDiag) void rhythmTouchDiagRecord(touchDiag);
     const touchReport = touchDiag && touchDiag.platform !== 'other' ? {
       playId: touchDiag.stats.playId,
@@ -6062,8 +6162,18 @@ const RhythmTapTest = ({
       status: 'result'
     } : v);
   };
+  useEffect(() => {
+    if (debugPlay || tutorial || calibrating || typeof window === 'undefined' || typeof document === 'undefined') return;
+    return rhythmLifeObserve(() => runRef.current, window, document);
+  }, [debugPlay, tutorial, calibrating]);
+  const lifeWideRef = useRef(isLandscape);
+  useEffect(() => {
+    rhythmLifeLayout(runRef.current, lifeWideRef.current, isLandscape);
+    lifeWideRef.current = isLandscape;
+  }, [isLandscape]);
   const scheduleTick = useCallback(() => {
     stopFrame();
+    if (!debugPlay && !tutorial && !calibrating && typeof document !== 'undefined') rhythmLifeBegin(runRef.current, document);
     const powerSave = settings.frameRateMode !== 'DEVICE';
     const stagePulseOn = rhythmFxStageLevel(settings, rhythmStageLevel(settings)) !== 'SIMPLE' && rhythmFxOn(settings, 'timingLight', rhythmStageLevel(settings) !== 'SIMPLE');
     let prevFrameMs = 0,
@@ -6075,6 +6185,7 @@ const RhythmTapTest = ({
       if (RHYTHM_TOUCH_BRIDGE.hasPending() && touchSweepRef.current) touchSweepRef.current();
       const run = runRef.current;
       if (!run || run.finished || run.paused) return;
+      if (run._touchLife) rhythmLifeFrame(run._touchLife, frameNowMs);
       if (canvasNotes) {
         const h = run._heat || (run._heat = {
           last: 0
