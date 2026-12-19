@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 01334a85261cac19
+// generated-sha256: 78c3e373daf7cfac
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -27288,7 +27288,456 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
   </ModalSheet>;
 };
 const RHYTHM_OPTION_TABS=Object.freeze([['live','演奏'],['display','表示'],['volume','音'],['system','軽さ・演出']]);
-const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null})=>{
+// ソロの曲選びから開いたオプションだけ。台座と操作部を分け、設定の処理は共用。
+const RHYTHM_SOLO_OPTIONS_DECK=`/* ソロのオプション専用。ゲームの同じ入力を、調整卓・表示一覧・音量卓・演出ストリップに組み直す。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --deck-bg:#0c0d16;
+  --deck-panel:#181525;
+  --deck-key:#232035;
+  --deck-rail:#43405a;
+  --deck-edge:#6b6480;
+  --deck-white:#efebfa;
+  --deck-gray:#bab4cd;
+  --deck-active:#9de4ec;
+  --deck-active-bg:#183440;
+  --deck-glass:#0a1823;
+  --deck-grid:#264252;
+  background:var(--deck-bg);
+  color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] {
+  background:#12111d;
+  border-color:#4f4565;
+  box-shadow:0 2px #080910;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header {
+  position:relative;
+  isolation:isolate;
+  gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:10px 12px 8px;
+  background:repeating-linear-gradient(126deg,transparent 0 12px,#5d467b26 12px 14px);
+  mask-image:linear-gradient(90deg,transparent 24%,#000);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { color:var(--deck-white);letter-spacing:.02em; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] {
+  border-radius:3px;color:#d0c6e4;box-shadow:inset 0 0 0 1px #433a58;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header .mhg-plate { margin-left:auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-tabs] { gap:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  border-radius:0;border-width:0 0 2px;border-color:#4b415a;
+  background:#1b1727;color:#bdb2cf;text-align:center;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  border-color:var(--deck-active);
+  background:#202b3c;color:#d1f7fc;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"]>span { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab]:focus-visible {
+  outline-offset:-3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-scroll] {
+  background:repeating-linear-gradient(90deg,#12101c 0 2px,#0e0d18 2px 4px,#0b0c15 4px calc(100% - 4px),#0e0d18 calc(100% - 4px) calc(100% - 2px),#12101c calc(100% - 2px));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] {
+  display:flex;flex-direction:column;gap:14px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] > * {
+  margin-block:0 !important;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] {
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  padding:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > h3 {
+  border-block-end:1px solid var(--deck-rail);padding:5px 2px 7px;color:#d3c6e1;
+  font-size:14px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > div { margin-block-start:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-field] {
+  border-radius:0;border-width:0;background:none;padding-inline:0;
+  border-color:#363047;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-title] { color:var(--deck-white); }
+main[data-monbeat-solo-options] [data-rhythm-option-title]+small,
+main[data-monbeat-solo-options] [data-rhythm-option-stepper-label] small:last-child,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] small { color:var(--deck-gray); }
+main[data-monbeat-solo-options] [data-rhythm-option-help] {
+  background:#171326;color:#d8c8e7;border-radius:3px;box-shadow:inset 2px 0 #735c8c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice-hint] { color:#b3cce0; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  background:#10121e;color:#d0f7fa;border-radius:2px;border-color:#465a6c;
+  box-shadow:inset 0 -2px #172d3b;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-choice],[data-rhythm-option-nudge],.mhg-chip) {
+  border-color:#514660;background:var(--deck-key);color:#eae3f6;
+  border-radius:3px;box-shadow:inset 0 1px #ac9bc027,inset 0 -2px #131021;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-color:#504860;border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] { border-radius:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  color:#d5faff;background:#17303c;box-shadow:inset 0 -2px var(--deck-active);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:disabled { opacity:.5; }
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:not(:disabled):active { box-shadow:inset 0 -1px #131021; }
+main[data-monbeat-solo-options] [data-rhythm-option-slider] { border-color:#516175; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    --op-progress:calc((attr(value type(<number>), 0) - attr(min type(<number>), 0)) / (attr(max type(<number>), 1) - attr(min type(<number>), 0)) * 100%);
+    background-image:linear-gradient(90deg,#5abccf var(--op-progress),#292336 var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+}
+main[data-monbeat-solo-options] [data-rhythm-option-field][data-rhythm-option-kind="lamp"] [data-rhythm-option-onoff] {
+  padding-inline:3px 12px;background:transparent;border:0;border-radius:2px;
+  box-shadow:none;color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] {
+  background:#231d32;border-color:#504463;border-radius:3px;
+  box-shadow:inset 0 -2px #13101b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff][aria-checked="true"] {
+  background:#1a2634;border-color:#4b7182;box-shadow:inset 0 -2px #122333;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot {
+  order:2;position:relative;border-radius:999px;width:36px;height:17px;
+  background:#29233a;box-shadow:inset 0 0 0 1px #625475;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot::after {
+  content:"";position:absolute;top:4px;left:4px;width:9px;height:9px;border-radius:50%;background:#9d8eb4;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  background:#173441;box-shadow:inset 0 0 0 1px #6cabb9;
+}
+main[data-monbeat-solo-options] [aria-checked="true"] > .mhg-lamp-dot::after {
+  background:#adf1f5;left:auto;right:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] {
+  background:#141220;border-color:#544763;box-shadow:0 -3px #090910a6;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin:not(:disabled) {
+  --pl-face:#282135;--pl-face2:#201a2d;--pl-edge:#5d4f73;--pl-under:#090911;--pl-ink:#eee7f8;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin::before { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] {
+  --pl-face:#1b3846;--pl-face2:#142b39;--pl-edge:#91d7df;--pl-under:#07131b;--pl-ink:#e5fbfd;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"] { --pl-ink:#bbb0ce; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] { background:#090811dc; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] > div {
+  background:#211a2d;border-color:#756887;border-radius:4px;box-shadow:0 5px #0b0712;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] { border-radius:3px;background:#1b3b48;color:#d2fbff;box-shadow:inset 0 0 0 1px #93d6e2; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] { border-radius:3px;color:#ede4f7;background:#292138;border-color:#685a83; }
+main[data-monbeat-solo-options] :is(button,input):focus-visible { outline:2px solid #c4f6ff;outline-offset:-3px; }
+
+/* 演奏：速さの実値を計器の主役に。残りの調整は隣または下にまとめる。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] {
+  position:relative; background:#171423;border:1px solid #5a4b70;border-radius:8px 8px 3px 3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > h3 {
+  color:#c3dbe7;margin:0;padding:10px 12px 8px;border-bottom:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) {
+  position:relative;
+  padding:8px 12px 10px;
+  background:#121e2e;
+  border-block:1px solid #4a667c;
+  box-shadow:inset 0 1px #344f68,inset 0 -1px #060e1b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"])::before {
+  content:"";display:block;position:absolute;inset:0 auto 0 0;width:3px;background:#7fcdd8;pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) [data-rhythm-option-title] {
+  color:#e8f7fa;font-size:15px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] > div:has(>output) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:5px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output {
+  position:relative;grid-column:1/-1;grid-row:1;isolation:isolate;
+  text-align:left;padding:2px max(14px,5%);font-size:40px;line-height:1.16;min-height:0;
+  letter-spacing:.05em;overflow:hidden;color:#d8faff;
+  background:var(--deck-glass);border:1px solid #506d85;
+  text-shadow:0 2px #070c17;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output::before {
+  content:"";position:absolute;z-index:-1;inset:0 0 0 min(42%,140px);
+  background:
+    linear-gradient(90deg,#0a1823,transparent 13%,transparent 90%,#0a1823),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='56' viewBox='0 0 208 56'%3E%3Cpath fill='none' stroke='%23264359' d='M0 14h208m0 14H0m0 14h208M26 0v56M52 0v56M78 0v56M104 0v56M130 0v56M156 0v56M182 0v56'/%3E%3Cpath fill='none' stroke='%2330528e' stroke-width='2' d='M0 45h13l7-5h18l6-7 7 5h22l11-17h9l11 20h19l9-17h10l7 9h16l10-15h13l6-11h14'/%3E%3Cpath fill='none' stroke='%237eb6cb' d='M0 41h16l6-4h17l6-7 7 5h23l11-17h7l11 20h20l9-17h10l7 9h16l10-15h12l6-11h14'/%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge] { grid-row:2; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(1),
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(5) {
+  background:#1c2e43;border-color:#546e87;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  padding-inline:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr);gap:8px;
+  padding:7px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  background:#1d172c;border:1px solid #382d49;padding:7px;
+}
+
+/* 表示：長い一覧は設定名を左、大小を変えず操作の形を右へ。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group] > div {
+  padding-inline:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] {
+  background:#171522;border:1px solid #49405c;border-radius:3px;
+  padding-inline:9px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) {
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) > [data-rhythm-option-field]:last-child { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  min-width:0;
+}
+
+/* 音：BGMとタップ音の2系統が横で見比べられるミキサー。長い補足は実際の説明のまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  padding:7px 8px 10px;min-width:0;background:#1b1c2b;border:1px solid #51546d;border-top:2px solid #78bbd1;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:nth-child(2) {
+  border-top-color:#9a8bc5;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] > div:first-child {
+  min-height:32px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-volume-previews] { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) output {
+  grid-area:1 / 1 / 2 / -1;
+  font-size:31px;line-height:1.4;
+  background:repeating-linear-gradient(0deg,#101826 0 3px,#142232 3px 4px);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(1) { grid-area:2/1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(5) { grid-area:3/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(2) { grid-area:2/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(4) { grid-area:3/1; }
+
+/* 軽さ・演出：既存の演奏見本を映写フィルムの大きなコマに。選択以外の絵はそのまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:3px;background:#211a2f;color:#ded0eb;border-color:#544366;position:relative;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] img {
+  aspect-ratio:1.8;object-fit:cover;object-position:center 61%;
+  box-shadow:0 1px #443752;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  background:#1d3443;border-color:#87d4de;color:#d4faff;
+  box-shadow:inset 3px 0 #87d4de;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"]::after {
+  content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#a9f7fa;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] {
+  border-bottom:1px solid #473753;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] > div:has([class*="bg-slate-950"]) {
+  padding:0 6px;
+}
+
+/* 見え方の切替はゲームが組んだ横向き用の行を基準にする。強制回転も同じ条件。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tabs] { gap:4px; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tab] { min-height:42px; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel]:has([class*="grid-cols-3"]) [data-rhythm-options-group] > div > [data-rhythm-option-field] { min-width:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  align-items:center;grid-template-columns:1fr 1fr minmax(150px,.72fr);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) > [data-rhythm-volume-previews] {
+  grid-column:3;grid-template-columns:1fr;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button { grid-area:2/auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [class*="grid-cols-3"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media (max-width:355px) {
+  [data-mh-view-rotation="false"] main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { font-size:19px; letter-spacing:0; }
+  main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) { grid-template-columns:1fr; }
+}`;
+const RHYTHM_SOLO_OPTIONS_CONTROLS=`/* ソロのオプションV2に重ねる。レイアウト、クリック面積、文言、選択や保存の処理は変えない。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --opt-key:#8df7ff;
+  --opt-ink:#11182a;
+  --opt-silk:#ccc6de;
+  --opt-rail:#5c5b76;
+  --opt-deep:#121627;
+  --opt-steel:#1d2339;
+  --opt-key-bed:#0e1724;
+}
+/* 印刷ラベル。戻る・見本・説明は、主操作のように箱で囲まない。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"],
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin,
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip,
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  background:transparent;
+  border-color:transparent;
+  border-radius:0;
+  color:var(--opt-silk);
+  box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] { border-inline-end-color:var(--opt-rail); }
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin {
+  border-bottom-color:#7c85a7;color:#e0e7fa;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-preview-open],[data-rhythm-calibrator-open])>span {
+  filter:saturate(0);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip > span {
+  text-decoration:underline solid #757192;text-underline-offset:.24em;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip[aria-expanded="true"] {
+  color:var(--opt-key);box-shadow:inset 0 -1px #687f9b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  background:transparent;box-shadow:none;color:var(--opt-silk);
+  border-radius:0;border-bottom-color:#45485f;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  background:transparent;color:#dcfaff;
+  border-bottom-color:var(--opt-key);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  color:#d3cbe1;border-bottom-color:#706980;
+}
+/* 数値は一つの操作台。手前の粗調整は削り出したキー、細調整は刻印。 */
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] > div:has(>output) {
+  background:var(--opt-key-bed);
+  box-shadow:inset 0 -1px #464e65;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  border-color:#526c85;border-radius:0;box-shadow:inset 0 -1px #28435a;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] {
+  isolation:isolate;position:relative;
+  border-color:transparent;background:transparent;
+  border-radius:0;color:#e5edf7;box-shadow:inset 0 -1px #6a718c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5)) {
+  background:transparent;border-color:transparent;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5))::before {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
+  background:var(--opt-steel);box-shadow:inset 0 1px #5a6682,inset 0 -3px #394969;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:nth-child(1)::before {
+  clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:enabled:active::before {
+  box-shadow:inset 0 1px #5a6682,inset 0 -1px #394969;
+  background:#23334b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:disabled { color:#a4a7b8; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    border-radius:1px;
+    background-image:linear-gradient(90deg,#4b99b8 var(--op-progress),#222a3c var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+}
+/* 設定の選択は一列の札。切替は端に寄せた小型のスライドスイッチ。 */
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-radius:0;border-color:#54566f;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] {
+  background:transparent;border-color:#50536b;box-shadow:none;color:#d4cade;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  background:#192b3c;color:#edf9fb;box-shadow:inset 0 -2px var(--opt-key);
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-onoff],[data-rhythm-option-onoff][aria-checked="true"]) {
+  background:transparent;border-radius:0;border-color:transparent;
+  border-bottom-color:#4c5069;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  border-radius:2px;box-shadow:inset 0 0 0 1px #70708a, inset 0 2px #0a101b;
+  background:#191c29;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot::after {
+  width:11px;top:3px;height:11px;border-radius:1px;background:#a9a0bd;
+  box-shadow:inset 0 -2px #817795;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot::after {
+  background:var(--opt-key);box-shadow:inset 0 -2px #4d9ebb;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-calibrator-open],[data-rhythm-volume-previews] .mhg-plate.thin) {
+  border-radius:0;border-color:#707e9a;background:#191f33;
+  box-shadow:inset 0 -1px #535e7d;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:0;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  box-shadow:inset 0 -2px #7bdce7;border-color:#7bdce7;
+}
+/* 変更した時だけ現れる一つの主キー。記録済みは光らせず状況を読む欄に。 */
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"],
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] {
+  position:relative;isolation:isolate;box-shadow:none;
+  border-radius:0;background:transparent;color:#07152a;
+  border-color:transparent;text-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]::before {
+  display:block;content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0;height:auto;opacity:1;border-radius:0;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:#87f5ff;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]:active::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]:active::before {
+  box-shadow:inset 0 -1px #246f9c;background:#66ddff;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"].mhg-plate.thin {
+  border-radius:0;color:#b9b4cc;background:#121521;border-color:#3d435d;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] {
+  background:transparent;border-radius:0;border-color:transparent;border-bottom-color:#71758f;
+}
+main[data-monbeat-solo-options] :is(button,input):focus-visible {
+  outline:2px solid #effdff;outline-offset:-3px;
+}
+@media(forced-colors:active) {
+  main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] { border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] { color:ButtonText;border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] { color:Highlight;border-bottom-color:Highlight; }
+}`;
+const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null,soloOptionsSkin=false})=>{
   // 「▶ 見てみる」の見本から戻ったときは、そのときの下書き(initialDraft)から続ける(保存前の変更を消さない。2026-11-11)
   const [draft,setDraft]=useState(()=>normalizeRhythmSettings(initialDraft||value));
   const [message,setMessage]=useState('');
@@ -27473,7 +27922,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     onCalibrate();
   };
   // 端末を回した横は左右に切り欠き(ノッチ)が来るので、左右の安全域も取る(縦・🔄横では0。r1119-147 の検査で見つけた)
-  return <main data-rhythm-options className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
+  return <main data-rhythm-options data-monbeat-solo-options={soloOptionsSkin?"":undefined} className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
+    {soloOptionsSkin&&<><style data-rhythm-solo-options-deck>{RHYTHM_SOLO_OPTIONS_DECK}</style><style data-rhythm-solo-options-controls>{RHYTHM_SOLO_OPTIONS_CONTROLS}</style></>}
     {/* ★横持ちは**高さ**が足りない(390pxしかない)。縦持ちで2段だった「見出し」と「タブ」を、
         横持ちでは**1行へ並べる**。これだけで中身へ回せる高さが50pxほど増える。
         押す場所(戻る・タブ)は44pxのまま縮めない。 */}
@@ -196245,7 +196695,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* 鑑賞専用のオプションの窓(r1211-032)。曲えらび・鑑賞中のどちらから開いても同じ窓 */}
         {rhythmViewSheet&&rhythmViewOptions&&(gameState==='RHYTHM_DEMO_HOME'||gameState==='RHYTHM_PLAY')&&<RhythmViewOptionsSheet value={rhythmViewOptions} onChange={changeRhythmViewOptions} onClose={closeRhythmViewSheet}
           onCopyPlay={()=>changeRhythmViewOptions(rhythmViewFromPlay())}/>}
-        {gameState==='RHYTHM_OPTIONS'&&<RhythmOptions value={rhythmSettings} initialDraft={rhythmOptionsDraft} onPreview={startRhythmOptionPreview} onBack={()=>{setRhythmOptionsDraft(null);setGameState(rhythmOptionsBack);}} onCalibrate={()=>{setRhythmOptionsDraft(null);startRhythmCalibration();}} onLineAdjust={()=>{setRhythmOptionsDraft(null);startRhythmLineAdjust();}} calibrationResult={rhythmCalibrationResult} onClearCalibration={()=>setRhythmCalibrationResult(null)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);setRhythmOptionsDraft(null);rhythmResetAutoEffect();return saved;}}/>}
+        {gameState==='RHYTHM_OPTIONS'&&<RhythmOptions soloOptionsSkin={rhythmOptionsBack==='RHYTHM_DEMO_HOME'} value={rhythmSettings} initialDraft={rhythmOptionsDraft} onPreview={startRhythmOptionPreview} onBack={()=>{setRhythmOptionsDraft(null);setGameState(rhythmOptionsBack);}} onCalibrate={()=>{setRhythmOptionsDraft(null);startRhythmCalibration();}} onLineAdjust={()=>{setRhythmOptionsDraft(null);startRhythmLineAdjust();}} calibrationResult={rhythmCalibrationResult} onClearCalibration={()=>setRhythmCalibrationResult(null)} onSave={async draft=>{const saved=await saveRhythmSettings(draft);setRhythmSettings(saved);setRhythmOptionsDraft(null);rhythmResetAutoEffect();return saved;}}/>}
 
         {/* 音ゲー体験版のホーム。デバッグ画面をそのまま公開しないために作った、正式導線の最小構成。
             出すのは Monster Hero 1曲 と EASY/NORMAL/HARD だけで、デバッグ用の曲・譜面制作UIは出さない。
