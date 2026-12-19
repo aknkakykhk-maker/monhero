@@ -1,0 +1,2738 @@
+{
+  "base": "1326c28721f19e7aa75a600fcc3092ceb0b216ec",
+  "baseline": {
+    "tests": [
+      {
+        "w": 390,
+        "h": 844,
+        "variant": "before",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 131.28125,
+              "y": 428.171875,
+              "w": 127.421875,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(217, 70, 239, 0.2)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 43.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 94.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 145.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 196.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 247.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 298.984375,
+              "y": 532.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 43.984375,
+              "y": 584.671875,
+              "w": 148,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 197.984375,
+              "y": 584.671875,
+              "w": 148,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 43.984375,
+              "y": 644.671875,
+              "w": 302,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 34.984375,
+              "y": 730.671875,
+              "w": 320,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 30.3125,
+              "y": 61.3125,
+              "w": 329.359375,
+              "h": 329.359375
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 148.984375,
+              "y": 596.421875,
+              "w": 92,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(30, 41, 59)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 30.3125,
+              "y": 203.5625,
+              "w": 329.359375,
+              "h": 329.359375
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.363407,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 129.515625,
+              "y": 399.671875,
+              "w": 40,
+              "h": 40,
+              "hit": true,
+              "background": "rgba(255, 255, 255, 0.1)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 43.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 94.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 145.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 196.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 247.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 298.984375,
+              "y": 527.671875,
+              "w": 47,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "🎧 この譜面を鑑賞する",
+              "x": 43.984375,
+              "y": 579.671875,
+              "w": 302,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 43.984375,
+              "y": 639.671875,
+              "w": 302,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 34.984375,
+              "y": 725.671875,
+              "w": 320,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -298.6875,
+              "y": 66.3125,
+              "w": 329.359375,
+              "h": 329.359375
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 30.671875,
+              "y": 86.890625,
+              "w": 329.34375,
+              "h": 288.203125
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n🎧 この譜面を鑑賞する\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 302.359375,
+              "y": 12,
+              "w": 75.640625,
+              "h": 48,
+              "hit": true,
+              "background": "rgba(30, 41, 59, 0.9)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 8,
+              "w": 374,
+              "h": 828
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1227.6825396825402,
+            "t1": 1689.1791383219968,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1216.0725623582741,
+            "t1": 1665.9591836734685,
+            "vid": {
+              "w": 720,
+              "t": 0.215905,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      },
+      {
+        "w": 320,
+        "h": 568,
+        "variant": "before",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            628
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 96.28125,
+              "y": 257.984375,
+              "w": 127.421875,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(217, 70, 239, 0.2)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 36.515625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 78.015625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 119.515625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 161.015625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 202.515625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 244.015625,
+              "y": 362.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 36.515625,
+              "y": 414.484375,
+              "w": 120.484375,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 163,
+              "y": 414.484375,
+              "w": 120.484375,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 36.515625,
+              "y": 474.484375,
+              "w": 246.953125,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 27.515625,
+              "y": 560.484375,
+              "w": 264.953125,
+              "h": 52,
+              "hit": false,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 27.515625,
+              "y": -44.46875,
+              "w": 264.953125,
+              "h": 264.953125
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 113.984375,
+              "y": 426.21875,
+              "w": 92,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(30, 41, 59)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 27.515625,
+              "y": 97.765625,
+              "w": 264.953125,
+              "h": 264.953125
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.325791,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            623
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 94.515625,
+              "y": 229.484375,
+              "w": 40,
+              "h": 40,
+              "hit": true,
+              "background": "rgba(255, 255, 255, 0.1)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 36.515625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 78.015625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 119.515625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 161.015625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 202.515625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 244.015625,
+              "y": 357.484375,
+              "w": 39.5,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "🎧 この譜面を鑑賞する",
+              "x": 36.515625,
+              "y": 409.484375,
+              "w": 246.953125,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 36.515625,
+              "y": 469.484375,
+              "w": 246.953125,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 27.515625,
+              "y": 555.484375,
+              "w": 264.953125,
+              "h": 52,
+              "hit": false,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -237.484375,
+              "y": -39.46875,
+              "w": 264.953125,
+              "h": 264.953125
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 27.46875,
+              "y": -22.9375,
+              "w": 264.9375,
+              "h": 231.890625
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n🎧 この譜面を鑑賞する\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 232.359375,
+              "y": 12,
+              "w": 75.640625,
+              "h": 48,
+              "hit": true,
+              "background": "rgba(30, 41, 59, 0.9)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 8,
+              "w": 304,
+              "h": 552
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1207.3650793650793,
+            "t1": 1657.2517006802734,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1218.9750566893415,
+            "t1": 1680.471655328798,
+            "vid": {
+              "w": 720,
+              "t": 0.270481,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "variant": "before",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 527.796875,
+              "y": 57.5,
+              "w": 127.421875,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(217, 70, 239, 0.2)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 468.203125,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 509.96875,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 551.734375,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 593.5,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 635.265625,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 677.03125,
+              "y": 162,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 468.203125,
+              "y": 214,
+              "w": 90.3125,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 564.515625,
+              "y": 214,
+              "w": 90.3125,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "設定",
+              "x": 662.8125,
+              "y": 214,
+              "w": 52,
+              "h": 50,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 459.203125,
+              "y": 306,
+              "w": 264.609375,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 120.171875,
+              "y": 37.484375,
+              "w": 315.03125,
+              "h": 315.03125
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n設定\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 548.984375,
+              "y": 198.75,
+              "w": 92,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(30, 41, 59)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 171.640625,
+              "y": 32,
+              "w": 326,
+              "h": 326
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.326273,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 591.8125,
+              "y": 37,
+              "w": 40,
+              "h": 40,
+              "hit": true,
+              "background": "rgba(255, 255, 255, 0.1)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 533.984375,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(120, 53, 15, 0.7)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 575.75,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 617.515625,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 659.28125,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 701.046875,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 742.8125,
+              "y": 157,
+              "w": 37.765625,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(15, 23, 42, 0.8)"
+            },
+            {
+              "label": "鑑賞する",
+              "x": 533.984375,
+              "y": 209,
+              "w": 186.609375,
+              "h": 52,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "設定",
+              "x": 728.59375,
+              "y": 209,
+              "w": 52,
+              "h": 50,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "閉じる",
+              "x": 524.984375,
+              "y": 301,
+              "w": 264.609375,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 65, 85)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -325.828125,
+              "y": 37.484375,
+              "w": 315.03125,
+              "h": 315.03125
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 98.265625,
+              "y": 37.484375,
+              "w": 360.015625,
+              "h": 315.015625
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n鑑賞する\n設定\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 756.359375,
+              "y": 12,
+              "w": 75.640625,
+              "h": 48,
+              "hit": true,
+              "background": "rgba(30, 41, 59, 0.9)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 8,
+              "w": 828,
+              "h": 374
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1216.0725623582741,
+            "t1": 1665.9591836734755,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1216.0725623582741,
+            "t1": 1668.8616780045286,
+            "vid": {
+              "w": 720,
+              "t": 0.294214,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      }
+    ],
+    "settingsRoute": true,
+    "forced": null,
+    "errors": [],
+    "net": {
+      "movie": 6,
+      "external": 1,
+      "fake": 67
+    },
+    "movies": [
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4"
+    ],
+    "sends": [
+      [
+        "POST",
+        "/rest/v1/breeder_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/card_tournament_list"
+      ],
+      [
+        "POST",
+        "/functions/v1/assistant-chat"
+      ],
+      [
+        "POST",
+        "/functions/v1/assistant-chat"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_houses"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_houses"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_house_more"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_house_more"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ]
+    ],
+    "heard": [
+      "monster-hero/audio/bgm-monster-hero-theme-alt.mp3",
+      "monster-hero/audio/bgm-dear-santa.mp3",
+      "monster-hero/audio/bgm-pandora-boss-remix.mp3",
+      "monster-hero/audio/bgm-atsu-cup-theme.mp3",
+      "monster-hero/audio/bgm-glass-crown.mp3",
+      "monster-hero/audio/bgm-glass-crown-short.mp3",
+      "monster-hero/audio/bgm-rebellion.mp3"
+    ]
+  },
+  "candidate": {
+    "tests": [
+      {
+        "w": 390,
+        "h": 844,
+        "variant": "after",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 25,
+              "y": 453.625,
+              "w": 99.3125,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 25,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 82,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 139,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 196,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 253,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 310,
+              "y": 529.125,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 25,
+              "y": 579.125,
+              "w": 168,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 197,
+              "y": 579.125,
+              "w": 168,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 41, 75)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 25,
+              "y": 636.125,
+              "w": 340,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 25,
+              "y": 703.125,
+              "w": 340,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 12,
+              "y": 78.875,
+              "w": 366,
+              "h": 335
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 95.546875,
+              "y": 595.421875,
+              "w": 89,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 30.3125,
+              "y": 204.5625,
+              "w": 329.359375,
+              "h": 329.359375
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.357997,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 25,
+              "y": 414.375,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 25,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 82,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 139,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 196,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 253,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 310,
+              "y": 530.625,
+              "w": 55,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "🎧 この譜面を鑑賞する",
+              "x": 25,
+              "y": 580.625,
+              "w": 340,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 25,
+              "y": 637.625,
+              "w": 340,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 25,
+              "y": 704.625,
+              "w": 340,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -315.5,
+              "y": 84.875,
+              "w": 321,
+              "h": 321
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 20,
+              "y": 92.375,
+              "w": 350,
+              "h": 306
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n🎧 この譜面を鑑賞する\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844
+          },
+          "size": [
+            390,
+            844
+          ],
+          "scroll": [
+            390,
+            390,
+            844,
+            844
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 311.609375,
+              "y": 6,
+              "w": 66.390625,
+              "h": 48,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 59,
+              "w": 374,
+              "h": 755
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1216.0725623582778,
+            "t1": 1677.5691609977343,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1218.9750566893415,
+            "t1": 1668.8616780045359,
+            "vid": {
+              "w": 720,
+              "t": 0.268448,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      },
+      {
+        "w": 320,
+        "h": 568,
+        "variant": "after",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 22,
+              "y": 242.140625,
+              "w": 99.3125,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 22,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 68.171875,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 114.34375,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 160.515625,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 206.6875,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 252.859375,
+              "y": 317.640625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 22,
+              "y": 367.640625,
+              "w": 136,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 162,
+              "y": 367.640625,
+              "w": 136,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 41, 75)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 22,
+              "y": 424.640625,
+              "w": 276,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 22,
+              "y": 491.640625,
+              "w": 276,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 12,
+              "y": 14.359375,
+              "w": 296,
+              "h": 194.53125
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 60.546875,
+              "y": 425.21875,
+              "w": 89,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 27.515625,
+              "y": 98.765625,
+              "w": 264.953125,
+              "h": 264.953125
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.323871,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 22,
+              "y": 209.390625,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 22,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 68.171875,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 114.34375,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 160.515625,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 206.6875,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 252.859375,
+              "y": 319.140625,
+              "w": 45.171875,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "🎧 この譜面を鑑賞する",
+              "x": 22,
+              "y": 369.140625,
+              "w": 276,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "鑑賞のオプション",
+              "x": 22,
+              "y": 426.140625,
+              "w": 276,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 22,
+              "y": 493.140625,
+              "w": 276,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -209.765625,
+              "y": 20.859375,
+              "w": 179.53125,
+              "h": 179.53125
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 57.328125,
+              "y": 20.875,
+              "w": 205.328125,
+              "h": 179.515625
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n🎧 この譜面を鑑賞する\n鑑賞のオプション\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 320,
+            "h": 568
+          },
+          "size": [
+            320,
+            568
+          ],
+          "scroll": [
+            320,
+            320,
+            568,
+            568
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 241.609375,
+              "y": 6,
+              "w": 66.390625,
+              "h": 48,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 59,
+              "w": 304,
+              "h": 479
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1216.0725623582741,
+            "t1": 1665.9591836734685,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1218.9750566893415,
+            "t1": 1668.8616780045359,
+            "vid": {
+              "w": 720,
+              "t": 0.231321,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "variant": "after",
+        "gallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "🎬 MVを見る",
+              "x": 430,
+              "y": 84.625,
+              "w": 99.3125,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 430,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 491,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "15\nHARD",
+              "x": 552,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "29\nEXPERT",
+              "x": 613,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "41\nMASTER",
+              "x": 674,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "58\nHELL",
+              "x": 735,
+              "y": 160.125,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "🎧 通常鑑賞",
+              "x": 430,
+              "y": 210.125,
+              "w": 153.5,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "🎬 MV鑑賞",
+              "x": 587.5,
+              "y": 210.125,
+              "w": 153.5,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(51, 41, 75)"
+            },
+            {
+              "label": "設定",
+              "x": 746,
+              "y": 214.125,
+              "w": 48,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 430,
+              "y": 285.125,
+              "w": 364,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown.jpg",
+              "natural": 1600,
+              "x": 37,
+              "y": 32.203125,
+              "w": 325.59375,
+              "h": 325.59375
+            }
+          ],
+          "selected": "HARD",
+          "text": "Glass Crown short ver.\n🎬 MVを見る\n\nMV:メロソさん\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n15\nHARD\n29\nEXPERT\n41\nMASTER\n58\nHELL\n🎧 通常鑑賞\n🎬 MV鑑賞\n設定\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "movie": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "閉じる",
+              "x": 489.546875,
+              "y": 199.75,
+              "w": 89,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "glass-crown-mv-short.mp4",
+              "natural": 0,
+              "x": 155.546875,
+              "y": 32,
+              "w": 326,
+              "h": 326
+            }
+          ],
+          "selected": null,
+          "text": "Glass Crown short ver.\n\nMV:メロソさん\n\n閉じる",
+          "htmlError": false,
+          "played": {
+            "time": 0.311038,
+            "w": 720,
+            "controls": true
+          }
+        },
+        "lyricsGallery": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "◀",
+              "x": 430,
+              "y": 45.375,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "label": "9\nEASY",
+              "x": 430,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(149, 239, 240)"
+            },
+            {
+              "label": "11\nNORMAL",
+              "x": 491,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "17\nHARD",
+              "x": 552,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "25\nEXPERT",
+              "x": 613,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "45\nMASTER",
+              "x": 674,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "49\nHELL",
+              "x": 735,
+              "y": 161.625,
+              "w": 59,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(25, 26, 45)"
+            },
+            {
+              "label": "鑑賞する",
+              "x": 430,
+              "y": 211.625,
+              "w": 311,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(145, 243, 239)"
+            },
+            {
+              "label": "設定",
+              "x": 746,
+              "y": 215.625,
+              "w": 48,
+              "h": 44,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            },
+            {
+              "label": "閉じる",
+              "x": 430,
+              "y": 286.625,
+              "w": 364,
+              "h": 52,
+              "hit": true,
+              "background": "rgb(21, 21, 39)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion.jpg",
+              "natural": 512,
+              "x": -264,
+              "y": 40.703125,
+              "w": 309.59375,
+              "h": 309.59375
+            },
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 45.59375,
+              "y": 60.15625,
+              "w": 309.578125,
+              "h": 270.671875
+            }
+          ],
+          "selected": "EASY",
+          "text": "🔍 大きく見る\n◀\n○\n●\n▶\n\n歌詞カードを押すと大きく見られます\n\nRebellion ～Beyond the Lock～\n\n🎧 曲を鑑賞する(ノーツが自動で叩かれます)\n\n9\nEASY\n11\nNORMAL\n17\nHARD\n25\nEXPERT\n45\nMASTER\n49\nHELL\n鑑賞する\n設定\n\n鑑賞はスコア・ランキング・ビートPに載りません\n\n閉じる",
+          "htmlError": false
+        },
+        "lyrics": {
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390
+          },
+          "size": [
+            844,
+            390
+          ],
+          "scroll": [
+            844,
+            844,
+            390,
+            390
+          ],
+          "buttons": [
+            {
+              "label": "✕ 戻る",
+              "x": 765.609375,
+              "y": 6,
+              "w": 66.390625,
+              "h": 48,
+              "hit": true,
+              "background": "rgb(41, 38, 62)"
+            }
+          ],
+          "src": [
+            {
+              "src": "rebellion-1.jpg",
+              "natural": 1400,
+              "x": 8,
+              "y": 59,
+              "w": 828,
+              "h": 301
+            }
+          ],
+          "selected": null,
+          "text": "2本の指で広げる・2回たたくと大きくなります\n\n✕ 戻る",
+          "htmlError": false
+        },
+        "transport": [
+          {
+            "type": "normal",
+            "t0": 1216.0725623582741,
+            "t1": 1665.9591836734755,
+            "vid": null
+          },
+          {
+            "type": "mv",
+            "t0": 1210.2675736961537,
+            "t1": 1660.1541950113408,
+            "vid": {
+              "w": 720,
+              "t": 0.233258,
+              "mute": true
+            }
+          }
+        ],
+        "savedSetting": false,
+        "restored": true,
+        "otherRecordKeysIdentical": true
+      }
+    ],
+    "settingsRoute": true,
+    "forced": {
+      "w": 844,
+      "h": 390,
+      "columns": "370px 390px",
+      "rotation": true
+    },
+    "errors": [],
+    "net": {
+      "movie": 6,
+      "external": 1,
+      "fake": 67
+    },
+    "movies": [
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4",
+      "glass-crown-mv-short.mp4"
+    ],
+    "sends": [
+      [
+        "POST",
+        "/rest/v1/breeder_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/rhythm_week_score_totals"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/rpc/card_tournament_list"
+      ],
+      [
+        "POST",
+        "/functions/v1/assistant-chat"
+      ],
+      [
+        "POST",
+        "/functions/v1/assistant-chat"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_houses"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_houses"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_house_more"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/assistant_life_friend_house_more"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/alf_masmon_share"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_profiles"
+      ],
+      [
+        "POST",
+        "/rest/v1/friend_playtime_devices"
+      ]
+    ],
+    "heard": [
+      "monster-hero/audio/bgm-monster-hero-theme-alt.mp3",
+      "monster-hero/audio/bgm-dear-santa.mp3",
+      "monster-hero/audio/bgm-pandora-boss-remix.mp3",
+      "monster-hero/audio/bgm-atsu-cup-theme.mp3",
+      "monster-hero/audio/bgm-glass-crown.mp3",
+      "monster-hero/audio/bgm-glass-crown-short.mp3",
+      "monster-hero/audio/bgm-rebellion.mp3"
+    ]
+  }
+}
