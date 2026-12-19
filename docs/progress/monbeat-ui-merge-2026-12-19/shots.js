@@ -64,6 +64,16 @@ const CLOCK = () => {
     if (WHICH.includes('options')) {
       await ev(() => document.querySelector('[data-rhythm-demo-options]')?.click());
       await page.waitForTimeout(2000); await shot('options');
+      // 4層の確かめ: 中だけを巻き、上の見出し・タブ・下のボタンが動かないか
+      const layer = await ev(async () => { const q = (s) => document.querySelector(s); const r = (s) => { const e = q(s); return e ? Math.round(e.getBoundingClientRect().top) : null; };
+        const sc = q('[data-rhythm-options-scroll]'); if (!sc) return 'スクロールの層なし';
+        const before = [r('[data-rhythm-options-bar]'), r('[data-rhythm-options-tabs]'), r('[data-rhythm-options-actions]')];
+        const canScroll = sc.scrollHeight > sc.clientHeight + 4; sc.scrollTop = 400; await new Promise((x) => setTimeout(x, 300)); const moved = Math.round(sc.scrollTop);
+        const after = [r('[data-rhythm-options-bar]'), r('[data-rhythm-options-tabs]'), r('[data-rhythm-options-actions]')];
+        const foot = q('[data-rhythm-options-actions]').getBoundingClientRect(); const docScroll = document.scrollingElement.scrollTop;
+        const ok = canScroll && moved > 0 && JSON.stringify(before) === JSON.stringify(after) && Math.abs(foot.bottom - innerHeight) <= 2 && docScroll === 0;
+        sc.scrollTop = 0; return `${ok ? '4層OK' : '★4層でない'} 巻ける=${canScroll} 巻いた=${moved} 上と下の位置 ${JSON.stringify(before)}→${JSON.stringify(after)} 下のボタンの下端=${Math.round(foot.bottom)}/${innerHeight} 画面全体の巻き=${docScroll}`; });
+      console.log(`${tag} 設定の4層: ${layer}`);
       const tabs = await ev(() => [...document.querySelectorAll('[role="tab"], [data-rhythm-options-tab]')].filter((b) => b.offsetParent).map((b) => (b.innerText || '').trim()));
       console.log(`${tag} 設定: タブ ${JSON.stringify(tabs)}`);
       for (let i = 1; i < Math.min(4, (tabs || []).length); i++) { await ev((k) => [...document.querySelectorAll('[role="tab"], [data-rhythm-options-tab]')].filter((b) => b.offsetParent)[k]?.click(), i); await page.waitForTimeout(800); await shot(`options-tab${i}`); }
