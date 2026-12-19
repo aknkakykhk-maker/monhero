@@ -1,0 +1,79 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -16285,5 +16285,5 @@
+         { who:"npc_mia", e:"normal", t:"小さな歌から順に、切って送ってる。途中で止められた人が、たくさんいるわ。" },
+         { who:"sorashido", e:"normal", t:"切れ目の長さが違います。一曲分ではなく、鳴った分だけ取った跡ですねー。" },
+-        { who:"kiki", e:"normal", t:"ここから先の札には同じ印。今までの受取台とは数が違いまつ。" },
++        { who:"kiki", e:"normal", t:"ここから先の荷札には同じ印。今までの受取台とは数が違いまつ。" },
+         { who:"npc_mia", e:"normal", t:"小さい声でも、どの人が歌ったかは違うわ。混ざる前に見つけたい。" },
+       ],
+@@ -16292,6 +16292,6 @@
+       ],
+       side: [
+-        { band:true, fxText:"木箱に残った空の札を拾い、ひと束だけ宿へ返す。まだ声の戻らない人が数を確かめられるようにする。", holdMs:2500 },
+-        { who:"kiki", e:"normal", t:"空の札はここから全部持って行かないで。一束なら、戻しに来られまつ。" },
++        { band:true, fxText:"木箱に残った白紙の荷札を拾い、ひと束だけ宿へ返す。まだ声の戻らない人が数を確かめられるようにする。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"白紙の荷札はここから全部持って行かないで。一束なら、戻しに来られまつ。" },
+         { who:"sorashido", e:"normal", t:"預けた分は宿で数えてもらいましょ。なくした数と比べられますからねー。" },
+       ],
+@@ -16309,7 +16309,7 @@
+       ],
+     },
+-    { no: 8, title: "空へ送る札",
++    { no: 8, title: "空へ送る荷札",
+       card: [
+-        { band:true, bandBig:true, bg:"<thunder_dais・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第7章 雷の峠\n第8話 空へ送る札", holdMs:1500 },
++        { band:true, bandBig:true, bg:"<thunder_dais・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第7章 雷の峠\n第8話 空へ送る荷札", holdMs:1500 },
+       ],
+       start: [
+@@ -16319,5 +16319,5 @@
+         { who:"mua", e:"normal", t:"返さなくていいか、歌ってた人に聞いた？" },
+         { who:"npc_minion_boss", e:"normal", t:"……聞く時間があれば、消える前に送ります。" },
+-        { who:"kiki", e:"normal", t:"返す人の欄は、札一枚につき一つでつ。空いたのは消えたあとではないでしょう。" },
++        { who:"kiki", e:"normal", t:"返す人の欄は、荷札一枚につき一つでつ。空いたのは消えたあとではないでしょう。" },
+         { who:"momosuke", e:"normal", t:"誰かに聞くのやめてまで、守ってることにできないでしょ。" },
+         { who:"npc_minion_boss", e:"normal", t:"名前を確かめている間に、拾った声まで消えたらどうします。" },
+@@ -16325,9 +16325,9 @@
+       ],
+       map: [
+-        { who:"takt", e:"normal", floor:"1階", t:"名を伏せた送り札の行き先を追う。" },
++        { who:"takt", e:"normal", floor:"1階", t:"名を伏せた荷札の行き先を追う。" },
+       ],
+       side: [
+-        { band:true, fxText:"台の道具をどけて、名前のない札を読みやすく並べる。帰りの宿へ、見つけた数だけ伝える。", holdMs:2500 },
+-        { who:"kiki", e:"normal", t:"重なっている札の端を、一枚ずつずらしましょう。" },
++        { band:true, fxText:"台の道具をどけて、名前のない荷札を読みやすく並べる。帰りの宿へ、見つけた数だけ伝える。", holdMs:2500 },
++        { who:"kiki", e:"normal", t:"重なっている荷札の端を、一枚ずつずらしましょう。" },
+         { who:"mua", e:"normal", t:"うん、今は見える分だけ。足りなかったら、また上ってくる。" },
+       ],
+@@ -16540,5 +16540,5 @@
+       ],
+       side: [
+-        { band:true, fxText:"部屋札を持ったままの客に、帳面の印のつけ方を伝える。鍵を箱へ返し、帰り道の明かりを指す。", holdMs:2500 },
++        { band:true, fxText:"部屋の番号が書かれた木片を持ったままの客に、帳面の印のつけ方を伝える。鍵を箱へ返し、帰り道の明かりを指す。", holdMs:2500 },
+         { who:"atsu", e:"normal", t:"先にかばん持ってって！ 鍵を入れたの、俺が宿の人に言っとくよ！" },
+         { who:"kiki", e:"normal", t:"手が空けば、地図も開けまつね。次の角まで明かりがありまつ。" },
+@@ -16547,5 +16547,5 @@
+         { band:true, bg:"<clock_inn・仮>", fxText:"置き時計の小番が返した鍵を拾い、全部同じ部屋へ戻してしまう。", holdMs:2500 },
+         { who:"kiki", e:"normal", t:"帰った人の鍵は箱の中。名前を呼んでから、受け取りましょう。" },
+-        { who:"atsu", e:"surprise", t:"それ鍵じゃなくて、棚の番号札！ そっちは置いといて！" },
++        { who:"atsu", e:"surprise", t:"それ鍵じゃなくて、棚の番号が書いてある板！ そっちは置いといて！" },
+       ],
+       end: [
+@@ -16614,11 +16614,11 @@
+       ],
+       boss: [
+-        { band:true, bg:"<clock_wire・仮>", fxText:"伝線の引き子が、持ち主の札の糸まで引き込む。", holdMs:2500 },
++        { band:true, bg:"<clock_wire・仮>", fxText:"伝線の引き手が、持ち主の名札の糸まで引き込む。", holdMs:2500 },
+         { who:"npc_mia", e:"normal", t:"時計そのものを取らないで。後ろの糸だけを、先にほどきましょう。" },
+-        { who:"takt", e:"normal", t:"札が先に離れても、あとで同じ場所へ戻せます。糸の方だけ見て。" },
+-        { who:"mua", e:"normal", t:"見えた。あたしは札を押さえるね。時計はそっちお願い。" },
++        { who:"takt", e:"normal", t:"名札が先に離れても、あとで同じ場所へ戻せます。糸の方だけ見て。" },
++        { who:"mua", e:"normal", t:"見えた。あたしは名札を押さえるね。時計はそっちお願い。" },
+       ],
+       end: [
+-        { band:true, bg:"<clock_wire・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"札が戻り、誰の時計か分かる。大時計へ伸びる太い線だけ、壁の先で黒く光った。", holdMs:2500 },
++        { band:true, bg:"<clock_wire・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"名札が戻り、誰の時計か分かる。大時計へ伸びる太い線だけ、壁の先で黒く光った。", holdMs:2500 },
+         { who:"mua", e:"troubled", t:"待つのはあたしも知ってる。……でも、止めたままにはしたくない。" },
+         { who:"npc_mia", e:"normal", t:"次は大時計の線ね。待っていた人の針は、ここに置いて行けるわ。" },
