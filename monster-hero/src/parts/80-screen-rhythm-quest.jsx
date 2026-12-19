@@ -836,7 +836,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   117: Object.freeze({ sp: 'BqNoise', name: '幕を引く大影' }),
   118: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   119: Object.freeze({ sp: 'Melody', name: '開演の音合わせ' }),
-  120: Object.freeze({ sp: 'Iblis', name: '魔王ムー', look: 'BqMoo' }),
+  120: Object.freeze({ sp: 'Iblis', name: 'ムー', look: 'BqMoo' }), // 第120話は変身しても表示名は「ムー」だけ(社長 12/19)
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -1003,9 +1003,9 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   119: Object.freeze({ hp: 243750, atk: 4.26, adventureTaken: 4.79, crowdAtkScale: 0.22 }),
   120: Object.freeze({ hp: 266000, atk: 6.75, adventureTaken: 4.82, crowdAtkScale: 0.22,
     phases: Object.freeze([
-      Object.freeze({ hp: 88500, name: '魔王ムー', look: 'BqMoo' }),
-      Object.freeze({ hp: 88750, name: '覚醒ムー', look: 'BqAwakeMoo' }),
-      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 最後の姿の表示名は「ムー」だけ(社長 12/19「変身してもムーのまま」)
+      Object.freeze({ hp: 88500, name: 'ムー', look: 'BqMoo' }), // 1つ目の姿(絵は魔王ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqAwakeMoo' }), // 2つ目の姿(絵は覚醒ムー)
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 3つ目の姿(絵は♪ぽっけ♪の A 案)
     ]),
   }),
 });
