@@ -1,0 +1,13 @@
+iPhone at 60s 3 -> 2 held, 15 identical source starts.
+iPad at 60s 3 -> 2 held, 15 identical source starts.
+iPad desktop UA at 60s 3 -> 2 held, 15 identical source starts.
+Mac at 60s 3 -> 3 held, 15 identical source starts.
+Android at 60s 2 -> 2 held, 15 identical source starts.
+iOS preview at 60s 3 -> 3 held, 15 identical source starts.
+Android preview at 60s 3 -> 3 held, 15 identical source starts.
+iOS quest at 60s 3 -> 3 held, 15 identical source starts.
+Android quest at 60s 2 -> 2 held, 15 identical source starts.
+iPhone forced chunks at 60s 3 -> 3 held, 15 identical source starts.
+iPhone atMs at 60s 3 -> 3 held, 15 identical source starts.
+iPhone immediate / spectator at 60s 3 -> 3 held, 15 identical source starts.
+OK: full schedule, simulated pause/resume, backward seek, forward seek, restart, invalid seek and stop.

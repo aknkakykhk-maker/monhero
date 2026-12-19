@@ -1,0 +1,6 @@
+EASY 333 notes. Full + partial judgement, reverse order, early DOWN, ties and revival OK.
+NORMAL 380 notes. Full + partial judgement, reverse order, early DOWN, ties and revival OK.
+HARD 502 notes. Full + partial judgement, reverse order, early DOWN, ties and revival OK.
+EXPERT 621 notes. Full + partial judgement, reverse order, early DOWN, ties and revival OK.
+MASTER 708 notes. Full + partial judgement, reverse order, early DOWN, ties and revival OK.
+OK 432 section/down combinations + legacy malformed rows.

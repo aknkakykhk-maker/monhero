@@ -1,0 +1,148 @@
+
+base 26.5 { n: 502, backend: 'webgl' } { ok: true, notes: 502, planned: 502, input: 'pointerType touch' } [
+  { bytes: 4757629, prefetch: false },
+  { bytes: 4757629, prefetch: true }
+] {
+  logMatch: true,
+  counted: 502,
+  judgments: 502,
+  inputs: 502,
+  starts: 502,
+  releases: 502,
+  done: 502,
+  score: 464628,
+  maxCombo: 57,
+  counts: {
+    MARVELOUS: 416,
+    EXCELLENT: 27,
+    GREAT: 14,
+    GOOD: 4,
+    BAD: 2,
+    MISS: 39
+  },
+  durationMs: 297352
+}
+Samples 60 music range (ms) 48 295087 real elapsed (ms) 295042
+Sampling gap (ms) [ 4905, 4998, 5085 ]
+last audio {
+  held: 2,
+  count: 15,
+  decoded: 15,
+  late: 0,
+  failed: 0,
+  seams: 14,
+  maxDevMs: 0.00014384740865125423,
+  sec: 20.00979591836735
+}
+observed backend, hidden, loss, process names webgl 0 0 [ 'MiniBrowser', 'WPENetworkProce', 'WPEWebProcess' ]
+Time bins rounded to target sampling times; MiB triples are min, median and max.
+bin n, PSS(all), PSS(web), RSS(web), MEM_HELD, decoded chunks, new detached canvas count, final log lengths (judge, input, press, release)
+0–55 12 1244.9/1341.1/1420.9 1103.6/1199.8/1279.7 1148.8/1245.1/1324.4 75.1/90.2/90.2 6.9/20.9/20.9 146 82/82/82/82
+60–115 12 1252.2/1274/1308.7 1111.2/1132.7/1167.5 1158/1179/1213.9 90.7/90.7/90.7 20.9/20.9/20.9 3 178/179/179/178
+120–175 12 1254.3/1287.6/1305.6 1113.3/1146.7/1164.6 1160.6/1193.9/1211.9 90.7/90.7/90.7 20.9/20.9/20.9 0 291/291/291/291
+180–235 12 1251.3/1290.3/1393.5 1110.5/1149.6/1252.7 1159.3/1197.8/1300.5 83.9/90.9/90.9 20.9/20.9/20.9 37 393/393/393/393
+240–295 12 1252.2/1282.9/1366 1111.5/1142.8/1225.3 1161.2/1192.1/1275.1 77.4/84.4/85.5 12.8/19.8/20.9 10 502/502/502/501
+25…275s non-boundary samples 39 PCM (bytes) [ 20782080, 21915648, 21915648 ] MEM_HELD [ 84.2, 90.7, 90.9 ]
+PSS peak 1420.9 MiB at 48 ms
+webPSS peak 1279.7 MiB at 48 ms
+webRSS peak 1324.4 MiB at 48 ms
+MEM_HELD peak 90.9 MiB at 185048 ms
+PCM peak 20.9 MiB at 25048 ms
+音・区切りの音 6.9/20.9/20.9
+音・区切る曲の中身 8.9/8.9/8.9
+握る絵 44.7/44.7/44.7
+演奏の光の絵 1.1/7.9/8.1
+演奏の字の取り置き 8.3/8.3/8.3
+images [ 105, 105, 105 ]
+canvasBytes [ 2962440, 5266560, 5266560 ]
+tags [ 451, 454.5, 457 ]
+HUD [ 14, 14, 14 ]
+small [ 0, 2, 2 ]
+smallBytes [ 0, 31040, 31040 ]
+active [ 0, 0, 1 ]
+feedback [ 0, 0, 1 ]
+homeBefore null null 1063.9 1107.4 1197 40.6 6.9 23 0 0 0
+song null null 1031.5 1076.2 1172.8 67.5 13.9 105 0 0 0
+play 48 null 1279.7 1324.4 1420.9 75.1 6.9 105 14 138 30.1
+play 295087 null 1225.3 1275.1 1366 77.4 12.8 105 14 196 34.7
+result null FAILED 1368.4 1418.8 1509.6 64.6 0 105 14 196 34.7
+result5 null FAILED 1551.4 1601.9 1699.2 64.6 0 105 14 196 34.7
+songReturn null null 1505.4 1556.6 1650.2 64.6 0 105 14 196 34.7
+homeReturn null null 1542.9 1594.6 1690.5 78 13.9 107 0 196 34.7
+home10 null null 1224.6 1268.1 1373.9 78 13.9 107 0 196 34.7
+
+headlog 26.5 { n: 502, backend: 'webgl' } { ok: true, notes: 502, planned: 502, input: 'pointerType touch' } [
+  { bytes: 4757629, prefetch: false },
+  { bytes: 4757629, prefetch: true }
+] {
+  logMatch: true,
+  counted: 502,
+  judgments: 0,
+  inputs: 502,
+  starts: 502,
+  releases: 502,
+  done: 502,
+  score: 431732,
+  maxCombo: 37,
+  counts: {
+    MARVELOUS: 403,
+    EXCELLENT: 33,
+    GREAT: 19,
+    GOOD: 1,
+    BAD: 2,
+    MISS: 44
+  },
+  durationMs: 297352
+}
+Samples 60 music range (ms) 77 295043 real elapsed (ms) 294966
+Sampling gap (ms) [ 4890, 4996, 5132 ]
+last audio {
+  held: 1,
+  count: 15,
+  decoded: 15,
+  late: 0,
+  failed: 0,
+  seams: 14,
+  maxDevMs: 0.00014384740865125423,
+  sec: 20.00979591836735
+}
+observed backend, hidden, loss, process names webgl 0 0 [ 'MiniBrowser', 'WPENetworkProce', 'WPEWebProcess' ]
+Time bins rounded to target sampling times; MiB triples are min, median and max.
+bin n, PSS(all), PSS(web), RSS(web), MEM_HELD, decoded chunks, new detached canvas count, final log lengths (judge, input, press, release)
+0–55 12 1251.3/1288.2/1363.6 1109.7/1146.8/1222 1154.9/1191.9/1266.7 77.1/85.6/85.8 6.9/14/14 148 0/82/82/82
+60–115 12 1226.2/1262.4/1319.9 1084.8/1120.9/1178.5 1131/1166.7/1224.8 85.8/85.8/85.8 14/14/14 0 0/179/179/178
+120–175 12 1256.9/1288.8/1410.5 1115.5/1147.4/1269.1 1162.3/1194.8/1317.1 78.9/85.8/85.8 14/14/14 40 0/291/291/291
+180–235 12 1223.7/1253.9/1417.5 1082.2/1112.4/1276.1 1131.2/1160.9/1324.1 80.5/80.5/80.5 14/14/14 4 0/393/393/393
+240–295 12 1252.9/1267.5/1312 1111.4/1126.6/1172.6 1160.4/1175.8/1222.9 72.5/79.4/80.5 5.9/12.9/14 2 0/502/502/502
+25…275s non-boundary samples 39 PCM (bytes) [ 13575168, 14708736, 14708736 ] MEM_HELD [ 79.2, 85.8, 85.8 ]
+PSS peak 1417.5 MiB at 180110 ms
+webPSS peak 1276.1 MiB at 180110 ms
+webRSS peak 1324.1 MiB at 180110 ms
+MEM_HELD peak 85.8 MiB at 30121 ms
+PCM peak 14 MiB at 25068 ms
+音・区切りの音 5.9/14/14
+音・区切る曲の中身 10.2/10.2/10.2
+握る絵 45.4/45.4/45.4
+演奏の光の絵 1/7.1/7.9
+演奏の字の取り置き 8.3/8.3/8.3
+images [ 108, 108, 108 ]
+canvasBytes [ 2962440, 5266560, 5266560 ]
+tags [ 451, 455, 458 ]
+HUD [ 14, 14, 14 ]
+small [ 0, 2, 2 ]
+smallBytes [ 0, 31040, 31040 ]
+active [ 0, 0, 1 ]
+feedback [ 0, 0, 1 ]
+homeBefore null null 1170 1213.9 1303.8 47.9 13.7 25 0 0 0
+song null null 945.5 989.6 1087 69.5 13.9 108 0 0 0
+play 77 null 1213.4 1258.1 1354.9 77.1 6.9 108 14 138 30.1
+play 295043 null 1172.6 1222.9 1312 72.5 5.9 108 14 194 34.4
+result null FAILED 1390.3 1441.5 1531.8 66.6 0 108 14 194 34.4
+result5 null FAILED 1461 1512.8 1604.7 66.6 0 108 14 194 34.4
+songReturn null null 1436.2 1488.8 1581.2 66.6 0 108 14 194 34.4
+homeReturn null null 1483.4 1535.5 1633.6 78.7 13.9 110 0 194 34.4
+home10 null null 1463.8 1515.9 1613.9 78.7 13.9 110 0 194 34.4
+Matched samples 39 removed bytes [ 7206912, 7206912, 7206912 ] MiB [ 6.9, 6.9, 6.9 ]
+Every matched pair differs only by the first PCM chunk in the active chunk map.
+All times >=25s (including boundaries): 55 pairs, 55 same remaining chunks, removed bytes [ 7206912, 7206912, 7206912 ]
+First change to visible canvas area (ms) [ 220072, 160057 ]
