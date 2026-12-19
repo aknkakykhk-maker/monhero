@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8c233843488b214a
+// generated-sha256: 2cb58dbb75cdac20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -65422,12 +65422,264 @@ function RhythmHelpScreen({
       );
 }
 
+// モンヒロビートの通常マスモン設定専用。共用の編成・能力・保存の処理はそのまま。
+const RHYTHM_MONSTER_LINEUP_SKIN_CSS=`/* モンヒロビートのマスモン設定だけ。編成・能力・保存の元の処理はそのまま。 */
+main[data-rhythm-demo-monsters-screen] {
+  --team-floor:#0f0e1c;
+  --team-board:#1a1527;
+  --team-ink:#f1e9fc;
+  --team-muted:#bbb1cf;
+  --team-line:#534461;
+  --team-hair:#3d324d;
+  --team-cyan:#93eaf5;
+  --team-gold:#f1c577;
+  background:#0f0d1b;color:var(--team-ink);
+}
+main[data-rhythm-demo-monsters-screen] > header {
+  background:#140f22;
+  border-bottom:2px solid #665478;
+  box-shadow:inset 0 -1px #9b7dbc3b;
+}
+main[data-rhythm-demo-monsters-screen] > header button {
+  border-inline-end:1px solid #685676;
+  color:var(--team-muted);
+}
+main[data-rhythm-demo-monsters-screen] > header h2 {
+  color:var(--team-ink);font-size:18px;letter-spacing:.035em;
+}
+main[data-rhythm-demo-monsters-screen] > header+div {
+  width:100%;max-width:1050px;margin-inline:auto;
+  display:flex; flex-direction:column;gap:12px;
+}
+main[data-rhythm-demo-monsters-screen] > header+div > * { margin-block:0 !important; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] {
+  order:-1;
+  display:flex;flex-direction:column;
+  background:var(--team-board);
+  padding:10px 8px 8px;
+  border:1px solid var(--team-line);
+  border-radius:6px 6px 2px 2px;
+  box-shadow:inset 0 2px #8f739b75,0 3px #080610;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child {
+  align-items:center;
+  margin:0 4px 8px;padding:3px 3px 8px;
+  border-bottom:1px solid var(--team-line);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 {
+  color:#eadcf5;font-size:14px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-count] {
+  background:#100c1c;color:#f3d499;border:1px solid #806a53;border-radius:2px;
+  font-size:11px;line-height:1.35;padding:2px 6px;font-variant-numeric:tabular-nums;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) {
+  order:1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+  margin:0;padding:0 0 4px; align-items:start;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) > li {
+  min-width:0;margin:0 !important;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] {
+  position:relative;color:var(--team-ink);background:#1f182d;border:0;border-radius:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) {
+  padding:6px 6px 2px 9px;
+  border-left:2px solid #bc9966;
+  border-bottom:1px solid #4a3b55;
+  box-shadow:inset 0 1px #6b586f5c;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:first-child {
+  gap:7px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child,
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child {
+  border-radius:0;border:0;border-inline-end:1px solid #785e46;
+  width:48px;text-align:left;padding:4px 3px 4px 0;
+  color:#f1d39c;font-size:11px;line-height:1.18;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child > span,
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child > span {
+  margin-top:3px;color:#d2b591;font-size:10px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) {
+  width:64px;height:61px;overflow:hidden;
+  background:linear-gradient(140deg,#352845 0 20%,#241b36 20% 74%,#322641 74%);
+  border-radius:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(3) {
+  min-width:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child b {
+  color:var(--team-ink);font-size:15px;line-height:1.18;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child small {
+  margin-top:3px;color:var(--team-muted);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-ability] {
+  border-radius:0;border-width:0 0 0 2px;margin:5px 0 0;
+  padding:3px 6px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child {
+  margin-top:1px;gap:4px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button {
+  border-radius:0;border-color:transparent;
+  min-height:44px;
+  background:transparent;box-shadow:none;color:#ddd2eb;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button:disabled { opacity:.45; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-replace] {
+  border-bottom-color:#7288a9;color:#b9e7f4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-remove] {
+  color:#e3b9c8;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] {
+  isolation:isolate;position:relative;
+  min-height:49px;padding:4px 8px;gap:8px; border-radius:0;border:1px solid transparent;
+  background:transparent;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  background:#233850;border-left:3px solid var(--team-cyan);
+  box-shadow:inset 0 -2px #516e90;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)>span:last-child { color:#d9f9ff; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled { border-top-color:#493c56; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled > span:last-child { color:var(--team-muted); }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-message] {
+  order:2;margin:2px 4px 0;padding-left:5px;
+  border-left:2px solid var(--team-cyan);color:#c3e8ee;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] {
+  order:3;
+  margin-top:7px;
+  gap:0;
+  color:#e6d9f0;
+  padding-block:4px 0;
+  border-top:1px solid var(--team-hair);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li {
+  border:0;border-start-start-radius:0;border-end-start-radius:0;
+  border-inline-end:1px solid var(--team-hair);
+  background:transparent;padding:2px 4px 5px;line-height:1.33;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:last-child {
+  border-inline-end:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span {
+  font-size:0; height:13px; margin-bottom:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span::before {
+  content:"";display:inline-block;border-color:#b2a3c6;border-style:solid;
+  width:10px;height:10px;vertical-align:top;border-width:1px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(2) > span::before {
+  border-color:var(--team-gold);transform:rotate(45deg);width:8px;height:8px;margin-top:1px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(3) > span::before {
+  width:12px;height:7px;border-top:0;border-right:0;transform:rotate(-45deg);border-color:#9bcad1;margin-top:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > p:not([data-rhythm-monster-message]) {
+  order:4;margin:4px 4px 0;color:var(--team-muted);line-height:1.45;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] details {
+  border-radius:1px;border-color:#59486b;background:#1a1527;padding:4px 9px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary {
+  color:#ede4f4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary > span {
+  color:#bbabc8;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-ability] {
+  border-radius:2px;border-width:0 0 0 2px;
+}
+/* 候補はジャケット一覧のように高さの揃った横レール。範囲は同じ画面の窓だけ。 */
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) {
+  background-color:#090712de !important;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div {
+  display:flex;flex-direction:column;min-height:0;max-height:100%;
+  border:1px solid #79668b;border-radius:7px 7px 2px 2px;background:#171324;
+  padding:10px 10px 5px;
+  box-shadow:inset 0 2px #9682a8,0 8px 28px #0706109c;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 {
+  flex:none;
+  border-bottom:1px solid #5d4b70;padding:3px 3px 7px;text-align:left;
+  color:#f2e8f8;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 + p {
+  flex:none;text-align:left;color:#d8c29d;padding:0 3px 0 3px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] {
+  overflow:auto;overscroll-behavior:contain;min-height:0;flex:auto;margin-top:9px;
+  max-height:min(58vh,490px);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li {
+  margin:0 !important;
+  min-width:0;border-bottom:1px solid #453c54;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button {
+  display:grid; grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto;
+  gap:2px 8px;width:100%;min-height:54px;padding:4px 5px;
+  background:#1c182c;color:#f1e7fa;border-color:transparent;border-radius:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:not(:disabled) {
+  border-left-color:var(--team-cyan);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:disabled {
+  opacity:1;background:#151222;color:#b6a8c4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:first-child {
+  width:48px;height:48px; grid-area:1 / 1 / span 2 / 2;border-radius:1px;background:#231b35;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) {
+  grid-column:2;grid-row:1/-1;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) > span {
+  border-radius:0;border-width:0 0 0 2px;padding:1px 4px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) b {
+  white-space:normal; word-break:normal;overflow-wrap:anywhere;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:has(>small) > div:nth-child(2) { grid-row:1; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > small {
+  grid-area:2 / 2;text-align:left;color:#dec1d4;font-size:10px;line-height:1.25;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div {
+  flex:none;border-top:1px solid #6a557e;padding:3px 0 0;margin-top:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin {
+  background:transparent;color:#e8d9f4;border-radius:0;border-color:transparent;box-shadow:none;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin::before { display:none; }
+main[data-rhythm-demo-monsters-screen] :is(button,summary):focus-visible {
+  outline:2px solid #c1f7fc;outline-offset:-3px;
+}
+@media (orientation:landscape) and (max-height:540px) {
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
+}
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
+@media(max-width:355px) {
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] { padding-inline:6px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 { font-size:13px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) { width:54px;height:55px; }
+}`;
 function RhythmMonstersScreen({
   applyRhythmMonsterSlots, masuMons, onBackToSongSelect, rhythmMonsterMessage, rhythmMonsterPickerOpen,
   rhythmMonsterSlotIdsInUse, rhythmMonsterSlots, setRhythmMonsterMessage, setRhythmMonsterPickerOpen,
 }) {
   return (
       <main data-rhythm-demo-monsters-screen className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-monster-lineup-skin>{RHYTHM_MONSTER_LINEUP_SKIN_CSS}</style>
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-fuchsia-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" onClick={()=>{setRhythmMonsterPickerOpen(false);onBackToSongSelect();}} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           <h2 className="text-sm font-black tracking-widest text-fuchsia-200">👾 マスモン設定</h2>
@@ -80164,6 +80416,94 @@ function RhythmMultiLobbyCount() {
   );
 }
 
+const RHYTHM_MULTI_FREE_LOBBY_LOOK = `/* フリーマッチの窓だけ。入口の札・対戦中・プライベート・観戦画面には適用しない。 */
+[data-rhythm-mode-free-sheet]{
+  --fl-ink:#f2edff;--fl-muted:#cac1dd;--fl-rule:#625672;--fl-accent:#a8f0ff;--fl-gold:#f2d7a6;
+  color:var(--fl-ink);background:#151126;border-color:#827399;border-radius:3px 3px 0 0;
+  box-shadow:0 -4px #262039;gap:10px;padding-inline:clamp(12px,4vw,18px);overscroll-behavior:contain;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head]{
+  min-width:0;padding-bottom:8px;border-bottom:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] b{font-size:19px;color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] small{font-size:11px;color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] button:focus-visible{outline:2px solid var(--fl-accent);outline-offset:-3px;}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] > button,
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-back]{
+  min-width:65px;min-height:44px;border:1px solid #75688c;border-radius:2px;background:#231c36;color:var(--fl-ink);
+  box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions]{gap:7px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button{
+  min-height:52px;padding:7px 10px;gap:10px;border:1px solid #75688c;border-radius:2px;
+  border-inline-start:3px solid #847499;background:#211b34;box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[aria-disabled="true"]{opacity:.6}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[data-rhythm-multi-free-create-hot],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{
+  color:var(--fl-ink);background:#392951;border:1px solid #9776b4;border-inline-start:3px solid #c8a4ed;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-list-open]:has([data-rhythm-multi-free-room-count]:not([data-rhythm-multi-free-room-count=""]):not([data-rhythm-multi-free-room-count="0"])){
+  background:#203144;border-inline-start-color:var(--fl-accent);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button > span:first-child{width:25px;flex:none;text-align:center;font-size:17px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button small:not([data-rhythm-multi-free-room-count]){color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count]{min-width:0;flex-wrap:wrap;font-size:11px;line-height:1.35}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count] > span:not([class="flex"]){color:var(--fl-gold)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list]{gap:8px;min-width:0}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child{gap:10px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child > b{color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > p{
+  color:var(--fl-muted);font-size:12px;line-height:1.4;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-empty]{
+  border-radius:2px;border-color:#857893;background:#211a33;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > ul{
+  min-width:0;gap:0;border-top:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]{
+  display:grid;grid-template-columns:36px minmax(0,1fr) max-content max-content max-content;
+  border-bottom:1px solid var(--fl-rule);border-radius:0;background:#1c172e;gap:6px;padding:6px 4px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]:not(:has([data-rhythm-multi-room-watch])){
+  grid-template-columns:36px minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > *{
+  white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > small{
+  color:var(--fl-muted);font-weight:600;line-height:1.35;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(3){
+  background:none;color:var(--fl-accent);border-inline-start:1px solid var(--fl-rule);
+  border-radius:0;padding:2px 0 2px 5px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-invite]{
+  min-width:44px;min-height:44px;border:1px solid #6d89a7;border-radius:2px;color:var(--fl-ink);background:#253a52;padding-inline:6px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open]{
+  border-color:#92774d;background:#342338;color:var(--fl-gold);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-rooms],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{
+  border:0;border-inline-start:2px solid #9b855a;border-bottom:1px solid var(--fl-rule);
+  border-radius:2px;background:#21192f;padding-inline:8px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{border-inline-start-color:#85c3ad}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{border-radius:2px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-message]{
+  border-inline-start:2px solid #d98c9d;padding:5px 8px;background:#402538;color:#ffd1d9;
+}
+@media (orientation:landscape){
+  [data-rhythm-mode-free-sheet]{border-radius:3px;box-shadow:-4px 0 #262039}
+}`;
+
 // フリーマッチの「部屋に入る」の一覧(2026-11-07 社長「部屋を作ると入るで一覧が見れるような感じ」)。
 //   受付の知らせ(RHYTHM_MULTI.watchRooms)から作る。サーバーの表は使わない。古い版の部屋は名前が無いので「部屋 ◯◯◯◯」と出す
 function RhythmMultiRoomList({ onJoin, onWatch = null, onCreate, onBack, resolveIconUrl }) {
@@ -81714,6 +82054,20 @@ function RhythmWatchChat({ member = false, wide = false, short = false }) {
     </div>
   );
 }
+// 観戦の表示だけ。演奏・通信・同期待ちの処理は上のまま。
+const RHYTHM_WATCH_VIEW_CSS=`[data-rhythm-watch] [data-rhythm-watch-band] { border-bottom:1px solid #554b69; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send],[data-rhythm-watch-chat-input]) { min-height:44px; }
+[data-rhythm-watch] [data-rhythm-watch-close] { background:#201a31;color:#eee8fa;border:1px solid #685d80;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-join] { background:#166681;border:1px solid #60b9ce;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-message] { max-width:32rem;padding:14px 16px;border-block:1px solid #71608d;background:#171426;border-radius:4px; }
+[data-rhythm-watch] [data-rhythm-watch-row][aria-pressed="true"] { border-inline-start-width:3px; }
+[data-rhythm-watch] :is([data-rhythm-watch-close],[data-rhythm-watch-join],[data-rhythm-watch-row],[data-rhythm-watch-chat-stamp-toggle],[data-rhythm-watch-chat-send]):focus-visible { outline:2px solid #bcf9ff;outline-offset:-3px; }
+/* 背が低い縦でスタンプを開いても、画面に必要な縦幅を譜面・判定の側へ先に残す。
+   5人分の順位は切り捨てない。順位の欄の中を送って同じボタンを選べる。 */
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) { max-height:calc(100% - 205px); }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-standings] { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-rhythm-watch] [data-rhythm-watch-side="short"]:has([data-rhythm-watch-chat-stamps]) [data-rhythm-watch-chat-stamps] { max-height:clamp(46px, calc(var(--mh-vh) - 470px), 96px); }
+`;
 function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
   const v = useRhythmWatchView();
   const [waiting, setWaiting] = React.useState(false);
@@ -81750,6 +82104,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
     <div data-rhythm-watch data-rhythm-watch-phase={v.phase} className="fixed inset-0 z-[95000] flex flex-col bg-slate-950 text-white" style={{ paddingTop: 'max(var(--mh-sa-top), 6px)', paddingBottom: 'max(var(--mh-sa-bottom), 6px)' }}>
       {/* コンボの上端は場の高さの割合(14%)で決まるので、場が低い(背の低い縦の画面)とライフ(上から決まった位置)に重なる。観戦の画面だけ、ライフの下より上へ来ないようにする(r1115-189 ミハリ・320×568) */}
       <style>{'@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'}</style>
+      <style data-rhythm-watch-view-css>{RHYTHM_WATCH_VIEW_CSS}</style>
       <header data-rhythm-watch-band className="flex shrink-0 items-center gap-2 px-3">
         <button data-rhythm-watch-close type="button" aria-label="観戦をやめる" onClick={close} className="min-h-[40px] shrink-0 rounded-xl bg-slate-700 px-3 text-[12px] font-black text-slate-100 max-[359px]:px-2 max-[359px]:text-[11px]">観戦をやめる</button>
         {/* 縦横の切り替え(プレイ画面・部屋の見出しと同じ部品。2026-11-15 r1115-190②) */}
@@ -81760,7 +82115,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
       </header>
       {!playing && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p data-rhythm-watch-message className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
+          <p data-rhythm-watch-message role="status" className="text-[14px] font-black leading-snug text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(rhythmWatchPhaseText(v.phase))}</p>
           {/* 観戦の出口は見出しの左上だけにそろえる(戻る系ボタン統一・2026-11-18 社長決定)。
               待機中の真ん中にも同じボタンがあったのを廃止した */}
         </div>
@@ -81791,8 +82146,8 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-life className="h-full rounded-full bg-emerald-400" style={{ width: `${focusRow && focusRow.l != null ? Math.max(0, Math.min(100, (focusRow.l / lifeMax) * 100)) : 100}%` }} /></div></div>}
             {v.phase === 'ended' && <p className="text-center text-[12px] font-black text-amber-200">この曲の演奏が終わりました</p>}
           </section>
-          <section className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
-            <div className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
+          <section data-rhythm-watch-side={short ? 'short' : wide ? 'wide' : 'normal'} className={`flex min-w-0 shrink-0 flex-col ${wide ? 'min-h-0 w-[36%]' : ''}`}>
+            <div data-rhythm-watch-standings className={wide ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
             <div className="flex items-center gap-2 text-[11px] font-black tabular-nums text-slate-300">
               <span>{rhythmWatchClock(pos)}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div data-rhythm-watch-progress className="h-full rounded-full bg-cyan-400" style={{ width: `${total > 0 ? Math.min(100, (pos / total) * 100) : 0}%` }} /></div>
@@ -81803,7 +82158,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
                 const r = v.rows[x.id];
                 const on = x.id === v.focus;
                 return (
-                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} onClick={() => RHYTHM_WATCH.focus(x.id)}
+                  <button key={x.id} type="button" data-rhythm-watch-row={x.id} aria-pressed={on} onClick={() => RHYTHM_WATCH.focus(x.id)}
                     className={`flex min-h-[40px] min-w-0 items-center gap-1.5 rounded-xl border px-1.5 text-left ${on ? 'border-cyan-300 bg-cyan-950' : 'border-slate-700 bg-slate-900'}`}>
                     <b className="w-3 shrink-0 text-center text-[12px] font-black">{n + 1}</b>
                     {icon(x, 22)}
@@ -83168,7 +83523,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <button type="button" aria-label="閉じる" className="absolute inset-0 bg-slate-950/70" onClick={() => { setFreeOpen(false); setFreeList(false); }} />
             {/* 横は右に浮かせた札で、高さは中身に合わせる(点検 N31: 画面の高さいっぱいで下の6〜7割が空いていた)。右の切り欠きもよける */}
             <div data-rhythm-mode-free-sheet className="absolute inset-x-0 bottom-0 flex max-h-[90%] flex-col gap-3 overflow-y-auto rounded-t-3xl border-t border-fuchsia-300/40 bg-slate-900 p-4 shadow-2xl landscape:inset-y-auto landscape:bottom-auto landscape:left-auto landscape:top-3 landscape:right-[calc(.75rem+var(--mh-sa-right))] landscape:max-h-[calc(100%-1.5rem)] landscape:w-[min(420px,60%)] landscape:rounded-3xl landscape:border" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
-              <div className="flex items-center gap-2">
+              <style data-monbeat-lobby-look>{RHYTHM_MULTI_FREE_LOBBY_LOOK}</style>
+              <div data-monbeat-lobby-head className="flex items-center gap-2">
                 <span aria-hidden="true" className="text-2xl leading-none">🎮</span>
                 <div className="min-w-0 flex-1 leading-tight"><b className="block text-base font-black text-fuchsia-100">フリーマッチ</b><small className="block text-[11px] font-bold text-slate-400">だれとでも最大{RHYTHM_MULTI_ROOM_MAX}人で協力</small></div>
                 <button type="button" onClick={() => { setFreeOpen(false); setFreeList(false); }} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-3 text-[12px] font-black">閉じる</button>
@@ -83202,7 +83558,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 onWatch={(code) => { setMessage(''); setFreeOpen(false); setFreeList(false); RHYTHM_WATCH.start(code, { joinable: true, name: profile.name }); }} />}
               {freeList
                 ? <RhythmMultiRoomList onJoin={joinFreeRoom} onWatch={(code) => { setMessage(''); RHYTHM_WATCH.start(code, { joinable: true, name: profile.name }); }} onCreate={createFree} onBack={() => setFreeList(false)} resolveIconUrl={resolveIconUrl} />
-                : <div className="flex flex-col gap-2">
+                : <div data-monbeat-lobby-actions className="flex flex-col gap-2">
                   <button type="button" data-rhythm-multi-free-create data-rhythm-multi-free-create-hot={freeRoomCount === 0 ? '1' : undefined} onClick={createFree} className={`flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-gradient-to-b from-fuchsia-500 to-violet-700 px-4 text-left active:scale-[.98] ${freeRoomCount === 0 ? 'ring-4 ring-amber-300 shadow-[0_0_18px_rgba(252,211,77,.6)]' : ''}`}>
                     <span aria-hidden="true" className="text-2xl">🏠</span><span className="min-w-0 flex-1 leading-tight"><b className="block text-base font-black">部屋を作る</b><small className="block text-[11px] font-bold opacity-90" style={JA_WRAP_STYLE}>{jaWrap('自分の部屋を作って、人が来るのを待つ')}</small></span></button>
                   <button type="button" data-rhythm-multi-free-list-open onClick={() => setFreeList(true)} className="flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-700 px-4 text-left active:scale-[.98]">
@@ -124559,6 +124915,12 @@ const amgbLifeFrac = (b) => (b ? Math.min(1, b.life / 1000) : 0);
 // けが・病気・家出の長さ(回): 軽い1回・ふつう3回・重い6回。load = けがは疲れ・病気と家出はストレス。印が偽なら null(今の長さ)
 const amgbCondLen = (load, r) => (amgbLive() ? MASMON_CALC.condLen(load, r) : null);
 const amgbLifeOver = (aid, row) => { if (!amgbLive()) return false; const b = amgbEntryOf(aid, row); return !!b && b.life >= 1000; };
+// 寿命の見え方(社長 12/19「寿命が分かるようにもしてほしい」): 来たか・残りの目安(日)・もうすぐか(warnDays 以下)。数え方は amgbLifeOver・くわしい画面と同じ。印が偽なら null
+const amgbLifeLeftOf = (aid, row) => {
+  if (!amgbLive() || !row) return null; const b = amgbEntryOf(aid, row); if (!b) return null;
+  const f = amgbLifeFrac(b); const left = Math.max(0, Math.ceil((1 - f) * MASMON_CALC.lifeLen(b.pol, AMGB_NUM.baseLife)));
+  return { over: f >= 1, left, soon: f < 1 && left <= AMGB_NUM.warnDays };
+};
 
 // ---- 育成(56-assistant-life-masmon-grow.jsx の amgCatchUp・amgDo)から呼ぶ受け口。印が偽なら何もしない ----
 // その回の前に、日が変わっていれば年齢と寿命を進める・関わらない日の忠誠度/人気を下げる(冬眠中の子は rows に無いので進まない)
@@ -124711,6 +125073,12 @@ const amgPowerOf = (aid, row) => {
 const amgbStars = (pop) => (pop >= 90 ? '★★★' : pop >= 60 ? '★★' : pop >= 30 ? '★' : '');
 
 // ---- 画面 ----
+// 寿命の印: 来た子は「⏳ 寿命」(灰)・もうすぐ(残り warnDays 日以下)は「⏳ 寿命まで あと約N日」(橙)・まだ長い子は同じ字を控えめに
+function AmgbLifeChip({ aid, row }) {
+  const x = amgbLifeLeftOf(aid, row); if (!x) return null;
+  const cls = x.over ? 'bg-slate-600 text-slate-100' : x.soon ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 border border-white/15';
+  return <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-black leading-none ${cls}`} data-amgb-life-chip={x.over ? 'over' : x.soon ? 'soon' : 'long'}>{x.over ? '⏳ 寿命' : `⏳ 寿命まで あと約${x.left}日`}</span>;
+}
 const useAmgbState = () => {
   const [st, setSt] = React.useState(AMGB_STORE.state);
   React.useEffect(() => { AMGB_STORE.subs.add(setSt); if (amgbOn()) void AMGB_STORE.load(); return () => { AMGB_STORE.subs.delete(setSt); }; }, []);
@@ -124767,7 +125135,7 @@ function AmgbBedPanel({ bed }) {
         <p>忠誠度 <b className="text-amber-200" data-amgb-bed-loy>{Math.round(b.loy)}</b></p>
         <p>人気 <b className="text-amber-200" data-amgb-bed-pop>{Math.round(b.pop)}</b></p>
         <p data-amgb-bed-age={b.age}>🎂 {MASMON_CALC.ageLabel(b.age)}</p>
-        <p data-amgb-bed-life={b.life}>{f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
+        <p data-amgb-bed-life={b.life}>{f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
       </div>
       <p className="mt-0.5 text-[9.5px] font-bold text-slate-400">眠っている間は年をとりません</p>
     </div>);
@@ -124810,7 +125178,7 @@ function AmgbPanel({ who, t }) {
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-x-3 text-[10.5px] font-bold text-slate-200">
         <p data-amgb-age={b.age}>🎂 {MASMON_CALC.ageLabel(b.age)}</p>
-        <p data-amgb-life={b.life}>{f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
+        <p data-amgb-life={b.life}>{f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`}</p>
       </div>
       <p className="mt-1 text-[10.5px] font-bold text-emerald-200" data-amgb-type={gt.key}>📊 成長の型: {gt.name}{f >= 1 ? '' : inPeak ? ` ・ いまピーク(伸び ×${mult})` : toPeak > 0 ? ` ・ ピークまで あと約${toPeak}日` : ` ・ 伸び ×${mult}`}</p>
       <AmgbCurve gt={b.gt} frac={f}/>
@@ -129576,8 +129944,11 @@ const amgrPlanOf = (kind, k) => (kind === 'heavy'
   ? { name: AMG_HEAVY[k], main: k, sub: AMG_SUB[k], down: AMGR_DOWN[k] }
   : { name: AMG_LIGHT[k], main: k, sub: '', down: '' });
 
-// 寿命が来た子(絆・印 assistantMasmonBond)への案内
-const amgrLifeOverText = (row) => `${(row && row.nick) || 'このマスモン'}は寿命が来たので、もう能力は伸びません(対戦には出られます)`;
+// 寿命が来た子(絆・印 assistantMasmonBond)への案内。チケットでは少しだけ伸びる(社長 12/19「寿命でも少しは上がるようにする」・自主育成は止まったまま)
+const amgrLifeOverText = (row) => `${(row && row.nick) || 'このマスモン'}は寿命が来たので、伸びは少しだけです`;
+// 寿命が来た子の伸び: ふつうの 1/4(切り上げ・最低1)。重いチケットの下がる分も同じ割合にする
+const AMGR_LIFE_OVER_RATE = 0.25;
+const amgrLifeOverAmt = (n) => (n > 0 ? Math.max(1, Math.ceil(n * AMGR_LIFE_OVER_RATE)) : n);
 // ---------- チケットを使う ----------
 // 返り: { ok:true, nick, kind, name, rows:[{k,from,to}], fat } か { ok:false, why }
 // 同じ日・同じマスモンにチケットで上げられる残り(0 なら今日はもう使えない)
@@ -129594,7 +129965,8 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const row = amgrRowsOf(aid).find(r => amgMonKey(r.slot, r.monster) === key); if (!row) return { ok: false, why: '選び直してください' };
   const day = amgrToday(now);
   const e0 = (AMG_STORE.state.mons[aid] || {})[key]; if (!e0) return { ok: false, why: '読み込み中です' };
-  if (typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row)) return { ok: false, why: amgrLifeOverText(row) }; // 絆: 寿命が来た子は伸びない(チケットを減らす前に止める・社長「寿命が来たら伸びが止まるだけ」)
+  // 絆: 寿命が来た子もチケットは使える。伸びは少しだけ(社長 12/19 で「寿命が来たら伸びが止まるだけ」から変更)
+  const lifeOver = typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   if (e0.st[k] >= AMG_MAX) return { ok: false, why: `${amgrStatName(k)}はもう上限です` };
   if (amgrTickets(kind) <= 0) return { ok: false, why: `${AMGR_TICKET_NAME[kind]}が足りません` };
   // 同じマスモンに同じ日にチケットで上がる合計は、サーバの1日の上限から自主育成の1日の最大を引いた分まで(枚数の制限はない・2026-11-12)
@@ -129610,10 +129982,10 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const e = { ...e0, st: { ...e0.st }, cg: { ...(e0.cg || {}) } };
   const g = {}; const rows = [];
   const bump = (s, n) => { const from = e.st[s]; const to = amgClamp(from + n, 1, AMG_MAX); if (to === from) return; e.st[s] = to; g[s] = (g[s] || 0) + (to - from); rows.push({ k: s, from, to }); };
-  const upOf = (s, [lo, hi]) => Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace));
+  const upOf = (s, [lo, hi]) => { const n = Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace)); return lifeOver ? amgrLifeOverAmt(n) : n; };
   const plan = amgrPlanOf(kind, k);
   const room = Math.max(1, dayCap - prior); // この1枚で上がる分の合計の上限(同じ日の残り)
-  if (kind === 'heavy') { const main = Math.min(upOf(plan.main, AMGR_NUM.heavyMain), room); bump(plan.main, main); bump(plan.sub, Math.min(upOf(plan.sub, AMGR_NUM.heavySub), Math.max(0, room - main))); bump(plan.down, -amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])); e.fat = amgClamp(e.fat + AMGR_NUM.heavyFat, 0, 100); }
+  if (kind === 'heavy') { const main = Math.min(upOf(plan.main, AMGR_NUM.heavyMain), room); bump(plan.main, main); bump(plan.sub, Math.min(upOf(plan.sub, AMGR_NUM.heavySub), Math.max(0, room - main))); bump(plan.down, -(lifeOver ? amgrLifeOverAmt(amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])) : amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1]))); e.fat = amgClamp(e.fat + AMGR_NUM.heavyFat, 0, 100); }
   else bump(plan.main, Math.min(upOf(plan.main, AMGR_NUM.light), room));
   const net = Object.values(g).reduce((a, n) => a + n, 0);
   if (net > 0) e.cg.ranch = Math.round(((e.cg.ranch || 0) + net) * 100) / 100; // 関わって伸びた分(M/B管理)
@@ -129623,7 +129995,7 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const R2 = AMGR_STORE.state;
   const up = Object.values(g).reduce((a, n) => a + Math.max(0, n), 0);
   amgrSave({ ...R2, gain: { ...(R2.gain || {}), [aid]: { ...((R2.gain || {})[aid] || {}), [key]: { d: day, n: prior + up } } }, last: { ...R2.last, [aid]: { a: life.abs, nick: row.nick || '', kind, rows } } });
-  return { ok: true, nick: row.nick || '', kind, name: plan.name, rows, fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0 };
+  return { ok: true, nick: row.nick || '', kind, name: plan.name, rows, fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0, lifeOver };
 };
 
 // ---------- 画面 ----------
@@ -129674,7 +130046,8 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
   const name = who ? who.name : aid;
   const have = info ? info[kind] : 0;
   const dayFull = row && amgrDayPrior(aid, amgMonKey(row.slot, row.monster), amgrToday()) >= amgrDayCap();
-  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : !res && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row) ? amgrLifeOverText(row) : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const lifeOver = !!row && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
@@ -129696,6 +130069,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             <p className="text-[13px] font-black">{res.kind === 'heavy' ? '🏋️' : '🎫'} {res.name}({AMGR_TICKET_NAME[res.kind]})</p>
             {res.rows.map(r => <p key={r.k} className="mt-1 flex justify-between text-[13px] font-black" data-amgr-row={r.k}><span>{amgrStatName(r.k)}</span><span className={r.to >= r.from ? 'text-emerald-300' : 'text-rose-300'}>{r.from} → {r.to}({amgrSignText(r.to - r.from)})</span></p>)}
             {res.fat > 0 && <p className="mt-1 flex justify-between text-[11px] font-bold text-slate-300"><span>疲れ</span><span>+{res.fat}</span></p>}
+            {res.lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>寿命が来たので、伸びは少しだけでした</p>}
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} mt-3 w-full bg-slate-700`}>閉じる</button>
           </div>
         ) : (<>
@@ -129708,6 +130082,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {['light', 'heavy'].map(x => <button key={x} type="button" onClick={() => setKind(x)} data-amgr-kind={x} className={`min-h-[44px] rounded-xl border text-[12px] font-black ${kind === x ? (x === 'heavy' ? 'border-orange-300 bg-orange-800' : 'border-emerald-300 bg-emerald-800') : 'border-white/20 bg-slate-800'}`}>{x === 'heavy' ? '🎟️ 重トレーニング' : '🎫 トレーニング'}<small className="block text-[10px] font-bold text-slate-200">残り {info ? info[x] : 0}枚</small></button>)}
           </div>
+          {row && typeof AmgbLifeChip === 'function' && <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-black" data-amgr-life-row><span className="min-w-0 truncate">{row.nick || (ALL_PLAYER_MONSTERS[row.monster] && ALL_PLAYER_MONSTERS[row.monster].name) || ''}</span><AmgbLifeChip aid={aid} row={row}/></p>}
           <div className="mt-2 grid grid-cols-3 gap-1.5" data-amgr-stats>
             {AMG_KEYS.map(s => <button key={s} type="button" onClick={() => setK(s)} data-amgr-stat={s} className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border text-[12px] font-black ${k === s ? 'border-2 border-emerald-300 bg-emerald-900' : 'border-white/15 bg-slate-800'}`}>
               {info && row && s === info.ask.k && amgMonKey(row.slot, row.monster) === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
@@ -129717,6 +130092,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             ? `${plan.name}: ${amgrStatName(plan.main)}が大きく上がり、${amgrStatName(plan.sub)}も少し上がる。かわりに${amgrStatName(plan.down)}が少し下がる。疲れが少したまる`
             : `${plan.name}: ${amgrStatName(plan.main)}が上がる`}</p>
           {(err || block) && <p className="mt-1 text-[11px] font-bold text-rose-200" data-amgr-why>{err || block}</p>}
+          {!err && !block && lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>{amgrLifeOverText(row)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
             <button type="button" disabled={!!block} onClick={use} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
@@ -129738,6 +130114,7 @@ function AssistantMasmonRanchBand() {
     <div className="w-full max-w-md mx-auto mb-2 rounded-2xl border border-emerald-300/70 bg-emerald-950/90 p-2.5 text-white" data-amgr-band>
       <p className="text-[12px] font-black">🥚 {ids.map(nm).join('・')}が来ています</p>
       {first && <p className="text-[11.5px] font-bold text-emerald-100">{nm(open[0])}「{assistantMasmonRanchAskText(open[0], first.ask, first.abs)}」</p>}
+      {first && typeof AmgbLifeChip === 'function' && (() => { const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key); return r ? <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100" data-amgr-band-life><span className="min-w-0 truncate">{first.ask.nick}</span><AmgbLifeChip aid={open[0]} row={r}/></p> : null; })()}
       {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95">🎫 助手マスモンにチケットを使う(あと{open.length}人)</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>
