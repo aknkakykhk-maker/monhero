@@ -75,6 +75,11 @@ const BQ_BLACKBAND_MEMBER_DYE_MASK = "images/monsters/bq-blackband-member-dye-ma
 const BQ_BLACKBAND_CONDUCTOR_IMG = "images/monsters/bq-blackband-conductor.png?v=f61c53d2245f";
 const BQ_BLACKBAND_CONDUCTOR_DYE_MASK = "images/monsters/bq-blackband-conductor-dye-mask.PNG?v=e87f38ff7d35";
 const BQ_SCORE_AVATAR_IMG = "images/monsters/bq-score-avatar.png?v=19aa34a38685";
+// 第3章「宝箱の島」の山場の敵の絵(2026-12-19 ぽっけ作・tools/image/prepare-bq-enemy-art.js)。種族は仮のまま、絵だけ(BEAT_QUEST_STORY_FOES の look)
+const BQ3_SAND_CRAB_IMG = "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4";
+const BQ3_NEST_BIRD_IMG = "images/monsters/bq3-nest-bird.png?v=44c8dfa7b3b0";
+const BQ3_HERMIT_CRAB_IMG = "images/monsters/bq3-hermit-crab.png?v=ff170a024636";
+const BQ3_TAG_SERPENT_IMG = "images/monsters/bq3-tag-serpent.png?v=906a2ffe4102";
 const BQ_SCORE_AVATAR_DYE_MASK = "images/monsters/bq-score-avatar-dye-mask.PNG?v=dd3ece325963";
 // 色替え・闇落ちの変わり種用の部位の型(赤=① / 緑=② / 青=③・絵と同じ大きさ)。種族 id → 型。
 // 変わり種を作るときに染色(15-dye-and-art.jsx の EXACT_DYE_MASKS と部位の定義・dye-precision-check.js の承認済みの一覧)へ移す。いまは置き場所だけ
