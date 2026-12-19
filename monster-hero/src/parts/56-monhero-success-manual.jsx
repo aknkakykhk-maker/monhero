@@ -79,7 +79,7 @@ function MsaTechName({ name, icon = '', className = '' }) {
   );
 }
 // 画面の技名の札で、入りきらない言葉があれば字を 0.5px ずつ小さくする(最低 10px まで。Issue #6807 UI-5: それ以上は小さくせず、言葉の中で折って全文見せる)
-const msaFitTechNames = () => {
+const msaFitTechNames = (scope = document) => {
   try {
     // 字(フォント)が遅れて読み込まれると幅が変わるので、そのあとと、画面の向き・大きさが変わったときにも縮め直す(2026-11-14 社長「札から字がはみ出す」)
     if (typeof window !== 'undefined' && !window.__msaFitHooked) {
@@ -87,7 +87,7 @@ const msaFitTechNames = () => {
       if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => msaFitTechNames());
       window.addEventListener('resize', () => msaFitTechNames());
     }
-    document.querySelectorAll('[data-msa-tn]').forEach((el) => {
+    scope.querySelectorAll('[data-msa-tn]').forEach((el) => {
       el.style.fontSize = '';
       el.style.letterSpacing = '';
       el.classList.remove('msa-tn-brk', 'msa-tn-tight');
@@ -276,13 +276,19 @@ const msaKindIcon = (t) => (t && t.kind === 'pow' ? '🏋️' : '📖');
 // look='a' … 案A(2列×2段・技の絵・性能の2行。モンサクの試合)。無ければ今までの4列の札
 const MSA_DC_HIT_MEMO = {};
 function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastMove = null, hintId = null, onOpen = null, busy = false, dataSide = '', look = '' }) {
-  useEffect(() => { msaFitTechNames(); });
+  // モンサクの試合は自分と相手の札が同時に更新される。各列で自分の技名だけを測る。
+  // 画面回転・フォント読み込み・一覧を開いた時の全体調整は従来どおり。
+  const cardsRef = React.useRef(null);
+  useEffect(() => {
+    const row = cardsRef.current;
+    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
+  });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   // 2026-11-20 バ-48: 命中%が番ごとに変わる理由が分からない → 前に出した値より上がった/下がったを ▲▼ で出す(同じ技のあいだだけ・理由はガッツ)
   //   手動の帯は番ごとに作り直されるので、覚えは札の外(MSA_DC_HIT_MEMO)に置く。1分より前の覚えは別の試合として使わない
   const memoOf = (d) => { const m = MSA_DC_HIT_MEMO[`${dataSide}:${d}`]; return m && Date.now() - m.at < 60000 ? m : null; };
   return (
-    <div className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
+    <div ref={cardsRef} className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
       {[0, 1, 2, 3].map((d) => {
         const at = msaTechsAt(list, d);
         // いまの間合いで、代表でない技を使ったときは、その技を札に出す(観戦で何を撃ったか分かるように)
@@ -411,7 +417,11 @@ function useMsxManualMatch(engine, input, choices, key) {
 const msxTechItems = (opt) => (opt && Array.isArray(opt.tech) ? opt.tech : []).map((t) => ({ ...t, id: t.key, hit: Number.isFinite(t.p) ? t.p : 0, power: Number.isFinite(t.power) ? t.power : 1 }));
 function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
   const [sheet, setSheet] = useState(sheetInit);
-  useEffect(() => { msaFitTechNames(); });
+  const barRef = React.useRef(null);
+  useEffect(() => {
+    // モンサクの手番では子の MsaDistCards と MsaTechSheet が測る。帯には別の技名はない。
+    if (!barRef.current || !barRef.current.closest('[data-msc-match]')) msaFitTechNames();
+  });
   if (!opt) return null;
   const isHint = (c) => !!(opt.hint && opt.hint.type === c.type && (c.key == null || opt.hint.key === c.key) && (c.step == null || opt.hint.step === c.step) && (c.to == null || opt.hint.to === c.to));
   const go = (c) => { if (!busy && onPick) onPick(c); };
@@ -441,7 +451,7 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
   const maOf = (t) => (maStep ? opt.moveAtk.find((x) => x.step === maStep && x.key === t.id) || null : null);
   const maPct = (v) => Math.round((Number(v) || 0) * 100);
   return (
-    <div className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
+    <div ref={barRef} className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
       <div className="msxm-top">
         <span>{busy ? '相手の番…' : 'あなたの番'}</span>
         <b>間合い {MSX_MANUAL_DIST[opt.dist]}</b>

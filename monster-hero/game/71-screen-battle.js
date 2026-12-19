@@ -4307,6 +4307,24 @@ const tacticsPopupShortText = text => {
   const k = t.search(/[\s　・、]/);
   return k > 0 ? t.slice(0, k) : t;
 };
+const TacticsSlotIdleArt = React.memo(({
+  baseId,
+  src,
+  alt
+}) => React.createElement(MonsterIdleArt, {
+  baseId: baseId,
+  image: React.createElement(DyedMonsterImage, {
+    battleArt: true,
+    baseId: baseId,
+    src: src,
+    alt: alt,
+    style: {
+      width: '58px',
+      height: '58px'
+    },
+    className: "z-10 object-contain drop-shadow-md"
+  })
+}));
 function BattleScreen({
   battleOverlayOpen = false,
   applyTurnDamageReduction,
@@ -8006,6 +8024,10 @@ function BattleScreen({
         },
         className: "z-10 object-contain drop-shadow-md"
       }))
+    }) : tacticsNewLayout && !ecoBattleView && !idleMotionOff && s.colors == null ? React.createElement(TacticsSlotIdleArt, {
+      baseId: s.id,
+      src: s.imgUrl,
+      alt: s.name
     }) : slotArt(React.createElement(DyedMonsterImage, {
       battleArt: true,
       baseId: s.id,
