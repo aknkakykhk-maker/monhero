@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 58d5b2ea832422ed
+// generated-sha256: e30791d873ad18a5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -181336,7 +181336,10 @@ function MonsterHeroGame() {
   // 曲えらびで選んだ曲を、事前ダウンロード(入のときだけ)が前もって落とす
   useEffect(()=>{if(String(gameState).startsWith('RHYTHM'))ASSET_CACHE.noteSong(rhythmSelectedSongId);},[rhythmSelectedSongId,gameState]);
   const rhythmPreviewSongId=gameState==='RHYTHM_MULTI'&&rhythmMultiPreviewSongId?rhythmMultiPreviewSongId:rhythmSelectedSongId;
-  const rhythmPreviewSong=rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null;
+  // 試聴しない画面では、再描画ごとの全曲の照合を省く。
+  const rhythmPreviewSong=RHYTHM_PREVIEW_SCREENS.includes(gameState)
+    ? rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null
+    : null;
   // 観戦の画面が観戦している曲を流しているあいだは、試聴も待機の曲も止める(r1115-190。やめたら false に戻り、元の曲を流し直す)
   const rhythmWatchAudioOn=useRhythmWatchAudioOn();
   const rhythmPreviewTrackId=!rhythmWatchAudioOn&&rhythmSettings.songPreviewEnabled&&RHYTHM_PREVIEW_SCREENS.includes(gameState)&&rhythmPreviewSong
@@ -181548,8 +181551,8 @@ function MonsterHeroGame() {
   const [friendCandidate, setFriendCandidate] = useState(null);   // { id, userName, phase:'ask'|'busy'|'done', text }
   // 公開前は入口ごと出さない(週間ランキングと同じフラグで出し入れする)
   const rhythmHistoryReleased = RELEASE_FLAGS.rhythmWeeklyRanking === true;
-  // 入口に出す件数。開くまでは一覧を組み立てない(プロフィールを開くたびに数えるのは無駄)
-  const rhythmHistoryCount = rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
+  // 入口の件数はプロフィールだけで使う。週やイベントの切り替わりは従来どおり描画時に反映する。
+  const rhythmHistoryCount = gameState==='PROFILE' && rhythmHistoryReleased ? rhythmHistoryEntries(Date.now()).length : 0;
   const loadRhythmHistoryBoard = (entry, divisionId) => {
     if (!entry) return;
     setRhythmEventDivision(prev => ({ ...prev, history: divisionId }));
