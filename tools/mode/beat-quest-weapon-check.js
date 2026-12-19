@@ -396,7 +396,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
 // ── 段(r1215-010・PLAN docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md) ──
 {
   const T = Z.BEAT_QUEST_WEAPON_TIERS, ids = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
-  ok('段: 20形すべてに段の名前が10段以上', ids.every((f) => Array.isArray(T[f]) && T[f].length >= 10), ids.filter((f) => !(T[f] && T[f].length >= 10)).join(','));
+  ok('装備ランクⅠ〜ⅩⅣの全20形に名前がある', ids.every((f) => Array.isArray(T[f]) && T[f].length === 14), ids.filter((f) => !(T[f] && T[f].length === 14)).join(','));
   const names = ids.flatMap((f) => T[f] || []);
   ok('段: 名前はかぶらない', new Set(names).size === names.length, names.length);
   const O = Z.BEAT_QUEST_WEAPON_FORMS_OF, sps = Z.beatQuestWeaponSpecies();
@@ -419,16 +419,19 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('強さ: 強化 +1 で攻撃 +2%・★は強化の分だけに掛かる', Math.abs(fx({ plus: 10 }) - fx({}) - 0.2) < 1e-9 && Math.abs(fx({ plus: 10, star: 3 }) - fx({}) - 0.32) < 1e-9 && fx({ star: 3 }) === fx({}));
   ok('強さ: 強化の上限は 1段 +10・10段 +28', Z.beatQuestWeaponPlusMax(1) === 10 && Z.beatQuestWeaponPlusMax(3) === 14 && Z.beatQuestWeaponPlusMax(10) === 28);
   ok('強さ: 1章ぶんで 強化(+10)> 段(+2)', fx({ plus: 10 }) - fx({}) > fx({ tier: 3 }) - fx({}));
-  // 落ちる装備ランク(社長 12/19): 章 c は c 〜 c+2(第8章から Ⅷ〜Ⅹ)、まれに +1・+2 まで(Ⅹを越えない)。上限(回廊)を超えない
+  ok('装備ランクⅪ〜ⅩⅣの攻撃・強化上限と保存', [11, 12, 13, 14].every((tier) =>
+    Math.abs(fx({ tier }) - fx({ tier: tier - 1 }) - 0.04) < 1e-9 && Z.beatQuestWeaponPlusMax(tier) === 8 + 2 * tier
+    && Z.beatQuestNormalizeWeapon({ ...base, tier, plus: 99 }).plus === 8 + 2 * tier));
+  // 落ちる装備ランク(社長 12/19): 章 c は c 〜 c+2(第12章は Ⅻ〜ⅩⅣ)、まれに +1・+2 まで(ⅩⅣを越えない)。上限(回廊)を超えない
   const R = rng(91), cnt = (ch, boss, cap = 0) => { const c = {}; for (let i = 0; i < 20000; i++) { const t = Z.beatQuestWeaponRollTier({ chapter: ch, boss, cap }, R); c[t] = (c[t] || 0) + 1; } return c; };
   const span = (c) => { const ks = Object.keys(c).map(Number); return Math.min(...ks) + '〜' + Math.max(...ks); };
   const rows = [];
   for (let ch = 1; ch <= 12; ch++) {
-    const lo = Math.min(ch, 8), road = cnt(ch, false), boss = cnt(ch, true);
+    const lo = ch, road = cnt(ch, false), boss = cnt(ch, true);
     const main = (c) => [lo, lo + 1, lo + 2].reduce((a, t) => a + (c[t] || 0), 0) / 20000;
     rows.push('第' + ch + '章 道中 ' + span(road) + ' / ボス ' + span(boss));
-    ok('落ちる装備ランク: 第' + ch + '章は ' + lo + '〜' + (lo + 2) + '(道中・ボス)・まれに上・Ⅹを越えない',
-      [road, boss].every((c) => Object.keys(c).every((t) => t >= lo && t <= Math.min(10, lo + 4))) && main(road) > 0.97 && main(boss) > 0.95
+    ok('落ちる装備ランク: 第' + ch + '章は ' + lo + '〜' + (lo + 2) + '(道中・ボス)・まれに上・ⅩⅣを越えない',
+      [road, boss].every((c) => [lo, lo + 1, lo + 2].every((t) => c[t] > 0) && Object.keys(c).every((t) => t >= lo && t <= Math.min(14, lo + 4))) && main(road) > 0.97 && main(boss) > 0.95
       && Z.beatQuestRankDropLo(ch) === lo && Z.beatQuestRankDropHi(ch) === lo + 2, JSON.stringify({ road, boss }));
   }
   console.log('  章ごとの幅(20000回ずつ): ' + rows.join(' | '));
@@ -438,7 +441,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('落とし物: 印に段が付く(:tN)・作った武器も同じ段', ids2.every((id) => /:t\d+$/.test(id)) && ids2.every((id) => Z.beatQuestWeaponFromDrop(id).tier === Z.beatQuestWeaponDropOf(id).tier));
   ok('落とし物: 段の無い前の印は1段目', Z.beatQuestWeaponDropOf('w:Pixie:staff:R:all').tier === 1 && Z.beatQuestWeaponDropOf('w:Pixie:staff:N:t3').tier === 3);
   ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === 'ロングソード' && Z.beatQuestWeaponTierName({ form: 'sword' }) === '見習いの剣');
-  ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章の上限 +2(Ⅹまで)・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(0) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 6 && Z.beatQuestCorridorTierCap(8) === 10 && Z.beatQuestCorridorTierCap(12) === 10 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
+  ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章の上限 +2(ⅩⅣまで)・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(0) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 6 && Z.beatQuestCorridorTierCap(6) === 10 && Z.beatQuestCorridorTierCap(8) === 12 && Z.beatQuestCorridorTierCap(12) === 14 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
   // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
   const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
   ok('遠征の章: 物語・修行の場・今週のボスで run.ch を入れ、落とし物に渡す', /story: no, ch: at \? at\.ch\.chapter : 1/.test(scr) && /train: spot\.id, ch \}/.test(scr) && /battle\.run\.ch = Math\.max\(1, Math\.floor\(Number\(ch\)\) \|\| 1\)/.test(scr) && /chapter: rewardChapter/.test(turn));
@@ -485,10 +488,10 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
 }
 
-// 全種 × 各形 × レア度 × 段1〜10。保存の全枠と、戦い／技セットで使える枠を別々の期待値で確かめる。
+// 全種 × 各形 × レア度 × 装備ランクⅠ〜ⅩⅣ。保存の全枠と、戦い／技セットで使える枠を別々の期待値で確かめる。
 { let n = 0, equipped = 0, badCount = [], badSub = [], badSave = [], badNorm = [], badBattle = [], badGutsWord = 0; const gutsNames = new Set();
   const storedSlots = { N: 'nu', U: 'nuf', R: 'nufx', L: 'nufxL' }, activeSlots = { N: 'u', U: 'f', R: 'x', L: 'Lx' };
-  for (const sp of Z.beatQuestWeaponSpecies()) for (const form of Z.beatQuestWeaponFormsOf(sp)) for (const rarity of ['N', 'U', 'R', 'L']) for (let tier = 1; tier <= 10; tier++) {
+  for (const sp of Z.beatQuestWeaponSpecies()) for (const form of Z.beatQuestWeaponFormsOf(sp)) for (const rarity of ['N', 'U', 'R', 'L']) for (let tier = 1; tier <= 14; tier++) {
     const w = Z.beatQuestWeaponMake({ uid: 'main-test', sp, form, rarity, tier }, () => 0.6);
     const saved = JSON.stringify(w), a = Z.beatQuestWeaponActiveTechs(w), tag = `${sp}/${form}/${rarity}/${tier}`;
     const ids = (slots) => Array.from(slots, (s) => 'wq:main-test:' + s), active = ids(activeSlots[rarity]);
@@ -510,18 +513,18 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
     if (!same(w.techs.map((t) => t.slot), [...storedSlots[rarity]]) || !same(Z.beatQuestWeaponTechs(w).map((t) => t.id), ids(storedSlots[rarity]))
       || JSON.stringify(w) !== saved) badSave.push(tag);
   }
-  ok('全通り: 30種の計76組 × 4種類 × 10段を下回らず、全件で戦いを開始', n >= 3040 && equipped === n, `${equipped}/${n}通り`);
+  ok('全通り: 30種の計76組 × 4種類 × 装備ランク14種類を下回らず、全件で戦いを開始', n >= 4256 && equipped === n, `${equipped}/${n}通り`);
   ok('使える武器の技の数: N=u・U=f・R=x の1つ、L=伝説の技と追加技の2つ', !badCount.length, `${n}通り中 ${badCount.length}${badCount.length ? ` 例 ${badCount.slice(0, 3).join(' ')}` : ''}`);
   ok('使える武器の技: 正規化を通しても武器全体・使える技が同じ', !badNorm.length, `${n}通り中 ${badNorm.length}`);
   ok('使える武器の技: サブは n = 1つ目・u = 2つ目(1つの武器はどちらでも1つ目)', !badSub.length, `${n}通り中 ${badSub.length}`);
   ok('使える武器の技: 引いても武器の保存(枠・熟練・ID)を書き換えない・保存の全枠と id が一致', !badSave.length, `${n}通り中 ${badSave.length}`);
-  ok('使える武器の技: 戦い・技セットの候補が期待どおり(段1〜10)', !badBattle.length && equipped > 0, `${equipped}通り中 ${badBattle.length}`);
+  ok('使える武器の技: 戦い・技セットの候補が期待どおり(装備ランクⅠ〜ⅩⅣ)', !badBattle.length && equipped > 0, `${equipped}通り中 ${badBattle.length}`);
 }
 
 { const GU = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero/src/parts/39-beat-quest-gear-ui.jsx'), 'utf8');
   // 社長 12/16「段表示はいらない」→ 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」: 「○段」の字は出さない・札の右下はローマ数字だけ
   ok('段の字を画面に出さない(札の「○段」・鍛冶場の「強化の上限(○段)」)', !/\}段</.test(GU) && !/強化の上限\(\{/.test(GU));
-  ok('札の右下の段はローマ数字(Ⅰ〜Ⅹ)', /<i className="tr num">\{beatQuestWeaponTierRoman\(w\)\}<\/i>/.test(GU)
-    && ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'].every((r, k) => Z.beatQuestWeaponTierRoman({ ...Z.beatQuestWeaponMake({ uid: 'roman', sp: 'Pixie', form: 'staff', rarity: 'N', tier: k + 1 }, () => 0.5) }) === r)); }
+  ok('札の右下の装備ランクはローマ数字(Ⅰ〜ⅩⅣ)', /<i className="tr num">\{beatQuestWeaponTierRoman\(w\)\}<\/i>/.test(GU)
+    && ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ'].every((r, k) => Z.beatQuestWeaponTierRoman({ ...Z.beatQuestWeaponMake({ uid: 'roman', sp: 'Pixie', form: 'staff', rarity: 'N', tier: k + 1 }, () => 0.5) }) === r)); }
 console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
 process.exit(ng ? 1 : 0);
