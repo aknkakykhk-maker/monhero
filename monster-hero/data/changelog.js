@@ -60,7 +60,8 @@ const CHANGELOG = [
     ],
     gallery:[
       { caption:'フロリエルの紹介', image:'images/events/floriel-profile.jpg?v=b204739e3fc7' },
-      { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
+      { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
+      { caption:'フロリエル(変身前) 染色イメージ「月夜のうさぎ」(①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様)', image:'images/events/floriel-dye-preview-before.jpg?v=5bf7af4b1f10' },
     ],
     assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market' },
   },
@@ -84,7 +85,7 @@ const CHANGELOG = [
       "染め方：HOMEの「M/B管理」→「マスモン一覧(バトル)」で染めたいモンスターを選び、「育成・カスタム」の「🎨 染色」を押します(マーケットの「染色もどき」を1つ使います)。変身後は①〜⑦、変身前は①〜⑤の部位ごとに色と濃さを選び、「この色に染める」で決まります。",
     ],
     gallery:[
-      { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
+      { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
     ],
   },
   {
