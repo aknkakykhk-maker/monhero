@@ -1717,7 +1717,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   }),
   120: Object.freeze({
     sp: 'Iblis',
-    name: '魔王ムー',
+    name: 'ムー',
     look: 'BqMoo'
   })
 });
@@ -2479,11 +2479,11 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     crowdAtkScale: 0.22,
     phases: Object.freeze([Object.freeze({
       hp: 88500,
-      name: '魔王ムー',
+      name: 'ムー',
       look: 'BqMoo'
     }), Object.freeze({
       hp: 88750,
-      name: '覚醒ムー',
+      name: 'ムー',
       look: 'BqAwakeMoo'
     }), Object.freeze({
       hp: 88750,
@@ -6894,6 +6894,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
