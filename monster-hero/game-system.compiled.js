@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c106cf115c7a2527
+// source-sha256: 159d3ae4a47215eb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -241557,7 +241557,7 @@ let xmasNovelEndsSplitCache = null;
 const xmasNovelEndsSplitOf = script => {
   if (xmasNovelEndsSplitCache && xmasNovelEndsSplitCache.script === script) return xmasNovelEndsSplitCache.map;
   const groups = {};
-  const aheadAll = to => {
+  const traceAhead = to => {
     const e0 = xmasNovelEndingAheadPass(script, to);
     if (e0) return [{
       e: e0,
@@ -241601,6 +241601,11 @@ const xmasNovelEndsSplitOf = script => {
     }
     return out;
   };
+  const paths = new Map();
+  const aheadAll = id => {
+    if (!paths.has(id)) paths.set(id, traceAhead(id));
+    return paths.get(id);
+  };
   xmasNovelScenes(script).forEach(s => {
     if (s.ending && s.ending.id) return;
     (s.rows || []).forEach(r => {
@@ -241608,6 +241613,8 @@ const xmasNovelEndsSplitOf = script => {
       const dests = [...(Array.isArray(r.options) ? r.options.map((o, i) => [String(i), o && o.to]) : []), ...Object.entries(r.route || {})].filter(([, to]) => typeof to === 'string' && to && to !== 'END');
       dests.forEach(([pick, to]) => {
         const per = {};
+        const isScene = !!xmasNovelSceneById(script, to);
+        let rowPath;
         XMAS_NOVEL_SPLIT_COMBOS.forEach(([v, a]) => {
           const ctx = {
             flags: {
@@ -241619,8 +241626,9 @@ const xmasNovelEndsSplitOf = script => {
             endings: [],
             read: []
           };
-          const sc = xmasNovelSceneById(script, to) ? xmasNovelResolveScene(script, to, ctx) : null;
-          const list = sc ? aheadAll(sc.id) : xmasNovelFindRow(script, to) ? aheadAll(to) : [];
+          const sc = isScene ? xmasNovelResolveScene(script, to, ctx) : null;
+          if (!sc && !rowPath) rowPath = xmasNovelFindRow(script, to) ? aheadAll(to) : [];
+          const list = sc ? aheadAll(sc.id) : rowPath;
           list.forEach(({
             e,
             after
