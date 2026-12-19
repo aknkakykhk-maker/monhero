@@ -1,0 +1,6 @@
+unique 78626835 68662267 12.67%
+img 22705832 12741171 43.89%
+baseline only {
+  'images/monsters': { files: 18, bytes: 3306684 },
+  'data/images': { files: 12, bytes: 6657977 }
+} trial only {}

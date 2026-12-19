@@ -3027,7 +3027,7 @@ const ASSET_CACHE = (() => {
       listen();
       if (settings.enabled) {
         register();
-        setTimeout(startAuto, 8000);
+        setTimeout(startAuto, 45000);
       }
       return settings.enabled;
     },
