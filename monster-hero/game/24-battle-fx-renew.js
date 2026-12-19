@@ -134,6 +134,62 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     w: 192,
     h: 192,
     lazy: true
+  },
+  'floriel-skill-u0': {
+    src: 'images/fx/battle/floriel-skill-u0.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u1': {
+    src: 'images/fx/battle/floriel-skill-u1.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u2': {
+    src: 'images/fx/battle/floriel-skill-u2.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u3': {
+    src: 'images/fx/battle/floriel-skill-u3.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u4': {
+    src: 'images/fx/battle/floriel-skill-u4.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
+  },
+  'floriel-skill-u6': {
+    src: 'images/fx/battle/floriel-skill-u6.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u7': {
+    src: 'images/fx/battle/floriel-skill-u7.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-u8': {
+    src: 'images/fx/battle/floriel-skill-u8.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -171,7 +227,15 @@ const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({
   'floriel:n5': 'audio/se-bt-floriel-skill-n5.mp3',
   'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
   'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
-  'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3'
+  'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3',
+  'floriel:u0': 'audio/se-bt-floriel-skill-u0.mp3',
+  'floriel:u1': 'audio/se-bt-floriel-skill-u1.mp3',
+  'floriel:u2': 'audio/se-bt-floriel-skill-u2.mp3',
+  'floriel:u3': 'audio/se-bt-floriel-skill-u3.mp3',
+  'floriel:u4': 'audio/se-bt-floriel-skill-u4.mp3',
+  'floriel:u6': 'audio/se-bt-floriel-skill-u6.mp3',
+  'floriel:u7': 'audio/se-bt-floriel-skill-u7.mp3',
+  'floriel:u8': 'audio/se-bt-floriel-skill-u8.mp3'
 });
 const battleFxRenewSeSrc = k => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 const BATTLE_FX_RENEW = Object.freeze({
@@ -374,6 +438,38 @@ const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
   },
   n8: {
     size: 1.6
+  },
+  u0: {
+    size: 1.6,
+    y: -0.35,
+    se: 28
+  },
+  u1: {
+    size: 1.8,
+    y: -0.1
+  },
+  u2: {
+    size: 1.6,
+    y: 0.12
+  },
+  u3: {
+    size: 1.6,
+    y: -0.15
+  },
+  u4: {
+    size: 1.8
+  },
+  u6: {
+    size: 1.8,
+    y: 0.25
+  },
+  u7: {
+    size: 1.7
+  },
+  u8: {
+    size: 1.9,
+    y: -0.05,
+    se: 10
   }
 });
 const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
@@ -388,7 +484,8 @@ const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
   const t = BATTLE_FX_RENEW_FLORIEL[key];
   const H = Math.max(120, Number(hit) || 400),
     L = Math.max(H + 200, Number(ms) || H + 400);
-  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  const early = H < 300;
+  const at = [Math.round(H * (early ? 0.15 : 0.3)), Math.round(H * (early ? 0.5 : 0.65))];
   at.push(Math.max(at[1] + 40, H - 30));
   at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
   const lap = (i, max) => Math.min(max, Math.round((at[i + 1] - at[i]) * 0.2));

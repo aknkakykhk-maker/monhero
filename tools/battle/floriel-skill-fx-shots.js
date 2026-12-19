@@ -142,8 +142,14 @@ const sharp = require(path.join(__dirname, '..', 'node_modules', 'sharp'));
         window.__btFrames = [];
         if (info && at.length === 4) {
           const sheet = spec.fx[0].s;
-          at.forEach((a, i) => setTimeout(() => { window.__btFrames[i] = [...document.querySelectorAll(`[data-btfx="${sheet}"]`)].filter((e) => Number(getComputedStyle(e).opacity) > 0.05).map((e) => e.getAttribute('data-btfx-frame')).join(','); },
-            i < 3 ? Math.round((a + at[i + 1]) / 2) : a + 100));
+          // 起点は絵の層が画面に出た時刻(絵の遅れは描くまでの数十 ms。本番も同じだけ全部のコマがずれる)
+          const t0 = performance.now();
+          const start = () => {
+            if (!document.querySelector(`[data-btfx="${sheet}"]`) && performance.now() - t0 < 500) { requestAnimationFrame(start); return; }
+            at.forEach((a, i) => setTimeout(() => { window.__btFrames[i] = [...document.querySelectorAll(`[data-btfx="${sheet}"]`)].filter((e) => Number(getComputedStyle(e).opacity) > 0.05).map((e) => e.getAttribute('data-btfx-frame')).join(','); },
+              i < 3 ? Math.round((a + at[i + 1]) / 2) : a + 100));
+          };
+          requestAnimationFrame(start);
         }
         return { kind: info && info.kind, hit: info && info.hit, at };
       };
