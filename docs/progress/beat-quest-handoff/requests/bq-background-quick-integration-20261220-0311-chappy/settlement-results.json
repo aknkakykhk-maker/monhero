@@ -1,0 +1,81 @@
+{
+  "runtime": "159.0.8154.112",
+  "entry": "native IndexedDB, isolated model only; source award body, synthetic inputs/helpers; no production settlement",
+  "domains": 15,
+  "checks": 9,
+  "list": [
+    "start records immutable account/period/team; before win cannot pay",
+    "pending complete snapshot prepared independently in both tabs",
+    "strict transaction racing two tabs => one payment, one duplicate",
+    "renderer reload after commit without consuming result never pays again",
+    "passing a storeSet writer/raw external plan is rejected",
+    "interrupt after account native write success and before transaction complete: nothing paid; restart can pay once",
+    "interrupt after claims native write success and before transaction complete: nothing paid; restart can pay once",
+    "different simultaneous awards: stale prepare is rejected, rebase against committed values preserves both",
+    "before writes, all 15 domain snapshots required; old writer not imported"
+  ],
+  "expectedAfterOne": {
+    "breederXp": 19,
+    "breederPoints": 8,
+    "breederPointsGranted": 1,
+    "gold": 25,
+    "masuMons": [
+      {
+        "id": "hero",
+        "bond": 9
+      },
+      {
+        "id": "friend",
+        "bond": 5
+      }
+    ],
+    "ownedItems": {
+      "psyche": 7,
+      "shards": 5,
+      "kept": 77
+    },
+    "quickClearCounts": {
+      "hard": 4,
+      "easy": 15
+    },
+    "missions": {
+      "daily": {
+        "day_a": 5
+      },
+      "weekly": {
+        "week_a": 9
+      }
+    },
+    "assistantBonds": {
+      "mua": 10
+    },
+    "profileFrames": [
+      "mua:10"
+    ],
+    "gifts": [
+      "mua:10"
+    ],
+    "assistantRewardMarks": {
+      "v1": [
+        "old"
+      ],
+      "v2": [
+        "mua:10"
+      ]
+    },
+    "assistantLife": {
+      "facts": [
+        "mua:10"
+      ]
+    },
+    "quickProgress": {
+      "loops": 5,
+      "xp": 10,
+      "gold": 5
+    },
+    "runBondIds": [
+      "hero",
+      "friend"
+    ]
+  }
+}

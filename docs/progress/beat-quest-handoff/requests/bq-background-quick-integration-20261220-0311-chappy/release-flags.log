@@ -1,0 +1,9 @@
+OK: 公開の印 BEAT_QUEST_RELEASE が true / false の形で1つある — false
+OK: お知らせの印 BEAT_QUEST_TRIAL_NOTICE_RELEASE が true / false の形で1つある — false
+OK: 印2つの値がそろっている(片方だけ真で配らない) — BEAT_QUEST_RELEASE=false / BEAT_QUEST_TRIAL_NOTICE_RELEASE=false
+OK: RELEASE_FLAGS.beatQuestTrial は両方の印が真のときだけ真
+OK: ヘルプの「ビートクエスト(体験版)」の節は印 beatQuestTrial で出し分ける
+OK: 更新履歴にも印 beatQuestTrial で出し分ける項目がある
+OK: 体験版で遊べる最後の章は第1章(BEAT_QUEST_TRIAL_LAST_CHAPTER = 1)
+
+すべてOK

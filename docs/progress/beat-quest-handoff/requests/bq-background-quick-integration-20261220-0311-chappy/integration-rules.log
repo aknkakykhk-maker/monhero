@@ -1,0 +1,11 @@
+OK before / OFF: no enrollment or settlement
+OK story: no interim award; terminal wins once; pending not displayed
+OK training: no interim award; terminal wins once; pending not displayed
+OK Paid:true shows one clear only (injected explicit backend result)
+OK trial/preview and weekly never enroll, do not intercept native catch-up
+OK off at battle start, turn on before finish: no retroactive result
+OK late Quick session change / defeat / user exit void instead of paying
+OK bad save: story completion or training settlement returns no payout
+OK receipt backend failure, no unsafe fallback
+OK queued actions stop at current scene, saving, visibility, generation; legacy OFF
+10 integration-rule groups passed; product functions with isolated store/receipt stub.

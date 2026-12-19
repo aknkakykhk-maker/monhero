@@ -1,0 +1,74 @@
+[
+  {
+    "variant": "base-map-on-4",
+    "duration": 3.1,
+    "start": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 1,
+      "turn": 0,
+      "canAdvance": false,
+      "stage": "BATTLE",
+      "map": true
+    },
+    "end": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 1,
+      "turn": 0,
+      "canAdvance": false,
+      "stage": "BATTLE",
+      "map": true
+    },
+    "reactUpdates": 0,
+    "audioCallbacks": 0,
+    "jsErrors": 0,
+    "scope": "Chromium localhost synthetic account, sample for progression only; temporary assets missing; no speed/memory claims"
+  },
+  {
+    "variant": "joined-map-on-1",
+    "duration": 10.3,
+    "start": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 4,
+      "turn": 3,
+      "canAdvance": true,
+      "stage": "BATTLE",
+      "map": true
+    },
+    "end": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 6,
+      "turn": 8,
+      "canAdvance": true,
+      "stage": "BATTLE",
+      "map": true
+    },
+    "reactUpdates": 76,
+    "audioCallbacks": 0,
+    "jsErrors": 0,
+    "scope": "Chromium localhost synthetic account, sample for progression only; temporary assets missing; no speed/memory claims"
+  },
+  {
+    "variant": "joined-map-battle-on-1",
+    "duration": 3.1,
+    "start": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 2,
+      "turn": 2,
+      "canAdvance": false,
+      "stage": "WAVE_RESULT",
+      "map": false
+    },
+    "end": {
+      "screen": "RHYTHM_QUEST",
+      "wave": 2,
+      "turn": 2,
+      "canAdvance": false,
+      "stage": "WAVE_RESULT",
+      "map": false
+    },
+    "reactUpdates": 0,
+    "audioCallbacks": 0,
+    "jsErrors": 0,
+    "scope": "Chromium localhost synthetic account, sample for progression only; temporary assets missing; no speed/memory claims"
+  }
+]

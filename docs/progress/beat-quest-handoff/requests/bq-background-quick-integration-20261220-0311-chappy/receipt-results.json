@@ -1,0 +1,27 @@
+{
+  "runtime": "159.0.8154.112",
+  "entry": "two same-origin tabs + reload, isolated tmp profile",
+  "validTests": 18,
+  "tests": [
+    "default OFF opens no database",
+    "settle without start rejected",
+    "weekly and bad IDs rejected",
+    "2 tabs arm same battle once",
+    "other quick run and kind cannot use arm",
+    "loss, repeats amount changes, strings rejected",
+    "after armed put succeeds but transaction aborts, no pending",
+    "restart after arm and before payout keeps same ticket",
+    "32 concurrent final callbacks from 2 tabs yield one pending",
+    "reload after receipt committed (no callback acknowledgement) does not pay",
+    "clock reversed to 1970 cannot renew receipt",
+    "late abandon never erases a pending receipt",
+    "abandoned battle cannot be revived",
+    "failed begin after add success never arms",
+    "training victory with distinct ticket on same run is eligible",
+    "corrupt stored record quarantined, never overwritten",
+    "old client stale blob cannot be silently rewritten by BQ receipt",
+    "storage unavailable is blocked, not paid or lost-known"
+  ],
+  "paymentVerified": false,
+  "legacyWritesByCandidate": 0
+}
