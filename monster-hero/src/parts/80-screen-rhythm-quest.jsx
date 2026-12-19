@@ -639,7 +639,7 @@ const beatQuestTurnResolve = (s, battle) => {
     const members = s.party.members.map((m) => (fieldKeys.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m));
     const bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
     // 物語の遠征(run.story)は、今週の最大ダメージ・ランキングに数えない(r1212-002)。経験値だけ足す
-    if (battle.run && battle.run.story) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, story: battle.run.story } };
+    if (battle.run && battle.run.story) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, story: battle.run.story, ...(won ? { storySaving: true } : {}) } };
     // 修行の場(run.train・r1213-005)も同じ。経験値だけ足す(今週の最大・ランキング・覚醒の魂には数えない)
     if (battle.run && battle.run.train) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, train: battle.run.train } };
     // ふつうの遠征の記録(どの段も・今週の最大)。週は始めたときの週(またいだら書かない)
@@ -681,7 +681,7 @@ const BeatQuestKeeperNote = ({ last }) => {
 const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
-  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false); return; }
+  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false, st.last); return; }
   // ランキング用の記録を更新したら、裏で送る(失敗しても遊びは止めない。送れなければ次に開いたときに一度だけ送り直す)
   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
 };
@@ -1092,14 +1092,13 @@ const beatQuestStoryLoad = async () => {
     try { return beatQuestStoryNormalize(JSON.parse(text)); } catch (_) { return beatQuestStoryNormalize(null); } // 壊れた値は storeGet が控えに写してある
   } catch (_) { return null; }
 };
-// 1話に印を付けて書く。読めなかったときは書かずに null。書くのに失敗しても、戦い・お話は止めない(書けた形を返す)
+// 1話に印を付けて書く。読めない・書けないときは null。決着側で一度だけやり直し、戦いとお話は止めない。
 const beatQuestStoryMark = async (field, no) => {
   const p = await beatQuestStoryLoad();
   if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
-  try { await storeSet(BEAT_QUEST_STORY_KEY, next, false); } catch (_) { /* 遊びは止めない */ }
-  return next;
+  try { return await storeSet(BEAT_QUEST_STORY_KEY, next, false) ? next : null; } catch (_) { return null; }
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
@@ -1192,10 +1191,17 @@ const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
 });
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
 //   play … 終わりのお話もすぐ流すか。遠征の決着では印だけ先に付け(結果の画面の途中で閉じても進み具合は残る)、お話は結果の画面を閉じたときに流す(r1213-005 一連の流れ)
-const beatQuestStoryFinish = (no, won, play = true) => {
+const beatQuestStoryFinish = (no, won, play = true, result = null) => {
   if (!won) return;
-  // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
-  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+  // 読めない・書けないときは1回だけ読み直して再試行する。再試行に失敗してもお話は流す。
+  const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+  void mark().then((saved) => saved || mark()).then((saved) => {
+    // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
+    if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
+      ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
+    if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
+  });
 };
 // いま横の低い画面に見えているか(端末を横にした・横向きボタンで器を回した の両方。モンヒロビートの向きと同じ値を読む)。
 //   器を回したときは CSS の landscape が当たらないので、画面の根に .mhbq-wide / .mhbh-wide を付けて横の形にする(アストラ #9792 の考えを main へ移した)
@@ -1726,7 +1732,12 @@ const BeatQuestTrainIntro = () => {
   return <BeatQuestUnlockScene title="城門の外の草原" label="「城門の外の草原」の修行が解放されました" badge="修行 解放" picture="images/ui/beat-quest-unlock/unlock-training.webp"
     lines={lines} step={step} onNext={next} dataProps={{ 'data-beat-quest-train-intro': step }} nextProps={{ 'data-beat-quest-train-intro-next': '' }} />;
 };
-const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, onBack }) => {
+const BeatQuestStorySaveWarning = ({ last }) => last?.storySaveFailed ? (
+  <div role="alert" data-bq-story-save-failed style={{ flexShrink: 0, padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, textAlign: 'center', lineHeight: 1.35 }}>
+    第{last.story}話の進行を保存できませんでした
+  </div>
+) : null;
+const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
   const [trainFailed, setTrainFailed] = React.useState(false);
   const [adventureTechOpen, setAdventureTechOpen] = React.useState(false);
@@ -1788,6 +1799,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter >= 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
+      <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
@@ -3330,7 +3342,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   };
   const [closedCoach, setClosedCoach] = React.useState('');
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -3370,6 +3382,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
+      <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
@@ -3962,6 +3975,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
     return (
       <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><style>{BEAT_QUEST_CSS}</style>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="戻る" compact right={beatQuestTurnButton()} /></div>
+        <BeatQuestStorySaveWarning last={st.last} />
         {firstAgain && !st.battle ? (
           <div className="mhbq-first-again">
             <p>第1話{ep1 ? ` ${ep1.title}` : ''}</p>
@@ -3977,7 +3991,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
   const mapBack = () => { setMapOpen(false); if (openAt === 'map') onBack(); };
   if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} />;
-  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} />;
+  if (mapOpen) return <BeatQuestMapScreen last={st.last} tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;

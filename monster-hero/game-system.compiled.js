@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e7d5462f24202169
+// source-sha256: a8e1d2aa9e7e33de
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -58758,7 +58758,7 @@ const RhythmTapTest = ({
         vh = typeof window !== 'undefined' ? Number(window.innerHeight) || 0 : 0,
         live = e.touches?.length || 0;
       Array.from(e.changedTouches || []).forEach(t => {
-        if (!inArea(t.target) || RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier, e.timeStamp)) return;
+        if (!inArea(t.target) || RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier, e.timeStamp) || RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier, e.timeStamp)) return;
         RHYTHM_TOUCH_BRIDGE.touchStart(t.identifier, t.clientX, t.clientY, e.timeStamp, now, now - e.timeStamp, {
           edgePx: vw > 0 && vh > 0 ? Math.max(0, Math.min(t.clientX, vw - t.clientX, t.clientY, vh - t.clientY)) : NaN,
           live
@@ -58905,6 +58905,7 @@ const RhythmTapTest = ({
       current.activeTouchInputs = current.activeTouchInputs || new Set();
       RHYTHM_TIMING_DIAG.liveTouches(e.touches?.length || 0);
       if (e.type === 'touchend' || e.type === 'touchcancel') Array.from(e.changedTouches || []).forEach(t => {
+        RHYTHM_TOUCH_BRIDGE.forgetTouch(t.identifier, e.timeStamp);
         const key = rhythmInputKey('touch', t.identifier);
         if (current.activeTouchInputs.has(key)) return;
         if (current.droppedNoEnd?.has(key)) {
@@ -58922,7 +58923,12 @@ const RhythmTapTest = ({
         liveSkySubLanes = [],
         starts = [],
         movedTouchInputs = e.type === 'touchmove' ? new Set(Array.from(e.changedTouches || []).map(touch => rhythmInputKey('touch', touch.identifier))) : null;
-      Array.from(e.touches || []).forEach(touch => {
+      const contacts = Array.from(e.touches || []);
+      const changedStarts = e.type === 'touchstart' ? Array.from(e.changedTouches || []) : null;
+      if (changedStarts) for (const t of changedStarts) {
+        if (!contacts.some(c => c.identifier === t.identifier) && t.target && area.contains(t.target) && !RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier, e.timeStamp)) contacts.push(t);
+      }
+      contacts.forEach(touch => {
         const inputKey = rhythmInputKey('touch', touch.identifier);
         live.add(inputKey);
         const tp = inputPoint(touch.clientX, touch.clientY),
@@ -58945,7 +58951,7 @@ const RhythmTapTest = ({
           return;
         }
         current.activeTouchInputs.add(inputKey);
-        const ownStart = e.type === 'touchstart' && Array.from(e.changedTouches || []).some(t => t.identifier === touch.identifier);
+        const ownStart = e.type === 'touchstart' && changedStarts.some(t => t.identifier === touch.identifier);
         if (!ownStart) {
           const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now(),
             droppedAt = current.droppedNoEnd?.get(inputKey),
@@ -58965,7 +58971,9 @@ const RhythmTapTest = ({
             });
             return;
           }
-          if (!back && e.type !== 'touchstart') RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier, touch.clientX, touch.clientY, e.timeStamp, nowPerf, null);
+          if (!back && (e.type !== 'touchstart' || touch.target && area.contains(touch.target))) RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier, touch.clientX, touch.clientY, e.timeStamp, nowPerf, null, e.type === 'touchstart' ? {
+            revealedByStart: true
+          } : null);
         }
         const revealedStart = !ownStart;
         if (lane !== null && subLaneCoordinate !== null && !RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier)) RHYTHM_TOUCH_BRIDGE.route(revealedStart ? 'rev' : 'own');
@@ -59037,11 +59045,7 @@ const RhythmTapTest = ({
           current.droppedNoEnd = current.droppedNoEnd || new Map();
           if (current.droppedNoEnd.size > 32) current.droppedNoEnd.clear();
           current.droppedNoEnd.set(inputKey, performance.now());
-        } else {
-          current.droppedNoEnd?.delete(inputKey);
-          const m = /^touch:(-?\d+)$/.exec(String(inputKey));
-          if (m) RHYTHM_TOUCH_BRIDGE.forgetTouch(Number(m[1]));
-        }
+        } else current.droppedNoEnd?.delete(inputKey);
         current.missingHeld?.delete(inputKey);
         current.activeTouchInputs.delete(inputKey);
         current.outsideStartInputs?.delete(inputKey);
@@ -151232,7 +151236,10 @@ const beatQuestTurnResolve = (s, battle) => {
       dealt,
       newBest: false,
       exp,
-      story: battle.run.story
+      story: battle.run.story,
+      ...(won ? {
+        storySaving: true
+      } : {})
     }
   };
   if (battle.run && battle.run.train) return {
@@ -151339,7 +151346,7 @@ const BeatQuestKeeperNote = ({
 const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
-    beatQuestStoryFinish(st.last.story, st.last.won, false);
+    beatQuestStoryFinish(st.last.story, st.last.won, false, st.last);
     return;
   }
   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
@@ -152832,9 +152839,10 @@ const beatQuestStoryMark = async (field, no) => {
     [field]: [...p[field], no]
   });
   try {
-    await storeSet(BEAT_QUEST_STORY_KEY, next, false);
-  } catch (_) {}
-  return next;
+    return (await storeSet(BEAT_QUEST_STORY_KEY, next, false)) ? next : null;
+  } catch (_) {
+    return null;
+  }
 };
 const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
   if (!p || starter || replay || p.started.length || p.cleared.length) return false;
@@ -152970,9 +152978,17 @@ const beatQuestStarterJoinSave = list => BEAT_QUEST_STORE.update(s => {
     starter: next
   } : null;
 });
-const beatQuestStoryFinish = (no, won, play = true) => {
+const beatQuestStoryFinish = (no, won, play = true, result = null) => {
   if (!won) return;
-  void beatQuestStoryMark('cleared', no).catch(() => null).then(v => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => {
+  const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+  void mark().then(saved => saved || mark()).then(saved => {
+    if (result) void BEAT_QUEST_STORE.update(s => s.last === result ? {
+      last: {
+        ...result,
+        storySaving: false,
+        storySaveFailed: !saved
+      }
+    } : null);
     if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
   });
@@ -154889,12 +154905,29 @@ const BeatQuestTrainIntro = () => {
     }
   });
 };
+const BeatQuestStorySaveWarning = ({
+  last
+}) => last?.storySaveFailed ? React.createElement("div", {
+  role: "alert",
+  "data-bq-story-save-failed": true,
+  style: {
+    flexShrink: 0,
+    padding: '5px 8px',
+    background: '#562314',
+    color: '#fff3d7',
+    fontSize: 13,
+    fontWeight: 700,
+    textAlign: 'center',
+    lineHeight: 1.35
+  }
+}, "第", last.story, "話の進行を保存できませんでした") : null;
 const BeatQuestMapScreen = ({
   tier,
   party,
   trainDaily,
   adventureEquip,
   starter,
+  last,
   onBack
 }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
@@ -155001,7 +155034,9 @@ const BeatQuestMapScreen = ({
     backLabel: "クエストへ",
     compact: true,
     right: beatQuestTurnButton()
-  })), React.createElement("div", {
+  })), React.createElement(BeatQuestStorySaveWarning, {
+    last: last
+  }), React.createElement("div", {
     className: "mhbq-map-toolbar"
   }, React.createElement("span", {
     className: "prog",
@@ -157665,7 +157700,7 @@ const BeatQuestRunResult = ({
   };
   const [closedCoach, setClosedCoach] = React.useState('');
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -157725,7 +157760,9 @@ const BeatQuestRunResult = ({
   }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
-  }, beatQuestTurnButton())), React.createElement("div", {
+  }, beatQuestTurnButton())), React.createElement(BeatQuestStorySaveWarning, {
+    last: last
+  }), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
   }, React.createElement("div", {
     className: "col l"
@@ -158807,7 +158844,9 @@ const BeatQuestScreenMain = ({
       backLabel: "戻る",
       compact: true,
       right: beatQuestTurnButton()
-    })), firstAgain && !st.battle ? React.createElement("div", {
+    })), React.createElement(BeatQuestStorySaveWarning, {
+      last: st.last
+    }), firstAgain && !st.battle ? React.createElement("div", {
       className: "mhbq-first-again"
     }, React.createElement("p", null, "第1話", ep1 ? ` ${ep1.title}` : ''), React.createElement(PlateButton, {
       "data-beat-quest-first-again": true,
@@ -158831,6 +158870,7 @@ const BeatQuestScreenMain = ({
     onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
+    last: st.last,
     tier: tier,
     party: party,
     trainDaily: st.trainDaily,

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 225a229e12e4abd3
+// generated-sha256: e3a2efc3127e15c8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -35021,7 +35021,7 @@ const inputEnds=inputs=>{const run=runRef.current;if(!run||run.finished||run.pau
       RHYTHM_TOUCH_BRIDGE.liveTouches(e.touches?.length||0);
       // 先に別の指の合図で見えていた指(lateFollow)は、数え直さない。ふちからの近さ・ほかの指の有無は診断に足すだけ(2026-11-11)
       const vw=typeof window!=='undefined'?Number(window.innerWidth)||0:0,vh=typeof window!=='undefined'?Number(window.innerHeight)||0:0,live=e.touches?.length||0;
-      Array.from(e.changedTouches||[]).forEach(t=>{if(!inArea(t.target)||RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier,e.timeStamp))return;
+      Array.from(e.changedTouches||[]).forEach(t=>{if(!inArea(t.target)||RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier,e.timeStamp)||RHYTHM_TOUCH_BRIDGE.lateFollow(t.identifier,e.timeStamp))return;
         RHYTHM_TOUCH_BRIDGE.touchStart(t.identifier,t.clientX,t.clientY,e.timeStamp,now,now-e.timeStamp,{edgePx:vw>0&&vh>0?Math.max(0,Math.min(t.clientX,vw-t.clientX,t.clientY,vh-t.clientY)):NaN,live});});
       sweep();
     };
@@ -35054,8 +35054,18 @@ const inputEnds=inputs=>{const run=runRef.current;if(!run||run.finished||run.pau
 /* 【2026-11-17・r1117-002】自分の touchstart も、ほかの合図の指の一覧にも一度も出ずに、離しの合図だけ届いた接触を数える(押したのに入力にならなかった接触。数えるだけ)。
    離しの合図なしに一覧から消えていた指(droppedNoEnd)の、遅れて届いた離しは数えない */
 RHYTHM_TIMING_DIAG.liveTouches(e.touches?.length||0);
-if(e.type==='touchend'||e.type==='touchcancel')Array.from(e.changedTouches||[]).forEach(t=>{const key=rhythmInputKey('touch',t.identifier);if(current.activeTouchInputs.has(key))return;if(current.droppedNoEnd?.has(key)){current.droppedNoEnd.delete(key);return;}RHYTHM_TOUCH_BRIDGE.endOnly(e.touches?.length||0);RHYTHM_INPUT_REC.event('endOnly',{key});});
-const rect=inputAreaRect(area),live=new Set(),liveSubLanes=[],liveSkySubLanes=[],starts=[],movedTouchInputs=e.type==='touchmove'?new Set(Array.from(e.changedTouches||[]).map(touch=>rhythmInputKey('touch',touch.identifier))):null;Array.from(e.touches||[]).forEach(touch=>{const inputKey=rhythmInputKey('touch',touch.identifier);live.add(inputKey);const tp=inputPoint(touch.clientX,touch.clientY),lane=rhythmLaneAtPoint(tp.x,tp.y,rect),subLaneCoordinate=rhythmSubLaneCoordinateAtPoint(tp.x,tp.y,rect);/* 空中の段(試作): 地上と空中の真ん中より上を押した指は、レーンの光(下まで伸びる柱)を出さない(rhythmSkyGroundFeedback) */if(subLaneCoordinate!==null&&rhythmSkyGroundFeedback(tp.y,rect))liveSubLanes.push(subLaneCoordinate);else if(subLaneCoordinate!==null)liveSkySubLanes.push(subLaneCoordinate);if(current.activeTouchInputs.has(inputKey)){
+if(e.type==='touchend'||e.type==='touchcancel')Array.from(e.changedTouches||[]).forEach(t=>{
+  RHYTHM_TOUCH_BRIDGE.forgetTouch(t.identifier,e.timeStamp);
+  const key=rhythmInputKey('touch',t.identifier);if(current.activeTouchInputs.has(key))return;if(current.droppedNoEnd?.has(key)){current.droppedNoEnd.delete(key);return;}RHYTHM_TOUCH_BRIDGE.endOnly(e.touches?.length||0);RHYTHM_INPUT_REC.event('endOnly',{key});});
+const rect=inputAreaRect(area),live=new Set(),liveSubLanes=[],liveSkySubLanes=[],starts=[],movedTouchInputs=e.type==='touchmove'?new Set(Array.from(e.changedTouches||[]).map(touch=>rhythmInputKey('touch',touch.identifier))):null;
+// 同じ touchstart でも、今押した指が一覧にないと capture で対応付けた入力が消える。
+// 演奏面で今回押した指だけを補い、同時押しは従来どおりまとめて判定する。
+const contacts=Array.from(e.touches||[]);
+const changedStarts=e.type==='touchstart'?Array.from(e.changedTouches||[]):null;
+if(changedStarts)for(const t of changedStarts){
+  if(!contacts.some(c=>c.identifier===t.identifier)&&t.target&&area.contains(t.target)&&!RHYTHM_TOUCH_BRIDGE.endedBeforeDelivery(t.identifier,e.timeStamp))contacts.push(t);
+}
+contacts.forEach(touch=>{const inputKey=rhythmInputKey('touch',touch.identifier);live.add(inputKey);const tp=inputPoint(touch.clientX,touch.clientY),lane=rhythmLaneAtPoint(tp.x,tp.y,rect),subLaneCoordinate=rhythmSubLaneCoordinateAtPoint(tp.x,tp.y,rect);/* 空中の段(試作): 地上と空中の真ん中より上を押した指は、レーンの光(下まで伸びる柱)を出さない(rhythmSkyGroundFeedback) */if(subLaneCoordinate!==null&&rhythmSkyGroundFeedback(tp.y,rect))liveSubLanes.push(subLaneCoordinate);else if(subLaneCoordinate!==null)liveSkySubLanes.push(subLaneCoordinate);if(current.activeTouchInputs.has(inputKey)){
         /* 道の外(余白の外)に降りた指が、そのあと道の中へ滑ってきたときは、サブレーンを RHYTHM_OUTSIDE_SLIDE_IN_SUBLANES 本ぶん中へ入ってから、押した指として扱う(2026-10-07・ユーザー指示)。
            これまでは降りた場所が外だと、道へ滑っても音も光も判定も出なかった。入ってすぐは拾わない(手のひら・指のつけ根の接触で、意図しない押下にしないため) */
         if(current.outsideStartInputs?.has(inputKey)&&movedTouchInputs?.has(inputKey)&&lane!==null&&subLaneCoordinate!==null&&subLaneCoordinate>=RHYTHM_OUTSIDE_SLIDE_IN_SUBLANES&&subLaneCoordinate<=RHYTHM_SUB_LANE_COUNT-RHYTHM_OUTSIDE_SLIDE_IN_SUBLANES){current.outsideStartInputs.delete(inputKey);starts.push({lane,subLaneCoordinate,inputKey,sky:rhythmSkyTouch(tp.y,rect),subLaneCoordinateAtLine:rhythmSubLaneCoordinateAtLineIfBelow(tp.x,tp.y,rect)});return;}
@@ -35063,12 +35073,13 @@ const rect=inputAreaRect(area),live=new Set(),liveSubLanes=[],liveSkySubLanes=[]
 /* 【2026-11-11・同期の総点検】自分の touchstart なしに見えた指(別の指の合図の指の一覧で初めて見えた)。
    そのうち「自分の離しの合図なしに一覧から消えていた、同じ番号の指」が戻っただけのものは、押し直していない(iPhone は指ごとに番号が1回きりなので、同じ番号は同じ接触)。
    iPhone では、それを新しく押した扱いにしない(押していないのに空打ち・早取りになるのを防ぐ)。判定の窓・スコアの数え方は変えない。Android は番号を使い回すので数えるだけ */
-const ownStart=e.type==='touchstart'&&Array.from(e.changedTouches||[]).some(t=>t.identifier===touch.identifier);
+const ownStart=e.type==='touchstart'&&changedStarts.some(t=>t.identifier===touch.identifier);
 if(!ownStart){const nowPerf=typeof performance!=='undefined'?performance.now():Date.now(),droppedAt=current.droppedNoEnd?.get(inputKey),back=droppedAt!==undefined&&nowPerf-droppedAt<=RHYTHM_TOUCH_BACK_MS,guarded=back&&rhythmTouchPlatform()==='ios';
   current.droppedNoEnd?.delete(inputKey);
   RHYTHM_TOUCH_BRIDGE.lateStart({id:touch.identifier,type:e.type,stamp:e.timeStamp,back,guarded});
   if(guarded){RHYTHM_INPUT_REC.event('back',{key:inputKey});return;}
-  if(!back&&e.type!=='touchstart')RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier,touch.clientX,touch.clientY,e.timeStamp,nowPerf,null);}
+  // 他の指の touchstart で先に見えた指も、あとでポインタから二重に取り戻さない。
+  if(!back&&(e.type!=='touchstart'||(touch.target&&area.contains(touch.target))))RHYTHM_TOUCH_BRIDGE.touchStart(touch.identifier,touch.clientX,touch.clientY,e.timeStamp,nowPerf,null,e.type==='touchstart'?{revealedByStart:true}:null);}
 const revealedStart=!ownStart;if(lane!==null&&subLaneCoordinate!==null&&!RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier))RHYTHM_TOUCH_BRIDGE.route(revealedStart?'rev':'own');if(RHYTHM_TOUCH_BRIDGE.isIgnoredTouch(touch.identifier))return;if(lane!==null&&subLaneCoordinate!==null)starts.push({lane,subLaneCoordinate,inputKey,sky:rhythmSkyTouch(tp.y,rect),subLaneCoordinateAtLine:rhythmSubLaneCoordinateAtLineIfBelow(tp.x,tp.y,rect),...(revealedStart?{revealed:true}:{})});else{RHYTHM_PERF.touchIgnored();(current.outsideStartInputs=current.outsideStartInputs||new Set()).add(inputKey);}});liveTouchSubLanesRef.current=liveSubLanes;liveTouchSkySubLanesRef.current=liveSkySubLanes;setPressedLanes(pressedLanesNow());const ageMs=rhythmInputAgeMs(e.timeStamp,typeof performance!=='undefined'?performance.now():NaN);
 /* 【2026-11-14・同期の総点検 2本目】別の指の合図の中で初めて見えた指(自分の touchstart が無い)は、この合図の時刻が自分のものではない。
    その指だけ分けて、ふだんの遅れより古くは戻さない(rhythmRevealedAgeMs。直し方 lateStampTypical を入れた iPhone だけ。ほかの端末は今までと同じ値)。判定の窓は変えない */
@@ -35086,7 +35097,7 @@ const heldIndex=current.activePointers.get(inputKey),heldNote=heldIndex===undefi
 if(!ownEnd&&heldNote&&!heldNote.done&&heldNote.type==='HOLD'){current.missingHeld=current.missingHeld||new Map();if(!current.missingHeld.has(inputKey)){const since=performance.now();current.missingHeld.set(inputKey,since);RHYTHM_INPUT_REC.event('missing',{note:heldNote.index,key:inputKey});
   setTimeout(()=>{const run=runRef.current;if(run!==current||run.finished||run.missingHeld?.get(inputKey)!==since)return;run.missingHeld.delete(inputKey);if(!run.activeTouchInputs.has(inputKey))return;run.activeTouchInputs.delete(inputKey);run.outsideStartInputs?.delete(inputKey);inputEnds([{inputKey}]);},RHYTHM_MISSING_TOUCH_CONFIRM_MS);}return;}
 /* 自分の離しの合図なしに一覧から消えた指を覚える(戻ってきたら「押し直していない」と分かるように。上の ownStart のところ) */
-if(!ownEnd){current.droppedNoEnd=current.droppedNoEnd||new Map();if(current.droppedNoEnd.size>32)current.droppedNoEnd.clear();current.droppedNoEnd.set(inputKey,performance.now());}else{current.droppedNoEnd?.delete(inputKey);const m=/^touch:(-?\d+)$/.exec(String(inputKey));if(m)RHYTHM_TOUCH_BRIDGE.forgetTouch(Number(m[1]));}
+if(!ownEnd){current.droppedNoEnd=current.droppedNoEnd||new Map();if(current.droppedNoEnd.size>32)current.droppedNoEnd.clear();current.droppedNoEnd.set(inputKey,performance.now());}else current.droppedNoEnd?.delete(inputKey);
 current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey);current.outsideStartInputs?.delete(inputKey);ended.push({inputKey});});if(ended.length)inputEnds(ended);};RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();area.addEventListener('touchstart',syncTouches,{passive:false});area.addEventListener('touchmove',syncTouches,{passive:false});area.addEventListener('touchend',syncTouches,{passive:false});area.addEventListener('touchcancel',syncTouches,{passive:false});return()=>{area.removeEventListener('touchstart',syncTouches);area.removeEventListener('touchmove',syncTouches);area.removeEventListener('touchend',syncTouches);area.removeEventListener('touchcancel',syncTouches);liveTouchSubLanesRef.current=[];setPressedLanes([]);};},[view.status]);
   // フルコンボ以上の演出(view.status==='celebrate')は、演奏画面を残したまま上へ重ねる(RhythmCelebrateFx・2026-11-23)。ここでは画面を入れ替えない
   // ===== タイミング合わせのリザルト(2026-09-13・ユーザー指摘「設定にもなってない」) =====
@@ -88385,7 +88396,7 @@ const beatQuestTurnResolve = (s, battle) => {
     const members = s.party.members.map((m) => (fieldKeys.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m));
     const bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
     // 物語の遠征(run.story)は、今週の最大ダメージ・ランキングに数えない(r1212-002)。経験値だけ足す
-    if (battle.run && battle.run.story) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, story: battle.run.story } };
+    if (battle.run && battle.run.story) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, story: battle.run.story, ...(won ? { storySaving: true } : {}) } };
     // 修行の場(run.train・r1213-005)も同じ。経験値だけ足す(今週の最大・ランキング・覚醒の魂には数えない)
     if (battle.run && battle.run.train) return { battle, party: { ...s.party, members, bank }, last: { won, dealt, newBest: false, exp, train: battle.run.train } };
     // ふつうの遠征の記録(どの段も・今週の最大)。週は始めたときの週(またいだら書かない)
@@ -88427,7 +88438,7 @@ const BeatQuestKeeperNote = ({ last }) => {
 const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
-  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false); return; }
+  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false, st.last); return; }
   // ランキング用の記録を更新したら、裏で送る(失敗しても遊びは止めない。送れなければ次に開いたときに一度だけ送り直す)
   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
 };
@@ -88838,14 +88849,13 @@ const beatQuestStoryLoad = async () => {
     try { return beatQuestStoryNormalize(JSON.parse(text)); } catch (_) { return beatQuestStoryNormalize(null); } // 壊れた値は storeGet が控えに写してある
   } catch (_) { return null; }
 };
-// 1話に印を付けて書く。読めなかったときは書かずに null。書くのに失敗しても、戦い・お話は止めない(書けた形を返す)
+// 1話に印を付けて書く。読めない・書けないときは null。決着側で一度だけやり直し、戦いとお話は止めない。
 const beatQuestStoryMark = async (field, no) => {
   const p = await beatQuestStoryLoad();
   if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
-  try { await storeSet(BEAT_QUEST_STORY_KEY, next, false); } catch (_) { /* 遊びは止めない */ }
-  return next;
+  try { return await storeSet(BEAT_QUEST_STORY_KEY, next, false) ? next : null; } catch (_) { return null; }
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
@@ -88938,10 +88948,17 @@ const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
 });
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
 //   play … 終わりのお話もすぐ流すか。遠征の決着では印だけ先に付け(結果の画面の途中で閉じても進み具合は残る)、お話は結果の画面を閉じたときに流す(r1213-005 一連の流れ)
-const beatQuestStoryFinish = (no, won, play = true) => {
+const beatQuestStoryFinish = (no, won, play = true, result = null) => {
   if (!won) return;
-  // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
-  void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
+  // 読めない・書けないときは1回だけ読み直して再試行する。再試行に失敗してもお話は流す。
+  const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+  void mark().then((saved) => saved || mark()).then((saved) => {
+    // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
+    if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
+      ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
+    if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
+  });
 };
 // いま横の低い画面に見えているか(端末を横にした・横向きボタンで器を回した の両方。モンヒロビートの向きと同じ値を読む)。
 //   器を回したときは CSS の landscape が当たらないので、画面の根に .mhbq-wide / .mhbh-wide を付けて横の形にする(アストラ #9792 の考えを main へ移した)
@@ -89472,7 +89489,12 @@ const BeatQuestTrainIntro = () => {
   return <BeatQuestUnlockScene title="城門の外の草原" label="「城門の外の草原」の修行が解放されました" badge="修行 解放" picture="images/ui/beat-quest-unlock/unlock-training.webp"
     lines={lines} step={step} onNext={next} dataProps={{ 'data-beat-quest-train-intro': step }} nextProps={{ 'data-beat-quest-train-intro-next': '' }} />;
 };
-const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, onBack }) => {
+const BeatQuestStorySaveWarning = ({ last }) => last?.storySaveFailed ? (
+  <div role="alert" data-bq-story-save-failed style={{ flexShrink: 0, padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, textAlign: 'center', lineHeight: 1.35 }}>
+    第{last.story}話の進行を保存できませんでした
+  </div>
+) : null;
+const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
   const [trainFailed, setTrainFailed] = React.useState(false);
   const [adventureTechOpen, setAdventureTechOpen] = React.useState(false);
@@ -89534,6 +89556,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter >= 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
+      <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
@@ -91076,7 +91099,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   };
   const [closedCoach, setClosedCoach] = React.useState('');
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -91116,6 +91139,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
+      <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
@@ -91708,6 +91732,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
     return (
       <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><style>{BEAT_QUEST_CSS}</style>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="戻る" compact right={beatQuestTurnButton()} /></div>
+        <BeatQuestStorySaveWarning last={st.last} />
         {firstAgain && !st.battle ? (
           <div className="mhbq-first-again">
             <p>第1話{ep1 ? ` ${ep1.title}` : ''}</p>
@@ -91723,7 +91748,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
   const mapBack = () => { setMapOpen(false); if (openAt === 'map') onBack(); };
   if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} />;
-  if (mapOpen) return <BeatQuestMapScreen tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} />;
+  if (mapOpen) return <BeatQuestMapScreen last={st.last} tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す
   const chAt = beatQuestStoryChapterAt(beatQuestStoryCurrentChapter(story)) || beatQuestStoryChapterAt(1);
   const ch = chAt ? chAt.ch : null;
