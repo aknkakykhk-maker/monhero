@@ -1,0 +1,71 @@
+{
+  "maskPaths": [
+    "/floriel-dye-mask.PNG",
+    "/floriel-base-dye-mask.PNG",
+    "/floriel-dye-mask.PNG"
+  ],
+  "regions": [
+    7,
+    5
+  ],
+  "diffs": [
+    {
+      "i": 1,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 2,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 3,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 4,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 5,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 6,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 7,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 8,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": true,
+      "oldCoreMatches": true
+    },
+    {
+      "i": 9,
+      "guard": "cd31e16ccbbeff075b3abf17bcccd61a0b67ffaaf2e378e3d8b4905241319839",
+      "changed": false,
+      "oldCoreMatches": true
+    }
+  ],
+  "baseEqual": true,
+  "blankEqual": true,
+  "maskSHA256": "0fedcd99d4c80ea4cd4f44f5ce78871a4a117b77b6da1120b8fd8d195b9d5af3",
+  "checkedSamples": "No dye: 3 RGBA strips (left iris, right iris, lip), and both arms, thighs and lip as selected point samples; separate preserved before/as-is image checks across all pixels."
+}
