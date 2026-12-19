@@ -1,0 +1,221 @@
+{
+  "engine": "webkit",
+  "errors": 0,
+  "crashes": 0,
+  "version": "26.5",
+  "shots": {
+    "title": {
+      "rect": [
+        0,
+        0,
+        320,
+        568
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト第4章 炎の山 ベルカント城\n第1話 朝が二度来る\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n14 / 37\n\nスキップ\n次へ",
+      "step": "9",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "296px",
+        "height": "244px"
+      }
+    },
+    "guard": {
+      "rect": [
+        0,
+        0,
+        320,
+        568
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n門番\n今日は鐘の掃除の日です。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n17 / 37\n\nスキップ\n次へ",
+      "step": "11",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "296px",
+        "height": "244px"
+      }
+    },
+    "mua": {
+      "rect": [
+        0,
+        0,
+        320,
+        568
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\nみゅあ\n朝から鐘のおそうじ？\n\n18 / 37\n\nスキップ\n次へ",
+      "step": "12",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "296px",
+        "height": "244px"
+      }
+    },
+    "battle": {
+      "rect": [
+        0,
+        44,
+        320,
+        524
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% -62px",
+      "size": "100% auto",
+      "overflow": 0,
+      "text": "7\nガッツ\n100\nヘイト\nライガー\nLv.13\n攻 366\n防 175\n速 70\nライフ\n564/564\nガッツ\n100\n得意\nピクシー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・ガッツ 28クリ率\nもんた\nランク1\n威力 11・ガッツ 9ガッツ\nガッツをためる\nガッツ +45・演奏なし\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "320px",
+        "height": "524px"
+      }
+    },
+    "battle-fit": {
+      "rect": [
+        0,
+        44,
+        320,
+        524
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "58% 0%",
+      "size": "auto 54%",
+      "overflow": 0,
+      "text": "7\nガッツ\n100\nヘイト\nライガー\nLv.13\n攻 366\n防 175\n速 70\nライフ\n564/564\nガッツ\n100\n得意\nピクシー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・ガッツ 28クリ率\nもんた\nランク1\n威力 11・ガッツ 9ガッツ\nガッツをためる\nガッツ +45・演奏なし\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "320px",
+        "height": "524px"
+      }
+    },
+    "tech": {
+      "rect": [
+        -18,
+        -18,
+        356,
+        604
+      ],
+      "image": "linear-gradient(165deg, rgba(25, 18, 24, 0.69), rgba(35, 16, 11, 0.37) 43%, rgba(20, 14, 26, 0.86)), url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 50%, 50% 57%",
+      "size": "cover, cover",
+      "overflow": 0,
+      "text": "フ\n513/513\nガッツ\n100\n強化なし\nクリティカル! 「もちき」 成績 100% → 3,275 ダメージ・クリ率アップ\n火の粉かじり 撃破!\n\n戦利品を1つ選ぶ\n\n草のお守り\nふつう\nお守り\n体力 +5%\n—\nききのリボン\nふつう\nお守り\n攻撃 +3%\n—\n鳳凰の宝扇\nエピック\n初めての武器・エイキの扇\n添えの技 守りの構え ランク3\nフィニッシュ\nモッチーの「もちき」\n成績 100%\nCRITICAL!\n0\n撃破!",
+      "origin": "element",
+      "style": {
+        "left": "-18px",
+        "top": "-18px",
+        "width": "356px",
+        "height": "604px"
+      }
+    },
+    "result": {
+      "rect": [
+        0,
+        50,
+        320,
+        111
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 65%",
+      "size": "cover",
+      "overflow": 0,
+      "text": "第1話 クリア!\n朝が二度来る\n横画面\nモッチー\nLv.14\nLv UP\nライガー\nLv.14\nLv UP\nピクシー\nLv.14\nLv UP\nダメージ\n3,275\n経験値（敵 Lv.31）\n967\n倒した敵\n3/3\n\n戦利品を1つ選ぶ\n\nふつう\n草のお守り\nライフ +5%\nふつう\nききのリボン\n攻撃 +3%\nエピック\n鳳凰の宝扇\nエイキの扇\n\nページを再読み込みすると、受け取っていない戦利品は消えます。\n\n受け取らない",
+      "origin": "element",
+      "style": {
+        "left": "auto",
+        "top": "auto",
+        "width": "320px",
+        "height": "110.671875px"
+      }
+    },
+    "bell": {
+      "rect": [
+        0,
+        0,
+        320,
+        568
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト門が開く。城の真正面に、火の中で一度も揺れない大鐘が見えた。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nあつ\n\n6 / 6\n\n閉じる",
+      "step": "4",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "296px",
+        "height": "244px"
+      }
+    },
+    "bell-fit": {
+      "rect": [
+        0,
+        0,
+        320,
+        568
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 70%",
+      "size": "auto 148%",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト門が開く。城の真正面に、火の中で一度も揺れない大鐘が見えた。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nあつ\n\n6 / 6\n\n閉じる",
+      "step": "4",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "296px",
+        "height": "244px"
+      }
+    }
+  },
+  "requests": 1,
+  "viewport": [
+    320,
+    568,
+    3
+  ],
+  "begin": {
+    "known": 30,
+    "trial": 1,
+    "release": false,
+    "began": true
+  },
+  "boss": {
+    "story": 31,
+    "foe": "火の粉かじり",
+    "bot": "Mocchi",
+    "level": 13
+  },
+  "turn": {
+    "status": "win",
+    "tech": "もちき"
+  },
+  "missing": []
+}

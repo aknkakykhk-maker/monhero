@@ -1,0 +1,287 @@
+{
+  "engine": "webkit",
+  "errors": 0,
+  "crashes": 0,
+  "version": "26.5",
+  "shots": {
+    "title": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト第4章 炎の山 ベルカント城\n第1話 朝が二度来る\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n10 / 25\n\nスキップ\n次へ",
+      "step": "9",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "title-fit": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "0% 40%",
+      "size": "168% auto",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト第4章 炎の山 ベルカント城\n第1話 朝が二度来る\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n10 / 25\n\nスキップ\n次へ",
+      "step": "9",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "guard": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n門番\nベルカント城へようこそ。今日は鐘の掃除の日です。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n12 / 25\n\nスキップ\n次へ",
+      "step": "11",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "guard-fit": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "0% 40%",
+      "size": "168% auto",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n門番\nベルカント城へようこそ。今日は鐘の掃除の日です。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n12 / 25\n\nスキップ\n次へ",
+      "step": "11",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "mua": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\nみゅあ\n朝から鐘のおそうじ？山の上の音、よく聞こえそうぢゃん♪\n\n13 / 25\n\nスキップ\n次へ",
+      "step": "12",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "mua-fit": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "0% 40%",
+      "size": "168% auto",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\nみゅあ\n朝から鐘のおそうじ？山の上の音、よく聞こえそうぢゃん♪\n\n13 / 25\n\nスキップ\n次へ",
+      "step": "12",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "battle": {
+      "rect": [
+        0,
+        44,
+        844,
+        346
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 73%",
+      "size": "cover",
+      "overflow": 0,
+      "text": "イト\nライガー\nLv.13\n攻 366\n防 175\n速 70\nライフ\n564/564\nガッツ\n100\n得意\nピクシー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・クリティカル・ガッツ 28クリ率\nもんた\nランク1\n威力 11・省エネ・ガッツ 9ガッツ\nガッツをためる\nガッツ +45・演奏なし\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "844px",
+        "height": "346px"
+      }
+    },
+    "battle-fit": {
+      "rect": [
+        0,
+        44,
+        844,
+        346
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "0% 0%",
+      "size": "65.5% auto",
+      "overflow": 0,
+      "text": "イト\nライガー\nLv.13\n攻 366\n防 175\n速 70\nライフ\n564/564\nガッツ\n100\n得意\nピクシー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・クリティカル・ガッツ 28クリ率\nもんた\nランク1\n威力 11・省エネ・ガッツ 9ガッツ\nガッツをためる\nガッツ +45・演奏なし\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "844px",
+        "height": "346px"
+      }
+    },
+    "tech": {
+      "rect": [
+        -18,
+        -18,
+        880,
+        426
+      ],
+      "image": "linear-gradient(165deg, rgba(25, 18, 24, 0.69), rgba(35, 16, 11, 0.37) 43%, rgba(20, 14, 26, 0.86)), url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 50%, 50% 57%",
+      "size": "cover, cover",
+      "overflow": 0,
+      "text": "\nガッツ\n100\n強化なし\nクリティカル! 「もちき」 成績 100% → 3,275 ダメージ・クリ率アップ\n火の粉かじり 撃破!\n\n戦利品を1つ選ぶ\n\n癒しの花\nエピック\nお守り\n技で全員の体力が戻る\n攻撃できない\nききのリボン\nふつう\nお守り\n攻撃 +3%\n—\n宝冠の鈴\nエピック\n初めての武器・パンドラの鈴\n添えの技 守りの構え ランク3\nフィニッシュ\nモッチーの「もちき」\n成績 100%\nCRITICAL!\n0\n撃破!",
+      "origin": "element",
+      "style": {
+        "left": "-18px",
+        "top": "-18px",
+        "width": "880px",
+        "height": "426px"
+      }
+    },
+    "result": {
+      "rect": [
+        8,
+        56,
+        390,
+        145
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 65%",
+      "size": "cover",
+      "overflow": 0,
+      "text": "第1話 クリア!\n朝が二度来る\n縦画面\nモッチー\nLv.14\nLv UP\nライガー\nLv.14\nLv UP\nピクシー\nLv.14\nLv UP\nダメージ\n3,275\n経験値（敵 Lv.31）\n967\n倒した敵\n3/3\n\n戦利品を1つ選ぶ\n\nエピック\n癒しの花\n技で全員のライフが戻る\nふつう\nききのリボン\n攻撃 +3%\nエピック\n宝冠の鈴\nパンドラの鈴\n\nページを再読み込みすると、受け取っていない戦利品は消えます。\n\n受け取らない",
+      "origin": "element",
+      "style": {
+        "left": "auto",
+        "top": "auto",
+        "width": "389.96875px",
+        "height": "145px"
+      }
+    },
+    "bell": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト門が開く。城の真正面に、火の中で一度も揺れない大鐘が見えた。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nあつ\n\n5 / 5\n\n閉じる",
+      "step": "4",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    },
+    "bell-fit": {
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "0% 40%",
+      "size": "168% auto",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト門が開く。城の真正面に、火の中で一度も揺れない大鐘が見えた。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nあつ\n\n5 / 5\n\n閉じる",
+      "step": "4",
+      "origin": "before",
+      "style": {
+        "left": "14px",
+        "top": "14px",
+        "width": "816px",
+        "height": "362px"
+      }
+    }
+  },
+  "requests": 1,
+  "viewport": [
+    844,
+    390,
+    3
+  ],
+  "begin": {
+    "known": 30,
+    "trial": 1,
+    "release": false,
+    "began": true
+  },
+  "boss": {
+    "story": 31,
+    "foe": "火の粉かじり",
+    "bot": "Mocchi",
+    "level": 13
+  },
+  "turn": {
+    "status": "win",
+    "tech": "もちき"
+  },
+  "missing": []
+}

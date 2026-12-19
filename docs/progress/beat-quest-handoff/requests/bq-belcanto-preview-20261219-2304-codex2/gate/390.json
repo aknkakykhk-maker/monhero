@@ -1,0 +1,199 @@
+{
+  "engine": "webkit",
+  "errors": 0,
+  "crashes": 0,
+  "version": "26.5",
+  "shots": {
+    "title": {
+      "rect": [
+        0,
+        0,
+        390,
+        844
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト第4章 炎の山 ベルカント城\n第1話 朝が二度来る\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n10 / 25\n\nスキップ\n次へ",
+      "step": "9",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "366px",
+        "height": "520px"
+      }
+    },
+    "guard": {
+      "rect": [
+        0,
+        0,
+        390,
+        844
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n門番\nベルカント城へようこそ。今日は鐘の掃除の日です。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\n\n12 / 25\n\nスキップ\n次へ",
+      "step": "11",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "366px",
+        "height": "520px"
+      }
+    },
+    "mua": {
+      "rect": [
+        0,
+        0,
+        390,
+        844
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nみゅあ\nみゅあ\n朝から鐘のおそうじ？山の上の音、よく聞こえそうぢゃん♪\n\n13 / 25\n\nスキップ\n次へ",
+      "step": "12",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "366px",
+        "height": "520px"
+      }
+    },
+    "battle": {
+      "rect": [
+        0,
+        44,
+        390,
+        800
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 0%",
+      "size": "max(100%, 460.200012px) auto",
+      "overflow": 0,
+      "text": "ー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\n装備なし\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・クリティカル・ガッツ 28クリ率\nクリティカルが出やすく(クリ率 +10%)、当たると1.4倍\nもんた\nランク1\n威力 11・省エネ・ガッツ 9ガッツ\n使うガッツが半分\nガッツをためる\nガッツ +45・演奏なし\nこのターンは攻撃しない\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "390px",
+        "height": "799.984375px"
+      }
+    },
+    "battle-fit": {
+      "rect": [
+        0,
+        44,
+        390,
+        800
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "58% 0%",
+      "size": "auto 54%",
+      "overflow": 0,
+      "text": "ー\nLv.13\n攻 275\n防 183\n速 72\nライフ\n513/513\nガッツ\n100\n危ない\n装備なし\nモッチーの行動\nガッツ 100\n戦いの記録\nもちき\nランク1\n威力 19・クリティカル・ガッツ 28クリ率\nクリティカルが出やすく(クリ率 +10%)、当たると1.4倍\nもんた\nランク1\n威力 11・省エネ・ガッツ 9ガッツ\n使うガッツが半分\nガッツをためる\nガッツ +45・演奏なし\nこのターンは攻撃しない\n効果\nもちき",
+      "origin": "element",
+      "style": {
+        "left": "0px",
+        "top": "0px",
+        "width": "390px",
+        "height": "799.984375px"
+      }
+    },
+    "tech": {
+      "rect": [
+        -18,
+        -18,
+        426,
+        880
+      ],
+      "image": "linear-gradient(165deg, rgba(25, 18, 24, 0.69), rgba(35, 16, 11, 0.37) 43%, rgba(20, 14, 26, 0.86)), url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 50%, 50% 57%",
+      "size": "cover, cover",
+      "overflow": 0,
+      "text": "/513\nガッツ\n100\n強化なし\n装備なし\nクリティカル! 「もちき」 成績 100% → 3,275 ダメージ・クリ率アップ\n火の粉かじり 撃破!\n\n戦利品を1つ選ぶ\n\nききのリボン\nふつう\nお守り\n攻撃 +3%\n—\nききのリボン\nレア\nお守り\n攻撃 +4%\n—\n宝珠の十字槍\nエピック\n初めての武器・ミタラシの槍\n添えの技 総攻撃 ランク3\nフィニッシュ\nモッチーの「もちき」\n成績 100%\nCRITICAL!\n0\n撃破!",
+      "origin": "element",
+      "style": {
+        "left": "-18px",
+        "top": "-18px",
+        "width": "426px",
+        "height": "880px"
+      }
+    },
+    "result": {
+      "rect": [
+        0,
+        50,
+        390,
+        391
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 65%",
+      "size": "cover",
+      "overflow": 0,
+      "text": "第1話 クリア!\n朝が二度来る\n横画面\nモッチー\nLv.14\nLv UP\nライガー\nLv.14\nLv UP\nピクシー\nLv.14\nLv UP\nダメージ\n3,275\n経験値（敵 Lv.31）\n967\n倒した敵\n3/3\n\n戦利品を1つ選ぶ\n\nふつう\nききのリボン\n攻撃 +3%\nレア\nききのリボン\n攻撃 +4%\nエピック\n宝珠の十字槍\nミタラシの槍\n\nページを再読み込みすると、受け取っていない戦利品は消えます。\n\n受け取らない",
+      "origin": "element",
+      "style": {
+        "left": "auto",
+        "top": "auto",
+        "width": "390px",
+        "height": "390.96875px"
+      }
+    },
+    "bell": {
+      "rect": [
+        0,
+        0,
+        390,
+        844
+      ],
+      "image": "url(\"https://sky.test/monster-hero/images/story-bg/bq4_bg_gate_candidate.jpg\")",
+      "position": "50% 42%",
+      "size": "cover",
+      "overflow": 0,
+      "scene": "bq4_bg_gate_candidate",
+      "text": "ビートクエスト門が開く。城の真正面に、火の中で一度も揺れない大鐘が見えた。\n\nビートクエスト 第4章 第1話 ～朝が二度来る～\n\nあつ\n\n5 / 5\n\n閉じる",
+      "step": "4",
+      "origin": "before",
+      "style": {
+        "left": "12px",
+        "top": "12px",
+        "width": "366px",
+        "height": "520px"
+      }
+    }
+  },
+  "requests": 1,
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "begin": {
+    "known": 30,
+    "trial": 1,
+    "release": false,
+    "began": true
+  },
+  "boss": {
+    "story": 31,
+    "foe": "火の粉かじり",
+    "bot": "Mocchi",
+    "level": 13
+  },
+  "turn": {
+    "status": "win",
+    "tech": "もちき"
+  },
+  "missing": []
+}
