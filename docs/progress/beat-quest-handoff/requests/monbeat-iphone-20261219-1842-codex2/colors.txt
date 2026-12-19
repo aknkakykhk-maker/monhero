@@ -1,0 +1,2 @@
+webkit 26.5 { frames: 14, base: [ 0, 2800 ], trial: [ 400, 0 ] }
+chromium 156.0.8078.79 { frames: 14, base: [ 0, 2800 ], trial: [ 400, 0 ] }

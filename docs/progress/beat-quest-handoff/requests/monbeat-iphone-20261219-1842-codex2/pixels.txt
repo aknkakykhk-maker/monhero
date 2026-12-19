@@ -1,0 +1,4 @@
+DPR 1: mask rows (prepare + play) 0+1400 -> 200+0, retained +51200 B
+DPR 1.5: mask rows (prepare + play) 0+2100 -> 300+0, retained +115200 B
+DPR 2: mask rows (prepare + play) 0+2800 -> 400+0, retained +204800 B
+PASS: 44 identical RGBA frames, HOME/90s cleanup, mid-play DPR change, MINIMAL without tap light

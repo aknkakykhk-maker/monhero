@@ -1,0 +1,56 @@
+--- a/monster-hero/data/rhythm-mode.js
++++ b/monster-hero/data/rhythm-mode.js
+@@ -105351,12 +105351,27 @@
+     c.fillStyle=g;c.fillRect(-8,-8,16,16);c.restore();
+     sprites.set(id,s);return s;
+   };
++  // 光の柱は色が違っても型は同じ。演奏前に1枚だけ描き、色ごとの初回に行を描き直さない。
++  const HIT_BEAM_W=64,HIT_BEAM_H=200;
++  const hitBeamMask=()=>{
++    const id='hitbeam-mask:'+dpr;
++    if(sprites.has(id))return sprites.get(id).mask;
++    const BW=HIT_BEAM_W,BHt=HIT_BEAM_H;
++    // 形の型: 下の端は幅いっぱい・上の端は6割。左右の各3割をぼかす。型を別の板に描いてから1回で切り抜く
++    // 型は画素の行ごとに1本ずつ(行を重ねると、ぼけた所が二重に濃くなって横縞に見える)
++    const m=makeSpriteCanvas(BW,BHt),mc=m.ctx,PW=m.canvas.width,ROWS=m.canvas.height;mc.setTransform(1,0,0,1,0,0);
++    for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
++      const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
++      mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
++    // 型は合成用。GPU へ渡す完成品の canvas と区別し、解放とメモリの計上は同じにする。
++    sprites.set(id,{mask:m.canvas});return m.canvas;
++  };
+   // 立ち上がる光の柱(2026-12-05 r1205-066 ②-1)。角の立った長方形をやめ、奥(上)ほど細く・左右のふちがぼけて、上へ消えていく柔らかい柱にした。
+   // 色ごとに1回だけ焼き、叩いたときは drawImage 1回で貼る(以前は毎回の道+グラデーションの塗り)。色の段(下が濃く上で消える)は以前と同じ
+   const hitBeamSprite=(color,filter,precise)=>{
+     const id=`hitbeam:${precise?'p':color}:${filter?filter.join(','):''}:${dpr}`;
+     if(sprites.has(id))return sprites.get(id);
+-    const BW=64,BHt=200,s=makeSpriteCanvas(BW,BHt),c=s.ctx;
++    const BW=HIT_BEAM_W,BHt=HIT_BEAM_H,s=makeSpriteCanvas(BW,BHt),c=s.ctx;
+     const g=c.createLinearGradient(0,BHt,0,0);
+     if(precise)HIT_BEAM_RAINBOW.forEach(([t,col])=>g.addColorStop(t,hitText(hitFilter(hitRgba(col),filter))));
+     else{
+@@ -105365,14 +105380,9 @@
+       g.addColorStop(1,hitText([white[0],white[1],white[2],0]));
+     }
+     c.fillStyle=g;c.fillRect(0,0,BW,BHt);
+-    // 形の型: 下の端は幅いっぱい・上の端は6割。左右の各3割をぼかす。型を別の板に描いてから1回で切り抜く
+-    // 型は画素の行ごとに1本ずつ(行を重ねると、ぼけた所が二重に濃くなって横縞に見える)
+-    const m=makeSpriteCanvas(BW,BHt),mc=m.ctx,PW=m.canvas.width,ROWS=m.canvas.height;mc.setTransform(1,0,0,1,0,0);
+-    for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
+-      const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
+-      mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
++    const mask=hitBeamMask();
+     // 焼いたあとこの板へは描かないので、描き方を戻さなくてよい
+-    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);
++    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0);
+     sprites.set(id,s);return s;
+   };
+   // 判定ごとの形(2026-12-05 r1205-066 ③-1)。床に寝かせた輪(MARVELOUS は二重・EXCELLENT は細い1本)と、GREAT の小さな光の玉。
+@@ -105507,6 +105517,7 @@
+   };
+   const warmHitSprites=()=>{
+     if(!hitArea)return;
++    try{hitBeamMask();}catch(e){/* 先に作れなければ必要になったときに試す */}
+     hitFlareSprite();sparkDotSprite();for(const rgb of Object.values(HIT_PLUME_RGB)){hitPlumeSprite(rgb);hitWispSprite(rgb);}
+     for(const judgment of ['MARVELOUS','EXCELLENT','GREAT','GOOD','BAD']){const f=hitFilters.get(`${judgment}|`);hitCoreSprite(rhythmHitEffectColor(judgment),f?f.core:null);}
+     const monster=hitFilters.get('|');hitCoreSprite('#fde047',monster?monster.core:null);

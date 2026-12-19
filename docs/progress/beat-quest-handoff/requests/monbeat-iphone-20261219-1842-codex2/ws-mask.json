@@ -1,0 +1,27 @@
+{
+  "engine": "webkit",
+  "variant": "mask",
+  "errors": 0,
+  "version": "26.5",
+  "info": {
+    "n": 116,
+    "backend": "webgl"
+  },
+  "touch": false,
+  "missing": 0,
+  "colors": 2,
+  "playRows": 0,
+  "preRows": 400,
+  "masks": [
+    {
+      "rows": 400,
+      "ms": 0,
+      "dpr": 2,
+      "playing": false
+    }
+  ],
+  "colorMs": [
+    1,
+    1
+  ]
+}

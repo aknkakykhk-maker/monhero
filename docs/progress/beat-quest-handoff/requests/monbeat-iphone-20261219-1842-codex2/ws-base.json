@@ -1,0 +1,40 @@
+{
+  "engine": "webkit",
+  "variant": "base",
+  "errors": 0,
+  "version": "26.5",
+  "info": {
+    "n": 116,
+    "backend": "webgl"
+  },
+  "touch": false,
+  "missing": 0,
+  "colors": 3,
+  "playRows": 1200,
+  "preRows": 0,
+  "masks": [
+    {
+      "rows": 400,
+      "ms": 2,
+      "dpr": 2,
+      "playing": true
+    },
+    {
+      "rows": 400,
+      "ms": 2,
+      "dpr": 2,
+      "playing": true
+    },
+    {
+      "rows": 400,
+      "ms": 1,
+      "dpr": 2,
+      "playing": true
+    }
+  ],
+  "colorMs": [
+    6,
+    6,
+    6
+  ]
+}
