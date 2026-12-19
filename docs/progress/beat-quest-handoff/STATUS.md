@@ -14,7 +14,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜敗北後の案内**  
-未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認の後に窓口へ。
+未解放の修行へ誘導しない候補を[別枝に保存](https://github.com/aknkakykhk-maker/monhero/commit/0906e018d14f2911d8e62e97285217f6f5c474db)。文とボタン名だけで、戦利品や戻り先は変えない。独立確認済み。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/34ae2d6e05ae306b6d88dfa20d9f94ce1092673e)。正式検査・main反映待ち。
 
 **モンビー｜観戦の判定表示**  
 小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認し、[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。正式検査と取り込み待ち。
