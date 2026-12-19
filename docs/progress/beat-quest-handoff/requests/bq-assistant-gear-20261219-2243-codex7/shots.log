@@ -1,0 +1,19 @@
+390 aid {"name":"みゅあのひと息","left":27,"right":363,"top":379,"bottom":488,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/mua-bunny-ears-t01.webp"}
+390 cheer {"name":"応援の追い拍","left":27,"right":363,"top":389,"bottom":478,"overflow":0,"img":256,"src":"images/accessory/kiki-ribbon-R.webp"}
+390 reboot {"name":"再起動","left":27,"right":363,"top":389,"bottom":478,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soland-tablet-t04.webp"}
+390 copy {"name":"お試しコピー","left":27,"right":363,"top":376,"bottom":465,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soracido-tablet-t02.webp"}
+390 guard {"name":"音でひきつける","left":27,"right":363,"top":366,"bottom":475,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/kyuko-boombox-t05.webp"}
+390 watch {"name":"みんなの見守り","left":27,"right":363,"top":376,"bottom":465,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/erubin-oil-t06.webp"}
+844 aid {"name":"みゅあのひと息","left":429,"right":802,"top":82,"bottom":171,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/mua-bunny-ears-t01.webp"}
+844 cheer {"name":"応援の追い拍","left":429,"right":802,"top":82,"bottom":171,"overflow":0,"img":256,"src":"images/accessory/kiki-ribbon-R.webp"}
+844 reboot {"name":"再起動","left":429,"right":802,"top":82,"bottom":171,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soland-tablet-t04.webp"}
+844 copy {"name":"お試しコピー","left":429,"right":802,"top":69,"bottom":158,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soracido-tablet-t02.webp"}
+844 guard {"name":"音でひきつける","left":429,"right":802,"top":69,"bottom":158,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/kyuko-boombox-t05.webp"}
+844 watch {"name":"みんなの見守り","left":429,"right":802,"top":69,"bottom":158,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/erubin-oil-t06.webp"}
+320 aid {"name":"みゅあのひと息","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/mua-bunny-ears-t01.webp"}
+320 cheer {"name":"応援の追い拍","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/accessory/kiki-ribbon-R.webp"}
+320 reboot {"name":"再起動","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soland-tablet-t04.webp"}
+320 copy {"name":"お試しコピー","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/soracido-tablet-t02.webp"}
+320 guard {"name":"音でひきつける","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/kyuko-boombox-t05.webp"}
+320 watch {"name":"みんなの見守り","left":27,"right":293,"top":235,"bottom":363.5,"overflow":0,"img":256,"src":"images/beat-quest-assistant-gear/erubin-oil-t06.webp"}
+ok 156.0.8078.79

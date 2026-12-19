@@ -1,0 +1,293 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const src = ['turn', 'common'].map(k => fs.readFileSync(path.join(process.env.SRC || process.cwd(), 'monster-hero/src/parts', k === 'turn' ? '39-beat-quest-turn.jsx' : '39-beat-gear-common.jsx'), 'utf8')).join('\n');
+const tech = (id, opts = {}) => ({ id, name: id, rank: 1, dist: [0], kind: 'pow', power: 20, habit: 'eco', ...opts });
+const species = {
+  A: [tech('attack'),tech('strong', {power: 100}),tech('heal',{role:'heal'}),tech('buff',{role:'cheer'}),tech('guard',{role:'guard'}),tech('burn',{slot:'f',fxIds:['burn']}),tech('defUp',{slot:'f',fxIds:['defUp']})],
+  F: [tech('one'),tech('all',{kind:'wise'}),tech('pierce',{habit:'sure'}),tech('fixed',{fixedTarget:0}),tech('powerful',{power:100}),tech('huge',{kind:'wise',power:100})]
+};
+species.B = species.C = species.A;
+const api = vm.runInNewContext(src+'\n({ apply:beatQuestTurnApply, aim:beatQuestFoeAim, effect:beatQuestAssistEffect, next:beatQuestRunNext, weekly: BEAT_QUEST_TURN_BOSSES[0].id })', { ASSISTANT_MASMON_TECHS: { species } });
+const clone = x => JSON.parse(JSON.stringify(x));
+const member = e => ({ sp:'A',hp:5000,hpMax:5000,atk:200,pow:200,wise:200,tough:200,guts:100,fx:e?{assistGear:e}:{} });
+const start = (equip,run={story:4}) => ({round:1,bossId:'x',members:equip.map(member),foe:{sp:'F',kind:'minion',hp:200000,hpMax:200000,atk:420,pow:420,wise:420,tough:180,techs:['one']},run,log:[],dealt:0});
+const step = (s, i, id, rate=.5, act) => {
+  const a = clone(s);
+  if (i < 0) a.foe.techs = [id];
+  a.queue = [i < 0 ? {who:'foe'} : {who:'ally',i}, {who:'foe'}];
+  const result = api.apply(a, rate, i < 0 ? null : id, act);
+  return result;
+};
+const attack = (s,i=0,id='attack',rate=.5) => step(s,i,id,rate);
+const defend = (s,id='one',rate=.5,act) => step(s,-1,id,rate,act);
+const last = s => s.log.at(-1);
+const plain = s => { const x=clone(s); delete x.assist; if(x.run) delete x.run.assistUsed; x.members.forEach(m=>delete m.fx.assistGear); return x; };
+const hp = s => s.members.reduce((sum,m)=>sum+m.hp,0);
+const compare = (s,i,id='attack',r=.5) => {
+  const a=attack(s,i,id,r), b=attack(plain(s),i,id,r);
+  const delta = last(a).v-last(b).v;
+  assert.equal(a.dealt-b.dealt,delta);
+  assert.equal(b.foe.hp-a.foe.hp,delta);
+  assert.equal(a.rd[i]-b.rd[i],delta);
+  assert.equal(a.members[i].guts,b.members[i].guts);
+  return [a,delta,last(b).v];
+};
+const counts = { aid:10, cheer:10, copy:9, guard:6, reboot:10, watch:5 };
+for(const [effect,n] of Object.entries(counts)) {
+  const valid = Array.from({length:12},(_,r)=>api.effect(effect,r)).filter(Boolean);
+  assert.equal(valid.length,n);
+  for(let i=1;i<n;i++) assert.ok(valid[i-1].pct<=valid[i].pct && valid[i-1].cap<=valid[i].cap);
+}
+assert.deepEqual(clone(api.effect('aid',1)),{pct:1,cap:0,heal:4});
+assert.deepEqual(clone(api.effect('aid',10)),{pct:5,cap:0,heal:8});
+assert.equal(api.effect('guard',5).cap,28);
+assert.equal(api.effect('guard',10).cap,43);
+assert.equal(api.effect('watch',6).cap,36);
+assert.equal(api.effect('watch',10).cap,52);
+// 本人の最初の直接攻撃だけ記録。別の隊員・支援・ためる・再開・過剰なダメージ。
+{
+  let s = start([{copy:2},{copy:10}]);
+  s = attack(s,0,'buff');
+  assert.ok(!s.assist.copy);
+  s = attack(s,0,'strong');
+  const snapshot=clone(s);
+  assert.equal(s.assist.copy.direct,last(s).v);
+  assert.equal(compare(s,1)[1],0);
+  s=attack(attack(s,1),0,'__rest');
+  assert.ok(s.assist.copy);
+  const [a,bonus]=compare(s,0);
+  assert.equal(bonus,12);
+  assert.equal(compare(a,0)[1],0);
+  assert.equal(compare(a,1)[1],0);
+  assert.equal(compare(snapshot,0)[1],12);
+  assert.deepEqual(clone(attack(snapshot,0)),clone(attack(snapshot,0)));
+  const first = attack(start([{copy:10}],{train:'practice'}),0);
+  const [b,extra] = compare(first,0,'strong');
+  assert.equal(extra,Math.round(last(first).v*.09));
+  assert.equal(compare(b,0,'strong')[1],0);
+}
+// ききは実回復・強化の後の仲間の攻撃2回。うち1回がコピーと同時でも強い方だけ。追撃から火傷を増やさない。
+{
+  let s = start([{cheer:1},{copy:10},{cheer:10}]);
+  s=attack(s,0,'heal');
+  assert.ok(!s.assist.cheer);
+  s=attack(s,1,'strong');
+  s=attack(s,0,'buff');
+  assert.equal(s.assist.cheer.left,2);
+  s=attack(s,2,'buff');
+  assert.equal(s.assist.cheer.i,0);
+  assert.equal(compare(s,0)[1],0);
+  const [a,bonus] = compare(s,1,'strong');
+  assert.equal(bonus,36);
+  assert.equal(a.assist.cheer.left,1);
+  const [b,second,direct]=compare(a,2,'burn',.85);
+  assert.equal(second,Math.min(10,Math.round(direct*.03)));
+  assert.equal(b.foe.buffs.find(x=>x.id==='burn').base,direct);
+  assert.equal(compare(b,2)[1],0);
+  assert.equal(compare(attack(b,0,'buff'),1)[1],0);
+  const defensive = defend(start([{cheer:1},null]),'one',.8,{i:0,techId:'guard'});
+  assert.equal(defensive.assist.cheer.left,2);
+  const [,d,base]=compare(defensive,1);
+  assert.equal(d,Math.min(10,Math.round(base*.03)));
+}
+// みゅあはちょうど30%に到達なら発動。30%開始・30%超のまま・致死・再発は対象外。
+{
+  const s=start([{aid:10}]);
+  const hit=last(defend(plain(s))).v;
+  const at=hp=>{ s.members[0].hp=hp; return defend(s); };
+  assert.ok(!at(1500).run.assistUsed.aid);
+  assert.ok(!at(1501+hit).run.assistUsed.aid);
+  assert.equal(at(hit).members[0].hp,0);
+  assert.ok(!at(hit).run.assistUsed.aid);
+  const a=at(1500+hit);
+  assert.equal(a.members[0].hp,1900);
+  assert.equal(a.members[0].tough,210);
+  assert.equal(a.members[0].def,210);
+  a.members[0].hp=1501;
+  const b=defend(a);
+  assert.ok(last(b).v<hit);
+  assert.equal(b.members[0].hp,1501-last(b).v);
+  assert.ok(!last(b).assist);
+  const multi=start([{aid:1},{aid:10}]);
+  multi.members.forEach(m=>m.hp=1501);
+  const c=defend(multi,'all');
+  assert.equal(c.members[1].hp-c.members[0].hp,400);
+}
+// きゅうこは最初の防御の次だけ。既存のかばうで戻さない。貫通・固定・全体・本人狙いは失効。
+{
+  for(const id of ['one','powerful']) {
+    const s=start([null,null,null]);
+    const aim=api.aim(s), other=(aim+1)%3;
+    const original=last(defend(s,id)).v;
+    s.members[other].fx.assistGear={guard:5};
+    s.members[aim].buffs=[{id:'cover',v:50,turns:3}];
+    const a=defend(s,id);
+    assert.equal(last(a).aim,other);
+    assert.equal(last(a).v,original-Math.min(28,Math.round(original*.12)));
+    assert.equal(a.members[aim].hp,5000);
+    assert.equal(a.members[other].hp,5000-last(a).v);
+    assert.ok(!last(defend(a,id)).assist);
+  }
+  for(const id of ['all','pierce','fixed','one']) {
+    const s=start([null,null,null]);
+    const aim=api.aim(s), other=(aim+1)%3;
+    s.members[id==='one'?aim:other].fx.assistGear={guard:10};
+    const a=defend(s,id);
+    assert.deepEqual(clone(last(a)),clone(last(defend(plain(s),id))));
+    assert.equal(a.run.assistUsed.guard,true);
+    assert.ok(!last(defend(a)).assist);
+  }
+  const s=start([null,null,null]), aim=api.aim(s);
+  s.members[(aim+1)%3].fx.assistGear={guard:5};
+  s.members[(aim+2)%3].fx.assistGear={guard:10};
+  assert.equal(last(defend(s)).aim,(aim+2)%3);
+  assert.ok(!defend(s,'one',.9,{idle:true}).run.assistUsed.guard);
+  const a=attack(s,(aim+1)%3,'guard');
+  assert.equal(last(defend(a)).aim,(aim+1)%3);
+}
+// 見守りは味方回復/強化後、次の全体だけ。個別に丸めず合計の上限で確認。
+{
+  for(const id of ['all','huge']) for(const n of [1,2,3,4]) {
+    let s=start([{watch:6},...Array(n-1).fill(null)]);
+    s.members[0].hp-=500;
+    s=attack(s,0,'heal');
+    assert.ok(s.assist.watch);
+    const a=defend(s,id), b=defend(plain(s),id);
+    assert.equal(hp(a)-hp(b),Math.min(36,Math.round((hp(s)-hp(b))*.05)));
+    assert.ok(!last(defend(a,id)).assist);
+  }
+  let s=start([{watch:10},null,null]);
+  assert.ok(!attack(s,0,'heal').assist.watch);
+  assert.ok(!attack(s,0,'attack').assist.watch);
+  assert.ok(attack(s,0,'defUp',.95).assist.watch);
+  const a=defend(attack(s,0,'buff'),'one');
+  assert.ok(!a.assist.watch);
+  assert.equal(hp(defend(a,'all')),hp(defend(plain(a),'all')));
+  const b=defend(s,'huge',.9,{i:0,techId:'buff'});
+  assert.equal(hp(b)-hp(defend(plain(s),'huge',.9,{i:0,techId:'buff'})),52);
+}
+// 現行の敵は味方に攻防ダウンを付けない。受けた直後の状態を注入し、量のみ・通常のみ確認。
+{
+  for(const id of ['atkDown','defDown']) {
+    const s=start([{reboot:1}]);
+    const down={id,turns:3,v:20,bad:true};
+    s.members[0].buffs=[{...down,bossOnly:true},{...down,fixed:true},{...down,id:'slow'}];
+    const a=attack(s,0);
+    assert.deepEqual(clone(a.members[0].buffs),s.members[0].buffs);
+    assert.ok(!a.run.assistUsed.reboot);
+    a.members[0].buffs=[down];
+    const b=attack(a,0);
+    assert.deepEqual(clone(b.members[0].buffs[0]),{...down,v:17});
+    b.members[0].buffs=[down];
+    assert.equal(attack(b,0).members[0].buffs[0].v,20);
+  }
+}
+// 週ボス・遠征・対象外。新しい戦いでは前のコピーや待機を持ち込まず、使用済み効果を再取得しない。
+{
+  for(const run of [null,{}, {cond:'weekly'},{story:4,cond:'weekly'}]) {
+    let s=start([{copy:10,guard:10,aid:10},{watch:10,cheer:10,reboot:10}],run);
+    s.bossId=api.weekly;
+    s.members[1].buffs=[{id:'atkDown',turns:3,v:20,bad:true}];
+    let base=plain(s);
+    for(const [i,id] of [[0,'attack'],[1,'buff'],[0,'strong'],[-1,'all'],[-1,'one']]) {
+      s=step(s,i,id); base=step(base,i,id);
+      assert.ok(!s.assist && !s.run?.assistUsed && !last(s).assist);
+      assert.deepEqual(plain(s),clone(base));
+    }
+  }
+  const items=[{uid:'i1',from:'quest',base:'soracido-tablet',armorTier:2,rarity:'N'},{uid:'i2',from:'quest',base:'kiki_ribbon_n',rarity:'N'}];
+  const equip={common:{gear:{items},loadout:{quest:{}}},storyEquip:{members:{A:{acc:['i1','i2']}}}};
+  const foe={id:'f',sp:'F',lv:10,hp:10000,atk:1,speed:20,kind:'minion'};
+  for(const phase of [false,true]) {
+    const run={story:phase?120:4,step:0,foes:[foe,foe]};
+    if(phase) run.nextPhase=1;
+    const s=attack(attack(start([{copy:2,cheer:1}],run),0,'buff'),0);
+    assert.ok(s.assist.copy && s.assist.cheer);
+    s.over='win';
+    const next=api.next(s,{members:[{sp:'A'}]},equip);
+    assert.deepEqual(clone(next.members[0].fx.assistGear),{copy:2,cheer:1});
+    assert.ok(!next.assist);
+    assert.ok(next.run.assistUsed.copy && next.run.assistUsed.cheer);
+    const a=attack(attack(next,0,'buff'),0);
+    assert.ok(!a.assist.copy && !a.assist.cheer);
+    assert.equal(compare(a,0)[1],0);
+  }
+}
+console.log('PASS: six assistant effects, rank gates and caps, support/attack/defense triggers, simultaneous effects, replay, story/training and weekly exclusions.');
+// 同一の戦闘入力を変更前の関数にも通し、状態・ダメージ・ログを含めて比較する。
+const baselinePath=process.env.TURN_BEFORE||path.join(process.env.GAME || '../monhero', 'monster-hero/src/parts/39-beat-quest-turn.jsx');
+if (fs.existsSync(baselinePath)) {
+  const previous=vm.runInNewContext(fs.readFileSync(baselinePath,'utf8')+'\nbeatQuestTurnApply',{ASSISTANT_MASMON_TECHS:{species}});
+  let n=0;
+  for(const run of [null,{}, {cond:'weekly'},{story:4},{train:'practice'}]) {
+    for(const partySize of [1,2,3,4]) for(const rate of [0,.35,.75,1]) {
+      const s=start(Array(partySize).fill(null),run);
+      if(run?.cond) { s.bossId=api.weekly; s.foe.kind='boss'; }
+      for (const [j,m] of s.members.entries()) {
+        m.guts = 90;
+        m.hp = 2000+j*700;
+        m.fx={atk:.03};
+        if (!j) m.buffs=[{id:'cover',v:50,turns:3}];
+      }
+      for (const foe of [true,false]) for (const {id} of species[foe?'F':'A']) {
+        s.queue=[foe?{who:'foe'}:{who:'ally',i:0}];
+        if(foe) s.foe.techs=[id];
+        for (const act of foe?[null,{idle:true},{i:0,techId:'heal'}]:[null]) {
+          assert.deepEqual(clone(api.apply(s,rate,foe?null:id,act)),clone(previous(s,rate,foe?null:id,act)));
+          n++;
+        }
+      }
+    }
+  }
+  console.log('PASS:',n,'baseline comparisons of complete battle state.');
+}
+// 同じ編成・装備1枠・成績で通常アクセと比較。各人は初期ガッツ100以内の行動だけを行う。
+const setup = vm.runInNewContext(src+'\nbeatQuestTurnStart', {
+  ASSISTANT_MASMON_TECHS: { species },
+  beatQuestMemberStats: ({sp})=>({sp,lv:30,atk:300,pow:300,wise:300,tough:300,hp:3800,spd:30}),
+});
+const battle = (base,armorTier,rarity,rounds,stance,pre) => {
+  const item={uid:'item001',from:'quest',base,armorTier,rarity};
+  const equip={common:{gear:{items:[item]},loadout:{quest:{}}},storyEquip:{members:{A:{acc:[item.uid]}}}};
+  const party={members:['A','B','C'].map(sp=>({sp}))};
+  const boss={id:'balance',sp:'F',kind:'minion',lv:30,hp:100000,atk:1.3,speed:20};
+  let s=setup({party,boss,tier:2,equip,progression:true});
+  s.run={story:60};
+  s.members.forEach(m=>m.hp-=2300);
+  let recovered=0;
+  for(let j=0;j<rounds;j++) {
+    for(let i=0;i<3;i++) {
+      if(s.members[i].hp<=0) continue;
+      const before=hp(s);
+      s=attack(s,i,pre&&j===0&&i===0?'buff':'attack');
+      recovered+=hp(s)-before;
+    }
+    // 固定技の指定ではなく、通常技の抽選結果が同じになるようにする。
+    for(let k=0;k<100;k++) {
+      s.bossId='balance'+k;
+      if(api.aim(s)===(stance==='self'?0:1)) break;
+    }
+    const aid=s.run.assistUsed?.aid;
+    s=defend(s,stance==='all'?'all':'one');
+    if(!aid && s.run.assistUsed?.aid) recovered+=Math.round(api.effect('aid',armorTier).heal*s.members[0].hpMax/100);
+    s.round++;
+  }
+  return {dealt:s.dealt,hp:hp(s),recovered};
+};
+const assistants=['mua-bunny-ears','soland-tablet','soracido-tablet','kyuko-boombox','erubin-oil','kiki_ribbon_r'];
+const accessories=['feather_charm','plain_charm','heal_flower'];
+let cases=0;
+for(const rank of [6,10]) for(const rounds of [2,8]) for(const stance of ['self','other','all']) for(const pre of [true,false]) {
+  const b=Object.fromEntries([...assistants,...accessories].map(base=>[base,battle(base,rank,'R',rounds,stance,pre)]));
+  for(const id of assistants) {
+    const a=b[id];
+    assert.ok(a.dealt<=b.feather_charm.dealt||a.hp<=b.plain_charm.hp,JSON.stringify({id,rank,rounds,stance,pre,b}));
+    assert.ok(a.recovered<=b.heal_flower.recovered);
+    if(rounds===8 && !pre) assert.ok(a.dealt<b.feather_charm.dealt,JSON.stringify({id,rank,rounds,stance,pre,b}));
+    cases++;
+  }
+}
+console.log('PASS:',cases,'matched comparisons with attack, defense, and healing accessories, ranks VI/X, rarity R, 2/8 rounds.');
