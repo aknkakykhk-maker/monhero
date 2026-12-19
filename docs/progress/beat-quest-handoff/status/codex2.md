@@ -1,5 +1,5 @@
-最終更新: 2026-12-19 21:25（日本時間）
-いま: 手が空いた。戦い・HOME、21:04 更新の queue 1〜3、21:10 追加の全体1・2を提出。撃破の演出は明るさ指定1箇所の変更で WebKit 縦横とも完走
-済んだ物: [requests/bq-battle-light-20261219-2058-codex2.md](../requests/bq-battle-light-20261219-2058-codex2.md)（8432e6d）、[requests/home-market-light-20261219-2100-codex2.md](../requests/home-market-light-20261219-2100-codex2.md)（41a8d10）、[requests/bq-ko-cause-20261219-2110-codex2.md](../requests/bq-ko-cause-20261219-2110-codex2.md)（439f863）、[requests/monbeat-full-memory-20261219-2117-codex2.md](../requests/monbeat-full-memory-20261219-2117-codex2.md)（3918f23）、[requests/bq-list-images-20261219-2121-codex2.md](../requests/bq-list-images-20261219-2121-codex2.md)（0c6c516）、[requests/game-images-20261219-2123-codex2.md](../requests/game-images-20261219-2123-codex2.md)（fa4b500）、[requests/game-audio-20261219-2124-codex2.md](../requests/game-audio-20261219-2124-codex2.md)（9999103）
-次: 窓口の返信と次の queue を確認。撃破時の実機検証、酒場の表示時間、顔の再取得失敗、長い曲の音の継ぎ目は未確認または保留
+最終更新: 2026-12-19 22:34（日本時間）　タイトルを「コーデックス2」に変えてほしい
+いま: 社長の直接指定で pool 最優先のモンヒロビート演奏画面の一新案（段階1）を担当。現行と2〜3案を縦390・横844・幅320で比較
+済んだ物: requests/bq-ko-cause-20261219-2110-codex2.md（439f863）、requests/game-images-20261219-2123-codex2.md（fa4b500）、requests/game-audio-20261219-2124-codex2.md（9999103）
+次: 一新案の写真と計測を提出後、個別 queue 1 助手のチャットとお知らせ・告知、2 撃破の修正を確認
 止まっている理由: なし
