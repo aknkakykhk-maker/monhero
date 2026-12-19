@@ -168,7 +168,9 @@ const UNDINE_DISC_ICON = "images/disc-icons/undine-disc.PNG?v=05e9349ea6ca";
 const YAOBIKUNI_DISC_ICON = "images/disc-icons/yaobikuni-disc.PNG?v=c7fadb184f48";
 const PLANT_DISC_ICON = "images/disc-icons/plant-disc.PNG?v=ba2a4d4da01e";
 const MIA_DISC_ICON = "images/disc-icons/mia-disc.PNG?v=513bb59f0f75";
-const FLORIEL_DISC_ICON = "images/disc-icons/floriel-disc.PNG?v=fa6c321bef39";
+const FLORIEL_DISC_ICON = "images/disc-icons/floriel-disc.PNG?v=5540088534dc";
+// フロリエルの変身前(小動物)の円盤石アイコン(2026-12-19。変身後は上の FLORIEL_DISC_ICON)
+const FLORIEL_BASE_DISC_ICON = "images/disc-icons/floriel-base-disc.PNG?v=472cee79a127";
 const PANDORA_DISC_ICON = "images/disc-icons/pandora-disc.PNG?v=09fccf4169ad";
 const EIKI_DISC_ICON = "images/disc-icons/eiki-disc.PNG?v=6b109f4c0bbb";
 // 剣士モッチーの円盤石。絵は node tools/image/make-disc-icon.js が共通の土台へ重ねて作ったもの
@@ -647,6 +649,9 @@ const BREEDER_MARKET_ITEMS = [
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? [
     { id:'floriel_icon', name:"フロリエルのアイコン", type:'icon', icon:FLORIEL_FACE_ICON, cost:1 },
     { id:'floriel_disc_icon', name:"フロリエルの円盤石アイコン", type:'icon', icon:FLORIEL_DISC_ICON, cost:1 },
+    // 変身前(小動物)のアイコン2つ(2026-12-19・仮。どの画面でどちらを出すかは社長の判断待ち)
+    { id:'floriel_base_icon', name:"フロリエル（変身前）のアイコン", type:'icon', icon:FLORIEL_BASE_FACE_ICON, cost:1 },
+    { id:'floriel_base_disc_icon', name:"フロリエル（変身前）の円盤石アイコン", type:'icon', icon:FLORIEL_BASE_DISC_ICON, cost:1 },
     { id:'Floriel', name:"フロリエルの円盤石", type:'disc', icon:FLORIEL_DISC_ICON, cost:150000 },
   ] : []),
   { id:'snegurochka_icon', name:"スネグーラチカのアイコン", type:'icon', icon:SNEGUROCHKA_FACE_ICON, cost:1 },

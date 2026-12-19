@@ -242,6 +242,8 @@ const EXPORTED_NAMES = [
   'MASU_COLOR_SWATCH',
   'splitColorAlpha',
   'EXACT_DYE_MASKS',
+  'EXACT_DYE_MASKS_BY_ART',
+  'exactDyeMaskUrlFor',
   'dyeRegionCount',
   'getDyeRegionMasks',
   // 染色キャッシュの上限まわり。image/dye-cache-limit-check.js が実際に入れて確かめる

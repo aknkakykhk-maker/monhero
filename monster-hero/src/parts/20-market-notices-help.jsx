@@ -87,6 +87,7 @@ const MARKET_PROFILE_ICON_STYLES = {
   // フロリエル(公開の印 FLORIEL_OPEN の内側。値は tools/image/disc-icon-values.js)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     floriel_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    floriel_base_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
     Floriel: { scale: 0.95, x: 0.1, y: 0.1 },
   } : {}),
 };

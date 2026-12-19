@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2ac83c935cd09359
+// generated-sha256: b90c96326464b19f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9155,11 +9155,9 @@ const MONSTER_FACE_CROP = {
   Dreamy: [0.138, 0, 0.809, 0.469],
   Kyubi: [0.334, 0.061, 0.726, 0.398],
   Orihime: [0.364, 0.058, 0.75, 0.392],
+  // フロリエルは変身後(花束の絵 FLORIEL_IMG)の顔。顔アイコン(FLORIEL_FACE_ICON)と同じ切り取り(2026-12-19・案2・仮)
+  Floriel: [0.336, 0.156, 0.664, 0.484],
 };
-// フロリエルの剣(氷の刃・柄・柄の花と羽飾り)を囲む多角形。変身後の絵 floriel.png(768px)で測った点を 0〜1 にしたもの
-const FLORIEL_SWORD_POLY = Object.freeze([[0.293, 0.579], [0.312, 0.553], [0.388, 0.499], [0.385, 0.430], [0.430, 0.406], [0.479, 0.434], [0.599, 0.342], [0.677, 0.315], [0.755, 0.276], [0.818, 0.264], [0.805, 0.298], [0.758, 0.359], [0.680, 0.393], [0.602, 0.432], [0.544, 0.477], [0.484, 0.526], [0.443, 0.547], [0.397, 0.536], [0.336, 0.596], [0.307, 0.603]]);
-// 柄を握る白い手袋(剣の多角形の中にあるが、剣ではないので外す)
-const FLORIEL_GLOVE_BOX = Object.freeze([0.355, 0.505, 0.415, 0.56]);
 const MASU_COLOR_REGION_HUES = {
   // ミーアは正解見本から埋め込んだ部位マップで境界を固定する。以下は3レイヤーを既存経路へ知らせる控え。
   Mia: [
@@ -9405,28 +9403,17 @@ const MASU_COLOR_REGION_HUES = {
     { hue: 272, sMin: 0.18, vMin: 0.15, bbox: [0.16, 0.13, 0.84, 0.82] },
     { white: true, sMax: 0.55, vMin: 0.05, vMax: 0.34, bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]] },
   ],
-  // フロリエル(公開の印 FLORIEL_OPEN の内側)。社長「5色ぐらいにしたい」「剣も染色したいから、ちゃんと部位を区別して」(2026-12-19)で5部位:
-  //   ①髪 ②翼 ③うさ耳 ④服・スカート・裾(リボン・靴の紺・フリルの青・裾の青紫。胸とスカートの白は染めない) ⑤剣(氷の刃・柄・柄の花と羽飾り)
-  // 図鑑は変身後(floriel.png)、編成や顔まわりは変身前(floriel-base.png)を染めるので、どちらの絵でも同じ部位に
-  // 当たる広めの範囲と色相で分ける(実測: 髪 色相34〜50・彩度0.14〜0.45 / 翼 色相190〜325・彩度0.2〜0.35 /
-  // 耳 色相220 / リボンと靴 色相240・明るさ0.37〜0.6 / スカートのフリル 色相214 / 裾 色相240・明るさ0.77)。
-  // 肌(色相11〜25)は髪の色相に近いので、前髪の下〜あごの範囲だけを外す(前髪まで外すと前髪に元の色が四角く残る)。花の輪と金のふち・白いスカートと靴下・変身前の袖は染めない。
-  // 剣は翼と同じ水色なので、色では分けられない。刃と柄を囲む多角形(FLORIEL_SWORD_POLY)の中を剣にし、翼と服からはその中を外す。
-  // 剣は変身後の絵(768px・戦い256px・一覧192px)にしか無いので、変身前の絵(384px)では MASU_COLOR_REGION_SIZE_OVERRIDES で剣を空にする
+  // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
+  // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で5部位に分ける(パンドラと同じ読み方)。
+  //   変身後: ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服・スカート・裾・リボン ⑤花束 / 変身前: ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様
+  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [
-      { hue: 42, sMin: 0.08, sMax: 0.68, vMin: 0.55, bbox: [0.15, 0.12, 0.85, 0.9], notBbox: [0.452, 0.355, 0.548, 0.432], noEdgeGuard: true },
-      { hue: [190, 265, 320], sMin: 0.08, vMin: 0.7, bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]], notBbox: [0.3, 0.0, 0.7, 0.16], notPoly: FLORIEL_SWORD_POLY, noEdgeGuard: true },
-      { hue: 222, sMin: 0.12, bbox: [0.38, 0.10, 0.62, 0.27], noEdgeGuard: true },
-      [
-        { hue: 240, sMin: 0.25, vMax: 0.62, bbox: [0.3, 0.45, 0.72, 1.0], noEdgeGuard: true },
-        { hue: [205, 214, 230, 250], sMin: 0.15, vMin: 0.45, bbox: [0.25, 0.55, 0.75, 1.0], noEdgeGuard: true },
-      ],
-      [
-        { hue: [200, 330], sMin: 0.03, poly: FLORIEL_SWORD_POLY, notBbox: FLORIEL_GLOVE_BOX, noEdgeGuard: true },
-        { white: true, sMax: 0.12, vMin: 0.8, poly: FLORIEL_SWORD_POLY, notBbox: FLORIEL_GLOVE_BOX },
-        { hue: 48, sMin: 0.5, poly: FLORIEL_SWORD_POLY, noEdgeGuard: true },
-      ],
+      { hue: 0, noAAGuard: true, noEdgeGuard: true },
+      { hue: 120, noAAGuard: true, noEdgeGuard: true },
+      { hue: 240, noAAGuard: true, noEdgeGuard: true },
+      { hue: 60, noAAGuard: true, noEdgeGuard: true },
+      { hue: 300, noAAGuard: true, noEdgeGuard: true },
     ],
   } : {}),
   // 2026年8月に追加した人魚。髪とヒレの青緑(染色①)・サンタの帽子と衣装の赤(染色②)・
@@ -9555,23 +9542,12 @@ const _getSmoothParams = (baseId, w) => {
 // モンスター種ごとに、ICON(128px)とIMG(160px)で構図(トリミング位置)が異なる場合の補正テーブル。
 // 2026年の新規イラスト差し替え以降、新イラストはprocess-new-art.jsで両サイズとも同じ正規化座標(0〜1)に
 // 統一して書き出しているため、現時点では補正が必要なモンスターは無い(空のまま維持)
-const MASU_COLOR_REGION_SIZE_OVERRIDES = {
-  // フロリエルの変身前の絵(floriel-base.png・384px)には剣が無い。剣の多角形の所には翼と服が描かれているので、
-  // 剣の部位を空にし、翼から多角形を外すのもやめる。顔は変身後より少し上にあるので、髪から外す肌の範囲も上へずらす
-  // (変身後の絵は 768・256・192px なので、この上書きは効かない)
-  Floriel: { 384: { 0: { notBbox: [0.455, 0.335, 0.547, 0.41] }, 1: { notPoly: null }, 4: [{ poly: [] }, { poly: [] }, { poly: [] }] } },
-};
+const MASU_COLOR_REGION_SIZE_OVERRIDES = {};
 // baseIdの部位定義を、実際に読み込んだ画像の幅wに応じて調整する(該当する上書きが無ければそのまま返す)
 const _resolveRegionDefsForSize = (baseId, defs, w) => {
   const overrides = MASU_COLOR_REGION_SIZE_OVERRIDES[baseId] && MASU_COLOR_REGION_SIZE_OVERRIDES[baseId][w];
   if (!overrides) return defs;
-  // 1部位に条件を複数並べた部位(配列)は、上書きも同じ並びの配列で書く(2026-12-19 フロリエル。変身前の絵に剣が無いため)
-  return defs.map((def, idx) => {
-    const ov = overrides[idx];
-    if (!ov || !def || typeof def !== 'object') return def;
-    if (Array.isArray(def)) return def.map((atom, k) => (Array.isArray(ov) ? ov[k] : ov) && atom && typeof atom === 'object' ? { ...atom, ...(Array.isArray(ov) ? ov[k] : ov) } : atom);
-    return { ...def, ...ov };
-  });
+  return defs.map((def, idx) => (overrides[idx] && def && typeof def === 'object') ? { ...def, ...overrides[idx] } : def);
 };
 // 染色もどきの色選択UIで見せる部位数(部位分割データが無いモンスターも全身一括の1枠は必ず出す)
 const dyeRegionCount = (baseId) => { const hues = MASU_COLOR_REGION_HUES[baseId]; return (hues && hues.length > 0) ? hues.length : 1; };
@@ -9614,19 +9590,7 @@ const _defAtoms = (def) => Array.isArray(def) ? def : [def];
 // 部位から必ず外したい範囲(矩形、複数可)。bboxは「ここだけ見る」、notBboxは「ここだけ見ない」。
 // 目や白目のように、髪と同じ色相なのに絶対に染めてはいけない場所を抜くために使う
 // (人魚2体の瞳は髪と同系色のため、色だけでは分けられない)
-// 多角形の範囲(0〜1の相対座標の点の並び)。斜めに伸びる剣のように、矩形では隣の部位まで巻き込む所に使う(2026-12-19 フロリエル)。
-//   {..., poly:[[x,y],...]} … その多角形の中だけを見る / {..., notPoly:[[x,y],...]} … その多角形の中は見ない
-const _pointInPoly = (poly, nx, ny) => {
-  if (!Array.isArray(poly) || poly.length < 3) return false;
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if (((yi > ny) !== (yj > ny)) && (nx < (xj - xi) * (ny - yi) / (yj - yi) + xi)) inside = !inside;
-  }
-  return inside;
-};
-const _defExcluded = (def, nx, ny) => !!(def && typeof def === 'object' && ((def.notBbox && _bboxMatches(def.notBbox, nx, ny)) || (def.notPoly && _pointInPoly(def.notPoly, nx, ny))));
-const _defOutsidePoly = (def, nx, ny) => !!(def && typeof def === 'object' && def.poly && !_pointInPoly(def.poly, nx, ny));
+const _defExcluded = (def, nx, ny) => !!(def && typeof def === 'object' && def.notBbox && _bboxMatches(def.notBbox, nx, ny));
 // ピクセル(色相hh・彩度ss・明度vv・画像内の相対位置nx,ny)がregionDefs(MASU_COLOR_REGION_HUESの1モンスター分)の
 // どの部位に属するかを判定し、インデックスを返す(どれにも属さなければ-1=無染色のまま)
 const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
@@ -9652,7 +9616,6 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
       if (def && typeof def === 'object' && def.white) {
         if (_defExcluded(def, nx, ny)) continue;
         if (def.bbox && !_bboxMatches(def.bbox, nx, ny)) continue;
-        if (_defOutsidePoly(def, nx, ny)) continue;
         if (ss <= (def.sMax ?? 0.18) && vv >= (def.vMin ?? 0.55) && vv <= (def.vMax ?? 1)) return idx;
       }
     }
@@ -9666,7 +9629,6 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
       if (def && typeof def === 'object' && def.posBbox && def.hue === undefined) continue; // 位置のみで判定する部位(色相を持たない)は上で判定済み
       if (_defExcluded(def, nx, ny)) continue;
       if (def && typeof def === 'object' && def.bbox && !_bboxMatches(def.bbox, nx, ny)) continue;
-      if (_defOutsidePoly(def, nx, ny)) continue;
       const hue = (typeof def === 'number') ? def : def.hue;
       const vMin = (def && typeof def === 'object') ? def.vMin : undefined;
       const vMax = (def && typeof def === 'object') ? def.vMax : undefined;
@@ -9867,6 +9829,18 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
+// 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
+// 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
+// 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
+const EXACT_DYE_MASKS_BY_ART = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
+});
+const exactDyeMaskUrlFor = (baseId, imgUrl) => {
+  const byArt = EXACT_DYE_MASKS_BY_ART[baseId];
+  const plain = (u) => String(u || '').split('?')[0];
+  const hit = byArt && byArt.find(([art]) => art === '*' || art === imgUrl || plain(art) === plain(imgUrl));
+  return hit ? hit[1] : (EXACT_DYE_MASKS[baseId] || null);
+};
 const EXACT_DYE_MASK_PLACEMENT = Object.freeze({ scaleX: 1, scaleY: 1, x: 0, y: 0 });
 // タッチ式マスクエディタの対象は ALL_PLAYER_MONSTERS から実行時に生成する。
 // モンスター名・画像URLをDebug用に複製せず、新規ベースモンも自動的に候補へ加わる。
@@ -9880,7 +9854,7 @@ MASU_COLOR_REGION_HUES.Pandora = [
 ];
 const makeDyeMaskEditorTargets = () => Object.values(ALL_PLAYER_MONSTERS).map(monster => ({
   id:String(monster.id).toLowerCase(), baseId:monster.id, name:monster.name, imageUrl:monster.imgUrl,
-  maskUrl:EXACT_DYE_MASKS[monster.id] || null,
+  maskUrl:exactDyeMaskUrlFor(monster.id, monster.imgUrl),
   hasMask:Array.isArray(MASU_COLOR_REGION_HUES[monster.id]) && MASU_COLOR_REGION_HUES[monster.id].length > 0,
 }));
 // Debug専用。画像全体の透明余白を除外し、実際に描かれた輪郭同士が重なる初期調整値を求める。
@@ -9993,7 +9967,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // マスクの透明／無彩色部分は対象外のままにし、色相推定による目や境界への誤染色を防ぐ。
           // 正式登録前のパンドラだけはDEBUG定義の保存済みマスクを直接選ぶ。
           // どの経路を通るかで解析サイズが変わるので、縮小率を決める前に確定させる。
-          const exactMaskUrl = debugPlacement?.maskUrl || EXACT_DYE_MASKS[baseId] || null;
+          const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
@@ -10157,8 +10131,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 // (アークの染色②は元の彩度が0.008しかない)は明度しか変わらず、暗い色を選んだときだけ
 // 変化して見える＝「黒しか入らない」状態になっていた。白い部位は比例させず狙った彩度で塗る。
 const MASU_COLOR_REGION_DYE = {
-  // フロリエル: 髪・翼・うさ耳は淡い色なので、元の彩度(中央値0.2〜0.3)に合わせたつやで階調を残す。④は白と紺と青紫が混ざるのでつや無し、⑤の剣は淡い水色なので①〜③と同じ
-  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, { gloss: 0.3 }] } : {}),
+  // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}] } : {}),
   // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
   // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
   // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
@@ -15865,6 +15839,7 @@ const MARKET_PROFILE_ICON_STYLES = {
   // フロリエル(公開の印 FLORIEL_OPEN の内側。値は tools/image/disc-icon-values.js)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     floriel_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    floriel_base_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
     Floriel: { scale: 0.95, x: 0.1, y: 0.1 },
   } : {}),
 };

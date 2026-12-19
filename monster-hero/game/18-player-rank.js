@@ -3118,6 +3118,11 @@ const MARKET_PROFILE_ICON_STYLES = {
       x: 0.1,
       y: 0.1
     },
+    floriel_base_disc_icon: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    },
     Floriel: {
       scale: 0.95,
       x: 0.1,

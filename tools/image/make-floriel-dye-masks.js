@@ -1,0 +1,189 @@
+// フロリエルの染色マスクを、変身前(小動物)と変身後(花束)の2枚の絵それぞれに作る(2026-12-19)。
+//
+//   node image/make-floriel-dye-masks.js            … 2枚とも作って配信フォルダへ書き、images-ally.js のキャッシュキーを付け直す
+//   node image/make-floriel-dye-masks.js --out <フォルダ>  … 配信フォルダへ書かずに試す(部位を色で塗った確認用の絵も書く)
+//
+// 【なぜ要るか】
+// フロリエルは絵が2枚あり(変身前 floriel-base.png = 小動物 / 変身後 floriel.png = 花束を持つ戦う姿)、形がまったく違う。
+// 色相のルール(MASU_COLOR_REGION_HUES)は種族に1つなので、2枚を同じ部位に分けられない。
+// そこで絵ごとに配信マスク(赤=① 緑=② 青=③ 黄=④ マゼンタ=⑤)を作り、15-dye-and-art.jsx の EXACT_DYE_MASKS_BY_ART で
+// 絵のパスからマスクを選ぶ。部位は社長の決め(2026-12-19 窓口経由):
+//   変身後: ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服・スカート・裾・リボン(手袋・靴下・靴も) ⑤花束
+//   変身前: ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸の金の模様(額の金の星も)
+//   元の色のまま残る所は作らない。染めないのは肌と目だけ(変身前は肌が無いので目だけ)
+//
+// 【作り方】
+//   ① おおまかな範囲(多角形・円)と色で、画素ごとに部位を決める(下の RULES。上から順に、最初に当たったもの)
+//   ② 境目は仕上げの道具(tools/image/refine-dye-mask.js の refine)で、絵の線・色の変わり目へ寄せる
+//   ③ 絵の外周の半透明のふちは、となりの部位で埋める(白や黒に染めたとき、ふちに元の色が残らないように)
+// 絵そのものには手を入れない(資料の決まり「画像を新たに生成・加工して置き換えない」)。座標は 1024px の絵の画素
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { loadImage } = require('canvas');
+const { getData, labelsToMaskCanvas, createCanvas } = require('./dye-mask-lib');
+const { refine, DEFAULTS } = require('./refine-dye-mask');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const ALLY_IMAGES = path.join(ROOT, 'monster-hero/data/images/images-ally.js');
+
+const inPoly = (x, y, poly) => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+};
+const inEllipse = (x, y, [cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+// 左半分で測った多角形を、左右反対へ写す(絵はほぼ左右対称。ずれは②の仕上げで線へ寄る)
+const mirror = (poly, W = 1024) => poly.map(([x, y]) => [W - 1 - x, y]);
+const SKIP = -1;
+
+// 変身後(floriel.png)
+const AFTER_EYES = [[469, 386, 34, 33], [553, 386, 34, 33]];
+const AFTER_FACE = [[428, 362], [596, 362], [612, 420], [585, 452], [545, 470], [480, 470], [440, 452], [412, 420]];
+const AFTER_BOUQUET = [511, 548, 54, 34];
+const AFTER = {
+  file: 'floriel.png', mask: 'floriel-dye-mask.PNG', constName: 'FLORIEL_DYE_MASK',
+  rules: [
+    { label: SKIP, why: '目', test: (x, y) => AFTER_EYES.some(e => inEllipse(x, y, e)) },
+    { label: 4, why: '花束(花・葉・つぼみ)', test: (x, y) => inEllipse(x, y, AFTER_BOUQUET) },
+    { label: 2, why: '頭の上の光の輪と花の飾り', test: (x, y) => y < 150 && x > 320 && x < 705 },
+    // 顔の中: 頬の金の星は飾り(③)、ほかは肌(染めない)
+    { label: 2, why: '頬の金の星', test: (x, y, h, s) => x > 532 && x < 572 && y > 404 && y < 450 && h >= 38 && h <= 60 && s > 0.4 },
+    { label: SKIP, why: '顔の肌', test: (x, y, h, s) => inPoly(x, y, AFTER_FACE) && !(h >= 33 && h <= 64 && s >= 0.08) && !(h >= 170 && h <= 345 && s > 0.08) },
+    { label: SKIP, why: '首と太ももの肌', test: (x, y, h, s, v) => ((y > 440 && y < 478 && x > 470 && x < 555) || (y > 770 && y < 815 && x > 455 && x < 580)) && (h <= 32 || h >= 340) && s < 0.4 && v > 0.75 },
+    // 耳(うさ耳・付け根の白い毛玉と羽飾り)。頭の上で、髪の色でない所
+    { label: 2, why: 'うさ耳', test: (x, y, h, s) => y < 315 && x > 385 && x < 640 && !(h >= 30 && h <= 62 && s >= 0.12) },
+    { label: 3, why: '服の金のふち', test: (x, y, h, s) => h >= 38 && h <= 58 && s > 0.62 && ((x > 400 && x < 625 && y > 440) || y > 700) },
+    { label: 0, why: '髪', test: (x, y, h, s, v) => h >= 28 && h <= 64 && (s >= 0.1 || (y < 480 && s >= 0.06)) && v > 0.4 && y < 760 },
+    { label: 1, why: '翼', test: (x, y) => y < 705 && (x < 400 || x > 624) },
+    { label: 1, why: '顔と髪のすき間に見える翼', test: (x, y, h, s) => y < 500 && h >= 170 && h <= 345 && s > 0.08 },
+    { label: 3, why: '服・スカート・裾・リボン・手袋・靴下・靴', test: () => true },
+  ],
+  // 仕上げのあと、②の寄せ直しで取り違えやすい所を範囲で決め直す
+  post: [],
+};
+
+// 変身前(floriel-base.png)
+const BEFORE_EYES = [[435, 457, 42, 42], [588, 457, 42, 42]];
+const BEFORE_EAR_L = [[372, 300], [345, 272], [300, 258], [235, 300], [190, 380], [152, 470], [122, 580], [95, 700], [78, 820], [82, 920], [122, 972], [180, 970], [214, 930], [230, 820], [246, 700], [266, 592], [290, 512], [312, 440], [335, 365], [360, 322]];
+const BEFORE_WING_L = [[150, 535], [95, 590], [50, 680], [28, 770], [55, 840], [100, 830], [118, 720], [135, 610]];
+const BEFORE_WING_IN_L = [[262, 540], [236, 620], [222, 720], [226, 790], [262, 798], [288, 760], [292, 680], [302, 610], [330, 566], [318, 545]];
+const BEFORE_CHEST = [[400, 670], [620, 670], [620, 830], [400, 830]];
+const BEFORE = {
+  file: 'floriel-base.png', mask: 'floriel-base-dye-mask.PNG', constName: 'FLORIEL_BASE_DYE_MASK',
+  rules: [
+    { label: SKIP, why: '目', test: (x, y) => BEFORE_EYES.some(e => inEllipse(x, y, e)) },
+    { label: 3, why: '花の輪と光の輪', test: (x, y) => y < 222 },
+    { label: 4, why: '額の金の星', test: (x, y, h, s) => x > 470 && x < 550 && y > 365 && y < 440 && h >= 30 && h <= 60 && s > 0.45 },
+    { label: 4, why: '胸の金の模様', test: (x, y, h, s) => inPoly(x, y, BEFORE_CHEST) && h >= 28 && h <= 60 && s > 0.45 },
+    { label: 3, why: '頭のリボン', test: (x, y, h, s) => y < 345 && x > 355 && x < 670 && (h >= 320 || h <= 15) && s > 0.12 },
+    { label: 1, why: '耳', test: (x, y) => inPoly(x, y, BEFORE_EAR_L) || inPoly(x, y, mirror(BEFORE_EAR_L)) },
+    { label: 2, why: '翼', test: (x, y) => [BEFORE_WING_L, BEFORE_WING_IN_L].some(p => inPoly(x, y, p) || inPoly(x, y, mirror(p))) },
+    { label: 0, why: '体の毛', test: () => true },
+  ],
+  post: [],
+};
+
+const hsv = (r, g, b) => {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+  let h = 0;
+  if (dl) { if (mx === r) h = 60 * (((g - b) / dl) % 6); else if (mx === g) h = 60 * ((b - r) / dl + 2); else h = 60 * ((r - g) / dl + 4); }
+  if (h < 0) h += 360;
+  return [h, mx ? dl / mx : 0, mx];
+};
+
+async function build(spec) {
+  const img = await loadImage(path.join(ROOT, 'monster-hero/images/monsters', spec.file));
+  const W = img.width, H = img.height, N = W * H;
+  const k = 1024 / W; // 座標は 1024px の絵で測った値
+  const src = getData(img, W, H, false);
+  const L = new Int8Array(N);
+  for (let i = 0; i < N; i++) {
+    if (src[i * 4 + 3] < 128) { L[i] = -2; continue; }
+    const x = (i % W) * k, y = Math.floor(i / W) * k;
+    const [h, s, v] = hsv(src[i * 4], src[i * 4 + 1], src[i * 4 + 2]);
+    const rule = spec.rules.find(r => r.test(x, y, h, s, v));
+    L[i] = rule ? rule.label : -1;
+  }
+  // 目は「染めない」のまま仕上げに入れると、②で周りの部位へ寄せられることがある。仕上げのあとで戻す
+  const keepSkip = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (L[i] === SKIP) keepSkip[i] = 1;
+  const r = refine(src, L, W, H, { ...DEFAULTS, ...(spec.refine || {}) });
+  for (let i = 0; i < N; i++) if (keepSkip[i] && r.L[i] >= 0) r.L[i] = SKIP;
+  // 仕上げで部位が決まらなかった画素(線の切れ端・小さな点)は、となりの部位で埋める。染めないのは目と肌だけ
+  for (let pass = 0; pass < 40; pass++) {
+    const next = new Int8Array(r.L);
+    let todo = 0;
+    for (let i = 0; i < N; i++) {
+      if (r.L[i] !== -1 || keepSkip[i]) continue;
+      todo++;
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j >= 0 && j < N && r.L[j] >= 0) { next[i] = r.L[j]; break; }
+      }
+    }
+    r.L.set(next);
+    if (!todo) break;
+  }
+  // 絵の外周の半透明のふちを、となりの部位で埋める(refine-dye-mask.js の --apply と同じ)
+  for (let pass = 0; pass < 3; pass++) {
+    const next = new Int8Array(r.L);
+    for (let i = 0; i < N; i++) {
+      if (r.L[i] !== -2 || src[i * 4 + 3] < 20) continue;
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j >= 0 && j < N && r.L[j] >= 0) { next[i] = r.L[j]; break; }
+      }
+    }
+    r.L.set(next);
+  }
+  // 染めない所(目と肌)以外に、どの部位にも入らなかった画素が残っていないか数える
+  let left = 0;
+  for (let i = 0; i < N; i++) if (r.L[i] === -1 && !keepSkip[i] && src[i * 4 + 3] >= 128) left++;
+  return { W, H, src, L: r.L, left, stats: r };
+}
+
+// 確認用: 部位を色で塗って絵に重ねた絵
+function overlay({ W, H, src, L }) {
+  const COLORS = [[230, 60, 60], [60, 200, 80], [60, 110, 240], [240, 210, 40], [220, 60, 220]];
+  const c = createCanvas(W, H), x = c.getContext('2d'), id = x.createImageData(W, H), d = id.data;
+  for (let i = 0; i < W * H; i++) {
+    const a = src[i * 4 + 3];
+    if (a < 20) { d[i * 4] = 60; d[i * 4 + 1] = 60; d[i * 4 + 2] = 60; d[i * 4 + 3] = 255; continue; }
+    const col = L[i] >= 0 ? COLORS[L[i]] : null;
+    for (let ch = 0; ch < 3; ch++) d[i * 4 + ch] = col ? Math.round(src[i * 4 + ch] * 0.45 + col[ch] * 0.55) : src[i * 4 + ch];
+    d[i * 4 + 3] = 255;
+  }
+  x.putImageData(id, 0, 0);
+  return c;
+}
+
+if (require.main === module) (async () => {
+  const args = process.argv.slice(2);
+  const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+  let ally = fs.readFileSync(ALLY_IMAGES, 'utf8');
+  for (const spec of [AFTER, BEFORE]) {
+    const res = await build(spec);
+    const png = labelsToMaskCanvas(res.L, res.W, res.H).toBuffer('image/png', { compressionLevel: 9 });
+    console.log(`${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);
+    if (outDir) {
+      fs.mkdirSync(outDir, { recursive: true });
+      fs.writeFileSync(path.join(outDir, spec.mask), png);
+      fs.writeFileSync(path.join(outDir, spec.mask.replace(/[.]PNG$/, '-overlay.png')), overlay(res).toBuffer('image/png'));
+      continue;
+    }
+    fs.writeFileSync(path.join(ROOT, 'monster-hero/images/monsters', spec.mask), png);
+    const hash = crypto.createHash('sha256').update(png).digest('hex').slice(0, 12);
+    const line = `const ${spec.constName} = "images/monsters/${spec.mask}?v=${hash}";`;
+    const re = new RegExp(`^const ${spec.constName} = .*$`, 'm');
+    if (re.test(ally)) ally = ally.replace(re, line);
+    else ally = ally.replace(/^const FLORIEL_ICON = .*$/m, (m0) => `${m0}\n${line}`);
+  }
+  if (!outDir) { fs.writeFileSync(ALLY_IMAGES, ally); console.log('images-ally.js のキャッシュキーを付け直した'); }
+})().catch((e) => { console.error(e); process.exit(1); });
+
+module.exports = { AFTER, BEFORE, build };
