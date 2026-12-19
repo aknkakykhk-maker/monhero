@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8be2077dc5175e9f
+// source-sha256: c237f2cc6871075b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -14292,6 +14292,8 @@ const MONSTER_FACE_CROP = {
   Kyubi: [0.334, 0.061, 0.726, 0.398],
   Orihime: [0.364, 0.058, 0.75, 0.392]
 };
+const FLORIEL_SWORD_POLY = Object.freeze([[0.293, 0.579], [0.312, 0.553], [0.388, 0.499], [0.385, 0.430], [0.430, 0.406], [0.479, 0.434], [0.599, 0.342], [0.677, 0.315], [0.755, 0.276], [0.818, 0.264], [0.805, 0.298], [0.758, 0.359], [0.680, 0.393], [0.602, 0.432], [0.544, 0.477], [0.484, 0.526], [0.443, 0.547], [0.397, 0.536], [0.336, 0.596], [0.307, 0.603]]);
+const FLORIEL_GLOVE_BOX = Object.freeze([0.355, 0.505, 0.415, 0.56]);
 const MASU_COLOR_REGION_HUES = {
   Mia: [{
     hue: 0,
@@ -14731,12 +14733,12 @@ const MASU_COLOR_REGION_HUES = {
   }],
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [{
-      hue: 45,
+      hue: 42,
       sMin: 0.08,
-      sMax: 0.5,
-      vMin: 0.78,
+      sMax: 0.68,
+      vMin: 0.55,
       bbox: [0.15, 0.12, 0.85, 0.9],
-      notBbox: [0.435, 0.315, 0.565, 0.43],
+      notBbox: [0.452, 0.355, 0.548, 0.432],
       noEdgeGuard: true
     }, {
       hue: [190, 265, 320],
@@ -14744,6 +14746,7 @@ const MASU_COLOR_REGION_HUES = {
       vMin: 0.7,
       bbox: [[0.0, 0.12, 0.38, 0.7], [0.62, 0.12, 1.0, 0.7]],
       notBbox: [0.3, 0.0, 0.7, 0.16],
+      notPoly: FLORIEL_SWORD_POLY,
       noEdgeGuard: true
     }, {
       hue: 222,
@@ -14751,23 +14754,35 @@ const MASU_COLOR_REGION_HUES = {
       bbox: [0.38, 0.10, 0.62, 0.27],
       noEdgeGuard: true
     }, [{
-      white: true,
-      sMax: 0.12,
-      vMin: 0.85,
-      bbox: [0.42, 0.45, 0.6, 0.58]
-    }, {
       hue: 240,
       sMin: 0.25,
       vMax: 0.62,
       bbox: [0.3, 0.45, 0.72, 1.0],
       noEdgeGuard: true
-    }], {
+    }, {
       hue: [205, 214, 230, 250],
       sMin: 0.15,
       vMin: 0.45,
       bbox: [0.25, 0.55, 0.75, 1.0],
       noEdgeGuard: true
-    }]
+    }], [{
+      hue: [200, 330],
+      sMin: 0.03,
+      poly: FLORIEL_SWORD_POLY,
+      notBbox: FLORIEL_GLOVE_BOX,
+      noEdgeGuard: true
+    }, {
+      white: true,
+      sMax: 0.12,
+      vMin: 0.8,
+      poly: FLORIEL_SWORD_POLY,
+      notBbox: FLORIEL_GLOVE_BOX
+    }, {
+      hue: 48,
+      sMin: 0.5,
+      poly: FLORIEL_SWORD_POLY,
+      noEdgeGuard: true
+    }]]
   } : {}),
   Undine: [{
     hue: 218,
@@ -14915,14 +14930,40 @@ const _getSmoothParams = (baseId, w) => {
     iterations: base.iterations
   };
 };
-const MASU_COLOR_REGION_SIZE_OVERRIDES = {};
+const MASU_COLOR_REGION_SIZE_OVERRIDES = {
+  Floriel: {
+    384: {
+      0: {
+        notBbox: [0.455, 0.335, 0.547, 0.41]
+      },
+      1: {
+        notPoly: null
+      },
+      4: [{
+        poly: []
+      }, {
+        poly: []
+      }, {
+        poly: []
+      }]
+    }
+  }
+};
 const _resolveRegionDefsForSize = (baseId, defs, w) => {
   const overrides = MASU_COLOR_REGION_SIZE_OVERRIDES[baseId] && MASU_COLOR_REGION_SIZE_OVERRIDES[baseId][w];
   if (!overrides) return defs;
-  return defs.map((def, idx) => overrides[idx] && def && typeof def === 'object' ? {
-    ...def,
-    ...overrides[idx]
-  } : def);
+  return defs.map((def, idx) => {
+    const ov = overrides[idx];
+    if (!ov || !def || typeof def !== 'object') return def;
+    if (Array.isArray(def)) return def.map((atom, k) => (Array.isArray(ov) ? ov[k] : ov) && atom && typeof atom === 'object' ? {
+      ...atom,
+      ...(Array.isArray(ov) ? ov[k] : ov)
+    } : atom);
+    return {
+      ...def,
+      ...ov
+    };
+  });
 };
 const dyeRegionCount = baseId => {
   const hues = MASU_COLOR_REGION_HUES[baseId];
@@ -14962,7 +15003,18 @@ const _bboxMatches = (bbox, nx, ny) => {
   return boxes.some(([x0, y0, x1, y1]) => nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1);
 };
 const _defAtoms = def => Array.isArray(def) ? def : [def];
-const _defExcluded = (def, nx, ny) => !!(def && typeof def === 'object' && def.notBbox && _bboxMatches(def.notBbox, nx, ny));
+const _pointInPoly = (poly, nx, ny) => {
+  if (!Array.isArray(poly) || poly.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i],
+      [xj, yj] = poly[j];
+    if (yi > ny !== yj > ny && nx < (xj - xi) * (ny - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+const _defExcluded = (def, nx, ny) => !!(def && typeof def === 'object' && (def.notBbox && _bboxMatches(def.notBbox, nx, ny) || def.notPoly && _pointInPoly(def.notPoly, nx, ny)));
+const _defOutsidePoly = (def, nx, ny) => !!(def && typeof def === 'object' && def.poly && !_pointInPoly(def.poly, nx, ny));
 const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
   for (let idx = 0; idx < regionDefs.length; idx++) {
     for (const def of _defAtoms(regionDefs[idx])) {
@@ -14979,6 +15031,7 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
       if (def && typeof def === 'object' && def.white) {
         if (_defExcluded(def, nx, ny)) continue;
         if (def.bbox && !_bboxMatches(def.bbox, nx, ny)) continue;
+        if (_defOutsidePoly(def, nx, ny)) continue;
         if (ss <= (def.sMax ?? 0.18) && vv >= (def.vMin ?? 0.55) && vv <= (def.vMax ?? 1)) return idx;
       }
     }
@@ -14992,6 +15045,7 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
       if (def && typeof def === 'object' && def.posBbox && def.hue === undefined) continue;
       if (_defExcluded(def, nx, ny)) continue;
       if (def && typeof def === 'object' && def.bbox && !_bboxMatches(def.bbox, nx, ny)) continue;
+      if (_defOutsidePoly(def, nx, ny)) continue;
       const hue = typeof def === 'number' ? def : def.hue;
       const vMin = def && typeof def === 'object' ? def.vMin : undefined;
       const vMax = def && typeof def === 'object' ? def.vMax : undefined;
@@ -15497,7 +15551,7 @@ const MASU_COLOR_REGION_DYE = {
     }, {
       gloss: 0.3
     }, {}, {
-      gloss: 0.45
+      gloss: 0.3
     }]
   } : {}),
   Ark: [{
