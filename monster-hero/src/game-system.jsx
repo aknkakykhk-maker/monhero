@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cb83b21c77f9b809
+// generated-sha256: 9fd66c9e499a4e47
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -52173,9 +52173,11 @@ const beatQuestSceneSe = (last, floriel = null) => {
     { at: 1780, src: a(big || last.rate >= 90 ? 'se-ms-big-boom' : 'se-ms-strike-s') },
   ];
 };
-const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false }) => {
+// attacking … 攻撃の間(変身前の姿がある子=フロリエルは、このときだけ変身後。それ以外は変身前・2026-12-20 社長)。
+// formFlash … 姿が出たときに一瞬光る(本編の盤面の切り替わりと同じ)
+const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
-  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} centered={centered} mirrored={mirrored} />;
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };
@@ -52248,7 +52250,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         </div>
         {floriel?.unique ? <i className="bq-floriel-charge" aria-hidden="true" /> : null}
         {last.k === 'heal' ? bloom : null}
-        {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
+        {ally && who ? <BeatQuestSceneArt m={who} attacking formFlash className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
         {!floriel && !finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
@@ -52283,7 +52285,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         ) : null}
       </div>
       {big && who && !last.crit ? (
-        <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>パーフェクト!</b></div>
+        <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
       {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
@@ -53188,8 +53190,8 @@ const BeatQuestPlayBack = ({ quest }) => {
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
         <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
-        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored /></div>
-          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored /></div>)}</div>}
+        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
+          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
       </div>
     </div>
   );
@@ -91009,11 +91011,14 @@ const beatQuestCanvasUrl = (c) => new Promise((ok) => {
   try { c.toBlob((b) => { const u = b && typeof URL !== 'undefined' ? URL.createObjectURL(b) : null; drop(); ok(u); }, 'image/png'); } catch (e) { drop(); ok(null); }
 });
 // 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)
-const beatQuestArtKey = (kind, sp, colors, cssPx) => `${kind}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
-const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
+// before … 変身前の姿の全身(フロリエル。戦いの場面で待機中に出す)。色は変身前の色(colors はそのときだけ変身前の色)
+const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx);
+  const beforeSrc = before && kind === 'body' ? beatQuestBeforeSrc(sp) : '';
+  if (before && !beforeSrc) return Promise.resolve(null);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, !!beforeSrc);
   const hit = beatQuestArtCache.get(key);
   if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
   const side = Number(key.split('|')[2]);
@@ -91037,7 +91042,10 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
+    // 変身前の絵は、変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う・_dyeColorsForArt)
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas(beforeSrc
+      ? { baseId: sp, src: beforeSrc, masuColors: withMonsterBeforeColors([], cs) }
+      : { baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -91070,8 +91078,9 @@ const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
   const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
   return [x * artW * (mirrored ? -1 : 1), y * artH];
 };
-const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored }) => {
+const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored, imgRef, dataForm }) => {
   const ref = React.useRef(null);
+  React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
   React.useLayoutEffect(() => {
     const img = ref.current;
     const adjust = () => {
@@ -91091,7 +91100,7 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
       else window.removeEventListener('resize', adjust);
     };
   }, [anchor, src, scale, mirrored]);
-  return <img ref={ref} className={className} src={src} alt="" draggable={false} style={style} />;
+  return <img ref={ref} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={style} />;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
@@ -91108,36 +91117,95 @@ const BEAT_QUEST_MOO_ART = Object.freeze({
   BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
   BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
 });
-const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
+const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
   if (!anchor) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
-    return <img className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
+    return <img ref={imgRef} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
   }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
-  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} />;
+  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} />;
+};
+// ── 戦いの場面の変身前の姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」・本編は #10355) ──
+// 変身前の姿がある子(フロリエル)は、戦いの場面で待機中は変身前・攻撃の間だけ変身後(立ち絵)。ほかの子は今までどおり。
+// 変身前の色: 色の配列に付けてある変身前の色(getMasuColors の写し)→ 本編から連れてきた子(from)は本編の育てた子の変身前の色。
+//   ビートクエストの保存(mh_beat_quest_party_v2)には変身前の色を持たないので、本編の保存を読むだけ(書かない)。
+//   ビートクエストで生まれた子の変身前は染めていない姿(ビートクエストの染めの窓は変身後の色だけ)
+const beatQuestBeforeSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) && typeof monsterBeforeArtUrl === 'function' ? monsterBeforeArtUrl(sp) : '');
+const BEAT_QUEST_BEFORE_COLORS_TTL = 30000;
+let beatQuestBeforeColorsJob = null; // { at, p: Promise<Map<id, colors>> }
+const beatQuestBeforeColorsLoad = () => {
+  const now = Date.now();
+  if (beatQuestBeforeColorsJob && now - beatQuestBeforeColorsJob.at < BEAT_QUEST_BEFORE_COLORS_TTL) return beatQuestBeforeColorsJob.p;
+  const p = (typeof storeGet === 'function' ? Promise.resolve(storeGet('mh_masu_mons', null)) : Promise.resolve(null)).then((list) => {
+    const map = new Map();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x.id !== 'string' || !beatQuestBeforeSrc(x.baseId) || !Array.isArray(x.colorsBefore)) continue;
+      const cs = typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(x.colorsBefore) : [];
+      if (cs.some(Boolean)) map.set(x.id, cs);
+    }
+    return map;
+  }).catch(() => new Map());
+  beatQuestBeforeColorsJob = { at: now, p };
+  return p;
+};
+const useBeatQuestBeforeColors = (m, on) => {
+  const own = on && m && Array.isArray(m.colors) && Array.isArray(m.colors.colorsBefore) ? m.colors.colorsBefore : null;
+  const from = on && !own && m && typeof m.from === 'string' ? m.from : '';
+  const [got, setGot] = React.useState(null); // { from, colors }
+  React.useEffect(() => {
+    if (!from) return undefined;
+    let alive = true;
+    beatQuestBeforeColorsLoad().then((map) => { if (alive) setGot({ from, colors: map.get(from) || [] }); });
+    return () => { alive = false; };
+  }, [from]);
+  if (!on) return null;
+  if (own) return typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(own) : [];
+  if (!from) return [];
+  return got && got.from === from ? got.colors : undefined; // undefined … 読み込み中
+};
+// 姿が切り替わったときに一瞬光る(本編の mhFormFlash と同じ光り方)。CSS の動き(踏み込み・揺れ)を消さないよう Web Animations で filter だけ動かす
+const beatQuestFormFlash = (img) => {
+  if (!img || typeof img.animate !== 'function') return;
+  try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
-const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored }) => {
-  const sp = m ? m.sp : '', colors = m && Array.isArray(m.colors) ? m.colors : [];
-  const key = beatQuestArtKey(kind, sp, colors, size);
+// form … 'before' なら変身前の姿(変身前の姿がある子だけ・全身だけ)。formFlash … 姿が出たときに一瞬光る
+const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored, form = null, formFlash = false }) => {
+  const sp = m ? m.sp : '';
+  const before = kind === 'body' && form === 'before' && !!beatQuestBeforeSrc(sp);
+  const beforeColors = useBeatQuestBeforeColors(m, before);
+  const colors = before ? (beforeColors || []) : (m && Array.isArray(m.colors) ? m.colors : []);
+  const key = beatQuestArtKey(kind, sp, colors, size, before);
+  const waiting = before && beforeColors === undefined; // 変身前の色を読んでいる間は焼かない(染めていない色を一瞬も見せない)
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
   React.useEffect(() => {
+    if (waiting) return undefined;
     let alive = true;
     if (beatQuestArtDone.has(key)) { setGot({ key, url: beatQuestArtDone.get(key) }); return undefined; }
-    beatQuestBakeArt(kind, sp, colors, size).then((url) => { if (alive) setGot({ key, url: url || null }); });
+    beatQuestBakeArt(kind, sp, colors, size, before).then((url) => { if (alive) setGot({ key, url: url || null }); });
     return () => { alive = false; };
-  }, [key]);
-  const dyed = colors.some(Boolean);
+  }, [key, waiting]);
+  const dyed = waiting || colors.some(Boolean);
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
-  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
+  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} />;
+  const imgRef = React.useRef(null);
+  const flashed = React.useRef('');
+  const formKey = `${sp}|${before ? 'before' : 'after'}`;
+  React.useEffect(() => {
+    if (!formFlash || !src || flashed.current === formKey) return;
+    flashed.current = formKey;
+    beatQuestFormFlash(imgRef.current);
+  }, [formFlash, formKey, !!src]);
+  const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
-  return <img className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
+  return <img ref={imgRef} data-form={formAttr} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
-const BeatQuestBody = ({ m, size = 240, className, style, centered = true, mirrored = false }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} centered={centered} mirrored={mirrored} />;
+const BeatQuestBody = ({ m, size = 240, className, style, centered = true, mirrored = false, form = null, formFlash = false }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} centered={centered} mirrored={mirrored} form={form} formFlash={formFlash} />;
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
 .mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
