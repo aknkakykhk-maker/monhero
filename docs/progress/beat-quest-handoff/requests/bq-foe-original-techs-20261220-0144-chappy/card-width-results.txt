@@ -1,0 +1,4 @@
+320x568: forecast 1530/1530, heading 1530/1530, card 140px; failed forecast: []
+390x844: forecast 1530/1530, heading 1530/1530, card 175px; failed forecast: []
+568x320: forecast 1530/1530, heading 1530/1530, card 112px; failed forecast: []
+844x390: forecast 1530/1530, heading 1530/1530, card 174px; failed forecast: []

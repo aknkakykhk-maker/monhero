@@ -1,0 +1,1 @@
+PASS {"base":"852d22d2107422478ecff34a8b4680c9f6c0ce7e","counts":{"episodes":91,"excluded":29,"rankPools":455,"oldNewSlots":1530,"chartComparisons":15300,"equippedDamageComparisons":4548,"e1BeforeFirstLootComparisons":42,"legacyPersistComparisons":4200,"scopeControls":233,"muForms":3},"maxNameLength":8}

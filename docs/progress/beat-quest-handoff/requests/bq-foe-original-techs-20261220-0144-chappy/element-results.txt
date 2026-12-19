@@ -1,0 +1,1 @@
+{"pass":true,"elementMultiplierChecks":196,"elementExamples":{"attack":{"neutral":5943,"advantagedAttacker":7725,"disadvantagedAttacker":4784},"defend":{"neutral":443,"advantagedAttacker":510,"disadvantagedAttacker":400}}}
