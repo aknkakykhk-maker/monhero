@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: af447a148de5035c
+// generated-sha256: 8ee0ba7f2c9b341e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -89044,7 +89044,7 @@ const beatQuestChapterResultCoach = (battle, noGear) => {
   if (run.story === 1 && !run.got?.length) return null;
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
-const BeatQuestRunResult = ({ st, onMap, onGear }) => {
+const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const wide = useBeatQuestWide();
   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);
   const b = st.battle, run = b.run, last = st.last || { won: b.over === 'win', dealt: 0, exp: 0 };
@@ -89061,6 +89061,15 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
   // 結果を開いた後に選んで手に入れた札は、もうめくれている(並びが替わって札が作り直されても、裏に戻してめくり直さない・GAPS 15)
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
+  // 初挑戦でまだ修行の場が開いていないなら、今使えるものだけを敗北結果で案内する。
+  const noTrainingYet = !won && kind === 'story' && run.firstClear === true && !Object.values(BEAT_QUEST_TRAIN_SPOTS).some((spots) => spots.some((spot) => beatQuestTrainOpen(story, spot)));
+  const noGear = beatQuestNoGear();
+  const earlyBossGearHint = !won && kind === 'story' && run.story === 10 && run.firstClear === true && !run.replayPlan && !pending.length && onGear && !noGear;
+  const lossHint = noTrainingYet
+    ? (pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう')
+    : earlyBossGearHint ? '装備から拾った防具やお守りを空いている枠へ。かけらがあれば武器も強化できます。'
+    : kind === 'train' ? (noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度')
+      : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
@@ -89194,7 +89203,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
         ) : null}
-        {!won ? <p className="next" data-beat-quest-result-next>{kind === 'train' ? (beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度') : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度'}</p> : null}
+        {!won ? <p className="next" data-beat-quest-result-next>{lossHint}</p> : null}
         </div>
       </div>
       <div className="mhbq-ft">
@@ -89205,7 +89214,7 @@ const BeatQuestRunResult = ({ st, onMap, onGear }) => {
         {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>もう一度（残り{trainLeft}回）</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
-          : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>修行の場へ ▶</PlateButton>) : null}
+          : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
       {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
@@ -89726,7 +89735,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.tavernPending) return <BeatQuestTavernRecoveryScreen onBack={back} />;
   if (st.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={back} readState="failed" />;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} story={story} firstMode={firstMode} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} />;
   // 初めての人の流れで戦いの前後(お話・相棒選びの下)。入口も3体の絵も出さない。負けて戻ったときは第1話をもう一度
   if (firstMode && !(story && story.cleared.includes(1))) {

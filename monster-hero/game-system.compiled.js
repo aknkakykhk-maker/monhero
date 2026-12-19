@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d1d3713821b5261d
+// source-sha256: 821116527a1f2223
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -153601,6 +153601,8 @@ const beatQuestChapterResultCoach = (battle, noGear) => {
 };
 const BeatQuestRunResult = ({
   st,
+  story,
+  firstMode,
   onMap,
   onGear
 }) => {
@@ -153623,6 +153625,10 @@ const BeatQuestRunResult = ({
   const got = Array.isArray(run.got) ? run.got : [];
   const gotAtOpen = React.useRef(got.length);
   const pending = Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? run.drop : [];
+  const noTrainingYet = !won && kind === 'story' && run.firstClear === true && !Object.values(BEAT_QUEST_TRAIN_SPOTS).some(spots => spots.some(spot => beatQuestTrainOpen(story, spot)));
+  const noGear = beatQuestNoGear();
+  const earlyBossGearHint = !won && kind === 'story' && run.story === 10 && run.firstClear === true && !run.replayPlan && !pending.length && onGear && !noGear;
+  const lossHint = noTrainingYet ? pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう' : earlyBossGearHint ? '装備から拾った防具やお守りを空いている枠へ。かけらがあれば武器も強化できます。' : kind === 'train' ? noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度';
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tavern = useBeatQuestTavern(!!tryIn.length),
@@ -153851,7 +153857,7 @@ const BeatQuestRunResult = ({
   }) : null, !won ? React.createElement("p", {
     className: "next",
     "data-beat-quest-result-next": true
-  }, kind === 'train' ? beatQuestNoGear() ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度' : beatQuestNoGear() ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度') : null)), React.createElement("div", {
+  }, lossHint) : null)), React.createElement("div", {
     className: "mhbq-ft"
   }, pending.length ? React.createElement(PlateButton, {
     thin: true,
@@ -153884,7 +153890,7 @@ const BeatQuestRunResult = ({
   }, fromMap ? '地図へ ▶' : '戻る ▶') : React.createElement(PlateButton, {
     "data-beat-quest-close": true,
     onClick: () => close(onMap)
-  }, "修行の場へ ▶") : null), coach ? React.createElement(BeatQuestUnlockScene, {
+  }, noTrainingYet ? firstMode ? '戻る ▶' : '地図へ ▶' : '修行の場へ ▶') : null), coach ? React.createElement(BeatQuestUnlockScene, {
     title: coach[0],
     label: run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`,
     badge: run.story === 1 ? '装備 解放' : '鍛冶場 解放',
@@ -154778,6 +154784,8 @@ const BeatQuestScreenMain = ({
   });
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return React.createElement(BeatQuestRunResult, {
     st: st,
+    story: story,
+    firstMode: firstMode,
     onMap: () => setMapOpen(true),
     onGear: story?.cleared.includes(1) ? () => {
       setMapOpen(false);
