@@ -1,0 +1,10 @@
+--- a/monster-hero/src/parts/70-bootstrap.jsx
++++ b/monster-hero/src/parts/70-bootstrap.jsx
+@@ -3497,2 +3497,7 @@
+     }
++    @media (orientation: landscape) and (max-height: 520px) {
++      /* 第120話の終幕。4行の語りを台詞の紙より上に収める。 */
++      [data-event-story="bq_ch12_ep10_end"] [data-story-banner]:not([data-story-banner-big]) { padding-block: 3px; font-size: 16px; line-height: 1.25; }
++      [data-event-story="bq_ch12_ep10_end"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; }
++    }
+     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */

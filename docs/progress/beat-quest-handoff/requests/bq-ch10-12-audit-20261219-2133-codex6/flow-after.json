@@ -1,0 +1,13 @@
+{
+  "title": "割れない夜",
+  "foes": [
+    "スネグーラチカ",
+    "ゴーレム",
+    "デュラハン"
+  ],
+  "lastStarted": 100,
+  "lastCleared": 100,
+  "canGoTo101": true,
+  "chapter": 11,
+  "earned": 3
+}
