@@ -35,6 +35,33 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    // クリスマス特別編の公開(印 XMAS_SPECIAL_OPEN)。★日時は公開の日に実時刻へ直す(予告の告知の notifyUntil と notifyFrom も同じ時刻に)。
+    //   一覧は作品名だけ(社長の決め)。中身・終盤・クリア後の事は書かない(ネタバレ)
+    date: "2026-12-19 13:40", type:'content', group:'event', title:'【開催中】『光の輪に花が咲くまで』', status:'new',
+    image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
+    assistantNotice:{ id:'update_notice_xmas_special_2026_open_v1', type:'content', notifyFrom:'2026-12-19T13:40:00+09:00', notifyUntil:'2026-12-31T04:00:00+09:00' },
+    items:[
+      'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が加わりました。',
+      '白いうさぎとみゅあの、クリスマスの物語です。',
+      'イベントページの「物語」にある「特別編　光の輪に花が咲くまで」から読めます。',
+      '読む前に、心の声を出すかどうかを選べます。読んだところは、しおりで覚えています。',
+    ],
+  },
+  {
+    // フロリエルの公開(印 FLORIEL_OPEN)。★日時は公開の日に実時刻へ直す。紹介の絵(floriel-profile.jpg)は #10241 が入ってから gallery に足す
+    date: "2026-12-19 13:40", type:'update', group:'monster', title:'新モンスター「フロリエル」が仲間になりました', status:'new',
+    items:[
+      '雪うさぎのような姿をした珍しいアーク「フロリエル」が登場。マーケットに円盤石が並びます。',
+      '勇者特性「花開く意志」は、防御したターンに花が咲き、EXで花を使うほど、ちからが上がります。',
+      '固有技「戴け凍て星の花冠」は、与えたダメージの一部で追い打ちし、次のターンに受けるダメージを1回だけ半分にします。',
+      'タクティクスのEX「花結びの輪舞」は、花を全部使って、仲間の固有技を手札に呼びます。',
+    ],
+    gallery:[
+      { caption:'フロリエル 染色イメージ「桜の天使」', image:'images/events/floriel-dye-preview.jpg?v=0aa93a849568' },
+    ],
+    assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market' },
+  },
+  {
     date: "2026-12-19 10:34", type:'content', group:'monster', title:'新モンスター「フロリエル」実装予告', status:'new',
     image:'images/events/floriel-notice.jpg?v=7154dfb11b9a',
     items:[
@@ -51,7 +78,7 @@ const CHANGELOG = [
   {
     date: "2026-12-19 09:20", type:'content', group:'event', title:'【予告】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
-    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-31T04:00:00+09:00' },
+    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-19T13:40:00+09:00' }, // 予告の告知は公開の時刻で止める(公開の告知と重ねない・聖夜の名探偵の予告と同じ形)。項目は残す
     items:[
       'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が近日加わります。',
       '白いうさぎとみゅあの、クリスマスの物語です。',

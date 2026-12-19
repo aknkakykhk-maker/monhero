@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 69c428ee8b73e615
+// generated-sha256: 73efaaa630b2b536
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -92551,7 +92551,7 @@ const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates,
 
 // ---- part: 79-xmas-special.jsx ----
 // 光の輪に花が咲くまで。タイトル・台本・絵は入口を押すまで読み込まない。
-const XMAS_SPECIAL_OPEN = false;
+const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',
