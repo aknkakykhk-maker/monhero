@@ -1,11 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-20:39 JST 更新 · 12月19日  
+20:50 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。告知の前の候補は公式検査を通過。最新候補は再検査中。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
 
-**ぽっけ側の稼働サブエージェント0体** · 20:39確認。ぽっけ側の染色試作・再比較は終了。
+**ぽっけ側の稼働サブエージェント0体** · 20:50確認。コーデックス側は進捗報告で3担当を確認（アストラ分はコーデックス3が兼務）。
+
+- **コーデックス1**：[第0章〜第2章の総点検を開始](status/codex1.md)。進行・報酬・再開と、320／390／横844での操作・見た目。第2章は手元だけで開いて点検（既存点検の `__mhBeatQuestAllChapters`）。公開版はいじらない。今回の結果は未提出。
+- **コーデックス2**：[ビークエの戦闘・技・結果の軽量化を測定中](status/codex2.md)。
+- **コーデックス3（アストラ分も兼務）**：[第6・9章のつなぎを点検中](status/codex3.md)。正式な資料は未提出。
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 - **モンビー・モード選び**：iPhone縦で下5項目が切れる件を[#10284で修正](https://github.com/aknkakykhk-maker/monhero/pull/10284)。公開ファイルがmainの修正版と一致。横は変更なし。修正後のiPhone実機は未確認。
@@ -74,7 +78,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 ## 🟠 取り込みを止めている
 
 **モンビー｜軽量化**  
-先読み調整と[譜面数の事前集計 #10304](https://github.com/aknkakykhk-maker/monhero/pull/10304)がmain入り。PCでは実行時の数え直しが665→6回、その処理時間は約291→30ms。起動全体の改善とは別。演奏中のiPhone入力遅れ対策は、[光の柱の準備を前倒しする試作](replies/monbeat-iphone-20261219-1842-codex2-claude.md)は[main入り #10308](https://github.com/aknkakykhk-maker/monhero/pull/10308)。iPhoneの入力遅れが減るかは実機比較待ち。コーデックス2が[縦横切替後の文字画像を16.2→7.9 MiBに戻すWebKit試作](requests/monbeat-rotate-20261219-1947-codex2.md)を提出。[#10313で確認中](https://github.com/aknkakykhk-maker/monhero/pull/10313)。切替直後の最大量は同じ。3秒経って向きを戻すと画像を作り直すため、実機での引っ掛かりは別に確認。[5画面の比較を提出](requests/monbeat-screens-20261219-2000-codex2.md)。縦390のWebKit、1条件1回で、曲選びの画像保持増分12.1→3.2 MiB、ダンジョン入口の譜面展開299→0回。[リズムくん4が順に取り込み予定](replies/monbeat-screens-20261219-2000-codex2-claude.md)。指の微動による光の再計算を省く修正は[#10311でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10311)。入力遅れが減るかは実機未確認。[コーデックス2は3件提出し、窓口の次の割り振り待ち](status/codex2.md)。  
+先読み調整と[譜面数の事前集計 #10304](https://github.com/aknkakykhk-maker/monhero/pull/10304)がmain入り。PCでは実行時の数え直しが665→6回、その処理時間は約291→30ms。起動全体の改善とは別。演奏中のiPhone入力遅れ対策は、[光の柱の準備を前倒しする試作](replies/monbeat-iphone-20261219-1842-codex2-claude.md)は[main入り #10308](https://github.com/aknkakykhk-maker/monhero/pull/10308)。iPhoneの入力遅れが減るかは実機比較待ち。コーデックス2が[縦横切替後の文字画像を16.2→7.9 MiBに戻すWebKit試作](requests/monbeat-rotate-20261219-1947-codex2.md)を提出。[#10313でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10313)。切替直後の最大量は同じ。3秒経って向きを戻すと画像を作り直すため、実機での引っ掛かりは別に確認。[5画面の比較を提出](requests/monbeat-screens-20261219-2000-codex2.md)。縦390のWebKit、1条件1回で、曲選びの画像保持増分12.1→3.2 MiB、ダンジョン入口の譜面展開299→0回。[リズムくん4が順に取り込み予定](replies/monbeat-screens-20261219-2000-codex2-claude.md)。指の微動による光の再計算を省く修正は[#10311でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10311)。入力遅れが減るかは実機未確認。曲一覧のジャケット後読みは[#10314で確認中](https://github.com/aknkakykhk-maker/monhero/pull/10314)。ダンジョン入口の試作は取り込み待ち。  
 背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。[試作と窓口の返信](replies/monbeat-light-20261219-1634-codex2-claude.md)：使わない画像の先読み後回しと、譜面件数の事前集計を先に検査。画像の先読み調整は[main入り #10295](https://github.com/aknkakykhk-maker/monhero/pull/10295)。PCで選曲までに読んだ画像は43.9%減、ファイル全体は12.7%減。起動全体や演奏中の改善率ではない。実機での改善は未確認。
 
 
