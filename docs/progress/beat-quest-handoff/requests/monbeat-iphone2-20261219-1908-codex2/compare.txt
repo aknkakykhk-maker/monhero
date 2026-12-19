@@ -1,0 +1,2 @@
+chromium 156.0.8078.79 {"checks":260,"syntheticPointerEvents":4,"base":{"glow":281,"action":9},"trial":{"glow":12,"action":9},"baseMoves":{"left":60,"right":60,"bottom":60,"inner":60},"trialMoves":{"left":0,"right":0,"bottom":0,"inner":0}}
+webkit 26.5 {"checks":260,"syntheticPointerEvents":4,"base":{"glow":281,"action":9},"trial":{"glow":12,"action":9},"baseMoves":{"left":60,"right":60,"bottom":60,"inner":60},"trialMoves":{"left":0,"right":0,"bottom":0,"inner":0}}
