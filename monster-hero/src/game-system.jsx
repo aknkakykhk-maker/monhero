@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e76838defe2fbd87
+// generated-sha256: bab4b90c2bfcb0ce
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -90698,7 +90698,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   return (
     <div ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       <header className="bqr-head">
-        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
+        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
       <div className="mhbq-body overflow-y-auto">

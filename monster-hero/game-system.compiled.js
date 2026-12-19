@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c5f1e7d0e19e9b06
+// source-sha256: 78f1aad5bd0a41a7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -156283,7 +156283,7 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-title": true
   }, React.createElement("b", null, won && kind === 'story' ? React.createElement(React.Fragment, null, "第", React.createElement("span", {
     className: "no"
-  }, run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
+  }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
   }, beatQuestTurnButton())), React.createElement("div", {
