@@ -13,15 +13,15 @@ const OUT = process.argv[2];
 if (!OUT) { console.log('使い方: MH_OPEN_FLAGS=FLORIEL_OPEN node image/make-floriel-dye-sheet.js <出力フォルダ>'); process.exit(1); }
 const FONT = '"IPAGothic", "Noto Sans CJK JP", sans-serif';
 const FORMS = [
-  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼', '③うさ耳・光の輪・花の飾り', '④服(上半身・袖・手袋)', '⑤花束', '⑥スカート(白と金)・靴下', '⑦裾(青い長い裾)・リボン・靴'] },
+  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼と耳', '③長い裾', '④ドレスの表地', '⑤ピンクの花びら', '⑥包み紙', '⑦腰と靴のリボン'] /* ③は袖裏・胸の青い布・短いスカート下のフリルも、④はケープ・袖の白い布・短いスカート、⑤は花冠と花束のピンクの花びら */ },
   { key: 'FLORIEL_BASE_IMG', label: '変身前(小動物)', regions: ['①体の毛', '②耳', '③翼', '④リボン・光の輪・花の輪', '⑤胸と額の金の模様'] },
 ];
-// 見本の配色(色の札@濃さ。①から順)。変身後は7部位を全部別の色、変身前は5部位。予告の見本(make-floriel-dye-preview.js)の A〜D と同じ
+// 見本の配色(色の id@濃さ。①から順)。変身後はアストラの4配色(A 森のいちご・B 夜空のマリーゴールド・C 藤と桜・D 真紅のノエル。カスタム色)、変身前は5部位。予告の見本(make-floriel-dye-preview.js)と同じ
 const PALETTES = {
-  A: { after: ['pink_light@90', 'pink@70', 'magenta_light@85', 'red_light@60', 'yellow_light@85', 'magenta@60', 'purple@80'], before: ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'] },
-  B: { after: ['sky_light@60', 'purple@75', 'blue_light@80', 'purple_light@70', 'yellow_light@85', 'sky@70', 'blue@85'], before: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'] },
-  C: { after: ['lime_light@85', 'green_light@85', 'teal_light@85', 'yellow_light@70', 'pink_light@85', 'lime@60', 'teal@80'], before: ['lime_light@85', 'green_light@85', 'teal_light@85', 'teal@80', 'yellow_light@85'] },
-  D: { after: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red_light@70', 'pink_light@90', 'yellow@70', 'red@80'], before: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'pink_light@90'] },
+  A: { after: ['custom:24:50:46@95', 'custom:169:34:97@70', 'custom:176:65:46@83', 'custom:160:23:96@73', 'custom:348:81:92@91', 'custom:37:22:100@87', 'custom:345:84:56@94'], before: ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'] },
+  B: { after: ['custom:221:48:44@96', 'custom:203:34:99@74', 'custom:220:79:67@84', 'custom:217:73:53@95', 'custom:31:90:100@94', 'custom:213:23:100@74', 'custom:193:72:98@88'], before: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'] },
+  C: { after: ['custom:332:36:98@80', 'custom:281:31:100@55', 'custom:254:51:80@79', 'custom:331:28:100@77', 'custom:265:74:78@92', 'custom:268:29:92@85', 'custom:319:68:65@83'], before: ['lime_light@85', 'green_light@85', 'teal_light@85', 'teal@80', 'yellow_light@85'] },
+  D: { after: ['custom:49:13:100@94', 'custom:19:42:98@65', 'custom:349:81:50@80', 'custom:349:80:69@92', 'custom:2:78:93@95', 'custom:37:23:96@86', 'custom:229:46:32@99'], before: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'pink_light@90'] },
 };
 const REGION_COLORS = ['#e63c3c', '#3cc850', '#3c6ef0', '#f0d228', '#dc3cdc', '#28d2dc', '#f58c1e'];
 
@@ -85,7 +85,7 @@ const regionMap = async (dye, url) => {
         x.fillStyle = REGION_COLORS[i]; x.fillRect(PAD * 3 + CELL * 2, ly - 24, 32, 32);
         x.fillStyle = '#fff'; x.font = `bold 24px ${FONT}`; x.fillText(name, PAD * 3 + CELL * 2 + 44, ly);
       });
-      x.fillStyle = '#ccc'; x.font = `20px ${FONT}`; x.fillText(f.key === 'FLORIEL_IMG' ? '染めない所: 肌と目' : '染めない所: 目', PAD * 3 + CELL * 2, y0 + 90 + f.regions.length * 52);
+      x.fillStyle = '#ccc'; x.font = `20px ${FONT}`; x.fillText(f.key === 'FLORIEL_IMG' ? '染めない所: 肌・目・金飾り・白い花・葉・手袋・靴下・靴など' : '染めない所: 目', PAD * 3 + CELL * 2, y0 + 90 + f.regions.length * 52);
     }
     fs.writeFileSync(path.join(OUT, '4a-dye-regions.jpg'), c.toBuffer('image/jpeg', { quality: 0.88 }));
   }
@@ -106,7 +106,7 @@ const regionMap = async (dye, url) => {
       }
     }
     x.fillStyle = '#ccc'; x.font = `20px ${FONT}`;
-    x.fillText('A 桜 / B 月夜 / C 若葉 / D 夕やけ(変身後は①〜⑦・変身前は①〜⑤を、色の札と濃さで全部別の色に染めた。ゲームと同じ処理)', PAD, H - 18);
+    x.fillText('A 森のいちご / B 夜空のマリーゴールド / C 藤と桜 / D 真紅のノエル(変身後はアストラの配色・変身前は①〜⑤。ゲームと同じ処理)', PAD, H - 18);
     fs.writeFileSync(path.join(OUT, '4b-dye-samples.jpg'), c.toBuffer('image/jpeg', { quality: 0.88 }));
   }
   console.log(`書き出しました: ${OUT}`);

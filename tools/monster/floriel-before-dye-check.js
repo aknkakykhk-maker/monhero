@@ -75,7 +75,7 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 // 変身後は7部位・変身前は5部位(2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」)
 {
   const hues = slice(dye, '    Floriel: [', '    ],');
-  check('変身後は7部位(①〜⑤の番号は前のまま・⑥スカート ⑦裾・リボン)', (hues.match(/\{ hue:/g) || []).length === 7);
+  check('変身後は7部位(アストラ新案: ①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', (hues.match(/\{ hue:/g) || []).length === 7);
   check('光沢の表も7部位ぶん', dye.includes('Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] }'));
   check('変身前の絵は5部位(MONSTER_BEFORE_REGION_COUNT)', /MONSTER_BEFORE_REGION_COUNT = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: 5 \}/.test(dye));
   check('マスクの色は⑥水色・⑦橙まで読める', dye.includes('if (g > 200 && b > 200 && r < 80) return 5;') && dye.includes('if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;'));
@@ -90,6 +90,25 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 {
   const mm = read('monster-hero/src/parts/56-monhero-success-mm.jsx'), st = read('monster-hero/src/parts/56-monhero-success-start.jsx');
   check('モンサクの染めのタブは6つまで', dye.includes('const MONSUC_DYE_REGION_MAX = 6;') && mm.includes('count={typeof monsucDyeRegionCount') && st.includes('count={typeof monsucDyeRegionCount'));
+}
+// アストラ新案のマスク: 境目の配分を α に書いてある(2026-12-19 社長「染色はアストラ新案で決まり」)。フロリエルだけ・印の内側
+{
+  check('α で配分を読むのはフロリエルだけ(公開の印の内側)', /const MASK_EXACT_WEIGHTED_IDS = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: true \} : \{\}\),\s*\}\);/.test(dye));
+  check('ほかの子の配信マスクは今までどおり768で色だけ読む', dye.includes('const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;') && dye.includes('(weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE)'));
+  const c3 = { Math };
+  vm.createContext(c3);
+  vm.runInContext(slice(dye, 'const _exactDyeMaskRegion =', '\n};') + '\n};\n' + slice(dye, 'const _weightedExactMaskShares =', '\n};') + '\n};\nthis.f = _weightedExactMaskShares;', c3);
+  const px = (r, g, b, a) => [r, g, b, a];
+  const near = (got, want) => JSON.stringify(got.map(([k, v]) => [k, Math.round(v * 1000) / 1000])) === JSON.stringify(want);
+  check('α=0 は染めない', near(c3.f(px(255, 0, 0, 0), 0, 7), []));
+  check('α=255 は色の部位だけ(赤=①)', near(c3.f(px(255, 0, 0, 255), 0, 7), [[0, 1]]));
+  // 主=④(黄)・副=⑦・重み8 → α = 255 − ((7−1)×16 + 8) = 151
+  check('部位と部位の境目: 主④・副⑦・重み8 → ④ 0.75・⑦ 0.25', near(c3.f(px(255, 255, 0, 151), 0, 7), [[3, 0.75], [6, 0.25]]));
+  // 主=①・副=②・重み16 → α = 255 − (16 + 16) = 223… 副1 のとき α = 255 − (0 + w)
+  check('部位と部位の境目: 主②・副①・重み16 → ② 0.5・① 0.5', near(c3.f(px(0, 255, 0, 239), 0, 7), [[1, 0.5], [0, 0.5]]));
+  check('染めない所との境目: 主⑥(水色)・α=80 → ⑥ 0.5', near(c3.f(px(0, 255, 255, 80), 0, 7), [[5, 0.5]]));
+  check('橙=⑦ を読む', near(c3.f(px(255, 128, 0, 255), 0, 7), [[6, 1]]));
+  check('部位の数より大きい番号は染めない', near(c3.f(px(255, 128, 0, 255), 0, 5), []));
 }
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
 check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));
