@@ -664,7 +664,7 @@ const BREEDER_MARKET_ITEMS = [
     // 変身前(小動物)のアイコン2つ(2026-12-19・仮。どの画面でどちらを出すかは社長の判断待ち)
     { id:'floriel_base_icon', name:"変身前フロリエルのアイコン", type:'icon', icon:FLORIEL_BASE_FACE_ICON, cost:1 },
     { id:'floriel_base_disc_icon', name:"変身前フロリエルの円盤石アイコン", type:'icon', icon:FLORIEL_BASE_DISC_ICON, cost:1 },
-    { id:'Floriel', name:"フロリエルの円盤石", type:'disc', icon:FLORIEL_DISC_ICON, cost:150000 },
+    { id:'Floriel', name:"フロリエルの円盤石", type:'disc', icon:FLORIEL_BASE_DISC_ICON, cost:150000 },
   ] : []),
   { id:'snegurochka_icon', name:"スネグーラチカのアイコン", type:'icon', icon:SNEGUROCHKA_FACE_ICON, cost:1 },
   { id:'snegurochka_awakened_icon', name:"スネグーラチカ（覚醒）のアイコン", type:'icon', icon:SNEGUROCHKA_AWAKENED_MARKET_ICON, cost:1 },
