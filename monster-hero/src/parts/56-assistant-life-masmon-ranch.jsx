@@ -133,8 +133,11 @@ const amgrPlanOf = (kind, k) => (kind === 'heavy'
   ? { name: AMG_HEAVY[k], main: k, sub: AMG_SUB[k], down: AMGR_DOWN[k] }
   : { name: AMG_LIGHT[k], main: k, sub: '', down: '' });
 
-// 寿命が来た子(絆・印 assistantMasmonBond)への案内
-const amgrLifeOverText = (row) => `${(row && row.nick) || 'このマスモン'}は寿命が来たので、もう能力は伸びません(対戦には出られます)`;
+// 寿命が来た子(絆・印 assistantMasmonBond)への案内。チケットでは少しだけ伸びる(社長 12/19「寿命でも少しは上がるようにする」・自主育成は止まったまま)
+const amgrLifeOverText = (row) => `${(row && row.nick) || 'このマスモン'}は寿命が来たので、伸びは少しだけです`;
+// 寿命が来た子の伸び: ふつうの 1/4(切り上げ・最低1)。重いチケットの下がる分も同じ割合にする
+const AMGR_LIFE_OVER_RATE = 0.25;
+const amgrLifeOverAmt = (n) => (n > 0 ? Math.max(1, Math.ceil(n * AMGR_LIFE_OVER_RATE)) : n);
 // ---------- チケットを使う ----------
 // 返り: { ok:true, nick, kind, name, rows:[{k,from,to}], fat } か { ok:false, why }
 // 同じ日・同じマスモンにチケットで上げられる残り(0 なら今日はもう使えない)
@@ -151,7 +154,8 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const row = amgrRowsOf(aid).find(r => amgMonKey(r.slot, r.monster) === key); if (!row) return { ok: false, why: '選び直してください' };
   const day = amgrToday(now);
   const e0 = (AMG_STORE.state.mons[aid] || {})[key]; if (!e0) return { ok: false, why: '読み込み中です' };
-  if (typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row)) return { ok: false, why: amgrLifeOverText(row) }; // 絆: 寿命が来た子は伸びない(チケットを減らす前に止める・社長「寿命が来たら伸びが止まるだけ」)
+  // 絆: 寿命が来た子もチケットは使える。伸びは少しだけ(社長 12/19 で「寿命が来たら伸びが止まるだけ」から変更)
+  const lifeOver = typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   if (e0.st[k] >= AMG_MAX) return { ok: false, why: `${amgrStatName(k)}はもう上限です` };
   if (amgrTickets(kind) <= 0) return { ok: false, why: `${AMGR_TICKET_NAME[kind]}が足りません` };
   // 同じマスモンに同じ日にチケットで上がる合計は、サーバの1日の上限から自主育成の1日の最大を引いた分まで(枚数の制限はない・2026-11-12)
@@ -167,10 +171,10 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const e = { ...e0, st: { ...e0.st }, cg: { ...(e0.cg || {}) } };
   const g = {}; const rows = [];
   const bump = (s, n) => { const from = e.st[s]; const to = amgClamp(from + n, 1, AMG_MAX); if (to === from) return; e.st[s] = to; g[s] = (g[s] || 0) + (to - from); rows.push({ k: s, from, to }); };
-  const upOf = (s, [lo, hi]) => Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace));
+  const upOf = (s, [lo, hi]) => { const n = Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace)); return lifeOver ? amgrLifeOverAmt(n) : n; };
   const plan = amgrPlanOf(kind, k);
   const room = Math.max(1, dayCap - prior); // この1枚で上がる分の合計の上限(同じ日の残り)
-  if (kind === 'heavy') { const main = Math.min(upOf(plan.main, AMGR_NUM.heavyMain), room); bump(plan.main, main); bump(plan.sub, Math.min(upOf(plan.sub, AMGR_NUM.heavySub), Math.max(0, room - main))); bump(plan.down, -amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])); e.fat = amgClamp(e.fat + AMGR_NUM.heavyFat, 0, 100); }
+  if (kind === 'heavy') { const main = Math.min(upOf(plan.main, AMGR_NUM.heavyMain), room); bump(plan.main, main); bump(plan.sub, Math.min(upOf(plan.sub, AMGR_NUM.heavySub), Math.max(0, room - main))); bump(plan.down, -(lifeOver ? amgrLifeOverAmt(amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])) : amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1]))); e.fat = amgClamp(e.fat + AMGR_NUM.heavyFat, 0, 100); }
   else bump(plan.main, Math.min(upOf(plan.main, AMGR_NUM.light), room));
   const net = Object.values(g).reduce((a, n) => a + n, 0);
   if (net > 0) e.cg.ranch = Math.round(((e.cg.ranch || 0) + net) * 100) / 100; // 関わって伸びた分(M/B管理)
@@ -180,7 +184,7 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
   const R2 = AMGR_STORE.state;
   const up = Object.values(g).reduce((a, n) => a + Math.max(0, n), 0);
   amgrSave({ ...R2, gain: { ...(R2.gain || {}), [aid]: { ...((R2.gain || {})[aid] || {}), [key]: { d: day, n: prior + up } } }, last: { ...R2.last, [aid]: { a: life.abs, nick: row.nick || '', kind, rows } } });
-  return { ok: true, nick: row.nick || '', kind, name: plan.name, rows, fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0 };
+  return { ok: true, nick: row.nick || '', kind, name: plan.name, rows, fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0, lifeOver };
 };
 
 // ---------- 画面 ----------
@@ -231,7 +235,8 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
   const name = who ? who.name : aid;
   const have = info ? info[kind] : 0;
   const dayFull = row && amgrDayPrior(aid, amgMonKey(row.slot, row.monster), amgrToday()) >= amgrDayCap();
-  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : !res && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row) ? amgrLifeOverText(row) : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const lifeOver = !!row && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
@@ -253,6 +258,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             <p className="text-[13px] font-black">{res.kind === 'heavy' ? '🏋️' : '🎫'} {res.name}({AMGR_TICKET_NAME[res.kind]})</p>
             {res.rows.map(r => <p key={r.k} className="mt-1 flex justify-between text-[13px] font-black" data-amgr-row={r.k}><span>{amgrStatName(r.k)}</span><span className={r.to >= r.from ? 'text-emerald-300' : 'text-rose-300'}>{r.from} → {r.to}({amgrSignText(r.to - r.from)})</span></p>)}
             {res.fat > 0 && <p className="mt-1 flex justify-between text-[11px] font-bold text-slate-300"><span>疲れ</span><span>+{res.fat}</span></p>}
+            {res.lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>寿命が来たので、伸びは少しだけでした</p>}
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} mt-3 w-full bg-slate-700`}>閉じる</button>
           </div>
         ) : (<>
@@ -274,6 +280,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             ? `${plan.name}: ${amgrStatName(plan.main)}が大きく上がり、${amgrStatName(plan.sub)}も少し上がる。かわりに${amgrStatName(plan.down)}が少し下がる。疲れが少したまる`
             : `${plan.name}: ${amgrStatName(plan.main)}が上がる`}</p>
           {(err || block) && <p className="mt-1 text-[11px] font-bold text-rose-200" data-amgr-why>{err || block}</p>}
+          {!err && !block && lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>{amgrLifeOverText(row)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
             <button type="button" disabled={!!block} onClick={use} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>

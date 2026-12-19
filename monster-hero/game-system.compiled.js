@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ef4107346aed054b
+// source-sha256: 78354b350420d2c6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -280869,7 +280869,9 @@ const amgrPlanOf = (kind, k) => kind === 'heavy' ? {
   sub: '',
   down: ''
 };
-const amgrLifeOverText = row => `${row && row.nick || 'このマスモン'}は寿命が来たので、もう能力は伸びません(対戦には出られます)`;
+const amgrLifeOverText = row => `${row && row.nick || 'このマスモン'}は寿命が来たので、伸びは少しだけです`;
+const AMGR_LIFE_OVER_RATE = 0.25;
+const amgrLifeOverAmt = n => n > 0 ? Math.max(1, Math.ceil(n * AMGR_LIFE_OVER_RATE)) : n;
 const amgrDayCap = () => {
   const pace = typeof amgbPace === 'function' ? amgbPace() : 1;
   return Math.max(1, (pace > 1 ? AMGR_NUM.serverDayBond : AMGR_NUM.serverDay) - (Number(AMG_CARE.viewCap) || 20) * pace);
@@ -280916,10 +280918,7 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
     ok: false,
     why: '読み込み中です'
   };
-  if (typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row)) return {
-    ok: false,
-    why: amgrLifeOverText(row)
-  };
+  const lifeOver = typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   if (e0.st[k] >= AMG_MAX) return {
     ok: false,
     why: `${amgrStatName(k)}はもう上限です`
@@ -280992,14 +280991,17 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
       to
     });
   };
-  const upOf = (s, [lo, hi]) => Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace));
+  const upOf = (s, [lo, hi]) => {
+    const n = Math.max(1, Math.round(amgRange(rnd, lo, hi) * AMG_APT_MULT[apt[s]] * (1 + 0.1 * (e.ind[s] || 0)) * pace));
+    return lifeOver ? amgrLifeOverAmt(n) : n;
+  };
   const plan = amgrPlanOf(kind, k);
   const room = Math.max(1, dayCap - prior);
   if (kind === 'heavy') {
     const main = Math.min(upOf(plan.main, AMGR_NUM.heavyMain), room);
     bump(plan.main, main);
     bump(plan.sub, Math.min(upOf(plan.sub, AMGR_NUM.heavySub), Math.max(0, room - main)));
-    bump(plan.down, -amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1]));
+    bump(plan.down, -(lifeOver ? amgrLifeOverAmt(amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])) : amgRange(rnd, AMGR_NUM.heavyDown[0], AMGR_NUM.heavyDown[1])));
     e.fat = amgClamp(e.fat + AMGR_NUM.heavyFat, 0, 100);
   } else bump(plan.main, Math.min(upOf(plan.main, AMGR_NUM.light), room));
   const net = Object.values(g).reduce((a, n) => a + n, 0);
@@ -281051,7 +281053,8 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
     kind,
     name: plan.name,
     rows,
-    fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0
+    fat: kind === 'heavy' ? AMGR_NUM.heavyFat : 0,
+    lifeOver
   };
 };
 const AMGR_HOST = {
@@ -281152,7 +281155,8 @@ function AssistantMasmonRanchSheet({
   const name = who ? who.name : aid;
   const have = info ? info[kind] : 0;
   const dayFull = row && amgrDayPrior(aid, amgMonKey(row.slot, row.monster), amgrToday()) >= amgrDayCap();
-  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : !res && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row) ? amgrLifeOverText(row) : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const block = !info ? `${name}はもうM/B管理にいません` : info.used && !res ? 'この時間帯はもう使いました(次は M/B管理に来たときに)' : !ready || !e ? '読み込み中です' : dayFull && !res ? `${row.nick || 'このマスモン'}は今日はもう十分きたえました(明日また使えます)` : e.st[k] >= AMG_MAX ? `${amgrStatName(k)}はもう上限です` : have <= 0 ? `${AMGR_TICKET_NAME[kind]}がありません` : '';
+  const lifeOver = !!row && typeof amgbLifeOver === 'function' && amgbLifeOver(aid, row);
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
@@ -281205,7 +281209,10 @@ function AssistantMasmonRanchSheet({
     className: r.to >= r.from ? 'text-emerald-300' : 'text-rose-300'
   }, r.from, " → ", r.to, "(", amgrSignText(r.to - r.from), ")"))), res.fat > 0 && React.createElement("p", {
     className: "mt-1 flex justify-between text-[11px] font-bold text-slate-300"
-  }, React.createElement("span", null, "疲れ"), React.createElement("span", null, "+", res.fat)), React.createElement("button", {
+  }, React.createElement("span", null, "疲れ"), React.createElement("span", null, "+", res.fat)), res.lifeOver && React.createElement("p", {
+    className: "mt-1 text-[11px] font-bold text-amber-200",
+    "data-amgr-life": true
+  }, "寿命が来たので、伸びは少しだけでした"), React.createElement("button", {
     type: "button",
     onClick: onClose,
     "data-mhl-sheet-close": true,
@@ -281257,7 +281264,10 @@ function AssistantMasmonRanchSheet({
   }, kind === 'heavy' ? `${plan.name}: ${amgrStatName(plan.main)}が大きく上がり、${amgrStatName(plan.sub)}も少し上がる。かわりに${amgrStatName(plan.down)}が少し下がる。疲れが少したまる` : `${plan.name}: ${amgrStatName(plan.main)}が上がる`), (err || block) && React.createElement("p", {
     className: "mt-1 text-[11px] font-bold text-rose-200",
     "data-amgr-why": true
-  }, err || block), React.createElement("div", {
+  }, err || block), !err && !block && lifeOver && React.createElement("p", {
+    className: "mt-1 text-[11px] font-bold text-amber-200",
+    "data-amgr-life": true
+  }, amgrLifeOverText(row)), React.createElement("div", {
     className: "mt-2 grid grid-cols-2 gap-1.5"
   }, React.createElement("button", {
     type: "button",
