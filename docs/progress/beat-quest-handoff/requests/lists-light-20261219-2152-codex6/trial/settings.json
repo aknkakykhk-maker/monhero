@@ -1,0 +1,33 @@
+{
+  "before": {
+    "load": "RICH",
+    "autoLoad": "OFF",
+    "restPause": "OFF",
+    "idleMotion": "ON",
+    "shake": "ON",
+    "hitStop": "ON",
+    "specialMovie": "ON",
+    "phaseBanner": "ON",
+    "waveIntro": "ON",
+    "defeatFx": "ON",
+    "resultFx": "FULL",
+    "countUp": "ON",
+    "endFx": "ON"
+  },
+  "after": {
+    "load": "STANDARD",
+    "autoLoad": "ON",
+    "restPause": "ON",
+    "idleMotion": "OFF",
+    "shake": "OFF",
+    "hitStop": "OFF",
+    "specialMovie": "OFF",
+    "phaseBanner": "OFF",
+    "waveIntro": "BOSS",
+    "defeatFx": "OFF",
+    "resultFx": "SHORT",
+    "countUp": "OFF",
+    "endFx": "OFF"
+  },
+  "restored": true
+}

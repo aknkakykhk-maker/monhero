@@ -1,0 +1,21 @@
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -20575,5 +20575,6 @@
+             ...rows.map(row=>{
+               const open=changelogOpenId===row.key;
+-              const unreadCount=row.entries.filter(entry=>unreadHere.has(entry.id)).length;
++              // 行に出すのは未読の有無だけ。詳細の既読判定は項目ごとに行う。
++              const hasUnread=unreadHere.size>0 && row.entries.some(entry=>unreadHere.has(entry.id));
+               // まとめた行にも種類の札を出す。折りたたんだままでも、新機能なのか不具合修正なのかが
+               // 分かるようにしておく(2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との
+@@ -20588,8 +20589,8 @@
+               return (<React.Fragment key={row.key}>
+                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
+-                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
++                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
+                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
+                     <b>{row.label}</b>
+-                    <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
++                    <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
+                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
+                     <small>{open?'たたむ ▲':'詳細 ▼'}</small>

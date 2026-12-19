@@ -1,0 +1,15 @@
+--- a/monster-hero/src/parts/51-screen-settings.jsx
++++ b/monster-hero/src/parts/51-screen-settings.jsx
+@@ -153,4 +153,5 @@
+   if (assetDownloadOpen) return <AssetDownloadPage onBack={() => setAssetDownloadOpen(false)}/>;
+   if (battleSettingsOpen) {
++    const currentFx = normalizeBattleFxSettings(battleFxSettings);
+     return (
+       <div data-mh-screen data-battle-settings-page className={SCREEN_SHELL_CLASS}>
+@@ -170,5 +171,5 @@
+               value={battleCardLook} onChange={id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))}/>
+             {BATTLE_FX_SETTING_ITEMS.map(item => {
+-              const current = normalizeBattleFxSettings(battleFxSettings)[item.key];
++              const current = currentFx[item.key];
+               // 「入れる/入れない」の2つだけの項目はランプ。灯っている = ON(保存する値は前のまま 'ON' / 'OFF')
+               const isLamp = item.options.length === 2 && item.options.every(o => o.id === 'ON' || o.id === 'OFF');

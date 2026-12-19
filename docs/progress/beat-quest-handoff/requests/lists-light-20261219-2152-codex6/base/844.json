@@ -1,0 +1,342 @@
+{
+  "version": "26.5",
+  "w": 844,
+  "screens": {
+    "settings-top": {
+      "text": "0c5f5ca7ef7040740b5700a220ed557d48553881aac020368ec0c3effd2f5958",
+      "buttons": "16b75e51e0e2d64e3334145d84350aa186e6313b36e794f4756bce6d84897790",
+      "count": 569,
+      "scroll": 390,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 12
+    },
+    "songs-top": {
+      "text": "6b8a9d867f0684431574e1642f848622c7c14d23bb4b7fe8a6cdcfe869b07487",
+      "buttons": "58e1ae97a3ea76a60bf6a8f361f4f4566c0fb3f03d0038bc097054d2f9e225dd",
+      "count": 3864,
+      "scroll": 390,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 737
+    },
+    "songs-mid": {
+      "text": "6b8a9d867f0684431574e1642f848622c7c14d23bb4b7fe8a6cdcfe869b07487",
+      "buttons": "58e1ae97a3ea76a60bf6a8f361f4f4566c0fb3f03d0038bc097054d2f9e225dd",
+      "count": 3864,
+      "scroll": 390,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 737
+    },
+    "levels-top": {
+      "text": "ab5b607432bfe5f407a6783e0a664035a1474d462554fb31b23ece0e74722e8a",
+      "buttons": "d3ed3950be2c18b5379178547d63ea333a23abca55f39a5b15d58fe6a6c9402a",
+      "count": 2069,
+      "scroll": 390,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 1462
+    },
+    "levels-mid": {
+      "text": "ab5b607432bfe5f407a6783e0a664035a1474d462554fb31b23ece0e74722e8a",
+      "buttons": "d3ed3950be2c18b5379178547d63ea333a23abca55f39a5b15d58fe6a6c9402a",
+      "count": 2069,
+      "scroll": 390,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 1462
+    },
+    "history-top": {
+      "text": "c70176e0453369a6f8eb9400e2f871104da8be95c82a0ae40479dd7dc2060620",
+      "buttons": "738dc3615d82fdf2ade41585e6c14317b58c38e5240d4eb5708d1922a3fd0e12",
+      "count": 4551,
+      "scroll": 66367,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 1462
+    },
+    "history-detail": {
+      "text": "ea2c53e42dfdb988c2cf80d13efa4b6cdb64c1d124660a26b9de1aec1295506f",
+      "buttons": "811536744c734d310cf5ee19ca1a11dda2926748ae44a698af7d7f8530f2799d",
+      "count": 4650,
+      "scroll": 66611,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "167804e469fa12fd6b17db686853024afb4160aa447b6a169def45b4aa5cf5cf",
+      "builds": 1462
+    },
+    "history-seen": {
+      "text": "eca19d367719931000b55e4767cc2cd6452f2284a876bc1b05244470117e3fc7",
+      "buttons": "10de02c0331fb1ce2bbbadd0ef42da2a74d2329d4ec8d50390d806b13850a27c",
+      "count": 4095,
+      "scroll": 66367,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "27fc755c41dbc528d5dbbaec569f064f4438c8214c342b1991b0d10aac645da9",
+      "builds": 1462
+    },
+    "rank-top": {
+      "text": "c4e03d45b634994f7dd5c326f75954f685bd9ed47e19e75e3718edd16c82d991",
+      "buttons": "fb667796b9b71b0315c6d05e02babc51c6797645c13bdcc1044802685aa71976",
+      "count": 473,
+      "scroll": 337,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "27fc755c41dbc528d5dbbaec569f064f4438c8214c342b1991b0d10aac645da9",
+      "builds": 1462
+    },
+    "rank-end": {
+      "text": "c4e03d45b634994f7dd5c326f75954f685bd9ed47e19e75e3718edd16c82d991",
+      "buttons": "fb667796b9b71b0315c6d05e02babc51c6797645c13bdcc1044802685aa71976",
+      "count": 473,
+      "scroll": 337,
+      "media": [],
+      "gains": [
+        1,
+        0.004455000162124634,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "storage": "27fc755c41dbc528d5dbbaec569f064f4438c8214c342b1991b0d10aac645da9",
+      "builds": 1462
+    }
+  },
+  "rankRequests": [
+    [
+      "GET",
+      "/rest/v1/rankings",
+      "score.desc.nullslast",
+      "50",
+      "0"
+    ],
+    [
+      "GET",
+      "/rest/v1/rankings",
+      "level.desc.nullslast",
+      "2000",
+      "0"
+    ],
+    [
+      "GET",
+      "/rest/v1/breeder_levels",
+      "level.desc.nullslast,breeder_id.asc",
+      "1000",
+      "0"
+    ],
+    [
+      "GET",
+      "/rest/v1/breeder_levels",
+      "level.desc.nullslast,breeder_id.asc",
+      "50",
+      "50"
+    ],
+    [
+      "GET",
+      "/rest/v1/rankings",
+      "created_at.desc.nullslast",
+      "120",
+      "0"
+    ]
+  ],
+  "settings": {
+    "ms": 51,
+    "builds": 0
+  },
+  "songs": {
+    "ms": 1329,
+    "builds": 725
+  },
+  "levels": {
+    "ms": 609,
+    "builds": 725
+  },
+  "history": {
+    "ms": 645,
+    "builds": 0
+  },
+  "rank": {
+    "ms": 193,
+    "builds": 0
+  },
+  "ranks": 50,
+  "sounds": [
+    [
+      44100,
+      2,
+      899712,
+      0.413909912109375,
+      0.09684566222563258
+    ],
+    [
+      44100,
+      2,
+      919296,
+      0.550567626953125,
+      0.1037810749362894
+    ],
+    [
+      44100,
+      2,
+      900864,
+      0,
+      0
+    ],
+    [
+      44100,
+      2,
+      919296,
+      0.4241943359375,
+      0.07325911448091228
+    ],
+    [
+      44100,
+      2,
+      906519,
+      0.3960701525211334,
+      0.0835100698678181
+    ],
+    [
+      44100,
+      2,
+      933508,
+      0.4566570222377777,
+      0.09655407878179763
+    ]
+  ],
+  "stats": {
+    "fx": 13,
+    "rowCounts": [
+      [
+        457,
+        1562
+      ],
+      [
+        285,
+        647
+      ]
+    ],
+    "charts": 678,
+    "diff": 0,
+    "links": 50
+  },
+  "table": {
+    "rhythmDemoSongList": {
+      "hash": "b203588718c46a4d6abfda3c33b00f0ee48b5ef57fabfb44abf7566d7af4e74e",
+      "n": 113,
+      "times": [
+        378,
+        525,
+        463,
+        306,
+        758,
+        282
+      ],
+      "counts": [
+        725,
+        725,
+        725,
+        725,
+        725,
+        725
+      ]
+    },
+    "rhythmDifficultySpread": {
+      "hash": "84f5b2746a93f1c01023842bf4203b174895a80d08a312276f9fee50cd87f71c",
+      "n": 6,
+      "times": [
+        309,
+        263,
+        323,
+        286,
+        274,
+        277
+      ],
+      "counts": [
+        725,
+        725,
+        725,
+        725,
+        725,
+        725
+      ]
+    }
+  },
+  "errors": [],
+  "missing": []
+}

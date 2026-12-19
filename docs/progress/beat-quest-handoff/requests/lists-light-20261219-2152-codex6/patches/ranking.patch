@@ -1,0 +1,13 @@
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -20713,7 +20713,8 @@
+   // (ボタンの入れ子を避けるため span の role="button")
+   const rankingBreederIcon = entry => {
+-    const avatar = resolveIconUrl(entry?.icon)
++    const iconSrc = resolveIconUrl(entry?.icon);
++    const avatar = iconSrc
+       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
+-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0"/>
++      ? <ProfileAvatar src={iconSrc} id={entry.icon} frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0"/>
+       : <ProfileAvatar frameId={entry?.profileFrame} fit small className="w-8 h-8 shrink-0" fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
+     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
