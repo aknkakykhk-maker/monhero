@@ -1169,8 +1169,9 @@ const beatQuestTurnAfter = () => {
   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
 };
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2';
+const BEAT_QUEST_STORY_NO_MAX = 999;
 const beatQuestStoryNormalize = raw => {
-  const nums = a => [...new Set((Array.isArray(a) ? a : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
+  const nums = a => [...new Set((Array.isArray(a) ? a : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= BEAT_QUEST_STORY_NO_MAX))].sort((x, y) => x - y);
   const o = raw && typeof raw === 'object' ? raw : {};
   return {
     v: 1,
