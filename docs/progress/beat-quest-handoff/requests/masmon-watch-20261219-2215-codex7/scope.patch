@@ -1,0 +1,70 @@
+--- a/monster-hero/src/parts/56-assistant-masmon-battle-beta.jsx
++++ b/monster-hero/src/parts/56-assistant-masmon-battle-beta.jsx
+@@ -688,5 +688,5 @@
+     )))}</span>;
+   };
+-  useEffect(() => { if (typeof msaFitTechNames === 'function') msaFitTechNames(); });
++  // 技名は各列・手番の帯・一覧で調整済み。親から同じ札を再計測しない。
+   // 手番の帯が出たら、帯が見える所まで(画面がスクロールできるときだけ)縦に送る
+   const manualNow = !!(battle && battle.match && !battle.match.done() && pos >= battle.r.log.length - 1 && phase === 'watch');
+@@ -833,18 +833,19 @@
+     };
+     const recent = [];
+-    for (let k = pos - 1; k >= 1 && recent.length < 3; k--) { const t = lineOf(log[k]); if (t) recent.unshift({ k, t, side: log[k].side, r: log[k].r }); }
+-    const actor = e.side ? (typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId)) : null;
++    for (let k = pos - 1; !review && k >= 1 && recent.length < 3; k--) { const t = lineOf(log[k]); if (t) recent.unshift({ k, t, side: log[k].side, r: log[k].r }); }
++    const actor = !review && e.side ? (typeof ASSISTANT_LIST !== 'undefined' && ASSISTANT_LIST.find(a => a.id === (e.side === 'A' ? battle.teamA : battle.teamB).assistantId)) : null;
+     const kos = log.map((x, k) => (x.ev === 'ko' ? { k, side: x.side } : null)).filter(Boolean);
+     const won = battle.r.winner === 'A', draw = battle.r.winner === 'draw';
+     const stat = (side) => { const t = log.filter(x => x.ev === 'tech' && x.side === side); return { n: t.length, hit: t.filter(x => x.hit).length, crit: t.filter(x => x.crit).length, dmg: t.reduce((a, x) => a + (x.dmg || 0), 0), ko: log.filter(x => x.ev === 'ko' && x.side !== side).length }; };
+-    const sa = stat('A'), sb = stat('B');
++    // 試合中は振り返り用の全手集計を省く。決着の大写しにも使う MVP だけは決着時から求める。
++    const sa = review && stat('A'), sb = review && stat('B');
+     const foeName = battle.pvp ? `${battle.pvp.foeName}の${nameOf(battle.teamB.assistantId)}` : nameOf(battle.teamB.assistantId);
+-    const gains = battle.units.map(u => ({ u, g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : { total: 0 } }));
++    const gains = review && battle.units.map(u => ({ u, g: typeof amgCareGainOf === 'function' ? amgCareGainOf(u.entry) : { total: 0 } }));
+     const bestStat = ifs && ifs.best;
+-    const stars = ambbStarsOf(log, 'A', battle.teamA.members.length), mvp = ambbMvpOf(stars), mvpM = battle.teamA.members[mvp] || null;
++    const stars = (review || finish) && ambbStarsOf(log, 'A', battle.teamA.members.length), mvp = stars ? ambbMvpOf(stars) : -1, mvpM = battle.teamA.members[mvp] || null;
+     const venue = typeof msaVenueBg === 'function' ? msaVenueBg('cup', bg) : (typeof MSC_VENUE_IMG !== 'undefined' ? MSC_VENUE_IMG.cup : null);
+     // 実況: いまから2手前までの見せ場の1行(場の下の記録の頭に出す)
+     let call = null;
+-    for (let k = pos; k >= Math.max(1, pos - 2) && !call; k--) { const c = msaCallOf(log, battle.frames, k, battle.maxHp, who); if (c) call = { ...c, at: k }; }
++    for (let k = pos; !review && k >= Math.max(1, pos - 2) && !call; k--) { const c = msaCallOf(log, battle.frames, k, battle.maxHp, who); if (c) call = { ...c, at: k }; }
+     const nextOn = !review && !finish && !opening && ambbIsNext(log, pos);
+     const lead = bestStat ? battle.units.slice().sort((a, b) => (Number(a.unit.stats && a.unit.stats[bestStat.k]) || 0) - (Number(b.unit.stats && b.unit.stats[bestStat.k]) || 0))[0] : null;
+--- a/monster-hero/src/parts/56-monhero-success-manual.jsx
++++ b/monster-hero/src/parts/56-monhero-success-manual.jsx
+@@ -80,5 +80,5 @@
+ }
+ // 画面の技名の札で、入りきらない言葉があれば字を 0.5px ずつ小さくする(最低 10px まで。Issue #6807 UI-5: それ以上は小さくせず、言葉の中で折って全文見せる)
+-const msaFitTechNames = () => {
++const msaFitTechNames = (scope = document) => {
+   try {
+     // 字(フォント)が遅れて読み込まれると幅が変わるので、そのあとと、画面の向き・大きさが変わったときにも縮め直す(2026-11-14 社長「札から字がはみ出す」)
+@@ -88,5 +88,5 @@
+       window.addEventListener('resize', () => msaFitTechNames());
+     }
+-    document.querySelectorAll('[data-msa-tn]').forEach((el) => {
++    scope.querySelectorAll('[data-msa-tn]').forEach((el) => {
+       el.style.fontSize = '';
+       el.style.letterSpacing = '';
+@@ -277,5 +277,10 @@
+ const MSA_DC_HIT_MEMO = {};
+ function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastMove = null, hintId = null, onOpen = null, busy = false, dataSide = '', look = '' }) {
+-  useEffect(() => { msaFitTechNames(); });
++  // マスモン対戦の両列は同じ更新で描くため、自分の列だけ測る。回転・フォント読込時は全体を測る。
++  const cardsRef = React.useRef(null);
++  useEffect(() => {
++    const row = cardsRef.current;
++    msaFitTechNames(row && row.closest('[data-ambb-match]') ? row : document);
++  });
+   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
+   // 2026-11-20 バ-48: 命中%が番ごとに変わる理由が分からない → 前に出した値より上がった/下がったを ▲▼ で出す(同じ技のあいだだけ・理由はガッツ)
+@@ -283,5 +288,5 @@
+   const memoOf = (d) => { const m = MSA_DC_HIT_MEMO[`${dataSide}:${d}`]; return m && Date.now() - m.at < 60000 ? m : null; };
+   return (
+-    <div className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
++    <div ref={cardsRef} className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
+       {[0, 1, 2, 3].map((d) => {
+         const at = msaTechsAt(list, d);

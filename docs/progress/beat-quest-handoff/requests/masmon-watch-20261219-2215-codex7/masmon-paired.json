@@ -1,0 +1,680 @@
+[
+  {
+    "width": 390,
+    "audio": {
+      "bgm": 0.0580580048263073,
+      "se": 0.125,
+      "track": "ichika_battle"
+    },
+    "baselineMs": 149,
+    "trialMs": 59,
+    "pairedDeltaMs": 92,
+    "faster": 12,
+    "results": [
+      {
+        "order": "AB",
+        "A": {
+          "ms": 150,
+          "fitMs": 131,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 58,
+          "fitMs": 41,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 66,
+          "fitMs": 51,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 145,
+          "fitMs": 128,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 162,
+          "fitMs": 141,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 60,
+          "fitMs": 45,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 63,
+          "fitMs": 48,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 155,
+          "fitMs": 137,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 155,
+          "fitMs": 136,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 60,
+          "fitMs": 46,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 58,
+          "fitMs": 45,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 152,
+          "fitMs": 135,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 165,
+          "fitMs": 146,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 65,
+          "fitMs": 49,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 60,
+          "fitMs": 44,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 148,
+          "fitMs": 131,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 144,
+          "fitMs": 129,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 55,
+          "fitMs": 42,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 50,
+          "fitMs": 40,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 145,
+          "fitMs": 130,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 135,
+          "fitMs": 121,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 56,
+          "fitMs": 41,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 57,
+          "fitMs": 45,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 142,
+          "fitMs": 126,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      }
+    ],
+    "replay": {
+      "steps": 214,
+      "names": [
+        2568,
+        856
+      ],
+      "diff": 0
+    }
+  },
+  {
+    "width": 844,
+    "audio": {
+      "bgm": 0.0580580048263073,
+      "se": 0.125,
+      "track": "ichika_battle"
+    },
+    "baselineMs": 9,
+    "trialMs": 8,
+    "pairedDeltaMs": 2,
+    "faster": 9,
+    "results": [
+      {
+        "order": "AB",
+        "A": {
+          "ms": 10,
+          "fitMs": 5,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 8,
+          "fitMs": 6,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 7,
+          "fitMs": 6,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 9,
+          "fitMs": 5,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 8,
+          "fitMs": 2,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 8,
+          "fitMs": 5,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 11,
+          "fitMs": 3,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 9,
+          "fitMs": 2,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 7,
+          "fitMs": 1,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 8,
+          "fitMs": 2,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 10,
+          "fitMs": 5,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 7,
+          "fitMs": 3,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 9,
+          "fitMs": 2,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 9,
+          "fitMs": 3,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 8,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 13,
+          "fitMs": 6,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 10,
+          "fitMs": 4,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 8,
+          "fitMs": 3,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 9,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 9,
+          "fitMs": 3,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 8,
+          "fitMs": 2,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 7,
+          "fitMs": 2,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 9,
+          "fitMs": 6,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      }
+    ],
+    "replay": {
+      "steps": 214,
+      "names": [
+        2568,
+        856
+      ],
+      "diff": 0
+    }
+  },
+  {
+    "width": 320,
+    "audio": {
+      "bgm": 0.0580580048263073,
+      "se": 0.125,
+      "track": "ichika_battle"
+    },
+    "baselineMs": 8,
+    "trialMs": 7.5,
+    "pairedDeltaMs": 0.5,
+    "faster": 6,
+    "results": [
+      {
+        "order": "AB",
+        "A": {
+          "ms": 9,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 8,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 6,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 23,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 12,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 10,
+          "fitMs": 1,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 9,
+          "fitMs": 2,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 8,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 12,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 9,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 18,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 10,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 5,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 7,
+          "fitMs": 1,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 8,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 7,
+          "fitMs": 1,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      },
+      {
+        "order": "AB",
+        "A": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        },
+        "B": {
+          "ms": 7,
+          "fitMs": 0,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        }
+      },
+      {
+        "order": "BA",
+        "B": {
+          "ms": 7,
+          "fitMs": 1,
+          "names": 32,
+          "scans": 16,
+          "stars": 0
+        },
+        "A": {
+          "ms": 8,
+          "fitMs": 0,
+          "names": 96,
+          "scans": 24,
+          "stars": 8
+        }
+      }
+    ],
+    "replay": {
+      "steps": 214,
+      "names": [
+        2568,
+        856
+      ],
+      "diff": 0
+    }
+  }
+]
