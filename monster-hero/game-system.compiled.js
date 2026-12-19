@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bf231003dc944de9
+// source-sha256: 6f186a7dab783d36
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -86805,14 +86805,18 @@ const BeatQuestSceneArt = ({
   m,
   className,
   centered = true,
-  mirrored = false
+  mirrored = false,
+  attacking = false,
+  formFlash = false
 }) => {
   if (typeof BeatQuestBody === 'function') return React.createElement(BeatQuestBody, {
     m: m,
     size: 280,
     className: className,
     centered: centered,
-    mirrored: mirrored
+    mirrored: mirrored,
+    form: attacking ? 'after' : 'before',
+    formFlash: formFlash
   });
   const mon = beatQuestMonOf(m.sp);
   const src = mon ? mon.imgUrl || '' : '';
@@ -86958,6 +86962,8 @@ const BeatQuestScene = ({
     "aria-hidden": "true"
   }) : null, last.k === 'heal' ? bloom : null, ally && who ? React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
+    formFlash: true,
     className: `hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`
   }) : null, swordArt ? React.createElement("img", {
     className: "hero m-floriel-swing bq-floriel-armed",
@@ -87047,6 +87053,7 @@ const BeatQuestScene = ({
     className: "cutin"
   }, React.createElement(BeatQuestSceneArt, {
     m: who,
+    attacking: true,
     className: "face",
     centered: false
   }), React.createElement("b", null, "パーフェクト!")) : null, ko ? React.createElement("b", {
@@ -88323,7 +88330,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[heroes[0]],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   })) : React.createElement("div", {
     className: "hero many"
   }, heroes.map(i => React.createElement("div", {
@@ -88333,7 +88342,9 @@ const BeatQuestPlayBack = ({
   }, React.createElement(BeatQuestSceneArt, {
     m: b.members[i],
     className: "art",
-    mirrored: true
+    mirrored: true,
+    attacking: !quest.foe,
+    formFlash: true
   }))))));
 };
 const beatQuestLaneFit = root => {
@@ -156321,11 +156332,13 @@ const beatQuestCanvasUrl = c => new Promise(ok => {
     ok(null);
   }
 });
-const beatQuestArtKey = (kind, sp, colors, cssPx) => `${kind}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map(c => c || '').join(',')}`;
-const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
+const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map(c => c || '').join(',')}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx);
+  const beforeSrc = before && kind === 'body' ? beatQuestBeforeSrc(sp) : '';
+  if (before && !beforeSrc) return Promise.resolve(null);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, !!beforeSrc);
   const hit = beatQuestArtCache.get(key);
   if (hit) {
     beatQuestArtCache.delete(key);
@@ -156370,7 +156383,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas(beforeSrc ? {
+      baseId: sp,
+      src: beforeSrc,
+      masuColors: withMonsterBeforeColors([], cs)
+    } : {
       baseId: sp,
       src: mon.imgUrl,
       masuColors: cs
@@ -156417,9 +156434,14 @@ const BeatQuestAnchoredBodyImage = ({
   src,
   style,
   scale,
-  mirrored
+  mirrored,
+  imgRef,
+  dataForm
 }) => {
   const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (imgRef) imgRef.current = ref.current;
+  });
   React.useLayoutEffect(() => {
     const img = ref.current;
     const adjust = () => {
@@ -156438,6 +156460,7 @@ const BeatQuestAnchoredBodyImage = ({
   }, [anchor, src, scale, mirrored]);
   return React.createElement("img", {
     ref: ref,
+    "data-form": dataForm,
     className: className,
     src: src,
     alt: "",
@@ -156469,12 +156492,16 @@ const BeatQuestBodyImage = ({
   src,
   style,
   baked = false,
-  mirrored = false
+  mirrored = false,
+  imgRef = null,
+  dataForm
 }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
   if (!anchor) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
     return React.createElement("img", {
+      ref: imgRef,
+      "data-form": dataForm,
       className: className,
       src: src,
       alt: "",
@@ -156492,8 +156519,69 @@ const BeatQuestBodyImage = ({
     src: src,
     style: style,
     scale: scale,
-    mirrored: mirrored
+    mirrored: mirrored,
+    imgRef: imgRef,
+    dataForm: dataForm
   });
+};
+const beatQuestBeforeSrc = sp => typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) && typeof monsterBeforeArtUrl === 'function' ? monsterBeforeArtUrl(sp) : '';
+const BEAT_QUEST_BEFORE_COLORS_TTL = 30000;
+let beatQuestBeforeColorsJob = null;
+const beatQuestBeforeColorsLoad = () => {
+  const now = Date.now();
+  if (beatQuestBeforeColorsJob && now - beatQuestBeforeColorsJob.at < BEAT_QUEST_BEFORE_COLORS_TTL) return beatQuestBeforeColorsJob.p;
+  const p = (typeof storeGet === 'function' ? Promise.resolve(storeGet('mh_masu_mons', null)) : Promise.resolve(null)).then(list => {
+    const map = new Map();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x.id !== 'string' || !beatQuestBeforeSrc(x.baseId) || !Array.isArray(x.colorsBefore)) continue;
+      const cs = typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(x.colorsBefore) : [];
+      if (cs.some(Boolean)) map.set(x.id, cs);
+    }
+    return map;
+  }).catch(() => new Map());
+  beatQuestBeforeColorsJob = {
+    at: now,
+    p
+  };
+  return p;
+};
+const useBeatQuestBeforeColors = (m, on) => {
+  const own = on && m && Array.isArray(m.colors) && Array.isArray(m.colors.colorsBefore) ? m.colors.colorsBefore : null;
+  const from = on && !own && m && typeof m.from === 'string' ? m.from : '';
+  const [got, setGot] = React.useState(null);
+  React.useEffect(() => {
+    if (!from) return undefined;
+    let alive = true;
+    beatQuestBeforeColorsLoad().then(map => {
+      if (alive) setGot({
+        from,
+        colors: map.get(from) || []
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [from]);
+  if (!on) return null;
+  if (own) return typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(own) : [];
+  if (!from) return [];
+  return got && got.from === from ? got.colors : undefined;
+};
+const beatQuestFormFlash = img => {
+  if (!img || typeof img.animate !== 'function') return;
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch (e) {}
+  try {
+    img.animate([{
+      filter: 'brightness(2.4) saturate(0.4)'
+    }, {
+      filter: 'brightness(1) saturate(1)'
+    }], {
+      duration: 320,
+      easing: 'ease-out'
+    });
+  } catch (e) {}
 };
 const BeatQuestBakedArt = ({
   kind,
@@ -156502,16 +156590,22 @@ const BeatQuestBakedArt = ({
   className,
   style,
   centered,
-  mirrored
+  mirrored,
+  form = null,
+  formFlash = false
 }) => {
-  const sp = m ? m.sp : '',
-    colors = m && Array.isArray(m.colors) ? m.colors : [];
-  const key = beatQuestArtKey(kind, sp, colors, size);
+  const sp = m ? m.sp : '';
+  const before = kind === 'body' && form === 'before' && !!beatQuestBeforeSrc(sp);
+  const beforeColors = useBeatQuestBeforeColors(m, before);
+  const colors = before ? beforeColors || [] : m && Array.isArray(m.colors) ? m.colors : [];
+  const key = beatQuestArtKey(kind, sp, colors, size, before);
+  const waiting = before && beforeColors === undefined;
   const [got, setGot] = React.useState(() => ({
     key,
     url: beatQuestArtDone.get(key)
   }));
   React.useEffect(() => {
+    if (waiting) return undefined;
     let alive = true;
     if (beatQuestArtDone.has(key)) {
       setGot({
@@ -156520,7 +156614,7 @@ const BeatQuestBakedArt = ({
       });
       return undefined;
     }
-    beatQuestBakeArt(kind, sp, colors, size).then(url => {
+    beatQuestBakeArt(kind, sp, colors, size, before).then(url => {
       if (alive) setGot({
         key,
         url: url || null
@@ -156529,20 +156623,33 @@ const BeatQuestBakedArt = ({
     return () => {
       alive = false;
     };
-  }, [key]);
-  const dyed = colors.some(Boolean);
+  }, [key, waiting]);
+  const dyed = waiting || colors.some(Boolean);
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
-  const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp) : '';
+  const fallback = url === null || !dyed ? kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestStandSrc(sp) : '';
   const src = url || fallback;
+  const imgRef = React.useRef(null);
+  const flashed = React.useRef('');
+  const formKey = `${sp}|${before ? 'before' : 'after'}`;
+  React.useEffect(() => {
+    if (!formFlash || !src || flashed.current === formKey) return;
+    flashed.current = formKey;
+    beatQuestFormFlash(imgRef.current);
+  }, [formFlash, formKey, !!src]);
+  const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? before ? 'before' : 'after' : undefined;
   if (kind === 'body' && centered && src) return React.createElement(BeatQuestBodyImage, {
     sp: sp,
     src: src,
     className: className,
     style: style,
     baked: !!url,
-    mirrored: mirrored
+    mirrored: mirrored,
+    imgRef: imgRef,
+    dataForm: formAttr
   });
   return React.createElement("img", {
+    ref: imgRef,
+    "data-form": formAttr,
     className: className,
     src: src || BEAT_QUEST_BLANK_IMG,
     alt: "",
@@ -156568,7 +156675,9 @@ const BeatQuestBody = ({
   className,
   style,
   centered = true,
-  mirrored = false
+  mirrored = false,
+  form = null,
+  formFlash = false
 }) => React.createElement(BeatQuestBakedArt, {
   kind: "body",
   m: m,
@@ -156576,7 +156685,9 @@ const BeatQuestBody = ({
   className: className,
   style: style,
   centered: centered,
-  mirrored: mirrored
+  mirrored: mirrored,
+  form: form,
+  formFlash: formFlash
 });
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
