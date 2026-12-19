@@ -756,16 +756,42 @@
     })();
     // 段 lv の効き目(表の段数より上の段は、表のいちばん上の段の値)
     const aOf = (id, key, lv) => { const arr = ASSISTS[id] && ASSISTS[id][key]; return Array.isArray(arr) && lv > 0 ? arr[Math.min(lv, arr.length) - 1] : undefined; };
-    const APT = (deps && deps.apt) || {};
+    // フロリエルの血統は ark/unknown。モンサク用6能力・育ちやすさが無ければ純血アークの既存値を使う。
+    // カード戦の4能力は別の単位なので換算しない。共有の助手育成表、所持・交換の判定は変えない。
+    const floriel = deps && deps.monsters && deps.monsters.Floriel;
+    const florielOpen = !!(floriel && !floriel.draft);
+    const apt0 = (deps && deps.apt) || {};
+    const APT = florielOpen && !apt0.Floriel && apt0.Ark ? { ...apt0, Floriel: apt0.Ark } : apt0;
     const BENCH_USE = Object.freeze({ ...BENCH, ...((deps && deps.bench) || {}) }); // 試算で基準を探すときだけ外から渡す
-    const INIT = (deps && deps.init) || {};
+    const init0 = (deps && deps.init) || {};
+    const INIT = florielOpen && !Array.isArray(init0.Floriel) && Array.isArray(init0.Ark)
+      ? { ...init0, Floriel: init0.Ark } : init0; // 末尾に足し、古い種族の並びは保つ
     const TECHS = (deps && deps.techs && deps.techs.species) || {}; // 助手マスモンの技表(無ければ技なしで動く)
     // 技表の第2版(2026-11-13 キズナ): 技 id が変わる。古い id は canon で新しい id へ読み替える(無い表では読み替えない)。保存は書き換えない
     const techCanon = (id) => { try { return deps && deps.techs && typeof deps.techs.canon === 'function' ? deps.techs.canon(id) : id; } catch (e) { return id; } };
     // 技の並び(と熟練)を読み替える。2つの古い技が1つの新しい技に当たるときは、重ねず・熟練は大きい方
     const canonTechList = (ids) => (Array.isArray(ids) ? ids : []).filter(t => typeof t === 'string').map(techCanon).filter((t, i, a) => a.indexOf(t) === i);
     const canonMastery = (m) => { const o = {}; if (m && typeof m === 'object' && !Array.isArray(m)) for (const [k, v] of Object.entries(m)) { const c = techCanon(k); const x = Number(v); if (Number.isFinite(x)) o[c] = Math.max(o[c] == null ? -Infinity : o[c], x); } return o; };
-    const techsOf = (sp) => (Array.isArray(TECHS[sp]) ? TECHS[sp] : []);
+    // 既存17技は ID・熟練・習得条件・威力を維持。モンサク内だけ、正式な18段の名前と専用演出へつなぐ。
+    // n3だけは追加枠。中距離のかしこさ技 sk-0112 とまったく同じ性能・習得条件で、旧IDは奪わない。
+    const florielTechs = (() => {
+      const old = TECHS.Floriel, normal = deps && deps.atkNames && deps.atkNames.Floriel, unique = floriel && floriel.unique && floriel.unique.names;
+      if (!florielOpen || !Array.isArray(old) || !Array.isArray(normal) || !Array.isArray(unique)) return null;
+      const slots = [
+        ['sk-0111','sk-0113','sk-0125','floriel-ms-n3','sk-0110','sk-0117','sk-0114','sk-0112','sk-0118'],
+        ['sk-0119','sk-0116','sk-0115','sk-0124','sk-0120','sk-0122','sk-0121','sk-0123','sk-0129'],
+      ];
+      const byId = new Map(old.map(t => [t.id, t]));
+      const rows = slots.flatMap((ids, kind) => ids.map((id, i) => {
+        const t = byId.get(id) || (id === 'floriel-ms-n3' && byId.get('sk-0112'));
+        const name = (kind ? unique : normal)[i];
+        return t && typeof name === 'string' && name ? { ...t, id, name, motionId: 'Floriel-' + (kind ? 'u' : 'n') + i } : null;
+      }));
+      if (rows.some(t => !t)) return null; // 読み込みが不完全なら、既存IDを保存から落とさない
+      const view = new Map(rows.map(t => [t.id, t]));
+      return [...old.map(t => view.get(t.id) || t), ...rows.filter(t => !byId.has(t.id))]; // 固定seedの抽選と既存並びを尊重
+    })();
+    const techsOf = (sp) => sp === 'Floriel' && florielTechs ? florielTechs : (Array.isArray(TECHS[sp]) ? TECHS[sp] : []);
     const startTechs = (sp) => techsOf(sp).filter(t => t && t.learn && t.learn.start).map(t => t.id);
     // 育成を始めるときの技(START_TECH_FIT)。表の「初めの技」+ 能力に合わない技の間合いを埋める技(1つの技につき1つまで)
     const startTechsRun = (sp) => {
@@ -788,11 +814,13 @@
     const GROW_BY_SPECIES = Object.freeze({
       Suezo: 1, Tiger: 1, Pixie: 1, Mia: 1, Pandora: 1, Plant: 1, Mitarashi: 1, Ghost: 1, Spooky: 1, Illumine: 1,
       Mocchi: 2, Ham: 2, Monol: 2, Oboro: 2, Zan: 2, Eiki: 2, KenshiMocchi: 2, Yaobikuni: 2, Dreamy: 2, Kyubi: 2, Orihime: 2,
-      Golem: 3, Ark: 3, Iblis: 3, Snegurochka: 3, Undine: 3, Yggdrasil: 3, MelWhip: 3, Melody: 3, Kuromy: 3,
+      Golem: 3, Ark: 3, Floriel: 3, Iblis: 3, Snegurochka: 3, Undine: 3, Yggdrasil: 3, MelWhip: 3, Melody: 3, Kuromy: 3,
     });
     const speciesType = (sp) => (Number.isInteger(GROW_BY_SPECIES[sp]) ? GROW_BY_SPECIES[sp] : 2);
     const APT_MULT = Object.freeze({ A: 1.3, B: 1.15, C: 1, D: 0.85, E: 0.7 }); // AMG_APT_MULT と同じ値
-    const speciesList = Object.keys(INIT).filter(k => Array.isArray(INIT[k])).filter(k => !(deps && deps.monsters && deps.monsters[k] && deps.monsters[k].draft)); // 下書きの子は出さない
+    const speciesList = Object.keys(INIT).filter(k => Array.isArray(INIT[k]) && (k !== 'Floriel' || florielOpen)).filter(k => !(deps && deps.monsters && deps.monsters[k] && deps.monsters[k].draft)); // 下書きの子は出さない
+    // 無名CPUの抽選母集団・旧seedの対戦表はそのまま。所持個体のライバル・指名常連は種族一覧で判定する。
+    const cpuSpecies = speciesList.filter(sp => sp !== 'Floriel');
     const RIVALS_OK0 = (x) => x && typeof x === 'object' && speciesList.includes(x.species);
     // ライバル候補の切りそろえ(r1116-002): 個体の印 id(所有者の種類:所有者:枠:種)を残し、同名の別の子と取り違えないようにする。
     //   rawSum は能力を 999 に丸める前の元の合計(元が強い子ほど手強くする補正の材料)。一度付いたら restore でも消さない
@@ -2366,7 +2394,7 @@
         boost = 1 + width * starF * clamp((rv.rawSum - 2000) / 2000, 0, 1);
       }
       const total = sum * boost * (1 + (rng() * 2 - 1) * OPP_JITTER);
-      const sp = rv ? rv.species : who ? who.species : (speciesList[Math.floor(rng() * speciesList.length)] || 'Mocchi');
+      const sp = rv ? rv.species : who ? who.species : (cpuSpecies[Math.floor(rng() * cpuSpecies.length)] || 'Mocchi');
       // 配り方: ライバルはもとの子の6能力の形のまま期の基準に寄せる・ほかは種の伸びやすさ(自慢の大会はその能力を +15%)
       const sy = CUP_SYS[cup] || {};
       const w = KEYS.map(k => (rv && rv.stats ? Math.max(1, num(rv.stats[k], 100)) : aptMult(sp, k) * (0.85 + rng() * 0.3)) * (sy.stat === k ? 1.15 : 1));
@@ -2420,7 +2448,7 @@
       const champs = regs.filter(r => r.champ).map(r => ({ name: r.mon, breeder: r.breeder, species: r.species, champ: true }));
       const rest = regs.filter(r => !r.champ).map(r => ({ name: r.mon, breeder: r.breeder, species: r.species }));
       const others = [...champs, ...rest];
-      while (others.length < 6) others.push({ name: null, breeder: null, species: speciesList[Math.floor(rng() * speciesList.length)] || 'Mocchi' });
+      while (others.length < 6) others.push({ name: null, breeder: null, species: cpuSpecies[Math.floor(rng() * cpuSpecies.length)] || 'Mocchi' });
       const you = { you: true, species: s.species };
       const foe = { name: opp ? opp.name : null, breeder: opp ? opp.breeder : null, species: opp ? opp.species : 'Mocchi', champ: opp ? opp.champ : false, rival: opp ? opp.rival : false, ...(opp && opp.colors ? { colors: opp.colors } : {}) };
       // ほかの6体: 王者(決勝の相手でないとき)は自分の山の1〜3番、残りはばらばらに
@@ -2583,7 +2611,9 @@
       if (!lm || !lt) return [{ species: mainSp, sub: null, chance: 1 }];
       const subs = [lt.main, lt.sub].filter((v, i, a) => a.indexOf(v) === i);
       const pick = (sub) => {
-        const hit = speciesList.filter(sp => { const l = lineOf(sp); return l && l.main === lm.main && l.sub === sub; }).sort();
+        // 未所持の限定種を、別種の親どうしから新たに出さない（円盤石の入手経路は不変）。
+        const pool = mainSp === 'Floriel' || matSp === 'Floriel' ? speciesList : cpuSpecies;
+        const hit = pool.filter(sp => { const l = lineOf(sp); return l && l.main === lm.main && l.sub === sub; }).sort();
         return hit.includes(mainSp) ? mainSp : (hit[0] || mainSp);
       };
       return subs.map(sub => ({ species: pick(sub), sub, chance: 1 / subs.length }));
@@ -2638,7 +2668,7 @@
     return Object.freeze({
       events: EV,
       VERSION, FIT_AT, FIT_MUL, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
-      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
+      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
       act, ARRANGE, DISCIPLE, DSC_TECH, dscOf, dscRank, dscTech, dscChoices, dscChoose, arrLeft, arrPromise, arrCallOk, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,

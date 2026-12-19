@@ -155,6 +155,15 @@ const monsucCupInfo = (suc, s, me) => {
 };
 
 // 対戦の芯の入力に直す(育てる子 = 手前 A・相手 = 奥 B)
+// 通常の助手マスモン表は変えない。大会の入力・技札・予想だけ、育成で実際に覚えるフロリエルの技を使う。
+const monsucBattleCatalog = (engine, suc) => {
+  const base = ambwTechTable();
+  const own = suc && typeof suc.techsOf === 'function' ? suc.techsOf('Floriel') : null;
+  const table = base && base.species && Array.isArray(own) && own.length && own !== base.species.Floriel
+    ? { ...base, species: { ...base.species, Floriel: own } } : base;
+  return engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: table });
+};
+
 const monsucTeams = (catalog, suc, s, info) => {
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 100;
   const mine = { species: s.species, name: info.meName, lv: mscNum(s.lv, 1), stats: s.stats, ...(s.techFrom && typeof s.techFrom === 'object' ? { techFrom: s.techFrom } : {}), ...(typeof suc.aptSendOf === 'function' ? { aptUp: suc.aptSendOf(s) } : {}), techs: Array.isArray(s.techs) ? s.techs.slice() : undefined, mastery: s.mastery || {}, loy, pop: mscNum(s.pop), ...(s.awake ? { awake: s.awake } : {}) }; // awake … 覚醒の印(見せる側のキラだけ。試合の芯は読まない)
@@ -861,8 +870,8 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
   }, [suc, s]);
   const catalog = useMemo(() => {
     if (!engine || typeof engine.buildCatalog !== 'function') return null;
-    try { return engine.buildCatalog({ ALL_PLAYER_MONSTERS, ASSISTANT_MASMON_TECHS: ambwTechTable() }); } catch (_) { return null; }
-  }, [engine]);
+    try { return monsucBattleCatalog(engine, suc); } catch (_) { return null; }
+  }, [engine, suc]);
   // 回3の結果は毎回聞き直す(回3の計算の読み込みが終わるまでは null。null を「負け」として覚えない)
   const fightRes = (() => { if (typeof fight !== 'function') return undefined; try { return fight(s) || null; } catch (_) { return null; } })();
   const match = useMemo(() => {
