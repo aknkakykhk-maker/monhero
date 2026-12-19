@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5ab5f77331d66f6c
+// source-sha256: 133fcd0464f31f03
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -50800,6 +50800,65 @@ const rhythmBakeMonsterFace = async (monster, dpr) => {
   };
 };
 const RHYTHM_RESUME_COUNTDOWN_STEPS = Object.freeze(['3', '2', '1']);
+const RHYTHM_SOLO_PAUSE_CSS = `[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{
+ --mb-action-key:#87f5ff;
+ --mb-action-key-depth:#34a8c8;
+ --mb-action-panel:#171a2c;
+ --mb-action-edge:#686989;
+ --mb-action-text:#eef2ff;
+ --mb-action-cut:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+/* 一時停止: PAUSE は情報面、再開は押し鍵、やり直しは板、離脱はラベル。 */
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{background:#100d20f0}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>h3{color:#f1edff;letter-spacing:.09em;text-shadow:none}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info]{
+ border-radius:2px;background:#19182d;border-color:#62607d;color:var(--mb-action-text);
+ box-shadow:inset 3px 0 #9b92b5;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info] i{
+ border-radius:0;background:var(--mb-action-key);
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>p{color:#bcc3db;letter-spacing:0}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{
+ position:relative;isolation:isolate;border-radius:0;background:none;box-shadow:none;color:var(--mb-action-text);
+ text-shadow:none;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]{
+ color:#101e33;font-weight:950;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::before{
+ clip-path:var(--mb-action-cut);background:var(--mb-action-key);box-shadow:inset 0 -4px var(--mb-action-key-depth);
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::after{
+ content:"";position:absolute;left:calc(50% - 38px);top:50%;width:9px;height:11px;
+ background:#10213a;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateY(-50%);pointer-events:none;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]:active::before{
+ inset:2px 0 0;background:#65d6ee;box-shadow:inset 0 -1px #2881a4;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]::before{
+ background:var(--mb-action-panel);border:1px solid var(--mb-action-edge);box-shadow:inset 0 -3px #0d0e1a;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]:active::before{
+ background:#272840;box-shadow:inset 0 -1px #0d0e1a;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]{
+ color:#ebcbd8;font-size:14px;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]::before{
+ border-bottom:1px solid #564559;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]:active::before{
+ background:#302438;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(forced-colors:active){
+ [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{outline:1px solid ButtonText;outline-offset:-2px}
+ [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline-width:2px}
+}`;
 const RHYTHM_SONG_INTRO_MS = 3000;
 const rhythmSongIntroNow = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
 const RHYTHM_SONG_INTRO_RETRY_MS = 1400;
@@ -59962,9 +60021,12 @@ const RhythmTapTest = ({
     className: "mt-1 block text-[11px] font-bold leading-relaxed text-slate-200"
   }, helpWrap((song.tutorialSteps || RHYTHM_TUTORIAL_STEPS)[0].text))), view.status === 'paused' && !resumeCountdown && React.createElement("div", {
     "data-rhythm-pause-menu": true,
+    "data-rhythm-pause-solo-skin": regularSolo && !multi && !raidPlay && !dungeon && !listenMode && !calibrating && !tutorial && !debugPlay ? true : undefined,
     "data-rhythm-debug-play": debugPlay ? '1' : undefined,
     className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5"
-  }, React.createElement("h3", {
+  }, regularSolo && !multi && !raidPlay && !dungeon && !listenMode && !calibrating && !tutorial && !debugPlay && React.createElement("style", {
+    "data-rhythm-solo-pause-theme": true
+  }, RHYTHM_SOLO_PAUSE_CSS), React.createElement("h3", {
     className: "text-2xl font-black"
   }, "PAUSE"), (() => {
     const endMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
