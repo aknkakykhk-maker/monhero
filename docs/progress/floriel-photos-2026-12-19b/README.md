@@ -30,3 +30,13 @@
 
 - 変身後(花束)… 図鑑の詳しい画面・バトルの盤面・顔の切り取り(染めた顔)・顔アイコン(プロフィールなど)・円盤石(解放用)
 - 変身前(小動物)… 図鑑の一覧の札・編成の札と枠・マスモンの小さい絵など `iconUrl` を使う所
+
+## 予告用の絵(更新履歴で使うまで置いておく。images/events/ に置くと「使っていない画像」の検査で止まるため)
+
+| 絵 | 道具 | 前例 |
+| --- | --- | --- |
+| `for-changelog/floriel-notice.jpg`(見出しの絵・880四方) | `tools/image/make-floriel-lineage-notice.js` | `images/events/kyubi-orihime-notice.jpg` |
+| `for-changelog/floriel-dye-preview.jpg`(染色イメージ・部位番号つき・配色は仮で A 桜) | `tools/image/make-floriel-dye-preview.js` | `images/events/kyubi-dye-preview.jpg` |
+| `for-changelog/floriel-profile.jpg`(紹介カード) | `tools/image/make-floriel-release-notice.js` | `images/events/illumine-profile.jpg` |
+
+使うときは `images/events/` へ移して、更新履歴から参照する(移すのは更新履歴を書く会話)。
