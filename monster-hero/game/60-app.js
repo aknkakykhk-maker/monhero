@@ -31125,6 +31125,7 @@ function MonsterHeroGame() {
       onClose: closeRhythmViewSheet,
       onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
     }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+      soloOptionsSkin: rhythmOptionsBack === 'RHYTHM_DEMO_HOME',
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
