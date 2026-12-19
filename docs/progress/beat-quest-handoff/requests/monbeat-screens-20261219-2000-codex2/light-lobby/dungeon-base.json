@@ -1,0 +1,102 @@
+{
+  "engine": "webkit",
+  "route": "dungeon",
+  "variant": "base",
+  "errors": 0,
+  "version": "26.5",
+  "view": [
+    390,
+    844,
+    3
+  ],
+  "before": {
+    "draws": 7,
+    "ticks": 0,
+    "lazy": {
+      "live": 12,
+      "builds": 12,
+      "keep": 24
+    },
+    "heldNotes": 5286,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 5.6,
+      "握る絵": 20.4,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 40,
+    "decodedAudio": 14,
+    "imgMB": 3.46,
+    "canvasMB": 0,
+    "nodes": 212
+  },
+  "final": {
+    "draws": 7,
+    "ticks": 0,
+    "lazy": {
+      "live": 24,
+      "builds": 311,
+      "keep": 24
+    },
+    "heldNotes": 10645,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 5.6,
+      "握る絵": 20.4,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 40,
+    "decodedAudio": 14,
+    "imgMB": 0.25,
+    "canvasMB": 0,
+    "nodes": 155
+  },
+  "first": 590,
+  "anim": [],
+  "visible": true,
+  "total": {
+    "n": 453,
+    "p50": 16,
+    "p95": 17,
+    "max": 590,
+    "over34": 2,
+    "requests": 1,
+    "uniqueBytes": 30,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "transition": {
+    "n": 143,
+    "p50": 16,
+    "p95": 17,
+    "max": 590,
+    "over34": 2,
+    "requests": 0,
+    "uniqueBytes": 0,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "steady": {
+    "n": 310,
+    "p50": 16,
+    "p95": 17,
+    "max": 28,
+    "over34": 0,
+    "requests": 1,
+    "uniqueBytes": 30,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "missing": 0,
+  "builds": 299,
+  "modeRenders": 0,
+  "roomTicks": 0
+}

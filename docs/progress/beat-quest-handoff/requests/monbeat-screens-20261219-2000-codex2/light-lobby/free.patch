@@ -1,0 +1,14 @@
+--- a/monster-hero/src/parts/77-screen-rhythm-multi.jsx
++++ b/monster-hero/src/parts/77-screen-rhythm-multi.jsx
+@@ -4905,7 +4905,10 @@
+   const [freeRooms, setFreeRooms] = React.useState(null);
+   React.useEffect(() => {
+     if (!freeOpen) { setFreeRooms(null); return undefined; }
+-    return RHYTHM_MULTI.watchRooms('free', setFreeRooms);
++    // 募集が 0 件のままなら一覧の参照を保つ。初回・募集開始・終了はすぐ反映する。
++    return RHYTHM_MULTI.watchRooms('free', (rooms) => {
++      setFreeRooms((prev) => Array.isArray(prev) && !prev.length && Array.isArray(rooms) && !rooms.length ? prev : rooms);
++    });
+   }, [freeOpen]);
+   const freeRoomCount = Array.isArray(freeRooms) ? freeRooms.length : null;
+   // ---- いまモンヒロビートにいる人(2026-11-08)。モードえらびを開いているあいだだけ数える ----

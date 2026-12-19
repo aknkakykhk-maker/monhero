@@ -1,0 +1,10 @@
+--- a/monster-hero/src/parts/25-asset-cache.jsx
++++ b/monster-hero/src/parts/25-asset-cache.jsx
+@@ -227,5 +227,6 @@
+   const autoQueued = new Set();
+   let autoTimer = null, autoBusy = false, autoSpent = 0;
+-  const songBusy = () => !!(window.__mhSongPrepBusy || window.__mhSongPlaying);
++  // 結果の数え上げ中も自動取得を待たせる。終わったら既存の再試行で続きから取る。
++  const songBusy = () => !!(window.__mhSongPrepBusy || window.__mhSongPlaying || document.querySelector('[data-rhythm-result][data-rhythm-count-anim="1"]'));
+   const connectionKind = () => {
+     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;

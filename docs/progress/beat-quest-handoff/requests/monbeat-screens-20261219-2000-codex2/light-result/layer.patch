@@ -1,0 +1,9 @@
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -1085,5 +1085,5 @@
+  background:#111225;color:var(--bqt-text);
+ }
+-[data-mb-ticket=solo] [data-rhythm-result-backdrop] {opacity:.09}
++[data-mb-ticket=solo] [data-rhythm-result-backdrop] {opacity:.09;transform:translateZ(0)}
+ [data-mb-ticket=solo] [data-rhythm-result-scroll] {padding-inline:clamp(9px,2.6cqw,18px);}
+ [data-mb-ticket=solo] [data-rhythm-result-song] {

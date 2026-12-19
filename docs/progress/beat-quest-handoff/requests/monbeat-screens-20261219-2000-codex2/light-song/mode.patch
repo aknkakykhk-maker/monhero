@@ -1,0 +1,26 @@
+--- a/monster-hero/src/parts/25-asset-cache.jsx
++++ b/monster-hero/src/parts/25-asset-cache.jsx
+@@ -284,5 +284,5 @@
+   };
+   // 曲えらびで選んだ曲・遊んだ曲を覚えて、前もって落とす
+-  const noteSong = (songId, { front = true } = {}) => {
++  const noteSong = (songId, { front = true, defer = false } = {}) => {
+     if (typeof songId !== 'string' || !songId) return;
+     const paths = songPaths(songId);
+@@ -292,5 +292,5 @@
+       save();
+     }
+-    if (settings.enabled && settings.auto) enqueue(paths, front);
++    if (!defer && settings.enabled && settings.auto) enqueue(paths, front);
+   };
+   const startAuto = async () => {
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -4184,5 +4184,6 @@
+   },[rhythmSettings]);
+   // 曲えらびで選んだ曲を、事前ダウンロード(入のときだけ)が前もって落とす
+-  useEffect(()=>{if(String(gameState).startsWith('RHYTHM'))ASSET_CACHE.noteSong(rhythmSelectedSongId);},[rhythmSelectedSongId,gameState]);
++  // モード選びでは選択履歴だけ覚える。次のビート画面へ進むと今までどおり取りに行く。
++  useEffect(()=>{if(String(gameState).startsWith('RHYTHM'))ASSET_CACHE.noteSong(rhythmSelectedSongId,{defer:gameState==='RHYTHM_MODE_SELECT'});},[rhythmSelectedSongId,gameState]);
+   const rhythmPreviewSongId=gameState==='RHYTHM_MULTI'&&rhythmMultiPreviewSongId?rhythmMultiPreviewSongId:rhythmSelectedSongId;
+   const rhythmPreviewSong=rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null;

@@ -1,0 +1,115 @@
+{
+  "engine": "webkit",
+  "route": "free",
+  "variant": "base",
+  "errors": 0,
+  "version": "26.5",
+  "view": [
+    390,
+    844,
+    3
+  ],
+  "before": {
+    "draws": 5,
+    "ticks": 0,
+    "lazy": {
+      "live": 12,
+      "builds": 12,
+      "keep": 24
+    },
+    "heldNotes": 5286,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 4.4,
+      "握る絵": 32.1,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 50.5,
+    "decodedAudio": 14,
+    "imgMB": 3.21,
+    "canvasMB": 0,
+    "nodes": 206
+  },
+  "final": {
+    "draws": 14,
+    "ticks": 8,
+    "lazy": {
+      "live": 12,
+      "builds": 12,
+      "keep": 24
+    },
+    "heldNotes": 5286,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 4.4,
+      "握る絵": 32.1,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 50.5,
+    "decodedAudio": 14,
+    "imgMB": 3.21,
+    "canvasMB": 0,
+    "nodes": 241
+  },
+  "first": 218,
+  "anim": [
+    "mhmsIn",
+    "mhmsShine",
+    "mhmsIn",
+    "mhmsShine",
+    "mhmsIn",
+    "mhmsShine",
+    "mhmsIn",
+    "mhmsShine",
+    "mhmsIn",
+    "mhmsShine",
+    "mhmsIn",
+    "mhmsIn"
+  ],
+  "visible": true,
+  "total": {
+    "n": 457,
+    "p50": 16,
+    "p95": 17,
+    "max": 439,
+    "over34": 3,
+    "requests": 1,
+    "uniqueBytes": 30,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "transition": {
+    "n": 147,
+    "p50": 16,
+    "p95": 17,
+    "max": 439,
+    "over34": 3,
+    "requests": 1,
+    "uniqueBytes": 30,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "steady": {
+    "n": 310,
+    "p50": 16,
+    "p95": 17,
+    "max": 26,
+    "over34": 0,
+    "requests": 0,
+    "uniqueBytes": 0,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "missing": 0,
+  "builds": 0,
+  "modeRenders": 9,
+  "roomTicks": 8
+}

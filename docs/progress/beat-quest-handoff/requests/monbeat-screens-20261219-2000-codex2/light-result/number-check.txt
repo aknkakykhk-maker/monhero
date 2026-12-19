@@ -1,0 +1,8 @@
+{"score":923456,"prev":800000,"steps":201,"before":{"numberEvaluations":1809,"changedTexts":350,"reachedWrites":201},"after":{"numberEvaluations":252,"changedTexts":350,"reachedWrites":2}}
+{"score":710000,"prev":780000,"steps":201,"before":{"numberEvaluations":1809,"changedTexts":350,"reachedWrites":201},"after":{"numberEvaluations":252,"changedTexts":350,"reachedWrites":0}}
+{"score":780000,"prev":780000,"steps":201,"before":{"numberEvaluations":1809,"changedTexts":350,"reachedWrites":201},"after":{"numberEvaluations":252,"changedTexts":350,"reachedWrites":2}}
+{"score":835000,"prev":0,"steps":201,"before":{"numberEvaluations":1809,"changedTexts":222,"reachedWrites":0},"after":{"numberEvaluations":252,"changedTexts":222,"reachedWrites":0}}
+{"score":0,"prev":0,"steps":201,"before":{"numberEvaluations":1809,"changedTexts":94,"reachedWrites":0},"after":{"numberEvaluations":124,"changedTexts":94,"reachedWrites":0}}
+{"score":923456,"prev":800000,"skip":70,"steps":7,"before":{"numberEvaluations":63,"changedTexts":18,"reachedWrites":7},"after":{"numberEvaluations":17,"changedTexts":18,"reachedWrites":2}}
+{"score":835000,"prev":0,"skip":1500,"steps":93,"before":{"numberEvaluations":837,"changedTexts":147,"reachedWrites":0},"after":{"numberEvaluations":159,"changedTexts":147,"reachedWrites":0}}
+All compared numbers, best-score label, fill, reached and record state match.

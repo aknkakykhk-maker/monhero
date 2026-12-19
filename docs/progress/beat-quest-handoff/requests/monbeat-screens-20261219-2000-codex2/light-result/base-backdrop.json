@@ -1,0 +1,50 @@
+{
+  "data": {
+    "width": 454,
+    "height": 907.984375,
+    "dpr": 3,
+    "opacity": "0.09",
+    "filter": "blur(24px) saturate(1.25)",
+    "display": "block",
+    "src": "url(\"https://sky.test/monster-hero/images/song-art/toriko.jpg?v=6958512f6e28\")",
+    "mode": "solo",
+    "lightweight": "false",
+    "rank": "C",
+    "count": "done",
+    "animatedSlots": 9
+  },
+  "out": [
+    {
+      "name": "base",
+      "first": 131,
+      "elapsed": 4109,
+      "n": 15,
+      "p95": 442,
+      "over34": 15
+    },
+    {
+      "name": "ownLayer",
+      "first": 523,
+      "elapsed": 4078,
+      "n": 21,
+      "p95": 196,
+      "over34": 21
+    },
+    {
+      "name": "noFilterControl",
+      "first": 146,
+      "elapsed": 4093,
+      "n": 31,
+      "p95": 202,
+      "over34": 31
+    },
+    {
+      "name": "baseAgain",
+      "first": 516,
+      "elapsed": 4133,
+      "n": 16,
+      "p95": 297,
+      "over34": 16
+    }
+  ]
+}

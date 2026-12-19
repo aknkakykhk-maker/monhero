@@ -1,0 +1,155 @@
+{
+  "engine": "webkit",
+  "variant": "base",
+  "errors": 0,
+  "version": "26.5",
+  "info": {
+    "n": 116,
+    "backend": "webgl"
+  },
+  "data": {
+    "state": {
+      "previous": 900000,
+      "score": 775043,
+      "scene": "solo",
+      "lightweight": "false",
+      "rank": "C",
+      "count": "1",
+      "slots": 9
+    },
+    "play": {
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.6,
+        "音・区切る曲の中身": 6.5,
+        "握る絵": 44.7,
+        "演奏の光の絵": 7.7,
+        "演奏の字の取り置き": 8.3
+      },
+      "totalMB": 80.8,
+      "decodedMB": 14
+    },
+    "clear": true,
+    "visible": true,
+    "firstMs": 596,
+    "frameTimes": [
+      596,
+      2626,
+      4120,
+      4910,
+      5522,
+      5784,
+      6238,
+      6898,
+      7429,
+      8223
+    ],
+    "samples": [
+      {
+        "ms": 0,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 6.5,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 67.2,
+        "decodedMB": 0
+      },
+      {
+        "ms": 4120,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 6.5,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 67.2,
+        "decodedMB": 0
+      },
+      {
+        "ms": 8223,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 6.5,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 67.2,
+        "decodedMB": 0
+      }
+    ],
+    "all": {
+      "n": 8,
+      "p95": 2030,
+      "over34": 8,
+      "uniqueBytes": 3691631,
+      "firstBytes": 3691631,
+      "paths": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg",
+        "monster-hero/data/images/home-background-halloween.jpg",
+        "monster-hero/data/images/home-background-square.jpg",
+        "monster-hero/data/images/home-background-wide.jpg",
+        "monster-hero/data/images/home-background-xmas-square.jpg",
+        "monster-hero/data/images/home-background-xmas-wide.jpg"
+      ],
+      "fresh": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg",
+        "monster-hero/data/images/home-background-halloween.jpg",
+        "monster-hero/data/images/home-background-square.jpg",
+        "monster-hero/data/images/home-background-wide.jpg",
+        "monster-hero/data/images/home-background-xmas-square.jpg",
+        "monster-hero/data/images/home-background-xmas-wide.jpg"
+      ]
+    },
+    "early": {
+      "n": 1,
+      "p95": 2030,
+      "over34": 1,
+      "uniqueBytes": 493619,
+      "firstBytes": 493619,
+      "paths": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ],
+      "fresh": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ]
+    },
+    "later": {
+      "n": 7,
+      "p95": 1494,
+      "over34": 7,
+      "uniqueBytes": 3198012,
+      "firstBytes": 3198012,
+      "paths": [
+        "monster-hero/data/images/home-background-halloween.jpg",
+        "monster-hero/data/images/home-background-square.jpg",
+        "monster-hero/data/images/home-background-wide.jpg",
+        "monster-hero/data/images/home-background-xmas-square.jpg",
+        "monster-hero/data/images/home-background-xmas-wide.jpg"
+      ],
+      "fresh": [
+        "monster-hero/data/images/home-background-halloween.jpg",
+        "monster-hero/data/images/home-background-square.jpg",
+        "monster-hero/data/images/home-background-wide.jpg",
+        "monster-hero/data/images/home-background-xmas-square.jpg",
+        "monster-hero/data/images/home-background-xmas-wide.jpg"
+      ]
+    }
+  },
+  "missing": 0
+}

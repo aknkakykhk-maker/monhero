@@ -1,0 +1,336 @@
+{
+  "engine": "webkit",
+  "variant": "trial",
+  "phases": {
+    "mode": {
+      "duration": 8009,
+      "frames": {
+        "n": 385,
+        "p95": 18,
+        "over34": 10,
+        "max": 535
+      },
+      "first": {
+        "n": 74,
+        "p95": 226,
+        "over34": 9,
+        "max": 535
+      },
+      "later": {
+        "n": 311,
+        "p95": 17,
+        "over34": 1,
+        "max": 37
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.9,
+        "音・区切る曲の中身": 5.4,
+        "握る絵": 31.6,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 50.9,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "images": {
+        "total": 3,
+        "ready": 3,
+        "readyUnique": 2
+      },
+      "bytes": 4282092,
+      "count": 6,
+      "prefetch": {
+        "monster-hero/audio/bgm-atsu-cup-theme.mp3": 3477395,
+        "monster-hero/images/song-art/mf-ichika-mix.jpg": 59710
+      },
+      "thumbs": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "monster-hero/images/assistant/stand-normal/myua_excited.webp": 171244,
+        "monster-hero/images/ui/monbee-solo-mode-hero.webp": 19744,
+        "monster-hero/images/assistant/fullbody-view/erubin__happy.webp": 127278,
+        "monster-hero/asset-manifest.json": 426721,
+        "monster-hero/audio/bgm-atsu-cup-theme.mp3": 3477395,
+        "monster-hero/images/song-art/mf-ichika-mix.jpg": 59710
+      }
+    },
+    "picker": {
+      "duration": 8006,
+      "frames": {
+        "n": 367,
+        "p95": 17,
+        "over34": 3,
+        "max": 1779
+      },
+      "first": {
+        "n": 57,
+        "p95": 82,
+        "over34": 3,
+        "max": 1779
+      },
+      "later": {
+        "n": 310,
+        "p95": 17,
+        "over34": 0,
+        "max": 26
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.8,
+        "音・区切る曲の中身": 8.7,
+        "握る絵": 34.8,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 57.3,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "images": {
+        "total": 160,
+        "ready": 29,
+        "readyUnique": 16
+      },
+      "bytes": 226708,
+      "count": 16,
+      "prefetch": {},
+      "thumbs": {
+        "count": 16,
+        "bytes": 226708
+      },
+      "other": {}
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "checks": [
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 6090,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "4u-hitasura.jpg",
+          46,
+          46
+        ],
+        [
+          "kindan-no-resistance.jpg",
+          46,
+          46
+        ],
+        [
+          "crossing-field.jpg",
+          46,
+          46
+        ],
+        [
+          "nothing-without-you.jpg",
+          46,
+          46
+        ],
+        [
+          "freedom-dive.jpg",
+          46,
+          46
+        ],
+        [
+          "the-city-beneath-the-comets.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 7990,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "altar-world-tree.jpg",
+          46,
+          46
+        ],
+        [
+          "evans.jpg",
+          46,
+          46
+        ],
+        [
+          "humanoid.jpg",
+          46,
+          46
+        ],
+        [
+          "lamia.jpg",
+          46,
+          46
+        ],
+        [
+          "saudade.jpg",
+          46,
+          46
+        ],
+        [
+          "megalovania-sans.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5100,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "datte-sukidamon.jpg",
+          46,
+          46
+        ],
+        [
+          "matane-no-atode.jpg",
+          46,
+          46
+        ],
+        [
+          "make-room.jpg",
+          46,
+          46
+        ],
+        [
+          "mu-itsuwari-no-gaika.jpg",
+          46,
+          46
+        ],
+        [
+          "the-kiosk-beat.jpg",
+          46,
+          46
+        ],
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    }
+  ],
+  "thumbsAfterScroll": 45,
+  "missing": 0
+}

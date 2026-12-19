@@ -1,0 +1,1 @@
+counting: 3 -> 0 fetches; done: 3 resumed in order; disabled/absent count, mid-loop pause, song prep, play, hidden and manual job OK

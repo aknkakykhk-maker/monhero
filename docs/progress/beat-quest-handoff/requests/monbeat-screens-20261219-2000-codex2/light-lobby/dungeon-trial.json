@@ -1,0 +1,120 @@
+{
+  "engine": "webkit",
+  "route": "dungeon",
+  "variant": "trial",
+  "errors": 0,
+  "version": "26.5",
+  "view": [
+    390,
+    844,
+    3
+  ],
+  "before": {
+    "draws": 5,
+    "ticks": 0,
+    "lazy": {
+      "live": 12,
+      "builds": 12,
+      "keep": 24
+    },
+    "heldNotes": 5286,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 3.8,
+      "握る絵": 14.7,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 32.5,
+    "decodedAudio": 14,
+    "imgMB": 3.21,
+    "canvasMB": 0,
+    "nodes": 206
+  },
+  "final": {
+    "draws": 5,
+    "ticks": 0,
+    "lazy": {
+      "live": 12,
+      "builds": 12,
+      "keep": 24
+    },
+    "heldNotes": 5286,
+    "held": {
+      "音・曲": 0,
+      "音・効果音": 0,
+      "音・そのほか": 0,
+      "音・区切りの音": 14,
+      "音・区切る曲の中身": 3.8,
+      "握る絵": 14.9,
+      "演奏の光の絵": 0,
+      "演奏の字の取り置き": 0
+    },
+    "heldSum": 32.7,
+    "decodedAudio": 14,
+    "imgMB": 0.25,
+    "canvasMB": 0,
+    "nodes": 155
+  },
+  "first": 164,
+  "anim": [],
+  "visible": true,
+  "total": {
+    "n": 480,
+    "p50": 16,
+    "p95": 17,
+    "max": 164,
+    "over34": 2,
+    "requests": 2,
+    "uniqueBytes": 268510,
+    "freshBytes": 268510,
+    "fresh": [
+      [
+        "/monster-hero/images/assistant/face/myua_happy.PNG",
+        141232
+      ],
+      [
+        "/monster-hero/images/assistant/fullbody-view/erubin__happy.webp",
+        127278
+      ]
+    ]
+  },
+  "transition": {
+    "n": 170,
+    "p50": 16,
+    "p95": 18,
+    "max": 164,
+    "over34": 2,
+    "requests": 2,
+    "uniqueBytes": 268510,
+    "freshBytes": 268510,
+    "fresh": [
+      [
+        "/monster-hero/images/assistant/face/myua_happy.PNG",
+        141232
+      ],
+      [
+        "/monster-hero/images/assistant/fullbody-view/erubin__happy.webp",
+        127278
+      ]
+    ]
+  },
+  "steady": {
+    "n": 310,
+    "p50": 16,
+    "p95": 17,
+    "max": 28,
+    "over34": 0,
+    "requests": 0,
+    "uniqueBytes": 0,
+    "freshBytes": 0,
+    "fresh": []
+  },
+  "missing": 0,
+  "builds": 0,
+  "modeRenders": 0,
+  "roomTicks": 0
+}

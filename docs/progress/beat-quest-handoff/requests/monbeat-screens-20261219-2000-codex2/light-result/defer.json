@@ -1,0 +1,164 @@
+{
+  "engine": "webkit",
+  "variant": "defer",
+  "errors": 0,
+  "version": "26.5",
+  "info": {
+    "n": 116,
+    "backend": "webgl"
+  },
+  "data": {
+    "state": {
+      "previous": 900000,
+      "score": 761578,
+      "scene": "solo",
+      "lightweight": "false",
+      "rank": "C",
+      "count": "1",
+      "slots": 9
+    },
+    "play": {
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.6,
+        "音・区切る曲の中身": 5.3,
+        "握る絵": 44.7,
+        "演奏の光の絵": 7.7,
+        "演奏の字の取り置き": 8.3
+      },
+      "totalMB": 79.6,
+      "decodedMB": 14
+    },
+    "clear": true,
+    "visible": true,
+    "firstMs": 549,
+    "frameTimes": [
+      549,
+      2136,
+      3648,
+      4770,
+      5246,
+      5439,
+      5792,
+      6255,
+      6991,
+      7787,
+      8623
+    ],
+    "samples": [
+      {
+        "ms": 0,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 5.3,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 66,
+        "decodedMB": 0
+      },
+      {
+        "ms": 3648,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 5.3,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 66,
+        "decodedMB": 0
+      },
+      {
+        "ms": 8623,
+        "held": {
+          "音・曲": 0,
+          "音・効果音": 0,
+          "音・そのほか": 0,
+          "音・区切りの音": 0,
+          "音・区切る曲の中身": 5.3,
+          "握る絵": 44.7,
+          "演奏の光の絵": 7.7,
+          "演奏の字の取り置き": 8.3
+        },
+        "totalMB": 66,
+        "decodedMB": 0
+      }
+    ],
+    "all": {
+      "n": 9,
+      "p95": 1587,
+      "over34": 9,
+      "uniqueBytes": 493619,
+      "firstBytes": 493619,
+      "paths": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ],
+      "fresh": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ]
+    },
+    "early": {
+      "n": 1,
+      "p95": 1587,
+      "over34": 1,
+      "uniqueBytes": 0,
+      "firstBytes": 0,
+      "paths": [],
+      "fresh": []
+    },
+    "later": {
+      "n": 8,
+      "p95": 1512,
+      "over34": 8,
+      "uniqueBytes": 493619,
+      "firstBytes": 493619,
+      "paths": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ],
+      "fresh": [
+        "monster-hero/data/images/home-background-halloween-wide.jpg"
+      ]
+    }
+  },
+  "auto": {
+    "busy": [
+      [
+        1710,
+        "1",
+        true
+      ],
+      [
+        7582,
+        "done",
+        false
+      ],
+      [
+        7683,
+        "done",
+        false
+      ],
+      [
+        8481,
+        "done",
+        false
+      ]
+    ],
+    "assets": [
+      [
+        "monster-hero/data/images/home-background-halloween-wide.jpg",
+        7706
+      ]
+    ]
+  },
+  "missing": 0
+}

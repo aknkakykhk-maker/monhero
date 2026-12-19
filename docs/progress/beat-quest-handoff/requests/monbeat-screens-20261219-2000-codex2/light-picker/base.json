@@ -1,0 +1,354 @@
+{
+  "engine": "webkit",
+  "variant": "base",
+  "phases": {
+    "mode": {
+      "duration": 8005,
+      "frames": {
+        "n": 397,
+        "p95": 19,
+        "over34": 8,
+        "max": 566
+      },
+      "first": {
+        "n": 88,
+        "p95": 87,
+        "over34": 7,
+        "max": 566
+      },
+      "later": {
+        "n": 309,
+        "p95": 18,
+        "over34": 1,
+        "max": 64
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.9,
+        "音・区切る曲の中身": 3,
+        "握る絵": 20.1,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 37,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "images": {
+        "total": 3,
+        "ready": 3,
+        "readyUnique": 2
+      },
+      "bytes": 7619792,
+      "count": 24,
+      "prefetch": {
+        "monster-hero/audio/bgm-atsu-cup-theme.mp3": 3477395,
+        "monster-hero/images/song-art/mf-ichika-mix.jpg": 59710
+      },
+      "thumbs": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "monster-hero/images/assistant/stand-normal/myua_happy.webp": 202260,
+        "monster-hero/images/ui/monbee-solo-mode-hero.webp": 19744,
+        "monster-hero/images/monsters/mia.PNG": 180714,
+        "monster-hero/images/monsters/pandora.PNG": 290525,
+        "monster-hero/images/monsters/plant.PNG": 105402,
+        "monster-hero/images/monsters/zan.png": 181285,
+        "monster-hero/images/monsters/eiki.png": 446048,
+        "monster-hero/images/monsters/kenshi-mocchi.png": 351678,
+        "monster-hero/images/monsters/mitarashi.png": 192419,
+        "monster-hero/images/monsters/ark.png": 121164,
+        "monster-hero/images/assistant/fullbody-view/erubin__happy.webp": 127278,
+        "monster-hero/images/monsters/iblis.png": 36263,
+        "monster-hero/images/monsters/snegurochka.png": 91419,
+        "monster-hero/images/monsters/undine.PNG": 266446,
+        "monster-hero/images/monsters/yaobikuni.PNG": 212409,
+        "monster-hero/images/monsters/yggdrasil.png": 154652,
+        "monster-hero/images/monsters/mel-whip.png": 176141,
+        "monster-hero/images/monsters/melody.png": 156757,
+        "monster-hero/images/monsters/kuromy.png": 128890,
+        "monster-hero/images/monsters/ghost.png": 95183,
+        "monster-hero/images/monsters/spooky.png": 119289,
+        "monster-hero/asset-manifest.json": 426721,
+        "monster-hero/audio/bgm-atsu-cup-theme.mp3": 3477395,
+        "monster-hero/images/song-art/mf-ichika-mix.jpg": 59710
+      }
+    },
+    "picker": {
+      "duration": 8006,
+      "frames": {
+        "n": 370,
+        "p95": 17,
+        "over34": 7,
+        "max": 1701
+      },
+      "first": {
+        "n": 62,
+        "p95": 81,
+        "over34": 4,
+        "max": 1701
+      },
+      "later": {
+        "n": 308,
+        "p95": 17,
+        "over34": 3,
+        "max": 44
+      },
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 13.8,
+        "音・区切る曲の中身": 6.3,
+        "握る絵": 32.2,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "heldTotal": 52.3,
+      "audio": 14,
+      "visible": true,
+      "ok": true,
+      "images": {
+        "total": 160,
+        "ready": 160,
+        "readyUnique": 79
+      },
+      "bytes": 1113166,
+      "count": 79,
+      "prefetch": {},
+      "thumbs": {
+        "count": 79,
+        "bytes": 1113166
+      },
+      "other": {}
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "checks": [
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 6090,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "4u-hitasura.jpg",
+          46,
+          46
+        ],
+        [
+          "kindan-no-resistance.jpg",
+          46,
+          46
+        ],
+        [
+          "crossing-field.jpg",
+          46,
+          46
+        ],
+        [
+          "nothing-without-you.jpg",
+          46,
+          46
+        ],
+        [
+          "freedom-dive.jpg",
+          46,
+          46
+        ],
+        [
+          "the-city-beneath-the-comets.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 7990,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "altar-world-tree.jpg",
+          46,
+          46
+        ],
+        [
+          "evans.jpg",
+          46,
+          46
+        ],
+        [
+          "humanoid.jpg",
+          46,
+          46
+        ],
+        [
+          "lamia.jpg",
+          46,
+          46
+        ],
+        [
+          "saudade.jpg",
+          46,
+          46
+        ],
+        [
+          "megalovania-sans.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5100,
+      "visible": 6,
+      "ready": 6,
+      "files": [
+        [
+          "datte-sukidamon.jpg",
+          46,
+          46
+        ],
+        [
+          "matane-no-atode.jpg",
+          46,
+          46
+        ],
+        [
+          "make-room.jpg",
+          46,
+          46
+        ],
+        [
+          "mu-itsuwari-no-gaika.jpg",
+          46,
+          46
+        ],
+        [
+          "the-kiosk-beat.jpg",
+          46,
+          46
+        ],
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    },
+    {
+      "top": 5390,
+      "visible": 5,
+      "ready": 5,
+      "files": [
+        [
+          "mf-ichika-mix.jpg",
+          46,
+          46
+        ],
+        [
+          "monster-hero.jpg",
+          46,
+          46
+        ],
+        [
+          "six-eternel-ai-wa-hitotsu-janai.jpg",
+          46,
+          46
+        ],
+        [
+          "stay-with-me.jpg",
+          46,
+          46
+        ],
+        [
+          "kiki-issen.jpg",
+          46,
+          46
+        ]
+      ],
+      "selected": "mf_ichika_mix"
+    }
+  ],
+  "thumbsAfterScroll": 79,
+  "missing": 0
+}
