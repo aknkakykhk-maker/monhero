@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 341126b04b1e218a
+// generated-sha256: b3022f02fc708236
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50615,7 +50615,9 @@ const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28:
 const beatQuestStoryBattleBgStyle = (b) => {
   const run = b?.run;
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  const key = (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  // 第4章は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
+  const place = run.story >= 31 && run.story <= 40 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
+  const key = place ? (BEAT_QUEST_STORY_BG[place] || place) : (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
   return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
 };
@@ -88538,6 +88540,13 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂の主', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
     Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋の主', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
+  // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
+  4: Object.freeze([
+    Object.freeze({ id: 'c4_gate', lo: 32, hi: 40, name: '城門の訓練庭', lord: '訓練庭の主', after: 31, lv: 33, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mitarashi', 'Ham', 'Tiger']) }),
+    Object.freeze({ id: 'c4_stairs', lo: 34, hi: 42, name: '灰の石段', lord: '石段の主', after: 33, lv: 35, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Mitarashi', 'Eiki']) }),
+    Object.freeze({ id: 'c4_flue', lo: 36, hi: 44, name: '排煙樋のわき道', lord: '煙道の主', after: 35, lv: 37, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Eiki', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c4_gallery', lo: 38, hi: 46, name: '鐘楼の回廊', lord: '回廊の主', after: 38, lv: 39, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet']) }),
+  ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
 const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.after));
@@ -88685,11 +88694,29 @@ const BEAT_QUEST_MAP_CH3 = Object.freeze([
   Object.freeze({ train: 'c3_hill', x: 88, y: 18, wx: 83, wy: 18 }),
   Object.freeze({ train: 'c3_quay', x: 46, y: 51, wx: 46, wy: 51 }),
 ]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
+// 第4章。ふもとから城下を通り、煙道で折り返して鐘楼を上る。見張り塔の絵は専用地図が届くまで。
+const BEAT_QUEST_MAP_CH4 = Object.freeze([
+  Object.freeze({ ep: 31, x: 11, y: 86, wx: 9, wy: 84 }),
+  Object.freeze({ ep: 32, x: 31, y: 86, wx: 24, wy: 84 }),
+  Object.freeze({ ep: 33, x: 51, y: 86, wx: 39, wy: 84 }),
+  Object.freeze({ ep: 34, x: 51, y: 62, wx: 45, wy: 60 }),
+  Object.freeze({ ep: 35, x: 71, y: 62, wx: 63, wy: 60 }),
+  Object.freeze({ ep: 36, x: 71, y: 37, wx: 72, wy: 36 }),
+  Object.freeze({ ep: 37, x: 51, y: 37, wx: 54, wy: 36 }),
+  Object.freeze({ ep: 38, x: 31, y: 37, wx: 35, wy: 36 }),
+  Object.freeze({ ep: 39, x: 31, y: 13, wx: 31, wy: 13 }),
+  Object.freeze({ ep: 40, x: 51, y: 13, wx: 50, wy: 13 }),
+  Object.freeze({ train: 'c4_gate', x: 11, y: 61, wx: 12, wy: 57 }),
+  Object.freeze({ train: 'c4_stairs', x: 72, y: 86, wx: 56, wy: 86 }),
+  Object.freeze({ train: 'c4_flue', x: 90, y: 62, wx: 84, wy: 61 }),
+  Object.freeze({ train: 'c4_gallery', x: 11, y: 35, wx: 18, wy: 27 }),
+]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([4]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
   3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
+  4: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH4 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
@@ -88842,7 +88869,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   return (
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter === 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
@@ -88897,6 +88924,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              {epOpen && ch.chapter === 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
@@ -89192,6 +89220,12 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
+/* 4章が並ぶ縦320でも今の章と進み具合が隠れないようにする。 */
+@media(max-width:374px){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .prog{width:42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .chs button{padding:0 2px;min-width:40px;font-size:11px}
+}
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
 .mhbq-map .mhbq-map-area .node::before{inset:0}
