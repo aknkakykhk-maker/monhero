@@ -2550,9 +2550,9 @@ const rhythmSortSongs = (songs, {
   }));
   const compare = (a, b) => {
     if (sort === 'level') {
-      const av = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
-      const bv = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
-      if (av !== bv) return av - bv;
+      if (a.level === undefined) a.level = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
+      if (b.level === undefined) b.level = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
+      if (a.level !== b.level) return a.level - b.level;
     } else if (sort === 'name') {
       const an = rhythmSongFullName(a.song),
         bn = rhythmSongFullName(b.song);

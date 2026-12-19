@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 59c84daab0f8462b
+// generated-sha256: 4ecdf2a78eb4ba7d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10591,12 +10591,33 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
+const monsterArtScaleSources = () => [
+  typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS,
+  typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS,
+];
+// 図鑑の一覧では1枚ごとに全員の絵を探さず、その描画中だけ絵から種を引く。
+// 同じ絵が複数あるときは元の探索と同じ順で最初の1件を残す。
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
 // 素の <img> で baseId を持たない所(図鑑の一覧の丸い絵)向け: 絵の道からその子を引いて、倍率を返す
-const monsterArtScaleBySrc = (src) => {
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -16140,15 +16161,15 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 図鑑一覧・血統チップ・立ち絵は本番とDEBUGで同じ収め方を使う。
 // 一覧の丸い絵も、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(2026-10-30 社長「MB管理の図鑑で全部血統ごとに…サイズを同じぐらいに」)。
 // 血統の札の小さい顔(lineage)には掛けない
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
-const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null }) => (
+const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
   <span className={`${lineage?'w-7 h-7':'w-14 h-14'} rounded-full overflow-hidden border ${lineage?'border-amber-300/40':'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`}>
     {faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id]
       ? <MonsterFaceImage baseId={faceMon.id} src={faceMon.imgUrl} faceSrc={src} alt={alt} draggable={false} className="w-full h-full object-cover"/>
-      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
+      : src?<img src={src} alt={alt} draggable={false} data-dex-entry-icon={!lineage||undefined} data-dex-lineage-icon={lineage||undefined} className="w-full h-full object-contain" style={{padding:'10%',...(dexIconArtScale(src, lineage, idsByPath)||{}),...(hidden?{filter:'brightness(0)',opacity:0.6}:{})}}/>:<span className="text-2xl">？</span>}
   </span>
 );
 // 血統名は「…」で切らず、2行まで折り返す(2026-10-26。幅320pxでは28体中13種が「モッ…」「ライ…」と切れ、
@@ -16575,6 +16596,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 //   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
 //   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
 //   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
+// 通常服のあつの顔と同一のアイコン。取得に成功したものだけ、画像を保持せずURLで覚える。
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -16629,6 +16652,11 @@ const imagePreloadQueue = (() => {
     //   以前は全部を解いて画像のキャッシュに置いていたので、画面に出ないモンスターの絵まで持ち、HOME の時点で 160MB を超えていた
     //   (docs/progress/memory-breakdown-2026-12-06)。取った絵は通信のキャッシュにあるので、出すときは回線を待たない
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
       else finish();
     };
@@ -16841,6 +16869,9 @@ const rhythmAbilityEffectText=ability=>{
   return '';
 };
 const helpDataRows = (id) => {
+  // 曲一覧と難易度の幅には譜面の有無だけが必要。旧データでは元の判定を使う。
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function'
+    ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS) || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -17145,7 +17176,7 @@ const helpDataRows = (id) => {
       // HELL がある曲は「6難易度」と数える(譜面が無い難易度は下で外れる)
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return list.map(song => {
-        const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+        const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
         if (!charts.length) return null;
         const levels = charts.map(chart => Number(chart.level) || 0);
         const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -17164,7 +17195,7 @@ const helpDataRows = (id) => {
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return ids.map(id => {
         const entries = list.map(song => ({ song, chart: song.difficulties[id] }))
-          .filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0
+          .filter(entry => hasNotes(entry.chart)
             && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
         if (!entries.length) return null;
         const levels = entries.map(entry => Number(entry.chart.level));
@@ -17491,6 +17522,16 @@ const assistantFaceSrc = (who, expression) => (typeof assistantFaceImage === 'fu
   : (who.image || null);
 // 助手の顔。表情の画像が読めなかったときは既定の表情へ、それも駄目なら絵文字で代用する。
 // size は px。who.imageFit が 'contain' の話し手(全身の絵のゲスト)は、枠いっぱいに切り抜かず全身を収める
+// 吹き出しの顔を描くときだけ共有。衣装や読み込み前・失敗時は元の絵を使う。
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
   const wanted = assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
@@ -17502,7 +17543,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          // シークレットの話し手は、枠の中を夕方の砂漠の空の色にして、影(頭布と髪の形)が浮かぶようにする(暗い枠に暗い影だと、空っぽの箱に見えた。2026-11-05 社長「？はなしのほうがいい」)
          style={{ width:`${size}px`, height:`${size}px`, borderColor:accent, boxShadow:`0 0 12px ${accent}55`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
-        ? <img src={src} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+        ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
                data-story-secret={who.secret ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}
@@ -29192,9 +29233,10 @@ const rhythmSortSongs=(songs,{sort='added',desc=false,levelOf=null,difficulties=
   const list=(songs||[]).map((song,index)=>({song,index}));
   const compare=(a,b)=>{
     if(sort==='level'){
-      const av=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
-      const bv=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
-      if(av!==bv)return av-bv;
+      // 並べ替えの間だけ各曲のLv.を作業用の行に控える。元の曲や譜面には書き込まない。
+      if(a.level===undefined)a.level=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
+      if(b.level===undefined)b.level=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
+      if(a.level!==b.level)return a.level-b.level;
     }else if(sort==='name'){
       const an=rhythmSongFullName(a.song),bn=rhythmSongFullName(b.song);
       // 日本語も並べたいので localeCompare を使う。使えない環境では素の比較へ落ちる
@@ -52173,9 +52215,11 @@ const beatQuestSceneSe = (last, floriel = null) => {
     { at: 1780, src: a(big || last.rate >= 90 ? 'se-ms-big-boom' : 'se-ms-strike-s') },
   ];
 };
-const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false }) => {
+// attacking … 攻撃の間(変身前の姿がある子=フロリエルは、このときだけ変身後。それ以外は変身前・2026-12-20 社長)。
+// formFlash … 姿が出たときに一瞬光る(本編の盤面の切り替わりと同じ)
+const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
-  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} centered={centered} mirrored={mirrored} />;
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={280} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };
@@ -52248,7 +52292,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         </div>
         {floriel?.unique ? <i className="bq-floriel-charge" aria-hidden="true" /> : null}
         {last.k === 'heal' ? bloom : null}
-        {ally && who ? <BeatQuestSceneArt m={who} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
+        {ally && who ? <BeatQuestSceneArt m={who} attacking formFlash className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
         {!floriel && !finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
@@ -52283,7 +52327,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         ) : null}
       </div>
       {big && who && !last.crit ? (
-        <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>パーフェクト!</b></div>
+        <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
       {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
@@ -53188,8 +53232,8 @@ const BeatQuestPlayBack = ({ quest }) => {
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
         <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
-        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored /></div>
-          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored /></div>)}</div>}
+        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
+          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
       </div>
     </div>
   );
@@ -65516,6 +65560,8 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
       const entries=dexScreenEntries(unlockedMonsterIds);
       const filters=dexScreenMainLineages();
       const shown=dexLineageFilter==='all'?entries:entries.filter(mon=>dexEntryLineageOf(mon).main.id===dexLineageFilter);
+      // 4体以上なら、この描画の間だけ絵の道から種を引く表を作る(1〜3体は短い元の探索のまま・コーデックス3の差分)
+      const idsByPath=shown.length>=4 && typeof monsterArtIdsByPath==='function' ? monsterArtIdsByPath() : null;
       const sections=DEX_ENTRY_STATUSES.map(s=>({...s,list:shown.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===s.id)})).filter(s=>s.list.length>0);
       const chipClass=(on)=>`shrink-0 snap-start min-h-[44px] px-3 rounded-xl border text-[11px] font-black whitespace-nowrap active:scale-95 ${on?'bg-amber-600 border-amber-300 text-white':'bg-slate-900 border-white/10 text-amber-200/80'}`;
       return (
@@ -65560,7 +65606,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
-                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc}/>}</DexListIcon>
+                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc} idsByPath={idsByPath}/>}</DexListIcon>
                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>
@@ -91009,11 +91055,14 @@ const beatQuestCanvasUrl = (c) => new Promise((ok) => {
   try { c.toBlob((b) => { const u = b && typeof URL !== 'undefined' ? URL.createObjectURL(b) : null; drop(); ok(u); }, 'image/png'); } catch (e) { drop(); ok(null); }
 });
 // 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)
-const beatQuestArtKey = (kind, sp, colors, cssPx) => `${kind}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
-const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
+// before … 変身前の姿の全身(フロリエル。戦いの場面で待機中に出す)。色は変身前の色(colors はそのときだけ変身前の色)
+const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx);
+  const beforeSrc = before && kind === 'body' ? beatQuestBeforeSrc(sp) : '';
+  if (before && !beforeSrc) return Promise.resolve(null);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, !!beforeSrc);
   const hit = beatQuestArtCache.get(key);
   if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
   const side = Number(key.split('|')[2]);
@@ -91037,7 +91086,10 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
+    // 変身前の絵は、変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う・_dyeColorsForArt)
+    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas(beforeSrc
+      ? { baseId: sp, src: beforeSrc, masuColors: withMonsterBeforeColors([], cs) }
+      : { baseId: sp, src: mon.imgUrl, masuColors: cs }, side) : null;
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -91070,8 +91122,9 @@ const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
   const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
   return [x * artW * (mirrored ? -1 : 1), y * artH];
 };
-const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored }) => {
+const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored, imgRef, dataForm }) => {
   const ref = React.useRef(null);
+  React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
   React.useLayoutEffect(() => {
     const img = ref.current;
     const adjust = () => {
@@ -91091,7 +91144,7 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
       else window.removeEventListener('resize', adjust);
     };
   }, [anchor, src, scale, mirrored]);
-  return <img ref={ref} className={className} src={src} alt="" draggable={false} style={style} />;
+  return <img ref={ref} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={style} />;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
@@ -91108,36 +91161,95 @@ const BEAT_QUEST_MOO_ART = Object.freeze({
   BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
   BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
 });
-const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
+const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
   if (!anchor) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
-    return <img className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
+    return <img ref={imgRef} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
   }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
-  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} />;
+  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} />;
+};
+// ── 戦いの場面の変身前の姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」・本編は #10355) ──
+// 変身前の姿がある子(フロリエル)は、戦いの場面で待機中は変身前・攻撃の間だけ変身後(立ち絵)。ほかの子は今までどおり。
+// 変身前の色: 色の配列に付けてある変身前の色(getMasuColors の写し)→ 本編から連れてきた子(from)は本編の育てた子の変身前の色。
+//   ビートクエストの保存(mh_beat_quest_party_v2)には変身前の色を持たないので、本編の保存を読むだけ(書かない)。
+//   ビートクエストで生まれた子の変身前は染めていない姿(ビートクエストの染めの窓は変身後の色だけ)
+const beatQuestBeforeSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) && typeof monsterBeforeArtUrl === 'function' ? monsterBeforeArtUrl(sp) : '');
+const BEAT_QUEST_BEFORE_COLORS_TTL = 30000;
+let beatQuestBeforeColorsJob = null; // { at, p: Promise<Map<id, colors>> }
+const beatQuestBeforeColorsLoad = () => {
+  const now = Date.now();
+  if (beatQuestBeforeColorsJob && now - beatQuestBeforeColorsJob.at < BEAT_QUEST_BEFORE_COLORS_TTL) return beatQuestBeforeColorsJob.p;
+  const p = (typeof storeGet === 'function' ? Promise.resolve(storeGet('mh_masu_mons', null)) : Promise.resolve(null)).then((list) => {
+    const map = new Map();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x.id !== 'string' || !beatQuestBeforeSrc(x.baseId) || !Array.isArray(x.colorsBefore)) continue;
+      const cs = typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(x.colorsBefore) : [];
+      if (cs.some(Boolean)) map.set(x.id, cs);
+    }
+    return map;
+  }).catch(() => new Map());
+  beatQuestBeforeColorsJob = { at: now, p };
+  return p;
+};
+const useBeatQuestBeforeColors = (m, on) => {
+  const own = on && m && Array.isArray(m.colors) && Array.isArray(m.colors.colorsBefore) ? m.colors.colorsBefore : null;
+  const from = on && !own && m && typeof m.from === 'string' ? m.from : '';
+  const [got, setGot] = React.useState(null); // { from, colors }
+  React.useEffect(() => {
+    if (!from) return undefined;
+    let alive = true;
+    beatQuestBeforeColorsLoad().then((map) => { if (alive) setGot({ from, colors: map.get(from) || [] }); });
+    return () => { alive = false; };
+  }, [from]);
+  if (!on) return null;
+  if (own) return typeof normalizeMasuColorsBefore === 'function' ? normalizeMasuColorsBefore(own) : [];
+  if (!from) return [];
+  return got && got.from === from ? got.colors : undefined; // undefined … 読み込み中
+};
+// 姿が切り替わったときに一瞬光る(本編の mhFormFlash と同じ光り方)。CSS の動き(踏み込み・揺れ)を消さないよう Web Animations で filter だけ動かす
+const beatQuestFormFlash = (img) => {
+  if (!img || typeof img.animate !== 'function') return;
+  try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
-const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored }) => {
-  const sp = m ? m.sp : '', colors = m && Array.isArray(m.colors) ? m.colors : [];
-  const key = beatQuestArtKey(kind, sp, colors, size);
+// form … 'before' なら変身前の姿(変身前の姿がある子だけ・全身だけ)。formFlash … 姿が出たときに一瞬光る
+const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored, form = null, formFlash = false }) => {
+  const sp = m ? m.sp : '';
+  const before = kind === 'body' && form === 'before' && !!beatQuestBeforeSrc(sp);
+  const beforeColors = useBeatQuestBeforeColors(m, before);
+  const colors = before ? (beforeColors || []) : (m && Array.isArray(m.colors) ? m.colors : []);
+  const key = beatQuestArtKey(kind, sp, colors, size, before);
+  const waiting = before && beforeColors === undefined; // 変身前の色を読んでいる間は焼かない(染めていない色を一瞬も見せない)
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
   React.useEffect(() => {
+    if (waiting) return undefined;
     let alive = true;
     if (beatQuestArtDone.has(key)) { setGot({ key, url: beatQuestArtDone.get(key) }); return undefined; }
-    beatQuestBakeArt(kind, sp, colors, size).then((url) => { if (alive) setGot({ key, url: url || null }); });
+    beatQuestBakeArt(kind, sp, colors, size, before).then((url) => { if (alive) setGot({ key, url: url || null }); });
     return () => { alive = false; };
-  }, [key]);
-  const dyed = colors.some(Boolean);
+  }, [key, waiting]);
+  const dyed = waiting || colors.some(Boolean);
   const url = got.key === key ? got.url : beatQuestArtDone.get(key);
-  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : beatQuestStandSrc(sp)) : '';
+  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} />;
+  const imgRef = React.useRef(null);
+  const flashed = React.useRef('');
+  const formKey = `${sp}|${before ? 'before' : 'after'}`;
+  React.useEffect(() => {
+    if (!formFlash || !src || flashed.current === formKey) return;
+    flashed.current = formKey;
+    beatQuestFormFlash(imgRef.current);
+  }, [formFlash, formKey, !!src]);
+  const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
-  return <img className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
+  return <img ref={imgRef} data-form={formAttr} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
-const BeatQuestBody = ({ m, size = 240, className, style, centered = true, mirrored = false }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} centered={centered} mirrored={mirrored} />;
+const BeatQuestBody = ({ m, size = 240, className, style, centered = true, mirrored = false, form = null, formFlash = false }) => <BeatQuestBakedArt kind="body" m={m} size={size} className={className} style={style} centered={centered} mirrored={mirrored} form={form} formFlash={formFlash} />;
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
 .mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
@@ -124458,10 +124570,13 @@ const assistantLifeLayoutStyle = (it, g) => {
 function AssistantLifeRoomLayoutLayer({ who, items = null, geom, front = false, onTip = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
-    <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
-      onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  // 家具・配置・前後と押した先が同じなら、吹き出しの更新で家具を作り直さない。
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return (<>{list.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; return (
+      <button key={it.k} type="button" data-assistant-life-roomview-furn={it.k} data-assistant-life-layout-item={`${it.k}:${front ? 'front' : 'back'}`} aria-label={f.name}
+        onClick={() => { if (onTip) onTip(`${f.emoji} ${f.name}`); }} style={assistantLifeLayoutStyle(it, geom)}>{f.emoji}</button>); })}</>);
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 // 模様替えの間、家具をつまむ所(見えない札を家具と同じ位置に、いちばん前の層へ置く。助手やマスモンの後ろの家具もつまめる)
 function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, onDrop, onScale = null }) {
@@ -124508,12 +124623,15 @@ function AssistantLifeRoomLayoutHandles({ items, geom, sel, onSelect, onMove, on
 function AssistantLifeRoomLayoutMini({ id, w, h, given = null }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
-  const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
-    <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
-      fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  // 家の8部屋。家具と部屋の寸法が同じ間は、同じ表示を使う。
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt); // given … よその家の並び(フレンドの家)
+    const g = { W: w, top: 2, floorY: Math.round(h * 0.62), bottom: h - 4 };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return (<>{items.map(it => { const f = assistantLifeFurnOf(it.k); if (!f) return null; const p = assistantLifeLayoutPx(it, g); return (
+      <span key={it.k} aria-hidden="true" data-assistant-life-room-furn={`${id}:layout:${it.k}`} style={{ position: 'absolute', left: p.left, top: p.top, zIndex: 0, pointerEvents: 'none', lineHeight: 1,
+        fontSize: Math.round(base * Math.min(1.6, it.s)), transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`, filter: assistantLifeLayoutColorFilter(it).trim() || undefined }}>{f.emoji}</span>); })}</>);
+  }, [id, st, giftSt, given, w, h]);
 }
 
 // ----- 模様替えの画面 -----
@@ -197703,7 +197821,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </details>);}),
             ...rows.map(row=>{
               const open=changelogOpenId===row.key;
-              const unreadCount=row.entries.filter(entry=>unreadHere.has(entry.id)).length;
+              // 行に出すのは未読の有無だけ。詳細の既読判定は項目ごとに行う。
+              const hasUnread=unreadHere.size>0 && row.entries.some(entry=>unreadHere.has(entry.id));
               // まとめた行にも種類の札を出す。折りたたんだままでも、新機能なのか不具合修正なのかが
               // 分かるようにしておく(2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との
               // 区別がついてない」)。1つのまとまりに種類が混ざることがあるので、
@@ -197716,10 +197835,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               shownDay=row.day;
               return (<React.Fragment key={row.key}>
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
-                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
+                <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
                     <b>{row.label}</b>
-                    <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
+                    <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
                     <small>{open?'たたむ ▲':'詳細 ▼'}</small>
                   </button>
@@ -197843,9 +197962,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // sizeClass … ブリーダーLv・絆Lv・総合力の一覧だけ大きく出す(2026-12-20 社長「けっこうスペースあいてるから」)。ほかのランキングは今までどおり w-8 h-8。
   //   絆Lv・総合力は幅320で個体の名前が「モ..」まで縮んだので、幅360未満だけ 40px にして間も詰める
   const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
-    const avatar = resolveIconUrl(entry?.icon)
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。名前にかぶらないように(2026-10-21)
-      ? <ProfileAvatar src={resolveIconUrl(entry.icon)} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      ? <ProfileAvatar src={iconSrc} id={entry.icon} frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
       : <ProfileAvatar frameId={entry?.profileFrame} fit small className={`${sizeClass} shrink-0`} fallback={<span className="flex h-full w-full items-center justify-center rounded-full bg-slate-800 text-xs">👤</span>}/>;
     if (!(RELEASE_FLAGS.friends === true && friendsIdOfRankingEntry(entry))) return avatar;
     return (

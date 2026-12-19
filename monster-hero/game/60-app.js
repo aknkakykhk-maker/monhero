@@ -24951,7 +24951,7 @@ function MonsterHeroGame() {
       }) : x))));
     }), ...rows.map(row => {
       const open = changelogOpenId === row.key;
-      const unreadCount = row.entries.filter(entry => unreadHere.has(entry.id)).length;
+      const hasUnread = unreadHere.size > 0 && row.entries.some(entry => unreadHere.has(entry.id));
       const kinds = [];
       row.entries.forEach(entry => {
         const info = changelogTypeOf(entry);
@@ -24972,7 +24972,7 @@ function MonsterHeroGame() {
       }, dayHead), React.createElement("article", {
         "data-changelog-group": row.groupId,
         "data-changelog-open": open ? '1' : '0',
-        className: unreadCount > 0 ? 'unread' : ''
+        className: hasUnread ? 'unread' : ''
       }, React.createElement("button", {
         type: "button",
         className: "mh-changelog-head",
@@ -24981,7 +24981,7 @@ function MonsterHeroGame() {
         onClick: () => setChangelogOpenId(open ? null : row.key)
       }, React.createElement("b", null, row.label), React.createElement("span", {
         className: "mh-changelog-count"
-      }, row.entries.length, "件", unreadCount > 0 && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
+      }, row.entries.length, "件", hasUnread && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
         className: "mh-changelog-kinds"
       }, kinds.map(kind => React.createElement("span", {
         key: kind.tone,
@@ -25672,8 +25672,9 @@ function MonsterHeroGame() {
     className: `w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400'}`
   }, index + 1);
   const rankingBreederIcon = (entry, sizeClass = 'w-8 h-8') => {
-    const avatar = resolveIconUrl(entry?.icon) ? React.createElement(ProfileAvatar, {
-      src: resolveIconUrl(entry.icon),
+    const iconSrc = resolveIconUrl(entry?.icon);
+    const avatar = iconSrc ? React.createElement(ProfileAvatar, {
+      src: iconSrc,
       id: entry.icon,
       frameId: entry?.profileFrame,
       fit: true,
