@@ -104,7 +104,7 @@ const layoutNg = (page, sel) => page.evaluate((sel) => {
       await page.locator('[data-amgs-bed="b901"]').click();
       await page.locator('[data-amgs-detail]').waitFor({ timeout: 5000 });
       const det = await page.evaluate(() => { const p = document.querySelector('[data-amgs-detail] [data-amgb-bed-panel]'); const g = (s) => (p && p.querySelector(s) ? p.querySelector(s).textContent : ''); return { panel: !!p, loy: g('[data-amgb-bed-loy]'), pop: g('[data-amgb-bed-pop]'), age: g('[data-amgb-bed-age]'), life: g('[data-amgb-bed-life]') }; });
-      check(`${T}① くわしい画面に眠らせたときの忠誠度・人気・年齢・寿命`, det.panel && det.loy === '70' && det.pop === '80' && /2歳6か月/.test(det.age) && /寿命/.test(det.life) && /もう伸びません/.test(det.life), JSON.stringify(det));
+      check(`${T}① くわしい画面に眠らせたときの忠誠度・人気・年齢・寿命`, det.panel && det.loy === '70' && det.pop === '80' && /2歳6か月/.test(det.age) && /寿命/.test(det.life) && /寿命が来ました/.test(det.life), JSON.stringify(det));
       const dng = await layoutNg(page, '[data-amgs-detail]');
       check(`${T}① くわしい画面が横にはみ出さない`, !dng.length, dng.join(' / '));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `masmon-sleep-detail-${v.id}.png`) });
