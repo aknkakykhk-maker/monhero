@@ -1,0 +1,4458 @@
+{
+  "320": {
+    "before": {
+      "w": 320,
+      "h": 568,
+      "variant": "before",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 24,
+                "y": 286.75,
+                "w": 272,
+                "h": 38.5,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 296,
+                "h": 208.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 463.203125,
+                "w": 296,
+                "h": 94.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 511,
+                "w": 120.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 511,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 511,
+                "w": 99.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              151,
+              151
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 417.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 296,
+                "h": 120,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 325.203125,
+                "w": 296,
+                "h": 232.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\nがんばれ!\nナイス!\nすごい!\nおしい!\n✕ 閉じる\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 511,
+                "w": 67.125,
+                "h": 40,
+                "at": true,
+                "text": "✕ 閉じる"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 511,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 92.125,
+                "y": 511,
+                "w": 152.875,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": false,
+            "rankScroll": [
+              151,
+              151
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 191.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 191.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 235.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 235.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 279.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 296,
+                "h": 208.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 463.203125,
+                "w": 296,
+                "h": 94.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 511,
+                "w": 120.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 511,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 511,
+                "w": 99.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              151,
+              151
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 417.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 296,
+                "h": 187.703125,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 463.203125,
+                "w": 296,
+                "h": 94.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 511,
+                "w": 120.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 511,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 511,
+                "w": 99.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              151,
+              151
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 417.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 82,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 215,
+                "y": 8,
+                "w": 93,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 296,
+                "h": 184.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 463.203125,
+                "w": 296,
+                "h": 94.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 511,
+                "w": 120.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 511,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 511,
+                "w": 99.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              151,
+              151
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 329.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 373.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 417.203125,
+                  "w": 146,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "ended",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    },
+    "after": {
+      "w": 320,
+      "h": 568,
+      "variant": "after",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 24,
+                "y": 272.25,
+                "w": 272,
+                "h": 68.5,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 296,
+                "h": 191.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 459.203125,
+                "w": 296,
+                "h": 98.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 507,
+                "w": 120.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 507,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 507,
+                "w": 99.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              163,
+              163
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 409.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 296,
+                "h": 157,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 321.203125,
+                "w": 296,
+                "h": 236.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\nがんばれ!\nナイス!\nすごい!\nおしい!\n✕ 閉じる\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 507,
+                "w": 67.125,
+                "h": 44,
+                "at": true,
+                "text": "✕ 閉じる"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 507,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 92.125,
+                "y": 507,
+                "w": 152.875,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              59,
+              163
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 278.5,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 278.5,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 326.5,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 326.5,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 374.5,
+                  "w": 146,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 296,
+                "h": 191.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 459.203125,
+                "w": 296,
+                "h": 98.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 507,
+                "w": 120.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 507,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 507,
+                "w": 99.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              163,
+              163
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 409.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 296,
+                "h": 170.703125,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 459.203125,
+                "w": 296,
+                "h": 98.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 507,
+                "w": 120.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 507,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 507,
+                "w": 99.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              163,
+              163
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 409.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 84,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 213,
+                "y": 6,
+                "w": 95,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 296,
+                "h": 167.703125,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 459.203125,
+                "w": 296,
+                "h": 98.796875,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\n😊 定型・スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 507,
+                "w": 120.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 定型・スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 251,
+                "y": 507,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 145.09375,
+                "y": 507,
+                "w": 99.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              163,
+              163
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 162,
+                  "y": 313.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 162,
+                  "y": 361.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 409.203125,
+                  "w": 146,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 588,
+            "phase": "ended",
+            "h": 568,
+            "w": 320,
+            "scroll": [
+              568,
+              568,
+              320,
+              320
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    }
+  },
+  "390": {
+    "before": {
+      "w": 390,
+      "h": 844,
+      "variant": "before",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 24,
+                "y": 424.75,
+                "w": 342,
+                "h": 38.5,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 366,
+                "h": 411.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 699.75,
+                "w": 366,
+                "h": 134.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 787,
+                "w": 84.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 787,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 787,
+                "w": 205.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              185,
+              185
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 619.75,
+                  "w": 181,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 366,
+                "h": 325.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 613.75,
+                "w": 366,
+                "h": 220.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\n💬 定型\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 787,
+                "w": 60.09375,
+                "h": 40,
+                "at": true,
+                "text": "💬 定型"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 787,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 85.09375,
+                "y": 787,
+                "w": 229.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              185,
+              185
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 445.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 445.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 489.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 489.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 533.75,
+                  "w": 181,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 366,
+                "h": 411.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 699.75,
+                "w": 366,
+                "h": 134.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 787,
+                "w": 84.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 787,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 787,
+                "w": 205.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              185,
+              185
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 619.75,
+                  "w": 181,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 366,
+                "h": 390.25,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 699.75,
+                "w": 366,
+                "h": 134.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 787,
+                "w": 84.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 787,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 787,
+                "w": 205.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              185,
+              185
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 619.75,
+                  "w": 181,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 270,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 366,
+                "h": 387.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 699.75,
+                "w": 366,
+                "h": 134.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 787,
+                "w": 84.09375,
+                "h": 40,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 787,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 787,
+                "w": 205.90625,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              185,
+              185
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 531.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 575.75,
+                  "w": 181,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 619.75,
+                  "w": 181,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "ended",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    },
+    "after": {
+      "w": 390,
+      "h": 844,
+      "variant": "after",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 24,
+                "y": 410.25,
+                "w": 342,
+                "h": 68.5,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 366,
+                "h": 394.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 695.75,
+                "w": 366,
+                "h": 138.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 783,
+                "w": 84.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 783,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 783,
+                "w": 205.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              197,
+              197
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 611.75,
+                  "w": 181,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 366,
+                "h": 308.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 609.75,
+                "w": 366,
+                "h": 224.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\n💬 定型\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 783,
+                "w": 60.09375,
+                "h": 44,
+                "at": true,
+                "text": "💬 定型"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 783,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 85.09375,
+                "y": 783,
+                "w": 229.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              197,
+              197
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 429.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 429.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 477.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 477.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 525.75,
+                  "w": 181,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 366,
+                "h": 394.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 695.75,
+                "w": 366,
+                "h": 138.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 783,
+                "w": 84.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 783,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 783,
+                "w": 205.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              197,
+              197
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 611.75,
+                  "w": 181,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 366,
+                "h": 373.25,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 695.75,
+                "w": 366,
+                "h": 138.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 783,
+                "w": 84.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 783,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 783,
+                "w": 205.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              197,
+              197
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 611.75,
+                  "w": 181,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 268,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 366,
+                "h": 370.25,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 12,
+                "y": 695.75,
+                "w": 366,
+                "h": 138.25,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊 スタンプ\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 19,
+                "y": 783,
+                "w": 84.09375,
+                "h": 44,
+                "at": true,
+                "text": "😊 スタンプ"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 321,
+                "y": 783,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 109.09375,
+                "y": 783,
+                "w": 205.90625,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              197,
+              197
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 12,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 197,
+                  "y": 515.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 12,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 197,
+                  "y": 563.75,
+                  "w": 181,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 12,
+                  "y": 611.75,
+                  "w": 181,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 728,
+            "phase": "ended",
+            "h": 844,
+            "w": 390,
+            "scroll": [
+              844,
+              844,
+              390,
+              390
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    }
+  },
+  "844": {
+    "before": {
+      "w": 844,
+      "h": 390,
+      "variant": "before",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 233.5,
+                "y": 207.375,
+                "w": 377,
+                "h": 19.25,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 516.8125,
+                "h": 290,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 230.625,
+                "w": 295.1875,
+                "h": 149.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 333,
+                "w": 32.984375,
+                "h": 40,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 333,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 333,
+                "w": 186.203125,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              175,
+              273
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 72.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 116.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 160.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 204.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 248.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 516.8125,
+                "h": 290,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 144.625,
+                "w": 295.1875,
+                "h": 235.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\n💬\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 333,
+                "w": 32.984375,
+                "h": 40,
+                "at": true,
+                "text": "💬"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 333,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 333,
+                "w": 186.203125,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              89,
+              273
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 72.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 116.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 160.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 204.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 248.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 516.8125,
+                "h": 290,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 230.625,
+                "w": 295.1875,
+                "h": 149.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 333,
+                "w": 32.984375,
+                "h": 40,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 333,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 333,
+                "w": 186.203125,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              175,
+              273
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 52.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 96.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 140.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 184.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 228.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 516.8125,
+                "h": 269,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 230.625,
+                "w": 295.1875,
+                "h": 149.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 333,
+                "w": 32.984375,
+                "h": 40,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 333,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 333,
+                "w": 186.203125,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              175,
+              273
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 52.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 96.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 140.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 184.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 228.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 8,
+                "w": 96,
+                "h": 40,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 724,
+                "y": 8,
+                "w": 108,
+                "h": 40,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 50,
+                "w": 516.8125,
+                "h": 266,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 230.625,
+                "w": 295.1875,
+                "h": 149.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 333,
+                "w": 32.984375,
+                "h": 40,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 333,
+                "w": 50,
+                "h": 40,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 333,
+                "w": 186.203125,
+                "h": 40,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "countVisible": true,
+            "rankScroll": [
+              175,
+              273
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 52.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 96.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 140.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 184.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 228.5,
+                  "w": 295.1875,
+                  "h": 40
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "ended",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    },
+    "after": {
+      "w": 844,
+      "h": 390,
+      "variant": "after",
+      "observations": [
+        [
+          "waiting",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": null,
+              "[data-rhythm-watch-chat]": null,
+              "[data-rhythm-watch-chat-stamp-toggle]": null,
+              "[data-rhythm-watch-chat-send]": null,
+              "[data-rhythm-watch-chat-input]": null,
+              "[data-rhythm-watch-message]": {
+                "x": 217.5,
+                "y": 192.875,
+                "w": 409,
+                "h": 49.25,
+                "at": true,
+                "text": "いまは演奏していません。次の曲が始まるのを待っています"
+              }
+            },
+            "countVisible": true,
+            "rankScroll": null,
+            "rows": [],
+            "judgments": [],
+            "stage": 0,
+            "phase": "waiting",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "playing",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 516.8125,
+                "h": 289,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 226.625,
+                "w": 295.1875,
+                "h": 153.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 329,
+                "w": 32.984375,
+                "h": 44,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 329,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 329,
+                "w": 186.203125,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              170,
+              293
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 73.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 121.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 169.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 217.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 265.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "stamps",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 516.8125,
+                "h": 289,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n18\nCOMBO\n—\n♥\n908\n観戦テスト一人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 140.625,
+                "w": 295.1875,
+                "h": 239.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nよろしく！\nナイス！\nすごい！\nありがとう！\n待って！\nドンマイ…\nもう1回！\nまたね！\n💬\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 329,
+                "w": 32.984375,
+                "h": 44,
+                "at": true,
+                "text": "💬"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 329,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 329,
+                "w": 186.203125,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p1",
+            "countVisible": true,
+            "rankScroll": [
+              84,
+              293
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 73.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 121.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 169.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 217.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 265.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "11",
+              "4",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "focus2",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 516.8125,
+                "h": 289,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 226.625,
+                "w": 295.1875,
+                "h": 153.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 329,
+                "w": 32.984375,
+                "h": 44,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 329,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 329,
+                "w": 186.203125,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              170,
+              293
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 32.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 80.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 128.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 176.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 224.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "lite",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 516.8125,
+                "h": 268,
+                "at": true,
+                "text": "長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ\n\nこの人の端末が重くなったので、譜面は出さず、数字だけにしています"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 226.625,
+                "w": 295.1875,
+                "h": 153.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 329,
+                "w": 32.984375,
+                "h": 44,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 329,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 329,
+                "w": 186.203125,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              170,
+              293
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 32.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 80.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 128.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 176.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 224.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 0,
+            "phase": "playing",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ],
+        [
+          "ended",
+          {
+            "obj": {
+              "[data-rhythm-watch-close]": {
+                "x": 12,
+                "y": 6,
+                "w": 98,
+                "h": 44,
+                "at": true,
+                "text": "観戦をやめる"
+              },
+              "[data-rhythm-watch-join]": {
+                "x": 722,
+                "y": 6,
+                "w": 110,
+                "h": 44,
+                "at": true,
+                "text": "この部屋に入る"
+              },
+              "[data-rhythm-watch-stage]": {
+                "x": 12,
+                "y": 51,
+                "w": 516.8125,
+                "h": 265,
+                "at": true,
+                "text": "T/H/F W1\nT/H/F W2\nT/H/F W3\nT/H/F W4\nSL W1\nSL W2\nSL W3\nSL W4\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n6 LANE / 12 SUB / WIDTH 1-4 / SLIDE\n36\nCOMBO\n—\n♥\n866\n長い名前の演奏者二人目 さん ・ EASY\n1.5秒おくれ"
+              },
+              "[data-rhythm-watch-chat]": {
+                "x": 536.8125,
+                "y": 226.625,
+                "w": 295.1875,
+                "h": 153.375,
+                "at": true,
+                "text": "👁 長い名前の架空観戦者\n試験用の観戦メッセージです。外部には送信していません。\nがんばれ!\nナイス!\nすごい!\nおしい!\n😊\n送信"
+              },
+              "[data-rhythm-watch-chat-stamp-toggle]": {
+                "x": 543.8125,
+                "y": 329,
+                "w": 32.984375,
+                "h": 44,
+                "at": true,
+                "text": "😊"
+              },
+              "[data-rhythm-watch-chat-send]": {
+                "x": 775,
+                "y": 329,
+                "w": 50,
+                "h": 44,
+                "at": true,
+                "text": "送信"
+              },
+              "[data-rhythm-watch-chat-input]": {
+                "x": 582.796875,
+                "y": 329,
+                "w": 186.203125,
+                "h": 44,
+                "at": true,
+                "text": ""
+              },
+              "[data-rhythm-watch-message]": null
+            },
+            "pressed": "p2",
+            "countVisible": true,
+            "rankScroll": [
+              170,
+              293
+            ],
+            "rows": [
+              {
+                "label": "1\nスエゾー\n182,015\n90",
+                "box": {
+                  "x": 536.8125,
+                  "y": 32.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "2\nゴーレム\n155,012\n72",
+                "box": {
+                  "x": 536.8125,
+                  "y": 80.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "3\nピクシィ\n128,009\n54",
+                "box": {
+                  "x": 536.8125,
+                  "y": 128.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "4\n長い名前の演奏者二人目\n101,006\n36",
+                "box": {
+                  "x": 536.8125,
+                  "y": 176.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              },
+              {
+                "label": "5\n観戦テスト一人目\n74,003\n18",
+                "box": {
+                  "x": 536.8125,
+                  "y": 224.5,
+                  "w": 295.1875,
+                  "h": 44
+                }
+              }
+            ],
+            "judgments": [
+              "22",
+              "8",
+              "2",
+              "3",
+              "0",
+              "1"
+            ],
+            "stage": 1030,
+            "phase": "ended",
+            "h": 390,
+            "w": 844,
+            "scroll": [
+              390,
+              390,
+              844,
+              844
+            ]
+          }
+        ]
+      ],
+      "blocked": [
+        "cdnjs.cloudflare.com"
+      ],
+      "pageErrors": [],
+      "sent": [
+        "wt",
+        "wt",
+        "wt"
+      ],
+      "missing": [],
+      "closed": true,
+      "saveIdentical": true
+    }
+  }
+}
