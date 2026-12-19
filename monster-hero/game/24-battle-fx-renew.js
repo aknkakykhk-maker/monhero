@@ -71,6 +71,69 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     w: 192,
     h: 192,
     lazy: true
+  },
+  'floriel-skill-n0': {
+    src: 'images/fx/battle/floriel-skill-n0.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
+  },
+  'floriel-skill-n1': {
+    src: 'images/fx/battle/floriel-skill-n1.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n2': {
+    src: 'images/fx/battle/floriel-skill-n2.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n3': {
+    src: 'images/fx/battle/floriel-skill-n3.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n4': {
+    src: 'images/fx/battle/floriel-skill-n4.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
+  },
+  'floriel-skill-n5': {
+    src: 'images/fx/battle/floriel-skill-n5.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n6': {
+    src: 'images/fx/battle/floriel-skill-n6.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n7': {
+    src: 'images/fx/battle/floriel-skill-n7.webp',
+    n: 4,
+    w: 224,
+    h: 224,
+    lazy: true
+  },
+  'floriel-skill-n8': {
+    src: 'images/fx/battle/floriel-skill-n8.webp',
+    n: 4,
+    w: 192,
+    h: 192,
+    lazy: true
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -99,7 +162,16 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   holyHit: 'audio/se-bt-holy-hit.mp3'
 });
 const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({
-  florielU6: 'audio/se-bt-floriel-u6.mp3'
+  florielU6: 'audio/se-bt-floriel-u6.mp3',
+  'floriel:n0': 'audio/se-bt-floriel-skill-n0.mp3',
+  'floriel:n1': 'audio/se-bt-floriel-skill-n1.mp3',
+  'floriel:n2': 'audio/se-bt-floriel-skill-n2.mp3',
+  'floriel:n3': 'audio/se-bt-floriel-skill-n3.mp3',
+  'floriel:n4': 'audio/se-bt-floriel-skill-n4.mp3',
+  'floriel:n5': 'audio/se-bt-floriel-skill-n5.mp3',
+  'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
+  'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
+  'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3'
 });
 const battleFxRenewSeSrc = k => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 const BATTLE_FX_RENEW = Object.freeze({
@@ -266,6 +338,77 @@ const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
   const slot = skillMotionSlotOf(attackerId, skillName, true);
   const want = BATTLE_FX_RENEW_FLORIEL_U6;
   return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
+const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
+  n0: {
+    size: 1.1,
+    y: 0.3
+  },
+  n1: {
+    size: 1.6
+  },
+  n2: {
+    size: 1.5
+  },
+  n3: {
+    size: 1.6,
+    y: -0.08
+  },
+  n4: {
+    size: 1.4
+  },
+  n5: {
+    size: 1.8,
+    y: 0.3
+  },
+  n6: {
+    size: 1.7,
+    y: -0.05
+  },
+  n7: {
+    size: 1.7,
+    y: -0.1,
+    hit: 522,
+    ms: 900,
+    rain: true
+  },
+  n8: {
+    size: 1.6
+  }
+});
+const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return null;
+  const slot = skillMotionSlotOf(attackerId, skillName, !!isUnique);
+  if (!slot || slot.monId !== 'Floriel') return null;
+  const key = `${slot.kind === 'unique' ? 'u' : 'n'}${slot.index}`;
+  return BATTLE_FX_RENEW_FLORIEL[key] ? key : null;
+};
+const BATTLE_FX_RENEW_FLORIEL_HIDE = ['.thm-atk__core', '.thm-atk__ring', '.thm-atk__bit', '.skfx-over', '.skfx-layer', '.skfx-line'].map(c => `[data-skill-fx^="Floriel-"] ${c}`).join(',') + ',.atk-target-fx';
+const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
+  const t = BATTLE_FX_RENEW_FLORIEL[key];
+  const H = Math.max(120, Number(hit) || 400),
+    L = Math.max(H + 200, Number(ms) || H + 400);
+  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  at.push(Math.max(at[1] + 40, H - 30));
+  at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
+  const lap = (i, max) => Math.min(max, Math.round((at[i + 1] - at[i]) * 0.2));
+  const dur = [at[1] - at[0] + lap(0, 30), at[2] - at[1] + lap(1, 30), at[3] - at[2] + lap(2, 40), Math.max(300, L - at[3] + 200)];
+  const fx = at.map((a, f) => ({
+    s: `floriel-skill-${key}`,
+    f,
+    on: 'enemy',
+    at: a,
+    dur: dur[f],
+    size: t.size || 1.6,
+    x: t.x || 0,
+    y: t.y || 0
+  }));
+  const hide = BATTLE_FX_RENEW_FLORIEL_HIDE + (unique ? ',.spm__finish,.spm__shock,.uex-impact,.uex-pillar,.uex-crack' : '') + (t.rain ? ',.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles' : '');
+  return {
+    fx,
+    se: [[`floriel:${key}`, t.se || 0]],
+    hide
+  };
 };
 const BATTLE_FX_RENEW_ELEM_OF_FORM = Object.freeze({
   burst: 'strike',
@@ -484,6 +627,23 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
     return elemOut(elem, 'charge');
   }
   if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
+  if (anim.charge !== true && !anim.zanCombo) {
+    const fk = battleFxRenewFlorielKeyOf(attackerId, name, anim.charge === false);
+    if (fk) {
+      const unique = fk[0] === 'u',
+        row = BATTLE_FX_RENEW_FLORIEL[fk];
+      const th = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, unique) : null;
+      const sp = th && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(th) : null;
+      const hit = Number.isFinite(row.hit) ? row.hit : sp && Number.isFinite(sp.hit) ? sp.hit : null;
+      const ms = Number.isFinite(row.ms) ? row.ms : sp && Number.isFinite(sp.ms) ? sp.ms : null;
+      return {
+        kind: `floriel:${fk}`,
+        hit,
+        hit2: null,
+        spec: battleFxRenewFlorielSpec(fk, hit, ms, unique)
+      };
+    }
+  }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -538,8 +698,8 @@ const battleFxRenewPreload = () => {
 };
 const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({
   Floriel: {
-    sheets: ['floriel-u6'],
-    se: ['florielU6']
+    sheets: ['floriel-u6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map(k => `floriel-skill-${k}`)],
+    se: ['florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map(k => `floriel:${k}`)]
   }
 });
 const battleFxRenewLazyDone = new Set();
@@ -562,11 +722,12 @@ const battleFxRenewPreloadFor = ids => {
     });
   });
 };
-const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map(k => `floriel:${k}`)]);
+const BATTLE_FX_RENEW_DEX_KINDS = Object.freeze(['florielU6Charge', 'florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map(k => `floriel:${k}`)]);
 const battleFxRenewPreviewSe = async (info, wanted) => {
   if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
   const spec = battleFxRenewSpecOf(info);
-  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && Number.isFinite(at)) : null;
   if (!first) return null;
   try {
     return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], {

@@ -183,9 +183,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
             <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
-          {/* 技に専用の絵がある技(フロリエル固有 Lv.5・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+          {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
           {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
-          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
+          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
           {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
           <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
         </div>
