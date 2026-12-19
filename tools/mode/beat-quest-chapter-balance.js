@@ -3,9 +3,9 @@
 //   node tools/mode/beat-quest-chapter-balance.js --episodes 10,20,21-30 --runs 60 [--json out.json]
 // 育ち方(話の始めの時点):
 //   装備なし … 物語だけで上がる Lv・武器も防具もなし
-//   ふつう   … 物語だけの Lv・その章までに出る武器(N・強化は上限の半分)・同じ位の防具4品
-//   よく育てた … 物語に加えて修行の主と1話あたり3戦ぶんの Lv・ひとつ上の段の武器(U・強化上限・サブ1)・同じ位の防具4品
-//   武器の装備ランクは章の幅(c〜c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo)。章の最初の話は幅の下、進むと上へ
+//   ふつう   … 物語だけの Lv・その章までに出る武器(N・強化は上限の半分)・同じ装備ランクの防具4品
+//   よく育てた … 物語に加えて修行の主と1話あたり3戦ぶんの Lv・装備ランクがひとつ上の武器(U・強化上限・サブ1)・同じ装備ランクの防具4品
+//   武器の装備ランクは章の幅(c〜c+2・第12章で Ⅻ〜ⅩⅣ・beatQuestRankDropLo)。章の最初の話は幅の下、進むと上へ
 //   成績は仮の20判定(クリティカル・技と防具の補正あり)。難易度 HARD。隊はいつもの3体(BEAT_QUEST_DEFAULT_PARTY)
 'use strict';
 const fs = require('fs');
@@ -32,8 +32,8 @@ const expAt = (no, trainPer) => {
 const tierOf = (no) => {
   const c = Math.ceil(no / 10), e = no - 10 * (c - 1);
   if (c === 1) return recommended(no).tier;
-  // 章 c の幅は c〜c+2(第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。章の最初は幅の下、進むと上へ
-  return Math.min(10, Q.beatQuestRankDropLo(c) + Math.min(2, Math.floor((e + 2) / 4)));
+  // 章 c の幅は c〜c+2(第12章で Ⅻ〜ⅩⅣ・beatQuestRankDropLo・社長 12/19)。章の最初は幅の下、進むと上へ
+  return Math.min(14, Q.beatQuestRankDropLo(c) + Math.min(2, Math.floor((e + 2) / 4)));
 };
 const PROFILES = [
   { key: 'none', name: '装備なし', make: (no) => ({ lv: lvOf(expAt(no, 0)), noWeapon: true, armor: 'none' }) },
@@ -55,14 +55,14 @@ for (const no of episodes) {
   const row = { no, boss: { sp: boss.sp, name: boss.name, hp: boss.hp, atk: boss.atk, taken: boss.adventureTaken || 1, lv: boss.lv }, cells: {} };
   for (const p of PROFILES) {
     const opts = p.make(no), set = prepare({ field: fieldOf(no), ...opts });
-    const cell = { lv: opts.lv, gear: opts.noWeapon ? 'なし' : opts.tier + '段+' + opts.plus + opts.rarity + (opts.subs ? '・サブ1' : '') + '・防具' + opts.armor, rates: {} };
+    const cell = { lv: opts.lv, gear: opts.noWeapon ? 'なし' : '装備ランク' + opts.tier + '+' + opts.plus + opts.rarity + (opts.subs ? '・サブ1' : '') + '・防具' + opts.armor, rates: {} };
     for (const pct of rates) {
       let win = 0, turns = 0, wiped = 0, time = 0;
       for (let i = 0; i < runs; i++) {
         const r = fight(set, { boss, difficulty: 2, seed: 52000 + no * 1000 + i, mean: pct / 100, story: no, notes: true });
         if (r.win) { win++; turns += r.bossTurns; } else if (r.reason === 'time') time++; else wiped++;
       }
-      cell.rates[pct] = { win, runs, turns: win ? +(turns / win).toFixed(1) : null, time, wiped };
+      cell.rates[pct] = { win, runs, turns: win ? +(turns / win).toFixed(2) : null, time, wiped };
     }
     row.cells[p.key] = cell;
   }
