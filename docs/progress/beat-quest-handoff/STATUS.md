@@ -1,14 +1,13 @@
 # モンヒロ｜いま何をしてる？
 
-11:50 JST 更新 · 12月19日  
+11:53 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント1体（ぽっけを含め2体）** · 11:50確認
+**サブエージェント0体（ぽっけ1体）** · 11:53確認
 
-- **音の修正の再確認担当**：フロリエル専用SEの時刻修正がmainに入ったため、14番を上書きせず、ビークエの途中復帰と共存するか確認。
-- **ぽっけ**：48曲とモード入口のmain反映を確認済み。公式PRと配信を追跡。
+- **ぽっけ**：フロリエルの音を保った最新の途中復帰候補を窓口に提出。正式PRと配信を追跡。
 
 ## 🟡 渡した・返事を待っている
 
@@ -22,7 +21,7 @@
 未クリアで負け、戦利品を処理した後にだけ、装備や武器強化を具体的に案内。再敗北・既クリア後とも別担当が確認し、[先の敗北案内と順番を指定して窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/5fc50c8d9890d292ccb14211b381b17e7eb6304d)。戦闘の数値は変更なし。
 
 **ビークエ｜演奏途中の復帰**  
-物語で止まったときに、判定を進めず「この番をやり直す」を出す候補。別担当の検査は合格、週ボス・修行・モンビーは従来どおり。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/1addff9175150e10709df04a329632fc59839c7a)済み。[ひとりリザルトと共存する最新版も検査して提出](https://github.com/aknkakykhk-maker/monhero/commit/d71f7de6aa0d85dba3965761902b4a5f93dff235)。正式検査・main反映・実iPhoneはまだ。
+物語で止まったときに、判定を進めず「この番をやり直す」を出す候補。別担当の検査は合格、週ボス・修行・モンビーは従来どおり。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/1addff9175150e10709df04a329632fc59839c7a)済み。[ひとりリザルトと共存する最新版も検査して提出](https://github.com/aknkakykhk-maker/monhero/commit/d71f7de6aa0d85dba3965761902b4a5f93dff235)。[最新のフロリエル音対応の上でも共存を確認して再提出](https://github.com/aknkakykhk-maker/monhero/commit/8a967816a91208df177eb94198eeb56f862f1251)。正式検査・main反映・実iPhoneはまだ。
 
 **ビークエ｜第2章の戦闘背景**  
 霧の橋・夜の灯台・海底広間などへ変更する候補を別担当が検査し、[社長が右案を承認](https://github.com/aknkakykhk-maker/monhero/commit/9ec50717f4b4b739bab7c55f798541c2d877f3d8)。[窓口へ差分を渡し](https://github.com/aknkakykhk-maker/monhero/commit/ecb3d27cf3b390a478a9ee9dd4ff464104ad63e6)、正式検査・main反映待ち。体験版は閉じたまま。
