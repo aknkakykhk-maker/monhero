@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-17:15 JST 更新 · 12月19日  
+17:36 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。公開前の公式検査で3件未合格。モンヒロくん側に共有済み。体験版は非公開。
 
 ## 🟢 いま動いてる
@@ -36,7 +36,7 @@
 対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[#10268でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは[#10269でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10269)。配信と実機は未確認。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。**
 
 **ビークエ｜体験版の通し確認**  
-新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
+新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。横画面で装備が満杯のときの操作も[隔離点検に追加](requests/bq-trial-full-bag-landscape-20261219-chappy.md)。まだ公開しません。
 
 **モンビー｜一時停止**  
 担当：ぽっけが[検査済みの差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/728bcf33020246eb7068dc9fdf4e282afc7633c3)  
@@ -66,7 +66,7 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 
 **モンビー｜軽量化**  
 担当：リズムくん3が読み込み前の2案を別々に取り込む予定。コーデックス2はiPhoneの入力の遅れを調査。ぽっけ側の既存PC点検は完了。  
-背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。[試作と窓口の返信](replies/monbeat-light-20261219-1634-codex2-claude.md)：使わない画像の先読み後回しと、譜面件数の事前集計を先に検査。PCで選曲までに読み込んだ画像は約43%減。起動全体や演奏中の改善率ではない。実機での改善は未確認。
+背景処理を止めてもノーツと叩いた時の光は残った。**カクつき改善は証明できず、採用は保留。** [試作差分と測定結果を保全](https://github.com/aknkakykhk-maker/monhero/commit/5b6aea4adcf80887f6d941218ed6c92d3cf6b795)。[別のPC診断](https://github.com/aknkakykhk-maker/monhero/commit/bbb7476a88e2bb5052956e2d9fdf5878e3b7c4bd)では判定文字とコンボの位置を測り直す22回のうち7回が同じ値。[追加の追試](https://github.com/aknkakykhk-maker/monhero/commit/552a92b2720948f16a5b3c7b1740237e29e9bfef)で、すでに消えたコンボを片付けるときにも画面の配置を再計算する例を確認。[試作と窓口の返信](replies/monbeat-light-20261219-1634-codex2-claude.md)：使わない画像の先読み後回しと、譜面件数の事前集計を先に検査。画像の先読み調整は[候補PR #10295](https://github.com/aknkakykhk-maker/monhero/pull/10295)。PCで選曲までに読んだ画像は43.9%減、ファイル全体は12.7%減。起動全体や演奏中の改善率ではない。実機での改善は未確認。
 
 
 **突然落ちる件**  
