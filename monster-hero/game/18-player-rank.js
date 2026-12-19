@@ -3111,7 +3111,24 @@ const MARKET_PROFILE_ICON_STYLES = {
     scale: 0.95,
     x: 0,
     y: 0
-  }
+  },
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    floriel_disc_icon: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    },
+    floriel_base_disc_icon: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    },
+    Floriel: {
+      scale: 0.95,
+      x: 0.1,
+      y: 0.1
+    }
+  } : {})
 };
 const DEFAULT_PROFILE_ICON_STYLE = Object.freeze({
   scale: 1,

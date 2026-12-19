@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 604ef9ec5d43c38c
+// generated-sha256: b6c2e53dbd5f7052
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -3447,7 +3447,16 @@ const buildRunBondAwards = ({ gain, heroMasuId, participantMasuIds, monsterRoste
 };
 const masuBondLevelInfo = (masu) => bondLevelInfo(cappedBondXp(masu));
 // 旧セーブは単色の color を持っている。染色もどきの部位別対応より前に染めた分を染色①へ読み替える
-const getMasuColors = (masu) => (masu && masu.colors) || (masu && masu.color ? [masu.color] : []);
+// 変身前の姿がある子(フロリエル)は、変身前の5色を別の項目 colorsBefore に持つ(2026-12-19 社長「どっちも染色できるようにしよう」)。
+//   返す配列は今までどおり変身後の色(colors)。変身前の色は、その写しに数えない項目として付ける(withMonsterBeforeColors・保存されない)。
+//   染めの部品は、変身前の絵を出すときだけ付けてある色を使う。colorsBefore が無い・壊れている子は今までと同じ配列をそのまま返す
+//   (検査が1行で切り出すので、getMasuColors は1行のまま。付ける所は _withMasuColorsBefore)
+const _withMasuColorsBefore = (masu, colors) => {
+  const before = masu && Array.isArray(masu.colorsBefore) ? masu.colorsBefore : null;
+  if (!before || !before.some((c) => typeof c === 'string' && c) || typeof withMonsterBeforeColors !== 'function') return colors;
+  return withMonsterBeforeColors(colors, before);
+};
+const getMasuColors = (masu) => { const colors = (masu && masu.colors) || (masu && masu.color ? [masu.color] : []); return typeof _withMasuColorsBefore === 'function' ? _withMasuColorsBefore(masu, colors) : colors; };
 // マスモンの個体基礎値を新旧どちらの保存形式からも解決する。
 // 新形式があれば最新ベースへ差分を足し、無ければ完成値保存の individualStats をそのまま優先する。
 // 超越で上げた基礎値は、種のベースデータも individualStats も書き換えず、
@@ -7074,6 +7083,15 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-floriel-skill-n0.mp3": "faf87312ddf1",
+    "audio/se-bt-floriel-skill-n1.mp3": "c1e910724b42",
+    "audio/se-bt-floriel-skill-n2.mp3": "5f5873581700",
+    "audio/se-bt-floriel-skill-n3.mp3": "d23842f102eb",
+    "audio/se-bt-floriel-skill-n4.mp3": "92908f134ee8",
+    "audio/se-bt-floriel-skill-n5.mp3": "8a5200f3ccc6",
+    "audio/se-bt-floriel-skill-n6.mp3": "45ca28dde4c0",
+    "audio/se-bt-floriel-skill-n7.mp3": "9b9a8a56331b",
+    "audio/se-bt-floriel-skill-n8.mp3": "921ad701f1d2",
     "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
@@ -9182,6 +9200,8 @@ const MONSTER_FACE_CROP = {
   Dreamy: [0.138, 0, 0.809, 0.469],
   Kyubi: [0.334, 0.061, 0.726, 0.398],
   Orihime: [0.364, 0.058, 0.75, 0.392],
+  // フロリエルは変身後(花束の絵 FLORIEL_IMG)の顔。顔アイコン(FLORIEL_FACE_ICON)と同じ切り取り(2026-12-19・案2・仮)
+  Floriel: [0.336, 0.156, 0.664, 0.484],
 };
 const MASU_COLOR_REGION_HUES = {
   // ミーアは正解見本から埋め込んだ部位マップで境界を固定する。以下は3レイヤーを既存経路へ知らせる控え。
@@ -9428,6 +9448,23 @@ const MASU_COLOR_REGION_HUES = {
     { hue: 272, sMin: 0.18, vMin: 0.15, bbox: [0.16, 0.13, 0.84, 0.82] },
     { white: true, sMax: 0.55, vMin: 0.05, vMax: 0.34, bbox: [[0.02, 0.42, 0.34, 0.80], [0.64, 0.42, 0.98, 0.80]] },
   ],
+  // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
+  // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
+  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
+  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
+  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: [
+      { hue: 0, noAAGuard: true, noEdgeGuard: true },
+      { hue: 120, noAAGuard: true, noEdgeGuard: true },
+      { hue: 240, noAAGuard: true, noEdgeGuard: true },
+      { hue: 60, noAAGuard: true, noEdgeGuard: true },
+      { hue: 300, noAAGuard: true, noEdgeGuard: true },
+      { hue: 180, noAAGuard: true, noEdgeGuard: true },
+      { hue: 30, noAAGuard: true, noEdgeGuard: true },
+    ],
+  } : {}),
   // 2026年8月に追加した人魚。髪とヒレの青緑(染色①)・サンタの帽子と衣装の赤(染色②)・
   // 体と尾の淡い水色(染色③)の3部位。元絵の実測値は次のとおり。
   //  ・青緑: 色相175〜190・彩度0.65〜0.90(髪、耳、両脇のヒレ、尾びれの先)
@@ -9841,6 +9878,18 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
+// 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
+// 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
+// 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
+const EXACT_DYE_MASKS_BY_ART = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
+});
+const exactDyeMaskUrlFor = (baseId, imgUrl) => {
+  const byArt = EXACT_DYE_MASKS_BY_ART[baseId];
+  const plain = (u) => String(u || '').split('?')[0];
+  const hit = byArt && byArt.find(([art]) => art === '*' || art === imgUrl || plain(art) === plain(imgUrl));
+  return hit ? hit[1] : (EXACT_DYE_MASKS[baseId] || null);
+};
 const EXACT_DYE_MASK_PLACEMENT = Object.freeze({ scaleX: 1, scaleY: 1, x: 0, y: 0 });
 // タッチ式マスクエディタの対象は ALL_PLAYER_MONSTERS から実行時に生成する。
 // モンスター名・画像URLをDebug用に複製せず、新規ベースモンも自動的に候補へ加わる。
@@ -9854,7 +9903,7 @@ MASU_COLOR_REGION_HUES.Pandora = [
 ];
 const makeDyeMaskEditorTargets = () => Object.values(ALL_PLAYER_MONSTERS).map(monster => ({
   id:String(monster.id).toLowerCase(), baseId:monster.id, name:monster.name, imageUrl:monster.imgUrl,
-  maskUrl:EXACT_DYE_MASKS[monster.id] || null,
+  maskUrl:exactDyeMaskUrlFor(monster.id, monster.imgUrl),
   hasMask:Array.isArray(MASU_COLOR_REGION_HUES[monster.id]) && MASU_COLOR_REGION_HUES[monster.id].length > 0,
 }));
 // Debug専用。画像全体の透明余白を除外し、実際に描かれた輪郭同士が重なる初期調整値を求める。
@@ -9921,6 +9970,9 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  // 6部位より多い子のマスク(2026-12-19 フロリエルの変身後): 水色=⑥ 橙=⑦。5部位の子のマスクには無い色
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
   return -1;
 };
 // 部位マスクは1体ぶんで3枚のdataURLを持つので、際限なく溜めるとメモリを圧迫する
@@ -9967,7 +10019,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           // マスクの透明／無彩色部分は対象外のままにし、色相推定による目や境界への誤染色を防ぐ。
           // 正式登録前のパンドラだけはDEBUG定義の保存済みマスクを直接選ぶ。
           // どの経路を通るかで解析サイズが変わるので、縮小率を決める前に確定させる。
-          const exactMaskUrl = debugPlacement?.maskUrl || EXACT_DYE_MASKS[baseId] || null;
+          const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
           const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
@@ -10013,7 +10065,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
             if (!exactMask && _isExcludedDyePixel(baseId, hh, ss, vv, x / w, y / h)) continue;
             // 保存済みの正解見本がある2体は、その輪郭座標を色相推定より優先する。
             const region = exactMask
-              ? _exactDyeMaskRegion(exactMask, o)
+              ? (() => { const reg = _exactDyeMaskRegion(exactMask, o); return reg < regionDefs.length ? reg : -1; })()
               : baseId === 'Pandora'
                 ? _getPandoraExactRegion((x + 0.5) / w, (y + 0.5) / h)
                 : baseId === 'Mia'
@@ -10131,6 +10183,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 // (アークの染色②は元の彩度が0.008しかない)は明度しか変わらず、暗い色を選んだときだけ
 // 変化して見える＝「黒しか入らない」状態になっていた。白い部位は比例させず狙った彩度で塗る。
 const MASU_COLOR_REGION_DYE = {
+  // フロリエル: ①〜③(髪・翼・耳 / 毛・耳・翼)は淡い色なので、元の彩度に合わせたつやで階調を残す。④⑤は白と濃い色が混ざるのでつや無し
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] } : {}),
   // アークは3部位とも色が乗りすぎて重く見えたため、sat で全体を控えめにしている。
   // とくに染色①は面積がいちばん広く、少し色が乗るだけで重く見えるので大きく下げてある
   // (染め上がりの彩度で 0.75 → 0.48 → 0.25 と二段階で薄くした)。
@@ -10585,8 +10639,48 @@ const _bakeDyedLayers = (key, src, layers) => {
 };
 // 染め色の並びをそろえる(部位の色が無い子は、読み替え表 MASU_COLOR_FALLBACK_REGION で別の部位の色を流用する)。
 // DyedMonsterImage と先読み(warmDyedMonsterImage)で同じ並びを使うため、ここへ切り出した
-const _dyedColorsOf = (baseId, masuColors) => {
-  const rawColors = masuColors || [];
+// 変身前の絵(2026-12-19 フロリエル・公開の印の内側)。この絵を出すときは、育てた子の変身前の色(colorsBefore)で染める。
+//   変身前の色は getMasuColors が返す配列に、保存されない形(数えない項目)で付けて渡す(withMonsterBeforeColors)。
+//   付いていない・壊れているときは、変身前の絵は染めない(変身後の色をそのまま塗ると、形の違う絵に別の部位の色が乗る)。
+//   絵はキャッシュキー(?v=)を除いて比べる。書いていない種族は今までどおり(どの絵も colors で染める)
+const MONSTER_BEFORE_ARTS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([FLORIEL_BASE_IMG]) } : {}),
+});
+const _plainArtUrl = (u) => String(u || '').split('?')[0];
+// 変身前の絵の部位数(種族の部位数 dyeRegionCount より少ないとき。フロリエルは変身後7・変身前5)
+const MONSTER_BEFORE_REGION_COUNT = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: 5 } : {}),
+});
+const monsterHasBeforeForm = (baseId) => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
+const monsterBeforeArtUrl = (baseId) => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
+const isMonsterBeforeArt = (baseId, src) => {
+  const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
+  return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
+//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
+const MONSUC_DYE_REGION_MAX = 6;
+const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
+// 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
+const dyeRegionCountForArt = (baseId, src) => {
+  const all = dyeRegionCount(baseId);
+  const before = isMonsterBeforeArt(baseId, src) ? MONSTER_BEFORE_REGION_COUNT[baseId] : null;
+  return Number.isInteger(before) && before > 0 && before < all ? before : all;
+};
+// 変身前の色の読み方(無い・壊れている = 染めていない)。色の名前は文字列だけを通す
+const normalizeMasuColorsBefore = (value) => (Array.isArray(value) ? value.slice(0, 8).map((c) => (typeof c === 'string' && c ? c : null)) : []);
+// 変身後の色の配列の写しに、変身前の色を数えない項目として付ける(JSON に書いても残らない・並びと長さは変わらない)
+const withMonsterBeforeColors = (colors, before) => {
+  const arr = Array.isArray(colors) ? colors.slice() : [];
+  try { Object.defineProperty(arr, 'colorsBefore', { value: normalizeMasuColorsBefore(before), enumerable: false }); } catch (_) {}
+  return arr;
+};
+// 絵に合う色を選ぶ。変身前の絵なら付けてある変身前の色、それ以外は渡された色のまま
+const _dyeColorsForArt = (baseId, src, masuColors) => (isMonsterBeforeArt(baseId, src)
+  ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore)
+  : masuColors);
+const _dyedColorsOf = (baseId, masuColors, src) => {
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
@@ -10624,7 +10718,7 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: give
   const heldDyeUrlsRef = useRef([]);
   const holdDyeUrls = (urls) => { urls.forEach(_dyeBlobRetain); heldDyeUrlsRef.current.forEach(_dyeBlobRelease); heldDyeUrlsRef.current = urls; };
   useEffect(() => () => holdDyeUrls([]), []);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const colorKey = colors.join('|');
   useEffect(() => {
     if (!hues || hues.length === 0 || !colors.some(Boolean)) { setMasks(null); return; }
@@ -10726,7 +10820,7 @@ const _faceBakeCache = new Map();
 const bakeMonsterFaceImage = (baseId, src, masuColors) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
   if (!crop || !src) return Promise.resolve(null);
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const key = `face|${baseId}|${src}|${hasColor ? colors.join('|') : '-'}`;
   const hit = _faceBakeCache.get(key);
@@ -10791,7 +10885,7 @@ const bakeMonsterFaceImage = (baseId, src, masuColors) => {
 // 切り取りには全身絵の大きさそろえ(monsterArtScale)は掛けない(範囲そのものが構図を決めるため)
 const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, style, draggable }) => {
   const crop = baseId ? MONSTER_FACE_CROP[baseId] : null;
-  const colors = _dyedColorsOf(baseId, masuColors);
+  const colors = _dyedColorsOf(baseId, masuColors, src);
   const hasColor = colors.some(Boolean);
   const colorKey = colors.join('|');
   const faceKey = `${baseId}|${src}|${colorKey}`;
@@ -10825,7 +10919,7 @@ const MonsterFaceImage = ({ baseId, src, faceSrc, masuColors, alt, className, st
 const warmDyedMonsterImage = async (baseId, src, masuColors) => {
   try {
     if (!baseId || !src) return false;
-    const colors = _dyedColorsOf(baseId, masuColors);
+    const colors = _dyedColorsOf(baseId, masuColors, src);
     if (!colors.some(Boolean)) return false;
     const hues = MASU_COLOR_REGION_HUES[baseId] || [];
     const wanted = colors.map((c, idx) => [idx, c]).filter(([, c]) => c);
@@ -10890,7 +10984,7 @@ const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
     if (typeof document === 'undefined' || !src || !(size > 0)) return null;
     const px = Math.max(1, Math.round(size));
     const hues = MASU_COLOR_REGION_HUES[baseId];
-    const rawColors = masuColors || [];
+    const rawColors = _dyeColorsForArt(baseId, src, masuColors) || [];
     const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
     const colors = (fallbackMap && hues) ? hues.map((_, idx) => rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx])) : rawColors;
     const base = await _loadArtImage(src);
@@ -10982,15 +11076,21 @@ const MonsterArtFrame = ({ baseId, src, alt='', masuColors=null, className='', f
 // 本番の染色モーダルとDebugで共有する色選択UI。色ID（元色=null、プリセット、カスタム）を
 // そのまま受け渡し、表示側も共通のDyedMonsterImageへ渡すため、Debug専用の色変換を持たない。
 // 部位の番号。タブは6つまで並べられるようにしておく(2026-10-27 社長「タブは6ぐらいまで置けるように」)
-const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥'];
+const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
 // 染色の画面(マスモンを染める)。部位ごとのタブで切り替え、1部位ずつ大きいボタンで色を選ぶ(2026-10-27 社長が案Cを選んだ)。
 // 以前は小さな窓の中に、直径92pxの丸い顔アイコンと、全部位の色のボタン(29個×部位の数)が縦に積まれていて、
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, 'aria-label': ariaLabel }) => {
+// form / onFormChange: 変身前の姿がある子(monsterHasBeforeForm)だけ、上に「変身後/変身前」の切り替えを出す(2026-12-19 フロリエル)。
+//   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
+const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
-  const regionCount = dyeRegionCount(baseId);
+  const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
+  const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
+  // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
+  const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return (
     <div data-dye-sheet className="fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3"
       style={{ position:'fixed', inset:0, zIndex:31500, paddingTop:'calc(0.75rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }}
@@ -11004,14 +11104,17 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         <div className="shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]">
         {/* モンスターの全身 */}
         <div data-dye-stage className="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-b from-fuchsia-950/60 to-slate-950 border border-fuchsia-400/30 flex items-center justify-center p-2">
-          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={colors} draggable={false} className="w-full h-full object-contain"/>
+          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>
         </div>
         {note}
         </div>
         <div className="flex-1 min-h-0 flex flex-col gap-2">
+        {/* 染める姿の切り替え(変身前の姿がある子だけ)。染色もどき1個で、選んでいる側の姿だけが染まる */}
+        {showForm && <SegSwitch data-dye-forms aria-label="染める姿" style={{ flexShrink: 0 }} items={DYE_FORM_ITEMS} value={form === 'before' ? 'before' : 'after'} onChange={(id) => { setRegion(0); onFormChange(id); }}/>}
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className="flex gap-1 shrink-0">
+          // 7つ以上は4つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>
@@ -11022,7 +11125,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-          <DyeRegionColorControls baseId={baseId} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
+          <DyeRegionColorControls baseId={baseId} count={regionCount} colors={colors} onChange={onChange} onCustom={onCustom} only={current} big/>
         </div>
         </div>
         </div>
@@ -11033,8 +11136,9 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
 };
 // only: その部位だけを出す(染色の画面の部位タブ) / big: 色のボタンを大きくする(高さ48px・色の名前10px)。
 // どちらも省けば今までどおり(図鑑の「染めてみる」は全部位を並べる)
-const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = null, big = false, names = null, tone = 'pink' }) => {
-  const regionCount = dyeRegionCount(baseId);
+// count: 部位の数を絵ごとに替えるとき(変身前の絵。省けば種族の部位数)
+const DyeRegionColorControls = ({ baseId, colors, onChange, onCustom, only = null, big = false, names = null, tone = 'pink', count = null }) => {
+  const regionCount = Number.isInteger(count) && count > 0 ? count : dyeRegionCount(baseId);
   const regionLabels = DYE_REGION_LABELS;
   // 選択中のふちの色。モンサクでは「選択中=黄色ふち」の約束にそろえるため tone='yellow' を渡す(周回点検 第2回 低-7)
   const selCls = tone === 'yellow' ? 'border-yellow-300 ring-2 ring-yellow-300' : 'border-fuchsia-400 ring-2 ring-fuchsia-400';
@@ -15834,6 +15938,12 @@ const MARKET_PROFILE_ICON_STYLES = {
   Illumine: { scale: 0.95, x: 0, y: 0 },
   dreamy_disc_icon: { scale: 0.95, x: 0, y: 0 },
   Dreamy: { scale: 0.95, x: 0, y: 0 },
+  // フロリエル(公開の印 FLORIEL_OPEN の内側。値は tools/image/disc-icon-values.js)
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    floriel_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    floriel_base_disc_icon: { scale: 0.95, x: 0.1, y: 0.1 },
+    Floriel: { scale: 0.95, x: 0.1, y: 0.1 },
+  } : {}),
 };
 const DEFAULT_PROFILE_ICON_STYLE = Object.freeze({ scale:1, x:0, y:0 });
 // 実際のプロフィール選択と調整Debugが共有するアイコン一覧。Debugだけの一覧は持たない。
@@ -20937,6 +21047,7 @@ const MONSTER_IDLE_RIGS = Object.freeze({
   Undine: { body:'swim', bodyMask:IDLE_UNDINE_BODY_MASK, parts:[{ mask:IDLE_UNDINE_FIN_MASK, origin:'58% 80%', anim:'swing', amp:3, dur:1500, delay:0, layer:'front' }] },
   Yaobikuni: { body:'swim', bodyMask:IDLE_YAOBIKUNI_BODY_MASK, parts:[{ mask:IDLE_YAOBIKUNI_FIN_MASK, origin:'60.7% 82%', anim:'swing', amp:3, dur:1500, delay:0, layer:'front' }] },
   Eiki: { body:'glide', bodyMask:null, parts:[] },
+  Floriel: { body:'glide', bodyMask:null, parts:[] },
   KenshiMocchi: { body:'jelly', bodyMask:IDLE_KENSHI_MOCCHI_BODY_MASK, parts:[{ mask:IDLE_KENSHI_MOCCHI_SWORD_L_MASK, origin:'29.5% 26%', anim:'swing', amp:-4, dur:2400, delay:0, layer:'back' }, { mask:IDLE_KENSHI_MOCCHI_SWORD_R_MASK, origin:'70.5% 26%', anim:'swing', amp:4, dur:2400, delay:1200, layer:'back' }] },
   Yggdrasil: { body:'breathe', bodyMask:IDLE_YGGDRASIL_BODY_MASK, parts:[{ mask:IDLE_YGGDRASIL_LEAF_TOP_MASK, origin:'35.9% 7.3%', anim:'swingIn', amp:3, dur:3200, delay:0, layer:'front' }, { mask:IDLE_YGGDRASIL_LEAF_SIDE_MASK, origin:'27.8% 15.8%', anim:'swing', amp:-7, dur:2600, delay:700, layer:'front' }] },
   MelWhip: { body:'sway', bodyMask:IDLE_MEL_WHIP_BODY_MASK, parts:[{ mask:IDLE_MEL_WHIP_UMBRELLA_MASK, origin:'41.2% 40.5%', anim:'swing', amp:2, dur:3000, delay:0, layer:'back' }] },
@@ -21471,6 +21582,16 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   // フロリエル固有 Lv.5 の4コマ(蕾・光の種・雪花三輪・花びらの余韻・2026-12-19 社長承認)。1コマずつ決まった時刻に出す(f)。
   //   lazy … バトルを開いたときの先読みに入れない(フロリエルが居るときだけ battleFxRenewPreloadFor が読む)
   'floriel-u6':   { src: 'images/fx/battle/floriel-u6.webp', n: 4, w: 192, h: 192, lazy: true },
+  // フロリエルのほかの技の4コマ(2026-12-19・下の BATTLE_FX_RENEW_FLORIEL の表。作り方 tools/battle/floriel-skill-assets.js。枠 u6 は固有 Lv.6 で、上の floriel-u6 = 固有 Lv.5 とは別)
+  'floriel-skill-n0': { src: 'images/fx/battle/floriel-skill-n0.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-n1': { src: 'images/fx/battle/floriel-skill-n1.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n2': { src: 'images/fx/battle/floriel-skill-n2.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n3': { src: 'images/fx/battle/floriel-skill-n3.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n4': { src: 'images/fx/battle/floriel-skill-n4.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-n5': { src: 'images/fx/battle/floriel-skill-n5.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n6': { src: 'images/fx/battle/floriel-skill-n6.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n7': { src: 'images/fx/battle/floriel-skill-n7.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n8': { src: 'images/fx/battle/floriel-skill-n8.webp', n: 4, w: 192, h: 192, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -21488,7 +21609,18 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
 // 技に1本だけの専用の音。バトルを開いたときの先読み(battleFxRenewPreload)には入れない。使う子が居るときだけ読む(battleFxRenewPreloadFor)
 //   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)。
 //     承認の比較動画では溜めの始まりの 90ms 前から鳴っていたので、頭の 90ms(無音と -76dB)を削り、溜めの頭で鳴らすと同じ位置になるようにした(強い音は溜めから 0.97 秒)
-const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3' });
+//   floriel:<枠> … フロリエルのほかの技(2026-12-19)。素材は放つ瞬間(通常技は技の始まり)に鳴らすと着弾にそろう作り(下の表の se で少しずらす技がある)
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3',
+  'floriel:n0': 'audio/se-bt-floriel-skill-n0.mp3',
+  'floriel:n1': 'audio/se-bt-floriel-skill-n1.mp3',
+  'floriel:n2': 'audio/se-bt-floriel-skill-n2.mp3',
+  'floriel:n3': 'audio/se-bt-floriel-skill-n3.mp3',
+  'floriel:n4': 'audio/se-bt-floriel-skill-n4.mp3',
+  'floriel:n5': 'audio/se-bt-floriel-skill-n5.mp3',
+  'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
+  'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
+  'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3',
+});
 const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -21535,6 +21667,48 @@ const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
   const slot = skillMotionSlotOf(attackerId, skillName, true);
   const want = BATTLE_FX_RENEW_FLORIEL_U6;
   return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
+// ==== フロリエルのほかの17技の専用の絵と音(2026-12-19・社長承認と 09:58 の演出一任。素材 ♪ぽっけ♪ docs/progress/beat-quest-handoff の requests/floriel-all-18-assets-20261219-1014.md) ====
+// 見分け方は Lv.5 と同じ(技の出自と枠。名前の文字列では決め打ちしない)。表の枠: n0〜n8 = 通常 Lv.0〜8 / u0〜u8 = 固有 Lv.0〜8
+//   size/x/y … 敵の丸枠の幅に対する大きさとずれ(足元の絵は下へ・頭の上の絵は上へ)/ se … 専用の音を鳴らす時刻(放つ瞬間からの ms・既定 0)/
+//   hit・ms … 当たる時刻と放つ長さ(技ごとの動きの型が引けない技だけ。通常 Lv.7 は見せ場の動き = 光の雨 900ms・見た目の当たり 522ms)/ rain … 光の雨の絵を隠す
+//   ★溜め(固有技の 650ms・帯・暗転・属性の光・今までの溜めの音)は今までのまま。放つときだけ、敵の上に4コマを1つずつ出し、専用の音を1本鳴らす(今までの当たる音は鳴らさない)
+//   ★4コマは 立ち上がり → ため → 着弾 → 余韻。着弾のコマ(3つ目)を技の当たる時刻に合わせる(技の数字・当たる時刻・待ち時間は変えない)
+const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
+  n0: { size: 1.1, y: 0.3 },               // 雪芽よ闇に灯れ: 足元の雪芽が金に灯る
+  n1: { size: 1.6 },                       // 風花よ宵を斬り裂け: 白紫の一筋の風
+  n2: { size: 1.5 },                       // 霜華よ我が刃となれ: 霜の投射が一点で砕ける
+  n3: { size: 1.6, y: -0.08 },             // 六花よ星を連れて降れ: 星芯の六花が3つ降る
+  n4: { size: 1.4 },                       // 雪蕾よ静寂を砕け: 紫の氷の蕾が割れて雪粉に
+  n5: { size: 1.8, y: 0.3 },               // 花明かりよ地平を渡れ: 足元を渡る光が敵の足元で開く
+  n6: { size: 1.7, y: -0.05 },             // 白華よ天を衝け: 霜から白銀の柱
+  n7: { size: 1.7, y: -0.1, hit: 522, ms: 900, rain: true }, // 冬虹よ夜空に架かれ: 三色の弧が架かって霜に
+  n8: { size: 1.6 },                       // 花弁よ蒼穹を舞え: 青い風で花びらが舞い、敵の位置で弾ける
+});
+// フロリエルの技なら表の枠('n0' など)を返す。isUnique: 固有技か(固有技の放つときは anim.charge === false)
+const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return null;
+  const slot = skillMotionSlotOf(attackerId, skillName, !!isUnique);
+  if (!slot || slot.monId !== 'Floriel') return null;
+  const key = `${slot.kind === 'unique' ? 'u' : 'n'}${slot.index}`;
+  return BATTLE_FX_RENEW_FLORIEL[key] ? key : null;
+};
+// 今までの飾り(フロリエルの技の動きの光の玉・輪・粒・飛ぶ物・線・敵に重ねる絵)を隠す。本人の動き・固有技のオーラは残す
+const BATTLE_FX_RENEW_FLORIEL_HIDE = ['.thm-atk__core', '.thm-atk__ring', '.thm-atk__bit', '.skfx-over', '.skfx-layer', '.skfx-line'].map((c) => `[data-skill-fx^="Floriel-"] ${c}`).join(',') + ',.atk-target-fx';
+// 組み立てを作る(形は BATTLE_FX_RENEW の1件と同じ)。hit/ms … 当たる時刻と放つ長さ
+const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
+  const t = BATTLE_FX_RENEW_FLORIEL[key];
+  const H = Math.max(120, Number(hit) || 400), L = Math.max(H + 200, Number(ms) || H + 400);
+  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  at.push(Math.max(at[1] + 40, H - 30));
+  at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
+  // 次のコマへは少し重ねて渡す(重ねる長さはコマの間隔の2割まで・最大 30〜40ms。当たりの早い技で前のコマが残りすぎない)
+  const lap = (i, max) => Math.min(max, Math.round((at[i + 1] - at[i]) * 0.2));
+  const dur = [at[1] - at[0] + lap(0, 30), at[2] - at[1] + lap(1, 30), at[3] - at[2] + lap(2, 40), Math.max(300, L - at[3] + 200)];
+  const fx = at.map((a, f) => ({ s: `floriel-skill-${key}`, f, on: 'enemy', at: a, dur: dur[f], size: t.size || 1.6, x: t.x || 0, y: t.y || 0 }));
+  const hide = BATTLE_FX_RENEW_FLORIEL_HIDE + (unique ? ',.spm__finish,.spm__shock,.uex-impact,.uex-pillar,.uex-crack' : '')
+    + (t.rain ? ',.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles' : '');
+  return { fx, se: [[`floriel:${key}`, t.se || 0]], hide };
 };
 // いまの攻撃(attackAnim)が一新した技かを返す。どれでもなければ null(今までの演出・音のまま)
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
@@ -21633,6 +21807,18 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
     return elemOut(elem, 'charge');
   }
   if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
+  // フロリエルのほかの技(溜めは今までのまま・放つときだけ)
+  if (anim.charge !== true && !anim.zanCombo) {
+    const fk = battleFxRenewFlorielKeyOf(attackerId, name, anim.charge === false);
+    if (fk) {
+      const unique = fk[0] === 'u', row = BATTLE_FX_RENEW_FLORIEL[fk];
+      const th = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, unique) : null;
+      const sp = th && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(th) : null;
+      const hit = Number.isFinite(row.hit) ? row.hit : (sp && Number.isFinite(sp.hit) ? sp.hit : null);
+      const ms = Number.isFinite(row.ms) ? row.ms : (sp && Number.isFinite(sp.ms) ? sp.ms : null);
+      return { kind: `floriel:${fk}`, hit, hit2: null, spec: battleFxRenewFlorielSpec(fk, hit, ms, unique) };
+    }
+  }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -21678,7 +21864,8 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
 };
 // 技に1つだけの絵と音(lazy)は、その技を持つ子が居るときだけ読む。ids … 並んでいる子の種族(受け継いだ技は持ち主の種族では分からないので、出自の子が居るときだけ)
-const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6'], se: ['florielU6'] } });
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel-skill-${k}`)],
+  se: ['florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)] } });
 const battleFxRenewLazyDone = new Set();
 const battleFxRenewPreloadFor = (ids) => {
   (Array.isArray(ids) ? ids : []).forEach((id) => {
@@ -21691,11 +21878,14 @@ const battleFxRenewPreloadFor = (ids) => {
 };
 // 図鑑の試し見(攻撃アクション)で鳴らす音。今までの試し見は音を出さないので、技に1本だけの専用の音(lazy)の技だけ鳴らす。
 //   wanted … 鳴らす直前にまだその再生か(閉じた・別の技へ切り替えた後は鳴らさない)。返すのは止める手立て({stop})か null
-const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+//   フロリエルのほかの技(floriel:<枠>)は放つときに鳴らす(図鑑ではずらす ms は使わずすぐ鳴らす)
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)]);
+// 図鑑の試し見で専用の絵を出す技(57 の BattleFxRenewLayer only)
+const BATTLE_FX_RENEW_DEX_KINDS = Object.freeze(['florielU6Charge', 'florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)]);
 const battleFxRenewPreviewSe = async (info, wanted) => {
   if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
   const spec = battleFxRenewSpecOf(info);
-  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && Number.isFinite(at)) : null;
   if (!first) return null;
   try { return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], { wanted: typeof wanted === 'function' ? wanted : () => true }); } catch (e) { return null; }
 };
@@ -63876,7 +64066,7 @@ const dexColorLabel = (masuMons, monId, colorKey) => {
   return masu?.name || 'マスモン';
 };
 const DexColorSwatches = ({ colors }) => dexHasColors(colors)
-  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter(Boolean).slice(0, 5).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
+  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter(Boolean).slice(0, 7).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
   : <span className="w-3.5 h-3.5 rounded-full border border-white/40 bg-gradient-to-br from-white/70 to-slate-500 shrink-0" aria-hidden="true"/>;
 // 立ち絵の左右の列のボタンの文字。列の幅が狭い(スマホで90px前後)ので、記号と名前を2段に分け、
 // 名前は折り返さない(「動きを止/める」のような切れ方をさせない)。text は「記号 名前」の形
@@ -63909,7 +64099,9 @@ const DexMasuColorSheet = ({ masuMons, mon, value, onSelect, onClose }) => {
       {on && <span className="shrink-0 text-amber-200 text-[11px] font-black">表示中</span>}
     </button>
   );
-  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={mon.iconUrl || mon.imgUrl} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
+  // 見本の色は図鑑の立ち絵(変身後)に塗る色なので、変身前の姿がある子(フロリエル)も丸い絵は変身後にそろえる(並べた色の丸と絵の色が合うように)
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl) : (mon.iconUrl || mon.imgUrl);
+  const face = (colors, alt) => <DyedMonsterImage baseId={mon.id} src={faceSrc} alt={alt} masuColors={dexHasColors(colors) ? colors : []} draggable={false} className="w-full h-full object-cover"/>;
   const pick = (key) => { Audio_.se.tap(); onSelect(key); onClose(); };
   return (
     <div data-dex-color-sheet className="fixed inset-0 flex items-end justify-center" style={{ position:'fixed', inset:0, backgroundColor:'rgba(0,0,0,0.8)', zIndex:31400 }}
@@ -64008,9 +64200,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
             <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
-          {/* 技に専用の絵がある技(フロリエル固有 Lv.5・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+          {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
           {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
-          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
+          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
           {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
           <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
         </div>
@@ -142764,7 +142956,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       </label>
       {nameErr && <div className="msx-note" style={{ color: '#fca5a5' }}>{nameErr}</div>}
       <div className="v-card" style={{ maxHeight: '34%', overflowY: 'auto' }}>
-        {typeof DyeRegionColorControls === 'function' ? <DyeRegionColorControls baseId={species} colors={colors} onChange={onDye} onCustom={onCustom} big tone="yellow" names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[species] ? ASSISTANT_MASMON_DYE_PARTS[species].map((x) => x[0]) : null}/> : <div className="msx-note">染色はこの端末では使えません</div>}
+        {typeof DyeRegionColorControls === 'function' ? <DyeRegionColorControls baseId={species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(species) : null} colors={colors} onChange={onDye} onCustom={onCustom} big tone="yellow" names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[species] ? ASSISTANT_MASMON_DYE_PARTS[species].map((x) => x[0]) : null}/> : <div className="msx-note">染色はこの端末では使えません</div>}
       </div>
       </div>
     </>);
@@ -148134,7 +148326,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       </label>
       {edit.err ? <div className="msx-note" style={{ color: '#fca5a5' }}>{edit.err}</div> : null}
       {typeof DyeRegionColorControls === 'function'
-        ? <DyeRegionColorControls baseId={cur.species} colors={edit.colors} tone="yellow"
+        ? <DyeRegionColorControls baseId={cur.species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(cur.species) : null} colors={edit.colors} tone="yellow"
           onChange={(idx, colorId) => { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = colorId; setEdit({ ...edit, colors: n }); }}
           onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(edit.colors[idx]) : null; const h = p ? (p.h + 40) % 360 : 200; if (typeof _encodeCustomColorId === 'function') { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = _encodeCustomColorId(h, 70, 55); setEdit({ ...edit, colors: n }); } }}
           big names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[cur.species] ? ASSISTANT_MASMON_DYE_PARTS[cur.species].map((x) => x[0]) : null}/>
@@ -177627,6 +177819,7 @@ function MonsterHeroGame() {
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null); // 詳細から対象を引き継いで使うトレーニングチケット選択
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null); // 染色もどき: 対象に選んだマスモンid(色選択モーダル表示のトリガー)
   const [dyePreviewColors, setDyePreviewColors] = useState([]); // 染色もどき: 確定前にプレビュー中の部位別色id配列(染色①②③)
+  const [dyeTargetForm, setDyeTargetForm] = useState('after'); // 染色もどき: 染める姿(変身前の姿がある子だけ 'before' にできる。2026-12-19 フロリエル)
   const [customColorPicker, setCustomColorPicker] = useState(null); // 染色もどき: カスタム色選択中の{idx,h,s,v}(nullなら非表示)
   // DEBUG「パンドラ実装確認」で手動で試す色。パンドラはまだマスモンでもベースモンでもないため
   // 既存のmonsterImageDebugColors(マスモン個体が前提)には相乗りできず、専用に持つ。保存はしない
@@ -177660,9 +177853,9 @@ function MonsterHeroGame() {
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
-      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
-      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
-        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+      // 技に専用の音がある技だけ、バトルと同じ時刻(Lv.5 は溜めの頭・ほかのフロリエルの技は放つとき)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf(step.anim.charge===true?{charge:true}:step.anim, mon?.id, skillName);
         void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
       }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
@@ -185986,12 +186179,15 @@ function MonsterHeroGame() {
   const leaveTrainingResult=()=>{setTrainingSession(null);setTrainingSelectedId(null);setGameState('DEBUG_SETTINGS');};
   // 染色もどき: マスモンの見た目の色(部位ごとにCSSフィルターで簡易パレットスワップ)を変える。
   // colorsはモンスターの染色可能な部位数と同じ長さの配列(各要素は色idまたはnull=染色しない)
-  const useDyeItem = (masuId, colors) => {
+  // form==='before': 変身前の姿の5色(colorsBefore)だけを書く。変身後の色(colors・旧 color)には触れない(2026-12-19 フロリエル)
+  const useDyeItem = (masuId, colors, form = 'after') => {
     if ((ownedItems.dye_mock || 0) <= 0) return;
     const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
     if (!cleaned.some(Boolean)) return;
     setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? { ...m, colors: cleaned, color: undefined } : m);
+      const next = prev.map(m => m.id !== masuId ? m
+        : (form === 'before' && monsterHasBeforeForm(m.baseId)) ? { ...m, colorsBefore: cleaned }
+        : { ...m, colors: cleaned, color: undefined });
       storeSet('mh_masu_mons', next, false);
       return next;
     });
@@ -199337,7 +199533,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           if (pendingItemUse==='dye_mock') {
                             const n = dyeRegionCount(masu.baseId);
                             const cur = getMasuColors(masu);
-                            setDyeTargetMasuId(masu.id); setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null)); setPendingItemUse(null);
+                            setDyeTargetMasuId(masu.id); setDyeTargetForm('after'); setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null)); setPendingItemUse(null);
                           } else if (BREEDER_MARKET_ITEMS.find(i=>i.id===pendingItemUse)?.bondXp) {
                             // 絆経験値のチケットは「何枚使うか」を決める画面へ進む
                             setXpTicketUse({ itemId: pendingItemUse, masuId: masu.id, count: 1 }); setPendingItemUse(null);
@@ -199602,7 +199798,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <div className="grid grid-cols-3 gap-1.5">
                   <button type="button" aria-label={`${masu.name}を強化`} onClick={()=>{setMasuEnhanceFrom(gameState);setGameState('MASU_ENHANCE');}} className={`${MASU_DETAIL_ACTION_CLASS} border-amber-400/45 bg-amber-950/60 text-amber-100`}><Sparkles size={15}/><span>強化</span>{(masu.distAptPoints||0)>0&&<small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-amber-400/20 text-amber-200`}>{masu.distAptPoints}P</small>}</button>
                   <button type="button" aria-label={`${masu.name}をトレーニング`} onClick={()=>setDetailTrainingMasuId(masu.id)} className={`${MASU_DETAIL_ACTION_CLASS} border-teal-400/45 bg-teal-950/60 text-teal-100`}><span className="text-[15px] leading-none">🎓</span>{/* 320 で「トレーニ/ング」と折れていた(2026-10-27 育成の見回り)。折らずに、狭い幅だけ字を小さくする */}<span className="whitespace-nowrap max-[359px]:text-[10px]">トレーニング</span></button>
-                  <button type="button" aria-label={`${masu.name}を染色`} onClick={()=>{const n=dyeRegionCount(masu.baseId),cur=getMasuColors(masu);setDyeTargetMasuId(masu.id);setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null));}} className={`${MASU_DETAIL_ACTION_CLASS} border-fuchsia-400/45 bg-fuchsia-950/60 text-fuchsia-100`}><span className="text-[15px] leading-none">🎨</span><span>染色</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-fuchsia-400/20 text-fuchsia-200`}>所持 {ownedItems.dye_mock||0}</small></button>
+                  <button type="button" aria-label={`${masu.name}を染色`} onClick={()=>{const n=dyeRegionCount(masu.baseId),cur=getMasuColors(masu);setDyeTargetMasuId(masu.id);setDyeTargetForm('after');setDyePreviewColors(Array.from({length:n},(_,i)=>cur[i]||null));}} className={`${MASU_DETAIL_ACTION_CLASS} border-fuchsia-400/45 bg-fuchsia-950/60 text-fuchsia-100`}><span className="text-[15px] leading-none">🎨</span><span>染色</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} bg-fuchsia-400/20 text-fuchsia-200`}>所持 {ownedItems.dye_mock||0}</small></button>
                 </div>
                 <button type="button" data-soul-trait-entry aria-label={`${masu.name}の魂格特性を開く`} onClick={()=>{setSoulTraitReturnState(gameState);setSoulTraitTab('attack');setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);setSoulTraitError('');setSoulTraitRespecOpen(false);setGameState('MASU_SOUL_TRAITS');}} className="mt-1.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-sky-400/45 bg-sky-950/60 text-[12px] font-black text-sky-100 active:scale-[.98]"><Sparkles size={15}/><span>魂格特性</span><small className={`${MASU_DETAIL_ACTION_BADGE_CLASS} ${masuNorm.soulRankStage>=1?'bg-sky-400/20 text-sky-200':'bg-black/40 text-slate-300'}`}>{masuNorm.soulRankStage>=1?`未使用 ${soulTraitAvailablePoints(masuNorm)}P`:'未解放'}</small></button>
               </div>
@@ -199799,14 +199995,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const base = masu && ALL_PLAYER_MONSTERS[masu.baseId];
           if (!masu || !base) { setDyeTargetMasuId(null); setDyePreviewColors([]); return null; }
           const closeDyePicker = () => { setDyeTargetMasuId(null); setDyePreviewColors([]); setCustomColorPicker(null); };
-          const regionCount = dyeRegionCount(masu.baseId);
-          const curColors = getMasuColors(masu);
+          // 変身前の姿がある子は、切り替えた側の姿の絵と色を出す(変身前の色は colorsBefore・無ければ元の色)。部位の数も姿ごと(フロリエルは変身後7・変身前5)
+          const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm==='before' ? 'before' : 'after';
+          const colorsOfForm = (f) => f==='before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
+          const curColors = colorsOfForm(dyeForm);
+          const dyeSrc = dyeForm==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl);
+          const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
+          const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl));
           const regionLabels = ['①','②','③'];
           const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
-            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={base.imgUrl||base.iconUrl} name={masu.name} colors={dyePreviewColors}
+            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
+              form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCountOf(f)},(_,i)=>cur[i]||null)); }}
               title={`${masu.name}を染める`} onClose={closeDyePicker}
               onChange={(idx,colorId)=>setDyePreviewColors(prev=>{const next=[...prev];next[idx]=colorId;return next;})}
               onCustom={(idx)=>{const parsed=_parseCustomColorId(dyePreviewColors[idx]);setCustomColorPicker({mode:'production',idx,h:parsed?.h??210,s:parsed?.s??.7,v:parsed?.v??.7});}}
@@ -199816,7 +200018,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors, dyeForm); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
               </div>}/>
           );
         })()}
@@ -199845,6 +200047,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const previewColorId = _encodeCustomColorId(Math.round(h / 4) * 4, Math.round(s * 20) / 20, Math.round(v * 20) / 20);
           const sourceColors=mode==='monsterCheck'?(monsterCheckDebugColors||[]):mode==='dex'?(dexTryDyeDraft||[]):mode==='debug'?(monsterImageDebugColors||getMasuColors(masu)):dyePreviewColors;
           const previewColors = sourceColors.map((c, i) => i === idx ? withColorAlpha(previewColorId, colorAlphaOf(c)) : c);
+          // 丸い見本の絵: 本番の染色で変身前を染めているときは変身前の絵。ほかは今までどおり iconUrl(それが変身前の絵の子は変身後の絵)
+          const pickerSrc = !base ? '' : (mode==='production' && dyeTargetForm==='before' && monsterHasBeforeForm(masu.baseId)) ? monsterBeforeArtUrl(masu.baseId)
+            : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (base.imgUrl||base.iconUrl) : base.iconUrl;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
               <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
@@ -199852,7 +200057,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <h3 className="text-sm font-black text-white">🎨 カスタムカラー</h3>
                 </div>
                 {masu&&base&&(
-                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={previewColors} className="w-full h-full object-cover"/></div>
+                  <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={pickerSrc} alt={masu.name} masuColors={isMonsterBeforeArt(masu.baseId, pickerSrc) ? withMonsterBeforeColors([], previewColors) : previewColors} className="w-full h-full object-cover"/></div>
                 )}
                 <CustomColorPicker h={h} s={s} v={v} onChange={(nh,ns,nv)=>setCustomColorPicker(prev=>prev?{...prev, h:nh, s:ns, v:nv}:prev)}/>
                 {/* この部位の濃さ(透け具合)も数字で出す。濃さは染色の画面のつまみで変える(色を決めても引き継ぐ) */}

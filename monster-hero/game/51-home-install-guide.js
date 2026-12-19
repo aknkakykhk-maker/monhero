@@ -3119,7 +3119,7 @@ const DexColorSwatches = ({
 }) => dexHasColors(colors) ? React.createElement("span", {
   className: "flex -space-x-1 shrink-0",
   "aria-hidden": "true"
-}, colors.filter(Boolean).slice(0, 5).map((c, i) => React.createElement("span", {
+}, colors.filter(Boolean).slice(0, 7).map((c, i) => React.createElement("span", {
   key: i,
   className: "w-3.5 h-3.5 rounded-full border border-black/40",
   style: {
@@ -3191,9 +3191,10 @@ const DexMasuColorSheet = ({
   }, sub)), on && React.createElement("span", {
     className: "shrink-0 text-amber-200 text-[11px] font-black"
   }, "表示中"));
+  const faceSrc = typeof isMonsterBeforeArt === 'function' && isMonsterBeforeArt(mon.id, mon.iconUrl) ? mon.imgUrl || mon.iconUrl : mon.iconUrl || mon.imgUrl;
   const face = (colors, alt) => React.createElement(DyedMonsterImage, {
     baseId: mon.id,
-    src: mon.iconUrl || mon.imgUrl,
+    src: faceSrc,
     alt: alt,
     masuColors: dexHasColors(colors) ? colors : [],
     draggable: false,
@@ -3404,7 +3405,7 @@ function MonsterAttackPreviewScreen({
     anim: previewAnim,
     attackerId: mon.id,
     skillName: playing.skillName || null,
-    only: ['florielU6Charge', 'florielU6'],
+    only: typeof BATTLE_FX_RENEW_DEX_KINDS !== 'undefined' ? BATTLE_FX_RENEW_DEX_KINDS : ['florielU6Charge', 'florielU6'],
     target: "[data-attack-preview-stage]",
     targetLift: 0.22
   }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {
