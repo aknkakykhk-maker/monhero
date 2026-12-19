@@ -1,0 +1,22 @@
+codex1-gallery.patch OK
+codex1-dex.patch OK
+general/out/cast.patch OK
+novel/out/novel.patch OK
+gallery/out/gallery.patch OK
+dex/joint/after-codex1.patch OK
+room/out/room.patch OK
+monster-hero/src/parts/15-dye-and-art.jsx OK
+monster-hero/src/parts/20-market-notices-help.jsx OK
+monster-hero/src/parts/21-assistant.jsx OK
+monster-hero/src/parts/29-rhythm-screens.jsx OK
+monster-hero/src/parts/56-assistant-life-roomedit.jsx OK
+monster-hero/src/parts/57-screen-monster-dex.jsx OK
+monster-hero/src/parts/79-xmas-novel-ends.jsx OK
+ monster-hero/src/parts/15-dye-and-art.jsx          | 27 +++++++++++++++++++---
+ monster-hero/src/parts/20-market-notices-help.jsx  |  8 +++----
+ monster-hero/src/parts/21-assistant.jsx            |  7 +++++-
+ monster-hero/src/parts/29-rhythm-screens.jsx       | 19 ++++++++-------
+ .../src/parts/56-assistant-life-roomedit.jsx       | 26 +++++++++++++--------
+ monster-hero/src/parts/57-screen-monster-dex.jsx   | 26 ++++++++++++++++++++-
+ monster-hero/src/parts/79-xmas-novel-ends.jsx      | 15 +++++++++---
+ 7 files changed, 98 insertions(+), 30 deletions(-)

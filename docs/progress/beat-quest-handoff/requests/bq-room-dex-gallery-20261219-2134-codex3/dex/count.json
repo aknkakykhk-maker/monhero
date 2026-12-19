@@ -1,0 +1,195 @@
+{
+  "all": {
+    "n": 86,
+    "before": 3908,
+    "after": 100
+  },
+  "lineages": [
+    {
+      "lineage": "mocchi",
+      "n": 6,
+      "before": 226,
+      "after": 89
+    },
+    {
+      "lineage": "suezo",
+      "n": 4,
+      "before": 173,
+      "after": 87
+    },
+    {
+      "lineage": "golem",
+      "n": 3,
+      "before": 169,
+      "after": 169
+    },
+    {
+      "lineage": "tiger",
+      "n": 4,
+      "before": 203,
+      "after": 87
+    },
+    {
+      "lineage": "ham",
+      "n": 3,
+      "before": 127,
+      "after": 127
+    },
+    {
+      "lineage": "pixie",
+      "n": 6,
+      "before": 179,
+      "after": 89
+    },
+    {
+      "lineage": "monol",
+      "n": 3,
+      "before": 246,
+      "after": 246
+    },
+    {
+      "lineage": "plant",
+      "n": 4,
+      "before": 236,
+      "after": 87
+    },
+    {
+      "lineage": "zan",
+      "n": 2,
+      "before": 26,
+      "after": 26
+    },
+    {
+      "lineage": "ark",
+      "n": 2,
+      "before": 34,
+      "after": 34
+    },
+    {
+      "lineage": "undine",
+      "n": 3,
+      "before": 58,
+      "after": 58
+    },
+    {
+      "lineage": "yggdrasil",
+      "n": 4,
+      "before": 90,
+      "after": 86
+    },
+    {
+      "lineage": "ghost",
+      "n": 2,
+      "before": 51,
+      "after": 51
+    },
+    {
+      "lineage": "illumine",
+      "n": 2,
+      "before": 55,
+      "after": 55
+    },
+    {
+      "lineage": "kyubi",
+      "n": 2,
+      "before": 59,
+      "after": 59
+    },
+    {
+      "lineage": "dino",
+      "n": 3,
+      "before": 172,
+      "after": 172
+    },
+    {
+      "lineage": "gali",
+      "n": 3,
+      "before": 152,
+      "after": 152
+    },
+    {
+      "lineage": "naga",
+      "n": 3,
+      "before": 157,
+      "after": 157
+    },
+    {
+      "lineage": "dragon",
+      "n": 4,
+      "before": 242,
+      "after": 86
+    },
+    {
+      "lineage": "henger",
+      "n": 3,
+      "before": 169,
+      "after": 169
+    },
+    {
+      "lineage": "durahan",
+      "n": 3,
+      "before": 181,
+      "after": 181
+    },
+    {
+      "lineage": "arrowhead",
+      "n": 1,
+      "before": 37,
+      "after": 37
+    },
+    {
+      "lineage": "zilla",
+      "n": 2,
+      "before": 119,
+      "after": 119
+    },
+    {
+      "lineage": "phoenix",
+      "n": 1,
+      "before": 39,
+      "after": 39
+    },
+    {
+      "lineage": "joker",
+      "n": 1,
+      "before": 40,
+      "after": 40
+    },
+    {
+      "lineage": "gel",
+      "n": 3,
+      "before": 172,
+      "after": 172
+    },
+    {
+      "lineage": "nya",
+      "n": 3,
+      "before": 178,
+      "after": 178
+    },
+    {
+      "lineage": "metalner",
+      "n": 1,
+      "before": 43,
+      "after": 43
+    },
+    {
+      "lineage": "worm",
+      "n": 3,
+      "before": 184,
+      "after": 184
+    },
+    {
+      "lineage": "centaur",
+      "n": 1,
+      "before": 45,
+      "after": 45
+    },
+    {
+      "lineage": "colorpandora",
+      "n": 1,
+      "before": 46,
+      "after": 46
+    }
+  ]
+}

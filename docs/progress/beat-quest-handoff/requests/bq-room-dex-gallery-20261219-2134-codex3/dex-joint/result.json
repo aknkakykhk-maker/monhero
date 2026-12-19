@@ -1,0 +1,661 @@
+{
+  "webkit": "26.5",
+  "playwright": "1.62.0",
+  "tests": [
+    {
+      "size": [
+        390,
+        844,
+        3
+      ],
+      "shots": {
+        "top": {
+          "summary": {
+            "n": 86,
+            "pending": 71,
+            "missVisible": 0,
+            "images": 15,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 0,
+            "height": 4086,
+            "labelsAndArt": "c5fa1a75bbd6e28758e3949dec258b9102650a075dfd1b92bd108ea07d0f84e2"
+          },
+          "before": "c22ad8830392b0d3f5edcede0a4b6c8840e00ec9cb3919da98831a0cf2c7522e",
+          "after": "c22ad8830392b0d3f5edcede0a4b6c8840e00ec9cb3919da98831a0cf2c7522e",
+          "changed_pixels": 0
+        },
+        "middle": {
+          "summary": {
+            "n": 86,
+            "pending": 47,
+            "missVisible": 0,
+            "images": 39,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 1798,
+            "height": 4086,
+            "labelsAndArt": "f1fb3dc4ae2c9641260ad88aedfd909b8d3664e8fffa7ae008183af00f7414d1"
+          },
+          "before": "508903bc7f242b25e67eea91241c7cf60660472908fe944b13178e75c2758db7",
+          "after": "508903bc7f242b25e67eea91241c7cf60660472908fe944b13178e75c2758db7",
+          "changed_pixels": 0
+        },
+        "last": {
+          "summary": {
+            "n": 86,
+            "pending": 54,
+            "missVisible": 0,
+            "images": 32,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 3597,
+            "height": 4086,
+            "labelsAndArt": "7ee4a63a42394a520f06281393393e7dffda4404f1b79c2ce541040825063b1e"
+          },
+          "before": "e27c5e0d7c0a210fd215f1f6732f81e0d42f5245b25dc9996a1b51ee11a180b9",
+          "after": "e27c5e0d7c0a210fd215f1f6732f81e0d42f5245b25dc9996a1b51ee11a180b9",
+          "changed_pixels": 0
+        },
+        "filter": {
+          "summary": {
+            "n": 6,
+            "pending": 0,
+            "missVisible": 0,
+            "images": 6,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "mocchi",
+            "actions": [
+              "主血統 mocchi"
+            ],
+            "top": 0,
+            "height": 503,
+            "labelsAndArt": "fd833101a07e60af3ec95e72e2cc24fb646adb8949b375186a6c01d22be91ae3"
+          },
+          "before": "01f21fe675beff777ea190dabaa23b2ce47402f18ebc685ef3d1606d59f66888",
+          "after": "01f21fe675beff777ea190dabaa23b2ce47402f18ebc685ef3d1606d59f66888",
+          "changed_pixels": 0
+        },
+        "back": {
+          "summary": {
+            "n": 86,
+            "pending": 62,
+            "missVisible": 0,
+            "images": 24,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [
+              "詳細 Joker"
+            ],
+            "top": 1798,
+            "height": 4086,
+            "labelsAndArt": "b54fcad7593915702dc584374635a6c1ade62d1a62589edb2a9ed55c542b6061"
+          },
+          "before": "508903bc7f242b25e67eea91241c7cf60660472908fe944b13178e75c2758db7",
+          "after": "508903bc7f242b25e67eea91241c7cf60660472908fe944b13178e75c2758db7",
+          "changed_pixels": 0
+        }
+      },
+      "stats": {},
+      "data": {
+        "entries": 86,
+        "owned": 15,
+        "filters": 31,
+        "styleChecks": 172,
+        "lookupChecks": 352,
+        "scaled": 14
+      },
+      "audio": [
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ],
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "size": [
+        844,
+        390,
+        3
+      ],
+      "shots": {
+        "top": {
+          "summary": {
+            "n": 86,
+            "pending": 71,
+            "missVisible": 0,
+            "images": 15,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 0,
+            "height": 4034,
+            "labelsAndArt": "c5fa1a75bbd6e28758e3949dec258b9102650a075dfd1b92bd108ea07d0f84e2"
+          },
+          "before": "6867c3eeaf863821445d1bbff406d8cdd159c4bb7e3cd53d9efd312680b34c19",
+          "after": "6867c3eeaf863821445d1bbff406d8cdd159c4bb7e3cd53d9efd312680b34c19",
+          "changed_pixels": 0
+        },
+        "middle": {
+          "summary": {
+            "n": 86,
+            "pending": 50,
+            "missVisible": 0,
+            "images": 36,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 1838,
+            "height": 4034,
+            "labelsAndArt": "df269c2acecd11b5eefdd1210e3e5d177c0d785690a659862e0e3f7f95fa7fec"
+          },
+          "before": "69be6e77f54550c8c75c7a66639a01f9091361284fcfd54d2c0f7b74388e8a71",
+          "after": "69be6e77f54550c8c75c7a66639a01f9091361284fcfd54d2c0f7b74388e8a71",
+          "changed_pixels": 0
+        },
+        "last": {
+          "summary": {
+            "n": 86,
+            "pending": 60,
+            "missVisible": 0,
+            "images": 26,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 3676,
+            "height": 4034,
+            "labelsAndArt": "ba31b95f5f68d5c2a67d043b8906655bf0f57e94ec9b95553e8f92098b1802b8"
+          },
+          "before": "50d86d8a745ad9b173c18b468dc4a7b0529242bb2ed1c272f73987c397295d5a",
+          "after": "50d86d8a745ad9b173c18b468dc4a7b0529242bb2ed1c272f73987c397295d5a",
+          "changed_pixels": 0
+        },
+        "filter": {
+          "summary": {
+            "n": 6,
+            "pending": 0,
+            "missVisible": 0,
+            "images": 6,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "mocchi",
+            "actions": [
+              "主血統 mocchi"
+            ],
+            "top": 0,
+            "height": 515,
+            "labelsAndArt": "fd833101a07e60af3ec95e72e2cc24fb646adb8949b375186a6c01d22be91ae3"
+          },
+          "before": "471087f51926017c230dbac9a79bf67c88cd177fa78974b2385288da7a9a12cf",
+          "after": "471087f51926017c230dbac9a79bf67c88cd177fa78974b2385288da7a9a12cf",
+          "changed_pixels": 0
+        },
+        "back": {
+          "summary": {
+            "n": 86,
+            "pending": 65,
+            "missVisible": 0,
+            "images": 21,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [
+              "詳細 Joker"
+            ],
+            "top": 1838,
+            "height": 4034,
+            "labelsAndArt": "eb272bb14531d1ed87d5e1185c37fe853582f495382e2997a1c01854c0216d19"
+          },
+          "before": "69be6e77f54550c8c75c7a66639a01f9091361284fcfd54d2c0f7b74388e8a71",
+          "after": "69be6e77f54550c8c75c7a66639a01f9091361284fcfd54d2c0f7b74388e8a71",
+          "changed_pixels": 0
+        }
+      },
+      "stats": {},
+      "data": {
+        "entries": 86,
+        "owned": 15,
+        "filters": 31,
+        "styleChecks": 172,
+        "lookupChecks": 352,
+        "scaled": 14
+      },
+      "audio": [
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ],
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "size": [
+        320,
+        568,
+        3
+      ],
+      "shots": {
+        "top": {
+          "summary": {
+            "n": 86,
+            "pending": 74,
+            "missVisible": 0,
+            "images": 12,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 0,
+            "height": 4086,
+            "labelsAndArt": "109a067c7311e4e5fd54c5052fa5b0bdb97f7317861ddec43cd4865c8be31f21"
+          },
+          "before": "51bfcbe6b2c57d736f72b1dee1ca6564b8671ba5cbc1f5f3f0bb0066944347c2",
+          "after": "51bfcbe6b2c57d736f72b1dee1ca6564b8671ba5cbc1f5f3f0bb0066944347c2",
+          "changed_pixels": 0
+        },
+        "middle": {
+          "summary": {
+            "n": 86,
+            "pending": 56,
+            "missVisible": 0,
+            "images": 30,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 1907,
+            "height": 4086,
+            "labelsAndArt": "0359ed870721e67d83e63063ea685b85dab7846846cf7b02fba209b3e8509f45"
+          },
+          "before": "5fdb8fdd79af4f070d5e19375dc9dd3cf7115fff949fcd9f6328e2ea5bfb17c2",
+          "after": "5fdb8fdd79af4f070d5e19375dc9dd3cf7115fff949fcd9f6328e2ea5bfb17c2",
+          "changed_pixels": 0
+        },
+        "last": {
+          "summary": {
+            "n": 86,
+            "pending": 63,
+            "missVisible": 0,
+            "images": 23,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [],
+            "top": 3814,
+            "height": 4086,
+            "labelsAndArt": "4e033ced91193a0737664291c066c67c455f9aab4f397574cb456bbd2aa3ce88"
+          },
+          "before": "8f2f4bd6a8f0727723f50ec2042c2b9083ebb651acd217db6c5b01d9f9715753",
+          "after": "8f2f4bd6a8f0727723f50ec2042c2b9083ebb651acd217db6c5b01d9f9715753",
+          "changed_pixels": 0
+        },
+        "filter": {
+          "summary": {
+            "n": 6,
+            "pending": 0,
+            "missVisible": 0,
+            "images": 6,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "mocchi",
+            "actions": [
+              "主血統 mocchi"
+            ],
+            "top": 0,
+            "height": 503,
+            "labelsAndArt": "fd833101a07e60af3ec95e72e2cc24fb646adb8949b375186a6c01d22be91ae3"
+          },
+          "before": "7e79b0d303e50a882f145e36d35ad44ef90db847f511c891733d269ab1f28f7c",
+          "after": "7e79b0d303e50a882f145e36d35ad44ef90db847f511c891733d269ab1f28f7c",
+          "changed_pixels": 0
+        },
+        "back": {
+          "summary": {
+            "n": 86,
+            "pending": 68,
+            "missVisible": 0,
+            "images": 18,
+            "missing": 0,
+            "counts": "入手済み 15・未入手 15・未実装 56",
+            "filter": "all",
+            "actions": [
+              "詳細 Joker"
+            ],
+            "top": 1907,
+            "height": 4086,
+            "labelsAndArt": "16c9099e3029fbb900a361579852014ad1f0013df9d56f0944fb9b5b509968e8"
+          },
+          "before": "5fdb8fdd79af4f070d5e19375dc9dd3cf7115fff949fcd9f6328e2ea5bfb17c2",
+          "after": "5fdb8fdd79af4f070d5e19375dc9dd3cf7115fff949fcd9f6328e2ea5bfb17c2",
+          "changed_pixels": 0
+        }
+      },
+      "stats": {},
+      "data": {
+        "entries": 86,
+        "owned": 15,
+        "filters": 31,
+        "styleChecks": 172,
+        "lookupChecks": 352,
+        "scaled": 14
+      },
+      "audio": [
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ],
+        [
+          {
+            "pct": 0,
+            "track": "original_profile",
+            "gain": 0,
+            "seGain": 0,
+            "peak": 0,
+            "rms": 0,
+            "waves": [
+              "a4cc2719e0663c93dc1aba362f6f898c0033d93513048b7f4658fc82b0026c0e",
+              "cc9a9ad09155525ab413553f89d98fc35398cff2e8a8ef8559f15918b029c3a9"
+            ]
+          },
+          {
+            "pct": 50,
+            "track": "original_profile",
+            "gain": 0.03437500074505806,
+            "seGain": 0.125,
+            "peak": 0.012373809702694416,
+            "rms": 0.0020208564114626033,
+            "waves": [
+              "39946c25b0695df2d6e3a52154e911374768cfd7278fcb340f34c4487caeac47",
+              "808f6afa1ca1c9215a51d8113d011bc73e2fc28d4f5bcc0e5a5d469c4d77ce23"
+            ]
+          },
+          {
+            "pct": 100,
+            "track": "original_profile",
+            "gain": 0.550000011920929,
+            "seGain": 1,
+            "peak": 0.19798095524311066,
+            "rms": 0.03233370258340165,
+            "waves": [
+              "eeced59b78d3da93434634fd5ab2c6e60af104e5e22005dfb9f0a1a2eb06e236",
+              "e975fe961b2d455acaf190dbd16864c9c8fcc3ef399ca4ee9051c3d3777d8910"
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "inputs": {
+    "data/images/images-ally.js": "7a3e41d9dc377940b153f1c5c28205b338ced91d2b6472bf79cb75c8063ea70b",
+    "data/ally-monsters.js": "a12494414a4d20e5dc294aa39437f32e9580406c0eb92a3147bc55a1bac3ad52",
+    "data/lineages.js": "501b271556b7979e5de25e1b87e61e260e9c9b080b9f34146f6f4170c46aa4c5",
+    "src/parts/10-core.jsx": "b0540d9dd24e9112d74ecd984f62db7346b47e33a021386c1e8f734f31450bbe",
+    "src/parts/41-screen-ui.jsx": "3cb45ec9da24c4cecc48d500893a541a60beb48a331a14c22eaa9199a9a483cf",
+    "src/parts/41-place-ui.jsx": "abbe3df1466ec64c04a9e6aaef8c920a14194a7f0f8096aba9552aa5e9102c77",
+    "src/parts/21-assistant.jsx": "50cb7e3cdf002914f121f6ec10f6f202083713d949e066fba8881378ea222611",
+    "data/assistants.js": "ee25127b89415f9b9b699931e2e87e33ddd64c0aab26c267d9c7f945f92042af",
+    "src/parts/32-tactics-units.jsx": "135269f47f3f2e5dd263e74b5960602ea8e7630d2640eda8548fcd642708d7c3",
+    "src/parts/14-audio.jsx": "89170079345d5e88fa896f9e6d73f7a051f7de6362867a674f1db05a2fda4cb8",
+    "src/parts/13-bgm-and-rhythm-settings.jsx": "91cc2abaec46bbabacb894a66f58d7995db3bffd3c36190d5345241a38d21295",
+    "src/parts/17-release-changelog-login-missions.jsx": "e5e19dc518761f7163cfa0c7e8789eb95be77a2005340a4813bbc851324c0898",
+    "audio/bgm-profile.mp3": "523789845ff1a451d8b22a9c0116699d43fa4d9a2d2933f5466ce0011dbcc6e4",
+    "src/parts/11-masu-progression.jsx": "532997674e95302daaf20b59a87627cbe10825574f8eb808ba36880b11d76abc",
+    "src/parts/81-debug-trials.jsx": "e2d58707e2f24d9c7ed9ae1767699d963269067ae03cea686b5ebd11ed43392b",
+    "src/parts/15-dye-and-art.jsx": "9160f8c9b130f871f5a63da6f950b80757b5ff25b4531d14d9f27bfc384738da",
+    "src/parts/20-market-notices-help.jsx": "c8894f78a96a292fd2927c26161a8c323c19137c3594aadec2671b34ec149445",
+    "src/parts/57-screen-monster-dex.jsx": "ea5f8c3300f03170685f23575195a9a70dc61dd4302e42855a12ed77c41a772f",
+    "vendor/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "vendor/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
+    "tailwind.css": "4f6b1974eb42150ca4565ac324844a20d1f978cabb8136e708db962f5a982461",
+    "index.html": "10990eb5533a4f14e4984d4f53258a03d2d9236a612de65df41221f715f99825",
+    "images/assistant/face/myua_normal.PNG": "eae98f6e12e3243e64be42ff15b7b2ed4f1086ba26200f80b73ad60db7d06bff",
+    "images/small-art/home/management-scene.webp": "5e2e440e764a2ea62832388174b3b69200264e9327379ee706846232ef10d7cc",
+    "images/monsters/mocchi.png": "6313d2c2226d25d588c953238ee848c52384ebcbf2add12fab300f8d1a70108f",
+    "images/monsters/mitarashi.png": "b9c0850e77ce7723a2d4b1a72a817c96bca22fd98f03be3a008fb1aafba6b94c",
+    "images/monsters/golem.png": "8106dff84f6b1e14a18d26af56be53cbbcccbae1a2dbe3c40d571531041729ed",
+    "images/monsters/ham.png": "106321d09a72bea28360805f9e43261b6fc2122f5e41a953c6b52e551f836630",
+    "images/monsters/mia.PNG": "a2b1a26f451c6153b4611e587c3e087f4468524a1990630307a3b8f2382b0d56",
+    "images/monster-icons/monol.png": "849c58f7025b8a51681044589b61c83d2af1b5863720a03f10afb448d7283e5a",
+    "images/monster-icons/oboro.png": "3a736ad4ffaeb1dd4bf86983f9c090d321cb950e8085ba9a6b6638cb1e1d23e0",
+    "images/monsters/eiki.png": "0105e40f8d1a4932bde426e99fc00609d5ce4ddbefd15b4511fd2b579df41a31",
+    "images/monsters/iblis.png": "c3ce989b339d1ea62eb62a9e2b545bb13c8eae84c9a4ee7d693fa3652ec555b8",
+    "images/monsters/snegurochka.png": "9843be5ed2314fdff8962a46bf0b95eb564d22b53f5e59cc0ca5e03c35139fdb",
+    "images/monsters/yggdrasil.png": "8dddbfc4328fc80cc19dda8d896ea56ae82e2b5a26b13549a8f52423b93d258a",
+    "images/monsters/melody.png": "fe4dca0cce33292be4bee496aaf88166cbbacbe623778664163e1755fd096fb6",
+    "images/monsters/ghost.png": "a8ded23fd6347ba970ad8c191bfafe5838869b147fc741063c42cff19dd11eea",
+    "images/monsters/illumine.png": "856c3192a84818055985dd091da0195b6732480f6a545147ea8c99a1fce3aa18",
+    "images/monsters/kyubi.png": "f3711a72a8175894ff1ed52afcee96507a396b41ebe0f8f6762ac2f69daa6195",
+    "images/monsters/dino.png": "ac797293f4794ba0b06700bc9fd19fcd6ed50b2c8ad291263280d713e91f9f36",
+    "images/monsters/gali.png": "802cb6ce6f642c6c42866fd6f16bc2fcfdb652a5b67cf1b7c109d1768b032a93",
+    "images/monsters/naga.png": "07114a6c8886badb5b07e9cf21d44fe36776ab013a29454430080aca7517efe4",
+    "images/monsters/dragon.png": "3c00722a5a780dd2e38a280e04447a6d3468fc04666f1e8464bd1b5b912a3a6e",
+    "images/monsters/henger.png": "87f6df286ad0f1d23fdfa071990d0a2b52a8d2e81c3e889bdfb143ffd937ee73",
+    "images/monsters/durahan.png": "9cbb4a00954c07870075a24e6c721793265564b4c99c605fe2751b4cceda96a9",
+    "images/monsters/arrowhead.png": "64f1d371ad4d3063538221c17aa46345e2137994676b23bc0b2e2de33b3b8430",
+    "images/monsters/zilla.png": "1d39343cc42dd00cff14b30ff33bff061a030aa16b1b0f098be76bf9a22a519f",
+    "images/monsters/phoenix.png": "c9a5b27b642f4898be43f1aa8f6f5bbf22a7e63ab9dbb7bc4e534c41f438b686",
+    "images/monsters/joker.png": "6b89ffd17807c57ab23d752cd59682fd1b78c3c78b555b8dfd8dd66f2baaef04",
+    "images/monsters/jell.png": "7d1a439b82e56b2042a6a50b9e159b31576fbd53316629220c2da5074781dee9",
+    "images/monsters/mew.png": "ade472351a21b093e5e82b011fac211fce8e93561bb7e19971b4a308f4293d47",
+    "images/monsters/metalner.png": "a975f4a4dee24e8940da5ed2b9f3a24430d41a8434f98f8838b65522bf8138dd",
+    "images/monsters/worm.png": "ea6dcafd645b8e55b6680f6c1035fb6da66e9ebb29626c20969b584efd46e6df",
+    "images/monsters/centaur.png": "55e31863fe99682938ee73dd3de9ee925def621d6fabd96f68440fc49628acc8",
+    "images/monsters/colorpandora.png": "9deee820503c031c3681d73e3143b985a1cdc91b74c6b826f0b0e2065adb8826",
+    "images/monsters/c010.png": "e53142331a976ae2e14475c04bbde84ef55fbe5639ab0966eb33f851e144c0da",
+    "images/monsters/c012.png": "38661b85c0b6cd53881808f819d4bf8dcd37930bf354bf85f086e7affd1df466",
+    "images/monsters/c013.png": "fca923cd46e895626024531c1697712c86ccc39864e632e808388c7393c9c4df",
+    "images/monsters/c015.png": "8a8916e3668f43b955d01fe51e8b76c315b3281e1ab0be6a2bd747a8ab3b5ea4",
+    "images/monsters/c016.png": "197d7b651aea6ee89d3d067349350778358cc0ac9448997c16f0ae59a5937a6a",
+    "images/monsters/c017.png": "13408279524c760920ecc7ef426a82a2dcd8f3b6bb731ad4f69df845733b6d26",
+    "images/monsters/c018.png": "47a9f8c64bb30aaf9164b4ad2d7f65c46f5e061937d24b10b78599947e53d8ba",
+    "images/monsters/c019.png": "2ca0d628318ef845dcd98fa35644754a94d5ee1b4ebde11d8458bb51ba941ef1",
+    "images/monsters/c054.png": "94f20e8b1d54b0dfd6fada1797f2212bc5b04669220fa9640500c84c3c5bc6fd",
+    "images/monsters/c055.png": "ce688625bfa6a1222c3dd4bfdad83b97c2ba17518edac68dc54f17f73988f486",
+    "images/monsters/c056.png": "56ec6e0a965c0cbc50ee3a78ca14a3a8319e1be1dd4b4ed8a75d764476867241",
+    "images/monsters/c057.png": "7ab1f75096ae85a37cbed2ffaa09e04bf0c395b8aa01336c3325a0829f418f50",
+    "images/monsters/c058.png": "596afc1e78b0c0038dc2a3563d75d8dc1e6b099968c8fa85bb29b3f04d1e66e5",
+    "images/monsters/c059.png": "1964b2187f85e01d7e57fa22b61ae65c44522a31f59df3d27b1d846e74f53d64",
+    "images/monsters/c060.png": "6c8364b880c5cb0c2a25dd2e58de8bc7cd85192c9dff4f390cc307b5d7776fbd",
+    "images/monsters/c061.png": "4e015080a484444143f02b83b6448806813ced2e3211e3297eecf4f842e52b93",
+    "images/monsters/c062.png": "090cdd583324a84f454cbf2ff0818a4c087f9908bfa3236ffeab09e6dbe1f533",
+    "images/monsters/c063.png": "97693bd14c3a6b82a411cad1cc2318fd7b4a99c0fe9b0607b352a349d656072b",
+    "images/monsters/c064.png": "7e039c580e6963ecfc5fb9c8713761c424bf743970ea1ffbd0b86c2ed4c04a87",
+    "images/monsters/c065.png": "651de4a99a0b1070ed1e2e8a96f6c5c7402727e3cffff59d6f631f5339f2b0f6",
+    "images/monsters/c011.png": "44e731f843eabd5bee4b4e826f4805717d587f0d79786249dd536fd37aa4066c",
+    "images/monsters/c032.png": "5b63d78632ff0492b6df112bf5b0bcb217a5b1472d5df4238a47cd13b9c87cf4",
+    "images/monsters/c044.png": "9974686095780f3d8fd0ef5fe46ff71448e10bb858f61c08cd9ac822612da9f3",
+    "images/monsters/c014.png": "dde0b6c82d7898e38e2886dcb0bf27271d9d51eb6b7c7c63911d261d1bd18371",
+    "images/monsters/c037.png": "8479c3319aaca4c88086407ce51120ff33d7b1551bcf895a0d3800c74acd2b6e",
+    "images/monsters/kenshi-mocchi.png": "63509132e701977494ad50b98ea2f272786928d11bdced72d97d91103e3be0b2",
+    "images/monsters/c035.png": "eb9c14059560f970c8d0ffb34645779994a9b6f994822d8c68273e04b4eef837",
+    "images/monsters/c020.png": "81b9fd3f3ec0c9b4bc05fe47cc12b4f20827a886994c03618fbec52e8de780a3"
+  }
+}

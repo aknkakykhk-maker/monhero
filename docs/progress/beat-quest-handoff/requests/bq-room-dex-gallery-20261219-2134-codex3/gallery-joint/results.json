@@ -1,0 +1,346 @@
+{
+  "version": "26.5",
+  "sources": {
+    "src/parts/29-rhythm-screens.jsx": "b4c47098967f75883d3efd608d11ffbfd5ce4081207ef11253bca0033b53ff1a",
+    "src/parts/14-audio.jsx": "89170079345d5e88fa896f9e6d73f7a051f7de6362867a674f1db05a2fda4cb8",
+    "data/rhythm-mode.js": "c78b9ccbc35d6e9aed55190e1f995a15fa6c6c592c6324f75d6f402d60cf9ce5",
+    "tailwind.css": "4f6b1974eb42150ca4565ac324844a20d1f978cabb8136e708db962f5a982461"
+  },
+  "sample": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8",
+  "trials": [
+    {
+      "width": 390,
+      "height": 844,
+      "lyrics_waited": true,
+      "songs_diffs": [
+        113,
+        6
+      ],
+      "checks": {
+        "art": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "6847aaf3a69791371076b8b6efdc45a5efb4f5572dd0567f43958f520140c93a",
+            "6847aaf3a69791371076b8b6efdc45a5efb4f5572dd0567f43958f520140c93a"
+          ]
+        },
+        "lyric": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "d4655d0753c08f9dfb00cff1f036ffc9d7eac39422f4f23628472e9d066c6181",
+            "d4655d0753c08f9dfb00cff1f036ffc9d7eac39422f4f23628472e9d066c6181"
+          ]
+        },
+        "full": {
+          "size": [
+            1170,
+            2532
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "7f0697c85e0a6a3c922dff6abcb32618ee1a9adb19ab2d8a36d24134be3d840c",
+            "7f0697c85e0a6a3c922dff6abcb32618ee1a9adb19ab2d8a36d24134be3d840c"
+          ]
+        },
+        "sound": [
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          },
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "lyrics_waited": true,
+      "songs_diffs": [
+        113,
+        6
+      ],
+      "checks": {
+        "art": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "990ac9161adb6903271186cb53bf3db88d4f5a96af1eaa07d1447c5e306f0a25",
+            "990ac9161adb6903271186cb53bf3db88d4f5a96af1eaa07d1447c5e306f0a25"
+          ]
+        },
+        "lyric": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "4f43e97ea253831c6aff75679ddb1ffd6cc2b3fc64f1fc8097dcb1989088025e",
+            "4f43e97ea253831c6aff75679ddb1ffd6cc2b3fc64f1fc8097dcb1989088025e"
+          ]
+        },
+        "full": {
+          "size": [
+            2532,
+            1170
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "dcbfeec707e4d90efa422750e12d384c79ae1b22d88e62098d8a06b509f509f1",
+            "dcbfeec707e4d90efa422750e12d384c79ae1b22d88e62098d8a06b509f509f1"
+          ]
+        },
+        "sound": [
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          },
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lyrics_waited": true,
+      "songs_diffs": [
+        113,
+        6
+      ],
+      "checks": {
+        "art": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "9dc42951e0761e91f8fe535a9cec3c604c0b8180f8edb9e7e542d0d50e0796bd",
+            "9dc42951e0761e91f8fe535a9cec3c604c0b8180f8edb9e7e542d0d50e0796bd"
+          ]
+        },
+        "lyric": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "3436a86aa2873ef7c5056001ef2e89cd421c2de88256ccfa7e7da2abfee04cf6",
+            "3436a86aa2873ef7c5056001ef2e89cd421c2de88256ccfa7e7da2abfee04cf6"
+          ]
+        },
+        "full": {
+          "size": [
+            960,
+            1704
+          ],
+          "pixels_different": 0,
+          "sha256_rgb": [
+            "6902d19082f2da43f111382e8d13afba2fa8f838d6163ddd72a101f4a49b4c6b",
+            "6902d19082f2da43f111382e8d13afba2fa8f838d6163ddd72a101f4a49b4c6b"
+          ]
+        },
+        "sound": [
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          },
+          {
+            "0": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            },
+            "50": {
+              "gain": 0.5,
+              "peak": 0.3477365970611572,
+              "rms": 0.07005951223288681,
+              "digest": "e3b4e20d3c5d68926d00672227db1508bb9743190dde6a4e53d7748434a4300c"
+            },
+            "100": {
+              "gain": 1,
+              "peak": 0.6954731941223145,
+              "rms": 0.14011902446577362,
+              "digest": "75ab1522afa54e93abf772923e526911e895560adfad654a904d50f22bfbfcc8"
+            },
+            "200": {
+              "gain": 2,
+              "peak": 1.390946388244629,
+              "rms": 0.28023804893154725,
+              "digest": "e6d1d25c6b69e7d1e0380e27c8353e261c275198bb93ed97e4ae059063c2d0c8"
+            },
+            "mute": {
+              "gain": 0,
+              "peak": 0,
+              "rms": 0,
+              "digest": "41bfcfa15dd2382ba0432377a831680c2a2fcbd8f745885916e17e9a61da039b"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "first": "b2024cc746680c391d4a9326061de0c8f3f6aa2f7dc82637361f93cd4dadb984",
+  "second": "4310d7493041e817d05dd4ccd5bd8f264aed5339313f687f569842031d86cbcc",
+  "after_first": "fd6567f9f772622ac4cae913f13e702d0384a1703a334fc37379e6f1bae13d17",
+  "after_both": "d9ff4d862014e79bb20bb9bc9d474a5195b7a012991f8b6cd3b9bf0f22231f59"
+}

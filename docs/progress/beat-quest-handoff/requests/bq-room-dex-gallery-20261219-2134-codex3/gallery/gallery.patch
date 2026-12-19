@@ -1,0 +1,16 @@
+--- a/monster-hero/src/parts/29-rhythm-screens.jsx
++++ b/monster-hero/src/parts/29-rhythm-screens.jsx
+@@ -1648,9 +1648,10 @@
+   const list=(songs||[]).map((song,index)=>({song,index}));
+   const compare=(a,b)=>{
+     if(sort==='level'){
+-      const av=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
+-      const bv=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
+-      if(av!==bv)return av-bv;
++      // 並べ替えの間だけ各曲のLv.を作業用の行に控える。元の曲や譜面には書き込まない。
++      if(a.level===undefined)a.level=typeof levelOf==='function'?Number(levelOf(a.song))||0:0;
++      if(b.level===undefined)b.level=typeof levelOf==='function'?Number(levelOf(b.song))||0:0;
++      if(a.level!==b.level)return a.level-b.level;
+     }else if(sort==='name'){
+       const an=rhythmSongFullName(a.song),bn=rhythmSongFullName(b.song);
+       // 日本語も並べたいので localeCompare を使う。使えない環境では素の比較へ落ちる

@@ -1,0 +1,41 @@
+--- a/monster-hero/src/parts/57-screen-monster-dex.jsx
++++ b/monster-hero/src/parts/57-screen-monster-dex.jsx
+@@ -2,6 +2,29 @@
+ // 「デフォは動く」)。バトルの「待機中の動き」とは別に、図鑑のボタンだけで決める。
+ // 保存は新しいキー mh_dex_idle_motion_v1(true/false)。無い・壊れているときは動かす(true)
+ const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
++// 一覧の表示域と上下およそ2行だけ絵を取り寄せる。詳細画面・血統の札は対象外。
++function DexListIcon({ src }) {
++  const ref = React.useRef(null);
++  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
++  React.useEffect(() => {
++    if (show) return;
++    const el = ref.current;
++    const root = el && el.closest('[data-dex-list]');
++    if (!root) { setShow(true); return; }
++    const io = new IntersectionObserver(entries => {
++      if (entries.some(e => e.isIntersecting)) {
++        io.disconnect();
++        setShow(true);
++      }
++    }, { root, rootMargin: '264px 0px' });
++    io.observe(el);
++    return () => io.disconnect();
++  }, [show]);
++  return show
++    ? React.createElement(DexMonsterIcon, { src })
++    : React.createElement('span', { ref, 'aria-hidden': true, 'data-dex-pending': '', className: 'w-14 h-14 shrink-0' });
++}
++
+ const useDexIdleMotion = () => {
+   const [motion, setMotion] = useState(true);
+   useEffect(() => {
+@@ -282,7 +305,7 @@
+                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
+                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
+                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
+-                      <DexMonsterIcon src={iconSrc}/>
++                      <DexListIcon src={iconSrc}/>
+                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
+                       {unlocked
+                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>

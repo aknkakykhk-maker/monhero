@@ -1,0 +1,15 @@
+monster-hero/audio/bgm-kaze-ga-soyogu-basho.mp3
+monster-hero/images/assistant/face/atsu_normal.PNG
+monster-hero/images/assistant/face/dra_normal.PNG
+monster-hero/images/assistant/face/erubin_normal.PNG
+monster-hero/images/assistant/face/kiki_normal.PNG
+monster-hero/images/assistant/face/kyuko_normal.PNG
+monster-hero/images/assistant/face/momosuke_normal.PNG
+monster-hero/images/assistant/face/myua_normal.PNG
+monster-hero/images/assistant/face/sorashido_normal.PNG
+monster-hero/images/assistant/stand-normal/myua_happy.webp
+monster-hero/images/assistant/stand-normal/myua_normal.webp
+monster-hero/images/small-art/story-bg/forest_deep.jpg
+monster-hero/images/small-art/story-bg/monhero_plaza.jpg
+monster-hero/tailwind.css
+monster-hero/images/assistant/fullbody-view/mua__happy.webp
