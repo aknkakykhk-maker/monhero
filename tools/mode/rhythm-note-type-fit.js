@@ -18,7 +18,8 @@
 //   横フリック   … 向きが旋律の上がり下がりと合っている割合(上がる=右・下がる=左。旋律が動いた所だけ数える)
 'use strict';
 const fs=require('fs'),path=require('path');
-const {soundTraitsFor,flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
+const {chartOnsets}=require('./rhythm-chart-v3-onsets.js');
+const {flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
 const ROOT=path.resolve(__dirname,'..','..');
 const arg=(name,fallback=null)=>{const i=process.argv.indexOf(name);return i>=0&&i+1<process.argv.length?process.argv[i+1]:fallback;};
 const DIFFICULTIES=['EASY','NORMAL','HARD','EXPERT','MASTER'];
@@ -49,12 +50,14 @@ const reportFor=(trackId,{dir=null,source='v3fixed'}={})=>{
   const dashed=trackId.replace(/_/g,'-');
   const audioFile=path.join(authoringDir,`${dashed}-v3-audio.json`);
   if(!fs.existsSync(audioFile))return null;
-  const traits=soundTraitsFor(JSON.parse(fs.readFileSync(audioFile,'utf8')));
+  const audio=JSON.parse(fs.readFileSync(audioFile,'utf8')),traits=new Map();
   const out={trackId,difficulties:{}};
   for(const difficulty of DIFFICULTIES){
     const file=path.join(dir||authoringDir,`${dashed}-v3-${source==='v3'?'chart':'fixed'}-${difficulty.toLowerCase()}.json`);
     if(!fs.existsSync(file))continue;
-    out.difficulties[difficulty]=measure(JSON.parse(fs.readFileSync(file,'utf8')),traits);
+    const chart=JSON.parse(fs.readFileSync(file,'utf8')),rev=chart.chartRevision;
+    if(!traits.has(rev))traits.set(rev,chartOnsets(audio,rev).traitsByGrid);
+    out.difficulties[difficulty]=measure(chart,traits.get(rev));
   }
   return Object.keys(out.difficulties).length?out:null;
 };
