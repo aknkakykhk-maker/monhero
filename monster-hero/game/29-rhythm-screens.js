@@ -2697,12 +2697,14 @@ const RhythmSongSelect = ({
     };
   }, []);
   const [artPage, setArtPage] = React.useState(0);
+  const [loadLyrics, setLoadLyrics] = React.useState(false);
   const [lyricFull, setLyricFull] = React.useState(null);
   const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
+      setLoadLyrics(false);
       setLyricFull(null);
       setMvOpen(false);
     }
@@ -2710,6 +2712,7 @@ const RhythmSongSelect = ({
   const goArtPage = i => {
     const el = artPagesRef.current;
     if (!el) return;
+    if (i > 0) setLoadLyrics(true);
     el.scrollTo({
       left: i * el.clientWidth,
       behavior: 'smooth'
@@ -3795,6 +3798,7 @@ const RhythmSongSelect = ({
         onScroll: e => {
           const el = e.currentTarget;
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (!loadLyrics && el.scrollLeft > 0) setLoadLyrics(true);
           if (i !== artPage) setArtPage(i);
         },
         className: "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
@@ -3812,11 +3816,12 @@ const RhythmSongSelect = ({
       }, page.lyric ? React.createElement("button", {
         type: "button",
         "data-rhythm-song-lyric-open": true,
+        onFocus: () => setLoadLyrics(true),
         onClick: () => setLyricFull(page.src),
         "aria-label": `${page.alt}を大きく見る`,
         className: "relative"
       }, React.createElement("img", {
-        src: page.src,
+        src: loadLyrics || typeof onListen !== 'function' ? page.src : undefined,
         alt: page.alt,
         className: "max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"
       }), React.createElement("span", {

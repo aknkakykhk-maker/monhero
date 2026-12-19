@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2ac446aa53e00770
+// generated-sha256: ac9eff28972b3bd3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -29286,12 +29286,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   },[]);
   // 拡大画面のページ(0=ジャケット、1〜=歌詞カード)と、歌詞カードを原寸で見ている絵(2026-11-02 社長)
   const [artPage,setArtPage]=React.useState(0);
+  // ソロの鑑賞では、歌詞へ送る操作が始まるまで原寸の歌詞カードを読まない。閉じるまでは残して往復時に再利用する。
+  const [loadLyrics,setLoadLyrics]=React.useState(false);
   const [lyricFull,setLyricFull]=React.useState(null);
   // 曲の MV を見ている窓(r1126-106 追記3)。拡大画面の上に重ねるだけで、閉じると拡大画面に戻る
   const [mvOpen,setMvOpen]=React.useState(false);
   const artPagesRef=React.useRef(null);
-  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLyricFull(null);setMvOpen(false);}},[artZoom]);
-  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
+  React.useEffect(()=>{if(!artZoom){setArtPage(0);setLoadLyrics(false);setLyricFull(null);setMvOpen(false);}},[artZoom]);
+  const goArtPage=(i)=>{const el=artPagesRef.current;if(!el)return;if(i>0)setLoadLyrics(true);el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});};
   const playable=(songs||[]).filter(song=>(difficulties||[]).some(difficulty=>rhythmChartPlayable(song,difficulty.id)));
   // 曲を選ぶ口は、いちばん新しい onSongId を呼ぶ(2026-11-28 r1126-104 案A)。
   //   下の行の組み立てと一覧(<ul>)は、中身が変わったときだけ作り直す。作り置きした一覧の行を押しても、古い口ではなく今の口を呼ぶようにする
@@ -30073,14 +30075,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const pages=[{src:artSrc,alt:`${rhythmSongFullName(song)}のジャケット`},...lyrics.map((src,i)=>({src,alt:`${rhythmSongFullName(song)}の歌詞カード${lyrics.length>1?` ${i+1}`:''}`,lyric:true}))];
         return <div data-rhythm-song-art-pages onClick={e=>e.stopPropagation()} className="flex w-full max-w-[92%] shrink-0 flex-col items-center [--mh-art-page-h:var(--mh-art-page-h-p)] landscape:max-w-[55%] landscape:[--mh-art-page-h:88cqh]">
           <div ref={artPagesRef} data-rhythm-song-art-pager
-            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==artPage)setArtPage(i);}}
+            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(!loadLyrics&&el.scrollLeft>0)setLoadLyrics(true);if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
             style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
-                ?<button type="button" data-rhythm-song-lyric-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
-                  <img src={page.src} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                ?<button type="button" data-rhythm-song-lyric-open onFocus={()=>setLoadLyrics(true)} onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
+                  <img src={loadLyrics||typeof onListen!=='function'?page.src:undefined} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
                 :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
@@ -64192,6 +64194,30 @@ function ProfileScreen({
 // 「デフォは動く」)。バトルの「待機中の動き」とは別に、図鑑のボタンだけで決める。
 // 保存は新しいキー mh_dex_idle_motion_v1(true/false)。無い・壊れているときは動かす(true)
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+// 一覧の表示域と上下およそ2行だけ絵を取り寄せる(軽量化・コーデックス1の差分)。詳細画面・血統の札は対象外。
+// 取り寄せる前は同じ丸い枠だけを置き、一度出した絵は離れても消さない。
+function DexListIcon({ children }) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) { setShow(true); return; }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, { root, rootMargin: '264px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show
+    ? children()
+    : <span ref={ref} aria-hidden="true" data-dex-pending="" className="w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"/>;
+}
+
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -64472,7 +64498,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
-                      <DexMonsterIcon src={iconSrc}/>
+                      <DexListIcon>{()=><DexMonsterIcon src={iconSrc}/>}</DexListIcon>
                       <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>
