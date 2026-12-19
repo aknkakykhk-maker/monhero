@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fc3b2cd29228e231
+// generated-sha256: 66eb98189371a87a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8097,7 +8097,31 @@ const Audio_ = (() => {
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
         pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
-        resume:async()=>{if(playing||stopped||naturallyEnded)return playing;await ensureAudioCtxRunning();await prepareAt(offsetSeconds);if(playing||stopped||naturallyEnded)return playing;return startSource(offsetSeconds);},
+        resume:async(questResumeCurrent=null)=>{
+          if(playing||stopped||naturallyEnded)return playing;
+          if(quest && typeof questResumeCurrent==='function'){
+            // 技の途中へ戻るときは、元の出力の時計が動く場合だけ同じ位置を使う。
+            // OSの再開が返事をしない場合も待ち続けない。古い番や別画面を起動しない。
+            const epoch=questAudioEpoch, current=()=>!pageHidden&&epoch===questAudioEpoch&&ctx===audioCtx&&!playing&&!stopped&&!naturallyEnded&&questResumeCurrent();
+            if(!current())return false;
+            resumeAudioCtxNoWait();
+            if(!await questClockMoves({current},850))return false;
+            if(long){
+              let timer;
+              try {
+                const ok=await Promise.race([long.ready(offsetSeconds).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1200);})]);
+                if(!ok)return false;
+              } catch { return false; } finally { clearTimeout(timer); }
+            }
+            if(!current()||!await questClockMoves({current},200)||!current()||ctx.state!=='running')return false;
+            const started=startSource(offsetSeconds);
+            if(started){questAudioNeedsClock=false;healOnGesture=false;}
+            return started;
+          }
+          await ensureAudioCtxRunning();await prepareAt(offsetSeconds);
+          if(playing||stopped||naturallyEnded)return playing;
+          return startSource(offsetSeconds);
+        },
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},
@@ -27214,6 +27238,147 @@ const rhythmScoreFitSize=(text,maxPx,minPx)=>{
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
+// 通常ソロのジャケット・歌詞・MVの窓。操作、再生、保存の処理とは独立。
+const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) {
+ --gallery-bg:#111222;--gallery-rule:#494462;--gallery-ink:#f0eef7;--gallery-up:#8ef5f3;--gallery-mute:#bbb7d2;
+ background-color:var(--gallery-bg)!important;color:var(--gallery-ink);
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal] {
+ padding: max(10px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(10px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));
+ display:grid!important;align-content:safe center;justify-content:center!important;justify-items:stretch;align-items:start!important;
+ row-gap:0;grid-auto-flow:row;grid-template-columns:minmax(0,460px);
+ scrollbar-width:thin;overscroll-behavior:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+ box-sizing:border-box;padding:7px;
+ width:100%;max-width:none;min-width:0;min-height:0;height:min(48cqh,100cqw - 31px,388px);
+ max-height:none; margin:0;border:1px solid #4e496a;border-top:2px solid #9982d7;border-radius:0;
+ background:#1c1b31;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(48cqh - 15px,100cqw - 45px,373px);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pager] {height:100%;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-page] :is(img,button) {
+ border:0;border-radius:0;min-height:0;max-width:100%;object-fit:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-open] span {
+ background:#18182d;border-radius:0;font-size:11px; color:#eff5ff;border:1px solid #9a91b5;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;justify-items:stretch;
+ width:100%;max-width:none;min-width:0;padding:0 12px 9px;
+ border:1px solid #4e496a;border-top:0;background:#232137;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{
+ display:block;margin:0;padding:9px 0 7px;color:var(--gallery-ink);text-align:left;font-size:19px;letter-spacing:.015em;
+ overflow-wrap:anywhere;min-width:0;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]{margin:2px 0 0;flex-direction:row;justify-content:space-between;gap:5px;min-width:0;border-bottom:1px solid var(--gallery-rule);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]>div{gap:0;flex:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{min-width:0;flex:1;line-height:1.28;text-align:end;font-size:10.5px;color:var(--gallery-mute);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button{
+ box-sizing:border-box;min-height:44px;min-width:44px; padding:0;border:0;border-radius:0;background:transparent;color:#d0c7e6;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button[aria-current]{color:var(--gallery-up);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:not([data-rhythm-song-art-prev],[data-rhythm-song-art-next]){min-width:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:disabled{opacity:.42;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit]{margin:0 0 6px;text-align:left;color:var(--gallery-mute);overflow-wrap:anywhere;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit-link] {margin:0 0 4px;justify-self:start;border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-panel]{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;margin:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-by] {margin:0;color:var(--gallery-mute);text-align:right;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-mv-open],[data-rhythm-listen-options],[data-rhythm-song-art-close],[data-rhythm-song-mv-close],[data-rhythm-song-lyric-full-close]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#29263e;
+ border-radius:0;border:1px solid #615a78;box-shadow:none;color:#f5effb;font-size:13px;font-weight:800;text-shadow:none;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-open]{padding-inline:10px;background:transparent;border:0;border-bottom:1px solid #9681cc;color:#e6d4ff;justify-content:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]{width:100%;max-width:none;margin:5px 0 0;padding:5px 0 0;color:var(--gallery-ink);background:transparent;border:0;border-top:1px solid var(--gallery-rule);border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:first-child{color:#bce8ef;letter-spacing:.015em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:last-child{color:var(--gallery-mute);margin:3px 0 0;font-size:10px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{margin:4px 0 0;gap:2px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff]{
+ color:#dcd7ef;background:#191a2d;border:0;border-top:2px solid #69637d;border-radius:0;min-height:44px;min-width:0;padding:0;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] b {font-size:14px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] small {font-size:clamp(7.4px, 2.2cqw,9px);letter-spacing:-.02em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff][aria-pressed="true"]{
+ color:#101a29;background:#95eff0;border-top-color:#d0fcff;box-shadow:inset 0 -3px #51b2cb;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{
+ margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-starts]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-listen-start],[data-rhythm-listen-start-mv]) {
+ box-sizing:border-box;display:block;width:100%;min-width:0;color:#0d2030;background:#91f3ef!important;
+ border:0;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+ box-shadow:inset 0 -3px #49a9ba;padding:0 4px;font-size:13px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-start-mv] {background:#33294b!important;color:#eedcff;box-shadow:inset 0 0 0 1px #8c76b2,inset 0 -3px #1f1c2c;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{
+ min-height:44px;width:100%!important;margin:0;padding:0 8px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]::before{display:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-close] {
+ width:100%;max-width:none; margin:5px 0 0;min-height:52px!important;background:#151527;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) :is(button,a):focus-visible {
+ outline:2px solid #fff;outline-offset:-3px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] {
+ gap:8px;justify-items:center;align-content:center;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] video {
+ border:1px solid #6f5e97!important;border-top:2px solid #a893df!important;border-radius:0!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:0;align-items:start;gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-credit]{margin:0;color:#cebbe7;text-align:left;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-close]{margin:5px 0 0;min-height:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full] {
+ background-color:#11101b!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-box] {
+ top:max(58px,calc(var(--mh-sa-top,0px) + 52px))!important;
+ bottom:max(29px,calc(var(--mh-sa-bottom,0px) + 22px))!important;
+ background:#06060b;border-block:1px solid #6f5e97;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full]>p{
+ color:#d2cde2;font-size:11px;letter-spacing:.03em;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-close]{top:max(6px,var(--mh-sa-top,0px))!important;padding-inline:12px;}
+@container (max-width:710px) and (max-height:675px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]){height:min(35.5cqh,100cqw - 31px,250px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(35.5cqh - 15px,100cqw - 45px,235px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{font-size:17px;padding:7px 0 5px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{font-size:9.5px;}
+}
+@container (orientation:landscape) and (min-width:540px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+   align-self:center;width:min(44cqw,88cqh);max-width:370px;height:min(88cqh,44cqw,370px);grid-column:1;grid-row:1;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(88cqh - 15px,44cqw - 15px,355px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+   align-self:center;grid-column:2;grid-row:1;border-top:2px solid #9982d7;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{grid-template-columns:minmax(0,1fr) max-content;align-items:center; }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{min-width:48px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:16px;}
+}
+/* 見えている幕そのものが横長のときに2列。縦端末の🔄横にも同じ基準を渡せる。 */
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{--gallery-landscape-1:0px;}
+@media (orientation:landscape) and (min-width:548px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+}
+
+@container (max-width:350px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{padding-inline:9px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{gap:1px;}
+}
+@container (min-width:540px) and (max-width:690px) and (orientation:landscape){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (orientation:portrait){
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:16px;}
+}`;
 // ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
@@ -29590,6 +29755,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     </div>}
     {/* 並び替えのシート。行を1本増やさずに済むよう、選ぶところは下から出す。
         並びを変えても、選んでいる曲・難易度・自己ベスト・全国ランキングは何も変わらない。 */}
+    {/* 通常ソロの鑑賞窓にだけ掛ける。閉じた状態、レイド、デバッグ、マルチ、演奏のスタイルにはしない。 */}
+    {artZoom&&song&&typeof onListen==='function'&&<style data-rhythm-solo-gallery-skin>{RHYTHM_SOLO_GALLERY_CSS}</style>}
     {/* ジャケットの拡大。曲えらびの上に重ねるだけで、選んでいる曲・難易度・再生中の曲は動かさない。
         Tailwindが遅れて届いても真っ黒の背景と中央寄せだけは効くよう、位置と色は style にも書く。 */}
     {/* ★大きさは画面の単位(vh・vw)ではなく、この幕の中の割合で決める(2026-09-26・ユーザー報告「ジャケットアップ画面が切れてる」)。
@@ -34163,7 +34330,32 @@ scheduleTick();};
   /* 再開は 3→2→1 と数えてから(開始のカウントダウンと同じ部品を使い、READYだけ省く)。
      数えているあいだに画面を離れた・リスタートした(generationが変わった)ら鳴らさない。
      2度押しで数えが2本走らないよう resumingRef で止める */
-  const resume=async()=>{const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;if(!mountedRef.current)return;setResumeCountdown(false);if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();};
+  const resume=async()=>{
+    const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;
+    const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);
+    // 今回の復帰対策は物語の番だけ。修行・週ボス・通常演奏の再開は変えない。
+    const quest=dungeonRef.current?.quest;
+    if(quest?.turn && Number(quest.ep)>0){
+      const current=()=>mountedRef.current&&generation===generationRef.current&&runRef.current===run&&!run.finished&&run.paused&&!document.hidden;
+      try{
+        if(!await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS)||!current())return;
+        let resumed=false;
+        try{resumed=await run.audio.resume(current);}catch{}
+        if(!current())return;
+        // 音が戻らないときは、判定も結果も確定せず「この番をやり直す」へ。
+        if(!resumed){disposeRun();setView(v=>({...v,status:'error'}));return;}
+        run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+      }finally{
+        resumingRef.current=false;
+        if(mountedRef.current&&generation===generationRef.current)setResumeCountdown(false);
+      }
+      return;
+    }
+    const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;
+    if(!mountedRef.current)return;setResumeCountdown(false);
+    if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;
+    const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+  };
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   const abort=()=>{++generationRef.current;startLockRef.current=false;disposeRun();onExit();};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
@@ -64939,10 +65131,47 @@ const rhythmNoteDexHelpRow=(entry)=>{
 };
 const rhythmNoteDexHelpText=(entry)=>rhythmNoteDexHelpRow(entry).text;
 
+// 遊びかた・ノーツ図鑑だけの意匠。説明・見本・練習処理は既存のまま。
+const RHYTHM_PRACTICE_GUIDE_CSS=`/* モンヒロビートの練習台。譜面見本は実物の描画部品のまま、操作だけを区別。 */
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]){
+ --practice-ink:#111629;--practice-line:#505e7e;--practice-paper:#1b2340;--practice-lamp:#88f2ff;background:var(--practice-ink);
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex])>header{border-bottom:2px solid #636994;background:#1a1735;}
+main[data-rhythm-demo-help] [data-rhythm-demo-practice]{
+ clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ border-radius:0;background:var(--practice-lamp);color:#081527;box-shadow:inset 0 -4px #329dbb;
+}
+main[data-rhythm-demo-help] :is([data-rhythm-demo-note-dex],[data-rhythm-demo-help-tutorial],[data-rhythm-demo-help-list-back]){
+ border-radius:0;border:1px solid var(--practice-line);background:#1b2541;color:#e6f2ff;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-tutorial]{
+ border-inline:0;border-top:0;border-bottom:1px solid var(--practice-line);background:none;text-align:left;padding-inline:12px;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-group]{
+ padding:.5rem .6rem .3rem;background:#192443;color:#cce1ff!important;border-bottom:2px solid #4e729e;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]{
+ border:0;border-bottom:1px solid #455071!important;box-shadow:none;border-radius:0;
+ background:#151e36!important;margin-top:0;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]>span:first-child{display:none;}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-item]{
+ border-radius:0;border:0;border-left:3px solid #8899cb;background:var(--practice-paper);
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-swatch]{
+ display:grid;place-items:center;background:#111729;border:1px solid #7783a7;min-width:76px;min-height:60px;
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-play]{
+ background:#2b365a;color:#dffaff;border:0;border-radius:0;box-shadow:inset 0 -3px #151f38;align-self:end;width:auto;min-width:112px;padding-inline:15px;
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
+ outline:2px solid #effdff;outline-offset:-4px;
+}`;
 // ノーツ図鑑の画面。ノーツを選ぶと、本物の演奏画面でそのノーツだけが流れてきて試し打ちできる(記録には残らない)
 function RhythmNoteDexScreen({onBack,onPlay}){
   return (
     <main data-rhythm-note-dex className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
       <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
         <button aria-label="戻る" data-rhythm-note-dex-back onClick={onBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
         <div className="min-w-0 flex-1">
@@ -64985,6 +65214,7 @@ function RhythmHelpScreen({
       const nextTopic=topicIndex>=0?topics[topicIndex+1]:null;
       return (
       <main data-rhythm-demo-help className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" data-rhythm-demo-help-back onClick={()=>{if(topic)setRhythmHelpTopicId(null);else onBackToSongSelect();}} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           <div className="min-w-0 flex-1">
@@ -80008,6 +80238,115 @@ function RhythmMultiRecordSaver({ entry }) {
   return null;
 }
 
+const RHYTHM_MULTI_RECORD_LOOK = `/* モード選びから開く「記録」だけ。全国ランキング・リザルトには触れない。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record]{
+ --rec-ink:#f2f1ff;
+ --rec-muted:#c1bad4;
+ --rec-cyan:#a8f0ff;
+ --rec-gold:#f2d7a6;
+ --rec-spine:#575077;
+ --rec-rule:#403a55;
+ --rec-panel:#151225;
+ color:var(--rec-ink);background:#131025;
+ border-color:#807296;border-radius:3px 3px 0 0;
+ box-shadow:0 -4px 0 #26213b;
+ padding-inline:clamp(12px,4vw,20px);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child{
+ min-width:0;border-bottom:1px solid var(--rec-spine);padding:0 0 8px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > h3{
+ font-size:18px;font-weight:900;line-height:1.25;color:var(--rec-ink);text-shadow:none;text-wrap:pretty;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button{
+ min-width:65px;min-height:44px;
+ border:1px solid #6b6081;border-radius:1px;background:#1d1833;color:#f1ecfa;
+ box-shadow:inset 0 -2px #0f0b21;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:active{
+ box-shadow:inset 0 -1px #0f0b21;background:#322746;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button:focus-visible{
+ outline:2px solid var(--rec-cyan);outline-offset:-3px;
+}
+/* ４枚の同じカードを、一枚の集計面に。左の３項目は目盛、最高ランクを右に大きく。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,.52fr);
+ grid-template-rows:repeat(3,minmax(25px,auto));column-gap:10px;row-gap:0;
+ padding:7px 8px 7px 10px;margin:9px 0 0;text-align:start;
+ background:#201a34;border-inline-start:2px solid #9b91ba;border-bottom:1px solid var(--rec-spine);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div{
+ min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+ padding:3px 3px 3px 1px;border-radius:0;background:none;border-bottom:1px solid #48415d;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(4){border-bottom:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) small{
+ white-space:nowrap;font-size:11px;font-weight:700;line-height:1.25;color:var(--rec-muted);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) b{
+ min-width:0;color:var(--rec-ink);font-size:15px;line-height:1.25;font-weight:900;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:end;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3){
+ grid-row:1 / 4;grid-column:2;display:flex;justify-content:center;align-items:center;flex-direction:column;
+ gap:0;padding:1px 2px;border-bottom:0;border-left:1px solid #544769;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2) > div:nth-child(3) b{
+ font-size:clamp(34px,11vw,49px);line-height:1.05;color:var(--rec-cyan);letter-spacing:-.045em;
+}
+/* 最初に日付・曲、下にメンバーと点。塗った角丸札を並べず記録の罫線で区切る。 */
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul{
+ min-width:0;margin:10px 0 0;padding:0 2px 3px 0;scrollbar-width:thin;scrollbar-color:#786b96 transparent;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li{margin-block:0}
+[data-rhythm-mode-select] [data-rhythm-multi-record] > ul > li:not([data-rhythm-multi-record-row]){
+ padding:12px 13px;color:var(--rec-muted);border-top:1px dashed #655879;line-height:1.6;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{
+ position:relative;min-width:0;background:none;border-radius:0;border-bottom:1px solid var(--rec-rule);
+ padding:7px 1px 7px 10px;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]::before{
+ content:"";position:absolute;top:13px;left:2px;width:4px;height:4px;
+ background:#8b80aa;transform:rotate(45deg);pointer-events:none;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div{
+ display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+ align-items:baseline;column-gap:6px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div:has(>small:nth-of-type(2)){
+ grid-template-columns:max-content minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:first-child{
+ color:var(--rec-muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ font-size:13px;line-height:1.35;color:var(--rec-ink);
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:last-child{
+ min-width:19px;text-align:right;color:#ddddf2;font-size:14px;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > small:nth-of-type(2){
+ color:var(--rec-gold);border:1px solid #9b7a51;border-radius:1px;background:#33252f;white-space:nowrap;
+ padding:0 3px;font-size:9px;letter-spacing:.01em;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > small{
+ color:var(--rec-muted);font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-overflow:clip;
+}
+@media(orientation:landscape){
+ [data-rhythm-mode-select] [data-rhythm-multi-record]{border-radius:2px 0 0 2px;box-shadow:-4px 0 #26213b;}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] > div:nth-of-type(2){grid-template-rows:repeat(3,minmax(22px,auto));}
+ [data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row]{padding-block:5px;}
+}
+
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-multi-record-row] > div > b:first-of-type{
+ white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-select] [data-rhythm-multi-record] [data-rhythm-record-finish]{
+ display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;
+}`;
+
 // 対戦の記録(モードえらびの「記録」から開く)
 function RhythmMultiRecordSheet({ songName, onClose }) {
   const [rec, setRec] = React.useState(null);
@@ -80020,6 +80359,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
   const rank = rec && rec.bestAvg > 0 && typeof rhythmRankForScore === 'function' ? rhythmRankForScore(rec.bestAvg) : '—';
   return (
     <div className="absolute inset-0 z-[85000]">
+      <style data-monbeat-record-look>{RHYTHM_MULTI_RECORD_LOOK}</style>
       <button type="button" aria-label="記録を閉じる" className="absolute inset-0 bg-slate-950/60" onClick={onClose} />
       <div data-rhythm-multi-record className="absolute inset-x-0 bottom-0 flex h-[82%] flex-col rounded-t-2xl border-t border-cyan-400/40 bg-slate-900 p-3 shadow-2xl landscape:inset-y-0 landscape:left-auto landscape:right-0 landscape:h-full landscape:w-[55%] landscape:rounded-none landscape:rounded-l-2xl" style={{ paddingBottom: 'calc(.6rem + var(--mh-sa-bottom))' }}>
         <div className="flex shrink-0 items-center gap-2">
@@ -80042,7 +80382,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
                   {x.mvp && <small className="shrink-0 rounded-full bg-amber-300 px-1.5 text-[9px] font-black text-slate-950">👑 MVP</small>}
                   <b className="shrink-0 text-amber-200">{typeof rhythmRankForScore === 'function' ? rhythmRankForScore(x.avg) : ''}</b>
                 </div>
-                <small className="block truncate text-[10px] text-slate-400">{x.n}人{x.streak > 1 ? `・連続${x.streak}曲目` : ''}{x.names.length ? `・${x.names.join('、')}` : ''}{x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`}</small>
+                <small className="block truncate text-[10px] text-slate-400">{x.n}人{x.streak > 1 ? `・連続${x.streak}曲目` : ''}{x.names.length ? `・${x.names.join('、')}` : ''}<span data-rhythm-record-finish>{x.quit ? '・リタイア' : `・自分 ${x.score.toLocaleString()}`}</span></small>
               </li>
             ))}
           </ul>
@@ -88821,7 +89161,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
       footer={<div className="bqr-detail-foot">
         {blocked || failed ? <p role="status" data-beat-quest-drop-note>{blocked || failed}</p> : null}
         <div className="bqr-detail-actions">
-          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>閉じる</ModalSheetButton>
+          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>{blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。' ? '戦利品の一覧へ' : '閉じる'}</ModalSheetButton>
           <ModalSheetButton kind="go" data-beat-quest-drop-confirm disabled={!!blocked || busy} onClick={onTake}>{busy ? '受け取り中…' : '受け取る'}</ModalSheetButton>
         </div>
       </div>}>
@@ -88941,6 +89281,16 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  // 表示だけ: 装備が満杯でも専用武器は別の持ち物。受け取りの判定とボタンの動きは変えない。
+  const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
+  const hasGearDrop = pending.some((id) => !beatQuestIsWeaponDrop(id));
+  const capacityGuide = full && hasGearDrop || st.wok && wFull && hasWeaponDrop
+    ? hasWeaponDrop && !wFull
+      ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ']
+      : !full && pending.some((id) => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id)))
+        ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ']
+        : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
+    : null;
   const resultRef = React.useRef(null), focusAfterDrop = React.useRef(null), takeInFlight = React.useRef(false);
   const [dropView, setDropView] = React.useState('');
   const [dropBusy, setDropBusy] = React.useState(false);
@@ -89039,9 +89389,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         </div>
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
         {got.length || pending.length ? (
-          <div className="drops" data-beat-quest-result-drops>
+          <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (capacityGuide?.[0] || (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
@@ -89488,6 +89838,7 @@ const BeatQuestCoach = () => {
     <div data-beat-quest-coach={step.id} aria-live="polite">
       <div className="mhbq-coach-bubble"><small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b></div>
     </div>, expSeat);
+  const line = step.id === 'drops' ? document.querySelector(step.sel)?.getAttribute('data-bq-drop-capacity-coach') || step.t : step.t;
   const below = r.top < vh * 0.45; // 指す物が上の方なら吹き出しは下に
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
@@ -89498,7 +89849,7 @@ const BeatQuestCoach = () => {
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
       <div className={`mhbq-coach-bubble${!seat && below ? ' below' : ''}`} style={bubble}>
-        <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{step.t}</b>
+        <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{line}</b>
       </div>
     </div>
   );
