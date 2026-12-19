@@ -13,17 +13,17 @@ const OUT = process.argv[2];
 if (!OUT) { console.log('使い方: MH_OPEN_FLAGS=FLORIEL_OPEN node image/make-floriel-dye-sheet.js <出力フォルダ>'); process.exit(1); }
 const FONT = '"IPAGothic", "Noto Sans CJK JP", sans-serif';
 const FORMS = [
-  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼', '③うさ耳・光の輪・花の飾り', '④服・スカート・裾・リボン', '⑤花束'] },
+  { key: 'FLORIEL_IMG', label: '変身後(花束)', regions: ['①髪', '②翼', '③うさ耳・光の輪・花の飾り', '④服(上半身・袖・手袋)', '⑤花束', '⑥スカート(白と金)・靴下', '⑦裾(青い長い裾)・リボン・靴'] },
   { key: 'FLORIEL_BASE_IMG', label: '変身前(小動物)', regions: ['①体の毛', '②耳', '③翼', '④リボン・光の輪・花の輪', '⑤胸と額の金の模様'] },
 ];
-// 見本の配色(色の札@濃さ。①〜⑤の順)。予告の見本(make-floriel-dye-preview.js)の A〜D と同じ
+// 見本の配色(色の札@濃さ。①から順)。変身後は7部位を全部別の色、変身前は5部位。予告の見本(make-floriel-dye-preview.js)の A〜D と同じ
 const PALETTES = {
-  A: ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'],
-  B: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'],
-  C: ['lime_light@85', 'green_light@85', 'teal_light@85', 'teal@80', 'yellow_light@85'],
-  D: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'pink_light@90'],
+  A: { after: ['pink_light@90', 'pink@70', 'magenta_light@85', 'red_light@60', 'yellow_light@85', 'magenta@60', 'purple@80'], before: ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'] },
+  B: { after: ['sky_light@60', 'purple@75', 'blue_light@80', 'purple_light@70', 'yellow_light@85', 'sky@70', 'blue@85'], before: ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'] },
+  C: { after: ['lime_light@85', 'green_light@85', 'teal_light@85', 'yellow_light@70', 'pink_light@85', 'lime@60', 'teal@80'], before: ['lime_light@85', 'green_light@85', 'teal_light@85', 'teal@80', 'yellow_light@85'] },
+  D: { after: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red_light@70', 'pink_light@90', 'yellow@70', 'red@80'], before: ['orange_light@90', 'orange@70', 'yellow_light@85', 'red@80', 'pink_light@90'] },
 };
-const REGION_COLORS = ['#e63c3c', '#3cc850', '#3c6ef0', '#f0d228', '#dc3cdc'];
+const REGION_COLORS = ['#e63c3c', '#3cc850', '#3c6ef0', '#f0d228', '#dc3cdc', '#28d2dc', '#f58c1e'];
 
 const dyed = async (dye, url, colors) => {
   const src = await decodeDataUrl(url);
@@ -51,6 +51,7 @@ const regionMap = async (dye, url) => {
   x.drawImage(src, 0, 0);
   const masks = await dye.getDyeRegionMasks('Floriel', url);
   for (let i = 0; i < masks.length; i++) {
+    if (!masks[i]) continue;
     const ma = await decodeDataUrl(masks[i]);
     const t = createCanvas(W, H), tx = t.getContext('2d');
     tx.fillStyle = REGION_COLORS[i]; tx.fillRect(0, 0, W, H);
@@ -69,22 +70,22 @@ const regionMap = async (dye, url) => {
   const CELL = 360, PAD = 20;
   // 部位分けの図: 左右に元の絵と部位の図、変身後・変身前の2段
   {
-    const W = PAD + (CELL + PAD) * 2 + 420, H = PAD + (CELL + 60 + PAD) * FORMS.length;
+    const W = PAD + (CELL + PAD) * 2 + 470, H = PAD + (CELL + 140 + PAD) * FORMS.length;
     const c = createCanvas(W, H), x = c.getContext('2d');
     x.fillStyle = '#262b40'; x.fillRect(0, 0, W, H);
     for (const [r, f] of FORMS.entries()) {
-      const y0 = PAD + r * (CELL + 60 + PAD);
+      const y0 = PAD + r * (CELL + 140 + PAD);
       const src = await decodeDataUrl(images[f.key]);
       const map = await regionMap(dye, images[f.key]);
       x.fillStyle = '#fff'; x.font = `bold 28px ${FONT}`; x.fillText(f.label, PAD, y0 + 30);
       x.drawImage(src, PAD, y0 + 50, CELL, CELL);
       x.drawImage(map, PAD * 2 + CELL, y0 + 50, CELL, CELL);
       f.regions.forEach((name, i) => {
-        const ly = y0 + 90 + i * 60;
+        const ly = y0 + 90 + i * 52;
         x.fillStyle = REGION_COLORS[i]; x.fillRect(PAD * 3 + CELL * 2, ly - 24, 32, 32);
         x.fillStyle = '#fff'; x.font = `bold 24px ${FONT}`; x.fillText(name, PAD * 3 + CELL * 2 + 44, ly);
       });
-      x.fillStyle = '#ccc'; x.font = `20px ${FONT}`; x.fillText(f.key === 'FLORIEL_IMG' ? '染めない所: 肌と目' : '染めない所: 目', PAD * 3 + CELL * 2, y0 + 90 + 5 * 60);
+      x.fillStyle = '#ccc'; x.font = `20px ${FONT}`; x.fillText(f.key === 'FLORIEL_IMG' ? '染めない所: 肌と目' : '染めない所: 目', PAD * 3 + CELL * 2, y0 + 90 + f.regions.length * 52);
     }
     fs.writeFileSync(path.join(OUT, '4a-dye-regions.jpg'), c.toBuffer('image/jpeg', { quality: 0.88 }));
   }
@@ -97,7 +98,7 @@ const regionMap = async (dye, url) => {
     for (const [r, f] of FORMS.entries()) {
       const y0 = PAD + r * (CELL + 50 + PAD);
       for (const [k, key] of keys.entries()) {
-        const img = await dyed(dye, images[f.key], PALETTES[key]);
+        const img = await dyed(dye, images[f.key], PALETTES[key][f.key === 'FLORIEL_IMG' ? 'after' : 'before']);
         const x0 = PAD + k * (CELL + PAD);
         x.fillStyle = '#39405e'; x.fillRect(x0, y0 + 40, CELL, CELL);
         x.drawImage(img, x0, y0 + 40, CELL, CELL);
@@ -105,7 +106,7 @@ const regionMap = async (dye, url) => {
       }
     }
     x.fillStyle = '#ccc'; x.font = `20px ${FONT}`;
-    x.fillText('A 桜 / B 月夜 / C 若葉 / D 夕やけ(①〜⑤を色の札と濃さで染めた。ゲームと同じ処理)', PAD, H - 18);
+    x.fillText('A 桜 / B 月夜 / C 若葉 / D 夕やけ(変身後は①〜⑦・変身前は①〜⑤を、色の札と濃さで全部別の色に染めた。ゲームと同じ処理)', PAD, H - 18);
     fs.writeFileSync(path.join(OUT, '4b-dye-samples.jpg'), c.toBuffer('image/jpeg', { quality: 0.88 }));
   }
   console.log(`書き出しました: ${OUT}`);

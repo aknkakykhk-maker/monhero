@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ba51ad820aea1b8d
+// source-sha256: bb05ec50ddd9feb5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -14759,6 +14759,14 @@ const MASU_COLOR_REGION_HUES = {
       hue: 300,
       noAAGuard: true,
       noEdgeGuard: true
+    }, {
+      hue: 180,
+      noAAGuard: true,
+      noEdgeGuard: true
+    }, {
+      hue: 30,
+      noAAGuard: true,
+      noEdgeGuard: true
     }]
   } : {}),
   Undine: [{
@@ -15319,6 +15327,8 @@ const _exactDyeMaskRegion = (pixels, offset) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
   return -1;
 };
 const DYE_REGION_MASK_CACHE_MAX = 32;
@@ -15403,7 +15413,10 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
               y = i / w | 0;
             const [hh, ss, vv] = _rgbToHsv(r, g, b);
             if (!exactMask && _isExcludedDyePixel(baseId, hh, ss, vv, x / w, y / h)) continue;
-            const region = exactMask ? _exactDyeMaskRegion(exactMask, o) : baseId === 'Pandora' ? _getPandoraExactRegion((x + 0.5) / w, (y + 0.5) / h) : baseId === 'Mia' ? _getMiaExactRegion((x + 0.5) / w, (y + 0.5) / h) : baseId === 'Undine' ? _getUndineExactRegion((x + 0.5) / w, (y + 0.5) / h) : _classifyDyePixel(hh, ss, vv, x / w, y / h, regionDefs);
+            const region = exactMask ? (() => {
+              const reg = _exactDyeMaskRegion(exactMask, o);
+              return reg < regionDefs.length ? reg : -1;
+            })() : baseId === 'Pandora' ? _getPandoraExactRegion((x + 0.5) / w, (y + 0.5) / h) : baseId === 'Mia' ? _getMiaExactRegion((x + 0.5) / w, (y + 0.5) / h) : baseId === 'Undine' ? _getUndineExactRegion((x + 0.5) / w, (y + 0.5) / h) : _classifyDyePixel(hh, ss, vv, x / w, y / h, regionDefs);
             if (region < 0) continue;
             const def = regionDefs[region];
             const skipAAGuard = !!(def && typeof def === 'object' && def.noAAGuard);
@@ -15499,7 +15512,7 @@ const MASU_COLOR_REGION_DYE = {
       gloss: 0.3
     }, {
       gloss: 0.3
-    }, {}, {}]
+    }, {}, {}, {}, {}]
   } : {}),
   Ark: [{
     gloss: 1.0,
@@ -16002,11 +16015,21 @@ const MONSTER_BEFORE_ARTS = Object.freeze({
   } : {})
 });
 const _plainArtUrl = u => String(u || '').split('?')[0];
+const MONSTER_BEFORE_REGION_COUNT = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: 5
+  } : {})
+});
 const monsterHasBeforeForm = baseId => !!(baseId && MONSTER_BEFORE_ARTS[baseId]);
 const monsterBeforeArtUrl = baseId => (monsterHasBeforeForm(baseId) ? MONSTER_BEFORE_ARTS[baseId][0] : '') || '';
 const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some(a => _plainArtUrl(a) === _plainArtUrl(src)));
+};
+const dyeRegionCountForArt = (baseId, src) => {
+  const all = dyeRegionCount(baseId);
+  const before = isMonsterBeforeArt(baseId, src) ? MONSTER_BEFORE_REGION_COUNT[baseId] : null;
+  return Number.isInteger(before) && before > 0 && before < all ? before : all;
 };
 const normalizeMasuColorsBefore = value => Array.isArray(value) ? value.slice(0, 8).map(c => typeof c === 'string' && c ? c : null) : [];
 const withMonsterBeforeColors = (colors, before) => {
@@ -16600,7 +16623,7 @@ const MonsterArtFrame = ({
     } : fit
   }), children);
 };
-const DYE_REGION_LABELS = ['①', '②', '③', '④', '⑤', '⑥'];
+const DYE_REGION_LABELS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 const DYE_FORM_ITEMS = [{
   id: 'after',
   label: '変身後',
@@ -16631,7 +16654,7 @@ const DyeTabbedSheet = ({
   'aria-label': ariaLabel
 }) => {
   const [region, setRegion] = useState(0);
-  const regionCount = dyeRegionCount(baseId);
+  const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -16686,7 +16709,7 @@ const DyeTabbedSheet = ({
     "data-dye-tabs": true,
     role: "tablist",
     "aria-label": "染める部位",
-    className: "flex gap-1 shrink-0"
+    className: regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0' : 'flex gap-1 shrink-0'
   }, Array.from({
     length: regionCount
   }, (_, i) => React.createElement("button", {
@@ -16707,6 +16730,7 @@ const DyeTabbedSheet = ({
     className: "flex-1 min-h-0 overflow-y-auto mh-scroll"
   }, React.createElement(DyeRegionColorControls, {
     baseId: baseId,
+    count: regionCount,
     colors: colors,
     onChange: onChange,
     onCustom: onCustom,
@@ -16722,9 +16746,10 @@ const DyeRegionColorControls = ({
   only = null,
   big = false,
   names = null,
-  tone = 'pink'
+  tone = 'pink',
+  count = null
 }) => {
-  const regionCount = dyeRegionCount(baseId);
+  const regionCount = Number.isInteger(count) && count > 0 ? count : dyeRegionCount(baseId);
   const regionLabels = DYE_REGION_LABELS;
   const selCls = tone === 'yellow' ? 'border-yellow-300 ring-2 ring-yellow-300' : 'border-fuchsia-400 ring-2 ring-fuchsia-400';
   return React.createElement("div", {
@@ -106570,7 +106595,7 @@ const DexColorSwatches = ({
 }) => dexHasColors(colors) ? React.createElement("span", {
   className: "flex -space-x-1 shrink-0",
   "aria-hidden": "true"
-}, colors.filter(Boolean).slice(0, 5).map((c, i) => React.createElement("span", {
+}, colors.filter(Boolean).slice(0, 7).map((c, i) => React.createElement("span", {
   key: i,
   className: "w-3.5 h-3.5 rounded-full border border-black/40",
   style: {
@@ -403734,11 +403759,12 @@ function MonsterHeroGame() {
         setDyePreviewColors([]);
         setCustomColorPicker(null);
       };
-      const regionCount = dyeRegionCount(masu.baseId);
       const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm === 'before' ? 'before' : 'after';
       const colorsOfForm = f => f === 'before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
       const curColors = colorsOfForm(dyeForm);
       const dyeSrc = dyeForm === 'before' ? monsterBeforeArtUrl(masu.baseId) : base.imgUrl || base.iconUrl;
+      const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
+      const regionCountOf = f => dyeRegionCountForArt(masu.baseId, f === 'before' ? monsterBeforeArtUrl(masu.baseId) : base.imgUrl || base.iconUrl);
       const regionLabels = ['①', '②', '③'];
       const noChange = Array.from({
         length: regionCount
@@ -403757,7 +403783,7 @@ function MonsterHeroGame() {
           setDyeTargetForm(f);
           setCustomColorPicker(null);
           setDyePreviewColors(Array.from({
-            length: regionCount
+            length: regionCountOf(f)
           }, (_, i) => cur[i] || null));
         },
         title: `${masu.name}を染める`,

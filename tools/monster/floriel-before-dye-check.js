@@ -1,4 +1,4 @@
-// フロリエルの「変身前の5色」(colorsBefore)の作りを見張る(2026-12-19 社長「どっちも染色できるようにしよう」・窓口の決め 案1)。
+// フロリエルの「変身前の5色」(colorsBefore)と変身後の7部位の作りを見張る(2026-12-19 社長「どっちも染色できるようにしよう」・窓口の決め 案1)。
 //
 //   node monster/floriel-before-dye-check.js
 //
@@ -71,6 +71,20 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   check('保存は今の mh_masu_mons のまま(新しい mh_* のキーを足さない)', !/mh_[a-z_]*before/i.test(app + dye + prog));
   check('染色の画面は選んだ姿を useDyeItem へ渡す', app.includes('useDyeItem(masu.id, dyePreviewColors, dyeForm)'));
   check('開くたびに変身後から始める(2か所)', (app.match(/setDyeTargetForm\('after'\)/g) || []).length === 2);
+}
+// 変身後は7部位・変身前は5部位(2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」)
+{
+  const hues = slice(dye, '    Floriel: [', '    ],');
+  check('変身後は7部位(①〜⑤の番号は前のまま・⑥スカート ⑦裾・リボン)', (hues.match(/\{ hue:/g) || []).length === 7);
+  check('光沢の表も7部位ぶん', dye.includes('Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] }'));
+  check('変身前の絵は5部位(MONSTER_BEFORE_REGION_COUNT)', /MONSTER_BEFORE_REGION_COUNT = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: 5 \}/.test(dye));
+  check('マスクの色は⑥水色・⑦橙まで読める', dye.includes('if (g > 200 && b > 200 && r < 80) return 5;') && dye.includes('if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;'));
+  check('部位の数より大きい番号のマスクの色は染めない(5部位の子のマスクに水色・橙があっても落ちない)', dye.includes('return reg < regionDefs.length ? reg : -1;'));
+  check('部位の番号は⑦まで書ける', /const DYE_REGION_LABELS = \[[^\]]*'⑦'/.test(dye));
+  check('染色の画面の部位の数は絵ごと(変身前は5つ)', dye.includes('const regionCount = dyeRegionCountForArt(baseId, src);') && app.includes('const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);'));
+  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0'"));
+  const lib = read('tools/image/dye-mask-lib.js');
+  check('マスクを書く道具も7色', lib.includes('[0, 255, 255], [255, 128, 0]]'));
 }
 // 図鑑の色見本は図鑑の絵(変身後)にそろえる
 check('図鑑の色見本の丸い絵は変身後', dex.includes('isMonsterBeforeArt(mon.id, mon.iconUrl) ? (mon.imgUrl || mon.iconUrl)'));

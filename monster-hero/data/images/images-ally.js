@@ -127,7 +127,7 @@ const FLORIEL_IMG = "images/monsters/floriel.png?v=4f3703dce210";
 const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
 const FLORIEL_ICON = FLORIEL_BASE_IMG;
 const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=6da8efd90dc6";
-const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=ba6bd7d91cf7";
+const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=12278187ddf4";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";

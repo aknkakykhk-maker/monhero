@@ -35070,11 +35070,12 @@ function MonsterHeroGame() {
         setDyePreviewColors([]);
         setCustomColorPicker(null);
       };
-      const regionCount = dyeRegionCount(masu.baseId);
       const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm === 'before' ? 'before' : 'after';
       const colorsOfForm = f => f === 'before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
       const curColors = colorsOfForm(dyeForm);
       const dyeSrc = dyeForm === 'before' ? monsterBeforeArtUrl(masu.baseId) : base.imgUrl || base.iconUrl;
+      const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
+      const regionCountOf = f => dyeRegionCountForArt(masu.baseId, f === 'before' ? monsterBeforeArtUrl(masu.baseId) : base.imgUrl || base.iconUrl);
       const regionLabels = ['①', '②', '③'];
       const noChange = Array.from({
         length: regionCount
@@ -35093,7 +35094,7 @@ function MonsterHeroGame() {
           setDyeTargetForm(f);
           setCustomColorPicker(null);
           setDyePreviewColors(Array.from({
-            length: regionCount
+            length: regionCountOf(f)
           }, (_, i) => cur[i] || null));
         },
         title: `${masu.name}を染める`,

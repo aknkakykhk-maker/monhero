@@ -3119,7 +3119,7 @@ const DexColorSwatches = ({
 }) => dexHasColors(colors) ? React.createElement("span", {
   className: "flex -space-x-1 shrink-0",
   "aria-hidden": "true"
-}, colors.filter(Boolean).slice(0, 5).map((c, i) => React.createElement("span", {
+}, colors.filter(Boolean).slice(0, 7).map((c, i) => React.createElement("span", {
   key: i,
   className: "w-3.5 h-3.5 rounded-full border border-black/40",
   style: {

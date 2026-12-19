@@ -24756,19 +24756,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const base = masu && ALL_PLAYER_MONSTERS[masu.baseId];
           if (!masu || !base) { setDyeTargetMasuId(null); setDyePreviewColors([]); return null; }
           const closeDyePicker = () => { setDyeTargetMasuId(null); setDyePreviewColors([]); setCustomColorPicker(null); };
-          const regionCount = dyeRegionCount(masu.baseId);
-          // 変身前の姿がある子は、切り替えた側の姿の絵と5色を出す(変身前の色は colorsBefore・無ければ元の色)
+          // 変身前の姿がある子は、切り替えた側の姿の絵と色を出す(変身前の色は colorsBefore・無ければ元の色)。部位の数も姿ごと(フロリエルは変身後7・変身前5)
           const dyeForm = monsterHasBeforeForm(masu.baseId) && dyeTargetForm==='before' ? 'before' : 'after';
           const colorsOfForm = (f) => f==='before' ? normalizeMasuColorsBefore(masu.colorsBefore) : getMasuColors(masu);
           const curColors = colorsOfForm(dyeForm);
           const dyeSrc = dyeForm==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl);
+          const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
+          const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (base.imgUrl||base.iconUrl));
           const regionLabels = ['①','②','③'];
           const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
             <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
-              form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCount},(_,i)=>cur[i]||null)); }}
+              form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCountOf(f)},(_,i)=>cur[i]||null)); }}
               title={`${masu.name}を染める`} onClose={closeDyePicker}
               onChange={(idx,colorId)=>setDyePreviewColors(prev=>{const next=[...prev];next[idx]=colorId;return next;})}
               onCustom={(idx)=>{const parsed=_parseCustomColorId(dyePreviewColors[idx]);setCustomColorPicker({mode:'production',idx,h:parsed?.h??210,s:parsed?.s??.7,v:parsed?.v??.7});}}

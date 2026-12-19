@@ -37,8 +37,8 @@ const serve = () => new Promise((resolve) => {
   server.listen(PORT, () => resolve(server));
 });
 
-// 変身後 = 予告の見本 A(桃)/ 変身前 = 見本 B(青)。違いが一目で分かる組み合わせ
-const AFTER = ['pink_light@90', 'pink@70', 'magenta_light@85', 'magenta@75', 'pink_light@85'];
+// 変身後 = 予告の見本 A(桜・7部位)/ 変身前 = 見本 B(月夜・5部位)。違いが一目で分かる組み合わせ
+const AFTER = ['pink_light@90', 'pink@70', 'magenta_light@85', 'red_light@60', 'yellow_light@85', 'magenta@60', 'purple@80'];
 const BEFORE = ['sky_light@60', 'purple@75', 'blue_light@80', 'blue@85', 'purple_light@85'];
 
 const SCENES = [
