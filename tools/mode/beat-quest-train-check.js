@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { Q, prepare, fight } = require('./beat-quest-measure');
 const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat();
 const progress = (n) => ({ cleared: Array.from({ length: n }, (_, i) => i + 1) });
-const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26]];
+const ranges = [[1,8],[4,11],[6,14],[8,16],[12,20],[14,22],[16,24],[18,26],[22,30],[24,32],[26,34],[28,36]];
 assert.equal(spots[0].after, 2);
 for (const [i, spot] of spots.entries()) {
   const [lo, hi] = ranges[i];
@@ -14,12 +14,12 @@ for (const [i, spot] of spots.entries()) {
   const open = Q.beatQuestTrainLevels(progress(spot.after), spot);
   assert.equal(open.length, hi - lo + 1);
   assert.equal(open[0], lo); assert.equal(open.at(-1), hi);
-  assert.deepEqual(open, Q.beatQuestTrainLevels(progress(20), spot));
+  assert.deepEqual(open, Q.beatQuestTrainLevels(progress(Math.max(...spots.map(x => x.after))), spot));
   for (const lv of open) {
     const now = Q.beatQuestTrainLord(spot, lv);
     assert.equal(now.lv, lv);
     assert.equal(now.sp, spot.foes.at(-1)); assert(now.songId);
-    if (lv <= 20) {
+    if (lv <= Math.max(20, Math.ceil(spot.after / 10) * 10)) {
       const boss = Q.beatQuestStoryBossOf(lv);
       assert(now.hp < boss.hp / (boss.adventureTaken || 1) && now.atk <= boss.atk);
     }
@@ -55,7 +55,7 @@ for (let seed = 1; seed <= 1000; seed++) {
   assert.equal(time.run.exp, 0); assert.equal(Array.isArray(time.run.replayDrops), false);
 }
 assert(changed > 0 && changed < 230);
-console.log('8か所の開放と伸び、落とし物1000組。防具狙いで置き換えた出発:', changed);
+console.log(spots.length + 'か所の開放と伸び、落とし物1000組。防具狙いで置き換えた出発:', changed);
 if (process.argv.includes('--measure') || process.argv.includes('--stretch')) {
   const stretch = process.argv.includes('--stretch'), count = stretch ? 35 : 20;
   const avg = (xs, key) => +(xs.reduce((n, x) => n + x[key], 0) / xs.length).toFixed(1);

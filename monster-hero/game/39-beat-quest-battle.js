@@ -1,4 +1,4 @@
-const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
+const BEAT_QUEST_STORY_BATTLE_BG = Object.freeze({
   11: 'bq2_fog_bridge',
   12: 'bq2_lighthouse_day',
   13: 'bq2_harbor_inn',
@@ -8,13 +8,27 @@ const BEAT_QUEST_CH2_BATTLE_BG = Object.freeze({
   17: 'bq2_lighthouse_night',
   18: 'bq2_breakwater_dawn',
   19: 'bq2_undersea_passage',
-  20: 'bq2_undersea_hall'
+  20: 'bq2_undersea_hall',
+  21: 'bq3_beach',
+  22: 'bq3_grove',
+  23: 'bq3_bell_town',
+  24: 'bq3_chest_cape',
+  25: 'bq3_herb_hill',
+  26: 'bq3_island_quay',
+  27: 'bq3_storehouse',
+  28: 'bq3_storehouse',
+  29: 'bq3_beach',
+  30: 'bq3_chest_cape'
 });
-const beatQuestCh2BattleBgStyle = b => {
+const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({
+  18: 'bq2_undersea_passage',
+  28: 'bq3_island_quay'
+});
+const beatQuestStoryBattleBgStyle = b => {
   const run = b?.run;
-  if (!Number.isInteger(run?.story) || run.story < 11 || run.story > 20 || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  const key = run.story === 18 && b.foe?.kind === 'boss' ? 'bq2_undersea_passage' : BEAT_QUEST_CH2_BATTLE_BG[run.story];
-  const src = STORY_SCENE_IMAGES[key];
+  if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
+  const key = b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story] || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  const src = key && STORY_SCENE_IMAGES[key];
   return src ? {
     '--bq-ch2-battle-bg': `url("${src}")`
   } : undefined;
@@ -890,7 +904,7 @@ const BeatQuestScene = ({
     className: `mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}`,
     style: {
       '--amp': amp,
-      ...beatQuestCh2BattleBgStyle(b)
+      ...beatQuestStoryBattleBgStyle(b)
     },
     onClick: finish
   }, React.createElement("div", {
@@ -2143,7 +2157,7 @@ const BeatQuestBattleView = ({
     "aria-label": "戦いの記録",
     tabIndex: wide ? 0 : undefined
   }, beatQuestBattleLogText(last, b, true)) : null;
-  const backdrop = beatQuestCh2BattleBgStyle(b);
+  const backdrop = beatQuestStoryBattleBgStyle(b);
   return React.createElement("div", {
     className: `bqv-main${wide ? ' bqv-wide' : ''}`,
     "data-bq-turn": active ? active.who : undefined,
