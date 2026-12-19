@@ -1,0 +1,18 @@
+前後比べ(3曲・EASY,NORMAL,HARD,EXPERT,MASTER・15→15譜面の合計)
+押せない　　　　　　　　　　　　        2 →        0
+帯の中　　　　　　　　　　　　　        2 →        0
+交差　　　　　　　　　　　　　　       90 →       19
+届きにくい　　　　　　　　　　　      295 →      108
+跳び　　　　　　　　　　　　　　      155 →      186
+連打　　　　　　　　　　　　　　      571 →      512
+ノーツ数　　　　　　　　　　　　    10842 →    10835
+見せ場(組)　　　　　　　　　　    132.5 →    119.5
+見せ場のサビ率　　　　　　　　　     0.06 →     0.06
+サビ/ほかの密度　　　　　　　　     1.43 →     1.44
+溜め/その前の密度　　　　　　　     1.12 →      1.1
+盛り上がりとの合い方　　　　　　     0.59 →     0.59
+　いちばん低い　　　　　　　　　     0.34 → 0.31(mu_itsuwari_no_gaika EXPERT)
+静かなのに重い区切り　　　　　　       56 →       54
+短い動機の小節　　　　　　　　　      768 →      768
+動機: 元と同じ向き　　　　　　 1161/1741=0.67 → 1214/1750=0.69
+Lv. が2以上動いた譜面: mu_itsuwari_no_gaika:NORMAL 20→22 / the_kiosk_beat:HARD 17→19 / the_kiosk_beat:EXPERT 27→29 / the_city_beneath_the_comets_full:HARD 22→25 / the_city_beneath_the_comets_full:EXPERT 35→37

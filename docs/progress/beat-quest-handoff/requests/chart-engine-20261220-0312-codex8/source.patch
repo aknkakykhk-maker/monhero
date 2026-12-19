@@ -1,0 +1,917 @@
+diff --git a/tools/mode/rhythm-chart-flow-check.js b/tools/mode/rhythm-chart-flow-check.js
+index 6cac0497c0b0c985fb7f517489ad54de2fa3596d..f1ccea28969a181b44490fe204d20e0bf4b1121c 100644
+--- a/tools/mode/rhythm-chart-flow-check.js
++++ b/tools/mode/rhythm-chart-flow-check.js
+@@ -46,12 +46,17 @@ ok(`Rev.${FLOW_FIRST_REVISION} 以上の曲(新曲)は flowPlacement:true を書
+       if(!(m.jumpRate<=JUMP_MAX))bad.push(`${id} ${d} 跳び${m.jumpRate}(上限${JUMP_MAX})`);}}
+   ok(`公開中の新曲の EXPERT・MASTER は流れで押せる(流れ EXPERT≥${FLOW_MIN.EXPERT}・MASTER≥${FLOW_MIN.MASTER}・跳び≤${JUMP_MAX})`,measured>0&&bad.length===0,bad.slice(0,8).join(' / ')||`${measured}譜面`);}
+ // ①② 実際に作って比べる(短い曲の HARD・書き込みなし)
++// toriko は Rev.38 で flowPlacement:true。未指定の曲と指定済みの曲の両方を検査する。
+ const track='toriko',diff='HARD';
+-const plain=generate(track,diff,0,false);
+-const defaultRun=(()=>{const os=require('os'),{spawnSync}=require('child_process');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-flow-'));
+-  const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',track,'--difficulty',diff,'--output-dir',dir,'--write'],{encoding:'utf8',maxBuffer:64*1024*1024});
+-  const text=r.status===0?fs.readFileSync(path.join(dir,`${track}-v3-chart-${diff.toLowerCase()}.json`),'utf8'):'';fs.rmSync(dir,{recursive:true,force:true});return text?JSON.parse(text):null;})();
+-ok(`指定なしは --no-flow と1バイトも同じ(${track} ${diff})`,!!defaultRun&&JSON.stringify(defaultRun.notes)===JSON.stringify(plain.notes),defaultRun?`${defaultRun.notes.length}ノーツ`:'作れなかった');
++for(const [id,enabled] of [['only_my_railgun',false],[track,true]]){
++  const configured=generate(id,diff,0,enabled);
++  const defaultRun=(()=>{const os=require('os'),{spawnSync}=require('child_process');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mh-flow-'));
++    const r=spawnSync(process.execPath,[path.join(__dirname,'rhythm-chart-v3-generate.js'),'--track',id,'--difficulty',diff,'--output-dir',dir,'--write'],{encoding:'utf8',maxBuffer:64*1024*1024});
++    const text=r.status===0?fs.readFileSync(path.join(dir,`${id.replace(/_/g,'-')}-v3-chart-${diff.toLowerCase()}.json`),'utf8'):'';fs.rmSync(dir,{recursive:true,force:true});return text?JSON.parse(text):null;})();
++  ok(`曲の一覧の指定どおり、引数なしは ${enabled?'--flow':'--no-flow'} と1バイトも同じ(${id} ${diff})`,
++    !!defaultRun&&!!songs[id]&&(songs[id].flowPlacement===true)===enabled&&JSON.stringify(defaultRun.notes)===JSON.stringify(configured.notes),
++    defaultRun?`${defaultRun.notes.length}ノーツ`:'作れなかった');
++}
+ const flowed=generate(track,'MASTER',0,true),flowOff=generate(track,'MASTER',0,false);
+ const a=flowStats(flowOff.notes,4),b=flowStats(flowed.notes,4);
+ ok(`--flow を付けると譜面が変わり、流れの割合が下がらない(${track} MASTER)`,JSON.stringify(flowed.notes)!==JSON.stringify(flowOff.notes)&&b.flowRatio>=a.flowRatio,`流れ ${(a.flowRatio*100).toFixed(1)}% → ${(b.flowRatio*100).toFixed(1)}%・跳び ${a.jump} → ${b.jump}`);
+diff --git a/tools/mode/rhythm-chart-flow-fix.js b/tools/mode/rhythm-chart-flow-fix.js
+index 25ce06838fb1dc50ee2f7bebc2b5e0a1fc5a16db..62715799c77afcbbfa6455cbc95ebe2eadb72ff7 100644
+--- a/tools/mode/rhythm-chart-flow-fix.js
++++ b/tools/mode/rhythm-chart-flow-fix.js
+@@ -112,20 +112,78 @@ const mustOf=(rt,beat)=>{const sorted=fromRuntime(rt).sort((a,b)=>startOf(a)-sta
+   const at=[...held.map(x=>({t:x.at,why:'押さえ中の交差',note:x.note})),...imp('landscape').map(x=>({t:x.t,x:x.x,why:'押せない(横持ち)'})),
+     ...imp('portrait').map(x=>({t:x.t,x:x.x,why:'押せない(縦持ち)'})),...band.map(x=>({t:x.at,why:'帯の中'})),...flat.map(x=>({t:x.at,why:'水平クロス'}))];
+   return {total:at.length+sim,sim,at:at.sort((a,b)=>a.t-b.t)};};
++// 90ms未満で続く打点は、1音だけ横へ動かすと次の音と同じ側になる。
++// 連なり単位で左右の開始を両方試す。単打の位置だけを動かし、時刻・幅・フリック・同時押しは守る。
++const alternateQuickTaps=(notes,beat,{pairsOnly=false,windows=[]}={})=>{
++  const ordered=notes.slice().sort((a,b)=>startOf(a)-startOf(b)),actions=[];
++  const assess=local=>{
++    const rt=toRuntime(local),issues=thumbCheck(local,THUMB_PROFILES.landscape,beat).issues;
++    const {sideHeightSwitch,skyAfterGround,besideHeldBand,heldHandSwitch,fastSameSide}=HR.analyze(rt);
++    const flow=flowBreaks(local,beat);
++    return {fast:fastSameSide.length,limits:[mustOf(rt,beat).total,HR.heldBandBlocked(rt).length,
++      sideHeightSwitch.length,skyAfterGround.length,heldHandSwitch.length,besideHeldBand.length,
++      HR.skyConfusable(rt).length,HR.samePlace(rt).length,flow.jump,
++      issues.filter(x=>x.kind==='cross'||x.kind==='reach').length]};
++  };
++  for(let i=0,j;i<ordered.length;i=j){
++    j=i+1;
++    while(j<ordered.length&&startOf(ordered[j])-startOf(ordered[j-1])<HR.FAST_SAME_SIDE_MS)j++;
++    if(j===i+1)continue;
++    const run=ordered.slice(i,j);
++    if(pairsOnly&&(run.length!==2||run.some(n=>n.k!=='t'||n.sky||n.mon||
++      windows.some(([a,b])=>n.t>=a&&n.t<=b))))continue;
++    if(!HR.fastSameSide(toRuntime(run)).length)continue;
++    const local=ordered.filter(n=>endOf(n)>=startOf(run[0])-3000&&startOf(n)<=startOf(run.at(-1))+3000);
++    if(pairsOnly&&local.some(n=>(n.k==='s'||n.k==='h')&&endOf(n)>=run[0].t&&startOf(n)<=run[1].t))continue;
++    const before=assess(local);
++    let best=null;
++    for(const left of [true,false]){
++      const moves=[];
++      run.forEach((n,k)=>{
++        if(n.k!=='t'||n.mon||run.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2))return;
++        const wantLeft=k%2?!left:left;
++        if((xOf(n)<3)===wantLeft)return;
++        // 反対の手で取れる中央寄りの位置。太い音は道から出さない。
++        const sub=Math.round((wantLeft?4:8)-n.w/2);
++        if(sub<0||sub+n.w>12)return;
++        moves.push({n,from:n.sub,sub});
++      });
++      if(!moves.length)continue;
++      for(const m of moves)m.n.sub=m.sub;
++      const after=assess(local);
++      for(const m of moves)m.n.sub=m.from;
++      if(after.fast>=before.fast||after.limits.some((v,k)=>v>before.limits[k]))continue;
++      if(!best||after.fast<best.fast||(after.fast===best.fast&&moves.length<best.moves.length))best={fast:after.fast,moves};
++    }
++    if(best)for(const {n,from,sub} of best.moves){
++      n.sub=sub;
++      actions.push({at:n.t,what:'ずらす(横)',why:'速い単打を左右へ',from,to:sub});
++    }
++  }
++  return actions;
++};
+ // HELL(rhythm-hell-mix.js の下書きの形 {k,t,sub,w,sky,mon}・toRt で同じ順のゲームの形にする)用の同じ最後の手段。
+ //   押さえ中の交差・押せない・帯の中・水平クロスが残る所のタップ・フリックを横へずらす → だめなら抜く(モンスターノーツは横へずらすだけ)
+ const lastResortDraft=(notes,toRt,beat)=>{const actions=[],tried=new Set(),s0=n=>n.k==='s'?n.pts[0][0]:n.t,e0=n=>n.k==='s'?n.pts[n.pts.length-1][0]:n.k==='h'?n.end:n.t;
+   const before=mustOf(toRt(notes),beat).total;
+   for(let r=0;r<400;r++){const rt=toRt(notes),m=mustOf(rt,beat);if(!m.total)break;
+     const issue=m.at.find(x=>!tried.has(`${Math.round(x.t)}|${x.why}`));if(!issue)break;tried.add(`${Math.round(issue.t)}|${issue.why}`);
+-    const local=(t,drop=null)=>mustOf(toRt(notes.filter(n=>n!==drop&&e0(n)>=t-3000&&s0(n)<=t+3000)),beat).total;
++    const nearby=(t,drop=null)=>toRt(notes.filter(n=>n!==drop&&e0(n)>=t-3000&&s0(n)<=t+3000));
++    const local=(t,drop)=>mustOf(nearby(t,drop),beat).total;
+     const own=issue.note?notes[rt.indexOf(issue.note)]:null;
+     const cands=[own,...notes.filter(n=>n!==own&&(n.k==='t'||n.k==='f')&&Math.abs(n.t-issue.t)<=5)].filter(n=>n&&(n.k==='t'||n.k==='f'));
+     let done=false;
+     for(const n of cands){const base=local(n.t),from=n.sub;let best=null;
+       for(let sb=0;sb+n.w<=12;sb++){if(sb===from)continue;
+         if(notes.some(o=>o!==n&&o.k!=='s'&&Math.abs(o.t-n.t)<=5&&(o.sky||0)===(n.sky||0)&&sb<o.sub+o.w&&o.sub<sb+n.w))continue;
+-        n.sub=sb;const sc=local(n.t);if(sc<base&&(!best||sc<best.sc||(sc===best.sc&&Math.abs(sb-from)<Math.abs(best.s-from))))best={sc,s:sb};}
++        n.sub=sb;
++        const near=nearby(n.t),sc=mustOf(near,beat).total;
++        if(sc>=base)continue;
++        // 同点なら、前段で取り除いた空中の重なりを戻さない位置を優先。
++        const hits=require('./rhythm-hell-sameplace-fix.js').skyHits(near).length;
++        if(!best||sc<best.sc||(sc===best.sc&&(hits<best.hits||
++          (hits===best.hits&&Math.abs(sb-from)<Math.abs(best.s-from)))))best={sc,s:sb,hits};
++      }
+       n.sub=from;
+       if(best){n.sub=best.s;if(n.k==='f'&&n.args)n.args=[n.t,n.sub,n.w,...n.args.slice(3)];actions.push({at:n.t,what:'ずらす(横)',why:issue.why+(n.mon?'・モンスターノーツ':''),from,to:best.s});done=true;break;}
+       if(n.mon)continue;
+@@ -156,6 +214,11 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
+     const cands=(issue.note?[issue.note]:[]).concat(rt.filter(n=>Math.abs(n.timeMs-issue.t)<=5&&(n.type==='TAP'||n.type==='FLICK')&&n!==issue.note)
+       .sort((a,b)=>issue.x==null?0:Math.abs((a.subLane+a.subLaneWidth/2)/2-issue.x)-Math.abs((b.subLane+b.subLaneWidth/2)/2-issue.x)))
+       .filter(n=>n&&(n.type==='TAP'||n.type==='FLICK'));
++    // 押せないのが帯の頭なら、直前の単打を横へ逃がす。帯と音の時刻は守る。
++    const beforeHold=!cands.length&&issue.why.startsWith('押せない')&&rt.some(n=>
++      Math.abs(n.timeMs-issue.t)<=5&&(n.type==='HOLD'||n.type==='SLIDE'));
++    if(beforeHold)cands.push(...rt.filter(n=>n.type==='TAP'&&!n.monsterSlot&&n.timeMs<issue.t-5
++      &&n.timeMs>=issue.t-beat&&!rt.some(o=>o!==n&&o.timeMs===n.timeMs)).reverse());
+     let done=false;
+     for(const n of cands){const a=n.src,base=local(n.timeMs),w=Number(a.subLaneWidth)||2;
+       // ずらす(横): 同じ時刻のノーツと重ならない位置で、直さないと出せない所がいちばん減る所(同点なら近い所)
+@@ -167,7 +230,7 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
+       n.subLane=from;n.lane=Math.floor(from/2);
+       if(best){a.subLane=best.s;a.lane=Math.floor(best.s/2);actions.push({at:n.timeMs,what:'ずらす(横)',why:issue.why+(a.monsterSlot?'・モンスターノーツ':''),from,to:best.s});done=true;break;}
+       // モンスターノーツは横へずらすだけ(時刻を変えない・抜かない)
+-      if(a.monsterSlot)continue;
++      if(a.monsterSlot||beforeHold)continue;
+       // ずらす(時刻): 隣の鳴っている格子で、そこにノーツが無いとき
+       const g0=a.grid;let bestG=null;
+       for(const d of [-1,1]){const g=g0+d;if(!onsetGrids.has(g)||chart.notes.some(o=>o!==a&&o.grid===g))continue;
+@@ -178,6 +241,11 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
+       const sc=mustOf(win(n.timeMs).filter(o=>o!==n),beat).total;
+       if(sc<base){chart.notes.splice(chart.notes.indexOf(a),1);actions.push({at:n.timeMs,what:'抜く',why:issue.why,type:a.type,subLane:a.subLane});done=true;break;}}
+     if(done)tried.clear();}
++  const taps=fromRuntime(rtOf());
++  actions.push(...alternateQuickTaps(taps,beat));
++  for(const n of taps)if(n.k==='t'&&n.sub!==n.src.subLane){
++    n.src.src.subLane=n.sub;n.src.src.lane=Math.floor(n.sub/2);
++  }
+   const left=mustOf(rtOf(),beat);
+   // MASTER のタップの割合
+   if(difficulty==='MASTER'&&!keepTapShare&&tapShare(chart.notes)>MIX_TAP_MAX){
+@@ -263,4 +331,4 @@ if(require.main===module&&argOf('--track')){
+     if(bad.length)throw new Error(`ほかの目印まで変わりそうなので止めた: ${bad.join(' ')}`);
+     fs.writeFileSync(RUNTIME,next);console.log(`書いた: ${name} の目印の内側だけ(Lv. は rhythm-chart-level.js --write で)`);}
+ }
+-module.exports={flowFix,fromRuntime,toRuntime,counts,finishAuthoring,lastResort,lastResortDraft,mustOf,climaxRanges,FINISH_MODES,DEFAULT_FINISH};
++module.exports={alternateQuickTaps,flowFix,fromRuntime,toRuntime,counts,finishAuthoring,lastResort,lastResortDraft,mustOf,climaxRanges,FINISH_MODES,DEFAULT_FINISH};
+diff --git a/tools/mode/rhythm-chart-review.js b/tools/mode/rhythm-chart-review.js
+index 099b0160102ef37e366c167f5083960a10b8771f..3d4c0d63c792ad1abd4870be6bae83d3eac0c2a5 100644
+--- a/tools/mode/rhythm-chart-review.js
++++ b/tools/mode/rhythm-chart-review.js
+@@ -46,7 +46,10 @@ const toRuntimeChart=(chart,audio)=>{
+   const conv=n=>{
+     if(n.type==='SLIDE'){const pts=n.slidePoints.map(p=>({timeMs:T(p.grid),lane:p.lane,subLaneWidth:p.subLaneWidth??2,...(p.ease?{ease:p.ease}:{})}));
+       return {type:'SLIDE',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:pts[0].lane,endLane:pts[pts.length-1].lane,subLaneWidth:pts[0].subLaneWidth,slidePoints:pts,...(n.endFlick?{endFlick:true}:{})};}
+-    if(n.type==='HOLD')return {type:'HOLD',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.endFlick?{endFlick:true}:{})};
++    if(n.type==='HOLD')return {type:'HOLD',timeMs:T(n.grid),endTimeMs:T(n.grid+n.durationGrids),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,
++      ...(Array.isArray(n.holdPoints)&&n.holdPoints.length>=2?{holdPoints:n.holdPoints.map(p=>({
++        timeMs:T(p.grid),subLane:p.subLane,subLaneWidth:p.subLaneWidth}))}:{}),
++      ...(n.endFlick?{endFlick:true}:{})};
+     if(n.type==='FLICK')return {type:'FLICK',timeMs:T(n.grid),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.flickDir?{flickDir:n.flickDir}:{})};
+     return {type:'TAP',timeMs:T(n.grid),lane:Math.floor(n.subLane/2),subLane:n.subLane,subLaneWidth:n.subLaneWidth,...(n.monsterSlot?{monsterSlot:n.monsterSlot}:{})};
+   };
+diff --git a/tools/mode/rhythm-chart-v3-accents-check.js b/tools/mode/rhythm-chart-v3-accents-check.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..01fba9fa7f2fb22ca6505f985c370a15fdf708df
+--- /dev/null
++++ b/tools/mode/rhythm-chart-v3-accents-check.js
+@@ -0,0 +1,120 @@
++#!/usr/bin/env node
++// Rev.50 の打点・手の仕上げを小さい入力で検査。曲・書き出しファイルは触らない。
++'use strict';
++const assert=require('node:assert/strict');
++const {spaceRuns,alignOnsets,chartOnsets,strongBassBeat}=require('./rhythm-chart-v3-onsets.js');
++const {toRuntimeChart}=require('./rhythm-chart-review.js');
++const {heldBandBlocked,sideHeightSwitch}=require('./rhythm-chart-hand-rules.js');
++const {settleFastSide,toRuntime}=require('./rhythm-hell-mix.js');
++const {CHART_REVISION_LATEST}=require('./rhythm-chart-v3-revision.js');
++
++const timing={beatMs:400,beatZeroMs:0,gridMs:100,subdivisionsPerBeat:4,beatsPerBar:4};
++const hit=(grid,strength,character='PUNCH')=>({grid,timeMs:grid*100,gridOffsetMs:0,strength,character});
++const run=(middle,last)=>spaceRuns([hit(0,1),middle,last,hit(6,.2),hit(8,1)],
++  {lattice:2,maxRun:2},4).map(o=>o.grid);
++assert.deepEqual(run(hit(2,.2),hit(4,1)),[0,4,8]);
++assert.deepEqual(run(hit(2,.2,'FULL'),hit(4,1)),[0,2,8]);
++assert.deepEqual(run(hit(2,.75),hit(4,.8)),[0,2,8]);
++assert.equal(strongBassBeat(hit(4,.8),'NORMAL',4),true);
++assert.equal(strongBassBeat(hit(4,.79),'EASY',4),false);
++assert.equal(strongBassBeat(hit(2,1),'EASY',4),false);
++assert.equal(strongBassBeat(hit(4,1),'HARD',4),false);
++
++const raw=Object.freeze({...hit(4,1),share:{low:.8}});
++const [shifted]=alignOnsets({timing,onsets:[raw]},12,{active:true,at:()=>-110});
++assert.equal(shifted.grid,5);
++assert.equal(shifted.timeMs,400);
++assert.equal(shifted.gridOffsetMs,-2);
++const audio={timing,onsets:[hit(4,.5),{...hit(4,1,'FULL'),timeMs:444,gridOffsetMs:44},hit(14,.7)]};
++const {traitsByGrid}=chartOnsets(audio,CHART_REVISION_LATEST);
++assert.equal(traitsByGrid.get(4).strength,.5);
++assert.equal(traitsByGrid.get(4).release,false); // 候補外でも44ms後の音で切れ目ではなくなる
++
++const hold={type:'HOLD',grid:10,durationGrids:10,subLane:0,subLaneWidth:2,
++  holdPoints:[{grid:10,subLane:0,subLaneWidth:2},{grid:15,subLane:0,subLaneWidth:6},{grid:20,subLane:0,subLaneWidth:6}]};
++const tap={type:'TAP',grid:15,subLane:3,subLaneWidth:2};
++const blocked=n=>heldBandBlocked(toRuntimeChart({notes:[hold,n]},audio).notes).length;
++assert.equal(blocked(tap),1);
++assert.equal(blocked({...tap,subLane:7}),0);
++
++const notes=[{k:'t',t:1000,sub:0,w:2,sky:0,mon:1},{k:'t',t:1120,sub:0,w:2,sky:1}];
++const original=structuredClone(notes);
++assert.equal(sideHeightSwitch(toRuntime(notes)).length,1);
++assert.equal(settleFastSide(notes,400).after,0);
++assert.equal(sideHeightSwitch(toRuntime(notes)).length,0);
++assert.deepEqual(notes[0],original[0]);
++assert.deepEqual(notes.map(n=>n.t),[1000,1120]);
++assert.equal(settleFastSide(notes,400).actions.length,0);
++console.log('OK 強拍・連打上限・テンポ補正・余韻・帯の幅・HELLの持ち替え');
++
++const {alternateQuickTaps,fromRuntime,toRuntime:ground}=require('./rhythm-chart-flow-fix.js');
++const {fastSameSide}=require('./rhythm-chart-hand-rules.js');
++const taps=gap=>fromRuntime([0,1,2,3].map(k=>({type:'TAP',timeMs:2000+k*gap,subLane:2,subLaneWidth:2})));
++const quick=taps(89);
++assert.equal(fastSameSide(ground(quick)).length,3);
++assert.equal(alternateQuickTaps(quick,400).length,2);
++assert.equal(fastSameSide(ground(quick)).length,0);
++assert.deepEqual(quick.map(n=>n.t),[2000,2089,2178,2267]);
++assert.deepEqual(alternateQuickTaps(quick,400),[]);
++assert.deepEqual(alternateQuickTaps(taps(90),400),[]);
++const protectedTaps=taps(80);
++protectedTaps[0].mon=1;
++protectedTaps.push({...protectedTaps[1],sub:8});
++alternateQuickTaps(protectedTaps,400);
++assert.deepEqual([0,1,4].map(k=>protectedTaps[k].sub),[2,2,8]);
++
++const {PATTERNS,phraseChoices,shapeCandidatesFor,maxStepOf,baseRange}=require('./rhythm-chart-v3-patterns.js');
++const variants=PATTERNS.filter(p=>p.phrase);
++assert.equal(new Set(variants.map(p=>p.id)).size,16);
++for(const p of variants)for(let n=p.minLength;n<=p.maxLength;n++){
++  const seq=p.lanes(n),{from,to}=baseRange(seq);
++  assert.equal(seq.length,n);
++  assert(from<=to&&maxStepOf(seq)<=3);
++}
++const shapeInput={length:4,heights:[.2,.7,.4,.3],maxStep:2,fastest:true};
++const traits=[hit(0,.8),hit(1,.3),hit(2,.5),hit(3,.2)];
++const phrase=phraseChoices({...shapeInput,traits,role:'body',fill:false});
++const ranked=shapeCandidatesFor({...shapeInput,phrase});
++assert.equal(ranked[0].pattern.id,'early_turn');
++assert(!shapeCandidatesFor(shapeInput).some(x=>x.pattern.phrase));
++assert(!shapeCandidatesFor({...shapeInput,phrase,maxStep:1}).some(x=>x.step>1));
++assert(phraseChoices({...shapeInput,traits,fill:true}).has('fan_gather'));
++assert(!phraseChoices({...shapeInput,traits,role:'climax'}).has('fan_return'));
++assert(phraseChoices({...shapeInput,traits:[{...traits[0],accent:true},...traits.slice(1)],role:'climax'}).has('fan_return'));
++console.log('OK 速い単打・同時押しの保護・旋律と区切りで選ぶ16の型・歩幅');
++const {pitchGridAt}=require('./rhythm-chart-v3-onsets.js');
++assert.equal(pitchGridAt(50,{active:true,at:g=>g===50?-620:0},100),44);
++assert.equal(pitchGridAt(50,{active:false},100),50);
++const endTraits=Array.from({length:6},(_,i)=>({...hit(i,.5),phraseEnd:i===5}));
++const endPhrase=phraseChoices({heights:[],traits:endTraits,fastest:false});
++assert(shapeCandidatesFor({length:6,heights:[],phrase:endPhrase,maxStep:1}).slice(0,4).some(x=>x.pattern.id==='long_wave'));
++console.log('OK テンポ補正後の音高・長い語尾の候補');
++
++const crowded=[
++  {k:'s',hand:'L',pts:[[1000,3,2,1,0],[1475,3,3,1,0],[1554,4,3,1,0],[1634,4.5,3,1,0],[2240,3.5,2,0,0]]},
++  {k:'t',t:1317,w:4,sub:6,sky:0}];
++assert.equal(settleFastSide(structuredClone(crowded),317,[[1000,1600]]).actions.length,0);
++const clear=settleFastSide(crowded,317);
++assert.equal(clear.before,1);
++assert.equal(clear.after,0);
++assert.equal(crowded[1].w,3);
++assert.equal(crowded[1].t,1317);
++const crossing=[
++  {k:'s',hand:'R',pts:[[1000,1.5,3,0,0],[1305,1,2,0,0],[1915,1.5,2,0,0],[2220,0,2,0,0]]},
++  {k:'t',t:1305,sub:5,w:4,sky:0,mon:3},{k:'t',t:1915,sub:0,w:2,sky:0}];
++const backup=structuredClone(crossing),finish=settleFastSide(crossing,305);
++assert.equal(finish.blockedBefore,1);
++assert.equal(finish.blockedAfter,0);
++assert.equal(crossing[0].hand,'L');
++assert.deepEqual(crossing[0].pts,backup[0].pts);
++assert.deepEqual(crossing[1],backup[1]);
++assert.equal(settleFastSide(crossing,305).actions.length,0);
++console.log('OK 山場の内外・空中との重なり・押さえ中の交差とスライドの担当');
++const twoOnly={pairsOnly:true};
++assert.equal(alternateQuickTaps(taps(80).slice(0,2),400,twoOnly).length,1);
++assert.equal(alternateQuickTaps(taps(80).slice(0,3),400,twoOnly).length,0);
++assert.equal(alternateQuickTaps(taps(80).slice(0,2),400,{...twoOnly,windows:[[2000,2150]]}).length,0);
++const skyPair=taps(80).slice(0,2);
++skyPair[0].sky=1;
++assert.equal(alternateQuickTaps(skyPair,400,twoOnly).length,0);
++console.log('OK HELLの地上の2打だけを対象にする条件');
+diff --git a/tools/mode/rhythm-chart-v3-generate.js b/tools/mode/rhythm-chart-v3-generate.js
+index 4be4970fdacbb360167040c51d42cb54eb7600ac..7850fcaa9f3bf07751618e73c2437ec4898d9cde 100644
+--- a/tools/mode/rhythm-chart-v3-generate.js
++++ b/tools/mode/rhythm-chart-v3-generate.js
+@@ -31,15 +31,14 @@ const {HAND_MODEL,fingerPairFeasible,noteTouchLane,noteTouchSpan,usableTouchSpan
+ const {simulateNotes}=require('./rhythm-hand-simulate.js');
+ const {assignSideFlickDirs}=require('./rhythm-side-flick.js');
+ const {trackFocus,focusBoost}=require('./rhythm-chart-focus.js');
+-const {lowLagOf,isLowHit}=require('./rhythm-chart-low-lag.js');
++const {pitchGridAt,chartOnsets,EAR_REVIEW_MS,spaceRuns,strongBassBeat}=require('./rhythm-chart-v3-onsets.js');
+ const {detectRepeats}=require('./rhythm-chart-repeats.js');
+ const {chorusScores}=require('./rhythm-chart-chorus.js');
+ const {detectChartMotifs}=require('./rhythm-chart-motifs.js');
+ const {DEFAULT_PLAY_TUNING,playTuningForRevision}=require('./rhythm-chart-play-tuning.js');
+-const {tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
+ const {fadingEnding}=require('./rhythm-chart-ending.js');
+-const {setLaneCount:setPatternLaneCount,PATTERN_BY_ID,mirror,fitToLanes,maxStepOf,shapeCandidatesFor,rankShapes,hash32,heldPairShapeCandidates,heldPairMoveScale}=require('./rhythm-chart-v3-patterns.js');
+-const {soundTraitsFor,flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
++const {setLaneCount:setPatternLaneCount,PATTERN_BY_ID,mirror,fitToLanes,maxStepOf,phraseChoices,shapeCandidatesFor,rankShapes,hash32,heldPairShapeCandidates,heldPairMoveScale}=require('./rhythm-chart-v3-patterns.js');
++const {flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
+ const {weightsForRevision,knowledgeBoost,knowledgeShapePrefer}=require('./rhythm-chart-knowledge.js');
+ const {CHART_REVISION_LATEST,chartRevisionLabel,laneCountForRevision,handModelFlagsForRevision}=require('./rhythm-chart-v3-revision.js');
+ 
+@@ -480,7 +479,7 @@ const COMMON=Object.freeze({
+   minTimeMs:1800,
+   endPaddingMs:1200,
+   maxAbsPeakOffsetMs:30,
+-  earReviewMaxOffsetMs:43,
++  earReviewMaxOffsetMs:EAR_REVIEW_MS,
+   monsterSlots:4,
+   monsterTargets:[.2,.4,.6,.8],
+   monsterClearGrids:4,
+@@ -554,7 +553,7 @@ const chartRevision=CHART_REVISION_LATEST;
+ {const forced=arg('--chart-revision',null);
+   if(forced!=null&&Number(forced)!==CHART_REVISION_LATEST)throw new Error(`--chart-revision ${forced} は作れない。作れるのは最新の Rev.${CHART_REVISION_LATEST} だけ(古い作り方は git の記録から取り出す・tools/mode/CLAUDE.md ⑩-2)`);}
+ // 音の性格でノーツの種類を決める(フリック・同時押し・横フリックの向き)。物差しは rhythm-sound-traits.js
+-const traitsByGrid=soundTraitsFor(audio);
++const {onsets:alignedOnsets,traitsByGrid,lowLagMs,tempoWarpInfo}=chartOnsets(audio,chartRevision);
+ const soundTraitAt=grid=>traitsByGrid.get(grid)||null;
+ // 音ゲーの作法(rhythm-chart-knowledge.js)。曲にその音の裏づけがあるときだけ、選ばれやすさを少し足す。
+ // 重みはリビジョンごとに chart-knowledge-weights.json から読む(遊んだ感想から学び直すと新しいリビジョンになる)
+@@ -658,29 +657,10 @@ if(chartEndMs<Number(audio.durationMs)){
+ //   どちらも only my railgun の遊んだ感想「音楽にあわせて気持ちよくノーツが流れてきてる感じがない」から(ROADMAP の8章)。
+ //   物差しでは良し悪しが決まらなかったので、どれだけ効かせるかはプレイヤーの遊んだ記録に決めさせる(rhythm-play-log.js --learn)
+ const playTuning=playTuningForRevision(chartRevision);
+-const lowLagMs=playTuning.lowLagFactor>0?lowLagOf(audio,{beatZeroMs:timing.beatZeroMs,gridMs}).lagMs*playTuning.lowLagFactor:0;
+-const lagCorrected=onset=>{
+-  if(!lowLagMs||!isLowHit(onset))return onset;
+-  const timeMs=onset.timeMs-lowLagMs;
+-  const grid=Math.round((timeMs-timing.beatZeroMs)/gridMs);
+-  return {...onset,grid,gridOffsetMs:Math.round((timeMs-(timing.beatZeroMs+grid*gridMs))*100)/100};
+-};
+-// Rev.21: テンポの揺れ(rhythm-chart-tempo-warp.js)。なめらかに揺れていて、半分の区間で確かめた曲だけ、
+-// 打点の時刻から揺れを引いてから格子に乗せる(候補の絞り込みが揺れで外れないように)。書き出す時刻にはパイプラインが揺れを足す。
+-// 揺れていない曲では0なので、1音も変わらない
+-const tempoWarpInfo=tempoWarpForRevision(chartRevision,audio);
+-const warpCorrected=onset=>{
+-  const shift=tempoWarpInfo&&tempoWarpInfo.active?tempoWarpInfo.at(onset.grid):0;
+-  if(!shift)return onset;
+-  const timeMs=onset.timeMs-shift;
+-  const grid=Math.round((timeMs-timing.beatZeroMs)/gridMs);
+-  return {...onset,grid,gridOffsetMs:Math.round((timeMs-(timing.beatZeroMs+grid*gridMs))*100)/100};
+-};
+ if(tempoWarpInfo&&tempoWarpInfo.active)console.log(`テンポの揺れに合わせる(${tempoWarpInfo.version==='curve'?'Rev.28 の拍のずれの曲線':tempoWarpInfo.version==='splice'?'Rev.26 のつなぎ目':tempoWarpInfo.version===2?'Rev.23 の読み方':'Rev.21'}): ${tempoWarpInfo.reason}`);
+ // 打点をグリッドごとに1つへまとめる（同じ位置に2つ以上あれば強いほうを残す）
+ const onsetByGrid=new Map();
+-for(const rawOnset of audio.onsets){
+-  const onset=warpCorrected(lagCorrected(rawOnset));
++for(const onset of alignedOnsets){
+   if(onset.grid<minGrid||onset.grid>maxGrid)continue;
+   if(Math.abs(onset.gridOffsetMs)>COMMON.earReviewMaxOffsetMs)continue;
+   const prev=onsetByGrid.get(onset.grid);
+@@ -1344,7 +1324,9 @@ const buildChart=(difficulty,options={})=>{
+   //   落としてしまうと「曲の山なのにノーツが来ない」になる。いちばん良い判定(MARVELOUS)の窓は
+   //   ±55msなので、43msずれた音を格子へ寄せて置いても**まだ最良の判定の中**に入る。
+   //   43msという線は、耳で確かめるときの許容(earReviewMaxOffsetMs)と同じものを使う。
+-  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide
++  // EASY・NORMAL は裏の細かい音を拾いにくい分、特に強い低音の拍頭も FULL と同じ範囲まで候補に残す。
++  const strongBeat=onset=>strongBassBeat(onset,difficulty,BEAT);
++  const peakOffsetAllowance=onset=>onset.character==='FULL'||hellWide||strongBeat(onset)
+     ?COMMON.earReviewMaxOffsetMs:COMMON.maxAbsPeakOffsetMs;
+   const pool=allOnsets.filter(onset=>
+     onset.grid%P.lattice===0&&Math.abs(onset.gridOffsetMs)<=peakOffsetAllowance(onset)
+@@ -1441,7 +1423,7 @@ const buildChart=(difficulty,options={})=>{
+     //   1番と2番で違う音を拾ってしまう(実測: 繰り返しの小節で音源の打点は約5割が同じ位置なのに、
+     //   譜面のノーツは2〜3割しか同じ位置に来ていなかった)。
+     //   取る**数**(limit)は変えない。変えるのは「どの音を取るか」の順だけ。
+-    //   その位置に音が無ければ取らない(鳴っていない場所へは置かない)。大きい一発(FULL)は元に無くても先頭組。
++    //   その位置に音が無ければ取らない(鳴っていない場所へは置かない)。大きい一発(FULL)と入門の強い低音の拍頭は元に無くても先頭組。
+     const phraseSource=repeatSourceBar(bar);
+     const sourceOffsets=phraseSource!=null&&phraseSource<bar?takenOffsetsByBar.get(phraseSource):null;
+     // 取り分は小節の音の数と盛り上がりで配るので、同じフレーズでも1番は2個・2番は4個のように揺れる
+@@ -1459,7 +1441,7 @@ const buildChart=(difficulty,options={})=>{
+     if(energyCap.has(bar)){energyCapCarry+=energyCap.get(bar);cappedLimit=Math.min(limit,Math.floor(energyCapCarry+1e-9));energyCapCarry-=Math.max(0,cappedLimit);}
+     else energyCapCarry=0;
+     if(cappedLimit<=0){takenOffsetsByBar.set(bar,new Set());continue;}
+-    const tier=onset=>sourceOffsets&&!(sourceOffsets.has(onset.grid-bar*BAR)||onset.character==='FULL')?1:0;
++    const tier=onset=>sourceOffsets&&!(sourceOffsets.has(onset.grid-bar*BAR)||onset.character==='FULL'||strongBeat(onset))?1:0;
+     // Rev.19: 写す小節では、元の小節で拾った位置の音を、候補の絞り込み(格子からのずれ30ms・拍の裏の弱い音)から外して加える。
+     //   写す小節の同じ位置には9割がた音があるのに、絞り込みで外れてリズムがそろわなかった(Rev.18 の足した小節でリズムがそろうのは約6割)。
+     //   格子の刻み(P.lattice)と、耳で確かめるときの許容(43ms)は守る
+@@ -1544,19 +1526,7 @@ const buildChart=(difficulty,options={})=>{
+   // 背骨(拍の頭・大きな一発)はそのまま残すので、曲を叩いている感じは消えない。
+   // (外部の公開基準にも「速い連なりのあとにはフレーズごとに休みを置く」がある。
+   //  docs/spec/RHYTHM_CHART_DESIGN.md 5章)
+-  const breathGrids=P.lattice>1?BEAT:Math.round(BEAT/2);
+-  const isBackbone=onset=>((onset.grid%BEAT)+BEAT)%BEAT===0||onset.character==='FULL';
+-  const spaced=[];
+-  let run=1,breathUntil=-Infinity;
+-  for(const onset of picked){
+-    const last=spaced[spaced.length-1];
+-    if(onset.grid<breathUntil&&!isBackbone(onset))continue;
+-    if(last&&onset.grid-last.grid<=P.lattice){
+-      if(run>=P.maxRun){breathUntil=onset.grid+breathGrids;continue;}
+-      run++;
+-    }else run=1;
+-    spaced.push(onset);
+-  }
++  const spaced=spaceRuns(picked,P,BEAT);
+ 
+   // --- 3. 伸びる音・動く音を HOLD / SLIDE として先に確保する ---
+   // 「音が伸びている長さぶん押さえる」「音の高さの動きに沿ってなぞる」を、実際の解析から作る。
+@@ -1863,6 +1833,9 @@ const buildChart=(difficulty,options={})=>{
+     // 以前は先頭だけを試して、置けなければ1音ずつ逃がす fallback へ落ちていた。
+     // fallback は形にならない(読めない)うえ、左端から順に空きを探すので継ぎ目で大きく跳んでいた
+     // (実測: MASTERで8%が fallback、HARDで継ぎ目に3レーンの跳び)。
++    const pitchGrids=FLOW_ON&&length>=3?grids.map(g=>pitchGridAt(g,tempoWarpInfo,gridMs)):null;
++    const phrase=pitchGrids?phraseChoices({heights:pitchGrids.map(g=>heightByGrid.get(g)??null),traits:grids.map(soundTraitAt),role,
++      fill:grids.some(fillEndAt),fastest}):null;
+     const attempts=[];
+     // --- フレーズの写し(Rev.2・レーン側) ---
+     // かたまりの音の半分以上に、元の小節の同じ位置のノーツがあれば、そのレーンを写す案を先頭に置く。
+@@ -1973,15 +1946,16 @@ const buildChart=(difficulty,options={})=>{
+       // 音の高さが取れないときは、刻みの細かさから形を選ぶ
+       const rhythmShape=minGap<=P.lattice?'fast':(minGap<=BEAT?'beat':'slow');
+       const candidates=shapeCandidatesFor({length,heights,maxStep,fastest,allowJack,
+-        rhythmShape,rotate:chunkIndex,recent:recentShapes.slice(-COMMON.shapeAvoidRecent)});
++        rhythmShape,phrase,rotate:chunkIndex,recent:recentShapes.slice(-COMMON.shapeAvoidRecent)});
+       // 音との合いかたが同じくらいの候補の中で、つなぎ・使用回数・場面・決定的な散らしで選ぶ(譜面文法)
+       const ranked=rankShapes(candidates,{usage:shapeUsage,previousOffsets:lastOffsets,
+         prefer:{ids:shapePreferIds,turn:driftCount>=variantStyle.driftTurnAfter},
+         seed:`${trackId}:${difficulty}:${chunkIndex}${variantSeed}`,maxStep});
+       // Rev.15: 形の中の動きが、左右反転したほうが旋律の上下に合うなら反転して置く(交互・ジグザグのように旋律を見ない形の向き)
+-      const againstInside=values=>{let count=0;for(let i=1;i<values.length;i++)if(againstMelodyMove(grids[i-1],values[i-1],grids[i],values[i]))count++;return count;};
++      const againstInside=(values,samples)=>{let count=0;for(let i=1;i<values.length;i++)if(againstMelodyMove(samples[i-1],values[i-1],samples[i],values[i]))count++;return count;};
+       for(const chosen of ranked.slice(0,6)){
+-        const flip=againstInside(mirror(chosen.offsets))<againstInside(chosen.offsets);
++        const samples=chosen.pattern.phrase?pitchGrids:grids;
++        const flip=againstInside(mirror(chosen.offsets),samples)<againstInside(chosen.offsets,samples);
+         attempts.push({offsets:flip?mirror(chosen.offsets):chosen.offsets.slice(),patternId:chosen.pattern.id,mirrored:flip,fromMemory:false});
+       }
+       if(!attempts.length)attempts.push({offsets:Array.from({length},()=>0),patternId:null,mirrored:false,fromMemory:false});
+@@ -2070,7 +2044,8 @@ const buildChart=(difficulty,options={})=>{
+         const sim=simulateNotes(recentPlaced.concat(trial),timing,{beam:4});
+         if(sim.issues.some(issue=>issue.severity==='impossible'&&issue.noteIndex>=recentPlaced.length)){continue;}
+         // Rev.10: 動きの使い回し(写しと形の記憶はわざと同じにしているので数えない)
+-        const mono=!attempt.fromMemory&&!attempt.fromCopy?motionRepeatsFor(placed,trial):0;
++        const repeated=FLOW_ON&&patternId&&recentShapes.at(-1)===patternId&&recentShapes.at(-2)===patternId;
++        const mono=!attempt.fromMemory&&!attempt.fromCopy?motionRepeatsFor(placed,trial)+(repeated?1:0):0;
+         // 手の流れ(FLOW_ON のときだけ。写しと形の記憶はわざと同じにしているので数えない)
+         const flow=FLOW_ON&&!attempt.fromMemory&&!attempt.fromCopy?flowCostFor(placed,trial):0;
+         const total=scored.cost+mono*MOTION_REPEAT_COST+flow*FLOW_WEIGHT;
+@@ -2168,7 +2143,7 @@ const buildChart=(difficulty,options={})=>{
+     const entry={fromGrid:grids[0],toGrid:grids[length-1],length,pattern:patternId,mirrored,
+       lanes:best.lanes?best.lanes.slice():null,
+       heights:heights.map(h=>h==null?null:Math.round(h*100)/100),
+-      motifKey,motifSource,role,...(phraseCopyOf!=null?{phraseCopyOf}:{}),...(chunkKnowledge.length?{knowledge:chunkKnowledge}:{})};
++      motifKey,motifSource,role,...(phrase?.has(patternId)?{shapeReason:phrase.get(patternId)}:{}),...(phraseCopyOf!=null?{phraseCopyOf}:{}),...(chunkKnowledge.length?{knowledge:chunkKnowledge}:{})};
+     // 元の1つのかたまりを、繰り返し側では2つに割って写すことがある(かたまりの切れ目は元とずれうる)。
+     // 見た目は元の1つの形なので、記録も1つにまとめる(同じ形が2回続いたように数えない)
+     const previousEntry=log[log.length-1];
+@@ -4304,13 +4279,12 @@ if(CHAIN_SLIDE_ON){
+ {
+   const existing=JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-held-band-existing.json'),'utf8')).tracks||[];
+   if(!existing.includes(trackId)||process.argv.includes('--held-band-rule')){
+-    const {fixHeldBand}=require('./rhythm-chart-hand-rules.js'),K=100;
++    const {fixHeldBand}=require('./rhythm-chart-hand-rules.js');
++    const {toRuntimeChart}=require('./rhythm-chart-review.js');
+     for(const difficulty of targets){
+       const r=results[difficulty];
+-      const rt=r.notes.map(n=>{const o={type:n.type,timeMs:n.grid*K,lane:n.lane,subLane:n.subLane,subLaneWidth:n.subLaneWidth};
+-        if(n.type==='HOLD'){o.endTimeMs=(n.grid+(Number(n.durationGrids)||0))*K;if(Array.isArray(n.holdPoints))o.holdPoints=n.holdPoints.map(p=>({timeMs:p.grid*K,subLane:p.subLane,subLaneWidth:p.subLaneWidth}));}
+-        if(n.type==='SLIDE'){const pts=n.slidePoints||[];o.endTimeMs=(pts.length?pts[pts.length-1].grid:n.grid+(Number(n.durationGrids)||0))*K;o.slidePoints=pts.map(p=>({timeMs:p.grid*K,lane:p.lane,subLaneWidth:p.subLaneWidth}));}
+-        Object.defineProperty(o,'src',{value:n});return o;});
++      // 一律100msの格子で調べると、テンポ補正後に帯の端へ入る音を見落とす。
++      const rt=toRuntimeChart({notes:r.notes,chartRevision},audio).notes;
+       const res=fixHeldBand(rt,{lanes:SUB_LANES,canRemove:o=>!o.src.monsterSlot,canMirror:o=>!!o.src.monsterSlot});
+       for(const o of rt)if((o.type==='TAP'||o.type==='FLICK')&&(o.src.subLane!==o.subLane||o.src.subLaneWidth!==o.subLaneWidth)){o.src.subLane=o.subLane;o.src.subLaneWidth=o.subLaneWidth;o.src.lane=Math.floor(o.subLane/2);}
+       if(res.removed.length){const gone=new Set(res.removed.map(o=>o.src));r.notes=r.notes.filter(n=>!gone.has(n));}
+diff --git a/tools/mode/rhythm-chart-v3-onsets.js b/tools/mode/rhythm-chart-v3-onsets.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ed66f1d6d93491f5e1a1314cdbcdf75b843c45f
+--- /dev/null
++++ b/tools/mode/rhythm-chart-v3-onsets.js
+@@ -0,0 +1,72 @@
++// 打点を選ぶ生成器と、音に合う種類かを測る道具で、同じ打点を同じ格子から引く。
++'use strict';
++const {lowLagOf,isLowHit}=require('./rhythm-chart-low-lag.js');
++const {tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
++const {playTuningForRevision}=require('./rhythm-chart-play-tuning.js');
++const {soundTraitsFor}=require('./rhythm-sound-traits.js');
++
++const EAR_REVIEW_MS=43;
++const alignOnsets=(audio,lowLagMs,warp)=>{
++  const {beatZeroMs,gridMs=audio.timing.beatMs/audio.timing.subdivisionsPerBeat}=audio.timing;
++  const snap=(o,shift)=>{
++    if(!shift)return o;
++    const time=o.timeMs-shift,grid=Math.round((time-beatZeroMs)/gridMs);
++    return {...o,grid,gridOffsetMs:Math.round((time-(beatZeroMs+grid*gridMs))*100)/100};
++  };
++  return audio.onsets.map(raw=>{
++    const lag=lowLagMs&&isLowHit(raw)?lowLagMs:0,o=snap(raw,lag);
++    return warp&&warp.active?snap(raw,lag+warp.at(o.grid)):o;
++  });
++};
++
++const chartOnsets=(audio,revision)=>{
++  const {beatZeroMs,gridMs=audio.timing.beatMs/audio.timing.subdivisionsPerBeat}=audio.timing;
++  const {lowLagFactor}=playTuningForRevision(revision);
++  const lowLagMs=lowLagFactor>0?lowLagOf(audio,{beatZeroMs,gridMs}).lagMs*lowLagFactor:0;
++  const tempoWarpInfo=tempoWarpForRevision(revision,audio);
++  const onsets=alignOnsets(audio,lowLagMs,tempoWarpInfo);
++  // 語尾と余韻は元の時刻・全打点で測る。候補外の音も次の音として数えるが、
++  // 同じ格子の候補の性格を上書きさせない。重複は生成器と同じく強い方を残す。
++  const traitsByGrid=soundTraitsFor({...audio,onsets:onsets.map(o=>
++    Math.abs(o.gridOffsetMs)>EAR_REVIEW_MS?{...o,grid:null}:o)});
++  traitsByGrid.delete(null);
++  return {lowLagMs,tempoWarpInfo,onsets,traitsByGrid};
++};
++
++// pitchCurve は解析時の等間隔の格子。譜面に書く時刻から、最寄りの音高サンプルを逆引きする。
++const pitchGridAt=(grid,warp,gridMs)=>warp?.active?Math.round(grid+warp.at(grid)/gridMs):grid;
++
++// EASY・NORMAL では強い低音の拍頭を、写し元にない場合も先頭組にする。
++const strongBassBeat=(onset,difficulty,beat)=>(difficulty==='EASY'||difficulty==='NORMAL')
++  &&onset.character==='PUNCH'&&onset.strength>=.8&&onset.grid%beat===0;
++
++// 最短の刻みが続く長さを制限し、直後の装飾を休む。
++const spaceRuns=(picked,P,BEAT)=>{
++  const breathGrids=P.lattice>1?BEAT:Math.round(BEAT/2);
++  const isBackbone=onset=>((onset.grid%BEAT)+BEAT)%BEAT===0||onset.character==='FULL';
++  const spaced=[];
++  let run=1,breathUntil=-Infinity;
++  for(const onset of picked){
++    const last=spaced[spaced.length-1];
++    if(onset.grid<breathUntil&&!isBackbone(onset))continue;
++    if(last&&onset.grid-last.grid<=P.lattice){
++      if(run>=P.maxRun){
++        breathUntil=onset.grid+breathGrids;
++        // 連打を切る位置が強拍なら、一つ前の弱い飾りと入れ替える。
++        // 直前の拍・FULL は残す。頭の例外などで間隔が不揃いでも必ず一度切る。
++        const prev=spaced[spaced.length-2];
++        if(onset.grid%BEAT===0&&!isBackbone(last)&&onset.strength>=last.strength+.2
++          &&prev&&onset.grid-prev.grid>P.lattice){
++          spaced[spaced.length-1]=onset;
++          run=1;
++        }
++        continue;
++      }
++      run++;
++    }else run=1;
++    spaced.push(onset);
++  }
++  return spaced;
++};
++
++module.exports={pitchGridAt,chartOnsets,alignOnsets,EAR_REVIEW_MS,spaceRuns,strongBassBeat};
+diff --git a/tools/mode/rhythm-chart-v3-patterns.js b/tools/mode/rhythm-chart-v3-patterns.js
+index 62eb15b582ca3b6c527edbcfc34d5174f4d9d020..49f9a2f9137e0bd7917f0b1352206778a33d213c 100644
+--- a/tools/mode/rhythm-chart-v3-patterns.js
++++ b/tools/mode/rhythm-chart-v3-patterns.js
+@@ -19,10 +19,59 @@ let LANES=5;
+ const setLaneCount=count=>{LANES=count===6?6:5;};
+ const laneCount=()=>LANES;
+ 
++// Rev.50。参考調査の階段・折り返し・左右の役割分けを、6レーン・親指2本用に組み直す。
++// 反転と平行移動は別の型に数えない。合う音のときだけ候補にする(末尾の総当たりからも除く)。
++const phrasePatterns=[
++  ['early_turn',   [0,2,1,0,-1,0,1,2],3],  // 前の山を強調して戻る
++  ['late_turn',    [0,1,-1,0,1,2,1,0],3],  // 弱い入りから大きく戻す
++  ['lift_off',     [0,1,3,2,1,0,1,2],3],   // 2歩目で跳ぶ
++  ['land_soft',    [0,2,3,2,1,2,3,4],3],   // 1歩目で跳ぶ
++  ['hook',         [0,1,2,0,1,2,3,2],4],   // ためて戻る
++  ['rebound',      [0,2,1,2,3,2,1,0],4],   // 頭を打ってから切り返す
++  ['pivot_open',   [0,1,0,2,0,1,0,2],4],   // 一方を軸に開閉
++  ['pivot_close',  [0,2,0,1,0,2,0,1],4],
++  ['relay',        [0,1,-1,1,0,1,-1,1],4], // 後打ち側を軸に受け渡す
++  ['answer',       [0,2,1,3,1,2,0,2],5],   // 上昇に下降で答える
++  ['short_wave',   [0,1,2,1,2,1,0,1],5],   // 近い音を小さくうねらせる
++  ['long_wave',    [0,1,0,1,0,-1,0,1],6],
++  ['scoop',        [0,1,0,-1,-2,-1,0,1],5],
++  ['skip_back',    [0,2,1,-1,0,2,1,0],4],  // 2歩ずつ前後に進む
++  ['fan_return',   [0,1,-1,2,0,1,-1,0],4], // サビで外へ
++  ['fan_gather',   [0,3,1,2,0,1,2,1],4],
++].map(([id,seq,minLength])=>Object.freeze({id,minLength,maxLength:seq.length,phrase:true,lanes:n=>seq.slice(0,n)}));
++
++// 旋律の跳ねる場所、打点の強弱、区切り前後で、合う型とその根拠を返す。
++const phraseChoices=({heights,traits,role,fill,fastest})=>{
++  const choices=new Map(),add=(why,...ids)=>{for(const id of ids)if(!choices.has(id))choices.set(id,why);};
++  const a=traits[0],b=traits[1],c=traits[2];
++  if(!c)return choices;
++  const [x,y,z]=heights;
++  if(fill)add('区切り前の打ち込み','fan_gather','pivot_close','skip_back');
++  if(role==='climax'&&traits.some(t=>t?.accent||t?.crash))add('山場の強打','fan_return','pivot_open','lift_off');
++  if([x,y,z].every(Number.isFinite)&&Math.max(x,y,z)-Math.min(x,y,z)>=.06){
++    const first=Math.abs(y-x)>=Math.abs(z-y);
++    if((y-x)*(z-y)<0){
++      if(first)add('前で大きく折り返す','early_turn','rebound','skip_back');
++      else add('後ろで大きく折り返す','late_turn','relay','scoop');
++    }else if(first)add('出だしで跳ぶ','land_soft','hook','short_wave');
++    else add('後ろで跳ぶ','lift_off','answer','hook');
++  }
++  if(a&&b&&Math.abs(a.strength-c.strength)>=.18){
++    if(a.strength<c.strength)add('強くなる','pivot_open','lift_off');
++    else add('弱くなる','pivot_close','land_soft');
++  }
++  if(fastest&&traits.some(t=>t?.character==='PUNCH'||t?.character==='FULL'))
++    add('速い打音の受け渡し','relay','rebound','answer','pivot_close');
++  if(traits.length>=6&&traits.at(-1)?.phraseEnd)add('長い旋律の終わり','long_wave');
++  if(traits.some(t=>t?.phraseEnd||t?.release))add('語尾と余白','scoop','short_wave','hook');
++  return choices;
++};
++
+ // --- 形の語彙 ---
+ // lanes(length) … 相対レーンの並び（0起点。負にもなる）
+ // centered      … 中央に置くことを前提にした形（起点は中央寄りを優先する）
+ const PATTERNS=Object.freeze([
++  ...phrasePatterns,
+   // 階段: 音階が動くところ。いちばん読みやすい形
+   Object.freeze({id:'stair_up',   minLength:3, maxLength:5,
+     lanes:length=>Array.from({length},(_,i)=>i)}),
+@@ -143,7 +192,7 @@ const baseRange=offsets=>{
+ // allowJack  … 同じ場所の連打を許す間隔か（1本の指で叩ける速さか）
+ // recent     … 直前に使った形のid（続けて同じ形にしないため）
+ // 返り値: 形の候補（好ましい順）。それぞれ {pattern, offsets, step}
+-const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,rhythmShape=null,rotate=0,recent=null})=>{
++const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,rhythmShape=null,rotate=0,recent=null,phrase=null})=>{
+   const build=pattern=>{
+     if(length<pattern.minLength||length>pattern.maxLength)return null;
+     // 同じ場所を続けて叩く形は、1本の指で叩き直せる速さのときだけ
+@@ -166,6 +215,8 @@ const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,
+     if(built)order.push(built);
+   };
+ 
++  // 上位をすべて新しい形で埋めず、従来の旋律に沿う形と競わせる。
++  if(phrase)for(const id of phrase.keys()){push(id);if(order.length===2)break;}
+   const known=(heights||[]).filter(value=>value!=null);
+   // 音の高さは、その区切りの中での**動きの形**で見る。絶対値で見ると、
+   // 曲全体では動いていても1つの区切りの中では「ほぼ平ら」に見えてしまい、
+@@ -229,7 +280,7 @@ const shapeCandidatesFor=({length,heights,maxStep,fastest=false,allowJack=false,
+   push('stair_up');push('stair_down');push('fold_up');push('fold_down');
+   push('bounce');push('plateau_up');push('plateau_down');
+   push('trill');push('jack');
+-  for(const pattern of PATTERNS)push(pattern.id);
++  for(const pattern of PATTERNS)if(!pattern.phrase)push(pattern.id);
+   // 同じ条件がずっと続く区間で、毎回まったく同じ形にならないようにする。
+   // 乱数は使わず「何番目の区切りか」で上位2つを入れ替えるだけなので、結果は毎回同じになる。
+   if(rotate%2===1&&order.length>=2)[order[0],order[1]]=[order[1],order[0]];
+@@ -433,7 +484,7 @@ const heldPairShapeCandidates=({level,bassMove,melodyMove,usage=null,previousId=
+   return scored.map(entry=>entry.shape);
+ };
+ 
+-module.exports={LANES,setLaneCount,laneCount,PATTERNS,PATTERN_BY_ID,mirror,fitToLanes,baseRange,maxStepOf,shapeCandidatesFor,rankShapes,hash32,FRESH_WINDOW,
++module.exports={phraseChoices,LANES,setLaneCount,laneCount,PATTERNS,PATTERN_BY_ID,mirror,fitToLanes,baseRange,maxStepOf,shapeCandidatesFor,rankShapes,hash32,FRESH_WINDOW,
+   HELD_PAIR_SHAPES,heldPairShapeCandidates,heldPairMoveScale,HELD_PAIR_MOVE_UNIT};
+ 
+ 
+diff --git a/tools/mode/rhythm-chart-v3-pipeline.js b/tools/mode/rhythm-chart-v3-pipeline.js
+index 1c5490cb8fef0ed0a5f1d5c3c26df19216e61e3d..e165f2a75f0e3cd82a5b7fc98235b46d1145a938 100644
+--- a/tools/mode/rhythm-chart-v3-pipeline.js
++++ b/tools/mode/rhythm-chart-v3-pipeline.js
+@@ -135,6 +135,11 @@ const onsetGrids=new Set(audio.onsets.flatMap(onset=>{
+   return grids;
+ }));
+ 
++// 低音補正とテンポ補正が重なるときも、生成器が実際に選んだ格子と照合する。
++if(chartLowLagMs&&warp.active){
++  for(const o of require('./rhythm-chart-v3-onsets.js').alignOnsets(audio,chartLowLagMs,warp))onsetGrids.add(o.grid);
++}
++
+ // --- 音源解析の警告 ---
+ // テンポを取り違えたまま出来た譜面は、遊ぶ人には「ゲームが壊れている」ようにしか見えない。
+ // 曲は今後も増えるので、あやしいまま黙って通すことだけは無いようにする。
+diff --git a/tools/mode/rhythm-chart-v3-revision.js b/tools/mode/rhythm-chart-v3-revision.js
+index 73a03f055ae234abf9b7bb211c4274da58b20de1..1ec83738f530a66fe5785dd72421e55f3e70ba18 100644
+--- a/tools/mode/rhythm-chart-v3-revision.js
++++ b/tools/mode/rhythm-chart-v3-revision.js
+@@ -169,6 +169,14 @@
+ //        くの字(浅い・深い)・行って戻る・階段・ジグザグ(広がる・狭まる)・S字・鏡(左右同時に逆向き)・端を押さえながら・折れ目でタップ。
+ //        折れる位置はその場の音の並びに合わせ、使った形を数えて散らす。形ごとに入り切りできる。曲の一覧に chainShapes を書いた曲だけに効く(既定は切)。
+ //        書いていない曲は Rev.47 と1音も同じ。配信中の譜面は変えていない
++//   50 … 連打の上限で拍頭が抜けるとき、直前の弱い装飾と入れ替えて強拍を残す。
++//        フリック・同時押しの音の性格を、低音・テンポ補正後の格子で選び、同じ格子で測る。
++//        EASY・NORMAL は強い低音の拍頭も FULL と同じ43msまで候補に入れる。
++//        帯の幅の変化を手の仕上げまで保ち、押せない帯の直前は単打の横移動も試す。
++//        音源から作る HELL の最後に、単打の位置と高さで150ms以内の持ち替えを減らす。
++//        帯の担当・直前の和音・空中の重なりを再確認し、山場を除いて孤立した地上の2打だけ交互に近づける。
++//        地上の90ms未満の連なりをまとめて見て、単打の横位置だけで左右交互に近づける。
++//        flowPlacement のある曲で、強弱・旋律の山と谷・山場・フィルに合う相対レーンの形を増やす。
+ //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
+ //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
+ //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
+@@ -180,7 +188,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
+ const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
+ const CHART_REVISION_LEGACY=1;
+ // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
+-const CHART_REVISION_CODE_LATEST=48;
++const CHART_REVISION_CODE_LATEST=50;
+ // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
+ const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
+ const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');
+diff --git a/tools/mode/rhythm-hell-mix.js b/tools/mode/rhythm-hell-mix.js
+index 605fa0c1b5041e7b540eb950bd1ede1859177ffe..24530ae945267365b6cabb39a21e639d3424ab5b 100644
+--- a/tools/mode/rhythm-hell-mix.js
++++ b/tools/mode/rhythm-hell-mix.js
+@@ -634,6 +634,153 @@ const uncrossNotes=(notes,{beat,crossWindows=[],samePlaceWeight=50})=>{const HR=
+         let best=null;for(const v of vs){const sc=scoreOf(local(t,n,v));if(sc<base&&(!best||sc<best.sc))best={sc,v};}
+         if(best){Object.assign(n,best.v);if(n.k==='s')n.pts=best.v.pts;if(n.k==='f'&&n.args)n.args=[n.t,n.sub,n.w,...n.args.slice(3)];done=true;moved++;}}}
+     return moved;};
++// HELL の最終段。空中を付けた後や横へずらした後に残る、同じ側での速い持ち替えと山場の外の見分けにくい形を直す。
++// 隣の単打と左右を交換・単打を横へ移動・段をそろえる候補を比べる。時刻、音の数、帯の経路、モンスターはそのまま。
++function settleFastSide(notes,beat,windows=[],samePlaceLimit=Infinity,songId=''){
++  const R=require('./rhythm-chart-hand-rules.js'),{fromRuntime}=require('./rhythm-ref-tiers.js');
++  const {heldCrosses}=require('./rhythm-held-cross.js');
++  const actions=[];
++  const measure=(rt,limit=samePlaceLimit)=>{
++    const {sideHeightSwitch,skyAfterGround,besideHeldBand,heldHandSwitch,fastSameSide}=R.analyze(rt);
++    const issues=sideHeightSwitch.concat(heldHandSwitch.filter(x=>x.gapMs<=R.SIDE_GAP_MS).map(x=>({...x,anySide:true})));
++    const confuses=R.skyConfusable(rt),same=R.samePlace(rt);
++    const skySame=same.filter(x=>x.kind==='skyPath'||x.kind==='stacked');
++    const outside=confuses.filter(x=>!windows.some(([a,b])=>x.at>=a&&x.at<=b));
++    issues.push(...outside.map(x=>({at:x.at,gapMs:x.gapMs,anySide:true,why:'見分けにくい'})));
++    // Lv.ごとの許容数を超えた分だけ直す。候補は同位置のどれからでも選べる。
++    const left=issues.length+Math.max(0,skySame.length-limit);
++    if(skySame.length>limit)issues.push(...skySame.map(x=>({at:x.at,gapMs:0,anySide:true,why:'同位置'})));
++    return {issues,left,skySame:skySame.length,limits:[sideHeightSwitch.length,skyAfterGround.length,besideHeldBand.length,heldHandSwitch.length,fastSameSide.length,R.heldBandBlocked(rt).length,R.flatCross(rt).length,confuses.length,outside.length,same.length,skySame.length]};
++  };
++  const checks=rt=>{
++    const d=fromRuntime(rt),held=heldCrosses(rt),thumb=p=>thumbCheck(d,THUMB_PROFILES[p],beat).issues;
++    const sim=simulateRuntime(rt.filter(n=>!(n.skyHeight>0)&&!n.slidePoints?.some(p=>p.sky>0))).impossible;
++    const count=(list,k)=>list.filter(i=>i.kind===k).length;
++    return [sim,held.list.length,...[held.issues,thumb('landscape'),thumb('portrait'),thumbCheck(d,HELL_LANDSCAPE,beat).issues].flatMap(list=>[count(list,'impossible'),count(list,'cross')])];
++  };
++  const better=(a,b)=>a.left<b.left&&a.limits.every((x,i)=>x<=b.limits[i]);
++  const move=({n,sub,sky,peer,from,old,width,oldWidth},undo=false)=>{
++    n.w=undo?oldWidth:width;
++    n.sub=undo?from:sub;n.sky=undo?old:sky;
++    if(peer)peer.sub=undo?sub:from;
++  };
++  const initial=toRuntime(notes),cur0=measure(initial),before=cur0.left;
++  let cur=cur0,costs=before?checks(initial):null;
++  // 採った回ごとに持ち替えと見分けにくい所の合計は必ず減る。
++  while(cur.left){
++    let done=false;
++    for(const v of cur.issues){
++      const window=notes.filter(n=>endOf(n)>=v.at-3000&&startOf(n)<=v.at+3000);
++      const taps=window.filter(n=>n.k==='t'&&!n.mon&&!window.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2));
++      const limit=cur.skySame>samePlaceLimit?0:Infinity;
++      const base=measure(toRuntime(window),limit),candidates=[];
++      // 短い範囲で手の決まりに反する候補を落とし、直せる数、横移動、空中の維持を比べる。
++      const offer=(n,sub,sky,peer,width=n.w)=>{
++        const from=n.sub,old=n.sky||0,c={n,from,old,sub,sky,peer,width,oldWidth:n.w};
++        move(c);const m=measure(toRuntime(window),limit);move(c,true);
++        if(better(m,base))candidates.push({...c,left:m.left,same:m.skySame,cost:Math.abs(sub-from)*(peer?2:1)+(sky===old?0:sky?3:5)});
++      };
++      for(const n of taps){
++        if((!v.anySide&&sideOf(n)!==v.side)||Math.min(Math.abs(n.t-v.at),Math.abs(n.t-v.at+v.gapMs))>2)continue;
++        for(const o of taps)if(o.w===n.w&&sideOf(o)!==sideOf(n)&&Math.abs(o.t-n.t)<R.FAST_SAME_SIDE_MS)offer(n,o.sub,n.sky||0,o);
++        for(const sky of [n.sky||0,n.sky?0:1])for(let sub=0;sub+n.w<=12;sub++)if(sky!==n.sky||sub!==n.sub)offer(n,sub,sky);
++      }
++      // 空中との重なりで、幅を保てる案がどれも通らないときだけ、単打を最大1レーン細くする。
++      if(v.why)for(const n of taps){
++        if(n.w<=2||Math.min(Math.abs(n.t-v.at),Math.abs(n.t-v.at+v.gapMs))>2)continue;
++        for(let w=n.w-1;w>=Math.max(2,n.w-2);w--)
++          for(let sub=0;sub+w<=12;sub++)offer(n,sub,n.sky||0,null,w);
++      }
++      // 全曲でも持ち替えが減り、他の検査がどれも悪化しない案だけ採る。
++      for(const c of candidates.sort((a,b)=>(a.oldWidth-a.width)-(b.oldWidth-b.width)||a.left-b.left||a.same-b.same||a.cost-b.cost)){
++        move(c);const rt=toRuntime(notes),next=measure(rt);
++        if(better(next,cur)){
++          const check=checks(rt);
++          if(check.every((x,i)=>x<=costs[i])){
++            const {n,from,old,sub,sky,peer}=c;
++            actions.push({at:n.t,from,old,sub,sky,peer:peer?.t,...(c.width!==c.oldWidth?{width:c.width,oldWidth:c.oldWidth}:{})});cur=next;costs=check;done=true;break;
++          }
++        }
++        move(c,true);
++      }
++      if(done)break;
++    }
++    if(!done)break;
++  }
++  // 最後に残った交差や帯の頭。単音だけの平行移動では、帯を担当する手が逆だと直らない。
++  // 1本だけの地上スライドで担当を替え、その間の打点を1つ動かす案も試す。
++  // 2本同時の帯を片手に寄せない。押せない帯の手前なら、直前の和音の片方も候補。
++  const {mustOf}=require('./rhythm-chart-flow-fix.js');
++  let must=mustOf(toRuntime(notes),beat);
++  const blockedBefore=must.total;
++  if(blockedBefore&&!costs)costs=checks(initial);
++  const noWorse=(a,b)=>a.every((v,i)=>v<=b[i]);
++  while(must.at.length){
++    let done=false;
++    for(const issue of must.at){
++      const t=issue.t,local=notes.filter(n=>endOf(n)>=t-3000&&startOf(n)<=t+3000);
++      const rt=toRuntime(local),base=mustOf(rt,beat);
++      if(!base.total)continue;
++      const slide=local.find(n=>n.k==='s'&&startOf(n)<t&&endOf(n)>t&&!n.pts.some(p=>p[3]>0));
++      const solo=slide&&slide.hand&&!local.some(o=>o!==slide&&(o.k==='s'||o.k==='h')
++        &&startOf(o)<endOf(slide)&&endOf(o)>startOf(slide));
++      const taps=local.filter(n=>n.k==='t'&&!n.mon&&(n.t>=t-beat&&n.t<=t||
++        solo&&n.t>startOf(slide)&&n.t<endOf(slide)));
++      const changes=[];
++      // 時刻・高さ・幅は固定。同時の相方との左右を入れ替えず、重なりを作らない。
++      for(const n of taps){
++        const from=n.sub;
++        for(let sub=0;sub+n.w<=12;sub++){
++          if(local.some(o=>o!==n&&Math.abs(startOf(o)-n.t)<=2&&
++            (o.k!=='t'||(from<o.sub?sub+n.w>o.sub:sub<o.sub+o.w))))continue;
++          if(sub!==from)changes.push({n,sub,from});
++          if(solo)changes.push({n,sub,from,swap:true});
++        }
++      }
++      const hand=slide?.hand;
++      for(const c of changes.sort((a,b)=>Math.abs(a.sub-a.from)-Math.abs(b.sub-b.from))){
++        const {n,sub,from,swap}=c;
++        n.sub=sub;
++        if(swap)slide.hand=hand==='L'?'R':'L';
++        if(mustOf(toRuntime(local),beat).total<base.total){
++          const all=toRuntime(notes),m=mustOf(all,beat),next=measure(all);
++          const check=m.total<must.total&&noWorse(next.limits,cur.limits)?checks(all):null;
++          if(check&&noWorse(check,costs)){
++            actions.push({at:n.t,from,sub,...(swap?{slide:startOf(slide),hand:slide.hand}:{})});
++            cur=next;must=m;costs=check;done=true;break;
++          }
++        }
++        if(swap)slide.hand=hand;
++        n.sub=from;
++      }
++      if(done)break;
++    }
++    if(!done)break;
++  }
++  // HELL で長い連打まで交互にすると難度が大幅に落ちる。前後に間がある地上の2打だけを試す。
++  // 空中や帯と重なる連打、山場、モンスターは対象外。Lv. の境界を越えて同位置の許容数が
++  // 減ることもあるので、実際に残す位置で測り直す。通らなければ動かす組を半分ずつ減らす。
++  if(!must.total&&!cur.left){
++    const flow=require('./rhythm-chart-flow-fix.js'),same=require('./rhythm-hell-sameplace-fix.js');
++    const rt=toRuntime(notes),draft=flow.fromRuntime(rt);
++    const pairs=flow.alternateQuickTaps(draft,beat,{pairsOnly:true,windows});
++    const byTime=new Map(notes.filter(n=>n.k==='t').map(n=>[n.t,n]));
++    const original=pairs.length?checks(rt):null;
++    for(let count=pairs.length;count>0;count=Math.floor(count/2)){
++      const batch=pairs.slice(0,count);
++      for(const a of batch)byTime.get(a.at).sub=a.to;
++      const all=toRuntime(notes),next=measure(all);
++      const level=require('./rhythm-chart-level.js').chartLevel({notes:all,laneCount:6},{difficulty:'HELL',formula:'v3',songId}).level;
++      if(next.skySame<=same.SAME_PLACE_ALLOW(level)&&noWorse(next.limits,cur.limits)&&noWorse(checks(all),original)){
++        for(const a of batch)actions.push({at:a.at,from:a.from,sub:a.to});
++        break;
++      }
++      for(const a of batch)byTime.get(a.at).sub=a.from;
++    }
++  }
++  return {before,after:cur.left,actions,left:cur.issues,blockedBefore,blockedAfter:must.total};
++}
++
+ // 書いた HELL のマーカーの内側を、下書きの形で読む(空中のノーツも読む。uncross の後直し用)
+ const readHellBlock=(source,marker)=>{const block=rt0.markerBlock(source,marker);if(!block)throw new Error(`<${marker}-notes> が無い`);const notes=[];
+   const tap=sky=>(at,sub,w,x)=>notes.push({k:'t',t:at,sub,w,sky,...(!sky&&x?{mon:x}:{})});
+@@ -939,7 +1086,16 @@ if(require.main===module){
+     //   人が手でしていたやり方(横へずらす → だめなら抜く。モンスターノーツは横へずらすだけ)で直す(rhythm-chart-flow-fix.js の lastResortDraft)。何をしたかを出す
+     {const cur=fs.readFileSync(rt0.RUNTIME,'utf8'),{notes:wn,block}=readHellBlock(cur,`${conf.marker}-hell`);
+       const LR=require('./rhythm-chart-flow-fix.js').lastResortDraft(wn,toRuntime,conf.beat);
+-      if(LR.actions.length){const nx=cur.slice(0,block.from)+render(wn)+cur.slice(block.to);
++      // 音源から作る HELL のみ。1.5拍の段変え(levelSettle)とは別に、150ms の安全を最後に確かめる。
++      const fast=conf.source==='audio'?settleFastSide(wn,conf.beat,args.includes('--keep-mixed')?[[0,Infinity]]:mixedWindows,
++        require('./rhythm-hell-sameplace-fix.js').SAME_PLACE_ALLOW(level),songId):null;
++      if(fast)console.log(`速い持ち替え・山場外の見分けにくい所・同位置の超過 ${fast.before}→${fast.after}件`
++        +(fast.after?'・要確認 '+fast.left.map(x=>(x.at/1000).toFixed(3)+'秒').join(' / '):''));
++      if(fast?.blockedBefore)console.log(`帯の担当と直前の打点を再確認 ${fast.blockedBefore}→${fast.blockedAfter}件`);
++      if(fast)for(const a of fast.actions)console.log(`  ${(a.at/1000).toFixed(3)}秒 仕上げ ${a.from}→${a.sub}`
++        +(a.width?` 幅${a.oldWidth}→${a.width}`:'')+(a.slide!=null?` 帯${a.slide}msを${a.hand}手`:'')
++        +(a.sky!==a.old?` 高さ${a.old}→${a.sky}`:'')+(a.peer!=null?` ${a.peer}msと交換`:''));
++      if(LR.actions.length||fast?.actions.length){const nx=cur.slice(0,block.from)+render(wn)+cur.slice(block.to);
+         const names=t=>[...t.matchAll(/\/\/ <([a-z0-9-]+)-notes>/g)].map(m=>m[1]).filter(n=>n!==`${conf.marker}-hell`);
+         const bad3=names(cur).filter(n=>(rt0.markerBlock(cur,n)||{}).body!==(rt0.markerBlock(nx,n)||{}).body);
+         if(bad3.length)throw new Error(`HELL のほかのマーカーまで変わりそうなので止めた: ${bad3.join(' ')}`);
+@@ -966,4 +1122,4 @@ if(require.main===module){
+     console.log(`書いた: ${path.relative(rt0.ROOT,rt0.RUNTIME)} の <${conf.marker}-hell-notes> と HELL の Lv.${finalLevel}(ほかのマーカーは1バイトも変えていない)。この後 node tools/build.js`);
+   }catch(e){console.error('止まった:',e.message);process.exit(1);}
+ }
+-module.exports={applyPeakSky,peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};
++module.exports={settleFastSide,applyPeakSky,peakWindows,PEAK_SHARE,mix,mixBest,settleSwitches,settleLevelSwitches,LEVEL_SWITCH_ALLOW,skyCount,PRECISION_SKY_KEEP,handRuleScore,readBlock,audioDraft,render,counts,levelSwitchViolations,sideSwitches,toRuntime,HELL_LANDSCAPE,SONGS};
+diff --git a/tools/mode/rhythm-note-type-fit.js b/tools/mode/rhythm-note-type-fit.js
+index caf6f83e19852318aea89ba82a4238cae568ab88..8aa752f2dc50f62131a3a30241a9383fee86ff7c 100644
+--- a/tools/mode/rhythm-note-type-fit.js
++++ b/tools/mode/rhythm-note-type-fit.js
+@@ -18,7 +18,8 @@
+ //   横フリック   … 向きが旋律の上がり下がりと合っている割合(上がる=右・下がる=左。旋律が動いた所だけ数える)
+ 'use strict';
+ const fs=require('fs'),path=require('path');
+-const {soundTraitsFor,flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
++const {chartOnsets}=require('./rhythm-chart-v3-onsets.js');
++const {flickScoreOf,chordScoreOf}=require('./rhythm-sound-traits.js');
+ const ROOT=path.resolve(__dirname,'..','..');
+ const arg=(name,fallback=null)=>{const i=process.argv.indexOf(name);return i>=0&&i+1<process.argv.length?process.argv[i+1]:fallback;};
+ const DIFFICULTIES=['EASY','NORMAL','HARD','EXPERT','MASTER'];
+@@ -49,12 +50,14 @@ const reportFor=(trackId,{dir=null,source='v3fixed'}={})=>{
+   const dashed=trackId.replace(/_/g,'-');
+   const audioFile=path.join(authoringDir,`${dashed}-v3-audio.json`);
+   if(!fs.existsSync(audioFile))return null;
+-  const traits=soundTraitsFor(JSON.parse(fs.readFileSync(audioFile,'utf8')));
++  const audio=JSON.parse(fs.readFileSync(audioFile,'utf8')),traits=new Map();
+   const out={trackId,difficulties:{}};
+   for(const difficulty of DIFFICULTIES){
+     const file=path.join(dir||authoringDir,`${dashed}-v3-${source==='v3'?'chart':'fixed'}-${difficulty.toLowerCase()}.json`);
+     if(!fs.existsSync(file))continue;
+-    out.difficulties[difficulty]=measure(JSON.parse(fs.readFileSync(file,'utf8')),traits);
++    const chart=JSON.parse(fs.readFileSync(file,'utf8')),rev=chart.chartRevision;
++    if(!traits.has(rev))traits.set(rev,chartOnsets(audio,rev).traitsByGrid);
++    out.difficulties[difficulty]=measure(chart,traits.get(rev));
+   }
+   return Object.keys(out.difficulties).length?out:null;
+ };
