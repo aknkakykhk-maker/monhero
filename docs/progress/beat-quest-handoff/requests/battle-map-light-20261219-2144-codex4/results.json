@@ -1,0 +1,1721 @@
+{
+  "final-portrait-Dino": {
+    "comparison": {
+      "width": 1170,
+      "height": 2532,
+      "differentPixels": 0,
+      "baseRGBA": "a499f423896eae88f5582b39e6223494a52b5240c14bf04cc91f86b3e6a9b913",
+      "trialRGBA": "a499f423896eae88f5582b39e6223494a52b5240c14bf04cc91f86b3e6a9b913"
+    },
+    "changedKeys": [],
+    "saves": [
+      "ef7203f4c054aa118fa012592fa3838dc9a1ec5ec345dabfd10666816d6c8db7",
+      "ef7203f4c054aa118fa012592fa3838dc9a1ec5ec345dabfd10666816d6c8db7"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "396b5e8cc3086bd32329e3c2867cb8bf6fa79d9b43cc98ac5a837d9f0ac85b14",
+      "396b5e8cc3086bd32329e3c2867cb8bf6fa79d9b43cc98ac5a837d9f0ac85b14"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.001073088962584734,
+      0.0015184852527454495
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          118,
+          251,
+          151,
+          134,
+          68,
+          66,
+          82,
+          85,
+          126,
+          230,
+          327
+        ],
+        "trial": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          82,
+          71,
+          56,
+          99,
+          70,
+          97,
+          62,
+          49,
+          100,
+          158,
+          40
+        ],
+        "trial": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          237,
+          195,
+          210,
+          213,
+          159,
+          289,
+          146,
+          265,
+          89,
+          116,
+          96
+        ],
+        "trial": [
+          91,
+          147,
+          123,
+          224,
+          232,
+          286,
+          122,
+          162,
+          90,
+          92,
+          116
+        ]
+      }
+    },
+    "audioSHA256": "a1e6f8499e9e1b38950234f0f14dda4b89043303a94389b7d302f9bdce6486f5",
+    "viewport": [
+      390,
+      844,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-landscape-Dino": {
+    "comparison": {
+      "width": 2532,
+      "height": 1170,
+      "differentPixels": 0,
+      "baseRGBA": "d2672f54188ccaed2fbb6490b7c2251a9447cc54daaae7f1d6a68690efd87205",
+      "trialRGBA": "d2672f54188ccaed2fbb6490b7c2251a9447cc54daaae7f1d6a68690efd87205"
+    },
+    "changedKeys": [],
+    "saves": [
+      "0e69dd2d6256e5fbc11920916684701d894d5ebfea94e8732d7a4b382c73a5ff",
+      "0e69dd2d6256e5fbc11920916684701d894d5ebfea94e8732d7a4b382c73a5ff"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "f69148246551986177197781fd738b841a5696d09b41010cd9818927511f670d",
+      "f69148246551986177197781fd738b841a5696d09b41010cd9818927511f670d"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.0012324147392064333,
+      0.0012102698674425483
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          211,
+          238,
+          195,
+          137,
+          212,
+          176,
+          38,
+          55,
+          86,
+          60,
+          49
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          18,
+          13,
+          14,
+          15,
+          26,
+          14,
+          14,
+          23,
+          34,
+          61,
+          47
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          91,
+          122,
+          123,
+          83,
+          77,
+          203,
+          45,
+          72,
+          62,
+          104,
+          104
+        ],
+        "trial": [
+          243,
+          53,
+          75,
+          67,
+          51,
+          82,
+          86,
+          82,
+          70,
+          71,
+          96
+        ]
+      }
+    },
+    "audioSHA256": "a1e6f8499e9e1b38950234f0f14dda4b89043303a94389b7d302f9bdce6486f5",
+    "viewport": [
+      844,
+      390,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-small-Dino": {
+    "comparison": {
+      "width": 960,
+      "height": 1704,
+      "differentPixels": 0,
+      "baseRGBA": "3b962913d6947b49e700da36d179f2a73a6d284eb80c1d3f7924f62726e8359c",
+      "trialRGBA": "3b962913d6947b49e700da36d179f2a73a6d284eb80c1d3f7924f62726e8359c"
+    },
+    "changedKeys": [],
+    "saves": [
+      "809e83dad8566cd84674924bf2a7f136e2e8091620b55195c47c515b5fadc4ba",
+      "809e83dad8566cd84674924bf2a7f136e2e8091620b55195c47c515b5fadc4ba"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "8cdec48bd29c58409a7182c103dadc9a2ee0d054f09f2bbf011fcc6f685dc22c",
+      "8cdec48bd29c58409a7182c103dadc9a2ee0d054f09f2bbf011fcc6f685dc22c"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_battle",
+            "src": "bgm-battle.mp3",
+            "name": "バトルテーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.0018246236722916365,
+      0.00037193758180364966
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      50,
+      50
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          42,
+          41,
+          58,
+          37,
+          38,
+          37,
+          36,
+          37,
+          40,
+          55,
+          56
+        ],
+        "trial": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          12,
+          13,
+          12,
+          13,
+          13,
+          13
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          32,
+          32,
+          31,
+          38,
+          191,
+          527,
+          50,
+          35,
+          28,
+          28,
+          31
+        ],
+        "trial": [
+          36,
+          29,
+          26,
+          35,
+          56,
+          326,
+          39,
+          33,
+          34,
+          31,
+          28
+        ]
+      }
+    },
+    "audioSHA256": "a1e6f8499e9e1b38950234f0f14dda4b89043303a94389b7d302f9bdce6486f5",
+    "viewport": [
+      320,
+      568,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-portrait-Moo": {
+    "comparison": {
+      "width": 1170,
+      "height": 2532,
+      "differentPixels": 0,
+      "baseRGBA": "ef5bd3949a9074563d312422fa1bb1988551841add57cd51b95ce71a20e223a1",
+      "trialRGBA": "ef5bd3949a9074563d312422fa1bb1988551841add57cd51b95ce71a20e223a1"
+    },
+    "changedKeys": [],
+    "saves": [
+      "f7fcdd2acaea3095789440e7ba0d6e9c4a56177ef979df742a0a4043276543ff",
+      "f7fcdd2acaea3095789440e7ba0d6e9c4a56177ef979df742a0a4043276543ff"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "396b5e8cc3086bd32329e3c2867cb8bf6fa79d9b43cc98ac5a837d9f0ac85b14",
+      "396b5e8cc3086bd32329e3c2867cb8bf6fa79d9b43cc98ac5a837d9f0ac85b14"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.0010529798455536366,
+      0.0008399762446060777
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          113,
+          112,
+          68,
+          72,
+          79,
+          89,
+          44,
+          49,
+          43,
+          44,
+          44
+        ],
+        "trial": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          14,
+          15,
+          18,
+          16,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          16
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          62,
+          40,
+          49,
+          53,
+          35,
+          37,
+          43,
+          39,
+          45,
+          37,
+          55
+        ],
+        "trial": [
+          67,
+          41,
+          38,
+          45,
+          44,
+          38,
+          38,
+          33,
+          39,
+          38,
+          44
+        ]
+      }
+    },
+    "audioSHA256": "a11bc8056d79c737931a9e79405c188a58a842e135bfff08f26c679b5c649109",
+    "viewport": [
+      390,
+      844,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-landscape-Moo": {
+    "comparison": {
+      "width": 2532,
+      "height": 1170,
+      "differentPixels": 0,
+      "baseRGBA": "2d5b500f0961036e961507b0877f7dd869b05d911f0621bdd735e609f6bc0bd1",
+      "trialRGBA": "2d5b500f0961036e961507b0877f7dd869b05d911f0621bdd735e609f6bc0bd1"
+    },
+    "changedKeys": [],
+    "saves": [
+      "5e78d5c115d7a597b62a6165626fda0396088c5c4826a11f3bf21957e3e8c93e",
+      "5e78d5c115d7a597b62a6165626fda0396088c5c4826a11f3bf21957e3e8c93e"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "f69148246551986177197781fd738b841a5696d09b41010cd9818927511f670d",
+      "f69148246551986177197781fd738b841a5696d09b41010cd9818927511f670d"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.0007641838165000081,
+      0.0012372578494250774
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      50,
+      50
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          112,
+          144,
+          130,
+          156,
+          137,
+          124,
+          37,
+          38,
+          51,
+          57,
+          40
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          28,
+          30,
+          30,
+          21,
+          23,
+          21,
+          20,
+          21,
+          16,
+          15,
+          21
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          43,
+          52,
+          66,
+          57,
+          63,
+          64,
+          57,
+          52,
+          39,
+          47,
+          47
+        ],
+        "trial": [
+          37,
+          42,
+          45,
+          53,
+          42,
+          53,
+          63,
+          34,
+          50,
+          47,
+          53
+        ]
+      }
+    },
+    "audioSHA256": "a11bc8056d79c737931a9e79405c188a58a842e135bfff08f26c679b5c649109",
+    "viewport": [
+      844,
+      390,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-small-Moo": {
+    "comparison": {
+      "width": 960,
+      "height": 1704,
+      "differentPixels": 0,
+      "baseRGBA": "4ac867db3334f8d18b226329fe6bfc6b92e56671767334d2ce0ff492f0cb2deb",
+      "trialRGBA": "4ac867db3334f8d18b226329fe6bfc6b92e56671767334d2ce0ff492f0cb2deb"
+    },
+    "changedKeys": [],
+    "saves": [
+      "edd5b30e2b1ebffc5514a8643503021d3a7b038c1ec28f8ec3624b39db800b5f",
+      "edd5b30e2b1ebffc5514a8643503021d3a7b038c1ec28f8ec3624b39db800b5f"
+    ],
+    "states": [
+      "BATTLE",
+      "BATTLE"
+    ],
+    "controls": [
+      "8cdec48bd29c58409a7182c103dadc9a2ee0d054f09f2bbf011fcc6f685dc22c",
+      "8cdec48bd29c58409a7182c103dadc9a2ee0d054f09f2bbf011fcc6f685dc22c"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "original_boss",
+            "src": "bgm-boss.mp3",
+            "name": "ボステーマ"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 6,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0.0008866250282153487,
+      0.0007790077943354845
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      50,
+      50
+    ],
+    "timings": {
+      "storage": {
+        "count": 94,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          55,
+          66,
+          45,
+          47,
+          83,
+          41,
+          61,
+          63,
+          45,
+          42,
+          39
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          16,
+          16,
+          15,
+          21,
+          24,
+          23,
+          20,
+          20,
+          18,
+          26,
+          28
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          100,
+          98,
+          213,
+          86,
+          75,
+          91,
+          89,
+          45,
+          53,
+          50,
+          55
+        ],
+        "trial": [
+          58,
+          92,
+          327,
+          77,
+          90,
+          55,
+          81,
+          52,
+          37,
+          58,
+          45
+        ]
+      }
+    },
+    "audioSHA256": "a11bc8056d79c737931a9e79405c188a58a842e135bfff08f26c679b5c649109",
+    "viewport": [
+      320,
+      568,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-portrait-map": {
+    "comparison": {
+      "width": 1170,
+      "height": 2532,
+      "differentPixels": 0,
+      "baseRGBA": "c580ba73720bdd528e378ef1cdc3d15a6056dbc0079333c2418833e650123056",
+      "trialRGBA": "c580ba73720bdd528e378ef1cdc3d15a6056dbc0079333c2418833e650123056"
+    },
+    "changedKeys": [],
+    "saves": [
+      "c32407f49d6f566f9fc924c4d3bfd20dba2586337f5438cd93fd5000aad3e6c1",
+      "c32407f49d6f566f9fc924c4d3bfd20dba2586337f5438cd93fd5000aad3e6c1"
+    ],
+    "states": [
+      "HOME",
+      "HOME"
+    ],
+    "controls": [
+      "e45457c0bce576b58f8303727bacc563e08f40bc9fd2e6ae95ff0ef6a5a30366",
+      "e45457c0bce576b58f8303727bacc563e08f40bc9fd2e6ae95ff0ef6a5a30366"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0,
+      0.00018666734104044735
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 93,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          176,
+          105,
+          94,
+          151,
+          118,
+          101,
+          199,
+          123,
+          91,
+          275,
+          113
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          30,
+          42,
+          15,
+          18,
+          26,
+          15,
+          24,
+          24,
+          20,
+          27,
+          25
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          40,
+          40,
+          58,
+          55,
+          40,
+          39,
+          54,
+          39,
+          66,
+          40,
+          39
+        ],
+        "trial": [
+          33,
+          41,
+          32,
+          70,
+          89,
+          40,
+          27,
+          55,
+          27,
+          34,
+          43
+        ]
+      }
+    },
+    "audioSHA256": "1d5245547349348b902b8b6edcca8c34fe795f8e7afa25e0d103e5a9a0985139",
+    "viewport": [
+      390,
+      844,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-landscape-map": {
+    "comparison": {
+      "width": 2532,
+      "height": 1170,
+      "differentPixels": 0,
+      "baseRGBA": "95e56fcb946ba50545acda1483ba721e77a25bc55a95228c009533cfd8046b7b",
+      "trialRGBA": "95e56fcb946ba50545acda1483ba721e77a25bc55a95228c009533cfd8046b7b"
+    },
+    "changedKeys": [],
+    "saves": [
+      "1995bcdb0afb1f0251fdfcf8939656e27fedc171ab17576d2bdc3e18e617a94e",
+      "1995bcdb0afb1f0251fdfcf8939656e27fedc171ab17576d2bdc3e18e617a94e"
+    ],
+    "states": [
+      "HOME",
+      "HOME"
+    ],
+    "controls": [
+      "e034e95b9657dba56a66e943b4cf5165d3cb0de0282bf42f6817cfd999f423d0",
+      "e034e95b9657dba56a66e943b4cf5165d3cb0de0282bf42f6817cfd999f423d0"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0,
+      2.8550721253850497e-05
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 93,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          76,
+          90,
+          196,
+          130,
+          87,
+          55,
+          42,
+          38,
+          39,
+          41,
+          37
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          16,
+          17,
+          15,
+          16,
+          16,
+          30,
+          17,
+          14,
+          12,
+          12,
+          14
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          47,
+          44,
+          30,
+          29,
+          35,
+          48,
+          37,
+          29,
+          27,
+          34,
+          32
+        ],
+        "trial": [
+          57,
+          40,
+          50,
+          31,
+          35,
+          30,
+          37,
+          23,
+          25,
+          31,
+          32
+        ]
+      }
+    },
+    "audioSHA256": "1d5245547349348b902b8b6edcca8c34fe795f8e7afa25e0d103e5a9a0985139",
+    "viewport": [
+      844,
+      390,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  },
+  "final-small-map": {
+    "comparison": {
+      "width": 960,
+      "height": 1704,
+      "differentPixels": 0,
+      "baseRGBA": "3721bb39a16332e97a8dbbc8bdceaf291d9263315eef7d2a92d9d4b6716f5ccd",
+      "trialRGBA": "3721bb39a16332e97a8dbbc8bdceaf291d9263315eef7d2a92d9d4b6716f5ccd"
+    },
+    "changedKeys": [],
+    "saves": [
+      "8dc1ee8d52f37370374ca11cb7d366d06a6af879baddbba923f234070ba60796",
+      "8dc1ee8d52f37370374ca11cb7d366d06a6af879baddbba923f234070ba60796"
+    ],
+    "states": [
+      "HOME",
+      "HOME"
+    ],
+    "controls": [
+      "f9136c99ab9a91e2180f564ae29edabe925f9fdc07fb727ccb808a9a50d2781d",
+      "f9136c99ab9a91e2180f564ae29edabe925f9fdc07fb727ccb808a9a50d2781d"
+    ],
+    "audio": [
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      },
+      {
+        "enabled": true,
+        "bgmVolumePct": 30,
+        "seVolumePct": 30,
+        "playing": [
+          {
+            "kind": "bgm",
+            "key": "melo_dear_santa",
+            "src": "bgm-dear-santa.mp3",
+            "name": "Dear Santa"
+          }
+        ],
+        "ctxState": "running",
+        "sampleRate": 44100,
+        "starts": 4,
+        "gains": [
+          1,
+          0.004455000162124634
+        ]
+      }
+    ],
+    "signals": [
+      0,
+      2.7802963813883252e-05
+    ],
+    "stats": [
+      {
+        "renders": 1,
+        "looks": 1,
+        "counts": 1
+      },
+      {
+        "renders": 1,
+        "looks": 0,
+        "counts": 0
+      }
+    ],
+    "calls": [
+      48,
+      48
+    ],
+    "timings": {
+      "storage": {
+        "count": 93,
+        "base": true,
+        "trial": true
+      },
+      "sizes": [
+        123,
+        18
+      ],
+      "songs": {
+        "n": 1000,
+        "base": [
+          73,
+          93,
+          116,
+          165,
+          144,
+          53,
+          62,
+          78,
+          77,
+          48,
+          63
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "history": {
+        "n": 1000,
+        "base": [
+          52,
+          36,
+          15,
+          15,
+          18,
+          19,
+          22,
+          14,
+          14,
+          13,
+          14
+        ],
+        "trial": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redraw": {
+        "n": 12,
+        "base": [
+          42,
+          57,
+          51,
+          32,
+          32,
+          47,
+          42,
+          68,
+          28,
+          29,
+          39
+        ],
+        "trial": [
+          63,
+          39,
+          35,
+          27,
+          40,
+          32,
+          31,
+          76,
+          48,
+          27,
+          33
+        ]
+      }
+    },
+    "audioSHA256": "1d5245547349348b902b8b6edcca8c34fe795f8e7afa25e0d103e5a9a0985139",
+    "viewport": [
+      320,
+      568,
+      3
+    ],
+    "webkit": "26.5",
+    "errors": 0,
+    "missing": []
+  }
+}
