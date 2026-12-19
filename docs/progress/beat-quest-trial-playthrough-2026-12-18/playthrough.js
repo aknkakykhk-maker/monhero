@@ -218,6 +218,8 @@ const OVERFLOW = () => {
     if (scr === '戦利品') {
       const sig = `drops:${cleared.length}`; if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(800); await shot(`drops-ep${cleared.length + 1}`); }
       await ev(() => { const w = document.querySelector('[data-beat-quest-drops] [data-beat-quest-drop-weapon]'); const wb = w && (w.tagName === 'BUTTON' ? w : w.querySelector('button') || w.closest('button')); const b = wb || document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else document.querySelector('[data-beat-quest-drop-skip]')?.click(); });
+      if (sameCount > 20 && !seenSig.has(`drops-stuck:${cleared.length}`)) { seenSig.add(`drops-stuck:${cleared.length}`); await shot('drops-stuck'); say(`  ★戦利品の画面で進めない: ${JSON.stringify(await buttons())} ${String(await textOf('[data-beat-quest-drops]')).replace(/\s+/g, ' ').slice(0, 200)}`); report.stuck.push(`戦利品 第${cleared.length + 1}話`); }
+      if (sameCount > 20) { await ev(() => document.querySelector('[data-beat-quest-drop-skip]')?.click()); await clickText('^(受け取らない|スキップ|いらない)'); }
       await page.waitForTimeout(900); continue;
     }
     if (scr === '話の結果') {

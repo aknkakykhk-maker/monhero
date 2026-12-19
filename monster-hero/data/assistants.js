@@ -11656,6 +11656,9 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'npc_guard', name: '門番', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   { id: 'npc_belcanto_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   { id: 'npc_mu', name: 'ムー', role: 'ゲスト', accent: '#c4b5fd', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+  // 第5章。木の根の宿の人と、戸の向こうから届く声。
+  { id: 'npc_forest_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_forest_echo', name: '手招きする影', role: 'ゲスト', accent: '#c4b5fd', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
@@ -15644,6 +15647,393 @@ const BEAT_QUEST_STORY_CH4 = Object.freeze({
   ],
 });
 // </beat-quest-story-ch4>
+// <beat-quest-story-ch5>
+// ビートクエスト第5章。台本は docs/progress/beat-quest-astra-2026-12-12/received/ch5-script-draft_v2.md。
+// 第9話の窓辺の回想は docs/progress/beat-quest-story-2026-12-11/father-memories/README.md。第0章の風音のみ。歌声と謎の声は入れない。
+const BEAT_QUEST_STORY_CH5 = Object.freeze({
+  chapter: 5, title: "迷いの森",
+  out0: [
+    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"追加ディスクの包みから、紙で作った葉っぱが落ちる。差出人はない。", holdMs:2500 },
+    { who:"momosuke", e:"troubled", t:"ねえ、火の山の次はちゃんと涼しいとこだよね？" },
+    { who:"dra", e:"troubled", t:"おで、木が多いなら迷うかもな。顔が同じなんだ。" },
+    { who:"kyuko", e:"happy", t:"森なら地図描いておくね。俺、こういうの好きだから笑" },
+    { who:"momosuke", e:"happy", t:"帰るところから書いてよ。丸したら、ももも分かる！" },
+    { who:"kiki", e:"normal", t:"戻る道も、最初に書いておきましょう。" },
+    { who:"kyuko", e:"normal", t:"おけ。開ける前から、出口に丸を描くのは初めてかも。" },
+    { who:"mua", e:"happy", t:"{name}、続き、開こ！" },
+    { who:"mua", e:"happy", t:"ほら {name}、いまなら閉じるボタンもあるぢゃんｗ" },
+    { band:true, bandBig:true, bg:"<forest_edge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第1話 まるい切り株", holdMs:1500 },
+  ],
+  episodes: [
+    { no: 1, title: "まるい切り株",
+      start: [
+        { band:true, bg:"<forest_edge・仮>", fxText:"ヒノトリが森の上の岩に一行を降ろす。木々のすき間に、ふた筋の道。", holdMs:2500 },
+        { who:"momosuke", e:"excited", t:"右いこ！ 左は草が靴下に入りそうだし w" },
+        { who:"mua", e:"happy", t:"靴下は守るって作戦ねｗ じゃあ先に行ってみよ。" },
+        { who:"takt", e:"normal", t:"わたくしは、まず正面の切り株を目印にいたします。" },
+        { who:"momosuke", e:"normal", t:"丸くて真ん中へこんでるやつ。あれなら分かる！" },
+        { band:true, bg:"<forest_stump・仮>", fxText:"大きな輪が三つ見える、丸い切り株。まっすぐ行ったはずの道が、その後ろへつながっていた。", holdMs:2500 },
+        { who:"mua", e:"surprise", t:"あれ、正面にあったやつが後ろから来たぢゃんｗ" },
+        { who:"mua", e:"surprise", t:"{name}、止まって。あの石、さっきも足の横にあった。" },
+        { who:"takt", e:"troubled", t:"そうですね。進んだのに、見たものが後ろへ通り過ぎません。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"着地した木立から、丸い切り株まで。" },
+      ],
+      side: [
+        { band:true, fxText:"落ちていた布の旗を木の低い枝へ。道から見えない側にも結び、表と裏を覚えておく。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_stump・仮>", fxText:"羽虫の群れが落ち葉を巻き上げ、切り株の小道を隠す。{name}が手を振ると、マスモンたちが風を分けた。", holdMs:2500 },
+        { who:"takt", e:"troubled", t:"道の地面を見てください。落ち葉ではなく、根っこの方です。" },
+        { who:"momosuke", e:"troubled", t:"上も下も葉っぱばっかり。足でなら根っこが分かるよ！" },
+        { who:"mua", e:"happy", t:"こっちだ。{name}、ぐにゃってなってる方ね♪" },
+      ],
+      end: [
+        { band:true, bg:"<forest_stump・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"二つ目の切り株に着く。輪は三つ。最初に見た布の旗が、枝の裏にあった。", holdMs:2500 },
+        { who:"momosuke", e:"surprise", t:"……もも、右って言ったよね？" },
+        { who:"takt", e:"normal", t:"はい。右に曲がる前と後で、同じ風が吹いています。" },
+        { who:"mua", e:"happy", t:"言ったよ。右だけでも、戻って来られるんだね。" },
+        { who:"momosuke", e:"happy", t:"一人で走らなくてよかったかも。次は止まって声かける。" },
+        { band:true, fxText:"森の奥で紙を折る音がした。", holdMs:2500 },
+      ],
+    },
+    { no: 2, title: "折り目の作戦",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_spring・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第2話 折り目の作戦", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_spring・仮>", fxText:"石に腰をおろしたきゅうこが、作戦を書いた紙を広げる。", holdMs:2500 },
+        { who:"kyuko", e:"happy", t:"まず赤い葉まで右。次は小川を渡って左。ほい、これで出られると思う。" },
+        { who:"mua", e:"happy", t:"出るとこまで書いてある。きゅうちゃん、いいぢゃん♪" },
+        { who:"kiki", e:"normal", t:"それは何度読まれましたか？" },
+        { who:"kyuko", e:"troubled", t:"確認ね。こっちが川で、赤い葉が……あれ、右じゃないな。" },
+        { who:"kyuko", e:"troubled", t:"いま二度目。あれ、赤い葉から左？ 三度目、いくね。" },
+        { who:"takt", e:"normal", t:"地図をいちど下ろして、川がどちらに見えるか確かめましょう。" },
+        { band:true, fxText:"紙の角を回して歩き出し、水場へ戻って来る。紙の裏の絵は、来た方角を描いたものだった。", holdMs:2500 },
+        { who:"kyuko", e:"surprise", t:"ぐぬぬ、作戦の前に、紙をひっくり返してた。" },
+        { who:"mua", e:"happy", t:"紙には小川あるのに、本物と反対ぢゃんｗ" },
+        { who:"kiki", e:"normal", t:"向きを直したら、先に水の音を聞きまつ。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"水場の石に、折った紙が載っている。" },
+      ],
+      side: [
+        { band:true, fxText:"水場に浮いた紙の切れ端を拾う。表には道順、裏には葉の音が書かれていた。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_spring・仮>", fxText:"落ち葉のかくれ虫が石の下で笛のような音を出す。きゅうこが紙を耳に当て、音の合間を数える。", holdMs:2500 },
+        { who:"kyuko", e:"excited", t:"偽物は水音が無いよ。鳴りやんだ方へ出て！" },
+        { who:"mua", e:"normal", t:"動かないで聞くと、一つだけずっと鳴ってる。" },
+        { who:"takt", e:"normal", t:"その水音は残してください。帰りの位置を知る目印です。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_spring・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"水場の縁から通り道が開いた。きゅうこは紙を折り直し、今度は表に水場の線を一本引く。", holdMs:2500 },
+        { who:"kyuko", e:"troubled", t:"出口が見つかるまで、一緒に行っていい？ 今度は紙だけで決めないからさ。" },
+        { who:"kiki", e:"happy", t:"一緒の方が、聞き違えた時に分かりまつ。" },
+        { who:"mua", e:"happy", t:"いいよ。こっち、誰も紙に勝ってないしｗ" },
+        { band:true, fxText:"きゅうこが仲間に加わった。", holdMs:2500 },
+      ],
+    },
+    { no: 3, title: "帰る印",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_inn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第3話 帰る印", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_inn・仮>", fxText:"道の途中に小さな宿。入口の敷物の下に、帰ってきた人数だけ丸い石が並べてある。", holdMs:2500 },
+        { who:"npc_forest_inn", e:"normal", t:"外へ行く時は、帰って来たい場所をひとつ覚えてね。" },
+        { who:"kyuko", e:"normal", t:"来た道を丸で囲むんじゃなくて、戻ったらやる事を覚えるの？" },
+        { who:"npc_forest_inn", e:"normal", t:"何をしようか思い出すと、足が同じ方へ向きやすいのよ。" },
+        { who:"atsu", e:"happy", t:"俺は鍋の横の席かな。帰ったら、あったかいやつある？" },
+        { who:"npc_forest_inn", e:"happy", t:"ありますよ。席がいつも空いているかは、分かりませんけど。" },
+        { who:"npc_mia", e:"normal", t:"じゃあ私は窓辺。帰って来たら、まず窓を開けたいわ。" },
+        { who:"atsu", e:"happy", t:"じゃ、起こしてくれる人がいるといいな。俺、鍋の番はするよ！" },
+        { who:"kyuko", e:"troubled", t:"帰り先まで紙に書いてこなかったな。これ、大事かも。" },
+        { who:"npc_mia", e:"normal", t:"窓辺なら、遠くから誰かが帰ってくるのも見えるわ。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"支度を整えてから、宿の裏手へ。" },
+      ],
+      side: [
+        { band:true, fxText:"行商が置き忘れた靴を宿へ返す。靴の泥を片方だけ残すと、同じ色の二足を間違えずに済んだ。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_square・仮>", fxText:"宿の根を揺らすやまねが、居眠りのまま道を持ち上げる。", holdMs:2500 },
+        { who:"atsu", e:"surprise", t:"起こす方に回るよ！ 大声じゃない方がいいんだよね？" },
+        { who:"kyuko", e:"troubled", t:"鍋を叩くのは、外からだと敵の合図に聞こえるからね。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_square・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"やまねが下りた根の下に、古い獣道が見える。", holdMs:2500 },
+        { who:"atsu", e:"happy", t:"チャララ〜ラ〜♪ ……窓閉めてたから、今回は外に響いてないね笑" },
+        { who:"kyuko", e:"surprise", t:"窓閉めると、ちゃんと宿の中までしか行かないんだ。" },
+        { who:"npc_mia", e:"happy", t:"ちゃんと聞いたわ。戻ってくる場所の音、増えたのね。" },
+        { who:"atsu", e:"happy", t:"よかった。帰りの作戦に、窓開けるまで歌わないって書いとこ笑" },
+      ],
+    },
+    { no: 4, title: "赤い葉の裏",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_red・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第4話 赤い葉の裏", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_red・仮>", fxText:"赤い葉が全部、道のこっち側を向いている。風は反対から吹く。", holdMs:2500 },
+        { who:"sorashido", e:"troubled", t:"同じ顔が揃いすぎですねー。葉の裏が見えるものだけ、本物でしょう。" },
+        { who:"mua", e:"troubled", t:"裏返せるならいいけど、全部風と一緒に向き変えてない？" },
+        { who:"dra", e:"excited", t:"おでは最初から裏を見てたぞ！ ひっくり返って転んだからな。" },
+        { who:"mua", e:"happy", t:"ドラ、立てそう？ 裏じゃなくて空、ずっと見てたでしょｗ" },
+        { who:"kyuko", e:"happy", t:"おけ。今日はそれ、作戦に入れとく笑" },
+        { who:"sorashido", e:"happy", t:"転ぶ順番までは、作戦に入れずに済むといいですねー。" },
+        { who:"kyuko", e:"normal", t:"葉の裏だけね。足場はさっき倒れた木の根元。" },
+        { band:true, bg:"<forest_ridge・仮>", fxText:"斜めに伸びた尾根の真ん中に、小さな渡りの番が待っていた。", holdMs:2500 },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"赤葉の裏側を目印に、尾根を渡る。" },
+      ],
+      side: [
+        { band:true, fxText:"つり橋で靴を落とした町の人に、横道の低い木から靴を取って渡す。橋の上へ戻らなくてよい道も印をつける。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_ridge・仮>", fxText:"尾根渡りのハムが、風向きが変わるまで一歩も動かない。渡れたら、森の古い道を教えてもらえる。", holdMs:2500 },
+        { who:"kyuko", e:"troubled", t:"速さはいらないね。葉の裏が見えてから進もう。" },
+        { who:"dra", e:"normal", t:"おで、今度は立って待つぞ。あとで本物見たら呼ぶからな。" },
+        { who:"mua", e:"normal", t:"呼んだら止まるよ。自分から追いかけたら分かんなくなる。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_ridge・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"ハムが掌を広げ、坂で見つけた木の実を差し出す。", holdMs:2500 },
+        { who:"dra", e:"surprise", t:"地図じゃないのか？ ……あ、倒れた木の陰に同じ実が並んでるな！" },
+        { who:"sorashido", e:"normal", t:"はい。実がついた木は倒れても反対側まで移りません。" },
+        { who:"kyuko", e:"happy", t:"次の折り目、この実の向きで覚えとく。" },
+        { band:true, fxText:"低い木々をたどる道が見つかった。", holdMs:2500 },
+      ],
+    },
+    { no: 5, title: "うしろのこだま",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_brook・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第5話 うしろのこだま", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_brook・仮>", fxText:"水に触れる前の靴音を、向こう岸が先に返した。", holdMs:2500 },
+        { who:"npc_mia", e:"troubled", t:"こだまなら後から来るはず。森は私たちより、半歩だけ早くまねしているわ。" },
+        { who:"takt", e:"troubled", t:"いまの返事は、声をかける前に聞こえました。" },
+        { who:"mua", e:"troubled", t:"じゃ、歩かないで待ってたら？" },
+        { who:"mua", e:"surprise", t:"あたし座った。ほら、向こうの足音だけまだする。" },
+        { band:true, fxText:"誰も動かない。一瞬だけ、草の間から低い「むー♪」。ピクシーが耳をそばだてる。", holdMs:2500 },
+        { who:"takt", e:"normal", t:"こちらの足音ではないようです。進みましょう。" },
+        { who:"npc_mia", e:"normal", t:"本物の水の音は、同じところに流れ続けているわ。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"小川に沿って、音を返さない浅瀬へ。" },
+      ],
+      side: [
+        { band:true, fxText:"川の縁の案内板をまっすぐ立て直す。板の向こうから木の実を投げると、本物の川音だけが返った。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_brook・仮>", fxText:"川石の音まねが飛び石を一つずつ逆に並べる。", holdMs:2500 },
+        { who:"npc_mia", e:"normal", t:"私が先に歌うから、先回りして来ない音だけたどって。" },
+        { who:"takt", e:"normal", t:"先に届くまねは聞き流します。そのあとで一番近い音へ。" },
+        { who:"mua", e:"troubled", t:"後ろで呼ばれても、振り向かないほうね。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_brook・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"飛び石が静かになり、水にそれぞれの姿が映る。", holdMs:2500 },
+        { who:"mua", e:"happy", t:"映ってるみんなはちゃんと、あたしたちと同じ方を見てる。" },
+        { who:"mua", e:"happy", t:"いたいた。こっちが動くと一緒に動く。ほんとの方ぢゃん♪" },
+        { who:"npc_mia", e:"happy", t:"そうね。ここで手を振ってから、川を渡りましょう。" },
+        { who:"takt", e:"normal", t:"もう一度来る時は、この流れの音をお探しください。" },
+        { band:true, fxText:"川岸に、葉ずれを録るための小さな受け皿が置いてあった。", holdMs:2500 },
+      ],
+    },
+    { no: 6, title: "録れなかった音",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_inn・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第6話 録れなかった音", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_inn・仮>", fxText:"きゅうこが宿の卓に小さな受け皿を置く。蓋の下から出たのは、紙がこすれる音だけ。", holdMs:2500 },
+        { who:"kyuko", e:"troubled", t:"森の歌が聞けなくなった人に持って帰るつもりだったんだ。前は、窓開けるとすぐ聞こえたんだって。" },
+        { who:"kiki", e:"troubled", t:"せっかく訪ねてきたのに、いつも聞いていた歌が無いのですね。" },
+        { who:"kiki", e:"normal", t:"録って帰る前に、まず、ここを聞き直しましょう。" },
+        { who:"npc_forest_inn", e:"normal", t:"窓の向こうから聞こえたら、顔を出す子がいたんです。" },
+        { who:"kyuko", e:"troubled", t:"うん。俺、早く持って帰ろうとしすぎて、帰り道までなくしちゃった。" },
+        { who:"mua", e:"normal", t:"録る方ばっかり見てたんだね。あたしも、こういうとこある。" },
+        { who:"mua", e:"normal", t:"聞く人が待ってるんでしょ。あたしたちも一緒に録ろ。" },
+        { who:"kyuko", e:"troubled", t:"音だけ走っていったら、もう拾いに行かないことにする。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"宿から落ち葉棚へ。録音の道具を拾う。" },
+      ],
+      side: [
+        { band:true, bg:"<forest_shelf・仮>", fxText:"紙を置かずに耳をすます。きゅうこが、木の葉が幹を離れるまでの小さな間に丸をつける。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_shelf・仮>", fxText:"葉棚のかぎ爪が、受け皿の布だけをさらって枝を上る。", holdMs:2500 },
+        { who:"kyuko", e:"troubled", t:"布が無いと風の音が入りすぎる。ごめん、あれだけ取り返したい！" },
+        { who:"kiki", e:"normal", t:"風の中に入らず、下の枝からたぐり寄せます。少し待ってください。" },
+        { who:"mua", e:"troubled", t:"きゅうちゃん、手ぇ離していいよ。こっちでも持つ。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_shelf・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"布が戻り、小さな受け皿が風除けの下へ収まる。", holdMs:2500 },
+        { who:"kyuko", e:"happy", t:"次は、道が見えるとこから録るね。誰が帰る場所か、聞いてから。" },
+        { who:"npc_forest_inn", e:"happy", t:"先に、窓を開けて待ってると伝えておきますね。" },
+        { who:"mua", e:"happy", t:"帰り先は分かったね。耳だけ先に来たりしないよ♪" },
+        { band:true, fxText:"曲がった枝の向こうに、木の根まで見える切り株が立っていた。", holdMs:2500 },
+      ],
+    },
+    { no: 7, title: "三度目の輪",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_stump・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第7話 三度目の輪", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_stump・仮>", fxText:"三つの輪。裏の枝に布の旗。三度目も、まるい切り株だった。", holdMs:2500 },
+        { who:"dra", e:"troubled", t:"おで、こいつにはもう挨拶しなくてもいいよな？" },
+        { who:"momosuke", e:"happy", t:"挨拶するなら、おかえりのほうだね。ドラちゃん w" },
+        { who:"takt", e:"normal", t:"そうですね。三度とも、切り株からのお返事はありませんでした。" },
+        { who:"dra", e:"troubled", t:"おで、次も同じだったら頭が下がりっぱなしだぞ。" },
+        { who:"kyuko", e:"surprise", t:"旗がこっちへ移動したんじゃない。道がこの木の周りをずれてるんだ。" },
+        { who:"takt", e:"normal", t:"旗を増やさず、ずれないところを先に見ましょう。" },
+        { who:"momosuke", e:"happy", t:"だったら道じゃなくて、木の下から行けばいいんじゃない？" },
+        { who:"kyuko", e:"happy", t:"根も木とつながってる。下なら、回り道に付いていかなくていいね。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"三度目の切り株の下に、風を通す穴。" },
+      ],
+      side: [
+        { band:true, bg:"<forest_hollow・仮>", fxText:"根穴の下に、小箱の鍵が半分埋まっている。掘る前に根の周りの土を湿らせ、切らずに抜く。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_hollow・仮>", fxText:"葉トカゲが根の穴を寝床にしている。ももが横へ葉の寝床を一つ作って移る場所を空ける。", holdMs:2500 },
+        { who:"kyuko", e:"troubled", t:"いきなり立ち上がるからね。穴の出口は俺が見てる。" },
+        { who:"dra", e:"normal", t:"おでの肩まで届いたら、いっぺん止まれ。手が見えるからな。" },
+        { who:"momosuke", e:"troubled", t:"止まったら声かけて。離していいって言うまで、もも待つね。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_hollow・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"根の下の風穴が開く。道がずれても、風の向きは変わらない。", holdMs:2500 },
+        { who:"kyuko", e:"happy", t:"これなら出口まで一本。……おっと、作戦の紙は置いていかないよ笑" },
+        { who:"momosuke", e:"happy", t:"真っすぐ一本なら、丸は宿のところだけでいいよ。" },
+        { who:"takt", e:"normal", t:"帰り先の印は、一度引き返した時にも変わっていません。" },
+        { band:true, fxText:"風の向こうに、黒い楽団の受取台が見えた。", holdMs:2500 },
+      ],
+    },
+    { no: 8, title: "葉の受取台",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_counter・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第8話 葉の受取台", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_counter・仮>", fxText:"受取台には、葉が擦れ合った音の数だけ預かり証が積まれている。", holdMs:2500 },
+        { who:"npc_minion_boss", e:"normal", t:"鳴る前でしたら、どれほどでも入ります。" },
+        { who:"kiki", e:"troubled", t:"預けた預かり証を探している人がいても、開けられないのですね。" },
+        { who:"kiki", e:"troubled", t:"鳴らないものを束にして、歌と言うのですか？" },
+        { who:"npc_minion_boss", e:"normal", t:"向こうへ送る前に開けたら、また葉から音が出ます。" },
+        { who:"sorashido", e:"troubled", t:"預かり証に記録はあるのに、使った印は一個もないですねー。" },
+        { who:"npc_mia", e:"normal", t:"音が出たら、ここで聞ける人もいるわ。それを止めるの？" },
+        { who:"npc_mia", e:"troubled", t:"歌った人にさえ、返ってこないのね。" },
+        { who:"sorashido", e:"troubled", t:"自分なら、送った証拠と返した証拠は別の行にしますねー。" },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"揺れる枝の向こう、受取台へ。" },
+      ],
+      side: [
+        { band:true, fxText:"踏まれていた苗を、台車の通り道の外へ移す。離れた人にも見えるよう、白い石を一つ添える。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_counter・仮>", fxText:"隊長が預かり証の束を背負い、近道の草を逆に伏せる。", holdMs:2500 },
+        { who:"kiki", e:"troubled", t:"通る向きは根の風で分かりまつ。預かり証の方へ追い込まれないで。" },
+        { who:"npc_mia", e:"troubled", t:"手で持てる分だけ返せるように、横を開けておきましょう。" },
+        { who:"kiki", e:"normal", t:"預かり証の動く方ではなく、人の通れる方でつ。{name}さん、こちら。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_counter・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"預かり証の束は一枚ずつ離れたが、音は戻らない。", holdMs:2500 },
+        { who:"npc_mia", e:"troubled", t:"これを留めている声が、まだ奥にあるわ。" },
+        { who:"sorashido", e:"normal", t:"風が抜けても、同じ言い方をする声だけが残っていますねー。" },
+        { who:"npc_mia", e:"normal", t:"近くに行ったら、まねだと分かるまで返事をしないで。" },
+        { band:true, fxText:"木の上の尾がひとつ、不意に八つに見えた。", holdMs:2500 },
+      ],
+    },
+    { no: 9, title: "ほんとの声",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_garden・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第9話 ほんとの声", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_garden・仮>", fxText:"宿の前にみゅあが二人。片方は手招きし、片方は濡れた草を靴から落とす。", holdMs:2500 },
+        { who:"mua", e:"normal", t:"靴の水切ってから行こ。中、滑るもん。" },
+        { who:"mua", e:"normal", t:"{name}、先に上がっていいよ。あたし、ここだけ拭くから。" },
+        { who:"npc_forest_echo", e:"normal", t:"近道、こっちじゃん！" },
+        { who:"momosuke", e:"troubled", t:"みゅあねぇ、今のは違うね。" },
+        { who:"kiki", e:"surprise", t:"正面からではなく、戸の向こうから聞こえましたね。" },
+        { who:"mua", e:"wink", t:"あたしそんな急いでても「ぢゃん」は言うぢゃんｗ" },
+        { who:"momosuke", e:"happy", t:"みゅあねぇは呼んだら戻ってくる。今の声、呼んでも遠いよ。" },
+        { who:"mua", e:"happy", t:"そこまで知ってるなら、別のとこでもちゃんと見つけてね♪" },
+        { band:true, fxText:"手招きする影が、赤い葉にほどけた。", holdMs:2500 },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"宿を出たら、返事を聞いて庭を横切る。" },
+      ],
+      side: [
+        { band:true, fxText:"呼び声を確かめる腕試し。宿の人に三つの返事を頼み、先に返ってくる偽物は追わない。", holdMs:2500 },
+      ],
+      boss: [
+        { band:true, bg:"<forest_garden・仮>", fxText:"庭の番人が角笛を吹く。実際に聞こえた方向へ進むと、渡り木へ行ける。", holdMs:2500 },
+        { who:"kyuko", e:"normal", t:"紙は最後に書くよ。いま聞こえた方から一緒に行こう。" },
+        { who:"kiki", e:"normal", t:"よく聞こえる側と、すぐに戻れる側を分けて考えまつ。" },
+        { who:"kyuko", e:"normal", t:"うん。紙より先に、呼んだ人の方を見よう。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_garden・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"本物の風が、宿の窓を外へ押した。", holdMs:2500 },
+        { band:true, bg:"bq0_mua_room", fxText:"窓辺にいたお父さんは口をはさまず、お母さんが差し出した手のほうを見た。", memory:true, figOut:true, bq0Se:["whistle"], holdMs:2500 },
+        { bg:"bq0_mother_song", who:"bq0_young_mua", e:"normal", memory:true, figOut:true, t:"そこ、あたしが歌うところだよ" },
+        { bg:"<forest_garden・仮>", who:"mua", e:"normal", t:"今度はさ、みんなで帰れる方を先に覚えとこ。" },
+        { who:"mua", e:"happy", t:"あそこの窓、あつが最初に歌ってたとこね♪" },
+        { who:"kyuko", e:"normal", t:"ほい。録るなら、奥でちゃんと返ってきた声だけ。" },
+        { who:"momosuke", e:"normal", t:"知らない声でも、待ってた人の方から答えればいいのかな。" },
+      ],
+    },
+    { no: 10, title: "葉ずれの出口",
+      card: [
+        { band:true, bandBig:true, bg:"<forest_gate・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第5章 迷いの森\n第10話 葉ずれの出口", holdMs:1500 },
+      ],
+      start: [
+        { band:true, bg:"<forest_gate・仮>", fxText:"根の門を尾でふさいだキュービ。尾の先が違う方を指すたび、小道が生まれて消える。", holdMs:2500 },
+        { who:"kyuko", e:"normal", t:"道を隠すのに、毎回同じ切り株へ戻してた。あそこなら、迷った人の数が分かったんだ。" },
+        { who:"takt", e:"troubled", t:"迷った人の名前は、数えなかったのですか。" },
+        { who:"kyuko", e:"normal", t:"名前を呼ばれる前に、戻る方を変えちゃってたんだよ。" },
+        { who:"mua", e:"happy", t:"隠した歌、一緒に聞こ。誰が来たかは、道があれば分かるぢゃん。" },
+        { who:"npc_mia", e:"normal", t:"返せたら、来た人にも分かるわ。置いていく音が変わるもの。" },
+        { who:"mua", e:"troubled", t:"誰も来ない方ばっかり、ずっと見てなくていいよ。" },
+        { band:true, fxText:"一番太い尾が地面を打つ。倒れた枝を、{name}が静かに持ち上げる。", holdMs:2500 },
+      ],
+      map: [
+        { who:"takt", e:"normal", floor:"1階", t:"葉の向こうの小さな風を追い、根の門へ。" },
+      ],
+      side: [
+        { band:true, fxText:"道具の小箱を根の外へ移す。録音をしないで先へ進んでも、風が戻ったら宿で聞ける。", holdMs:2500 },
+      ],
+      boss: [
+        { bg:"<forest_gate・仮>", who:"npc_mia", e:"normal", t:"まねの声が先に走ったら、そのあとまで待って。" },
+        { who:"takt", e:"normal", t:"{name}さん、声ではなく、葉の裏が見える方です。" },
+        { who:"kyuko", e:"excited", t:"はい、いま。本物の葉が落ちた方へ！" },
+        { who:"kyuko", e:"troubled", t:"あと半歩だけ待って。落ちた葉の場所は、動かないから。" },
+      ],
+      end: [
+        { band:true, bg:"<forest_gate・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"キュービが尾をたたむ。根の門の向こうで、枝から葉が一枚ずつ落ちた。本物の葉ずれが戻る。", holdMs:2500 },
+        { band:true, fxText:"キュービは {name} の足元に「葉ずれの歌」を置く。歩き出すたびにつけていた偽の道を、自分で一つずつ消した。", holdMs:2500 },
+        { who:"kyuko", e:"happy", t:"録れたよ。……出口のところのが、いちばん好きかも。" },
+        { who:"mua", e:"happy", t:"うん。帰る方から聞こえたと思ったら、あったかいね♪" },
+        { bg:"<forest_exit・仮>", who:"takt", e:"normal", t:"森の向こうに、広い砂の道が見えます。" },
+        { who:"takt", e:"normal", t:"砂の道なら、通った足あとからも方角が分かります。" },
+        { band:true, fxText:"ここから先は、砂の楽市。", holdMs:2500 },
+      ],
+    },
+  ],
+  outEnd: [
+    { band:true, bg:"monhero_plaza", bgm:"default", frame:"none", fxText:"画面の前で。ももが作戦の紙を表から裏へ、また表へ返す。", holdMs:2500 },
+    { who:"momosuke", e:"excited", t:"きゅうちゃん、ももにも書いて！ 帰ったら食べるおやつの作戦！" },
+    { who:"momosuke", e:"happy", t:"一行目は、誰が食べるかね。ももが先だから w" },
+    { who:"kyuko", e:"happy", t:"それなら帰る場所を間違えないね笑" },
+    { who:"kyuko", e:"happy", t:"じゃあ明日の分を残すのも、忘れず書いとく笑" },
+    { who:"kiki", e:"normal", t:"最後の葉っぱの音、もう一度聞きたいでつ。" },
+    { who:"kiki", e:"normal", t:"次は聞いたら、誰かにも教えたいでつ。" },
+    { who:"mua", e:"happy", t:"次も、行って帰って来ようね。{name}♪" },
+    { who:"mua", e:"normal", t:"今度は、走り出す前にみんなの声聞こ。" },
+    { band:true, fxText:"ソフトの箱の裏に「第6章 砂の楽市」。", holdMs:2500 },
+  ],
+});
+// </beat-quest-story-ch5>
 // ── 物語の曲(2026-12-13 r1213-005 社長「ストーリーも音楽が設定されてない」→ 選択「今ある曲を割り当てる」) ──
 // 台本(上の印の中・作り直しは tools/mode/beat-quest-story-build.js)は書き換えず、流すときに行へ曲を付けた写しを作る。
 //   場面の色ごとに今ある BGM の曲を1つ。話の始まり・宿屋や仲間の話・ボスの前・終わりの最初の行で替える(台本に bgm がある行はそれを優先)
@@ -15667,7 +16057,8 @@ const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな�
 const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'],
   11: ['field', 'bright'], 12: ['calm', 'calm'], 13: ['bright', 'calm'], 14: ['bright', 'bright'], 15: ['bright', 'field'], 16: ['field', 'calm'], 17: ['calm', 'farewell'], 18: ['tense', 'tense'], 19: ['tense', 'calm'], 20: ['tense', 'festival'],
   21: ['field', 'bright'], 22: ['calm', 'calm'], 23: ['bright', 'calm'], 24: ['field', 'bright'], 25: ['field', 'calm'], 26: ['calm', 'calm'], 27: ['tense', 'tense'], 28: ['tense', 'calm'], 29: ['festival', 'bright'], 30: ['tense', 'festival'],
-  31: ['bright', 'tense'], 32: ['field', 'bright'], 33: ['calm', 'calm'], 34: ['bright', 'field'], 35: ['tense', 'field'], 36: ['calm', 'calm'], 37: ['tense', 'tense'], 38: ['tense', 'calm'], 39: ['bright', 'bright'], 40: ['tense', 'bright'] });
+  31: ['bright', 'tense'], 32: ['field', 'bright'], 33: ['calm', 'calm'], 34: ['bright', 'field'], 35: ['tense', 'field'], 36: ['calm', 'calm'], 37: ['tense', 'tense'], 38: ['tense', 'calm'], 39: ['bright', 'bright'], 40: ['tense', 'bright'],
+  41: ['field', 'calm'], 42: ['bright', 'field'], 43: ['calm', 'bright'], 44: ['field', 'bright'], 45: ['tense', 'calm'], 46: ['calm', 'field'], 47: ['field', 'tense'], 48: ['tense', 'tense'], 49: ['tense', 'calm'], 50: ['tense', 'bright'] });
 const BEAT_QUEST_STORY_PART_MOOD = Object.freeze({ inn: 'calm', companion: 'calm', boss: 'boss' });
 // 台本の背景名を data/breeder.js の絵に対応させる。
 // 第4章の仮背景。ぽっけの絵が届いた場所から、下の本番の表へ移す。
@@ -15680,8 +16071,19 @@ const BEAT_QUEST_STORY_BG_CH4 = Object.freeze({
   '<belcanto_chains・仮>': 'bq0_bell_tower', '<belcanto_gallery・仮>': 'bq_castle_hall',
   '<belcanto_bell・仮>': 'bq0_bell_tower', '<belcanto_outlook・仮>': 'bq0_town_silent',
 });
+// 第5章の仮背景。再訪する切り株と宿は同じキーで、根の門と出口は分ける。
+const BEAT_QUEST_STORY_BG_CH5 = Object.freeze({
+  '<forest_edge・仮>': 'forest_morning', '<forest_stump・仮>': 'forest_deep',
+  '<forest_spring・仮>': 'bq3_grove', '<forest_inn・仮>': 'bq_inn_room',
+  '<forest_square・仮>': 'forest_deep', '<forest_red・仮>': 'forest_evening',
+  '<forest_ridge・仮>': 'bq_watchtower', '<forest_brook・仮>': 'bq3_grove',
+  '<forest_shelf・仮>': 'forest_morning', '<forest_hollow・仮>': 'bq_whisper_cave',
+  '<forest_counter・仮>': 'forest_deep', '<forest_garden・仮>': 'forest_evening',
+  '<forest_gate・仮>': 'forest_morning', '<forest_exit・仮>': 'bq_windmill_hill',
+});
 const BEAT_QUEST_STORY_BG = Object.freeze({
   ...BEAT_QUEST_STORY_BG_CH4,
+  ...BEAT_QUEST_STORY_BG_CH5,
   '<harmonia_room・仮>': 'bq_room', castle_hall: 'bq_castle_hall', '<harmonia_shop・仮>': 'bq_town_shop',
   '<harmonia_field・仮>': 'bq_field_gate', '<harmonia_gate・仮>': 'bq_field_gate',
   '<tambourine_village・仮>': 'bq_village_day', '<tambourine_village_night・仮>': 'bq_village_night', '<tambourine_village_festival・仮>': 'bq_village_festival',
@@ -15697,7 +16099,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<chest_storehouse・仮>': 'bq3_storehouse',
 });
 // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze(Object.keys(BEAT_QUEST_STORY_BG_CH4));
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH4), ...Object.keys(BEAT_QUEST_STORY_BG_CH5)]);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
@@ -15719,7 +16121,7 @@ const BEAT_QUEST_STORY_LINE_BG = Object.freeze({
   20: Object.freeze({ '霧が晴れて': 'bq2_harbor_clear' }),
 });
 // 章の一覧と、通し番号 → 章と章の中の話(章を足すときは、ここに1行)
-const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null, typeof BEAT_QUEST_STORY_CH3 === 'object' ? BEAT_QUEST_STORY_CH3 : null, typeof BEAT_QUEST_STORY_CH4 === 'object' ? BEAT_QUEST_STORY_CH4 : null].filter(Boolean);
+const beatQuestStoryChapters = () => [typeof BEAT_QUEST_STORY_CH1 === 'object' ? BEAT_QUEST_STORY_CH1 : null, typeof BEAT_QUEST_STORY_CH2 === 'object' ? BEAT_QUEST_STORY_CH2 : null, typeof BEAT_QUEST_STORY_CH3 === 'object' ? BEAT_QUEST_STORY_CH3 : null, typeof BEAT_QUEST_STORY_CH4 === 'object' ? BEAT_QUEST_STORY_CH4 : null, typeof BEAT_QUEST_STORY_CH5 === 'object' ? BEAT_QUEST_STORY_CH5 : null].filter(Boolean);
 const beatQuestStoryLocate = (no) => {
   let base = 0;
   for (const ch of beatQuestStoryChapters()) {
@@ -15836,6 +16238,17 @@ const EVENT_REPLAYS = [
   { id: 'bq_ch4_ep8', date: '2026-12-19 13:08', get title() { const e = BEAT_QUEST_STORY_CH4.episodes[7]; return `ビートクエスト 第4章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(38); }, unlockedKey: 'beatQuestCh4Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch4_ep9', date: '2026-12-19 13:09', get title() { const e = BEAT_QUEST_STORY_CH4.episodes[8]; return `ビートクエスト 第4章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(39); }, unlockedKey: 'beatQuestCh4Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   { id: 'bq_ch4_ep10', date: '2026-12-19 13:10', get title() { const e = BEAT_QUEST_STORY_CH4.episodes[9]; return `ビートクエスト 第4章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(40); }, unlockedKey: 'beatQuestCh4Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  // 第5章 迷いの森。話の終わりで回想を開く。
+  { id: 'bq_ch5_ep1', date: '2026-12-19 14:01', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[0]; return `ビートクエスト 第5章 第1話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(41); }, unlockedKey: 'beatQuestCh5Ep1Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep2', date: '2026-12-19 14:02', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[1]; return `ビートクエスト 第5章 第2話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(42); }, unlockedKey: 'beatQuestCh5Ep2Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep3', date: '2026-12-19 14:03', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[2]; return `ビートクエスト 第5章 第3話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(43); }, unlockedKey: 'beatQuestCh5Ep3Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep4', date: '2026-12-19 14:04', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[3]; return `ビートクエスト 第5章 第4話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(44); }, unlockedKey: 'beatQuestCh5Ep4Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep5', date: '2026-12-19 14:05', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[4]; return `ビートクエスト 第5章 第5話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(45); }, unlockedKey: 'beatQuestCh5Ep5Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep6', date: '2026-12-19 14:06', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[5]; return `ビートクエスト 第5章 第6話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(46); }, unlockedKey: 'beatQuestCh5Ep6Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep7', date: '2026-12-19 14:07', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[6]; return `ビートクエスト 第5章 第7話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(47); }, unlockedKey: 'beatQuestCh5Ep7Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep8', date: '2026-12-19 14:08', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[7]; return `ビートクエスト 第5章 第8話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(48); }, unlockedKey: 'beatQuestCh5Ep8Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep9', date: '2026-12-19 14:09', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[8]; return `ビートクエスト 第5章 第9話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(49); }, unlockedKey: 'beatQuestCh5Ep9Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
+  { id: 'bq_ch5_ep10', date: '2026-12-19 14:10', get title() { const e = BEAT_QUEST_STORY_CH5.episodes[9]; return `ビートクエスト 第5章 第10話 ～${e.title}～`; }, get script() { return beatQuestStoryScript(50); }, unlockedKey: 'beatQuestCh5Ep10Seen', releaseFlag: 'beatQuestStory', group: 'beat_quest' },
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079)。新曲 Desert Crown と一緒に出る。「同じ空の先へ」を見たあと、次に HOME に着いたときに1回流れ、あとは回想から読める。台本は DESERT_CROWN_STORY
