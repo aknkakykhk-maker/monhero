@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0ba1c130dc71ecdf
+// generated-sha256: 26cd042f652fde57
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8097,7 +8097,31 @@ const Audio_ = (() => {
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
         pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
-        resume:async()=>{if(playing||stopped||naturallyEnded)return playing;await ensureAudioCtxRunning();await prepareAt(offsetSeconds);if(playing||stopped||naturallyEnded)return playing;return startSource(offsetSeconds);},
+        resume:async(questResumeCurrent=null)=>{
+          if(playing||stopped||naturallyEnded)return playing;
+          if(quest && typeof questResumeCurrent==='function'){
+            // 技の途中へ戻るときは、元の出力の時計が動く場合だけ同じ位置を使う。
+            // OSの再開が返事をしない場合も待ち続けない。古い番や別画面を起動しない。
+            const epoch=questAudioEpoch, current=()=>!pageHidden&&epoch===questAudioEpoch&&ctx===audioCtx&&!playing&&!stopped&&!naturallyEnded&&questResumeCurrent();
+            if(!current())return false;
+            resumeAudioCtxNoWait();
+            if(!await questClockMoves({current},850))return false;
+            if(long){
+              let timer;
+              try {
+                const ok=await Promise.race([long.ready(offsetSeconds).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1200);})]);
+                if(!ok)return false;
+              } catch { return false; } finally { clearTimeout(timer); }
+            }
+            if(!current()||!await questClockMoves({current},200)||!current()||ctx.state!=='running')return false;
+            const started=startSource(offsetSeconds);
+            if(started){questAudioNeedsClock=false;healOnGesture=false;}
+            return started;
+          }
+          await ensureAudioCtxRunning();await prepareAt(offsetSeconds);
+          if(playing||stopped||naturallyEnded)return playing;
+          return startSource(offsetSeconds);
+        },
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},
@@ -34306,7 +34330,32 @@ scheduleTick();};
   /* 再開は 3→2→1 と数えてから(開始のカウントダウンと同じ部品を使い、READYだけ省く)。
      数えているあいだに画面を離れた・リスタートした(generationが変わった)ら鳴らさない。
      2度押しで数えが2本走らないよう resumingRef で止める */
-  const resume=async()=>{const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;if(!mountedRef.current)return;setResumeCountdown(false);if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();};
+  const resume=async()=>{
+    const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;
+    const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);
+    // 今回の復帰対策は物語の番だけ。修行・週ボス・通常演奏の再開は変えない。
+    const quest=dungeonRef.current?.quest;
+    if(quest?.turn && Number(quest.ep)>0){
+      const current=()=>mountedRef.current&&generation===generationRef.current&&runRef.current===run&&!run.finished&&run.paused&&!document.hidden;
+      try{
+        if(!await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS)||!current())return;
+        let resumed=false;
+        try{resumed=await run.audio.resume(current);}catch{}
+        if(!current())return;
+        // 音が戻らないときは、判定も結果も確定せず「この番をやり直す」へ。
+        if(!resumed){disposeRun();setView(v=>({...v,status:'error'}));return;}
+        run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+      }finally{
+        resumingRef.current=false;
+        if(mountedRef.current&&generation===generationRef.current)setResumeCountdown(false);
+      }
+      return;
+    }
+    const counted=await runCountdown(generation,RHYTHM_RESUME_COUNTDOWN_STEPS);resumingRef.current=false;
+    if(!mountedRef.current)return;setResumeCountdown(false);
+    if(!counted||generation!==generationRef.current||runRef.current!==run||run.finished||!run.paused)return;
+    const resumed=await run.audio.resume();if(!resumed)return;run.paused=false;setView(v=>({...v,status:'playing'}));scheduleTick();
+  };
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   const abort=()=>{++generationRef.current;startLockRef.current=false;disposeRun();onExit();};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
@@ -65082,10 +65131,47 @@ const rhythmNoteDexHelpRow=(entry)=>{
 };
 const rhythmNoteDexHelpText=(entry)=>rhythmNoteDexHelpRow(entry).text;
 
+// 遊びかた・ノーツ図鑑だけの意匠。説明・見本・練習処理は既存のまま。
+const RHYTHM_PRACTICE_GUIDE_CSS=`/* モンヒロビートの練習台。譜面見本は実物の描画部品のまま、操作だけを区別。 */
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]){
+ --practice-ink:#111629;--practice-line:#505e7e;--practice-paper:#1b2340;--practice-lamp:#88f2ff;background:var(--practice-ink);
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex])>header{border-bottom:2px solid #636994;background:#1a1735;}
+main[data-rhythm-demo-help] [data-rhythm-demo-practice]{
+ clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ border-radius:0;background:var(--practice-lamp);color:#081527;box-shadow:inset 0 -4px #329dbb;
+}
+main[data-rhythm-demo-help] :is([data-rhythm-demo-note-dex],[data-rhythm-demo-help-tutorial],[data-rhythm-demo-help-list-back]){
+ border-radius:0;border:1px solid var(--practice-line);background:#1b2541;color:#e6f2ff;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-tutorial]{
+ border-inline:0;border-top:0;border-bottom:1px solid var(--practice-line);background:none;text-align:left;padding-inline:12px;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-group]{
+ padding:.5rem .6rem .3rem;background:#192443;color:#cce1ff!important;border-bottom:2px solid #4e729e;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]{
+ border:0;border-bottom:1px solid #455071!important;box-shadow:none;border-radius:0;
+ background:#151e36!important;margin-top:0;
+}
+main[data-rhythm-demo-help] [data-rhythm-demo-help-open]>span:first-child{display:none;}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-item]{
+ border-radius:0;border:0;border-left:3px solid #8899cb;background:var(--practice-paper);
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-swatch]{
+ display:grid;place-items:center;background:#111729;border:1px solid #7783a7;min-width:76px;min-height:60px;
+}
+main[data-rhythm-note-dex] [data-rhythm-note-dex-play]{
+ background:#2b365a;color:#dffaff;border:0;border-radius:0;box-shadow:inset 0 -3px #151f38;align-self:end;width:auto;min-width:112px;padding-inline:15px;
+}
+main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
+ outline:2px solid #effdff;outline-offset:-4px;
+}`;
 // ノーツ図鑑の画面。ノーツを選ぶと、本物の演奏画面でそのノーツだけが流れてきて試し打ちできる(記録には残らない)
 function RhythmNoteDexScreen({onBack,onPlay}){
   return (
     <main data-rhythm-note-dex className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
       <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
         <button aria-label="戻る" data-rhythm-note-dex-back onClick={onBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
         <div className="min-w-0 flex-1">
@@ -65128,6 +65214,7 @@ function RhythmHelpScreen({
       const nextTopic=topicIndex>=0?topics[topicIndex+1]:null;
       return (
       <main data-rhythm-demo-help className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
+        <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" data-rhythm-demo-help-back onClick={()=>{if(topic)setRhythmHelpTopicId(null);else onBackToSongSelect();}} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           <div className="min-w-0 flex-1">
@@ -89163,7 +89250,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
       footer={<div className="bqr-detail-foot">
         {blocked || failed ? <p role="status" data-beat-quest-drop-note>{blocked || failed}</p> : null}
         <div className="bqr-detail-actions">
-          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>閉じる</ModalSheetButton>
+          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>{blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。' ? '戦利品の一覧へ' : '閉じる'}</ModalSheetButton>
           <ModalSheetButton kind="go" data-beat-quest-drop-confirm disabled={!!blocked || busy} onClick={onTake}>{busy ? '受け取り中…' : '受け取る'}</ModalSheetButton>
         </div>
       </div>}>
@@ -89283,6 +89370,16 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  // 表示だけ: 装備が満杯でも専用武器は別の持ち物。受け取りの判定とボタンの動きは変えない。
+  const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
+  const hasGearDrop = pending.some((id) => !beatQuestIsWeaponDrop(id));
+  const capacityGuide = full && hasGearDrop || st.wok && wFull && hasWeaponDrop
+    ? hasWeaponDrop && !wFull
+      ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ']
+      : !full && pending.some((id) => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id)))
+        ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ']
+        : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
+    : null;
   const resultRef = React.useRef(null), focusAfterDrop = React.useRef(null), takeInFlight = React.useRef(false);
   const [dropView, setDropView] = React.useState('');
   const [dropBusy, setDropBusy] = React.useState(false);
@@ -89381,9 +89478,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         </div>
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
         {got.length || pending.length ? (
-          <div className="drops" data-beat-quest-result-drops>
+          <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (capacityGuide?.[0] || (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
@@ -89830,6 +89927,7 @@ const BeatQuestCoach = () => {
     <div data-beat-quest-coach={step.id} aria-live="polite">
       <div className="mhbq-coach-bubble"><small>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b>{step.t}</b></div>
     </div>, expSeat);
+  const line = step.id === 'drops' ? document.querySelector(step.sel)?.getAttribute('data-bq-drop-capacity-coach') || step.t : step.t;
   const below = r.top < vh * 0.45; // 指す物が上の方なら吹き出しは下に
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
@@ -89840,7 +89938,7 @@ const BeatQuestCoach = () => {
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
       <div className={`mhbq-coach-bubble${!seat && below ? ' below' : ''}`} style={bubble}>
-        <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{step.t}</b>
+        <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{line}</b>
       </div>
     </div>
   );

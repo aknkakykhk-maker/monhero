@@ -5426,7 +5426,7 @@ const BeatQuestResultDropDetail = ({
       "data-beat-quest-drop-back": true,
       "aria-disabled": busy || undefined,
       onClick: onClose
-    }, "閉じる"), React.createElement(ModalSheetButton, {
+    }, blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。' ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-drop-confirm": true,
       disabled: !!blocked || busy,
@@ -5578,6 +5578,9 @@ const BeatQuestRunResult = ({
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
+  const hasGearDrop = pending.some(id => !beatQuestIsWeaponDrop(id));
+  const capacityGuide = full && hasGearDrop || st.wok && wFull && hasWeaponDrop ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
   const resultRef = React.useRef(null),
     focusAfterDrop = React.useRef(null),
     takeInFlight = React.useRef(false);
@@ -5741,13 +5744,14 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-best": true
   }, "今週の最大を更新") : null, got.length || pending.length ? React.createElement("div", {
     className: "drops",
-    "data-beat-quest-result-drops": true
+    "data-beat-quest-result-drops": true,
+    "data-bq-drop-capacity-coach": capacityGuide?.[1]
   }, armorBroken ? React.createElement("p", {
     className: "h",
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? capacityGuide?.[0] || (run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -6544,6 +6548,7 @@ const BeatQuestCoach = () => {
   }, React.createElement("div", {
     className: "mhbq-coach-bubble"
   }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
+  const line = step.id === 'drops' ? document.querySelector(step.sel)?.getAttribute('data-bq-drop-capacity-coach') || step.t : step.t;
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
@@ -6596,7 +6601,7 @@ const BeatQuestCoach = () => {
       fontSize: 12,
       lineHeight: '15px'
     } : undefined
-  }, step.t)));
+  }, line)));
   return (r.dlg || seat?.turned) && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
