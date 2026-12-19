@@ -6,7 +6,9 @@
 
 ## トオシくん用　第3〜12章をつなぐ手順
 
-[確認元のmain 48b5f488](https://github.com/aknkakykhk-maker/monhero/commit/48b5f4881b28223b8461c248fedae26d5ddcd389) から、取り込み用の枝を作ります。引き継ぎの枝は資料を読むために使います。以下の表が1回分です。自動で適用した場合は手で再適用しないでください。
+[確認元のmain d4c0306c](https://github.com/aknkakykhk-maker/monhero/commit/d4c0306c2a3843bab3bf6e72cd85f98d7992b8eb) から、取り込み用の枝を作ります。引き継ぎの枝は資料を読むために使います。以下の表が1回分です。自動で適用した場合は手で再適用しないでください。
+
+**12月19日 21時30分更新**　ムーの表示名をそろえた変更がmainに入ったため、順番6・7・8を更新しました。旧版の12.patchはムーの行で重なります。すでに5まで入れた場合は、表の6〜9だけを順に手で確認して適用します。6〜8には、今のムーの3つの姿、復活時の台詞、第116話の「戻り口の黒い紙」を上書きする変更はありません。
 
 ### 1　開始前に確認
 
@@ -38,9 +40,9 @@ bash "$d/order.sh"
 |3|[09-mist.patch](bq-ch9-20261219-2052-codex3/09-mist.patch)|第9章 霧の墓所|合格|
 |4|[10.patch](bq-series-20261219-2058-codex3/10.patch)|第10章 夜の城|合格|
 |5|[11.patch](bq-series-20261219-2058-codex3/11.patch)|第11章 黒い楽団の本拠|合格|
-|6|[12.patch](bq-series-20261219-2058-codex3/12.patch)|第12章 天空の舞台。復活で姿が変わり、表示名は3つとも「ムー」|合格|
-|7|[12-words.patch](bq-series-20261219-2058-codex3/12-words.patch)|第12章の名札・荷札などの呼び名|合格|
-|8|[118-watch.patch](bq-series-20261219-2058-codex3/118-watch.patch)|第118話の敵名だけ「最後の見張り」へ|合格|
+|6|[12-main.patch](bq-apply-order-20261219-2117-codex3/12-main.patch)|第12章 天空の舞台。復活で姿が変わり、表示名は3つとも「ムー」|合格|
+|7|[12-words-main.patch](bq-apply-order-20261219-2117-codex3/12-words-main.patch)|第12章の台本の名札・荷札など。第116話の敵名はmainを維持|合格|
+|8|[118-watch-main.patch](bq-apply-order-20261219-2117-codex3/118-watch-main.patch)|ムーの行に重ならないよう第118話の敵名だけ「最後の見張り」へ|合格|
 |9|[endings.patch](bq-endings-20261219-2054-codex3/endings.patch)|第50話の「いらっしゃ……」と第11章の冒頭2行の順|合格|
 
 - 2には第7・8章の用語の直しも入っています。旧2本、`07-08-words.patch`、後から第6章だけ足す `06-after-08.patch` は使いません。第10〜12章も表の通し用だけです。

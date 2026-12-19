@@ -13,9 +13,9 @@ items=(
   bq-ch9-20261219-2052-codex3/09-mist.patch
   bq-series-20261219-2058-codex3/10.patch
   bq-series-20261219-2058-codex3/11.patch
-  bq-series-20261219-2058-codex3/12.patch
-  bq-series-20261219-2058-codex3/12-words.patch
-  bq-series-20261219-2058-codex3/118-watch.patch
+  bq-apply-order-20261219-2117-codex3/12-main.patch
+  bq-apply-order-20261219-2117-codex3/12-words-main.patch
+  bq-apply-order-20261219-2117-codex3/118-watch-main.patch
   bq-endings-20261219-2054-codex3/endings.patch
 )
 case "${1:-}" in
