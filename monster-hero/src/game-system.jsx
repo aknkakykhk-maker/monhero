@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b4cc407855852a57
+// generated-sha256: 604ef9ec5d43c38c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -82431,7 +82431,173 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
     min-height:44px!important;min-width:44px!important;
   }
-}`;
+}
+/* ソロライブの看板に助手を戻す。絵と操作は同じ板、ソロと助手操作は別々の対象。 */
+[data-rhythm-mode-select] [data-mode-v2-body]{overflow-x:hidden;overflow-y:auto}
+[data-rhythm-mode-select] [data-mode-v2-board]{width:100%}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage]{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;
+  min-height:clamp(156px,calc(var(--mh-vh) * .29),235px);padding:88px 10px 8px;
+}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:124px}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{
+  position:absolute;inset:0;min-height:0!important;width:100%;height:100%;padding:0!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]::before{
+  background-image:linear-gradient(90deg,#090e20 2%,#0b1229 32%,#0b122918 74%),var(--mode-hero-art,none);
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-copy]{
+  position:absolute;left:15px;top:17px;max-width:calc(100% - 110px);z-index:1;
+}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:58px}
+[data-rhythm-mode-select] [data-mode-v2-hero-copy] b{font-size:clamp(20px,5.7vw,30px);letter-spacing:.025em}
+[data-rhythm-mode-select] [data-mode-v2-hero-copy] small{color:#e2ebff;margin-top:3px;font-size:11px}
+[data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{right:9px;top:9px;bottom:auto}
+/* 助手は今の画面と同じ全身絵(立ち絵)を、ソロライブの絵の右に立たせる(社長 12/19)。足元は下の吹き出しの後ろへ */
+[data-rhythm-mode-select] [data-mode-v2-hero-stand]{
+  position:absolute;right:6%;bottom:0;top:8px;height:calc(100% - 8px);width:auto;max-width:56%;
+  object-fit:contain;object-position:right bottom;pointer-events:none;
+  filter:drop-shadow(0 6px 10px #04061acc);
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-foot]{
+  position:relative;z-index:2;display:flex;align-items:flex-end;gap:6px;min-width:0;pointer-events:none;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{
+  min-width:0;flex:1;margin:0;border:1px solid #5e527d;border-inline-start:2px solid var(--mode-assist-accent);
+  padding:5px 6px;background:#13152aeF!important;line-height:1.35;font-size:11px;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]>b{margin-inline-end:5px}
+[data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]{
+  margin-left:auto;gap:3px;flex-shrink:0;pointer-events:auto;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{
+  min-height:44px;min-width:44px;padding:1px 4px;white-space:nowrap;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-visitors]{
+  position:absolute;top:5px;left:12px;z-index:3;display:flex;align-items:center;gap:3px;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-visitors] [role="button"]{
+  min-height:44px;min-width:44px;display:grid;place-items:center;
+}
+[data-rhythm-mode-select] [data-mode-v2-hero-visitors] [data-rhythm-beat-visitors]{gap:2px}
+[data-rhythm-mode-select] > header button[data-rhythm-multi-quick-run]{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:10px!important}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{white-space:normal;font-size:10px!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{overflow-wrap:normal}
+[data-rhythm-mode-select] [data-mode-v2-dock]>button{min-width:44px}
+@media (orientation:portrait) and (min-height:730px){
+  [data-mh-view-rotation="false"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]{min-height:clamp(250px,calc(var(--mh-vh) - 460px),352px)}
+}
+@media (orientation:portrait) and (max-height:660px){
+  [data-rhythm-mode-select] [data-mode-v2-board]{padding:6px 8px;gap:5px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:6px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]{min-height:144px;padding-top:84px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:114px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:52px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:61px!important}
+}
+/* 画面そのものの横向きと、アプリ内で回した横向き。どちらも下のナビまで見える二列。 */
+@media (orientation:landscape){
+  [data-rhythm-mode-select] [data-mode-v2-body]{container-type:inline-size}
+  [data-rhythm-mode-select] [data-mode-v2-board]{min-height:100%;padding:6px 12px calc(6px + var(--mh-sa-bottom,0px));gap:5px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);grid-template-areas:"solo multi" "solo challenge";gap:5px 10px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"hub hub" "solo multi" "solo challenge"}
+  [data-rhythm-mode-select] [data-mode-v2-grid]>[data-rhythm-mode-hub]{grid-area:hub}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]{grid-area:solo;min-height:149px;padding-top:87px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:112px}
+  [data-rhythm-mode-select] [data-mode-v2-group]{align-content:start;grid-auto-rows:max-content;gap:4px 8px}
+  [data-rhythm-mode-select] [data-mode-v2-group="multi"]{grid-area:multi}
+  [data-rhythm-mode-select] [data-mode-v2-group="solo-side"]{grid-area:challenge}
+  [data-rhythm-mode-select] [data-mode-v2-hero-copy] b{font-size:clamp(20px,3vw,27px)}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:52px!important;padding-block:4px!important;flex-wrap:nowrap!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:58px!important}
+  [data-rhythm-mode-select] [data-mode-v2-dock]{padding-top:2px;margin-block-start:auto!important}
+  [data-rhythm-mode-select] [data-mode-v2-dock]>button{min-height:44px}
+}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-body]{container-type:inline-size}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-board]{min-height:100%;padding:6px 12px calc(6px + var(--mh-sa-bottom,0px));gap:5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);grid-template-areas:"solo multi" "solo challenge";gap:5px 10px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"hub hub" "solo multi" "solo challenge"}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]>[data-rhythm-mode-hub]{grid-area:hub}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]{grid-area:solo;min-height:149px;padding-top:87px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:112px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group]{align-content:start;grid-auto-rows:max-content;gap:4px 8px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group="multi"]{grid-area:multi}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group="solo-side"]{grid-area:challenge}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-copy] b{font-size:clamp(20px,3vw,27px)}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:52px!important;padding-block:4px!important;flex-wrap:nowrap!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:58px!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-dock]{padding-top:2px;margin-block-start:auto!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-dock]>button{min-height:44px}
+@media (orientation:landscape) and (max-width:660px){
+  [data-rhythm-mode-select] [data-mode-v2-board]{padding:4px 8px calc(4px + var(--mh-sa-bottom,0px));gap:3px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]{padding:78px 7px 5px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:95px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:49px}
+  [data-rhythm-mode-select] [data-mode-v2-group]{gap:3px 6px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:48px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:56px!important}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:6px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-copy]{left:10px;max-width:calc(100% - 82px)}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:3px}
+  [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{align-self:stretch;font-size:10px;padding:3px 5px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}
+}
+@container (max-width:660px){
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-board]{padding:4px 8px calc(4px + var(--mh-sa-bottom,0px));gap:3px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]{padding:78px 7px 5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:95px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:49px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group]{gap:3px 6px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:48px!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:56px!important}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]{padding:78px 7px 5px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:95px}
+  [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]) [data-mode-v2-hero-copy]{top:49px}
+  [data-rhythm-mode-select] [data-mode-v2-group]{gap:3px 6px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:48px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:56px!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:6px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-copy]{left:10px;max-width:calc(100% - 82px)}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] b{font-size:22px!important;line-height:1.12}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target+[data-mode-v2-hero-copy] small{margin-top:2px;line-height:1.14}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage] .mode-hero-target{width:21px;height:21px;right:5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot]{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:3px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{align-self:stretch;font-size:10px;padding:3px 5px}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{column-gap:4px!important;padding-inline:5px!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:13px!important}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{width:16px!important;flex-basis:16px!important}
+}
+@media (orientation:landscape){
+  [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
+}
+[data-mh-view-rotation="true"] [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
+/* 演奏帰りの会話はモード選びの横だけ、右のボタンと下のナビを覆わない。 */
+@media (orientation:landscape){
+  body:has([data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+    justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
+  }
+  body:has([data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
+  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
+  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+}
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+    justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
+  }
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+
+`;
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
 }
@@ -83261,7 +83427,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // マスモン選択などいれられる場所を作る」「マルチのベテランはなくしていい」。参考はプロセカの SELECT ROOM)。
   // ここは RHYTHM_MODE_SELECT の画面として描く(modeSelect を受け取ったとき)。部屋に入ったら onRoomEntered で
   // RHYTHM_MULTI へ移る。RHYTHM_MULTI で部屋を出たら(view が無くなったら)モードえらびへ戻す(下の useEffect)。
-  // 横画面(推奨)では左に助手の立ち絵とひとこと、右に遊び方のボタンを並べる
+  // 横画面では左にソロライブ（助手とひとこと）、右にほかの遊び方を並べる
   if (!view && !searching && modeSelect) {
     const ms = modeSelect;
     const tile = 'flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border px-0.5 leading-none';
@@ -83299,18 +83465,9 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         {beatRankOpen && Number.isFinite(ms.beatRankXp) && <PlayerRankDetail kind="beat" xp={ms.beatRankXp} rewardsOf={beatRankRewardItems}
           how="曲を遊ぶと経験値がたまります。難しい難易度ほど多く、HELL が1番多くたまります。その日初めてクリアした1曲は +30 です。" onClose={() => setBeatRankOpen(false)}/>}
         {ms.exiting && <div data-quick-run-exit-overlay className="absolute inset-0 z-[90000] flex items-center justify-center bg-slate-950/60 px-6 text-center"><b className="text-sm font-black text-amber-200">周回を終えています…</b></div>}
-        {/* 縦画面: 上に助手の立ち絵(余った高さを使って大きく)、下にボタン。
-            横画面: 左に立ち絵、右にボタン(2026-10-03・ユーザー指摘「サイズ感悪い」で組み直し) */}
-        <div className={`relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${ms.showArt && ms.assistant ? '' : 'portrait:justify-center'}`}>
-          <ModeSelectAssistantPanel assistant={ms.assistant} showArt={ms.showArt} showComment={ms.showComment} onToggle={ms.onToggleAssistant}
-            artCorner={ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt ? (
-              <span data-rhythm-beat-art-corner className="absolute left-1.5 top-1.5 z-20 flex flex-col items-start gap-0.5">
-                <small className="rounded-full bg-pink-500/90 px-1.5 text-[9px] font-black leading-[14px] text-white shadow">🎤 練習中</small>
-                <RhythmBeatVisitorFaces where="art" assistants={beatAssistants} max={3} size={32} className="flex-col gap-1 max-[359px]:flex-row" onPick={setBeatPick} onMore={() => setBeatListOpen(true)} />
-              </span>
-            ) : null} />
-          <div data-mode-v2-board className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2">
-            {!(ms.assistant && (ms.showArt || ms.showComment)) && assistToggles('justify-end', true)}
+        {/* 縦は1列、横は左のソロライブと右の遊び方。情報が増えたときは本文だけ送れる。 */}
+        <div data-mode-v2-body className="relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div data-mode-v2-board className="shrink-0">
             {friendsOn && friendInvites.length > 0 && (
               <section data-rhythm-multi-friend-invites className={`${card} space-y-2 border-pink-400/60`}>
                 <h3 className="text-xs font-black text-pink-200">フレンドからの招待</h3>
@@ -83326,13 +83483,33 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
-              <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
-                className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
-                <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎵</span>
-                <span aria-hidden="true" className="mode-hero-target">›</span>
-                <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ソロライブ</b><small className="block text-[10px] font-black leading-tight text-slate-800/80">ひとりで好きな曲を演奏</small></span>
-              </button>
+              <div data-mode-v2-solo-stage>
+                <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
+                  className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
+                  <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎵</span>
+                  <span aria-hidden="true" className="mode-hero-target">›</span>
+                  <span data-mode-v2-hero-copy><b className="block font-black leading-tight">ソロライブ</b><small className="block font-black leading-tight">ひとりで好きな曲を演奏</small></span>
+                  {ms.assistant && ms.showArt && ms.assistant.image
+                    ? <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={ms.assistant.image} alt="" draggable={false} /> : null}
+                </button>
+                {ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt && (
+                  <div data-mode-v2-hero-visitors data-rhythm-beat-art-corner>
+                    <small className="whitespace-nowrap text-[10px] font-black text-pink-100">練習中</small>
+                    <RhythmBeatVisitorFaces where="art" assistants={beatAssistants} max={3} size={32} onPick={setBeatPick} onMore={() => setBeatListOpen(true)} />
+                  </div>
+                )}
+                {(ms.onToggleAssistant || (ms.assistant && ms.showComment)) && (
+                  <div data-mode-v2-hero-foot>
+                    {ms.assistant && ms.showComment && (
+                      <p data-rhythm-mode-assistant-line className="text-white" style={{ ...JA_WRAP_STYLE, '--mode-assist-accent': ms.assistant.accent }}>
+                        <b style={{ color: ms.assistant.accent }}>{ms.assistant.name}</b>{jaWrap(ms.assistant.text)}
+                      </p>
+                    )}
+                    {assistToggles('justify-end', false)}
+                  </div>
+                )}
+              </div>
               {ms.multi && <section data-mode-v2-group="multi" aria-label="みんなで遊ぶ">
                 <h2>みんなで遊ぶ</h2>
                 {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}
