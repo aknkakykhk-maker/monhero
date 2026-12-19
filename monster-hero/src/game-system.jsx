@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 89d46c4a88e83946
+// generated-sha256: 97cae9ebbc35bc14
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -89483,9 +89483,18 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
   const ch = at ? at.ch : null, base = at ? at.base : 0;
   const chList = beatQuestStoryChapterList();
+  // 幅の狭い地図で選択中の章が隠れる時だけ、章の帯の中を動かす。
+  const chaptersRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const bar = chaptersRef.current;
+    const selected = bar?.querySelector('[aria-pressed="true"]');
+    if (!selected || bar.scrollWidth <= bar.clientWidth) return;
+    const a = bar.getBoundingClientRect(), b = selected.getBoundingClientRect();
+    bar.scrollLeft += Math.min(0, b.left - a.left) + Math.max(0, b.right - a.right);
+  }, [chNo, wide, chList.length]);
   const map = beatQuestMapOf(ch ? ch.chapter : 1);
-  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
-  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1]) : null; return n ? { ep: n } : null; };
+  // 初めに選ぶのは、まだクリアしていない開いた話(未開放なら第1話、全部クリアなら最後の話)。番号は通し
+  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.every((no) => p.cleared.includes(no)) ? eps[eps.length - 1] : eps[0])) : null; return n ? { ep: n } : null; };
   const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
   const cur = (inCh(sel) && sel) || firstSel();
   const done = p && ch ? ch.episodes.filter((e) => p.cleared.includes(base + e.no)).length : 0;
@@ -89518,7 +89527,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
         {chList.length > 1 ? (
-          <span className="chs" data-beat-quest-map-chapters>
+          <span className="chs" data-beat-quest-map-chapters ref={chaptersRef}>
             {chList.map((c) => <button key={c.chapter} type="button" data-beat-quest-map-ch={c.chapter} aria-label={"第" + c.chapter + "章"} aria-pressed={c.chapter === ch.chapter} onClick={() => { setChPick(c.chapter); setSel(null); }}><span className="chapter-word">第</span>{c.chapter}<span className="chapter-word">章</span></button>)}
           </span>
         ) : null}
@@ -207399,11 +207408,14 @@ const createAnimationStyle = () => {
     [data-story-bg][data-story-bg-frame="game"]::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.5) 100%); }
     [data-story-bg-frame-label] { position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 4px); padding: 1px 10px; border-radius: 999px; background: #120f1f; border: 1px solid #8a7fb0; color: #d9d2f5; font-size: 10px; font-weight: 900; letter-spacing: .2em; white-space: nowrap; }
     @media (orientation: landscape) and (max-height: 520px) {
+      /* 宝箱の島と火の城下も、横画面では台詞欄の上に題札を収める。 */
+      :is([data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch4_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch4_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
-      /* 迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
-      [data-event-story^="bq_ch5_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
-      [data-event-story^="bq_ch5_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      /* 第1・2章と迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
+      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
       /* 雷の峠・からくりの町の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
@@ -207422,6 +207434,11 @@ const createAnimationStyle = () => {
       /* 天空の舞台の横長の題札。長い題でも枠の中に収める。 */
       [data-event-story^="bq_ch12_ep"] [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       [data-event-story^="bq_ch12_ep"]:has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      /* 第120話の終幕。4行の語りを台詞の紙より上に収める。 */
+      [data-event-story="bq_ch12_ep10_end"] [data-story-banner]:not([data-story-banner-big]) { padding-block: 3px; font-size: 16px; line-height: 1.25; }
+      [data-event-story="bq_ch12_ep10_end"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; }
     }
     /* 第0章だけの構図。朝と無音の町は同じ位置で鐘楼を残し、肖像欄は全身絵の上部を使う。 */
     [data-bq0-active] [data-story-bg][data-story-bg-frame="game"]::before{filter:saturate(.98) contrast(1.02)}
