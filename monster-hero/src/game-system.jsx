@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1be8a680c6a643f1
+// generated-sha256: 60ecbf0e615b51d2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7383,7 +7383,11 @@ const Audio_ = (() => {
     }))).then((bytes) => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
-      if (!data) {
+      // MP3 の最小ビットレートは 8 kbps。フレームごとの切り捨てを含めても秒に 900 バイト以上。
+      // 長い曲になり得ない短い効果音などはフレームを数えず、同じ中身をそのまま解く(軽量化・コーデックス2の差分)。
+      // 下の2つの区切り(演奏・場面の曲)のうち短い方の秒数で見るので、長い曲を見逃さない。
+      const minSec = Math.min(rhythm ? rhythmLongSec() : LONG_SONG_SEC, sceneBgm ? BGM_LONG_SEC : Infinity);
+      if (!data && bytes.byteLength >= minSec * 900) {
         const entry = longEntryOf(url, new Uint8Array(bytes), rhythm ? rhythmLongSec() : LONG_SONG_SEC);
         if (entry.long) throw longSongError(entry);
         if (sceneBgm && entry.sec > BGM_LONG_SEC) { rememberBgmLong(entry); throw longSongError(entry); }
@@ -7541,7 +7545,10 @@ const Audio_ = (() => {
       // 長い曲は丸ごと広げず、区切って広げて輪にして流す(startBgmLong と同じ。2026-11-23 r1119-134)
       let buffer = null, longEntry = longSongBytes.get(track.src) || null;
       // 手元に無い曲を広げる前に、使っていない曲の音を手放す(startRhythmTrack と同じ・2026-12-08 r1207-008)。曲えらびで次々に試聴しても音の記憶がふくらまない
-      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) releaseIdleSongBuffers();
+      if (!longEntry && !buffers.has(track.src) && !loadingBuffers.has(track.src)) {
+        releaseIdleSongBuffers();
+        longEntry = reuseSceneLong(track.src, rhythmLongSec());
+      }
       if (!longEntry) { try { buffer = await loadBuffer(track.src, null, false, true); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
       if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return false;
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return false;
@@ -7768,7 +7775,16 @@ const Audio_ = (() => {
     let map = null; try { map = parseMp3Frames(bytes); } catch (e) { map = null; }
     const sec = map ? map.offsets.length * map.spf / map.sr : 0;
     const long = !!(map && sec > longSec);
-    const entry = { url, bytes, map, long, sec };
+    return rememberLongEntry({ url, bytes, map, long, sec });
+  };
+  // 場面の先読みが持つ同じ曲を、試聴・演奏でも区切る場合に限って使う。
+  // 2つの置き場は独立のまま、読み取り専用の mp3 とフレーム表を共有する。
+  const reuseSceneLong = (url, longSec) => {
+    const entry = bgmLongBytes.get(url);
+    return entry && entry.sec > longSec ? rememberLongEntry({ url, bytes: entry.bytes, map: entry.map, long: true, sec: entry.sec }) : null;
+  };
+  const rememberLongEntry = (entry) => {
+    const { url, long, sec } = entry;
     // 端末の決まり(rhythmLongSec)では区切らない長さなのに区切った曲(ビートクエストの chunked)は、別の置き場に1曲だけ持つ。
     //   longSongBytes に入れると、同じ曲をふつうに遊ぶ・BGM で鳴らすときまで区切って鳴らしてしまうため
     if (long && sec <= rhythmLongSec()) { forcedSongBytes.clear(); forcedSongBytes.set(url, entry); }
@@ -7780,6 +7796,7 @@ const Audio_ = (() => {
   // longSec … これより長ければ区切る(既定は端末で決まる rhythmLongSec。0 なら長さによらず区切る)
   const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
     const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
+    const scene = reuseSceneLong(url, longSec); if (scene) return scene;
     const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
     if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
     return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
@@ -8327,7 +8344,14 @@ const Audio_ = (() => {
     MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
     MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
     MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
-    MEM_HELD.add('音・区切る曲の中身', () => { let n = 0; for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) n += (e && e.bytes && e.bytes.byteLength) || 0; return n; });
+    MEM_HELD.add('音・区切る曲の中身', () => {
+      let n = 0;
+      const seen = new Set();
+      for (const m of [longSongBytes, forcedSongBytes, bgmLongBytes]) for (const e of m.values()) {
+        if (e && e.bytes && !seen.has(e.bytes)) { seen.add(e.bytes); n += e.bytes.byteLength; }
+      }
+      return n;
+    });
   } catch (e) {}
   const diagnose = () => {
     const ctx = audioCtx;
