@@ -1,6 +1,8 @@
 // フロリエルの染色マスクを、変身前(小動物)と変身後(花束)の2枚の絵それぞれに作る(2026-12-19)。
 //
-//   node image/make-floriel-dye-masks.js            … 2枚とも作って配信フォルダへ書き、images-ally.js のキャッシュキーを付け直す
+//   node image/make-floriel-dye-masks.js            … 変身前のマスクを作って配信フォルダへ書き、images-ally.js のキャッシュキーを付け直す
+//   node image/make-floriel-dye-masks.js --after    … 変身後(花束)のマスクも書く。今の変身後はアストラのマスク(2026-12-19 社長の決め・
+//                                                     境目の配分を α に書いてある)なので、この道具で上書きしない
 //   node image/make-floriel-dye-masks.js --out <フォルダ>  … 配信フォルダへ書かずに試す(部位を色で塗った確認用の絵も書く)
 //
 // 【なぜ要るか】
@@ -184,7 +186,7 @@ if (require.main === module) (async () => {
   const args = process.argv.slice(2);
   const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
   let ally = fs.readFileSync(ALLY_IMAGES, 'utf8');
-  for (const spec of [AFTER, BEFORE]) {
+  for (const spec of (args.includes('--after') || outDir ? [AFTER, BEFORE] : [BEFORE])) {
     const res = await build(spec);
     const png = labelsToMaskCanvas(res.L, res.W, res.H).toBuffer('image/png', { compressionLevel: 9 });
     console.log(`${spec.file}: 寄せた${res.stats.snapped} 残した${res.stats.kept} 部位の無い画素(目と肌を除く) ${res.left}`);

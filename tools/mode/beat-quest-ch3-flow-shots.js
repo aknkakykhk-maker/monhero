@@ -75,10 +75,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const nodes = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => ({ no: Number(b.getAttribute('data-beat-quest-story-ep')), open: b.getAttribute('data-open') === '1', label: (b.innerText || '').trim() })));
     check('② 地図は第3章(話 21〜30・表の番号は 1〜10)', nodes.length === 10 && nodes[0].no === 21 && nodes[9].no === 30, nodes.map((n) => `${n.no}:${n.label}`).join(' '));
     check('② 第3章は第1話だけ開いている', nodes.length === 10 && nodes[0].open && nodes.slice(1).every((n) => !n.open), nodes.map((n) => (n.open ? '開' : '閉')).join(''));
-    check('② 章の切り替えがある(第1章・第2章・第3章)', await page.locator('[data-beat-quest-map-ch]').count() === 3);
+    check('② 章の切り替えがある(第1章・第2章・第3章)', await page.locator('[data-beat-quest-map-ch]').evaluateAll(els => [1, 2, 3].every(n => els.some(el => Number(el.dataset.beatQuestMapCh) === n))));
     const card = await page.evaluate(() => (document.querySelector('[data-beat-quest-map-card]')?.innerText || '').replace(/\s+/g, ' '));
     check('② 下の欄に第3章第1話の題(山場の敵の表が届くまでは「山場は準備中」)', /第1話/.test(card) && /波打ち際の箱/.test(card) && (/山場は準備中/.test(card) || /山場 /.test(card)) && !/クリアすると開く/.test(card), card);
-    const standin = await page.evaluate(() => ({ bg: BEAT_QUEST_STORY_BG_STANDIN.length, map: BEAT_QUEST_MAP_STANDIN.includes(3) }));
+    const standin = await page.evaluate(() => {
+      const island = JSON.stringify(BEAT_QUEST_STORY_CH3);
+      return { bg: BEAT_QUEST_STORY_BG_STANDIN.filter(k => island.includes(k)).length, map: BEAT_QUEST_MAP_STANDIN.includes(3) };
+    });
     check('② 仮の絵の印(背景・地図)が無い(2026-12-19 ぽっけの島の絵が全部届いた)', standin.bg === 0 && !standin.map, JSON.stringify(standin));
     await shot(page, '2-map');
     await page.evaluate(() => document.querySelector('[data-beat-quest-map-ch="2"]')?.click());

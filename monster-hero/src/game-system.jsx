@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e2375f20a0dd969e
+// generated-sha256: 6a3adbaec3586849
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9458,10 +9458,11 @@ const MASU_COLOR_REGION_HUES = {
   ],
   // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
   // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
-  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
-  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身後(7部位・2026-12-19 社長の決め「染色はアストラ新案で決まり」): ①髪 ②翼と耳 ③長い裾(袖裏・胸の青い布・短いスカート下のフリルも)
+  //   ④ドレスの表地(ケープ・袖の白い布・短いスカート) ⑤花冠と花束のピンクの花びら ⑥包み紙 ⑦腰と靴のリボン。肌・目・頬の星・耳の白い毛・金飾り・白い花・花芯・葉・
+  //   手袋・靴下・靴本体は染めない。マスクはアストラの物をそのまま(境目の配分を α に書いてある。MASK_EXACT_WEIGHTED_IDS で読む。作り直さない)
   //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
-  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  // 変身前のマスクは tools/image/make-floriel-dye-masks.js で作る(変身後は --after を付けたときだけ書く。アストラのマスクを上書きしない)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [
       { hue: 0, noAAGuard: true, noEdgeGuard: true },
@@ -9728,6 +9729,31 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 境目の配分を透明度(α)に書き込んだ配信マスクを読む子(2026-12-19 フロリエル・アストラ案・公開の印の内側)。
+//   原画と同じ細かさ(縮めない)で読み、αを次のとおり読む(マスクの説明 docs/progress/beat-quest-handoff/requests/floriel-dye-astra-20261219_v2/README.md):
+//     α=0 … 染めない / α=255 … 色(RGB)の部位だけ
+//     α=143〜254 … 部位と部位の境目。t=255−α、副の部位の番号 = floor((t−1)/16)+1、重み w = t−(副−1)×16(1〜16)。副に w/32、色の部位に残り
+//     α=65〜95 … 染めない所との境目。色の部位だけを (α−64)/32
+//   絵がマスクと同じ大きさでないとき(縮めると α の意味が壊れる)は、今までどおり色だけで読む。ほかの子は今までどおり
+const MASK_EXACT_WEIGHTED_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: true } : {}),
+});
+const MASK_EXACT_WEIGHTED_MAX_SIZE = 1024;
+// 1画素ぶんの部位ごとの割合を、[部位, 割合] の並びで返す(α の読み方は上)。色の部位が読めないときは空
+const _weightedExactMaskShares = (mask, o, regionCount) => {
+  const a = mask[o + 3];
+  if (!a) return [];
+  const p = _exactDyeMaskRegion(mask, o);
+  if (p < 0 || p >= regionCount) return [];
+  if (a === 255) return [[p, 1]];
+  if (a >= 143) {
+    const t = 255 - a, sub = Math.floor((t - 1) / 16) + 1, wgt = t - (sub - 1) * 16;
+    const k = sub - 1;
+    return (k >= 0 && k < regionCount && k !== p) ? [[p, 1 - wgt / 32], [k, wgt / 32]] : [[p, 1]];
+  }
+  if (a >= 65 && a <= 95) return [[p, (a - 64) / 32]];
+  return [[p, a / 255]];
+};
 // 判定は解析サイズ(上のMASK_ANALYSIS_MAX_SIZE)のままで、書き出すマスク画像だけを
 // 元絵に近い解像度へ引き上げるモンスター。
 // 元絵が解析サイズより大幅に大きいと、マスクの1画素が元絵の数画素ぶんに相当してしまい、
@@ -10030,7 +10056,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -10050,6 +10077,18 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const maskCtxs = maskCanvases.map(c => c.getContext('2d'));
           if (maskCtxs.some(c => !c)) { resolve(null); return; }
           const maskDatas = maskCtxs.map(ctx => ctx.createImageData(w, h));
+          // 境目の配分を α に書いたマスク(MASK_EXACT_WEIGHTED_IDS)は、部位の割合をそのまま書き出す(平滑化などは通らない)
+          if (weightedExact && exactMask && w === natW && h === natH) {
+            for (let i = 0; i < w*h; i++) {
+              const o = i*4;
+              for (const [k, f] of _weightedExactMaskShares(exactMask, o, regionDefs.length)) {
+                const d = maskDatas[k].data;
+                d[o+3] = Math.min(255, d[o+3] + Math.round(src[o+3] * f));
+              }
+            }
+            resolve(maskCtxs.map((ctx, idx) => { ctx.putImageData(maskDatas[idx], 0, 0); return maskCanvases[idx].toDataURL(); }));
+            return;
+          }
           // 塗り分けの境目(色が隣接するピクセルとの間でにじむ部分)も誤判定しやすいため、
           // 先に全ピクセルの色相を計算しておき、隣接ピクセルと色相が大きく違う場所も除外する。
           // 正式マスクのときは下の色相判定を丸ごと通らないので、この表も作らない
@@ -50621,7 +50660,9 @@ const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28:
 const beatQuestStoryBattleBgStyle = (b) => {
   const run = b?.run;
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
-  const key = (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
+  // 第4章は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
+  const place = run.story >= 31 && run.story <= 40 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
+  const key = place ? (BEAT_QUEST_STORY_BG[place] || place) : (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
   return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
 };
@@ -88546,6 +88587,13 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂の主', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
     Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋の主', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
+  // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
+  4: Object.freeze([
+    Object.freeze({ id: 'c4_gate', lo: 32, hi: 40, name: '城門の訓練庭', lord: '訓練庭の主', after: 31, lv: 33, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mitarashi', 'Ham', 'Tiger']) }),
+    Object.freeze({ id: 'c4_stairs', lo: 34, hi: 42, name: '灰の石段', lord: '石段の主', after: 33, lv: 35, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Mitarashi', 'Eiki']) }),
+    Object.freeze({ id: 'c4_flue', lo: 36, hi: 44, name: '排煙樋のわき道', lord: '煙道の主', after: 35, lv: 37, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Eiki', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c4_gallery', lo: 38, hi: 46, name: '鐘楼の回廊', lord: '回廊の主', after: 38, lv: 39, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet']) }),
+  ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
 const beatQuestTrainOpen = (p, spot) => !!(p && spot && p.cleared.includes(spot.after));
@@ -88693,11 +88741,29 @@ const BEAT_QUEST_MAP_CH3 = Object.freeze([
   Object.freeze({ train: 'c3_hill', x: 88, y: 18, wx: 83, wy: 18 }),
   Object.freeze({ train: 'c3_quay', x: 46, y: 51, wx: 46, wy: 51 }),
 ]);
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
+// 第4章。ふもとから城下を通り、煙道で折り返して鐘楼を上る。見張り塔の絵は専用地図が届くまで。
+const BEAT_QUEST_MAP_CH4 = Object.freeze([
+  Object.freeze({ ep: 31, x: 11, y: 86, wx: 9, wy: 84 }),
+  Object.freeze({ ep: 32, x: 31, y: 86, wx: 24, wy: 84 }),
+  Object.freeze({ ep: 33, x: 51, y: 86, wx: 39, wy: 84 }),
+  Object.freeze({ ep: 34, x: 51, y: 62, wx: 45, wy: 60 }),
+  Object.freeze({ ep: 35, x: 71, y: 62, wx: 63, wy: 60 }),
+  Object.freeze({ ep: 36, x: 71, y: 37, wx: 72, wy: 36 }),
+  Object.freeze({ ep: 37, x: 51, y: 37, wx: 54, wy: 36 }),
+  Object.freeze({ ep: 38, x: 31, y: 37, wx: 35, wy: 36 }),
+  Object.freeze({ ep: 39, x: 31, y: 13, wx: 31, wy: 13 }),
+  Object.freeze({ ep: 40, x: 51, y: 13, wx: 50, wy: 13 }),
+  Object.freeze({ train: 'c4_gate', x: 11, y: 61, wx: 12, wy: 57 }),
+  Object.freeze({ train: 'c4_stairs', x: 72, y: 86, wx: 56, wy: 86 }),
+  Object.freeze({ train: 'c4_flue', x: 90, y: 62, wx: 84, wy: 61 }),
+  Object.freeze({ train: 'c4_gallery', x: 11, y: 35, wx: 18, wy: 27 }),
+]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([4]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
   3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
+  4: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH4 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。
@@ -88850,7 +88916,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   return (
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
-      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
+      <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter === 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-map-toolbar">
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
@@ -88905,6 +88971,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              {epOpen && ch.chapter === 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
@@ -89200,6 +89267,12 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
+/* 4章が並ぶ縦320でも今の章と進み具合が隠れないようにする。 */
+@media(max-width:374px){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .prog{width:42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]) .chs button{padding:0 2px;min-width:40px;font-size:11px}
+}
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
 .mhbq-map .mhbq-map-area .node::before{inset:0}
