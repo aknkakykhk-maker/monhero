@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a8e1d2aa9e7e33de
+// source-sha256: 505ec200f4db997a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -25451,6 +25451,8 @@ const helpDataRows = id => {
         const support = def.supportKey && TACTICS_EX_SKILLS[def.supportKey] ? tacticsExDefOf(def.supportKey) : null;
         return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(供モンのとき)')] : [rowOf(def, '')];
       });
+    case 'xmasEventBonuses':
+      return typeof xmasEventBonusHelpRows === 'function' ? xmasEventBonusHelpRows() : [];
     case 'tacticsHateGains':
     case 'tacticsHateTypes':
     case 'tacticsHateOdds':
@@ -25694,6 +25696,7 @@ const HELP_DATA_TITLES = {
   raidJackTiersA: 'レイドバトルのジャック(段階別の共有ライフ)',
   raidJackTiersB: 'グランドスラムのジャック(段階別のライフ)',
   tacticsExSkills: 'タクティクスバトルのEXスキル',
+  xmasEventBonuses: 'クリスマスイベントのボーナス(倍率と期間)',
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',
   tacticsHateOdds: '狙われやすさの目安',
@@ -340868,6 +340871,33 @@ const cardEventBonusMult = (nowMs = Date.now()) => cardEventBonusOn(nowMs) ? CAR
 const cardEventBonusApply = (n, ev = 1) => {
   const v = Number.isFinite(n) ? n : 0;
   return Number.isFinite(ev) && ev > 1 && v > 0 ? Math.round(v * ev) : v;
+};
+const EVENT_BONUS_WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const eventBonusTimeLabel = (iso, minusMin = 0) => {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  const d = new Date(ms - minusMin * 60000 + 9 * 3600000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${EVENT_BONUS_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+const eventBonusPeriodLabel = (startAt, endAt) => `${eventBonusTimeLabel(startAt)} 〜 ${eventBonusTimeLabel(endAt, 1)}`;
+const xmasEventBonusHelpRows = () => {
+  const ev = typeof RAID_XMAS_EVENT !== 'undefined' ? RAID_XMAS_EVENT : null;
+  if (!ev) return [];
+  const rows = [['期間', `${new Date(Date.parse(ev.startAt) + 9 * 3600000).getUTCFullYear()}/${eventBonusPeriodLabel(ev.startAt, ev.endAt)}`]];
+  const camps = typeof RHYTHM_EVENT_POINT_CAMPAIGNS !== 'undefined' && Array.isArray(RHYTHM_EVENT_POINT_CAMPAIGNS) ? RHYTHM_EVENT_POINT_CAMPAIGNS : [];
+  const beat = camps.find(c => c && c.id === 'xmas_2026');
+  if (beat && Number(beat.boost) > 0) {
+    const loop = Number(beat.loopBoost) > 0 ? Number(beat.loopBoost) : null;
+    rows.push(['モンヒロビート', `ビートP${loop === Number(beat.boost) ? 'とクイック周回の周回数' : ''}が${beat.boost}倍(${eventBonusPeriodLabel(beat.startAt, beat.endAt)})`]);
+  }
+  if (typeof CARD_EVENT_BONUS !== 'undefined' && CARD_EVENT_BONUS && Number(CARD_EVENT_BONUS.mult) > 1) {
+    rows.push(['MFバトルカード', `対戦のビートP・カードランクの経験値・クイック周回が${CARD_EVENT_BONUS.mult}倍(期間中)`]);
+  }
+  if (typeof XMAS_BATTLE_BONUS_RATE !== 'undefined' && Number(XMAS_BATTLE_BONUS_RATE) > 1) {
+    rows.push(['モンヒロバトル', `経験値とダイヤが${XMAS_BATTLE_BONUS_RATE}倍(期間中)`]);
+  }
+  rows.push(['見られる場所', 'HOMEの「聖夜の名探偵」の「ボーナス」タブと、ヘルプのクリスマスイベントの頁']);
+  return rows;
 };
 const CARD_TOUR_SINGLE_MAX = 9;
 const CARD_TOUR_GROUP_SIZE = 5;

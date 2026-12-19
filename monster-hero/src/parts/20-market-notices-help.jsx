@@ -924,6 +924,9 @@ const helpDataRows = (id) => {
     // タクティクスの狙われやすさ(🔥・ヘイト)の仕組みの数字(2026-10-22 社長「こういう質問とかにもおしゃべりで答えられたらいいね」→「ヘルプに目安の表を足す」)。
     // ★数字は TACTICS_HATE・MONSTER_TYPES・TACTICS_TARGET_LOW_HP_BIAS から作り、目安の確率はゲームの狙いの関数(tacticsTargetWeights)で計算する。
     //   書き写さないので、ヘイトを調整してもヘルプが古いままにならない。敵の数字は出さない。2列目は短く(help-render-check)
+    // クリスマスイベントの期間中のボーナス(82-card-event-bonus.jsx の xmasEventBonusHelpRows。おしゃべりの知識も同じ行を使う)
+    case 'xmasEventBonuses':
+      return typeof xmasEventBonusHelpRows === 'function' ? xmasEventBonusHelpRows() : [];
     case 'tacticsHateGains':
     case 'tacticsHateTypes':
     case 'tacticsHateOdds':
@@ -1266,6 +1269,7 @@ const HELP_DATA_TITLES = {
   raidJackTiersA: 'レイドバトルのジャック(段階別の共有ライフ)',
   raidJackTiersB: 'グランドスラムのジャック(段階別のライフ)',
   tacticsExSkills: 'タクティクスバトルのEXスキル',
+  xmasEventBonuses: 'クリスマスイベントのボーナス(倍率と期間)',
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',
   tacticsHateOdds: '狙われやすさの目安',

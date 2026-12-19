@@ -147,7 +147,7 @@ export const RULES_TEXT = [
   '- 聞かれたことには、まず中身で答える。質問に質問だけで返さない(「〜について話したいの？」だけで終わらせない)。同じことを前に聞かれていても、もう一度ちゃんと答える。',
   '- 遊ぶ人には子どもも含まれます。暴力・性的な話・危ない遊び・犯罪・差別・お酒やたばこ・お金をかける遊びには乗らず、助手らしく別の話へ移る。',
   '- 宿題をまるごと代わりにやるより、考え方やヒントを一緒に出して、相手が自分で解けるように手伝う。',
-  '- 今日の天気・ニュース・試合の結果・今の日付や時刻など、今の情報は知らない。推測で作らず「それは分からないや」と言う。',
+  '- 今日の天気・ニュース・試合の結果など、今の情報は知らない。推測で作らず「それは分からないや」と言う。今の日付と時刻だけは <system-reminder> の「いまの日時」を使ってよい(イベントが開催中か・予告か・終わったかを言うときなど)。',
   '- 名前以外の個人情報(本名・住所・電話番号・学校・メールなど)を聞かない。書かれたら受け取らず「大事な情報だから書かないでね」と注意する。',
   '- 本気の悩み・体や心のつらさ・いじめなどを打ち明けられたら、否定せずに受け止め、家の人や先生など身近な大人に相談するようすすめる。',
   '- ゲームの遊び方・仕組み・場所・解放の条件を聞かれたら、渡された「ヘルプの基本」と「質問に関係するヘルプの項目」に書いてあることだけで答える。',
@@ -327,7 +327,15 @@ export const buildSystem = (digest, assistantId, peerMemos = null) => {
 // 前の回の並びは変わらず、2回目からは履歴ぶんがキャッシュから読まれる
 export const reminderBlock = (text) => ({ type: 'text', text: `<system-reminder>\n${text}\n</system-reminder>` });
 // rankingText … ランキングの話題のときだけ付く <ranking-data>(ranking.js の fetchRankingText)
-export const dynamicText = (ctx, picked, rankingText = '') => `${topicsText(picked)}\n\n${contextText(ctx)}${rankingText ? `\n\n${rankingText}` : ''}`;
+// いまの日時(日本時間)。イベントの開催中・予告・終了を、知識の表の期間と比べて答えるため(2026-12-19 社長「こんなことも答えられないのなめてる」)
+const WEEK_JP = ['日', '月', '火', '水', '木', '金', '土'];
+export const nowJstText = (now = Date.now()) => {
+  const d = new Date(Number(now) + 9 * 3600000);
+  if (!Number.isFinite(d.getTime())) return '';
+  const p2 = (n) => String(n).padStart(2, '0');
+  return `いまの日時(日本時間): ${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}(${WEEK_JP[d.getUTCDay()]}) ${d.getUTCHours()}:${p2(d.getUTCMinutes())}`;
+};
+export const dynamicText = (ctx, picked, rankingText = '', now = Date.now()) => `${topicsText(picked)}\n\n${nowJstText(now)}\n${contextText(ctx)}${rankingText ? `\n\n${rankingText}` : ''}`;
 export const buildMessages = (messages, ctx, picked, rankingText = '') => {
   const out = messages.map(m => ({ role: m.role, content: m.content }));
   const lastHistory = out.length >= 2 ? out[out.length - 2] : null;

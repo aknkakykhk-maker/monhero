@@ -4421,6 +4421,8 @@ const helpDataRows = id => {
         const support = def.supportKey && TACTICS_EX_SKILLS[def.supportKey] ? tacticsExDefOf(def.supportKey) : null;
         return support ? [rowOf(def, '(勇者のとき)'), rowOf(support, '(供モンのとき)')] : [rowOf(def, '')];
       });
+    case 'xmasEventBonuses':
+      return typeof xmasEventBonusHelpRows === 'function' ? xmasEventBonusHelpRows() : [];
     case 'tacticsHateGains':
     case 'tacticsHateTypes':
     case 'tacticsHateOdds':
@@ -4664,6 +4666,7 @@ const HELP_DATA_TITLES = {
   raidJackTiersA: 'レイドバトルのジャック(段階別の共有ライフ)',
   raidJackTiersB: 'グランドスラムのジャック(段階別のライフ)',
   tacticsExSkills: 'タクティクスバトルのEXスキル',
+  xmasEventBonuses: 'クリスマスイベントのボーナス(倍率と期間)',
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',
   tacticsHateOdds: '狙われやすさの目安',
