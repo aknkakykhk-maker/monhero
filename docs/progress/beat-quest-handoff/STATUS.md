@@ -1,27 +1,24 @@
 # モンヒロ｜いま何をしてる？
 
-12:34 JST 更新 · 12月19日  
+12:48 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント0体＋ぽっけ1体** · 12:34確認
+**サブエージェント0体＋ぽっけ1体** · 12:48確認
 
-- **ぽっけ**：#10271後の最新mainに、体験版の残り2件を当てて独立合格版と一致を確認。[正式取り込みをハモくんへ依頼](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。
+- **ぽっけ**：注意書きのmain入りを確認。残りの週ボス表示だけを[最新mainに合わせてハモくんへ提出](https://github.com/aknkakykhk-maker/monhero/commit/d76f34ee4731bc099e93c8f2b2fb798c2432698f)。
 
 ## 🟡 渡した・返事を待っている
 
-**ビークエ｜未受取でページを再読み込みしたときの注意書き（正式取り込み：ハモくん）**  
-物語・修行で未受取があるときだけ表示。[#10271後に適用できる更新差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。正式取り込み待ち。報酬・セーブは変えない。
-
 **ビークエ｜満杯時の戦利品案内（正式取り込み：ハモくん）**  
-[#10271でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10271)した版は週ボスの表示にも及ぶと確認。週ボスの元表示を保つ[追補を最新mainに合わせて提出](https://github.com/aknkakykhk-maker/monhero/commit/0c481b8f06fab01c96fd2d1b573ae91559d2211f)。戦利品の判定・得点・上限・保存は変えない。ハモくんの正式取り込み待ち。
+[#10271でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10271)した版は週ボスの表示にも及ぶと確認。週ボスの元表示を保つ[追補だけ最新mainに合わせて提出](https://github.com/aknkakykhk-maker/monhero/commit/d76f34ee4731bc099e93c8f2b2fb798c2432698f)。戦利品の判定・得点・上限・保存は変えない。ハモくんの正式取り込み待ち。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
 
 **モンビー｜観戦の判定表示**  
-小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認し、[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
+小さい縦画面でスタンプを開いても判定6項目が読める。別担当が3サイズで確認。[正式PR #10274](https://github.com/aknkakykhk-maker/monhero/pull/10274)は検査中。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/ece666830fdb72456884bc617d0734c3a887d000)済み。トオシくん・リズムくん側で分担。正式検査と取り込み待ち。
 
 **モンビー｜見た目9候補の統合監査**  
 縦横3サイズで入口・選曲・1曲完走を確認。結果と一時停止の重複2行を避ける[取り込み手順](https://github.com/aknkakykhk-maker/monhero/commit/c1a0556963a528e3e3b13a46d6a2d9cb1361c882)を窓口へ提出済み。正式CI・実機・main反映は別。
@@ -33,14 +30,14 @@
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[正式PR #10268](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは候補の点検済み。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
+対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[#10268でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは[#10269でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10269)。配信と実機は未確認。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
 
 **モンビー｜一時停止**  
 担当：ぽっけが[検査済みの差分を提出](https://github.com/aknkakykhk-maker/monhero/commit/728bcf33020246eb7068dc9fdf4e282afc7633c3)  
-縦横で再開・やり直し・曲選びへの復帰を確認。**トオシくん・リズムくん側で分担。正式検査待ち。**
+縦横で再開・やり直し・曲選びへの復帰を確認。[main入り（#10272）](https://github.com/aknkakykhk-maker/monhero/pull/10272)。配信と実機は未確認。
 
 **モンビー｜モード選び**  
 V2が[main入り（#10264）](https://github.com/aknkakykhk-maker/monhero/pull/10264)。最新77番は独立点検した候補の元ソースと同一。横でもプレビュー中の入口中央タップで開く候補を確認済み。公開サイト12:11版の77番がmainと一致。配信確認済み、実機は未確認。
@@ -75,6 +72,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 音の復帰対策はmain済み。**突然終了の原因はまだ未特定。** 軽量化が入れば解決するとは扱わない。
 
 ## ✅ 先に終わったもの
+
+- ビークエの未受取の注意：[main入り（#10273）](https://github.com/aknkakykhk-maker/monhero/pull/10273)。物語・修行で受け取っていない候補があるときだけ表示。保存処理は変更なし。
 
 - ビークエの演奏途中の復帰：[main入り（#10270）](https://github.com/aknkakykhk-maker/monhero/pull/10270)。同じ位置から再開、進まない場合は「この番をやり直す」。実iPhoneは未確認。
 
