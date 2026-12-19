@@ -121,13 +121,13 @@ const PLANT_IMG = "images/monsters/plant.PNG?v=398cacbadab3";
 const PLANT_DYE_MASK = "images/monsters/plant-dye-mask.PNG?v=cad1fda53cf2";
 const ZAN_IMG = "images/monsters/zan.png?v=0f19757037c8";
 const MITARASHI_IMG = "images/monsters/mitarashi.png?v=b9c0850e77ce";
-const FLORIEL_IMG = "images/monsters/floriel.png?v=4f3703dce210";
+const FLORIEL_IMG = "images/monsters/floriel.png?v=263bbe9b86b5";
 // フロリエルは絵が2枚(2026-12-19 社長の決め): 変身後 = 花束を持つ戦う姿(FLORIEL_IMG・図鑑・バトル・一覧)/ 変身前 = 花の輪の小動物(FLORIEL_BASE_IMG)。
 // どちらも設定資料の採用絵(monster-hero/images/xmas-special-2026/bouquet.webp・flowers.webp)を正方形の透明な台に置いて縮めただけ
 const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
 const FLORIEL_ICON = FLORIEL_BASE_IMG;
 const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=6da8efd90dc6";
-const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=12278187ddf4";
+const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=5aedec2de519";
 const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
@@ -688,7 +688,7 @@ const MONSTER_THUMBS = {
   "Ark": "images/monster-thumbs/ark.png?v=7c0bea019d24",
   "Dreamy": "images/monster-thumbs/dreamy.png?v=52dd72eedb84",
   "Eiki": "images/monster-thumbs/eiki.png?v=16fc18f0557a",
-  "Floriel": "images/monster-thumbs/floriel.png?v=28f9ff4048d1",
+  "Floriel": "images/monster-thumbs/floriel.png?v=9e03db5b8365",
   "Ghost": "images/monster-thumbs/ghost.png?v=2f425d0bdb0c",
   "Golem": "images/monster-thumbs/golem.png?v=0f4c785f6be0",
   "Ham": "images/monster-thumbs/ham.png?v=ebd15987815c",
@@ -800,8 +800,8 @@ const ART_CONTENT_BOXES = {
   "monsters/eiki.png": [0, 0, 1, 1, 0.841],
   "monsters/floriel-base-dye-mask.PNG": [0.032, 0.048, 0.968, 0.942, 1],
   "monsters/floriel-base.png": [0.032, 0.048, 0.968, 0.942, 1],
-  "monsters/floriel-dye-mask.PNG": [0.178, 0.009, 0.822, 0.99, 1],
-  "monsters/floriel.png": [0.178, 0.009, 0.822, 0.99, 1],
+  "monsters/floriel-dye-mask.PNG": [0.179, 0.004, 0.822, 0.991, 1],
+  "monsters/floriel.png": [0.179, 0.004, 0.822, 0.991, 1],
   "monsters/gali.png": [0, 0, 1, 1, 0.771],
   "monsters/ghost-dye-mask.PNG": [0, 0, 1, 1, 0.671],
   "monsters/ghost.png": [0, 0, 1, 1, 0.671],
@@ -1696,8 +1696,8 @@ const ART_BODY_CENTERS = {
   "monsters/eiki.png": [0.497, 0.514, 0.018, 0.049, 0.996, 0.939],
   "monsters/floriel-base-dye-mask.PNG": [0.499, 0.639, 0.045, 0.216, 0.955, 0.921],
   "monsters/floriel-base.png": [0.499, 0.58, 0.045, 0.216, 0.955, 0.921],
-  "monsters/floriel-dye-mask.PNG": [0.5, 0.577, 0.196, 0.234, 0.804, 0.987],
-  "monsters/floriel.png": [0.5, 0.594, 0.195, 0.241, 0.805, 0.988],
+  "monsters/floriel-dye-mask.PNG": [0.5, 0.566, 0.196, 0.233, 0.808, 0.992],
+  "monsters/floriel.png": [0.5, 0.59, 0.193, 0.239, 0.807, 0.986],
   "monsters/gali.png": [0.5, 0.545, 0.049, 0.021, 0.951, 0.904],
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
   "monsters/ghost.png": [0.498, 0.425, 0.16, 0, 0.865, 1],
@@ -1770,7 +1770,7 @@ const MONSTER_BATTLE_ART = {
   "Ark": "images/monster-battle/ark.png?v=e9ead84549ba",
   "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
   "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
-  "Floriel": "images/monster-battle/floriel.png?v=b3cb5955e292",
+  "Floriel": "images/monster-battle/floriel.png?v=e19a64f37ed8",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
   "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",

@@ -70,11 +70,15 @@ check('③ 基準の点は、顔の範囲(FACE_BOXES)の中にある', outside.l
   const images = loadEmbeddedImages();
   const dye = loadDyeModule();
   const W = 128, LIMIT = 6;
+  // 顔アイコンを前の全身絵から作ったまま残す子(全身絵だけ差し替えた)。理由を書いた子だけ。増やすときは社長の決めがあるときだけ
+  //   FLORIEL: 2026-12-19 社長が変身後の全身絵をぽっけの生成した絵(染色マスクと一組)に替えた。顔アイコンは社長が選んだ「後2」のまま(窓口の指示「顔アイコンは変えない」)
+  const KEEP_OLD_FACE_ICON = { FLORIEL: true };
   const off = [];
   let n = 0;
   for (const prefix of Object.keys(anchors)) {
     const box = face.FACE_BOXES[prefix];
     if (!box || !images[`${prefix}_IMG`] || !images[`${prefix}_FACE_ICON`]) continue;
+    if (KEEP_OLD_FACE_ICON[prefix]) continue;
     const dest = imageFilePath(images[`${prefix}_FACE_ICON`]);
     if (!fs.existsSync(dest)) { off.push(`${prefix}(絵が無い)`); continue; }
     const made = await face.makeFaceIconQuiet(images[`${prefix}_IMG`], box, prefix, dye, anchors);

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8c354f4a60c70a2d
+// generated-sha256: 910b505ee9163540
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9450,10 +9450,10 @@ const MASU_COLOR_REGION_HUES = {
   ],
   // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
   // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
-  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
-  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身後(7部位・2026-12-19 ぽっけの立ち絵とマスクの組。社長がクロード案と見比べて選ぶ): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④衣装・短スカート・靴下
+  //   ⑤花と葉 ⑥包み紙と金帯 ⑦長い裾・リボン・靴(マスクはぽっけの組をそのまま。make-floriel-dye-masks.js で作り直さない)
   //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
-  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  // 染めないのは肌と目だけ。変身前のマスクは tools/image/make-floriel-dye-masks.js で作る(変身後は --after を付けたときだけ書く)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [
       { hue: 0, noAAGuard: true, noEdgeGuard: true },

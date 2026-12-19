@@ -75,7 +75,7 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 // 変身後は7部位・変身前は5部位(2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」)
 {
   const hues = slice(dye, '    Floriel: [', '    ],');
-  check('変身後は7部位(①〜⑤の番号は前のまま・⑥スカート ⑦裾・リボン)', (hues.match(/\{ hue:/g) || []).length === 7);
+  check('変身後は7部位(ぽっけの組: ④衣装・短スカート・靴下 ⑤花と葉 ⑥包み紙と金帯 ⑦長い裾・リボン・靴)', (hues.match(/\{ hue:/g) || []).length === 7);
   check('光沢の表も7部位ぶん', dye.includes('Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] }'));
   check('変身前の絵は5部位(MONSTER_BEFORE_REGION_COUNT)', /MONSTER_BEFORE_REGION_COUNT = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: 5 \}/.test(dye));
   check('マスクの色は⑥水色・⑦橙まで読める', dye.includes('if (g > 200 && b > 200 && r < 80) return 5;') && dye.includes('if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;'));
