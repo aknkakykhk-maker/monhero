@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d1c4d79fc7e6ccc6
+// source-sha256: 00258f4a202c7a32
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79758,7 +79758,18 @@ const BEAT_QUEST_SPECIES = Object.freeze({
     spd: 49,
     skill: 'blast',
     skillName: 'ドクロボム'
-  })
+  }),
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      id: 'Floriel',
+      el: 'light',
+      atk: 13,
+      hp: 100,
+      spd: 51,
+      skill: 'heal',
+      skillName: '祈れ輪廻の環よ'
+    })
+  } : {})
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
@@ -80435,6 +80446,7 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  Floriel: 'hopes_and_dreams',
   BqDrum: 'thunderbolt',
   BqHarp: 'haruka',
   BqTrumpet: 'rising_hope',
@@ -81640,7 +81652,8 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
   Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
   Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'],
   Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'],
-  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり']
+  Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+  Floriel: ['atkUp', '仲間の力を花開かせる', 'defUp', '守るほど花が咲く']
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 const BEAT_QUEST_FX_BY_ROLE = Object.freeze({
@@ -94973,7 +94986,8 @@ const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
   Illumine: Object.freeze(['sword', 'tome']),
   Dreamy: Object.freeze(['claw', 'staff']),
   Kyubi: Object.freeze(['fan', 'bell', 'claw']),
-  Orihime: Object.freeze(['bow', 'flute', 'fan'])
+  Orihime: Object.freeze(['bow', 'flute', 'fan']),
+  Floriel: Object.freeze(['sword', 'staff', 'bell'])
 });
 const beatQuestWeaponFormsOf = sp => {
   const l = BEAT_QUEST_WEAPON_FORMS_OF[sp];
@@ -161939,7 +161953,7 @@ const RaidJackPrepScreen = ({
     className: "min-h-[48px] flex-1 rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400"
   }, "この編成で挑戦する"))));
 };
-const XMAS_SPECIAL_OPEN = false;
+const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 60ecbf0e615b51d2
+// generated-sha256: 8b0db7f8773928a0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48052,6 +48052,8 @@ const BEAT_QUEST_SPECIES = Object.freeze({
   // コラボの2体(2026-12-13 社長「使ってよい」)。名前・絵・必殺の名前はゲームにもう出ている物だけ
   Melody: Object.freeze({ id: 'Melody', el: 'light', atk: 12, hp: 115, spd: 48, skill: 'heal', skillName: 'ピアノワルツ' }),
   Kuromy: Object.freeze({ id: 'Kuromy', el: 'dark', atk: 17, hp: 110, spd: 49, skill: 'blast', skillName: 'ドクロボム' }),
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。アーク(水・癒し)とイブリース(闇)の間の支え役。数字は今の幅の中
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ id: 'Floriel', el: 'light', atk: 13, hp: 100, spd: 51, skill: 'heal', skillName: '祈れ輪廻の環よ' }) } : {}),
 });
 const BEAT_QUEST_SPECIES_IDS = Object.freeze(Object.keys(BEAT_QUEST_SPECIES));
 const BEAT_QUEST_DEFAULT_PARTY = Object.freeze(['Mocchi', 'Tiger', 'Pixie']);
@@ -48446,6 +48448,8 @@ const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Yaobikuni: 'sad_song',
   Yggdrasil: 'neji_wa_ippon',
   Zan: 'zenbu_hissatsuwaza',
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。花が開く希望の曲(メルホイップと同じ曲)
+  Floriel: 'hopes_and_dreams',
   // ビートクエストだけの敵(§E-3・2026-12-12)
   BqDrum: 'thunderbolt',
   BqHarp: 'haruka',
@@ -48855,6 +48859,8 @@ const BEAT_QUEST_FX_SPECIES = Object.freeze({
   MelWhip: ['guts', '甘い物で元気', 'regen', 'お菓子で元気が戻る'], Melody: ['atkUp', 'メロディで盛り上げる', 'regen', 'やさしい調べ'], Kuromy: ['atkDown', '悪夢で弱らせる', 'para', '悪夢で動けなくする'],
   Illumine: ['pierce', '武器の達人', 'crit', '鋭い技'], Dreamy: ['para', '子守歌で眠らせる', 'regen', '甘い夢'], Kyubi: ['burn', '狐火', 'stealth', '化かして紛れる'],
   Orihime: ['taunt', '惹きつける織姫', 'regen', 'くちづけで癒す'], Ghost: ['crit', '運試しの大当たり', 'guts', '当たりで元気'], Spooky: ['atkDown', 'おどかしてひるませる', 'crit', '運試しの大当たり'],
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。性能設計の「仲間を守りたい想い・守ると花が咲き、EXで仲間の固有技を呼ぶ支え役」から
+  Floriel: ['atkUp', '仲間の力を花開かせる', 'defUp', '守るほど花が咲く'],
 });
 const BEAT_QUEST_FX_SPECIES_NONE = Object.freeze(['defDown', '', 'crit', '']);
 // 武器の形のわざ・添えのわざは役目(role)から1つ目。支える役目(回復・ガッツ・応援・守り・調べ)は2つ目を支える並びから
@@ -56026,6 +56032,8 @@ const BEAT_QUEST_WEAPON_FORMS_OF = Object.freeze({
   Dreamy: Object.freeze(['claw', 'staff']),
   Kyubi: Object.freeze(['fan', 'bell', 'claw']),
   Orihime: Object.freeze(['bow', 'flute', 'fan']),
+  // フロリエル(2026-12-19・公開の印 FLORIEL_OPEN)。花束が変わる花の剣・花束の杖・聖夜の鐘
+  Floriel: Object.freeze(['sword', 'staff', 'bell']),
 });
 const beatQuestWeaponFormsOf = (sp) => { const l = BEAT_QUEST_WEAPON_FORMS_OF[sp]; const ok = Array.isArray(l) ? l.filter((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f]) : []; return ok.length ? ok : BEAT_QUEST_WEAPON_FORMS.map((f) => f.id); };
 
@@ -93719,7 +93727,7 @@ const RaidJackPrepScreen = ({ ev = RAID_EVENT_JACK, kind, tierIndex, candidates,
 
 // ---- part: 79-xmas-special.jsx ----
 // 光の輪に花が咲くまで。タイトル・台本・絵は入口を押すまで読み込まない。
-const XMAS_SPECIAL_OPEN = false;
+const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',

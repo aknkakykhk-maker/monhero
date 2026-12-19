@@ -6,7 +6,7 @@ const script = fs.readFileSync('monster-hero/src/parts/79-xmas-special.jsx','utf
 const book = require('../monster-hero/data/xmas-special-2026.json');
 const ctx={localStorage:{getItem:()=>'{'}};
 vm.runInNewContext(script.slice(0,script.indexOf('const XmasSpecial ='))+';this.cuts=xmasCuts;this.open=XMAS_SPECIAL_OPEN',ctx);
-assert.equal(ctx.open,false);
+assert.equal(ctx.open,true);
 assert.equal(ctx.xmasRestore().last,0);
 ctx.localStorage.getItem=()=>'{"last":999,"chapter":13,"line":-1}';
 assert.equal(ctx.xmasRestore().chapter,0);
