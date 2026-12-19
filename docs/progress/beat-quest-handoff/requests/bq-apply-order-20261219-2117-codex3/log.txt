@@ -1,0 +1,19 @@
+検査と仮適用 OK  bq-ch6-20261219-2051-codex3/06-sand.patch
+検査と仮適用 OK  bq-ch6-20261219-2051-codex3/07-08-after-06.patch
+検査と仮適用 OK  bq-ch9-20261219-2052-codex3/09-mist.patch
+検査と仮適用 OK  bq-series-20261219-2058-codex3/10.patch
+検査と仮適用 OK  bq-series-20261219-2058-codex3/11.patch
+検査と仮適用 OK  bq-series-20261219-2058-codex3/12.patch
+検査と仮適用 OK  bq-series-20261219-2058-codex3/12-words.patch
+検査と仮適用 OK  bq-series-20261219-2058-codex3/118-watch.patch
+検査と仮適用 OK  bq-endings-20261219-2054-codex3/endings.patch
+ monster-hero/data/assistants.js                   | 2918 ++++++++++++++++++++-
+ monster-hero/src/parts/39-beat-quest-battle.jsx   |    2 +-
+ monster-hero/src/parts/39-beat-quest-turn.jsx     |   12 +-
+ monster-hero/src/parts/60-app.jsx                 |   23 +-
+ monster-hero/src/parts/70-bootstrap.jsx           |   18 +
+ monster-hero/src/parts/80-screen-rhythm-quest.jsx |  212 +-
+ tools/mode/beat-quest-train-check.js              |    2 +-
+ 7 files changed, 3168 insertions(+), 19 deletions(-)
+編集元に適用し、点検用の写しと一致しました。
+ともに第3〜5章を含むmainの編集元の写し。第100話の修正を先に入れた場合と、後から入れた場合で結果は一致。

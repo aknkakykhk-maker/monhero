@@ -1,0 +1,3912 @@
+{
+  "chapter": 0,
+  "isolated": false,
+  "fixtures": [],
+  "conditions": "仮の成績と体力で進みを点検。記録はメモリ上のみ。",
+  "episodes": [
+    {
+      "n": 21,
+      "title": "波打ち際の箱",
+      "foes": [
+        "スネグーラチカ",
+        "ゴーレム",
+        "砂かきの大ガニ"
+      ],
+      "exp": [
+        7468,
+        7468,
+        7468
+      ],
+      "spots": 1,
+      "start": 28,
+      "end": 7,
+      "memory": 35,
+      "id": "bq_ch3_ep1",
+      "key": "beatQuestCh3Ep1Seen"
+    },
+    {
+      "n": 22,
+      "title": "三日月の傷",
+      "foes": [
+        "パンドラ",
+        "ミミック",
+        "まねっこミミック"
+      ],
+      "exp": [
+        8302,
+        8302,
+        8302
+      ],
+      "spots": 2,
+      "start": 18,
+      "end": 6,
+      "memory": 24,
+      "id": "bq_ch3_ep2",
+      "key": "beatQuestCh3Ep2Seen"
+    },
+    {
+      "n": 23,
+      "title": "屋根の上まで",
+      "foes": [
+        "音を食べる影",
+        "剣士モッチー",
+        "屋根の巣作り鳥"
+      ],
+      "exp": [
+        9172,
+        9172,
+        9172
+      ],
+      "spots": 2,
+      "start": 19,
+      "end": 7,
+      "memory": 26,
+      "id": "bq_ch3_ep3",
+      "key": "beatQuestCh3Ep3Seen"
+    },
+    {
+      "n": 24,
+      "title": "海に並ぶ八つ",
+      "foes": [
+        "アーク",
+        "ミミック",
+        "八段跳びのハム"
+      ],
+      "exp": [
+        10078,
+        10078,
+        10078
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 6,
+      "memory": 21,
+      "id": "bq_ch3_ep4",
+      "key": "beatQuestCh3Ep4Seen"
+    },
+    {
+      "n": 25,
+      "title": "坂を下るかご",
+      "foes": [
+        "エイキ",
+        "ピクシー",
+        "小さなつむじ風"
+      ],
+      "exp": [
+        11021,
+        11021,
+        11021
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 6,
+      "memory": 23,
+      "id": "bq_ch3_ep5",
+      "key": "beatQuestCh3Ep5Seen"
+    },
+    {
+      "n": 26,
+      "title": "一番いい部屋",
+      "foes": [
+        "プラント",
+        "ミミック",
+        "波止場の大ヤドカリ"
+      ],
+      "exp": [
+        12000,
+        12000,
+        12000
+      ],
+      "spots": 4,
+      "start": 23,
+      "end": 5,
+      "memory": 28,
+      "id": "bq_ch3_ep6",
+      "key": "beatQuestCh3Ep6Seen"
+    },
+    {
+      "n": 27,
+      "title": "白い荷札",
+      "foes": [
+        "イブリース",
+        "ミミック",
+        "荷札の大蛇"
+      ],
+      "exp": [
+        13015,
+        13015,
+        13015
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 7,
+      "memory": 22,
+      "id": "bq_ch3_ep7",
+      "key": "beatQuestCh3Ep7Seen"
+    },
+    {
+      "n": 28,
+      "title": "受け取りの印",
+      "foes": [
+        "プラント",
+        "ミタラシ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        14066,
+        14066,
+        14066
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 10,
+      "memory": 25,
+      "id": "bq_ch3_ep8",
+      "key": "beatQuestCh3Ep8Seen"
+    },
+    {
+      "n": 29,
+      "title": "枕に縫う名前",
+      "foes": [
+        "ハム",
+        "ピクシー",
+        "浜の荷運び名人"
+      ],
+      "exp": [
+        15154,
+        15154,
+        15154
+      ],
+      "spots": 4,
+      "start": 25,
+      "end": 7,
+      "memory": 32,
+      "id": "bq_ch3_ep9",
+      "key": "beatQuestCh3Ep9Seen"
+    },
+    {
+      "n": 30,
+      "title": "もう一度、ふたを",
+      "foes": [
+        "イルミネ",
+        "ミーア",
+        "パンドラ"
+      ],
+      "exp": [
+        16278,
+        16278,
+        16278
+      ],
+      "spots": 4,
+      "start": 18,
+      "end": 18,
+      "memory": 36,
+      "id": "bq_ch3_ep10",
+      "key": "beatQuestCh3Ep10Seen"
+    },
+    {
+      "n": 31,
+      "title": "朝が二度来る",
+      "foes": [
+        "ミーア",
+        "ミミック",
+        "火の粉かじり"
+      ],
+      "exp": [
+        17438,
+        17438,
+        17438
+      ],
+      "spots": 1,
+      "start": 25,
+      "end": 5,
+      "memory": 30,
+      "id": "bq_ch4_ep1",
+      "key": "beatQuestCh4Ep1Seen"
+    },
+    {
+      "n": 32,
+      "title": "片方の手袋",
+      "foes": [
+        "ハム",
+        "ドリーミィ",
+        "熱石の見張り"
+      ],
+      "exp": [
+        18634,
+        18634,
+        18634
+      ],
+      "spots": 1,
+      "start": 16,
+      "end": 6,
+      "memory": 22,
+      "id": "bq_ch4_ep2",
+      "key": "beatQuestCh4Ep2Seen"
+    },
+    {
+      "n": 33,
+      "title": "ぬるいスープ",
+      "foes": [
+        "オボロゲソウ",
+        "クロミー",
+        "石段の火蜥蜴"
+      ],
+      "exp": [
+        19867,
+        19867,
+        19867
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch4_ep3",
+      "key": "beatQuestCh4Ep3Seen"
+    },
+    {
+      "n": 34,
+      "title": "空いた横の席",
+      "foes": [
+        "クロミー",
+        "スネグーラチカ",
+        "炉端の石運び"
+      ],
+      "exp": [
+        21136,
+        21136,
+        21136
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 5,
+      "memory": 19,
+      "id": "bq_ch4_ep4",
+      "key": "beatQuestCh4Ep4Seen"
+    },
+    {
+      "n": 35,
+      "title": "火の通る道",
+      "foes": [
+        "オボロゲソウ",
+        "ミミック",
+        "煙道の岩ヘビ"
+      ],
+      "exp": [
+        22441,
+        22441,
+        22441
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch4_ep5",
+      "key": "beatQuestCh4Ep5Seen"
+    },
+    {
+      "n": 36,
+      "title": "騎士の手袋",
+      "foes": [
+        "メルホイップ",
+        "パンドラ",
+        "火花のかぶと"
+      ],
+      "exp": [
+        23782,
+        23782,
+        23782
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 6,
+      "memory": 22,
+      "id": "bq_ch4_ep6",
+      "key": "beatQuestCh4Ep6Seen"
+    },
+    {
+      "n": 37,
+      "title": "火の中の羽根",
+      "foes": [
+        "メロディー",
+        "音を食べる影",
+        "鎖を引く火トカゲ"
+      ],
+      "exp": [
+        25160,
+        25160,
+        25160
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 4,
+      "memory": 21,
+      "id": "bq_ch4_ep7",
+      "key": "beatQuestCh4Ep7Seen"
+    },
+    {
+      "n": 38,
+      "title": "夕方の引換券",
+      "foes": [
+        "ミーア",
+        "ゴーレム",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        26574,
+        26574,
+        26574
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 6,
+      "memory": 21,
+      "id": "bq_ch4_ep8",
+      "key": "beatQuestCh4Ep8Seen"
+    },
+    {
+      "n": 39,
+      "title": "最後の火番",
+      "foes": [
+        "音を食べる影",
+        "ゴーレム",
+        "鐘つき台の火番"
+      ],
+      "exp": [
+        28024,
+        28024,
+        28024
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch4_ep9",
+      "key": "beatQuestCh4Ep9Seen"
+    },
+    {
+      "n": 40,
+      "title": "夕鐘のゆくえ",
+      "foes": [
+        "ウンディーネ",
+        "ザン",
+        "ヒノトリ"
+      ],
+      "exp": [
+        29510,
+        29510,
+        29510
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 15,
+      "memory": 29,
+      "id": "bq_ch4_ep10",
+      "key": "beatQuestCh4Ep10Seen"
+    },
+    {
+      "n": 41,
+      "title": "まるい切り株",
+      "foes": [
+        "パンドラ",
+        "ドリーミィ",
+        "こずえの羽虫"
+      ],
+      "exp": [
+        31033,
+        31033,
+        31033
+      ],
+      "spots": 1,
+      "start": 24,
+      "end": 6,
+      "memory": 30,
+      "id": "bq_ch5_ep1",
+      "key": "beatQuestCh5Ep1Seen"
+    },
+    {
+      "n": 42,
+      "title": "折り目の作戦",
+      "foes": [
+        "パンドラ",
+        "ウンディーネ",
+        "落ち葉のかくれ虫"
+      ],
+      "exp": [
+        32592,
+        32592,
+        32592
+      ],
+      "spots": 1,
+      "start": 17,
+      "end": 5,
+      "memory": 22,
+      "id": "bq_ch5_ep2",
+      "key": "beatQuestCh5Ep2Seen"
+    },
+    {
+      "n": 43,
+      "title": "帰る印",
+      "foes": [
+        "メロディー",
+        "ピクシー",
+        "根を揺らすやまね"
+      ],
+      "exp": [
+        34187,
+        34187,
+        34187
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch5_ep3",
+      "key": "beatQuestCh5Ep3Seen"
+    },
+    {
+      "n": 44,
+      "title": "赤い葉の裏",
+      "foes": [
+        "スネグーラチカ",
+        "プラント",
+        "尾根渡りのハム"
+      ],
+      "exp": [
+        35818,
+        35818,
+        35818
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch5_ep4",
+      "key": "beatQuestCh5Ep4Seen"
+    },
+    {
+      "n": 45,
+      "title": "うしろのこだま",
+      "foes": [
+        "イブリース",
+        "ミミック",
+        "川石の音まね"
+      ],
+      "exp": [
+        37486,
+        37486,
+        37486
+      ],
+      "spots": 3,
+      "start": 14,
+      "end": 6,
+      "memory": 20,
+      "id": "bq_ch5_ep5",
+      "key": "beatQuestCh5Ep5Seen"
+    },
+    {
+      "n": 46,
+      "title": "録れなかった音",
+      "foes": [
+        "音を食べる影",
+        "メロディー",
+        "葉棚のかぎ爪"
+      ],
+      "exp": [
+        39190,
+        39190,
+        39190
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch5_ep6",
+      "key": "beatQuestCh5Ep6Seen"
+    },
+    {
+      "n": 47,
+      "title": "三度目の輪",
+      "foes": [
+        "エイキ",
+        "ハム",
+        "根穴の葉トカゲ"
+      ],
+      "exp": [
+        40930,
+        40930,
+        40930
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch5_ep7",
+      "key": "beatQuestCh5Ep7Seen"
+    },
+    {
+      "n": 48,
+      "title": "葉の受取台",
+      "foes": [
+        "ウンディーネ",
+        "ミミック",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        42706,
+        42706,
+        42706
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch5_ep8",
+      "key": "beatQuestCh5Ep8Seen"
+    },
+    {
+      "n": 49,
+      "title": "ほんとの声",
+      "foes": [
+        "スプーキー",
+        "ミミック",
+        "呼び声の番人"
+      ],
+      "exp": [
+        44519,
+        44519,
+        44519
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 7,
+      "memory": 23,
+      "id": "bq_ch5_ep9",
+      "key": "beatQuestCh5Ep9Seen"
+    },
+    {
+      "n": 50,
+      "title": "葉ずれの出口",
+      "foes": [
+        "スプーキー",
+        "メロディー",
+        "キュービ"
+      ],
+      "exp": [
+        46368,
+        46368,
+        46368
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 17,
+      "memory": 31,
+      "id": "bq_ch5_ep10",
+      "key": "beatQuestCh5Ep10Seen"
+    },
+    {
+      "n": 51,
+      "title": "声が揃わない",
+      "foes": [
+        "ピクシー",
+        "スネグーラチカ",
+        "砂棚の小ガニ"
+      ],
+      "exp": [
+        48253,
+        48253,
+        48253
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 5,
+      "memory": 27,
+      "id": "bq_ch6_ep1",
+      "key": "beatQuestCh6Ep1Seen"
+    },
+    {
+      "n": 52,
+      "title": "値段を鳴らせ",
+      "foes": [
+        "オボロゲソウ",
+        "ヤオビクニ",
+        "呼び込み名人"
+      ],
+      "exp": [
+        50174,
+        50174,
+        50174
+      ],
+      "spots": 1,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch6_ep2",
+      "key": "beatQuestCh6Ep2Seen"
+    },
+    {
+      "n": 53,
+      "title": "お茶が六つ",
+      "foes": [
+        "ゴーレム",
+        "ミミック",
+        "日除けの砂ヤモリ"
+      ],
+      "exp": [
+        52132,
+        52132,
+        52132
+      ],
+      "spots": 2,
+      "start": 18,
+      "end": 5,
+      "memory": 23,
+      "id": "bq_ch6_ep3",
+      "key": "beatQuestCh6Ep3Seen"
+    },
+    {
+      "n": 54,
+      "title": "棒の値打ち",
+      "foes": [
+        "ザン",
+        "ミミック",
+        "ひも食いの砂虫"
+      ],
+      "exp": [
+        54126,
+        54126,
+        54126
+      ],
+      "spots": 2,
+      "start": 18,
+      "end": 4,
+      "memory": 22,
+      "id": "bq_ch6_ep4",
+      "key": "beatQuestCh6Ep4Seen"
+    },
+    {
+      "n": 55,
+      "title": "砂の下の歌",
+      "foes": [
+        "ヤオビクニ",
+        "モノリス",
+        "底鳴りの甲虫"
+      ],
+      "exp": [
+        56156,
+        56156,
+        56156
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch6_ep5",
+      "key": "beatQuestCh6Ep5Seen"
+    },
+    {
+      "n": 56,
+      "title": "分ける水",
+      "foes": [
+        "メロディー",
+        "ヤオビクニ",
+        "井戸わきの砂カニ"
+      ],
+      "exp": [
+        58222,
+        58222,
+        58222
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 6,
+      "memory": 22,
+      "id": "bq_ch6_ep6",
+      "key": "beatQuestCh6Ep6Seen"
+    },
+    {
+      "n": 57,
+      "title": "地下の風穴",
+      "foes": [
+        "ユグドラシル",
+        "ミミック",
+        "砂穴の三つ尾"
+      ],
+      "exp": [
+        60325,
+        60325,
+        60325
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch6_ep7",
+      "key": "beatQuestCh6Ep7Seen"
+    },
+    {
+      "n": 58,
+      "title": "低音の荷車",
+      "foes": [
+        "ピクシー",
+        "スネグーラチカ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        62464,
+        62464,
+        62464
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch6_ep8",
+      "key": "beatQuestCh6Ep8Seen"
+    },
+    {
+      "n": 59,
+      "title": "息を合わせる",
+      "foes": [
+        "ハム",
+        "ドリーミィ",
+        "荷の押し手"
+      ],
+      "exp": [
+        64639,
+        64639,
+        64639
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 6,
+      "memory": 20,
+      "id": "bq_ch6_ep9",
+      "key": "beatQuestCh6Ep9Seen"
+    },
+    {
+      "n": 60,
+      "title": "砂の低音",
+      "foes": [
+        "ユグドラシル",
+        "ウンディーネ",
+        "ワーム"
+      ],
+      "exp": [
+        66850,
+        66850,
+        66850
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 16,
+      "memory": 30,
+      "id": "bq_ch6_ep10",
+      "key": "beatQuestCh6Ep10Seen"
+    },
+    {
+      "n": 61,
+      "title": "坂の影",
+      "foes": [
+        "オボロゲソウ",
+        "プラント",
+        "岩陰の雷ヤモリ"
+      ],
+      "exp": [
+        69098,
+        69098,
+        69098
+      ],
+      "spots": 1,
+      "start": 23,
+      "end": 4,
+      "memory": 27,
+      "id": "bq_ch7_ep1",
+      "key": "beatQuestCh7Ep1Seen"
+    },
+    {
+      "n": 62,
+      "title": "のれんは内側",
+      "foes": [
+        "音を食べる影",
+        "音を食べる影",
+        "雨鳴りの大ムカデ"
+      ],
+      "exp": [
+        71382,
+        71382,
+        71382
+      ],
+      "spots": 1,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch7_ep2",
+      "key": "beatQuestCh7Ep2Seen"
+    },
+    {
+      "n": 63,
+      "title": "石のしるし",
+      "foes": [
+        "スネグーラチカ",
+        "スプーキー",
+        "標石かつぎ"
+      ],
+      "exp": [
+        73702,
+        73702,
+        73702
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch7_ep3",
+      "key": "beatQuestCh7Ep3Seen"
+    },
+    {
+      "n": 64,
+      "title": "濡れない渡り",
+      "foes": [
+        "イルミネ",
+        "エイキ",
+        "沢渡りの番人"
+      ],
+      "exp": [
+        76058,
+        76058,
+        76058
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch7_ep4",
+      "key": "beatQuestCh7Ep4Seen"
+    },
+    {
+      "n": 65,
+      "title": "逆さの雷",
+      "foes": [
+        "パンドラ",
+        "アーク",
+        "雷樋の走り獣"
+      ],
+      "exp": [
+        78451,
+        78451,
+        78451
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch7_ep5",
+      "key": "beatQuestCh7Ep5Seen"
+    },
+    {
+      "n": 66,
+      "title": "湯気の残る宿",
+      "foes": [
+        "アーク",
+        "ピクシー",
+        "薪置き場の火の玉"
+      ],
+      "exp": [
+        80880,
+        80880,
+        80880
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 4,
+      "memory": 21,
+      "id": "bq_ch7_ep6",
+      "key": "beatQuestCh7Ep6Seen"
+    },
+    {
+      "n": 67,
+      "title": "稜線の黒旗",
+      "foes": [
+        "音を食べる影",
+        "ミタラシ",
+        "脊の雷ツバメ"
+      ],
+      "exp": [
+        83345,
+        83345,
+        83345
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch7_ep7",
+      "key": "beatQuestCh7Ep7Seen"
+    },
+    {
+      "n": 68,
+      "title": "空へ送る荷札",
+      "foes": [
+        "メルホイップ",
+        "ミミック",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        85846,
+        85846,
+        85846
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch7_ep8",
+      "key": "beatQuestCh7Ep8Seen"
+    },
+    {
+      "n": 69,
+      "title": "椅子を二つ",
+      "foes": [
+        "パンドラ",
+        "ミミック",
+        "峠の荷降ろし"
+      ],
+      "exp": [
+        88384,
+        88384,
+        88384
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 4,
+      "memory": 20,
+      "id": "bq_ch7_ep9",
+      "key": "beatQuestCh7Ep9Seen"
+    },
+    {
+      "n": 70,
+      "title": "峠の鐘の下",
+      "foes": [
+        "ミタラシ",
+        "ミミック",
+        "ライガー"
+      ],
+      "exp": [
+        90958,
+        90958,
+        90958
+      ],
+      "spots": 4,
+      "start": 13,
+      "end": 26,
+      "memory": 39,
+      "id": "bq_ch7_ep10",
+      "key": "beatQuestCh7Ep10Seen"
+    },
+    {
+      "n": 71,
+      "title": "息の止まる町",
+      "foes": [
+        "クロミー",
+        "ミミック",
+        "導線のはぐれ歯車"
+      ],
+      "exp": [
+        93568,
+        93568,
+        93568
+      ],
+      "spots": 1,
+      "start": 24,
+      "end": 3,
+      "memory": 27,
+      "id": "bq_ch8_ep1",
+      "key": "beatQuestCh8Ep1Seen"
+    },
+    {
+      "n": 72,
+      "title": "角で三度",
+      "foes": [
+        "オボロゲソウ",
+        "ミミック",
+        "道しるべの歯車"
+      ],
+      "exp": [
+        96214,
+        96214,
+        96214
+      ],
+      "spots": 1,
+      "start": 18,
+      "end": 3,
+      "memory": 21,
+      "id": "bq_ch8_ep2",
+      "key": "beatQuestCh8Ep2Seen"
+    },
+    {
+      "n": 73,
+      "title": "帰れない宿",
+      "foes": [
+        "音を食べる影",
+        "オボロゲソウ",
+        "置き時計の小番"
+      ],
+      "exp": [
+        98897,
+        98897,
+        98897
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch8_ep3",
+      "key": "beatQuestCh8Ep3Seen"
+    },
+    {
+      "n": 74,
+      "title": "数えすぎの山",
+      "foes": [
+        "メロディー",
+        "ミミック",
+        "歯車の仕分け番"
+      ],
+      "exp": [
+        101616,
+        101616,
+        101616
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch8_ep4",
+      "key": "beatQuestCh8Ep4Seen"
+    },
+    {
+      "n": 75,
+      "title": "針の向こう側",
+      "foes": [
+        "音を食べる影",
+        "ミタラシ",
+        "伝線の引き手"
+      ],
+      "exp": [
+        104371,
+        104371,
+        104371
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch8_ep5",
+      "key": "beatQuestCh8Ep5Seen"
+    },
+    {
+      "n": 76,
+      "title": "書き込みの余白",
+      "foes": [
+        "キュービ",
+        "ザン",
+        "紙巻きの案内車"
+      ],
+      "exp": [
+        107162,
+        107162,
+        107162
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 4,
+      "memory": 20,
+      "id": "bq_ch8_ep6",
+      "key": "beatQuestCh8Ep6Seen"
+    },
+    {
+      "n": 77,
+      "title": "秒針の影",
+      "foes": [
+        "パンドラ",
+        "スプーキー",
+        "逆針の見張り"
+      ],
+      "exp": [
+        109990,
+        109990,
+        109990
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch8_ep7",
+      "key": "beatQuestCh8Ep7Seen"
+    },
+    {
+      "n": 78,
+      "title": "刻みの荷札",
+      "foes": [
+        "イルミネ",
+        "メルホイップ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        112854,
+        112854,
+        112854
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch8_ep8",
+      "key": "beatQuestCh8Ep8Seen"
+    },
+    {
+      "n": 79,
+      "title": "先へ回す道具",
+      "foes": [
+        "ユグドラシル",
+        "スネグーラチカ",
+        "ぜんまいの番人"
+      ],
+      "exp": [
+        115754,
+        115754,
+        115754
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch8_ep9",
+      "key": "beatQuestCh8Ep9Seen"
+    },
+    {
+      "n": 80,
+      "title": "町の秒針",
+      "foes": [
+        "オボロゲソウ",
+        "キュービ",
+        "モノリス"
+      ],
+      "exp": [
+        118690,
+        118690,
+        118690
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 17,
+      "memory": 31,
+      "id": "bq_ch8_ep10",
+      "key": "beatQuestCh8Ep10Seen"
+    },
+    {
+      "n": 81,
+      "title": "石の門",
+      "foes": [
+        "ミーア",
+        "ハム",
+        "門前の夜すずめ"
+      ],
+      "exp": [
+        121663,
+        121663,
+        121663
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 4,
+      "memory": 26,
+      "id": "bq_ch9_ep1",
+      "key": "beatQuestCh9Ep1Seen"
+    },
+    {
+      "n": 82,
+      "title": "後ろの勇者",
+      "foes": [
+        "アーク",
+        "ミミック",
+        "石橋の灯の影"
+      ],
+      "exp": [
+        124672,
+        124672,
+        124672
+      ],
+      "spots": 1,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch9_ep2",
+      "key": "beatQuestCh9Ep2Seen"
+    },
+    {
+      "n": 83,
+      "title": "注文の多い灯",
+      "foes": [
+        "クロミー",
+        "ミミック",
+        "かすれた名前の影"
+      ],
+      "exp": [
+        127717,
+        127717,
+        127717
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch9_ep3",
+      "key": "beatQuestCh9Ep3Seen"
+    },
+    {
+      "n": 84,
+      "title": "露の渡し",
+      "foes": [
+        "ドリーミィ",
+        "ミミック",
+        "露の渡し守り"
+      ],
+      "exp": [
+        130798,
+        130798,
+        130798
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 3,
+      "memory": 17,
+      "id": "bq_ch9_ep4",
+      "key": "beatQuestCh9Ep4Seen"
+    },
+    {
+      "n": 85,
+      "title": "名のない花",
+      "foes": [
+        "アーク",
+        "ゴースト",
+        "花を隠す白い尾"
+      ],
+      "exp": [
+        133916,
+        133916,
+        133916
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch9_ep5",
+      "key": "beatQuestCh9Ep5Seen"
+    },
+    {
+      "n": 86,
+      "title": "おやすみの場所",
+      "foes": [
+        "ミタラシ",
+        "クロミー",
+        "眠れない灯守り"
+      ],
+      "exp": [
+        137070,
+        137070,
+        137070
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 4,
+      "memory": 21,
+      "id": "bq_ch9_ep6",
+      "key": "beatQuestCh9Ep6Seen"
+    },
+    {
+      "n": 87,
+      "title": "光の手前",
+      "foes": [
+        "音を食べる影",
+        "イブリース",
+        "石穴のまもり手"
+      ],
+      "exp": [
+        140260,
+        140260,
+        140260
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 3,
+      "memory": 18,
+      "id": "bq_ch9_ep7",
+      "key": "beatQuestCh9Ep7Seen"
+    },
+    {
+      "n": 88,
+      "title": "眠りの取り分",
+      "foes": [
+        "ミタラシ",
+        "イブリース",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        143486,
+        143486,
+        143486
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch9_ep8",
+      "key": "beatQuestCh9Ep8Seen"
+    },
+    {
+      "n": 89,
+      "title": "静かな合図",
+      "foes": [
+        "ミーア",
+        "ミミック",
+        "灯籠の見守り"
+      ],
+      "exp": [
+        146749,
+        146749,
+        146749
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 3,
+      "memory": 17,
+      "id": "bq_ch9_ep9",
+      "key": "beatQuestCh9Ep9Seen"
+    },
+    {
+      "n": 90,
+      "title": "帰る子守歌",
+      "foes": [
+        "イブリース",
+        "オリヒメ",
+        "ゴースト"
+      ],
+      "exp": [
+        150048,
+        150048,
+        150048
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 18,
+      "memory": 33,
+      "id": "bq_ch9_ep10",
+      "key": "beatQuestCh9Ep10Seen"
+    },
+    {
+      "n": 91,
+      "title": "夜の門",
+      "foes": [
+        "ドリーミィ",
+        "ハム",
+        "月門の見張り影"
+      ],
+      "exp": [
+        153383,
+        153383,
+        153383
+      ],
+      "spots": 1,
+      "start": 23,
+      "end": 4,
+      "memory": 27,
+      "id": "bq_ch10_ep1",
+      "key": "beatQuestCh10Ep1Seen"
+    },
+    {
+      "n": 92,
+      "title": "待ち明かり",
+      "foes": [
+        "イルミネ",
+        "ミミック",
+        "石庭の夜鳥"
+      ],
+      "exp": [
+        156754,
+        156754,
+        156754
+      ],
+      "spots": 1,
+      "start": 16,
+      "end": 4,
+      "memory": 20,
+      "id": "bq_ch10_ep2",
+      "key": "beatQuestCh10Ep2Seen"
+    },
+    {
+      "n": 93,
+      "title": "小さな宿の歌",
+      "foes": [
+        "エイキ",
+        "ゴースト",
+        "宿裏の影ネズミ"
+      ],
+      "exp": [
+        160162,
+        160162,
+        160162
+      ],
+      "spots": 2,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch10_ep3",
+      "key": "beatQuestCh10Ep3Seen"
+    },
+    {
+      "n": 94,
+      "title": "足音の先",
+      "foes": [
+        "ヤオビクニ",
+        "ミミック",
+        "夜番の足音"
+      ],
+      "exp": [
+        163606,
+        163606,
+        163606
+      ],
+      "spots": 2,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch10_ep4",
+      "key": "beatQuestCh10Ep4Seen"
+    },
+    {
+      "n": 95,
+      "title": "窓へ歌う人",
+      "foes": [
+        "ウンディーネ",
+        "ミミック",
+        "広間の音喰らい"
+      ],
+      "exp": [
+        167086,
+        167086,
+        167086
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 5,
+      "memory": 21,
+      "id": "bq_ch10_ep5",
+      "key": "beatQuestCh10Ep5Seen"
+    },
+    {
+      "n": 96,
+      "title": "夜番の荷",
+      "foes": [
+        "ザン",
+        "オリヒメ",
+        "荷棚の鎧"
+      ],
+      "exp": [
+        170602,
+        170602,
+        170602
+      ],
+      "spots": 3,
+      "start": 17,
+      "end": 4,
+      "memory": 21,
+      "id": "bq_ch10_ep6",
+      "key": "beatQuestCh10Ep6Seen"
+    },
+    {
+      "n": 97,
+      "title": "空の額縁",
+      "foes": [
+        "キュービ",
+        "ミミック",
+        "譜面棚を守る鎧"
+      ],
+      "exp": [
+        174155,
+        174155,
+        174155
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 4,
+      "memory": 20,
+      "id": "bq_ch10_ep7",
+      "key": "beatQuestCh10Ep7Seen"
+    },
+    {
+      "n": 98,
+      "title": "団長の印",
+      "foes": [
+        "オリヒメ",
+        "ピクシー",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        177744,
+        177744,
+        177744
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch10_ep8",
+      "key": "beatQuestCh10Ep8Seen"
+    },
+    {
+      "n": 99,
+      "title": "夜明け前の席",
+      "foes": [
+        "ヤオビクニ",
+        "ミミック",
+        "夜番への引き継ぎ"
+      ],
+      "exp": [
+        181369,
+        181369,
+        181369
+      ],
+      "spots": 4,
+      "start": 16,
+      "end": 3,
+      "memory": 19,
+      "id": "bq_ch10_ep9",
+      "key": "beatQuestCh10Ep9Seen"
+    },
+    {
+      "n": 100,
+      "title": "割れない夜",
+      "foes": [
+        "イブリース",
+        "ゴースト",
+        "デュラハン"
+      ],
+      "exp": [
+        185030,
+        185030,
+        185030
+      ],
+      "spots": 4,
+      "start": 12,
+      "end": 20,
+      "memory": 32,
+      "id": "bq_ch10_ep10",
+      "key": "beatQuestCh10Ep10Seen"
+    },
+    {
+      "n": 101,
+      "title": "登る五線",
+      "foes": [
+        "エイキ",
+        "ミミック",
+        "譜面の足場の番"
+      ],
+      "exp": [
+        188728,
+        188728,
+        188728
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 4,
+      "memory": 26,
+      "id": "bq_ch11_ep1",
+      "key": "beatQuestCh11Ep1Seen"
+    },
+    {
+      "n": 102,
+      "title": "出だしの練習",
+      "foes": [
+        "ミーア",
+        "剣士モッチー",
+        "練習場の音箱"
+      ],
+      "exp": [
+        192462,
+        192462,
+        192462
+      ],
+      "spots": 1,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch11_ep2",
+      "key": "beatQuestCh11Ep2Seen"
+    },
+    {
+      "n": 103,
+      "title": "下りる名札",
+      "foes": [
+        "オボロゲソウ",
+        "ミミック",
+        "連絡棚の引き手"
+      ],
+      "exp": [
+        196232,
+        196232,
+        196232
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch11_ep3",
+      "key": "beatQuestCh11Ep3Seen"
+    },
+    {
+      "n": 104,
+      "title": "降ろす荷台",
+      "foes": [
+        "音を食べる影",
+        "ドリーミィ",
+        "荷台の綱持ち"
+      ],
+      "exp": [
+        200038,
+        200038,
+        200038
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch11_ep4",
+      "key": "beatQuestCh11Ep4Seen"
+    },
+    {
+      "n": 105,
+      "title": "返せない箱",
+      "foes": [
+        "プラント",
+        "ミミック",
+        "歌箱の番"
+      ],
+      "exp": [
+        203881,
+        203881,
+        203881
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch11_ep5",
+      "key": "beatQuestCh11Ep5Seen"
+    },
+    {
+      "n": 106,
+      "title": "最後の宿屋",
+      "foes": [
+        "ピクシー",
+        "メロディー",
+        "宿口の黒栓"
+      ],
+      "exp": [
+        207760,
+        207760,
+        207760
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch11_ep6",
+      "key": "beatQuestCh11Ep6Seen"
+    },
+    {
+      "n": 107,
+      "title": "白い小節",
+      "foes": [
+        "ハム",
+        "イルミネ",
+        "譜面棚をさらう風"
+      ],
+      "exp": [
+        211675,
+        211675,
+        211675
+      ],
+      "spots": 4,
+      "start": 18,
+      "end": 5,
+      "memory": 23,
+      "id": "bq_ch11_ep7",
+      "key": "beatQuestCh11Ep7Seen"
+    },
+    {
+      "n": 108,
+      "title": "送る先は空",
+      "foes": [
+        "ミタラシ",
+        "ウンディーネ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        215626,
+        215626,
+        215626
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch11_ep8",
+      "key": "beatQuestCh11Ep8Seen"
+    },
+    {
+      "n": 109,
+      "title": "まだ書かない",
+      "foes": [
+        "クロミー",
+        "オボロゲソウ",
+        "支え板の返し手"
+      ],
+      "exp": [
+        219614,
+        219614,
+        219614
+      ],
+      "spots": 4,
+      "start": 13,
+      "end": 6,
+      "memory": 19,
+      "id": "bq_ch11_ep9",
+      "key": "beatQuestCh11Ep9Seen"
+    },
+    {
+      "n": 110,
+      "title": "空への序曲",
+      "foes": [
+        "メロディー",
+        "プラント",
+        "ギガロン"
+      ],
+      "exp": [
+        223638,
+        223638,
+        223638
+      ],
+      "spots": 4,
+      "start": 12,
+      "end": 17,
+      "memory": 29,
+      "id": "bq_ch11_ep10",
+      "key": "beatQuestCh11Ep10Seen"
+    },
+    {
+      "n": 111,
+      "title": "階段のてっぺん",
+      "foes": [
+        "メルホイップ",
+        "スプーキー",
+        "風脚の見張り"
+      ],
+      "exp": [
+        227698,
+        227698,
+        227698
+      ],
+      "spots": 1,
+      "start": 23,
+      "end": 5,
+      "memory": 28,
+      "id": "bq_ch12_ep1",
+      "key": "beatQuestCh12Ep1Seen"
+    },
+    {
+      "n": 112,
+      "title": "音を預ける棚",
+      "foes": [
+        "ハム",
+        "スプーキー",
+        "預かり棚の番"
+      ],
+      "exp": [
+        231794,
+        231794,
+        231794
+      ],
+      "spots": 1,
+      "start": 13,
+      "end": 5,
+      "memory": 18,
+      "id": "bq_ch12_ep2",
+      "key": "beatQuestCh12Ep2Seen"
+    },
+    {
+      "n": 113,
+      "title": "朝を待つ席",
+      "foes": [
+        "エイキ",
+        "イルミネ",
+        "廊下の風除け"
+      ],
+      "exp": [
+        235927,
+        235927,
+        235927
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep3",
+      "key": "beatQuestCh12Ep3Seen"
+    },
+    {
+      "n": 114,
+      "title": "合図を渡して",
+      "foes": [
+        "メロディー",
+        "ミミック",
+        "合図の渡り"
+      ],
+      "exp": [
+        240096,
+        240096,
+        240096
+      ],
+      "spots": 2,
+      "start": 14,
+      "end": 5,
+      "memory": 19,
+      "id": "bq_ch12_ep4",
+      "key": "beatQuestCh12Ep4Seen"
+    },
+    {
+      "n": 115,
+      "title": "ひとりの凱歌",
+      "foes": [
+        "エイキ",
+        "ミミック",
+        "音返しの壁守り"
+      ],
+      "exp": [
+        244301,
+        244301,
+        244301
+      ],
+      "spots": 3,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep5",
+      "key": "beatQuestCh12Ep5Seen"
+    },
+    {
+      "n": 116,
+      "title": "戻るための印",
+      "foes": [
+        "イルミネ",
+        "エイキ",
+        "戻り口の黒い紙"
+      ],
+      "exp": [
+        248542,
+        248542,
+        248542
+      ],
+      "spots": 3,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep6",
+      "key": "beatQuestCh12Ep6Seen"
+    },
+    {
+      "n": 117,
+      "title": "返事の客席",
+      "foes": [
+        "ミーア",
+        "パンドラ",
+        "幕を引く大影"
+      ],
+      "exp": [
+        252820,
+        252820,
+        252820
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep7",
+      "key": "beatQuestCh12Ep7Seen"
+    },
+    {
+      "n": 118,
+      "title": "そろう音",
+      "foes": [
+        "ユグドラシル",
+        "スプーキー",
+        "最後の見張り"
+      ],
+      "exp": [
+        257134,
+        257134,
+        257134
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch12_ep8",
+      "key": "beatQuestCh12Ep8Seen"
+    },
+    {
+      "n": 119,
+      "title": "もう一度、聞く",
+      "foes": [
+        "プラント",
+        "ピクシー",
+        "開演の音合わせ"
+      ],
+      "exp": [
+        261484,
+        261484,
+        261484
+      ],
+      "spots": 4,
+      "start": 19,
+      "end": 5,
+      "memory": 24,
+      "id": "bq_ch12_ep9",
+      "key": "beatQuestCh12Ep9Seen"
+    },
+    {
+      "n": 120,
+      "title": "朝を鳴らす",
+      "foes": [
+        "ドリーミィ",
+        "ユグドラシル",
+        "ムー"
+      ],
+      "exp": [
+        265870,
+        265870,
+        265870
+      ],
+      "spots": 4,
+      "start": 10,
+      "end": 32,
+      "memory": 56,
+      "id": "bq_ch12_ep10",
+      "key": "beatQuestCh12Ep10Seen"
+    }
+  ],
+  "train": [
+    {
+      "c": 3,
+      "spot": "貝殻の砂浜",
+      "after": 21,
+      "lv": 22,
+      "lo": 22,
+      "hi": 30,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 3,
+      "spot": "浜の林の奥",
+      "after": 22,
+      "lv": 32,
+      "lo": 24,
+      "hi": 32,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 3,
+      "spot": "薬草畑の坂",
+      "after": 25,
+      "lv": 26,
+      "lo": 26,
+      "hi": 34,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 3,
+      "spot": "荷揚げ場の桟橋",
+      "after": 26,
+      "lv": 36,
+      "lo": 28,
+      "hi": 36,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 4,
+      "spot": "城門の訓練庭",
+      "after": 31,
+      "lv": 32,
+      "lo": 32,
+      "hi": 40,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 4,
+      "spot": "灰の石段",
+      "after": 33,
+      "lv": 42,
+      "lo": 34,
+      "hi": 42,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 4,
+      "spot": "排煙樋のわき道",
+      "after": 35,
+      "lv": 36,
+      "lo": 36,
+      "hi": 44,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 4,
+      "spot": "鐘楼の回廊",
+      "after": 38,
+      "lv": 46,
+      "lo": 38,
+      "hi": 46,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 5,
+      "spot": "木立の縁",
+      "after": 41,
+      "lv": 42,
+      "lo": 42,
+      "hi": 50,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 5,
+      "spot": "木の根の広場",
+      "after": 43,
+      "lv": 52,
+      "lo": 44,
+      "hi": 52,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 5,
+      "spot": "小川の飛び石",
+      "after": 45,
+      "lv": 46,
+      "lo": 46,
+      "hi": 54,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 5,
+      "spot": "切り株の根穴",
+      "after": 47,
+      "lv": 56,
+      "lo": 48,
+      "hi": 56,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 6,
+      "spot": "布屋根の横丁",
+      "after": 51,
+      "lv": 52,
+      "lo": 52,
+      "hi": 60,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 6,
+      "spot": "水差しの休み場",
+      "after": 53,
+      "lv": 62,
+      "lo": 54,
+      "hi": 62,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 6,
+      "spot": "砂見台の岩場",
+      "after": 55,
+      "lv": 56,
+      "lo": 56,
+      "hi": 64,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 6,
+      "spot": "荷道の風穴",
+      "after": 57,
+      "lv": 66,
+      "lo": 58,
+      "hi": 66,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 7,
+      "spot": "つづら折り",
+      "after": 61,
+      "lv": 62,
+      "lo": 62,
+      "hi": 70,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 7,
+      "spot": "道直し場の石段",
+      "after": 63,
+      "lv": 72,
+      "lo": 64,
+      "hi": 72,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 7,
+      "spot": "稲妻沢の淵",
+      "after": 65,
+      "lv": 66,
+      "lo": 66,
+      "hi": 74,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 7,
+      "spot": "黒旗の尾根",
+      "after": 67,
+      "lv": 76,
+      "lo": 68,
+      "hi": 76,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 8,
+      "spot": "導線橋の下",
+      "after": 71,
+      "lv": 72,
+      "lo": 72,
+      "hi": 80,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 8,
+      "spot": "工房の作業台",
+      "after": 73,
+      "lv": 82,
+      "lo": 74,
+      "hi": 82,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 8,
+      "spot": "歯車の置き場",
+      "after": 75,
+      "lv": 76,
+      "lo": 76,
+      "hi": 84,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 8,
+      "spot": "文字盤の足場",
+      "after": 77,
+      "lv": 86,
+      "lo": 78,
+      "hi": 86,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 9,
+      "spot": "霧門の脇道",
+      "after": 81,
+      "lv": 82,
+      "lo": 82,
+      "hi": 90,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 9,
+      "spot": "露の池のほとり",
+      "after": 83,
+      "lv": 92,
+      "lo": 84,
+      "hi": 92,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 9,
+      "spot": "白い花の小道",
+      "after": 85,
+      "lv": 86,
+      "lo": 86,
+      "hi": 94,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 9,
+      "spot": "石穴の響き道",
+      "after": 87,
+      "lv": 96,
+      "lo": 88,
+      "hi": 96,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 10,
+      "spot": "石庭の小径",
+      "after": 91,
+      "lv": 92,
+      "lo": 92,
+      "hi": 100,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 10,
+      "spot": "厩の裏庭",
+      "after": 93,
+      "lv": 102,
+      "lo": 94,
+      "hi": 102,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 10,
+      "spot": "夜番の荷置き場",
+      "after": 95,
+      "lv": 96,
+      "lo": 96,
+      "hi": 104,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 10,
+      "spot": "高窓の渡り廊下",
+      "after": 97,
+      "lv": 106,
+      "lo": 98,
+      "hi": 106,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 11,
+      "spot": "外梯子の踊り場",
+      "after": 101,
+      "lv": 102,
+      "lo": 102,
+      "hi": 110,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 11,
+      "spot": "宿の連絡棚",
+      "after": 103,
+      "lv": 112,
+      "lo": 104,
+      "hi": 112,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 11,
+      "spot": "歌箱の倉庫",
+      "after": 105,
+      "lv": 106,
+      "lo": 106,
+      "hi": 114,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 11,
+      "spot": "送風室の通路",
+      "after": 107,
+      "lv": 116,
+      "lo": 108,
+      "hi": 116,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    },
+    {
+      "c": 12,
+      "spot": "風の踊り場",
+      "after": 111,
+      "lv": 112,
+      "lo": 112,
+      "hi": 120,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "c": 12,
+      "spot": "足音の橋の下",
+      "after": 113,
+      "lv": 122,
+      "lo": 114,
+      "hi": 122,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "c": 12,
+      "spot": "音返しの石庭",
+      "after": 115,
+      "lv": 116,
+      "lo": 116,
+      "hi": 124,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "c": 12,
+      "spot": "舞台袖の通路",
+      "after": 117,
+      "lv": 126,
+      "lo": 118,
+      "hi": 126,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    }
+  ],
+  "reload": [
+    {
+      "label": "第21話の終幕後",
+      "started": 21,
+      "cleared": 21
+    },
+    {
+      "label": "第30話の終幕後",
+      "started": 30,
+      "cleared": 30
+    },
+    {
+      "label": "第31話の終幕後",
+      "started": 31,
+      "cleared": 31
+    },
+    {
+      "label": "第40話の終幕後",
+      "started": 40,
+      "cleared": 40
+    },
+    {
+      "label": "第41話の終幕後",
+      "started": 41,
+      "cleared": 41
+    },
+    {
+      "label": "第50話の終幕後",
+      "started": 50,
+      "cleared": 50
+    },
+    {
+      "label": "第51話の終幕後",
+      "started": 51,
+      "cleared": 51
+    },
+    {
+      "label": "第60話の終幕後",
+      "started": 60,
+      "cleared": 60
+    },
+    {
+      "label": "第61話の終幕後",
+      "started": 61,
+      "cleared": 61
+    },
+    {
+      "label": "第70話の終幕後",
+      "started": 70,
+      "cleared": 70
+    },
+    {
+      "label": "第71話の終幕後",
+      "started": 71,
+      "cleared": 71
+    },
+    {
+      "label": "第80話の終幕後",
+      "started": 80,
+      "cleared": 80
+    },
+    {
+      "label": "第81話の終幕後",
+      "started": 81,
+      "cleared": 81
+    },
+    {
+      "label": "第90話の終幕後",
+      "started": 90,
+      "cleared": 90
+    },
+    {
+      "label": "第91話の終幕後",
+      "started": 91,
+      "cleared": 91
+    },
+    {
+      "label": "第99話の終幕後",
+      "started": 99,
+      "cleared": 99
+    },
+    {
+      "label": "第100話の終幕後",
+      "started": 100,
+      "cleared": 100
+    },
+    {
+      "label": "第101話の終幕後",
+      "started": 101,
+      "cleared": 101
+    },
+    {
+      "label": "第110話の終幕後",
+      "started": 110,
+      "cleared": 110
+    },
+    {
+      "label": "第111話の終幕後",
+      "started": 111,
+      "cleared": 111
+    },
+    {
+      "label": "第120話の終幕後",
+      "started": 120,
+      "cleared": 120
+    },
+    {
+      "label": "第3章の修行後",
+      "started": 30,
+      "cleared": 30
+    },
+    {
+      "label": "第4章の修行後",
+      "started": 40,
+      "cleared": 40
+    },
+    {
+      "label": "第5章の修行後",
+      "started": 50,
+      "cleared": 50
+    },
+    {
+      "label": "第6章の修行後",
+      "started": 60,
+      "cleared": 60
+    },
+    {
+      "label": "第7章の修行後",
+      "started": 70,
+      "cleared": 70
+    },
+    {
+      "label": "第8章の修行後",
+      "started": 80,
+      "cleared": 80
+    },
+    {
+      "label": "第9章の修行後",
+      "started": 90,
+      "cleared": 90
+    },
+    {
+      "label": "第10章の修行後",
+      "started": 100,
+      "cleared": 100
+    },
+    {
+      "label": "第11章の修行後",
+      "started": 110,
+      "cleared": 110
+    },
+    {
+      "label": "第12章の修行後",
+      "started": 120,
+      "cleared": 120
+    }
+  ],
+  "rewards": [
+    {
+      "n": 21,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 22,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 23,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 24,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 25,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 26,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 27,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 28,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 29,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 30,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 31,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 32,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 33,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 34,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 35,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 36,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 37,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 38,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 39,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 40,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 41,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 42,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 43,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 44,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 45,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 46,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 47,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 48,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 49,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 50,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 51,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 52,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 53,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 54,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 55,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 56,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 57,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 58,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 59,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 60,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 61,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 62,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 63,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 64,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 65,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 66,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 67,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 68,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 69,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 70,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 71,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 72,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 73,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 74,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 75,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 76,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 77,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 78,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 79,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 80,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 81,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 82,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 83,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 84,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 85,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 86,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 87,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 88,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 89,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 90,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 91,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 92,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 93,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 94,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 95,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 96,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 97,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 98,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 99,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 100,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 101,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 102,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 103,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 104,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 105,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 106,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 107,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 108,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 109,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 110,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 111,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 112,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 113,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 114,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 115,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 116,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 117,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 118,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 119,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 120,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 30,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 30,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 40,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 40,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 50,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 50,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 60,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 60,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 70,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 70,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 80,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 80,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 90,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 90,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 100,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 100,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 110,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 110,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 120,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 120,
+      "replay": true,
+      "count": 3
+    }
+  ],
+  "judgments": 632,
+  "original": {
+    "started": 120,
+    "cleared": 120
+  },
+  "trial": [
+    1
+  ],
+  "members": [
+    [
+      "Mocchi",
+      6670
+    ],
+    [
+      "Tiger",
+      6670
+    ],
+    [
+      "Suezo",
+      6670
+    ]
+  ],
+  "maps": [
+    {
+      "chapter": 3,
+      "title": "宝箱の島",
+      "pic": "images/story-bg/bq3_map_island.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        21,
+        22,
+        25,
+        26
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "炎の山 ベルカント城",
+      "pic": "images/story-bg/bq_watchtower.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        31,
+        33,
+        35,
+        38
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "迷いの森",
+      "pic": "images/story-bg/forest_deep.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        41,
+        43,
+        45,
+        47
+      ]
+    },
+    {
+      "chapter": 6,
+      "title": "砂の楽市",
+      "pic": "images/story-bg/bq_town_shop.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        51,
+        53,
+        55,
+        57
+      ]
+    },
+    {
+      "chapter": 7,
+      "title": "雷の峠",
+      "pic": "images/story-bg/bq_great_rock.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        61,
+        63,
+        65,
+        67
+      ]
+    },
+    {
+      "chapter": 8,
+      "title": "からくりの町",
+      "pic": "images/story-bg/bq0_bell_tower.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        71,
+        73,
+        75,
+        77
+      ]
+    },
+    {
+      "chapter": 9,
+      "title": "霧の墓所",
+      "pic": "images/story-bg/bq2_bg_fog_bridge.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        81,
+        83,
+        85,
+        87
+      ]
+    },
+    {
+      "chapter": 10,
+      "title": "夜の城",
+      "pic": "images/story-bg/bq_castle_hall.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        91,
+        93,
+        95,
+        97
+      ]
+    },
+    {
+      "chapter": 11,
+      "title": "黒い楽団の本拠",
+      "pic": "images/story-bg/bq_watchtower.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        101,
+        103,
+        105,
+        107
+      ]
+    },
+    {
+      "chapter": 12,
+      "title": "天空の舞台",
+      "pic": "images/story-bg/bq0_bell_tower.jpg",
+      "episodes": 10,
+      "spots": 4,
+      "connections": 9,
+      "openAt": [
+        111,
+        113,
+        115,
+        117
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "replay": false,
+      "phases": [
+        {
+          "phase": 0,
+          "name": "ムー",
+          "look": "BqMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 1,
+          "name": "ムー",
+          "look": "BqAwakeMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 2,
+          "name": "ムー",
+          "look": "BqFadingMoo",
+          "gained": 3374,
+          "choices": 3
+        }
+      ]
+    },
+    {
+      "replay": false,
+      "phases": [
+        {
+          "phase": 0,
+          "name": "ムー",
+          "look": "BqMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 1,
+          "name": "ムー",
+          "look": "BqAwakeMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 2,
+          "name": "ムー",
+          "look": "BqFadingMoo",
+          "gained": 3655,
+          "choices": 3
+        }
+      ]
+    },
+    {
+      "replay": true,
+      "phases": [
+        {
+          "phase": 0,
+          "name": "ムー",
+          "look": "BqMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 1,
+          "name": "ムー",
+          "look": "BqAwakeMoo",
+          "gained": 0,
+          "choices": 0
+        },
+        {
+          "phase": 2,
+          "name": "ムー",
+          "look": "BqFadingMoo",
+          "gained": 4386,
+          "choices": 3
+        }
+      ]
+    }
+  ],
+  "skipped": 120,
+  "crossings": [
+    {
+      "from": 20,
+      "to": 21,
+      "notice": "ソフトの箱の裏に、来たときには無かった一行が増えている。「第3章 宝箱の島」",
+      "title": "波打ち際の箱"
+    },
+    {
+      "from": 30,
+      "to": 31,
+      "notice": "ソフトの箱の裏に、一行増えている。「第4章 炎の山 ベルカント城」",
+      "title": "朝が二度来る"
+    },
+    {
+      "from": 40,
+      "to": 41,
+      "notice": "ソフトの箱の裏に「第5章 迷いの森」。",
+      "title": "まるい切り株"
+    },
+    {
+      "from": 50,
+      "to": 51,
+      "notice": "ソフトの箱の裏に「第6章 砂の楽市」。",
+      "title": "声が揃わない"
+    },
+    {
+      "from": 60,
+      "to": 61,
+      "notice": "ソフトの箱の裏に「第7章 雷の峠」。",
+      "title": "坂の影"
+    },
+    {
+      "from": 70,
+      "to": 71,
+      "notice": "箱の裏に「第8章 からくりの町」。",
+      "title": "息の止まる町"
+    },
+    {
+      "from": 80,
+      "to": 81,
+      "notice": "箱の裏に「第9章 霧の墓所」。",
+      "title": "石の門"
+    },
+    {
+      "from": 90,
+      "to": 91,
+      "notice": "箱の裏に「第10章 夜の城」。",
+      "title": "夜の門"
+    },
+    {
+      "from": 100,
+      "to": 101,
+      "notice": "箱の裏に「第11章 黒い楽団の本拠」。",
+      "title": "登る五線"
+    },
+    {
+      "from": 110,
+      "to": 111,
+      "notice": "ソフトの箱の裏に「第12章 天空の舞台」。",
+      "title": "階段のてっぺん"
+    }
+  ],
+  "checkpoints": [
+    {
+      "n": 21,
+      "boss": "砂かきの大ガニ",
+      "exp": [
+        7468,
+        7468,
+        7468
+      ],
+      "weapons": 2,
+      "gear": 1,
+      "skipped": 0,
+      "next": 22
+    },
+    {
+      "n": 30,
+      "boss": "パンドラ",
+      "exp": [
+        16278,
+        16278,
+        16278
+      ],
+      "weapons": 17,
+      "gear": 13,
+      "skipped": 0,
+      "next": 31
+    },
+    {
+      "n": 31,
+      "boss": "火の粉かじり",
+      "exp": [
+        17438,
+        17438,
+        17438
+      ],
+      "weapons": 18,
+      "gear": 15,
+      "skipped": 0,
+      "next": 32
+    },
+    {
+      "n": 40,
+      "boss": "ヒノトリ",
+      "exp": [
+        29510,
+        29510,
+        29510
+      ],
+      "weapons": 34,
+      "gear": 26,
+      "skipped": 0,
+      "next": 41
+    },
+    {
+      "n": 41,
+      "boss": "こずえの羽虫",
+      "exp": [
+        31033,
+        31033,
+        31033
+      ],
+      "weapons": 36,
+      "gear": 27,
+      "skipped": 0,
+      "next": 42
+    },
+    {
+      "n": 50,
+      "boss": "キュービ",
+      "exp": [
+        46368,
+        46368,
+        46368
+      ],
+      "weapons": 51,
+      "gear": 39,
+      "skipped": 0,
+      "next": 51
+    },
+    {
+      "n": 51,
+      "boss": "砂棚の小ガニ",
+      "exp": [
+        48253,
+        48253,
+        48253
+      ],
+      "weapons": 53,
+      "gear": 40,
+      "skipped": 0,
+      "next": 52
+    },
+    {
+      "n": 60,
+      "boss": "ワーム",
+      "exp": [
+        66850,
+        66850,
+        66850
+      ],
+      "weapons": 69,
+      "gear": 51,
+      "skipped": 0,
+      "next": 61
+    },
+    {
+      "n": 61,
+      "boss": "岩陰の雷ヤモリ",
+      "exp": [
+        69098,
+        69098,
+        69098
+      ],
+      "weapons": 71,
+      "gear": 52,
+      "skipped": 0,
+      "next": 62
+    },
+    {
+      "n": 70,
+      "boss": "ライガー",
+      "exp": [
+        90958,
+        90958,
+        90958
+      ],
+      "weapons": 85,
+      "gear": 60,
+      "skipped": 5,
+      "next": 71
+    },
+    {
+      "n": 71,
+      "boss": "導線のはぐれ歯車",
+      "exp": [
+        93568,
+        93568,
+        93568
+      ],
+      "weapons": 87,
+      "gear": 60,
+      "skipped": 6,
+      "next": 72
+    },
+    {
+      "n": 80,
+      "boss": "モノリス",
+      "exp": [
+        118690,
+        118690,
+        118690
+      ],
+      "weapons": 101,
+      "gear": 60,
+      "skipped": 19,
+      "next": 81
+    },
+    {
+      "n": 81,
+      "boss": "門前の夜すずめ",
+      "exp": [
+        121663,
+        121663,
+        121663
+      ],
+      "weapons": 102,
+      "gear": 60,
+      "skipped": 21,
+      "next": 82
+    },
+    {
+      "n": 90,
+      "boss": "ゴースト",
+      "exp": [
+        150048,
+        150048,
+        150048
+      ],
+      "weapons": 113,
+      "gear": 60,
+      "skipped": 37,
+      "next": 91
+    },
+    {
+      "n": 91,
+      "boss": "月門の見張り影",
+      "exp": [
+        153383,
+        153383,
+        153383
+      ],
+      "weapons": 115,
+      "gear": 60,
+      "skipped": 38,
+      "next": 92
+    },
+    {
+      "n": 99,
+      "boss": "夜番への引き継ぎ",
+      "exp": [
+        181369,
+        181369,
+        181369
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 57,
+      "next": 100
+    },
+    {
+      "n": 100,
+      "boss": "デュラハン",
+      "exp": [
+        185030,
+        185030,
+        185030
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 60,
+      "next": 101
+    },
+    {
+      "n": 101,
+      "boss": "譜面の足場の番",
+      "exp": [
+        188728,
+        188728,
+        188728
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 63,
+      "next": 102
+    },
+    {
+      "n": 110,
+      "boss": "ギガロン",
+      "exp": [
+        223638,
+        223638,
+        223638
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 90,
+      "next": 111
+    },
+    {
+      "n": 111,
+      "boss": "風脚の見張り",
+      "exp": [
+        227698,
+        227698,
+        227698
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 93,
+      "next": 112
+    },
+    {
+      "n": 120,
+      "boss": "ムー",
+      "exp": [
+        265870,
+        265870,
+        265870
+      ],
+      "weapons": 120,
+      "gear": 60,
+      "skipped": 120,
+      "next": null
+    }
+  ],
+  "retries": [
+    {
+      "n": 30,
+      "foes": [
+        "オリヒメ",
+        "イルミネ",
+        "パンドラ"
+      ],
+      "replay": [
+        "パンドラ"
+      ]
+    },
+    {
+      "n": 40,
+      "foes": [
+        "キュービ",
+        "パンドラ",
+        "ヒノトリ"
+      ],
+      "replay": [
+        "ヒノトリ"
+      ]
+    },
+    {
+      "n": 50,
+      "foes": [
+        "プラント",
+        "オボロゲソウ",
+        "キュービ"
+      ],
+      "replay": [
+        "キュービ"
+      ]
+    },
+    {
+      "n": 60,
+      "foes": [
+        "剣士モッチー",
+        "プラント",
+        "ワーム"
+      ],
+      "replay": [
+        "ワーム"
+      ]
+    },
+    {
+      "n": 70,
+      "foes": [
+        "ザン",
+        "プラント",
+        "ライガー"
+      ],
+      "replay": [
+        "ライガー"
+      ]
+    },
+    {
+      "n": 80,
+      "foes": [
+        "ハム",
+        "オリヒメ",
+        "モノリス"
+      ],
+      "replay": [
+        "モノリス"
+      ]
+    },
+    {
+      "n": 90,
+      "foes": [
+        "イブリース",
+        "ピクシー",
+        "ゴースト"
+      ],
+      "replay": [
+        "ゴースト"
+      ]
+    },
+    {
+      "n": 100,
+      "foes": [
+        "音を食べる影",
+        "ミミック",
+        "デュラハン"
+      ],
+      "replay": [
+        "デュラハン"
+      ]
+    },
+    {
+      "n": 110,
+      "foes": [
+        "ドリーミィ",
+        "ヤオビクニ",
+        "ギガロン"
+      ],
+      "replay": [
+        "ギガロン"
+      ]
+    },
+    {
+      "n": 120,
+      "foes": [
+        "音を食べる影",
+        "パンドラ",
+        "ムー"
+      ],
+      "replay": [
+        "ムー"
+      ]
+    }
+  ],
+  "story": {
+    "episodes": 100,
+    "battles": 300,
+    "rewardGroups": 300,
+    "weapons": 120,
+    "gear": 60,
+    "skipped": 120
+  },
+  "unchangedRank": true
+}
