@@ -128,6 +128,42 @@ const createAnimationStyle = () => {
       .pandora-dual-clone--left, .pandora-dual-clone--right, .pandora-dual-strike__bolt, .pandora-dual-orb { animation:none; opacity:0; }
       .pandora-dual-center { animation:none; filter:drop-shadow(0 0 14px #a855f7); }
     }
+    /* 花の光輪。4コマを同じ要素に表示し、盤面や枠を動かさず絵だけを動かす。 */
+    .floriel-crown { position:absolute; inset:0; overflow:visible; pointer-events:none; isolation:isolate; z-index:27; }
+    .floriel-crown__monster { position:absolute; inset:0; display:grid; place-items:center; z-index:2; transform-origin:50% 72%;
+      animation:floriel-crown-move var(--floriel-ms) cubic-bezier(.2,.75,.2,1) both; }
+    .floriel-crown__cel {
+      --fl-size:clamp(94px, 37vmin, 158px); position:absolute; width:var(--fl-size); height:var(--fl-size); top:50%; left:50%;
+      background-image:url("./images/ui/battle-fx/floriel-crown-u5.webp"); background-repeat:no-repeat; background-size:200% 200%;
+      z-index:3; animation:floriel-crown-atlas var(--floriel-ms) steps(1,end) both, floriel-crown-flight var(--floriel-ms) linear both;
+    }
+    .floriel-crown--compact .floriel-crown__cel { --fl-size:104px; }
+    @keyframes floriel-crown-atlas {
+      0% { background-position:0 0; }
+      14% { background-position:100% 0; }
+      30% { background-position:0 100%; }
+      62%,100% { background-position:100% 100%; }
+    }
+    @keyframes floriel-crown-flight {
+      0% { transform:translate(-50%,-50%) translate(2px,-12px) scale(.44); opacity:0; }
+      10% { transform:translate(-50%,-50%) translate(4px,-18px) scale(.56); opacity:1; }
+      14% { transform:translate(-50%,-50%) translate(5px,-21px) scale(.64); }
+      30% { transform:translate(-50%,-50%) translate(var(--atk-dx,0px),var(--atk-dy,-75px)) scale(1.04); }
+      44% { transform:translate(-50%,-50%) translate(var(--atk-dx,0px),var(--atk-dy,-75px)) scale(1.12); opacity:1; }
+      62% { transform:translate(-50%,-50%) translate(var(--atk-dx,0px),var(--atk-dy,-75px)) scale(1.03); opacity:.96; }
+      100% { transform:translate(-50%,-50%) translate(var(--atk-dx,0px),calc(var(--atk-dy,-75px) - 16px)) scale(1.14); opacity:0; }
+    }
+    @keyframes floriel-crown-move {
+      0% { transform:translate(0,-4px) rotate(1deg); }
+      13% { transform:translate(-7px,-12px) rotate(-9deg) scale(1.03); }
+      25% { transform:translate(8px,-21px) rotate(8deg) scale(1.08); }
+      47% { transform:translate(2px,-13px) rotate(2deg); }
+      100% { transform:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .floriel-crown__monster,.floriel-crown__cel { animation:none; }
+      .floriel-crown__cel { background-position:0 100%; transform:translate(-50%,-50%) translate(var(--atk-dx,0px),var(--atk-dy,-75px)) scale(.8); }
+    }
     /* アーク専用の聖光攻撃。
        距離枠は固定したまま本体がふわりと浮遊し、敵上空の光輪から5本の聖光が時間差で降る。
        白・金・淡い青で神聖さを出し、着弾では大きな閃光と輪、光粒を残す。 */

@@ -1260,6 +1260,7 @@ const SpecialMoveFx = ({ slotSkill, attackAnim, mon = null, ownerId = null, comp
   if (!slotSkill || slotSkill.type !== 'unique') return null;
   // sig=true は図鑑の「固有技」(技を選ばず、その子の見せ場の動きを見せる)。技名は表示だけで、色とフィニッシュは見せ場の動きで決める
   const lookupName = slotSkill.sig ? null : slotSkill.name;
+  const florielCrown = florielCrownMotionOn(ownerId || mon?.id, lookupName);
   const [c1, c2] = specialMoveColorOf(ownerId || (mon && mon.id), lookupName);
   const form = specialMoveFormOf(ownerId || (mon && mon.id), lookupName);
   const phase = attackAnim && attackAnim.charge === true ? 'charge' : 'release';
@@ -1278,8 +1279,8 @@ const SpecialMoveFx = ({ slotSkill, attackAnim, mon = null, ownerId = null, comp
       '--spm-by':`${Math.round(bandTop)}px` };
   const body = (
     <div data-special-move-fx={phase} data-special-form={form} className={`spm spm--${phase} spm--form-${form}${compact ? ' spm--compact' : ''}`} style={style} aria-hidden="true">
-      <div className="spm__shade"/>
-      {phase === 'charge' && <div className="spm__gather">
+      {!florielCrown&&<div className="spm__shade"/>}
+      {!florielCrown && phase === 'charge' && <div className="spm__gather">
         {[0,1,2].map(i => <i key={`r${i}`} className="spm__ring" style={{ '--i':i }}/>)}
         {Array.from({ length:12 }, (_, i) => <i key={`p${i}`} className="spm__spark" style={{ '--a':`${i * 30}deg`, '--i':i % 4 }}/>)}
       </div>}
@@ -1290,7 +1291,7 @@ const SpecialMoveFx = ({ slotSkill, attackAnim, mon = null, ownerId = null, comp
           <span className="spm__name" style={{ fontSize:`${Math.max(14, Math.min(26, Math.floor(200 / Math.max(1, name.length))))}px` }}>{name}</span>
         </span>
       </div>
-      {phase === 'release' && <>
+      {!florielCrown && phase === 'release' && <>
         <div className="spm__flash"/>
         <div className="spm__shock"><i/><i/><b/></div>
         <SpecialFinish kind={specialFinishKindOf(ownerId || (mon && mon.id), lookupName, attackAnim)}/>
@@ -1596,6 +1597,19 @@ const ARK_HOLY_SPARKLES = Object.freeze([
   { x:'-62px', y:'18px',  delay:'590ms', size:'6px' },
   { x:'64px',  y:'20px',  delay:'605ms', size:'7px' },
 ]);
+// フロリエル固有 Lv.5 の試作。既存の SKM_SIG と着弾・待ち時間を保ち、描く層だけを入れ替える。
+const florielCrownMotionOn = (monId, skillName) => {
+  if (typeof FLORIEL_OPEN === 'undefined' || !FLORIEL_OPEN || monId !== 'Floriel') return false;
+  const crown = ALL_PLAYER_MONSTERS.Floriel?.unique?.names?.[5];
+  return !!crown && skillName === crown;
+};
+const FlorielCrownMotion = ({ image, compact=false }) => (
+  <span className={`floriel-crown${compact?' floriel-crown--compact':''}`}
+    style={{'--floriel-ms':`${ARK_HOLY_RAIN_MOTION_MS}ms`}} data-floriel-crown>
+    <span className="floriel-crown__monster">{image}</span>
+    <i className="floriel-crown__cel" aria-hidden="true"/>
+  </span>
+);
 const ArkHolyRainMotion = ({image, charging=false, empowered=false, compact=false}) => (
   <span className={`ark-holy-rain${charging?' ark-holy-rain--charging':''}${empowered?' ark-holy-rain--empowered':''}${compact?' ark-holy-rain--compact':''}`}>
     <span className="ark-holy-rain__sky" aria-hidden="true"><i/><i/></span>
@@ -1797,7 +1811,9 @@ const BattleAttackMotionPreview = ({image, anim, compact=false, baseId=null}) =>
   if(anim?.motion==='arkHolyRain') {
     return (
       <div className="relative h-full w-full flex items-center justify-center" style={{isolation:'isolate',...aimVars}}>
-        <ArkHolyRainMotion image={image} charging={anim?.charge===true} empowered={anim?.charge===false} compact={compact}/>
+        {anim?.charge===false && florielCrownMotionOn(baseId, anim.skillName)
+          ? <FlorielCrownMotion image={image} compact={compact}/>
+          : <ArkHolyRainMotion image={image} charging={anim?.charge===true} empowered={anim?.charge===false} compact={compact}/>}
       </div>
     );
   }
