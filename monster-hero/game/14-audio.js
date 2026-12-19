@@ -1997,8 +1997,39 @@ const Audio_ = (() => {
           playing = false;
           haltSource();
         },
-        resume: async () => {
+        resume: async (questResumeCurrent = null) => {
           if (playing || stopped || naturallyEnded) return playing;
+          if (quest && typeof questResumeCurrent === 'function') {
+            const epoch = questAudioEpoch,
+              current = () => !pageHidden && epoch === questAudioEpoch && ctx === audioCtx && !playing && !stopped && !naturallyEnded && questResumeCurrent();
+            if (!current()) return false;
+            resumeAudioCtxNoWait();
+            if (!(await questClockMoves({
+              current
+            }, 850))) return false;
+            if (long) {
+              let timer;
+              try {
+                const ok = await Promise.race([long.ready(offsetSeconds).then(() => true), new Promise(resolve => {
+                  timer = setTimeout(() => resolve(false), 1200);
+                })]);
+                if (!ok) return false;
+              } catch {
+                return false;
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+            if (!current() || !(await questClockMoves({
+              current
+            }, 200)) || !current() || ctx.state !== 'running') return false;
+            const started = startSource(offsetSeconds);
+            if (started) {
+              questAudioNeedsClock = false;
+              healOnGesture = false;
+            }
+            return started;
+          }
           await ensureAudioCtxRunning();
           await prepareAt(offsetSeconds);
           if (playing || stopped || naturallyEnded) return playing;
