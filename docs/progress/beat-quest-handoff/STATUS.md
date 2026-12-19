@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-15:10 JST 更新 · 12月19日  
+15:44 JST 更新 · 12月19日  
 **あつくんの返事待ち：いまはなし。** フロリエルは新7部位の全身試作を提出。まだ採用・取り込みなし。体験版は非公開。
 
 ## 🟢 いま動いてる
@@ -15,7 +15,7 @@
 ## 🟡 渡した・返事を待っている
 
 **フロリエル｜変身後の染め分け**  
-[新しい7部位の全身試作](requests/floriel-dye-new-seven-20261219-chappy/README.md)を提出。髪・翼・光輪・衣装の表地・花びら・包み紙・リボンで、自然な2配色と単色7例。独立点検済み。窓口にはアストラ案も届き、Fableは別案を制作。いずれも採用決定・取り込み・実機確認はまだ。
+[新しい7部位の全身試作](requests/floriel-dye-new-seven-20261219-chappy/README.md)を提出。髪・翼・光輪・衣装の表地・花びら・包み紙・リボンで、自然な2配色と単色7例。独立点検済み。アストラ案に加え[Fable案 #10289](https://github.com/aknkakykhk-maker/monhero/pull/10289)も提出済み。Fableの比較に載る #10285 は旧試作のため、[最新版にそろえて比較するよう窓口に共有](requests/floriel-release-retest-and-dye-compare-20261219-chappy.md)。採用・取り込み・実機確認はまだ。
 
 **ビークエ｜第20話までの通し点検**  
 第0章から60戦、第20話後「第3章につづく」まで通過。別担当も11〜20話・敗北再戦・再読込を確認。[結果を提出](https://github.com/aknkakykhk-maker/monhero/commit/9c981826ca839682c655496c4879312f2b0704e0)。判定は模擬、実iPhoneの音・実際の難しさは未確認。体験版は第10話までのまま。
@@ -54,9 +54,8 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 **モンビー｜曲選び**  
 右案のV10が[main入り（#10257）](https://github.com/aknkakykhk-maker/monhero/pull/10257)。縦320/390のPCで主要操作を再確認。公開サイト11:22版の該当ファイルはmainのひとり曲選びと一致。公開サイトへ反映済み、実機は未確認。
 
-**フロリエル｜18/18技の素材完了**  
-担当：クロード側・スコアくん  
-18技の演出と専用音をクロードが[受け取り済み](https://github.com/aknkakykhk-maker/monhero/commit/eea91f48bfb42acd29b989fa5ae89f8a24842a50)。承認済みの固有Lv.5の花束演出・専用音が[main入り（#10251）](https://github.com/aknkakykhk-maker/monhero/pull/10251)。専用音を承認時刻に合わせる[追補 #10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)もmain。ほか17技の新演出・音の本体反映は未確認。公開印はOFFのまま。
+**フロリエル｜18/18技がmain入り、公開OFF**  
+通常9技 [#10279](https://github.com/aknkakykhk-maker/monhero/pull/10279)、固有8技 [#10283](https://github.com/aknkakykhk-maker/monhero/pull/10283)、固有Lv.5 [#10251](https://github.com/aknkakykhk-maker/monhero/pull/10251)・[#10262](https://github.com/aknkakykhk-maker/monhero/pull/10262)。着弾修正も [#10290](https://github.com/aknkakykhk-maker/monhero/pull/10290) でmain入り。**残り：窓口側で非公開の候補 [#10282](https://github.com/aknkakykhk-maker/monhero/pull/10282) を最新にそろえて再検査、ミハリ確認。** [窓口へ共有](requests/floriel-release-retest-and-dye-compare-20261219-chappy.md)済み。実機・公開はまだ。
 
 **ビークエ｜48曲の試し打ち**  
 担当：クロード側・ギアくん  
@@ -90,9 +89,9 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 - ビークエの技ランク1：素直な動きにするのは物語・修行だけ。[#10256でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10256)。窓口の比較では今週のボス9,486例が変更前と一致。実機の叩き心地は別。
 
 - ビークエ相棒の名前・染色画面：**main入り**。
-- ビークエ第3章：原画14点・背景・地図に加え、山場の敵4体の絵も[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10254)。種族と曲は変更なし。体験版は第1章まで。
+- ビークエ第3章：原画14点・背景・地図に加え、山場の敵4体の絵も[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10254)。戦闘・技・結果の島背景と修行4か所も[#10287でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10287)。第25話は装備なしLv.10のPC点検で苦戦、Lv.20では第30話まで通過。標準装備での難しさは未確認。体験版は第1章まで。
 
-- フロリエルの資料・確定技名：**main入り**。新演出・専用音の素材18技は**引き継ぎ済み**。
+- フロリエルの資料・確定技名：**main入り**。新演出・専用音も**18技がmain入り、公開OFF**。
 
 **体験版とフロリエルの公開はまだOFF。**  
 このページは同じURLで更新します。スマホではSafariのお気に入りに置けば、チャットをさかのぼらず開けます。
