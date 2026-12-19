@@ -894,6 +894,9 @@ const rhythmAbilityEffectText=ability=>{
   return '';
 };
 const helpDataRows = (id) => {
+  // 曲一覧と難易度の幅には譜面の有無だけが必要。旧データでは元の判定を使う。
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function'
+    ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS) || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -1198,7 +1201,7 @@ const helpDataRows = (id) => {
       // HELL がある曲は「6難易度」と数える(譜面が無い難易度は下で外れる)
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return list.map(song => {
-        const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+        const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
         if (!charts.length) return null;
         const levels = charts.map(chart => Number(chart.level) || 0);
         const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -1217,7 +1220,7 @@ const helpDataRows = (id) => {
       const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
       return ids.map(id => {
         const entries = list.map(song => ({ song, chart: song.difficulties[id] }))
-          .filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0
+          .filter(entry => hasNotes(entry.chart)
             && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
         if (!entries.length) return null;
         const levels = entries.map(entry => Number(entry.chart.level));

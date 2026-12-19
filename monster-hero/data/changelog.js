@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-20 07:36", type:'update', group:'ui', title:'ヘルプの曲の一覧と難易度の表をすばやく開けるようにしました', status:'new',
+    items:[
+      'ヘルプのモンヒロビートの曲の一覧と、難易度ごとの表を開くときの待ち時間を短くしました。中身は変わりません。',
+    ],
+  },
+  {
     date: "2026-12-20 07:08", seenAliases:['update-16axhbt'], type:'update', group:'assistant', title:'助手の顔と家・図鑑・鑑賞室の動作を軽くしました', status:'new',
     items:[
       '■助手の顔と家',
