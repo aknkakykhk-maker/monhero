@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 360bb0ca3a75fd5a
+// generated-sha256: af31eaee448af217
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49009,7 +49009,7 @@ const beatQuestArmorProfileOf = (base, tier) => {
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
 // 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。Ⅹを越えた重みはⅩに。
+// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -49030,7 +49030,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度
@@ -54854,8 +54854,11 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
 // ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
 //   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
+// 落ちる装備ランクの上限(いまは Ⅹ)。Ⅺ以上の名前と絵を足したら、ここ1か所を上げれば第9章から先も c〜c+2 で上がる(社長「11以降は追って作ろう」12/19)。
+//   武器の形ごとの最終段(beatQuestWeaponTierClamp)と防具の品の上限(BEAT_QUEST_ARMOR_TIER_MAX)も同じ数まで足すこと
+const BEAT_QUEST_RANK_DROP_TOP = 10;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  width: 3, top: 10,
+  width: 3, top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
