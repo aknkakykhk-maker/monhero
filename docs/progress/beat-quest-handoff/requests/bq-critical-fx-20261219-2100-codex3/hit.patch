@@ -1,0 +1,21 @@
+--- a/monster-hero/src/parts/39-beat-quest-battle.jsx
++++ b/monster-hero/src/parts/39-beat-quest-battle.jsx
+@@ -289,7 +289,6 @@
+ .mhqs .tech-mark .mark-echo{animation:bqStrikeAnswer .55s 1.39s both}
+ .mhqs .tech-mark .mark-tip{fill:#fff9de;stroke:var(--brim);stroke-width:1;paint-order:stroke;animation:bqStrikePoint .55s 1.34s both}
+-.mhqs .tech-mark .mark-edge{fill:var(--brim);stroke:var(--brim);stroke-width:3.8;stroke-linejoin:round}
+-.mhqs .tech-mark .mark-ink{fill:var(--core)}
+-.mhqs .tech-mark .mark-echo .mark-ink{fill:var(--echo)}
++.mhqs .tech-mark .mark-once,.mhqs .tech-mark .mark-echo{paint-order:stroke;stroke:var(--brim);stroke-width:3.8;stroke-linejoin:round;fill:var(--core)}
++.mhqs .tech-mark .mark-echo{fill:var(--echo)}
+ @keyframes bqStrikeCut{0%{opacity:0;transform:translate(-8px,4px) scale(.62)}18%{opacity:1;transform:scale(1.04)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+ @keyframes bqStrikeAnswer{0%{opacity:0;transform:scale(.72)}18%,50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.075)}}
+@@ -515,6 +514,6 @@
+       <stop offset="53%" stopColor="#5beaff"/><stop offset="71%" stopColor="#8ba8ff"/><stop offset="83%" stopColor="#c693ff"/><stop offset="100%" stopColor="#ff70cc"/>
+     </linearGradient></defs> : null}
+-    <g className="mark-once"><path className="mark-edge" d={paths[0]}/><path className="mark-ink" style={paint} d={paths[0]}/></g>
+-    {superHit ? <g className="mark-echo"><path className="mark-edge" d={paths[1]}/><path className="mark-ink" style={paint} d={paths[1]}/></g> : null}
++    <path className="mark-once" style={paint} d={paths[0]}/>
++    {superHit ? <path className="mark-echo" style={paint} d={paths[1]}/> : null}
+     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
+   </svg>;

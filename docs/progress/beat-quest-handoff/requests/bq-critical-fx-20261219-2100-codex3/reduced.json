@@ -1,0 +1,112 @@
+{
+  "rev": "d8363a45",
+  "playwright": "1.62.0",
+  "n": 200,
+  "sha256": {
+    "vendor/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "vendor/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
+    "images/ui/beat-quest-battle/battle-bg.png": "d9258ff392b99b493588950d09bd77ae95147b3afc24bead07ca459e0d3a139f",
+    "images/ui/beat-quest-fx/crit-rainbow-brush.webp": "1c16d5a8a0359b724294760a3de083103c96d35ff0136a7f5ec2dbdf0416c9d4",
+    "images/monsters/bq3-sand-crab.png": "53f65dc0b4a45eeeece8a920b5d7aae8f25fa6103b692c4c1c098a6b5e96f980",
+    "images/monsters/monol.png": "64e141b7fbb177629100a2f09cec82d50607ef1374917e4e99b07635c8016b35"
+  },
+  "tests": [
+    {
+      "size": [
+        390,
+        844,
+        3
+      ],
+      "super": false,
+      "pixels": {
+        "blade/1520": [
+          0,
+          0,
+          0
+        ]
+      },
+      "batches_ms": [],
+      "nodes": [
+        5,
+        3
+      ],
+      "paths": [
+        3,
+        2
+      ]
+    },
+    {
+      "size": [
+        390,
+        844,
+        3
+      ],
+      "super": true,
+      "pixels": {
+        "blade/1520": [
+          0,
+          0,
+          0
+        ]
+      },
+      "batches_ms": [],
+      "nodes": [
+        17,
+        13
+      ],
+      "paths": [
+        5,
+        3
+      ]
+    },
+    {
+      "size": [
+        844,
+        390,
+        3
+      ],
+      "super": false,
+      "pixels": {
+        "blade/1520": [
+          0,
+          0,
+          0
+        ]
+      },
+      "batches_ms": [],
+      "nodes": [
+        5,
+        3
+      ],
+      "paths": [
+        3,
+        2
+      ]
+    },
+    {
+      "size": [
+        844,
+        390,
+        3
+      ],
+      "super": true,
+      "pixels": {
+        "blade/1520": [
+          0,
+          0,
+          0
+        ]
+      },
+      "batches_ms": [],
+      "nodes": [
+        17,
+        13
+      ],
+      "paths": [
+        5,
+        3
+      ]
+    }
+  ],
+  "webkit": "26.5"
+}
