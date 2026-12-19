@@ -6358,6 +6358,8 @@ function BattleScreen({
   }, enemy?.emoji)), !ecoBattleView && attackAnim && React.createElement(AttackTargetFx, {
     anim: attackAnim,
     attackerId: slots[attackAnim.slotIndex]?.id
+  }), typeof BattleFxRenewPreloader === 'function' && React.createElement(BattleFxRenewPreloader, {
+    ids: Array.isArray(slots) ? slots.map(s => s && s.id) : []
   }), attackAnim && React.createElement(BattleFxRenewLayer, {
     anim: attackAnim,
     attackerId: slots[attackAnim.slotIndex]?.id,
