@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 67127a539cd3f6a3
+// generated-sha256: 379f7acac5334a27
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115,6 +115,8 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq2_spot_pier_back.jpg':'images/small-art/story-bg/bq2_spot_pier_back.jpg',
   'images/story-bg/bq2_spot_night_reef.jpg':'images/small-art/story-bg/bq2_spot_night_reef.jpg',
   'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
+  // 第3章「宝箱の島」の地図(2026-12-19)
+  'images/story-bg/bq3_map_island.jpg':'images/small-art/story-bg/bq3_map_island.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',
@@ -47856,7 +47858,9 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
+  // 技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
+  //   味方・敵どちらの技でも、ランク1なら流れは一定。判定・ダメージ・点の式は変えない。ランク2から今のまま
+  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
 };
 
@@ -48967,10 +48971,9 @@ const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
-// 現在の章の範囲だけに出す。2章までは上限6段とし、7段以降はその章を作るまで残す。
-// 章の通常の3段と、まれな「+1/+2段」の重みは武器と同じ。上限を越えた重みはその上限段に。
+// 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
+// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。Ⅹを越えた重みはⅩに。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
-  maxChapter: 2, tiersPerChapter: 3,
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
 });
@@ -48988,9 +48991,9 @@ const beatQuestArmorOfferSlot = (weights, roll) => {
 // 既に落ちた胸防具を段付きにする。別の品や候補の最後(専用武器)を書き換えず、段とレア度は別々に引く。
 const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
-  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
-  const lo = 1 + T.tiersPerChapter * (chapter - 1);
-  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = beatQuestRankDropLo(chapter);
+  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度
@@ -54811,28 +54814,32 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
   boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
 });
-// ── 落ちる段(r1215-010 ③・PLAN.md §4)。章 c の幅は 3c − 2 〜 3c 段。ごくまれに上 +1・+2 ──
+// ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
+//   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  per: 3,
+  width: 3, top: 10,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
+// 章 c の幅の下(c・Ⅷで止める)と上(下 + 2・Ⅹまで)
+const beatQuestRankDropLo = (chapter) => { const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1); return Math.min(c, T.top - T.width + 1); };
+const beatQuestRankDropHi = (chapter) => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
-  const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1), lo = T.per * (c - 1) + 1;
+  const T = BEAT_QUEST_WEAPON_TIER_DROP, lo = beatQuestRankDropLo(chapter);
   const weights = boss ? T.boss : T.w;
   const slot = beatQuestWeaponPickW(weights.map((w, i) => ({ v: i, w })), rnd);
   const top = Math.floor(Number(cap)) || 0;
   // 回廊で章の抽選範囲が上限を越えたら、通常3枠を上限の直下3段へ戻す。
   // 上限段になるのは希少な2枠だけ(通常2%・ボス4%)。乱数は引き直さない。
-  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
-  return lo + slot;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, Math.min(T.top, top - T.width + Math.min(slot, T.width)));
+  return Math.min(T.top, lo + slot);
 };
 // ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
-//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる段は深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2段」
+//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(Ⅹまで)
 const BEAT_QUEST_CORRIDOR = Object.freeze({ floorsPerChapter: 10, capPlus: 2 });
 const beatQuestCorridorChapter = (depth) => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
-const beatQuestCorridorTierCap = (cleared) => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorTierCap = (cleared) => { const c = Math.max(0, Math.floor(Number(cleared)) || 0); return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus); };
 const beatQuestCorridorFoeK = (depth) => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
 // 候補の印(run.drop に入る字。装備の土台の id と混ざらないよう w: で始める)。w:種族:形:レア度[:添えの技][:t段]。
 //   戦いの状態は保存しないので、この字も保存されない(持ち物へ入るのは beatQuestWeaponFromDrop で作った1本だけ)
@@ -85942,14 +85949,26 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([
   Object.freeze({ train: 'c2_reef', x: 90, y: 84, wx: 91, wy: 85 }),
   Object.freeze({ train: 'c2_undersea', x: 50, y: 84, wx: 49, wy: 85 }),
 ]);
-// 第3章 宝箱の島(2026-12-19)。★仮: 島の地図の絵(ぽっけ)が届くまで、港の地図の絵と第2章の並びを当てている(BEAT_QUEST_MAP_STANDIN)。
+// 第3章 宝箱の島(2026-12-19・ぽっけの島の絵地図 bq3_map_island)。点は島の輪 浜→林→通り→畑→倉庫→岬 の順に、場面の場所へ置いた。
+//   島は絵の真ん中(横 22〜76%・縦 30〜68%)。縦の x は 390 幅と 320 幅で島の広がりが違うので、その間に置いた(y と横の wx・wy は絵どおり)。
 //   修行の場は手下の顔ぶれと強さが敵の表(メロくん)と一緒に決まるので、届いてから足す
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter((n) => n.ep).map((n) => Object.freeze({ ...n, ep: n.ep + 10 })));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([
+  Object.freeze({ ep: 21, x: 31, y: 62, wx: 36, wy: 74 }), // 浜
+  Object.freeze({ ep: 22, x: 21, y: 52, wx: 28, wy: 54 }), // 浜の林
+  Object.freeze({ ep: 23, x: 31, y: 40, wx: 36, wy: 30 }), // 鈴の通り
+  Object.freeze({ ep: 24, x: 50, y: 37, wx: 50, wy: 24 }), // 通りと畑の間の橋
+  Object.freeze({ ep: 25, x: 66, y: 38, wx: 62, wy: 26 }), // 薬草畑
+  Object.freeze({ ep: 26, x: 66, y: 52, wx: 62, wy: 54 }), // 荷揚げ場(桟橋)
+  Object.freeze({ ep: 27, x: 77, y: 48, wx: 70, wy: 46 }), // 倉庫
+  Object.freeze({ ep: 28, x: 77, y: 57, wx: 70, wy: 64 }), // 倉庫の下の道
+  Object.freeze({ ep: 29, x: 61, y: 63, wx: 58, wy: 76 }), // 浜沿いの道
+  Object.freeze({ ep: 30, x: 81, y: 65, wx: 73, wy: 80 }), // 岬
+]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({ pic: BEAT_QUEST_MAP_PIC, terrain: 'images/ui/beat-quest-battle/battle-bg.png', nodes: BEAT_QUEST_MAP_CH1 }),
   2: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH2 }),
-  3: Object.freeze({ pic: 'images/story-bg/bq2_map_harbor.jpg', nodes: BEAT_QUEST_MAP_CH3 }), // 仮の絵(BEAT_QUEST_MAP_STANDIN)
+  3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
 // 道はピンの中心をなめらかにつなぐ。押せる範囲と話を進める順は変えない。

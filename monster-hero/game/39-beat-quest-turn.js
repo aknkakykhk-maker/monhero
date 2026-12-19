@@ -2078,7 +2078,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
+  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
@@ -4297,8 +4297,6 @@ const beatQuestArmorProfileOf = (base, tier) => {
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
-  maxChapter: 2,
-  tiersPerChapter: 3,
   road: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]),
@@ -4319,9 +4317,9 @@ const beatQuestArmorOfferSlot = (weights, roll) => {
 };
 const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
-  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
-  const lo = 1 + T.tiersPerChapter * (chapter - 1);
-  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = beatQuestRankDropLo(chapter);
+  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);

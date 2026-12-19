@@ -79,11 +79,13 @@ for (const boss of [false, true]) {
   const capped = boss ? [300, 400, 260, 40] : [500, 330, 150, 20];
   const at = (start, counts) => Object.fromEntries(counts.map((count, i) => [start + i, count]));
   assert.deepEqual(histogram(1, 1, boss), at(1, normal));
-  assert.deepEqual(histogram(2, 11, boss), at(4, normal));
-  for (const [cleared, depth, start] of [[1, 11, 2], [1, 21, 2], [2, 21, 5], [2, 31, 5], [3, 31, 7]]) {
+  // 章 c の幅は c〜c+2(社長 12/19)。回廊の上限はクリアした章の上限 +2(Ⅹまで)
+  assert.deepEqual(histogram(2, 11, boss), at(2, normal));
+  for (const [cleared, depth, start] of [[1, 11, 2], [1, 21, 2], [2, 21, 3], [2, 31, 3], [3, 31, 4]]) {
     assert.deepEqual(histogram(cleared, depth, boss), at(start, capped), cleared + '章クリア・' + depth + '階');
   }
-  assert.deepEqual(histogram(null, 11, boss), at(4, normal), '回廊以外の第2章');
-  assert.deepEqual(histogram(null, 31, boss), { 10: 1000 }, '回廊以外は形の最終段で丸める');
+  assert.deepEqual(histogram(null, 11, boss), at(2, normal), '回廊以外の第2章');
+  assert.deepEqual(histogram(null, 31, boss), at(4, normal), '回廊以外の第4章');
+  assert.deepEqual(histogram(null, 91, boss), boss ? { 8: 300, 9: 400, 10: 300 } : { 8: 500, 9: 330, 10: 170 }, '第9章は Ⅷ〜Ⅹ・上の +1・+2 はⅩに丸める');
 }
 console.log('OK 回廊の抽選幅が上限を越えるときだけ下の段へ戻す。形の最終段も反映');

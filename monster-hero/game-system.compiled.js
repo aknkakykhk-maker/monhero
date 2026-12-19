@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 80e62be4b1542920
+// source-sha256: 7a02ff20eb079699
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -34,6 +34,7 @@ const MH_SMALL_ART = Object.freeze({
   'images/story-bg/bq2_spot_pier_back.jpg': 'images/small-art/story-bg/bq2_spot_pier_back.jpg',
   'images/story-bg/bq2_spot_night_reef.jpg': 'images/small-art/story-bg/bq2_spot_night_reef.jpg',
   'images/story-bg/bq2_spot_undersea_cave.jpg': 'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
+  'images/story-bg/bq3_map_island.jpg': 'images/small-art/story-bg/bq3_map_island.jpg',
   'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
@@ -80411,7 +80412,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  const fx = beatQuestTechFx(tech, sec, T, foe, stars);
+  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return {
     notes: Object.freeze(out.map(n => Object.freeze(n))),
     totalNotes: out.length,
@@ -82630,8 +82631,6 @@ const beatQuestArmorProfileOf = (base, tier) => {
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
-  maxChapter: 2,
-  tiersPerChapter: 3,
   road: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]),
@@ -82652,9 +82651,9 @@ const beatQuestArmorOfferSlot = (weights, roll) => {
 };
 const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
-  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || chapter > T.maxChapter || typeof beatQuestArmorDropMeta !== 'function') return null;
-  const lo = 1 + T.tiersPerChapter * (chapter - 1);
-  const tier = Math.min(10, T.tiersPerChapter * T.maxChapter, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
+  const lo = beatQuestRankDropLo(chapter);
+  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll;
   return beatQuestArmorDropMeta(base, tier, rarity);
@@ -93321,33 +93320,42 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   })
 });
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  per: 3,
+  width: 3,
+  top: 10,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1])
 });
+const beatQuestRankDropLo = chapter => {
+  const T = BEAT_QUEST_WEAPON_TIER_DROP,
+    c = Math.max(1, Math.floor(Number(chapter)) || 1);
+  return Math.min(c, T.top - T.width + 1);
+};
+const beatQuestRankDropHi = chapter => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({
   chapter = 1,
   boss = false,
   cap = 0
 } = {}, rnd = Math.random) => {
   const T = BEAT_QUEST_WEAPON_TIER_DROP,
-    c = Math.max(1, Math.floor(Number(chapter)) || 1),
-    lo = T.per * (c - 1) + 1;
+    lo = beatQuestRankDropLo(chapter);
   const weights = boss ? T.boss : T.w;
   const slot = beatQuestWeaponPickW(weights.map((w, i) => ({
     v: i,
     w
   })), rnd);
   const top = Math.floor(Number(cap)) || 0;
-  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
-  return lo + slot;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, Math.min(T.top, top - T.width + Math.min(slot, T.width)));
+  return Math.min(T.top, lo + slot);
 };
 const BEAT_QUEST_CORRIDOR = Object.freeze({
   floorsPerChapter: 10,
   capPlus: 2
 });
 const beatQuestCorridorChapter = depth => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
-const beatQuestCorridorTierCap = cleared => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorTierCap = cleared => {
+  const c = Math.max(0, Math.floor(Number(cleared)) || 0);
+  return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus);
+};
 const beatQuestCorridorFoeK = depth => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
 const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?(?::t(\d{1,2}))?$/;
 const beatQuestWeaponDropOf = id => {
@@ -148926,11 +148934,68 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
-  ...n,
-  ep: n.ep + 10
-})));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([Object.freeze({
+  ep: 21,
+  x: 31,
+  y: 62,
+  wx: 36,
+  wy: 74
+}), Object.freeze({
+  ep: 22,
+  x: 21,
+  y: 52,
+  wx: 28,
+  wy: 54
+}), Object.freeze({
+  ep: 23,
+  x: 31,
+  y: 40,
+  wx: 36,
+  wy: 30
+}), Object.freeze({
+  ep: 24,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 24
+}), Object.freeze({
+  ep: 25,
+  x: 66,
+  y: 38,
+  wx: 62,
+  wy: 26
+}), Object.freeze({
+  ep: 26,
+  x: 66,
+  y: 52,
+  wx: 62,
+  wy: 54
+}), Object.freeze({
+  ep: 27,
+  x: 77,
+  y: 48,
+  wx: 70,
+  wy: 46
+}), Object.freeze({
+  ep: 28,
+  x: 77,
+  y: 57,
+  wx: 70,
+  wy: 64
+}), Object.freeze({
+  ep: 29,
+  x: 61,
+  y: 63,
+  wx: 58,
+  wy: 76
+}), Object.freeze({
+  ep: 30,
+  x: 81,
+  y: 65,
+  wx: 73,
+  wy: 80
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -148942,7 +149007,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH2
   }),
   3: Object.freeze({
-    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    pic: 'images/story-bg/bq3_map_island.jpg',
     nodes: BEAT_QUEST_MAP_CH3
   })
 });

@@ -2228,33 +2228,42 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   })
 });
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  per: 3,
+  width: 3,
+  top: 10,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1])
 });
+const beatQuestRankDropLo = chapter => {
+  const T = BEAT_QUEST_WEAPON_TIER_DROP,
+    c = Math.max(1, Math.floor(Number(chapter)) || 1);
+  return Math.min(c, T.top - T.width + 1);
+};
+const beatQuestRankDropHi = chapter => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({
   chapter = 1,
   boss = false,
   cap = 0
 } = {}, rnd = Math.random) => {
   const T = BEAT_QUEST_WEAPON_TIER_DROP,
-    c = Math.max(1, Math.floor(Number(chapter)) || 1),
-    lo = T.per * (c - 1) + 1;
+    lo = beatQuestRankDropLo(chapter);
   const weights = boss ? T.boss : T.w;
   const slot = beatQuestWeaponPickW(weights.map((w, i) => ({
     v: i,
     w
   })), rnd);
   const top = Math.floor(Number(cap)) || 0;
-  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, top - T.per + Math.min(slot, T.per));
-  return lo + slot;
+  if (top > 0 && lo + weights.length - 1 > top) return Math.max(1, Math.min(T.top, top - T.width + Math.min(slot, T.width)));
+  return Math.min(T.top, lo + slot);
 };
 const BEAT_QUEST_CORRIDOR = Object.freeze({
   floorsPerChapter: 10,
   capPlus: 2
 });
 const beatQuestCorridorChapter = depth => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
-const beatQuestCorridorTierCap = cleared => BEAT_QUEST_WEAPON_TIER_DROP.per * Math.max(0, Math.floor(Number(cleared)) || 0) + BEAT_QUEST_CORRIDOR.capPlus;
+const beatQuestCorridorTierCap = cleared => {
+  const c = Math.max(0, Math.floor(Number(cleared)) || 0);
+  return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus);
+};
 const beatQuestCorridorFoeK = depth => 0.45 + 0.055 * (Math.max(1, Math.floor(Number(depth)) || 1) - 1);
 const BEAT_QUEST_WEAPON_DROP_RE = /^w:([A-Za-z0-9_]{1,30}):([a-z]{1,12}):(N|U|R|L)(?::([a-z]{1,8}))?(?::t(\d{1,2}))?$/;
 const beatQuestWeaponDropOf = id => {
