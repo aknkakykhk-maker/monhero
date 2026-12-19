@@ -2654,9 +2654,10 @@ const beatQuestStoryMark = async (field, no) => {
     [field]: [...p[field], no]
   });
   try {
-    await storeSet(BEAT_QUEST_STORY_KEY, next, false);
-  } catch (_) {}
-  return next;
+    return (await storeSet(BEAT_QUEST_STORY_KEY, next, false)) ? next : null;
+  } catch (_) {
+    return null;
+  }
 };
 const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
   if (!p || starter || replay || p.started.length || p.cleared.length) return false;

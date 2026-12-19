@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0bbd19be9ec80b67
+// generated-sha256: cc88a01d6ee157cf
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -88707,14 +88707,13 @@ const beatQuestStoryLoad = async () => {
     try { return beatQuestStoryNormalize(JSON.parse(text)); } catch (_) { return beatQuestStoryNormalize(null); } // 壊れた値は storeGet が控えに写してある
   } catch (_) { return null; }
 };
-// 1話に印を付けて書く。読めなかったときは書かずに null。書くのに失敗しても、戦い・お話は止めない(書けた形を返す)
+// 1話に印を付けて書く。読めない・書けないときは null。決着側で一度だけやり直し、戦いとお話は止めない。
 const beatQuestStoryMark = async (field, no) => {
   const p = await beatQuestStoryLoad();
   if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
-  try { await storeSet(BEAT_QUEST_STORY_KEY, next, false); } catch (_) { /* 遊びは止めない */ }
-  return next;
+  try { return await storeSet(BEAT_QUEST_STORY_KEY, next, false) ? next : null; } catch (_) { return null; }
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
@@ -88809,7 +88808,7 @@ const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
 //   play … 終わりのお話もすぐ流すか。遠征の決着では印だけ先に付け(結果の画面の途中で閉じても進み具合は残る)、お話は結果の画面を閉じたときに流す(r1213-005 一連の流れ)
 const beatQuestStoryFinish = (no, won, play = true) => {
   if (!won) return;
-  // 読めなかったときは1回だけ読み直す(それでも駄目なら書かない。お話は流す)
+  // 読めない・書けないときは1回だけ読み直して再試行する。再試行に失敗してもお話は流す。
   void beatQuestStoryMark('cleared', no).catch(() => null).then((v) => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => { if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null); if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story')); });
 };
 // いま横の低い画面に見えているか(端末を横にした・横向きボタンで器を回した の両方。モンヒロビートの向きと同じ値を読む)。
