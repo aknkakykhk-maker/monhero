@@ -1,0 +1,96 @@
+[
+  {
+    "id": "bq_ch1_ep5_start",
+    "viewport": [
+      844,
+      390
+    ],
+    "lines": 2,
+    "gap": [
+      -7,
+      13.125
+    ],
+    "pixels": 61877,
+    "bounds": [
+      181,
+      0,
+      662,
+      135
+    ]
+  },
+  {
+    "id": "bq_ch2_ep5_start",
+    "viewport": [
+      844,
+      390
+    ],
+    "lines": 2,
+    "gap": [
+      -7,
+      13.125
+    ],
+    "pixels": 62061,
+    "bounds": [
+      181,
+      0,
+      662,
+      135
+    ]
+  },
+  {
+    "id": "bq_ch1_ep5_start",
+    "viewport": [
+      320,
+      568
+    ],
+    "lines": 2,
+    "gap": [
+      79,
+      79
+    ],
+    "pixels": 0,
+    "bounds": null
+  },
+  {
+    "id": "bq_ch2_ep5_start",
+    "viewport": [
+      320,
+      568
+    ],
+    "lines": 3,
+    "gap": [
+      62.5,
+      62.5
+    ],
+    "pixels": 0,
+    "bounds": null
+  },
+  {
+    "id": "bq_ch1_ep5_start",
+    "viewport": [
+      390,
+      844
+    ],
+    "lines": 2,
+    "gap": [
+      217,
+      217
+    ],
+    "pixels": 0,
+    "bounds": null
+  },
+  {
+    "id": "bq_ch2_ep5_start",
+    "viewport": [
+      390,
+      844
+    ],
+    "lines": 2,
+    "gap": [
+      217,
+      217
+    ],
+    "pixels": 0,
+    "bounds": null
+  }
+]

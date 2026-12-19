@@ -1,0 +1,1372 @@
+{
+ "release": false,
+ "episodes": [
+  [
+   [
+    "bq_ch1_ep1_start",
+    "ビートクエスト 第1章 第1話 ～旅立ちの朝～",
+    60
+   ],
+   [
+    "bq_ch1_ep1_end",
+    "ビートクエスト 第1章 第1話 ～旅立ちの朝～",
+    5
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep2_start",
+    "ビートクエスト 第1章 第2話 ～色の抜けた草原～",
+    19
+   ],
+   [
+    "bq_ch1_ep2_end",
+    "ビートクエスト 第1章 第2話 ～色の抜けた草原～",
+    3
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep3_start",
+    "ビートクエスト 第1章 第3話 ～太鼓の鳴らない村～",
+    26
+   ],
+   [
+    "bq_ch1_ep3_end",
+    "ビートクエスト 第1章 第3話 ～太鼓の鳴らない村～",
+    4
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep4_start",
+    "ビートクエスト 第1章 第4話 ～止まった風車～",
+    10
+   ],
+   [
+    "bq_ch1_ep4_end",
+    "ビートクエスト 第1章 第4話 ～止まった風車～",
+    6
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep5_start",
+    "ビートクエスト 第1章 第5話 ～麦畑の迷路～",
+    13
+   ],
+   [
+    "bq_ch1_ep5_end",
+    "ビートクエスト 第1章 第5話 ～麦畑の迷路～",
+    3
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep6_start",
+    "ビートクエスト 第1章 第6話 ～ききの記録帳～",
+    16
+   ],
+   [
+    "bq_ch1_ep6_end",
+    "ビートクエスト 第1章 第6話 ～ききの記録帳～",
+    9
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep7_start",
+    "ビートクエスト 第1章 第7話 ～ささやきの洞くつ～",
+    8
+   ],
+   [
+    "bq_ch1_ep7_end",
+    "ビートクエスト 第1章 第7話 ～ささやきの洞くつ～",
+    3
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep8_start",
+    "ビートクエスト 第1章 第8話 ～黒い楽団の下っぱ～",
+    11
+   ],
+   [
+    "bq_ch1_ep8_end",
+    "ビートクエスト 第1章 第8話 ～黒い楽団の下っぱ～",
+    4
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep9_start",
+    "ビートクエスト 第1章 第9話 ～前夜祭～",
+    11
+   ],
+   [
+    "bq_ch1_ep9_end",
+    "ビートクエスト 第1章 第9話 ～前夜祭～",
+    16
+   ]
+  ],
+  [
+   [
+    "bq_ch1_ep10_start",
+    "ビートクエスト 第1章 第10話 ～草原の大岩～",
+    7
+   ],
+   [
+    "bq_ch1_ep10_end",
+    "ビートクエスト 第1章 第10話 ～草原の大岩～",
+    19
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep1_start",
+    "ビートクエスト 第2章 第1話 ～霧のむこうの手～",
+    24
+   ],
+   [
+    "bq_ch2_ep1_end",
+    "ビートクエスト 第2章 第1話 ～霧のむこうの手～",
+    6
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep2_start",
+    "ビートクエスト 第2章 第2話 ～歌の行き先～",
+    13
+   ],
+   [
+    "bq_ch2_ep2_end",
+    "ビートクエスト 第2章 第2話 ～歌の行き先～",
+    5
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep3_start",
+    "ビートクエスト 第2章 第3話 ～布団の高い音～",
+    19
+   ],
+   [
+    "bq_ch2_ep3_end",
+    "ビートクエスト 第2章 第3話 ～布団の高い音～",
+    5
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep4_start",
+    "ビートクエスト 第2章 第4話 ～ぐるり港めぐり～",
+    13
+   ],
+   [
+    "bq_ch2_ep4_end",
+    "ビートクエスト 第2章 第4話 ～ぐるり港めぐり～",
+    7
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep5_start",
+    "ビートクエスト 第2章 第5話 ～網にかかった空白～",
+    11
+   ],
+   [
+    "bq_ch2_ep5_end",
+    "ビートクエスト 第2章 第5話 ～網にかかった空白～",
+    5
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep6_start",
+    "ビートクエスト 第2章 第6話 ～手のひらの返事～",
+    13
+   ],
+   [
+    "bq_ch2_ep6_end",
+    "ビートクエスト 第2章 第6話 ～手のひらの返事～",
+    5
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep7_start",
+    "ビートクエスト 第2章 第7話 ～眠らない窓～",
+    8
+   ],
+   [
+    "bq_ch2_ep7_end",
+    "ビートクエスト 第2章 第7話 ～眠らない窓～",
+    8
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep8_start",
+    "ビートクエスト 第2章 第8話 ～潮がひらく道～",
+    13
+   ],
+   [
+    "bq_ch2_ep8_end",
+    "ビートクエスト 第2章 第8話 ～潮がひらく道～",
+    8
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep9_start",
+    "ビートクエスト 第2章 第9話 ～消さない印～",
+    12
+   ],
+   [
+    "bq_ch2_ep9_end",
+    "ビートクエスト 第2章 第9話 ～消さない印～",
+    6
+   ]
+  ],
+  [
+   [
+    "bq_ch2_ep10_start",
+    "ビートクエスト 第2章 第10話 ～ただいまの続き～",
+    11
+   ],
+   [
+    "bq_ch2_ep10_end",
+    "ビートクエスト 第2章 第10話 ～ただいまの続き～",
+    17
+   ]
+  ]
+ ],
+ "prologue": [
+  "〜消えた歌をさがして〜",
+  "第0章　朝の鐘が鳴ったら",
+  "第1章 はじまりの草原\n第1話 旅立ちの朝"
+ ],
+ "rows": [
+  {
+   "no": 1,
+   "title": "第1話 クリア! 旅立ちの朝",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "第2話 クリア! 色の抜けた草原",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "第3話 クリア! 太鼓の鳴らない村",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "第4話 クリア! 止まった風車",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "第5話 クリア! 麦畑の迷路",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "第6話 クリア! ききの記録帳",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "第7話 クリア! ささやきの洞くつ",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "第8話 クリア! 黒い楽団の下っぱ",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "title": "第9話 クリア! 前夜祭",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      320,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      454,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      454,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "title": "第10話 クリア! 草原の大岩",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "feather_charm",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t2",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "title": "第1話 クリア! 霧のむこうの手",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "title": "第2話 クリア! 歌の行き先",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "title": "第3話 クリア! 布団の高い音",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "title": "第4話 クリア! ぐるり港めぐり",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "title": "第5話 クリア! 網にかかった空白",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "title": "第6話 クリア! 手のひらの返事",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "title": "第7話 クリア! 眠らない窓",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "title": "第8話 クリア! 潮がひらく道",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "title": "第9話 クリア! 消さない印",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "title": "第10話 クリア! ただいまの続き",
+   "cards": [
+    {
+     "id": "flick_wing",
+     "taken": false,
+     "box": [
+      8,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "flower_crown",
+     "taken": false,
+     "box": [
+      111,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "w:Ham:dagger:U:t3",
+     "taken": false,
+     "box": [
+      213,
+      334,
+      99,
+      129
+     ]
+    },
+    {
+     "id": "plain_charm",
+     "taken": true,
+     "box": [
+      8,
+      467,
+      99,
+      141
+     ]
+    },
+    {
+     "id": "flick_wing",
+     "taken": true,
+     "box": [
+      111,
+      467,
+      99,
+      141
+     ]
+    }
+   ]
+  }
+ ]
+}
