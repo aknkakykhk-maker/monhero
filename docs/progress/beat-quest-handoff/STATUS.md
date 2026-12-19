@@ -36,7 +36,7 @@
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)。遊びかた／ノーツ図鑑は[正式PR #10268](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは候補の点検済み。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
+対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。公開サイト12:11版の配信ファイルもmainと一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)、公開サイト12:11版への反映も確認済み。遊びかた／ノーツ図鑑は[正式PR #10268](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは候補の点検済み。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
@@ -46,10 +46,10 @@
 縦横で再開・やり直し・曲選びへの復帰を確認。**トオシくん・リズムくん側で分担。正式検査待ち。**
 
 **モンビー｜モード選び**  
-V2が[main入り（#10264）](https://github.com/aknkakykhk-maker/monhero/pull/10264)。最新77番は独立点検した候補の元ソースと同一。横でもプレビュー中の入口中央タップで開く候補を確認済み。公開サイト11:22版の77番は旧、配信と実機はまだ。
+V2が[main入り（#10264）](https://github.com/aknkakykhk-maker/monhero/pull/10264)。最新77番は独立点検した候補の元ソースと同一。横でもプレビュー中の入口中央タップで開く候補を確認済み。公開サイト12:11版の77番がmainと一致。配信確認済み、実機は未確認。
 
 **モンビー｜オプション**  
-V3が[main入り（#10263）](https://github.com/aknkakykhk-maker/monhero/pull/10263)。設定値・保存は同じ。公開サイトは11:22版のため、11:23版の設定の反映を待つ。実機未確認。
+V3が[main入り（#10263）](https://github.com/aknkakykhk-maker/monhero/pull/10263)。設定値・保存は同じ。公開サイト12:11版の29・60番がmainと一致。配信確認済み、実機は未確認。
 
 **モンビー｜リザルト**  
 V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/10260)。公開サイト11:22版で対象ファイルの一致も確認。実機は未確認。
