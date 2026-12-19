@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 54229ecff6f0d7f3
+// generated-sha256: 83dd2eabf8440df3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -20128,9 +20128,9 @@ const SKILL_MOTION_SETS_MAIN = Object.freeze({
     normal:[...SKILL_MOTION_SETS_BASE.Ark.normal.slice(0,8),
       skm('float',{c:'sky',fx:skmFx('fall','sakura',16,{h:50}),over:'bloom',burst:'petal'})],
     unique:[...SKILL_MOTION_SETS_BASE.Ark.unique.slice(0,6),
+      SKILL_MOTION_SETS_BASE.Ark.unique[8],
       skm('dash',{c:'sakura',fx:skmFx('orbit','sakura',10),over:'sword',line:'slash'}),
-      skm('float',{c:'ice',fx:skmFx('orbit','ring',6),over:'bloom',burst:'petal'}),
-      SKILL_MOTION_SETS_BASE.Ark.unique[8]]
+      skm('float',{c:'ice',fx:skmFx('orbit','ring',6),over:'bloom',burst:'petal'})]
   }} : {}),
   Iblis: skmRecolor(SKILL_MOTION_SETS_BASE.Ark, 'dark'),
   // ウンディーネ・ヤオビクニ: スネグーラチカと同じ並び。最後の技(アクアゲイザー・オーシャンノヴァ)と
@@ -55413,39 +55413,54 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
   return { party: beatQuestNormalizeParty({ ...s.party, look }) };
 });
 const BEAT_QUEST_LOOK_CSS = `
-.mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:#504235 url(images/story-bg/bq_castle_hall.jpg) center/cover;color:#342919}
-.mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:5px 7px;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbql,.mhbql-dye,[data-beat-quest-look-custom]{--bql-paper:#f6ecd5}
+.mhbql,.mhbql-dye{--bql-way:#595a40 url(images/story-bg/bq_field_gate.jpg) center/cover}
+.mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
+.mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 15px;border:1px solid #674b2a;border-left:4px solid #86633b;background:var(--bql-paper);box-shadow:0 2px 0 #553c2d55,0 9px 22px #2a302830}
 .mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}
-.mhbql h2{margin:0;font:900 20px/1.4 serif}.mhbql .art{width:100%;height:clamp(76px,24cqh,166px);object-fit:contain}
+.mhbql h2{align-self:stretch;margin:0;font:900 22px/1.4 serif;letter-spacing:.05em;text-align:center;border-top:1px solid #c6b08a;padding-top:5px}.mhbql .art{width:100%;height:clamp(76px,24cqh,184px);object-fit:contain}
 .mhbql input{width:100%;min-height:48px;border:1px solid #92764e;border-bottom:2px solid #654c2f;border-radius:1px;background:#fff8e5;padding:7px;text-align:center;font:800 17px/1.4 sans-serif;color:#302619}
 .mhbql input:focus-visible{outline:2px solid #594125;outline-offset:-3px}
 .mhbql .cnt{align-self:flex-end;margin-top:-5px;font-size:11px;color:#5b4529;font-variant-numeric:tabular-nums}.mhbql .note{margin:0;font-size:12px;line-height:1.4;color:#52432d;text-align:center}
 .mhbql .row,.mhbql-dye-ft{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;flex:none}
-.mhbql-skip,.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button{min-height:44px;padding:1px 4px;min-width:0;border:10px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;border-radius:0;background:transparent;box-shadow:none;color:#fff9e6;text-shadow:0 1px #302619;font:bold 13px/1.35 sans-serif}
+.mhbql .mhbql-skip,.mhbql-dye-ft .mhbql-skip,.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button{height:48px;min-height:48px;padding:1px 4px;min-width:0;border:10px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;border-radius:0;background:transparent;box-shadow:none;color:#fff9e6;text-shadow:0 1px #302619;font:bold 13px/1.35 sans-serif}
 .mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child{border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px}
 .mhbql .mhg-plate:disabled{border-image:url('images/ui/beat-quest-battle/battle-btn-disabled.png') 24 fill/12px;color:#b5ad9a;opacity:1}.mhbql .mhg-plate::before,.mhbql-dye-ft .mhg-plate::before{display:none}
-.mhbql-dye [data-dye-sheet]{container:dye/size;background:#503c28 url(images/story-bg/bq_castle_hall.jpg) center/cover;padding:max(5px,var(--mh-sa-top,0px)) max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) max(6px,var(--mh-sa-left,0px))!important;color:#392c1c}
-.mhbql-dye [data-dye-sheet]>div{width:min(100%,520px);max-width:none;background:#dfc89f url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;padding:6px 9px;gap:5px;min-width:0}
+.mhbql .row button:focus-visible,.mhbql-dye-ft button:focus-visible,.mhbql-dye [data-dye-sheet] button:focus-visible,[data-beat-quest-look-custom] button:focus-visible{outline:2px solid #373c6a;outline-offset:-3px}
+.mhbql .row .mhg-plate:focus-visible,.mhbql-dye-ft .mhg-plate:focus-visible,.mhbql-dye [data-dye-alpha-step]:focus-visible,[data-beat-quest-look-custom] [data-custom-color-step]:focus-visible,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child:focus-visible{outline-color:#ffdfa4}
+.mhbql .row button:active:not(:disabled),.mhbql-dye-ft button:active:not(:disabled),[data-beat-quest-look-custom] .mhbql-custom-acts button:active:not(:disabled){transform:translateY(1px)}
+.mhbql-dye [data-dye-sheet]{container:dye/size;background:var(--bql-way);padding:max(9px,var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) max(9px,var(--mh-sa-bottom,0px)) max(9px,var(--mh-sa-left,0px))!important;color:#392c1c}
+.mhbql-dye [data-dye-sheet]>div{width:min(100%,520px);max-width:none;gap:6px;min-width:0}
+.mhbql-dye [data-dye-sheet]>div>div:first-child{padding:5px 10px;border:1px solid #765632;border-left:4px solid #86633b;background:var(--bql-paper)}
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:nth-child(2){background:var(--bql-paper);border:1px solid #9a7d56}
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:42%}
+.mhbql-dye-ft{padding:6px;border:1px solid #9a7d56;border-left:4px solid #86633b;background:var(--bql-paper)}
 .mhbql-dye h3{color:#332817;font:900 19px/1.4 serif}
 .mhbql-dye [data-dye-stage]{border:0;border-radius:0;background:none;box-shadow:none}
-.mhbql-dye [data-dye-tabs]{gap:0;border-bottom:1px solid #9e845b}.mhbql-dye [role=tab]{min-height:44px;border:0;border-radius:0;background:transparent;color:#58412b}.mhbql-dye [aria-selected=true]{background:#695237;color:#fff5dc;box-shadow:inset 0 -3px #2f2415}
-.mhbql-dye .mh-scroll{overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}.mhbql-dye .mh-scroll .space-y-2>div{color:#3d301e;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;background:transparent;border-radius:0;padding:1px 3px}
+.mhbql-dye [data-dye-tabs]{gap:0;border-bottom:1px solid #9e845b}.mhbql-dye [role=tab]{min-height:44px;border:0;border-radius:0;background:transparent;color:#58412b}.mhbql-dye [aria-selected=true]{background:#d7dec9;color:#253729;box-shadow:inset 0 -3px #47634a}
+.mhbql-dye .mh-scroll{overscroll-behavior:contain;scrollbar-color:#947957 #f1e5ca}.mhbql-dye .mh-scroll .space-y-2>div{color:#3d301e;border:0;background:transparent;border-radius:0;padding:2px 6px}
 .mhbql-dye .mh-scroll .space-y-2>div>div:first-child,.mhbql-dye .mh-scroll .flex>span{font-size:11px;color:#493620}
-.mhbql-dye .grid-cols-5>button{min-height:48px;background:transparent;color:#342b20;border:1px solid transparent;border-bottom-color:#a68b65;border-radius:0;box-shadow:none}.mhbql-dye .grid-cols-5>button[class~="ring-2"]{border-color:#6d4d28;background-color:#e4d3b2;outline:1px solid #6d4d28;outline-offset:-2px}.mhbql-dye .grid-cols-5>button>span:last-child{font-size:11px}
+.mhbql-dye .grid-cols-5{gap:2px 4px}.mhbql-dye .grid-cols-5>button{min-height:48px;background:transparent;color:#342b20;border:1px solid transparent;border-bottom-color:#cfba96;border-radius:0;box-shadow:none}.mhbql-dye .grid-cols-5>button[class~="ring-2"]{border-color:#3b5b3e;background-color:#dce5d1;outline:1px solid #3b5b3e;outline-offset:-2px}.mhbql-dye .grid-cols-5>button>span:last-child{font-size:11px}
 .mhbql-dye input[type=range]{accent-color:#705331}.mhbql-dye [data-dye-alpha-step],[data-beat-quest-look-custom] [data-custom-color-step]{min-height:44px;color:#fff8e3;background:#5c4832;border:1px solid #947b58;border-radius:3px}
-.mhbql-dye-lead{display:flex;align-items:center;gap:3px;padding:0 6px;color:#38301f;font-size:12px;line-height:1.35}.mhbql-dye-lead img{width:32px;height:32px;object-fit:contain}
-[data-beat-quest-look-custom] .mhbql-custom-sheet{background:#d4be98 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;border:1px solid #867251;color:#312718;border-radius:0}
+.mhbql-dye-lead{display:flex;align-items:center;gap:3px;padding:2px 6px;background:var(--bql-paper);border-bottom:1px solid #9a7d56;color:#38301f;font-size:12px;line-height:1.35}.mhbql-dye-lead img{width:32px;height:32px;object-fit:contain}
+[data-beat-quest-look-custom] .mhbql-custom-sheet{background:var(--bql-paper);border:1px solid #765632;border-left:4px solid #86633b;color:#312718;border-radius:0}
 [data-beat-quest-look-custom] .mhbql-custom-sheet h3,[data-beat-quest-look-custom] [data-custom-color-numbers] b,[data-beat-quest-look-custom] [data-custom-color-numbers] small,[data-beat-quest-look-custom] [data-custom-color-steppers] span{color:#33271b}
 [data-beat-quest-look-custom] [data-custom-color-numbers]{border-color:#9e835b;background:#eee1c5;border-radius:0}[data-beat-quest-look-custom] [data-custom-color-numbers] small{font-size:10px}
 @container look (min-aspect-ratio:6/5){
 .mhbql .box{width:min(690px,100%);display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.25fr);gap:4px 12px;align-items:center}
 .mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 7;height:clamp(80px,42cqh,176px);align-self:center}
 }
+@container dye (max-height:650px) and (max-aspect-ratio:119/100){
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:39%}
+}
 @container dye (min-aspect-ratio:6/5){
 .mhbql-dye [data-dye-sheet]>div{width:min(100%,850px)}.mhbql-dye [data-dye-sheet]>div>div:nth-child(2){flex-direction:row}
-.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:100%;width:36%}.mhbql-dye-ft{width:min(470px,100%);align-self:end}
+.mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:100%;width:42%}.mhbql-dye-ft{width:min(58%,470px);align-self:end}
 }
 [data-beat-quest-look-custom]{container:custom/size}
+@container custom (max-aspect-ratio:119/100){
+[data-beat-quest-look-custom] .mhbql-custom-sheet>.flex-col>.aspect-square{width:min(100%,192px,29cqh)!important}
+}
 @container custom (min-aspect-ratio:6/5){
 [data-beat-quest-look-custom] .mhbql-custom-sheet{width:min(658px,100%);max-width:none;padding:8px 12px}
 .mhbql-custom-sheet>.flex-col{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;align-items:center;gap:4px 12px}
@@ -85452,6 +85467,17 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   58: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   59: Object.freeze({ sp: 'Golem', name: '荷の押し手' }),
   60: Object.freeze({ sp: 'Oboro', name: 'ワーム', art: 'new' }),
+  // 第7章 雷の峠(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch7-script-draft_v3.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
+  61: Object.freeze({ sp: 'Kuromy', name: '岩陰の雷ヤモリ', art: 'new' }),
+  62: Object.freeze({ sp: 'Zan', name: '雨鳴りの大ムカデ', art: 'new' }),
+  63: Object.freeze({ sp: 'Monol', name: '標石担ぎ' }),
+  64: Object.freeze({ sp: 'Undine', name: '沢渡りの番人' }),
+  65: Object.freeze({ sp: 'KenshiMocchi', name: '雷樋の走り獣' }),
+  66: Object.freeze({ sp: 'Mitarashi', name: '薪置き場の火の玉', art: 'new' }),
+  67: Object.freeze({ sp: 'Pixie', name: '脊の雷ツバメ', art: 'new' }),
+  68: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  69: Object.freeze({ sp: 'Golem', name: '峠の荷降ろし' }),
+  70: Object.freeze({ sp: 'Tiger', name: 'ライガー' }),
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -85550,6 +85576,16 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   58: Object.freeze({ hp: 67000, atk: 2.28, adventureTaken: 2.96, crowdAtkScale: 0.96 }),
   59: Object.freeze({ hp: 59500, atk: 0.55, adventureTaken: 2.99, crowdAtkScale: 0.94 }),
   60: Object.freeze({ hp: 58500, atk: 2.06, adventureTaken: 3.02, crowdAtkScale: 0.92 }),
+  61: Object.freeze({ hp: 57000, atk: 2, adventureTaken: 3.05, crowdAtkScale: 0.8 }),
+  62: Object.freeze({ hp: 68500, atk: 1.3, adventureTaken: 3.08, crowdAtkScale: 0.79 }),
+  63: Object.freeze({ hp: 51500, atk: 1.23, adventureTaken: 3.11, crowdAtkScale: 0.78 }),
+  64: Object.freeze({ hp: 64000, atk: 4.27, adventureTaken: 3.14, crowdAtkScale: 0.77 }),
+  65: Object.freeze({ hp: 72000, atk: 0.8, adventureTaken: 3.17, crowdAtkScale: 0.76 }),
+  66: Object.freeze({ hp: 81000, atk: 1.83, adventureTaken: 3.2, crowdAtkScale: 0.74 }),
+  67: Object.freeze({ hp: 86000, atk: 4.5, adventureTaken: 3.23, crowdAtkScale: 0.73 }),
+  68: Object.freeze({ hp: 75500, atk: 4.61, adventureTaken: 3.26, crowdAtkScale: 0.72 }),
+  69: Object.freeze({ hp: 69000, atk: 0.67, adventureTaken: 3.29, crowdAtkScale: 0.7 }),
+  70: Object.freeze({ hp: 74000, atk: 1.13, adventureTaken: 3.32, crowdAtkScale: 0.68 }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
