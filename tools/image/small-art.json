@@ -607,5 +607,12 @@
   "w": 240,
   "h": 240,
   "where": "ビートクエスト第2章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq3_map_island.jpg": {
+  "src": "3c0f1162daea7078",
+  "out": "images/small-art/story-bg/bq3_map_island.jpg",
+  "w": 720,
+  "h": 720,
+  "where": "ビートクエスト第3章の物語の地図の地・クエストの画面の物語の札"
  }
 }

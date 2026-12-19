@@ -81,6 +81,10 @@ const STORY_BG_BQ3_GROVE = "images/story-bg/bq3_bg_grove.jpg?v=1d026c2599a5"; //
 const STORY_BG_BQ3_BELL_TOWN = "images/story-bg/bq3_bg_bell_town.jpg?v=edc237d67cf3"; // 鈴の通り(第3話)
 const STORY_BG_BQ3_ISLAND_INN = "images/story-bg/bq3_bg_island_inn.jpg?v=5c2867e4454c"; // 島の宿(第3・6・9話)
 const STORY_BG_BQ3_HERB_HILL = "images/story-bg/bq3_bg_herb_hill.jpg?v=60f291b79364"; // 薬草畑(第5話)
+const STORY_BG_BQ3_CHEST_CAPE = "images/story-bg/bq3_bg_chest_cape.jpg?v=87e8c00a2bd3"; // 岬(第10話・色が戻る前)
+const STORY_BG_BQ3_CHEST_CAPE_COLOR = "images/story-bg/bq3_bg_chest_cape_color.jpg?v=186682d0a7a9"; // 岬(第10話・色が戻った後)
+const STORY_BG_BQ3_ISLAND_QUAY = "images/story-bg/bq3_bg_island_quay.jpg?v=0fd6cf3dd93c"; // 荷揚げ場(第6・8話)
+const STORY_BG_BQ3_STOREHOUSE = "images/story-bg/bq3_bg_storehouse.jpg?v=307b1dd86a27"; // 倉庫(第7・8話)
 // ビートクエスト体験版の告知ポスター(2026-12-15 チャッピー作の絵の下の帯に「12月15日 15時 公開」を入れた物。原本 tools/art-sources/beat-quest-trial/received/)。
 //   告知のお話「広場の掲示板」の一枚絵(still:'bq_trial_notice')。一枚絵は横 2:1 なので横長(1000×500)、縦の画面は正方形(880×880・_tate)を幅いっぱいに出す。
 //   正方形は更新情報の絵と同じファイルを指す(写しは作らない)
@@ -154,6 +158,10 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
   bq3_island_inn: STORY_BG_BQ3_ISLAND_INN,
   bq3_herb_hill: STORY_BG_BQ3_HERB_HILL,
+  bq3_chest_cape: STORY_BG_BQ3_CHEST_CAPE,
+  bq3_chest_cape_color: STORY_BG_BQ3_CHEST_CAPE_COLOR,
+  bq3_island_quay: STORY_BG_BQ3_ISLAND_QUAY,
+  bq3_storehouse: STORY_BG_BQ3_STOREHOUSE,
 });
 // スネグーラチカの高解像度の立ち絵。顔アイコン(make-face-icons.js)の元絵で、覚醒のほうはマーケットのアイコン商品で使う。
 // 本体の絵(images-ally.js の SNEGUROCHKA_IMG)とは別ファイルなので、ここで持つ
