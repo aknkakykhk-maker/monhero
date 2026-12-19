@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4f58a1f57495da45
+// generated-sha256: e66b893396242f4a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47126,7 +47126,9 @@ const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
       const d = song.difficulties && song.difficulties[diffId];
       const level = Number(d && d.level), order = d ? rhythmDungeonOrderLevel(song.songId, diffId, d) : NaN; // level は画面に出す Lv.・order は並べる Lv.
       if (!d || !Number.isFinite(level) || level <= 0 || !Number.isFinite(order) || order <= 0) continue;
-      if (Array.isArray(d.notes) && d.notes.length === 0) continue;
+      // 遅延譜面は個数だけを見る。notes を持たない札の扱いはそのまま。
+      const lazy = typeof mhChartLazyOf === 'function' && mhChartLazyOf(d);
+      if (lazy ? d.totalNotes === 0 : Array.isArray(d.notes) && d.notes.length === 0) continue;
       if (typeof unlocked === 'function' && !unlocked(song.songId, diffId)) continue; // 開いていない難易度は出さない
       const owner = typeof rhythmSongOwnerId === 'function' ? rhythmSongOwnerId(song.songId) : song.songId;
       out.push({ songId: song.songId, owner, diffId, level, order, durationMs: Number(d.durationMs) || 0 });
