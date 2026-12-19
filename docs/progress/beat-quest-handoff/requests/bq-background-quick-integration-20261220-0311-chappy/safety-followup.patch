@@ -1,0 +1,47 @@
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -5155,7 +5155,10 @@
+     const st = BEAT_QUEST_STORE.get();
+     return !st.battle && st.entryRead === 'ready' && !st.tavernPending;
+   };
+-  const bqQuickMapAllowed = bqQuickV1On() && bqQuickStoreReady() && (bqQuickAreaRef.current === 'map' || bqQuickAreaRef.current === 'gear')
++  // Keep live progression separate from terminal receipts. Some existing wave transitions
++  // launch asynchronous saves or untracked timeouts; a single effect's ref cannot drain them.
++  const bqQuickLiveV1On = () => bqQuickV1On() && BEAT_QUEST_BG_QUICK_LIVE_RELEASE === true;
++  const bqQuickMapAllowed = bqQuickLiveV1On() && bqQuickStoreReady() && (bqQuickAreaRef.current === 'map' || bqQuickAreaRef.current === 'gear')
+     && bqQuickBusyRef.current === 0 && !bqQuickOverlayRef.current && !debugBattle
+     && typeof document !== 'undefined' && !document.hidden;
+   // Cropping the allowlist at render time is not enough: a microtask or timer can have been
+@@ -5166,7 +5169,7 @@
+     const gs = gameStateNowRef.current;
+     if (gs === 'RHYTHM_PLAY') return false;
+     if (gs !== 'RHYTHM_QUEST') return true;
+-    return bqQuickStoreReady() && !bqQuickOverlayRef.current && bqQuickBusyRef.current === 0
++    return bqQuickLiveV1On() && bqQuickStoreReady() && !bqQuickOverlayRef.current && bqQuickBusyRef.current === 0
+       && (bqQuickAreaRef.current === 'map' || bqQuickAreaRef.current === 'gear')
+       && autoRepeatRef.current && !debugBattle;
+   };
+@@ -15253,7 +15256,10 @@
+     battleFxRenewUiSe('ko'); // 一新の演出(公開の印が入っているときだけ鳴る)
+     // 裏クイックがクリスマスのイベントページ・事件簿で回っているあいだは鳴らさない(ジングルは曲を止めるので、事件簿の曲が途切れる・r1126-072)
+     //   MFバトルカードの画面で裏の周回が回っているあいだも鳴らさない(ジングルがカードの曲を止める・台帳 r1126-101 追記2)
+-    if ((!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
++    const bqFront = gameStateNowRef.current;
++    const bqQuiet = bqQuickV1On() && ((bqFront === 'RHYTHM_QUEST' && beatQuestQuickNoSongCatchup())
++      || (bqFront === 'RHYTHM_PLAY' && bqQuickNoSongCatchupRef.current));
++    if (!bqQuiet && (!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
+     // 呼ぶ側は、今回のぶん(damage・distDamage)を足してからここへ来る。合計は「いまの値」から読む(上の currentWaveDamageRef の説明)
+     const totalWaveDamage=waveDamageAtDefeat(currentWaveDamageRef.current,currentWaveDamage,damage);
+     const waveMult=1.0+(wave*0.1); const remainingTurns=Math.max(0,21-turnCount);
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -195,6 +195,9 @@
+ const BEAT_QUEST_OPEN_AT = { v: '' };
+ // Disabled until the normal Quick economy can be committed atomically with the receipt.
+ const BEAT_QUEST_BG_QUICK_RELEASE = false;
++// Safety: do not schedule real background turns until the legacy turn, wave save and
++// delayed training/teaching paths have one bounded, observable drain before a foreground battle.
++const BEAT_QUEST_BG_QUICK_LIVE_RELEASE = false;
+ const BEAT_QUEST_QUICK_BRIDGE = { snapshot: null, scene: null, hold: null };
+ let beatQuestQuickTicket = null;
+ const useBeatQuestQuickBlock = (blocked) => {
