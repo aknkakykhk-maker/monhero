@@ -37,9 +37,9 @@ const CHANGELOG = [
   {
     // クリスマス特別編の公開(印 XMAS_SPECIAL_OPEN)。★日時は公開の日に実時刻へ直す(予告の告知の notifyUntil と notifyFrom も同じ時刻に)。
     //   一覧は作品名だけ(社長の決め)。中身・終盤・クリア後の事は書かない(ネタバレ)
-    date: "2026-12-19 13:40", type:'content', group:'event', title:'【開催中】『光の輪に花が咲くまで』', status:'new',
+    date: "2026-12-19 21:53", type:'content', group:'event', title:'【開催中】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
-    assistantNotice:{ id:'update_notice_xmas_special_2026_open_v1', type:'content', notifyFrom:'2026-12-19T13:40:00+09:00', notifyUntil:'2026-12-31T04:00:00+09:00' },
+    assistantNotice:{ id:'update_notice_xmas_special_2026_open_v1', type:'content', notifyFrom:'2026-12-19T21:53:00+09:00', notifyUntil:'2026-12-31T04:00:00+09:00' },
     items:[
       'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が加わりました。',
       '白いうさぎとみゅあの、クリスマスの物語です。',
@@ -50,7 +50,7 @@ const CHANGELOG = [
   {
     // フロリエルの公開(印 FLORIEL_OPEN)。★日時は公開の日に実時刻へ直す。
     //   絵は tools/image/make-floriel-lineage-notice.js(RELEASE=1)と make-floriel-release-notice.js(紹介カード。技を直したら流し直す)
-    date: "2026-12-19 13:40", type:'update', group:'monster', title:'新モンスター「フロリエル」が仲間になりました', status:'new',
+    date: "2026-12-19 21:53", type:'update', group:'monster', title:'新モンスター「フロリエル」が仲間になりました', status:'new',
     image:'images/events/floriel-release-notice.jpg?v=c1039b452998',
     items:[
       '雪うさぎのような姿をした珍しいアーク「フロリエル」が登場。マーケットに円盤石が並びます。',
@@ -92,7 +92,7 @@ const CHANGELOG = [
   {
     date: "2026-12-19 09:20", type:'content', group:'event', title:'【予告】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
-    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-19T13:40:00+09:00' }, // 予告の告知は公開の時刻で止める(公開の告知と重ねない・聖夜の名探偵の予告と同じ形)。項目は残す
+    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-19T21:53:00+09:00' }, // 予告の告知は公開の時刻で止める(公開の告知と重ねない・聖夜の名探偵の予告と同じ形)。項目は残す
     items:[
       'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が近日加わります。',
       '白いうさぎとみゅあの、クリスマスの物語です。',
