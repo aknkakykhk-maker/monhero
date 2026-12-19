@@ -1,0 +1,4049 @@
+{
+  "chartCount": 114,
+  "peaks": [
+    {
+      "songId": "zenbu_hissatsuwaza",
+      "name": "全部必殺技でつ( `･ω･)",
+      "level": 75,
+      "whole": 776,
+      "atMs": 82377,
+      "closed": {
+        "total": 86,
+        "kind": {
+          "TAP": 86,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 84,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 77
+      },
+      "openEndPeak": {
+        "count": 86,
+        "start": 82377
+      }
+    },
+    {
+      "songId": "mu_itsuwari_no_gaika",
+      "name": "MŪ：偽りの凱歌",
+      "level": 80,
+      "whole": 684,
+      "atMs": 22567,
+      "closed": {
+        "total": 80,
+        "kind": {
+          "TAP": 79,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 66,
+        "simultaneousGroups": 14,
+        "simultaneousHeads": 28,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 80,
+        "start": 22567
+      }
+    },
+    {
+      "songId": "three_y_three_s",
+      "name": "3y3s",
+      "level": 75,
+      "whole": 637,
+      "atMs": 26144,
+      "closed": {
+        "total": 77,
+        "kind": {
+          "TAP": 76,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 70,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 78
+      },
+      "openEndPeak": {
+        "count": 77,
+        "start": 26144
+      }
+    },
+    {
+      "songId": "grievous_lady",
+      "name": "Grievous Lady",
+      "level": 64,
+      "whole": 634,
+      "atMs": 55597,
+      "closed": {
+        "total": 73,
+        "kind": {
+          "TAP": 66,
+          "FLICK": 0,
+          "HOLD": 6,
+          "SLIDE": 1
+        },
+        "starts": 66,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 71
+      },
+      "openEndPeak": {
+        "count": 73,
+        "start": 55954
+      }
+    },
+    {
+      "songId": "walkure",
+      "name": "ワルキューレ",
+      "level": 60,
+      "whole": 2855,
+      "atMs": 576587,
+      "closed": {
+        "total": 72,
+        "kind": {
+          "TAP": 72,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 66,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 69
+      },
+      "openEndPeak": {
+        "count": 72,
+        "start": 576587
+      }
+    },
+    {
+      "songId": "almagest",
+      "name": "Almagest",
+      "level": 71,
+      "whole": 613,
+      "atMs": 64053,
+      "closed": {
+        "total": 70,
+        "kind": {
+          "TAP": 70,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 50,
+        "simultaneousGroups": 20,
+        "simultaneousHeads": 40,
+        "largestGroup": 2,
+        "minGapMs": 84
+      },
+      "openEndPeak": {
+        "count": 70,
+        "start": 64053
+      }
+    },
+    {
+      "songId": "megalovania_sans",
+      "name": "メガロバニア",
+      "level": 74,
+      "whole": 971,
+      "atMs": 50451,
+      "closed": {
+        "total": 70,
+        "kind": {
+          "TAP": 69,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 65,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 62
+      },
+      "openEndPeak": {
+        "count": 69,
+        "start": 50263
+      }
+    },
+    {
+      "songId": "lamia",
+      "name": "LAMIA",
+      "level": 77,
+      "whole": 728,
+      "atMs": 23670,
+      "closed": {
+        "total": 69,
+        "kind": {
+          "TAP": 65,
+          "FLICK": 1,
+          "HOLD": 1,
+          "SLIDE": 2
+        },
+        "starts": 65,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 75
+      },
+      "openEndPeak": {
+        "count": 69,
+        "start": 23670
+      }
+    },
+    {
+      "songId": "dr_wily_stage_1",
+      "name": "Dr.WILY STAGE 1",
+      "level": 76,
+      "whole": 915,
+      "atMs": 107551,
+      "closed": {
+        "total": 68,
+        "kind": {
+          "TAP": 67,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 68,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 83
+      },
+      "openEndPeak": {
+        "count": 67,
+        "start": 107551
+      }
+    },
+    {
+      "songId": "nnrt",
+      "name": "NNRT",
+      "level": 77,
+      "whole": 664,
+      "atMs": 34710,
+      "closed": {
+        "total": 67,
+        "kind": {
+          "TAP": 63,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 65,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 74
+      },
+      "openEndPeak": {
+        "count": 67,
+        "start": 34710
+      }
+    },
+    {
+      "songId": "dr_wily_stage_1_okkussenman",
+      "name": "Dr.WILY STAGE 1",
+      "level": 66,
+      "whole": 864,
+      "atMs": 149152,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 61,
+          "FLICK": 4,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 60,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 83
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 149152
+      }
+    },
+    {
+      "songId": "dullahan",
+      "name": "デュラハンテーマ",
+      "level": 58,
+      "whole": 543,
+      "atMs": 63003,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 66,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 55,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 100
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 63303
+      }
+    },
+    {
+      "songId": "humanoid",
+      "name": "ヒューマノイド",
+      "level": 75,
+      "whole": 615,
+      "atMs": 38907,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 66,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 61,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 94
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 38907
+      }
+    },
+    {
+      "songId": "reason_short",
+      "name": "Reason",
+      "level": 73,
+      "whole": 738,
+      "atMs": 14340,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 66,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 66,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 14340
+      }
+    },
+    {
+      "songId": "rose",
+      "name": "ROSE",
+      "level": 51,
+      "whole": 638,
+      "atMs": 146836,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 64,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 51,
+        "simultaneousGroups": 15,
+        "simultaneousHeads": 30,
+        "largestGroup": 2,
+        "minGapMs": 120
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 146836
+      }
+    },
+    {
+      "songId": "tsuki_ga_michiru_mae_ni",
+      "name": "月が満ちる前に",
+      "level": 64,
+      "whole": 1419,
+      "atMs": 256438,
+      "closed": {
+        "total": 66,
+        "kind": {
+          "TAP": 64,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 63,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 66,
+        "start": 256438
+      }
+    },
+    {
+      "songId": "amakakeru_tsubasa",
+      "name": "天翔る翼",
+      "level": 66,
+      "whole": 522,
+      "atMs": 12129,
+      "closed": {
+        "total": 65,
+        "kind": {
+          "TAP": 63,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 1
+        },
+        "starts": 56,
+        "simultaneousGroups": 9,
+        "simultaneousHeads": 18,
+        "largestGroup": 2,
+        "minGapMs": 72
+      },
+      "openEndPeak": {
+        "count": 65,
+        "start": 12129
+      }
+    },
+    {
+      "songId": "gourmet_race_64",
+      "name": "グルメレース",
+      "level": 67,
+      "whole": 875,
+      "atMs": 122662,
+      "closed": {
+        "total": 64,
+        "kind": {
+          "TAP": 63,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 58,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 80
+      },
+      "openEndPeak": {
+        "count": 64,
+        "start": 122662
+      }
+    },
+    {
+      "songId": "light_player",
+      "name": "light player",
+      "level": 53,
+      "whole": 1249,
+      "atMs": 52822,
+      "closed": {
+        "total": 64,
+        "kind": {
+          "TAP": 59,
+          "FLICK": 4,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 51,
+        "simultaneousGroups": 13,
+        "simultaneousHeads": 26,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 64,
+        "start": 52822
+      }
+    },
+    {
+      "songId": "beyond_the_same_sky",
+      "name": "Beyond the Same Sky",
+      "level": 54,
+      "whole": 1251,
+      "atMs": 99727,
+      "closed": {
+        "total": 63,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 3,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 62,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 84
+      },
+      "openEndPeak": {
+        "count": 63,
+        "start": 99727
+      }
+    },
+    {
+      "songId": "reason",
+      "name": "Reason",
+      "level": 75,
+      "whole": 1733,
+      "atMs": 72710,
+      "closed": {
+        "total": 63,
+        "kind": {
+          "TAP": 60,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 60,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 63,
+        "start": 72710
+      }
+    },
+    {
+      "songId": "tsuki_ga_michiru_mae_ni_short",
+      "name": "月が満ちる前に",
+      "level": 65,
+      "whole": 562,
+      "atMs": 33798,
+      "closed": {
+        "total": 63,
+        "kind": {
+          "TAP": 60,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 60,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 63,
+        "start": 33798
+      }
+    },
+    {
+      "songId": "big_bridge_no_shitou",
+      "name": "ビッグブリッヂの死闘",
+      "level": 63,
+      "whole": 714,
+      "atMs": 8319,
+      "closed": {
+        "total": 62,
+        "kind": {
+          "TAP": 62,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 62,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 84
+      },
+      "openEndPeak": {
+        "count": 62,
+        "start": 8319
+      }
+    },
+    {
+      "songId": "freedom_dive",
+      "name": "FREEDOM DiVE↓",
+      "level": 71,
+      "whole": 782,
+      "atMs": 63838,
+      "closed": {
+        "total": 62,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 0,
+          "HOLD": 3,
+          "SLIDE": 1
+        },
+        "starts": 54,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 67
+      },
+      "openEndPeak": {
+        "count": 62,
+        "start": 63838
+      }
+    },
+    {
+      "songId": "sheriruth",
+      "name": "Sheriruth",
+      "level": 51,
+      "whole": 624,
+      "atMs": 94122,
+      "closed": {
+        "total": 62,
+        "kind": {
+          "TAP": 59,
+          "FLICK": 0,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 47,
+        "simultaneousGroups": 15,
+        "simultaneousHeads": 30,
+        "largestGroup": 2,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 62,
+        "start": 94122
+      }
+    },
+    {
+      "songId": "the_city_beneath_the_comets_full",
+      "name": "The City Beneath the Comets",
+      "level": 62,
+      "whole": 1146,
+      "atMs": 200550,
+      "closed": {
+        "total": 62,
+        "kind": {
+          "TAP": 60,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 59,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 89
+      },
+      "openEndPeak": {
+        "count": 62,
+        "start": 200550
+      }
+    },
+    {
+      "songId": "glass_crown_short",
+      "name": "Glass Crown",
+      "level": 58,
+      "whole": 443,
+      "atMs": 81643,
+      "closed": {
+        "total": 61,
+        "kind": {
+          "TAP": 61,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 56,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 108
+      },
+      "openEndPeak": {
+        "count": 61,
+        "start": 81643
+      }
+    },
+    {
+      "songId": "light_player_short",
+      "name": "light player",
+      "level": 51,
+      "whole": 678,
+      "atMs": 50267,
+      "closed": {
+        "total": 61,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 48,
+        "simultaneousGroups": 13,
+        "simultaneousHeads": 26,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 61,
+        "start": 50267
+      }
+    },
+    {
+      "songId": "erfolg",
+      "name": "Erfolg",
+      "level": 58,
+      "whole": 906,
+      "atMs": 144179,
+      "closed": {
+        "total": 60,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 53,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 70
+      },
+      "openEndPeak": {
+        "count": 60,
+        "start": 144179
+      }
+    },
+    {
+      "songId": "glass_crown",
+      "name": "Glass Crown",
+      "level": 69,
+      "whole": 1136,
+      "atMs": 201360,
+      "closed": {
+        "total": 60,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 2
+        },
+        "starts": 53,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 108
+      },
+      "openEndPeak": {
+        "count": 60,
+        "start": 201360
+      }
+    },
+    {
+      "songId": "hopes_and_dreams",
+      "name": "Hopes and Dreams",
+      "level": 41,
+      "whole": 840,
+      "atMs": 81241,
+      "closed": {
+        "total": 60,
+        "kind": {
+          "TAP": 58,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 52,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 60,
+        "start": 81241
+      }
+    },
+    {
+      "songId": "the_city_beneath_the_comets",
+      "name": "The City Beneath the Comets",
+      "level": 59,
+      "whole": 655,
+      "atMs": 146244,
+      "closed": {
+        "total": 60,
+        "kind": {
+          "TAP": 59,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 58,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 60,
+        "start": 146244
+      }
+    },
+    {
+      "songId": "black_shout",
+      "name": "BLACK SHOUT",
+      "level": 60,
+      "whole": 508,
+      "atMs": 56265,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 56,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 51,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 56265
+      }
+    },
+    {
+      "songId": "dear_santa",
+      "name": "Dear Santa",
+      "level": 61,
+      "whole": 963,
+      "atMs": 147992,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 4
+        },
+        "starts": 55,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 75
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 147992
+      }
+    },
+    {
+      "songId": "kindan_no_resistance",
+      "name": "禁断のレジスタンス",
+      "level": 55,
+      "whole": 762,
+      "atMs": 62411,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 56,
+          "FLICK": 1,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 54,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 83
+      },
+      "openEndPeak": {
+        "count": 57,
+        "start": 62577
+      }
+    },
+    {
+      "songId": "midnight_studio",
+      "name": "Midnight Studio",
+      "level": 46,
+      "whole": 760,
+      "atMs": 197139,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 56,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 2
+        },
+        "starts": 50,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 101
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 197139
+      }
+    },
+    {
+      "songId": "monster_hero",
+      "name": "Monster Hero",
+      "level": 51,
+      "whole": 652,
+      "atMs": 140198,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 57,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 58,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 86
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 140198
+      }
+    },
+    {
+      "songId": "rebellion",
+      "name": "Rebellion",
+      "level": 49,
+      "whole": 1168,
+      "atMs": 151910,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 54,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 47,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 77
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 151910
+      }
+    },
+    {
+      "songId": "thunderbolt",
+      "name": "Thunderbolt",
+      "level": 61,
+      "whole": 656,
+      "atMs": 40651,
+      "closed": {
+        "total": 58,
+        "kind": {
+          "TAP": 57,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 55,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 58,
+        "start": 40651
+      }
+    },
+    {
+      "songId": "altar_world_tree",
+      "name": "Altar of the World Tree, Beneath the White Night",
+      "level": 47,
+      "whole": 1551,
+      "atMs": 343413,
+      "closed": {
+        "total": 57,
+        "kind": {
+          "TAP": 56,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 1
+        },
+        "starts": 52,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 91
+      },
+      "openEndPeak": {
+        "count": 57,
+        "start": 343413
+      }
+    },
+    {
+      "songId": "anima",
+      "name": "ANiMA",
+      "level": 57,
+      "whole": 522,
+      "atMs": 26849,
+      "closed": {
+        "total": 57,
+        "kind": {
+          "TAP": 55,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 49,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 57,
+        "start": 26849
+      }
+    },
+    {
+      "songId": "eiki_boss_remix",
+      "name": "綺季一閃",
+      "level": 49,
+      "whole": 812,
+      "atMs": 201818,
+      "closed": {
+        "total": 57,
+        "kind": {
+          "TAP": 54,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 55,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 97
+      },
+      "openEndPeak": {
+        "count": 57,
+        "start": 201818
+      }
+    },
+    {
+      "songId": "megalovania_smash",
+      "name": "MEGALOVANIA",
+      "level": 40,
+      "whole": 587,
+      "atMs": 108761,
+      "closed": {
+        "total": 57,
+        "kind": {
+          "TAP": 57,
+          "FLICK": 0,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 49,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 125
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 108886
+      }
+    },
+    {
+      "songId": "altar_world_tree_short",
+      "name": "Altar of the World Tree, Beneath the White Night",
+      "level": 53,
+      "whole": 570,
+      "atMs": 83946,
+      "closed": {
+        "total": 56,
+        "kind": {
+          "TAP": 55,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 53,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 91
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 83946
+      }
+    },
+    {
+      "songId": "journey",
+      "name": "Journey",
+      "level": 51,
+      "whole": 706,
+      "atMs": 92147,
+      "closed": {
+        "total": 56,
+        "kind": {
+          "TAP": 54,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 47,
+        "simultaneousGroups": 9,
+        "simultaneousHeads": 18,
+        "largestGroup": 2,
+        "minGapMs": 117
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 92147
+      }
+    },
+    {
+      "songId": "rising_hope",
+      "name": "Rising Hope",
+      "level": 57,
+      "whole": 439,
+      "atMs": 64973,
+      "closed": {
+        "total": 56,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 4,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 48,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 79
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 64973
+      }
+    },
+    {
+      "songId": "seasons_of_a_little_plaza",
+      "name": "僕たちのページは晴れ模様",
+      "level": 44,
+      "whole": 707,
+      "atMs": 125635,
+      "closed": {
+        "total": 56,
+        "kind": {
+          "TAP": 53,
+          "FLICK": 3,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 53,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 125635
+      }
+    },
+    {
+      "songId": "six_eternel_beat",
+      "name": "SIX ÉTERNEL",
+      "level": 62,
+      "whole": 804,
+      "atMs": 105892,
+      "closed": {
+        "total": 56,
+        "kind": {
+          "TAP": 54,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 50,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 54
+      },
+      "openEndPeak": {
+        "count": 56,
+        "start": 105892
+      }
+    },
+    {
+      "songId": "beyond_the_same_sky_short",
+      "name": "Beyond the Same Sky",
+      "level": 62,
+      "whole": 712,
+      "atMs": 60036,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 51,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 52,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 84
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 60036
+      }
+    },
+    {
+      "songId": "dear_santa_short",
+      "name": "Dear Santa",
+      "level": 56,
+      "whole": 340,
+      "atMs": 67896,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 51,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 54,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 75
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 67896
+      }
+    },
+    {
+      "songId": "hopes_and_dreams_short",
+      "name": "Hopes and Dreams",
+      "level": 42,
+      "whole": 523,
+      "atMs": 73376,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 53,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 48,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 73376
+      }
+    },
+    {
+      "songId": "kiki_issen",
+      "name": "綺季一閃",
+      "level": 48,
+      "whole": 979,
+      "atMs": 214819,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 54,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 49,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 96
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 214819
+      }
+    },
+    {
+      "songId": "rose_short",
+      "name": "ROSE",
+      "level": 49,
+      "whole": 434,
+      "atMs": 86716,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 52,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 2
+        },
+        "starts": 41,
+        "simultaneousGroups": 14,
+        "simultaneousHeads": 28,
+        "largestGroup": 2,
+        "minGapMs": 120
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 86716
+      }
+    },
+    {
+      "songId": "rpg_short",
+      "name": "RPG",
+      "level": 46,
+      "whole": 399,
+      "atMs": 13776,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 51,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 53,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 85
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 13776
+      }
+    },
+    {
+      "songId": "the_kiosk_beat",
+      "name": "the kiosk beat",
+      "level": 47,
+      "whole": 752,
+      "atMs": 69322,
+      "closed": {
+        "total": 55,
+        "kind": {
+          "TAP": 53,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 54,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 76
+      },
+      "openEndPeak": {
+        "count": 55,
+        "start": 69322
+      }
+    },
+    {
+      "songId": "kiss_mystery",
+      "name": "Kissからはじまるミステリー",
+      "level": 43,
+      "whole": 1333,
+      "atMs": 221199,
+      "closed": {
+        "total": 54,
+        "kind": {
+          "TAP": 53,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 46,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 133
+      },
+      "openEndPeak": {
+        "count": 54,
+        "start": 221199
+      }
+    },
+    {
+      "songId": "rpg",
+      "name": "RPG",
+      "level": 46,
+      "whole": 1044,
+      "atMs": 197549,
+      "closed": {
+        "total": 54,
+        "kind": {
+          "TAP": 49,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 50,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 85
+      },
+      "openEndPeak": {
+        "count": 54,
+        "start": 197549
+      }
+    },
+    {
+      "songId": "mou_hitotsu_no_sekai_e",
+      "name": "もう一つの世界へ",
+      "level": 43,
+      "whole": 887,
+      "atMs": 137984,
+      "closed": {
+        "total": 53,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 47,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 80
+      },
+      "openEndPeak": {
+        "count": 53,
+        "start": 138464
+      }
+    },
+    {
+      "songId": "sparkling_pink_overture",
+      "name": "Sparkling Pink Overture",
+      "level": 51,
+      "whole": 593,
+      "atMs": 50866,
+      "closed": {
+        "total": 53,
+        "kind": {
+          "TAP": 48,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 49,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 47
+      },
+      "openEndPeak": {
+        "count": 53,
+        "start": 50866
+      }
+    },
+    {
+      "songId": "against_my_own_shadow",
+      "name": "Against My Own Shadow",
+      "level": 49,
+      "whole": 437,
+      "atMs": 8415,
+      "closed": {
+        "total": 52,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 44,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 104
+      },
+      "openEndPeak": {
+        "count": 52,
+        "start": 8415
+      }
+    },
+    {
+      "songId": "emerald_rush",
+      "name": "Emerald Rush",
+      "level": 43,
+      "whole": 482,
+      "atMs": 43820,
+      "closed": {
+        "total": 52,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 1
+        },
+        "starts": 39,
+        "simultaneousGroups": 13,
+        "simultaneousHeads": 26,
+        "largestGroup": 2,
+        "minGapMs": 99
+      },
+      "openEndPeak": {
+        "count": 52,
+        "start": 43820
+      }
+    },
+    {
+      "songId": "evans",
+      "name": "Evans",
+      "level": 51,
+      "whole": 462,
+      "atMs": 94580,
+      "closed": {
+        "total": 52,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 50,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 81
+      },
+      "openEndPeak": {
+        "count": 52,
+        "start": 94580
+      }
+    },
+    {
+      "songId": "haruka",
+      "name": "ハルカ",
+      "level": 61,
+      "whole": 492,
+      "atMs": 41287,
+      "closed": {
+        "total": 52,
+        "kind": {
+          "TAP": 46,
+          "FLICK": 3,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 47,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 75
+      },
+      "openEndPeak": {
+        "count": 52,
+        "start": 41287
+      }
+    },
+    {
+      "songId": "walkure_short",
+      "name": "ワルキューレ",
+      "level": 49,
+      "whole": 713,
+      "atMs": 151669,
+      "closed": {
+        "total": 52,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 51,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 69
+      },
+      "openEndPeak": {
+        "count": 52,
+        "start": 151669
+      }
+    },
+    {
+      "songId": "crazy_party_night",
+      "name": "Crazy Party Night",
+      "level": 42,
+      "whole": 363,
+      "atMs": 68641,
+      "closed": {
+        "total": 51,
+        "kind": {
+          "TAP": 50,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 40,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 117
+      },
+      "openEndPeak": {
+        "count": 51,
+        "start": 68641
+      }
+    },
+    {
+      "songId": "eiyuu_no_akashi_milktea",
+      "name": "英雄の証",
+      "level": 52,
+      "whole": 645,
+      "atMs": 90545,
+      "closed": {
+        "total": 51,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 5,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 46,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 78
+      },
+      "openEndPeak": {
+        "count": 51,
+        "start": 90545
+      }
+    },
+    {
+      "songId": "rebellion_short",
+      "name": "Rebellion",
+      "level": 51,
+      "whole": 720,
+      "atMs": 5111,
+      "closed": {
+        "total": 51,
+        "kind": {
+          "TAP": 47,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 49,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 77
+      },
+      "openEndPeak": {
+        "count": 51,
+        "start": 5111
+      }
+    },
+    {
+      "songId": "saudade_short",
+      "name": "サウダージ",
+      "level": 36,
+      "whole": 310,
+      "atMs": 63102,
+      "closed": {
+        "total": 51,
+        "kind": {
+          "TAP": 49,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 40,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 124
+      },
+      "openEndPeak": {
+        "count": 51,
+        "start": 63102
+      }
+    },
+    {
+      "songId": "winter_fall",
+      "name": "winter fall",
+      "level": 45,
+      "whole": 1186,
+      "atMs": 177578,
+      "closed": {
+        "total": 51,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 2
+        },
+        "starts": 42,
+        "simultaneousGroups": 9,
+        "simultaneousHeads": 18,
+        "largestGroup": 2,
+        "minGapMs": 90
+      },
+      "openEndPeak": {
+        "count": 51,
+        "start": 177578
+      }
+    },
+    {
+      "songId": "battle_5",
+      "name": "Battle #5",
+      "level": 51,
+      "whole": 1032,
+      "atMs": 164717,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 46,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 48,
+        "simultaneousGroups": 2,
+        "simultaneousHeads": 4,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 164717
+      }
+    },
+    {
+      "songId": "crazy_party_night_full",
+      "name": "Crazy Party Night",
+      "level": 41,
+      "whole": 936,
+      "atMs": 223361,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 48,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 43,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 117
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 223361
+      }
+    },
+    {
+      "songId": "desert_crown",
+      "name": "Desert Crown",
+      "level": 36,
+      "whole": 581,
+      "atMs": 137719,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 47,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 2
+        },
+        "starts": 35,
+        "simultaneousGroups": 15,
+        "simultaneousHeads": 30,
+        "largestGroup": 2,
+        "minGapMs": 150
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 137719
+      }
+    },
+    {
+      "songId": "kiss_mystery_short",
+      "name": "Kissからはじまるミステリー",
+      "level": 43,
+      "whole": 709,
+      "atMs": 123975,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 46,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 42,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 133
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 123975
+      }
+    },
+    {
+      "songId": "monster_hero_another",
+      "name": "Monster Hero -Another-",
+      "level": 43,
+      "whole": 586,
+      "atMs": 125233,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 47,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 125233
+      }
+    },
+    {
+      "songId": "neji_wa_ippon",
+      "name": "ネジは1本",
+      "level": 43,
+      "whole": 535,
+      "atMs": 109619,
+      "closed": {
+        "total": 50,
+        "kind": {
+          "TAP": 47,
+          "FLICK": 1,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 38,
+        "simultaneousGroups": 12,
+        "simultaneousHeads": 24,
+        "largestGroup": 2,
+        "minGapMs": 100
+      },
+      "openEndPeak": {
+        "count": 50,
+        "start": 109619
+      }
+    },
+    {
+      "songId": "close_to_your_heart",
+      "name": "Close To Your Heart",
+      "level": 37,
+      "whole": 425,
+      "atMs": 27231,
+      "closed": {
+        "total": 49,
+        "kind": {
+          "TAP": 47,
+          "FLICK": 2,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 34,
+        "simultaneousGroups": 15,
+        "simultaneousHeads": 30,
+        "largestGroup": 2,
+        "minGapMs": 115
+      },
+      "openEndPeak": {
+        "count": 49,
+        "start": 27231
+      }
+    },
+    {
+      "songId": "crossing_field",
+      "name": "crossing field",
+      "level": 55,
+      "whole": 385,
+      "atMs": 36497,
+      "closed": {
+        "total": 49,
+        "kind": {
+          "TAP": 43,
+          "FLICK": 3,
+          "HOLD": 2,
+          "SLIDE": 1
+        },
+        "starts": 46,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 83
+      },
+      "openEndPeak": {
+        "count": 49,
+        "start": 36497
+      }
+    },
+    {
+      "songId": "make_room",
+      "name": "MAKE ROOM",
+      "level": 44,
+      "whole": 477,
+      "atMs": 19480,
+      "closed": {
+        "total": 49,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 3,
+          "HOLD": 0,
+          "SLIDE": 1
+        },
+        "starts": 46,
+        "simultaneousGroups": 3,
+        "simultaneousHeads": 6,
+        "largestGroup": 2,
+        "minGapMs": 96
+      },
+      "openEndPeak": {
+        "count": 49,
+        "start": 19480
+      }
+    },
+    {
+      "songId": "nothing_without_you",
+      "name": "Nothing Without You",
+      "level": 45,
+      "whole": 729,
+      "atMs": 172502,
+      "closed": {
+        "total": 49,
+        "kind": {
+          "TAP": 47,
+          "FLICK": 1,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 49,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 77
+      },
+      "openEndPeak": {
+        "count": 49,
+        "start": 172502
+      }
+    },
+    {
+      "songId": "battle_5_short",
+      "name": "Battle #5",
+      "level": 50,
+      "whole": 615,
+      "atMs": 24424,
+      "closed": {
+        "total": 48,
+        "kind": {
+          "TAP": 43,
+          "FLICK": 2,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 42,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 48,
+        "start": 24424
+      }
+    },
+    {
+      "songId": "brand_new_sky",
+      "name": "BRAND NEW SKY",
+      "level": 45,
+      "whole": 567,
+      "atMs": 133356,
+      "closed": {
+        "total": 48,
+        "kind": {
+          "TAP": 44,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 47,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 102
+      },
+      "openEndPeak": {
+        "count": 48,
+        "start": 133356
+      }
+    },
+    {
+      "songId": "matane_no_atode",
+      "name": "「またね」のあとで",
+      "level": 35,
+      "whole": 462,
+      "atMs": 93427,
+      "closed": {
+        "total": 48,
+        "kind": {
+          "TAP": 44,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 36,
+        "simultaneousGroups": 12,
+        "simultaneousHeads": 24,
+        "largestGroup": 2,
+        "minGapMs": 128
+      },
+      "openEndPeak": {
+        "count": 48,
+        "start": 93427
+      }
+    },
+    {
+      "songId": "senjou_no_shippuu",
+      "name": "戦場の疾風",
+      "level": 47,
+      "whole": 644,
+      "atMs": 153894,
+      "closed": {
+        "total": 48,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 43,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 107
+      },
+      "openEndPeak": {
+        "count": 48,
+        "start": 153894
+      }
+    },
+    {
+      "songId": "sweet_trap",
+      "name": "Sweet trap or spicy bullet",
+      "level": 40,
+      "whole": 1030,
+      "atMs": 152337,
+      "closed": {
+        "total": 48,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 47,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 48,
+        "start": 152337
+      }
+    },
+    {
+      "songId": "coconatsu",
+      "name": "ココ☆ナツ",
+      "level": 38,
+      "whole": 414,
+      "atMs": 3506,
+      "closed": {
+        "total": 47,
+        "kind": {
+          "TAP": 45,
+          "FLICK": 1,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 41,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 86
+      },
+      "openEndPeak": {
+        "count": 47,
+        "start": 3506
+      }
+    },
+    {
+      "songId": "dullahan_clockwork",
+      "name": "呪われた騎士の時計仕掛け",
+      "level": 40,
+      "whole": 421,
+      "atMs": 39573,
+      "closed": {
+        "total": 47,
+        "kind": {
+          "TAP": 43,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 40,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 98
+      },
+      "openEndPeak": {
+        "count": 47,
+        "start": 39573
+      }
+    },
+    {
+      "songId": "monster",
+      "name": "Monster",
+      "level": 34,
+      "whole": 806,
+      "atMs": 220478,
+      "closed": {
+        "total": 46,
+        "kind": {
+          "TAP": 42,
+          "FLICK": 1,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 33,
+        "simultaneousGroups": 13,
+        "simultaneousHeads": 26,
+        "largestGroup": 2,
+        "minGapMs": 111
+      },
+      "openEndPeak": {
+        "count": 46,
+        "start": 220478
+      }
+    },
+    {
+      "songId": "saudade",
+      "name": "サウダージ",
+      "level": 37,
+      "whole": 853,
+      "atMs": 65320,
+      "closed": {
+        "total": 46,
+        "kind": {
+          "TAP": 44,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 33,
+        "simultaneousGroups": 13,
+        "simultaneousHeads": 26,
+        "largestGroup": 2,
+        "minGapMs": 125
+      },
+      "openEndPeak": {
+        "count": 46,
+        "start": 65320
+      }
+    },
+    {
+      "songId": "winter_fall_short",
+      "name": "winter fall",
+      "level": 41,
+      "whole": 398,
+      "atMs": 50237,
+      "closed": {
+        "total": 46,
+        "kind": {
+          "TAP": 42,
+          "FLICK": 1,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 41,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 90
+      },
+      "openEndPeak": {
+        "count": 46,
+        "start": 50237
+      }
+    },
+    {
+      "songId": "4u_hitasura",
+      "name": "4U ～ひたすら～",
+      "level": 32,
+      "whole": 356,
+      "atMs": 85654,
+      "closed": {
+        "total": 45,
+        "kind": {
+          "TAP": 43,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 33,
+        "simultaneousGroups": 12,
+        "simultaneousHeads": 24,
+        "largestGroup": 2,
+        "minGapMs": 103
+      },
+      "openEndPeak": {
+        "count": 45,
+        "start": 85654
+      }
+    },
+    {
+      "songId": "datte_sukidamon",
+      "name": "だって、すきだもん…",
+      "level": 42,
+      "whole": 455,
+      "atMs": 62194,
+      "closed": {
+        "total": 45,
+        "kind": {
+          "TAP": 43,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 37,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 72
+      },
+      "openEndPeak": {
+        "count": 45,
+        "start": 62194
+      }
+    },
+    {
+      "songId": "toward_the_stars_short",
+      "name": "Toward the Stars, Paradise or Truth",
+      "level": 50,
+      "whole": 548,
+      "atMs": 42956,
+      "closed": {
+        "total": 45,
+        "kind": {
+          "TAP": 42,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 1
+        },
+        "starts": 45,
+        "simultaneousGroups": 0,
+        "simultaneousHeads": 0,
+        "largestGroup": 1,
+        "minGapMs": 104
+      },
+      "openEndPeak": {
+        "count": 45,
+        "start": 42956
+      }
+    },
+    {
+      "songId": "makutsu_no_senritsu",
+      "name": "魔窟の旋律",
+      "level": 38,
+      "whole": 477,
+      "atMs": 134712,
+      "closed": {
+        "total": 44,
+        "kind": {
+          "TAP": 41,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 37,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 104
+      },
+      "openEndPeak": {
+        "count": 44,
+        "start": 134712
+      }
+    },
+    {
+      "songId": "midnight_studio_short",
+      "name": "Midnight Studio",
+      "level": 37,
+      "whole": 234,
+      "atMs": 51605,
+      "closed": {
+        "total": 44,
+        "kind": {
+          "TAP": 39,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 2
+        },
+        "starts": 33,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 101
+      },
+      "openEndPeak": {
+        "count": 44,
+        "start": 51605
+      }
+    },
+    {
+      "songId": "pandora_boss_remix",
+      "name": "Stay With Me",
+      "level": 38,
+      "whole": 633,
+      "atMs": 142552,
+      "closed": {
+        "total": 44,
+        "kind": {
+          "TAP": 39,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 2
+        },
+        "starts": 33,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 93
+      },
+      "openEndPeak": {
+        "count": 44,
+        "start": 142552
+      }
+    },
+    {
+      "songId": "sad_song",
+      "name": "SAD SONG",
+      "level": 45,
+      "whole": 774,
+      "atMs": 208344,
+      "closed": {
+        "total": 44,
+        "kind": {
+          "TAP": 37,
+          "FLICK": 5,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 35,
+        "simultaneousGroups": 9,
+        "simultaneousHeads": 18,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 44,
+        "start": 208344
+      }
+    },
+    {
+      "songId": "sweet_trap_short",
+      "name": "Sweet trap or spicy bullet",
+      "level": 40,
+      "whole": 418,
+      "atMs": 77778,
+      "closed": {
+        "total": 44,
+        "kind": {
+          "TAP": 37,
+          "FLICK": 3,
+          "HOLD": 3,
+          "SLIDE": 1
+        },
+        "starts": 39,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 44,
+        "start": 77778
+      }
+    },
+    {
+      "songId": "kiki_issen_short",
+      "name": "綺季一閃",
+      "level": 45,
+      "whole": 589,
+      "atMs": 118452,
+      "closed": {
+        "total": 43,
+        "kind": {
+          "TAP": 41,
+          "FLICK": 0,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 35,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 96
+      },
+      "openEndPeak": {
+        "count": 43,
+        "start": 118452
+      }
+    },
+    {
+      "songId": "gourmet_race_dx",
+      "name": "グルメレース",
+      "level": 38,
+      "whole": 369,
+      "atMs": 78837,
+      "closed": {
+        "total": 42,
+        "kind": {
+          "TAP": 35,
+          "FLICK": 4,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 30,
+        "simultaneousGroups": 12,
+        "simultaneousHeads": 24,
+        "largestGroup": 2,
+        "minGapMs": 93
+      },
+      "openEndPeak": {
+        "count": 42,
+        "start": 78837
+      }
+    },
+    {
+      "songId": "mf_ichika_mix",
+      "name": "MF × ICHIKA MIX",
+      "level": 38,
+      "whole": 373,
+      "atMs": 130336,
+      "closed": {
+        "total": 42,
+        "kind": {
+          "TAP": 39,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 34,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 42,
+        "start": 130336
+      }
+    },
+    {
+      "songId": "monster_short",
+      "name": "Monster",
+      "level": 34,
+      "whole": 317,
+      "atMs": 93820,
+      "closed": {
+        "total": 42,
+        "kind": {
+          "TAP": 41,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 34,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 111
+      },
+      "openEndPeak": {
+        "count": 41,
+        "start": 93376
+      }
+    },
+    {
+      "songId": "only_my_railgun",
+      "name": "only my railgun",
+      "level": 38,
+      "whole": 282,
+      "atMs": 2775,
+      "closed": {
+        "total": 42,
+        "kind": {
+          "TAP": 38,
+          "FLICK": 3,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 35,
+        "simultaneousGroups": 7,
+        "simultaneousHeads": 14,
+        "largestGroup": 2,
+        "minGapMs": 104
+      },
+      "openEndPeak": {
+        "count": 42,
+        "start": 2775
+      }
+    },
+    {
+      "songId": "six_eternel_remix",
+      "name": "SIX ÉTERNEL",
+      "level": 46,
+      "whole": 524,
+      "atMs": 131694,
+      "closed": {
+        "total": 41,
+        "kind": {
+          "TAP": 37,
+          "FLICK": 1,
+          "HOLD": 2,
+          "SLIDE": 1
+        },
+        "starts": 40,
+        "simultaneousGroups": 1,
+        "simultaneousHeads": 2,
+        "largestGroup": 2,
+        "minGapMs": 92
+      },
+      "openEndPeak": {
+        "count": 41,
+        "start": 131694
+      }
+    },
+    {
+      "songId": "stay_with_me",
+      "name": "Stay With Me",
+      "level": 50,
+      "whole": 829,
+      "atMs": 75268,
+      "closed": {
+        "total": 41,
+        "kind": {
+          "TAP": 37,
+          "FLICK": 2,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 35,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 41,
+        "start": 75268
+      }
+    },
+    {
+      "songId": "erfolg_piano",
+      "name": "Erfolg",
+      "level": 38,
+      "whole": 444,
+      "atMs": 65755,
+      "closed": {
+        "total": 39,
+        "kind": {
+          "TAP": 35,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 3
+        },
+        "starts": 33,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 91
+      },
+      "openEndPeak": {
+        "count": 39,
+        "start": 65755
+      }
+    },
+    {
+      "songId": "departure",
+      "name": "departure!",
+      "level": 32,
+      "whole": 840,
+      "atMs": 125517,
+      "closed": {
+        "total": 38,
+        "kind": {
+          "TAP": 33,
+          "FLICK": 4,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 28,
+        "simultaneousGroups": 10,
+        "simultaneousHeads": 20,
+        "largestGroup": 2,
+        "minGapMs": 96
+      },
+      "openEndPeak": {
+        "count": 38,
+        "start": 125517
+      }
+    },
+    {
+      "songId": "kimimachi_loop",
+      "name": "きみ待ち♡ループ",
+      "level": 39,
+      "whole": 501,
+      "atMs": 90774,
+      "closed": {
+        "total": 38,
+        "kind": {
+          "TAP": 35,
+          "FLICK": 2,
+          "HOLD": 1,
+          "SLIDE": 0
+        },
+        "starts": 27,
+        "simultaneousGroups": 11,
+        "simultaneousHeads": 22,
+        "largestGroup": 2,
+        "minGapMs": 90
+      },
+      "openEndPeak": {
+        "count": 38,
+        "start": 90774
+      }
+    },
+    {
+      "songId": "sad_song_short",
+      "name": "SAD SONG",
+      "level": 45,
+      "whole": 296,
+      "atMs": 66026,
+      "closed": {
+        "total": 38,
+        "kind": {
+          "TAP": 32,
+          "FLICK": 4,
+          "HOLD": 1,
+          "SLIDE": 1
+        },
+        "starts": 34,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 87
+      },
+      "openEndPeak": {
+        "count": 38,
+        "start": 66026
+      }
+    },
+    {
+      "songId": "eiyuu_no_akashi",
+      "name": "英雄の証",
+      "level": 30,
+      "whole": 309,
+      "atMs": 29519,
+      "closed": {
+        "total": 37,
+        "kind": {
+          "TAP": 31,
+          "FLICK": 3,
+          "HOLD": 3,
+          "SLIDE": 0
+        },
+        "starts": 32,
+        "simultaneousGroups": 5,
+        "simultaneousHeads": 10,
+        "largestGroup": 2,
+        "minGapMs": 93
+      },
+      "openEndPeak": {
+        "count": 37,
+        "start": 29519
+      }
+    },
+    {
+      "songId": "toriko",
+      "name": "トリコ",
+      "level": 32,
+      "whole": 187,
+      "atMs": 41146,
+      "closed": {
+        "total": 36,
+        "kind": {
+          "TAP": 34,
+          "FLICK": 0,
+          "HOLD": 2,
+          "SLIDE": 0
+        },
+        "starts": 24,
+        "simultaneousGroups": 12,
+        "simultaneousHeads": 24,
+        "largestGroup": 2,
+        "minGapMs": 111
+      },
+      "openEndPeak": {
+        "count": 35,
+        "start": 41813
+      }
+    },
+    {
+      "songId": "wrath_of_the_thorn_king",
+      "name": "Wrath of the Thorn King",
+      "level": 34,
+      "whole": 253,
+      "atMs": 85180,
+      "closed": {
+        "total": 34,
+        "kind": {
+          "TAP": 29,
+          "FLICK": 4,
+          "HOLD": 0,
+          "SLIDE": 1
+        },
+        "starts": 26,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 104
+      },
+      "openEndPeak": {
+        "count": 34,
+        "start": 85180
+      }
+    },
+    {
+      "songId": "departure_short",
+      "name": "departure!",
+      "level": 29,
+      "whole": 289,
+      "atMs": 75425,
+      "closed": {
+        "total": 33,
+        "kind": {
+          "TAP": 30,
+          "FLICK": 3,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 27,
+        "simultaneousGroups": 6,
+        "simultaneousHeads": 12,
+        "largestGroup": 2,
+        "minGapMs": 96
+      },
+      "openEndPeak": {
+        "count": 33,
+        "start": 75425
+      }
+    },
+    {
+      "songId": "stay_with_me_short",
+      "name": "Stay With Me",
+      "level": 47,
+      "whole": 470,
+      "atMs": 104407,
+      "closed": {
+        "total": 33,
+        "kind": {
+          "TAP": 27,
+          "FLICK": 2,
+          "HOLD": 4,
+          "SLIDE": 0
+        },
+        "starts": 29,
+        "simultaneousGroups": 4,
+        "simultaneousHeads": 8,
+        "largestGroup": 2,
+        "minGapMs": 88
+      },
+      "openEndPeak": {
+        "count": 33,
+        "start": 104407
+      }
+    },
+    {
+      "songId": "kaze_ga_soyogu",
+      "name": "風がそよぐ場所",
+      "level": 20,
+      "whole": 193,
+      "atMs": 41848,
+      "closed": {
+        "total": 29,
+        "kind": {
+          "TAP": 28,
+          "FLICK": 1,
+          "HOLD": 0,
+          "SLIDE": 0
+        },
+        "starts": 21,
+        "simultaneousGroups": 8,
+        "simultaneousHeads": 16,
+        "largestGroup": 2,
+        "minGapMs": 252
+      },
+      "openEndPeak": {
+        "count": 29,
+        "start": 41848
+      }
+    }
+  ],
+  "samples": [
+    {
+      "songId": "mu_itsuwari_no_gaika",
+      "name": "MŪ：偽りの凱歌",
+      "startMs": 22567,
+      "endMs": 30567,
+      "total": 80,
+      "kind": {
+        "TAP": 79,
+        "FLICK": 1,
+        "HOLD": 0,
+        "SLIDE": 0
+      },
+      "starts": 66,
+      "simultaneousGroups": 14,
+      "simultaneousHeads": 28,
+      "largestGroup": 2,
+      "minGapMs": 79,
+      "startsByTimeTypeLaneEnd": [
+        [
+          22567,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          22567,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          22726,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          22805,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          22964,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          22964,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          23123,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          23282,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          23362,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          23441,
+          "FLICK",
+          2,
+          null
+        ],
+        [
+          23759,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          23839,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          23918,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          23998,
+          "TAP",
+          5,
+          null
+        ],
+        [
+          24078,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          24157,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          24237,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          24396,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          24475,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          24554,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          24713,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          24713,
+          "TAP",
+          5,
+          null
+        ],
+        [
+          24872,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          24951,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25031,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25189,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25348,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25348,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25507,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25665,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25665,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25824,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25824,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          26142,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26221,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26300,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26380,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26459,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26538,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26618,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          26935,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26935,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          27094,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27173,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27252,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27490,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27490,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          27728,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          27728,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27886,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27886,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          28124,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          28124,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          28282,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          28520,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          28599,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          28679,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          28758,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          28837,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          28996,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          29075,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29154,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          29233,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          29313,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29392,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          29471,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29630,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29630,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29867,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29947,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          30026,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          30105,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          30264,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          30343,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          30422,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          30501,
+          "TAP",
+          0,
+          null
+        ]
+      ]
+    },
+    {
+      "songId": "mu_itsuwari_no_gaika",
+      "name": "MŪ：偽りの凱歌",
+      "startMs": 24660,
+      "endMs": 26810,
+      "total": 24,
+      "kind": {
+        "TAP": 24,
+        "FLICK": 0,
+        "HOLD": 0,
+        "SLIDE": 0
+      },
+      "starts": 18,
+      "simultaneousGroups": 6,
+      "simultaneousHeads": 12,
+      "largestGroup": 2,
+      "minGapMs": 79,
+      "startsByTimeTypeLaneEnd": [
+        [
+          24713,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          24713,
+          "TAP",
+          5,
+          null
+        ],
+        [
+          24872,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          24951,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25031,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25189,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25348,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25348,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          25507,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25665,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25665,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25824,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25824,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          26142,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26221,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26300,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26380,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26459,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26538,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26618,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "songId": "mu_itsuwari_no_gaika",
+      "name": "MŪ：偽りの凱歌",
+      "startMs": 25800,
+      "endMs": 27950,
+      "total": 24,
+      "kind": {
+        "TAP": 24,
+        "FLICK": 0,
+        "HOLD": 0,
+        "SLIDE": 0
+      },
+      "starts": 17,
+      "simultaneousGroups": 7,
+      "simultaneousHeads": 14,
+      "largestGroup": 2,
+      "minGapMs": 79,
+      "startsByTimeTypeLaneEnd": [
+        [
+          25824,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          25824,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          25983,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          26142,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26221,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26300,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26380,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26459,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26538,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26618,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26776,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          26935,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          26935,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          27094,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27173,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27252,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27490,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27490,
+          "TAP",
+          4,
+          null
+        ],
+        [
+          27728,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          27728,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          27886,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          27886,
+          "TAP",
+          3,
+          null
+        ]
+      ]
+    },
+    {
+      "songId": "black_shout",
+      "name": "BLACK SHOUT",
+      "startMs": 14460,
+      "endMs": 16610,
+      "total": 7,
+      "kind": {
+        "TAP": 4,
+        "FLICK": 1,
+        "HOLD": 1,
+        "SLIDE": 1
+      },
+      "starts": 7,
+      "simultaneousGroups": 0,
+      "simultaneousHeads": 0,
+      "largestGroup": 1,
+      "minGapMs": 81,
+      "startsByTimeTypeLaneEnd": [
+        [
+          14524,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          14768,
+          "HOLD",
+          2,
+          15092
+        ],
+        [
+          15254,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          15335,
+          "SLIDE",
+          4,
+          16551
+        ],
+        [
+          15659,
+          "FLICK",
+          1,
+          null
+        ],
+        [
+          15983,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          16226,
+          "TAP",
+          1,
+          null
+        ]
+      ]
+    },
+    {
+      "songId": "saudade_short",
+      "name": "サウダージ",
+      "startMs": 23700,
+      "endMs": 25850,
+      "total": 4,
+      "kind": {
+        "TAP": 1,
+        "FLICK": 1,
+        "HOLD": 1,
+        "SLIDE": 1
+      },
+      "starts": 3,
+      "simultaneousGroups": 1,
+      "simultaneousHeads": 2,
+      "largestGroup": 2,
+      "minGapMs": 250,
+      "startsByTimeTypeLaneEnd": [
+        [
+          24131,
+          "FLICK",
+          0,
+          null
+        ],
+        [
+          24631,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          24881,
+          "HOLD",
+          3,
+          27629
+        ],
+        [
+          24881,
+          "SLIDE",
+          1.5,
+          26879
+        ]
+      ]
+    },
+    {
+      "songId": "sparkling_pink_overture",
+      "name": "Sparkling Pink Overture",
+      "startMs": 17550,
+      "endMs": 19700,
+      "total": 10,
+      "kind": {
+        "TAP": 6,
+        "FLICK": 2,
+        "HOLD": 1,
+        "SLIDE": 1
+      },
+      "starts": 9,
+      "simultaneousGroups": 1,
+      "simultaneousHeads": 2,
+      "largestGroup": 2,
+      "minGapMs": 94,
+      "startsByTimeTypeLaneEnd": [
+        [
+          17611,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          17705,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          17894,
+          "FLICK",
+          0,
+          null
+        ],
+        [
+          18177,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          18177,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          18413,
+          "HOLD",
+          1,
+          18649
+        ],
+        [
+          18743,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          18838,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          18979,
+          "SLIDE",
+          4,
+          19592
+        ],
+        [
+          19639,
+          "FLICK",
+          1,
+          null
+        ]
+      ]
+    },
+    {
+      "songId": "evans",
+      "name": "Evans",
+      "startMs": 11900,
+      "endMs": 14050,
+      "total": 9,
+      "kind": {
+        "TAP": 6,
+        "FLICK": 1,
+        "HOLD": 1,
+        "SLIDE": 1
+      },
+      "starts": 9,
+      "simultaneousGroups": 0,
+      "simultaneousHeads": 0,
+      "largestGroup": 1,
+      "minGapMs": 81,
+      "startsByTimeTypeLaneEnd": [
+        [
+          11947,
+          "HOLD",
+          2,
+          12353
+        ],
+        [
+          12434,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          12515,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          12677,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          12758,
+          "FLICK",
+          3,
+          null
+        ],
+        [
+          13082,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          13164,
+          "TAP",
+          5,
+          null
+        ],
+        [
+          13407,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          13488,
+          "SLIDE",
+          4,
+          14056
+        ]
+      ]
+    },
+    {
+      "songId": "almagest",
+      "name": "Almagest",
+      "startMs": 28830,
+      "endMs": 30980,
+      "total": 14,
+      "kind": {
+        "TAP": 11,
+        "FLICK": 1,
+        "HOLD": 1,
+        "SLIDE": 1
+      },
+      "starts": 11,
+      "simultaneousGroups": 3,
+      "simultaneousHeads": 6,
+      "largestGroup": 2,
+      "minGapMs": 84,
+      "startsByTimeTypeLaneEnd": [
+        [
+          28834,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29003,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29171,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29171,
+          "TAP",
+          2,
+          null
+        ],
+        [
+          29340,
+          "FLICK",
+          0,
+          null
+        ],
+        [
+          29508,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29593,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29677,
+          "TAP",
+          1,
+          null
+        ],
+        [
+          29845,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          29845,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          30014,
+          "TAP",
+          0,
+          null
+        ],
+        [
+          30014,
+          "TAP",
+          3,
+          null
+        ],
+        [
+          30182,
+          "HOLD",
+          1,
+          31109
+        ],
+        [
+          30351,
+          "SLIDE",
+          4,
+          31109
+        ]
+      ]
+    }
+  ]
+}

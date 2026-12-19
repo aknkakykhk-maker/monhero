@@ -1,0 +1,185 @@
+{
+  "started": "2026-12-19T13:49:09.899Z",
+  "finished": "2026-12-19T13:49:14.726Z",
+  "browser": "156.0.8078.79",
+  "summary": {
+    "base": {
+      "calls": 60795,
+      "medianMs": 89.5,
+      "min": 85.3,
+      "max": 153.3,
+      "medianPerFrameMs": 0.18646
+    },
+    "A": {
+      "calls": 7913,
+      "medianMs": 17,
+      "min": 15.2,
+      "max": 25,
+      "medianPerFrameMs": 0.03542
+    },
+    "B": {
+      "calls": 7913,
+      "medianMs": 16.95,
+      "min": 15.8,
+      "max": 19,
+      "medianPerFrameMs": 0.03531
+    }
+  },
+  "backend": "2d",
+  "dpr": 2,
+  "width": 390,
+  "height": 844,
+  "frames": 480,
+  "notes": 80,
+  "uniqueDrawn": 80,
+  "counts": {
+    "TAP": 79,
+    "FLICK": 1
+  },
+  "heads": 7382,
+  "runs": [
+    [
+      {
+        "skin": "base",
+        "ms": 153.3,
+        "painted": 0
+      },
+      {
+        "skin": "A",
+        "ms": 25,
+        "painted": 7382
+      },
+      {
+        "skin": "B",
+        "ms": 16.5,
+        "painted": 7382
+      }
+    ],
+    [
+      {
+        "skin": "A",
+        "ms": 15.2,
+        "painted": 7382
+      },
+      {
+        "skin": "B",
+        "ms": 15.9,
+        "painted": 7382
+      },
+      {
+        "skin": "base",
+        "ms": 85.3,
+        "painted": 0
+      }
+    ],
+    [
+      {
+        "skin": "B",
+        "ms": 17.4,
+        "painted": 7382
+      },
+      {
+        "skin": "base",
+        "ms": 88.7,
+        "painted": 0
+      },
+      {
+        "skin": "A",
+        "ms": 20.8,
+        "painted": 7382
+      }
+    ],
+    [
+      {
+        "skin": "B",
+        "ms": 15.8,
+        "painted": 7382
+      },
+      {
+        "skin": "A",
+        "ms": 16.4,
+        "painted": 7382
+      },
+      {
+        "skin": "base",
+        "ms": 89.3,
+        "painted": 0
+      }
+    ],
+    [
+      {
+        "skin": "A",
+        "ms": 17.6,
+        "painted": 7382
+      },
+      {
+        "skin": "base",
+        "ms": 98,
+        "painted": 0
+      },
+      {
+        "skin": "B",
+        "ms": 19,
+        "painted": 7382
+      }
+    ],
+    [
+      {
+        "skin": "base",
+        "ms": 89.7,
+        "painted": 0
+      },
+      {
+        "skin": "B",
+        "ms": 18.1,
+        "painted": 7382
+      },
+      {
+        "skin": "A",
+        "ms": 16,
+        "painted": 7382
+      }
+    ]
+  ],
+  "calls": {
+    "base": {
+      "clearRect": 478,
+      "fillRect": 14764,
+      "strokeRect": 0,
+      "drawImage": 16025,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 14764,
+      "stroke": 14764,
+      "putImageData": 0,
+      "total": 60795,
+      "painted": 0
+    },
+    "A": {
+      "clearRect": 478,
+      "fillRect": 0,
+      "strokeRect": 0,
+      "drawImage": 7435,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 0,
+      "stroke": 0,
+      "putImageData": 0,
+      "total": 7913,
+      "painted": 7382
+    },
+    "B": {
+      "clearRect": 478,
+      "fillRect": 0,
+      "strokeRect": 0,
+      "drawImage": 7435,
+      "fillText": 0,
+      "strokeText": 0,
+      "fill": 0,
+      "stroke": 0,
+      "putImageData": 0,
+      "total": 7913,
+      "painted": 7382
+    }
+  }
+}
