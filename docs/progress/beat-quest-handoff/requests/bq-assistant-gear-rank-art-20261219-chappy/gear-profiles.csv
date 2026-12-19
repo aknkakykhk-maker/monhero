@@ -1,0 +1,161 @@
+id,baseId,name,role,slot,firstEpisode,unlock,rank,rarity,rarityName,hpFlat,atkFlat,defFlat,specialName,specialPower,specialUnit,specialCap,art
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,1,N,ふつう,30,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t01.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,1,U,レア,34,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t01.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,1,R,エピック,38,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t01.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,1,L,伝説,42,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t01.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,2,N,ふつう,37,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t02.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,2,U,レア,41,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t02.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,2,R,エピック,46,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t02.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,2,L,伝説,51,0,0,うさぎの踏ん張り,4,% 最大HP,,assets/mua-bunny-ears-t02.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,3,N,ふつう,44,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t03.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,3,U,レア,50,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t03.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,3,R,エピック,55,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t03.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,3,L,伝説,61,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t03.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,4,N,ふつう,52,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t04.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,4,U,レア,58,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t04.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,4,R,エピック,65,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t04.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,4,L,伝説,72,0,0,うさぎの踏ん張り,5,% 最大HP,,assets/mua-bunny-ears-t04.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,5,N,ふつう,60,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t05.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,5,U,レア,68,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t05.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,5,R,エピック,76,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t05.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,5,L,伝説,84,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t05.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,6,N,ふつう,70,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t06.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,6,U,レア,79,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t06.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,6,R,エピック,88,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t06.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,6,L,伝説,97,0,0,うさぎの踏ん張り,6,% 最大HP,,assets/mua-bunny-ears-t06.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,7,N,ふつう,80,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t07.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,7,U,レア,90,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t07.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,7,R,エピック,101,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t07.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,7,L,伝説,112,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t07.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,8,N,ふつう,90,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t08.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,8,U,レア,102,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t08.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,8,R,エピック,114,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t08.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,8,L,伝説,126,0,0,うさぎの踏ん張り,7,% 最大HP,,assets/mua-bunny-ears-t08.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,9,N,ふつう,102,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t09.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,9,U,レア,116,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t09.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,9,R,エピック,129,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t09.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,9,L,伝説,143,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t09.webp
+mua-bunny-ears,mua_bunny_ears_n,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,10,N,ふつう,114,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t10.webp
+mua-bunny-ears,mua_bunny_ears_u,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,10,U,レア,130,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t10.webp
+mua-bunny-ears,mua_bunny_ears_r,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,10,R,エピック,145,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t10.webp
+mua-bunny-ears,mua_bunny_ears_l,みゅあのうさみみ,体力特化,charm,1,みゅあ登場後の最初の装備報酬,10,L,伝説,160,0,0,うさぎの踏ん張り,8,% 最大HP,,assets/mua-bunny-ears-t10.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,1,N,ふつう,0,7,0,ノイズの追撃,3,% ダメージ・上限つき,12,assets/soland-tablet-t01.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,1,U,レア,0,9,0,ノイズの追撃,3,% ダメージ・上限つき,12,assets/soland-tablet-t01.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,1,R,エピック,0,11,0,ノイズの追撃,3,% ダメージ・上限つき,12,assets/soland-tablet-t01.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,1,L,伝説,0,13,0,ノイズの追撃,3,% ダメージ・上限つき,12,assets/soland-tablet-t01.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,2,N,ふつう,0,9,0,ノイズの追撃,3,% ダメージ・上限つき,14,assets/soland-tablet-t02.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,2,U,レア,0,11,0,ノイズの追撃,3,% ダメージ・上限つき,14,assets/soland-tablet-t02.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,2,R,エピック,0,13,0,ノイズの追撃,3,% ダメージ・上限つき,14,assets/soland-tablet-t02.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,2,L,伝説,0,16,0,ノイズの追撃,3,% ダメージ・上限つき,14,assets/soland-tablet-t02.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,3,N,ふつう,0,10,0,ノイズの追撃,3,% ダメージ・上限つき,16,assets/soland-tablet-t03.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,3,U,レア,0,13,0,ノイズの追撃,3,% ダメージ・上限つき,16,assets/soland-tablet-t03.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,3,R,エピック,0,16,0,ノイズの追撃,3,% ダメージ・上限つき,16,assets/soland-tablet-t03.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,3,L,伝説,0,19,0,ノイズの追撃,3,% ダメージ・上限つき,16,assets/soland-tablet-t03.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,4,N,ふつう,0,12,0,ノイズの追撃,4,% ダメージ・上限つき,18,assets/soland-tablet-t04.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,4,U,レア,0,15,0,ノイズの追撃,4,% ダメージ・上限つき,18,assets/soland-tablet-t04.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,4,R,エピック,0,19,0,ノイズの追撃,4,% ダメージ・上限つき,18,assets/soland-tablet-t04.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,4,L,伝説,0,22,0,ノイズの追撃,4,% ダメージ・上限つき,18,assets/soland-tablet-t04.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,5,N,ふつう,0,14,0,ノイズの追撃,4,% ダメージ・上限つき,20,assets/soland-tablet-t05.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,5,U,レア,0,18,0,ノイズの追撃,4,% ダメージ・上限つき,20,assets/soland-tablet-t05.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,5,R,エピック,0,22,0,ノイズの追撃,4,% ダメージ・上限つき,20,assets/soland-tablet-t05.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,5,L,伝説,0,26,0,ノイズの追撃,4,% ダメージ・上限つき,20,assets/soland-tablet-t05.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,6,N,ふつう,0,16,0,ノイズの追撃,4,% ダメージ・上限つき,22,assets/soland-tablet-t06.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,6,U,レア,0,21,0,ノイズの追撃,4,% ダメージ・上限つき,22,assets/soland-tablet-t06.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,6,R,エピック,0,26,0,ノイズの追撃,4,% ダメージ・上限つき,22,assets/soland-tablet-t06.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,6,L,伝説,0,30,0,ノイズの追撃,4,% ダメージ・上限つき,22,assets/soland-tablet-t06.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,7,N,ふつう,0,19,0,ノイズの追撃,5,% ダメージ・上限つき,24,assets/soland-tablet-t07.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,7,U,レア,0,24,0,ノイズの追撃,5,% ダメージ・上限つき,24,assets/soland-tablet-t07.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,7,R,エピック,0,29,0,ノイズの追撃,5,% ダメージ・上限つき,24,assets/soland-tablet-t07.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,7,L,伝説,0,35,0,ノイズの追撃,5,% ダメージ・上限つき,24,assets/soland-tablet-t07.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,8,N,ふつう,0,21,0,ノイズの追撃,5,% ダメージ・上限つき,26,assets/soland-tablet-t08.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,8,U,レア,0,27,0,ノイズの追撃,5,% ダメージ・上限つき,26,assets/soland-tablet-t08.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,8,R,エピック,0,33,0,ノイズの追撃,5,% ダメージ・上限つき,26,assets/soland-tablet-t08.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,8,L,伝説,0,39,0,ノイズの追撃,5,% ダメージ・上限つき,26,assets/soland-tablet-t08.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,9,N,ふつう,0,24,0,ノイズの追撃,5,% ダメージ・上限つき,28,assets/soland-tablet-t09.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,9,U,レア,0,31,0,ノイズの追撃,5,% ダメージ・上限つき,28,assets/soland-tablet-t09.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,9,R,エピック,0,37,0,ノイズの追撃,5,% ダメージ・上限つき,28,assets/soland-tablet-t09.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,9,L,伝説,0,44,0,ノイズの追撃,5,% ダメージ・上限つき,28,assets/soland-tablet-t09.webp
+soland-tablet,soland_tablet_n,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,10,N,ふつう,0,27,0,ノイズの追撃,6,% ダメージ・上限つき,30,assets/soland-tablet-t10.webp
+soland-tablet,soland_tablet_u,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,10,U,レア,0,34,0,ノイズの追撃,6,% ダメージ・上限つき,30,assets/soland-tablet-t10.webp
+soland-tablet,soland_tablet_r,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,10,R,エピック,0,42,0,ノイズの追撃,6,% ダメージ・上限つき,30,assets/soland-tablet-t10.webp
+soland-tablet,soland_tablet_l,ソランドのタブレット,攻撃特化,charm,1,通常装備の初回解放直後・本人登場条件なし,10,L,伝説,0,50,0,ノイズの追撃,6,% ダメージ・上限つき,30,assets/soland-tablet-t10.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,2,N,ふつう,8,0,10,先読みメモ,5,% 軽減,,assets/soracido-tablet-t02.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,2,U,レア,10,0,12,先読みメモ,5,% 軽減,,assets/soracido-tablet-t02.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,2,R,エピック,12,0,14,先読みメモ,5,% 軽減,,assets/soracido-tablet-t02.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,2,L,伝説,14,0,16,先読みメモ,5,% 軽減,,assets/soracido-tablet-t02.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,3,N,ふつう,10,0,12,先読みメモ,5,% 軽減,,assets/soracido-tablet-t03.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,3,U,レア,12,0,14,先読みメモ,5,% 軽減,,assets/soracido-tablet-t03.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,3,R,エピック,14,0,17,先読みメモ,5,% 軽減,,assets/soracido-tablet-t03.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,3,L,伝説,17,0,19,先読みメモ,5,% 軽減,,assets/soracido-tablet-t03.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,4,N,ふつう,11,0,14,先読みメモ,6,% 軽減,,assets/soracido-tablet-t04.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,4,U,レア,14,0,17,先読みメモ,6,% 軽減,,assets/soracido-tablet-t04.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,4,R,エピック,17,0,20,先読みメモ,6,% 軽減,,assets/soracido-tablet-t04.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,4,L,伝説,20,0,23,先読みメモ,6,% 軽減,,assets/soracido-tablet-t04.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,5,N,ふつう,13,0,16,先読みメモ,6,% 軽減,,assets/soracido-tablet-t05.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,5,U,レア,16,0,20,先読みメモ,6,% 軽減,,assets/soracido-tablet-t05.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,5,R,エピック,20,0,23,先読みメモ,6,% 軽減,,assets/soracido-tablet-t05.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,5,L,伝説,23,0,26,先読みメモ,6,% 軽減,,assets/soracido-tablet-t05.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,6,N,ふつう,15,0,19,先読みメモ,7,% 軽減,,assets/soracido-tablet-t06.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,6,U,レア,19,0,23,先読みメモ,7,% 軽減,,assets/soracido-tablet-t06.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,6,R,エピック,23,0,27,先読みメモ,7,% 軽減,,assets/soracido-tablet-t06.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,6,L,伝説,27,0,30,先読みメモ,7,% 軽減,,assets/soracido-tablet-t06.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,7,N,ふつう,17,0,22,先読みメモ,7,% 軽減,,assets/soracido-tablet-t07.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,7,U,レア,22,0,26,先読みメモ,7,% 軽減,,assets/soracido-tablet-t07.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,7,R,エピック,26,0,31,先読みメモ,7,% 軽減,,assets/soracido-tablet-t07.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,7,L,伝説,31,0,35,先読みメモ,7,% 軽減,,assets/soracido-tablet-t07.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,8,N,ふつう,20,0,25,先読みメモ,8,% 軽減,,assets/soracido-tablet-t08.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,8,U,レア,25,0,30,先読みメモ,8,% 軽減,,assets/soracido-tablet-t08.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,8,R,エピック,30,0,35,先読みメモ,8,% 軽減,,assets/soracido-tablet-t08.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,8,L,伝説,35,0,39,先読みメモ,8,% 軽減,,assets/soracido-tablet-t08.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,9,N,ふつう,22,0,28,先読みメモ,8,% 軽減,,assets/soracido-tablet-t09.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,9,U,レア,28,0,33,先読みメモ,8,% 軽減,,assets/soracido-tablet-t09.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,9,R,エピック,33,0,39,先読みメモ,8,% 軽減,,assets/soracido-tablet-t09.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,9,L,伝説,39,0,45,先読みメモ,8,% 軽減,,assets/soracido-tablet-t09.webp
+soracido-tablet,soracido_tablet_n,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,10,N,ふつう,25,0,31,先読みメモ,9,% 軽減,,assets/soracido-tablet-t10.webp
+soracido-tablet,soracido_tablet_u,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,10,U,レア,31,0,37,先読みメモ,9,% 軽減,,assets/soracido-tablet-t10.webp
+soracido-tablet,soracido_tablet_r,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,10,R,エピック,37,0,44,先読みメモ,9,% 軽減,,assets/soracido-tablet-t10.webp
+soracido-tablet,soracido_tablet_l,ソラシドのタブレット,防御重視,charm,14,第14話クリア後,10,L,伝説,44,0,50,先読みメモ,9,% 軽減,,assets/soracido-tablet-t10.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,5,N,ふつう,22,17,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t05.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,5,U,レア,25,20,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t05.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,5,R,エピック,28,23,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t05.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,5,L,伝説,31,26,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t05.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,6,N,ふつう,25,20,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t06.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,6,U,レア,29,23,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t06.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,6,R,エピック,32,27,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t06.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,6,L,伝説,36,30,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t06.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,7,N,ふつう,29,22,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t07.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,7,U,レア,33,26,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t07.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,7,R,エピック,37,30,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t07.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,7,L,伝説,41,34,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t07.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,8,N,ふつう,33,25,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t08.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,8,U,レア,37,30,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t08.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,8,R,エピック,42,34,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t08.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,8,L,伝説,46,39,0,録音のサビ,1,ガッツ,,assets/kyuko-boombox-t08.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,9,N,ふつう,37,29,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t09.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,9,U,レア,42,34,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t09.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,9,R,エピック,47,39,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t09.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,9,L,伝説,52,44,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t09.webp
+kyuko-boombox,kyuko_boombox_n,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,10,N,ふつう,42,32,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t10.webp
+kyuko-boombox,kyuko_boombox_u,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,10,U,レア,47,38,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t10.webp
+kyuko-boombox,kyuko_boombox_r,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,10,R,エピック,53,44,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t10.webp
+kyuko-boombox,kyuko_boombox_l,きゅうこのラジカセ,攻撃と体力,inst,42,第42話クリア後,10,L,伝説,59,49,0,録音のサビ,2,ガッツ,,assets/kyuko-boombox-t10.webp
+erubin-oil,erubin_oil_n,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,6,N,ふつう,42,0,16,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t06.webp
+erubin-oil,erubin_oil_u,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,6,U,レア,47,0,18,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t06.webp
+erubin-oil,erubin_oil_r,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,6,R,エピック,52,0,20,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t06.webp
+erubin-oil,erubin_oil_l,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,6,L,伝説,57,0,22,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t06.webp
+erubin-oil,erubin_oil_n,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,7,N,ふつう,48,0,18,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t07.webp
+erubin-oil,erubin_oil_u,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,7,U,レア,54,0,21,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t07.webp
+erubin-oil,erubin_oil_r,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,7,R,エピック,60,0,23,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t07.webp
+erubin-oil,erubin_oil_l,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,7,L,伝説,65,0,25,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t07.webp
+erubin-oil,erubin_oil_n,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,8,N,ふつう,54,0,21,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t08.webp
+erubin-oil,erubin_oil_u,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,8,U,レア,61,0,23,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t08.webp
+erubin-oil,erubin_oil_r,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,8,R,エピック,67,0,26,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t08.webp
+erubin-oil,erubin_oil_l,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,8,L,伝説,74,0,29,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t08.webp
+erubin-oil,erubin_oil_n,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,9,N,ふつう,62,0,23,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t09.webp
+erubin-oil,erubin_oil_u,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,9,U,レア,69,0,26,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t09.webp
+erubin-oil,erubin_oil_r,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,9,R,エピック,76,0,29,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t09.webp
+erubin-oil,erubin_oil_l,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,9,L,伝説,84,0,32,ひとさじの潤滑,1,追加行動数・合計4上限,,assets/erubin-oil-t09.webp
+erubin-oil,erubin_oil_n,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,10,N,ふつう,69,0,26,ひとさじの潤滑,2,追加行動数・合計4上限,,assets/erubin-oil-t10.webp
+erubin-oil,erubin_oil_u,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,10,U,レア,77,0,30,ひとさじの潤滑,2,追加行動数・合計4上限,,assets/erubin-oil-t10.webp
+erubin-oil,erubin_oil_r,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,10,R,エピック,85,0,33,ひとさじの潤滑,2,追加行動数・合計4上限,,assets/erubin-oil-t10.webp
+erubin-oil,erubin_oil_l,えるびんのオイル,体力と防御,charm,53,第53話の初登場後・正式台本と要照合,10,L,伝説,94,0,36,ひとさじの潤滑,2,追加行動数・合計4上限,,assets/erubin-oil-t10.webp
