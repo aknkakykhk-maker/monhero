@@ -95,16 +95,16 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story]').count()); i++) await page.waitForTimeout(200);
     check('③ 第3章第1話を選ぶと始まりのお話(bq_ch3_ep1_start)が流れる', await page.locator('[data-event-story="bq_ch3_ep1_start"]').count() === 1);
     await page.waitForTimeout(1500); await shot(page, '3-ep1-start');
-    // 届いた追加のディスクの行を数ページ送って、島の場面(仮の絵)まで撮る
+    // 届いた追加のディスクの行を数ページ送って、島の場面(浜。2026-12-19 からぽっけの絵 bq3_beach)まで撮る
     for (let k = 0; k < 40; k++) {
       const bg = await page.evaluate(() => document.querySelector('[data-event-story] [data-story-bg]')?.getAttribute('data-story-bg') || '');
-      if (/^bq2_/.test(bg)) break;
+      if (/^bq[23]_/.test(bg)) break;
       await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^次へ$/.test((x.innerText || '').trim())); if (b) b.click(); });
       await page.waitForTimeout(500);
     }
     await page.waitForTimeout(1200);
     const islandBg = await page.evaluate(() => document.querySelector('[data-event-story] [data-story-bg]')?.getAttribute('data-story-bg') || '');
-    check('③ 島の場面は仮の絵(第2章の絵)で出る', /^bq2_/.test(islandBg), islandBg);
+    check('③ 島の浜の場面はぽっけの浜の絵(bq3_beach)で出る(2026-12-19 仮の絵から差し替え)', islandBg === 'bq3_beach', islandBg);
     await shot(page, '3b-ep1-island');
     const skip = () => page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.textContent || '').trim())); if (b) b.click(); });
     await skip();

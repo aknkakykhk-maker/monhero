@@ -75,6 +75,10 @@ const STORY_BG_BQ2_INN_ROOM_NIGHT = "images/story-bg/bq2_bg_inn_room_night.jpg?v
 const STORY_BG_BQ2_BREAKWATER_DAWN = "images/story-bg/bq2_bg_breakwater_dawn.jpg?v=ea04676ee491";
 const STORY_BG_BQ2_UNDERSEA_PASSAGE = "images/story-bg/bq2_bg_undersea_passage.jpg?v=c2ac3dc06bc8";
 const STORY_BG_BQ2_UNDERSEA_HALL = "images/story-bg/bq2_bg_undersea_hall.jpg?v=04c5b2adcd9e";
+// ビートクエスト第3章「宝箱の島」の背景(2026-12-19 ぽっけ作・社長 OK。原本 tools/art-sources/beat-quest-ch3/received/<名前>.png・原寸 1254×1254 のまま JPEG へ)
+const STORY_BG_BQ3_BEACH = "images/story-bg/bq3_bg_beach.jpg?v=48bd35bddd42"; // 島の浜(第1・9話)
+const STORY_BG_BQ3_GROVE = "images/story-bg/bq3_bg_grove.jpg?v=1d026c2599a5"; // 浜の林(第2話)
+const STORY_BG_BQ3_BELL_TOWN = "images/story-bg/bq3_bg_bell_town.jpg?v=edc237d67cf3"; // 鈴の通り(第3話)
 // ビートクエスト体験版の告知ポスター(2026-12-15 チャッピー作の絵の下の帯に「12月15日 15時 公開」を入れた物。原本 tools/art-sources/beat-quest-trial/received/)。
 //   告知のお話「広場の掲示板」の一枚絵(still:'bq_trial_notice')。一枚絵は横 2:1 なので横長(1000×500)、縦の画面は正方形(880×880・_tate)を幅いっぱいに出す。
 //   正方形は更新情報の絵と同じファイルを指す(写しは作らない)
@@ -142,6 +146,10 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_breakwater_dawn: STORY_BG_BQ2_BREAKWATER_DAWN,
   bq2_undersea_passage: STORY_BG_BQ2_UNDERSEA_PASSAGE,
   bq2_undersea_hall: STORY_BG_BQ2_UNDERSEA_HALL,
+  // ビートクエスト第3章「宝箱の島」の場面(2026-12-19 ぽっけ作)
+  bq3_beach: STORY_BG_BQ3_BEACH,
+  bq3_grove: STORY_BG_BQ3_GROVE,
+  bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
 });
 // スネグーラチカの高解像度の立ち絵。顔アイコン(make-face-icons.js)の元絵で、覚醒のほうはマーケットのアイコン商品で使う。
 // 本体の絵(images-ally.js の SNEGUROCHKA_IMG)とは別ファイルなので、ここで持つ
