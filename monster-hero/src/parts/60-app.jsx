@@ -2623,9 +2623,9 @@ function MonsterHeroGame() {
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
-      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
-      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
-        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+      // 技に専用の音がある技だけ、バトルと同じ時刻(Lv.5 は溜めの頭・ほかのフロリエルの技は放つとき)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf(step.anim.charge===true?{charge:true}:step.anim, mon?.id, skillName);
         void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
       }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
