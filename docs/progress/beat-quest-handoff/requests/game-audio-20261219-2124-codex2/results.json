@@ -1,0 +1,651 @@
+{
+  "node": "v24.22.3",
+  "pw": "1.62.1",
+  "source": "89170079345d5e88fa896f9e6d73f7a051f7de6362867a674f1db05a2fda4cb8",
+  "trial": "8bd1cfebc13b88e416774ebdf8e9cf3f2ceefd36bfa4226b5eecddf16c1dcecc",
+  "assets": {
+    "audio/bgm-kiss-mystery.mp3": {
+      "bytes": 4893048,
+      "sha": "4decd41ac6c2a53329733202f3aa46f3d60acc0e5f2b0a9f498ebc53a00475b8"
+    },
+    "audio/se-bt-jab.mp3": {
+      "bytes": 5014,
+      "sha": "9fcad22b6e8590815243123fc91abb5e042e30721b792938759b4f59c7864f30"
+    },
+    "audio/se-bt-punch.mp3": {
+      "bytes": 10030,
+      "sha": "1665e058142a9b84adc1e436ea7d43f50082b2745066fdb4f3b0a0cae37a6712"
+    },
+    "audio/se-bt-swing.mp3": {
+      "bytes": 5014,
+      "sha": "02acee26e42961b9b936f952dd42c2460c2d39627f5047ae4c5959832c8b583b"
+    },
+    "audio/se-bt-fire-cast.mp3": {
+      "bytes": 16926,
+      "sha": "cd93a72171559f5bf10a246937d8a56fc12091b72d9c9794730caff660b2d689"
+    },
+    "audio/se-bt-fire-hit.mp3": {
+      "bytes": 23195,
+      "sha": "6d320726048626d1f4f0a3d2d64ea425a534656d5686991fd462545b7b5dc7fb"
+    },
+    "audio/se-bt-magic-cast.mp3": {
+      "bytes": 19434,
+      "sha": "0d6f9290459cb8224aaefe7819c5b83894a4980f8d6e1f422fb51af2c5c1c6d9"
+    },
+    "audio/se-bt-magic-hit.mp3": {
+      "bytes": 16926,
+      "sha": "723033baf76ab7445aa19f313434f31e6845a519b4c76b398c5540cf5a6d0620"
+    },
+    "audio/se-bt-blade-1.mp3": {
+      "bytes": 8776,
+      "sha": "97cf36993d662c68a6fbfd3f110af9fb5c2d04f9f6210aeb10aa6c8cac94e0b0"
+    },
+    "audio/se-bt-blade-2.mp3": {
+      "bytes": 8776,
+      "sha": "e8e24a090a2a23f1245510b8d7c1b575b117be4424c5956c718c9aeb165fb085"
+    },
+    "audio/se-bt-blade-3.mp3": {
+      "bytes": 11284,
+      "sha": "391510f19a72af205c992c7ac9272aa56bfcf67c10a009a8116440ce1cec6332"
+    },
+    "audio/se-bt-elec-charge.mp3": {
+      "bytes": 19434,
+      "sha": "6fa9e08ca7599d5d26873aa4c284b68b944693ad4719847d5de236afedd12e8c"
+    },
+    "audio/se-bt-thunder.mp3": {
+      "bytes": 24449,
+      "sha": "7c223cf459bd9fb27a90c7498265754d640afa974e640b250f231e34b5eb2703"
+    },
+    "audio/se-bt-ko.mp3": {
+      "bytes": 25703,
+      "sha": "6ced2b52421fcb01cda16d4202c4e2376ecff079c2a8b8383ba6e1909d207a63"
+    },
+    "audio/se-bt-lose.mp3": {
+      "bytes": 22568,
+      "sha": "6dc96144e7772718b7acfe5070e0e4569554b36f29ca71b7e880d82522069266"
+    },
+    "audio/se-bt-card-pick.mp3": {
+      "bytes": 6268,
+      "sha": "0430ecc6a8e0b7100d5b0f72397ffcc4dd8a466ae87137a6e58ef72647a55c13"
+    },
+    "audio/se-bt-card-play.mp3": {
+      "bytes": 6268,
+      "sha": "048c7759e14cdc2c3baf661a4ec888e303f13acc332387653ebfab483d08f241"
+    },
+    "audio/se-bt-guard.mp3": {
+      "bytes": 12537,
+      "sha": "4974ffcaffb44f1bf46e93db32bd0a2f2552ce3c6bf53ec4f2340716ad5692ee"
+    },
+    "audio/se-bt-fire-big.mp3": {
+      "bytes": 25703,
+      "sha": "e9bc313fea2d1b8d1b39a0dbe1b1c7f6f5acaee693aee235479b2623ce263697"
+    },
+    "audio/se-bt-dark-hit.mp3": {
+      "bytes": 19434,
+      "sha": "e178e64e7628fe0bc4728b0ff04ab3b08c5ce8ceba95b837878a3162eec2600d"
+    },
+    "audio/se-bt-ice-hit.mp3": {
+      "bytes": 18180,
+      "sha": "9632f3afc64ef953f303adc82584faeb2b018f48ef7496d06f85ccd9acaa5a4c"
+    },
+    "audio/se-bt-water-hit.mp3": {
+      "bytes": 34480,
+      "sha": "93c70c5f077d3e21d7fba2ebd270c267ec9b84d28988aaf29688aace39b2a614"
+    },
+    "audio/se-bt-plant-hit.mp3": {
+      "bytes": 15045,
+      "sha": "58ecbb318b0d5d487ba25c5a8f7ceda561bf55a9636a9438b0c1e9d22ce636d6"
+    },
+    "audio/se-bt-holy-hit.mp3": {
+      "bytes": 25703,
+      "sha": "116d7a9da6ac7720155109697573d36d5b8869ee223e6ed27848ca75255352cd"
+    }
+  },
+  "pairs": {
+    "320": {
+      "before": {
+        "requests": 25,
+        "fileBytes": 10167243,
+        "dimensions": [
+          960,
+          1704
+        ],
+        "png": "b52b7d51fe98dedc7fc49235bb202e1c6a041fcfb76987b1441e2cd4c46b9c0c",
+        "se": {
+          "scanCount": 23,
+          "scanInput": 381147,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 2,
+          "scanInput": 9786096,
+          "kept": 9786096,
+          "meter": 9786096,
+          "map": 93656,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          320,
+          568,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "after": {
+        "requests": 24,
+        "fileBytes": 5274195,
+        "dimensions": [
+          960,
+          1704
+        ],
+        "png": "b52b7d51fe98dedc7fc49235bb202e1c6a041fcfb76987b1441e2cd4c46b9c0c",
+        "se": {
+          "scanCount": 0,
+          "scanInput": 0,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 1,
+          "scanInput": 4893048,
+          "kept": 4893048,
+          "meter": 4893048,
+          "map": 46828,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          320,
+          568,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "pngEqual": true,
+      "wavesEqual": true,
+      "wavesSha": "449cda781e57a90393f84d9842b4a046f42b2b045efae71a970d134b74102bc5"
+    },
+    "390": {
+      "before": {
+        "requests": 25,
+        "fileBytes": 10167243,
+        "dimensions": [
+          1170,
+          2532
+        ],
+        "png": "7e3a7f9093f36d29ff68959dada181c9d31aee0ef364d7f27b34ff2d7fa51699",
+        "se": {
+          "scanCount": 23,
+          "scanInput": 381147,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 2,
+          "scanInput": 9786096,
+          "kept": 9786096,
+          "meter": 9786096,
+          "map": 93656,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          390,
+          844,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "after": {
+        "requests": 24,
+        "fileBytes": 5274195,
+        "dimensions": [
+          1170,
+          2532
+        ],
+        "png": "7e3a7f9093f36d29ff68959dada181c9d31aee0ef364d7f27b34ff2d7fa51699",
+        "se": {
+          "scanCount": 0,
+          "scanInput": 0,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 1,
+          "scanInput": 4893048,
+          "kept": 4893048,
+          "meter": 4893048,
+          "map": 46828,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          390,
+          844,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "pngEqual": true,
+      "wavesEqual": true,
+      "wavesSha": "449cda781e57a90393f84d9842b4a046f42b2b045efae71a970d134b74102bc5"
+    },
+    "844": {
+      "before": {
+        "requests": 25,
+        "fileBytes": 10167243,
+        "dimensions": [
+          2532,
+          1170
+        ],
+        "png": "6ca80a7198409b10b3721ffd6a2cf4e280113950642d8913816a98bcc22673c1",
+        "se": {
+          "scanCount": 23,
+          "scanInput": 381147,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 2,
+          "scanInput": 9786096,
+          "kept": 9786096,
+          "meter": 9786096,
+          "map": 93656,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          844,
+          390,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "after": {
+        "requests": 24,
+        "fileBytes": 5274195,
+        "dimensions": [
+          2532,
+          1170
+        ],
+        "png": "6ca80a7198409b10b3721ffd6a2cf4e280113950642d8913816a98bcc22673c1",
+        "se": {
+          "scanCount": 0,
+          "scanInput": 0,
+          "kept": 5391360,
+          "count": 23
+        },
+        "bgm": {
+          "scanCount": 1,
+          "scanInput": 4893048,
+          "kept": 4893048,
+          "meter": 4893048,
+          "map": 46828,
+          "pcm": 7206912,
+          "durationMs": 305815.5102040816,
+          "headMs": -1,
+          "frames": 11707
+        },
+        "ctx": "running",
+        "viewport": [
+          844,
+          390,
+          3
+        ],
+        "volume": [
+          "65",
+          "85"
+        ],
+        "level": {
+          "bgm": 0.28710343749999995,
+          "se": 0.27462500000000006,
+          "amb": 0.27462500000000006,
+          "clock": 0.27462500000000006
+        }
+      },
+      "pngEqual": true,
+      "wavesEqual": true,
+      "wavesSha": "449cda781e57a90393f84d9842b4a046f42b2b045efae71a970d134b74102bc5"
+    }
+  },
+  "webkit": "26.5",
+  "waves": {
+    "audio/se-bt-jab.mp3": {
+      "hash": [
+        "ce32ba59c7a595e88a6288eb41265ec0b07e29ca16eceb014e785513a1591888",
+        "ce32ba59c7a595e88a6288eb41265ec0b07e29ca16eceb014e785513a1591888"
+      ],
+      "peak": 0.236709862947464,
+      "rms": 0.04559689722514658,
+      "frames": 8064,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-punch.mp3": {
+      "hash": [
+        "ed1eeae5dafd616ae9cb82d1b22a8a855a13214df21256e9d2f95e1a42803a27",
+        "ed1eeae5dafd616ae9cb82d1b22a8a855a13214df21256e9d2f95e1a42803a27"
+      ],
+      "peak": 0.23724623024463654,
+      "rms": 0.02388170741833129,
+      "frames": 17280,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-swing.mp3": {
+      "hash": [
+        "bd0bbd72afa7e97d46940146c22fc19de86da7eb711c7472380b9a7d3f4de618",
+        "1d4a4ca1a8de30f632a3dd343ea00cf3f325040ddf993a2f6323d4f903fc8e4e"
+      ],
+      "peak": 0.2361651062965393,
+      "rms": 0.05992088212385503,
+      "frames": 8064,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-fire-cast.mp3": {
+      "hash": [
+        "6ee0c4022ae5b015274af200d2c94c6df6966468bcd069facde963500bc30b9c",
+        "6ee0c4022ae5b015274af200d2c94c6df6966468bcd069facde963500bc30b9c"
+      ],
+      "peak": 0.10788719356060028,
+      "rms": 0.019240312513775323,
+      "frames": 29952,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-fire-hit.mp3": {
+      "hash": [
+        "35b87c71f8dd342815e3e3d09b83169f35b2829d6a87ab41b9371500236e25e0",
+        "35b87c71f8dd342815e3e3d09b83169f35b2829d6a87ab41b9371500236e25e0"
+      ],
+      "peak": 0.21196109056472778,
+      "rms": 0.015907663871906633,
+      "frames": 41472,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-magic-cast.mp3": {
+      "hash": [
+        "70847a517e59d9a25fcc34657c06941befb2378e90e10ca6a9e3daaa54c4cd47",
+        "70847a517e59d9a25fcc34657c06941befb2378e90e10ca6a9e3daaa54c4cd47"
+      ],
+      "peak": 0.08128625154495239,
+      "rms": 0.01819415489228853,
+      "frames": 34560,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-magic-hit.mp3": {
+      "hash": [
+        "969e9fc506eb54f2c59bf85bea98d2a0bd9ad341723228b2e80c632bff6c26ac",
+        "969e9fc506eb54f2c59bf85bea98d2a0bd9ad341723228b2e80c632bff6c26ac"
+      ],
+      "peak": 0.1868603229522705,
+      "rms": 0.020489790449084333,
+      "frames": 29952,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-blade-1.mp3": {
+      "hash": [
+        "2ce667ba1340a0ecfe3dd25c604df8559c3e7ef8caecc8fd4754e83b15c8af93",
+        "2ce667ba1340a0ecfe3dd25c604df8559c3e7ef8caecc8fd4754e83b15c8af93"
+      ],
+      "peak": 0.22697126865386963,
+      "rms": 0.0180235776017069,
+      "frames": 14976,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-blade-2.mp3": {
+      "hash": [
+        "04d1a9ac8391d25a44851c296a085ceef279ecd650503d940d3673843bb1490a",
+        "04d1a9ac8391d25a44851c296a085ceef279ecd650503d940d3673843bb1490a"
+      ],
+      "peak": 0.2391151785850525,
+      "rms": 0.019781766357271868,
+      "frames": 14976,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-blade-3.mp3": {
+      "hash": [
+        "dd020022fe81c39616b2699153f0d866708eb0e38a45b7f417f3b21ded42e9aa",
+        "dd020022fe81c39616b2699153f0d866708eb0e38a45b7f417f3b21ded42e9aa"
+      ],
+      "peak": 0.23661766946315765,
+      "rms": 0.014518618845125926,
+      "frames": 19584,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-elec-charge.mp3": {
+      "hash": [
+        "5871b824c3280eeeba764e4c7f7be492c48b3dfdf784613308efc2aa515f1ef7",
+        "5871b824c3280eeeba764e4c7f7be492c48b3dfdf784613308efc2aa515f1ef7"
+      ],
+      "peak": 0.08322224020957947,
+      "rms": 0.01558595526031616,
+      "frames": 34560,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-thunder.mp3": {
+      "hash": [
+        "e7bf89a09c09949aad58ebd1b732e2e0f31730a77996dc35b77b1d66937d05b5",
+        "c95a197883f7c70206f1fdf7d62bd3eb1b546d98f0470eaf99ff6e47df98e77a"
+      ],
+      "peak": 0.22098730504512787,
+      "rms": 0.01703742775356046,
+      "frames": 43776,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-ko.mp3": {
+      "hash": [
+        "54df52ac941e3176be53ff58fe3ab4778930c8e0e23e3dda65a471f29b6c9bfa",
+        "54df52ac941e3176be53ff58fe3ab4778930c8e0e23e3dda65a471f29b6c9bfa"
+      ],
+      "peak": 0.2307594269514084,
+      "rms": 0.00881702493563895,
+      "frames": 46080,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-lose.mp3": {
+      "hash": [
+        "756f064c0fb153d64ca96fee51a1c64d5783c593e1377255ec40fe4b45d7c29e",
+        "756f064c0fb153d64ca96fee51a1c64d5783c593e1377255ec40fe4b45d7c29e"
+      ],
+      "peak": 0.05093066766858101,
+      "rms": 0.01656892023621676,
+      "frames": 40320,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-card-pick.mp3": {
+      "hash": [
+        "18f119454d8b6d496e4d7b84e71ab379f4ee304e6b12be8dea2676b1de6ac5f8",
+        "18f119454d8b6d496e4d7b84e71ab379f4ee304e6b12be8dea2676b1de6ac5f8"
+      ],
+      "peak": 0.09471243619918823,
+      "rms": 0.006225472110321516,
+      "frames": 10368,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-card-play.mp3": {
+      "hash": [
+        "a3654a572e2144f691d8b00da0d4ccfddb7d0d74570f4ce73b8d8680b3e1ae8f",
+        "a3654a572e2144f691d8b00da0d4ccfddb7d0d74570f4ce73b8d8680b3e1ae8f"
+      ],
+      "peak": 0.11848064512014389,
+      "rms": 0.005649690707912147,
+      "frames": 10368,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-guard.mp3": {
+      "hash": [
+        "cc2267a2e508d8d87452fb5c3992c05a09c86132b12d8f12091736b5148eb4ea",
+        "479d220c016e051348957d8a9f134fc3e43de7be0cd4580ffa2f78755f9e68e9"
+      ],
+      "peak": 0.23912355303764343,
+      "rms": 0.01778292499578061,
+      "frames": 21888,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-fire-big.mp3": {
+      "hash": [
+        "e08dc89699830efe794b46ec170505f1167712e269c90d42361bf5128f55eaef",
+        "e08dc89699830efe794b46ec170505f1167712e269c90d42361bf5128f55eaef"
+      ],
+      "peak": 0.2139054536819458,
+      "rms": 0.01507878202544456,
+      "frames": 46080,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-dark-hit.mp3": {
+      "hash": [
+        "4b6839f4b019896ec219b74fe9ab7d42f64cdefe0a1e67abab6272de404caa3b",
+        "4b6839f4b019896ec219b74fe9ab7d42f64cdefe0a1e67abab6272de404caa3b"
+      ],
+      "peak": 0.17743182182312012,
+      "rms": 0.01723551971723464,
+      "frames": 34560,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-ice-hit.mp3": {
+      "hash": [
+        "b28133314287a98034f2722d5e5990a474606264a8ebdfad36644663e88aa120",
+        "b28133314287a98034f2722d5e5990a474606264a8ebdfad36644663e88aa120"
+      ],
+      "peak": 0.21481896936893463,
+      "rms": 0.016320423134520735,
+      "frames": 32256,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-water-hit.mp3": {
+      "hash": [
+        "4c4c96b2f380cc5298e88b32a09304706a4cb012653fd38564563291a49f74ea",
+        "4c4c96b2f380cc5298e88b32a09304706a4cb012653fd38564563291a49f74ea"
+      ],
+      "peak": 0.23354187607765198,
+      "rms": 0.004803564210130564,
+      "frames": 62208,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-plant-hit.mp3": {
+      "hash": [
+        "d2bb79bc5af4ce1310b9feebfd1a695b766699e202f5237568966c86e2db63a4",
+        "d2bb79bc5af4ce1310b9feebfd1a695b766699e202f5237568966c86e2db63a4"
+      ],
+      "peak": 0.2360561490058899,
+      "rms": 0.013170310671717039,
+      "frames": 26496,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "audio/se-bt-holy-hit.mp3": {
+      "hash": [
+        "2dd44bb6c79744964e68889e0e9b4eef8939c907635c4b358d97c464510f17dc",
+        "0676a4b6e539c5714107c3fd08abd36577894f1344b1415e940042b5b1af291c"
+      ],
+      "peak": 0.08219976723194122,
+      "rms": 0.013351483489026766,
+      "frames": 46080,
+      "rate": 44100,
+      "gain": 0.2746250033378601
+    },
+    "scene": {
+      "hash": [
+        "a6576cad68585321231ed3dded2a56657533e914052afa44e76f186b8c88427e",
+        "456ac6ca79fafae3fb2551b6e10a056dea5f1bbd96f08d015cc67d4283967ed4"
+      ],
+      "peak": 0.2383708655834198,
+      "rms": 0.027503381873283612,
+      "frames": 900864,
+      "rate": 44100,
+      "gain": 0.28710344433784485
+    },
+    "rhythm": {
+      "hash": [
+        "983c3afa703510567c448a188d8e4ddbc7f95a42a539218fe3d3fe4ca10a6e3f",
+        "7c2d4798f28f636dc0a3bed5616723befdb6cbe3e08c4fc16c7ec0983cfa7b40"
+      ],
+      "peak": 0.6226959228515625,
+      "rms": 0.07184705308354525,
+      "frames": 900864,
+      "rate": 44100,
+      "gain": 0.75
+    }
+  }
+}
