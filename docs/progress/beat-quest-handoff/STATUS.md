@@ -1,15 +1,13 @@
 # モンヒロ｜いま何をしてる？
 
-12:15 JST 更新 · 12月19日  
+12:16 JST 更新 · 12月19日  
 **あつくんの返事待ちで止めている作業：なし。** モンビーの見た目はすぐ実装してよいと共有済み。
 
 ## 🟢 いま動いてる
 
-**サブエージェント3体＋ぽっけ1体** · 12:15確認
+**サブエージェント1体＋ぽっけ1体** · 12:16確認
 
 - **ぽっけ**：窓口・main・公開サイトを照合。終わった検査から引き継ぎ。
-- **ビークエ・曲点検担当**：48曲の試し打ちの再生範囲を点検。
-- **モンビー・画面点検担当**：対戦記録の正式PRと提出済み候補の照合。
 - **モンビー・軽量化担当**：演奏中のカクつきの原因を別の測り方で調べる。
 
 ## 🟡 渡した・返事を待っている
@@ -39,7 +37,7 @@
 架空6件で順位・点・判定内訳が同じ。再取得・選曲復帰も縦横3サイズで確認。[窓口へ提出](https://github.com/aknkakykhk-maker/monhero/commit/b745e95a8328518c9a29cb9f1f2120e7b992eb9c)済み。正式検査・取り込み待ち。
 
 **モンビー｜追加4件**  
-対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。別担当が本体と候補写真を再照合中。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)。遊びかた／ノーツ図鑑は[正式PR #10268](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは候補の点検済み。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
+対戦記録はリズムくんの[正式PR #10258](https://github.com/aknkakykhk-maker/monhero/pull/10258)がmain入り。[縦横3サイズで本体を独立確認](https://github.com/aknkakykhk-maker/monhero/commit/d6e9fda26b238959219354813e2eeac1b1cdbbd9)。記録あり・なしの6ケース合格、窓の画像は候補と全画素一致。鑑賞室は[main入り（#10266）](https://github.com/aknkakykhk-maker/monhero/pull/10266)。遊びかた／ノーツ図鑑は[正式PR #10268](https://github.com/aknkakykhk-maker/monhero/pull/10268)、ビートLvは候補の点検済み。リズムくんの[分担メモ](https://github.com/aknkakykhk-maker/monhero/pull/10259)では未着手。[追加3件の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/24d06e1f506541f073ebebae25bb19c2cc4d1b8a)・[対戦記録の引き継ぎ](https://github.com/aknkakykhk-maker/monhero/commit/5564eed33c39bd76ec3f7c48597812a60c76e2d0)。**トオシくん・リズムくん側で分担。正式検査・取り込み待ち。**
 
 **ビークエ｜体験版の通し確認**  
 新規・旧記録からの開始、相棒設定、第1章止めは確認済み。第0章〜第1章10話は隔離PCで判定を模擬して通過。[確認結果を窓口に提出](https://github.com/aknkakykhk-maker/monhero/commit/ce51887deae61cc3820bd302531a6bb12af6192b)。[非公開の実機検査手順を提出](https://github.com/aknkakykhk-maker/monhero/commit/b2fe2f9376ce3cf1366093b12fb41ea497541c64)済み。実iPhoneでの音・打鍵・復帰は未確認。まだ公開しません。
