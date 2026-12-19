@@ -84,7 +84,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const TRAIN = opt('--train', '');
   if (TRAIN) {
     for (let i = 0; i < 4 && !(await page.locator('[data-beat-quest-map]').count()); i++) { if (!(await clickSel('[data-beat-quest-story-open]'))) await clickText('^物語'); await page.waitForTimeout(1500); }
-    const ch = TRAIN.startsWith('c2_') ? '2' : '1';
+    const ch = (TRAIN.match(/^c(\d+)_/) || [0, '1'])[1];
     await ev((c) => document.querySelector(`[data-beat-quest-map-ch="${c}"]`)?.click(), ch); await page.waitForTimeout(1200);
     const open = await ev((id) => { const b = document.querySelector(`[data-beat-quest-train="${id}"]`); if (!b) return 'なし'; const o = b.getAttribute('data-open'); b.click(); return o === '1' ? '開' : '閉'; }, TRAIN);
     await page.waitForTimeout(1200); await shot(`train-${TRAIN}-pick`); say(`修行 ${TRAIN}: ${open}`);
