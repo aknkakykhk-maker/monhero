@@ -3404,7 +3404,7 @@ function MonsterAttackPreviewScreen({
     anim: previewAnim,
     attackerId: mon.id,
     skillName: playing.skillName || null,
-    only: ['florielU6Charge', 'florielU6'],
+    only: typeof BATTLE_FX_RENEW_DEX_KINDS !== 'undefined' ? BATTLE_FX_RENEW_DEX_KINDS : ['florielU6Charge', 'florielU6'],
     target: "[data-attack-preview-stage]",
     targetLift: 0.22
   }), playingKind === 'unique' && previewAnim && React.createElement(SpecialMoveFx, {

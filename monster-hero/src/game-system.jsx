@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4c1332f7998e9299
+// generated-sha256: 8c233843488b214a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7074,6 +7074,15 @@ const Audio_ = (() => {
     "audio/se-bt-fire-big.mp3": "e9bc313fea2d",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-floriel-skill-n0.mp3": "faf87312ddf1",
+    "audio/se-bt-floriel-skill-n1.mp3": "c1e910724b42",
+    "audio/se-bt-floriel-skill-n2.mp3": "5f5873581700",
+    "audio/se-bt-floriel-skill-n3.mp3": "d23842f102eb",
+    "audio/se-bt-floriel-skill-n4.mp3": "92908f134ee8",
+    "audio/se-bt-floriel-skill-n5.mp3": "8a5200f3ccc6",
+    "audio/se-bt-floriel-skill-n6.mp3": "45ca28dde4c0",
+    "audio/se-bt-floriel-skill-n7.mp3": "9b9a8a56331b",
+    "audio/se-bt-floriel-skill-n8.mp3": "921ad701f1d2",
     "audio/se-bt-floriel-u6.mp3": "b17ace1b416a",
     "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-holy-hit.mp3": "116d7a9da6ac",
@@ -21471,6 +21480,16 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   // フロリエル固有 Lv.5 の4コマ(蕾・光の種・雪花三輪・花びらの余韻・2026-12-19 社長承認)。1コマずつ決まった時刻に出す(f)。
   //   lazy … バトルを開いたときの先読みに入れない(フロリエルが居るときだけ battleFxRenewPreloadFor が読む)
   'floriel-u6':   { src: 'images/fx/battle/floriel-u6.webp', n: 4, w: 192, h: 192, lazy: true },
+  // フロリエルのほかの技の4コマ(2026-12-19・下の BATTLE_FX_RENEW_FLORIEL の表。作り方 tools/battle/floriel-skill-assets.js。枠 u6 は固有 Lv.6 で、上の floriel-u6 = 固有 Lv.5 とは別)
+  'floriel-skill-n0': { src: 'images/fx/battle/floriel-skill-n0.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-n1': { src: 'images/fx/battle/floriel-skill-n1.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n2': { src: 'images/fx/battle/floriel-skill-n2.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n3': { src: 'images/fx/battle/floriel-skill-n3.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n4': { src: 'images/fx/battle/floriel-skill-n4.webp', n: 4, w: 192, h: 192, lazy: true },
+  'floriel-skill-n5': { src: 'images/fx/battle/floriel-skill-n5.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n6': { src: 'images/fx/battle/floriel-skill-n6.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n7': { src: 'images/fx/battle/floriel-skill-n7.webp', n: 4, w: 224, h: 224, lazy: true },
+  'floriel-skill-n8': { src: 'images/fx/battle/floriel-skill-n8.webp', n: 4, w: 192, h: 192, lazy: true },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -21488,7 +21507,18 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
 // 技に1本だけの専用の音。バトルを開いたときの先読み(battleFxRenewPreload)には入れない。使う子が居るときだけ読む(battleFxRenewPreloadFor)
 //   florielU6 … フロリエル固有 Lv.5「雪原の花よ奇跡を灯せ」(素材 tools/art-sources/floriel-skills/se18/mp3/U6.mp3・-18 LUFS にそろえた)。
 //     承認の比較動画では溜めの始まりの 90ms 前から鳴っていたので、頭の 90ms(無音と -76dB)を削り、溜めの頭で鳴らすと同じ位置になるようにした(強い音は溜めから 0.97 秒)
-const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3' });
+//   floriel:<枠> … フロリエルのほかの技(2026-12-19)。素材は放つ瞬間(通常技は技の始まり)に鳴らすと着弾にそろう作り(下の表の se で少しずらす技がある)
+const BATTLE_FX_RENEW_SE_LAZY = Object.freeze({ florielU6: 'audio/se-bt-floriel-u6.mp3',
+  'floriel:n0': 'audio/se-bt-floriel-skill-n0.mp3',
+  'floriel:n1': 'audio/se-bt-floriel-skill-n1.mp3',
+  'floriel:n2': 'audio/se-bt-floriel-skill-n2.mp3',
+  'floriel:n3': 'audio/se-bt-floriel-skill-n3.mp3',
+  'floriel:n4': 'audio/se-bt-floriel-skill-n4.mp3',
+  'floriel:n5': 'audio/se-bt-floriel-skill-n5.mp3',
+  'floriel:n6': 'audio/se-bt-floriel-skill-n6.mp3',
+  'floriel:n7': 'audio/se-bt-floriel-skill-n7.mp3',
+  'floriel:n8': 'audio/se-bt-floriel-skill-n8.mp3',
+});
 const battleFxRenewSeSrc = (k) => BATTLE_FX_RENEW_SE[k] || BATTLE_FX_RENEW_SE_LAZY[k] || null;
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -21535,6 +21565,48 @@ const battleFxRenewIsFlorielU6 = (attackerId, skillName) => {
   const slot = skillMotionSlotOf(attackerId, skillName, true);
   const want = BATTLE_FX_RENEW_FLORIEL_U6;
   return !!slot && slot.monId === want.monId && slot.kind === want.kind && slot.index === want.index;
+};
+// ==== フロリエルのほかの17技の専用の絵と音(2026-12-19・社長承認と 09:58 の演出一任。素材 ♪ぽっけ♪ docs/progress/beat-quest-handoff の requests/floriel-all-18-assets-20261219-1014.md) ====
+// 見分け方は Lv.5 と同じ(技の出自と枠。名前の文字列では決め打ちしない)。表の枠: n0〜n8 = 通常 Lv.0〜8 / u0〜u8 = 固有 Lv.0〜8
+//   size/x/y … 敵の丸枠の幅に対する大きさとずれ(足元の絵は下へ・頭の上の絵は上へ)/ se … 専用の音を鳴らす時刻(放つ瞬間からの ms・既定 0)/
+//   hit・ms … 当たる時刻と放つ長さ(技ごとの動きの型が引けない技だけ。通常 Lv.7 は見せ場の動き = 光の雨 900ms・見た目の当たり 522ms)/ rain … 光の雨の絵を隠す
+//   ★溜め(固有技の 650ms・帯・暗転・属性の光・今までの溜めの音)は今までのまま。放つときだけ、敵の上に4コマを1つずつ出し、専用の音を1本鳴らす(今までの当たる音は鳴らさない)
+//   ★4コマは 立ち上がり → ため → 着弾 → 余韻。着弾のコマ(3つ目)を技の当たる時刻に合わせる(技の数字・当たる時刻・待ち時間は変えない)
+const BATTLE_FX_RENEW_FLORIEL = Object.freeze({
+  n0: { size: 1.1, y: 0.3 },               // 雪芽よ闇に灯れ: 足元の雪芽が金に灯る
+  n1: { size: 1.6 },                       // 風花よ宵を斬り裂け: 白紫の一筋の風
+  n2: { size: 1.5 },                       // 霜華よ我が刃となれ: 霜の投射が一点で砕ける
+  n3: { size: 1.6, y: -0.08 },             // 六花よ星を連れて降れ: 星芯の六花が3つ降る
+  n4: { size: 1.4 },                       // 雪蕾よ静寂を砕け: 紫の氷の蕾が割れて雪粉に
+  n5: { size: 1.8, y: 0.3 },               // 花明かりよ地平を渡れ: 足元を渡る光が敵の足元で開く
+  n6: { size: 1.7, y: -0.05 },             // 白華よ天を衝け: 霜から白銀の柱
+  n7: { size: 1.7, y: -0.1, hit: 522, ms: 900, rain: true }, // 冬虹よ夜空に架かれ: 三色の弧が架かって霜に
+  n8: { size: 1.6 },                       // 花弁よ蒼穹を舞え: 青い風で花びらが舞い、敵の位置で弾ける
+});
+// フロリエルの技なら表の枠('n0' など)を返す。isUnique: 固有技か(固有技の放つときは anim.charge === false)
+const battleFxRenewFlorielKeyOf = (attackerId, skillName, isUnique) => {
+  if (!skillName || typeof skillMotionSlotOf !== 'function') return null;
+  const slot = skillMotionSlotOf(attackerId, skillName, !!isUnique);
+  if (!slot || slot.monId !== 'Floriel') return null;
+  const key = `${slot.kind === 'unique' ? 'u' : 'n'}${slot.index}`;
+  return BATTLE_FX_RENEW_FLORIEL[key] ? key : null;
+};
+// 今までの飾り(フロリエルの技の動きの光の玉・輪・粒・飛ぶ物・線・敵に重ねる絵)を隠す。本人の動き・固有技のオーラは残す
+const BATTLE_FX_RENEW_FLORIEL_HIDE = ['.thm-atk__core', '.thm-atk__ring', '.thm-atk__bit', '.skfx-over', '.skfx-layer', '.skfx-line'].map((c) => `[data-skill-fx^="Floriel-"] ${c}`).join(',') + ',.atk-target-fx';
+// 組み立てを作る(形は BATTLE_FX_RENEW の1件と同じ)。hit/ms … 当たる時刻と放つ長さ
+const battleFxRenewFlorielSpec = (key, hit, ms, unique) => {
+  const t = BATTLE_FX_RENEW_FLORIEL[key];
+  const H = Math.max(120, Number(hit) || 400), L = Math.max(H + 200, Number(ms) || H + 400);
+  const at = [Math.round(H * 0.3), Math.round(H * 0.65)];
+  at.push(Math.max(at[1] + 40, H - 30));
+  at.push(H + Math.round(Math.min(280, Math.max(120, (L - H) * 0.45))));
+  // 次のコマへは少し重ねて渡す(重ねる長さはコマの間隔の2割まで・最大 30〜40ms。当たりの早い技で前のコマが残りすぎない)
+  const lap = (i, max) => Math.min(max, Math.round((at[i + 1] - at[i]) * 0.2));
+  const dur = [at[1] - at[0] + lap(0, 30), at[2] - at[1] + lap(1, 30), at[3] - at[2] + lap(2, 40), Math.max(300, L - at[3] + 200)];
+  const fx = at.map((a, f) => ({ s: `floriel-skill-${key}`, f, on: 'enemy', at: a, dur: dur[f], size: t.size || 1.6, x: t.x || 0, y: t.y || 0 }));
+  const hide = BATTLE_FX_RENEW_FLORIEL_HIDE + (unique ? ',.spm__finish,.spm__shock,.uex-impact,.uex-pillar,.uex-crack' : '')
+    + (t.rain ? ',.ark-holy-rain__sky,.ark-holy-rain__rays,.ark-holy-rain__impact,.ark-holy-rain__sparkles' : '');
+  return { fx, se: [[`floriel:${key}`, t.se || 0]], hide };
 };
 // いまの攻撃(attackAnim)が一新した技かを返す。どれでもなければ null(今までの演出・音のまま)
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
@@ -21633,6 +21705,18 @@ const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
     return elemOut(elem, 'charge');
   }
   if (anim.charge === false && battleFxRenewIsFlorielU6(attackerId, name)) return out('florielU6');
+  // フロリエルのほかの技(溜めは今までのまま・放つときだけ)
+  if (anim.charge !== true && !anim.zanCombo) {
+    const fk = battleFxRenewFlorielKeyOf(attackerId, name, anim.charge === false);
+    if (fk) {
+      const unique = fk[0] === 'u', row = BATTLE_FX_RENEW_FLORIEL[fk];
+      const th = typeof skillAttackThemeOf === 'function' ? skillAttackThemeOf(attackerId, name, unique) : null;
+      const sp = th && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(th) : null;
+      const hit = Number.isFinite(row.hit) ? row.hit : (sp && Number.isFinite(sp.hit) ? sp.hit : null);
+      const ms = Number.isFinite(row.ms) ? row.ms : (sp && Number.isFinite(sp.ms) ? sp.ms : null);
+      return { kind: `floriel:${fk}`, hit, hit2: null, spec: battleFxRenewFlorielSpec(fk, hit, ms, unique) };
+    }
+  }
   if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
   const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
   if (!theme) return null;
@@ -21678,7 +21762,8 @@ const battleFxRenewPreload = () => {
   Object.values(BATTLE_FX_RENEW_SE).forEach((src) => { if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src); });
 };
 // 技に1つだけの絵と音(lazy)は、その技を持つ子が居るときだけ読む。ids … 並んでいる子の種族(受け継いだ技は持ち主の種族では分からないので、出自の子が居るときだけ)
-const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6'], se: ['florielU6'] } });
+const BATTLE_FX_RENEW_LAZY_OF = Object.freeze({ Floriel: { sheets: ['floriel-u6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel-skill-${k}`)],
+  se: ['florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)] } });
 const battleFxRenewLazyDone = new Set();
 const battleFxRenewPreloadFor = (ids) => {
   (Array.isArray(ids) ? ids : []).forEach((id) => {
@@ -21691,11 +21776,14 @@ const battleFxRenewPreloadFor = (ids) => {
 };
 // 図鑑の試し見(攻撃アクション)で鳴らす音。今までの試し見は音を出さないので、技に1本だけの専用の音(lazy)の技だけ鳴らす。
 //   wanted … 鳴らす直前にまだその再生か(閉じた・別の技へ切り替えた後は鳴らさない)。返すのは止める手立て({stop})か null
-const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge']);
+//   フロリエルのほかの技(floriel:<枠>)は放つときに鳴らす(図鑑ではずらす ms は使わずすぐ鳴らす)
+const BATTLE_FX_RENEW_PREVIEW_SE_KINDS = Object.freeze(['florielU6Charge', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)]);
+// 図鑑の試し見で専用の絵を出す技(57 の BattleFxRenewLayer only)
+const BATTLE_FX_RENEW_DEX_KINDS = Object.freeze(['florielU6Charge', 'florielU6', ...Object.keys(BATTLE_FX_RENEW_FLORIEL).map((k) => `floriel:${k}`)]);
 const battleFxRenewPreviewSe = async (info, wanted) => {
   if (!info || !BATTLE_FX_RENEW_PREVIEW_SE_KINDS.includes(info.kind) || typeof Audio_ === 'undefined' || !Audio_.fgPlaySeFile) return null;
   const spec = battleFxRenewSpecOf(info);
-  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && at === 0) : null;
+  const first = spec && Array.isArray(spec.se) ? spec.se.find(([k, at]) => BATTLE_FX_RENEW_SE_LAZY[k] && Number.isFinite(at)) : null;
   if (!first) return null;
   try { return await Audio_.fgPlaySeFile(BATTLE_FX_RENEW_SE_LAZY[first[0]], { wanted: typeof wanted === 'function' ? wanted : () => true }); } catch (e) { return null; }
 };
@@ -64008,9 +64096,9 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
             <BattleAttackMotionPreview image={mon.imgUrl?withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, mon.name, false, dexSelectedColors(masuMons, mon.id, dexColorKey)), {enabled:idleMotion&&monsterIdleAllowedDuring(previewAnim), fill:true, own:true}):<DexMonsterArt mon={mon} alt={mon.name}/>} anim={previewAnim} baseId={mon.id}/>
           </div>
           {/* 固有技の再生には、バトルと同じ「必殺技の共通演出」(暗転・帯・閃光・フィニッシュ)も舞台の中へ重ねる */}
-          {/* 技に専用の絵がある技(フロリエル固有 Lv.5・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
+          {/* 技に専用の絵がある技(フロリエルの技・2026-12-19)は、バトルと同じ絵を舞台の上寄り(敵の居る辺り)に出す。ほかの技は今までどおり出さない */}
           {typeof BattleFxRenewPreloader==='function'&&<BattleFxRenewPreloader ids={[mon.id]}/>}
-          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
+          {previewAnim&&typeof BattleFxRenewLayer==='function'&&<BattleFxRenewLayer anim={previewAnim} attackerId={mon.id} skillName={playing.skillName||null} only={typeof BATTLE_FX_RENEW_DEX_KINDS!=='undefined'?BATTLE_FX_RENEW_DEX_KINDS:['florielU6Charge','florielU6']} target="[data-attack-preview-stage]" targetLift={0.22}/>}
           {playingKind==='unique'&&previewAnim&&<SpecialMoveFx compact slotSkill={{slotIndex:-1,name:playing.skillName||mon.unique?.names?.[0]||'必殺技',type:'unique',sig:!playing.skillName}} attackAnim={previewAnim} mon={mon} ownerId={mon.id}/>}
           <span className="absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-slate-400">バトルと同じ演出です（ダメージや性能は変わりません）</span>
         </div>
@@ -177106,9 +177194,9 @@ function MonsterHeroGame() {
     for(const step of steps){
       if(run!==dexAttackPreviewRunRef.current)return;
       setDexAttackPreview({monsterId:mon.id,kind,anim:step.anim,skillName});
-      // 技に専用の音がある技だけ、バトルと同じ時刻(溜めの頭)で1回鳴らす。ほかの技の試し見は今までどおり音なし
-      if(step.anim&&step.anim.charge===true&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
-        const info=battleFxRenewKindOf({charge:true}, mon?.id, skillName);
+      // 技に専用の音がある技だけ、バトルと同じ時刻(Lv.5 は溜めの頭・ほかのフロリエルの技は放つとき)で1回鳴らす。ほかの技の試し見は今までどおり音なし
+      if(step.anim&&typeof battleFxRenewPreviewSe==='function'&&typeof battleFxRenewKindOf==='function'){
+        const info=battleFxRenewKindOf(step.anim.charge===true?{charge:true}:step.anim, mon?.id, skillName);
         void battleFxRenewPreviewSe(info,()=>run===dexAttackPreviewRunRef.current).then(h=>{ if(!h)return; if(run===dexAttackPreviewRunRef.current)dexAttackPreviewSeRef.current=h; else { try{ h.stop(0); }catch(e){} } });
       }
       await new Promise(resolve=>setTimeout(resolve,step.ms));
