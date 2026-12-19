@@ -1,0 +1,250 @@
+{
+  "ordinary": [
+    {
+      "viewport": "320x568",
+      "navigation": [
+        {
+          "label": "プライベート",
+          "state": "開いた"
+        },
+        {
+          "label": "フリーマッチ",
+          "state": "開いた"
+        },
+        {
+          "label": "記録",
+          "state": "開いた"
+        },
+        {
+          "label": "ランキング",
+          "state": "開いた"
+        },
+        {
+          "label": "ダンジョン",
+          "state": "開いた"
+        },
+        {
+          "label": "マスモン",
+          "state": "開いた"
+        },
+        {
+          "label": "遊びかた",
+          "state": "開いた"
+        },
+        {
+          "label": "ビートLv",
+          "state": "開いた"
+        },
+        {
+          "label": "オプション",
+          "state": "開いた"
+        },
+        {
+          "label": "ソロライブ",
+          "state": "開いた"
+        }
+      ],
+      "minWidth": 44,
+      "minHeight": 44,
+      "buttons": 14,
+      "semanticsEqual": true,
+      "heroRect": [
+        12,
+        71.5,
+        296,
+        147.7
+      ],
+      "artRequests": [
+        "monster-hero/images/ui/monbee-solo-mode-hero.webp"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "navigation": [
+        {
+          "label": "プライベート",
+          "state": "開いた"
+        },
+        {
+          "label": "フリーマッチ",
+          "state": "開いた"
+        },
+        {
+          "label": "記録",
+          "state": "開いた"
+        },
+        {
+          "label": "ランキング",
+          "state": "開いた"
+        },
+        {
+          "label": "ダンジョン",
+          "state": "開いた"
+        },
+        {
+          "label": "マスモン",
+          "state": "開いた"
+        },
+        {
+          "label": "遊びかた",
+          "state": "開いた"
+        },
+        {
+          "label": "ビートLv",
+          "state": "開いた"
+        },
+        {
+          "label": "オプション",
+          "state": "開いた"
+        },
+        {
+          "label": "ソロライブ",
+          "state": "開いた"
+        }
+      ],
+      "minWidth": 44,
+      "minHeight": 44,
+      "buttons": 14,
+      "semanticsEqual": true,
+      "heroRect": [
+        12,
+        71.5,
+        366,
+        219
+      ],
+      "artRequests": [
+        "monster-hero/images/ui/monbee-solo-mode-hero.webp"
+      ]
+    },
+    {
+      "viewport": "844x390",
+      "navigation": [
+        {
+          "label": "プライベート",
+          "state": "開いた"
+        },
+        {
+          "label": "フリーマッチ",
+          "state": "開いた"
+        },
+        {
+          "label": "記録",
+          "state": "開いた"
+        },
+        {
+          "label": "ランキング",
+          "state": "開いた"
+        },
+        {
+          "label": "ダンジョン",
+          "state": "開いた"
+        },
+        {
+          "label": "マスモン",
+          "state": "開いた"
+        },
+        {
+          "label": "遊びかた",
+          "state": "開いた"
+        },
+        {
+          "label": "ビートLv",
+          "state": "開いた"
+        },
+        {
+          "label": "オプション",
+          "state": "開いた"
+        },
+        {
+          "label": "ソロライブ",
+          "state": "開いた"
+        }
+      ],
+      "minWidth": 44,
+      "minHeight": 44,
+      "buttons": 14,
+      "semanticsEqual": true,
+      "heroRect": [
+        282.1,
+        67.5,
+        549.9,
+        97
+      ],
+      "artRequests": [
+        "monster-hero/images/ui/monbee-solo-mode-hero.webp"
+      ]
+    }
+  ],
+  "bqDebug": [
+    {
+      "hubBeforeSolo": true,
+      "subtreeButtons": [
+        {
+          "name": ".mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}\n.mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}\n.mhbh-intro .hd{display:flex;align-items:center;gap:8px}.mhbh-intro .hd img{width:40px;height:40px;border-radius:999px;object-fit:cover}.mhbh-intro .hd b{font-size:12px;font-weight:900;color:#fde047}\n.mhbh-intro p{margin:0;font-size:15px;font-weight:800;line-height:1.5}.mhbh-intro button{margin-top:6px}\n.mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}\n.mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}\n.mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}\n.mhbh-bd .beam.b2{right:-8%;background:linear-gradient(rgba(125,211,252,.45),rgba(125,211,252,0) 80%);animation-direction:reverse;animation-duration:10s}\n.mhbh-eq{display:flex;align-items:flex-end;gap:3px}\n.mhbh-eq i{flex:1;min-width:0;border-radius:2px 2px 0 0;background:#c084fc;transform-origin:50% 100%;animation:mhbhEq .9s ease-in-out infinite alternate}\n.mhbh-eq i:nth-child(odd){background:#f472b6}\n.mhbh-bd>.mhbh-eq{position:absolute;left:6px;right:6px;top:calc(var(--hz) - 44px);height:44px;opacity:.5}\n.mhbh-bd .hw{position:absolute;left:0;right:0;top:var(--hz);bottom:50px}\n.mhbh-bd .hw svg{position:absolute;inset:0;width:100%;height:100%}\n.mhbh-bd .hw .fade{position:absolute;inset:0;background:linear-gradient(#150a30 0,rgba(21,10,48,0) 65%)}\n.mhbh-bd .hw .nl{position:absolute;inset:0;transform-origin:50% -31.6%;opacity:0;animation:mhbhNote 2.6s cubic-bezier(.45,0,1,.7) infinite}\n.mhbh-bd .hw .nl i{position:absolute;bottom:0;width:16.66%;height:12px;border-radius:4px;background:#e0f2fe;box-shadow:inset 0 0 0 3px #38bdf8}\n.mhbh-bd .hw .jl{position:absolute;left:0;right:0;bottom:-2px;height:4px;border-radius:2px;background:#f3e8ff;box-shadow:0 0 0 2px rgba(168,85,247,.7)}\n@keyframes mhbhSway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}\n@keyframes mhbhEq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}\n@keyframes mhbhNote{0%{transform:scale(.24);opacity:0}12%{opacity:1}90%{opacity:1}100%{transform:scale(1);opacity:0}}\n@media (prefers-reduced-motion:reduce){.mhbh-bd .beam,.mhbh-eq i{animation:none}.mhbh-bd .hw .nl{animation:none;opacity:1;transform:scale(calc(.4 + var(--k,0)*.12))}}\n.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:84px;padding:0;text-align:left;color:#fff;background:linear-gradient(135deg,#fda4af,#ef4444 55%,#b91c1c)}\n.mhbh-band .mhbh-bd{left:auto;width:60%;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);background:linear-gradient(160deg,#6d28d9,#4338ca 60%,#312e81)}\n.mhbh-band .frame{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 3px #fecdd3,inset 0 -6px 0 rgba(0,0,0,.22)}\n.mhbh-band:active{transform:translateY(2px)}\n.mhbh-band .mhbh-bd .hw{left:20px;right:0;top:-6px;bottom:8px}\n.mhbh-band .mhbh-bd>.mhbh-eq{display:none}\n.mhbh-band .mhbh-bd .beam{width:30%}\n.mhbh-band .mhbh-bd .hw .fade{background:linear-gradient(#5b21b6 0,rgba(91,33,182,0) 55%)}\n.mhbh-band .mhbh-bd .hw .nl i{height:6px;box-shadow:inset 0 0 0 2px #38bdf8}\n.mhbh-band .mons{position:absolute;right:6px;top:0;bottom:8px;display:flex;justify-content:flex-end;align-items:flex-end}\n.mhbh-band .mons img{flex:0 0 auto;max-width:none;width:70px;height:70px;margin:0 0 0 -10px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}\n.mhbh-band .mons img:nth-child(2){z-index:1}\n.mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}\n.mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}\n.mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}\n.mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}\n.mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}\n.mhbh-band .new.trial{background:#fde047;color:#1a1030;box-shadow:0 0 0 1px #1a1030}\n.mhbh-title .trial{display:table;margin-top:2px;padding:0 8px;border-radius:8px;border:1px solid #1a1030;background:#fde047;color:#1a1030;font-style:normal;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}\n@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}\n.mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}\n.mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}\n.mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}\n.mhbh-title .logo{display:block;width:168px;max-width:100%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}\nbutton.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:active{transform:translateY(1px)}\n.mhbh-title b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}\n.mhbh-title small{display:inline-block;margin-top:4px;padding:0 8px;border-radius:8px;background:rgba(8,10,30,.82);font-size:11px;font-weight:700;line-height:20px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}\n.mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:50%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}\n.mhbh-boss img{flex:0 0 auto;width:56px;height:56px;border-radius:8px;border:1px solid #fca5a5;background:#2a121c;object-fit:cover}\n.mhbh-boss em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-boss span{display:flex;flex-direction:column;min-width:0}\n.mhbh-boss small{font-size:10px;font-weight:700;line-height:1.3;color:#fca5a5;white-space:nowrap}\n.mhbh-boss b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-boss i{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}\n.mhbh-guest{position:absolute;top:calc(max(26%,84px) - 6px);max-width:none;width:26%;height:24%;min-height:52px;object-fit:contain;object-position:50% 0;pointer-events:none}\n.mhbh-guest.l{left:0}.mhbh-guest.r{right:0}\n.mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}\n.mhbh-mem:active{transform:translateY(3px)}\n.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}\n.mhbh-mem.mid{z-index:1}\n.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}\n.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}\n.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}\n.mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}\n.mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}\n.mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}\n.mhbh-go .in{display:inline-flex;align-items:center;gap:12px}\n.mhbh-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}\n.mhbh-main .mhbh-go.mhg-plate{min-height:56px}\n.mhbh-bosstile{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:4px 8px 4px 4px;border-radius:12px;border:2px solid #f87171;background:linear-gradient(160deg,#3b0d18,#1c0d14);color:#fff;text-align:left;box-shadow:0 3px 0 #450a0a}\n.mhbh-bosstile:active{transform:translateY(2px);box-shadow:0 1px 0 #450a0a}\n.mhbh-bosstile img{flex:0 0 auto;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a121c}\n.mhbh-bosstile span{display:flex;flex-direction:column;min-width:0}\n.mhbh-bosstile small{font-size:10px;font-weight:900;line-height:1.3;color:#fca5a5}\n.mhbh-bosstile b{font-size:14px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-bosstile em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0}\n.mhbh-go-t{display:flex;flex-direction:column;align-items:center;min-width:0}.mhbh-go-t b{font-size:18px;font-weight:900;line-height:1.25;white-space:nowrap}.mhbh-go-t small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;opacity:.85}\n.mhbh-go .wv{flex:0 0 auto;width:54px;height:22px;fill:currentColor;opacity:.45}\n.mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}\n.mhbh-pic:active{transform:translateY(4px);box-shadow:none}\n.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}\n.mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}\n.mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}\n.mhbh-pic.en{border-color:#2dd4bf}.mhbh-pic.en .mhbh-eq i{background:#5eead4}\n.mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}\n.mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}\n.mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}\n@media (max-width:359px){.mhbh-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mhbh-bosstile{gap:4px;padding-right:6px}.mhbh-bosstile img{width:34px;height:34px}.mhbh-bosstile small{white-space:nowrap}.mhbh-title .logo{width:116px}.mhbh-pic .lb{padding:4px 6px}.mhbh-pic b{font-size:11px}.mhbh-pic small{font-size:10px}.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}\n@media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}\n/* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */\n.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pics{min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:100%;min-height:64px}\n体験版ノーツで戦う",
+          "w": 366,
+          "h": 84
+        },
+        {
+          "name": "SOLO LIVE🎵ソロライブひとりで好きな曲を演奏",
+          "w": 179,
+          "h": 59
+        },
+        {
+          "name": "FREE MATCH🎮フリーマッチだれとでも最大5人で協力いま待っている人はいません",
+          "w": 179,
+          "h": 130
+        },
+        {
+          "name": ".mhdg-one .marks{display:flex;gap:4px;flex:none}\n@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}\n.mhdg-one .mhdg-mk{border-color:#1e1b4b}\n.mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}\n@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}\n\n.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}\n.mhdg-mk.inf{font-size:17px}\n/* 段選び(5段・見る印の端末): 段の色は札そのもの(左の太い縁と淡い地)。選んでいる札は金の縁のまま */\n.mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}\n.mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}\n.mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}\n.mhdg-tiers.five .mhdg-tier.on{border-color:#fde047;background:#3b0764}\n/* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */\n.mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}\n.mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}\n.mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}\n.mhdg-tiers.five .lk{position:relative;display:inline-block;width:9px;height:7px;margin:0 5px 0 1px;border-radius:2px;background:#fcd34d;vertical-align:-1px}\n.mhdg-tiers.five .lk::before{content:'';position:absolute;left:1.5px;bottom:5px;width:6px;height:5px;border:1.5px solid #fcd34d;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}\n.mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}\n.mhdg-tiers.five .mhdg-tier.inf{min-height:60px}\n.mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}\n/* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */\n.mhdg-body.five > .mhdg-col{flex-shrink:0 !important}\n@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}\nDUNGEONダンジョン今日あと 13回",
+          "w": 179,
+          "h": 60
+        },
+        {
+          "name": "PRIVATE🔑プライベート合言葉でフレンドと遊ぶ",
+          "w": 179,
+          "h": 59
+        },
+        {
+          "name": "RANKING🏆ランキング全国とマスモンの順位",
+          "w": 179,
+          "h": 59
+        }
+      ]
+    },
+    {
+      "hubBeforeSolo": true,
+      "subtreeButtons": [
+        {
+          "name": ".mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}\n.mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}\n.mhbh-intro .hd{display:flex;align-items:center;gap:8px}.mhbh-intro .hd img{width:40px;height:40px;border-radius:999px;object-fit:cover}.mhbh-intro .hd b{font-size:12px;font-weight:900;color:#fde047}\n.mhbh-intro p{margin:0;font-size:15px;font-weight:800;line-height:1.5}.mhbh-intro button{margin-top:6px}\n.mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}\n.mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}\n.mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}\n.mhbh-bd .beam.b2{right:-8%;background:linear-gradient(rgba(125,211,252,.45),rgba(125,211,252,0) 80%);animation-direction:reverse;animation-duration:10s}\n.mhbh-eq{display:flex;align-items:flex-end;gap:3px}\n.mhbh-eq i{flex:1;min-width:0;border-radius:2px 2px 0 0;background:#c084fc;transform-origin:50% 100%;animation:mhbhEq .9s ease-in-out infinite alternate}\n.mhbh-eq i:nth-child(odd){background:#f472b6}\n.mhbh-bd>.mhbh-eq{position:absolute;left:6px;right:6px;top:calc(var(--hz) - 44px);height:44px;opacity:.5}\n.mhbh-bd .hw{position:absolute;left:0;right:0;top:var(--hz);bottom:50px}\n.mhbh-bd .hw svg{position:absolute;inset:0;width:100%;height:100%}\n.mhbh-bd .hw .fade{position:absolute;inset:0;background:linear-gradient(#150a30 0,rgba(21,10,48,0) 65%)}\n.mhbh-bd .hw .nl{position:absolute;inset:0;transform-origin:50% -31.6%;opacity:0;animation:mhbhNote 2.6s cubic-bezier(.45,0,1,.7) infinite}\n.mhbh-bd .hw .nl i{position:absolute;bottom:0;width:16.66%;height:12px;border-radius:4px;background:#e0f2fe;box-shadow:inset 0 0 0 3px #38bdf8}\n.mhbh-bd .hw .jl{position:absolute;left:0;right:0;bottom:-2px;height:4px;border-radius:2px;background:#f3e8ff;box-shadow:0 0 0 2px rgba(168,85,247,.7)}\n@keyframes mhbhSway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}\n@keyframes mhbhEq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}\n@keyframes mhbhNote{0%{transform:scale(.24);opacity:0}12%{opacity:1}90%{opacity:1}100%{transform:scale(1);opacity:0}}\n@media (prefers-reduced-motion:reduce){.mhbh-bd .beam,.mhbh-eq i{animation:none}.mhbh-bd .hw .nl{animation:none;opacity:1;transform:scale(calc(.4 + var(--k,0)*.12))}}\n.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:84px;padding:0;text-align:left;color:#fff;background:linear-gradient(135deg,#fda4af,#ef4444 55%,#b91c1c)}\n.mhbh-band .mhbh-bd{left:auto;width:60%;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);background:linear-gradient(160deg,#6d28d9,#4338ca 60%,#312e81)}\n.mhbh-band .frame{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 3px #fecdd3,inset 0 -6px 0 rgba(0,0,0,.22)}\n.mhbh-band:active{transform:translateY(2px)}\n.mhbh-band .mhbh-bd .hw{left:20px;right:0;top:-6px;bottom:8px}\n.mhbh-band .mhbh-bd>.mhbh-eq{display:none}\n.mhbh-band .mhbh-bd .beam{width:30%}\n.mhbh-band .mhbh-bd .hw .fade{background:linear-gradient(#5b21b6 0,rgba(91,33,182,0) 55%)}\n.mhbh-band .mhbh-bd .hw .nl i{height:6px;box-shadow:inset 0 0 0 2px #38bdf8}\n.mhbh-band .mons{position:absolute;right:6px;top:0;bottom:8px;display:flex;justify-content:flex-end;align-items:flex-end}\n.mhbh-band .mons img{flex:0 0 auto;max-width:none;width:70px;height:70px;margin:0 0 0 -10px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}\n.mhbh-band .mons img:nth-child(2){z-index:1}\n.mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}\n.mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}\n.mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}\n.mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}\n.mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}\n.mhbh-band .new.trial{background:#fde047;color:#1a1030;box-shadow:0 0 0 1px #1a1030}\n.mhbh-title .trial{display:table;margin-top:2px;padding:0 8px;border-radius:8px;border:1px solid #1a1030;background:#fde047;color:#1a1030;font-style:normal;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}\n@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}\n.mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}\n.mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}\n.mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}\n.mhbh-title .logo{display:block;width:168px;max-width:100%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}\nbutton.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:active{transform:translateY(1px)}\n.mhbh-title b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fde68a;-webkit-text-stroke:4px #1a1030;paint-order:stroke}\n.mhbh-title small{display:inline-block;margin-top:4px;padding:0 8px;border-radius:8px;background:rgba(8,10,30,.82);font-size:11px;font-weight:700;line-height:20px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}\n.mhbh-boss{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;max-width:50%;padding:4px 8px 4px 4px;border-radius:12px;border:1px solid #7f1d1d;background:#1c0d14}\n.mhbh-boss img{flex:0 0 auto;width:56px;height:56px;border-radius:8px;border:1px solid #fca5a5;background:#2a121c;object-fit:cover}\n.mhbh-boss em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-boss span{display:flex;flex-direction:column;min-width:0}\n.mhbh-boss small{font-size:10px;font-weight:700;line-height:1.3;color:#fca5a5;white-space:nowrap}\n.mhbh-boss b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-boss i{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:900;font-style:normal;line-height:16px;color:#0b0620;white-space:nowrap}\n.mhbh-guest{position:absolute;top:calc(max(26%,84px) - 6px);max-width:none;width:26%;height:24%;min-height:52px;object-fit:contain;object-position:50% 0;pointer-events:none}\n.mhbh-guest.l{left:0}.mhbh-guest.r{right:0}\n.mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}\n.mhbh-mem:active{transform:translateY(3px)}\n.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}\n.mhbh-mem.mid{z-index:1}\n.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}\n.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}\n.mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}\n.mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}\n.mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}\n.mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}\n.mhbh-go .in{display:inline-flex;align-items:center;gap:12px}\n.mhbh-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}\n.mhbh-main .mhbh-go.mhg-plate{min-height:56px}\n.mhbh-bosstile{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:4px 8px 4px 4px;border-radius:12px;border:2px solid #f87171;background:linear-gradient(160deg,#3b0d18,#1c0d14);color:#fff;text-align:left;box-shadow:0 3px 0 #450a0a}\n.mhbh-bosstile:active{transform:translateY(2px);box-shadow:0 1px 0 #450a0a}\n.mhbh-bosstile img{flex:0 0 auto;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a121c}\n.mhbh-bosstile span{display:flex;flex-direction:column;min-width:0}\n.mhbh-bosstile small{font-size:10px;font-weight:900;line-height:1.3;color:#fca5a5}\n.mhbh-bosstile b{font-size:14px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.mhbh-bosstile em{font-size:11px;font-weight:700;font-style:normal;line-height:1.3;color:#e2e8f0}\n.mhbh-go-t{display:flex;flex-direction:column;align-items:center;min-width:0}.mhbh-go-t b{font-size:18px;font-weight:900;line-height:1.25;white-space:nowrap}.mhbh-go-t small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;opacity:.85}\n.mhbh-go .wv{flex:0 0 auto;width:54px;height:22px;fill:currentColor;opacity:.45}\n.mhbh-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.mhbh-pic{position:relative;min-width:0;height:84px;margin-bottom:4px;padding:0;border-radius:12px;border:2px solid #5d669c;background:#10132a;color:#fff;overflow:hidden;text-align:left;box-shadow:0 4px 0 #10132a}\n.mhbh-pic:active{transform:translateY(4px);box-shadow:none}\n.mhbh-pic.is-soon img{filter:grayscale(.7) brightness(.55)}.mhbh-pic.is-soon:active{transform:none;box-shadow:inherit}\n.mhbh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.mhbh-pic .mhbh-eq{position:absolute;right:8px;bottom:32px;width:34px;height:22px;gap:2px}\n.mhbh-pic.dg{border-color:#a78bfa}.mhbh-pic.dg .mhbh-eq i{background:#c4b5fd}\n.mhbh-pic.en{border-color:#2dd4bf}.mhbh-pic.en .mhbh-eq i{background:#5eead4}\n.mhbh-pic .lb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 8px;background:rgba(8,10,30,.86)}\n.mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}\n.mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}\n@media (max-width:359px){.mhbh-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mhbh-bosstile{gap:4px;padding-right:6px}.mhbh-bosstile img{width:34px;height:34px}.mhbh-bosstile small{white-space:nowrap}.mhbh-title .logo{width:116px}.mhbh-pic .lb{padding:4px 6px}.mhbh-pic b{font-size:11px}.mhbh-pic small{font-size:10px}.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}\n@media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}\n/* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */\n.mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pics{min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:100%;min-height:64px}\n体験版ノーツで戦う",
+          "w": 366,
+          "h": 84
+        },
+        {
+          "name": "SOLO LIVE🎵›ソロライブひとりで好きな曲を演奏",
+          "w": 366,
+          "h": 219
+        },
+        {
+          "name": "FREE MATCH🎮フリーマッチだれとでも最大5人で協力いま待っている人はいません",
+          "w": 179,
+          "h": 70
+        },
+        {
+          "name": "PRIVATE🔑プライベート合言葉でフレンドと遊ぶ",
+          "w": 179,
+          "h": 70
+        },
+        {
+          "name": ".mhdg-one .marks{display:flex;gap:4px;flex:none}\n@media (orientation:portrait){[data-rhythm-mode-grid] > .mhdg-one{flex-wrap:wrap!important;align-content:flex-start;row-gap:6px}[data-rhythm-mode-grid] > .mhdg-one > span.relative.min-w-0{flex:1 1 0}[data-rhythm-mode-grid] > .mhdg-one .marks{flex:0 0 100%}}\n.mhdg-one .mhdg-mk{border-color:#1e1b4b}\n.mhdg-one .mhms-ico{display:inline-flex;width:28px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}\n@media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}\n\n.mhdg-mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;border:1px solid #05030f;background:var(--mc);color:#0b0620;font-style:normal;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #05030f;flex:none}\n.mhdg-mk.inf{font-size:17px}\n/* 段選び(5段・見る印の端末): 段の色は札そのもの(左の太い縁と淡い地)。選んでいる札は金の縁のまま */\n.mhdg-tiers.five .mhdg-tier{border-left:6px solid var(--mc);background:linear-gradient(90deg,var(--mb) 0,#1e293b 70%)}\n.mhdg-tiers.five .mhdg-tier .nm b{color:#f8fafc}\n.mhdg-tiers.five .mhdg-tier .nm small{color:#cbd5e1}\n.mhdg-tiers.five .mhdg-tier.on{border-color:#fde047;background:#3b0764}\n/* 開いていない段は暗くしない。錠の一言で分かる形(字と地の差を保つ) */\n.mhdg-tiers.five .mhdg-tier:disabled{opacity:1;border-left-color:#64748b;background:#1e293b}\n.mhdg-tiers.five .mhdg-tier:disabled .nm b,.mhdg-tiers.five .mhdg-tier:disabled .fl2{color:#cbd5e1}\n.mhdg-tiers.five .mhdg-tier:disabled .nm small{color:#fcd34d}\n.mhdg-tiers.five .lk{position:relative;display:inline-block;width:9px;height:7px;margin:0 5px 0 1px;border-radius:2px;background:#fcd34d;vertical-align:-1px}\n.mhdg-tiers.five .lk::before{content:'';position:absolute;left:1.5px;bottom:5px;width:6px;height:5px;border:1.5px solid #fcd34d;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}\n.mhdg-tiers.five .mhdg-tier:disabled .left i{background:#475569;box-shadow:0 0 0 1px #64748b}\n.mhdg-tiers.five .mhdg-tier.inf{min-height:60px}\n.mhdg-tiers.five .deep small .inf{font-style:normal;font-size:14px;font-weight:900;color:#5eead4;margin-right:3px}\n/* 段選び(5段): 低い画面では札を詰めて、扉の窓と重ねない・潜るボタンを最初から見せる */\n.mhdg-body.five > .mhdg-col{flex-shrink:0 !important}\n@media (max-height:640px){.mhdg-tiers.five .mhdg-tier{min-height:44px}.mhdg-tiers.five .mhdg-tier.inf{min-height:48px}.mhdg-tiers.five{gap:4px}}\nDUNGEONダンジョン今日あと 13回",
+          "w": 179,
+          "h": 62
+        },
+        {
+          "name": "RANKING🏆ランキング全国とマスモンの順位",
+          "w": 179,
+          "h": 62
+        }
+      ]
+    }
+  ]
+}
