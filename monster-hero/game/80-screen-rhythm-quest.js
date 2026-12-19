@@ -5610,7 +5610,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const full = await _bakeDyedMonsterCanvasRaw({
         baseId: sp,
         src: mon.imgUrl,
-        masuColors: cs
+        masuColors: cs,
+        loadedBase: img
       }, px);
       if (!full) return null;
       const k = px / Math.max(w, h),

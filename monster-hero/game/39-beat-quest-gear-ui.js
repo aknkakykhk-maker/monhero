@@ -531,6 +531,7 @@ const bqgArmorArt = (baseId, rank = 0) => {
 };
 const BeatQuestItemArt = ({
   baseId,
+  deferArt = false,
   rank = 0,
   className = ''
 }) => {
@@ -545,7 +546,9 @@ const BeatQuestItemArt = ({
   });
   return React.createElement("img", {
     className: `wart${className ? ` ${className}` : ''}`,
-    src: src,
+    key: src,
+    "data-bq-bag-art": deferArt ? src : undefined,
+    src: deferArt ? undefined : src,
     alt: "",
     draggable: false,
     decoding: "async",
@@ -1359,6 +1362,7 @@ const bqgArmorRoman = it => {
 };
 const BeatQuestGearTile = ({
   it,
+  deferArt = false,
   on = false,
   owner = '',
   cmp = 0,
@@ -1379,7 +1383,8 @@ const BeatQuestGearTile = ({
     onClick: onClick
   }), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
-    rank: bqgRank(it)
+    rank: bqgRank(it),
+    deferArt: deferArt
   }), owner ? React.createElement("img", {
     className: "own",
     src: beatQuestFaceSrc(owner),
@@ -2898,6 +2903,33 @@ const BeatQuestGearScreen = ({
   const commitGuard = React.useRef(false);
   const [slot, setSlot] = React.useState(0);
   const [view, setView] = React.useState('loadout');
+  const bagRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const root = bagRef.current;
+    if (!root) return;
+    const pending = root.querySelectorAll('img[data-bq-bag-art]:not([src])');
+    if (!pending.length) return;
+    const load = img => {
+      if (!img.hasAttribute('src')) img.src = img.dataset.bqBagArt;
+    };
+    let observer;
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting && root.contains(entry.target)) {
+          observer.unobserve(entry.target);
+          load(entry.target);
+        }
+      }, {
+        root,
+        rootMargin: '144px 0px'
+      });
+      pending.forEach(img => observer.observe(img));
+      return () => observer.disconnect();
+    } catch {
+      if (observer) observer.disconnect();
+      pending.forEach(load);
+    }
+  });
   const [pick, setPick] = React.useState('');
   const [tab, setTab] = React.useState('all');
   const [detail, setDetail] = React.useState('');
@@ -3231,7 +3263,8 @@ const BeatQuestGearScreen = ({
     }, "✕"))), React.createElement("span", {
       className: "cnt num"
     }, list.length, "個")) : null), React.createElement("div", {
-      className: "mhqg-list"
+      className: "mhqg-list",
+      ref: bagRef
     }, tab === 'weapon' && allW.length && !salv ? React.createElement("div", {
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
@@ -3257,8 +3290,9 @@ const BeatQuestGearScreen = ({
       "data-beat-quest-gear-inv-weapon-note": true
     }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
-    }, list.map(it => React.createElement(BeatQuestGearTile, {
+    }, list.map((it, index) => React.createElement(BeatQuestGearTile, {
       key: it.uid,
+      deferArt: index >= 12 && typeof IntersectionObserver === 'function',
       "data-beat-quest-gear-item": it.base,
       "data-beat-quest-gear-uid": it.uid,
       it: it,
