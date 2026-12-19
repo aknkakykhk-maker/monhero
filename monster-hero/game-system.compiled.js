@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8e8e8c8428802b04
+// source-sha256: 0ab234edcd8be34e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79166,6 +79166,30 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqSandCrab: Object.freeze({
+    id: 'BqSandCrab',
+    name: '砂かきの大ガニ',
+    imgUrl: typeof BQ3_SAND_CRAB_IMG === 'string' ? BQ3_SAND_CRAB_IMG : 'images/monsters/bq3-sand-crab.png',
+    baseGuts: 100
+  }),
+  BqNestBird: Object.freeze({
+    id: 'BqNestBird',
+    name: '屋根の巣作り鳥',
+    imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png',
+    baseGuts: 100
+  }),
+  BqHermitCrab: Object.freeze({
+    id: 'BqHermitCrab',
+    name: '波止場の大ヤドカリ',
+    imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png',
+    baseGuts: 100
+  }),
+  BqTagSerpent: Object.freeze({
+    id: 'BqTagSerpent',
+    name: '荷札の大蛇',
+    imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png',
+    baseGuts: 100
   })
 });
 const BEAT_QUEST_FOE_USE = Object.freeze({
@@ -81356,6 +81380,9 @@ const beatQuestTurnStart = ({
   };
   const foe = {
     sp: boss.sp,
+    ...(boss.look ? {
+      look: boss.look
+    } : {}),
     name: boss.name,
     kind,
     el: beatQuestElOf(boss.sp),
@@ -81869,6 +81896,9 @@ const beatQuestRunPlan = ({
       kind,
       id: boss.id,
       sp: boss.sp,
+      ...(boss.look ? {
+        look: boss.look
+      } : {}),
       name: boss.name,
       songId: boss.songId,
       hp: boss.hp,
@@ -84310,9 +84340,9 @@ const BeatQuestScene = ({
   }), React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     className: `art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), finishMark ? React.createElement(BeatQuestFinishMark, {
     mark: finishMark,
     superHit: sup
@@ -85244,10 +85274,10 @@ const BeatQuestFoeCard = ({
   }, React.createElement("div", {
     className: "artbox"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
+    sp: b.foe.look || b.foe.sp,
     key: `art${b.log.length}`,
     className: `art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`,
-    src: beatQuestMonImg(b.foe.sp)
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   }), live ? null : React.createElement(BeatQuestAllyAct, {
     key: `act${b.log.length}`,
     log: hit ? b.log[b.log.length - 1] : null,
@@ -85645,8 +85675,8 @@ const BeatQuestPlayBack = ({
   }, React.createElement("div", {
     className: "foe"
   }, React.createElement(BeatQuestBodyImage, {
-    sp: b.foe.sp,
-    src: beatQuestMonImg(b.foe.sp)
+    sp: b.foe.look || b.foe.sp,
+    src: beatQuestMonImg(b.foe.look || b.foe.sp)
   })), heroes.length === 1 ? React.createElement("div", {
     className: "hero",
     "data-i": heroes[0]
@@ -85874,7 +85904,7 @@ const BeatQuestPlayFront = ({
   }, React.createElement("span", {
     className: "face"
   }, React.createElement("img", {
-    src: beatQuestFaceSrc(b.foe.sp),
+    src: beatQuestFaceSrc(b.foe.look || b.foe.sp),
     alt: "",
     draggable: false
   })), React.createElement("div", {
@@ -147900,7 +147930,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   21: Object.freeze({
     sp: 'Yaobikuni',
     name: '砂かきの大ガニ',
-    art: 'new'
+    look: 'BqSandCrab'
   }),
   22: Object.freeze({
     sp: 'BqMimic',
@@ -147909,7 +147939,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   23: Object.freeze({
     sp: 'Pixie',
     name: '屋根の巣作り鳥',
-    art: 'new'
+    look: 'BqNestBird'
   }),
   24: Object.freeze({
     sp: 'Ham',
@@ -147922,12 +147952,12 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   26: Object.freeze({
     sp: 'Monol',
     name: '波止場の大ヤドカリ',
-    art: 'new'
+    look: 'BqHermitCrab'
   }),
   27: Object.freeze({
     sp: 'Illumine',
     name: '荷札の大蛇',
-    art: 'new'
+    look: 'BqTagSerpent'
   }),
   28: Object.freeze({
     sp: 'BqBandMember',
@@ -148590,6 +148620,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: f.hp,
@@ -148605,6 +148638,9 @@ const beatQuestStoryBossBaseOf = no => {
     kind: 'boss',
     id: `bq_story_${no}`,
     sp: f.sp,
+    ...(f.look ? {
+      look: f.look
+    } : {}),
     name: f.name,
     songId: beatQuestMinionSongOf(f.sp),
     hp: Math.round(1250 * k),
@@ -149762,7 +149798,7 @@ const BeatQuestMapScreen = ({
     className: "row"
   }, epOpen && foe ? React.createElement("img", {
     className: "face",
-    src: beatQuestFaceSrc(foe.sp),
+    src: beatQuestFaceSrc(foe.look || foe.sp),
     alt: "",
     draggable: false
   }) : React.createElement("span", {

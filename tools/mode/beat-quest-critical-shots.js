@@ -5,6 +5,7 @@
 // 【出す物】 <種類>-<幅>x<高さ>.jpg(着弾の 0.45 秒後の止め絵)/ --video のとき <種類>-<幅>x<高さ>.webm(場面の頭から 3.2 秒)
 //   --reduce … 端末の「動きを減らす」設定で撮る。保存データは撮るブラウザの中だけ。Supabase へは送らない
 //   --rotate … ゲーム内の「横画面」(RHYTHM_VIEW_ROTATION・強制横)で回した器の中に場面を出して撮る(縦の大きさで使う)
+//   --foe <話> [--foe-before] … 物語の山場の敵の絵で撮る(第3章の見た目 look の確かめ)
 //   --kinds crit,super,ko,big … 撮る種類(ko = 撃破の札・big = 高い桁の数字。既定は crit,super)/ --big <数> … big で出す数字(既定 9876543)
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
@@ -14,8 +15,10 @@ const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 943
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
 const VIDEO = args.includes('--video'), REDUCE = args.includes('--reduce'), ROTATE = args.includes('--rotate');
 const BIG_V = Number(argOf('--big', 9876543)); // big で出す数字
+// --foe <話の番号> … 物語のその話の山場の敵(BEAT_QUEST_STORY_FOES・見た目の look も)で撮る / --foe-before … look を外して撮る(絵を替える前の形)
+const FOE_NO = Number(argOf('--foe', 0)) || 0, FOE_BEFORE = args.includes('--foe-before');
 const KINDS = String(argOf('--kinds', 'crit,super')).split(',').filter(Boolean);
-const SUF = `${REDUCE ? '-reduce' : ''}${ROTATE ? '-rotated' : ''}`;
+const SUF = `${REDUCE ? '-reduce' : ''}${ROTATE ? '-rotated' : ''}${FOE_NO ? `-ep${FOE_NO}${FOE_BEFORE ? '-before' : ''}` : ''}`;
 fs.mkdirSync(OUT, { recursive: true });
 
 const INIT = () => {
@@ -76,11 +79,12 @@ const INIT = () => {
     if (ROTATE) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await page.waitForTimeout(1200); }
     for (const kind of KINDS) {
       const t0 = Date.now();
-      await page.evaluate(([k, bigV]) => {
+      await page.evaluate(([k, bigV, foeNo, foeBefore]) => {
         const old = document.getElementById('bq-crit-shot'); if (old) { old._root.unmount(); old.remove(); }
         const party = { members: [{ sp: 'Tiger', exp: 400 }, { sp: 'Kyubi', exp: 400 }, { sp: 'Suezo', exp: 400 }] };
         const b = beatQuestRunStart({ party, boss: BEAT_QUEST_TURN_BOSSES[0], tier: 2, seed: 7 });
         b.run.story = 3; b.foe = { ...b.foe, sp: 'Kyubi', name: 'キュウビ', hpMax: 9000, hp: 4000 };
+        if (foeNo) { const f = BEAT_QUEST_STORY_FOES[foeNo]; const { look: _l, ...rest } = b.foe; b.foe = { ...rest, sp: f.sp, name: f.name, ...(f.look && !foeBefore ? { look: f.look } : {}) }; }
         // ko … 当てた数字で敵の体力が0になる(撃破の札)/ big … 7けたの数字(高い桁)
         if (k === 'ko') { b.foe = { ...b.foe, hp: 0 }; b.over = 'win'; } // 撃破の札は体力0で勝った時だけ(beatQuestSceneKo)
         if (k === 'big') b.foe = { ...b.foe, hpMax: 99999999, hp: 50000000 };
@@ -90,7 +94,7 @@ const INIT = () => {
         (document.querySelector('[data-mh-view-rotation="true"]') || document.body).appendChild(host);
         const root = ReactDOM.createRoot(host); host._root = root;
         root.render(React.createElement(React.Fragment, null, React.createElement('style', null, BEAT_QUEST_BATTLE_CSS), React.createElement(BeatQuestScene, { b, onDone: () => {} })));
-      }, [kind, BIG_V]);
+      }, [kind, BIG_V, FOE_NO, FOE_BEFORE]);
       marks[kind] = (t0 - tStart) / 1000;
       // 着弾の瞬間(筆の斬撃と当たった所の光)
       await page.waitForTimeout(1350 + 60);
