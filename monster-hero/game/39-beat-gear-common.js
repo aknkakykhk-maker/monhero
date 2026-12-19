@@ -2227,9 +2227,10 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
     min: 'U'
   })
 });
+const BEAT_QUEST_RANK_DROP_TOP = 10;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
   width: 3,
-  top: 10,
+  top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1])
 });
