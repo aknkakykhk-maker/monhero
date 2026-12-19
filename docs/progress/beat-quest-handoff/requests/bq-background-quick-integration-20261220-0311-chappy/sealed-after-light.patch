@@ -1,0 +1,656 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-gear-ui.jsx b/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
+index 6245370..bad100a 100644
+--- a/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
+@@ -1382,6 +1382,9 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
+   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
+   const [salvSure, setSalvSure] = React.useState(false);
+   const [diff, setDiff] = React.useState(null); // 付け替えた直後の数字の差
++  // Only the two plain browsing views count as a light gear scene.
++  useBeatQuestQuickBlock((view !== 'loadout' && view !== 'inv') || !!pick || !!detail ||
++    filterOpen || weaponTechOpen || !!salv || salvSure || commitBusy);
+   const wide = useBqgWide();
+   const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
+   const partyInField = beatQuestFieldParty(party, st.starter).members;
+diff --git a/monster-hero/src/parts/60-app.jsx b/monster-hero/src/parts/60-app.jsx
+index 53486c5..0718579 100644
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -1,3 +1,67 @@
++// 未公開：ビークエ専用、終戦の勝利候補だけを記録する。報酬ではない。
++// 既存のセーブ・周回帯・集計を変更しない。正規の全報酬を一括確定できるまで既定 OFF。
++// 1勝=1周は試験値。日時ではなく戦闘開始前に確保したIDで重複を防ぐ。
++function makeMHBqQuickReceiptV1({ enabled = false, indexedDb, database = 'mh_bq_quick_claim_v1' } = {}) {
++  const store = 'claims';
++  const validId = v => typeof v === 'string' && /^[A-Za-z0-9_:-]{1,128}$/.test(v);
++  const validParams = p => p && validId(p.battleId) && validId(p.quickRunId) && p.battleId !== p.quickRunId && (p.kind === 'story' || p.kind === 'training');
++  const reply = (p, status, reason) => ({status, paid:false, battleId:validId(p?.battleId) ? p.battleId : null, ...(reason ? {reason} : {})});
++  function open(factory) {
++    return new Promise((resolve,reject) => {
++      const r = factory.open(database, 1); let gaveUp = false;
++      r.onupgradeneeded = () => { r.result.createObjectStore(store, {keyPath:'battleId'}); };
++      r.onblocked = () => { gaveUp=true; reject(new Error('db-blocked')); };
++      r.onerror = () => reject(r.error || new Error('db-error'));
++      r.onsuccess = () => {
++        const db=r.result;
++        db.onversionchange = () => db.close();
++        if(gaveUp) db.close(); else resolve(db);
++      };
++    });
++  }
++  async function run(op, input) {
++    // イベントの引数を await をまたいで保持しない（呼び元でオブジェクトを使い回しても変わらない）。
++    const p=input && {battleId:input.battleId, quickRunId:input.quickRunId, kind:input.kind, won:input.won, loops:input.loops};
++    if(enabled !== true) return reply(p,'blocked','disabled');
++    if(!validParams(p) || (op==='settle' && (p.won !== true || p.loops !== 1))) return reply(p,'blocked','ineligible');
++    let db;
++    try {
++      const factory = indexedDb || globalThis.indexedDB;
++      if(!factory) return reply(p,'blocked','storage-unavailable');
++      db = await open(factory);
++      return await new Promise((resolve,reject) => {
++        const tx = op==='read' ? db.transaction(store,'readonly') : db.transaction(store,'readwrite',{durability:'strict'});
++        if(op!=='read' && tx.durability!=='strict'){tx.abort();reject(new Error('durability'));return;}
++        const rows = tx.objectStore(store); let outcome;
++        tx.onerror = () => {};  // abort で一度だけ決着。request の成功は commit 成功ではない。
++        tx.onabort = () => reject(tx.error || new Error('aborted'));
++        tx.oncomplete = () => resolve(outcome || reply(p,'blocked','empty-transaction'));
++        const read = rows.get(p.battleId);
++        read.onsuccess = () => {
++          const row=read.result;
++          if(row!==undefined && (row?.v!==1 || row.battleId!==p.battleId || row.quickRunId!==p.quickRunId || row.kind!==p.kind || !['armed','pending','void'].includes(row.state) || (row.state==='pending' ? row.loops!==1 : row.loops!==0))){
++            outcome=reply(p,'blocked','mismatch-or-damaged'); return;
++          }
++          if(!row) {
++            if(op!=='begin') {outcome=reply(p,'blocked','not-armed'); return;}
++            rows.add({v:1,battleId:p.battleId,quickRunId:p.quickRunId,kind:p.kind,state:'armed',loops:0});
++            outcome=reply(p,'armed'); return;
++          }
++          if(op==='read') {outcome=reply(p,row.state);return;}
++          if(row.state==='pending') {outcome=reply(p,'duplicate');return;}
++          if(row.state==='void') {outcome=reply(p,'blocked','void');return;}
++          if(op==='begin') {outcome=reply(p,'armed');return;}
++          if(op==='abandon') {rows.put({...row,state:'void'});outcome=reply(p,'void');return;}
++          rows.put({...row,state:'pending',loops:p.loops});outcome=reply(p,'pending');
++        };
++      });
++    } catch (_) {return reply(p,'blocked','storage-error');} finally {if(db) db.close();}
++  }
++  return Object.freeze({begin:p=>run('begin',p),settle:p=>run('settle',p),read:p=>run('read',p),abandon:p=>run('abandon',p)});
++}
++// 既存版に出る振る舞いは変えない。試験時だけ factory で別DBを注入する。
++const MHBqQuickReceiptV1 = makeMHBqQuickReceiptV1();
++
+ const BATTLE_LOG_LIMIT = 60;
+ // 表示用の直近60件。記録のたびにゲーム全体を描き直さず、開いている一覧だけに知らせる。
+ // リングを使い、見ていない時は全件の配列の作り直しもしない。1ランの中だけで使い、保存しない。
+@@ -61,6 +125,13 @@ function MonsterHeroGame() {
+   const assistantLifeOpenRef = useRef(false);
+   const assistantLifeExitingRef = useRef(false);
+   const gameStateNowRef = useRef('HOME');
++  const bqQuickV1On = () => typeof BEAT_QUEST_BG_QUICK_RELEASE !== 'undefined' && BEAT_QUEST_BG_QUICK_RELEASE === true;
++  const bqQuickAreaRef = useRef('');
++  const bqQuickEpochRef = useRef(0);
++  const bqQuickBusyRef = useRef(0);
++  const bqQuickOverlayRef = useRef(false);
++  const bqQuickRunIdRef = useRef(null);
++  const bqQuickNoSongCatchupRef = useRef(false);
+   const isAssistantLifeRunScreen = state => assistantLifeExitingRef.current || (assistantLifeOpenRef.current && ASSISTANT_LIFE_RUN_STATES.includes(state));
+   // ===== 裏クイックを、ゲームのどこにいても回す(2026-11-11 社長・docs/progress/quick-run-anywhere/PLAN.md) =====
+   // quickAnywhereRunRef … いまのランが「どこにいても裏で回してよいクイック∞周回」か。∞を立てたとき(startQuickRunFromRhythm・∞の切り替え・再開)に立て、
+@@ -5186,6 +5257,34 @@ function MonsterHeroGame() {
+   //  ・準備中(最初の勇者モン選択〜最初のバトルの直前) … 強化フェーズの曲
+   //  ・WAVEを終えたあと(リザルト〜次のバトルの直前)   … リザルトの曲をそのまま続ける
+   // 敵撃破のファンファーレのあと、リザルトの曲が強化フェーズまで途切れず流れるようにするための切り分け
++  const [bqQuickTick, setBqQuickTick] = useState(0);
++  if (bqQuickV1On()) bqQuickOverlayRef.current = !!eventReplay;
++  const bqQuickStoreReady = () => {
++    const st = BEAT_QUEST_STORE.get();
++    return !st.battle && st.entryRead === 'ready' && !st.tavernPending;
++  };
++  // Keep live progression separate from terminal receipts. Some existing wave transitions
++  // launch asynchronous saves or untracked timeouts; a single effect's ref cannot drain them.
++  const bqQuickLiveV1On = () => bqQuickV1On() && BEAT_QUEST_BG_QUICK_LIVE_RELEASE === true;
++  const bqQuickMapAllowed = bqQuickLiveV1On() && bqQuickStoreReady() && (bqQuickAreaRef.current === 'map' || bqQuickAreaRef.current === 'gear')
++    && bqQuickBusyRef.current === 0 && !bqQuickOverlayRef.current && !debugBattle
++    && typeof document !== 'undefined' && !document.hidden;
++  // Cropping the allowlist at render time is not enough: a microtask or timer can have been
++  // queued on the old foreground. A scene generation fences off that stale callback.
++  const bqQuickScheduledOk = (epoch) => {
++    if (!bqQuickV1On()) return true;
++    if (epoch !== bqQuickEpochRef.current || typeof document !== 'undefined' && document.hidden) return false;
++    const gs = gameStateNowRef.current;
++    if (gs === 'RHYTHM_PLAY') return false;
++    if (gs !== 'RHYTHM_QUEST') return true;
++    return bqQuickLiveV1On() && bqQuickStoreReady() && !bqQuickOverlayRef.current && bqQuickBusyRef.current === 0
++      && (bqQuickAreaRef.current === 'map' || bqQuickAreaRef.current === 'gear')
++      && autoRepeatRef.current && !debugBattle;
++  };
++  const bqQuickNotify = () => {
++    bqQuickEpochRef.current++;
++    if (gameStateNowRef.current === 'RHYTHM_QUEST') setBqQuickTick(n => n + 1);
++  };
+   const RUN_PHASE_STATES = ['PICK_HERO','PICK_ALLY','PICK_SLOT','PICK_TEACHING','PICK_PRO_ALLIES','REWARD_PICK','UPGRADE_SKILL','WAVE_RESULT','CHAMPION','QUICK_GROWTH','QUICK_JOIN'];
+   // ★バトルへ向かう画面。ここにいるあいだに、これから鳴る通常戦の曲を読んでおく。
+   //   曲は「開いたときに初めて読む」ので、押してから読み始めると、その曲が大きいほど
+@@ -5261,7 +5360,8 @@ function MonsterHeroGame() {
+   //  ・演奏中は止める(曲が終われば自動で再開する)
+   //  ・タブが見えていないときは、これまでどおり stopAllAuto で止まる
+   const rhythmBackgroundRun = runStage !== null && autoRepeat === true && isQuickMode(runMode)
+-    && RHYTHM_BACKGROUND_RUN_SCREENS.includes(gameState);
++    && (RHYTHM_BACKGROUND_RUN_SCREENS.includes(gameState)
++      || (gameState === 'RHYTHM_QUEST' && typeof bqQuickMapAllowed !== 'undefined' && bqQuickMapAllowed));
+   // MFバトルカードを開いているか(対戦中・カードから開いたマーケットも含む)。開いている間はランが進んでも画面を切り替えない
+   const cardScreenOpen = isCardRunScreen(gameState);
+   // MFバトルカードを開いたまま裏で周回してよい状態か(docs/spec/CARD_BATTLE.md 5-3)。
+@@ -5393,6 +5493,7 @@ function MonsterHeroGame() {
+   // ∞周回を始めたとき。すでに数えているならそのまま続ける(∞を入れ直しても0へ戻さない)
+   const beginQuickRunProgress = () => {
+     if (quickRunProgressRef.current && !quickRunProgressRef.current.finished) return;
++    if (bqQuickV1On()) bqQuickRunIdRef.current = beatQuestQuickNewId('quick');
+     // 数え直すときは、前の演奏ぶんの知らせも一緒に落とす。
+     // 残っていると1周目なのに「演奏で2周ぶん入りました」が出たままになる
+     // (2026-09-07・ユーザー指摘「再度始めても消えない」)
+@@ -5415,6 +5516,7 @@ function MonsterHeroGame() {
+   // 周回が終わった(負けた・AUTOを切った)。消さずに「終わった」印だけ付けるので、
+   // モンビーにいても帯で気づける(2026-09-06 ユーザー選択)
+   const finishQuickRunProgress = (reason = '') => {
++    if (bqQuickV1On() && reason !== 'hidden') bqQuickRunIdRef.current = null;
+     const current = quickRunProgressRef.current;
+     if (!current || current.finished) return;
+     writeQuickRunProgress({ ...current, finished:true, reason:String(reason || '') });
+@@ -5474,6 +5576,7 @@ function MonsterHeroGame() {
+     };
+   };
+   const clearQuickRunProgress = () => {
++    if (bqQuickV1On()) bqQuickRunIdRef.current = null;
+     if (quickRunProgressRef.current) writeQuickRunProgress(null);
+     setQuickRunDetailOpen(false);
+     setQuickRunStartError(false);
+@@ -6794,10 +6897,14 @@ function MonsterHeroGame() {
+   //   (2026-09-07・ユーザー提案)。追いつきが残るのは、途中でやめたときだけ。
+   //   その場合はいまの周がそのまま続いているので、止まっていたぶんを取り戻すのが正しい。
+   useEffect(() => {
+-    if (gameState === 'RHYTHM_PLAY') { rhythmPlayStartedAtRef.current = Date.now(); setRhythmPlayRunAward(null); stopCatchUp(); setBeatRankAward(null); setBeatRankFx(null); setBeatRankBarPlaying(false); return; }
++    if (gameState === 'RHYTHM_PLAY') {
++      bqQuickNoSongCatchupRef.current = bqQuickV1On() && rhythmPlay?.from === 'quest' && beatQuestQuickNoSongCatchup();
++      rhythmPlayStartedAtRef.current = Date.now(); setRhythmPlayRunAward(null); stopCatchUp(); setBeatRankAward(null); setBeatRankFx(null); setBeatRankBarPlaying(false); return; }
+     const startedAt = rhythmPlayStartedAtRef.current;
+     rhythmPlayStartedAtRef.current = 0;
+-    if (!startedAt) return;
++    const noSongCatchup = bqQuickNoSongCatchupRef.current;
++    bqQuickNoSongCatchupRef.current = false;
++    if (!startedAt || noSongCatchup) return;
+     // ★見るのは「実際に周回が入ったか(loops>0)」。失敗したときは0周なので、
+     //   途中でやめたときと同じく、止まっていたぶんを取り戻す側へ進む
+     //   (失敗しても損はしないが、得もしない。2026-09-12・ユーザー指示)。
+@@ -15261,7 +15368,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+     battleFxRenewUiSe('ko'); // 一新の演出(公開の印が入っているときだけ鳴る)
+     // 裏クイックがクリスマスのイベントページ・事件簿で回っているあいだは鳴らさない(ジングルは曲を止めるので、事件簿の曲が途切れる・r1126-072)
+     //   MFバトルカードの画面で裏の周回が回っているあいだも鳴らさない(ジングルがカードの曲を止める・台帳 r1126-101 追記2)
+-    if ((!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
++    const bqFront = gameStateNowRef.current;
++    // A Quick wave can have begun in the normal MonBeat menu before the player reached
++    // this hub or gear/map. Do not replace their foreground BGM with the old win jingle.
++    const bqQuiet = bqQuickV1On() && (bqFront === 'RHYTHM_HUB'
++      || (bqFront === 'RHYTHM_QUEST' && (!BEAT_QUEST_STORE.get().battle || beatQuestQuickNoSongCatchup()))
++      || (bqFront === 'RHYTHM_PLAY' && bqQuickNoSongCatchupRef.current));
++    if (!bqQuiet && (!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
+     // 呼ぶ側は、今回のぶん(damage・distDamage)を足してからここへ来る。合計は「いまの値」から読む(上の currentWaveDamageRef の説明)
+     const totalWaveDamage=waveDamageAtDefeat(currentWaveDamageRef.current,currentWaveDamage,damage);
+     const waveMult=1.0+(wave*0.1); const remainingTurns=Math.max(0,21-turnCount);
+@@ -17579,7 +17692,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+     setAutoBattle(true);
+     setAutoTurnCycle(n => n + 1);
+     const current = quickRunProgressRef.current;
+-    if (current) writeQuickRunProgress({ ...current, finished:false, reason:'' });
++    if (current) {
++      if (bqQuickV1On() && !bqQuickRunIdRef.current) bqQuickRunIdRef.current = beatQuestQuickNewId('quick');
++      writeQuickRunProgress({ ...current, finished:false, reason:'' });
++    }
+     else beginQuickRunProgress();
+     return true;
+   };
+@@ -17627,6 +17743,31 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+   //   ・すでに周回が回っている
+   //   ・ほかのモードのバトルが続いている(クイック以外を裏で回さない・CLAUDE.md ⑦)
+   //   ・公開フラグが下りている
++  // Register only in the real App. In disabled builds this does not read or write any receipts.
++  React.useLayoutEffect(() => {
++    if (!bqQuickV1On()) return;
++    const bridge = BEAT_QUEST_QUICK_BRIDGE;
++    const snap = () => (autoBattleRef.current && autoRepeatRef.current && runStageRef.current
++      && bqQuickRunIdRef.current && quickRunProgressRef.current && !quickRunProgressRef.current.finished
++      && !runResultFinishedRef.current && !debugBattle && !document.hidden && isQuickMode(runMode)
++      && rhythmPlayRunLoopsAllowed(difficulty, quickClearCounts)
++      ? { quickRunId: bqQuickRunIdRef.current } : null);
++    bridge.snapshot = snap;
++    bridge.scene = (next) => {
++      if (bqQuickAreaRef.current === next) return;
++      bqQuickAreaRef.current = next;
++      bqQuickNotify();
++    };
++    bridge.hold = () => {
++      bqQuickBusyRef.current++;
++      if (bqQuickBusyRef.current === 1) bqQuickNotify();
++      return () => {
++        bqQuickBusyRef.current = Math.max(0, bqQuickBusyRef.current - 1);
++        if (!bqQuickBusyRef.current) bqQuickNotify();
++      };
++    };
++    return () => { if (bridge.snapshot === snap) { bridge.snapshot = null; bridge.scene = null; bridge.hold = null; } };
++  }, [difficulty, quickClearCounts, runMode, debugBattle]);
+   const rhythmAutoStartInsideRef = useRef(false);
+   useEffect(() => {
+     // マスモン一覧(RHYTHM_MASU_BEAT)は、見るだけの画面。出入りしても「入った瞬間」に数えない
+@@ -17656,7 +17797,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+     if (!RHYTHM_BACKGROUND_RUN_SCREENS.includes(gameState)) return undefined;
+     if (resultProcessing) return undefined;
+     if (!quickRhythmGuideReleased || !autoQuickRunAutoStartEnabled(autoSettings)) return undefined;
++    const scheduledGameState = gameState;
+     const retryRhythm = () => {
++      if (bqQuickV1On() && gameStateNowRef.current !== scheduledGameState) return;
+       const current = quickRunProgressRef.current;
+       if (!current || !current.finished || current.reason !== 'defeat') return;
+       startQuickRunFromRhythm();
+@@ -17814,15 +17957,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+     if(!isQuickMode(runMode)){setAutoRepeatEnabled(false);return;}
+     if(document.visibilityState==='hidden')return;
+     autoRepeatStartingRef.current=true;
++    const bqQuickEpoch = bqQuickEpochRef.current;
+     void (async()=>{
+       try {
++        if (!bqQuickScheduledOk(bqQuickEpoch)) return;
+         // await中に保存まで完了する。素材不足の個体は既存判定がスキップするだけなので周回を止めない。
+         if(!autoRepeatRef.current||!isQuickMode(runMode)||document.visibilityState==='hidden')return;
+         const breakthroughResult = await executeAutoRepeatBreakthroughs(autoRepeatBondAwardMasuIdsRef.current);
+         // 素材不足・残高保護は「その個体を見送る」だけで周回継続。
+         // ただし保存失敗はデータ整合性の問題なので、そのまま次周へ進めずAUTO∞を止める。
+         if(breakthroughResult?.saveFailed){stopAllAuto('error');return;}
+-        if(!autoRepeatRef.current||!isQuickMode(runMode)||document.visibilityState==='hidden')return;
++        if(!autoRepeatRef.current||!isQuickMode(runMode)||document.visibilityState==='hidden'||!bqQuickScheduledOk(bqQuickEpoch))return;
+         // ∞周回の途中なら周回テンプレートが必ずあるので、ここでの動きは今までどおり。
+         // テンプレートが失われていたときだけ、AUTO設定の事前設定で続けられる
+         const repeatResult=startRunFromRepeatTemplate(repeatTemplateForNewRun());
+@@ -17836,9 +17981,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       } catch (e) {
+         console.error('[auto repeat] breakthrough save failed:', e && e.message ? e.message : e);
+         stopAllAuto('error');
++      } finally {
++        if (bqQuickV1On()) autoRepeatStartingRef.current = false;
+       }
+     })();
+-  },[runStage,runProgressAllowed,championPresentationComplete,resultProcessing,gameState,autoRepeat,autoBattle,runMode]);
++  },[runStage,runProgressAllowed,championPresentationComplete,resultProcessing,gameState,autoRepeat,autoBattle,runMode,bqQuickTick]);
+ 
+   // 操作可能なBATTLEへ入った描画で1回だけAUTOを予約する。同期refを先に立てるため、
+   // StrictModeや別stateの再描画が重なっても同じターンのprocessTurnを二重に開始しない。
+@@ -17854,9 +18001,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       !!ultimateDistanceBreakReveal||!!enemyRevivalReveal||!!extremeRuleOpen||!!effect;
+     if(!autoBattleRef.current||blocked)return;
+     autoTurnScheduledRef.current=true;
++    const bqQuickEpoch = bqQuickEpochRef.current;
+     Promise.resolve().then(async()=>{
+       autoTurnScheduledRef.current=false;
+-      if(!autoBattleRef.current||autoTurnRunningRef.current)return;
++      if(!autoBattleRef.current||autoTurnRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+       autoTurnRunningRef.current=true;
+       try{
+         const turnPromise=runAutoTurnOnce();
+@@ -17872,7 +18020,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+         if(autoBattleRef.current)setAutoTurnCycle(n=>n+1);
+       }
+     });
+-  },[autoBattle,autoTurnCycle,runStage,runProgressAllowed,enemy?.hp,isBusy,skillPicker,showDeckInfo,showEnemyInfo,showHeroInfo,showQuitConfirm,showBattleLog,skillEffectDetail,ultimateDistanceBreakReveal,enemyRevivalReveal,extremeRuleOpen,effect,battleTutorialStep]);
++  },[autoBattle,autoTurnCycle,runStage,runProgressAllowed,bqQuickTick,enemy?.hp,isBusy,skillPicker,showDeckInfo,showEnemyInfo,showHeroInfo,showQuitConfirm,showBattleLog,skillEffectDetail,ultimateDistanceBreakReveal,enemyRevivalReveal,extremeRuleOpen,effect,battleTutorialStep]);
+ 
+   // WAVE 10のムー撃破後は同期ロックしたまま報酬計算とランキング保存を各1回だけ行う。
+   // リザルトは先に表示するが、保存確定までは全面入力ロックで遷移・連打を通さない。
+@@ -19670,6 +19818,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+     //   放置で回している最中に曲を選ぶと周回が止まってしまうため
+     //   (2026-09-06・ユーザー報告「超省エネでBGM選択中にオートが止まる」)。
+     //   設定はランの途中ならどの画面でも開いたままなので、進んでも選び続けられる
++    const bqQuickEpoch = bqQuickEpochRef.current;
+     if(runStage==='WAVE_RESULT'||runStage==='QUICK_GROWTH'||runStage==='QUICK_JOIN'){
+       autoPostWaveRunningRef.current=false;
+       autoPostWaveScheduledRef.current=false;
+@@ -19677,7 +19826,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       autoPostWaveScheduledRef.current=true;
+       Promise.resolve().then(()=>{
+         autoPostWaveScheduledRef.current=false;
+-        if(!autoBattleRef.current||autoPostWaveRunningRef.current)return;
++        if(!autoBattleRef.current||autoPostWaveRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+         autoPostWaveRunningRef.current=true;
+         if(runStage==='WAVE_RESULT') handleNextWave();
+         else if(runStage==='QUICK_GROWTH') finishQuickGrowth();
+@@ -19693,7 +19842,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       autoPostWaveScheduledRef.current=true;
+       Promise.resolve().then(()=>{
+         autoPostWaveScheduledRef.current=false;
+-        if(!autoBattleRef.current||autoPostWaveRunningRef.current)return;
++        if(!autoBattleRef.current||autoPostWaveRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+         autoPostWaveRunningRef.current=true;
+         const picks=chooseAutoTrainingPicks(autoSettings.strategy);
+         handleTraining(picks);
+@@ -19708,7 +19857,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       autoPostWaveScheduledRef.current=true;
+       Promise.resolve().then(()=>{
+         autoPostWaveScheduledRef.current=false;
+-        if(!autoBattleRef.current||autoPostWaveRunningRef.current)return;
++        if(!autoBattleRef.current||autoPostWaveRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+         autoPostWaveRunningRef.current=true;
+         const settingIndex=[2,4,6].indexOf(wave);
+         const choice=settingIndex>=0?chooseAutoAllyJoin({
+@@ -19731,7 +19880,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       autoPostWaveScheduledRef.current=true;
+       Promise.resolve().then(()=>{
+         autoPostWaveScheduledRef.current=false;
+-        if(!autoBattleRef.current||autoPostWaveRunningRef.current)return;
++        if(!autoBattleRef.current||autoPostWaveRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+         autoPostWaveRunningRef.current=true;
+         // confirmPickTeachingと同じ既存判定(!enemy)を使って、初回とWAVE後を区別する。
+         // ラン開始時の1枚だけは、∞周回で覚えたカードがあればそれを選び直す。
+@@ -19757,7 +19906,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       autoPostWaveScheduledRef.current=true;
+       Promise.resolve().then(()=>{
+         autoPostWaveScheduledRef.current=false;
+-        if(!autoBattleRef.current||autoPostWaveRunningRef.current)return;
++        if(!autoBattleRef.current||autoPostWaveRunningRef.current||!bqQuickScheduledOk(bqQuickEpoch))return;
+         autoPostWaveRunningRef.current=true;
+         const entries=uniqueUpgradeEntries();
+         const plan=chooseAutoUniqueUpgradePlan(
+@@ -19788,7 +19937,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
+       });
+       return;
+     }
+-  },[autoBattle,runStage,runProgressAllowed]);
++  },[autoBattle,runStage,runProgressAllowed,bqQuickTick]);
+ 
+   const upgradeUnique = (monId, diff) => {
+     setOwnedUniques(prev=>prev.map(u=>{
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+index c973caa..2938c72 100644
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -193,6 +193,78 @@ const beatQuestTavernSave = async (io, writes, raw) => {
+ const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています';
+ // 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
+ const BEAT_QUEST_OPEN_AT = { v: '' };
++// Disabled until the normal Quick economy can be committed atomically with the receipt.
++const BEAT_QUEST_BG_QUICK_RELEASE = false;
++// Safety: do not schedule real background turns until the legacy turn, wave save and
++// delayed training/teaching paths have one bounded, observable drain before a foreground battle.
++const BEAT_QUEST_BG_QUICK_LIVE_RELEASE = false;
++const BEAT_QUEST_QUICK_BRIDGE = { snapshot: null, scene: null, hold: null };
++let beatQuestQuickTicket = null;
++const useBeatQuestQuickBlock = (blocked) => {
++  // These are existing component states, not a DOM watcher. Change only on transition.
++  React.useLayoutEffect(() => {
++    if (BEAT_QUEST_BG_QUICK_RELEASE && blocked) return BEAT_QUEST_QUICK_BRIDGE.hold?.();
++  }, [blocked]);
++};
++const beatQuestQuickNewId = (kind) => {
++  try { return typeof globalThis.crypto?.randomUUID === 'function' ? kind + ':' + globalThis.crypto.randomUUID() : null; }
++  catch (_) { return null; }
++};
++const beatQuestQuickReceipt = () => typeof MHBqQuickReceiptV1 === 'undefined' ? null : MHBqQuickReceiptV1;
++const beatQuestQuickKind = (battle) => battle?.run?.story ? 'story' : battle?.run?.train ? 'training' : null;
++const beatQuestQuickNoSongCatchup = () => BEAT_QUEST_BG_QUICK_RELEASE
++  && !beatQuestPreviewOn() && !!beatQuestQuickKind(BEAT_QUEST_STORE.get().battle);
++const beatQuestQuickSameRun = (ticket) => BEAT_QUEST_QUICK_BRIDGE.snapshot?.()?.quickRunId === ticket.params.quickRunId;
++const beatQuestQuickAbandon = (ticket) => {
++  if (!ticket || ticket.closed) return;
++  ticket.closed = true;
++  void ticket.armed.then((armed) => { if (armed?.status === 'armed') return ticket.receipt.abandon(ticket.params); }).catch(() => {});
++};
++const beatQuestQuickStart = (kind, create) => {
++  if (!BEAT_QUEST_BG_QUICK_RELEASE || beatQuestPreviewOn()) return BEAT_QUEST_STORE.update(create);
++  // Take the run identity before entering the serialized store. A run started later is not eligible.
++  const receipt = beatQuestQuickReceipt();
++  const snapshot = BEAT_QUEST_QUICK_BRIDGE.snapshot?.();
++  const battleId = receipt && snapshot && beatQuestQuickNewId('bq');
++  let candidate = null;
++  const committed = BEAT_QUEST_STORE.update((state) => {
++    const patch = create(state);
++    if (!patch?.battle || beatQuestQuickKind(patch.battle) !== kind || !battleId) return patch;
++    candidate = { ...patch.battle, run: { ...patch.battle.run, bqQuickBattleId: battleId } };
++    return { ...patch, battle: candidate };
++  });
++  return committed.then((ok) => {
++    if (!ok || !candidate) return ok;
++    if (BEAT_QUEST_STORE.get().battle !== candidate) return ok;
++    if (beatQuestQuickTicket && !beatQuestQuickTicket.terminal) beatQuestQuickAbandon(beatQuestQuickTicket);
++    const params = { battleId, quickRunId: snapshot.quickRunId, kind };
++    const ticket = { params, receipt, closed: false, terminal: false, armed: Promise.resolve(null) };
++    if (!beatQuestQuickSameRun(ticket)) return ok;
++    ticket.armed = Promise.resolve().then(() => receipt.begin(params)).catch(() => null);
++    beatQuestQuickTicket = ticket;
++    return ok;
++  });
++};
++const beatQuestQuickFinal = (battle, won) => {
++  if (!BEAT_QUEST_BG_QUICK_RELEASE || !battle?.over || !battle.run?.ended) return;
++  const ticket = beatQuestQuickTicket;
++  if (!ticket || ticket.closed || ticket.terminal || battle.run.bqQuickBattleId !== ticket.params.battleId
++      || beatQuestQuickKind(battle) !== ticket.params.kind) return;
++  ticket.terminal = true;
++  if (won !== true || !beatQuestQuickSameRun(ticket)) { beatQuestQuickAbandon(ticket); return; }
++  void ticket.armed.then((armed) => {
++    if (armed?.status !== 'armed' || ticket.closed) return;
++    if (!beatQuestQuickSameRun(ticket)) { beatQuestQuickAbandon(ticket); return; }
++    // The receipt backend currently returns paid:false. Never claim payout/UI or call
++    // the legacy non-atomic multi-key rhythm award function as a fallback.
++    return ticket.receipt.settle({ ...ticket.params, won: true, loops: 1 }).then((paid) => {
++      // Result-only display. A pending/duplicate/blocked response is never a real award.
++      if (paid?.status !== 'settled' || paid.paid !== true || paid.battleId !== ticket.params.battleId || paid.loops !== 1) return;
++      return BEAT_QUEST_STORE.update((s) => s.battle?.run?.bqQuickBattleId === paid.battleId && s.last?.won === true
++        && s.last.quickAwardedLoops == null ? { last: { ...s.last, quickAwardedLoops: paid.loops } } : null);
++    });
++  }).catch(() => {});
++};
+ // ── 保存の窓口(読み書きは1本の列に並べる) ──
+ // 保存済みの値だけを読む。共通の storeGet は読み取り失敗時にメモリの前回値を返すため、
+ // 壊れた現物を前回値で上書きしないよう、装備変更直前も同じ場所から確かめる。
+@@ -301,6 +373,7 @@ const BEAT_QUEST_STORE = (() => {
+     // fn(いまの状態) → { party?, best?, last? }(書き換える物だけ)。返すのは、確定できたら true・何もしなかった/書けなかったら false
+     //   保存に書けなかった更新は、画面の状態にも入れない(装備だけ消えてかけらが増えない、を作らない)。1つの失敗で後ろの更新を止めない
+     update(fn, opt = false) {
++      const releaseQuickHold = BEAT_QUEST_BG_QUICK_RELEASE ? BEAT_QUEST_QUICK_BRIDGE.hold?.() : null;
+       // opt … true なら物語の装備の付け替え(同じ列で持ち物を確かめる)・{ tavern: true } なら酒場の入れ替え
+       const tavern = !!(opt && opt.tavern), readStoryEquip = opt === true;
+       chain = chain.then(async () => {
+@@ -353,6 +426,7 @@ const BEAT_QUEST_STORE = (() => {
+         emit();
+         return true;
+       }).catch(() => false);
++      if (releaseQuickHold) void chain.then(releaseQuickHold, releaseQuickHold);
+       return chain;
+     },
+     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+@@ -405,26 +479,26 @@ const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
+ //   (ボス戦の最後の番が「ためる」でも遠征が終わる・r1212-002 点検係の指摘)
+ const beatQuestTurnRest = async () => {
+   let acted = false;
+-  await BEAT_QUEST_STORE.update((s) => {
++  const committed = await BEAT_QUEST_STORE.update((s) => {
+     if (!s.battle || s.battle.over) return null;
+     const now = beatQuestTurnNow(s.battle);
+     if (!now || now.who !== 'ally') return null;
+     acted = true;
+     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)));
+   });
+-  if (acted) beatQuestTurnAfter();
++  if (acted) beatQuestTurnAfter(committed);
+ };
+ // 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
+ const beatQuestTurnIdle = async () => {
+   let acted = false;
+-  await BEAT_QUEST_STORE.update((s) => {
++  const committed = await BEAT_QUEST_STORE.update((s) => {
+     if (!s.battle || s.battle.over) return null;
+     const now = beatQuestTurnNow(s.battle);
+     if (!now || now.who !== 'foe') return null;
+     acted = true;
+     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, null, { idle: true })));
+   });
+-  if (acted) beatQuestTurnAfter();
++  if (acted) beatQuestTurnAfter(committed);
+ };
+ // 技の付け替え(②)。しまい場所(種族か m:元の id)ごとに4つまで覚える(パーティの保存値に techs を足す。ほかの項目はそのまま)
+ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
+@@ -601,11 +675,21 @@ const beatQuestUiPatch = (patch) => BEAT_QUEST_STORE.update((s) => {
+   const next = beatQuestNormalizeUi({ ...s.ui, ...(patch && patch.sort ? { sort: patch.sort } : {}), seen });
+   return JSON.stringify(next) === JSON.stringify(s.ui) ? null : { ui: next };
+ });
+-const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }));
++const beatQuestTurnClose = () => {
++  const ticket = beatQuestQuickTicket;
++  let abandoned = false;
++  const closed = BEAT_QUEST_STORE.update((s) => {
++    abandoned = BEAT_QUEST_BG_QUICK_RELEASE && !!ticket && !s.battle?.over
++      && s.battle?.run?.bqQuickBattleId === ticket.params.battleId;
++    return { battle: null };
++  });
++  if (BEAT_QUEST_BG_QUICK_RELEASE) void closed.then((ok) => { if (ok && abandoned) beatQuestQuickAbandon(ticket); });
++  return closed;
++};
+ // 1つの技の短い譜面を終えたとき(本体の onComplete から)。成績で戦いを進め、勝ち負けが決まったら経験値と今週の最大ダメージを覚える
+ const beatQuestTurnDone = async (result, quest) => {
+   if (!quest || !quest.turn) return;
+-  await BEAT_QUEST_STORE.update((s) => {
++  const committed = await BEAT_QUEST_STORE.update((s) => {
+     if (!s.battle || s.battle.over) return null;
+     // 成績は技の型で数え方が変わる(精密・会心)。敵の番はふつうの数え方
+     const now = beatQuestTurnNow(s.battle);
+@@ -625,7 +709,7 @@ const beatQuestTurnDone = async (result, quest) => {
+     const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
+     return wm && wm.weapons !== s.weapons ? { ...res, weapons: wm.weapons, ...(wm.ups.length ? { wup: { n: ((s.wup && s.wup.n) || 0) + 1, ups: wm.ups } } : {}) } : res;
+   });
+-  beatQuestTurnAfter();
++  beatQuestTurnAfter(committed);
+ };
+ // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
+ const beatQuestTurnResolve = (s, battle) => {
+@@ -678,10 +762,16 @@ const BeatQuestKeeperNote = ({ last }) => {
+   return BEAT_QUEST_KEEPER_GOT.has(last) ? <p className="mhdg-note" data-rhythm-dungeon-keeper>番人の石を1つ手に入れた(ビートクエストの覚醒に使う)</p> : null;
+ };
+ // 決着のあと(技・ためるの共通): 物語の遠征なら次の話を開く、ランキング用の記録を更新したらランキングへ
+-const beatQuestTurnAfter = () => {
++const beatQuestTurnAfter = (committed = false) => {
+   const st = BEAT_QUEST_STORE.get();
+   // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
+-  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false, st.last); return; }
++  if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
++    const quickBattle = committed && BEAT_QUEST_BG_QUICK_RELEASE ? st.battle : null;
++    if (quickBattle && !st.last.won) beatQuestQuickFinal(quickBattle, false);
++    beatQuestStoryFinish(st.last.story, st.last.won, false, st.last, quickBattle); return;
++  }
++  if (committed && BEAT_QUEST_BG_QUICK_RELEASE && st.last?.train && st.battle?.run?.train)
++    beatQuestQuickFinal(st.battle, st.last.won);
+   // ランキング用の記録を更新したら、裏で送る(失敗しても遊びは止めない。送れなければ次に開いたときに一度だけ送り直す)
+   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
+ };
+@@ -1129,7 +1219,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
+   const p = await beatQuestStoryLoad();
+   if (!p) return false;
+   const starter = BEAT_QUEST_STORE.get().starter;
+-  const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
++  const go = (direct = false) => beatQuestQuickStart('story', (s) => {
+     if (previous) {
+       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
+       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
+@@ -1191,7 +1281,7 @@ const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
+ });
+ // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
+ //   play … 終わりのお話もすぐ流すか。遠征の決着では印だけ先に付け(結果の画面の途中で閉じても進み具合は残る)、お話は結果の画面を閉じたときに流す(r1213-005 一連の流れ)
+-const beatQuestStoryFinish = (no, won, play = true, result = null) => {
++const beatQuestStoryFinish = (no, won, play = true, result = null, quickBattle = null) => {
+   if (!won) return;
+   // 読めない・書けないときは1回だけ読み直して再試行する。再試行に失敗してもお話は流す。
+   const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+@@ -1199,6 +1289,8 @@ const beatQuestStoryFinish = (no, won, play = true, result = null) => {
+     // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
+     if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
+       ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
++    if (quickBattle && saved) beatQuestQuickFinal(quickBattle, true);
++    else if (quickBattle) beatQuestQuickFinal(quickBattle, false);
+     if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
+     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
+   });
+@@ -1377,7 +1469,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) =>
+   const p = await beatQuestStoryLoad();
+   if (!beatQuestTrainLevels(p, spot).includes(lv)) return false;
+   const focus = beatQuestTrainFocusKey(target);
+-  return BEAT_QUEST_STORE.update((s) => {
++  return beatQuestQuickStart('training', (s) => {
+     if (s.battle && !s.battle.over) return null;
+     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
+     const ch = beatQuestTrainChapter(spot);
+@@ -1712,6 +1804,7 @@ const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines,
+ );
+ const BeatQuestTrainIntro = () => {
+   const [step, setStep] = React.useState(-1);
++  useBeatQuestQuickBlock(step >= 0);
+   React.useEffect(() => {
+     let alive = true;
+     if (!beatQuestTrainIntroSeen) void storeGet(BEAT_QUEST_TRAIN_INTRO_KEY, false).then((v) => {
+@@ -1745,6 +1838,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter,
+   const [fail, setFail] = React.useState(false); // 進み具合を読めなかった(書かずにやり直しを出す)
+   const [tick, setTick] = React.useState(0);
+   const [sel, setSel] = React.useState(null); // { ep } か { train }
++  useBeatQuestQuickBlock(!p || fail || trainFailed || adventureTechOpen || !!last?.storySaving || !!last?.storySaveFailed);
+   React.useEffect(() => {
+     let alive = true;
+     const load = () => { void beatQuestStoryLoad().then((v) => { if (!alive) return; setFail(!v); setP(v); }); };
+@@ -3253,6 +3347,13 @@ const beatQuestChapterResultCoach = (battle, noGear) => {
+   if (run.story === 1 && !run.got?.length) return null;
+   return BEAT_QUEST_CH1_COACH[run.story] || null;
+ };
++// Only the verified settlement callback sets this in the current battle's transient result.
++const BeatQuestQuickPaidNote = ({ battle, last }) => {
++  const loops = last?.quickAwardedLoops;
++  if (typeof BEAT_QUEST_BG_QUICK_RELEASE === 'undefined' || !BEAT_QUEST_BG_QUICK_RELEASE || battle?.over !== 'win' || !battle.run?.ended
++      || !(battle.run.story || battle.run.train) || last?.won !== true || !Number.isSafeInteger(loops) || loops <= 0) return null;
++  return <p className="quickpaid" data-beat-quest-quick-paid role="status">裏クイック {loops}周分を受け取りました</p>;
++};
+ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+   const wide = useBeatQuestWide();
+   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);
+@@ -3401,6 +3502,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+           <BeatQuestCountCell label={run.story || run.train ? `経験値（敵 Lv.${beatQuestAdventureRewardLv(run)}）` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
+           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
+         </div>
++        <BeatQuestQuickPaidNote battle={b} last={last} />
+         {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
+         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
+         {got.length || pending.length ? (
+@@ -3449,6 +3551,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+ const BEAT_QUEST_RESULT_CSS = `
+ /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
+ .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
++.mhbq-result .quickpaid{margin:0;padding:6px 10px;border-radius:9px;background:#233843;color:#f1f8fb;font-size:clamp(11px,3.15vw,13px);font-weight:800;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+ .mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
+ .mhbq-result .bqr-orient{display:flex;align-items:center;min-width:44px;min-height:44px}
+ .mhbq-result .bqr-orient button{min-width:44px;min-height:44px;border:1px solid #a28e62;border-radius:2px;background:transparent;box-shadow:none;color:#fff2d3}
+@@ -3807,6 +3910,7 @@ const BeatQuestCoach = () => {
+   const [tut, setTut] = React.useState(beatQuestTutorialCache);
+   const [story, setStory] = React.useState(null);
+   const [show, setShow] = React.useState(null); // { step, r }
++  useBeatQuestQuickBlock(!!show);
+   const stRef = React.useRef(st); stRef.current = st;
+   React.useEffect(() => {
+     let alive = true;
+@@ -3937,6 +4041,13 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
+   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
+   // 装備の画面は入口と同じ曲のまま(gear・39-beat-quest.jsx の BEAT_QUEST_BGM_KEEP_HUB)
+   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen ? 'map' : 'home');
++  const quickArea = !BEAT_QUEST_BG_QUICK_RELEASE || st.entryRead !== 'ready' || st.tavernPending || st.battle || beatQuestPreviewOn()
++    ? '' : gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function' ? 'gear' : mapOpen ? 'map' : '';
++  React.useLayoutEffect(() => {
++    if (!BEAT_QUEST_BG_QUICK_RELEASE) return;
++    BEAT_QUEST_QUICK_BRIDGE.scene?.(quickArea);
++    return () => BEAT_QUEST_QUICK_BRIDGE.scene?.('');
++  }, [quickArea]);
+   React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
+   React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
+   const party = st.party;

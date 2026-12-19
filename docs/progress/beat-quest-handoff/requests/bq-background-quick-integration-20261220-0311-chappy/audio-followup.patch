@@ -1,0 +1,14 @@
+--- a/monster-hero/src/parts/60-app.jsx
++++ b/monster-hero/src/parts/60-app.jsx
+@@ -15257,7 +15257,10 @@
+     // 裏クイックがクリスマスのイベントページ・事件簿で回っているあいだは鳴らさない(ジングルは曲を止めるので、事件簿の曲が途切れる・r1126-072)
+     //   MFバトルカードの画面で裏の周回が回っているあいだも鳴らさない(ジングルがカードの曲を止める・台帳 r1126-101 追記2)
+     const bqFront = gameStateNowRef.current;
+-    const bqQuiet = bqQuickV1On() && ((bqFront === 'RHYTHM_QUEST' && beatQuestQuickNoSongCatchup())
++    // A Quick wave can have begun in the normal MonBeat menu before the player reached
++    // this hub or gear/map. Do not replace their foreground BGM with the old win jingle.
++    const bqQuiet = bqQuickV1On() && (bqFront === 'RHYTHM_HUB'
++      || (bqFront === 'RHYTHM_QUEST' && (!BEAT_QUEST_STORE.get().battle || beatQuestQuickNoSongCatchup()))
+       || (bqFront === 'RHYTHM_PLAY' && bqQuickNoSongCatchupRef.current));
+     if (!bqQuiet && (!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
+     // 呼ぶ側は、今回のぶん(damage・distDamage)を足してからここへ来る。合計は「いまの値」から読む(上の currentWaveDamageRef の説明)
