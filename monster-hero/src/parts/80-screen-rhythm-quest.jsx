@@ -3169,7 +3169,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   return (
     <div ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       <header className="bqr-head">
-        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
+        <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
       <div className="mhbq-body overflow-y-auto">
@@ -3354,6 +3354,12 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-wide.mhbq-result .exp img{height:21px;width:21px}
 }
 
+/* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
+.mhbq-result .cards .flip.taken{order:1}
+@media(max-height:620px){
+  .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
+}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
