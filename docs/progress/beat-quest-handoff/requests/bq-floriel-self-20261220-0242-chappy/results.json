@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "table": 17,
+  "kindCostTargetEffects": 17,
+  "charts": 340,
+  "otherSpecies": 30,
+  "weaponLoadoutSave": 48,
+  "actualTurns": 41,
+  "starter": [
+    "雪芽よ闇に灯れ",
+    "風花よ宵を斬り裂け"
+  ],
+  "u8": "花束よ誓いの剣と成れ",
+  "u9": "幽幻なる氷華の大輪",
+  "n9WeaponName": "花弁よ蒼穹を舞え"
+}

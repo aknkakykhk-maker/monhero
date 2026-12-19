@@ -1,0 +1,141 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-turn.jsx b/monster-hero/src/parts/39-beat-quest-turn.jsx
+index 3c49d82d9..d69c299a0 100644
+--- a/monster-hero/src/parts/39-beat-quest-turn.jsx
++++ b/monster-hero/src/parts/39-beat-quest-turn.jsx
+@@ -219,7 +219,30 @@ const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+   ]),
+ });
+ const beatQuestFoeLookTechById = (id) => { for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) { const t = L.find((x) => x.id === id); if (t) return t; } return null; };
+-const beatQuestTechsOf = (sp) => { const list = beatQuestTechTable()[sp]; return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])]; };
++// ビークエ内だけのフロリエルの札。共通のマスモン技表と技IDは変えない。
++// 旧17枠を決め打ちのIDで対応させる。18枠目を増やすと種族の能力比・敵の技抽選が変わる。
++// 通常9段目は既存の武器の流れのまま。武器と同様、名前の正本は本編の通常9・固有9。
++const BEAT_QUEST_FLORIEL_SELF_MOTION = Object.freeze({
++  'sk-0125':'n1', 'sk-0111':'n2', 'sk-0110':'n3', 'sk-0113':'u2', 'sk-0114':'n4',
++  'sk-0112':'u1', 'sk-0115':'u3', 'sk-0118':'n5', 'sk-0117':'n6', 'sk-0116':'u4',
++  'sk-0120':'n8', 'sk-0119':'u5', 'sk-0122':'u6', 'sk-0124':'n7', 'sk-0123':'u7',
++  'sk-0121':'u8', 'sk-0129':'u9',
++});
++const beatQuestFlorielSelfCard = (t, names) => {
++  const motion = BEAT_QUEST_FLORIEL_SELF_MOTION[t.id], name = motion && names?.[motion[0]]?.[Number(motion[1]) - 1];
++  // 表示・演出のみ専用化。種類・効果・同名技の保存読み替えには元の比較名を渡す。
++  return name ? { ...t, name, bqRuleName:t.name, florielMotion:motion } : t;
++};
++const beatQuestTechRuleName = t => t?.bqRuleName ?? t?.name;
++let beatQuestFlorielSelfCache = null;
++const beatQuestTechsOf = (sp) => {
++  const shared = beatQuestTechTable()[sp], list = Array.isArray(shared) ? shared : [];
++  const names = sp === 'Floriel' && typeof beatQuestWeaponNamesOf === 'function' && beatQuestWeaponNamesOf(sp);
++  if (names && (beatQuestFlorielSelfCache?.list !== list || beatQuestFlorielSelfCache.n !== names.n || beatQuestFlorielSelfCache.u !== names.u)) {
++    beatQuestFlorielSelfCache = { list, n:names.n, u:names.u, rows:list.map(t => beatQuestFlorielSelfCard(t, names)) };
++  }
++  return [...(names ? beatQuestFlorielSelfCache.rows : list), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
++};
+ // 技表にも味方モンスターの表にもいない子(ジャック)の名前と絵。ジャックは敵の絵しか無いので、その絵を使う(描き方がほかの立ち絵とそろわない・報告済み)
+ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
+   // 第60話の見た目だけ。戦闘の種族・技と仲間の一覧には使わない。
+@@ -295,6 +318,7 @@ const beatQuestTechNameKey = (name) => {
+     default: return name;
+   }
+ };
++const beatQuestTechMatchKey = t => beatQuestTechNameKey(beatQuestTechRuleName(t));
+ const BEAT_QUEST_OWN_TECH_N = 2;
+ const BEAT_QUEST_OWN_TECH_IDS = {}; // 種族 → 自身の2つの id(使う時に作ってためる)
+ const beatQuestOwnTechs = (sp) => {
+@@ -303,7 +327,7 @@ const beatQuestOwnTechs = (sp) => {
+   if (!names) return all;
+   if (!BEAT_QUEST_OWN_TECH_IDS[sp]) {
+     const out = [];
+-    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => Number(t.rank) === 1 && beatQuestTechNameKey(t.name) === beatQuestTechNameKey(n)); if (o && !out.includes(o)) out.push(o); }
++    for (const n of names.n.slice(0, BEAT_QUEST_OWN_TECH_N)) { const o = all.find((t) => Number(t.rank) === 1 && beatQuestTechMatchKey(t) === beatQuestTechNameKey(n)); if (o && !out.includes(o)) out.push(o); }
+     const r1 = all.filter((t) => Number(t.rank) === 1 && !out.includes(t)).sort((a, b) => a.power - b.power);
+     while (out.length < BEAT_QUEST_OWN_TECH_N && r1.length) out.push(r1.shift());
+     BEAT_QUEST_OWN_TECH_IDS[sp] = out.map((t) => t.id);
+@@ -317,23 +341,23 @@ const beatQuestWeaponTechChoices = (extra) => {
+   const stage = (t) => Number.isFinite(t.stage) ? t.stage : beatQuestTechRank(t);
+   const better = (a, b) => (power(a) - power(b) || stage(a) - stage(b) || beatQuestTechStars(a) - beatQuestTechStars(b) || Number(!!b.sub) - Number(!!a.sub)) > 0;
+   // 完全同点は先にある方。元の並びはメイン、サブ1、サブ2、サブ3(beatQuestWeaponTechsFor)。
+-  for (const t of list) { const key = beatQuestTechNameKey(t.name) || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
++  for (const t of list) { const key = beatQuestTechMatchKey(t) || t.id, old = best.get(key); if (!old || better(t, old)) best.set(key, t); }
+   return list.filter((t) => {
+-    if (best.get(beatQuestTechNameKey(t.name) || t.id) !== t || used.has(t.id)) return false;
++    if (best.get(beatQuestTechMatchKey(t) || t.id) !== t || used.has(t.id)) return false;
+     used.add(t.id); return true;
+   });
+ };
+ const beatQuestLearnedTechs = (sp, lv, extra = null) => {
+-  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => beatQuestTechNameKey(t.name)));
+-  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(beatQuestTechNameKey(t.name))), ...ex];
++  const ex = beatQuestWeaponTechChoices(extra), names = new Set(ex.map((t) => beatQuestTechMatchKey(t)));
++  return [...beatQuestOwnTechs(sp).filter((t) => !names.has(beatQuestTechMatchKey(t))), ...ex];
+ };
+ // いま装備していて同名で隠れた技だけ、使う時に代表へ読み替える。外した武器の技は従来どおり読まない。
+ const beatQuestTechSelection = (sp, lv, extra) => {
+   const choices = beatQuestLearnedTechs(sp, lv, extra);
+   const byId = new Map(choices.map((t) => [t.id, t]));
+-  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [beatQuestTechNameKey(t.name), t]));
++  const weaponsByName = new Map(choices.filter((t) => t.from === 'weapon').map((t) => [beatQuestTechMatchKey(t), t]));
+   const original = new Map([...beatQuestTechsOf(sp), ...beatQuestExtraTechs(extra)].map((t) => [t.id, t]));
+-  const read = (id) => byId.get(id) || weaponsByName.get(beatQuestTechNameKey(original.get(id)?.name)) || null;
++  const read = (id) => byId.get(id) || weaponsByName.get(beatQuestTechMatchKey(original.get(id))) || null;
+   return { byId, read };
+ };
+ // 付ける4つ(何も選んでいない時だけ自動)。おすすめは今までどおり Lv の目安(BEAT_QUEST_RANK_LV)の内から威力の大きい順に、型がかぶらないように
+@@ -364,11 +388,11 @@ const beatQuestLoadout = (sp, lv, saved, extra = null) => {
+ // 保存にあるが、もう使えないわざ(名前の分かる物だけ・技セットの窓で「使えない」と出す)
+ const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
+   if (!Array.isArray(saved)) return [];
+-  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => beatQuestTechNameKey(t.name)));
++  const on = new Set(beatQuestLoadout(sp, lv, saved, extra).filter((t) => !t.auto).map((t) => t.id)), byName = new Set(beatQuestExtraTechs(extra).map((t) => beatQuestTechMatchKey(t)));
+   const own = beatQuestTechsOf(sp), out = [];
+   for (const id of saved) {
+     if (typeof id !== 'string' || on.has(id) || id.startsWith('wq:')) continue;
+-    const o = own.find((t) => t.id === id); if (!o || byName.has(beatQuestTechNameKey(o.name)) || out.some((x) => x.id === o.id)) continue;
++    const o = own.find((t) => t.id === id); if (!o || byName.has(beatQuestTechMatchKey(o)) || out.some((x) => x.id === o.id)) continue;
+     out.push(o);
+   }
+   return out;
+@@ -436,7 +460,7 @@ const BEAT_QUEST_ROLE_OF_SORT = Object.freeze({ heal: 'heal', guts: 'guts', buff
+ const beatQuestTechSort = (t) => {
+   if (!t) return 'atk';
+   if (t.role && BEAT_QUEST_SORT_OF_ROLE[t.role]) return BEAT_QUEST_SORT_OF_ROLE[t.role];
+-  const k = typeof t.name === 'string' ? BEAT_QUEST_TECH_KINDS[t.name] : null;
++  const k = BEAT_QUEST_TECH_KINDS[beatQuestTechRuleName(t)];
+   return (k && k[0]) || 'atk';
+ };
+ // わざのランク(社長 12/14・案R1)。技表のわざは技表のランク(モンヒロサクセスと同じ 1〜5)・武器のわざは段から(家族で上がる所は上げた値が t.rank に入る)
+@@ -553,7 +577,7 @@ const beatQuestFxOfRole = (sp, first, habit, sort) => {
+ const beatQuestTechFxIds = (t, sp = null) => {
+   if (!t || typeof t.name !== 'string') return [];
+   const s = (t && t.sp) || sp;
+-  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === t.name) : null;
++  const nt = typeof BEAT_QUEST_NEW_TECHS === 'object' && Array.isArray(BEAT_QUEST_NEW_TECHS[s]) ? BEAT_QUEST_NEW_TECHS[s].find((x) => x[0] === beatQuestTechRuleName(t)) : null;
+   if (nt) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_SORT[nt[1]] || 'atkUp', 'sure', nt[1] === 'debuff' ? 'atk' : 'sup');
+   // 役目で引くのは武器の形のわざ・添えのわざ(枠 f・x)だけ(技表のわざの role は light など別の意味)
+   // 形のわざ(r1216-001・PLAN.md §14-2): 1つ目・2つ目は形で決め打ち(t.fxIds)、3つ目は子の個性(重なれば次)
+@@ -563,7 +587,7 @@ const beatQuestTechFxIds = (t, sp = null) => {
+     return third ? [...out, third] : out;
+   }
+   if ((t.slot === 'f' || t.slot === 'x') && t.role) return beatQuestFxOfRole(s, BEAT_QUEST_FX_BY_ROLE[t.role] || 'defDown', t.habit, BEAT_QUEST_FX_SUP_ROLES.includes(t.role) ? 'sup' : 'atk');
+-  return beatQuestFxOfNamed(s, t.name, t.habit).map((x) => x[0]);
++  return beatQuestFxOfNamed(s, beatQuestTechRuleName(t), t.habit).map((x) => x[0]);
+ };
+ // 効果の数字(熟練0〜5 の間をまっすぐ × レア度の倍率・小数1桁)
+ const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
+@@ -1399,13 +1423,13 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
+ //   (窓と戦いで候補がずれないように・#9983 の残り)
+ const beatQuestWeaponTechsFor = (wpn, subs) => [...(wpn ? beatQuestWeaponActiveTechs(wpn) : []), ...(Array.isArray(subs) ? subs : []).map((x) => beatQuestSubTech(x.w, x.s)).filter(Boolean)];
+ // 同じ名前の自身のわざがある武器のわざは、威力を高い方にする(r1213-001 追記42・案A)。自身版の威力を使うときはガッツも自身版(威力とガッツは組)。ランク・譜面(stars)は武器版のまま
+-const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
++const beatQuestWeaponTechsMerged = (sp, wt) => { const own = beatQuestTechsOf(sp); return wt.map((t) => { const o = own.find((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)); return o && Number(o.power) > Number(t.power) ? { ...t, power: o.power, guts: o.guts } : t; }); };
+ const beatQuestMemberWeaponTechs = (equip, key, sp, lv) => { const { wpn, subs } = beatQuestMemberEquipFx(equip, key, sp, lv); return beatQuestWeaponTechsMerged(sp, beatQuestWeaponTechsFor(wpn, subs)); };
+ // 保存する技の id。武器のわざで、その子自身に同じ名前のわざがある物は自身のわざの id で残す(武器を外したら自身のわざに戻る・r1213-001 追記41)
+ const beatQuestTechSaveId = (sp, extra, t) => {
+   if (!t || t.from !== 'weapon') return t && t.id;
+-  if (beatQuestExtraTechs(extra).filter((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name)).length !== 1) return t.id;
+-  const o = beatQuestTechsOf(sp).find((x) => beatQuestTechNameKey(x.name) === beatQuestTechNameKey(t.name));
++  if (beatQuestExtraTechs(extra).filter((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t)).length !== 1) return t.id;
++  const o = beatQuestTechsOf(sp).find((x) => beatQuestTechMatchKey(x) === beatQuestTechMatchKey(t));
+   return o ? o.id : t.id;
+ };
+ // 別の技を付け外ししても、同名で隠れていた選択は元のIDと順序で残す(依頼05・11・窓口が合格 12/17)。

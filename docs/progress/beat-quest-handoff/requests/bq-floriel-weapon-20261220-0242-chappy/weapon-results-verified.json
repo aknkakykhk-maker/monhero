@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "examples": [
+    [
+      "fl-test",
+      "Floriel",
+      "sword",
+      1,
+      "U",
+      "見習いの剣",
+      "フロリエルの剣",
+      "切り返し",
+      {
+        "atkFlat": 18,
+        "atk": 0.1
+      }
+    ],
+    [
+      "fl-test",
+      "Floriel",
+      "staff",
+      1,
+      "U",
+      "若木の杖",
+      "フロリエルの杖",
+      "魔力の奔流",
+      {
+        "atkFlat": 22,
+        "atk": 0.1
+      }
+    ],
+    [
+      "fl-test",
+      "Floriel",
+      "bell",
+      1,
+      "U",
+      "草結びの鈴",
+      "フロリエルの鈴",
+      "清めの鈴",
+      {
+        "atkFlat": 10,
+        "hpFlat": 28,
+        "atk": 0.1
+      }
+    ]
+  ],
+  "rank14": [
+    [
+      "fl-test",
+      "Floriel",
+      "sword",
+      14,
+      "L",
+      "朝を告げる聖剣",
+      "フロリエルの剣",
+      "幽幻なる氷華の大輪/属性の一撃",
+      {
+        "atkFlat": 18,
+        "atk": 0.7
+      }
+    ],
+    [
+      "fl-test",
+      "Floriel",
+      "staff",
+      14,
+      "L",
+      "光冠の大杖",
+      "フロリエルの杖",
+      "幽幻なる氷華の大輪/属性の一撃",
+      {
+        "atkFlat": 22,
+        "atk": 0.7
+      }
+    ],
+    [
+      "fl-test",
+      "Floriel",
+      "bell",
+      14,
+      "L",
+      "朝告げの神楽鈴",
+      "フロリエルの鈴",
+      "幽幻なる氷華の大輪/属性の一撃",
+      {
+        "atkFlat": 10,
+        "hpFlat": 28,
+        "atk": 0.7
+      }
+    ]
+  ],
+  "forms": [
+    "sword",
+    "staff",
+    "bell"
+  ],
+  "actualDrops": {
+    "sword": "w:Floriel:sword:R:guts:t1",
+    "staff": "w:Floriel:staff:R:guts:t1",
+    "bell": "w:Floriel:bell:R:guts:t1"
+  },
+  "captions": [
+    "フロリエルの花の剣",
+    "フロリエルの花束の杖",
+    "フロリエルの聖夜の鈴"
+  ],
+  "validatedItems": 168,
+  "distinctArtPaths": 42
+}

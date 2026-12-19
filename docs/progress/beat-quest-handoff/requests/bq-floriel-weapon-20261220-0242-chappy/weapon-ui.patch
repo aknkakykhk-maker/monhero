@@ -1,0 +1,36 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-gear-ui.jsx b/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
+index 6245370..8ccdfb8 100644
+--- a/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-gear-ui.jsx
+@@ -1158,6 +1158,13 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
+   );
+ };
+ 
++// 詳細の副見出しだけ。段ごとの品名・札の絵・技・抽選・所持IDは共通のまま。
++// 花束が変わる花の剣、花束の杖、聖夜の鈴（39-beat-quest-weapon.jsx の種族設定）。
++const bqgWeaponDetailCaption = (w, fallback) => {
++  if (w?.sp !== 'Floriel') return fallback;
++  const motif = ({ sword: '花の剣', staff: '花束の杖', bell: '聖夜の鈴' })[w.form];
++  return motif ? `フロリエルの${motif}` : fallback;
++};
+ // 武器の鍛冶場(強化・進化。r1215-010 ④)。強化の上限は段で決まる(1段 +10・3段 +14・10段 +28)。+5 までは押しっぱなしで続けて鍛える
+ //   onWield … この武器の子が隊にいれば、その子の武器の枠へ(持ち物の「武器」タブから開いた時)
+ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ', onWield = null }) => {
+@@ -1191,7 +1198,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
+     <div className="mhqg-hd"><ScreenHead title="武器の詳細" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
+     <div className="mhqg-forge two-pane"><div className={`mhqg-stage wpn r${w.rarity}`}>
+       <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}</span></p><img className="wart" src={bqgWeaponArt(w)} alt="" draggable={false} />
+-    </div><div className="mhqg-forge-info"><p>{beatQuestMonName(w.sp)}の武器</p><p>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
++    </div><div className="mhqg-forge-info"><p>{bqgWeaponDetailCaption(w, beatQuestMonName(w.sp) + 'の武器')}</p><p>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
+       <div className="mhqg-rows"><BeatQuestFlatForgeRows now={beatQuestWeaponFx(w)} next={null} /></div><p>使える技：{beatQuestWeaponActiveTechs(w).map((t) => t.name).join('・')}</p>
+     </div></div>{onWield ? <div className="mhqg-ft"><PlateButton data-beat-quest-wforge-wield onClick={onWield}>持たせる</PlateButton></div> : null}</div>;
+   return (
+@@ -1203,7 +1210,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
+       <div className="mhqg-forge two-pane">
+         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
+           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
+-          <p className="sub">{beatQuestWeaponSubName(w)}</p>
++          <p className="sub">{bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))}</p>
+           <p className="lean" data-beat-quest-wforge-lean>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
+           <img className={`wart${result && result !== 'fail' ? ' pop' : ''}`} key={flash ? flash.n : 0} src={bqgWeaponArt(w)} alt="" draggable={false} decoding="async" />
+           {onWield ? <ChipButton className="go" data-beat-quest-wforge-wield onClick={() => { stop(); onWield(); }}>持たせる</ChipButton> : null}
