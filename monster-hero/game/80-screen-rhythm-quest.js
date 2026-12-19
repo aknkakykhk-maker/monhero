@@ -1056,7 +1056,10 @@ const beatQuestTurnResolve = (s, battle) => {
       dealt,
       newBest: false,
       exp,
-      story: battle.run.story
+      story: battle.run.story,
+      ...(won ? {
+        storySaving: true
+      } : {})
     }
   };
   if (battle.run && battle.run.train) return {
@@ -1163,7 +1166,7 @@ const BeatQuestKeeperNote = ({
 const beatQuestTurnAfter = () => {
   const st = BEAT_QUEST_STORE.get();
   if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) {
-    beatQuestStoryFinish(st.last.story, st.last.won, false);
+    beatQuestStoryFinish(st.last.story, st.last.won, false, st.last);
     return;
   }
   if (st.last && st.last.rankNew && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) void beatQuestRankFlush();
@@ -2795,9 +2798,17 @@ const beatQuestStarterJoinSave = list => BEAT_QUEST_STORE.update(s => {
     starter: next
   } : null;
 });
-const beatQuestStoryFinish = (no, won, play = true) => {
+const beatQuestStoryFinish = (no, won, play = true, result = null) => {
   if (!won) return;
-  void beatQuestStoryMark('cleared', no).catch(() => null).then(v => v || beatQuestStoryMark('cleared', no).catch(() => null)).then(() => {
+  const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
+  void mark().then(saved => saved || mark()).then(saved => {
+    if (result) void BEAT_QUEST_STORE.update(s => s.last === result ? {
+      last: {
+        ...result,
+        storySaving: false,
+        storySaveFailed: !saved
+      }
+    } : null);
     if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
   });
@@ -4714,12 +4725,29 @@ const BeatQuestTrainIntro = () => {
     }
   });
 };
+const BeatQuestStorySaveWarning = ({
+  last
+}) => last?.storySaveFailed ? React.createElement("div", {
+  role: "alert",
+  "data-bq-story-save-failed": true,
+  style: {
+    flexShrink: 0,
+    padding: '5px 8px',
+    background: '#562314',
+    color: '#fff3d7',
+    fontSize: 13,
+    fontWeight: 700,
+    textAlign: 'center',
+    lineHeight: 1.35
+  }
+}, "第", last.story, "話の進行を保存できませんでした") : null;
 const BeatQuestMapScreen = ({
   tier,
   party,
   trainDaily,
   adventureEquip,
   starter,
+  last,
   onBack
 }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
@@ -4817,7 +4845,9 @@ const BeatQuestMapScreen = ({
     backLabel: "クエストへ",
     compact: true,
     right: beatQuestTurnButton()
-  })), React.createElement("div", {
+  })), React.createElement(BeatQuestStorySaveWarning, {
+    last: last
+  }), React.createElement("div", {
     className: "mhbq-map-toolbar"
   }, React.createElement("span", {
     className: "prog",
@@ -7479,7 +7509,7 @@ const BeatQuestRunResult = ({
   };
   const [closedCoach, setClosedCoach] = React.useState('');
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -7539,7 +7569,9 @@ const BeatQuestRunResult = ({
   }, ep ? ep.no : run.story), "話 クリア!") : title), React.createElement("small", null, sub)), React.createElement("div", {
     className: "bqr-orient",
     "data-beat-quest-result-turn": true
-  }, beatQuestTurnButton())), React.createElement("div", {
+  }, beatQuestTurnButton())), React.createElement(BeatQuestStorySaveWarning, {
+    last: last
+  }), React.createElement("div", {
     className: "mhbq-body overflow-y-auto"
   }, React.createElement("div", {
     className: "col l"
@@ -8621,7 +8653,9 @@ const BeatQuestScreenMain = ({
       backLabel: "戻る",
       compact: true,
       right: beatQuestTurnButton()
-    })), firstAgain && !st.battle ? React.createElement("div", {
+    })), React.createElement(BeatQuestStorySaveWarning, {
+      last: st.last
+    }), firstAgain && !st.battle ? React.createElement("div", {
       className: "mhbq-first-again"
     }, React.createElement("p", null, "第1話", ep1 ? ` ${ep1.title}` : ''), React.createElement(PlateButton, {
       "data-beat-quest-first-again": true,
@@ -8645,6 +8679,7 @@ const BeatQuestScreenMain = ({
     onBack: gearBack
   });
   if (mapOpen) return React.createElement(BeatQuestMapScreen, {
+    last: st.last,
     tier: tier,
     party: party,
     trainDaily: st.trainDaily,
