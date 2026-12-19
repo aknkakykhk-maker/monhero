@@ -2388,6 +2388,47 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     lv: 19,
     pic: 'images/story-bg/bq2_spot_undersea_cave.jpg',
     foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni'])
+  })]),
+  3: Object.freeze([Object.freeze({
+    id: 'c3_beach',
+    lo: 22,
+    hi: 30,
+    name: '貝殻の砂浜',
+    lord: '砂浜の主',
+    after: 21,
+    lv: 23,
+    pic: 'images/story-bg/bq3_bg_beach.jpg',
+    foes: Object.freeze(['Oboro', 'Ark', 'Undine'])
+  }), Object.freeze({
+    id: 'c3_grove',
+    lo: 24,
+    hi: 32,
+    name: '浜の林の奥',
+    lord: '林の主',
+    after: 22,
+    lv: 25,
+    pic: 'images/story-bg/bq3_bg_grove.jpg',
+    foes: Object.freeze(['Ham', 'Pixie', 'BqMimic'])
+  }), Object.freeze({
+    id: 'c3_hill',
+    lo: 26,
+    hi: 34,
+    name: '薬草畑の坂',
+    lord: '坂の主',
+    after: 25,
+    lv: 27,
+    pic: 'images/story-bg/bq3_bg_herb_hill.jpg',
+    foes: Object.freeze(['Ghost', 'Ham', 'Plant'])
+  }), Object.freeze({
+    id: 'c3_quay',
+    lo: 28,
+    hi: 36,
+    name: '荷揚げ場の桟橋',
+    lord: '桟橋の主',
+    after: 26,
+    lv: 29,
+    pic: 'images/story-bg/bq3_bg_island_quay.jpg',
+    foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol'])
   })])
 });
 const beatQuestTrainSpot = id => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(x => x.id === id) || null;
@@ -2448,15 +2489,18 @@ const beatQuestTrainLevels = (p, spot) => {
   }, (_, i) => spot.lo + i);
 };
 const beatQuestTrainLord = (spot, lv) => {
-  const storyLv = Math.min(lv, 20);
+  const last = Math.max(20, beatQuestTrainChapter(spot) * 10);
+  const storyLv = Math.min(lv, last);
   const source = beatQuestStoryBossOf(storyLv);
   let life = Infinity,
     attack = Infinity;
-  for (let n = storyLv; n <= 20; n++) {
+  const start = last > 20 ? last - 9 : storyLv;
+  const step = last > 20 ? 1.055 : 1.012;
+  for (let n = start; n <= last; n++) {
     const ref = beatQuestStoryBossOf(n);
     if (!ref) continue;
-    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / 1.012 ** (n - storyLv));
-    attack = Math.min(attack, ref.atk);
+    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / step ** (n - storyLv));
+    attack = Math.min(attack, ref.atk * (last > 20 ? 1.035 ** (storyLv - n) : 1));
   }
   const d = lv - storyLv,
     sp = spot.foes[spot.foes.length - 1];
@@ -2706,64 +2750,88 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
 })]);
 const BEAT_QUEST_MAP_CH3 = Object.freeze([Object.freeze({
   ep: 21,
-  x: 31,
-  y: 62,
-  wx: 36,
+  x: 28,
+  y: 69,
+  wx: 35,
   wy: 74
 }), Object.freeze({
   ep: 22,
-  x: 21,
-  y: 52,
-  wx: 28,
+  x: 13,
+  y: 49,
+  wx: 26,
   wy: 54
 }), Object.freeze({
   ep: 23,
-  x: 31,
-  y: 40,
-  wx: 36,
+  x: 29,
+  y: 30,
+  wx: 35,
   wy: 30
 }), Object.freeze({
   ep: 24,
-  x: 50,
-  y: 37,
-  wx: 50,
-  wy: 24
+  x: 49,
+  y: 28,
+  wx: 48,
+  wy: 23
 }), Object.freeze({
   ep: 25,
-  x: 66,
-  y: 38,
-  wx: 62,
+  x: 68,
+  y: 30,
+  wx: 61,
   wy: 26
 }), Object.freeze({
   ep: 26,
-  x: 66,
-  y: 52,
-  wx: 62,
-  wy: 54
+  x: 65,
+  y: 51,
+  wx: 60,
+  wy: 53
 }), Object.freeze({
   ep: 27,
-  x: 77,
-  y: 48,
-  wx: 70,
-  wy: 46
+  x: 85,
+  y: 44,
+  wx: 73,
+  wy: 43
 }), Object.freeze({
   ep: 28,
-  x: 77,
-  y: 57,
-  wx: 70,
-  wy: 64
+  x: 89,
+  y: 65,
+  wx: 75,
+  wy: 63
 }), Object.freeze({
   ep: 29,
-  x: 61,
-  y: 63,
-  wx: 58,
+  x: 54,
+  y: 74,
+  wx: 56,
   wy: 76
 }), Object.freeze({
   ep: 30,
-  x: 81,
-  y: 65,
-  wx: 73,
-  wy: 80
+  x: 72,
+  y: 80,
+  wx: 68,
+  wy: 85
+}), Object.freeze({
+  train: 'c3_beach',
+  x: 11,
+  y: 79,
+  wx: 17,
+  wy: 81
+}), Object.freeze({
+  train: 'c3_grove',
+  x: 11,
+  y: 22,
+  wx: 14,
+  wy: 32
+}), Object.freeze({
+  train: 'c3_hill',
+  x: 88,
+  y: 18,
+  wx: 83,
+  wy: 18
+}), Object.freeze({
+  train: 'c3_quay',
+  x: 46,
+  y: 51,
+  wx: 46,
+  wy: 51
 })]);
 const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
@@ -3028,6 +3096,8 @@ const BeatQuestMapScreen = ({
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
   const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
+  const lord = spotOpen ? beatQuestTrainLord(spot, trainLv) : null;
+  const compactTrain = spotOpen && ch.chapter >= 3;
   const lvNote = lv => React.createElement("em", {
     className: lvTop >= lv ? 'lv' : 'lv low'
   }, "推奨 Lv.", lv);
@@ -3134,7 +3204,7 @@ const BeatQuestMapScreen = ({
       draggable: false
     }), React.createElement("small", null, "修行"));
   })), React.createElement("div", {
-    className: "mhbq-map-card",
+    className: compactTrain ? 'mhbq-map-card mhbq-train-compact' : 'mhbq-map-card',
     "data-beat-quest-map-card": true
   }, nextClosed && done >= ch.episodes.length ? React.createElement("div", {
     className: "mhbq-map-cont",
@@ -3216,7 +3286,15 @@ const BeatQuestMapScreen = ({
     })
   }, "＋")), React.createElement("p", {
     "data-beat-quest-train-song": true
-  }, "曲：", beatQuestSongOf(beatQuestTrainLord(spot, trainLv))?.displayName || '曲を確認できません'), !beatQuestNoGear() ? React.createElement("div", {
+  }, "曲：", beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'), beatQuestNoGear() ? null : compactTrain ? React.createElement("label", null, "戦利品の狙い", React.createElement("select", {
+    value: trainTarget,
+    onChange: e => pickTrain({
+      target: e.target.value
+    })
+  }, Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => React.createElement("option", {
+    key: key,
+    value: key
+  }, cfg.label)))) : React.createElement("div", {
     className: "mhbq-train-prize",
     role: "group",
     "aria-label": "戦利品の狙い"
@@ -3227,7 +3305,7 @@ const BeatQuestMapScreen = ({
     onClick: () => pickTrain({
       target: key
     })
-  }, cfg.label)))) : null) : null, spotOpen && !trainLeft ? React.createElement("small", null, trainDaily && trainDaily.unreadable ? '修行の記録を読み込めませんでした' : '毎朝4時に回数が戻る') : trainFailed ? React.createElement("small", {
+  }, cfg.label))))) : null, spotOpen && !trainLeft ? React.createElement("small", null, trainDaily && trainDaily.unreadable ? '修行の記録を読み込めませんでした' : '毎朝4時に回数が戻る') : trainFailed ? React.createElement("small", {
     role: "status"
   }, "修行を始められませんでした") : null, React.createElement(PlateButton, {
     "data-beat-quest-map-go": true,
@@ -3280,6 +3358,16 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .node::before{content:'';position:absolute;inset:-4px}
 .mhbq-map-area .node:active{transform:translate(-50%,calc(-50% + 2px))}
 .mhbq-map-card{display:flex;flex-direction:column;gap:8px;margin:8px 16px calc(8px + var(--mh-sa-bottom,0px));padding:12px;border-radius:16px;border:1px solid #3b3566;background:#1e1a36}
+/* 島以降は狙いを1行で選ぶ。縦320・横844でも出発ボタンを残す。 */
+.mhbq-map:not(.mhbq-wide):has(.mhbq-train-compact) .mhbq-map-area{min-height:220px}
+.mhbq-map .mhbq-map-card.mhbq-train-compact{gap:3px;padding:7px 12px;min-height:0;overflow:auto}
+.mhbq-map .mhbq-train-compact .mhbq-train-options{margin:0;gap:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-options [data-beat-quest-train-song]{font-size:12px;line-height:1.3;margin:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-level .lv.low{color:#932921}
+.mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
+.mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
+.mhbq-map .mhbq-train-compact .face.spot{width:44px;height:44px;flex-basis:44px}
 .mhbq-map-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .mhbq-map-card .face{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:2px solid #f5c542;background:#0f0b22;object-fit:contain}
 .mhbq-map-card .face.spot{border-color:#a78bfa;object-fit:cover}
@@ -5697,7 +5785,7 @@ const BeatQuestRunResult = ({
   }, React.createElement("div", {
     className: "stage",
     "aria-hidden": "true",
-    style: beatQuestCh2BattleBgStyle(b)
+    style: beatQuestStoryBattleBgStyle(b)
   }, fought.map((m, i) => React.createElement("span", {
     key: i,
     className: "mon",

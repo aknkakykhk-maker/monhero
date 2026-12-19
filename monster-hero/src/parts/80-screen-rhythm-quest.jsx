@@ -1109,7 +1109,7 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
 //   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
 //   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
-//   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 推奨Lv(強さは同じ Lv の話の山場の 85%)
+//   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
     Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原の主', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
@@ -1123,6 +1123,13 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c2_pier', lo: 14, hi: 22, name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
     Object.freeze({ id: 'c2_reef', lo: 16, hi: 24, name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
     Object.freeze({ id: 'c2_undersea', lo: 18, hi: 26, name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
+  ]),
+  // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。
+  3: Object.freeze([
+    Object.freeze({ id: 'c3_beach', lo: 22, hi: 30, name: '貝殻の砂浜', lord: '砂浜の主', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
+    Object.freeze({ id: 'c3_grove', lo: 24, hi: 32, name: '浜の林の奥', lord: '林の主', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
+    Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂の主', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
+    Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋の主', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -1159,14 +1166,19 @@ const beatQuestTrainLevels = (p, spot) => {
 };
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
-  const storyLv = Math.min(lv, 20);
+  // 第1・2章の基準は従来どおり20話まで。新しい章が増えても前の章の主の強さを変えない。
+  const last = Math.max(20, beatQuestTrainChapter(spot) * 10);
+  const storyLv = Math.min(lv, last);
   const source = beatQuestStoryBossOf(storyLv);
   // 山場で敵のライフが下がる所でも修行のLvは逆転しない。受ける倍率を織り込んだライフの目安。
   let life = Infinity, attack = Infinity;
-  for (let n = storyLv; n <= 20; n++) {
+  // 島以降は章内の前後両方と比べる。種族で攻撃係数が低い山場(第29話など)の翌Lvだけ急に跳ね上がらないようにする。
+  const start = last > 20 ? last - 9 : storyLv;
+  const step = last > 20 ? 1.055 : 1.012;
+  for (let n = start; n <= last; n++) {
     const ref = beatQuestStoryBossOf(n); if (!ref) continue;
-    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / (1.012 ** (n - storyLv)));
-    attack = Math.min(attack, ref.atk);
+    life = Math.min(life, ref.hp / (ref.adventureTaken || 1) / (step ** (n - storyLv)));
+    attack = Math.min(attack, ref.atk * (last > 20 ? 1.035 ** (storyLv - n) : 1));
   }
   const d = lv - storyLv, sp = spot.foes[spot.foes.length - 1];
   const hp = Math.round((Number.isFinite(life) ? life : 1250) * .82 * (1 + d * .065));
@@ -1249,19 +1261,22 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([
   Object.freeze({ train: 'c2_undersea', x: 50, y: 84, wx: 49, wy: 85 }),
 ]);
 // 第3章 宝箱の島(2026-12-19・ぽっけの島の絵地図 bq3_map_island)。点は島の輪 浜→林→通り→畑→倉庫→岬 の順に、場面の場所へ置いた。
-//   島は絵の真ん中(横 22〜76%・縦 30〜68%)。縦の x は 390 幅と 320 幅で島の広がりが違うので、その間に置いた(y と横の wx・wy は絵どおり)。
-//   修行の場は手下の顔ぶれと強さが敵の表(メロくん)と一緒に決まるので、届いてから足す
+//   島を囲む修行の場へ点線を引く。狭い地図でも岬と倉庫のピンを押し分けられるようにする。
 const BEAT_QUEST_MAP_CH3 = Object.freeze([
-  Object.freeze({ ep: 21, x: 31, y: 62, wx: 36, wy: 74 }), // 浜
-  Object.freeze({ ep: 22, x: 21, y: 52, wx: 28, wy: 54 }), // 浜の林
-  Object.freeze({ ep: 23, x: 31, y: 40, wx: 36, wy: 30 }), // 鈴の通り
-  Object.freeze({ ep: 24, x: 50, y: 37, wx: 50, wy: 24 }), // 通りと畑の間の橋
-  Object.freeze({ ep: 25, x: 66, y: 38, wx: 62, wy: 26 }), // 薬草畑
-  Object.freeze({ ep: 26, x: 66, y: 52, wx: 62, wy: 54 }), // 荷揚げ場(桟橋)
-  Object.freeze({ ep: 27, x: 77, y: 48, wx: 70, wy: 46 }), // 倉庫
-  Object.freeze({ ep: 28, x: 77, y: 57, wx: 70, wy: 64 }), // 倉庫の下の道
-  Object.freeze({ ep: 29, x: 61, y: 63, wx: 58, wy: 76 }), // 浜沿いの道
-  Object.freeze({ ep: 30, x: 81, y: 65, wx: 73, wy: 80 }), // 岬
+  Object.freeze({ ep: 21, x: 28, y: 69, wx: 35, wy: 74 }), // 浜
+  Object.freeze({ ep: 22, x: 13, y: 49, wx: 26, wy: 54 }), // 浜の林
+  Object.freeze({ ep: 23, x: 29, y: 30, wx: 35, wy: 30 }), // 鈴の通り
+  Object.freeze({ ep: 24, x: 49, y: 28, wx: 48, wy: 23 }), // 通りと畑の間の橋
+  Object.freeze({ ep: 25, x: 68, y: 30, wx: 61, wy: 26 }), // 薬草畑
+  Object.freeze({ ep: 26, x: 65, y: 51, wx: 60, wy: 53 }), // 荷揚げ場
+  Object.freeze({ ep: 27, x: 85, y: 44, wx: 73, wy: 43 }), // 倉庫
+  Object.freeze({ ep: 28, x: 89, y: 65, wx: 75, wy: 63 }), // 倉庫の下の道
+  Object.freeze({ ep: 29, x: 54, y: 74, wx: 56, wy: 76 }), // 浜沿いの道
+  Object.freeze({ ep: 30, x: 72, y: 80, wx: 68, wy: 85 }), // 岬
+  Object.freeze({ train: 'c3_beach', x: 11, y: 79, wx: 17, wy: 81 }),
+  Object.freeze({ train: 'c3_grove', x: 11, y: 22, wx: 14, wy: 32 }),
+  Object.freeze({ train: 'c3_hill', x: 88, y: 18, wx: 83, wy: 18 }),
+  Object.freeze({ train: 'c3_quay', x: 46, y: 51, wx: 46, wy: 51 }),
 ]);
 const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
@@ -1413,6 +1428,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const epOpen = ep && p ? beatQuestStoryOpenNo(p, epNo) : false;
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
   const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
+  const lord = spotOpen ? beatQuestTrainLord(spot, trainLv) : null;
+  const compactTrain = spotOpen && ch.chapter >= 3;
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
@@ -1458,7 +1475,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           );
         })}
       </div>
-      <div className="mhbq-map-card" data-beat-quest-map-card>
+      <div className={compactTrain ? 'mhbq-map-card mhbq-train-compact' : 'mhbq-map-card'} data-beat-quest-map-card>
         {/* 体験版の終わり: この章を全部クリアして、次の章が閉じているとき(地図の場所を隠さないよう、下の札の頭の帯) */}
         {nextClosed && done >= ch.episodes.length ? <div className="mhbq-map-cont" data-beat-quest-map-continue><small>第{ch.chapter}章 クリア</small><b>第{nextClosed}章につづく</b></div> : null}
         {fail ? (
@@ -1496,11 +1513,17 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite">{lvNote(trainLv)}<small>Lv.{spot.lo}〜{spot.hi}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <p data-beat-quest-train-song>曲：{beatQuestSongOf(beatQuestTrainLord(spot, trainLv))?.displayName || '曲を確認できません'}</p>
-            {!beatQuestNoGear() ? <div className="mhbq-train-prize" role="group" aria-label="戦利品の狙い">
+            <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
+            {beatQuestNoGear() ? null : compactTrain ? (
+              <label>戦利品の狙い
+                <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
+                  {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}
+                </select>
+              </label>
+            ) : <div className="mhbq-train-prize" role="group" aria-label="戦利品の狙い">
               <small>戦利品の狙い</small>
               <div>{Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <PlateButton thin key={key} aria-pressed={trainTarget === key} onClick={() => pickTrain({ target: key })}>{cfg.label}</PlateButton>)}</div>
-            </div> : null}
+            </div>}
           </div> : null}
           {spotOpen && !trainLeft ? <small>{trainDaily && trainDaily.unreadable ? '修行の記録を読み込めませんでした' : '毎朝4時に回数が戻る'}</small> : trainFailed ? <small role="status">修行を始められませんでした</small> : null}
           <PlateButton data-beat-quest-map-go disabled={!spotOpen || !trainLeft} onClick={go}>修行に出る ▶</PlateButton>
@@ -1554,6 +1577,16 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-area .node::before{content:'';position:absolute;inset:-4px}
 .mhbq-map-area .node:active{transform:translate(-50%,calc(-50% + 2px))}
 .mhbq-map-card{display:flex;flex-direction:column;gap:8px;margin:8px 16px calc(8px + var(--mh-sa-bottom,0px));padding:12px;border-radius:16px;border:1px solid #3b3566;background:#1e1a36}
+/* 島以降は狙いを1行で選ぶ。縦320・横844でも出発ボタンを残す。 */
+.mhbq-map:not(.mhbq-wide):has(.mhbq-train-compact) .mhbq-map-area{min-height:220px}
+.mhbq-map .mhbq-map-card.mhbq-train-compact{gap:3px;padding:7px 12px;min-height:0;overflow:auto}
+.mhbq-map .mhbq-train-compact .mhbq-train-options{margin:0;gap:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-options [data-beat-quest-train-song]{font-size:12px;line-height:1.3;margin:0}
+.mhbq-map .mhbq-train-compact .mhbq-train-level .lv.low{color:#932921}
+.mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
+.mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
+.mhbq-map .mhbq-train-compact .face.spot{width:44px;height:44px;flex-basis:44px}
 .mhbq-map-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .mhbq-map-card .face{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:2px solid #f5c542;background:#0f0b22;object-fit:contain}
 .mhbq-map-card .face.spot{border-color:#a78bfa;object-fit:cover}
@@ -2937,7 +2970,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       </header>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className="stage" aria-hidden="true" style={beatQuestCh2BattleBgStyle(b)}>
+        <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
