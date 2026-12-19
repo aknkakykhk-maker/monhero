@@ -1,0 +1,36 @@
+{
+  "method": "isolated Chromium+shipped React18; extracted live game functions, not FPS or heap",
+  "hidden": {
+    "before": {
+      "renders": 480,
+      "queuedTimers": 240,
+      "popupSetters": 480,
+      "peak": 240
+    },
+    "after": {
+      "renders": 0,
+      "queuedTimers": 0,
+      "popupSetters": 0,
+      "peak": 0
+    }
+  },
+  "logOpenedParentRenders": [
+    1,
+    0
+  ],
+  "foreground": {
+    "renders": 32,
+    "queuedTimers": 16,
+    "popupSetters": 32,
+    "peak": 16
+  },
+  "nonQuick": {
+    "renders": 10,
+    "queuedTimers": 5,
+    "popupSetters": 10,
+    "peak": 5
+  },
+  "records": 60,
+  "orderAndRng": "identical",
+  "resetAndSubscribe": "pass"
+}
