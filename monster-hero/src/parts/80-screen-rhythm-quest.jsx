@@ -1005,7 +1005,7 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
     phases: Object.freeze([
       Object.freeze({ hp: 88500, name: '魔王ムー', look: 'BqMoo' }),
       Object.freeze({ hp: 88750, name: '覚醒ムー', look: 'BqAwakeMoo' }),
-      Object.freeze({ hp: 88750, name: 'ほどけるムー', look: 'BqFadingMoo' }),
+      Object.freeze({ hp: 88750, name: 'ムー', look: 'BqFadingMoo' }), // 最後の姿の表示名は「ムー」だけ(社長 12/19「変身してもムーのまま」)
     ]),
   }),
 });
@@ -2255,7 +2255,7 @@ const beatQuestMooArtStyle = (ratio, w, h, top = 0, bottom = 0) => {
 const BEAT_QUEST_MOO_ART = Object.freeze({
   BqMoo: beatQuestMooArtStyle(1, 1536, 971, 27, 26),
   BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
-  BqFadingMoo: beatQuestMooArtStyle(0.82, 1024, 718), // 覚醒の絵で仮置き。新しい絵に合わせて寸法と余白を差し替える
+  BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
 });
 const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
