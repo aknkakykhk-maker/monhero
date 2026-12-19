@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3d688e2fa87c1fe6
+// source-sha256: 8e1dec277bf3bdc3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -109871,6 +109871,256 @@ function RhythmHelpScreen({
     }
   }, "次: ", nextTopic.title)))));
 }
+const RHYTHM_MONSTER_LINEUP_SKIN_CSS = `/* モンヒロビートのマスモン設定だけ。編成・能力・保存の元の処理はそのまま。 */
+main[data-rhythm-demo-monsters-screen] {
+  --team-floor:#0f0e1c;
+  --team-board:#1a1527;
+  --team-ink:#f1e9fc;
+  --team-muted:#bbb1cf;
+  --team-line:#534461;
+  --team-hair:#3d324d;
+  --team-cyan:#93eaf5;
+  --team-gold:#f1c577;
+  background:#0f0d1b;color:var(--team-ink);
+}
+main[data-rhythm-demo-monsters-screen] > header {
+  background:#140f22;
+  border-bottom:2px solid #665478;
+  box-shadow:inset 0 -1px #9b7dbc3b;
+}
+main[data-rhythm-demo-monsters-screen] > header button {
+  border-inline-end:1px solid #685676;
+  color:var(--team-muted);
+}
+main[data-rhythm-demo-monsters-screen] > header h2 {
+  color:var(--team-ink);font-size:18px;letter-spacing:.035em;
+}
+main[data-rhythm-demo-monsters-screen] > header+div {
+  width:100%;max-width:1050px;margin-inline:auto;
+  display:flex; flex-direction:column;gap:12px;
+}
+main[data-rhythm-demo-monsters-screen] > header+div > * { margin-block:0 !important; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] {
+  order:-1;
+  display:flex;flex-direction:column;
+  background:var(--team-board);
+  padding:10px 8px 8px;
+  border:1px solid var(--team-line);
+  border-radius:6px 6px 2px 2px;
+  box-shadow:inset 0 2px #8f739b75,0 3px #080610;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child {
+  align-items:center;
+  margin:0 4px 8px;padding:3px 3px 8px;
+  border-bottom:1px solid var(--team-line);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 {
+  color:#eadcf5;font-size:14px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-count] {
+  background:#100c1c;color:#f3d499;border:1px solid #806a53;border-radius:2px;
+  font-size:11px;line-height:1.35;padding:2px 6px;font-variant-numeric:tabular-nums;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) {
+  order:1;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+  margin:0;padding:0 0 4px; align-items:start;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) > li {
+  min-width:0;margin:0 !important;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] {
+  position:relative;color:var(--team-ink);background:#1f182d;border:0;border-radius:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) {
+  padding:6px 6px 2px 9px;
+  border-left:2px solid #bc9966;
+  border-bottom:1px solid #4a3b55;
+  box-shadow:inset 0 1px #6b586f5c;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:first-child {
+  gap:7px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child,
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child {
+  border-radius:0;border:0;border-inline-end:1px solid #785e46;
+  width:48px;text-align:left;padding:4px 3px 4px 0;
+  color:#f1d39c;font-size:11px;line-height:1.18;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > span:first-child > span,
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] > span:first-child > span {
+  margin-top:3px;color:#d2b591;font-size:10px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) {
+  width:64px;height:61px;overflow:hidden;
+  background:linear-gradient(140deg,#352845 0 20%,#241b36 20% 74%,#322641 74%);
+  border-radius:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(3) {
+  min-width:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child b {
+  color:var(--team-ink);font-size:15px;line-height:1.18;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child small {
+  margin-top:3px;color:var(--team-muted);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-ability] {
+  border-radius:0;border-width:0 0 0 2px;margin:5px 0 0;
+  padding:3px 6px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child {
+  margin-top:1px;gap:4px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button {
+  border-radius:0;border-color:transparent;
+  min-height:44px;
+  background:transparent;box-shadow:none;color:#ddd2eb;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > button:disabled { opacity:.45; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-replace] {
+  border-bottom-color:#7288a9;color:#b9e7f4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot]:has([data-rhythm-monster-replace]) > div:last-child > [data-rhythm-monster-remove] {
+  color:#e3b9c8;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add] {
+  isolation:isolate;position:relative;
+  min-height:49px;padding:4px 8px;gap:8px; border-radius:0;border:1px solid transparent;
+  background:transparent;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  background:#233850;border-left:3px solid var(--team-cyan);
+  box-shadow:inset 0 -2px #516e90;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:not(:disabled)>span:last-child { color:#d9f9ff; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled { border-top-color:#493c56; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot-add]:disabled > span:last-child { color:var(--team-muted); }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-message] {
+  order:2;margin:2px 4px 0;padding-left:5px;
+  border-left:2px solid var(--team-cyan);color:#c3e8ee;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] {
+  order:3;
+  margin-top:7px;
+  gap:0;
+  color:#e6d9f0;
+  padding-block:4px 0;
+  border-top:1px solid var(--team-hair);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li {
+  border:0;border-start-start-radius:0;border-end-start-radius:0;
+  border-inline-end:1px solid var(--team-hair);
+  background:transparent;padding:2px 4px 5px;line-height:1.33;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:last-child {
+  border-inline-end:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span {
+  font-size:0; height:13px; margin-bottom:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li > span::before {
+  content:"";display:inline-block;border-color:#b2a3c6;border-style:solid;
+  width:10px;height:10px;vertical-align:top;border-width:1px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(2) > span::before {
+  border-color:var(--team-gold);transform:rotate(45deg);width:8px;height:8px;margin-top:1px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-steps] > li:nth-child(3) > span::before {
+  width:12px;height:7px;border-top:0;border-right:0;transform:rotate(-45deg);border-color:#9bcad1;margin-top:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > p:not([data-rhythm-monster-message]) {
+  order:4;margin:4px 4px 0;color:var(--team-muted);line-height:1.45;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] details {
+  border-radius:1px;border-color:#59486b;background:#1a1527;padding:4px 9px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary {
+  color:#ede4f4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary > span {
+  color:#bbabc8;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-ability] {
+  border-radius:2px;border-width:0 0 0 2px;
+}
+/* 候補はジャケット一覧のように高さの揃った横レール。範囲は同じ画面の窓だけ。 */
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) {
+  background-color:#090712de !important;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div {
+  display:flex;flex-direction:column;min-height:0;max-height:100%;
+  border:1px solid #79668b;border-radius:7px 7px 2px 2px;background:#171324;
+  padding:10px 10px 5px;
+  box-shadow:inset 0 2px #9682a8,0 8px 28px #0706109c;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 {
+  flex:none;
+  border-bottom:1px solid #5d4b70;padding:3px 3px 7px;text-align:left;
+  color:#f2e8f8;
+}
+main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 + p {
+  flex:none;text-align:left;color:#d8c29d;padding:0 3px 0 3px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] {
+  overflow:auto;overscroll-behavior:contain;min-height:0;flex:auto;margin-top:9px;
+  max-height:min(58vh,490px);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li {
+  margin:0 !important;
+  min-width:0;border-bottom:1px solid #453c54;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button {
+  display:grid; grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto;
+  gap:2px 8px;width:100%;min-height:54px;padding:4px 5px;
+  background:#1c182c;color:#f1e7fa;border-color:transparent;border-radius:0;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:not(:disabled) {
+  border-left-color:var(--team-cyan);
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:disabled {
+  opacity:1;background:#151222;color:#b6a8c4;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:first-child {
+  width:48px;height:48px; grid-area:1 / 1 / span 2 / 2;border-radius:1px;background:#231b35;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) {
+  grid-column:2;grid-row:1/-1;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) > span {
+  border-radius:0;border-width:0 0 0 2px;padding:1px 4px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) b {
+  white-space:normal; word-break:normal;overflow-wrap:anywhere;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:has(>small) > div:nth-child(2) { grid-row:1; }
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > small {
+  grid-area:2 / 2;text-align:left;color:#dec1d4;font-size:10px;line-height:1.25;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div {
+  flex:none;border-top:1px solid #6a557e;padding:3px 0 0;margin-top:2px;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin {
+  background:transparent;color:#e8d9f4;border-radius:0;border-color:transparent;box-shadow:none;
+}
+main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin::before { display:none; }
+main[data-rhythm-demo-monsters-screen] :is(button,summary):focus-visible {
+  outline:2px solid #c1f7fc;outline-offset:-3px;
+}
+@media (orientation:landscape) and (max-height:540px) {
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
+}
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
+[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
+@media(max-width:355px) {
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] { padding-inline:6px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 { font-size:13px; }
+  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slot] > div:first-child > div:nth-child(2) { width:54px;height:55px; }
+}`;
 function RhythmMonstersScreen({
   applyRhythmMonsterSlots,
   masuMons,
@@ -109885,7 +110135,9 @@ function RhythmMonstersScreen({
   return React.createElement("main", {
     "data-rhythm-demo-monsters-screen": true,
     className: "flex h-full flex-1 flex-col bg-slate-950 text-white"
-  }, React.createElement("header", {
+  }, React.createElement("style", {
+    "data-rhythm-monster-lineup-skin": true
+  }, RHYTHM_MONSTER_LINEUP_SKIN_CSS), React.createElement("header", {
     className: "z-10 flex shrink-0 items-center gap-2 border-b border-fuchsia-400/15 bg-slate-950/95 px-3 py-1",
     style: {
       paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -137241,6 +137493,93 @@ function RhythmMultiLobbyCount() {
     }, count == null ? '待っている人を数えています…' : count > 0 ? `いま${count}人が待っています` : 'いま待っている人はいません')
   );
 }
+const RHYTHM_MULTI_FREE_LOBBY_LOOK = `/* フリーマッチの窓だけ。入口の札・対戦中・プライベート・観戦画面には適用しない。 */
+[data-rhythm-mode-free-sheet]{
+  --fl-ink:#f2edff;--fl-muted:#cac1dd;--fl-rule:#625672;--fl-accent:#a8f0ff;--fl-gold:#f2d7a6;
+  color:var(--fl-ink);background:#151126;border-color:#827399;border-radius:3px 3px 0 0;
+  box-shadow:0 -4px #262039;gap:10px;padding-inline:clamp(12px,4vw,18px);overscroll-behavior:contain;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head]{
+  min-width:0;padding-bottom:8px;border-bottom:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] b{font-size:19px;color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] small{font-size:11px;color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] button:focus-visible{outline:2px solid var(--fl-accent);outline-offset:-3px;}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-head] > button,
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-back]{
+  min-width:65px;min-height:44px;border:1px solid #75688c;border-radius:2px;background:#231c36;color:var(--fl-ink);
+  box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions]{gap:7px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button{
+  min-height:52px;padding:7px 10px;gap:10px;border:1px solid #75688c;border-radius:2px;
+  border-inline-start:3px solid #847499;background:#211b34;box-shadow:inset 0 -2px #171225;
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[aria-disabled="true"]{opacity:.6}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button[data-rhythm-multi-free-create-hot],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{
+  color:var(--fl-ink);background:#392951;border:1px solid #9776b4;border-inline-start:3px solid #c8a4ed;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-list-open]:has([data-rhythm-multi-free-room-count]:not([data-rhythm-multi-free-room-count=""]):not([data-rhythm-multi-free-room-count="0"])){
+  background:#203144;border-inline-start-color:var(--fl-accent);
+}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button > span:first-child{width:25px;flex:none;text-align:center;font-size:17px}
+[data-rhythm-mode-free-sheet] [data-monbeat-lobby-actions] > button small:not([data-rhythm-multi-free-room-count]){color:var(--fl-muted)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count]{min-width:0;flex-wrap:wrap;font-size:11px;line-height:1.35}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-free-room-count] > span:not([class="flex"]){color:var(--fl-gold)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list]{gap:8px;min-width:0}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child{gap:10px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > div:first-child > b{color:var(--fl-ink)}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > p{
+  color:var(--fl-muted);font-size:12px;line-height:1.4;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-empty]{
+  border-radius:2px;border-color:#857893;background:#211a33;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list] > ul{
+  min-width:0;gap:0;border-top:1px solid var(--fl-rule);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]{
+  display:grid;grid-template-columns:36px minmax(0,1fr) max-content max-content max-content;
+  border-bottom:1px solid var(--fl-rule);border-radius:0;background:#1c172e;gap:6px;padding:6px 4px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row]:not(:has([data-rhythm-multi-room-watch])){
+  grid-template-columns:36px minmax(0,1fr) max-content max-content;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > *{
+  white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(2) > small{
+  color:var(--fl-muted);font-weight:600;line-height:1.35;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-row] > span:nth-child(3){
+  background:none;color:var(--fl-accent);border-inline-start:1px solid var(--fl-rule);
+  border-radius:0;padding:2px 0 2px 5px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-join],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friend-invite]{
+  min-width:44px;min-height:44px;border:1px solid #6d89a7;border-radius:2px;color:var(--fl-ink);background:#253a52;padding-inline:6px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-watch],
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-open]{
+  border-color:#92774d;background:#342338;color:var(--fl-gold);
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-watch-rooms],
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{
+  border:0;border-inline-start:2px solid #9b855a;border-bottom:1px solid var(--fl-rule);
+  border-radius:2px;background:#21192f;padding-inline:8px;
+}
+[data-rhythm-mode-free-sheet] [data-rhythm-free-friends]{border-inline-start-color:#85c3ad}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-room-list-create]{border-radius:2px}
+[data-rhythm-mode-free-sheet] [data-rhythm-multi-message]{
+  border-inline-start:2px solid #d98c9d;padding:5px 8px;background:#402538;color:#ffd1d9;
+}
+@media (orientation:landscape){
+  [data-rhythm-mode-free-sheet]{border-radius:3px;box-shadow:-4px 0 #262039}
+}`;
 function RhythmMultiRoomList({
   onJoin,
   onWatch = null,
@@ -142086,7 +142425,10 @@ function RhythmMultiScreenBody({
       style: {
         paddingBottom: 'calc(1rem + var(--mh-sa-bottom))'
       }
-    }, React.createElement("div", {
+    }, React.createElement("style", {
+      "data-monbeat-lobby-look": true
+    }, RHYTHM_MULTI_FREE_LOBBY_LOOK), React.createElement("div", {
+      "data-monbeat-lobby-head": true,
       className: "flex items-center gap-2"
     }, React.createElement("span", {
       "aria-hidden": "true",
@@ -142173,6 +142515,7 @@ function RhythmMultiScreenBody({
       onBack: () => setFreeList(false),
       resolveIconUrl: resolveIconUrl
     }) : React.createElement("div", {
+      "data-monbeat-lobby-actions": true,
       className: "flex flex-col gap-2"
     }, React.createElement("button", {
       type: "button",
