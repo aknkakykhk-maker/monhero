@@ -1368,7 +1368,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   40: Object.freeze({
     sp: 'Iblis',
     name: 'ヒノトリ',
-    art: 'new'
+    look: 'BqPhoenix'
   }),
   41: Object.freeze({
     sp: 'Pixie',
@@ -5611,7 +5611,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const full = await _bakeDyedMonsterCanvasRaw({
         baseId: sp,
         src: mon.imgUrl,
-        masuColors: cs
+        masuColors: cs,
+        loadedBase: img
       }, px);
       if (!full) return null;
       const k = px / Math.max(w, h),

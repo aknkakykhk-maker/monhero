@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6815d6bb911181b9
+// source-sha256: 037930241fee1db3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7685,7 +7685,7 @@ const rhythmTransformChart = (chart, {
   };
 };
 const RHYTHM_LIVE_LOG_SECTIONS = 8;
-const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false, downMs = null) => {
   const total = Math.max(1, Number(endMs) || 0),
     n = Math.max(1, Math.floor(count));
   const sections = Array.from({
@@ -7700,10 +7700,10 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
     rate: null
   }));
   (Array.isArray(log) ? log : []).forEach(entry => {
-    if (!Array.isArray(entry)) return;
-    const t = Number(entry[0]),
-      judgment = String(entry[1] || '');
-    if (!Number.isFinite(t)) return;
+    if (fromNotes ? !entry?._rhythmFinalJudgment : !Array.isArray(entry)) return;
+    const t = fromNotes ? Number(entry.timeMs) || 0 : Number(entry[0]);
+    if (!Number.isFinite(t) || downMs != null && t > downMs) return;
+    const judgment = fromNotes ? entry._rhythmFinalJudgment : String(entry[1] || '');
     const section = sections[Math.max(0, Math.min(n - 1, Math.floor(t / total * n)))];
     section.total++;
     if (judgment === 'MARVELOUS' || judgment === 'EXCELLENT') section.good++;else if (judgment === 'BAD') section.bad++;else if (judgment === 'MISS') section.miss++;
@@ -7713,10 +7713,9 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
   });
   return sections;
 };
-const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false) => {
   const down = downMs == null || !Number.isFinite(Number(downMs)) ? null : Number(downMs);
-  const entries = (Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && Number.isFinite(Number(entry[0])) && (down == null || Number(entry[0]) <= down));
-  const sections = rhythmLiveLogSections(entries, endMs, count);
+  const sections = rhythmLiveLogSections(log, endMs, count, fromNotes, down);
   let worst = null;
   sections.forEach((section, index) => {
     const n = section.bad + section.miss;
@@ -10922,7 +10921,7 @@ const Audio_ = (() => {
             playing = false;
             naturallyEnded = true;
           }, {
-            freeHead: !loop && androidDevice()
+            freeHead: !loop && (androidDevice() || !autoStart && !quest && !chunked && options?.atMs == null && iosDevice())
           });
           if (t0 === false) {
             dropGainEntry();
@@ -16628,11 +16627,12 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
 const _bakeDyedMonsterCanvasRaw = async ({
   baseId,
   src,
-  masuColors
+  masuColors,
+  loadedBase
 }, size) => {
   const held = [];
   const _loadArtImage = async url => {
-    const img = await _loadDyeArtImage(url);
+    const img = url === src && loadedBase ? loadedBase : await _loadDyeArtImage(url);
     if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try {
       const bmp = await window.createImageBitmap(img);
@@ -56183,7 +56183,6 @@ const RhythmTapTest = ({
         run._assistStreak = 0;
       }
     }
-    (run.liveLog || (run.liveLog = [])).push([Number(note.timeMs) || 0, judgment]);
     if (luckOn) {
       const luckNow = run.audio?.songTimeMs?.() ?? 0;
       const rushActive = run.luckRushUntil != null && luckNow < run.luckRushUntil;
@@ -56612,9 +56611,9 @@ const RhythmTapTest = ({
       standalone: touchDiag.standalone
     } : null;
     const liveLogEndMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
-    const liveLog = rhythmLiveLogSections(run.liveLog, liveLogEndMs);
+    const liveLog = rhythmLiveLogSections(run.notes, liveLogEndMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const liveLogDownMs = failed && Number.isFinite(run.liveLogDownMs) ? run.liveLogDownMs : null;
-    const liveLogPick = rhythmLiveLogPick(run.liveLog, liveLogEndMs, liveLogDownMs);
+    const liveLogPick = rhythmLiveLogPick(run.notes, liveLogEndMs, liveLogDownMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const celebrateTitle = achievements.allMarvelous ? 'ALL MARVELOUS!!' : achievements.allExcellent ? 'ALL EXCELLENT!!' : achievements.fullCombo ? 'FULL COMBO!' : null;
     const showCelebrate = !!celebrateTitle && !failed && rhythmFxOn(settings, 'fullComboBig', true);
     const previousBestScore = Math.max(0, Math.floor(Number(run.startBestScore) || 0));
@@ -80996,6 +80995,208 @@ const BEAT_QUEST_MUSIC_TECHS = Object.freeze({
     habit: 'crit'
   })])
 });
+const BEAT_QUEST_FOE_LOOK_TECHS = Object.freeze({
+  BqPhoenix: Object.freeze([Object.freeze({
+    id: 'bq-phoenix-01',
+    name: '雄叫び',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: -18,
+    guts: 16,
+    crit: 8,
+    gd: 19,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-02',
+    name: 'かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 22,
+    hit: -22,
+    guts: 14,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-03',
+    name: 'くちばし',
+    kind: 'pow',
+    dist: [0],
+    power: 23,
+    hit: -8,
+    guts: 13,
+    crit: 6,
+    gd: 3,
+    rank: 1,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-04',
+    name: 'フレイムビーム',
+    kind: 'wise',
+    dist: [3],
+    power: 30,
+    hit: -8,
+    guts: 20,
+    crit: 6,
+    gd: 3,
+    rank: 2,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-05',
+    name: '爆裂落とし',
+    kind: 'pow',
+    dist: [2],
+    power: 25,
+    hit: -20,
+    guts: 38,
+    crit: 30,
+    gd: 6,
+    rank: 2,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-06',
+    name: 'ファイヤキャノン',
+    kind: 'wise',
+    dist: [1],
+    power: 14,
+    hit: 18,
+    guts: 18,
+    crit: 10,
+    gd: 19,
+    rank: 2,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-07',
+    name: 'ファイヤーバード',
+    kind: 'pow',
+    dist: [3],
+    power: 47,
+    hit: 3,
+    guts: 40,
+    crit: 10,
+    gd: 9,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-08',
+    name: 'フレイムライン',
+    kind: 'wise',
+    dist: [2],
+    power: 23,
+    hit: 18,
+    guts: 25,
+    crit: 30,
+    gd: 12,
+    rank: 3,
+    habit: 'crit'
+  }), Object.freeze({
+    id: 'bq-phoenix-09',
+    name: '連続かぎづめ',
+    kind: 'pow',
+    dist: [1],
+    power: 28,
+    hit: -13,
+    guts: 25,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-10',
+    name: 'ヴェノムクロウ',
+    kind: 'wise',
+    dist: [0],
+    power: 28,
+    hit: 17,
+    guts: 22,
+    crit: 10,
+    gd: 19,
+    rank: 3,
+    habit: 'eco'
+  }), Object.freeze({
+    id: 'bq-phoenix-11',
+    name: 'ファイアウェーブ',
+    kind: 'wise',
+    dist: [3],
+    power: 43,
+    hit: 3,
+    guts: 43,
+    crit: 12,
+    gd: 12,
+    rank: 4,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-12',
+    name: 'エタニティフレア',
+    kind: 'wise',
+    dist: [2],
+    power: 24,
+    hit: 9,
+    guts: 45,
+    crit: 10,
+    gd: 12,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-13',
+    name: 'フレイムタイフーン',
+    kind: 'wise',
+    dist: [1],
+    power: 22,
+    hit: 12,
+    guts: 30,
+    crit: 30,
+    gd: 9,
+    rank: 4,
+    habit: 'sure'
+  }), Object.freeze({
+    id: 'bq-phoenix-14',
+    name: 'ファントムブレイク',
+    kind: 'wise',
+    dist: [0],
+    power: 13,
+    hit: -8,
+    guts: 40,
+    crit: 15,
+    gd: 45,
+    rank: 4,
+    habit: 'drain'
+  }), Object.freeze({
+    id: 'bq-phoenix-15',
+    name: 'エボニーノヴァ',
+    kind: 'wise',
+    dist: [3],
+    power: 68,
+    hit: 7,
+    guts: 54,
+    crit: 30,
+    gd: 3,
+    rank: 5,
+    habit: 'heavy'
+  }), Object.freeze({
+    id: 'bq-phoenix-16',
+    name: 'アブソリュートゼロ',
+    kind: 'wise',
+    dist: [1],
+    power: 38,
+    hit: -8,
+    guts: 40,
+    crit: 30,
+    gd: 45,
+    rank: 5,
+    habit: 'drain'
+  })])
+});
+const beatQuestFoeLookTechById = id => {
+  for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) {
+    const t = L.find(x => x.id === id);
+    if (t) return t;
+  }
+  return null;
+};
 const beatQuestTechsOf = sp => {
   const list = beatQuestTechTable()[sp];
   return [...(Array.isArray(list) ? list : []), ...(BEAT_QUEST_MUSIC_TECHS[sp] || [])];
@@ -81098,6 +81299,13 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     name: '楽譜の化身',
     imgUrl: typeof BQ_SCORE_AVATAR_IMG === 'string' ? BQ_SCORE_AVATAR_IMG : 'images/monsters/bq-score-avatar.png',
     baseGuts: 110
+  }),
+  BqPhoenix: Object.freeze({
+    id: 'BqPhoenix',
+    name: 'ヒノトリ',
+    imgUrl: typeof MF_PHOENIX_IMG === 'string' ? MF_PHOENIX_IMG : 'images/monsters/phoenix.png',
+    faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
+    baseGuts: 100
   }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
@@ -83320,7 +83528,7 @@ const beatQuestTurnStart = ({
   });
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
-  const foeTechs = [...beatQuestTechsOf(boss.sp)].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
+  const foeTechs = [...(boss.look && BEAT_QUEST_FOE_LOOK_TECHS[boss.look] || beatQuestTechsOf(boss.sp))].filter(t => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map(t => t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? {
     ...boss,
@@ -83404,7 +83612,7 @@ const beatQuestTurnOrder = st => {
     i
   }));
 };
-const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || null;
+const beatQuestTechById = (sp, id, m = null) => typeof id === 'string' && id.startsWith('wq:') ? m && m.wt && m.wt[id] || null : beatQuestTechsOf(sp).find(t => t.id === id) || beatQuestFoeLookTechById(id) || null;
 const beatQuestTurnNow = st => st && !st.over && st.queue.length ? st.queue[0] : null;
 const beatQuestFoeTechNow = st => {
   const ids = st.foe.techs;
@@ -89947,6 +90155,7 @@ const bqgArmorArt = (baseId, rank = 0) => {
 };
 const BeatQuestItemArt = ({
   baseId,
+  deferArt = false,
   rank = 0,
   className = ''
 }) => {
@@ -89961,7 +90170,9 @@ const BeatQuestItemArt = ({
   });
   return React.createElement("img", {
     className: `wart${className ? ` ${className}` : ''}`,
-    src: src,
+    key: src,
+    "data-bq-bag-art": deferArt ? src : undefined,
+    src: deferArt ? undefined : src,
     alt: "",
     draggable: false,
     decoding: "async",
@@ -90775,6 +90986,7 @@ const bqgArmorRoman = it => {
 };
 const BeatQuestGearTile = ({
   it,
+  deferArt = false,
   on = false,
   owner = '',
   cmp = 0,
@@ -90795,7 +91007,8 @@ const BeatQuestGearTile = ({
     onClick: onClick
   }), React.createElement(BeatQuestItemArt, {
     baseId: b.id,
-    rank: bqgRank(it)
+    rank: bqgRank(it),
+    deferArt: deferArt
   }), owner ? React.createElement("img", {
     className: "own",
     src: beatQuestFaceSrc(owner),
@@ -92314,6 +92527,33 @@ const BeatQuestGearScreen = ({
   const commitGuard = React.useRef(false);
   const [slot, setSlot] = React.useState(0);
   const [view, setView] = React.useState('loadout');
+  const bagRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const root = bagRef.current;
+    if (!root) return;
+    const pending = root.querySelectorAll('img[data-bq-bag-art]:not([src])');
+    if (!pending.length) return;
+    const load = img => {
+      if (!img.hasAttribute('src')) img.src = img.dataset.bqBagArt;
+    };
+    let observer;
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting && root.contains(entry.target)) {
+          observer.unobserve(entry.target);
+          load(entry.target);
+        }
+      }, {
+        root,
+        rootMargin: '144px 0px'
+      });
+      pending.forEach(img => observer.observe(img));
+      return () => observer.disconnect();
+    } catch {
+      if (observer) observer.disconnect();
+      pending.forEach(load);
+    }
+  });
   const [pick, setPick] = React.useState('');
   const [tab, setTab] = React.useState('all');
   const [detail, setDetail] = React.useState('');
@@ -92647,7 +92887,8 @@ const BeatQuestGearScreen = ({
     }, "✕"))), React.createElement("span", {
       className: "cnt num"
     }, list.length, "個")) : null), React.createElement("div", {
-      className: "mhqg-list"
+      className: "mhqg-list",
+      ref: bagRef
     }, tab === 'weapon' && allW.length && !salv ? React.createElement("div", {
       className: "mhqg-grid",
       "data-beat-quest-gear-inv-weapons": true
@@ -92673,8 +92914,9 @@ const BeatQuestGearScreen = ({
       "data-beat-quest-gear-inv-weapon-note": true
     }, forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示', "（暗いのは隊にいないモンスター用）") : null, list.length ? React.createElement("div", {
       className: "mhqg-grid"
-    }, list.map(it => React.createElement(BeatQuestGearTile, {
+    }, list.map((it, index) => React.createElement(BeatQuestGearTile, {
       key: it.uid,
+      deferArt: index >= 12 && typeof IntersectionObserver === 'function',
       "data-beat-quest-gear-item": it.base,
       "data-beat-quest-gear-uid": it.uid,
       it: it,
@@ -151280,7 +151522,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   40: Object.freeze({
     sp: 'Iblis',
     name: 'ヒノトリ',
-    art: 'new'
+    look: 'BqPhoenix'
   }),
   41: Object.freeze({
     sp: 'Pixie',
@@ -155523,7 +155765,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const full = await _bakeDyedMonsterCanvasRaw({
         baseId: sp,
         src: mon.imgUrl,
-        masuColors: cs
+        masuColors: cs,
+        loadedBase: img
       }, px);
       if (!full) return null;
       const k = px / Math.max(w, h),

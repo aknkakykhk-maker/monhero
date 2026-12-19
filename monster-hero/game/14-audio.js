@@ -1901,7 +1901,7 @@ const Audio_ = (() => {
             playing = false;
             naturallyEnded = true;
           }, {
-            freeHead: !loop && androidDevice()
+            freeHead: !loop && (androidDevice() || !autoStart && !quest && !chunked && options?.atMs == null && iosDevice())
           });
           if (t0 === false) {
             dropGainEntry();

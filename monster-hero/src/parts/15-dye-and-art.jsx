@@ -2009,13 +2009,14 @@ const bakeDyedMonsterCanvas = async (opts, size) => {
   sctx.drawImage(out, (out.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
   return scaled;
 };
-const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors }, size) => {
+const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }, size) => {
   // 読んだ絵は ImageBitmap にしてから描き、焼き終えたら close() で手放す(2026-12-13 r1210-002 追記8)。
   //   <img> のまま canvas へ描くと、原寸の元絵・染め絵・型(1枚 3〜5MB)が canvas の側の「ほどいた絵の置き場」に残り続け、
   //   助手ライフの床のマスモン4体で約100MB が閉じても戻らなかった。描く画素と縮め方は同じ(焼いた絵は変わらない)
   const held = [];
   const _loadArtImage = async (url) => {
-    const img = await _loadDyeArtImage(url);
+    // 顔の寸法を測った元絵があれば、同じ絵をもう一度読むのを省く。染め絵や型は従来どおり。
+    const img = url === src && loadedBase ? loadedBase : await _loadDyeArtImage(url);
     if (!img || typeof window === 'undefined' || typeof window.createImageBitmap !== 'function') return img;
     try { const bmp = await window.createImageBitmap(img); held.push(bmp); return bmp; } catch (_) { return img; }
   };
