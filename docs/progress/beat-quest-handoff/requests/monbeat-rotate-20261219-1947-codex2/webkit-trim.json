@@ -1,0 +1,623 @@
+{
+  "engine": "webkit",
+  "variant": "trim",
+  "phases": {
+    "homeBefore": {
+      "w": 390,
+      "h": 844,
+      "songMs": 0,
+      "visible": true,
+      "playing": false,
+      "text": 0,
+      "n": 0,
+      "bytes": 0,
+      "active": 0,
+      "count": 0,
+      "created": 0,
+      "lost": 0
+    },
+    "song": {
+      "w": 390,
+      "h": 844,
+      "songMs": 0,
+      "visible": true,
+      "playing": false,
+      "text": 0,
+      "n": 0,
+      "bytes": 0,
+      "active": 0,
+      "count": 0,
+      "created": 0,
+      "lost": 0
+    },
+    "start": {
+      "w": 390,
+      "h": 844,
+      "songMs": 130,
+      "visible": true,
+      "playing": true,
+      "text": 8.3,
+      "n": 14,
+      "bytes": 8717536,
+      "active": 21,
+      "count": 137,
+      "created": 29.92,
+      "lost": 0,
+      "digests": [
+        [
+          182,
+          104,
+          "e7fcd83d8dceb434dac77610cf071e6fb8153d755758eb7a07932355b0096600"
+        ],
+        [
+          182,
+          104,
+          "52a9cffe644490b1886fc42b010b8508e873925243a32cbd26c5afdb5c728077"
+        ],
+        [
+          196,
+          140,
+          "de5708896cc6cbff6d84016422e8ff011b13edac26495c8108c054a315b8241b"
+        ],
+        [
+          196,
+          140,
+          "1d2955ee94b303402189e7bfdac8869bb2afe36093545764984d4fa92c6b9e11"
+        ],
+        [
+          343,
+          232,
+          "997011c70b397f689889320ae08194a75228158f6634483708453fe4ef87ee95"
+        ],
+        [
+          343,
+          232,
+          "640987b7b1641654716b036db664ee7afa0562eda0fd32f9f59f86ab30c10ac0"
+        ],
+        [
+          383,
+          252,
+          "fb16263daa64ec57553f1084e0304f2cd0f8f7c0a13ae7aece1e9b9961facee1"
+        ],
+        [
+          383,
+          252,
+          "70d27fa15638fa6d8ffa6196feca65f4eb086fa4fee4bb5683e657c40550b9e3"
+        ],
+        [
+          593,
+          300,
+          "efd22df95a7c8944665bc16c06d755de954c4e33ed0fb6a613f75d100624245a"
+        ],
+        [
+          593,
+          300,
+          "ece98e37d9eedd4763bc4a7a6cbac6d986914a527435ff9c399f6b36c65043f4"
+        ],
+        [
+          639,
+          300,
+          "d53db716fbef54da145239ecba1ad33946017912686276f0e83c194c94705d54"
+        ],
+        [
+          639,
+          300,
+          "e4d2170ce5be40387ffc69004357228fc0f870866bf51198a30bcaacb09323b4"
+        ],
+        [
+          757,
+          352,
+          "a24f825c54b7efd84aeb144789dcbb4814fefbaf48b23a2caee6ce0a68df09ac"
+        ],
+        [
+          757,
+          352,
+          "e0e94f308d6ce97c26a27de9c95bca275534161c70f4e7849294ff8061fca5dd"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ],
+        [
+          688,
+          96,
+          "4b9c8ad3367ee01dbf2f8b7762dee6c472b4db702a8442f7ae19c675fe76d946"
+        ],
+        [
+          688,
+          96,
+          "de39ee240f4549e298eaa865a4b2b720ef5b31e20475a779ea7bcdc63043d8e4"
+        ],
+        [
+          688,
+          96,
+          "ec9bb4b8faf66fc08284cb208353e7679a2425b654a7f9136ae3d388166baaed"
+        ],
+        [
+          688,
+          96,
+          "611bcd4982eaf4f7b9e0c43b9ec965935f8894e6fb62fb404f471ae9b97cbe82"
+        ],
+        [
+          688,
+          96,
+          "9d2b419549e9e852c9a408416a7ebcd3737cbca12fd7fd76715fd2e816f3f9fe"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ]
+      ]
+    },
+    "horizontalEarly": {
+      "w": 844,
+      "h": 390,
+      "songMs": 5871,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 200,
+      "created": 51.23,
+      "lost": 0
+    },
+    "horizontal": {
+      "w": 844,
+      "h": 390,
+      "songMs": 7911,
+      "visible": true,
+      "playing": true,
+      "text": 7.9,
+      "n": 14,
+      "bytes": 8317024,
+      "active": 21,
+      "count": 200,
+      "created": 51.23,
+      "lost": 0,
+      "digests": [
+        [
+          182,
+          104,
+          "e7fcd83d8dceb434dac77610cf071e6fb8153d755758eb7a07932355b0096600"
+        ],
+        [
+          182,
+          104,
+          "52a9cffe644490b1886fc42b010b8508e873925243a32cbd26c5afdb5c728077"
+        ],
+        [
+          196,
+          140,
+          "de5708896cc6cbff6d84016422e8ff011b13edac26495c8108c054a315b8241b"
+        ],
+        [
+          196,
+          140,
+          "1d2955ee94b303402189e7bfdac8869bb2afe36093545764984d4fa92c6b9e11"
+        ],
+        [
+          343,
+          232,
+          "997011c70b397f689889320ae08194a75228158f6634483708453fe4ef87ee95"
+        ],
+        [
+          343,
+          232,
+          "640987b7b1641654716b036db664ee7afa0562eda0fd32f9f59f86ab30c10ac0"
+        ],
+        [
+          383,
+          252,
+          "fb16263daa64ec57553f1084e0304f2cd0f8f7c0a13ae7aece1e9b9961facee1"
+        ],
+        [
+          383,
+          252,
+          "70d27fa15638fa6d8ffa6196feca65f4eb086fa4fee4bb5683e657c40550b9e3"
+        ],
+        [
+          593,
+          300,
+          "efd22df95a7c8944665bc16c06d755de954c4e33ed0fb6a613f75d100624245a"
+        ],
+        [
+          593,
+          300,
+          "ece98e37d9eedd4763bc4a7a6cbac6d986914a527435ff9c399f6b36c65043f4"
+        ],
+        [
+          639,
+          300,
+          "d53db716fbef54da145239ecba1ad33946017912686276f0e83c194c94705d54"
+        ],
+        [
+          639,
+          300,
+          "5472f16e390cf147dc9167cf7730b2b3679f85dc411f81313c0950d69b7f85c1"
+        ],
+        [
+          757,
+          352,
+          "a24f825c54b7efd84aeb144789dcbb4814fefbaf48b23a2caee6ce0a68df09ac"
+        ],
+        [
+          757,
+          352,
+          "dd2a8ee0522d1615de5b1b16a4cc7e7411e5e7b5d100cd8885fd2b6efbd777c3"
+        ],
+        [
+          616,
+          84,
+          "d39e934ce1442f8fd9105b0aba0d2c20efc6dc539e18977d9d1bb2d860a172c7"
+        ],
+        [
+          616,
+          84,
+          "5c94bb9b1aaf2fe6478e32773285be4d701e8028b5fa1e52d9b97348fef644f7"
+        ],
+        [
+          616,
+          84,
+          "c645821203c3733c28c7c526ba51a15274e993ca25cd4dee0220f2b65b1e61f9"
+        ],
+        [
+          616,
+          84,
+          "11b85f142d2d8b54decef5da4bebcd82505b8cb7d22821bce59ee776c8a92946"
+        ],
+        [
+          616,
+          84,
+          "cd0da1f3a3dcfdc67842019096e2fa8e7ab84f5497a8da377478eab098fd5c83"
+        ],
+        [
+          616,
+          84,
+          "ee6277d6e806aec73c2ddb870fbbe190b35ddceea1068bce2682e80d6111bb55"
+        ],
+        [
+          616,
+          84,
+          "d39e934ce1442f8fd9105b0aba0d2c20efc6dc539e18977d9d1bb2d860a172c7"
+        ]
+      ]
+    },
+    "back": {
+      "w": 390,
+      "h": 844,
+      "songMs": 13853,
+      "visible": true,
+      "playing": true,
+      "text": 8.3,
+      "n": 14,
+      "bytes": 8717536,
+      "active": 21,
+      "count": 263,
+      "created": 73,
+      "lost": 0,
+      "digests": [
+        [
+          182,
+          104,
+          "e7fcd83d8dceb434dac77610cf071e6fb8153d755758eb7a07932355b0096600"
+        ],
+        [
+          182,
+          104,
+          "52a9cffe644490b1886fc42b010b8508e873925243a32cbd26c5afdb5c728077"
+        ],
+        [
+          196,
+          140,
+          "de5708896cc6cbff6d84016422e8ff011b13edac26495c8108c054a315b8241b"
+        ],
+        [
+          196,
+          140,
+          "1d2955ee94b303402189e7bfdac8869bb2afe36093545764984d4fa92c6b9e11"
+        ],
+        [
+          343,
+          232,
+          "997011c70b397f689889320ae08194a75228158f6634483708453fe4ef87ee95"
+        ],
+        [
+          343,
+          232,
+          "640987b7b1641654716b036db664ee7afa0562eda0fd32f9f59f86ab30c10ac0"
+        ],
+        [
+          383,
+          252,
+          "fb16263daa64ec57553f1084e0304f2cd0f8f7c0a13ae7aece1e9b9961facee1"
+        ],
+        [
+          383,
+          252,
+          "70d27fa15638fa6d8ffa6196feca65f4eb086fa4fee4bb5683e657c40550b9e3"
+        ],
+        [
+          593,
+          300,
+          "efd22df95a7c8944665bc16c06d755de954c4e33ed0fb6a613f75d100624245a"
+        ],
+        [
+          593,
+          300,
+          "ece98e37d9eedd4763bc4a7a6cbac6d986914a527435ff9c399f6b36c65043f4"
+        ],
+        [
+          639,
+          300,
+          "d53db716fbef54da145239ecba1ad33946017912686276f0e83c194c94705d54"
+        ],
+        [
+          639,
+          300,
+          "e4d2170ce5be40387ffc69004357228fc0f870866bf51198a30bcaacb09323b4"
+        ],
+        [
+          757,
+          352,
+          "a24f825c54b7efd84aeb144789dcbb4814fefbaf48b23a2caee6ce0a68df09ac"
+        ],
+        [
+          757,
+          352,
+          "e0e94f308d6ce97c26a27de9c95bca275534161c70f4e7849294ff8061fca5dd"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ],
+        [
+          688,
+          96,
+          "4b9c8ad3367ee01dbf2f8b7762dee6c472b4db702a8442f7ae19c675fe76d946"
+        ],
+        [
+          688,
+          96,
+          "de39ee240f4549e298eaa865a4b2b720ef5b31e20475a779ea7bcdc63043d8e4"
+        ],
+        [
+          688,
+          96,
+          "ec9bb4b8faf66fc08284cb208353e7679a2425b654a7f9136ae3d388166baaed"
+        ],
+        [
+          688,
+          96,
+          "611bcd4982eaf4f7b9e0c43b9ec965935f8894e6fb62fb404f471ae9b97cbe82"
+        ],
+        [
+          688,
+          96,
+          "9d2b419549e9e852c9a408416a7ebcd3737cbca12fd7fd76715fd2e816f3f9fe"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ]
+      ]
+    },
+    "quick1": {
+      "w": 844,
+      "h": 390,
+      "songMs": 18709,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "quick2": {
+      "w": 390,
+      "h": 844,
+      "songMs": 20720,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "quick3": {
+      "w": 844,
+      "h": 390,
+      "songMs": 22154,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "quick4": {
+      "w": 390,
+      "h": 844,
+      "songMs": 23971,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "quick5": {
+      "w": 844,
+      "h": 390,
+      "songMs": 25393,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "quick6": {
+      "w": 390,
+      "h": 844,
+      "songMs": 27712,
+      "visible": true,
+      "playing": true,
+      "text": 16.2,
+      "n": 28,
+      "bytes": 17034560,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0
+    },
+    "settled": {
+      "w": 390,
+      "h": 844,
+      "songMs": 30931,
+      "visible": true,
+      "playing": true,
+      "text": 8.3,
+      "n": 14,
+      "bytes": 8717536,
+      "active": 21,
+      "count": 326,
+      "created": 94.31,
+      "lost": 0,
+      "digests": [
+        [
+          182,
+          104,
+          "e7fcd83d8dceb434dac77610cf071e6fb8153d755758eb7a07932355b0096600"
+        ],
+        [
+          182,
+          104,
+          "52a9cffe644490b1886fc42b010b8508e873925243a32cbd26c5afdb5c728077"
+        ],
+        [
+          196,
+          140,
+          "de5708896cc6cbff6d84016422e8ff011b13edac26495c8108c054a315b8241b"
+        ],
+        [
+          196,
+          140,
+          "1d2955ee94b303402189e7bfdac8869bb2afe36093545764984d4fa92c6b9e11"
+        ],
+        [
+          343,
+          232,
+          "997011c70b397f689889320ae08194a75228158f6634483708453fe4ef87ee95"
+        ],
+        [
+          343,
+          232,
+          "640987b7b1641654716b036db664ee7afa0562eda0fd32f9f59f86ab30c10ac0"
+        ],
+        [
+          383,
+          252,
+          "fb16263daa64ec57553f1084e0304f2cd0f8f7c0a13ae7aece1e9b9961facee1"
+        ],
+        [
+          383,
+          252,
+          "70d27fa15638fa6d8ffa6196feca65f4eb086fa4fee4bb5683e657c40550b9e3"
+        ],
+        [
+          593,
+          300,
+          "efd22df95a7c8944665bc16c06d755de954c4e33ed0fb6a613f75d100624245a"
+        ],
+        [
+          593,
+          300,
+          "ece98e37d9eedd4763bc4a7a6cbac6d986914a527435ff9c399f6b36c65043f4"
+        ],
+        [
+          639,
+          300,
+          "d53db716fbef54da145239ecba1ad33946017912686276f0e83c194c94705d54"
+        ],
+        [
+          639,
+          300,
+          "e4d2170ce5be40387ffc69004357228fc0f870866bf51198a30bcaacb09323b4"
+        ],
+        [
+          757,
+          352,
+          "a24f825c54b7efd84aeb144789dcbb4814fefbaf48b23a2caee6ce0a68df09ac"
+        ],
+        [
+          757,
+          352,
+          "e0e94f308d6ce97c26a27de9c95bca275534161c70f4e7849294ff8061fca5dd"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ],
+        [
+          688,
+          96,
+          "4b9c8ad3367ee01dbf2f8b7762dee6c472b4db702a8442f7ae19c675fe76d946"
+        ],
+        [
+          688,
+          96,
+          "de39ee240f4549e298eaa865a4b2b720ef5b31e20475a779ea7bcdc63043d8e4"
+        ],
+        [
+          688,
+          96,
+          "ec9bb4b8faf66fc08284cb208353e7679a2425b654a7f9136ae3d388166baaed"
+        ],
+        [
+          688,
+          96,
+          "611bcd4982eaf4f7b9e0c43b9ec965935f8894e6fb62fb404f471ae9b97cbe82"
+        ],
+        [
+          688,
+          96,
+          "9d2b419549e9e852c9a408416a7ebcd3737cbca12fd7fd76715fd2e816f3f9fe"
+        ],
+        [
+          688,
+          96,
+          "4280919fb0f7a2c724770b687577d1dbce12d640e9cda7c1d2283e7144e9f5eb"
+        ]
+      ]
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "info": {
+    "n": 116,
+    "backend": "webgl"
+  },
+  "missing": 0
+}
