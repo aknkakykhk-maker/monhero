@@ -13,6 +13,147 @@
 // つまむスライダーも残す。指で大きく動かすときはこちらのほうが速い。
 // タブは4つ(2026-10-13 社長の選択「案1 タブ4つ+よく触るものを上」)。保存キー・値は変えず、並べ替えと見出しだけ。
 // id は前のまま使う(live=演奏 / volume=音 / system=軽さ・演出)。display(表示)はライブにあった表示の項目を分けたもの
+// 通常ソロのジャケット・歌詞・MVの窓。操作、再生、保存の処理とは独立。
+const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) {
+ --gallery-bg:#111222;--gallery-rule:#494462;--gallery-ink:#f0eef7;--gallery-up:#8ef5f3;--gallery-mute:#bbb7d2;
+ background-color:var(--gallery-bg)!important;color:var(--gallery-ink);
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal] {
+ padding: max(10px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(10px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));
+ display:grid!important;align-content:safe center;justify-content:center!important;justify-items:stretch;align-items:start!important;
+ row-gap:0;grid-auto-flow:row;grid-template-columns:minmax(0,460px);
+ scrollbar-width:thin;overscroll-behavior:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+ box-sizing:border-box;padding:7px;
+ width:100%;max-width:none;min-width:0;min-height:0;height:min(48cqh,100cqw - 31px,388px);
+ max-height:none; margin:0;border:1px solid #4e496a;border-top:2px solid #9982d7;border-radius:0;
+ background:#1c1b31;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(48cqh - 15px,100cqw - 45px,373px);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pager] {height:100%;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-page] :is(img,button) {
+ border:0;border-radius:0;min-height:0;max-width:100%;object-fit:contain;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-open] span {
+ background:#18182d;border-radius:0;font-size:11px; color:#eff5ff;border:1px solid #9a91b5;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;justify-items:stretch;
+ width:100%;max-width:none;min-width:0;padding:0 12px 9px;
+ border:1px solid #4e496a;border-top:0;background:#232137;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{
+ display:block;margin:0;padding:9px 0 7px;color:var(--gallery-ink);text-align:left;font-size:19px;letter-spacing:.015em;
+ overflow-wrap:anywhere;min-width:0;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]{margin:2px 0 0;flex-direction:row;justify-content:space-between;gap:5px;min-width:0;border-bottom:1px solid var(--gallery-rule);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]>div{gap:0;flex:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{min-width:0;flex:1;line-height:1.28;text-align:end;font-size:10.5px;color:var(--gallery-mute);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button{
+ box-sizing:border-box;min-height:44px;min-width:44px; padding:0;border:0;border-radius:0;background:transparent;color:#d0c7e6;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button[aria-current]{color:var(--gallery-up);}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:not([data-rhythm-song-art-prev],[data-rhythm-song-art-next]){min-width:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] button:disabled{opacity:.42;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit]{margin:0 0 6px;text-align:left;color:var(--gallery-mute);overflow-wrap:anywhere;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-credit-link] {margin:0 0 4px;justify-self:start;border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-panel]{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;margin:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-by] {margin:0;color:var(--gallery-mute);text-align:right;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-mv-open],[data-rhythm-listen-options],[data-rhythm-song-art-close],[data-rhythm-song-mv-close],[data-rhythm-song-lyric-full-close]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#29263e;
+ border-radius:0;border:1px solid #615a78;box-shadow:none;color:#f5effb;font-size:13px;font-weight:800;text-shadow:none;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-open]{padding-inline:10px;background:transparent;border:0;border-bottom:1px solid #9681cc;color:#e6d4ff;justify-content:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]{width:100%;max-width:none;margin:5px 0 0;padding:5px 0 0;color:var(--gallery-ink);background:transparent;border:0;border-top:1px solid var(--gallery-rule);border-radius:0;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:first-child{color:#bce8ef;letter-spacing:.015em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-panel]>p:last-child{color:var(--gallery-mute);margin:3px 0 0;font-size:10px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{margin:4px 0 0;gap:2px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff]{
+ color:#dcd7ef;background:#191a2d;border:0;border-top:2px solid #69637d;border-radius:0;min-height:44px;min-width:0;padding:0;font-variant-numeric:tabular-nums;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] b {font-size:14px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff] small {font-size:clamp(7.4px, 2.2cqw,9px);letter-spacing:-.02em;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diff][aria-pressed="true"]{
+ color:#101a29;background:#95eff0;border-top-color:#d0fcff;box-shadow:inset 0 -3px #51b2cb;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{
+ margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-starts]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-listen-start],[data-rhythm-listen-start-mv]) {
+ box-sizing:border-box;display:block;width:100%;min-width:0;color:#0d2030;background:#91f3ef!important;
+ border:0;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+ box-shadow:inset 0 -3px #49a9ba;padding:0 4px;font-size:13px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-start-mv] {background:#33294b!important;color:#eedcff;box-shadow:inset 0 0 0 1px #8c76b2,inset 0 -3px #1f1c2c;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{
+ min-height:44px;width:100%!important;margin:0;padding:0 8px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]::before{display:none;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-close] {
+ width:100%;max-width:none; margin:5px 0 0;min-height:52px!important;background:#151527;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) :is([data-rhythm-song-art-modal],[data-rhythm-song-mv],[data-rhythm-song-lyric-full]) :is(button,a):focus-visible {
+ outline:2px solid #fff;outline-offset:-3px;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] {
+ gap:8px;justify-items:center;align-content:center;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] video {
+ border:1px solid #6f5e97!important;border-top:2px solid #a893df!important;border-radius:0!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:0;align-items:start;gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-credit]{margin:0;color:#cebbe7;text-align:left;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-close]{margin:5px 0 0;min-height:44px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full] {
+ background-color:#11101b!important;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-box] {
+ top:max(58px,calc(var(--mh-sa-top,0px) + 52px))!important;
+ bottom:max(29px,calc(var(--mh-sa-bottom,0px) + 22px))!important;
+ background:#06060b;border-block:1px solid #6f5e97;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full]>p{
+ color:#d2cde2;font-size:11px;letter-spacing:.03em;
+}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full-close]{top:max(6px,var(--mh-sa-top,0px))!important;padding-inline:12px;}
+@container (max-width:710px) and (max-height:675px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]){height:min(35.5cqh,100cqw - 31px,250px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(35.5cqh - 15px,100cqw - 45px,235px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child>b{font-size:17px;padding:7px 0 5px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] p{font-size:9.5px;}
+}
+@container (orientation:landscape) and (min-width:540px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]) {
+   align-self:center;width:min(44cqw,88cqh);max-width:370px;height:min(88cqh,44cqw,370px);grid-column:1;grid-row:1;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-pages]{--mh-art-page-h:min(88cqh - 15px,44cqw - 15px,355px);}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{
+   align-self:center;grid-column:2;grid-row:1;border-top:2px solid #9982d7;
+ }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{grid-template-columns:minmax(0,1fr) max-content;align-items:center; }
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{min-width:48px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:16px;}
+}
+/* 見えている幕そのものが横長のときに2列。縦端末の🔄横にも同じ基準を渡せる。 */
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{--gallery-landscape-1:0px;}
+@media (orientation:landscape) and (min-width:548px){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+}
+
+@container (max-width:350px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{padding-inline:9px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{gap:1px;}
+}
+@container (min-width:540px) and (max-width:690px) and (orientation:landscape){
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (orientation:portrait){
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:16px;}
+}`;
 // ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
 // 項目は社長が選んだ4つのまとまり: ①ノーツの速さ ②画面の表示 ③音 ④見た目。変えるとその場で保存する(onChange)。
@@ -1908,6 +2049,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     </div>}
     {/* 並び替えのシート。行を1本増やさずに済むよう、選ぶところは下から出す。
         並びを変えても、選んでいる曲・難易度・自己ベスト・全国ランキングは何も変わらない。 */}
+    {/* 通常ソロの鑑賞窓にだけ掛ける。閉じた状態、レイド、デバッグ、マルチ、演奏のスタイルにはしない。 */}
+    {artZoom&&song&&typeof onListen==='function'&&<style data-rhythm-solo-gallery-skin>{RHYTHM_SOLO_GALLERY_CSS}</style>}
     {/* ジャケットの拡大。曲えらびの上に重ねるだけで、選んでいる曲・難易度・再生中の曲は動かさない。
         Tailwindが遅れて届いても真っ黒の背景と中央寄せだけは効くよう、位置と色は style にも書く。 */}
     {/* ★大きさは画面の単位(vh・vw)ではなく、この幕の中の割合で決める(2026-09-26・ユーザー報告「ジャケットアップ画面が切れてる」)。
