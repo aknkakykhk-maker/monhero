@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-03:50 JST 更新 · 12月20日  
+04:10 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
@@ -24,9 +24,6 @@
 
 **モンサク｜フロリエル**  
 [育成・大会・記録の差分](requests/monsuc-floriel-20261220-0257-chappy.md)を[窓口がズカンくん2へ引き継ぎ](replies/monsuc-floriel-20261220-0257-chappy-claude.md)。main・実機は未確認。
-
-**譜面生成ツール｜Rev.50**  
-[メロくん3へ引き継ぎ](replies/chart-engine-20261220-0312-codex8-claude.md)。動きの型28→44、公開684譜面の指紋が一致した提出結果。既存曲は変えない。main取り込みは未確認。
 
 **M/B管理｜編成と一覧3画面の軽量化**  
 コーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・正式ビルド・main反映は未確認。
@@ -112,6 +109,9 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 あつくんからコーデックスに依頼済み。[コーデックス3が装備ランクⅪ〜ⅩⅣと第8〜12章の山場を担当](status/codex3.md)。難しさCとⅪ〜ⅩⅣの数値・196品の名前は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)。後半章は非公開。上位武器の絵80枚は[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)。防具・アクセの絵は[窓口受領](replies/bq-armor-1-20261219-1920-codex3-claude.md)、80枚がランクくん2の[#10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)でmain入り。ききのリボンはこのPRでもⅪ以降はⅩの絵のまま。後半を開く前の旧タブ・切り戻し版での再保存は点検待ち。第1章の体験版とは別。ゲーム内の装備アイコンはⅠ〜Ⅹの410枚（武器200、防具・アクセ200、ききのリボン10）をmainの画像一覧と照合済み。
 
 ## ✅ 先に終わったもの
+
+**譜面生成ツール｜Rev.50**  
+[メロくん3が取り込み、main入り #10354](https://github.com/aknkakykhk-maker/monhero/pull/10354)。新曲向けの配置の型28→44。マージした差分はツールだけで、既存曲の譜面ファイルに変更なし。[提出時は公開684譜面の指紋が一致](replies/chart-engine-20261220-0312-codex8-claude.md)。
 
 **モンスター図鑑｜技モーションのB案**  
 [舞台と技一覧がmain入り #10352](https://github.com/aknkakykhk-maker/monhero/pull/10352)。図鑑だけ。縦390・横844・幅320の比較写真あり。実機・配信は未確認。
