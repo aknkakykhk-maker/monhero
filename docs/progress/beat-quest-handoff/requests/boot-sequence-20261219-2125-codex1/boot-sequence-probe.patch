@@ -1,0 +1,546 @@
+diff --git a/tools/mode/boot-sequence-probe/bench.cjs b/tools/mode/boot-sequence-probe/bench.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/bench.cjs
+@@ -0,0 +1,94 @@
++'use strict'
++const fs=require('node:fs'), http=require('node:http'), path=require('node:path')
++const {webkit}=require('playwright')
++const GAME=process.env.GAME || process.cwd()
++const seeds=require(path.resolve(GAME,'tools/boot/quiet-boot-seed'))
++const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.mp3':'audio/mpeg','.ogg':'audio/ogg','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.mp4':'video/mp4'}
++async function serve({root=path.join(GAME,'monster-hero'),override={},transform,onRequest}={}){
++  root=path.resolve(root)
++  const server=http.createServer((req,res)=>{
++    const error=(status=404)=>{res.writeHead(status);res.end()}
++    try{
++      const url=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname)
++      if(!url.startsWith('/monster-hero/'))return error()
++      const rel=url.slice('/monster-hero/'.length)||'index.html'
++      const f=path.resolve(root,rel)
++      if(!f.startsWith(root+path.sep))return error(403)
++      if(onRequest)onRequest(rel,req,res)
++      const exists=Object.hasOwn(override,rel)
++      if(!exists&&(!fs.existsSync(f)||!fs.statSync(f).isFile()))return error()
++      let bytes=exists?Buffer.from(override[rel]):null
++      if(transform&&/\.(html|js|css)$/.test(rel))bytes=Buffer.from(transform(rel,(bytes||fs.readFileSync(f)).toString('utf8')))
++      const n=bytes?bytes.length:fs.statSync(f).size
++      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
++      let start=0,end=n-1
++      if(range){
++        start=+range[1];if(range[2])end=Math.min(end,+range[2])
++        if(start>end)return error(416)
++        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+n)
++      }
++      res.writeHead(range?206:200,{'Content-Type':mime[path.extname(f).toLowerCase()]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes','Cache-Control':'no-store'})
++      if(req.method==='HEAD'||!n)return res.end()
++      if(bytes)return res.end(bytes.subarray(start,end+1))
++      const stream=fs.createReadStream(f,{start,end})
++      stream.on('error',()=>res.destroy());res.once('close',()=>stream.destroy());stream.pipe(res)
++    }catch(e){console.error(e);if(!res.headersSent)error(500);else res.destroy()}
++  })
++  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
++  let origin='http://127.0.0.1:'+server.address().port
++  return {origin,url:origin+'/monster-hero/index.html',server,close(){server.close();server.closeAllConnections()}}
++}
++const launch=()=>webkit.launch({executablePath:webkit.executablePath()})
++async function session(browser,site,width=390,options={}){
++ const context=await browser.newContext({viewport:{width,height:width===844?390:width===320?568:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block',locale:'ja-JP',timezoneId:'Asia/Tokyo',...options})
++ await context.route(/^https?:/,route=>new URL(route.request().url()).origin===site.origin?route.continue():route.fulfill({json:[]}))
++ await context.routeWebSocket(/.*/,ws=>ws.close())
++ const page=await context.newPage()
++ page.setDefaultTimeout(12000)
++ const errors=[]
++ page.on('pageerror',e=>errors.push(e.message))
++ for(const k of ['quietBootSeed','loginBonusDoneSeed','updateNoticeSeed'])await page.addInitScript(seeds[k]())
++ await page.addInitScript(()=>{
++   const put=(s,v)=>localStorage.setItem('mh_'+s,JSON.stringify(v))
++   for(const s of ['onboarded','tutorial_seen_v1','battle_tutorial_seen_v1','inherited_unique_level_compensation_v1','first_battle_done_v1','rhythm_tutorial_seen_v1','quick_rhythm_intro_seen_v1','quick_rhythm_bg_seen_v1','rhythm_six_lane_seen_v1','rhythm_look_intro_seen_v1','assistant_life_item_intro_v1','assistant_life_guide_seen_v1'])put(s,true)
++   put('breeder_name','検査');put('breeder_icon','Mocchi');put('monster_roster',['Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi'])
++   put('battle_tutorial_more_v1',{offered:true,done:true})
++ })
++ return {context,page,errors,close:()=>context.close()}
++}
++const tap=(p,s)=>p.locator(s).first().tap()
++const wait=(p,s)=>p.locator(s).first().waitFor({state:'visible'})
++async function boot(p,site){
++ await p.goto(site.url,{waitUntil:'domcontentloaded',timeout:60000})
++ await p.locator('.mhb-start, .mh-title-start, .mh-home-player').first().waitFor({timeout:50000})
++}
++async function home(p){
++ if(await p.locator('.mhb-start').count())await tap(p,'.mhb-start')
++ await wait(p,'.mh-title-start, .mh-home-player')
++ if(await p.locator('.mh-title-start').count())await tap(p,'.mh-title-start')
++ await wait(p,'.mh-home-player')
++}
++const screens={dex:'[data-dex-list]',gallery:'[data-rhythm-song-art-modal]',room:'[data-assistant-life-roomview]'}
++async function before(p,name){
++ if(name==='dex')await tap(p,'[data-home-fac="management"]')
++ else if(name==='gallery'){
++   await tap(p,'[data-home-fac="rhythm"]')
++   await tap(p,'[data-rhythm-mode-solo]')
++ }else if(name==='room'){
++   await tap(p,'[data-home-fac="life"]')
++   await wait(p,'[data-assistant-life-screen]')
++   await p.locator('[data-assistant-life-intro]').waitFor({state:'detached'})
++ }else throw Error('unknown screen '+name)
++ await wait(p,buttons[name])
++}
++const buttons={dex:'[aria-label="モンスター図鑑"]',gallery:'[data-rhythm-song-art-zoom]',room:'[data-assistant-life-room="mua"]'}
++async function open(p,name){await tap(p,buttons[name]);await wait(p,screens[name])}
++async function back(p,name){
++ for(const s of ({
++ dex:['.mh-screen-head [aria-label="M/B管理"]','.mh-screen-head [aria-label="HOMEへ戻る"]'],
++ gallery:['[data-rhythm-song-art-close]','[data-rhythm-song-select-back]','[data-rhythm-back]'],
++ room:['[data-assistant-life-roomview-close]','[data-assistant-life-close]']
++ })[name])await tap(p,s)
++ await wait(p,'.mh-home-player')
++}
++module.exports={launch,serve,session,boot,home,before,open,back,screens,buttons,tap,wait}
+diff --git a/tools/mode/boot-sequence-probe/late.cjs b/tools/mode/boot-sequence-probe/late.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/late.cjs
+@@ -0,0 +1,80 @@
++// ローカル比較専用。ファイル生成なし。呼び出し側のサーバーで3つの返答だけを差し替える。
++const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm')
++const assert = require('node:assert/strict')
++const hash = s => require('node:crypto').createHash('sha256').update(s).digest('hex').slice(0,12)
++function split(root) {
++  const counts = require(path.resolve(root, 'tools/mode/rhythm-count-table.js'))
++  const read = f => fs.readFileSync(path.resolve(root,'monster-hero',f),'utf8')
++  const file = 'data/rhythm-mode.js', src = read(file), html = read('index.html')
++  const table = counts.collect(src)
++  assert.ok(html.includes(counts.scriptFor(table,hash(src))))
++  const names = table.fields.filter((_,i)=>!(i%2))
++  const defs = '[' + names.join(',') + ']'
++  const ctx = vm.createContext({})
++  vm.runInContext(src,ctx)
++  const orig = vm.runInContext(defs,ctx)
++  const late = [], chunks = []
++  let pos = 0
++  for (const [i,name] of names.entries()) {
++    // 起動時に実体が必要な2曲は残す。即時展開・派生も分けない。
++    if (/^(evans|muItsuwariNoGaika)/.test(name)) continue
++    const build = orig[i].build.toString()
++    const at = src.indexOf(build,pos)
++    assert.ok(at>=pos && src.slice(Math.max(0,at-120),at).match(new RegExp('const\\s+'+name+'\\s*=\\s*mhLazyNotes\\s*\\(\\s*$')),name)
++    chunks.push(src.slice(pos,at),'(...a)=>mhLateChartFns['+late.length+'](...a)')
++    late.push(build)
++    pos = at+build.length
++  }
++  const key = hash(src)
++  const first = 'let mhLateChartFns;\n'+chunks.join('')+src.slice(pos)
++  const rest = 'mhLateChartFns=[\n'+late.join(',\n')+'\n];'
++  const payload = 'data/notes-'+key+'.js'
++  const test = vm.createContext({})
++  vm.runInContext(first,test)
++  const splitDefs = vm.runInContext(defs,test)
++  vm.runInContext(rest,test)
++  // 既存の件数表と同じ規則で分割版の関数と件数を照合する。
++  const signed = counts.scriptFor(table,key)
++  const sign = vm.runInNewContext('('+signed.slice(signed.indexOf('function fingerprint('),signed.indexOf('})}catch')+1)+')')
++  const changed = {...table,hash:sign(splitDefs.flatMap((z,i)=>[z,Number(table.fields[2*i+1])]))}
++  for (const [i,z] of splitDefs.entries()) {
++    assert.equal(JSON.stringify(z.build(...z.parts)),JSON.stringify(orig[i].build(...orig[i].parts)),names[i])
++  }
++  const gate = '('+function loadAfterEntry(url) {
++    let done=false, pending=false
++    function request() {
++      if (done || pending) return
++      pending=true
++      const el=document.createElement('script')
++      el.src=url
++      el.onload=el.onerror=()=>{
++        pending=false
++        done=Array.isArray(mhLateChartFns)
++        el.remove()
++        document.querySelector('#mh-late-msg')?.remove()
++      }
++      document.head.appendChild(el)
++    }
++    document.addEventListener('pointerdown', e=>{
++      if (e.target.closest('.mhb-start')) request()
++      if (!done && e.target.closest('.mh-title-start')) {
++        e.stopImmediatePropagation()
++        request()
++        if (!document.querySelector('#mh-late-msg')) {
++          const note=document.createElement('p')
++          note.id='mh-late-msg'
++          note.textContent='譜面を読み込み中。消えたらもう一度タップ'
++          note.style.cssText='position:fixed;top:15%;left:5%;z-index:99999;background:black;color:white;padding:10px;pointer-events:none'
++          document.body.appendChild(note)
++        }
++      }
++    },true)
++  }.toString()+')('+JSON.stringify(payload)+');'
++  const index = html.replace(signed,counts.scriptFor(changed,hash(first))+'\n'+gate)
++    .replace('src="'+file+'?v='+key+'"','src="'+file+'?v='+hash(first)+'"')
++    .replace('"'+file+'":'+Buffer.byteLength(src),'"'+file+'":'+Buffer.byteLength(first))
++  console.log({original:Buffer.byteLength(src),initial:Buffer.byteLength(first),later:Buffer.byteLength(rest),htmlDelta:Buffer.byteLength(index)-Buffer.byteLength(html),late:late.length,verified:names.length})
++  return {[file]:first, 'index.html':index, [payload]:rest}
++}
++module.exports=split
++if(require.main===module)split(process.cwd())
+diff --git a/tools/mode/boot-sequence-probe/meta-check.cjs b/tools/mode/boot-sequence-probe/meta-check.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/meta-check.cjs
+@@ -0,0 +1,64 @@
++'use strict'
++// リポジトリのルートで node <このファイル>。ゲームは起動せず、元の表示関数と同じデータが得られるか調べる。
++const vm = require('node:vm')
++const path = require('node:path')
++const fs = require('node:fs')
++const { strict: assert } = require('node:assert')
++const split = require('./metadata.cjs')
++const read = f => fs.readFileSync(path.resolve('monster-hero',f), 'utf8')
++function part(s,a,b) {
++  const i=s.indexOf(a), j=s.indexOf(b,i+a.length)
++  assert(i>=0 && j>i, a)
++  return s.slice(i,j)
++}
++const code = read('game-system.compiled.js')
++const notices = part(read('data/assistants.js'), 'const ASSISTANT_UPDATE_NOTICE_TYPES = ', 'const ASSISTANT_UPDATE_NOTICES = ')
++const display = part(code,'const releasedForPlayers = ', 'const MONSTER_LIST_SORT_KEYS = ') +
++  part(code,'const releasedHelpTopic = ', 'const HELP_NEW_DAYS = ')
++// 公開条件の境界を単体で点検する。ゲーム本体の印には触れない。
++function inst(override, flags) {
++  const context = vm.createContext({})
++  const run = src => vm.runInContext(src,context)
++  run('Date.now=()=>Date.parse("2026-12-19T21:00:00+09:00"); const RELEASE_FLAGS=new Proxy({}, {get:()=>'+flags+'});')
++  for(const f of ['data/changelog.js','data/help.js']) run(override[f] || read(f))
++  const appended=read('data/rhythm-step3-release.js')
++  run(appended.match(/const RHYTHM_RELEASE_(DATE|TITLE)=[^;]+;/g).join('\n')+
++    part(appended,"if(typeof CHANGELOG!=='undefined'","// 2026-09-01当時"))
++  run(notices)
++  run(display)
++  return run
++}
++const early = `JSON.stringify([
++  CHANGELOG.map(changelogEntryId),CHANGELOG.map(changelogGroupIdOf),CHANGELOG_ENTRIES.map(e=>e.id),
++  CHANGELOG_IDS_BY_TYPE, [...CHANGELOG_ID_OF_ALIAS], [...HIDDEN_UPDATE_NOTICE_IDS], ASSISTANT_CHANGELOG_UPDATE_NOTICES,
++  CHANGELOG_TYPES.map(tab=>changelogRowsOfTab(tab).map(r=>[r.key,r.entries.map(e=>e.id)])),
++  HELP_GUIDE.map(c=>[c.id,c.topics.map(t=>t.id)])
++])`
++const after = `JSON.stringify([
++  CHANGELOG, CHANGELOG_ENTRIES, CHANGELOG_TYPES.map(changelogRowsOfTab), HELP_CATEGORIES, HELP_GUIDE,
++  HELP_GUIDE.map(c=>c.topics.map(t=>helpPlainText(t)))
++])`
++const report = run => run(`[
++  CHANGELOG.length,CHANGELOG_ENTRIES.length,ASSISTANT_CHANGELOG_UPDATE_NOTICES.length,
++  HELP_CATEGORIES.flatMap(c=>c.topics).length,HELP_GUIDE.flatMap(c=>c.topics).length
++]`)
++const empty = run => run(`[
++  CHANGELOG.filter(e=>e.items?.length===0).length,
++  HELP_CATEGORIES.flatMap(c=>c.topics).filter(t=>t.blocks?.length===0).length
++]`)
++for (const flags of [false,true]) {
++  const original = inst({}, flags)
++  const wantEarly = original(early), wantAfter = original(after)
++  for (const stage of [3,5]) {
++    const {override,late} = split(read,stage)
++    const run = inst(override,flags)
++    const deferred = empty(run).map((n,i)=>n-empty(original)[i])
++    assert(run(early)===wantEarly,'ID, order, group, visibility or notice changed')
++    for(let i=0;i<2;i++) {
++      run(late)
++      assert(run(early)===wantEarly,'after late load: index changed')
++      assert(run(after)===wantAfter,'after late load: body, frozen copies, cached groups or help text changed')
++    }
++    console.log({stage,flags,counts:report(run),deferred,lateBytes:Buffer.byteLength(late),ok:true})
++  }
++}
+diff --git a/tools/mode/boot-sequence-probe/metadata.cjs b/tools/mode/boot-sequence-probe/metadata.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/metadata.cjs
+@@ -0,0 +1,60 @@
++'use strict'
++// ローカルの配信試験用。入力は手元の同じ版のゲームに限る。
++const vm = require('node:vm')
++const assert = require('node:assert/strict')
++function range(text, a, b) {
++  const start = text.indexOf(a), end = text.indexOf(b, start + a.length)
++  assert(start >= 0 && end > start, 'marker missing: ' + a)
++  return text.slice(start, end)
++}
++function literal(src, name) {
++  const head = 'const ' + name + ' = '
++  const part = range(src, head + '[', '\n];') + '\n];'
++  const rows = structuredClone(vm.runInNewContext(part + '\n' + name))
++  assert.deepEqual(rows, JSON.parse(JSON.stringify(rows)))
++  // 置換文字列としての $& などを解釈させない。
++  return { rows, render: (extra = '') => src.replace(part, () => head + JSON.stringify(rows) + ';\n' + extra) }
++}
++module.exports = function metadata(read, stage) {
++  const override = {}
++  let late = ''
++  if (stage >= 3) {
++    const src = read('game-system.compiled.js')
++    // 採番・分類はその版の実装で前計算。告知と本文が分類を変える行は丸ごと残す。
++    const { idOf, groupOf } = vm.runInNewContext(
++      range(src, 'const changelogEntryId = ', 'const changelogVisibleNow = ') +
++      range(src, 'const CHANGELOG_GROUPS = ', 'const groupChangelogEntries = ') +
++      '({idOf:changelogEntryId,groupOf:changelogGroupIdOf})')
++    const { rows, render } = literal(read('data/changelog.js'), 'CHANGELOG')
++    const ids = [], rest = []
++    rows.forEach((entry, i) => {
++      if (entry.assistantNotice || !Array.isArray(entry.items) || !entry.items.length ||
++          groupOf(entry) !== groupOf({...entry, items: []})) return
++      if (idOf(entry) !== idOf({...entry, items: []})) {
++        if (Object.hasOwn(entry, 'fixedId')) return
++        ids.push([i, idOf(entry)])
++      }
++      rest.push([i, entry.items])
++      entry.items = []
++    })
++    // 仮の fixedId は列挙しない。凍結される表示用コピーへは id と items の参照だけを渡す。
++    override['data/changelog.js'] = render('const __probeHistory=CHANGELOG.slice();\n'+JSON.stringify(ids) + '.forEach(([i,id])=>Object.defineProperty(CHANGELOG[i],"fixedId",{value:id,configurable:true}));')
++    late += '\n;' + JSON.stringify(rest) + '.forEach(([i,items])=>{const e=__probeHistory[i];e.items.splice(0,e.items.length,...items);if(!Object.prototype.propertyIsEnumerable.call(e,"fixedId"))delete e.fixedId;});\n'
++  }
++  if (stage >= 5) {
++    const { rows, render } = literal(read('data/help.js'), 'HELP_CATEGORIES')
++    const hasFlag = x => x && (x.releaseFlag || x.unreleasedFlag)
++    const rest = []
++    rows.forEach((c, i) => {
++      if (hasFlag(c) || !Array.isArray(c.topics)) return
++      c.topics.forEach((t, j) => {
++        if (['settings','backup'].includes(t.id) || hasFlag(t) || !Array.isArray(t.blocks) || !t.blocks.length || t.blocks.some(hasFlag)) return
++        rest.push([i, j, t.blocks])
++        t.blocks = []
++      })
++    })
++    override['data/help.js'] = render()
++    late += '\n;' + JSON.stringify(rest) + '.forEach(([i,j,b])=>{const a=HELP_CATEGORIES[i].topics[j].blocks;a.splice(0,a.length,...b);});\n'
++  }
++  return { override, late }
++}
+diff --git a/tools/mode/boot-sequence-probe/phases.cjs b/tools/mode/boot-sequence-probe/phases.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/phases.cjs
+@@ -0,0 +1,90 @@
++'use strict'
++// ゲーム本体には書き込まない。譜面の試作を先に入れたローカル配信専用。
++const assert = require('node:assert/strict')
++const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path')
++const split=require('./late.cjs'), metadata=require('./metadata.cjs')
++const length=Buffer.byteLength
++function install(urls){
++  const pending=new Map()
++  window.__probeLoad=key=>{
++    if(!urls[key])return Promise.reject(Error('missing key'))
++    if(!pending.has(key))pending.set(key,new Promise((resolve,reject)=>{
++      const s=document.createElement('script')
++      s.src=urls[key]
++      s.onload=()=>{s.remove();if(window.__probeReady?.[key])resolve(true);else reject(Error(key))}
++      s.onerror=()=>{s.remove();reject(Error(key))}
++      document.head.appendChild(s)
++    }).catch(e=>{pending.delete(key); console.error('追加データを読み込めません',e);return false}))
++    return pending.get(key)
++  }
++}
++function build(root=process.cwd()){
++  const read=f=>fs.readFileSync(path.join(root,'monster-hero',f),'utf8')
++  const game='game-system.compiled.js',html='index.html'
++  const code=read(game),base=split(root),payload=Object.keys(base).find(k=>k.startsWith('data/notes-'))
++  const orig=Object.fromEntries([game,html,'data/changelog.js','data/assistants.js','data/assistant-life-rel-talks.js','data/rhythm-lyrics.js','data/help.js','data/rhythm-mode.js'].map(f=>[f,read(f)]))
++  const snapshots=[{},base],change=metadata(read,3),both=metadata(read,5)
++  assert(both.late.startsWith(change.late))
++  let home='', initial=code
++  const patch={},urls={}
++  function separate(key,body,marker){
++    const file='data/probe-'+key+'.js'
++    urls[key]=file
++    patch[file]=';'+body+'\n;(window.__probeReady ||= {})['+JSON.stringify(key)+']=true;'
++    assert.equal(initial.split(marker).length,2)
++    initial=initial.replace(marker,()=>marker.replace('= () => {','= async () => {')+"\n    if(!await window.__probeLoad('"+key+"'))return;")
++  }
++  function move(f,name,end){
++    const text=f===game?initial:orig[f],head='const '+name+' = '
++    const a=text.indexOf(head),b=text.indexOf(end,a+head.length)
++    assert(a>0&&b>a,name)
++    const literal=text.slice(a,b+end.length)
++    const body=literal.replace('const ','')
++    const stub='let '+name+';'
++    const readback=src=>vm.runInNewContext(src+'\nJSON.stringify('+name+')')
++    assert.equal(readback(literal),readback(stub+'\n'+body))
++    const early=(f===game?initial:patch[f]||text).replace(literal,()=>stub)
++    assert(!early.includes(head))
++    if(f===game)initial=early
++    else patch[f]=early
++    return '\n'+body+'\n'
++  }
++  function save(){
++    const bind=';('+install.toString()+')('+JSON.stringify(urls)+');'
++    let index=base[html].replace('</head>',()=>'<script>'+bind+'</script>\n</head>')
++    assert(index.includes('__probeLoad'))
++    const o={...base,...patch,[game]:initial,[payload]:home+base[payload]}
++    for(const [k,v] of Object.entries(o)){
++      if(!orig[k]||k===html||k==='data/rhythm-mode.js')continue
++      index=index.replace('"'+k+'":'+length(orig[k]),'"'+k+'":'+length(v))
++    }
++    o[html]=index
++    snapshots.push(o)
++  }
++  separate('xmas',move(game,'XMAS_NOVEL_SCRIPT','\n};'),"const openRaidXmas = async (force = false, tab = 'raid') => {")
++  save()
++  Object.assign(patch,change.override)
++  separate('history',change.late,'const openChangelog = () => {')
++  save()
++  for(const name of ['ASSISTANT_LIFE_TALKS','ASSISTANT_PEER_TALKS','ASSISTANT_PEER_REWRITES','ASSISTANT_LIFE_REL_TALKS']){
++    home+=move(name==='ASSISTANT_LIFE_REL_TALKS'?'data/assistant-life-rel-talks.js':'data/assistants.js',name,name.endsWith('REWRITES')?'\n});':'\n]);')
++  }
++  save()
++  patch['data/help.js']=both.override['data/help.js']
++  home+=both.late.slice(change.late.length)
++  save()
++  separate('lyrics',move('data/rhythm-lyrics.js','RHYTHM_SONG_LYRICS','});'),'const openRhythmDemo = async opts => {')
++  save()
++  let prev=0
++  for(const [stage,o] of snapshots.entries()){
++    const delta=Object.keys(orig).filter(k=>k!==html).reduce((n,k)=>n+length(o[k]||orig[k])-length(orig[k]),0)
++    const htmlDelta=length(o[html]||orig[html])-length(orig[html])
++    const homeBytes=length(o[payload]||'')
++    const onDemand=Object.entries(o).filter(([k])=>k.startsWith('data/probe-')).reduce((n,[,v])=>n+length(v),0)
++    console.log(JSON.stringify({stage,cut:prev-delta,first:33737950+delta,htmlDelta,homeBytes,onDemand,allDelta:delta+htmlDelta+homeBytes+onDemand}))
++    prev=delta
++  }
++  return snapshots
++}
++module.exports=build
++if(require.main===module)build()
+diff --git a/tools/mode/boot-sequence-probe/run.cjs b/tools/mode/boot-sequence-probe/run.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/run.cjs
+@@ -0,0 +1,85 @@
++'use strict'
++const b=require('./bench.cjs'), build=require('./phases.cjs'), fs=require('node:fs'), path=require('node:path')
++const output=process.env.OUT||__dirname
++const run=async()=>{
++ const configs=build(), browser=await b.launch()
++ try{
++ for (const spec of process.argv.slice(2).length?process.argv.slice(2):['390:6','390:1','844:1','844:6','320:6','320:1','390:0','844:0','320:0']){
++  const [width,stage]=spec.split(':').map(Number)
++  const site=await b.serve({override:configs[stage]})
++  const {page:p,close,errors}=await b.session(browser,site,width)
++  const snap=async name=>{
++    await p.evaluate(()=>document.fonts.ready)
++    await p.screenshot({path:path.join(output,name+'-'+width+'-'+stage+'.png'),animations:'disabled'})
++  }
++  try{
++   p.setDefaultTimeout(40000)
++   if(process.env.TONE_JS)await p.route('https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js',r=>r.fulfill({path:process.env.TONE_JS,contentType:'application/javascript'}))
++   await p.addInitScript(()=>{
++    localStorage.setItem('mh_player_id','MH-TEST-0001')
++    let seed=73132
++    Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
++    window.sample={}
++    const obs=new MutationObserver(()=>{
++      for(const [k,sel] of Object.entries({first:'.mhb-start',title:'.mh-title-start',home:'.mh-home-player'})){
++        if(!sample[k]&&document.querySelector(sel))sample[k]=Math.round(performance.now())
++      }
++      if(sample.home)obs.disconnect()
++    })
++    obs.observe(document,{childList:true,subtree:true})
++   })
++   await b.boot(p,site)
++   await snap('first')
++   await p.evaluate(()=>window.tTap=performance.now())
++   await b.tap(p,'.mhb-start')
++   await b.wait(p,'.mh-title-start')
++   if(stage)await p.waitForFunction(()=>typeof mhLateChartFns!=='undefined')
++   await p.waitForTimeout(450)
++   await snap('title')
++   await p.evaluate(()=>window.tTitle=performance.now())
++   await b.tap(p,'.mh-title-start')
++   await b.wait(p,'.mh-home-player')
++   await p.waitForTimeout(850)
++   const data=await p.evaluate(()=>{
++     const a=Audio_.novelOutLevels()
++     return {first:sample.first,titleAfterTap:Math.round(sample.title-tTap),homeAfterTitle:Math.round(sample.home-tTitle),
++       settings:a.gamePct,gain:a.node,base:a.game100,enabled:a.enabled,track:Audio_.currentBgmKey(),
++       before:[typeof XMAS_NOVEL_SCRIPT,CHANGELOG.filter(e=>e.items?.length===0).length,typeof RHYTHM_SONG_LYRICS],
++       counts:[ASSISTANT_PEER_TALKS.length,ASSISTANT_LIFE_TALKS.length,Object.keys(ASSISTANT_PEER_REWRITES).length,ASSISTANT_LIFE_REL_TALKS.length,HELP_GUIDE.flatMap(c=>c.topics).filter(t=>t.blocks?.length===0).length]}
++   })
++   console.log(JSON.stringify({width,stage,...data,errors}))
++   if(stage===6){
++     await b.tap(p,'[data-home-fac="rhythm"]')
++     await b.wait(p,'[data-rhythm-mode-solo]')
++     await p.waitForFunction(()=>window.__probeReady?.lyrics)
++     await b.tap(p,'[data-rhythm-back]')
++     await b.wait(p,'.mh-home-player')
++     const history=await p.evaluate(()=>{const el=document.querySelector('[aria-label="更新履歴"]');if(el)el.click();return !!el})
++     if(!history)await p.evaluate(()=>window.__probeLoad('history'))
++     await p.waitForFunction(()=>window.__probeReady?.history,null,{timeout:12000})
++     const check=await p.evaluate(async history=>{
++       const ok=await window.__probeLoad('xmas')
++       return {historyFromMenu:history,ok,populated:CHANGELOG.every(e=>!e.items||e.items.length>0),chapters:XMAS_NOVEL_SCRIPT.chapters.length,lyrics:Object.keys(RHYTHM_SONG_LYRICS).length,loaded:window.__probeReady}
++     },history)
++     console.log('check',width,JSON.stringify(check),errors)
++   }
++   if(stage===6||stage===0){
++     const hashes=await p.evaluate(async()=>{
++       const all={log:CHANGELOG,shown:CHANGELOG_ENTRIES,seen:CHANGELOG_IDS_BY_TYPE,notices:ASSISTANT_CHANGELOG_UPDATE_NOTICES,
++         help:HELP_CATEGORIES,guide:HELP_GUIDE,xmas:XMAS_NOVEL_SCRIPT,lyrics:RHYTHM_SONG_LYRICS,talks:[ASSISTANT_PEER_TALKS,ASSISTANT_LIFE_TALKS,ASSISTANT_PEER_REWRITES,ASSISTANT_LIFE_REL_TALKS]}
++       const result={}
++       for(const [k,v] of Object.entries(all)){
++         const raw=new TextEncoder().encode(JSON.stringify(v))
++         const hash=await crypto.subtle.digest('SHA-256',raw)
++         result[k]=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
++       }
++       return result
++     })
++     console.log('hashes',width,stage,JSON.stringify(hashes))
++   }
++  }catch(e){console.log('ERROR',spec,e.message.slice(0,320),errors.slice(0,4),await p.evaluate(()=>document.body.innerText.slice(-135)).catch(()=>'closed'))}
++  finally{await close();site.close()}
++ }
++ }finally{await browser.close()}
++}
++run().catch(e=>{console.error(e);process.exitCode=1})
+diff --git a/tools/mode/boot-sequence-probe/time.cjs b/tools/mode/boot-sequence-probe/time.cjs
+new file mode 100644
+--- /dev/null
++++ b/tools/mode/boot-sequence-probe/time.cjs
+@@ -0,0 +1,38 @@
++'use strict'
++// 画面撮影とは独立に、譜面案を入れた条件と6案を順序を交代しながら測る。
++const b=require('./bench.cjs')
++const run=async()=>{
++ const sets=require('./phases.cjs')()
++ const browser=await b.launch()
++ try{
++  for(let i=0;i<3;i++)for(const width of [390,844])for(const stage of (i%2?[6,1]:[1,6])){
++   const site=await b.serve({override:sets[stage]})
++   const {page:p,close,errors}=await b.session(browser,site,width)
++   try{
++    p.setDefaultTimeout(35000)
++    if(process.env.TONE_JS)await p.route('https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js',r=>r.fulfill({path:process.env.TONE_JS,contentType:'application/javascript'}))
++    await p.addInitScript(()=>{
++     localStorage.setItem('mh_player_id','MH-TEST-0001')
++     let seed=73132
++     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
++     window.sample={}
++     const obs=new MutationObserver(()=>{
++      for(const [k,sel] of Object.entries({first:'.mhb-start',title:'.mh-title-start',home:'.mh-home-player'})){
++        if(!sample[k]&&document.querySelector(sel))sample[k]=Math.round(performance.now())
++      }
++      if(sample.home)obs.disconnect()
++     })
++     obs.observe(document,{childList:true,subtree:true})
++    })
++    await b.boot(p,site)
++    await b.tap(p,'.mhb-start')
++    await b.wait(p,'.mh-title-start')
++    await p.waitForFunction(()=>typeof mhLateChartFns!=='undefined')
++    await b.tap(p,'.mh-title-start')
++    await b.wait(p,'.mh-home-player')
++    console.log(JSON.stringify({i,width,stage,...await p.evaluate(()=>sample),errors}))
++   }finally{await close();site.close()}
++  }
++ }finally{await browser.close()}
++}
++run().catch(e=>{console.error(e);process.exitCode=1})
