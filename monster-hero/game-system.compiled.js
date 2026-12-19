@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e23587df7d8a3387
+// source-sha256: 6d2393982fad3451
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -15063,6 +15063,28 @@ const _classifyDyePixel = (hh, ss, vv, nx, ny, regionDefs) => {
 };
 const MASK_ANALYSIS_MAX_SIZE = 384;
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+const MASK_EXACT_WEIGHTED_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: true
+  } : {})
+});
+const MASK_EXACT_WEIGHTED_MAX_SIZE = 1024;
+const _weightedExactMaskShares = (mask, o, regionCount) => {
+  const a = mask[o + 3];
+  if (!a) return [];
+  const p = _exactDyeMaskRegion(mask, o);
+  if (p < 0 || p >= regionCount) return [];
+  if (a === 255) return [[p, 1]];
+  if (a >= 143) {
+    const t = 255 - a,
+      sub = Math.floor((t - 1) / 16) + 1,
+      wgt = t - (sub - 1) * 16;
+    const k = sub - 1;
+    return k >= 0 && k < regionCount && k !== p ? [[p, 1 - wgt / 32], [k, wgt / 32]] : [[p, 1]];
+  }
+  if (a >= 65 && a <= 95) return [[p, (a - 64) / 32]];
+  return [[p, a / 255]];
+};
 const MASK_HIRES_BASE_IDS = {
   Mocchi: true,
   Ark: true,
@@ -15413,7 +15435,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const natW = img.naturalWidth || img.width,
             natH = img.naturalHeight || img.height;
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
+          const analysisMax = exactMaskUrl ? weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)),
             h = Math.max(1, Math.round(natH * scale));
@@ -15444,6 +15467,20 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
             return;
           }
           const maskDatas = maskCtxs.map(ctx => ctx.createImageData(w, h));
+          if (weightedExact && exactMask && w === natW && h === natH) {
+            for (let i = 0; i < w * h; i++) {
+              const o = i * 4;
+              for (const [k, f] of _weightedExactMaskShares(exactMask, o, regionDefs.length)) {
+                const d = maskDatas[k].data;
+                d[o + 3] = Math.min(255, d[o + 3] + Math.round(src[o + 3] * f));
+              }
+            }
+            resolve(maskCtxs.map((ctx, idx) => {
+              ctx.putImageData(maskDatas[idx], 0, 0);
+              return maskCanvases[idx].toDataURL();
+            }));
+            return;
+          }
           const hueMap = new Float32Array(w * h).fill(NaN);
           if (!exactMask) for (let i = 0; i < w * h; i++) {
             const o = i * 4;

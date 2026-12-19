@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a3b03a667180cf63
+// generated-sha256: 78e3ffcb8cb98935
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -9458,10 +9458,11 @@ const MASU_COLOR_REGION_HUES = {
   ],
   // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
   // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
-  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
-  //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+  //   変身後(7部位・2026-12-19 社長の決め「染色はアストラ新案で決まり」): ①髪 ②翼と耳 ③長い裾(袖裏・胸の青い布・短いスカート下のフリルも)
+  //   ④ドレスの表地(ケープ・袖の白い布・短いスカート) ⑤花冠と花束のピンクの花びら ⑥包み紙 ⑦腰と靴のリボン。肌・目・頬の星・耳の白い毛・金飾り・白い花・花芯・葉・
+  //   手袋・靴下・靴本体は染めない。マスクはアストラの物をそのまま(境目の配分を α に書いてある。MASK_EXACT_WEIGHTED_IDS で読む。作り直さない)
   //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
-  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
+  // 変身前のマスクは tools/image/make-floriel-dye-masks.js で作る(変身後は --after を付けたときだけ書く。アストラのマスクを上書きしない)
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
     Floriel: [
       { hue: 0, noAAGuard: true, noEdgeGuard: true },
@@ -9728,6 +9729,31 @@ const MASK_ANALYSIS_MAX_SIZE = 384;
 // 表示は最大250px程度なので原寸まで上げる必要はなく、書き出しの上限(MASK_HIRES_MAX_SIZE)
 // と同じ768pxで頭打ちにする。
 const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;
+// 境目の配分を透明度(α)に書き込んだ配信マスクを読む子(2026-12-19 フロリエル・アストラ案・公開の印の内側)。
+//   原画と同じ細かさ(縮めない)で読み、αを次のとおり読む(マスクの説明 docs/progress/beat-quest-handoff/requests/floriel-dye-astra-20261219_v2/README.md):
+//     α=0 … 染めない / α=255 … 色(RGB)の部位だけ
+//     α=143〜254 … 部位と部位の境目。t=255−α、副の部位の番号 = floor((t−1)/16)+1、重み w = t−(副−1)×16(1〜16)。副に w/32、色の部位に残り
+//     α=65〜95 … 染めない所との境目。色の部位だけを (α−64)/32
+//   絵がマスクと同じ大きさでないとき(縮めると α の意味が壊れる)は、今までどおり色だけで読む。ほかの子は今までどおり
+const MASK_EXACT_WEIGHTED_IDS = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: true } : {}),
+});
+const MASK_EXACT_WEIGHTED_MAX_SIZE = 1024;
+// 1画素ぶんの部位ごとの割合を、[部位, 割合] の並びで返す(α の読み方は上)。色の部位が読めないときは空
+const _weightedExactMaskShares = (mask, o, regionCount) => {
+  const a = mask[o + 3];
+  if (!a) return [];
+  const p = _exactDyeMaskRegion(mask, o);
+  if (p < 0 || p >= regionCount) return [];
+  if (a === 255) return [[p, 1]];
+  if (a >= 143) {
+    const t = 255 - a, sub = Math.floor((t - 1) / 16) + 1, wgt = t - (sub - 1) * 16;
+    const k = sub - 1;
+    return (k >= 0 && k < regionCount && k !== p) ? [[p, 1 - wgt / 32], [k, wgt / 32]] : [[p, 1]];
+  }
+  if (a >= 65 && a <= 95) return [[p, (a - 64) / 32]];
+  return [[p, a / 255]];
+};
 // 判定は解析サイズ(上のMASK_ANALYSIS_MAX_SIZE)のままで、書き出すマスク画像だけを
 // 元絵に近い解像度へ引き上げるモンスター。
 // 元絵が解析サイズより大幅に大きいと、マスクの1画素が元絵の数画素ぶんに相当してしまい、
@@ -10030,7 +10056,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+          const weightedExact = !!(exactMaskUrl && !debugPlacement && MASK_EXACT_WEIGHTED_IDS[baseId] && Math.max(natW, natH) <= MASK_EXACT_WEIGHTED_MAX_SIZE);
+          const analysisMax = exactMaskUrl ? (weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE) : MASK_ANALYSIS_MAX_SIZE;
           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
@@ -10050,6 +10077,18 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           const maskCtxs = maskCanvases.map(c => c.getContext('2d'));
           if (maskCtxs.some(c => !c)) { resolve(null); return; }
           const maskDatas = maskCtxs.map(ctx => ctx.createImageData(w, h));
+          // 境目の配分を α に書いたマスク(MASK_EXACT_WEIGHTED_IDS)は、部位の割合をそのまま書き出す(平滑化などは通らない)
+          if (weightedExact && exactMask && w === natW && h === natH) {
+            for (let i = 0; i < w*h; i++) {
+              const o = i*4;
+              for (const [k, f] of _weightedExactMaskShares(exactMask, o, regionDefs.length)) {
+                const d = maskDatas[k].data;
+                d[o+3] = Math.min(255, d[o+3] + Math.round(src[o+3] * f));
+              }
+            }
+            resolve(maskCtxs.map((ctx, idx) => { ctx.putImageData(maskDatas[idx], 0, 0); return maskCanvases[idx].toDataURL(); }));
+            return;
+          }
           // 塗り分けの境目(色が隣接するピクセルとの間でにじむ部分)も誤判定しやすいため、
           // 先に全ピクセルの色相を計算しておき、隣接ピクセルと色相が大きく違う場所も除外する。
           // 正式マスクのときは下の色相判定を丸ごと通らないので、この表も作らない
