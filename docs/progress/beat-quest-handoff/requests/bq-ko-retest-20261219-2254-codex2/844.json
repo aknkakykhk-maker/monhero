@@ -1,0 +1,116 @@
+{
+  "engine": "webkit",
+  "errors": 0,
+  "crashes": 0,
+  "version": "26.5",
+  "hasFix": true,
+  "viewport": [
+    844,
+    390,
+    3
+  ],
+  "fixture": {
+    "song": "evans",
+    "foe": "BqNoise",
+    "who": {
+      "who": "ally",
+      "i": 2
+    },
+    "party": [
+      "Mocchi",
+      "Tiger",
+      "Pixie"
+    ]
+  },
+  "input": "pointerType touch",
+  "notes": 36,
+  "stamp": "撃破!",
+  "tap": 3706,
+  "marks": [
+    [
+      "entry",
+      22
+    ],
+    [
+      "battle",
+      433
+    ],
+    [
+      "play",
+      4669
+    ],
+    [
+      "entry",
+      14000
+    ],
+    [
+      "scene",
+      14848
+    ],
+    [
+      "total",
+      18576
+    ],
+    [
+      "result",
+      20204
+    ]
+  ],
+  "events": [
+    [
+      "animationstart",
+      "mhqsKnock",
+      16072,
+      0
+    ],
+    [
+      "animationstart",
+      "mhqsKo",
+      16617,
+      0
+    ],
+    [
+      "animationend",
+      "mhqsKnock",
+      16618,
+      600
+    ],
+    [
+      "animationstart",
+      "mhqsStamp",
+      17273,
+      0
+    ],
+    [
+      "animationend",
+      "mhqsKo",
+      17513,
+      800
+    ],
+    [
+      "animationend",
+      "mhqsStamp",
+      17775,
+      450
+    ]
+  ],
+  "over": "音を食べる影 撃破!",
+  "tech": "レイ",
+  "rate": 70,
+  "foeHp": 0,
+  "battle": "win",
+  "visible": "visible",
+  "nextLabel": "次の戦いへ ▶",
+  "firstReward": "二刀の鈴",
+  "next": {
+    "name": "ミミック",
+    "species": "BqMimic",
+    "foeHp": 725,
+    "who": {
+      "who": "foe",
+      "i": 0
+    },
+    "ready": true
+  },
+  "missing": []
+}
