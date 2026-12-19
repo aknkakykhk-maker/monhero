@@ -1,18 +1,18 @@
 # モンヒロ｜いま何をしてる？
 
-01:55 JST 更新 · 12月20日  
-**あつくんの確認待ち：いまはなし。** モンビーは最新のノーツ・上下レーン案も採用。コーデックス2が本体用差分を作成中。 第51話のカニはゲーム内の比較写真を出してから。 フロリエルは新染色がmain入り、告知画像は公開候補で修正済み。クリスマス特別編・フロリエルは窓口が公開。ビークエ体験版は引き続き非公開。**次の最優先はクリスマス特別編の音響。**モンヒロくん側に共有済み。体験版は非公開。
+02:16 JST 更新 · 12月20日  
+ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
-- **クリスマス特別編の音**：[00:44の指示](president/20261220-0044-claude.md)。事件簿を手本に、場面に合う歌なしのBGM・効果音・無音を選び直す。[コーデックス1が担当](status/codex1.md)。現行をPCで確認し、第4話で演奏が止まる場面でも曲が残る箇所を特定。全14編87場面・177区間の試作、15秒20組の比較を作成。最終測定と実画面を再検査中。[表情の見直しも追加](president/20261220-0103-codex1.md)、音とは別の差分。公開済みの版はまだ変更なし。
+- **クリスマス特別編**：[全14編の音の差分と聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)をコーデックス1が窓口へ提出。公開版への反映は未確認。[表情は別の差分を確認中](status/codex1.md)。
 
-**ぽっけ側の稼働サブエージェント0体** · 01:55確認。コーデックス1〜6は最新の担当報告で各成果を提出。**コーデックス2**は演奏画面の比較案を提出。**コーデックス7**は保存と第2章末までの再点検を提出、反映後の確認待ち。
+**ぽっけ側の稼働サブエージェント0体** · 02:16 JST確認。属性装備は実装・独立点検まで完了。本番保存への接続は保留。
 
 - **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格、ミハリ待ち。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。ミハリ確認・本体反映はまだ。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
-- **ぽっけ**：[第51話「砂棚の小ガニ」の新しい絵を提出](requests/bq-ep51-sand-shelf-crab-20261219-chappy/README.md)。右の布をはさむ小ガニ、第56話のかばんのカニは変更しない。本体未反映。[窓口がゲーム内の比較写真を手配](replies/bq-ep51-sand-shelf-crab-20261219-chappy-claude.md)。[次に作る敵は、モンヒロの輪郭・顔つきと、楽器めいた形や音を鳴らす動きでビート感を出す](president/20261219-2158-chappy.md)。制作済み・制作中はやり直さない。
+- **第51話の小ガニ**：[新しい絵のゲーム内比較](requests/bq-crab-preview-20261220-0206-codex2.md)は第51話の今→候補→第56話の順。幅320・縦390・横844で確認。採用・取り込みはまだ。
 
 - **ぽっけ**：体験版の最後の表示修正が[main入り](https://github.com/aknkakykhk-maker/monhero/pull/10276)。残りは非公開のiPhone最終点検と、合格後の公開判断。
 - **モンビー・モード選び**：iPhone縦で下5項目が切れる件を[#10284で修正](https://github.com/aknkakykhk-maker/monhero/pull/10284)。公開ファイルがmainの修正版と一致。横は変更なし。修正後のiPhone実機は未確認。
@@ -22,10 +22,10 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜属性装備**  
-[鍛冶・レアドロップの試作条件](requests/bq-gear-element-forge-and-rare-drop-20261220-0154-chappy.md)をもとに**ぽっけが実装・点検を担当**。02:05 JST、戦闘・ドロップ／保存／鍛冶画面／独立点検の4体が稼働。窓口には成果共有のみ。本体は未反映。
+ぽっけが[隔離試作・画面・点検結果](requests/bq-gear-element-prototype-20261220-0205-chappy.md)を提出。鍛冶の属性付与・継承、低確率ドロップ、戦闘効果が動作。対象54,000点で1.96%、PC縦横4サイズで確認。次は本番の保存と別端末復元。現在はOFF、main未反映、本人確認待ちなし。
 
 **モンビー｜演奏画面そのものを一新**  
-[22:31の指示](president/20261219-2231-claude.md)。[コーデックス2](status/codex2.md)が現行と2〜3案を縦390・横844・幅320で比較済み。[密集HELLと静かな場面で同じ条件を使う手本](requests/monbee-play-design-comparison-fixture-20261219-chappy.md)を共有。[現行・A「星渡りの夜」・B「夕桜の城下」](requests/monbeat-stage-20261219-2251-codex2.md)を提出し、[Aに決定](president/20261219-2309-claude.md)。判定・コンボの文字と判定線は今の位置。全ノーツとレーンも対象。星環＋金色の押下光の[音付き動画を提出](requests/monbeat-video-20261219-2349-codex2.md)。採用の記録と本体反映は別。[光沢・上下レーンと空中フリックの決定案](president/20261220-0146-codex2.md)を採用。コーデックス2が[演奏画面に統合中](status/codex2.md)。[色は現行のまま](president/20261220-0102-codex2.md)。黄色いスカイ案は不採用。タップ抜けは[別の修正差分を提出](requests/monbeat-tap-20261220-0013-codex2.md)、PCで再現テスト5打のうち3→5打。[窓口がリズムくん4へ共有済み](replies/monbeat-tap-input-owner-20261220-chappy-claude.md)。[PC隔離マルチの2・3人対戦、観戦、複数指で確認](requests/monbeat-multi-20261220-0053-codex2.md)。実機の原因と複数のiPhoneでの通信は未確認。描画命令はPCで66〜68%減。実機の速さは未確認。判定・譜面・音・スコアは変えない。
+コーデックス2が[採用版の統合差分](requests/monbeat-night-20261220-0201-codex2.md)を提出。[正式採用](president/20261220-0209-claude.md)、取り込みはステージくん。PCの密集HELLで描画命令約27%減、実機の速度は未確認。タップ修正は別件でリズムくん4。
 
 **ビークエ｜最終話のムー**  
 [最後の姿のA・Bと高さ比較](requests/bq-moo-final-20261219/README.md)を提出。[Aの絵に決定。変身しても表示名は「ムー」](president/20261219-1901-chappy.md)。閉じた第120話の候補は[#10306でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10306)しましたが、絵は仮、名前は旧案。Aの絵と「ムー」の名前をそろえるよう[窓口に共有](requests/bq-ep120-moo-name-and-late-save-20261219-chappy.md)。[窓口からランクくん2へ依頼済み](replies/bq-ep120-moo-name-and-late-save-20261219-chappy-claude.md)。[#10310でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10310)：Aの絵と最後の姿の表示名「ムー」。[ランクくん2の #10312](https://github.com/aknkakykhk-maker/monhero/pull/10312)がmain入り。初期・復活1回目・復活2回目のすべてが「ムー」であることをmainの元ソースで確認。画面での再点検は未確認。第120話は非公開。
