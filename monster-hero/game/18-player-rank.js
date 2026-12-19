@@ -3278,8 +3278,8 @@ const HomeProfileIcon = ({
     })
   }));
 };
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? {
     transform: monsterArtScaleTransform(def)
   } : null;
@@ -3289,7 +3289,8 @@ const DexMonsterIcon = ({
   alt = '',
   hidden = false,
   lineage = false,
-  faceMon = null
+  faceMon = null,
+  idsByPath = null
 }) => React.createElement("span", {
   className: `${lineage ? 'w-7 h-7' : 'w-14 h-14'} rounded-full overflow-hidden border ${lineage ? 'border-amber-300/40' : 'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`
 }, faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id] ? React.createElement(MonsterFaceImage, {
@@ -3308,7 +3309,7 @@ const DexMonsterIcon = ({
   className: "w-full h-full object-contain",
   style: {
     padding: '10%',
-    ...(dexIconArtScale(src, lineage) || {}),
+    ...(dexIconArtScale(src, lineage, idsByPath) || {}),
     ...(hidden ? {
       filter: 'brightness(0)',
       opacity: 0.6
@@ -4126,6 +4127,7 @@ const MarketPurchaseSheet = ({
     disabled: pending
   })));
 };
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -4182,6 +4184,11 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;
@@ -4399,6 +4406,7 @@ const rhythmAbilityEffectText = ability => {
   return '';
 };
 const helpDataRows = id => {
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function' ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -4593,7 +4601,7 @@ const helpDataRows = id => {
         const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
         const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
         return list.map(song => {
-          const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+          const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
           if (!charts.length) return null;
           const levels = charts.map(chart => Number(chart.level) || 0);
           const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -4610,7 +4618,7 @@ const helpDataRows = id => {
           const entries = list.map(song => ({
             song,
             chart: song.difficulties[id]
-          })).filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0 && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
+          })).filter(entry => hasNotes(entry.chart) && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
           if (!entries.length) return null;
           const levels = entries.map(entry => Number(entry.chart.level));
           const low = entries[levels.indexOf(Math.min(...levels))];

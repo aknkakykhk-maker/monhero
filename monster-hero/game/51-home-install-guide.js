@@ -3632,6 +3632,7 @@ function MonsterDexScreen({
   const entries = dexScreenEntries(unlockedMonsterIds);
   const filters = dexScreenMainLineages();
   const shown = dexLineageFilter === 'all' ? entries : entries.filter(mon => dexEntryLineageOf(mon).main.id === dexLineageFilter);
+  const idsByPath = shown.length >= 4 && typeof monsterArtIdsByPath === 'function' ? monsterArtIdsByPath() : null;
   const sections = DEX_ENTRY_STATUSES.map(s => ({
     ...s,
     list: shown.filter(mon => dexEntryStatusOf(mon, unlockedMonsterIds) === s.id)
@@ -3737,7 +3738,8 @@ function MonsterDexScreen({
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
     }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
-      src: iconSrc
+      src: iconSrc,
+      idsByPath: idsByPath
     })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {

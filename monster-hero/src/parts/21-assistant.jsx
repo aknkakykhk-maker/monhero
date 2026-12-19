@@ -221,6 +221,16 @@ const assistantFaceSrc = (who, expression) => (typeof assistantFaceImage === 'fu
   : (who.image || null);
 // 助手の顔。表情の画像が読めなかったときは既定の表情へ、それも駄目なら絵文字で代用する。
 // size は px。who.imageFit が 'contain' の話し手(全身の絵のゲスト)は、枠いっぱいに切り抜かず全身を収める
+// 吹き出しの顔を描くときだけ共有。衣装や読み込み前・失敗時は元の絵を使う。
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
   const wanted = assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
@@ -232,7 +242,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          // シークレットの話し手は、枠の中を夕方の砂漠の空の色にして、影(頭布と髪の形)が浮かぶようにする(暗い枠に暗い影だと、空っぽの箱に見えた。2026-11-05 社長「？はなしのほうがいい」)
          style={{ width:`${size}px`, height:`${size}px`, borderColor:accent, boxShadow:`0 0 12px ${accent}55`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
-        ? <img src={src} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
+        ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
                data-story-secret={who.secret ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}

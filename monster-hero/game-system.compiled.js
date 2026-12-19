@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4351950915ec7228
+// source-sha256: 92826e4116f3841a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16014,11 +16014,27 @@ const monsterArtScaleOf = (baseId, src, className, style) => {
   const fit = style && style.objectFit || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '');
   return fit === 'contain' ? def : null;
 };
-const monsterArtScaleBySrc = src => {
+const monsterArtScaleSources = () => [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
+const monsterArtIdsByPath = () => {
+  const ids = new Map();
+  for (const list of monsterArtScaleSources()) {
+    if (!list) continue;
+    for (const [id, mon] of Object.entries(list)) {
+      if (!mon) continue;
+      const path = _artPathOf(mon.imgUrl);
+      if (!ids.has(path)) ids.set(path, id);
+    }
+  }
+  return ids;
+};
+const monsterArtScaleBySrc = (src, idsByPath = null) => {
   if (!src) return null;
   const path = _artPathOf(src);
-  const lists = [typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS, typeof UPCOMING_MONSTER_DRAFTS === 'object' && UPCOMING_MONSTER_DRAFTS];
-  for (const list of lists) {
+  if (idsByPath) {
+    const id = idsByPath.get(path);
+    return id === undefined ? null : monsterArtScaleOf(id, src, 'object-contain', null);
+  }
+  for (const list of monsterArtScaleSources()) {
     if (!list) continue;
     for (const [id, mon] of Object.entries(list)) if (mon && _artPathOf(mon.imgUrl) === path) return monsterArtScaleOf(id, src, 'object-contain', null);
   }
@@ -24331,8 +24347,8 @@ const HomeProfileIcon = ({
     })
   }));
 };
-const dexIconArtScale = (src, lineage) => {
-  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src) : null;
+const dexIconArtScale = (src, lineage, idsByPath) => {
+  const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   return def ? {
     transform: monsterArtScaleTransform(def)
   } : null;
@@ -24342,7 +24358,8 @@ const DexMonsterIcon = ({
   alt = '',
   hidden = false,
   lineage = false,
-  faceMon = null
+  faceMon = null,
+  idsByPath = null
 }) => React.createElement("span", {
   className: `${lineage ? 'w-7 h-7' : 'w-14 h-14'} rounded-full overflow-hidden border ${lineage ? 'border-amber-300/40' : 'border-amber-400/30'} shrink-0 bg-black/40 flex items-center justify-center`
 }, faceMon && !hidden && typeof MonsterFaceImage === 'function' && typeof MONSTER_FACE_CROP !== 'undefined' && MONSTER_FACE_CROP[faceMon.id] ? React.createElement(MonsterFaceImage, {
@@ -24361,7 +24378,7 @@ const DexMonsterIcon = ({
   className: "w-full h-full object-contain",
   style: {
     padding: '10%',
-    ...(dexIconArtScale(src, lineage) || {}),
+    ...(dexIconArtScale(src, lineage, idsByPath) || {}),
     ...(hidden ? {
       filter: 'brightness(0)',
       opacity: 0.6
@@ -25179,6 +25196,7 @@ const MarketPurchaseSheet = ({
     disabled: pending
   })));
 };
+const preloadedAtsuFaces = new Map();
 const imagePreloadQueue = (() => {
   const queued = new Set();
   const urgentPending = [];
@@ -25235,6 +25253,11 @@ const imagePreloadQueue = (() => {
       finish();
     }, 150);
     image.onload = () => {
+      if (image.naturalWidth > 0 && url.includes('/atsu_') && typeof ATSU_EXPRESSION_ICONS !== 'undefined') {
+        for (const key of Object.keys(ATSU_EXPRESSION_ICONS)) {
+          if (url === ATSU_EXPRESSION_ICONS[key]) preloadedAtsuFaces.set(key, url);
+        }
+      }
       if (!low && typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
     };
     image.onerror = finish;
@@ -25452,6 +25475,7 @@ const rhythmAbilityEffectText = ability => {
   return '';
 };
 const helpDataRows = id => {
+  const hasNotes = chart => typeof rhythmChartHasNotes === 'function' ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
   switch (id) {
@@ -25646,7 +25670,7 @@ const helpDataRows = id => {
         const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
         const ids = typeof RHYTHM_SELECTABLE_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_SELECTABLE_DIFFICULTY_IDS : typeof RHYTHM_DEMO_DIFFICULTY_IDS !== 'undefined' ? RHYTHM_DEMO_DIFFICULTY_IDS : [];
         return list.map(song => {
-          const charts = ids.map(id => song.difficulties[id]).filter(chart => chart && chart.notes && chart.notes.length > 0);
+          const charts = ids.map(id => song.difficulties[id]).filter(hasNotes);
           if (!charts.length) return null;
           const levels = charts.map(chart => Number(chart.level) || 0);
           const length = typeof rhythmSongLengthLabel !== 'undefined' ? rhythmSongLengthLabel(song, charts[0]) : '';
@@ -25663,7 +25687,7 @@ const helpDataRows = id => {
           const entries = list.map(song => ({
             song,
             chart: song.difficulties[id]
-          })).filter(entry => entry.chart && entry.chart.notes && entry.chart.notes.length > 0 && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
+          })).filter(entry => hasNotes(entry.chart) && Number.isFinite(Number(entry.chart.level)) && Number(entry.chart.level) > 0);
           if (!entries.length) return null;
           const levels = entries.map(entry => Number(entry.chart.level));
           const low = entries[levels.indexOf(Math.min(...levels))];
@@ -26007,6 +26031,15 @@ const AssistantBondContext = React.createContext(ASSISTANT_BOND_FALLBACK);
 const useAssistantBond = () => useContext(AssistantBondContext) || ASSISTANT_BOND_FALLBACK;
 const assistantSpeakText = (text, name, level, callStyleId, assistantId) => typeof assistantSpeak === 'function' ? assistantSpeak(text, name, level, callStyleId, assistantId) : String(text == null ? '' : text).replace(/\{name\}/g, String(name || 'キミ'));
 const assistantFaceSrc = (who, expression) => typeof assistantFaceImage === 'function' ? assistantFaceImage(who, expression) || who.image || null : who.image || null;
+const sharedAssistantFace = (who, src) => {
+  if (who?.id !== 'atsu' || !src || typeof ASSISTANTS === 'undefined' || typeof preloadedAtsuFaces === 'undefined') return src;
+  const base = ASSISTANTS.find(a => a.id === 'atsu');
+  if (!base) return src;
+  for (const [key, icon] of preloadedAtsuFaces) {
+    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+  }
+  return src;
+};
 const AssistantFace = ({
   who,
   size = 88,
@@ -26031,7 +26064,7 @@ const AssistantFace = ({
       } : {})
     }
   }, src ? React.createElement("img", {
-    src: src,
+    src: sharedAssistantFace(who, src),
     alt: who.name,
     className: `w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`,
     "data-story-secret": who.secret ? '1' : undefined,
@@ -47136,9 +47169,9 @@ const rhythmSortSongs = (songs, {
   }));
   const compare = (a, b) => {
     if (sort === 'level') {
-      const av = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
-      const bv = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
-      if (av !== bv) return av - bv;
+      if (a.level === undefined) a.level = typeof levelOf === 'function' ? Number(levelOf(a.song)) || 0 : 0;
+      if (b.level === undefined) b.level = typeof levelOf === 'function' ? Number(levelOf(b.song)) || 0 : 0;
+      if (a.level !== b.level) return a.level - b.level;
     } else if (sort === 'name') {
       const an = rhythmSongFullName(a.song),
         bn = rhythmSongFullName(b.song);
@@ -109707,6 +109740,7 @@ function MonsterDexScreen({
   const entries = dexScreenEntries(unlockedMonsterIds);
   const filters = dexScreenMainLineages();
   const shown = dexLineageFilter === 'all' ? entries : entries.filter(mon => dexEntryLineageOf(mon).main.id === dexLineageFilter);
+  const idsByPath = shown.length >= 4 && typeof monsterArtIdsByPath === 'function' ? monsterArtIdsByPath() : null;
   const sections = DEX_ENTRY_STATUSES.map(s => ({
     ...s,
     list: shown.filter(mon => dexEntryStatusOf(mon, unlockedMonsterIds) === s.id)
@@ -109812,7 +109846,8 @@ function MonsterDexScreen({
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
     }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
-      src: iconSrc
+      src: iconSrc,
+      idsByPath: idsByPath
     })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
@@ -270134,22 +270169,24 @@ function AssistantLifeRoomLayoutLayer({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
-  return React.createElement(React.Fragment, null, list.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    return React.createElement("button", {
-      key: it.k,
-      type: "button",
-      "data-assistant-life-roomview-furn": it.k,
-      "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
-      "aria-label": f.name,
-      onClick: () => {
-        if (onTip) onTip(`${f.emoji} ${f.name}`);
-      },
-      style: assistantLifeLayoutStyle(it, geom)
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const list = (items || assistantLifeLayoutOf(who, st, giftSt)).filter(it => !!it.a === front);
+    return React.createElement(React.Fragment, null, list.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      return React.createElement("button", {
+        key: it.k,
+        type: "button",
+        "data-assistant-life-roomview-furn": it.k,
+        "data-assistant-life-layout-item": `${it.k}:${front ? 'front' : 'back'}`,
+        "aria-label": f.name,
+        onClick: () => {
+          if (onTip) onTip(`${f.emoji} ${f.name}`);
+        },
+        style: assistantLifeLayoutStyle(it, geom)
+      }, f.emoji);
+    }));
+  }, [who, st, giftSt, items, front, onTip, geom.W, geom.top, geom.floorY, geom.bottom]);
 }
 function AssistantLifeRoomLayoutHandles({
   items,
@@ -270296,35 +270333,37 @@ function AssistantLifeRoomLayoutMini({
 }) {
   const st = useAssistantLifeLayoutState();
   const giftSt = useAssistantLifeGiftState();
-  const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
-  const g = {
-    W: w,
-    top: 2,
-    floorY: Math.round(h * 0.62),
-    bottom: h - 4
-  };
-  const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
-  return React.createElement(React.Fragment, null, items.map(it => {
-    const f = assistantLifeFurnOf(it.k);
-    if (!f) return null;
-    const p = assistantLifeLayoutPx(it, g);
-    return React.createElement("span", {
-      key: it.k,
-      "aria-hidden": "true",
-      "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
-      style: {
-        position: 'absolute',
-        left: p.left,
-        top: p.top,
-        zIndex: 0,
-        pointerEvents: 'none',
-        lineHeight: 1,
-        fontSize: Math.round(base * Math.min(1.6, it.s)),
-        transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
-        filter: assistantLifeLayoutColorFilter(it).trim() || undefined
-      }
-    }, f.emoji);
-  }));
+  return React.useMemo(() => {
+    const items = Array.isArray(given) ? given : assistantLifeLayoutOf(id, st, giftSt);
+    const g = {
+      W: w,
+      top: 2,
+      floorY: Math.round(h * 0.62),
+      bottom: h - 4
+    };
+    const base = Math.max(11, Math.min(20, h * 0.2, w * 0.13));
+    return React.createElement(React.Fragment, null, items.map(it => {
+      const f = assistantLifeFurnOf(it.k);
+      if (!f) return null;
+      const p = assistantLifeLayoutPx(it, g);
+      return React.createElement("span", {
+        key: it.k,
+        "aria-hidden": "true",
+        "data-assistant-life-room-furn": `${id}:layout:${it.k}`,
+        style: {
+          position: 'absolute',
+          left: p.left,
+          top: p.top,
+          zIndex: 0,
+          pointerEvents: 'none',
+          lineHeight: 1,
+          fontSize: Math.round(base * Math.min(1.6, it.s)),
+          transform: `translate(-50%,-50%) rotate(${it.r}deg) scaleX(${it.f ? -1 : 1})`,
+          filter: assistantLifeLayoutColorFilter(it).trim() || undefined
+        }
+      }, f.emoji);
+    }));
+  }, [id, st, giftSt, given, w, h]);
 }
 function AssistantLifeRoomEditor({
   id,
