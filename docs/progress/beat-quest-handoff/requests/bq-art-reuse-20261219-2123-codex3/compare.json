@@ -1,0 +1,39 @@
+{
+  "before": {
+    "name": "ヒノトリ",
+    "sp": "Iblis",
+    "hp": 33750,
+    "speed": 95,
+    "techs": [
+      "sk-0118",
+      "sk-0117",
+      "sk-0116",
+      "sk-0120",
+      "sk-0119"
+    ],
+    "song": "nothing_without_you",
+    "element": "dark",
+    "def": 392,
+    "atk": 819,
+    "lv": 40
+  },
+  "after": {
+    "name": "ヒノトリ",
+    "sp": "Iblis",
+    "look": "BqPhoenix",
+    "hp": 33750,
+    "speed": 95,
+    "techs": [
+      "sk-0118",
+      "sk-0117",
+      "sk-0116",
+      "sk-0120",
+      "sk-0119"
+    ],
+    "song": "nothing_without_you",
+    "element": "dark",
+    "def": 392,
+    "atk": 819,
+    "lv": 40
+  }
+}

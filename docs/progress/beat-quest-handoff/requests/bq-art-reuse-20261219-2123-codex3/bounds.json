@@ -1,0 +1,62 @@
+[
+  {
+    "bg": "bq0_bell_tower",
+    "width": 390,
+    "height": 844,
+    "textTop": 208.25,
+    "textBottom": 335.25,
+    "bannerTop": 197.25,
+    "bannerBottom": 346.75,
+    "sheetTop": 544
+  },
+  {
+    "bg": "bq0_birthday_door",
+    "width": 390,
+    "height": 844,
+    "textTop": 246.5,
+    "textBottom": 297.5,
+    "bannerTop": 235.5,
+    "bannerBottom": 308.5,
+    "sheetTop": 544
+  },
+  {
+    "bg": "bq0_bell_tower",
+    "width": 320,
+    "height": 568,
+    "textTop": 57.5,
+    "textBottom": 210,
+    "bannerTop": 46.5,
+    "bannerBottom": 221.5,
+    "sheetTop": 268
+  },
+  {
+    "bg": "bq0_birthday_door",
+    "width": 320,
+    "height": 568,
+    "textTop": 108.5,
+    "textBottom": 159.5,
+    "bannerTop": 97.5,
+    "bannerBottom": 170.5,
+    "sheetTop": 268
+  },
+  {
+    "bg": "bq0_bell_tower",
+    "width": 844,
+    "height": 390,
+    "textTop": -3,
+    "textBottom": 98.5,
+    "bannerTop": -14,
+    "bannerBottom": 110,
+    "sheetTop": 96
+  },
+  {
+    "bg": "bq0_birthday_door",
+    "width": 844,
+    "height": 390,
+    "textTop": 22.5,
+    "textBottom": 73.5,
+    "bannerTop": 11.5,
+    "bannerBottom": 84.5,
+    "sheetTop": 96
+  }
+]
