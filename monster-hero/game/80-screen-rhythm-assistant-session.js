@@ -2937,7 +2937,7 @@ const RaidJackPrepScreen = ({
     className: "min-h-[48px] flex-1 rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400"
   }, "この編成で挑戦する"))));
 };
-const XMAS_SPECIAL_OPEN = false;
+const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',

@@ -1370,7 +1370,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   40: Object.freeze({
     sp: 'Iblis',
     name: 'ヒノトリ',
-    art: 'new'
+    look: 'BqPhoenix'
   }),
   41: Object.freeze({
     sp: 'Pixie',
@@ -4785,10 +4785,19 @@ const BeatQuestMapScreen = ({
   const ch = at ? at.ch : null,
     base = at ? at.base : 0;
   const chList = beatQuestStoryChapterList();
+  const chaptersRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const bar = chaptersRef.current;
+    const selected = bar?.querySelector('[aria-pressed="true"]');
+    if (!selected || bar.scrollWidth <= bar.clientWidth) return;
+    const a = bar.getBoundingClientRect(),
+      b = selected.getBoundingClientRect();
+    bar.scrollLeft += Math.min(0, b.left - a.left) + Math.max(0, b.right - a.right);
+  }, [chNo, wide, chList.length]);
   const map = beatQuestMapOf(ch ? ch.chapter : 1);
   const firstSel = () => {
     const eps = ch ? ch.episodes.map(e => base + e.no) : [];
-    const n = p ? eps.find(no => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1] : null;
+    const n = p ? eps.find(no => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.every(no => p.cleared.includes(no)) ? eps[eps.length - 1] : eps[0]) : null;
     return n ? {
       ep: n
     } : null;
@@ -4854,7 +4863,8 @@ const BeatQuestMapScreen = ({
     "data-beat-quest-map-prog": true
   }, "第", ch.chapter, "章 ", done, "/", ch.episodes.length, "話"), chList.length > 1 ? React.createElement("span", {
     className: "chs",
-    "data-beat-quest-map-chapters": true
+    "data-beat-quest-map-chapters": true,
+    ref: chaptersRef
   }, chList.map(c => React.createElement("button", {
     key: c.chapter,
     type: "button",
@@ -5641,7 +5651,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const full = await _bakeDyedMonsterCanvasRaw({
         baseId: sp,
         src: mon.imgUrl,
-        masuColors: cs
+        masuColors: cs,
+        loadedBase: img
       }, px);
       if (!full) return null;
       const k = px / Math.max(w, h),

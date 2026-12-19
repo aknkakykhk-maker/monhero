@@ -748,7 +748,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   37: Object.freeze({ sp: 'Kuromy', name: '鎖を引く火トカゲ', art: 'new' }),
   38: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   39: Object.freeze({ sp: 'Tiger', name: '鐘つき台の火番' }),
-  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', art: 'new' }),
+  40: Object.freeze({ sp: 'Iblis', name: 'ヒノトリ', look: 'BqPhoenix' }),
   // 第5章 森(2026-12-19)。名前は台本の下書き(docs/progress/beat-quest-astra-2026-12-12/received/ch5-script-draft_v2.md)の山場。種族は今ある絵から選んだ仮置き(art:'new' は新しい絵を待つ敵)
   41: Object.freeze({ sp: 'Pixie', name: 'こずえの羽虫', art: 'new' }),
   42: Object.freeze({ sp: 'Plant', name: '落ち葉のかくれ虫', art: 'new' }),
@@ -1759,9 +1759,18 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
   const ch = at ? at.ch : null, base = at ? at.base : 0;
   const chList = beatQuestStoryChapterList();
+  // 幅の狭い地図で選択中の章が隠れる時だけ、章の帯の中を動かす。
+  const chaptersRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const bar = chaptersRef.current;
+    const selected = bar?.querySelector('[aria-pressed="true"]');
+    if (!selected || bar.scrollWidth <= bar.clientWidth) return;
+    const a = bar.getBoundingClientRect(), b = selected.getBoundingClientRect();
+    bar.scrollLeft += Math.min(0, b.left - a.left) + Math.max(0, b.right - a.right);
+  }, [chNo, wide, chList.length]);
   const map = beatQuestMapOf(ch ? ch.chapter : 1);
-  // 初めに選ぶのは、まだクリアしていない開いた話(全部クリアなら最後の話)。番号は通し
-  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || eps[eps.length - 1]) : null; return n ? { ep: n } : null; };
+  // 初めに選ぶのは、まだクリアしていない開いた話(未開放なら第1話、全部クリアなら最後の話)。番号は通し
+  const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.every((no) => p.cleared.includes(no)) ? eps[eps.length - 1] : eps[0])) : null; return n ? { ep: n } : null; };
   const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
   const cur = (inCh(sel) && sel) || firstSel();
   const done = p && ch ? ch.episodes.filter((e) => p.cleared.includes(base + e.no)).length : 0;
@@ -1795,7 +1804,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         <span className="prog" data-beat-quest-map-prog>第{ch.chapter}章 {done}/{ch.episodes.length}話</span>
         {/* 章の切り替え(章が2つ以上あるときだけ)。まだ開いていない章も地図は見られる(話は ？？？) */}
         {chList.length > 1 ? (
-          <span className="chs" data-beat-quest-map-chapters>
+          <span className="chs" data-beat-quest-map-chapters ref={chaptersRef}>
             {chList.map((c) => <button key={c.chapter} type="button" data-beat-quest-map-ch={c.chapter} aria-label={"第" + c.chapter + "章"} aria-pressed={c.chapter === ch.chapter} onClick={() => { setChPick(c.chapter); setSel(null); }}><span className="chapter-word">第</span>{c.chapter}<span className="chapter-word">章</span></button>)}
           </span>
         ) : null}
@@ -2381,7 +2390,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx) => {
       const cw = (crop[2] - crop[0]) * w, ch = (crop[3] - crop[1]) * h;
       // 全身を焼く大きさ(長い辺): 顔の範囲の短い辺が side になるだけ。大きくても 1024 まで
       const px = Math.min(1024, Math.ceil(side * Math.max(w, h) / Math.max(1, Math.min(cw, ch))));
-      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs }, px);
+      const full = await _bakeDyedMonsterCanvasRaw({ baseId: sp, src: mon.imgUrl, masuColors: cs, loadedBase: img }, px);
       if (!full) return null;
       const k = px / Math.max(w, h), ox = (px - w * k) / 2, oy = (px - h * k) / 2;
       const out = document.createElement('canvas'); out.width = side; out.height = side;

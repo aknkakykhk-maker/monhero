@@ -25,7 +25,7 @@ const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUE
 // 支援・回復のわざ(武器の形のわざ・社長 12/14)の譜面も同じ手の決まりで見る: 今の技の一部に役目を付けた見本
 const ROLES = ['heal', 'cheer', 'drain', 'guard', 'guts'];
 const supAll = ROLES.flatMap((role, k) => all.slice(k * 7, k * 7 + 7).map((t) => ({ ...t, id: `${t.id}-${role}`, role })));
-ok('技表の技は500本を超える(30種)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 30, `${all.length}本`);
+ok('技表の技は500本を超える(31種・2026-12-19 フロリエルを足した)+音楽の技', all.length >= 500 && Object.keys(ctx.T.species).length === 31, `${all.length}本`);
 ok('音楽の技(ジャック・パンドラ)は技表と id がかぶらない', Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat().every((t) => /^bq-/.test(t.id)) && new Set(all.map((t) => t.id)).size === new Set(all.map((t) => t.id)).size);
 ok('ジャックは音楽の技だけで4つ以上の技を覚えられる・パンドラは技表の技に音楽の技が足される', Q.beatQuestTechsOf('Jack').length >= 4 && Q.beatQuestTechsOf('Pandora').length === ctx.T.species.Pandora.length + Q.BEAT_QUEST_MUSIC_TECHS.Pandora.length);
 ok('音楽の技の名前は札に1行で入る9字まで', Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat().every((t) => [...t.name].length <= 9));
@@ -137,7 +137,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('手下戦の曲は拍が分かる', Q.BEAT_QUEST_MINION_SONGS.length >= 20 && Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g && g.bpm >= 140 && g.bpm <= 200 && g.zeroMs >= 0 && g.endMs > 40000; }), `${Q.BEAT_QUEST_MINION_SONGS.length}曲`);
   const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), modeSrc = read('monster-hero/data/rhythm-mode.js');
   ok('手下戦の曲は、ゲームにある曲(配信中のモンヒロビートの曲か、BGM)。新しく作らない', Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g.bgm ? bgmSrc.includes(`id:'${g.bgm}'`) : modeSrc.includes(`songId:'${id}'`) || modeSrc.includes(`songId: '${id}'`) || modeSrc.includes(`"songId":"${id}"`); }));
-  ok('敵の種族ごとに曲が決まる(技表の30種すべて・同じ敵はいつも同じ曲)', Object.keys(ctx.T.species).every((sp) => Q.BEAT_QUEST_MINION_SONG_BY_SP[sp] && Q.BEAT_QUEST_SONG_GRID[Q.BEAT_QUEST_MINION_SONG_BY_SP[sp]]) && plan.slice(0, 2).every((f) => f.songId === Q.BEAT_QUEST_MINION_SONG_BY_SP[f.sp]));
+  ok('敵の種族ごとに曲が決まる(技表の31種すべて・同じ敵はいつも同じ曲)', Object.keys(ctx.T.species).every((sp) => Q.BEAT_QUEST_MINION_SONG_BY_SP[sp] && Q.BEAT_QUEST_SONG_GRID[Q.BEAT_QUEST_MINION_SONG_BY_SP[sp]]) && plan.slice(0, 2).every((f) => f.songId === Q.BEAT_QUEST_MINION_SONG_BY_SP[f.sp]));
   ok('ボスの曲は手下戦に使わない', !['sheriruth', 'humanoid', 'evans'].some((x) => Q.BEAT_QUEST_MINION_SONGS.includes(x)));
   const kinds = new Set(); for (let i = 0; i < 100; i++) kinds.add(Q.beatQuestRunSecondKind(i / 100));
   ok('2戦目はエリートやミミックになることがある', kinds.has('elite') && kinds.has('mimic') && kinds.has('minion'));

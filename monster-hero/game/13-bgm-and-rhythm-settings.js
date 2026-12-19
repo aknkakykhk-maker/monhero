@@ -1498,7 +1498,7 @@ const rhythmTransformChart = (chart, {
   };
 };
 const RHYTHM_LIVE_LOG_SECTIONS = 8;
-const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false, downMs = null) => {
   const total = Math.max(1, Number(endMs) || 0),
     n = Math.max(1, Math.floor(count));
   const sections = Array.from({
@@ -1513,10 +1513,10 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
     rate: null
   }));
   (Array.isArray(log) ? log : []).forEach(entry => {
-    if (!Array.isArray(entry)) return;
-    const t = Number(entry[0]),
-      judgment = String(entry[1] || '');
-    if (!Number.isFinite(t)) return;
+    if (fromNotes ? !entry?._rhythmFinalJudgment : !Array.isArray(entry)) return;
+    const t = fromNotes ? Number(entry.timeMs) || 0 : Number(entry[0]);
+    if (!Number.isFinite(t) || downMs != null && t > downMs) return;
+    const judgment = fromNotes ? entry._rhythmFinalJudgment : String(entry[1] || '');
     const section = sections[Math.max(0, Math.min(n - 1, Math.floor(t / total * n)))];
     section.total++;
     if (judgment === 'MARVELOUS' || judgment === 'EXCELLENT') section.good++;else if (judgment === 'BAD') section.bad++;else if (judgment === 'MISS') section.miss++;
@@ -1526,10 +1526,9 @@ const rhythmLiveLogSections = (log, endMs, count = RHYTHM_LIVE_LOG_SECTIONS) => 
   });
   return sections;
 };
-const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS) => {
+const rhythmLiveLogPick = (log, endMs, downMs = null, count = RHYTHM_LIVE_LOG_SECTIONS, fromNotes = false) => {
   const down = downMs == null || !Number.isFinite(Number(downMs)) ? null : Number(downMs);
-  const entries = (Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && Number.isFinite(Number(entry[0])) && (down == null || Number(entry[0]) <= down));
-  const sections = rhythmLiveLogSections(entries, endMs, count);
+  const sections = rhythmLiveLogSections(log, endMs, count, fromNotes, down);
   let worst = null;
   sections.forEach((section, index) => {
     const n = section.bad + section.miss;
