@@ -1,0 +1,372 @@
+{
+  "variant": "trial",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "phases": {
+    "chat": {
+      "first": 499,
+      "ready": 499,
+      "frames": {
+        "n": 27,
+        "p95": 146,
+        "max": 344,
+        "over34": 5
+      },
+      "calls": {
+        "sorts": 1,
+        "notes": 30,
+        "monsters": 30,
+        "names": 0
+      },
+      "items": 60,
+      "monsters": 30,
+      "notes": 10,
+      "audio": {
+        "enabled": true,
+        "bgmVolumePct": 37,
+        "seVolumePct": 63,
+        "key": null,
+        "levels": {
+          "want": {
+            "bgm": 0.0103078855,
+            "se": 0.250047,
+            "amb": 0.250047,
+            "clock": 0.250047
+          },
+          "node": {
+            "bgm": 0.010307885706424713,
+            "se": null,
+            "amb": null,
+            "clock": null
+          },
+          "game100": {
+            "bgm": 0.55,
+            "se": 1
+          },
+          "gamePct": {
+            "bgm": 37,
+            "se": 63
+          },
+          "enabled": true,
+          "ambient": {
+            "kind": "none",
+            "clockOnClockBus": false
+          }
+        }
+      },
+      "images": 31,
+      "loaded": 31,
+      "visible": true,
+      "dom": "1c58c4575f704bff5047fdd3fe53395bd0b1ef061805ae1d152ddda52edb21bb",
+      "actions": {
+        "calls": {
+          "sorts": 0,
+          "notes": 0,
+          "monsters": 0,
+          "names": 0
+        },
+        "typed": "テスト中",
+        "enabled": true,
+        "events": [
+          []
+        ],
+        "button": "閉じる",
+        "historyUnchanged": true,
+        "audio": {
+          "enabled": true,
+          "bgmVolumePct": 37,
+          "seVolumePct": 63,
+          "key": null,
+          "levels": {
+            "want": {
+              "bgm": 0.0103078855,
+              "se": 0.250047,
+              "amb": 0.250047,
+              "clock": 0.250047
+            },
+            "node": {
+              "bgm": 0.010307885706424713,
+              "se": null,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 37,
+              "se": 63
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            }
+          }
+        }
+      }
+    },
+    "bundle": {
+      "first": 74,
+      "ready": 74,
+      "frames": {
+        "n": 60,
+        "p95": 17,
+        "max": 74,
+        "over34": 1
+      },
+      "calls": {
+        "sorts": 0,
+        "notes": 0,
+        "monsters": 0,
+        "names": 0
+      },
+      "items": 3,
+      "monsters": 0,
+      "notes": 0,
+      "audio": {
+        "enabled": true,
+        "bgmVolumePct": 37,
+        "seVolumePct": 63,
+        "key": null,
+        "levels": {
+          "want": {
+            "bgm": 0.0103078855,
+            "se": 0.250047,
+            "amb": 0.250047,
+            "clock": 0.250047
+          },
+          "node": {
+            "bgm": 0.010307885706424713,
+            "se": null,
+            "amb": null,
+            "clock": null
+          },
+          "game100": {
+            "bgm": 0.55,
+            "se": 1
+          },
+          "gamePct": {
+            "bgm": 37,
+            "se": 63
+          },
+          "enabled": true,
+          "ambient": {
+            "kind": "none",
+            "clockOnClockBus": false
+          }
+        }
+      },
+      "images": 1,
+      "loaded": 1,
+      "visible": true,
+      "dom": "ab8f32ccc32ad0db54ee7d298b0613c673fb4d06ca9e6082a5a8d53ad7404ad7",
+      "actions": {
+        "calls": {
+          "sorts": 0,
+          "notes": 0,
+          "monsters": 0,
+          "names": 0
+        },
+        "enabled": null,
+        "events": [
+          [
+            "update_notice_the_city_beneath_the_comets_full_v1"
+          ]
+        ],
+        "button": "詳しく",
+        "historyUnchanged": true,
+        "audio": {
+          "enabled": true,
+          "bgmVolumePct": 37,
+          "seVolumePct": 63,
+          "key": null,
+          "levels": {
+            "want": {
+              "bgm": 0.0103078855,
+              "se": 0.250047,
+              "amb": 0.250047,
+              "clock": 0.250047
+            },
+            "node": {
+              "bgm": 0.010307885706424713,
+              "se": null,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 37,
+              "se": 63
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "first": 14,
+      "ready": 36,
+      "frames": {
+        "n": 59,
+        "p95": 19,
+        "max": 87,
+        "over34": 1
+      },
+      "calls": {
+        "sorts": 0,
+        "notes": 0,
+        "monsters": 0,
+        "names": 0
+      },
+      "items": 1,
+      "monsters": 0,
+      "notes": 0,
+      "audio": {
+        "enabled": true,
+        "bgmVolumePct": 37,
+        "seVolumePct": 63,
+        "key": null,
+        "levels": {
+          "want": {
+            "bgm": 0.0103078855,
+            "se": 0.250047,
+            "amb": 0.250047,
+            "clock": 0.250047
+          },
+          "node": {
+            "bgm": 0.010307885706424713,
+            "se": null,
+            "amb": null,
+            "clock": null
+          },
+          "game100": {
+            "bgm": 0.55,
+            "se": 1
+          },
+          "gamePct": {
+            "bgm": 37,
+            "se": 63
+          },
+          "enabled": true,
+          "ambient": {
+            "kind": "none",
+            "clockOnClockBus": false
+          }
+        }
+      },
+      "images": 2,
+      "loaded": 2,
+      "visible": true,
+      "dom": "a9be63119936acb83ba08579c97fd4995b5a8277839917dc6a3a06d9847930fa",
+      "actions": {
+        "calls": {
+          "sorts": 0,
+          "notes": 0,
+          "monsters": 0,
+          "names": 0
+        },
+        "enabled": null,
+        "events": [
+          1
+        ],
+        "button": "次へ",
+        "historyUnchanged": true,
+        "audio": {
+          "enabled": true,
+          "bgmVolumePct": 37,
+          "seVolumePct": 63,
+          "key": null,
+          "levels": {
+            "want": {
+              "bgm": 0.0103078855,
+              "se": 0.250047,
+              "amb": 0.250047,
+              "clock": 0.250047
+            },
+            "node": {
+              "bgm": 0.010307885706424713,
+              "se": null,
+              "amb": null,
+              "clock": null
+            },
+            "game100": {
+              "bgm": 0.55,
+              "se": 1
+            },
+            "gamePct": {
+              "bgm": 37,
+              "se": 63
+            },
+            "enabled": true,
+            "ambient": {
+              "kind": "none",
+              "clockOnClockBus": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "dimensions": [
+    320,
+    568,
+    3
+  ],
+  "ids": [
+    [
+      "update_notice_the_city_beneath_the_comets_full_v1",
+      "update_notice_xmas_special_2026_teaser_v1",
+      "update_notice_rhythm_dungeon_v2_v1"
+    ],
+    "update_notice_the_city_beneath_the_comets_full_v1",
+    true,
+    196
+  ],
+  "before": {
+    "enabled": true,
+    "bgmVolumePct": 37,
+    "seVolumePct": 63,
+    "key": null,
+    "levels": {
+      "want": {
+        "bgm": 0.0103078855,
+        "se": 0.250047,
+        "amb": 0.250047,
+        "clock": 0.250047
+      },
+      "node": {
+        "bgm": 0.010307885706424713,
+        "se": null,
+        "amb": null,
+        "clock": null
+      },
+      "game100": {
+        "bgm": 0.55,
+        "se": 1
+      },
+      "gamePct": {
+        "bgm": 37,
+        "se": 63
+      },
+      "enabled": true,
+      "ambient": {
+        "kind": "none",
+        "clockOnClockBus": false
+      }
+    }
+  },
+  "missing": []
+}

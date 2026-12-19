@@ -1,0 +1,52 @@
+--- a/monster-hero/src/parts/56-assistant-chat.jsx
++++ b/monster-hero/src/parts/56-assistant-chat.jsx
+@@ -29,7 +29,7 @@
+ // 前後がカタカナの所は数えない(「ハムスター」の「ハム」)。多くても3体
+ const ASSISTANT_CHAT_MONSTER_MAX = 3;
+-const assistantChatMonsterIds = (text, prevUserText) => {
+-  if (typeof ALL_PLAYER_MONSTERS === 'undefined') return [];
+-  const mons = Object.values(ALL_PLAYER_MONSTERS).filter(m => m && !m.debugOnly && m.name && (m.imgUrl || m.faceIconUrl)).sort((a, b) => b.name.length - a.name.length);
++const assistantChatMonsterList = () => typeof ALL_PLAYER_MONSTERS === 'undefined' ? [] :
++  Object.values(ALL_PLAYER_MONSTERS).filter(m => m && !m.debugOnly && m.name && (m.imgUrl || m.faceIconUrl)).sort((a, b) => b.name.length - a.name.length);
++const assistantChatMonsterIds = (text, prevUserText, mons = assistantChatMonsterList()) => {
+   const out = [];
+   for (const src of [prevUserText, text]) {
+@@ -403,4 +403,19 @@
+   React.useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [log.length, sending, callCard]);
+   const lastExpression = (log.slice().reverse().find(m => m.role === 'assistant') || {}).e || 'happy';
++  // 同じ履歴なら入力中も絵とノーツを使い直す。直前の質問は先頭から一度だけ追う。
++  const decorations = React.useMemo(() => {
++    let previous, mons;
++    return log.map(m => {
++      if (m.role === 'user') {
++        previous = m.text;
++        return null;
++      }
++      if (!mons) mons = assistantChatMonsterList();
++      return {
++        kinds: assistantChatNoteKinds(m.text, previous),
++        monsters: assistantChatMonsterIds(m.text, previous, mons),
++      };
++    });
++  }, [log]);
+
+   const saveLog = (next) => {
+@@ -558,14 +573,14 @@
+           {log.map((m, i) => (
+             <div key={i} data-assistant-chat-msg={m.role} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+-              <p className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[12px] leading-relaxed ${m.role === 'user' ? 'bg-slate-700 text-white' : 'bg-slate-800/80 text-slate-100 border'}`} style={m.role === 'user' ? undefined : { borderColor: accent }}>{m.text}{m.role !== 'user' && assistantChatNoteKinds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).length > 0 && (
++              <p className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[12px] leading-relaxed ${m.role === 'user' ? 'bg-slate-700 text-white' : 'bg-slate-800/80 text-slate-100 border'}`} style={m.role === 'user' ? undefined : { borderColor: accent }}>{m.text}{m.role !== 'user' && decorations[i].kinds.length > 0 && (
+                 <span data-assistant-chat-notes className="mt-2 flex flex-wrap gap-1.5 whitespace-normal">
+-                  {assistantChatNoteKinds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).map(k => (
++                  {decorations[i].kinds.map(k => (
+                     <span key={k} className="flex flex-col items-center gap-0.5 rounded-lg bg-black/40 px-1 py-1">
+                       <RhythmNoteSwatch kind={k} width={44} height={34}/>
+                       <span className="text-[9px] font-bold leading-none text-slate-300">{(RHYTHM_NOTE_SWATCH_KINDS.find(x => x.id === k) || {}).label || k}</span>
+                     </span>))}
+-                </span>)}{m.role !== 'user' && assistantChatMonsterIds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).length > 0 && (
++                </span>)}{m.role !== 'user' && decorations[i].monsters.length > 0 && (
+                 <span data-assistant-chat-monsters className="mt-2 flex flex-wrap gap-1.5 whitespace-normal">
+-                  {assistantChatMonsterIds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).map(id => { const mon = ALL_PLAYER_MONSTERS[id]; return (
++                  {decorations[i].monsters.map(id => { const mon = ALL_PLAYER_MONSTERS[id]; return (
+                     <span key={id} data-assistant-chat-monster={id} className="flex w-[72px] flex-col items-center gap-0.5 rounded-lg bg-black/40 px-1 py-1">
+                       <img src={mon.imgUrl || mon.faceIconUrl} alt={mon.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>

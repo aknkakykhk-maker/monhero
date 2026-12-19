@@ -1,0 +1,9 @@
+OK 390 chat PNG identical, first 591 383 ready 591 799 p95 438 416
+OK 390 bundle PNG identical, first 10 112 ready 10 112 p95 16 16
+OK 390 detail PNG identical, first 10 9 ready 32 32 p95 20 19
+OK 844 chat PNG identical, first 404 446 ready 404 521 p95 115 220
+OK 844 bundle PNG identical, first 11 7 ready 11 7 p95 17 17
+OK 844 detail PNG identical, first 16 6 ready 16 26 p95 20 17
+OK 320 chat PNG identical, first 312 499 ready 372 499 p95 136 146
+OK 320 bundle PNG identical, first 15 74 ready 15 74 p95 16 17
+OK 320 detail PNG identical, first 16 14 ready 43 36 p95 17 19
