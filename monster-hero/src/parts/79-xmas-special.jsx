@@ -135,7 +135,7 @@ const XmasSpecial = ({onClose}) => {
       setReading(false);setHide(false);
     }
   };
-  useXmasSpecialSound(reading,music,se,chapter,i);
+  useXmasSpecialSound(reading,music,scene,se,chapter,i);
   return <div className="mh-flower">
     <style>{`
       .mh-flower{position:fixed;inset:0;z-index:90;isolation:isolate;display:flex;flex-direction:column;color:#fff9e7;background:radial-gradient(ellipse at top,#325981,#101932 75%);padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);font-weight:700}
@@ -243,19 +243,50 @@ function XmasIllustration({n,i,scene,who,body,cg,hide}) {
     </>}
   </div>;
 }
-function useXmasSpecialSound(reading,music,se,chapter,i) {
+// 音は事件簿と同じ作り(2026-12-19 社長「ストーリーのBGMもっと事件簿みたいに工夫して」)。
+//   曲は台本の「曲」の欄に書いてある場面だけ流す(空の段落・「停止」「終了」では止める)。曲の無い所は、場所の欄から選んだ環境音で見せる。
+//   環境音は事件簿の録音(Audio_.nvAmbient・14-audio.jsx の NV_AMB_LAYERS)を使い回す。新しい音は作らない
+const XMAS_SPECIAL_BGM = [
+  [/停止|終了/, null], [/最終決戦/, 'melo_battle_5'], [/戦闘|バトル/, 'original_battle'], [/緊迫/, 'original_pro_battle_02'],
+  [/ダンス/, 'melo_winter_fall'], [/演奏会/, 'melo_kiss_mystery'], [/パーティー|クリスマス/, 'melo_dear_santa'],
+  [/日常|明るく穏やか/, 'ichika_home'], [/ピアノ|幻想|静か|穏やか/, 'melo_erfolg_piano'],
+];
+const xmasSpecialBgmOf = (music) => { if (!music) return null; const hit = XMAS_SPECIAL_BGM.find(([re]) => re.test(music)); return hit ? hit[1] : 'melo_dear_santa'; };
+// 場所 → 環境音(上から順に当てる)。意識世界と過去の記憶は音を置かない(曲と静けさで見せる)
+const XMAS_SPECIAL_AMB = [
+  [/意識世界|過去の記憶/, 'none'],
+  [/戦線/, 'blizzard'],
+  [/研究所.*(屋外|の外)|研究所／深夜/, 'wind'],
+  [/(部屋|処置室).*(深夜|夜)|みゅあの部屋／深夜/, 'roomNight'],
+  [/廊下|玄関$|玄関／|入口/, 'corridor'],
+  [/実験室|処置室|モンスターたちの部屋|みゅあの部屋/, 'room'],
+  [/物置/, 'attic'],
+  [/食卓/, 'kitchen'],
+  [/ロビー|談話/, 'hearth'],
+  [/大通り/, 'snowMorning'],
+  [/中庭|玄関前|軒下|建物脇|雪道/, 'snowCalm'],
+];
+const xmasSpecialAmbOf = (scene) => { const hit = XMAS_SPECIAL_AMB.find(([re]) => re.test(String(scene || ''))); return hit ? hit[1] : 'none'; };
+function useXmasSpecialSound(reading,music,scene,se,chapter,i) {
   const original=useRef(null);
   useEffect(()=>{
     original.current=Audio_.currentBgmKey();
     return ()=>{if(original.current) Audio_.playBGM(original.current);else Audio_.stopBGM();};
   },[]);
+  const bgm = reading ? xmasSpecialBgmOf(music) : 'melo_dear_santa';
   useEffect(()=>{
-    if (!reading) Audio_.playBGM('melo_dear_santa');
-    else if (/停止|終了/.test(music)) Audio_.stopBGM();
-    else Audio_.playBGM(/最終決戦/.test(music)?'melo_battle_5':/戦闘|バトル/.test(music)?'original_battle':
-      /緊迫/.test(music)?'original_pro_battle_02':/幻想|静か|ピアノ/.test(music)?'melo_erfolg_piano':
-      /ダンス/.test(music)?'melo_winter_fall':'melo_dear_santa');
-  },[reading,music]);
+    if (bgm) Audio_.playBGM(bgm); else Audio_.stopBGM();
+  },[bgm]);
+  // 場所の環境音。表紙では鳴らさない。画面を隠したとき・閉じたときは止める
+  const amb = reading ? xmasSpecialAmbOf(scene) : 'none';
+  useEffect(()=>{
+    if (typeof Audio_.nvAmbient !== 'function') return undefined;
+    const set = () => { void Audio_.nvAmbient(document.hidden ? 'none' : amb); };
+    set();
+    document.addEventListener('visibilitychange', set);
+    return ()=>{ document.removeEventListener('visibilitychange', set); };
+  },[amb]);
+  useEffect(()=>()=>{ if (typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient('none'); },[]);
   useEffect(()=>{
     const src = reading && xmasSpecialSe[se];
     if (!src) return;
