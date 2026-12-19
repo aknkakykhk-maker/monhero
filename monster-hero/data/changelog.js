@@ -35,18 +35,59 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-19 22:02", type:'update', group:'ui', title:'図鑑と曲の鑑賞画面の動作を軽くしました', status:'new',
+    date: "2026-12-20 00:19", type:'update', group:'rhythm', title:'長い曲を遊ぶときの動作を軽くしました', status:'new',
     items:[
-      'モンスター図鑑を開いたときに、画面の近くのモンスターの絵から読み込むようにしました。見た目は変わりません。',
-      'モンヒロビートの曲の鑑賞画面で、歌詞カードはめくったときに読み込むようにしました。',
+      'iPhone・iPad で長い曲を遊ぶとき、鳴らし終えた曲の始めの部分を早めに片づけるようにしました。聞こえ方は変わりません。',
+      '演奏のあとの振り返りを、遊んでいる間に記録を重ねて持たずに数えるようにしました。表示は変わりません。',
     ],
   },
   {
-    date: "2026-12-19 21:13", type:'content', group:'rhythm', status:'new',
+    // クリスマス特別編の公開(印 XMAS_SPECIAL_OPEN)。★日時は公開の日に実時刻へ直す(予告の告知の notifyUntil と notifyFrom も同じ時刻に)。
+    //   一覧は作品名だけ(社長の決め)。中身・終盤・クリア後の事は書かない(ネタバレ)
+    date: "2026-12-19 23:33", type:'content', group:'event', title:'【開催中】『光の輪に花が咲くまで』', status:'new', visibleFrom:'2026-12-19T23:33:00+09:00',
+    image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
+    assistantNotice:{ id:'update_notice_xmas_special_2026_open_v1', type:'content', notifyFrom:'2026-12-19T23:33:00+09:00', notifyUntil:'2026-12-31T04:00:00+09:00' },
+    items:[
+      'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が加わりました。',
+      '白いうさぎとみゅあの、クリスマスの物語です。',
+      'イベントページの「物語」の1番上にある、特別編の入口から読めます。',
+      '読む前に、心の声を出すかどうかを選べます。読んだところは、しおりで覚えています。',
+    ],
+  },
+  {
+    // フロリエルの公開(印 FLORIEL_OPEN)。★日時は公開の日に実時刻へ直す。
+    //   絵は tools/image/make-floriel-lineage-notice.js(RELEASE=1)と make-floriel-release-notice.js(紹介カード。技を直したら流し直す)
+    date: "2026-12-19 23:33", type:'update', group:'monster', title:'新モンスター「フロリエル」が仲間になりました', status:'new', visibleFrom:'2026-12-19T23:33:00+09:00',
+    image:'images/events/floriel-release-notice.jpg?v=c1039b452998',
+    items:[
+      '雪うさぎのような姿をした珍しいアーク「フロリエル」が登場。マーケットに円盤石が並びます。',
+      '勇者特性「花開く意志」は、防御したターンに花が咲き、EXで花を使うほど、ちからが上がります。',
+      '固有技「戴け凍て星の花冠」は、与えたダメージの一部で追い打ちし、次のターンに受けるダメージを1回だけ半分にします。',
+      'タクティクスのEX「花結びの輪舞」は、花を全部使って、仲間の固有技を手札に呼びます。',
+    ],
+    gallery:[
+      { caption:'フロリエルの紹介', image:'images/events/floriel-profile.jpg?v=b204739e3fc7' },
+      { caption:'フロリエル 染色イメージ「森のいちご」(①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', image:'images/events/floriel-dye-preview.jpg?v=496259320803' },
+      { caption:'フロリエル 変身前の染色イメージ「月夜のうさぎ」(①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様)', image:'images/events/floriel-dye-preview-before.jpg?v=5bf7af4b1f10' },
+    ],
+    assistantNotice:{ id:'update_notice_floriel_release_v1', type:'market', notifyFrom:'2026-12-19T23:33:00+09:00' },
+  },
+  {
+    date: "2026-12-19 23:00", seenAliases:['update-1b6oyhp'], type:'update', group:'ui', title:'図鑑・曲の鑑賞画面・音の動作を軽くしました', status:'new',
+    items:[
+      '■図鑑と曲の鑑賞画面',
+      'モンスター図鑑を開いたときに、画面の近くのモンスターの絵から読み込むようにしました。見た目は変わりません。',
+      'モンヒロビートの曲の鑑賞画面で、歌詞カードはめくったときに読み込むようにしました。',
+      '■音',
+      '画面で流れていた曲をモンヒロビートで遊ぶとき、同じ曲を二重に持たないようにしました。聞こえ方は変わりません。',
+    ],
+  },
+  {
+    date: "2026-12-19 21:13", seenAliases:['content-13fs54m'], type:'content', group:'rhythm', status:'new',
     title:'「The City Beneath the Comets」のフル版を追加しました',
     image:'images/song-art/the-city-beneath-the-comets.jpg?v=8fd08d30ea81',
     items:[
-      'モンヒロビートの「The City Beneath the Comets」に、フル版（4分56秒）が加わりました。曲選びで、フル版と short ver.（これまでの曲）を切り替えて遊べます。',
+      'モンヒロビートの「The City Beneath the Comets」に、フル版（4分56秒）が加わりました。曲選びで、フル版と short ver.（これまでの曲）を切り替えて遊べます。',
       'フル版では歌詞も表示できます。HARD 以上では CHAIN SLIDE も出てきます。',
       'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.22 ／ EXPERT Lv.35 ／ MASTER Lv.48 ／ HELL Lv.62 です。',
       'ノーツ数は 691 ／ 794 ／ 1076 ／ 1291 ／ 1418 ／ 1146 です。',
@@ -81,7 +122,7 @@ const CHANGELOG = [
   {
     date: "2026-12-19 09:20", type:'content', group:'event', title:'【予告】『光の輪に花が咲くまで』', status:'new',
     image:'images/events/xmas-special-2026-notice-wide.jpg?v=e80b21cd1179',
-    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-31T04:00:00+09:00' },
+    assistantNotice:{ id:'update_notice_xmas_special_2026_teaser_v1', type:'content', notifyUntil:'2026-12-19T23:33:00+09:00' }, // 予告の告知は公開の時刻で止める(公開の告知と重ねない・聖夜の名探偵の予告と同じ形)。項目は残す
     items:[
       'クリスマスイベント『聖夜の名探偵』に、特別編『光の輪に花が咲くまで』が近日加わります。',
       '白いうさぎとみゅあの、クリスマスの物語です。',

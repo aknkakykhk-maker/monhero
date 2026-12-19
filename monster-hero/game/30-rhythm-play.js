@@ -5491,7 +5491,6 @@ const RhythmTapTest = ({
         run._assistStreak = 0;
       }
     }
-    (run.liveLog || (run.liveLog = [])).push([Number(note.timeMs) || 0, judgment]);
     if (luckOn) {
       const luckNow = run.audio?.songTimeMs?.() ?? 0;
       const rushActive = run.luckRushUntil != null && luckNow < run.luckRushUntil;
@@ -5920,9 +5919,9 @@ const RhythmTapTest = ({
       standalone: touchDiag.standalone
     } : null;
     const liveLogEndMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
-    const liveLog = rhythmLiveLogSections(run.liveLog, liveLogEndMs);
+    const liveLog = rhythmLiveLogSections(run.notes, liveLogEndMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const liveLogDownMs = failed && Number.isFinite(run.liveLogDownMs) ? run.liveLogDownMs : null;
-    const liveLogPick = rhythmLiveLogPick(run.liveLog, liveLogEndMs, liveLogDownMs);
+    const liveLogPick = rhythmLiveLogPick(run.notes, liveLogEndMs, liveLogDownMs, RHYTHM_LIVE_LOG_SECTIONS, true);
     const celebrateTitle = achievements.allMarvelous ? 'ALL MARVELOUS!!' : achievements.allExcellent ? 'ALL EXCELLENT!!' : achievements.fullCombo ? 'FULL COMBO!' : null;
     const showCelebrate = !!celebrateTitle && !failed && rhythmFxOn(settings, 'fullComboBig', true);
     const previousBestScore = Math.max(0, Math.floor(Number(run.startBestScore) || 0));
