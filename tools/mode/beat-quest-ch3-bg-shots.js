@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト第3章の背景(ぽっけの絵)が出る場面を撮る(2026-12-19 浜・浜の林・鈴の通りの差し替え)。
-//   node tools/mode/beat-quest-ch3-bg-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390] [--before]
-// 第1話(浜)・第2話(浜の林)・第3話(鈴の通り)の始まりのお話を流し、その背景が出た所で止めて撮る。<話>-<幅>x<高さ>-<before|after>.png
+//   node tools/mode/beat-quest-ch3-bg-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390] [--before] [--only ep5-herb-hill,ep6-island-inn]
+// 第1話(浜)・第2話(浜の林)・第3話(鈴の通り)・第5話(薬草畑)・第6話(島の宿)の始まりのお話を流し、その背景が出た所で止めて撮る。<話>-<幅>x<高さ>-<before|after>.png
 // --before … 配る台本(data/assistants.js)の当て先だけを前の仮の絵(第2章の絵)に戻して撮る(ファイルは書き換えない)
 // 保存データは撮るブラウザの中だけ。Supabase は空で返す
 'use strict';
@@ -10,16 +10,19 @@ const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), BEFORE = args.includes('--before');
+const ONLY = String(argOf('--only', '')).split(',').filter(Boolean); // 撮る場面を絞る(tag の並び)
 const SIZES = String(argOf('--sizes', '390x844,320x568,844x390')).split(',').map((s) => s.split('x').map(Number));
 const PORT = 8970 + Math.floor(Math.random() * 200);
 // 撮る話: お話の id と、その背景の名前(差し替え後)・前の仮の名前
 const EPS = [
-  { tag: 'ep1-beach', id: 'bq_ch3_ep1_start', bg: 'bq3_beach', old: 'bq2_breakwater_dawn' },
-  { tag: 'ep2-grove', id: 'bq_ch3_ep2_start', bg: 'bq3_grove', old: 'bq2_fog_bridge' },
-  { tag: 'ep3-bell-town', id: 'bq_ch3_ep3_start', bg: 'bq3_bell_town', old: 'bq2_harbor_clear' },
-];
-const NEW_MAP = "'<island_beach・仮>': 'bq3_beach', '<island_grove・仮>': 'bq3_grove', '<bell_town・仮>': 'bq3_bell_town',";
-const OLD_MAP = "'<island_beach・仮>': 'bq2_breakwater_dawn', '<island_grove・仮>': 'bq2_fog_bridge', '<bell_town・仮>': 'bq2_harbor_clear',";
+  { tag: 'ep1-beach', id: 'bq_ch3_ep1_start', key: 'island_beach', bg: 'bq3_beach', old: 'bq2_breakwater_dawn' },
+  { tag: 'ep2-grove', id: 'bq_ch3_ep2_start', key: 'island_grove', bg: 'bq3_grove', old: 'bq2_fog_bridge' },
+  { tag: 'ep3-bell-town', id: 'bq_ch3_ep3_start', key: 'bell_town', bg: 'bq3_bell_town', old: 'bq2_harbor_clear' },
+  { tag: 'ep5-herb-hill', id: 'bq_ch3_ep5_start', key: 'herb_hill', bg: 'bq3_herb_hill', old: 'bq2_fog_bridge' },
+  { tag: 'ep6-island-inn', id: 'bq_ch3_ep6_start', key: 'island_inn', bg: 'bq3_island_inn', old: 'bq2_harbor_inn' },
+].filter((e) => !ONLY.length || ONLY.includes(e.tag));
+// --before: 台本の当て先 '<名前・仮>': 'bq3_*' を前の仮の絵へ戻す
+const toBefore = (src) => EPS.reduce((t, e) => t.replace(`'<${e.key}・仮>': '${e.bg}'`, `'<${e.key}・仮>': '${e.old}'`), src);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
@@ -27,7 +30,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const type = TYPES[path.extname(f)] || 'application/octet-stream';
-    if (BEFORE && f.endsWith(path.join('data', 'assistants.js'))) { res.writeHead(200, { 'Content-Type': type }); res.end(fs.readFileSync(f, 'utf8').replace(NEW_MAP, OLD_MAP)); return; }
+    if (BEFORE && f.endsWith(path.join('data', 'assistants.js'))) { res.writeHead(200, { 'Content-Type': type }); res.end(toBefore(fs.readFileSync(f, 'utf8'))); return; }
     res.writeHead(200, { 'Content-Type': type }); fs.createReadStream(f).pipe(res);
   }).listen(PORT);
   let chromium;
