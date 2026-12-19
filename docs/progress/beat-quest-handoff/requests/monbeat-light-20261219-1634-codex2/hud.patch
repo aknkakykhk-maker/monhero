@@ -1,0 +1,34 @@
+--- a/monster-hero/src/parts/30-rhythm-play.jsx
++++ b/monster-hero/src/parts/30-rhythm-play.jsx
+@@ -1289,5 +1289,5 @@
+ // React が描き直すのは、出す・出さない(0 になった)・段(tier)・FC/AM の印が変わったときだけ。出来上がる画面の中身は前と同じ
+ const RhythmHudCombo=({hud,settings,assistOn,comboPosition,isLandscape,comboRef,comboRingRef,stageOk=false})=>{const comboOn=useRhythmHudPick(hud,h=>h.combo>0),comboTier=useRhythmHudPick(hud,h=>h.combo>0?rhythmComboTier(h.combo):0),countsState=useRhythmHudPick(hud,h=>rhythmHudCountsState(h.counts,h));
+-  const numRef=useRef(null);
++  const numRef=useRef(null),detachedAfterHide=useRef(false);
+   // 板で描いているとき(RHYTHM_STAGE_HUD・2026-12-06 案B)は、同じ桁数の透明な字だけを置き(箱の大きさ・COMBO の字の位置を前と同じにするため)、桁が変わったときだけ書く
+   const writeNum=useCallback(()=>{const el=numRef.current;if(!el)return;const v=Number(hud.get().combo)||0,stage=stageOk&&RHYTHM_STAGE_HUD.active;
+@@ -1295,7 +1295,10 @@
+     const text=stage?(v>0?'0'.repeat(String(v).length):''):String(v);if(el._mhText!==text){rhythmHudSetText(el,text);el._mhText=text;}
+     if(stage)RHYTHM_STAGE_HUD.combo(el,v,v>0?rhythmComboTier(v):0);},[hud,stageOk]);
+-  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;if(el)writeNum();else if(stageOk&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.combo(null,0,0);},[comboRef,writeNum,stageOk]);
++  const setNumRef=useCallback(el=>{numRef.current=el;if(typeof comboRef==='function')comboRef(el);else if(comboRef)comboRef.current=el;
++    detachedAfterHide.current=el===null&&stageOk&&RHYTHM_STAGE_HUD.active&&RHYTHM_STAGE_HUD.combo(null,0,0)===true;
++    if(el)writeNum();},[comboRef,writeNum,stageOk]);
+   React.useLayoutEffect(()=>hud.subscribe(writeNum),[hud,writeNum]);
+-  React.useLayoutEffect(()=>{writeNum();if(stageOk)RHYTHM_STAGE_HUD.dirty();});
++  // 既に板から消えた数字の後片付けに伴う通知だけ、この回に限って省く。
++  React.useLayoutEffect(()=>{writeNum();if(stageOk&&!detachedAfterHide.current)RHYTHM_STAGE_HUD.dirty();detachedAfterHide.current=false;});
+   if(settings.comboDisplay===false||!comboOn)return null;
+   const comboStatus=settings.comboStatusDisplay===false||assistOn||!countsState||countsState==='broken'?'':countsState;
+--- a/monster-hero/src/parts/30-rhythm-stage-canvas.jsx
++++ b/monster-hero/src/parts/30-rhythm-stage-canvas.jsx
+@@ -510,5 +510,8 @@
+     },
+     pop(sky){(sky?st.sky:st.ground).popAt=nowMs();},
+-    combo(el,value,tier){const C=st.combo;if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
++    combo(el,value,tier){const C=st.combo;
++      // 非表示を計測済みで、その後に React が参照だけ外した場合。消える瞬間とほかの再計測は残す。
++      if(el===null&&value===0&&tier===0&&C.el&&!dirty&&lastRect&&C.value===0&&C.digits===0&&C.tier===0&&C.anchor===null){C.el=null;return true;}
++      if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
+       const tr=Number(tier)||0;if(tr!==C.tier){C.prevTier=C.tier;C.tier=tr;C.tierAt=nowMs();dirty=true;}},
+     comboPop(){st.combo.popAt=nowMs();},
