@@ -1,6 +1,6 @@
 # モンヒロ｜いま何をしてる？
 
-07:36 JST 更新 · 12月20日  
+08:36 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
 ## 🟢 いま動いてる
@@ -29,7 +29,7 @@
 コーデックス1が[試作と比較写真](requests/masmon-lists-light-20261220-0251-codex1.md)を提出。PCの96体で編成を1体選び直す測定の中央値が35→25ms。72組で表示・選択と関連保存値を比較。実機・正式ビルド・main反映は未確認。
 
 **ビークエ｜フロリエル専用化**  
-[本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。[窓口が3点をトオシくんに引き継ぎ](replies/bq-floriel-fx-20261220-0244-chappy-claude.md)。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。[ビークエ戦闘中の変身 #10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)は別のPRでミハリ確認待ち。
+[本人技17枠](requests/bq-floriel-self-20261220-0242-chappy.md)・[武器3系統](requests/bq-floriel-weapon-20261220-0242-chappy.md)を先に共有し、[専用演出・SE18組と縦横の写真](requests/bq-floriel-fx-20261220-0244-chappy.md)も共有済み。[窓口が3点をトオシくんに引き継ぎ](replies/bq-floriel-fx-20261220-0244-chappy-claude.md)。物語・修行だけ。最初の2技は「雪芽よ闇に灯れ」「風花よ宵を斬り裂け」。検証環境のPCで確認。取り込み・正式CI・実iPhoneはこれから。本編は変更なし。[ビークエ戦闘中の変身 #10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)は08:30 JSTにmain入り。待機は変身前、攻撃中だけ変身後。本編から連れてきた個体は変身前の染色も反映。ビークエ生まれは変身後のみ染色。隔離PCで3サイズの比較あり、実機未確認。
 
 **ビークエ｜属性装備**  
 ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main未反映・公開OFF。[窓口が受領](replies/bq-gear-element-storage-20261220-0233-chappy-claude.md)。担当はぽっけのまま、保存方式が固まったらミハリの確認。本人確認待ちなし。
@@ -107,11 +107,14 @@ V2が[main入り（#10260）](https://github.com/aknkakykhk-maker/monhero/pull/1
 
 ## ✅ 先に終わったもの
 
+**ビークエ｜物語の敵91体のオリジナル技**  
+[トオシくんが取り込み #10345](https://github.com/aknkakykhk-maker/monhero/pull/10345)。正本の技表で91体・1,530枠を再照合。第71話に「欠け歯の舌打ち」「はぐれ星の雷輪」。今回の確認はソースのみ。体験版は非公開。
+
 **モンビー｜演奏画面「星渡りの夜」**  
 [#10353でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10353)、[07:23 JSTに配信](https://github.com/aknkakykhk-maker/monhero/actions/runs/50546500537)。PCの28比較点で判定・得点・コンボと表示位置が一致、描画命令26.6%減。実機の速度は未確認。連打・長押し中の別指タップは別件の[#10337](https://github.com/aknkakykhk-maker/monhero/pull/10337)。
 
 **フロリエル｜モンヒロバトルとタクティクスで姿が切り替わる**  
-[待機中は変身前・攻撃中だけ変身後。自分の染色も反映しmain入り #10355](https://github.com/aknkakykhk-maker/monhero/pull/10355)。ビークエ・モンサクは別で未対応。実機・配信は未確認。
+[待機中は変身前・攻撃中だけ変身後。自分の染色も反映しmain入り #10355](https://github.com/aknkakykhk-maker/monhero/pull/10355)。ビークエは別の[#10357](https://github.com/aknkakykhk-maker/monhero/pull/10357)でmain入り、モンサクは審査中。実機は未確認。
 
 **譜面生成ツール｜Rev.50**  
 [メロくん3が取り込み、main入り #10354](https://github.com/aknkakykhk-maker/monhero/pull/10354)。新曲向けの配置の型28→44。マージした差分はツールだけで、既存曲の譜面ファイルに変更なし。[提出時は公開684譜面の指紋が一致](replies/chart-engine-20261220-0312-codex8-claude.md)。
