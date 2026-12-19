@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 22996454ce196aee
+// source-sha256: a5416eac6ecca552
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -127362,6 +127362,24 @@ const tacticsPopupShortText = text => {
   const k = t.search(/[\s　・、]/);
   return k > 0 ? t.slice(0, k) : t;
 };
+const TacticsSlotIdleArt = React.memo(({
+  baseId,
+  src,
+  alt
+}) => React.createElement(MonsterIdleArt, {
+  baseId: baseId,
+  image: React.createElement(DyedMonsterImage, {
+    battleArt: true,
+    baseId: baseId,
+    src: src,
+    alt: alt,
+    style: {
+      width: '58px',
+      height: '58px'
+    },
+    className: "z-10 object-contain drop-shadow-md"
+  })
+}));
 function BattleScreen({
   battleOverlayOpen = false,
   applyTurnDamageReduction,
@@ -131061,6 +131079,10 @@ function BattleScreen({
         },
         className: "z-10 object-contain drop-shadow-md"
       }))
+    }) : tacticsNewLayout && !ecoBattleView && !idleMotionOff && s.colors == null ? React.createElement(TacticsSlotIdleArt, {
+      baseId: s.id,
+      src: s.imgUrl,
+      alt: s.name
     }) : slotArt(React.createElement(DyedMonsterImage, {
       battleArt: true,
       baseId: s.id,
@@ -327673,14 +327695,14 @@ function MsaTechName({
     className: "msa-tn-s"
   }, p))));
 }
-const msaFitTechNames = () => {
+const msaFitTechNames = (scope = document) => {
   try {
     if (typeof window !== 'undefined' && !window.__msaFitHooked) {
       window.__msaFitHooked = true;
       if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => msaFitTechNames());
       window.addEventListener('resize', () => msaFitTechNames());
     }
-    document.querySelectorAll('[data-msa-tn]').forEach(el => {
+    scope.querySelectorAll('[data-msa-tn]').forEach(el => {
       el.style.fontSize = '';
       el.style.letterSpacing = '';
       el.classList.remove('msa-tn-brk', 'msa-tn-tight');
@@ -327921,8 +327943,10 @@ function MsaDistCards({
   dataSide = '',
   look = ''
 }) {
+  const cardsRef = React.useRef(null);
   useEffect(() => {
-    msaFitTechNames();
+    const row = cardsRef.current;
+    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
   });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   const memoOf = d => {
@@ -327930,6 +327954,7 @@ function MsaDistCards({
     return m && Date.now() - m.at < 60000 ? m : null;
   };
   return React.createElement("div", {
+    ref: cardsRef,
     className: `msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`,
     "data-msa-dc": dataSide || '',
     "data-msa-dc-look": look || ''
@@ -328194,8 +328219,9 @@ function MsxManualBar({
   look = ''
 }) {
   const [sheet, setSheet] = useState(sheetInit);
+  const barRef = React.useRef(null);
   useEffect(() => {
-    msaFitTechNames();
+    if (!barRef.current || !barRef.current.closest('[data-msc-match]')) msaFitTechNames();
   });
   if (!opt) return null;
   const isHint = c => !!(opt.hint && opt.hint.type === c.type && (c.key == null || opt.hint.key === c.key) && (c.step == null || opt.hint.step === c.step) && (c.to == null || opt.hint.to === c.to));
@@ -328233,6 +328259,7 @@ function MsxManualBar({
   const maOf = t => maStep ? opt.moveAtk.find(x => x.step === maStep && x.key === t.id) || null : null;
   const maPct = v => Math.round((Number(v) || 0) * 100);
   return React.createElement("div", {
+    ref: barRef,
     className: `msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`,
     "data-msxm": "act"
   }, React.createElement("style", null, MSX_MANUAL_CSS), React.createElement("div", {

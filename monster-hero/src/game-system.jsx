@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e6b5c0c26d055256
+// generated-sha256: 53a30b74085889ff
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -74484,6 +74484,15 @@ const tacticsPopupShortText = (text) => {
   const k = t.search(/[\s　・、]/);
   return k > 0 ? t.slice(0, k) : t;
 };
+// タクティクス新盤面の、色指定のない通常の待機絵だけが対象。
+// 親の札や数値が変わっても、絵の入力が同じなら部位を組み直さない。待機の動きはそのまま。
+const TacticsSlotIdleArt = React.memo(({ baseId, src, alt }) => (
+  <MonsterIdleArt baseId={baseId} image={
+    <DyedMonsterImage battleArt baseId={baseId} src={src} alt={alt}
+      style={{width:'58px',height:'58px'}} className="z-10 object-contain drop-shadow-md"/>
+  }/>
+));
+
 function BattleScreen({
   battleOverlayOpen = false, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
   battleScenarioRef, battleScreenActive, battleScreenStyle, battleSoulMasus, battleSpeed, battleTutorial,
@@ -76742,7 +76751,9 @@ function BattleScreen({
                         charging={attackAnim.charge===true}/>
                     :themedAttack
                       ?<ThemedAttackMotion kind={themedAttack} lunge={attackAnim.charge===false} image={slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)}/>
-                      :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
+                      :tacticsNewLayout&&!ecoBattleView&&!idleMotionOff&&s.colors==null
+                        ?<TacticsSlotIdleArt baseId={s.id} src={s.imgUrl} alt={s.name}/>
+                        :slotArt(<DyedMonsterImage battleArt baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="z-10 object-contain drop-shadow-md"/>)):(<span style={{fontSize:'40px'}} className="z-10 drop-shadow-md">{s?.emoji||''}</span>)}
                   {/* 剣士モッチーの二刀流の軌跡。エイキの桜と同じく攻撃中だけ重ねる。
                       ★動く絵の中に置く。新しい盤面は絵だけが敵へ飛ぶので、枠の側に置くと斬撃が枠に残って敵に届かない */}
                   {/* ガードのバリア(2026-09-29 ユーザー選択「案A バリア」)。構えているあいだは idle、敵の攻撃を受けたら
@@ -150801,7 +150812,7 @@ function MsaTechName({ name, icon = '', className = '' }) {
   );
 }
 // 画面の技名の札で、入りきらない言葉があれば字を 0.5px ずつ小さくする(最低 10px まで。Issue #6807 UI-5: それ以上は小さくせず、言葉の中で折って全文見せる)
-const msaFitTechNames = () => {
+const msaFitTechNames = (scope = document) => {
   try {
     // 字(フォント)が遅れて読み込まれると幅が変わるので、そのあとと、画面の向き・大きさが変わったときにも縮め直す(2026-11-14 社長「札から字がはみ出す」)
     if (typeof window !== 'undefined' && !window.__msaFitHooked) {
@@ -150809,7 +150820,7 @@ const msaFitTechNames = () => {
       if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => msaFitTechNames());
       window.addEventListener('resize', () => msaFitTechNames());
     }
-    document.querySelectorAll('[data-msa-tn]').forEach((el) => {
+    scope.querySelectorAll('[data-msa-tn]').forEach((el) => {
       el.style.fontSize = '';
       el.style.letterSpacing = '';
       el.classList.remove('msa-tn-brk', 'msa-tn-tight');
@@ -150998,13 +151009,19 @@ const msaKindIcon = (t) => (t && t.kind === 'pow' ? '🏋️' : '📖');
 // look='a' … 案A(2列×2段・技の絵・性能の2行。モンサクの試合)。無ければ今までの4列の札
 const MSA_DC_HIT_MEMO = {};
 function MsaDistCards({ list, rep, dist = null, guts = null, hitAt = null, lastMove = null, hintId = null, onOpen = null, busy = false, dataSide = '', look = '' }) {
-  useEffect(() => { msaFitTechNames(); });
+  // モンサクの試合は自分と相手の札が同時に更新される。各列で自分の技名だけを測る。
+  // 画面回転・フォント読み込み・一覧を開いた時の全体調整は従来どおり。
+  const cardsRef = React.useRef(null);
+  useEffect(() => {
+    const row = cardsRef.current;
+    msaFitTechNames(row && row.closest('[data-msc-match]') ? row : document);
+  });
   const ids = Array.isArray(rep) && rep.length === 4 ? rep : msaRepIds(list, null);
   // 2026-11-20 バ-48: 命中%が番ごとに変わる理由が分からない → 前に出した値より上がった/下がったを ▲▼ で出す(同じ技のあいだだけ・理由はガッツ)
   //   手動の帯は番ごとに作り直されるので、覚えは札の外(MSA_DC_HIT_MEMO)に置く。1分より前の覚えは別の試合として使わない
   const memoOf = (d) => { const m = MSA_DC_HIT_MEMO[`${dataSide}:${d}`]; return m && Date.now() - m.at < 60000 ? m : null; };
   return (
-    <div className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
+    <div ref={cardsRef} className={`msa-dc ${look === 'a' ? 'a' : dataSide === 'B' ? 'b2' : ''}`} data-msa-dc={dataSide || ''} data-msa-dc-look={look || ''}><style>{MSA_DC_CSS}</style>
       {[0, 1, 2, 3].map((d) => {
         const at = msaTechsAt(list, d);
         // いまの間合いで、代表でない技を使ったときは、その技を札に出す(観戦で何を撃ったか分かるように)
@@ -151133,7 +151150,11 @@ function useMsxManualMatch(engine, input, choices, key) {
 const msxTechItems = (opt) => (opt && Array.isArray(opt.tech) ? opt.tech : []).map((t) => ({ ...t, id: t.key, hit: Number.isFinite(t.p) ? t.p : 0, power: Number.isFinite(t.power) ? t.power : 1 }));
 function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, title = '', sheetInit = null, look = '' }) {
   const [sheet, setSheet] = useState(sheetInit);
-  useEffect(() => { msaFitTechNames(); });
+  const barRef = React.useRef(null);
+  useEffect(() => {
+    // モンサクの手番では子の MsaDistCards と MsaTechSheet が測る。帯には別の技名はない。
+    if (!barRef.current || !barRef.current.closest('[data-msc-match]')) msaFitTechNames();
+  });
   if (!opt) return null;
   const isHint = (c) => !!(opt.hint && opt.hint.type === c.type && (c.key == null || opt.hint.key === c.key) && (c.step == null || opt.hint.step === c.step) && (c.to == null || opt.hint.to === c.to));
   const go = (c) => { if (!busy && onPick) onPick(c); };
@@ -151163,7 +151184,7 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
   const maOf = (t) => (maStep ? opt.moveAtk.find((x) => x.step === maStep && x.key === t.id) || null : null);
   const maPct = (v) => Math.round((Number(v) || 0) * 100);
   return (
-    <div className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
+    <div ref={barRef} className={`msxm${busy ? ' busy' : ''}${look === 'c' ? ' c' : ''}`} data-msxm="act"><style>{MSX_MANUAL_CSS}</style>
       <div className="msxm-top">
         <span>{busy ? '相手の番…' : 'あなたの番'}</span>
         <b>間合い {MSX_MANUAL_DIST[opt.dist]}</b>
