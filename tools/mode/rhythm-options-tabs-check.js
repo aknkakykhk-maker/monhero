@@ -35,7 +35,8 @@ const grab = (from, to) => {
   const j = game.indexOf(to, i);
   return i >= 0 && j > i ? game.slice(i, j) : '';
 };
-const options = grab('const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null})=>{', '\n// モンスターノーツ用のマスモン設定');
+const options = grab('const RhythmOptions=({', // 引数は足されることがある(2026-12-19 soloOptionsSkin)ので頭だけで探す
+   '\n// モンスターノーツ用のマスモン設定');
 
 // ---- タブ ----
 check('オプションの本体が取り出せている', options.length > 0);

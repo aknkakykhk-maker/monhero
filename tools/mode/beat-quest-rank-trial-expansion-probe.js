@@ -10,7 +10,9 @@ const turn=read('monster-hero/src/parts/39-beat-quest-turn.jsx'), trial=fs.readF
 const scroll=read('monster-hero/data/rhythm-mode.js'), lazy=scroll;
 const hash=turn.match(/^const beatQuestHash = .+;$/m)[0];
 const rankSource=between(trial,'const BEAT_QUEST_TRIAL_RANKS','const beatQuestTrialRankResult');
-const expanded=rankSource.slice(rankSource.indexOf('const beatQuestTrialRankSong'))
+// 本体に曲選び(BEAT_QUEST_TRIAL_EXTRA_GRID・beatQuestTrialRankSong(rank, songId))が入った後は、本体の関数をそのまま使う
+const integrated=rankSource.includes('const BEAT_QUEST_TRIAL_EXTRA_GRID');
+const expanded=integrated ? 'const beatQuestExpanded = (rank, songId) => beatQuestTrialRankSong(rank, songId);' : rankSource.slice(rankSource.indexOf('const beatQuestTrialRankSong'))
  .replace('const beatQuestTrialRankSong = rank =>','const beatQuestExpanded = (rank, songId) =>')
  .replace("song.songId === 'sheriruth'","song.songId === songId")
  .replace('const section = base.section, beat = section.beatMs,', "const original = base.section, beat = original.beatMs, section = songId === 'sheriruth' ? original : { ...original, bars: Math.max(5, original.bars), endMs: Math.max(original.endMs, original.startMs + 20 * beat) },")
@@ -19,6 +21,7 @@ const expanded=rankSource.slice(rankSource.indexOf('const beatQuestTrialRankSong
  .replace('rank === 5 && k === 3', "rank === 5 && k === 3 && (songId === 'sheriruth' || beat >= 320)");
 
 const extra = extraFile ? JSON.parse(fs.readFileSync(extraFile,'utf8')) : {};
+// 本体に入った後は、本体の表(BEAT_QUEST_TRIAL_EXTRA_GRID)と候補の JSON が同じ数字かも確かめる(下で読む)
 for (const [id,g] of Object.entries(extra)) {
   assert.match(id, /^[a-z0-9_]+$/);
   assert.ok(Number.isFinite(g.bpm) && g.bpm >= 125 && g.bpm <= 200, id);
@@ -39,7 +42,7 @@ between(lazy,'const MH_LAZY_NOTES_KEEP=', 'const MONSTER_HERO_EASY_DURATION_MS')
 const ASSISTANT_MASMON_TECHS={species:{Mocchi:[{id:'sk-0400',habit:'crit',rank:1}]}};
 const EXTRA_TRIAL_GRID=${JSON.stringify(extra)}; const TRIAL_GRID={...BEAT_QUEST_SONG_GRID,...EXTRA_TRIAL_GRID};
 const RHYTHM_DIFFICULTIES=[{id:'EXPERT'}]; const RHYTHM_SONGS=Object.keys(TRIAL_GRID).map(songId=>({songId,bgmTrackId:songId}));`,
-rankSource,expanded,
+rankSource,expanded, integrated ? `for (const [id,g] of Object.entries(${JSON.stringify(extra)})) { const h = BEAT_QUEST_TRIAL_EXTRA_GRID[id]; if (!h || ['bpm','zeroMs','startMs','endMs'].some(k => h[k] !== g[k])) throw Error('本体の表と候補の JSON が違う: ' + id); }` : '',
 ].join('\n'),context);
 const run=x=>vm.runInContext(x,context);
 let failures=0;

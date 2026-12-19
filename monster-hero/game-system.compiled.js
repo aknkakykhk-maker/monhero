@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 96fd7e2d785ae7ee
+// source-sha256: a25f890bb0d8b1a0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44165,6 +44165,454 @@ const RhythmViewOptionsSheet = ({
   }, jaWrap('鑑賞のオプションを、いまの演奏の設定に合わせ直します'))));
 };
 const RHYTHM_OPTION_TABS = Object.freeze([['live', '演奏'], ['display', '表示'], ['volume', '音'], ['system', '軽さ・演出']]);
+const RHYTHM_SOLO_OPTIONS_DECK = `/* ソロのオプション専用。ゲームの同じ入力を、調整卓・表示一覧・音量卓・演出ストリップに組み直す。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --deck-bg:#0c0d16;
+  --deck-panel:#181525;
+  --deck-key:#232035;
+  --deck-rail:#43405a;
+  --deck-edge:#6b6480;
+  --deck-white:#efebfa;
+  --deck-gray:#bab4cd;
+  --deck-active:#9de4ec;
+  --deck-active-bg:#183440;
+  --deck-glass:#0a1823;
+  --deck-grid:#264252;
+  background:var(--deck-bg);
+  color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] {
+  background:#12111d;
+  border-color:#4f4565;
+  box-shadow:0 2px #080910;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header {
+  position:relative;
+  isolation:isolate;
+  gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:10px 12px 8px;
+  background:repeating-linear-gradient(126deg,transparent 0 12px,#5d467b26 12px 14px);
+  mask-image:linear-gradient(90deg,transparent 24%,#000);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { color:var(--deck-white);letter-spacing:.02em; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] {
+  border-radius:3px;color:#d0c6e4;box-shadow:inset 0 0 0 1px #433a58;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar]>header .mhg-plate { margin-left:auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-tabs] { gap:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  border-radius:0;border-width:0 0 2px;border-color:#4b415a;
+  background:#1b1727;color:#bdb2cf;text-align:center;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  border-color:var(--deck-active);
+  background:#202b3c;color:#d1f7fc;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"]>span { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-tab]:focus-visible {
+  outline-offset:-3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-scroll] {
+  background:repeating-linear-gradient(90deg,#12101c 0 2px,#0e0d18 2px 4px,#0b0c15 4px calc(100% - 4px),#0e0d18 calc(100% - 4px) calc(100% - 2px),#12101c calc(100% - 2px));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] {
+  display:flex;flex-direction:column;gap:14px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel] > * {
+  margin-block:0 !important;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] {
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  padding:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > h3 {
+  border-block-end:1px solid var(--deck-rail);padding:5px 2px 7px;color:#d3c6e1;
+  font-size:14px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-group] > div { margin-block-start:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-field] {
+  border-radius:0;border-width:0;background:none;padding-inline:0;
+  border-color:#363047;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-title] { color:var(--deck-white); }
+main[data-monbeat-solo-options] [data-rhythm-option-title]+small,
+main[data-monbeat-solo-options] [data-rhythm-option-stepper-label] small:last-child,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] small { color:var(--deck-gray); }
+main[data-monbeat-solo-options] [data-rhythm-option-help] {
+  background:#171326;color:#d8c8e7;border-radius:3px;box-shadow:inset 2px 0 #735c8c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice-hint] { color:#b3cce0; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  background:#10121e;color:#d0f7fa;border-radius:2px;border-color:#465a6c;
+  box-shadow:inset 0 -2px #172d3b;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-choice],[data-rhythm-option-nudge],.mhg-chip) {
+  border-color:#514660;background:var(--deck-key);color:#eae3f6;
+  border-radius:3px;box-shadow:inset 0 1px #ac9bc027,inset 0 -2px #131021;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-color:#504860;border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] { border-radius:0; }
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  color:#d5faff;background:#17303c;box-shadow:inset 0 -2px var(--deck-active);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:disabled { opacity:.5; }
+main[data-monbeat-solo-options] [data-rhythm-option-nudge]:not(:disabled):active { box-shadow:inset 0 -1px #131021; }
+main[data-monbeat-solo-options] [data-rhythm-option-slider] { border-color:#516175; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    --op-progress:calc((attr(value type(<number>), 0) - attr(min type(<number>), 0)) / (attr(max type(<number>), 1) - attr(min type(<number>), 0)) * 100%);
+    background-image:linear-gradient(90deg,#5abccf var(--op-progress),#292336 var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb { background-color:#ace9ef;border-color:#487d91;box-shadow:0 1px #12091e; }
+}
+main[data-monbeat-solo-options] [data-rhythm-option-field][data-rhythm-option-kind="lamp"] [data-rhythm-option-onoff] {
+  padding-inline:3px 12px;background:transparent;border:0;border-radius:2px;
+  box-shadow:none;color:var(--deck-white);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff] {
+  background:#231d32;border-color:#504463;border-radius:3px;
+  box-shadow:inset 0 -2px #13101b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff][aria-checked="true"] {
+  background:#1a2634;border-color:#4b7182;box-shadow:inset 0 -2px #122333;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot {
+  order:2;position:relative;border-radius:999px;width:36px;height:17px;
+  background:#29233a;box-shadow:inset 0 0 0 1px #625475;
+}
+main[data-monbeat-solo-options] .mhg-lamp-dot::after {
+  content:"";position:absolute;top:4px;left:4px;width:9px;height:9px;border-radius:50%;background:#9d8eb4;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  background:#173441;box-shadow:inset 0 0 0 1px #6cabb9;
+}
+main[data-monbeat-solo-options] [aria-checked="true"] > .mhg-lamp-dot::after {
+  background:#adf1f5;left:auto;right:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] {
+  background:#141220;border-color:#544763;box-shadow:0 -3px #090910a6;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin:not(:disabled) {
+  --pl-face:#282135;--pl-face2:#201a2d;--pl-edge:#5d4f73;--pl-under:#090911;--pl-ink:#eee7f8;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] .mhg-plate.thin::before { display:none; }
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] {
+  --pl-face:#1b3846;--pl-face2:#142b39;--pl-edge:#91d7df;--pl-under:#07131b;--pl-ink:#e5fbfd;
+  border-radius:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"] { --pl-ink:#bbb0ce; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] { background:#090811dc; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave] > div {
+  background:#211a2d;border-color:#756887;border-radius:4px;box-shadow:0 5px #0b0712;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] { border-radius:3px;background:#1b3b48;color:#d2fbff;box-shadow:inset 0 0 0 1px #93d6e2; }
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] { border-radius:3px;color:#ede4f7;background:#292138;border-color:#685a83; }
+main[data-monbeat-solo-options] :is(button,input):focus-visible { outline:2px solid #c4f6ff;outline-offset:-3px; }
+
+/* 演奏：速さの実値を計器の主役に。残りの調整は隣または下にまとめる。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] {
+  position:relative; background:#171423;border:1px solid #5a4b70;border-radius:8px 8px 3px 3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > h3 {
+  color:#c3dbe7;margin:0;padding:10px 12px 8px;border-bottom:0;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) {
+  position:relative;
+  padding:8px 12px 10px;
+  background:#121e2e;
+  border-block:1px solid #4a667c;
+  box-shadow:inset 0 1px #344f68,inset 0 -1px #060e1b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"])::before {
+  content:"";display:block;position:absolute;inset:0 auto 0 0;width:3px;background:#7fcdd8;pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-option-field]:has([data-rhythm-option-stepper="noteSpeed"]) [data-rhythm-option-title] {
+  color:#e8f7fa;font-size:15px;line-height:1.25;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] > div:has(>output) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:5px;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output {
+  position:relative;grid-column:1/-1;grid-row:1;isolation:isolate;
+  text-align:left;padding:2px max(14px,5%);font-size:40px;line-height:1.16;min-height:0;
+  letter-spacing:.05em;overflow:hidden;color:#d8faff;
+  background:var(--deck-glass);border:1px solid #506d85;
+  text-shadow:0 2px #070c17;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] output::before {
+  content:"";position:absolute;z-index:-1;inset:0 0 0 min(42%,140px);
+  background:
+    linear-gradient(90deg,#0a1823,transparent 13%,transparent 90%,#0a1823),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='56' viewBox='0 0 208 56'%3E%3Cpath fill='none' stroke='%23264359' d='M0 14h208m0 14H0m0 14h208M26 0v56M52 0v56M78 0v56M104 0v56M130 0v56M156 0v56M182 0v56'/%3E%3Cpath fill='none' stroke='%2330528e' stroke-width='2' d='M0 45h13l7-5h18l6-7 7 5h22l11-17h9l11 20h19l9-17h10l7 9h16l10-15h13l6-11h14'/%3E%3Cpath fill='none' stroke='%237eb6cb' d='M0 41h16l6-4h17l6-7 7 5h23l11-17h7l11 20h20l9-17h10l7 9h16l10-15h12l6-11h14'/%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge] { grid-row:2; }
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(1),
+main[data-monbeat-solo-options] [data-rhythm-option-stepper="noteSpeed"] [data-rhythm-option-nudge]:nth-child(5) {
+  background:#1c2e43;border-color:#546e87;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  padding-inline:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr);gap:8px;
+  padding:7px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="live"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) [data-rhythm-option-field]:not(:has([data-rhythm-option-stepper="noteSpeed"])) {
+  background:#1d172c;border:1px solid #382d49;padding:7px;
+}
+
+/* 表示：長い一覧は設定名を左、大小を変えず操作の形を右へ。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group] > div {
+  padding-inline:3px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] {
+  background:#171522;border:1px solid #49405c;border-radius:3px;
+  padding-inline:9px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) {
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) > [data-rhythm-option-field]:last-child { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  min-width:0;
+}
+
+/* 音：BGMとタップ音の2系統が横で見比べられるミキサー。長い補足は実際の説明のまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] {
+  padding:7px 8px 10px;min-width:0;background:#1b1c2b;border:1px solid #51546d;border-top:2px solid #78bbd1;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field]:nth-child(2) {
+  border-top-color:#9a8bc5;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div > [data-rhythm-option-field] > div:first-child {
+  min-height:32px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-volume-previews] { grid-column:1/-1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) output {
+  grid-area:1 / 1 / 2 / -1;
+  font-size:31px;line-height:1.4;
+  background:repeating-linear-gradient(0deg,#101826 0 3px,#142232 3px 4px);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(1) { grid-area:2/1; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(5) { grid-area:3/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(2) { grid-area:2/2; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button:nth-child(4) { grid-area:3/1; }
+
+/* 軽さ・演出：既存の演奏見本を映写フィルムの大きなコマに。選択以外の絵はそのまま。 */
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:3px;background:#211a2f;color:#ded0eb;border-color:#544366;position:relative;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] img {
+  aspect-ratio:1.8;object-fit:cover;object-position:center 61%;
+  box-shadow:0 1px #443752;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  background:#1d3443;border-color:#87d4de;color:#d4faff;
+  box-shadow:inset 3px 0 #87d4de;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"]::after {
+  content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#a9f7fa;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] {
+  border-bottom:1px solid #473753;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [data-rhythm-options-group="まとめて決める"] > div:has([class*="bg-slate-950"]) {
+  padding:0 6px;
+}
+
+/* 見え方の切替はゲームが組んだ横向き用の行を基準にする。強制回転も同じ条件。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tabs] { gap:4px; }
+main[data-monbeat-solo-options] [data-rhythm-options-bar]:has(nav.flex-1) [data-rhythm-options-tab] { min-height:42px; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel]:has([class*="grid-cols-3"]) [data-rhythm-options-group] > div > [data-rhythm-option-field] { min-width:0; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) {
+  align-items:center;grid-template-columns:1fr 1fr minmax(150px,.72fr);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) > [data-rhythm-volume-previews] {
+  grid-column:3;grid-template-columns:1fr;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) > div:has(>output) {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+main[data-monbeat-solo-options] [data-rhythm-options-panel="volume"] [data-rhythm-options-group="よく触る設定"] > div:has(> [class*="bg-slate-950"]) :is([data-rhythm-option-stepper="bgmVolume"],[data-rhythm-option-stepper="noteSeVolume"]) button { grid-area:2/auto; }
+main[data-monbeat-solo-options] [data-rhythm-options-panel="system"] [class*="grid-cols-3"] [data-rhythm-look-presets] > div:first-child {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media (max-width:355px) {
+  [data-mh-view-rotation="false"] main[data-monbeat-solo-options] [data-rhythm-options-bar] h2 { font-size:19px; letter-spacing:0; }
+  main[data-monbeat-solo-options] [data-rhythm-options-panel="display"] [data-rhythm-options-group="よく触る設定"] > div:not([class*="grid-cols-3"]) { grid-template-columns:1fr; }
+}`;
+const RHYTHM_SOLO_OPTIONS_CONTROLS = `/* ソロのオプションV2に重ねる。レイアウト、クリック面積、文言、選択や保存の処理は変えない。 */
+main[data-rhythm-options][data-monbeat-solo-options] {
+  --opt-key:#8df7ff;
+  --opt-ink:#11182a;
+  --opt-silk:#ccc6de;
+  --opt-rail:#5c5b76;
+  --opt-deep:#121627;
+  --opt-steel:#1d2339;
+  --opt-key-bed:#0e1724;
+}
+/* 印刷ラベル。戻る・見本・説明は、主操作のように箱で囲まない。 */
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"],
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin,
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip,
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  background:transparent;
+  border-color:transparent;
+  border-radius:0;
+  color:var(--opt-silk);
+  box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-bar] [aria-label="戻る"] { border-inline-end-color:var(--opt-rail); }
+main[data-monbeat-solo-options] [data-rhythm-option-preview-open].mhg-plate.thin {
+  border-bottom-color:#7c85a7;color:#e0e7fa;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-preview-open],[data-rhythm-calibrator-open])>span {
+  filter:saturate(0);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip > span {
+  text-decoration:underline solid #757192;text-underline-offset:.24em;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-help-open].mhg-chip[aria-expanded="true"] {
+  color:var(--opt-key);box-shadow:inset 0 -1px #687f9b;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab] {
+  background:transparent;box-shadow:none;color:var(--opt-silk);
+  border-radius:0;border-bottom-color:#45485f;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] {
+  background:transparent;color:#dcfaff;
+  border-bottom-color:var(--opt-key);
+}
+main[data-monbeat-solo-options] [data-rhythm-options-actions] button:not([data-rhythm-options-save]).mhg-plate.thin {
+  color:#d3cbe1;border-bottom-color:#706980;
+}
+/* 数値は一つの操作台。手前の粗調整は削り出したキー、細調整は刻印。 */
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] > div:has(>output) {
+  background:var(--opt-key-bed);
+  box-shadow:inset 0 -1px #464e65;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] output {
+  border-color:#526c85;border-radius:0;box-shadow:inset 0 -1px #28435a;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] {
+  isolation:isolate;position:relative;
+  border-color:transparent;background:transparent;
+  border-radius:0;color:#e5edf7;box-shadow:inset 0 -1px #6a718c;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5)) {
+  background:transparent;border-color:transparent;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:is(:nth-child(1),:nth-child(5))::before {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
+  background:var(--opt-steel);box-shadow:inset 0 1px #5a6682,inset 0 -3px #394969;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:nth-child(1)::before {
+  clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:enabled:active::before {
+  box-shadow:inset 0 1px #5a6682,inset 0 -1px #394969;
+  background:#23334b;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge]:disabled { color:#a4a7b8; }
+@supports (background-image:linear-gradient(90deg,#fff calc(attr(value type(<number>),0) * 1%),#000 0)) {
+  main[data-monbeat-solo-options] [data-rhythm-option-slider] {
+    border-radius:1px;
+    background-image:linear-gradient(90deg,#4b99b8 var(--op-progress),#222a3c var(--op-progress)) !important;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-webkit-slider-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+  main[data-monbeat-solo-options] [data-rhythm-option-slider]::-moz-range-thumb {
+    border-radius:2px;background:#a9eef4;border-color:#527189;
+    box-shadow:inset 0 -3px #558bad;
+  }
+}
+/* 設定の選択は一列の札。切替は端に寄せた小型のスライドスイッチ。 */
+main[data-monbeat-solo-options] [data-rhythm-option-segments] > div:first-child {
+  border-radius:0;border-color:#54566f;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice] {
+  background:transparent;border-color:#50536b;box-shadow:none;color:#d4cade;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-choice][aria-pressed="true"] {
+  background:#192b3c;color:#edf9fb;box-shadow:inset 0 -2px var(--opt-key);
+}
+main[data-monbeat-solo-options] :is([data-rhythm-option-onoff],[data-rhythm-option-onoff][aria-checked="true"]) {
+  background:transparent;border-radius:0;border-color:transparent;
+  border-bottom-color:#4c5069;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot,
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot {
+  border-radius:2px;box-shadow:inset 0 0 0 1px #70708a, inset 0 2px #0a101b;
+  background:#191c29;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp > .mhg-lamp-dot::after {
+  width:11px;top:3px;height:11px;border-radius:1px;background:#a9a0bd;
+  box-shadow:inset 0 -2px #817795;
+}
+main[data-monbeat-solo-options] [data-rhythm-option-onoff].mhg-tag.lamp[aria-pressed="true"] > .mhg-lamp-dot::after {
+  background:var(--opt-key);box-shadow:inset 0 -2px #4d9ebb;
+}
+main[data-monbeat-solo-options] :is([data-rhythm-calibrator-open],[data-rhythm-volume-previews] .mhg-plate.thin) {
+  border-radius:0;border-color:#707e9a;background:#191f33;
+  box-shadow:inset 0 -1px #535e7d;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset] {
+  border-radius:0;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-look-preset][aria-pressed="true"] {
+  box-shadow:inset 0 -2px #7bdce7;border-color:#7bdce7;
+}
+/* 変更した時だけ現れる一つの主キー。記録済みは光らせず状況を読む欄に。 */
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"],
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save] {
+  position:relative;isolation:isolate;box-shadow:none;
+  border-radius:0;background:transparent;color:#07152a;
+  border-color:transparent;text-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]::before {
+  display:block;content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0;height:auto;opacity:1;border-radius:0;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:#87f5ff;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"]:active::before,
+main[data-monbeat-solo-options] [data-rhythm-options-leave-save]:active::before {
+  box-shadow:inset 0 -1px #246f9c;background:#66ddff;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="false"].mhg-plate.thin {
+  border-radius:0;color:#b9b4cc;background:#121521;border-color:#3d435d;box-shadow:none;
+}
+main[data-monbeat-solo-options] [data-rhythm-options-leave-discard] {
+  background:transparent;border-radius:0;border-color:transparent;border-bottom-color:#71758f;
+}
+main[data-monbeat-solo-options] :is(button,input):focus-visible {
+  outline:2px solid #effdff;outline-offset:-3px;
+}
+@media(forced-colors:active) {
+  main[data-monbeat-solo-options] [data-rhythm-option-stepper] [data-rhythm-option-nudge] { border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] { color:ButtonText;border-color:ButtonText; }
+  main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] { color:Highlight;border-bottom-color:Highlight; }
+}`;
 const RhythmOptions = ({
   value,
   onSave,
@@ -44174,7 +44622,8 @@ const RhythmOptions = ({
   calibrationResult = null,
   onClearCalibration = null,
   onPreview = null,
-  initialDraft = null
+  initialDraft = null,
+  soloOptionsSkin = false
 }) => {
   const [draft, setDraft] = useState(() => normalizeRhythmSettings(initialDraft || value));
   const [message, setMessage] = useState('');
@@ -44539,13 +44988,18 @@ const RhythmOptions = ({
   };
   return React.createElement("main", {
     "data-rhythm-options": true,
+    "data-monbeat-solo-options": soloOptionsSkin ? "" : undefined,
     className: "flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white",
     style: {
       paddingTop: 'var(--mh-sa-top)',
       paddingLeft: 'var(--mh-sa-left, 0px)',
       paddingRight: 'var(--mh-sa-right, 0px)'
     }
-  }, React.createElement("div", {
+  }, soloOptionsSkin && React.createElement(React.Fragment, null, React.createElement("style", {
+    "data-rhythm-solo-options-deck": true
+  }, RHYTHM_SOLO_OPTIONS_DECK), React.createElement("style", {
+    "data-rhythm-solo-options-controls": true
+  }, RHYTHM_SOLO_OPTIONS_CONTROLS)), React.createElement("div", {
     "data-rhythm-options-bar": true,
     className: `z-10 shrink-0 border-b border-cyan-400/15 bg-slate-950/95 ${wide ? 'flex items-center gap-3' : ''}`
   }, React.createElement("header", {
@@ -59776,25 +60230,214 @@ const BEAT_QUEST_TRIAL_RANKS = Object.freeze([Object.freeze({
   counts: [3, 3, 4, 3, 3, 4, 3, 3, 4, 3, 4, 3, 4, 3, 3, 4, 1]
 })]);
 const beatQuestTrialRankTotal = row => row.counts.reduce((sum, count) => sum + count, 0);
-const beatQuestTrialRankSong = rank => {
+const BEAT_QUEST_TRIAL_EXTRA_GRID = Object.freeze({
+  black_shout: Object.freeze({
+    bpm: 185.07,
+    zeroMs: 2285.8,
+    startMs: 74906.97,
+    endMs: 109188
+  }),
+  brand_new_sky: Object.freeze({
+    bpm: 146.143,
+    zeroMs: 438.1,
+    startMs: 138385.18,
+    endMs: 150024
+  }),
+  close_to_your_heart: Object.freeze({
+    bpm: 129.967,
+    zeroMs: 570.5,
+    startMs: 17190.1,
+    endMs: 120204
+  }),
+  kiki_issen: Object.freeze({
+    bpm: 155.011,
+    zeroMs: 188.4,
+    startMs: 189078.22,
+    endMs: 261841
+  }),
+  emerald_rush: Object.freeze({
+    bpm: 151.507,
+    zeroMs: 487.8,
+    startMs: 87612.49,
+    endMs: 146052
+  }),
+  makutsu_no_senritsu: Object.freeze({
+    bpm: 143.903,
+    zeroMs: 38,
+    startMs: 28390.43,
+    endMs: 148584
+  }),
+  monster_hero_another: Object.freeze({
+    bpm: 171.097,
+    zeroMs: 1268.3,
+    startMs: 72806.67,
+    endMs: 154720
+  }),
+  mou_hitotsu_no_sekai_e: Object.freeze({
+    bpm: 187.5,
+    zeroMs: 384.1,
+    startMs: 145024.1,
+    endMs: 226980
+  }),
+  seasons_of_a_little_plaza: Object.freeze({
+    bpm: 169.505,
+    zeroMs: 417.8,
+    startMs: 25903.77,
+    endMs: 149304
+  }),
+  senjou_no_shippuu: Object.freeze({
+    bpm: 139.966,
+    zeroMs: 321.3,
+    startMs: 15753.62,
+    endMs: 193593
+  }),
+  six_eternel_remix: Object.freeze({
+    bpm: 162.641,
+    zeroMs: 1452.6,
+    startMs: 70807.81,
+    endMs: 150408
+  }),
+  the_kiosk_beat: Object.freeze({
+    bpm: 196.98,
+    zeroMs: 1082.2,
+    startMs: 113174.8,
+    endMs: 185760
+  }),
+  winter_fall: Object.freeze({
+    bpm: 166.09,
+    zeroMs: 2010,
+    startMs: 38134.99,
+    endMs: 291866
+  }),
+  anima: Object.freeze({
+    bpm: 183.5,
+    zeroMs: 200,
+    startMs: 59055.59,
+    endMs: 115344
+  }),
+  monster: Object.freeze({
+    bpm: 135.01,
+    zeroMs: 494,
+    startMs: 238698.58,
+    endMs: 265068
+  }),
+  crazy_party_night_full: Object.freeze({
+    bpm: 127.992,
+    zeroMs: 456,
+    startMs: 186092.6,
+    endMs: 245160
+  }),
+  mf_ichika_mix: Object.freeze({
+    bpm: 169,
+    zeroMs: 40,
+    startMs: 12821.07,
+    endMs: 144640
+  }),
+  kindan_no_resistance: Object.freeze({
+    bpm: 179.997,
+    zeroMs: 76.1,
+    startMs: 36076.7,
+    endMs: 163440
+  }),
+  the_city_beneath_the_comets: Object.freeze({
+    bpm: 170.466,
+    zeroMs: 1054.3,
+    startMs: 110870.92,
+    endMs: 160020
+  }),
+  pandora_boss_remix: Object.freeze({
+    bpm: 161.718,
+    zeroMs: 452.7,
+    startMs: 117693.82,
+    endMs: 199414
+  }),
+  crossing_field: Object.freeze({
+    bpm: 178.97,
+    zeroMs: 792.7,
+    startMs: 12861.76,
+    endMs: 89208
+  }),
+  big_bridge_no_shitou: Object.freeze({
+    bpm: 177.72,
+    zeroMs: 349.6,
+    startMs: 97581.2,
+    endMs: 144612
+  }),
+  lamia: Object.freeze({
+    bpm: 199.03,
+    zeroMs: 155.9,
+    startMs: 12214.38,
+    endMs: 143491
+  })
+});
+const beatQuestTrialRankSongs = owned => {
+  const listed = new Set((typeof rhythmDemoSongs === 'function' ? rhythmDemoSongs(RHYTHM_SONGS) : RHYTHM_SONGS).map(song => song.songId));
+  const out = [];
+  for (const songId of [...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)]) {
+    const grid = BEAT_QUEST_SONG_GRID[songId],
+      track = RHYTHM_SONGS.find(song => song.songId === songId);
+    if (grid && grid.bgm && !track) {
+      out.push({
+        songId,
+        name: grid.name || songId
+      });
+      continue;
+    }
+    if (!track || !listed.has(songId)) continue;
+    if (typeof rhythmSongLocked === 'function' && rhythmSongLocked(songId, owned)) continue;
+    out.push({
+      songId,
+      name: track.displayName || songId
+    });
+  }
+  return out.sort((a, z) => a.songId === 'sheriruth' ? -1 : z.songId === 'sheriruth' ? 1 : a.name.localeCompare(z.name, 'ja'));
+};
+const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
   const sample = BEAT_QUEST_TRIAL_RANKS[rank - 1];
   const technique = ASSISTANT_MASMON_TECHS.species.Mocchi.find(t => t.id === 'sk-0400');
-  const track = RHYTHM_SONGS.find(song => song.songId === 'sheriruth');
+  const extra = BEAT_QUEST_TRIAL_EXTRA_GRID[songId],
+    grid = BEAT_QUEST_SONG_GRID[songId];
+  const listed = RHYTHM_SONGS.find(song => song.songId === songId);
+  const track = listed ? {
+    bgmTrackId: listed.bgmTrackId,
+    artwork: listed.artwork,
+    name: listed.displayName
+  } : grid && grid.bgm ? {
+    bgmTrackId: grid.bgm,
+    artwork: '',
+    name: grid.name || songId
+  } : null;
   const difficulty = RHYTHM_DIFFICULTIES.find(d => d.id === 'EXPERT');
   if (!sample || !technique || !track || !difficulty) return null;
-  const base = beatQuestTechChart(technique, track.songId, 3, false);
+  const extraBeat = extra ? 60000 / extra.bpm : 0;
+  const base = extra ? {
+    section: {
+      startMs: extra.startMs,
+      endMs: extra.startMs + 20 * extraBeat,
+      beatMs: extraBeat,
+      bars: 5
+    },
+    level: 1,
+    durationMs: Math.round(extra.startMs + 20 * extraBeat),
+    laneCount: 6
+  } : beatQuestTechChart(technique, songId, 3, false);
   if (!base) return null;
-  const section = base.section,
-    beat = section.beatMs,
-    start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  const original = base.section,
+    beat = original.beatMs;
+  const section = songId === 'sheriruth' ? original : {
+    ...original,
+    bars: Math.max(5, original.bars || 0),
+    endMs: Math.max(original.endMs, original.startMs + 20 * beat)
+  };
+  const start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
   let step = 0;
   const notes = sample.counts.flatMap((n, k) => {
     const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
     const times = chord ? [0, 0] : n === 1 ? [0] : n === 2 ? [0, .5] : n === 3 ? k % 2 ? [0, .25, .5] : [0, .5, .75] : [0, .25, .5, .75];
     return times.map((delta, i) => {
       const hand = step++ % 2,
-        timeMs = Math.round(start + (k + delta) * beat);
-      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3);
+        timeMs = Math.round(start + (k + (songId !== 'sheriruth' && rank === 5 && beat < 320 && k === 5 && delta === .5 ? .375 : delta)) * beat);
+      const air = rank >= 3 && (k === 6 || k === 7 || rank >= 4 && (k === 12 || k === 13) || rank === 5 && k === 3 && (songId === 'sheriruth' || beat >= 320));
       const lane = (rank === 1 ? (k >> 2) % 2 : (k + i + Math.floor(k / 4)) % 3) + 3 * hand;
       const flick = rank >= 2 && !air && !chord && i === 0 && (k === 4 || k === 12 || rank > 2 && k === 8);
       if (flick) {
@@ -59833,13 +60476,15 @@ const beatQuestTrialRankSong = rank => {
   }, section, 5, false, 2);
   const chart = beatQuestWithFx({
     ...base,
+    section,
+    durationMs: Math.round(section.endMs),
     notes,
     totalNotes: notes.length,
     fx
   });
   const song = {
     songId: 'beat_quest_debug_rank_trial',
-    displayName: `Sheriruth・技ランク${rank}`,
+    displayName: `${track.name}・技ランク${rank}`,
     bgmTrackId: track.bgmTrackId,
     artwork: track.artwork,
     chunkAudio: true,
@@ -59850,6 +60495,7 @@ const beatQuestTrialRankSong = rank => {
   };
   return {
     rank,
+    songId,
     song,
     difficulty,
     atMs: Math.max(0, Math.round(section.startMs - 400))
@@ -59874,9 +60520,14 @@ const BeatQuestTrialRankScreen = ({
     [error, setError] = useState(false);
   const lock = useRef(false),
     runBgm = useRef(null);
+  const owned = useRhythmOwnedSongs();
+  const songs = useMemo(() => beatQuestTrialRankSongs(owned), [owned]);
+  const [songId, setSongId] = useState('sheriruth');
+  const pick = songs.some(x => x.songId === songId) ? songId : songs[0] && songs[0].songId || 'sheriruth';
+  const songName = (songs.find(x => x.songId === pick) || {}).name || 'Sheriruth';
   const choose = rank => {
     if (lock.current) return;
-    const plan = beatQuestTrialRankSong(rank);
+    const plan = beatQuestTrialRankSong(rank, pick);
     if (!plan) {
       setError(true);
       return;
@@ -59896,11 +60547,12 @@ const BeatQuestTrialRankScreen = ({
   const complete = result => {
     if (!active || !lock.current) return;
     const values = beatQuestTrialRankResult(result);
+    const key = `${active.songId}:${active.rank}`;
     setResults(prev => ({
       ...prev,
-      [active.rank]: {
+      [key]: {
         ...values,
-        plays: (prev[active.rank]?.plays || 0) + 1
+        plays: (prev[key]?.plays || 0) + 1
       }
     }));
     returnFromPlay();
@@ -59942,16 +60594,26 @@ const BeatQuestTrialRankScreen = ({
     className: "text-base font-black text-amber-100"
   }, "技ランク譜面の試し打ち"), React.createElement("p", {
     className: "text-[11px] text-slate-300"
-  }, "Sheriruth・同じ区間を5つの譜面で"))), React.createElement("div", {
+  }, songName, "・同じ区間を5つの譜面で"))), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto px-3 pt-2",
     style: {
       paddingBottom: 'max(12px, env(safe-area-inset-bottom))'
     }
   }, React.createElement("div", {
     className: "mx-auto max-w-2xl"
-  }, React.createElement("p", {
+  }, React.createElement("label", {
+    className: "mb-2 block text-xs text-slate-300"
+  }, "曲(", songs.length, "曲)", React.createElement("select", {
+    "data-bq-rank-trial-song": true,
+    value: pick,
+    onChange: e => setSongId(e.target.value),
+    className: "mt-1 block w-full min-h-[44px] rounded-lg border border-amber-100/35 bg-slate-900 px-2 text-sm text-amber-50"
+  }, songs.map(x => React.createElement("option", {
+    key: x.songId,
+    value: x.songId
+  }, x.name)))), React.createElement("p", {
     className: "mb-2 text-xs text-slate-300"
-  }, "各ランクの直近の成績。保存・送信はしません。"), React.createElement("table", {
+  }, "曲とランクごとの直近の成績。保存・送信はしません。"), React.createElement("table", {
     className: "w-full table-fixed border-collapse text-left text-xs"
   }, React.createElement("colgroup", null, React.createElement("col", {
     style: {
@@ -59982,7 +60644,7 @@ const BeatQuestTrialRankScreen = ({
     scope: "col"
   }, "ミス"))), React.createElement("tbody", null, BEAT_QUEST_TRIAL_RANKS.map((row, index) => {
     const rank = index + 1,
-      score = results[rank],
+      score = results[`${pick}:${rank}`],
       n = beatQuestTrialRankTotal(row);
     return React.createElement("tr", {
       "data-bq-rank-trial-row": rank,
@@ -138974,6 +139636,314 @@ function RhythmWatchRoomList({
     }, "観戦"));
   }));
 }
+const RHYTHM_MODE_SELECT_V2_CSS = `/* モンヒロビート・モード選びだけ。見た目の試作。外部素材・JS・保存なし。 */
+[data-rhythm-mode-select].mhms-stage{
+  --mode-ink:#f8f3ff;
+  --mode-muted:#ccbfdd;
+  --mode-edge:#65567e;
+  --mode-top:#241942;
+  --mode-bottom:#18112d;
+  --mode-cyan:#8cf2ff;
+  color:var(--mode-ink);
+  background:#140a2b;
+}
+[data-rhythm-mode-select]>.mhms-fx{display:none}
+[data-rhythm-mode-select]>header{
+  background:#130923!important;
+  border-bottom-color:#665581!important;
+  box-shadow:inset 0 -2px #2d1b48;
+}
+[data-rhythm-mode-select]>header .mhms-title{
+  background:none;color:var(--mode-ink);filter:none;letter-spacing:.025em;
+}
+[data-rhythm-mode-select]>header .mhms-title::before{content:none}
+[data-rhythm-mode-select]>header small:has(+.mhms-title){color:#aa9ac1!important}
+[data-rhythm-mode-select]>header [data-rhythm-back],
+[data-rhythm-mode-select]>header [data-rhythm-orientation-toggle]{
+  color:#e9e0f6!important;background-color:#231738!important;box-shadow:inset 0 0 0 1px #5f507a,inset 0 -3px #0f0920;
+  border-radius:5px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+  background:#180e30;box-shadow:inset 0 0 0 1px #4b3665;
+  border-color:#4b3665;border-radius:10px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+  /* 舞台の奥行きは助手の後ろにだけ。静止した一枚絵のように扱う。 */
+  background:
+    linear-gradient(147deg,transparent 64%,#101e53 64.3% 65.1%,transparent 65.4%),
+    linear-gradient(19deg,transparent 52%,#442156 52.3% 52.8%,transparent 53.2%),
+    radial-gradient(ellipse at 53% 48%,#43215e 0%,#271044 47%,#100920 78%);
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]::before{
+  content:"";position:absolute;pointer-events:none;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 27px,#9973c20e 27px 28px);
+  border-top:1px solid #52376a;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-glow{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{animation:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+  background:#211532!important;
+  box-shadow:0 2px 0 #080610, inset 0 1px 0 #60456b!important;border-radius:6px;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub]){
+  --mode-trim:#65567e;--mode-stamp:#d5c5eb;
+  clip-path:none;
+  border-radius:6px;
+  color:var(--mode-ink)!important;
+  background:linear-gradient(180deg,var(--mode-top) 58%,var(--mode-bottom) 58%)!important;
+  box-shadow:inset 0 0 0 1px var(--mode-trim),inset 0 2px 0 #fff1,inset 0 -4px #080616,0 2px 0 #0b0617!important;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>b{
+  color:#f8f3ff!important;font-style:normal;
+}
+[data-rhythm-mode-select] .mhms-card>span.relative.min-w-0>small{color:var(--mode-muted)!important}
+[data-rhythm-mode-select] .mhms-card .mhms-mark,
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-hub])::after{display:none}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card:not([data-rhythm-mode-hub]){
+  --mode-top:#13264e;--mode-bottom:#0b1530;--mode-trim:#83e8fb;--mode-stamp:#b4f6ff;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff2d!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo].mhms-card>span.relative.min-w-0>b{color:#f8fdff!important}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-stamp:#eac4ee}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-stamp:#dac8f4}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-stamp:#f0dbaa}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-stamp:#c0d9fa}
+[data-rhythm-mode-select] [data-rhythm-multi-lobby-count]{
+  color:#f7edff!important;background-color:#130e27!important;border-color:#776584!important;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-solo] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-multi-free] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-private] .mhms-ico,
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-ranking] .mhms-ico{
+  position:relative;
+  filter:none;
+  color:transparent;
+  text-shadow:none;
+  font-family:sans-serif;
+}
+[data-rhythm-mode-select] .mhms-card:not([data-rhythm-mode-dungeon]) .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico svg{
+  color:var(--mode-stamp);fill:none;filter:none;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-solo]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V6l15-2v12M4%207l15-2M4%2019c0%201-2%202-3%201s0-3%203-3m15-1c0%201-2%202-3%201s0-3%203-3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-multi-free]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%208h16l2%209-4%201-3-4H9l-3%204-4-1%202-9ZM7%2010v5m-2-2h4m7-2h.01m2%202h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206a4%204%200%201%200%204%204l-2%202h-3l-6%206H3v-3l6-6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-ranking]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%204h10v6a5%205%200%200%201-10%200V4ZM7%206H3v2a4%204%200%200%200%204%204m10-6h4v2a4%204%200%200%201-4%204m-5%203v4m-4%201h8%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is([data-rhythm-demo-monsters],[data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options]).mhms-glass{
+  background:#211737!important;color:#f0e5f8;
+  border-color:#5f4f76;border-radius:6px;box-shadow:inset 0 1px #ffffff19,inset 0 -3px #0c0918,0 2px #080511;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]{
+  position:relative;color:transparent;
+}
+[data-rhythm-mode-select] :is([data-rhythm-demo-help],[data-rhythm-mode-record],[data-rhythm-mode-buddy],[data-rhythm-mode-options])>span[aria-hidden]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-help]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%206c-2-2-5-3-8-2v14c3-1%206%200%208%202%202-2%205-3%208-2V4c-3-1-6%200-8%202Zm0%200v14%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-record]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M6%204h12v16H6V4Zm3%204h6m-6%204h6m-6%204h4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-buddy]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2019V5m0%2014h16M7%2015l4-4%203%202%205-6m-3%200h3v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-options]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M3%206h18M3%2012h18M3%2018h18M8%204v4m8%202v4m-6%202v4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):focus-visible,
+[data-rhythm-mode-select]>header button:focus-visible{outline:2px solid var(--mode-cyan);outline-offset:-3px}
+[data-rhythm-mode-select] :is(.mhms-card,.mhms-glass):active{
+  box-shadow:inset 0 1px 0 #090518,inset 0 0 0 1px var(--mode-trim,#83709b)!important;
+}
+@media(forced-colors:active){
+  [data-rhythm-mode-select] .mhms-card,[data-rhythm-mode-select] button.mhms-glass{outline:1px solid ButtonText;outline-offset:-2px}
+  [data-rhythm-mode-select] .mhms-ico::before,[data-rhythm-mode-select] button>span[aria-hidden]::after{background:ButtonText;forced-color-adjust:none}
+}
+@media(prefers-reduced-motion:reduce){[data-rhythm-mode-select] .mhms-in,[data-rhythm-mode-select] .mhms-in-left{animation:none!important}}
+
+[data-rhythm-mode-select] [data-rhythm-mode-private]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M7%2010V7a5%205%200%200%201%2010%200v3m-1%2010H8a3%203%200%200%201-3-3v-4a3%203%200%200%201%203-3h8a3%203%200%200%201%203%203v4a3%203%200%200%201-3%203Zm-4-6v3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon]{--mode-icon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%2021V8a7%207%200%200%201%2014%200v13M3%2021h18M8%2021V8a4%204%200%200%201%208%200v13m-3-7h.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+[data-rhythm-mode-select] [data-rhythm-mode-dungeon] .mhms-ico svg{visibility:hidden}
+[data-rhythm-mode-select] .mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before{
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--mode-stamp);
+  -webkit-mask:var(--mode-icon) center/contain no-repeat;
+  mask:var(--mode-icon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span{
+  color:transparent;position:relative;
+}
+[data-rhythm-mode-select] [data-rhythm-demo-monsters-faces]:not(:has(img))>span::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:#d4c2eb;
+  --mask-mon:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M4%2012v7h16v-7l-4-4V4l-4%203-4-3v4l-4%204Zm4%201h.01m8%200h.01m-5%203h2%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask:var(--mask-mon) center/contain no-repeat;mask:var(--mask-mon) center/contain no-repeat;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button{
+  color:#eadef4;background:#211733!important;border-color:#615075!important;
+  border-radius:5px;box-shadow:inset 0 -2px #0b0816;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-assistant-toggles] button[aria-pressed="true"]{
+  color:#f1fff9;background:#173137!important;border-color:#74bfba!important;
+}
+/* 見出しの既存の英字は表示しない。背の比と配置は維持する。 */
+[data-rhythm-mode-select]>header small:has(+.mhms-title){visibility:hidden}
+
+
+/* モード選びV2。ルートカード、みんなの遊び、挑戦、道具の順。 */
+[data-rhythm-mode-select] [data-mode-v2-board]{display:flex;flex-direction:column;justify-content:flex-start!important;gap:8px;min-width:0;padding:10px 12px}
+[data-rhythm-mode-select] [data-mode-v2-board]>*{margin-block-start:0!important}
+[data-rhythm-mode-select] [data-mode-v2-grid]{display:flex!important;flex-direction:column;gap:10px;width:100%;margin:0!important}
+[data-rhythm-mode-select] [data-mode-v2-group]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2{
+  grid-column:1/-1;font-size:11px;font-weight:800;color:#c1afd7;letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;line-height:1.2;padding:0 1px;margin:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-group]>h2::after{content:"";height:1px;background:#4d3b66;flex:1;pointer-events:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  position:relative;min-height:139px!important;padding:19px!important;justify-content:flex-end!important;
+  display:flex!important;align-items:flex-start!important;flex-direction:column!important;
+  background:radial-gradient(ellipse at 76% 43%,#203573,#101a3a 47%,#0b1028 80%)!important;
+  box-shadow:inset 0 0 0 1px #a4f1ff,inset 0 0 0 3px #2d5a82,inset 0 -4px #071122,0 1px 8px #2cd9ff27!important;
+  isolation:isolate;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{
+  position:absolute;inset:0;pointer-events:none;content:"";z-index:-1;
+  background-image:linear-gradient(90deg,#090e20 1%,#0b1229 26%,#0b122922 69%),var(--mode-hero-art,none);
+  background-position:center,right center;background-size:100% 100%,cover;background-repeat:no-repeat;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mhms-ico{display:none}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]>.mode-hero-target{
+  position:absolute;right:12px;bottom:12px;color:#bef4ff;pointer-events:none;z-index:2;
+  width:28px;height:28px;border:1px solid #79c8de;border-radius:3px;
+  background:#07152be8;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span b{
+  font-size:clamp(23px,6.4vw,29px)!important;letter-spacing:.03em;line-height:1.18;
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo] .mode-hero-target+span small{
+  font-size:11px!important;color:#deebff!important;margin-top:4px;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{
+  min-height:57px!important;min-width:0!important;
+  align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;
+  column-gap:7px!important;padding:7px 8px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card.mhdg-one{grid-column:auto!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card .mhms-ico{
+  width:20px!important;height:22px!important;align-self:center!important;flex:0 0 20px;
+  font-size:21px!important;line-height:22px!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:14px!important;line-height:1.2!important}
+[data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:9px!important;line-height:1.25!important}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{
+  min-height:65px!important;overflow:visible;
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free] .mhms-ico{align-self:flex-start!important;margin-top:2px}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  font-size:9px!important;border:none!important;background:none!important;padding:0!important;
+  display:block!important;text-align:left!important;line-height:1.15!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-group="solo-side"] .mhms-card{
+  background:#17112b!important;
+  box-shadow:inset 0 0 0 1px #504467,inset 0 -3px #0c091b!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock]{
+  border-top:1px solid #56456b;padding-top:7px;margin-top:2px!important;
+  gap:0!important;background:none!important;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass{
+  padding:3px 1px!important;
+  background:#170f29!important;border:0!important;border-right:1px solid #39294e!important;
+  box-shadow:none!important;border-radius:0;
+}
+[data-rhythm-mode-select] [data-mode-v2-dock] button.mhms-glass:last-child{border-right:none!important}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{white-space:normal;min-height:12px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    order:2;flex:none!important;
+    width:auto!important;min-height:0!important;margin:0 12px 10px;
+    display:grid!important;grid-template-columns:78px minmax(0,1fr);
+    gap:0;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]:not(:has([data-rhythm-mode-assistant-art-box])){display:block!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{min-height:98px!important;max-height:116px}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 30px!important;max-height:65px;overflow:hidden;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:110%!important;height:auto!important;top:0!important;left:48%!important;transform:translate(-50%,-8%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:26px!important;padding:0 2px!important;font-size:9px;white-space:nowrap;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{
+    align-self:center;font-size:11px;margin:5px 6px;padding:6px;line-height:1.45;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line].mhms-bubble::before{display:none}
+}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-mode-v2-board]{padding:6px 12px;gap:5px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:6px}
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{min-height:97px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:47px!important;padding:5px 9px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:51px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:15px!important}
+  [data-rhythm-mode-select] [data-mode-v2-dock]{padding-top:3px}
+}
+
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+  --mode-hero-art:url('images/ui/monbee-solo-mode-hero.webp');
+}
+[data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]::before{inset:3px;border-radius:4px}
+@media(orientation:portrait){
+  [data-rhythm-mode-select] [data-mode-v2-grid] [data-rhythm-mode-solo]{
+    min-height:clamp(142px,26dvh,219px)!important;
+    justify-content:flex-end!important; padding-bottom:24px!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant]{
+    grid-template-columns:108px minmax(0,1fr);
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box]{
+    min-height:clamp(108px,20dvh,170px)!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-float{
+    inset:0 0 47px!important;max-height:none;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] [data-rhythm-mode-assistant-art]{
+    width:126%!important;height:auto!important;transform:translate(-50%,-5%)!important;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles{
+    inset:auto 2px 2px 2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
+  }
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;padding:1px 2px!important;white-space:normal;
+  }
+}
+@media(orientation:portrait) and (min-height:730px){
+  [data-rhythm-mode-select] [data-mode-v2-board]{gap:10px}
+  [data-rhythm-mode-select] [data-mode-v2-grid]{gap:12px}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card{min-height:62px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-free]{min-height:70px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card b{font-size:16px!important}
+  [data-rhythm-mode-select] [data-mode-v2-group] .mhms-card small{font-size:10px!important}
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-line]{font-size:12px}
+}
+[data-rhythm-mode-select] [data-mode-v2-group] [data-rhythm-multi-lobby-count]{
+  padding-right:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]{
+  white-space:nowrap;flex-wrap:wrap;column-gap:6px;row-gap:3px;
+}
+[data-rhythm-mode-select] [data-rhythm-mode-session]>b{white-space:nowrap}
+@media(orientation:landscape){
+  [data-rhythm-mode-select] [data-rhythm-mode-assistant-art-box] .mhms-art-toggles>button{
+    min-height:44px!important;min-width:44px!important;
+  }
+}`;
 function RhythmMultiScreen(props) {
   return React.createElement(React.Fragment, null, React.createElement(RhythmMultiScreenBody, props), React.createElement(RhythmWatchScreen, {
     songs: props.songs,
@@ -140243,7 +141213,9 @@ function RhythmMultiScreenBody({
         paddingLeft: 'var(--mh-sa-left, 0px)',
         paddingRight: 'var(--mh-sa-right, 0px)'
       }
-    }, React.createElement(RhythmModeSelectStage, null), React.createElement("header", {
+    }, React.createElement("style", {
+      "data-rhythm-mode-v2-skin": true
+    }, RHYTHM_MODE_SELECT_V2_CSS), React.createElement(RhythmModeSelectStage, null), React.createElement("header", {
       className: "relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1",
       style: {
         paddingTop: 'calc(0.25rem + var(--mh-sa-top))'
@@ -140329,6 +141301,7 @@ function RhythmMultiScreenBody({
         onMore: () => setBeatListOpen(true)
       })) : null
     }), React.createElement("div", {
+      "data-mode-v2-board": true,
       className: "shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:space-y-2.5 landscape:overflow-y-auto landscape:py-2"
     }, !(ms.assistant && (ms.showArt || ms.showComment)) && assistToggles('justify-end', true), friendsOn && friendInvites.length > 0 && React.createElement("section", {
       "data-rhythm-multi-friend-invites": true,
@@ -140346,6 +141319,7 @@ function RhythmMultiScreenBody({
       className: `${btn} shrink-0 bg-pink-700 text-xs`,
       onClick: () => joinFromInvite(invite)
     }, "参加する")))), React.createElement("div", {
+      "data-mode-v2-grid": true,
       "data-rhythm-mode-grid": ms.multi ? '1' : undefined,
       className: `grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`
     }, ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? React.createElement(RhythmBeatHubTile, {
@@ -140365,12 +141339,18 @@ function RhythmMultiScreenBody({
       "aria-hidden": "true",
       className: "mhms-ico relative text-3xl leading-none portrait:text-2xl"
     }, "🎵"), React.createElement("span", {
+      "aria-hidden": "true",
+      className: "mode-hero-target"
+    }, "›"), React.createElement("span", {
       className: "relative min-w-0"
     }, React.createElement("b", {
       className: "block text-[18px] font-black italic leading-tight"
     }, "ソロライブ"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-800/80"
-    }, "ひとりで好きな曲を演奏"))), ms.multi && React.createElement("button", {
+    }, "ひとりで好きな曲を演奏"))), ms.multi && React.createElement("section", {
+      "data-mode-v2-group": "multi",
+      "aria-label": "みんなで遊ぶ"
+    }, React.createElement("h2", null, "みんなで遊ぶ"), ms.multi && React.createElement("button", {
       "data-rhythm-multi-free": true,
       type: "button",
       onClick: () => {
@@ -140416,15 +141396,7 @@ function RhythmMultiScreenBody({
       onPick: setBeatPick,
       onMore: () => setBeatListOpen(true),
       resolveIconUrl: resolveIconUrl
-    }))), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
-      one: true,
-      onDungeon: ms.onDungeon,
-      onEndless: ms.onEndless
-    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
-      one: true,
-      onDungeon: ms.onDungeon,
-      onEndless: ms.onEndless
-    }), ms.multi && React.createElement("button", {
+    }))), ms.multi && React.createElement("button", {
       "data-rhythm-mode-private": true,
       "data-rhythm-mode-private-open": true,
       type: "button",
@@ -140448,7 +141420,18 @@ function RhythmMultiScreenBody({
       className: "block text-[18px] font-black italic leading-tight"
     }, "プライベート"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-900/80"
-    }, "合言葉でフレンドと遊ぶ"))), ms.multi && React.createElement("button", {
+    }, "合言葉でフレンドと遊ぶ")))), ms.multi && React.createElement("section", {
+      "data-mode-v2-group": "solo-side",
+      "aria-label": "挑戦と順位"
+    }, React.createElement("h2", null, "挑戦と順位"), ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? typeof RhythmDungeonModeTiles === 'function' ? React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }) : null : ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && React.createElement(RhythmDungeonModeTiles, {
+      one: true,
+      onDungeon: ms.onDungeon,
+      onEndless: ms.onEndless
+    }), ms.multi && React.createElement("button", {
       "data-rhythm-mode-ranking": true,
       type: "button",
       onClick: () => openRankHub('national'),
@@ -140468,7 +141451,7 @@ function RhythmMultiScreenBody({
       className: "block text-[18px] font-black italic leading-tight"
     }, "ランキング"), React.createElement("small", {
       className: "block text-[10px] font-black leading-tight text-slate-900/80"
-    }, "全国とマスモンの順位")))), message && !privateOpen && React.createElement("p", {
+    }, "全国とマスモンの順位"))))), message && !privateOpen && React.createElement("p", {
       "data-rhythm-multi-message": true,
       className: "text-[12px] font-black text-rose-300"
     }, message), ms.multi && !buddyIntroSeen && masuMons.length > 0 && React.createElement("section", {
@@ -140515,6 +141498,8 @@ function RhythmMultiScreenBody({
       compact: true,
       className: "text-slate-200"
     })), React.createElement("div", {
+      "data-mode-v2-dock": true,
+      "aria-label": "メニュー",
       className: `mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`,
       style: {
         animationDelay: '.28s'
@@ -400395,6 +401380,7 @@ function MonsterHeroGame() {
       onClose: closeRhythmViewSheet,
       onCopyPlay: () => changeRhythmViewOptions(rhythmViewFromPlay())
     }), gameState === 'RHYTHM_OPTIONS' && React.createElement(RhythmOptions, {
+      soloOptionsSkin: rhythmOptionsBack === 'RHYTHM_DEMO_HOME',
       value: rhythmSettings,
       initialDraft: rhythmOptionsDraft,
       onPreview: startRhythmOptionPreview,
@@ -401375,7 +402361,7 @@ function MonsterHeroGame() {
     }, React.createElement(DebugMenuRow, {
       "data-debug-bq-rank-trial": true,
       label: "技ランク譜面の試し打ち",
-      desc: "Sheriruth の５つの譜面を見比べる。記録は残りません",
+      desc: "選べる曲で5段階を試す。成績はこの画面を閉じると消えます。",
       onClick: () => setBqRankTrialOpen(true)
     }), React.createElement("button", {
       "data-debug-rhythm-demo": true,
