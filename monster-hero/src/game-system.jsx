@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3864e762eea79946
+// generated-sha256: f847d63cd4c0d206
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48444,6 +48444,10 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
   BqNestBird: Object.freeze({ id: 'BqNestBird', name: '屋根の巣作り鳥', imgUrl: typeof BQ3_NEST_BIRD_IMG === 'string' ? BQ3_NEST_BIRD_IMG : 'images/monsters/bq3-nest-bird.png', baseGuts: 100 }),
   BqHermitCrab: Object.freeze({ id: 'BqHermitCrab', name: '波止場の大ヤドカリ', imgUrl: typeof BQ3_HERMIT_CRAB_IMG === 'string' ? BQ3_HERMIT_CRAB_IMG : 'images/monsters/bq3-hermit-crab.png', baseGuts: 100 }),
   BqTagSerpent: Object.freeze({ id: 'BqTagSerpent', name: '荷札の大蛇', imgUrl: typeof BQ3_TAG_SERPENT_IMG === 'string' ? BQ3_TAG_SERPENT_IMG : 'images/monsters/bq3-tag-serpent.png', baseGuts: 100 }),
+  // 第120話の戦闘絵のみ。技は3姿とも同じ種族。戻りかけの絵が届くまでは覚醒の絵を縮める。
+  BqMoo: Object.freeze({ id: 'BqMoo', name: '魔王ムー', imgUrl: 'images/enemies/moo.png', baseGuts: 100 }),
+  BqAwakeMoo: Object.freeze({ id: 'BqAwakeMoo', name: '覚醒ムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
+  BqFadingMoo: Object.freeze({ id: 'BqFadingMoo', name: 'ほどけるムー', imgUrl: 'images/enemies/awakened-moo.png', baseGuts: 100 }),
 });
 // 新しい敵を使う所(設計 §E-3 の表)。章の山場の戦いは物語の会話が話ごとに決める(第1章の台本がデータに入るときに、ここから引く)。
 //   遠征ですでに使っている所: ミミック戦はいつも宝箱(BEAT_QUEST_MIMIC_SP)・手下のまれな顔ぶれに音を食べる影(BEAT_QUEST_RARE_MINION)
@@ -49547,7 +49551,9 @@ const beatQuestFightExp = (st, kinds) => {
   const list = Array.isArray(kinds) && kinds.length ? kinds : [st.foe.kind];
   const sum = list.reduce((n, k) => n + w(k), 0);
   // 攻める番に演奏した手は支援・回復も1回ずつ。防ぐ番の支援と「ためる」は数えない。
-  const hits = st.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
+  // 第120話は復活の前に演奏した分も最後の1回にまとめる。
+  const log = st.run?.phaseLog ? st.run.phaseLog.concat(st.log) : st.log;
+  const hits = log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate));
   const avg = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   const rewardLv = beatQuestAdventureRewardLv(st.run);
@@ -49628,11 +49634,17 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   const kind = boss.kind || 'boss';
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   const foeTechs = [...beatQuestTechsOf(boss.sp)].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.id);
-  const fs0 = beatQuestFoeStats(boss, tier);
+  const phase = boss.phases?.[boss.phase];
+  const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
   const few = (typeof BEAT_QUEST_FEW_MUL !== 'undefined' && BEAT_QUEST_FEW_MUL[members.length]) || 1;
   const fs = few === 1 ? fs0 : { ...fs0, hpMax: Math.max(1, Math.round(fs0.hpMax * few)), pow: Math.max(1, Math.round(fs0.pow * few)), wise: Math.max(1, Math.round(fs0.wise * few)), atk: Math.max(1, Math.round(fs0.atk * few)) };
   const foe = { sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, kind, el: beatQuestElOf(boss.sp), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}), lv: fs.lv, hpMax: fs.hpMax, hp: 0, speed: boss.speed, techs: foeTechs, atk: fs.atk, def: fs.def, pow: fs.pow, wise: fs.wise, tough: fs.tough };
+  if (phase) {
+    foe.phase = boss.phase;
+    foe.name = phase.name;
+    if (phase.look) foe.look = phase.look;
+  }
   foe.hp = foe.hpMax;
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
@@ -49900,7 +49912,15 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return { kind, id: `${kind}-${sp}`, sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  const foes = [mk('minion'), mk(beatQuestRunSecondKind(rnd())), mk('boss')];
+  // 第120話のムーは山場1体分。山場だけの再戦でも魔王ムーから始める。
+  const phases = boss.phases;
+  if (boss.id === 'bq_story_120' && Array.isArray(phases) && phases.length === 3
+    && phases.every((p) => Number.isSafeInteger(p?.hp) && p.hp > 0 && typeof p.name === 'string' && p.name)
+    && phases.reduce((sum, p) => sum + p.hp, 0) === boss.hp) {
+    foes[2] = { ...foes[2], phases, phase: 0 };
+  }
+  return foes;
 };
 const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
@@ -50006,6 +50026,13 @@ const beatQuestRunDropDone = (run, taken) => {
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   const plan = st.run.replayPlan;
+  // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。
+  if (st.run.story === 120 && st.over === 'win' && Number.isInteger(st.foe.phase)
+    && st.run.foes[st.run.step]?.phases?.[st.foe.phase + 1]) {
+    const phaseLog = (st.run.phaseLog || []).concat(st.log.filter((x) => Number.isFinite(x.rate)));
+    return { ...st, run: { ...st.run, nextPhase: st.foe.phase + 1, phaseLog, settled: st.run.step,
+      bossDealt: st.run.bossDealt + st.dealt, gained: 0, drop: [], dropTaken: '' } };
+  }
   // クリア済みの話は山場の成績を各戦に当て、通して遊んだ場合と同じ回数・章・抽選で報酬を出す。
   // 負けたら山場1戦分だけ(経験値は0)。まだ戦っていない道中の分を先払いしない。
   const singleTrain = !!st.run.train && st.run.foes.length === 1 && beatQuestAdventureRewardLv(st.run) > 0;
@@ -50022,9 +50049,16 @@ const beatQuestRunNext = (st, party, equip = null) => {
   const run = st && st.run;
   if (!run || st.over !== 'win' || run.ended) return st;
   const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)) }));
-  const next = beatQuestTurnStart({ party, boss: run.foes[run.step + 1], tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
+  // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
+  const step = run.nextPhase ? run.step : run.step + 1;
+  const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
+  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
-  next.run = { ...before, step: run.step + 1, gained: 0, drop: [], dropTaken: '' };
+  next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
+  if (run.nextPhase) {
+    delete next.run.nextPhase;
+    delete next.run.settled;
+  }
 
   return next;
 };
@@ -50119,9 +50153,8 @@ const BEAT_QUEST_ADVENTURE_GEAR_BASES = Object.freeze([
   beatQuestAdventureGearBase('flower_crown', '花の冠', 'charm', 'U', 2, { hpFlat: 53 }),
 ]);
 const BEAT_QUEST_GEAR_BY_ID = Object.freeze(Object.fromEntries([...BEAT_QUEST_GEAR_BASES, ...BEAT_QUEST_ADVENTURE_GEAR_BASES].map((b) => [b.id, b])));
-// 防具・アクセの装備ランク(位)。旧品は指定なし(0)のまま、位・レア度・強化を勝手に入れ替えない(台帳 r1217-009)。
-//   位の付く土台は BEAT_QUEST_ARMOR_SERIES の系統(胸の6系統 #10118 + 防具・アクセの22系統)。土台の一覧は表の下で作る
-const BEAT_QUEST_ARMOR_TIER_MAX = 10;
+// 防具・アクセの装備ランク。旧品は指定なしのまま維持する（r1217-009）。
+const BEAT_QUEST_ARMOR_TIER_MAX = 14;
 // 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
 const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
 const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
@@ -50150,16 +50183,16 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
   const latest = all.filter((b) => b.chapter === chapter), pool = latest.length && rnd() < 2 / 3 ? latest : all;
   return { at, id: pool[Math.floor(rnd() * pool.length) % pool.length].id };
 };
-// 防具・アクセの系統ごとの位(Ⅰ〜Ⅹ)の品(台帳 r1217-009・docs/progress/beat-quest-equip-rank-2026-12-17/README.md)。
-//   位の違う品は別の装備(名前・数字・絵がそれぞれある)。名前は武器と同じ素材の順(Ⅰ 木・布 / Ⅱ 鉄・革 / Ⅲ 銀 / Ⅳ 金 / Ⅴ 宝玉 / Ⅵ ミスリル / Ⅶ 竜 / Ⅷ 星鉄 / Ⅸ 暁 / Ⅹ 天響)
+// 防具・アクセは系統ごとに装備ランクⅠ〜ⅩⅣの品を持つ（r1217-009）。
+// Ⅺ〜ⅩⅣの素材は霧銀・夜晶・共鳴・朝光。既存の品名はそのまま。
 //   効き目(割合・特殊効果)は系統の個性で位では変えない。素早さ・狙われやすさも位で伸ばさない。強化・★・レア度は beatQuestArmorFlatOf
 const BEAT_QUEST_RANK_MATS = Object.freeze({
-  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響']),
-  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
-  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響']),
+  M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
+  CS: Object.freeze(['布', '絹', '銀糸', '金糸', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
 });
 const beatQuestRankNames = (mats, noun, first = '') => BEAT_QUEST_RANK_MATS[mats].map((m, i) => (i === 0 && first ? first : `${m}の${noun}`));
-// 胸の6系統(#10118 の数字のまま・名前だけ素材の順に付け直した)
+// 胸の6系統はⅩの体力・防御に新係数÷3.81を掛けて四捨五入。素早さ・狙われやすさはⅩを維持。
 const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpFlat, defFlat, spdFlat, hateBias], i) => Object.freeze({
   name: names[i], role,
   flat: Object.freeze({ hpFlat, defFlat, ...(Number.isFinite(spdFlat) ? { spdFlat } : {}) }),
@@ -50167,7 +50200,7 @@ const beatQuestArmorSeries = (role, names, rows) => Object.freeze(rows.map(([hpF
 })));
 // 防具・アクセの22系統: 今の品の数字を「その品の位」に当て、ほかの位は胸の6系統の平均の伸び(BEAT_QUEST_RANK_CURVE)で決める。
 //   持っている数字(体力・防御・攻撃)は全部、位で伸びる。assist … 助手の名前の品(同じ位・同じレア度のふつうの品 × 1.10・r1217-010)
-const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81]);
+const BEAT_QUEST_RANK_CURVE = Object.freeze([1, 1.22, 1.46, 1.72, 2.01, 2.32, 2.66, 3.01, 3.40, 3.81, 4.24, 4.69, 5.16, 5.65]);
 const BEAT_QUEST_RANK_ASSIST_MUL = 1.10;
 const beatQuestGearSeries = (id, rank, names, opt = {}) => {
   const b = BEAT_QUEST_GEAR_BY_ID[id], C = BEAT_QUEST_RANK_CURVE;
@@ -50184,12 +50217,12 @@ const BEAT_QUEST_GEAR_BASE_RANK = Object.freeze({
   moon_charm: 4, earring: 4, star_brooch: 4, flower_crown: 4,
 });
 const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
-  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53]]),
-  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33]]),
-  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12]]),
-  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39]]),
-  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08]]),
-  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15]]),
+  wood_shield: beatQuestArmorSeries('均衡', beatQuestRankNames('M', '盾'), [[28, 14], [34, 17], [42, 20], [52, 24], [63, 28], [73, 33], [86, 37], [98, 42], [112, 47], [126, 53], [140, 59], [155, 65], [171, 72], [187, 79]]),
+  leather_vest: beatQuestArmorSeries('体力', beatQuestRankNames('LV', '胸当て'), [[46, 7], [55, 9], [66, 11], [78, 14], [91, 17], [106, 20], [121, 23], [137, 26], [154, 29], [172, 33], [191, 37], [212, 41], [233, 45], [255, 49]]),
+  traveler_scarf: beatQuestArmorSeries('軽装', beatQuestRankNames('CS', '羽衣'), [[26, 8, 2, -0.06], [32, 9, 2, -0.06], [38, 11, 2, -0.06], [44, 13, 2, -0.07], [51, 15, 3, -0.07], [58, 17, 3, -0.08], [65, 19, 3, -0.08], [72, 21, 3, -0.09], [80, 24, 4, -0.1], [88, 27, 4, -0.12], [98, 30, 4, -0.12], [108, 33, 4, -0.12], [119, 37, 4, -0.12], [130, 40, 4, -0.12]]),
+  sailor_vest: beatQuestArmorSeries('攻め', beatQuestRankNames('LV', '闘衣'), [[25, 8], [31, 9], [35, 10], [41, 12], [49, 15], [58, 18], [70, 23], [82, 28], [96, 34], [111, 39], [124, 43], [137, 48], [150, 53], [165, 58]]),
+  reef_shield: beatQuestArmorSeries('鉄壁', beatQuestRankNames('M', '壁盾'), [[22, 17, -1, 0.03], [27, 20, -1, 0.03], [33, 24, -1, 0.04], [40, 29, -1, 0.04], [48, 35, -1, 0.05], [55, 42, -1, 0.05], [63, 49, -1, 0.06], [71, 58, -1, 0.06], [80, 68, -1, 0.07], [90, 79, -1, 0.08], [100, 88, -1, 0.08], [111, 97, -1, 0.08], [122, 107, -1, 0.08], [133, 117, -1, 0.08]]),
+  heavy_shield: beatQuestArmorSeries('守護', beatQuestRankNames('M', '重盾'), [[49, 17, -2, 0.06], [59, 21, -2, 0.07], [72, 26, -2, 0.08], [78, 30, -2, 0.09], [86, 35, -2, 0.1], [95, 40, -2, 0.11], [104, 45, -2, 0.12], [113, 50, -3, 0.13], [122, 55, -3, 0.14], [132, 61, -3, 0.15], [147, 68, -3, 0.15], [162, 75, -3, 0.15], [179, 83, -3, 0.15], [196, 90, -3, 0.15]]),
   stone_pendant: beatQuestGearSeries('stone_pendant', 1, beatQuestRankNames('M', '胸飾り', '石の胸飾り')),
   cursed_mask: beatQuestGearSeries('cursed_mask', 1, beatQuestRankNames('M', '呪い仮面', '呪いの仮面')),
   plain_sword: beatQuestGearSeries('plain_sword', 1, beatQuestRankNames('M', '剣')),
@@ -50220,8 +50253,8 @@ const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
-// 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
+// 武器と同じ幅で装備ランクを抽選する（r1219-001）。
+// まれに出る +1・+2 も共通の上限で止める。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -50427,7 +50460,7 @@ const beatQuestSalvage = (gear, loadout, mats, uids) => {
   return { gear: { items: gear.items.filter((it) => !goneSet.has(it.uid)) }, mats: beatQuestNormalizeMats({ ...mats, shard: mats.shard + gained }), gained, count: gone.length };
 };
 // 進化・限界突破・合成(r1211-038)。どれも「できない時は null」を返し、持ち物を勝手に減らさない
-// 位(Ⅰ〜Ⅹ)。位の付いた品はその位、位の項目が無い旧品は、その品が当たる位(BEAT_QUEST_GEAR_BASE_RANK・無ければ Ⅰ)。札と名前だけに使う(数字・保存は旧品のまま)
+// 旧品は名前と表示だけ該当する装備ランクに合わせ、能力と保存は変えない。
 const beatQuestGearRankOf = (it) => {
   if (!it || it.from === 'dungeon' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, it.base)) return 0;
   return beatQuestArmorTierOf(it) || BEAT_QUEST_GEAR_BASE_RANK[it.base] || 1;
@@ -51158,7 +51191,7 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
-const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
+const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
 const beatQuestSceneSe = (last) => {
@@ -51271,7 +51304,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       {big && who && !last.crit ? (
         <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
-      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>撃破!</b> : null}
+      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
   );
 };
@@ -51859,6 +51892,11 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide>.mhqb-log{grid-area:H;display:block;min-height:0;margin:0;max-height:42px;padding:4px 8px;font-size:11px;line-height:1.35;color:#493526;text-align:left;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
 .bqv-camp .bqv-wide .bqv-panel{align-self:stretch;min-height:0;max-height:none;gap:4px;padding:7px max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) 6px;border-left:2px solid #886540}
 .bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
+/* 横画面の戦いの途中の戦利品(持ち物が満杯の時は「受け取らない」「捨てる物を選ぶ ▶」が下に付く)。札が3枚並ぶと欄の下からはみ出して押せなかった
+   (ぽっけの点検 bq-trial-full-bag-landscape・第5章 #10294)。札の並びだけを欄の中でスクロールし、ボタンはいつも欄の下に見せる */
+.bqv-camp .bqv-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
+.bqv-camp .bqv-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
+.bqv-camp .bqv-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
 .bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
 .bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
 .bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:5px 7px}
@@ -52046,20 +52084,20 @@ const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q,
   const cls = `${foe ? 'foe' : ''}${first ? ' now' : ''}`;
   const face = !foe && typeof BeatQuestFace === 'function'
     ? <BeatQuestFace key={key} m={m} size={32} className={cls} />
-    : <img key={key} className={cls} src={beatQuestFaceSrc(m.sp)} alt="" />;
+    : <img key={key} className={cls} src={beatQuestFaceSrc(m.look || m.sp)} alt="" />;
   return mark ? <span key={key} className={`bqv-order-icon ${cls}`} role="img" aria-current={first ? 'step' : undefined}
     aria-label={foe ? `敵・${m.name}` : m.name || beatQuestMonName(m.sp)}>{face}</span> : face;
 });
 
 // 遠征の3戦の並び(手下・?・ボス)
-const BeatQuestRunSteps = ({ run }) => (run ? (
+const BeatQuestRunSteps = ({ run, foe }) => (run ? (
   <div data-beat-quest-run className="mhqb-run">
     {run.foes.map((f, k) => {
       const state = k < run.step ? 'done' : k === run.step ? 'now' : 'next';
       const open = state !== 'next' || f.kind === 'boss';
       return (
         <div key={k} className={`step ${state}`}>
-          {open ? <img src={beatQuestFaceSrc(f.sp)} alt="" draggable={false} /> : <i>?</i>}
+          {open ? <img src={beatQuestFaceSrc((k === run.step && foe?.look) || f.look || f.sp)} alt="" draggable={false} /> : <i>?</i>}
           <small>{open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'}</small>
         </div>
       );
@@ -52095,7 +52133,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
   const foeView = (<>
-          <BeatQuestRunSteps run={b.run} />
+          <BeatQuestRunSteps run={b.run} foe={b.foe} />
           {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
           {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{icons}</div> : null}
           <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} active={foeTurn} />
@@ -52104,6 +52142,8 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div key={beatQuestSceneKey(b)} data-beat-quest-log className={`mhqb-log ${last.k}`} role="region" aria-label="戦いの記録" tabIndex={wide ? 0 : undefined}>
       {beatQuestBattleLogText(last, b, true)}
     </div>
+  ) : showLog && !live && b.foe.phase === 0 ? (
+    <div className="mhqb-log foe" role="status">魔王ムー「この歌だけは、終わらせぬ。」</div>
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
@@ -53080,6 +53120,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
             <PlateButton data-beat-quest-drop-gear onClick={() => setGearOpen(true)}>捨てる物を選ぶ ▶</PlateButton>
           </div> : null}
+        </>) : b.over && run?.nextPhase ? (<>
+          <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
+          <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>
+          <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
@@ -55754,30 +55798,30 @@ const BEAT_QUEST_WEAPON_EXTRAS = Object.freeze([
 ]);
 const BEAT_QUEST_WEAPON_EXTRA_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_EXTRAS.map((x) => [x.id, x])));
 
-// ── 段(台帳 r1215-010 ②・設計 docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md §2)。形ごとに名前の違う武器を段で持つ ──
-//   段を足すときは並びの後ろへ1つ足すだけ(11段目から)。形を足すときは BEAT_QUEST_WEAPON_FORMS とここに1行ずつ。段の数は形ごとに違ってよい
+// 武器の装備ランクと品名（r1215-010）。Ⅺ 霧の墓所、Ⅻ 夜の城、ⅩⅢ 楽団、ⅩⅣ 天空の舞台。
+// 新しい品名は末尾に追加。保存済みの番号と名前の対応は変えない。
 //   保存は武器の tier(1〜)。無い・壊れている武器は1段目として読む(beatQuestNormalizeWeapon)
 const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
-  sword: Object.freeze(['見習いの剣', 'ロングソード', 'ルーンソード', '王騎士の剣', '紅玉の宝剣', '蒼銀の魔法剣', '竜王の牙剣', '星降りの剣', '黎明の煌剣', '天奏の聖剣']),
-  dagger: Object.freeze(['旅人のナイフ', '鋼のダガー', 'スティレット', '王家の懐剣', '瑠璃の短剣', '霜刃のダガー', '竜牙の短剣', '星影の短剣', '東雲の短剣', '刻み拍の短剣']),
-  stick: Object.freeze(['小枝のばち', '鋲打ちのばち', '銀環のばち', '大祭のばち', '蒔絵のばち', '氷鳴りのばち', '竜吼のばち', '流星のばち', '日輪のばち', '万雷のばち']),
-  bell: Object.freeze(['草結びの鈴', '鍛鉄の鈴', '銀紋の鈴', '金色の大鈴', '宝冠の鈴', '水鏡の鈴', '逆鱗の鈴', '銀河の鈴', '暁の神楽鈴', '千響の大鈴']),
-  staff: Object.freeze(['若木の杖', '青玉のロッド', '銀葉の杖', '黄金の王笏', '賢者の宝杖', '月雫の杖', '竜眼の杖', '天球儀の杖', '暁鐘の杖', '天籟の大杖']),
-  bow: Object.freeze(['ショートボウ', 'ロングボウ', '銀弦の弓', '金翼の弓', '王者の大弓', '蒼穹の弓', '竜翼の弓', '彗星の弓', '曙光の弓', '凱歌の弓']),
-  gauntlet: Object.freeze(['布巻きの手甲', '鉄腕の手甲', 'セスタス', '獅子の籠手', '闘王の剛拳', '晶光の籠手', '鱗甲の籠手', '星核の籠手', '陽炎の籠手', '連拍の剛手甲']),
-  spear: Object.freeze(['竹槍', 'スピア', 'パイク', '近衛の槍', '宝珠の十字槍', '聖銀のランス', '飛竜の槍', '天狼の槍', '茜穂の槍', '高鳴りの神槍']),
-  flute: Object.freeze(['竹笛', '篠笛', 'フルート', '宮廷の笛', '楽聖の笛', '風花の笛', '竜笛', '宵星の笛', '朝霞の笛', '風詠みの笛']),
-  axe: Object.freeze(['手斧', '樵の斧', 'バトルアクス', '紅蓮の戦斧', '金剛の大斧', '白嶺の斧', '竜顎の大斧', '星砕きの斧', '烈日の斧', '轟きの大斧']),
-  fan: Object.freeze(['若葉の扇', '舞扇', '銀波の扇', '錦の舞扇', '鳳凰の宝扇', '雪華の扇', '竜鰭の扇', '星河の扇', '瑞雲の扇', '舞楽の宝扇']),
-  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '猛獣使いの鞭', '女王の鞭', '蒼雷の鞭', '鱗尾の鞭', '星鎖の鞭', '紅焔の鞭', '拍鳴りの鞭']),
-  baton: Object.freeze(['練習のタクト', '鉄芯のタクト', '象牙のタクト', '金冠のタクト', '楽長のタクト', '水晶のタクト', '竜髭のタクト', '星導のタクト', '朝陽のタクト', '終曲のタクト']),
-  claw: Object.freeze(['狩人の爪', '鉄鉤の爪', 'バグナウ', '虎王の爪', '瑪瑙の剛爪', '幻狼の爪', '古竜の爪', '星裂きの爪', '曙の鉤爪', '爪弾きの神爪']),
-  hammer: Object.freeze(['木槌', '鉄槌', '銀細工の槌', '戦王の大槌', '名工の大槌', '鐘打ちの大槌', '竜頭の大槌', '隕星の大槌', '旭日の大槌', '地響きの大槌']),
-  katana: Object.freeze(['脇差', '打刀', '太刀', '金鞘の太刀', '名匠の大太刀', '白露の刀', '昇竜の刀', '星斬りの刀', '紅暁の太刀', '桜響の刀']),
-  chakram: Object.freeze(['木の輪', 'チャクラム', '円月輪', '王冠の輪', '七宝の旋輪', '白鷺の輪', '竜巻の輪', '星辰の輪', '光輪の刃', '円舞の輪']),
-  greatsword: Object.freeze(['両手剣', 'クレイモア', '銀刃の大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣']),
-  tome: Object.freeze(['入門の書', '鉄錠の書', '銀綴じの書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書']),
-  scythe: Object.freeze(['草刈り鎌', '刈り入れの鎌', '夜霧の鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌']),
+  sword: Object.freeze(['見習いの剣', 'ロングソード', 'ルーンソード', '王騎士の剣', '紅玉の宝剣', '蒼銀の魔法剣', '竜王の牙剣', '星降りの剣', '黎明の煌剣', '天奏の聖剣', '霧払いの聖剣', '夜警の騎士剣', '合奏の宝剣', '朝を告げる聖剣']),
+  dagger: Object.freeze(['旅人のナイフ', '鋼のダガー', 'スティレット', '王家の懐剣', '瑠璃の短剣', '霜刃のダガー', '竜牙の短剣', '星影の短剣', '東雲の短剣', '刻み拍の短剣', '霧隠れの短剣', '黒猫のナイフ', '裏拍の短剣', '光走る短剣']),
+  stick: Object.freeze(['小枝のばち', '鋲打ちのばち', '銀環のばち', '大祭のばち', '蒔絵のばち', '氷鳴りのばち', '竜吼のばち', '流星のばち', '日輪のばち', '万雷のばち', '霧鳴りのばち', '夜祭のばち', '大合奏のばち', '朝雷のばち']),
+  bell: Object.freeze(['草結びの鈴', '鍛鉄の鈴', '銀紋の鈴', '金色の大鈴', '宝冠の鈴', '水鏡の鈴', '逆鱗の鈴', '銀河の鈴', '暁の神楽鈴', '千響の大鈴', '霧露の鈴', '夜灯りの鈴', '和音の鈴', '朝告げの神楽鈴']),
+  staff: Object.freeze(['若木の杖', '青玉のロッド', '銀葉の杖', '黄金の王笏', '賢者の宝杖', '月雫の杖', '竜眼の杖', '天球儀の杖', '暁鐘の杖', '天籟の大杖', '霧灯の杖', '夜空の王笏', '共鳴の宝杖', '光冠の大杖']),
+  bow: Object.freeze(['ショートボウ', 'ロングボウ', '銀弦の弓', '金翼の弓', '王者の大弓', '蒼穹の弓', '竜翼の弓', '彗星の弓', '曙光の弓', '凱歌の弓', '霧射の弓', '夜鷹の弓', '重奏の弓', '虹を架ける弓']),
+  gauntlet: Object.freeze(['布巻きの手甲', '鉄腕の手甲', 'セスタス', '獅子の籠手', '闘王の剛拳', '晶光の籠手', '鱗甲の籠手', '星核の籠手', '陽炎の籠手', '連拍の剛手甲', '霧銀の籠手', '夜叉の鉄拳', '拍子の籠手', '天門の剛手甲']),
+  spear: Object.freeze(['竹槍', 'スピア', 'パイク', '近衛の槍', '宝珠の十字槍', '聖銀のランス', '飛竜の槍', '天狼の槍', '茜穂の槍', '高鳴りの神槍', '霧裂きの槍', '夜巡りの槍', '音叉の聖槍', '天を貫く神槍']),
+  flute: Object.freeze(['竹笛', '篠笛', 'フルート', '宮廷の笛', '楽聖の笛', '風花の笛', '竜笛', '宵星の笛', '朝霞の笛', '風詠みの笛', '霧渡りの笛', '夜啼きの笛', '二重奏の笛', '朝凪の横笛']),
+  axe: Object.freeze(['手斧', '樵の斧', 'バトルアクス', '紅蓮の戦斧', '金剛の大斧', '白嶺の斧', '竜顎の大斧', '星砕きの斧', '烈日の斧', '轟きの大斧', '霧割りの斧', '黒月の戦斧', '轟音の戦斧', '雲断ちの大斧']),
+  fan: Object.freeze(['若葉の扇', '舞扇', '銀波の扇', '錦の舞扇', '鳳凰の宝扇', '雪華の扇', '竜鰭の扇', '星河の扇', '瑞雲の扇', '舞楽の宝扇', '薄霧の舞扇', '夜桜の扇', '輪舞の扇', '朝焼けの宝扇']),
+  whip: Object.freeze(['縄の鞭', '革の鞭', '茨の鞭', '猛獣使いの鞭', '女王の鞭', '蒼雷の鞭', '鱗尾の鞭', '星鎖の鞭', '紅焔の鞭', '拍鳴りの鞭', '霧縫いの鞭', '夜影の鞭', '休符の鞭', '虹の光鞭']),
+  baton: Object.freeze(['練習のタクト', '鉄芯のタクト', '象牙のタクト', '金冠のタクト', '楽長のタクト', '水晶のタクト', '竜髭のタクト', '星導のタクト', '朝陽のタクト', '終曲のタクト', '霧導きのタクト', '夜会のタクト', '総奏のタクト', '開演のタクト']),
+  claw: Object.freeze(['狩人の爪', '鉄鉤の爪', 'バグナウ', '虎王の爪', '瑪瑙の剛爪', '幻狼の爪', '古竜の爪', '星裂きの爪', '曙の鉤爪', '爪弾きの神爪', '霧狼の鉤爪', '宵闇の爪', '早弾きの爪', '陽光の神爪']),
+  hammer: Object.freeze(['木槌', '鉄槌', '銀細工の槌', '戦王の大槌', '名工の大槌', '鐘打ちの大槌', '竜頭の大槌', '隕星の大槌', '旭日の大槌', '地響きの大槌', '霧鐘の大槌', '夜半の鉄槌', '大太鼓の槌', '朝を鳴らす大槌']),
+  katana: Object.freeze(['脇差', '打刀', '太刀', '金鞘の太刀', '名匠の大太刀', '白露の刀', '昇竜の刀', '星斬りの刀', '紅暁の太刀', '桜響の刀', '霞切の太刀', '夜明かしの刀', '残響の刀', '光明の大太刀']),
+  chakram: Object.freeze(['木の輪', 'チャクラム', '円月輪', '王冠の輪', '七宝の旋輪', '白鷺の輪', '竜巻の輪', '星辰の輪', '光輪の刃', '円舞の輪', '霧の月輪', '宵待ちの輪', '輪唱の旋輪', '天虹の輪']),
+  greatsword: Object.freeze(['両手剣', 'クレイモア', '銀刃の大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣', '霧断ちの大剣', '黒騎士の大剣', '大楽章の大剣', '天開の大剣']),
+  tome: Object.freeze(['入門の書', '鉄錠の書', '銀綴じの書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書', '霧の写本', '夜想曲の書', '楽団の総譜', '始まりの魔導書']),
+  scythe: Object.freeze(['草刈り鎌', '刈り入れの鎌', '夜霧の鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌', '霧刈りの鎌', '夜曲の大鎌', '終止符の鎌', '暁天の大鎌']),
 });
 const beatQuestWeaponTierMax = (form) => (Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length) || 1;
 const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
@@ -55787,8 +55831,8 @@ const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIE
 // 札の小さい字「ピクシーの杖・3段」(だれの・形・段。台帳 r1215-010 ②)
 // 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
 const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
-// 段はローマ数字で札の右下にだけ出す(社長 12/17「段はランク表すのにあってもいいからⅡとかⅣ表示で置いとこうか」・「段」の字は使わない)。11段より上は数字のまま
-const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ']);
+// 装備ランクは右下のローマ数字で示す。武器と防具・アクセの共通表。
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ']);
 const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });
@@ -56092,18 +56136,17 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
   mimic: Object.freeze({ rate: 0.5, forms: null, min: 'U' }),
   boss: Object.freeze({ rate: 1, forms: null, min: 'U' }),
 });
-// ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
-//   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
+// 落ちる装備ランク（r1219-001）。第1章 Ⅰ〜Ⅲ、第2章 Ⅱ〜Ⅳ、… 第12章 Ⅻ〜ⅩⅣ。
+// 武器も防具・アクセも通常の幅は章 c で c〜c+2。ごくまれに上 +1・+2、最大ⅩⅣ。
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
-// 落ちる装備ランクの上限(いまは Ⅹ)。Ⅺ以上の名前と絵を足したら、ここ1か所を上げれば第9章から先も c〜c+2 で上がる(社長「11以降は追って作ろう」12/19)。
-//   武器の形ごとの最終段(beatQuestWeaponTierClamp)と防具の品の上限(BEAT_QUEST_ARMOR_TIER_MAX)も同じ数まで足すこと
-const BEAT_QUEST_RANK_DROP_TOP = 10;
+// 抽選の上限は武器の品名数と防具・アクセの装備ランク数に合わせる。
+const BEAT_QUEST_RANK_DROP_TOP = 14;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
   width: 3, top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
-// 章 c の幅の下(c・Ⅷで止める)と上(下 + 2・Ⅹまで)
+// 第12章以降は最後の3つの装備ランクを使う。
 const beatQuestRankDropLo = (chapter) => { const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1); return Math.min(c, T.top - T.width + 1); };
 const beatQuestRankDropHi = (chapter) => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
 const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
@@ -56117,7 +56160,7 @@ const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rn
   return Math.min(T.top, lo + slot);
 };
 // ── ビートクエストの無限回廊(いま準備中・窓口 12/15 Q3: 式だけ入れて、回廊を作るときに使う) ──
-//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(Ⅹまで)
+//   深さ d の階 = 物語の第 d 話と同じ強さの敵(深いほど強い・上限なし)。落ちる装備ランクは深さの章(10階ごと)の幅で、上限は「クリアした章の上限 + 2」(ⅩⅣまで)
 const BEAT_QUEST_CORRIDOR = Object.freeze({ floorsPerChapter: 10, capPlus: 2 });
 const beatQuestCorridorChapter = (depth) => 1 + Math.floor((Math.max(1, Math.floor(Number(depth)) || 1) - 1) / BEAT_QUEST_CORRIDOR.floorsPerChapter);
 const beatQuestCorridorTierCap = (cleared) => { const c = Math.max(0, Math.floor(Number(cleared)) || 0); return Math.min(BEAT_QUEST_WEAPON_TIER_DROP.top, (c ? beatQuestRankDropHi(c) : 0) + BEAT_QUEST_CORRIDOR.capPlus); };
@@ -88238,6 +88281,61 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
   68: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
   69: Object.freeze({ sp: 'Golem', name: '峠の荷降ろし' }),
   70: Object.freeze({ sp: 'Tiger', name: 'ライガー' }),
+  // 第8章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  71: Object.freeze({ sp: 'Ark', name: '導線のはぐれ歯車', art: 'new' }),
+  72: Object.freeze({ sp: 'KenshiMocchi', name: '道しるべの歯車', art: 'new' }),
+  73: Object.freeze({ sp: 'Spooky', name: '置き時計の小番' }),
+  74: Object.freeze({ sp: 'Ark', name: '歯車の仕分け番' }),
+  75: Object.freeze({ sp: 'MelWhip', name: '伝線の引き手' }),
+  76: Object.freeze({ sp: 'Monol', name: '紙巻きの案内車', art: 'new' }),
+  77: Object.freeze({ sp: 'Suezo', name: '逆針の見張り' }),
+  78: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  79: Object.freeze({ sp: 'Golem', name: 'ぜんまいの番人' }),
+  80: Object.freeze({ sp: 'Monol', name: 'モノリス' }),
+  // 第9章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  81: Object.freeze({ sp: 'Pixie', name: '門前の夜すずめ', art: 'new' }),
+  82: Object.freeze({ sp: 'Spooky', name: '石橋の灯の影' }),
+  83: Object.freeze({ sp: 'Ghost', name: 'かすれた名前の影' }),
+  84: Object.freeze({ sp: 'Snegurochka', name: '露の渡し守り' }),
+  85: Object.freeze({ sp: 'Kyubi', name: '花を隠す白い尾' }),
+  86: Object.freeze({ sp: 'Dreamy', name: '眠れない灯守り' }),
+  87: Object.freeze({ sp: 'Monol', name: '石穴のまもり手' }),
+  88: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  89: Object.freeze({ sp: 'Spooky', name: '灯籠の見守り' }),
+  90: Object.freeze({ sp: 'Ghost', name: 'ゴースト' }),
+  // 第10章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  91: Object.freeze({ sp: 'Ghost', name: '月門の見張り影' }),
+  92: Object.freeze({ sp: 'Iblis', name: '石庭の夜鳥', art: 'new' }),
+  93: Object.freeze({ sp: 'Ham', name: '宿裏の影ネズミ', art: 'new' }),
+  94: Object.freeze({ sp: 'KenshiMocchi', name: '夜番の足音' }),
+  95: Object.freeze({ sp: 'BqNoise', name: '広間の音喰らい' }),
+  96: Object.freeze({ sp: 'Golem', name: '荷棚の鎧', look: 'Henger' }),
+  97: Object.freeze({ sp: 'Zan', name: '譜面棚を守る鎧', look: 'DarkHenger' }),
+  98: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  99: Object.freeze({ sp: 'KenshiMocchi', name: '夜番への引き継ぎ' }),
+  100: Object.freeze({ sp: 'KenshiMocchi', name: 'デュラハン', look: 'Durahan' }),
+  // 第11章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  101: Object.freeze({ sp: 'Monol', name: '譜面の足場の番' }),
+  102: Object.freeze({ sp: 'BqMimic', name: '練習場の音箱' }),
+  103: Object.freeze({ sp: 'Spooky', name: '連絡棚の引き手', art: 'new' }),
+  104: Object.freeze({ sp: 'Golem', name: '荷台の綱持ち' }),
+  105: Object.freeze({ sp: 'BqBandMember', name: '歌箱の番' }),
+  106: Object.freeze({ sp: 'Kuromy', name: '宿口の黒栓', art: 'new' }),
+  107: Object.freeze({ sp: 'Ghost', name: '譜面棚をさらう風' }),
+  108: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  109: Object.freeze({ sp: 'Ham', name: '支え板の返し手' }),
+  110: Object.freeze({ sp: 'Zilla', name: 'ギガロン', look: 'Gigalon' }),
+  // 第12章 台本の下書きに合わせた仮の種族。art: 'new' は絵待ち。
+  111: Object.freeze({ sp: 'Pixie', name: '風脚の見張り' }),
+  112: Object.freeze({ sp: 'Orihime', name: '預かり棚の番' }),
+  113: Object.freeze({ sp: 'Monol', name: '廊下の風除け' }),
+  114: Object.freeze({ sp: 'Illumine', name: '合図の渡り' }),
+  115: Object.freeze({ sp: 'Golem', name: '音返しの壁守り' }),
+  116: Object.freeze({ sp: 'Spooky', name: '戻り口の黒い紙', art: 'new' }),
+  117: Object.freeze({ sp: 'BqNoise', name: '幕を引く大影' }),
+  118: Object.freeze({ sp: 'BqBandMember', name: '黒い楽団の下っぱ隊長' }),
+  119: Object.freeze({ sp: 'Melody', name: '開演の音合わせ' }),
+  120: Object.freeze({ sp: 'Iblis', name: '魔王ムー', look: 'BqMoo' }),
 });
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
@@ -88296,56 +88394,119 @@ const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   17: Object.freeze({ hp: 12800, atk: 2.27, adventureTaken: 1.52, crowdAtkScale: 1.125 }),
   18: Object.freeze({ hp: 14500, atk: 1.595, adventureTaken: 1.6, crowdAtkScale: 1.135 }),
   19: Object.freeze({ hp: 16400, atk: 1.98, adventureTaken: 1.67, crowdAtkScale: 1.15 }),
-  20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),  21: Object.freeze({ hp: 15000, atk: 2.15, adventureTaken: 1.8, crowdAtkScale: 1.17 }),
-  22: Object.freeze({ hp: 23500, atk: 1.94, adventureTaken: 1.85, crowdAtkScale: 1.18 }),
-  23: Object.freeze({ hp: 27000, atk: 3.2, adventureTaken: 1.9, crowdAtkScale: 1.19 }),
-  24: Object.freeze({ hp: 24500, atk: 1.44, adventureTaken: 1.95, crowdAtkScale: 1.2 }),
-  25: Object.freeze({ hp: 31500, atk: 2.3, adventureTaken: 2.0, crowdAtkScale: 1.21 }),
-  26: Object.freeze({ hp: 26000, atk: 1.35, adventureTaken: 2.03, crowdAtkScale: 1.22 }),
-  27: Object.freeze({ hp: 33000, atk: 1.68, adventureTaken: 2.06, crowdAtkScale: 1.23 }),
-  28: Object.freeze({ hp: 32500, atk: 2.8, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
-  29: Object.freeze({ hp: 28000, atk: 0.62, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
-  30: Object.freeze({ hp: 37000, atk: 1.75, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
-  31: Object.freeze({ hp: 34000, atk: 1.55, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
-  32: Object.freeze({ hp: 31000, atk: 1.07, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
-  33: Object.freeze({ hp: 44000, atk: 1.06, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
-  34: Object.freeze({ hp: 37000, atk: 0.41, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
-  35: Object.freeze({ hp: 38500, atk: 1.31, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
-  36: Object.freeze({ hp: 44500, atk: 1.59, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
-  37: Object.freeze({ hp: 47000, atk: 1.39, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
-  38: Object.freeze({ hp: 47500, atk: 2.98, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
-  39: Object.freeze({ hp: 46000, atk: 0.78, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
-  40: Object.freeze({ hp: 49500, atk: 2.62, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
-  41: Object.freeze({ hp: 51000, atk: 4.21, adventureTaken: 2.45, crowdAtkScale: 1.3 }),
-  42: Object.freeze({ hp: 39000, atk: 1.37, adventureTaken: 2.48, crowdAtkScale: 1.28 }),
-  43: Object.freeze({ hp: 55500, atk: 1.24, adventureTaken: 2.51, crowdAtkScale: 1.1 }),
-  44: Object.freeze({ hp: 48000, atk: 1.14, adventureTaken: 2.54, crowdAtkScale: 1.26 }),
-  45: Object.freeze({ hp: 49500, atk: 3.91, adventureTaken: 2.57, crowdAtkScale: 1.24 }),
-  46: Object.freeze({ hp: 56500, atk: 1.39, adventureTaken: 2.6, crowdAtkScale: 1.22 }),
-  47: Object.freeze({ hp: 62000, atk: 2.45, adventureTaken: 2.63, crowdAtkScale: 1.2 }),
-  48: Object.freeze({ hp: 59500, atk: 3.69, adventureTaken: 2.66, crowdAtkScale: 1.16 }),
-  49: Object.freeze({ hp: 74500, atk: 2.04, adventureTaken: 2.69, crowdAtkScale: 1.14 }),
-  50: Object.freeze({ hp: 62500, atk: 2.33, adventureTaken: 2.72, crowdAtkScale: 1.1 }),
-  51: Object.freeze({ hp: 49500, atk: 2.61, adventureTaken: 2.75, crowdAtkScale: 1.1 }),
-  52: Object.freeze({ hp: 50500, atk: 1.61, adventureTaken: 2.78, crowdAtkScale: 1.08 }),
-  53: Object.freeze({ hp: 67000, atk: 1.23, adventureTaken: 2.81, crowdAtkScale: 1.06 }),
-  54: Object.freeze({ hp: 50500, atk: 1.37, adventureTaken: 2.84, crowdAtkScale: 1.04 }),
-  55: Object.freeze({ hp: 52500, atk: 0.55, adventureTaken: 2.87, crowdAtkScale: 1.02 }),
-  56: Object.freeze({ hp: 49500, atk: 1.31, adventureTaken: 2.9, crowdAtkScale: 1.0 }),
-  57: Object.freeze({ hp: 62500, atk: 3.39, adventureTaken: 2.93, crowdAtkScale: 0.98 }),
-  58: Object.freeze({ hp: 67000, atk: 2.28, adventureTaken: 2.96, crowdAtkScale: 0.96 }),
-  59: Object.freeze({ hp: 59500, atk: 0.55, adventureTaken: 2.99, crowdAtkScale: 0.94 }),
-  60: Object.freeze({ hp: 58500, atk: 2.06, adventureTaken: 3.02, crowdAtkScale: 0.92 }),
-  61: Object.freeze({ hp: 57000, atk: 2, adventureTaken: 3.05, crowdAtkScale: 0.8 }),
-  62: Object.freeze({ hp: 68500, atk: 1.3, adventureTaken: 3.08, crowdAtkScale: 0.79 }),
-  63: Object.freeze({ hp: 51500, atk: 1.23, adventureTaken: 3.11, crowdAtkScale: 0.78 }),
-  64: Object.freeze({ hp: 64000, atk: 4.27, adventureTaken: 3.14, crowdAtkScale: 0.77 }),
-  65: Object.freeze({ hp: 72000, atk: 0.8, adventureTaken: 3.17, crowdAtkScale: 0.76 }),
-  66: Object.freeze({ hp: 81000, atk: 1.83, adventureTaken: 3.2, crowdAtkScale: 0.74 }),
-  67: Object.freeze({ hp: 86000, atk: 4.5, adventureTaken: 3.23, crowdAtkScale: 0.73 }),
-  68: Object.freeze({ hp: 75500, atk: 4.61, adventureTaken: 3.26, crowdAtkScale: 0.72 }),
-  69: Object.freeze({ hp: 69000, atk: 0.67, adventureTaken: 3.29, crowdAtkScale: 0.7 }),
-  70: Object.freeze({ hp: 74000, atk: 1.13, adventureTaken: 3.32, crowdAtkScale: 0.68 }),
+  20: Object.freeze({ hp: 20000, atk: 2.29, adventureTaken: 1.75, crowdAtkScale: 1.16 }),
+  // 第3章からの物語の山場。修行の主も今までの式でこの表を参照する。
+  21: Object.freeze({ hp: 14750, atk: 2.23, adventureTaken: 1.8, crowdAtkScale: 1.17 }),
+  22: Object.freeze({ hp: 18250, atk: 2.33, adventureTaken: 1.85, crowdAtkScale: 1.18 }),
+  23: Object.freeze({ hp: 22250, atk: 3.31, adventureTaken: 1.9, crowdAtkScale: 1.19 }),
+  24: Object.freeze({ hp: 19750, atk: 1.45, adventureTaken: 1.95, crowdAtkScale: 1.2 }),
+  25: Object.freeze({ hp: 26000, atk: 2.94, adventureTaken: 2.0, crowdAtkScale: 1.21 }),
+  26: Object.freeze({ hp: 22750, atk: 1.41, adventureTaken: 2.03, crowdAtkScale: 1.22 }),
+  27: Object.freeze({ hp: 27250, atk: 1.74, adventureTaken: 2.06, crowdAtkScale: 1.23 }),
+  28: Object.freeze({ hp: 25750, atk: 2.93, adventureTaken: 2.09, crowdAtkScale: 1.24 }),
+  29: Object.freeze({ hp: 26000, atk: 0.48, adventureTaken: 2.11, crowdAtkScale: 1.25 }),
+  30: Object.freeze({ hp: 28000, atk: 1.77, adventureTaken: 2.12, crowdAtkScale: 1.26 }),
+  31: Object.freeze({ hp: 27500, atk: 1.82, adventureTaken: 2.15, crowdAtkScale: 1.27 }),
+  32: Object.freeze({ hp: 23750, atk: 1.51, adventureTaken: 2.18, crowdAtkScale: 1.28 }),
+  33: Object.freeze({ hp: 32750, atk: 1.34, adventureTaken: 2.21, crowdAtkScale: 1.29 }),
+  34: Object.freeze({ hp: 29000, atk: 0.58, adventureTaken: 2.24, crowdAtkScale: 1.3 }),
+  35: Object.freeze({ hp: 29000, atk: 1.52, adventureTaken: 2.27, crowdAtkScale: 1.31 }),
+  36: Object.freeze({ hp: 31000, atk: 2.21, adventureTaken: 2.3, crowdAtkScale: 1.32 }),
+  37: Object.freeze({ hp: 32250, atk: 1.6, adventureTaken: 2.33, crowdAtkScale: 1.33 }),
+  38: Object.freeze({ hp: 32250, atk: 3.15, adventureTaken: 2.36, crowdAtkScale: 1.34 }),
+  39: Object.freeze({ hp: 30250, atk: 0.89, adventureTaken: 2.39, crowdAtkScale: 1.35 }),
+  40: Object.freeze({ hp: 33750, atk: 2.73, adventureTaken: 2.42, crowdAtkScale: 1.36 }),
+  41: Object.freeze({ hp: 38250, atk: 4.36, adventureTaken: 2.45, crowdAtkScale: 1.3 }),
+  42: Object.freeze({ hp: 31250, atk: 1.42, adventureTaken: 2.48, crowdAtkScale: 1.28 }),
+  43: Object.freeze({ hp: 39750, atk: 1.89, adventureTaken: 2.51, crowdAtkScale: 1.1 }),
+  44: Object.freeze({ hp: 35750, atk: 1.43, adventureTaken: 2.54, crowdAtkScale: 1.26 }),
+  45: Object.freeze({ hp: 34000, atk: 4.35, adventureTaken: 2.57, crowdAtkScale: 1.24 }),
+  46: Object.freeze({ hp: 50000, atk: 1.48, adventureTaken: 2.6, crowdAtkScale: 1.22 }),
+  47: Object.freeze({ hp: 53250, atk: 2.57, adventureTaken: 2.63, crowdAtkScale: 1.2 }),
+  48: Object.freeze({ hp: 50250, atk: 3.92, adventureTaken: 2.66, crowdAtkScale: 1.16 }),
+  49: Object.freeze({ hp: 63000, atk: 2.28, adventureTaken: 2.69, crowdAtkScale: 1.14 }),
+  50: Object.freeze({ hp: 54250, atk: 2.45, adventureTaken: 2.72, crowdAtkScale: 1.1 }),
+  51: Object.freeze({ hp: 41500, atk: 3.07, adventureTaken: 2.75, crowdAtkScale: 1.1 }),
+  52: Object.freeze({ hp: 52000, atk: 1.69, adventureTaken: 2.78, crowdAtkScale: 1.08 }),
+  53: Object.freeze({ hp: 66500, atk: 1.25, adventureTaken: 2.81, crowdAtkScale: 1.06 }),
+  54: Object.freeze({ hp: 48250, atk: 1.4, adventureTaken: 2.84, crowdAtkScale: 1.04 }),
+  55: Object.freeze({ hp: 52000, atk: 0.61, adventureTaken: 2.87, crowdAtkScale: 1.02 }),
+  56: Object.freeze({ hp: 52750, atk: 1.36, adventureTaken: 2.9, crowdAtkScale: 1.0 }),
+  57: Object.freeze({ hp: 62000, atk: 3.52, adventureTaken: 2.93, crowdAtkScale: 0.98 }),
+  58: Object.freeze({ hp: 64500, atk: 4.13, adventureTaken: 2.96, crowdAtkScale: 0.96 }),
+  59: Object.freeze({ hp: 61250, atk: 0.59, adventureTaken: 2.99, crowdAtkScale: 0.94 }),
+  60: Object.freeze({ hp: 56250, atk: 2.12, adventureTaken: 3.02, crowdAtkScale: 0.92 }),
+  61: Object.freeze({ hp: 60500, atk: 2.12, adventureTaken: 3.05, crowdAtkScale: 0.8 }),
+  62: Object.freeze({ hp: 74250, atk: 1.83, adventureTaken: 3.08, crowdAtkScale: 0.79 }),
+  63: Object.freeze({ hp: 60500, atk: 1.41, adventureTaken: 3.11, crowdAtkScale: 0.78 }),
+  64: Object.freeze({ hp: 64250, atk: 4.63, adventureTaken: 3.14, crowdAtkScale: 0.77 }),
+  65: Object.freeze({ hp: 78500, atk: 0.82, adventureTaken: 3.17, crowdAtkScale: 0.76 }),
+  66: Object.freeze({ hp: 93750, atk: 2.04, adventureTaken: 3.2, crowdAtkScale: 0.74 }),
+  67: Object.freeze({ hp: 86000, atk: 6.63, adventureTaken: 3.23, crowdAtkScale: 0.73 }),
+  68: Object.freeze({ hp: 79000, atk: 4.63, adventureTaken: 3.26, crowdAtkScale: 0.72 }),
+  69: Object.freeze({ hp: 77500, atk: 0.71, adventureTaken: 3.29, crowdAtkScale: 0.7 }),
+  70: Object.freeze({ hp: 79250, atk: 1.17, adventureTaken: 3.32, crowdAtkScale: 0.68 }),
+  // 第8章
+  71: Object.freeze({ hp: 69500, atk: 5.6, adventureTaken: 3.35, crowdAtkScale: 0.53 }),
+  72: Object.freeze({ hp: 91500, atk: 1, adventureTaken: 3.38, crowdAtkScale: 0.63 }),
+  73: Object.freeze({ hp: 81000, atk: 2.37, adventureTaken: 3.41, crowdAtkScale: 0.61 }),
+  74: Object.freeze({ hp: 78750, atk: 5.74, adventureTaken: 3.44, crowdAtkScale: 0.55 }),
+  75: Object.freeze({ hp: 101000, atk: 2.22, adventureTaken: 3.47, crowdAtkScale: 0.58 }),
+  76: Object.freeze({ hp: 89250, atk: 1.57, adventureTaken: 3.5, crowdAtkScale: 0.56 }),
+  77: Object.freeze({ hp: 130500, atk: 3.04, adventureTaken: 3.53, crowdAtkScale: 0.55 }),
+  78: Object.freeze({ hp: 109000, atk: 5.02, adventureTaken: 3.56, crowdAtkScale: 0.5 }),
+  79: Object.freeze({ hp: 102500, atk: 0.72, adventureTaken: 3.59, crowdAtkScale: 0.52 }),
+  80: Object.freeze({ hp: 95250, atk: 1.48, adventureTaken: 3.62, crowdAtkScale: 0.5 }),
+  // 第9章
+  81: Object.freeze({ hp: 111500, atk: 5.97, adventureTaken: 3.65, crowdAtkScale: 0.57 }),
+  82: Object.freeze({ hp: 108750, atk: 2.34, adventureTaken: 3.68, crowdAtkScale: 0.48 }),
+  83: Object.freeze({ hp: 147250, atk: 3.34, adventureTaken: 3.71, crowdAtkScale: 0.47 }),
+  84: Object.freeze({ hp: 106250, atk: 4.72, adventureTaken: 3.74, crowdAtkScale: 0.46 }),
+  85: Object.freeze({ hp: 126250, atk: 3.51, adventureTaken: 3.77, crowdAtkScale: 0.44 }),
+  86: Object.freeze({ hp: 148500, atk: 2.48, adventureTaken: 3.8, crowdAtkScale: 0.43 }),
+  87: Object.freeze({ hp: 123500, atk: 1.88, adventureTaken: 3.83, crowdAtkScale: 0.31 }),
+  88: Object.freeze({ hp: 142500, atk: 5.69, adventureTaken: 3.86, crowdAtkScale: 0.3 }),
+  89: Object.freeze({ hp: 140750, atk: 2.27, adventureTaken: 3.89, crowdAtkScale: 0.4 }),
+  90: Object.freeze({ hp: 186500, atk: 3.38, adventureTaken: 3.92, crowdAtkScale: 0.39 }),
+  // 第10章
+  91: Object.freeze({ hp: 164750, atk: 3.4, adventureTaken: 3.95, crowdAtkScale: 0.37 }),
+  92: Object.freeze({ hp: 149750, atk: 5.04, adventureTaken: 3.98, crowdAtkScale: 0.4 }),
+  93: Object.freeze({ hp: 153500, atk: 1.83, adventureTaken: 4.01, crowdAtkScale: 0.37 }),
+  94: Object.freeze({ hp: 166250, atk: 1.11, adventureTaken: 4.04, crowdAtkScale: 0.36 }),
+  95: Object.freeze({ hp: 165250, atk: 3.38, adventureTaken: 4.07, crowdAtkScale: 0.35 }),
+  96: Object.freeze({ hp: 155250, atk: 0.65, adventureTaken: 4.1, crowdAtkScale: 0.32 }),
+  97: Object.freeze({ hp: 188750, atk: 1.65, adventureTaken: 4.13, crowdAtkScale: 0.34 }),
+  98: Object.freeze({ hp: 166500, atk: 5.83, adventureTaken: 4.16, crowdAtkScale: 0.39 }),
+  99: Object.freeze({ hp: 191000, atk: 1.02, adventureTaken: 4.19, crowdAtkScale: 0.26 }),
+  100: Object.freeze({ hp: 193000, atk: 1.01, adventureTaken: 4.22, crowdAtkScale: 0.32 }),
+  // 第11章
+  101: Object.freeze({ hp: 140000, atk: 1.9, adventureTaken: 4.25, crowdAtkScale: 0.31 }),
+  102: Object.freeze({ hp: 188250, atk: 2.87, adventureTaken: 4.28, crowdAtkScale: 0.3 }),
+  103: Object.freeze({ hp: 175250, atk: 2.58, adventureTaken: 4.31, crowdAtkScale: 0.3 }),
+  104: Object.freeze({ hp: 169000, atk: 0.8, adventureTaken: 4.34, crowdAtkScale: 0.29 }),
+  105: Object.freeze({ hp: 185750, atk: 6.03, adventureTaken: 4.37, crowdAtkScale: 0.23 }),
+  106: Object.freeze({ hp: 206250, atk: 2.69, adventureTaken: 4.4, crowdAtkScale: 0.28 }),
+  107: Object.freeze({ hp: 268250, atk: 3.75, adventureTaken: 4.43, crowdAtkScale: 0.28 }),
+  108: Object.freeze({ hp: 200000, atk: 6.38, adventureTaken: 4.46, crowdAtkScale: 0.27 }),
+  109: Object.freeze({ hp: 211750, atk: 2.2, adventureTaken: 4.49, crowdAtkScale: 0.3 }),
+  110: Object.freeze({ hp: 206500, atk: 5.21, adventureTaken: 4.52, crowdAtkScale: 0.26 }),
+  // 第12章
+  111: Object.freeze({ hp: 223500, atk: 8.38, adventureTaken: 4.55, crowdAtkScale: 0.25 }),
+  112: Object.freeze({ hp: 227750, atk: 4.8, adventureTaken: 4.58, crowdAtkScale: 0.25 }),
+  113: Object.freeze({ hp: 184750, atk: 2.07, adventureTaken: 4.61, crowdAtkScale: 0.25 }),
+  114: Object.freeze({ hp: 243250, atk: 2.77, adventureTaken: 4.64, crowdAtkScale: 0.24 }),
+  115: Object.freeze({ hp: 208500, atk: 0.75, adventureTaken: 4.67, crowdAtkScale: 0.24 }),
+  116: Object.freeze({ hp: 231750, atk: 2.8, adventureTaken: 4.7, crowdAtkScale: 0.23 }),
+  117: Object.freeze({ hp: 239750, atk: 3.85, adventureTaken: 4.73, crowdAtkScale: 0.23 }),
+  118: Object.freeze({ hp: 228750, atk: 7.22, adventureTaken: 4.76, crowdAtkScale: 0.22 }),
+  119: Object.freeze({ hp: 243750, atk: 4.26, adventureTaken: 4.79, crowdAtkScale: 0.22 }),
+  120: Object.freeze({ hp: 266000, atk: 6.75, adventureTaken: 4.82, crowdAtkScale: 0.22,
+    phases: Object.freeze([
+      Object.freeze({ hp: 88500, name: '魔王ムー', look: 'BqMoo' }),
+      Object.freeze({ hp: 88750, name: '覚醒ムー', look: 'BqAwakeMoo' }),
+      Object.freeze({ hp: 88750, name: 'ほどけるムー', look: 'BqFadingMoo' }),
+    ]),
+  }),
 });
 const beatQuestStoryBossBaseOf = (no) => {
   const f = BEAT_QUEST_STORY_FOES[no]; if (!f) return null;
@@ -89580,9 +89741,27 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
   }, [anchor, src, scale, mirrored]);
   return <img ref={ref} className={className} src={src} alt="" draggable={false} style={style} />;
 };
+// 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
+// 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
+const beatQuestMooArtStyle = (ratio, w, h, top = 0, bottom = 0) => {
+  const k = ratio / (h - top - bottom);
+  return Object.freeze({
+    width: `${59 * w * k}%`, maxWidth: '100%', height: 'auto', maxHeight: `${90 * h * k}%`,
+    top: 'auto', marginInline: 'auto', objectPosition: 'center bottom',
+    translate: bottom ? `0 ${100 * bottom / h}%` : undefined,
+  });
+};
+const BEAT_QUEST_MOO_ART = Object.freeze({
+  BqMoo: beatQuestMooArtStyle(1, 1536, 971, 27, 26),
+  BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
+  BqFadingMoo: beatQuestMooArtStyle(0.82, 1024, 718), // 覚醒の絵で仮置き。新しい絵に合わせて寸法と余白を差し替える
+});
 const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
-  if (!anchor) return <img className={className} src={src} alt="" draggable={false} style={style} />;
+  if (!anchor) {
+    const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
+    return <img className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
+  }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
   return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} />;
 };
@@ -90507,6 +90686,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           <BeatQuestCountCell label={run.story || run.train ? `経験値（敵 Lv.${beatQuestAdventureRewardLv(run)}）` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
+        {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>

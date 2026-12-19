@@ -28,10 +28,11 @@ for (const e of targets) {
   const gallery = Array.isArray(e.gallery) ? e.gallery : [];
   const profiles = gallery.filter(g => /紹介/.test(g.caption || ''));
   const dyesAll = gallery.filter(g => /染色イメージ/.test(g.caption || ''));
-  // 変身する子(2026-12-19 フロリエル)は、変身前の見本を「<名前>(変身前) 染色イメージ」で足してよい。
-  //   ただし同じ名前の変身後の見本と組のときだけで、枚数の数え(1体につき1枚ずつ)には入れない
+  // 変身する子(2026-12-19 フロリエル)は、変身前の見本を「<名前> 変身前の染色イメージ」で足してよい(予告 #10293 と同じ書き方)。
+  //   ただし同じ名前の変身後の見本(「<名前> 染色イメージ」)と組のときだけで、枚数の数え(1体につき1枚ずつ)には入れない
   const nameOf = (g) => String(g.caption || '').split(/[ 　]/)[0];
-  const beforeOk = (g) => /^(.+)\(変身前\)$/.test(nameOf(g)) && dyesAll.some(x => x !== g && nameOf(x) === nameOf(g).replace(/\(変身前\)$/, ''));
+  const isBefore = (g) => /^[^ 　]+[ 　]変身前の染色イメージ/.test(g.caption || '');
+  const beforeOk = (g) => isBefore(g) && dyesAll.some(x => x !== g && !isBefore(x) && nameOf(x) === nameOf(g));
   const befores = dyesAll.filter(beforeOk);
   const dyes = dyesAll.filter(g => !befores.includes(g));
   check(`${e.title}: キー画像がある`, typeof e.image === 'string' && exists(e.image), e.image || '無し');

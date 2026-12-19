@@ -59,6 +59,7 @@ function buildFileContents(hash, code) {
 }
 
 if (process.argv.includes('--check')) {
+  require('./mode/rhythm-count-table').run({ check: true });
   // 編集元(parts)と連結生成物(game-system.jsx)が一致しているかを先に見る。
   // parts だけ直して build.js を忘れると、ここで止まる(compiled の --check と同じ考え方)
   {
@@ -243,6 +244,8 @@ if (process.argv.includes('--materialize')) {
 // 公開用ビルドではバージョン3箇所を先に同一時刻へ揃える。機能変更後に古い日時の
 // compiled.jsを作れてしまわないよう、出荷工程を別コマンドの実行忘れに依存させない。
 require('./stamp-version');
+// 譜面と画像の版の確定後、起動用の件数表を同じ HTML に置く。
+require('./mode/rhythm-count-table').run();
 
 const hash = sourceHash();
 const code = transformGameSystem({ forRelease: true });

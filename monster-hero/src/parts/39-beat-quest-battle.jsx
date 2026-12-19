@@ -519,7 +519,7 @@ const BeatQuestFinishMark = ({ mark, superHit }) => {
     <path className="mark-tip" d="M151 57L154 63L163 61L157 67L160 72L153 69L147 73L149 67L143 64L150 63Z"/>
   </svg>;
 };
-const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}`;
+const beatQuestSceneKey = (b) => `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : 0}|${b.log.length}${Number.isInteger(b.foe?.phase) ? '|' + b.foe.phase : ''}`;
 const beatQuestSceneBig = (last) => !!(last && last.k === 'ally' && (last.crit || last.rate >= 95));
 // 場面の音(ゲームにある効果音を流用)。at … 場面の始まりからのミリ秒。撮る道具も同じ表で動画に音を重ねる
 const beatQuestSceneSe = (last) => {
@@ -632,7 +632,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       {big && who && !last.crit ? (
         <div className="cutin"><BeatQuestSceneArt m={who} className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
-      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>撃破!</b> : null}
+      {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
   );
 };
@@ -1220,6 +1220,11 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide>.mhqb-log{grid-area:H;display:block;min-height:0;margin:0;max-height:42px;padding:4px 8px;font-size:11px;line-height:1.35;color:#493526;text-align:left;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill / 6px / 0 stretch}
 .bqv-camp .bqv-wide .bqv-panel{align-self:stretch;min-height:0;max-height:none;gap:4px;padding:7px max(6px,var(--mh-sa-right,0px)) max(6px,var(--mh-sa-bottom,0px)) 6px;border-left:2px solid #886540}
 .bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
+/* 横画面の戦いの途中の戦利品(持ち物が満杯の時は「受け取らない」「捨てる物を選ぶ ▶」が下に付く)。札が3枚並ぶと欄の下からはみ出して押せなかった
+   (ぽっけの点検 bq-trial-full-bag-landscape・第5章 #10294)。札の並びだけを欄の中でスクロールし、ボタンはいつも欄の下に見せる */
+.bqv-camp .bqv-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
+.bqv-camp .bqv-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
+.bqv-camp .bqv-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
 .bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
 .bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
 .bqv-camp .bqv-wide .bqv-techs .bqv-tech{padding:5px 7px}
@@ -1407,20 +1412,20 @@ const beatQuestOrderIcons = (b, mark = false) => (b.over ? [] : b.queue).map((q,
   const cls = `${foe ? 'foe' : ''}${first ? ' now' : ''}`;
   const face = !foe && typeof BeatQuestFace === 'function'
     ? <BeatQuestFace key={key} m={m} size={32} className={cls} />
-    : <img key={key} className={cls} src={beatQuestFaceSrc(m.sp)} alt="" />;
+    : <img key={key} className={cls} src={beatQuestFaceSrc(m.look || m.sp)} alt="" />;
   return mark ? <span key={key} className={`bqv-order-icon ${cls}`} role="img" aria-current={first ? 'step' : undefined}
     aria-label={foe ? `敵・${m.name}` : m.name || beatQuestMonName(m.sp)}>{face}</span> : face;
 });
 
 // 遠征の3戦の並び(手下・?・ボス)
-const BeatQuestRunSteps = ({ run }) => (run ? (
+const BeatQuestRunSteps = ({ run, foe }) => (run ? (
   <div data-beat-quest-run className="mhqb-run">
     {run.foes.map((f, k) => {
       const state = k < run.step ? 'done' : k === run.step ? 'now' : 'next';
       const open = state !== 'next' || f.kind === 'boss';
       return (
         <div key={k} className={`step ${state}`}>
-          {open ? <img src={beatQuestFaceSrc(f.sp)} alt="" draggable={false} /> : <i>?</i>}
+          {open ? <img src={beatQuestFaceSrc((k === run.step && foe?.look) || f.look || f.sp)} alt="" draggable={false} /> : <i>?</i>}
           <small>{open ? (BEAT_QUEST_RUN_KINDS[f.kind] || {}).label : '—'}</small>
         </div>
       );
@@ -1456,7 +1461,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
   const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
   const foeView = (<>
-          <BeatQuestRunSteps run={b.run} />
+          <BeatQuestRunSteps run={b.run} foe={b.foe} />
           {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
           {icons.length ? <div data-beat-quest-order-wide className="bqv-order r"><small>行動の順</small>{icons}</div> : null}
           <BeatQuestFoeCard b={b} pred={pred} fp={fp} hit={!live && last && last.k === 'ally'} live={live} active={foeTurn} />
@@ -1465,6 +1470,8 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div key={beatQuestSceneKey(b)} data-beat-quest-log className={`mhqb-log ${last.k}`} role="region" aria-label="戦いの記録" tabIndex={wide ? 0 : undefined}>
       {beatQuestBattleLogText(last, b, true)}
     </div>
+  ) : showLog && !live && b.foe.phase === 0 ? (
+    <div className="mhqb-log foe" role="status">魔王ムー「この歌だけは、終わらせぬ。」</div>
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
@@ -2441,6 +2448,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
             <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
             <PlateButton data-beat-quest-drop-gear onClick={() => setGearOpen(true)}>捨てる物を選ぶ ▶</PlateButton>
           </div> : null}
+        </>) : b.over && run?.nextPhase ? (<>
+          <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
+          <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>
+          <PlateButton data-beat-quest-next onClick={() => { void beatQuestRunAdvance(); }}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
