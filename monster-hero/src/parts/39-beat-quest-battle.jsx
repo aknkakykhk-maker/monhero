@@ -1471,7 +1471,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
       {beatQuestBattleLogText(last, b, true)}
     </div>
   ) : showLog && !live && b.foe.phase === 0 ? (
-    <div className="mhqb-log foe" role="status">魔王ムー「この歌だけは、終わらせぬ。」</div>
+    <div className="mhqb-log foe" role="status">ムー「この歌だけは、終わらせぬ。」</div>
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   return (
