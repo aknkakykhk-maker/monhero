@@ -34,7 +34,7 @@ vm.runInContext([
   "const ROWS = [{ slot: 1, monster: 'Golem', nick: 'ごろべえ', lv: 25, grow: '攻撃型(ちからに振る)' }, { slot: 2, monster: 'Pixie', nick: 'ぴく', lv: 12, grow: 'すばやさ型' }];",
   "const assistantMasmonRowsOf = (st, aid) => (aid === 'kiki' || aid === 'mua' ? ROWS : []);",
   grow, ranch,
-  'this.T = { AMG_STORE, AMGR_STORE, amgCatchUp, amgSlotOf, normalizeAssistantMasmonGrow, normalizeAssistantMasmonRanch, assistantMasmonRanchRowInfo, assistantMasmonRanchUse, assistantMasmonTrainBoost, amgActName, AMG_HEAVY, AMG_SUB, AMGR_DOWN, AMG_MAX };',
+  'this.T = { AMG_STORE, AMGR_STORE, amgCatchUp, amgSlotOf, normalizeAssistantMasmonGrow, normalizeAssistantMasmonRanch, assistantMasmonRanchRowInfo, assistantMasmonRanchUse, assistantMasmonTrainBoost, amgActName, amgrLifeOverText, AMG_HEAVY, AMG_SUB, AMGR_DOWN, AMG_MAX };',
 ].join('\n'), ctx);
 const T = ctx.T;
 const now = Date.UTC(2026, 10, 12, 1, 0); // 10:00 JST
@@ -123,16 +123,25 @@ const dg0 = JSON.stringify(T.AMG_STORE.state.mons.kiki['1:Golem'].dg);
   }
   check('⑧ 重トレ1枚で上がる分の合計は 20 まで(伸びやすさ A・個体差いちばん上でも)', n >= 30 && worst <= 20, `${n}回 最大 +${worst}`);
 }
-// ⑨ 寿命が来た子(絆 amgbLifeOver)には使えない・チケットは減らない・印も付けない(社長「寿命が来たら伸びが止まるだけ」)
+// ⑨ 寿命が来た子(絆 amgbLifeOver)にも使える。伸びはふつうの 1/4(切り上げ・最低1)・重いチケットの下がる分も同じ(社長 12/19「寿命でも少しは上がるようにする」)
 {
-  ctx.ASSISTANT_LIFE_STORE.state.life.abs = 2000; tickets.training_ticket = 1;
-  ctx.amgbLifeOver = (aid, row) => row.monster === 'Golem';
-  const before = JSON.stringify(T.AMG_STORE.state.mons.kiki['1:Golem'].st); const R0 = JSON.stringify(T.AMGR_STORE.state);
-  const r = T.assistantMasmonRanchUse('kiki', '1:Golem', 'light', 'pow', now + 86400000 * 80);
-  check('⑨ 寿命が来た子には使えない(「もう伸びません」)・チケットも印もそのまま', !r.ok && /寿命/.test(r.why) && tickets.training_ticket === 1 && JSON.stringify(T.AMG_STORE.state.mons.kiki['1:Golem'].st) === before && JSON.stringify(T.AMGR_STORE.state) === R0, r.why);
-  const r2 = T.assistantMasmonRanchUse('kiki', '2:Pixie', 'light', 'pow', now + 86400000 * 80);
-  check('⑨ 寿命が来ていない子にはいつもどおり使える', r2.ok && tickets.training_ticket === 0, JSON.stringify(r2).slice(0, 80));
-  delete ctx.amgbLifeOver;
+  ctx.ASSISTANT_LIFE_STORE.state.life.abs = 2000;
+  const snap = () => [JSON.stringify(T.AMG_STORE.state), JSON.stringify(T.AMGR_STORE.state)];
+  const back = ([a, b]) => { T.AMG_STORE.state = JSON.parse(a); T.AMGR_STORE.state = JSON.parse(b); };
+  const s0 = snap(), at = now + 86400000 * 80;
+  const run = (over, kind, k) => { back(s0); tickets.training_ticket = 1; tickets.training_ticket_l = 1; ctx.amgbLifeOver = (aid, row) => over && row.monster === 'Golem'; return T.assistantMasmonRanchUse('kiki', '1:Golem', kind, k, at); };
+  const quarter = (n) => (n > 0 ? Math.max(1, Math.ceil(n / 4)) : n);
+  const gain = (r) => Object.fromEntries(r.rows.map(x => [x.k, x.to - x.from]));
+  const n0 = run(false, 'light', 'pow'), n1 = run(true, 'light', 'pow');
+  check('⑨ 寿命が来た子にも使える・チケットは減る・少しだけ伸びる(案内の字は「伸びは少しだけ」)', n1.ok && n1.lifeOver === true && tickets.training_ticket === 0 && /伸びは少しだけ/.test(T.amgrLifeOverText({ nick: 'ゴー' })), JSON.stringify(n1).slice(0, 120));
+  check('⑨ 軽いチケットの伸びはふつうの 1/4(切り上げ・最低1)', n0.ok && gain(n1).pow === quarter(gain(n0).pow) && gain(n1).pow >= 1, JSON.stringify([gain(n0), gain(n1)]));
+  const h0 = run(false, 'heavy', 'pow'), h1 = run(true, 'heavy', 'pow');
+  const g0 = gain(h0), g1 = gain(h1);
+  check('⑨ 重いチケットの上がる分・下がる分もふつうの 1/4', h0.ok && h1.ok && Object.keys(g0).every(k => (g0[k] > 0 ? g1[k] === quarter(g0[k]) : -g1[k] === quarter(-g0[k]))), JSON.stringify([g0, g1]));
+  back(s0); tickets.training_ticket = 1; ctx.amgbLifeOver = (aid, row) => row.monster === 'Golem';
+  const r2 = T.assistantMasmonRanchUse('kiki', '2:Pixie', 'light', 'pow', at);
+  check('⑨ 寿命が来ていない子にはいつもどおり使える', r2.ok && !r2.lifeOver && tickets.training_ticket === 0, JSON.stringify(r2).slice(0, 80));
+  delete ctx.amgbLifeOver; back(s0);
 }
 // ⑩ 同じマスモンに同じ日にチケットで上がる合計は、サーバの1日の上限 − 自主育成の最大 まで(2026-11-12 同じ子の制限をなくしたため・ミハリ5の気づき)
 {

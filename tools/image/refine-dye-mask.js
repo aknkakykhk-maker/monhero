@@ -167,7 +167,7 @@ const CONFIGS = {
 const args = process.argv.slice(2);
 const id = args.find(a => !a.startsWith('--'));
 const outArg = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
-if (!id) { console.log('使い方: node image/refine-dye-mask.js <id> [--out <パス>]'); process.exit(1); }
+if (!id && require.main === module) { console.log('使い方: node image/refine-dye-mask.js <id> [--out <パス>]'); process.exit(1); }
 const cfg = { ...DEFAULTS, ...(CONFIGS[id] || {}) };
 
 const hsvOf = (d, i) => {
@@ -512,7 +512,9 @@ const labelsFromPng = async (file, srcData, W, H) => {
   return L;
 };
 
-(async () => {
+// ほかの道具から仕上げだけを使うとき(2026-12-19 フロリエル: 変身前と変身後の2枚の絵それぞれにマスクを作る tools/image/make-floriel-dye-masks.js)
+module.exports = { refine, DEFAULTS };
+if (require.main === module) (async () => {
   const apply = args.includes('--apply');
   const cur = await currentLabels(id);
   if (!cur) { console.log(`${id}: 絵が見つからない`); process.exit(1); }

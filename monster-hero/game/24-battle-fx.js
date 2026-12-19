@@ -5485,6 +5485,11 @@ const MONSTER_IDLE_RIGS = Object.freeze({
     bodyMask: null,
     parts: []
   },
+  Floriel: {
+    body: 'glide',
+    bodyMask: null,
+    parts: []
+  },
   KenshiMocchi: {
     body: 'jelly',
     bodyMask: IDLE_KENSHI_MOCCHI_BODY_MASK,

@@ -536,6 +536,18 @@ const amgbLifeOver = (aid, row) => {
   const b = amgbEntryOf(aid, row);
   return !!b && b.life >= 1000;
 };
+const amgbLifeLeftOf = (aid, row) => {
+  if (!amgbLive() || !row) return null;
+  const b = amgbEntryOf(aid, row);
+  if (!b) return null;
+  const f = amgbLifeFrac(b);
+  const left = Math.max(0, Math.ceil((1 - f) * MASMON_CALC.lifeLen(b.pol, AMGB_NUM.baseLife)));
+  return {
+    over: f >= 1,
+    left,
+    soon: f < 1 && left <= AMGB_NUM.warnDays
+  };
+};
 const amgbTick = (aid, row, slot) => {
   if (!amgbLive() || !row) return false;
   const day = typeof amgSlotDay === 'function' ? amgSlotDay(slot) : Math.floor(slot / 3);
@@ -844,6 +856,18 @@ const amgPowerOf = (aid, row) => {
   };
 };
 const amgbStars = pop => pop >= 90 ? '★★★' : pop >= 60 ? '★★' : pop >= 30 ? '★' : '';
+function AmgbLifeChip({
+  aid,
+  row
+}) {
+  const x = amgbLifeLeftOf(aid, row);
+  if (!x) return null;
+  const cls = x.over ? 'bg-slate-600 text-slate-100' : x.soon ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-slate-300 border border-white/15';
+  return React.createElement("span", {
+    className: `inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-black leading-none ${cls}`,
+    "data-amgb-life-chip": x.over ? 'over' : x.soon ? 'soon' : 'long'
+  }, x.over ? '⏳ 寿命' : `⏳ 寿命まで あと約${x.left}日`);
+}
 const useAmgbState = () => {
   const [st, setSt] = React.useState(AMGB_STORE.state);
   React.useEffect(() => {
@@ -994,7 +1018,7 @@ function AmgbBedPanel({
     "data-amgb-bed-age": b.age
   }, "🎂 ", MASMON_CALC.ageLabel(b.age)), React.createElement("p", {
     "data-amgb-bed-life": b.life
-  }, f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
+  }, f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
     className: "mt-0.5 text-[9.5px] font-bold text-slate-400"
   }, "眠っている間は年をとりません"));
 }
@@ -1109,7 +1133,7 @@ function AmgbPanel({
     "data-amgb-age": b.age
   }, "🎂 ", MASMON_CALC.ageLabel(b.age)), React.createElement("p", {
     "data-amgb-life": b.life
-  }, f >= 1 ? '⏳ 寿命(もう伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
+  }, f >= 1 ? '⏳ 寿命が来ました(自分では伸びません)' : `⏳ 寿命まで あと約${left}日`)), React.createElement("p", {
     className: "mt-1 text-[10.5px] font-bold text-emerald-200",
     "data-amgb-type": gt.key
   }, "📊 成長の型: ", gt.name, f >= 1 ? '' : inPeak ? ` ・ いまピーク(伸び ×${mult})` : toPeak > 0 ? ` ・ ピークまで あと約${toPeak}日` : ` ・ 伸び ×${mult}`), React.createElement(AmgbCurve, {
