@@ -4248,6 +4248,7 @@ function MsxStart({
       }
     }, typeof DyeRegionColorControls === 'function' ? React.createElement(DyeRegionColorControls, {
       baseId: species,
+      count: typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(species) : null,
       colors: colors,
       onChange: onDye,
       onCustom: onCustom,

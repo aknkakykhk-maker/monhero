@@ -1090,6 +1090,7 @@ function MsxR3Box({
       }
     }, edit.err) : null, typeof DyeRegionColorControls === 'function' ? React.createElement(DyeRegionColorControls, {
       baseId: cur.species,
+      count: typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(cur.species) : null,
       colors: edit.colors,
       tone: "yellow",
       onChange: (idx, colorId) => {

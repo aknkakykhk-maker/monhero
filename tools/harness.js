@@ -242,6 +242,8 @@ const EXPORTED_NAMES = [
   'MASU_COLOR_SWATCH',
   'splitColorAlpha',
   'EXACT_DYE_MASKS',
+  'EXACT_DYE_MASKS_BY_ART',
+  'exactDyeMaskUrlFor',
   'dyeRegionCount',
   'getDyeRegionMasks',
   // 染色キャッシュの上限まわり。image/dye-cache-limit-check.js が実際に入れて確かめる
@@ -630,6 +632,8 @@ function loadDyeModule() {
     if (!fs.existsSync(p)) continue;
     vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox, { filename: rel });
   }
+  // 公開前の印(FLORIEL_OPEN など)を、予告の見本を作る道具だけ真にして読む(MH_OPEN_FLAGS=FLORIEL_OPEN。ゲームのファイルは変えない)
+  for (const flag of String(process.env.MH_OPEN_FLAGS || '').split(',').map((f) => f.trim()).filter((f) => /^[A-Z_]+_OPEN$/.test(f))) sandbox[flag] = true;
   const exportLine = `\n;globalThis.__dyeExports = { ${EXPORTED_NAMES.join(', ')} };\n`;
   vm.runInContext(code + exportLine, sandbox, { filename: 'game-system.jsx', timeout: 120000 });
   _cached = sandbox.__dyeExports;

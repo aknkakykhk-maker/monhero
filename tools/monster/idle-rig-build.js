@@ -151,6 +151,9 @@ const RIGS = [
   // 外側の刃の翼は、剣・房飾り・内側の刃と何重にも重なっていて、どこで切っても動かすと重なりに切れ目が出た
   // (2026-09-24 ユーザー指摘「まだ怪しいの結構いそう」)。刃は動かさず、全体をふわりと浮かせるだけにする
   { id:'Eiki', img:'images/monsters/eiki.png', body:'glide', parts:[] },
+  // フロリエル: 花の輪がうさ耳の先と、翼が髪・剣と重なっていて、切り抜いて動かすと重なりに穴が開く。
+  // エイキと同じく部分は動かさず、全体をふわりと浮かせるだけにする(変身後の立ち絵 floriel.png)
+  { id:'Floriel', img:'images/monsters/floriel.png', body:'glide', parts:[] },
   // 背中の2本の剣を、頭の後ろに差してある所を軸に小さく揺らす(頭と髪の後ろの層)
   { id:'KenshiMocchi', img:'images/monsters/kenshi-mocchi.png', body:'jelly', parts:[
     { name:'swordL', poly:[[16,6],[23,6],[27,13],[30.5,17],[30,20],[29.3,23],[29,27],[29.8,32],[27,34],[19,29],[16,20]], pivot:[29.5,26], anim:'swing', amp:-4, dur:2400, layer:'back' },
