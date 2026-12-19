@@ -1,0 +1,12 @@
+{"i":0,"width":390,"mode":"base","events":["mhqsKnock animationstart 1356"],"version":"26.5","crashMs":1750}
+{"i":0,"width":390,"mode":"guard","events":["mhqsKnock animationstart 1359","mhqsKo animationstart 1952","mhqsKnock animationend 1952","mhqsKo animationend 2762"],"version":"26.5","opacity":"0"}
+{"i":0,"width":390,"mode":"knock","events":["mhqsKnock animationstart 1356"],"version":"26.5","crashMs":1732}
+{"i":0,"width":390,"mode":"ko","events":["mhqsKo animationstart 1962","mhqsKo animationend 2757"],"version":"26.5","opacity":"0"}
+{"i":0,"width":390,"mode":"shift","events":["mhqsKnock animationstart 1855"],"version":"26.5","crashMs":2230}
+{"i":0,"width":390,"mode":"identity","events":["mhqsKnock animationstart 1354","mhqsKo animationstart 1956","mhqsKnock animationend 1957","mhqsKo animationend 2754"],"version":"26.5","opacity":"0"}
+{"i":0,"width":844,"mode":"base","events":["mhqsKnock animationstart 1368"],"version":"26.5","crashMs":1737}
+{"i":0,"width":844,"mode":"guard","events":["mhqsKnock animationstart 1353","mhqsKo animationstart 1954","mhqsKnock animationend 1954","mhqsKo animationend 2764"],"version":"26.5","opacity":"0"}
+{"i":0,"width":844,"mode":"knock","events":["mhqsKnock animationstart 1356"],"version":"26.5","crashMs":1740}
+{"i":0,"width":844,"mode":"ko","events":["mhqsKo animationstart 1957","mhqsKo animationend 2754"],"version":"26.5","opacity":"0"}
+{"i":0,"width":844,"mode":"shift","events":["mhqsKnock animationstart 1855"],"version":"26.5","crashMs":2249}
+{"i":0,"width":844,"mode":"identity","events":["mhqsKnock animationstart 1354","mhqsKo animationstart 1953","mhqsKnock animationend 1953","mhqsKo animationend 2753"],"version":"26.5","opacity":"0"}
