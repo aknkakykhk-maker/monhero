@@ -1,0 +1,1205 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 0/10話"
+      },
+      "chapters": [
+        6,
+        1,
+        6
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        61
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 51,
+          "label": "第1話・クリア\n声が揃わない\n山場 砂棚の小ガニ・推奨 Lv.51\n市場の入口へ。先に布の屋根を目印に。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep1_start",
+            "title": "ビートクエスト 第6章 第1話 ～声が揃わない～",
+            "replayId": "bq_ch6_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 27
+          },
+          "issues": []
+        },
+        {
+          "n": 52,
+          "label": "第2話・クリア\n値段を鳴らせ\n山場 呼び込み名人・推奨 Lv.52\n呼び声が交わる通りの真ん中へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep2_start",
+            "title": "ビートクエスト 第6章 第2話 ～値段を鳴らせ～",
+            "replayId": "bq_ch6_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 53,
+          "label": "第3話・クリア\nお茶が六つ\n山場 日除けの砂ヤモリ・推奨 Lv.53\n日陰で休んでから、宿の裏へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/eiki.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep3_start",
+            "title": "ビートクエスト 第6章 第3話 ～お茶が六つ～",
+            "replayId": "bq_ch6_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 23
+          },
+          "issues": []
+        },
+        {
+          "n": 54,
+          "label": "第4話・クリア\n棒の値打ち\n山場 ひも食いの砂虫・推奨 Lv.54\n砂見台の荷ほどき場に寄る。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/plant.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep4_start",
+            "title": "ビートクエスト 第6章 第4話 ～棒の値打ち～",
+            "replayId": "bq_ch6_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 55,
+          "label": "第5話・クリア\n砂の下の歌\n山場 底鳴りの甲虫・推奨 Lv.55\n砂が斜面を登る場所で、音の方角を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep5_start",
+            "title": "ビートクエスト 第6章 第5話 ～砂の下の歌～",
+            "replayId": "bq_ch6_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 56,
+          "label": "第6話・クリア\n分ける水\n山場 井戸わきの砂カニ・推奨 Lv.56\n井戸で水を足し、砂門へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep6_start",
+            "title": "ビートクエスト 第6章 第6話 ～分ける水～",
+            "replayId": "bq_ch6_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 57,
+          "label": "第7話・クリア\n地下の風穴\n山場 砂穴の三つ尾・推奨 Lv.57\n砂門の裏、岩で支えられた荷道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep7_start",
+            "title": "ビートクエスト 第6章 第7話 ～地下の風穴～",
+            "replayId": "bq_ch6_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 58,
+          "label": "第8話・クリア\n低音の荷車\n山場 黒い楽団の下っぱ隊長・推奨 Lv.58\n声のしない積み込み場へ。木の車輪を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep8_start",
+            "title": "ビートクエスト 第6章 第8話 ～低音の荷車～",
+            "replayId": "bq_ch6_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 59,
+          "label": "第9話・クリア\n息を合わせる\n山場 荷の押し手・推奨 Lv.59\n市場の広場で荷台を借り、深砂の入口へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep9_start",
+            "title": "ビートクエスト 第6章 第9話 ～息を合わせる～",
+            "replayId": "bq_ch6_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 60,
+          "label": "第10話・クリア\n砂の低音\n山場 ワーム・推奨 Lv.60\n車輪の跡をたどり、低音の下へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/worm.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep10_start",
+            "title": "ビートクエスト 第6章 第10話 ～砂の低音～",
+            "replayId": "bq_ch6_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 30
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：ハルカ",
+        "曲：RPG",
+        "曲：ネジは1本",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.52",
+          "推奨 Lv.53",
+          "推奨 Lv.52"
+        ],
+        [
+          "推奨 Lv.54",
+          "推奨 Lv.55",
+          "推奨 Lv.54"
+        ],
+        [
+          "推奨 Lv.56",
+          "推奨 Lv.57",
+          "推奨 Lv.56"
+        ],
+        [
+          "推奨 Lv.58",
+          "推奨 Lv.59",
+          "推奨 Lv.58"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 390,
+        "visible": "第6章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 51,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 6,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 52,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_town_shop",
+          "scene": "bq_town_shop.jpg"
+        },
+        {
+          "n": 53,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_inn_room",
+          "scene": "bq_inn_room.jpg"
+        },
+        {
+          "n": 54,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_watchtower",
+          "scene": "bq_watchtower.jpg"
+        },
+        {
+          "n": 55,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_great_rock",
+          "scene": "bq_great_rock.jpg"
+        },
+        {
+          "n": 56,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 57,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 58,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 59,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 60,
+          "margin": 217,
+          "h": 110,
+          "sheetTop": 544,
+          "width": 358,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "mua",
+        "step": 8,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 9,
+        "sub": 0,
+        "who": "atsu",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 0/10話"
+      },
+      "chapters": [
+        6,
+        1,
+        6
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        61
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 51,
+          "label": "第1話・クリア\n声が揃わない\n山場 砂棚の小ガニ・推奨 Lv.51\n市場の入口へ。先に布の屋根を目印に。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep1_start",
+            "title": "ビートクエスト 第6章 第1話 ～声が揃わない～",
+            "replayId": "bq_ch6_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 27
+          },
+          "issues": []
+        },
+        {
+          "n": 52,
+          "label": "第2話・クリア\n値段を鳴らせ\n山場 呼び込み名人・推奨 Lv.52\n呼び声が交わる通りの真ん中へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep2_start",
+            "title": "ビートクエスト 第6章 第2話 ～値段を鳴らせ～",
+            "replayId": "bq_ch6_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 53,
+          "label": "第3話・クリア\nお茶が六つ\n山場 日除けの砂ヤモリ・推奨 Lv.53\n日陰で休んでから、宿の裏へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/eiki.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep3_start",
+            "title": "ビートクエスト 第6章 第3話 ～お茶が六つ～",
+            "replayId": "bq_ch6_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 23
+          },
+          "issues": []
+        },
+        {
+          "n": 54,
+          "label": "第4話・クリア\n棒の値打ち\n山場 ひも食いの砂虫・推奨 Lv.54\n砂見台の荷ほどき場に寄る。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/plant.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep4_start",
+            "title": "ビートクエスト 第6章 第4話 ～棒の値打ち～",
+            "replayId": "bq_ch6_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 55,
+          "label": "第5話・クリア\n砂の下の歌\n山場 底鳴りの甲虫・推奨 Lv.55\n砂が斜面を登る場所で、音の方角を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep5_start",
+            "title": "ビートクエスト 第6章 第5話 ～砂の下の歌～",
+            "replayId": "bq_ch6_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 56,
+          "label": "第6話・クリア\n分ける水\n山場 井戸わきの砂カニ・推奨 Lv.56\n井戸で水を足し、砂門へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep6_start",
+            "title": "ビートクエスト 第6章 第6話 ～分ける水～",
+            "replayId": "bq_ch6_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 57,
+          "label": "第7話・クリア\n地下の風穴\n山場 砂穴の三つ尾・推奨 Lv.57\n砂門の裏、岩で支えられた荷道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep7_start",
+            "title": "ビートクエスト 第6章 第7話 ～地下の風穴～",
+            "replayId": "bq_ch6_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 58,
+          "label": "第8話・クリア\n低音の荷車\n山場 黒い楽団の下っぱ隊長・推奨 Lv.58\n声のしない積み込み場へ。木の車輪を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep8_start",
+            "title": "ビートクエスト 第6章 第8話 ～低音の荷車～",
+            "replayId": "bq_ch6_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 59,
+          "label": "第9話・クリア\n息を合わせる\n山場 荷の押し手・推奨 Lv.59\n市場の広場で荷台を借り、深砂の入口へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep9_start",
+            "title": "ビートクエスト 第6章 第9話 ～息を合わせる～",
+            "replayId": "bq_ch6_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 60,
+          "label": "第10話・クリア\n砂の低音\n山場 ワーム・推奨 Lv.60\n車輪の跡をたどり、低音の下へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/worm.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep10_start",
+            "title": "ビートクエスト 第6章 第10話 ～砂の低音～",
+            "replayId": "bq_ch6_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 30
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：ハルカ",
+        "曲：RPG",
+        "曲：ネジは1本",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.52",
+          "推奨 Lv.53",
+          "推奨 Lv.52"
+        ],
+        [
+          "推奨 Lv.54",
+          "推奨 Lv.55",
+          "推奨 Lv.54"
+        ],
+        [
+          "推奨 Lv.56",
+          "推奨 Lv.57",
+          "推奨 Lv.56"
+        ],
+        [
+          "推奨 Lv.58",
+          "推奨 Lv.59",
+          "推奨 Lv.58"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 320,
+        "visible": "第6章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 51,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 6,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 52,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_town_shop",
+          "scene": "bq_town_shop.jpg"
+        },
+        {
+          "n": 53,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_inn_room",
+          "scene": "bq_inn_room.jpg"
+        },
+        {
+          "n": 54,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_watchtower",
+          "scene": "bq_watchtower.jpg"
+        },
+        {
+          "n": 55,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_great_rock",
+          "scene": "bq_great_rock.jpg"
+        },
+        {
+          "n": 56,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 57,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 58,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 59,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 60,
+          "margin": 79,
+          "h": 110,
+          "sheetTop": 268,
+          "width": 288,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "mua",
+        "step": 8,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 8,
+        "sub": 1,
+        "who": "mua",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "initial": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 0/10話"
+      },
+      "chapters": [
+        6,
+        1,
+        6
+      ],
+      "locked": "?\n第10話\n？？？\n第9話をクリアすると開く\n出発 ▶︎",
+      "nextOpen": [
+        61
+      ],
+      "completed": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 10/10話"
+      },
+      "episodes": [
+        {
+          "n": 51,
+          "label": "第1話・クリア\n声が揃わない\n山場 砂棚の小ガニ・推奨 Lv.51\n市場の入口へ。先に布の屋根を目印に。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep1_start",
+            "title": "ビートクエスト 第6章 第1話 ～声が揃わない～",
+            "replayId": "bq_ch6_ep1",
+            "copies": 1,
+            "match": true,
+            "lines": 27
+          },
+          "issues": []
+        },
+        {
+          "n": 52,
+          "label": "第2話・クリア\n値段を鳴らせ\n山場 呼び込み名人・推奨 Lv.52\n呼び声が交わる通りの真ん中へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/spooky.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep2_start",
+            "title": "ビートクエスト 第6章 第2話 ～値段を鳴らせ～",
+            "replayId": "bq_ch6_ep2",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 53,
+          "label": "第3話・クリア\nお茶が六つ\n山場 日除けの砂ヤモリ・推奨 Lv.53\n日陰で休んでから、宿の裏へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/eiki.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep3_start",
+            "title": "ビートクエスト 第6章 第3話 ～お茶が六つ～",
+            "replayId": "bq_ch6_ep3",
+            "copies": 1,
+            "match": true,
+            "lines": 23
+          },
+          "issues": []
+        },
+        {
+          "n": 54,
+          "label": "第4話・クリア\n棒の値打ち\n山場 ひも食いの砂虫・推奨 Lv.54\n砂見台の荷ほどき場に寄る。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/plant.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep4_start",
+            "title": "ビートクエスト 第6章 第4話 ～棒の値打ち～",
+            "replayId": "bq_ch6_ep4",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 55,
+          "label": "第5話・クリア\n砂の下の歌\n山場 底鳴りの甲虫・推奨 Lv.55\n砂が斜面を登る場所で、音の方角を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep5_start",
+            "title": "ビートクエスト 第6章 第5話 ～砂の下の歌～",
+            "replayId": "bq_ch6_ep5",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 56,
+          "label": "第6話・クリア\n分ける水\n山場 井戸わきの砂カニ・推奨 Lv.56\n井戸で水を足し、砂門へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq3-sand-crab.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep6_start",
+            "title": "ビートクエスト 第6章 第6話 ～分ける水～",
+            "replayId": "bq_ch6_ep6",
+            "copies": 1,
+            "match": true,
+            "lines": 22
+          },
+          "issues": []
+        },
+        {
+          "n": 57,
+          "label": "第7話・クリア\n地下の風穴\n山場 砂穴の三つ尾・推奨 Lv.57\n砂門の裏、岩で支えられた荷道へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/iblis.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep7_start",
+            "title": "ビートクエスト 第6章 第7話 ～地下の風穴～",
+            "replayId": "bq_ch6_ep7",
+            "copies": 1,
+            "match": true,
+            "lines": 18
+          },
+          "issues": []
+        },
+        {
+          "n": 58,
+          "label": "第8話・クリア\n低音の荷車\n山場 黒い楽団の下っぱ隊長・推奨 Lv.58\n声のしない積み込み場へ。木の車輪を探す。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monsters/bq-blackband-member.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep8_start",
+            "title": "ビートクエスト 第6章 第8話 ～低音の荷車～",
+            "replayId": "bq_ch6_ep8",
+            "copies": 1,
+            "match": true,
+            "lines": 19
+          },
+          "issues": []
+        },
+        {
+          "n": 59,
+          "label": "第9話・クリア\n息を合わせる\n山場 荷の押し手・推奨 Lv.59\n市場の広場で荷台を借り、深砂の入口へ。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/golem.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep9_start",
+            "title": "ビートクエスト 第6章 第9話 ～息を合わせる～",
+            "replayId": "bq_ch6_ep9",
+            "copies": 1,
+            "match": true,
+            "lines": 20
+          },
+          "issues": []
+        },
+        {
+          "n": 60,
+          "label": "第10話・クリア\n砂の低音\n山場 ワーム・推奨 Lv.60\n車輪の跡をたどり、低音の下へ向かう。\n物語から見る\nバトルへ",
+          "hits": [],
+          "img": "images/monster-icons/face/worm.png",
+          "ready": true,
+          "clip": [],
+          "replay": {
+            "entry": "bq_ch6_ep10_start",
+            "title": "ビートクエスト 第6章 第10話 ～砂の低音～",
+            "replayId": "bq_ch6_ep10",
+            "copies": 1,
+            "match": true,
+            "lines": 30
+          },
+          "issues": []
+        }
+      ],
+      "songs": [
+        "曲：ハルカ",
+        "曲：RPG",
+        "曲：ネジは1本",
+        "曲：呪われた騎士の時計仕掛け"
+      ],
+      "training0": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 10/10話"
+      },
+      "levels": [
+        [
+          "推奨 Lv.52",
+          "推奨 Lv.53",
+          "推奨 Lv.52"
+        ],
+        [
+          "推奨 Lv.54",
+          "推奨 Lv.55",
+          "推奨 Lv.54"
+        ],
+        [
+          "推奨 Lv.56",
+          "推奨 Lv.57",
+          "推奨 Lv.56"
+        ],
+        [
+          "推奨 Lv.58",
+          "推奨 Lv.59",
+          "推奨 Lv.58"
+        ]
+      ],
+      "training1": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 10/10話"
+      },
+      "training2": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 10/10話"
+      },
+      "training3": {
+        "nodes": 14,
+        "issues": [],
+        "width": 844,
+        "visible": "第6章 10/10話"
+      },
+      "titles": [
+        {
+          "n": 51,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 6,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 52,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_town_shop",
+          "scene": "bq_town_shop.jpg"
+        },
+        {
+          "n": 53,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_inn_room",
+          "scene": "bq_inn_room.jpg"
+        },
+        {
+          "n": 54,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_watchtower",
+          "scene": "bq_watchtower.jpg"
+        },
+        {
+          "n": 55,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_great_rock",
+          "scene": "bq_great_rock.jpg"
+        },
+        {
+          "n": 56,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 57,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_field_gate",
+          "scene": "bq_field_gate.jpg"
+        },
+        {
+          "n": 58,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq3_storehouse",
+          "scene": "bq3_bg_storehouse.jpg"
+        },
+        {
+          "n": 59,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_village_day",
+          "scene": "bq_village_day.jpg"
+        },
+        {
+          "n": 60,
+          "margin": 13.1,
+          "h": 69.75,
+          "sheetTop": 96,
+          "width": 416,
+          "shown": true,
+          "step": 0,
+          "sub": 0,
+          "bg": "bq_whisper_cave",
+          "scene": "bq_whisper_cave.jpg"
+        }
+      ],
+      "story": {
+        "bodyClip": 0,
+        "lineClip": 0,
+        "shown": true,
+        "who": "mua",
+        "step": 8,
+        "sub": 0,
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      },
+      "after": {
+        "step": 9,
+        "sub": 0,
+        "who": "atsu",
+        "bg": "bq_field_gate",
+        "scene": "bq_field_gate.jpg"
+      }
+    }
+  ],
+  "errors": [],
+  "assets": [
+    "views/tailwind.css",
+    "views/vendor/react.production.min.js",
+    "views/vendor/react-dom.production.min.js",
+    "views/images/ui/beat-quest-battle/battle-bg.png",
+    "views/images/story-bg/bq_field_gate.jpg",
+    "views/images/story-bg/bq_windmill_hill.jpg",
+    "views/images/story-bg/bq_wheat_maze.jpg",
+    "views/images/story-bg/bq_whisper_cave.jpg",
+    "views/images/ui/beat-quest-battle/battle-header.png",
+    "views/images/ui/beat-quest-battle/battle-btn.png",
+    "views/images/ui/beat-quest-battle/battle-foe-note.png",
+    "views/images/monster-icons/face/golem.png",
+    "views/images/ui/beat-quest-battle/battle-btn-act.png",
+    "views/images/story-bg/bq0_bell_tower.jpg",
+    "views/images/story-bg/bq2_bg_breakwater_dawn.jpg",
+    "views/images/story-bg/bq2_bg_fog_bridge.jpg",
+    "views/images/story-bg/bq_great_rock.jpg",
+    "views/images/story-bg/bq_castle_hall.jpg",
+    "views/images/story-bg/bq_town_shop.jpg",
+    "views/images/story-bg/bq_inn_room.jpg",
+    "views/images/monsters/bq3-sand-crab.png",
+    "views/images/story-bg/bq_watchtower.jpg",
+    "views/images/story-bg/bq_op_04_rock.jpg",
+    "views/images/monster-icons/face/kuromy.png",
+    "views/images/monster-icons/face/worm.png",
+    "views/images/monster-icons/face/spooky.png",
+    "views/images/monster-icons/face/eiki.png",
+    "views/images/monster-icons/face/plant.png",
+    "views/images/monster-icons/face/iblis.png",
+    "views/images/monsters/bq-blackband-member.png",
+    "views/images/story-bg/bq_village_day.jpg",
+    "views/images/story-bg/bq3_bg_storehouse.jpg",
+    "views/images/assistant/face/myua_excited.PNG",
+    "views/images/assistant/face/atsu_normal.PNG"
+  ]
+}

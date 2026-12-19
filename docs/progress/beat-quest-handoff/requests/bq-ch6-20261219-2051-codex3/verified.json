@@ -1,0 +1,420 @@
+{
+  "chapter": 6,
+  "isolated": false,
+  "fixtures": [],
+  "conditions": "仮の成績と体力で進みを点検。記録はメモリ上のみ。",
+  "episodes": [
+    {
+      "n": 51,
+      "title": "声が揃わない",
+      "foes": [
+        "エイキ",
+        "ミミック",
+        "砂棚の小ガニ"
+      ],
+      "exp": [
+        40680,
+        40680,
+        40680
+      ],
+      "spots": 1,
+      "start": 22,
+      "end": 5,
+      "memory": 27,
+      "id": "bq_ch6_ep1",
+      "key": "beatQuestCh6Ep1Seen"
+    },
+    {
+      "n": 52,
+      "title": "値段を鳴らせ",
+      "foes": [
+        "音を食べる影",
+        "剣士モッチー",
+        "呼び込み名人"
+      ],
+      "exp": [
+        42601,
+        42601,
+        42601
+      ],
+      "spots": 1,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch6_ep2",
+      "key": "beatQuestCh6Ep2Seen"
+    },
+    {
+      "n": 53,
+      "title": "お茶が六つ",
+      "foes": [
+        "ミタラシ",
+        "ミミック",
+        "日除けの砂ヤモリ"
+      ],
+      "exp": [
+        44559,
+        44559,
+        44559
+      ],
+      "spots": 2,
+      "start": 18,
+      "end": 5,
+      "memory": 23,
+      "id": "bq_ch6_ep3",
+      "key": "beatQuestCh6Ep3Seen"
+    },
+    {
+      "n": 54,
+      "title": "棒の値打ち",
+      "foes": [
+        "ミーア",
+        "パンドラ",
+        "ひも食いの砂虫"
+      ],
+      "exp": [
+        46553,
+        46553,
+        46553
+      ],
+      "spots": 2,
+      "start": 18,
+      "end": 4,
+      "memory": 22,
+      "id": "bq_ch6_ep4",
+      "key": "beatQuestCh6Ep4Seen"
+    },
+    {
+      "n": 55,
+      "title": "砂の下の歌",
+      "foes": [
+        "モノリス",
+        "メロディー",
+        "底鳴りの甲虫"
+      ],
+      "exp": [
+        48583,
+        48583,
+        48583
+      ],
+      "spots": 3,
+      "start": 15,
+      "end": 5,
+      "memory": 20,
+      "id": "bq_ch6_ep5",
+      "key": "beatQuestCh6Ep5Seen"
+    },
+    {
+      "n": 56,
+      "title": "分ける水",
+      "foes": [
+        "クロミー",
+        "ミミック",
+        "井戸わきの砂カニ"
+      ],
+      "exp": [
+        50649,
+        50649,
+        50649
+      ],
+      "spots": 3,
+      "start": 16,
+      "end": 6,
+      "memory": 22,
+      "id": "bq_ch6_ep6",
+      "key": "beatQuestCh6Ep6Seen"
+    },
+    {
+      "n": 57,
+      "title": "地下の風穴",
+      "foes": [
+        "オボロゲソウ",
+        "剣士モッチー",
+        "砂穴の三つ尾"
+      ],
+      "exp": [
+        52752,
+        52752,
+        52752
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 4,
+      "memory": 18,
+      "id": "bq_ch6_ep7",
+      "key": "beatQuestCh6Ep7Seen"
+    },
+    {
+      "n": 58,
+      "title": "低音の荷車",
+      "foes": [
+        "アーク",
+        "ドリーミィ",
+        "黒い楽団の下っぱ隊長"
+      ],
+      "exp": [
+        54891,
+        54891,
+        54891
+      ],
+      "spots": 4,
+      "start": 15,
+      "end": 4,
+      "memory": 19,
+      "id": "bq_ch6_ep8",
+      "key": "beatQuestCh6Ep8Seen"
+    },
+    {
+      "n": 59,
+      "title": "息を合わせる",
+      "foes": [
+        "音を食べる影",
+        "ミミック",
+        "荷の押し手"
+      ],
+      "exp": [
+        57066,
+        57066,
+        57066
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 6,
+      "memory": 20,
+      "id": "bq_ch6_ep9",
+      "key": "beatQuestCh6Ep9Seen"
+    },
+    {
+      "n": 60,
+      "title": "砂の低音",
+      "foes": [
+        "ゴースト",
+        "音を食べる影",
+        "ワーム"
+      ],
+      "exp": [
+        59277,
+        59277,
+        59277
+      ],
+      "spots": 4,
+      "start": 14,
+      "end": 16,
+      "memory": 30,
+      "id": "bq_ch6_ep10",
+      "key": "beatQuestCh6Ep10Seen"
+    }
+  ],
+  "train": [
+    {
+      "spot": "布屋根の横丁",
+      "after": 51,
+      "lv": 52,
+      "lo": 52,
+      "hi": 60,
+      "target": "weapon",
+      "left": 4,
+      "count": 3
+    },
+    {
+      "spot": "水差しの休み場",
+      "after": 53,
+      "lv": 62,
+      "lo": 54,
+      "hi": 62,
+      "target": "armor",
+      "left": 3,
+      "count": 3
+    },
+    {
+      "spot": "砂見台の岩場",
+      "after": 55,
+      "lv": 56,
+      "lo": 56,
+      "hi": 64,
+      "target": "accessory",
+      "left": 2,
+      "count": 3
+    },
+    {
+      "spot": "荷道の風穴",
+      "after": 57,
+      "lv": 66,
+      "lo": 58,
+      "hi": 66,
+      "target": "blade",
+      "left": 1,
+      "count": 3
+    }
+  ],
+  "reload": [
+    {
+      "label": "前章の終幕後",
+      "started": 50,
+      "cleared": 50
+    },
+    {
+      "label": "第55話の終幕後",
+      "started": 55,
+      "cleared": 55
+    },
+    {
+      "label": "第56話の冒頭後",
+      "started": 56,
+      "cleared": 55
+    },
+    {
+      "label": "第59話の終幕後",
+      "started": 59,
+      "cleared": 59
+    },
+    {
+      "label": "第60話の冒頭後",
+      "started": 60,
+      "cleared": 59
+    },
+    {
+      "label": "第60話の終幕後",
+      "started": 60,
+      "cleared": 60
+    },
+    {
+      "label": "修行後",
+      "started": 60,
+      "cleared": 60
+    },
+    {
+      "label": "第61話の終幕後",
+      "started": 61,
+      "cleared": 61
+    }
+  ],
+  "rewards": [
+    {
+      "n": 50,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 51,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 52,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 53,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 54,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 55,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 56,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 57,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 58,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 59,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 60,
+      "replay": false,
+      "count": 3
+    },
+    {
+      "n": 60,
+      "replay": true,
+      "count": 3
+    },
+    {
+      "n": 61,
+      "replay": false,
+      "count": 3
+    }
+  ],
+  "judgments": 63,
+  "original": {
+    "started": 99,
+    "cleared": 99
+  },
+  "trial": [
+    1
+  ],
+  "map": {
+    "pic": "images/story-bg/bq_town_shop.jpg",
+    "episodes": 10,
+    "spots": 4,
+    "connections": 9,
+    "openAt": [
+      51,
+      53,
+      55,
+      57
+    ]
+  },
+  "prev": {
+    "n": 50,
+    "title": "葉ずれの出口",
+    "foes": [
+      "スネグーラチカ",
+      "ゴーレム",
+      "キュービ"
+    ],
+    "start": 14,
+    "end": 17
+  },
+  "initial": [
+    [
+      "Mocchi",
+      38795
+    ],
+    [
+      "Tiger",
+      38795
+    ],
+    [
+      "Suezo",
+      38795
+    ]
+  ],
+  "lossRetry": 54,
+  "replay": [
+    "ワーム"
+  ],
+  "next": {
+    "n": 61,
+    "title": "坂の影",
+    "foes": [
+      "ヤオビクニ",
+      "ゴースト",
+      "岩陰の雷ヤモリ"
+    ],
+    "start": 23,
+    "end": 4
+  },
+  "unchangedRank": true
+}
