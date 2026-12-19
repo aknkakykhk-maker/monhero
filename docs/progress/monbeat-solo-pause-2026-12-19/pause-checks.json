@@ -1,0 +1,422 @@
+[
+  {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "song": "sheriruth",
+    "diff": "EASY",
+    "notes": 259,
+    "before": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            282.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            342.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            402.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "after": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            282.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(16, 30, 51)",
+            "polygon(9px 0px, 100% 0px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0px 100%, 0px 9px)",
+            "rgb(135, 245, 255)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            342.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(238, 242, 255)",
+            "none",
+            "rgb(23, 26, 44)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            402.5,
+            280,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(235, 203, 216)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "firstPause": 1669,
+    "second": 3297,
+    "secondTime": "0:03 / 2:15",
+    "retry": 316,
+    "retryTime": "0:00 / 2:15",
+    "back": "曲えらび",
+    "savedUnchanged": true,
+    "negative": null,
+    "errors": [],
+    "isolateTraffic": {
+      "mockOutside": 51,
+      "deniedOutside": 1,
+      "posts": 34,
+      "candidateAssets": 9
+    }
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "song": "sheriruth",
+    "diff": "EASY",
+    "notes": 259,
+    "before": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            420.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            480.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            540.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "after": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            420.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(16, 30, 51)",
+            "polygon(9px 0px, 100% 0px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0px 100%, 0px 9px)",
+            "rgb(135, 245, 255)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            480.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(238, 242, 255)",
+            "none",
+            "rgb(23, 26, 44)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            540.5,
+            350,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(235, 203, 216)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "firstPause": 1678,
+    "second": 3306,
+    "secondTime": "0:03 / 2:15",
+    "retry": 328,
+    "retryTime": "0:00 / 2:15",
+    "back": "曲えらび",
+    "savedUnchanged": true,
+    "negative": "設定→演奏の見本→元の設定。通常ソロのCSSなし。",
+    "errors": [],
+    "isolateTraffic": {
+      "mockOutside": 52,
+      "deniedOutside": 1,
+      "posts": 34,
+      "candidateAssets": 9
+    }
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "song": "sheriruth",
+    "diff": "EASY",
+    "notes": 259,
+    "before": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            193.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            253.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            313.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(255, 255, 255)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "after": {
+      "text": "PAUSE\n♪ Sheriruth\nEASY\nLv.8\nSCORE 0\nCOMBO 0\n0:01 / 2:15\n\n「再開」を押すと 3・2・1 と数えてから続きが始まります\n\n再開\nリスタート\n中断して曲選びへ戻る",
+      "clock": "0:01 / 2:15",
+      "btns": [
+        {
+          "attr": "data-rhythm-pause-resume",
+          "txt": "再開",
+          "disabled": false,
+          "box": [
+            20,
+            193.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(16, 30, 51)",
+            "polygon(9px 0px, 100% 0px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0px 100%, 0px 9px)",
+            "rgb(135, 245, 255)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-restart",
+          "txt": "リスタート",
+          "disabled": false,
+          "box": [
+            20,
+            253.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(238, 242, 255)",
+            "none",
+            "rgb(23, 26, 44)"
+          ]
+        },
+        {
+          "attr": "data-rhythm-pause-exit",
+          "txt": "中断して曲選びへ戻る",
+          "disabled": false,
+          "box": [
+            20,
+            313.5,
+            804,
+            48
+          ],
+          "hit": true,
+          "paint": [
+            "rgb(235, 203, 216)",
+            "none",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "overflow": 0
+    },
+    "firstPause": 1698,
+    "second": 3326,
+    "secondTime": "0:03 / 2:15",
+    "retry": 337,
+    "retryTime": "0:00 / 2:15",
+    "back": "曲えらび",
+    "savedUnchanged": true,
+    "negative": null,
+    "errors": [],
+    "isolateTraffic": {
+      "mockOutside": 52,
+      "deniedOutside": 1,
+      "posts": 34,
+      "candidateAssets": 9
+    }
+  }
+]
