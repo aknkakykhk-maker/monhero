@@ -1,0 +1,56 @@
+--- a/monster-hero/src/parts/15-dye-and-art.jsx
++++ b/monster-hero/src/parts/15-dye-and-art.jsx
+@@ -450,10 +450,10 @@
+   ],
+   // フロリエル(公開の印 FLORIEL_OPEN の内側・2026-12-19)。絵が2枚(変身後 floriel.png / 変身前 floriel-base.png)で形がまったく違うので、
+   // 色相のルールでは分けず、絵ごとの配信マスク(EXACT_DYE_MASKS・EXACT_DYE_MASKS_BY_ART)で分ける(パンドラと同じ読み方)。
+-  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り ④服(上半身・袖・手袋) ⑤花束 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
++  //   変身後(7部位): ①髪 ②翼 ③うさ耳・光の輪・花の飾り・頬の星 ④服(上半身・袖・手袋)・包み紙と金帯 ⑤花束の花と葉 ⑥スカート(白と金・フリル・靴下) ⑦裾(青い長い裾)・リボン・靴
+   //   (2026-12-19 社長「スカートと裾が同じ色だとイメージが変わる」「服とスカートも1色だとしょぼく見える」。①〜⑤の番号は前の5部位のまま)
+   //   変身前(5部位・MONSTER_BEFORE_REGION_COUNT): ①体の毛 ②耳 ③翼 ④リボン・光の輪・花の輪 ⑤胸と額の金の模様。⑥⑦の色は変身前のマスクに無い
+-  // 染めないのは肌と目だけ。マスクは tools/image/make-floriel-dye-masks.js で作る
++  // 染めないのは肌と目だけ。変身後は境界の割合を記録した専用PNG。tools/image/make-floriel-dye-masks.js で上書きしない
+   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+     Floriel: [
+       { hue: 0, noAAGuard: true, noEdgeGuard: true },
+@@ -1022,7 +1022,11 @@
+           const exactMaskUrl = debugPlacement?.maskUrl || exactDyeMaskUrlFor(baseId, imgUrl);
+           // 正式マスクは平滑化も色相の境界除外も通らない(「マスクの色を読むだけ」)ため、
+           // 解析サイズを上げても重くならない。境目のズレを減らすためこちらだけ高解像度にする
+-          const analysisMax = exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
++          // フロリエル変身後の正式マスクだけは、境界の割合を記録した画素を原寸で読む。
++          // 変身前・他の種族・エディタでの仮マスクは従来どおり。
++          const florielAfter = baseId === 'Floriel' && !debugPlacement && exactMaskUrl
++            && typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN && exactMaskUrl === FLORIEL_DYE_MASK;
++          const analysisMax = florielAfter ? 1024 : exactMaskUrl ? MASK_EXACT_ANALYSIS_MAX_SIZE : MASK_ANALYSIS_MAX_SIZE;
+           const scale = Math.min(1, analysisMax / Math.max(natW, natH));
+           const w = Math.max(1, Math.round(natW * scale)), h = Math.max(1, Math.round(natH * scale));
+           const regionDefs = _resolveRegionDefsForSize(baseId, hues, natW);
+@@ -1154,6 +1158,27 @@
+           for (let i = 0; i < w*h; i++) {
+             const best = smoothed[i];
+             if (best < 0) continue;
++            if (florielAfter && exactMask) {
++              // RGBは従来の主部位。α255は単独、α0は対象外。
++              // 肌などの無染色側との境界は、主部位だけに (α - 64) / 32 を配分する。
++              const alpha = exactMask[i*4+3];
++              if (alpha >= 65 && alpha <= 95) {
++                maskDatas[best].data[i*4+3] = Math.round(src[i*4+3] * (alpha - 64) / 32);
++                continue;
++              }
++              // 2部位の境界は α = 255 - (副部位の添字 × 16 + 重み1〜16)。副部位に重み/32を配分。
++              const code = 255 - alpha;
++              if (code > 0 && code <= 16 * maskDatas.length) {
++                const other = Math.floor((code - 1) / 16);
++                if (other !== best) {
++                  const a = src[i*4+3];
++                  const share = Math.round(a * ((code - 1) % 16 + 1) / 32);
++                  maskDatas[other].data[i*4+3] = share;
++                  maskDatas[best].data[i*4+3] = a - share;
++                  continue;
++                }
++              }
++            }
+             maskDatas[best].data[i*4+3] = src[i*4+3]; // マスクはアルファのみ使う(CSS maskとして重ねる)
+           }
+           const urls = maskCtxs.map((ctx, idx) => { ctx.putImageData(maskDatas[idx], 0, 0); return maskCanvases[idx].toDataURL(); });
