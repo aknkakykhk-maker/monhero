@@ -2031,7 +2031,8 @@ const RhythmSongSelect = ({
   detailInfoPanel = false,
   onListen = null,
   onListenOptions = null,
-  squeezeWide = false
+  squeezeWide = false,
+  soloPanel = false
 }) => {
   const spot = name => typeof spotClass === 'function' ? spotClass(name) : '';
   useEffect(() => {
@@ -2049,6 +2050,39 @@ const RhythmSongSelect = ({
   const [noteFitKey, setNoteFitKey] = React.useState(0);
   const [sortOpen, setSortOpen] = React.useState(false);
   const [genreOpen, setGenreOpen] = React.useState(false);
+  const filterSheetRef = React.useRef(null);
+  const filterTriggerRef = React.useRef(null);
+  const focusableFilterButtons = sheet => Array.from(sheet?.querySelectorAll('button:not(:disabled)') || []);
+  React.useLayoutEffect(() => {
+    const sheet = filterSheetRef.current;
+    if (!soloPanel || !sortOpen && !genreOpen || !sheet) return;
+    const trigger = filterTriggerRef.current;
+    const first = sheet.querySelector('button[aria-pressed="true"]:not(:disabled)') || focusableFilterButtons(sheet)[0];
+    first?.focus({
+      preventScroll: true
+    });
+    return () => requestAnimationFrame(() => {
+      if (trigger?.isConnected && !filterSheetRef.current) trigger.focus({
+        preventScroll: true
+      });
+    });
+  }, [sortOpen, genreOpen, soloPanel]);
+  const onFilterKeys = e => {
+    if (!soloPanel) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (genreOpen) setGenreOpen(false);else setSortOpen(false);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const buttons = focusableFilterButtons(filterSheetRef.current);
+    const i = buttons.indexOf(document.activeElement);
+    if (i < 0 || (e.shiftKey ? i === 0 : i === buttons.length - 1)) {
+      e.preventDefault();
+      buttons[e.shiftKey ? buttons.length - 1 : 0]?.focus();
+    }
+  };
   const [artZoom, setArtZoom] = React.useState(false);
   const [listenDiffId, setListenDiffId] = React.useState('');
   const [viewWide, setViewWide] = React.useState(() => orientationIsLandscape());
@@ -2671,7 +2705,11 @@ const RhythmSongSelect = ({
     type: "button",
     "data-rhythm-genre-open": true,
     "aria-haspopup": "dialog",
-    onClick: () => setGenreOpen(true),
+    "aria-expanded": soloPanel ? genreOpen : undefined,
+    onClick: e => {
+      filterTriggerRef.current = e.currentTarget;
+      setGenreOpen(true);
+    },
     className: `flex min-h-[40px] w-[42%] min-w-0 items-center justify-between gap-1 rounded-xl border px-3 text-[11px] font-black landscape:min-h-[52px] landscape:w-full landscape:px-2 ${genre && genre.id !== 'all' ? 'border-cyan-200/80 bg-cyan-500/20 text-cyan-50' : 'border-white/15 bg-slate-900/80 text-slate-200'}`
   }, React.createElement("span", {
     "data-rhythm-genre-current": genre ? genre.id : 'all',
@@ -2688,7 +2726,12 @@ const RhythmSongSelect = ({
   }, "▾")), React.createElement("button", {
     type: "button",
     "data-rhythm-song-sort": true,
-    onClick: () => setSortOpen(true),
+    "aria-haspopup": soloPanel ? 'dialog' : undefined,
+    "aria-expanded": soloPanel ? sortOpen : undefined,
+    onClick: e => {
+      filterTriggerRef.current = e.currentTarget;
+      setSortOpen(true);
+    },
     className: "flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-3 text-[11px] font-black text-slate-200 landscape:min-h-[52px] landscape:flex-none landscape:px-2"
   }, React.createElement("span", {
     className: "min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight"
@@ -3328,8 +3371,11 @@ const RhythmSongSelect = ({
     },
     onClick: () => setGenreOpen(false)
   }, React.createElement("section", {
+    ref: soloPanel ? filterSheetRef : undefined,
+    onKeyDown: soloPanel ? onFilterKeys : undefined,
     onClick: e => e.stopPropagation(),
     role: "dialog",
+    "aria-modal": soloPanel ? true : undefined,
     "aria-label": "ジャンル",
     className: "max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4",
     style: {
@@ -3388,7 +3434,12 @@ const RhythmSongSelect = ({
     },
     onClick: () => setSortOpen(false)
   }, React.createElement("section", {
+    ref: soloPanel ? filterSheetRef : undefined,
+    onKeyDown: soloPanel ? onFilterKeys : undefined,
     onClick: e => e.stopPropagation(),
+    role: soloPanel ? 'dialog' : undefined,
+    "aria-modal": soloPanel ? true : undefined,
+    "aria-label": soloPanel ? '曲の並べ替え' : undefined,
     className: "max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-fuchsia-400/60 bg-slate-900 p-4",
     style: {
       paddingBottom: 'calc(1rem + var(--mh-sa-bottom))'

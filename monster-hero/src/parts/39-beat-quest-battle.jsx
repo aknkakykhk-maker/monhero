@@ -2327,7 +2327,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
   // actI … 防ぐ番に支援・回復のわざを使う子(そのわざの譜面を叩く・敵の攻撃は防御なしで受ける)
   const play = (tech, foe, actI = null) => {
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
+    // 物語・修行の戦いは技ランク1を素直な流れに(今週のボスは今までどおり・社長 12/19)
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)));
     if (!ts || !difficulty) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;

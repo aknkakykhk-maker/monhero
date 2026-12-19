@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3a0591dd4a620479
+// generated-sha256: 49346a4791588e4f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -28272,7 +28272,7 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
   // 演奏へ入る前に、タップ音を作り置きしておく
   useEffect(()=>{RHYTHM_NOTE_SE_RUNTIME.prepare?.();},[]);
@@ -28291,6 +28291,37 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   const [noteFitKey,setNoteFitKey]=React.useState(0);
   const [sortOpen,setSortOpen]=React.useState(false);
   const [genreOpen,setGenreOpen]=React.useState(false);
+  const filterSheetRef=React.useRef(null);
+  const filterTriggerRef=React.useRef(null);
+  const focusableFilterButtons=sheet=>Array.from(sheet?.querySelectorAll('button:not(:disabled)')||[]);
+  // 下から出る窓だけキーボードの対象にし、閉じたら元の操作へ戻す。
+  React.useLayoutEffect(()=>{
+    const sheet=filterSheetRef.current;
+    if(!soloPanel||(!sortOpen&&!genreOpen)||!sheet)return;
+    const trigger=filterTriggerRef.current;
+    const first=sheet.querySelector('button[aria-pressed="true"]:not(:disabled)')||focusableFilterButtons(sheet)[0];
+    first?.focus({preventScroll:true});
+    return ()=>requestAnimationFrame(()=>{
+      if(trigger?.isConnected&&!filterSheetRef.current)trigger.focus({preventScroll:true});
+    });
+  },[sortOpen,genreOpen,soloPanel]);
+  const onFilterKeys=e=>{
+    if(!soloPanel)return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      if(genreOpen)setGenreOpen(false);else setSortOpen(false);
+      return;
+    }
+    if(e.key!=='Tab')return;
+    const buttons=focusableFilterButtons(filterSheetRef.current);
+    const i=buttons.indexOf(document.activeElement);
+    if(i<0||(e.shiftKey?i===0:i===buttons.length-1)){
+      e.preventDefault();
+      buttons[e.shiftKey?buttons.length-1:0]?.focus();
+    }
+  };
+
   // ジャケットを大きく見ているか(2026-09-08・ユーザー指示「モンビー中のジャケットをタップすると拡大画像が見れるように」)。
   // 画面(gameState)は増やさない。曲えらびの上に重ねるだけなので、閉じれば元の場所に戻る。
   const [artZoom,setArtZoom]=React.useState(false);
@@ -28821,14 +28852,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           (2026-09-26・ユーザー指示「ジャンルは常時出すより押して選べるタイプにしたい」)。
           ALL以外で絞っているあいだは色を付けて、一覧が絞られていることが分かるようにする */}
       <div data-rhythm-song-toolbar className="flex shrink-0 items-center gap-1.5 px-2 pt-2 landscape:w-[104px] landscape:flex-col landscape:items-stretch landscape:gap-2 landscape:pb-2 landscape:pr-0">
-        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" onClick={()=>setGenreOpen(true)}
+        <button type="button" data-rhythm-genre-open aria-haspopup="dialog" aria-expanded={soloPanel?genreOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setGenreOpen(true);}}
           className={`flex min-h-[40px] w-[42%] min-w-0 items-center justify-between gap-1 rounded-xl border px-3 text-[11px] font-black landscape:min-h-[52px] landscape:w-full landscape:px-2 ${genre&&genre.id!=='all'?'border-cyan-200/80 bg-cyan-500/20 text-cyan-50':'border-white/15 bg-slate-900/80 text-slate-200'}`}>
           <span data-rhythm-genre-current={genre?genre.id:'all'} className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             <small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">ジャンル<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[13px]">{genre&&genre.favorite?'♥ ':''}{genre?genre.label:'ALL'}</b>
           </span>
           <span aria-hidden="true" className="shrink-0 text-slate-400">▾</span>
         </button>
-        <button type="button" data-rhythm-song-sort onClick={()=>setSortOpen(true)}
+        <button type="button" data-rhythm-song-sort aria-haspopup={soloPanel?'dialog':undefined} aria-expanded={soloPanel?sortOpen:undefined} onClick={e=>{filterTriggerRef.current=e.currentTarget;setSortOpen(true);}}
           className="flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-3 text-[11px] font-black text-slate-200 landscape:min-h-[52px] landscape:flex-none landscape:px-2">
           <span className="min-w-0 truncate landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
             {/* 幅320ほどの画面では「並べ替え：」を外して値だけ出す(2026-10-20 改善部 M9。いまの並べ方が切れて読めなかった) */}<small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px] landscape:text-slate-400">並べ替え<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black landscape:text-[12px]">{sortLabel}{state.desc?'（逆）':''}</b>
@@ -29169,7 +29200,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {genreOpen&&<div data-rhythm-genre-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setGenreOpen(false)}>
-      <section onClick={e=>e.stopPropagation()} role="dialog" aria-label="ジャンル"
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role="dialog" aria-modal={soloPanel?true:undefined} aria-label="ジャンル"
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">ジャンル</h3>
@@ -29196,7 +29227,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     {sortOpen&&<div data-rhythm-sort-sheet className="fixed inset-0 z-[9000] flex items-end justify-center"
       style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.72)',zIndex:9000}}
       onClick={()=>setSortOpen(false)}>
-      <section onClick={e=>e.stopPropagation()}
+      <section ref={soloPanel?filterSheetRef:undefined} onKeyDown={soloPanel?onFilterKeys:undefined} onClick={e=>e.stopPropagation()} role={soloPanel?'dialog':undefined} aria-modal={soloPanel?true:undefined} aria-label={soloPanel?'曲の並べ替え':undefined}
         className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-fuchsia-400/60 bg-slate-900 p-4"
         style={{paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
         <h3 className="text-sm font-black text-white">曲の並べ替え</h3>
@@ -47788,7 +47819,8 @@ const BEAT_QUEST_KIND_CELLS = Object.freeze({
   guts: Object.freeze({ trill: 6, alt16: 2, alt8: 1 }),
 });
 const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech) : 'atk'; return k === 'atk' ? '' : k; }; // 種類の表から(攻撃は型のまま)
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
+// plain … 技ランク1を素直な流れにする場面(物語・修行)なら真。今週のボスは偽のまま(社長の決めは「第1話などで出るランク1は素直な動き」で、週ボスは変えない)
+const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
   const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
   // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
   const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
@@ -47926,9 +47958,9 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false) => {
     out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
   }
   const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  // 技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
-  //   味方・敵どちらの技でも、ランク1なら流れは一定。判定・ダメージ・点の式は変えない。ランク2から今のまま
-  const fx = beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
+  // 物語・修行の技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
+  //   味方・敵どちらの技でも。今週のボス(plain が偽)は今までどおり。判定・ダメージ・点の式は変えない。ランク2から今のまま
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
   return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
 };
 
@@ -47977,12 +48009,13 @@ const beatQuestShortChart = (chart, frac = 0.6) => {
   const fx = Array.isArray(chart.fx) ? chart.fx.filter((f) => f.at < cut - chart.section.beatMs * 3) : [];
   return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut }, fx: Object.freeze(fx) };
 };
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false) => {
+// plain … 物語・修行の戦い(技ランク1を素直な流れにする)。今週のボスは偽
+const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
   const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
   const g = BEAT_QUEST_SONG_GRID[boss.songId];
   // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
   const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe);
+  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
   // 防ぐ譜面の長さは技の強さで(★1 60%・★2 80%・★3 と大技 全部)。弱った敵(short)はさらに短く
   const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
   const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
@@ -49040,7 +49073,7 @@ const beatQuestArmorProfileOf = (base, tier) => {
   return BEAT_QUEST_ARMOR_SERIES[base][tier - 1] || null;
 };
 // 現在の章の幅だけに出す。幅は武器と同じ(章 c は c 〜 c+2・第8章から Ⅷ〜Ⅹ・beatQuestRankDropLo・社長 12/19)。全部の章で装備ランクが付く。
-// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。Ⅹを越えた重みはⅩに。
+// 章の通常の3つと、まれな「+1/+2」の重みは武器と同じ。上限(BEAT_QUEST_RANK_DROP_TOP・いまはⅩ)を越えた重みは上限に。
 const BEAT_QUEST_ARMOR_DROP_TABLE = Object.freeze({
   road: Object.freeze([50, 33, 15, 1.5, 0.5]), boss: Object.freeze([30, 40, 26, 3, 1]),
   rarityRoad: Object.freeze([60, 28, 10, 2]), rarityBoss: Object.freeze([38, 40, 18, 4]),
@@ -49061,7 +49094,7 @@ const beatQuestArmorOfferRoll = (base, chapter, boss, rnd) => {
   const T = BEAT_QUEST_ARMOR_DROP_TABLE;
   if (!beatQuestArmorProfileOf(base, 1) || !Number.isSafeInteger(chapter) || chapter < 1 || typeof beatQuestArmorDropMeta !== 'function') return null;
   const lo = beatQuestRankDropLo(chapter);
-  const tier = Math.min(BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
+  const tier = Math.min(BEAT_QUEST_RANK_DROP_TOP, BEAT_QUEST_ARMOR_TIER_MAX, lo + beatQuestArmorOfferSlot(boss ? T.boss : T.road, rnd()));
   // レア度は同じ位の中の当たり外れ。系統で下限を付けない(台帳 r1217-009)
   const roll = BEAT_QUEST_RARITIES[beatQuestArmorOfferSlot(boss ? T.rarityBoss : T.rarityRoad, rnd())].id;
   const rarity = beatQuestArmorProfileOf(base, 1).fixedRarity ? BEAT_QUEST_GEAR_BY_ID[base].rarity : roll; // レア度ごとに別の土台の品(ききのリボン)は、その土台のレア度
@@ -51785,7 +51818,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
   // actI … 防ぐ番に支援・回復のわざを使う子(そのわざの譜面を叩く・敵の攻撃は防御なしで受ける)
   const play = (tech, foe, actI = null) => {
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained));
+    // 物語・修行の戦いは技ランク1を素直な流れに(今週のボスは今までどおり・社長 12/19)
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)));
     if (!ts || !difficulty) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
@@ -54885,8 +54919,11 @@ const BEAT_QUEST_WEAPON_DROP = Object.freeze({
 // ── 落ちる装備ランク(r1215-010 ③ → 社長 12/19「1〜3、2〜4、3〜5みたいにあげたら？」)。章 c の幅は c 〜 c+2(第1章 Ⅰ〜Ⅲ・第2章 Ⅱ〜Ⅳ … 第8章 Ⅷ〜Ⅹ)。
 //   第9章から先は Ⅷ〜Ⅹ のまま。ごくまれに上 +1・+2(Ⅹを越えない)。武器も防具・アクセも同じ幅(beatQuestRankDropLo)
 //   w … [幅の下, 中, 上, 上 +1, 上 +2] の重み(合計 100)。boss … 山場・修行の場の主・今週のボス
+// 落ちる装備ランクの上限(いまは Ⅹ)。Ⅺ以上の名前と絵を足したら、ここ1か所を上げれば第9章から先も c〜c+2 で上がる(社長「11以降は追って作ろう」12/19)。
+//   武器の形ごとの最終段(beatQuestWeaponTierClamp)と防具の品の上限(BEAT_QUEST_ARMOR_TIER_MAX)も同じ数まで足すこと
+const BEAT_QUEST_RANK_DROP_TOP = 10;
 const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
-  width: 3, top: 10,
+  width: 3, top: BEAT_QUEST_RANK_DROP_TOP,
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
@@ -63468,6 +63505,334 @@ const rhythmDebugSelectSongs=(filter)=>{
 };
 // 切り替えに出す曲の数。一覧は同じ曲の版(full・short など)を1行にまとめるので、その行の数で数える
 const rhythmDebugSelectRowCount=(filter)=>new Set(rhythmDebugSelectSongs(filter).map(song=>rhythmSongVersionHead(song.songId))).size;
+/* 曲選びだけの静止した筐体意匠。追加の画像リクエストや描画ループはない。 */
+const RHYTHM_SOLO_PICKER_CSS=`main[data-rhythm-demo-home]{--rec-paper:url("data:image/webp;base64,UklGRqABAABXRUJQVlA4IJQBAAAwGgCdASpkAeYAPpVKok2lpCMjICgAsBKJaW7gjM12cT286fYAtLZOQ99snIe+2TkPtT6eGAfbRKMyuY6iEex8x/f4nIfDsBuYABWClI2WEySfKHrPJpWo1tm7fYB8GKEG98E/zaZdEp9vJm0Srq8gsxhjjUK+JSLKwl2lTK3pQyi38GTN4gUAPuH/ba82+oFRcHV3QvqkSuzaSSA5DPfMwOu65x9PxYQYwP2b73BD7WGHpTiRREF3Zz4QNubd2vBSUhFQC1zNq7zSQGwoiDAf3605+qhatwVoAAD+9sJ/fyO92vpjiu3WXYsSwz5Cq7b8losuYaNWXWjTG/o2kQdLu51pKPeFRnG6lOBQ6O0Qh4ATZOANGnSfg+73GymP9G6Jn5dwAPiNj66y5NR0aZZV6J6CkWgeEFym5qB4QDIMetgAsukbdJSgCX93Xnd5IRHhMQZwT7Wii2bOGw5c1KxmMqlufBmo4xMNxQAWXhFXARvX43rP3sPQvKAZXsOSYkyg7nRcb0ItACg2kKgL6+eLIAAAAA==");--rec-blue:url("data:image/webp;base64,UklGRnABAABXRUJQVlA4IGQBAAAwEACdASr4AKAAPpVKoUyls6OiInK4mnASiWdu3V3DntALHNOqwukrpMwrlMrdASAkBfCwz099dvy5nUefntpgnM/wWl4wf+CnPMWmxLqqLCK3Bp1m0TAGaZ94esh38NRZECQEgJlhxDlE77fmYRWF0+qRA0sKjLZn3jFW70VwIS7M9nLfRSMd1EAA/vd+3/F3YjjFLol+InM/HL5hCiUJiNwEIkf+HeoC2zag7dXHCvN/QjW+5fkMozOI0XMy0ktl7CD5FONhByreWPt20IZ1XIxsANpccONCHhPxshBtVmLSIA5APUxLvrup1umxXV8YQymnqDaIt9u8d4IZI7v5peA33UEBX9Kpy18/Ty0FLHFQjFxrue5IyxpLCh7Kkd7j27CfljVs+FrQnRaLm7udjHJ7qOxhQXCSmeEyJgqUkujbF7u8mKKfnHaJOOPJ1MSnLYm4qjmR27T/NXngOtTe70AAAA==");--rec-dark:url("data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAADQCgCdASqqAG4APpVKnkyvt6MioPgJgvASiWdu3VxQntANLXssrq0N01IklS5NgIxSe8LLDUwva3d5DQwV37fZmsrNEeuSNGy1dpuq2BujAxTiPJ3o2VZ4F7ob3zYoxAD+8CbQoEjT//oSf/8En//E2fCK//hWvrb+yKQw09Mgz7VL1HBd5OPeJonZcG6P0PLqYIxPh4WB4FmGnEPNaOecQ/as/L1AJTr3uAAWh+Ku8gxSkymeIBZHXtMkbToXK1TxAOuQOcboMMjRuLoVNxmo16rUdrvHUthyGPsRwePtZaGJuvnTfuimj1MTr1UC6/4jwGoqPNTwdQBm5RPu511vxWAvMg8ovK4wjtWE+3bQURq+8ptQCS9Ht8N6AAAA");--rec-panel:url("data:image/webp;base64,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");}
+/* モンヒロビートのソロ曲選び。位置・操作領域は現状どおり。発光は静止素材と状態表示だけ。 */
+main[data-rhythm-demo-home]{
+  --mb-white:#faf7ff;--mb-glass:#1c1537;--mb-ink:#0d0a20;
+  --mb-rule:#49406b;--mb-cyan:#83f7ff;--mb-violet:#c19cfe;
+  background:var(--mb-ink);color:var(--mb-white);
+}
+main[data-rhythm-demo-home] > header{
+  background:#100a24 var(--rec-paper) center/420px auto;
+  border-bottom-color:#8770e0;
+  box-shadow:inset 0 -2px #b8a1ff88;
+}
+main[data-rhythm-demo-home]>header h2 {
+  color:var(--mb-white);font-weight:900;letter-spacing:.07em;
+}
+main[data-rhythm-demo-home]>header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]),
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]){
+  color:#efe9ff;background:#1d1833;border:1px solid #665982;border-radius:5px;
+  box-shadow:inset 0 -2px #47365d8a;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] [data-rhythm-demo-ranking]::before{display:none}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle]>span:first-child{
+  width:14px;height:6px;border-radius:2px;background:#0a0917;box-shadow:inset 0 0 0 1px #a292c3;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle][aria-pressed=true]{
+  border-color:#a8faff!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-mode-toggle][aria-pressed=true]>span:first-child{
+  background:#9ffaff;box-shadow:0 0 6px #60f0ff;
+}
+main[data-rhythm-demo-home]>header [data-rhythm-demo-options]::before{
+  content:"";display:block;width:14px;height:11px;background:#c4b1ff;
+  mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath stroke='black' stroke-width='1.4' d='M0 2h16M0 6h16M0 10h16'/%3E%3Cpath stroke='black' stroke-width='2.2' d='M5 0v4m6 0v4m-7 0v4'/%3E%3C/svg%3E");
+}
+main[data-rhythm-demo-home] [data-rhythm-song-select]{
+  background:#100a24 var(--rec-paper) center/420px auto;
+}
+main[data-rhythm-demo-home] [data-assistant-bubble]>:nth-child(2){
+  background:#211434!important;border-color:#73558b!important;border-radius:6px;
+}
+main[data-rhythm-demo-home] [data-assistant-bubble]>:nth-child(2)>span.absolute:not([data-bubble-text]){visibility:hidden;}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button{
+  background:#201833;border-color:#57466f;border-radius:4px;
+  box-shadow:inset 0 -2px #35264b;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button[aria-pressed=true]{border-color:#cf9ff6;color:#f0d5ff;}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-song-row-loop]){
+  position:relative;border-bottom-color:#423459;border-radius:2px;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-song-row-loop])[aria-pressed=true]{
+  color:var(--mb-white);
+  background:#211f4e var(--rec-blue) right center / cover no-repeat;
+  border-color:#80edf9;
+  box-shadow:inset 4px 0 #86f6fb,inset 9px 0 15px -8px #60eaf5,0 0 6px #50d6eb55;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-row-title] b{font-weight:850;}
+main[data-rhythm-demo-home] [data-rhythm-song-row-level-tone]{border-radius:2px;box-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-detail]{
+  background:#180f39 var(--rec-panel) right 49% / cover no-repeat !important;
+  border-color:#8769b6;
+  box-shadow:inset 0 2px #c192ea22;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: title"]{text-shadow:0 2px 4px #09061a,0 2px 10px #09061a;}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: stats"]{
+  background:#1a1334ee;border-color:#7861a3;border-radius:4px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty] {
+  --mb-diff:#d1d7ee;
+  background:#1b1535; border-color:#625381;
+  color:var(--mb-white);border-radius:4px;box-shadow:none;
+  position:relative;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EASY"]{--mb-diff:#8feac6;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="NORMAL"]{--mb-diff:#93dcff;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HARD"]{--mb-diff:#f8d68b;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EXPERT"]{--mb-diff:#ffb0c6;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="MASTER"]{--mb-diff:#ddb4ff;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]{--mb-diff:#ff8fbc;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)>b{color:var(--mb-diff);text-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)::after{
+  content:"";position:absolute;inset:auto 5px 1px;height:1px;background:var(--mb-diff);pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){
+  border-color:var(--mb-diff)!important;background:var(--mb-diff);color:#171329;
+  box-shadow:0 0 6px color-mix(in srgb,var(--mb-diff),transparent 45%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)>b{color:#171329;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled{color:#aaa1c0;background:#19142a;}
+main[data-rhythm-demo-home] [data-rhythm-song-act]{background:transparent;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+  background:#24193d;color:#eae1ff;border-radius:5px;border:1px solid #796491;box-shadow:inset 0 -3px #161027;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate::before{display:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+  color:#ecfeff; text-shadow:0 1px 3px #101746;
+  background:#252987 var(--rec-dark) 50% / cover no-repeat;
+  border-color:#8cf5ff;
+  box-shadow:inset 0 2px #c3fdff8a,inset 0 -3px #1b164d,0 0 9px #59d8ff77;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-song-row],[data-rhythm-difficulty],[data-rhythm-song-act] button,header button):focus-visible{
+  outline:2px solid #fff;outline-offset:-3px;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-select] {
+  background-size:cover;background-repeat:no-repeat;
+}
+
+main[data-rhythm-demo-home]{--key-main:url("data:image/webp;base64,UklGRgQEAABXRUJQVlA4IPgDAABQHwCdASqkAW4APpFIn0onq6MpKRh4EXASCWU6yF/nwcEBQn5Z0sU/x73On+BgN7XL1Jfw/o6ry19OzJpQjxuvc7YE9bq1Rp1Jo1Bnk5m0xlcikUikUikUikUikT5pqtPuv2f2tcqoo+KDY42JWJDXR3DSWKCkEFE9OOh+tJY+2ZdYpIEaotcPUINOdZ2D0MaWiAcolg4K5FeBN7kSvg5ASobnAe90rf1SEQlRRzhASobliXJW94CCZlgI/VsPonAUbznqUJaOzLcB6rqkqBXX/+RjPzaJLjLEXDJ+yBQPqJw6J6i+rEOieo+qxDonqL6sQ6Jz84WPUoiWBcsle8ldnXuwAP75FjIOjh2oY51OaBnO+CnCnwsRl4dZFep/+Zvl67YepF6//xcoMy1/zFmtX1/Q3+gPL0GvfkVjqY1odzK3127ye+vsUSVnXm2D7zwdQr5gkG2PpOwh8G9b8lMv4i1JyUzg6cPrfM5HdO/vr0vznXpSa2lgkPlgI1vwMCClFtMCWe95ook6LSe9Iep5ppkwQod73nP86OkXQIRs4NAqnRqomm7New7y9LkSkrOOZEagxa0QSZvlYOpi+7nwtBUTGU6A+ginGHCkHI+s9MCJT4Uh0A3DO0W63vSENcwYhjDhQFMrvTPnrjjKiBVGIsvRv2MU0SmFK96cHyHw3wLW0/8znuMqGe+1BrqfG4lRwCbuXrFvxXVlZHTkfniJiYj7yV8tj+2+jIQWPaWqMgiIvYQAL+i+k/xAAAmu0nWNX5xloKFia7wMeXyhs52FMLXoEYBPD5HUHm6HhIoyqLRz6jcxuhEUC/xA62FPdegjnEou19AaV8bNq9bXlsQW86oDbmcaTMK1h4LrkNDM0a3/yD4e8MvM/QqAARXAALD8XIakSnjlHkpahB89UzANoXAAAACtlCpA55CaAzZ/abAoFJ8cRj6welK13/CMe+O2+JBHwM3qhwoe8//WCb/NSWGtRLwlknw82aihD4AKXRXEaB3brPIBwQYriMkueTibMUk5fSW9Q3JQMPxdCM+YyPHiutVYyqZAX7axnJA7xZvn1BBtC/wVuImXvXzyk9RawpVxVzmgPQnFC+S4Cu2VksgjQgTP2OutOHRceV4ELv0iv7HN8UkWZ/kgY4qtDhuhrGqEEM0xKQFcZyVNE68Cl9X4hYWjZNNNTvD/NkBL8BEEhIxav4IFZfzpHaDf3TFSHDdPmsmJ0qwMO8NbXS48eoqtcRzDSQEszGQeOa1/NDHsupVc6R2zeA+acnpZkS3lZrdInpHJmvC0MGf6+u/r3dae9zN8DuTXnShPeyyvn0C2SN6qwYn5zhPyyakrwZVNem3efmAAAA==");--key-aux:url("data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAABwCwCdASq0AFoAPpFEn0slqrshpdFJO2ASCWcA0jQBCvfVkgqBWPsTIu3kaXzRcoPMfztBeGU5TTQwj8FpPePUrDJpkPlt1f4UyMA+qrVEHxYtG2byaFae8zj9FZJ5Ym7qSvwAAP73nOeTozWXH661k6S8BgA63JUB9ghqL7ztKiKSNYxRh+hBkS/JsiVsTO4v2HH50jFj1K4mFN0zcqjUoRDb5QvkSD5Yke1sKxc5PVA5OgOvEIQ/+ZYkoBqi5ZFXpBTMjRmQAI5VJuR6njz3/21bGYteN6+v668T4Tq2XyCzJYIrwHpur8CDTIV657tJEIv8irXuJTRQ5Z5ELEGRsSuVbi6H56O/TfFZUAAAAA==");--key-diff:url("data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwBwCdASqqAFoAPpFInEylpCKiIIlYsBIJaW7dXgQArXuOdRLVcf0sQpoZAlbY9/0suFIC/cKEJkp4nLW+0YUKEtRqH0OQAAAA/vflH9WWohyO6zXxHXJkK2ilJ/zTkZCHjHtiwvAz7Ga5W0bP5kesuVpy1qtwosAZeBY693tAaMfdsaYKP/gXWuIti0C13IiH/GmJXUGsk6oZcQAAAA==");--key-console:url("data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAwCQCdASq0AFoAPpFIoUylpCMloPgIALASCWlu4OtL9ZW2kkAKaAAYkS1mi+XgLmyJTyBiwMC0YbQw/1hmWrFEVxJEAkAeekb2OgS0W1yY6mQAAP7XM493/I7CG7DlTUdLBZKMwOFgd41OOaNedcSCbcfXK6YBciM1CIAZZWwTUr6qkZaXPigZ5S8z4WH9pDwUj9Abi9694AkBIo2/c+6dAHGQK/0FflOfZgAA");}
+/* 見た目だけを筐体の部品として仕上げる。既存のボタンの位置・文字・役割はそのまま。 */
+main[data-rhythm-demo-home] > header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]),
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]),
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button {
+  background:#221637 var(--key-aux) center/100% 100% no-repeat;
+  color:#f4ebff;border-color:#61517b;
+  box-shadow:inset 0 1px #c1a9e42e,inset 0 -2px #090714;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button[aria-pressed=true]{
+  border-color:#c392f2;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]{
+  background:#1a132e var(--key-diff) center/100% 100% no-repeat;
+  border-color:#746398;box-shadow:inset 0 -3px #0f0a20;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)::after{
+  inset:auto 5px 3px;height:2px;border-radius:1px;
+  box-shadow:0 0 3px color-mix(in srgb,var(--mb-diff),transparent 40%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){
+  background:color-mix(in srgb,var(--mb-diff),#211236 77%) var(--key-diff) center/100% 100% no-repeat;
+  color:var(--mb-diff); border-color:var(--mb-diff)!important;
+  box-shadow:inset 0 2px color-mix(in srgb,var(--mb-diff),transparent 50%),inset 0 -3px #100c21,0 0 5px color-mix(in srgb,var(--mb-diff),transparent 55%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)>b{color:var(--mb-white);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before {
+  content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;
+  background:var(--mb-diff);box-shadow:0 0 4px var(--mb-diff);pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+  background:#23193d var(--key-console) center/100% 100% no-repeat;
+  border-color:#816d9e;
+  box-shadow:inset 0 1px #9b83ba77,inset 0 -3px #0f0a1d,0 2px #090615;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+  isolation:isolate;position:relative;
+  background:#081134;border-color:#71eeff;
+  box-shadow:0 0 7px #58d9ff70,0 3px #04071b;
+  color:#f6ffff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::before{
+  display:block;content:"";position:absolute;z-index:-1;inset:3px;height:auto;opacity:1;
+  border-radius:3px;background:#0e2049 var(--key-main) 50% / 100% 100% no-repeat;
+  border:1px solid #bbeeffa6;box-shadow:inset 0 -3px #090d3cba;
+  pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::after{
+  content:"";position:absolute;right:10px;top:50%;width:8px;height:8px;
+  border:solid #cefcff;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);
+  pointer-events:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled):active::before{
+  inset:4px 3px 2px;box-shadow:inset 0 2px 4px #050c33;
+}
+
+main[data-rhythm-demo-home]{--tier-1:url("data:image/webp;base64,UklGRmoBAABXRUJQVlA4IF4BAACwCgCdASpaAFQAPnk6mUkkoyIhIOuokA8JaQDSNAHgVdVFlTjpjHyA9v75bDDcdteN7C3EgRD0gnwNKQs2CX+1BJdnNb7s4JF8RR5S8BlyWlqYFRARHdnn1jihO6xgAP70w7voH2GGvzPDFyfl+ZDhZq3pwUm/9gni2xTmFHg78xNX29sv8+yn3/9w3VirT7Vck5ehsDsjz49bPqVst/RTR+TEj316MpoWZxz5RAXQT13ACNwAYL0sOSk/nTzuOMkUzP3HqtdN89+/8VnsREb2shAGpWfFesaouPcl5njdjf/lJ5BalRi7G8sKtoUG2skUw4WMwR2FMotDOsAEWe7QNPAMIcK6pdHt/109HM8OgGKpGTZyba3tDTnMDLqiAZnkyi1iiUWTLUsw5en8a7e3zjL0z2yHw7GfmOQRF0aJmSKyr5iX/zF9+Rrj3DCOByfSfti+mZoGDWfs0AAAAA==");--tier-2:url("data:image/webp;base64,UklGRrgBAABXRUJQVlA4IKwBAACwDQCdASpaAFQAPnk4l0eko6IhKddK4JAPCWcA1AykIAOeKAIqXEIHumFHp3AqB6bAfY+Gw4vQlh7GR02AWQPWhOM63huLWuMuYHZnaIZUg0/BVm0onzUEyEDlk71nNWui37aYXkA2LrOlLgqH3+GP9cXxBiIAAP76nHK05orKwFZtKwid4k2kBWZA9/t4M3vc4A4gPIWKmda2FTlxsQtMI7BM4DIweb1ZHq+LbZYJ4xaYIm+V2FNq3Zk0z9lRVML0+Nr702E1Kg0BzCuhYfQ/e1n5/nKrOtyu8WFYpV8heqqaAFY6wkBxN0DhIZZECedUyXlKh3BHLnwz1PGOPjgOshoa/L+S2BkyDcKre+bPqbfi1lkQhgMDEQUEeN18Q9Kyqi/2Wofl8xT+/bdzUsPd4XLARp7G6yo7W2o78brBojEHJZln8SONb6EI/d+WLlGcC73NezI9GtVWQJI/H3GBeygxiHx5gD9uX9dmcMaVOoOx+H8FZm0MwqkiAEnYSJUmoX64jWQfblAK/ycXtsyRclIWy9p2gP31RFJKmmmbbajkJezipcwXaLLAAA==");--tier-3:url("data:image/webp;base64,UklGRgICAABXRUJQVlA4IPYBAADQDACdASpaAFQAPnk2lkgkoqIhKPTbYJAPCWcA0DV/pUCiP24kFi9FK2S6rlaqoh9FnCnI+fK+R+zrGvqlVK6/PDFsNEqlukJILbgCTv9ladENRprygkcybNuldeKy0vUJZmcZqNcPiNr0hJBWrgAA/vffVZQVePZxGrs4YDqjpSVFiSkBe9C5XK23wfTJI17uWRRXjlqeugILfDIPV0/MsO7+KApmTkeHi7Kic5GwbGdDQXuPaWeJbzJiVM9sPWUXt/Al1onGxuo+Q4H9ROFbBvfni1u3tDr9SagRdkmX28y/p1XuFatAVk814tcHYcpc9PS0ENa/cHmEZAlQPz1qKGevnLXJKvMh9hrwiAgzpEd/E8SLnd/0sbr+FrenqnohSXJ+xBRbyZZAB7iJZTzOQa22ml9tE8ahEV66VAP/nOF7hrIAlxXKZ3StiMLgFNoVhaRVOZQJ1p2fPW0u9j70PZN5jMER5SOig4mxPXe3HoAfNjjTFvZzH/pfiCfj8kySgkGs7yY6TMAgh2Bci3dVuGdAcCb8OKG9arSDFZdItqxuGdNwVS6oM0eI5rJ+VCNLmmj/shLMhp4l75898LLty6y4/OfUNolhNS3gV3wnsQkja9vhRa8EU33Wczc8yRWVC7Voj03HfTS/grZXSCehtONhgAAA");--tier-4:url("data:image/webp;base64,UklGRtIBAABXRUJQVlA4IMYBAAAQDACdASpaAFQAPnk0lkamoyIhLHtqiNAPCWMA0ixuAdyhTXb1lT31Rjmk+K3tVCF3cLNcD8zk1Z4V+MMDi5qNMKApjBzXe1jRYqZwwiVktL9AHGFfpWGvgMNd25ycg1ZcVEQIF9UAbywA/vncl6pGOUhhzsglyBGGaOaDIbjzrGS2WDa81RgI+ylfqtvVm+wJcwv2c31uT8k81e1Koh2oF5DRDM9FpB4JWUGm3JWspCsNQDR2YsccmGpUfKokKw28LHv3DBUTb6Bn1veTPc/R8Wt3Rjova4TXQHPGmH6QN0rjdpjTS1mUUC7DmGPpe9BKtD370W5qhiTqhoGnQGD5y2yqcnym5UlszeFDTWgYN/1rB+FAYBKgAIY7zaBwSZ3D43T/Tdm0WHdOqvgkjjROwt09cUhWtAlSLkTvUNhF/bjXBAQwD9fi/4aBa0ACk5RKvufXpPh4hR9Rsey4UkRP2a68yme7Id6mpYrBjk7PN0Pn7uTlOfMZWF3GZvnnM1lnLwiJhlgCZ/FgkR44TRPfGhgHKncEyScVrgb6UAw/yoCCDDIBkk4a9b+/rFzb0JnvXNgwYBxT3dwB1SENJPrqlYjXeuAA");--tier-5:url("data:image/webp;base64,UklGRhwCAABXRUJQVlA4IBACAADQCwCdASpaAFQAPnk6mkmkoyKhJXK5EJAPCWUA0fCy2JvREIigBXVWkWsB7285AZC0vfIj7ELjumTnAHCJQyJ6wgjITpTvcbfVg76aKCy3XQ4r4jE8f3egipdvtF+l0Pu3O22nv84AAP779ymGcEVn/Kcwa5sAvDXS2P6Ds1tt5FXaFeh5Si5agE2WAhVoPS6D+Rq/tugvMzdWtC7f7eWLkErxOwAfHpYoC1y6KtTS/KlzeFi/hnej57M2WhiERRtm8X3pLKACaIAOVVbyxyoH36hWPeVm3iyPOe5OxRMANnNrIJQuf5pn5kJfoSScwnueM5jwRw2/CUmrO4n6dhW0ATm63R8rLWO+rxS/B/duszRsEbzlS1NNiNyLxbM5mx/b386jMrI2RL4v12V9vgp6XTZmZvc21mHOQg3CcqeD/YdRtEysVAua8BAIB/CQw1oquziZ9NYFHohVXMjJlhuzh9Mr8hQysdN4UNvwB5hjeeCK8e5MGWM11iZOKQHvzdC5F9FwNnIjQr4m/XZqnUWPnESsaziUo+f4z7/CRX6WeRagzAZkm0JRcem1S4Hcy90Q+WTjlQQ56qvYi7pq3jmAJIDLYPrygekPV8ZFZVpMcVNzsoc82elay8pXsZdeaD5N/9Tw6FFO8NRU2aOoIjYlv9+YiNEKeFQ4LxuAUnuQy48H4VZsi1JqZK5BUgbMkAA=");--tier-6:url("data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAABQCgCdASpaAFQAPnk4l0kkoyIhJHzKUJAPCWcA0cgTwBnwo6bWjp2JXv2mdjudNX5ETfmIn3Na/Yn59WDGXjtI/Zes8sqW1uSzoWhZJFlHu1GyDZyn7QI8EA8AAP79aBLTzETr8TAxdcpNI9jLz8Ahpi3FexnR38v632iN57WeeG8OqJul17wIw5QyqHpQY4A1fV9lqK7cf0TWbtTdJRi22z7e7oB8VxxlQZ+3POtxZkOJPBHz2aLqqBKVQtHGRpbkBhaBeQO8+7PGDebmKEtYuGXNJq31PYUTLwq/Qgu0I88hvhbOCSsMYQLEdDQ9V48F4YDI3EB2ztmTZrEv5ziP91+OqZPP5Vey1rXvHq1LBMOHu/IsusQwdfJn+dmo5daQeyIkcNUQP5w9LiyLhwu1mM4P9uDbcy/5U2Nk+YD6U6AwzDMq2SjJLHMA3DIA");}
+/* 難易度は個別のアクリル表示器。文字・ロック・ボタン位置は既存のまま。 */
+main[data-rhythm-demo-home] [data-rhythm-difficulty]{
+  isolation:isolate;position:relative;
+  background:none!important;box-shadow:none!important;
+  border-color:transparent!important;border-radius:2px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EASY"]{--mb-glass-art:var(--tier-1);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="NORMAL"]{--mb-glass-art:var(--tier-2);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HARD"]{--mb-glass-art:var(--tier-3);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="EXPERT"]{--mb-glass-art:var(--tier-4);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="MASTER"]{--mb-glass-art:var(--tier-5);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]{--mb-glass-art:var(--tier-6);}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  width:auto;height:auto;
+  background:#101528 var(--mb-glass-art,var(--key-diff)) center/100% 100% no-repeat;
+  border-radius:3px;border:1px solid #6a738b;
+  box-shadow:inset 0 -3px #030718;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]::after{
+  content:none!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled)>b{
+  color:#f3faff;font-size:clamp(20px,5cqw,25px);
+  font-weight:800;letter-spacing:.025em;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #06101c;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:not(:disabled) [data-rhythm-difficulty-name]{
+  color:var(--mb-diff);font-size:9px;letter-spacing:.045em;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled){border-color:transparent!important;}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before{
+  inset:0;width:auto;height:auto;border-radius:3px;border:1px solid #d8eff8;
+  background:#111b32 var(--mb-glass-art,var(--key-diff)) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mb-diff),transparent 40%),inset 0 0 8px color-mix(in srgb,var(--mb-diff),transparent 62%);
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::after{
+  content:""!important;inset:3px auto auto 50%;width:11px;height:3px;transform:translateX(-50%);
+  background:#f1fbff;box-shadow:0 0 5px var(--mb-diff);border-radius:1px;
+}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled::before{filter:saturate(.12);opacity:.52}
+main[data-rhythm-demo-home] [data-rhythm-difficulty]:disabled{color:#bcb6ce}
+main[data-rhythm-demo-home] [data-rhythm-difficulty="HELL"]:not(:disabled)>b{font-size:22px}
+/* ソロ曲選びの絞り込み。配置・文言・保存は元のコントロールが担当する。 */
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>:is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){
+  border:1px solid #73638e;border-top-color:#ad98cb;border-radius:4px;
+  background:#221837 var(--key-aux) center/100% 100% no-repeat;
+  box-shadow:inset 0 -3px #0a061d,0 1px #140c22;
+  color:#f9efff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle][aria-pressed=true]{
+  border-color:#cf9cfb;box-shadow:inset 0 -3px #30204d; color:#f5d9ff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section{
+  border-color:#b59df0;border-radius:12px 12px 0 0;
+  background:#17112d var(--rec-paper) center/cover no-repeat;
+  box-shadow:inset 0 2px #d2b8ff50,0 0 12px #9674ff45;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section>h3{
+  color:#f7ebff;letter-spacing:.065em;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) small{
+  color:#cec2e1;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc]){
+  border-radius:4px;
+  border-color:#54456d;
+  background:#1f1833 var(--key-aux) 50%/100% 100% no-repeat;
+  box-shadow:inset 0 -2px #110b23;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true]{
+  border-color:#83e9fa;
+  background:#20234c var(--rec-blue) 70%/cover no-repeat;
+  box-shadow:inset 3px 0 #8df7ff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-close],[data-rhythm-sort-close]){
+  border-radius:5px;color:#f3e9ff;
+  background:#291d42 var(--key-console) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 1px #9279b6,inset 0 -3px #100924;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) button:focus-visible{
+  outline:2px solid #eaffff;outline-offset:-3px;
+}
+
+/* モンヒロビート・曲選び。印刷ラベル・点灯スイッチ・演奏キーを別々の部品にする。 */
+main[data-rhythm-demo-home]{--mb-key:#8df7ff;--mb-panel:#141529;--mb-silk:#b9bee0;--mb-trim:#474965;}
+main[data-rhythm-demo-home] > header :is([data-rhythm-demo-options],[data-rhythm-orientation-toggle],[data-rhythm-play-mode-toggle]){
+ background:none;border-color:transparent;border-inline-start-color:#444662;border-radius:0;box-shadow:none;color:#e3e7ff;
+}
+main[data-rhythm-demo-home] > header [data-rhythm-demo-options]::before{box-shadow:none;}
+main[data-rhythm-demo-home] > header [data-rhythm-play-mode-toggle]>span:first-child{
+ border:1px solid #8d96b9;background:#1a1d35;border-radius:1px;box-shadow:none;
+}
+main[data-rhythm-demo-home] > header [data-rhythm-play-mode-toggle][aria-pressed=true]>span:first-child{
+ border-color:var(--mb-key);background:var(--mb-key);box-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>:is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){
+ background:#131629;border:1px solid transparent;border-bottom:2px solid #6e7598;border-radius:0;box-shadow:none;color:#e5e9fc;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle][aria-pressed=true]{
+ background:#1a2340;border-color:transparent;border-bottom-color:#a8f5ff;color:#e1faff;box-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty]::before{
+ inset:0;z-index:-1;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+ border:0;border-radius:0;box-shadow:none;background:#16192d none;
+ border-left:3px solid color-mix(in srgb,var(--mb-diff),#17192d 32%);
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::before{
+ background:var(--mb-diff) none;border-color:#fff;box-shadow:inset 0 -3px #0003;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled) :is(b,[data-rhythm-difficulty-name]){
+ color:#111525;text-shadow:none;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty][aria-pressed=true]:not(:disabled)::after{
+ content:none!important;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-difficulty]>b{font-variant-numeric:tabular-nums;font-weight:900;text-shadow:none;}
+main[data-rhythm-demo-home] [data-rhythm-song-act] .mhg-plate{
+ background:#151a30 none;border:1px solid #4d567a;border-radius:0;box-shadow:none;color:#e7ecff;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled){
+ border:1px solid transparent;background:none;box-shadow:none;color:#07152a;text-shadow:none;font-weight:950;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::before{
+ inset:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+ background:#87f5ff none;border-radius:0;border:0;box-shadow:inset 0 -4px #34a8c8;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled)::after{
+ width:14px;height:16px;background:#0d2942;border:0;transform:translateY(-50%);clip-path:polygon(0 0,100% 50%,0 100%);right:15px;
+}
+main[data-rhythm-demo-home] [data-rhythm-song-act] [data-rhythm-demo-start]:not(:disabled):active::before{
+ inset:2px 0 0;background:#62d9ff;box-shadow:inset 0 -1px #246f9c;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section{
+ background:#181a2d none;box-shadow:none;border-color:#626c93;border-radius:2px 2px 0 0;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc]){
+ background:none;border:1px solid transparent;border-bottom-color:#4a5069;border-radius:0;box-shadow:none;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true]{
+ background:#1f3047 none;border-color:transparent;border-left:3px solid var(--mb-key);box-shadow:none;color:#ecffff;
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-close],[data-rhythm-sort-close]){
+ background:#232a45 none;border-radius:0;box-shadow:none;border:1px solid #677599;color:#f3f6ff;
+}
+main[data-rhythm-demo-home] :is(header,[data-rhythm-song-toolbar],[data-rhythm-song-detail]) button:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-ranking]){
+ background:#141829;border:1px solid transparent;border-bottom-color:#757d9d;border-radius:0;box-shadow:none;color:#e3e7ff;
+}
+main[data-rhythm-demo-home] [data-rhythm-play-modes] [data-rhythm-play-mode-toggle][aria-pressed=true]{
+ background:#203348;border-bottom:2px solid var(--mb-key);box-shadow:none;
+}
+@media (max-width:350px) and (orientation:portrait){
+ main[data-rhythm-demo-home] > header h2.truncate{font-size:12px;letter-spacing:0;}
+}
+
+/* 縦は44px、既存の横52pxの絞り込み操作は縮めない。 */
+main[data-rhythm-demo-home] [data-rhythm-song-toolbar] :is([data-rhythm-genre-open],[data-rhythm-song-sort],[data-rhythm-song-notice-toggle]){min-height:44px;}
+@media (orientation:landscape){
+ main[data-rhythm-demo-home] [data-rhythm-song-toolbar] :is([data-rhythm-genre-open],[data-rhythm-song-sort]){min-height:52px;}
+}
+main[data-rhythm-demo-home] :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet]) button:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+`;
 function RhythmSongSelectScreen({
   catchingUp, difficulty, dismissQuickRhythmBackground, dismissRhythmEventNotice, dismissRhythmSixLaneIntro, rhythmSixLaneIntroVisible, dismissRhythmLookIntro, rhythmLookIntroVisible, onTryRhythmLook, exitingQuickRun, handleGiveUp, mainHero,
   onExit, onOpenEventRanking, onOpenHelp, onOpenMulti = null, onOpenMonsterSlots, onOpenOptions, onOpenRanking,
@@ -63595,7 +63960,8 @@ function RhythmSongSelectScreen({
       const quickRunStartRowVisible=!debugAll&&!quickRunProgress&&!runStage;
       const foldedNoticeCount=selectNoticesOpen?0:
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
-      return (
+      return (<>
+      {!debugAll&&<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>}
       <main data-rhythm-demo-home={debugAll?undefined:true} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
         {/* 周回を締めているあいだ。いまは報酬の付与と記録だけで端末の中で完結するので
             ほぼ一瞬だが、まれに引っかかったときに2度押しされないよう薄い幕だけ残す
@@ -63863,7 +64229,7 @@ function RhythmSongSelectScreen({
             「これは体験版です…」の長い断り書きと横画面の案内はここから外した。
             曲を選ぶ画面でいちばん要るのは曲の並びで、読み物は場所を取りすぎるため
             (2026-09-05・ユーザー指示)。同じ内容はチュートリアルと「📖 遊びかた」にある。 */}
-        <RhythmSongSelect
+        <RhythmSongSelect soloPanel={!debugAll}
           squeezeWide
           songs={songs}
           difficulties={difficulties}
@@ -63916,7 +64282,7 @@ function RhythmSongSelectScreen({
             </div>
             {rhythmSettings&&rhythmSettings.assistMode&&<p style={JA_WRAP_STYLE} data-rhythm-assist-note className="mt-1 text-[9px] font-bold leading-snug text-emerald-200">{jaWrap('アシストON：フリックはタップで取れて、コンボをガードが守ります。スコアは8割で、自己ベスト・ランキングには残りません。')}</p>}
           </>}/>
-      </main>
+      </main></>
       );
 }
 
@@ -196060,7 +196426,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </DebugMenuGroup>
 
               <DebugMenuGroup id="rhythm" title="🎵 モンヒロビート・お話" desc="体験版・全ストーリー・イベントの会話と告知の再生">
-                  <DebugMenuRow data-debug-bq-rank-trial label="技ランク譜面の試し打ち" desc="Sheriruth の５つの譜面を見比べる。記録は残りません" onClick={()=>setBqRankTrialOpen(true)}/>
+                  <DebugMenuRow data-debug-bq-rank-trial label="技ランク譜面の試し打ち" desc="選べる曲で5段階を試す。成績はこの画面を閉じると消えます。" onClick={()=>setBqRankTrialOpen(true)}/>
                   <button data-debug-rhythm-demo onClick={openRhythmDemo} className="w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">🎼 モンヒロビート 体験版（正式導線）<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">公開したときプレイヤーが通る画面。Monster Hero 1曲・3難易度</small></button>
                   {/* 全ストーリーの確認(2026-10-04)。公開フラグ・見たかどうかに関係なく、すべてのイベント回想を開ける。見たことにはしない */}
                   <button data-debug-story-list onClick={()=>setShowDebugStoryList(true)} className="w-full min-h-[58px] rounded-2xl border-2 border-fuchsia-400/50 bg-fuchsia-950/40 text-fuchsia-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">📖 全ストーリーを確認<small className="mt-0.5 block text-[9px] font-bold leading-relaxed text-fuchsia-200/80">公開前・未閲覧のものも含め、全てのイベント回想を日付順に開けます(見たことにはしません)</small></button>
