@@ -128,12 +128,13 @@ const json = (route, body) => route.fulfill({ status: 200, contentType: 'applica
         const hit = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const inBox = (a, b) => a && b && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
         if (document.querySelector('[data-rhythm-beat-presence-open]')) bad.push('見出しの「いる人」ボタンが残っている');
-        const art = document.querySelector('[data-rhythm-mode-assistant-art-box]');
+        // 立ち絵の枠: 2026-12-19 からはソロライブの板(助手の全身絵と一言がその中に立つ)。前の形の枠も見る
+        const art = document.querySelector('[data-mode-v2-solo-stage]') || document.querySelector('[data-rhythm-mode-assistant-art-box]');
         const corner = document.querySelector('[data-rhythm-beat-art-corner]');
         const aIds = [...document.querySelectorAll('[data-rhythm-beat-visitors="art"] [data-rhythm-beat-visitor="assistant"]')].map((e) => e.getAttribute('data-rhythm-beat-visitor-id'));
         if (aIds.join(',') !== 'mua,kiki') bad.push(`立ち絵の枠の助手: ${aIds.join(',') || 'なし'}`);
         if (!inBox(rect(corner), rect(art))) bad.push('助手の顔が立ち絵の枠からはみ出す');
-        const tog = document.querySelector('[data-rhythm-mode-assistant-art-box] .mhms-art-toggles');
+        const tog = document.querySelector('[data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]') || document.querySelector('[data-rhythm-mode-assistant-art-box] .mhms-art-toggles');
         if (hit(rect(corner), rect(tog))) bad.push('助手の顔が立ち絵ON/コメントONに重なる');
         const free = document.querySelector('[data-rhythm-multi-free]');
         // 縦は右上の角(free)、横向き・🔄横は説明の下の行(free-row)。見えているほうを見る
