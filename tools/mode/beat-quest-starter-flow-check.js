@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの最初の相棒(社長 12/14・第2版OK)の流れを実際のブラウザで通し、止め絵を撮る。
-//   相棒を選んでいない端末で第1話 → 始まりの前半 → 相棒を選ぶ画面(30種・属性で絞る・ボタンで決める)→ 後半 → 相棒1体の戦い(敵 ×0.45)→
+//   相棒を選んでいない端末で第1話 → 始まりの前半 → 相棒を選ぶ画面(30種・フロリエルの印が入なら31種・属性で絞る・ボタンで決める)→ 後半 → 相棒1体の戦い(敵 ×0.45)→
 //   第2話で1体目の仲間・第3話で2体目の仲間(3体そろうまで隊の入れ替えは閉じる)→ デバッグの「ビートクエストのセーブを消す」(消すキー・残すキー)
 //   node tools/mode/beat-quest-starter-flow-check.js                    … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-starter-flow-check.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
@@ -87,7 +87,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await skipStory();
     await waitFor(() => !!document.querySelector('[data-beat-quest-starter]'));
     check('② 前半を閉じると相棒を選ぶ画面が出る', await page.locator('[data-beat-quest-starter]').count() === 1);
-    check('② 一覧は30種(ジャックはいない)', await page.locator('[data-beat-quest-starter-card]').count() === 30 && await page.locator('[data-beat-quest-starter-card="Jack"]').count() === 0);
+    // フロリエル(2026-12-19 台帳 r1219-004「相棒の候補に入れる」)は公開の印 FLORIEL_OPEN の内側。印が切なら30種・入なら31種(フロリエルの札がある)
+    const florielOpen = await page.evaluate(() => typeof FLORIEL_OPEN !== 'undefined' && !!FLORIEL_OPEN);
+    const starterN = await page.locator('[data-beat-quest-starter-card]').count(), florielN = await page.locator('[data-beat-quest-starter-card="Floriel"]').count();
+    check(`② 一覧は${florielOpen ? '31種(フロリエルあり)' : '30種(フロリエルなし)'}・ジャックはいない`, starterN === (florielOpen ? 31 : 30) && florielN === (florielOpen ? 1 : 0) && await page.locator('[data-beat-quest-starter-card="Jack"]').count() === 0, `${starterN}種・フロリエル ${florielN}`);
     check('② 選ぶまで「この相棒と行く」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
     await shot(page, '1-pick');
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Mocchi"]')?.click());

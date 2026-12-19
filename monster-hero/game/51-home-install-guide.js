@@ -3072,6 +3072,38 @@ function ProfileScreen({
   }, "件")))), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
 }
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
+function DexListIcon({
+  children
+}) {
+  const ref = React.useRef(null);
+  const [show, setShow] = React.useState(typeof IntersectionObserver !== 'function');
+  React.useEffect(() => {
+    if (show) return;
+    const el = ref.current;
+    const root = el && el.closest('[data-dex-list]');
+    if (!root) {
+      setShow(true);
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        setShow(true);
+      }
+    }, {
+      root,
+      rootMargin: '264px 0px'
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? children() : React.createElement("span", {
+    ref: ref,
+    "aria-hidden": "true",
+    "data-dex-pending": "",
+    className: "w-14 h-14 rounded-full overflow-hidden border border-amber-400/30 shrink-0 bg-black/40"
+  });
+}
 const useDexIdleMotion = () => {
   const [motion, setMotion] = useState(true);
   useEffect(() => {
@@ -3599,9 +3631,9 @@ function MonsterDexScreen({
         onOpenDetail(mon.id);
       },
       className: `${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id === 'owned' ? '' : 'opacity-80'}`
-    }, React.createElement(DexMonsterIcon, {
+    }, React.createElement(DexListIcon, null, () => React.createElement(DexMonsterIcon, {
       src: iconSrc
-    }), React.createElement("div", {
+    })), React.createElement("div", {
       className: "text-[11px] font-black truncate w-full text-center leading-tight text-amber-100"
     }, mon.name), unlocked ? React.createElement("div", {
       className: "text-[10px] font-black text-amber-400/80 leading-tight"

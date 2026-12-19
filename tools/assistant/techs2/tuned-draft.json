@@ -290,6 +290,12 @@
     "威力 ×1.1"
    ],
    "mul": 1.10030828544
+  },
+  "Floriel": {
+   "notes": [
+    "削り −3"
+   ],
+   "mul": 1
   }
  },
  "species": {
@@ -9436,6 +9442,254 @@
     "crit": 10,
     "gd": 12,
     "fixRank": 3
+   }
+  ],
+  "Floriel": [
+   {
+    "id": "sk-0125",
+    "name": "神剣よ断罪を下せ",
+    "kind": "wise",
+    "dist": [
+     2
+    ],
+    "power": 13,
+    "hit": -3,
+    "guts": 16,
+    "crit": 8,
+    "gd": 9,
+    "rank": 1,
+    "learn": {
+     "start": true
+    }
+   },
+   {
+    "id": "sk-0111",
+    "name": "我が瞳の真理を見よ",
+    "kind": "wise",
+    "dist": [
+     0
+    ],
+    "power": 6,
+    "hit": 1,
+    "guts": 17,
+    "crit": 8,
+    "gd": 12,
+    "rank": 1,
+    "moveTo": 3,
+    "learn": {
+     "start": true
+    }
+   },
+   {
+    "id": "sk-0110",
+    "name": "世界を揺らせ",
+    "kind": "pow",
+    "dist": [
+     3
+    ],
+    "power": 21,
+    "hit": -15,
+    "guts": 18,
+    "crit": 8,
+    "gd": 0,
+    "rank": 1,
+    "moveTo": 1
+   },
+   {
+    "id": "sk-0113",
+    "name": "翔べ震律の刃よ",
+    "kind": "wise",
+    "dist": [
+     1
+    ],
+    "power": 8,
+    "hit": -9,
+    "guts": 21,
+    "crit": 10,
+    "gd": 9,
+    "rank": 2
+   },
+   {
+    "id": "sk-0114",
+    "name": "白き誓い切なる願い",
+    "kind": "wise",
+    "dist": [
+     0
+    ],
+    "power": 16,
+    "hit": -9,
+    "guts": 22,
+    "crit": 15,
+    "gd": 16,
+    "rank": 2
+   },
+   {
+    "id": "sk-0112",
+    "name": "神光よ汚れを祓え",
+    "kind": "wise",
+    "dist": [
+     2
+    ],
+    "power": 30,
+    "hit": -15,
+    "guts": 26,
+    "crit": 8,
+    "gd": 12,
+    "rank": 2
+   },
+   {
+    "id": "sk-0115",
+    "name": "今こそ真なる目醒め",
+    "kind": "wise",
+    "dist": [
+     3
+    ],
+    "power": 30,
+    "hit": -9,
+    "guts": 30,
+    "crit": 10,
+    "gd": 12,
+    "rank": 3
+   },
+   {
+    "id": "sk-0118",
+    "name": "蒼き荊よ咎を穿て",
+    "kind": "wise",
+    "dist": [
+     0
+    ],
+    "power": 24,
+    "hit": 1,
+    "guts": 31,
+    "crit": 10,
+    "gd": 21,
+    "rank": 3
+   },
+   {
+    "id": "sk-0117",
+    "name": "導け神光の道標",
+    "kind": "wise",
+    "dist": [
+     1
+    ],
+    "power": 38,
+    "hit": -15,
+    "guts": 33,
+    "crit": 12,
+    "gd": 12,
+    "rank": 3
+   },
+   {
+    "id": "sk-0116",
+    "name": "裁きの光よ下れ",
+    "kind": "wise",
+    "dist": [
+     2
+    ],
+    "power": 38,
+    "hit": -9,
+    "guts": 36,
+    "crit": 18,
+    "gd": 16,
+    "rank": 3
+   },
+   {
+    "id": "sk-0120",
+    "name": "熾天の剣よ降り立て",
+    "kind": "wise",
+    "dist": [
+     1
+    ],
+    "power": 30,
+    "hit": 1,
+    "guts": 42,
+    "crit": 12,
+    "gd": 16,
+    "rank": 4
+   },
+   {
+    "id": "sk-0119",
+    "name": "祈れ輪廻の環よ",
+    "kind": "wise",
+    "dist": [
+     2
+    ],
+    "power": 38,
+    "hit": 1,
+    "guts": 45,
+    "crit": 11,
+    "gd": 21,
+    "rank": 4
+   },
+   {
+    "id": "sk-0122",
+    "name": "聖光よ奇跡を灯せ",
+    "kind": "wise",
+    "dist": [
+     2
+    ],
+    "power": 33,
+    "hit": 17,
+    "guts": 42,
+    "crit": 12,
+    "gd": 12,
+    "rank": 5
+   },
+   {
+    "id": "sk-0124",
+    "name": "灰よ還りて聖火となれ",
+    "kind": "wise",
+    "dist": [
+     0
+    ],
+    "power": 38,
+    "hit": 1,
+    "guts": 44,
+    "crit": 27,
+    "gd": 18,
+    "rank": 5
+   },
+   {
+    "id": "sk-0123",
+    "name": "天の慈悲よ示されよ",
+    "kind": "wise",
+    "dist": [
+     1
+    ],
+    "power": 49,
+    "hit": 7,
+    "guts": 48,
+    "crit": 15,
+    "gd": 16,
+    "rank": 5
+   },
+   {
+    "id": "sk-0121",
+    "name": "終焉に救いを与えよ",
+    "kind": "wise",
+    "dist": [
+     3
+    ],
+    "power": 49,
+    "hit": 1,
+    "guts": 50,
+    "crit": 25,
+    "gd": 21,
+    "rank": 5
+   },
+   {
+    "id": "sk-0129",
+    "name": "黎明よ終焉を照らせ",
+    "kind": "wise",
+    "dist": [
+     3
+    ],
+    "power": 49,
+    "hit": 1,
+    "guts": 50,
+    "crit": 25,
+    "gd": 21,
+    "rank": 5
    }
   ]
  }

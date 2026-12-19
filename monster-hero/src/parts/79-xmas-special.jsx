@@ -1,5 +1,5 @@
 // 光の輪に花が咲くまで。タイトル・台本・絵は入口を押すまで読み込まない。
-const XMAS_SPECIAL_OPEN = false;
+const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',

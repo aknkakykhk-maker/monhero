@@ -93,7 +93,9 @@ function judge({ base } = {}) {
   // 値段(ビートPの曲の値段・ダイヤの品など)を足す・変えるのは課金に関わるので見る
   const price = [...added, ...removed].filter(([f, line]) => f.startsWith(PARTS) && !/^\s*(\/\/|\*|\/\*)/.test(line) && /_PRICES?\b|\bprice\s*:/.test(line));
   if (price.length) feature.push(`値段に触れている ${price.length} 行(${[...new Set(price.map(r => path.basename(r[0])))].slice(0, 3).join('・')})`);
-  const fl = added.filter(([f, line]) => (f === FLAG_FILE && FLAG_LINE_RE.test(line)) || /_PUBLIC_RELEASE\w*\s*=\s*true\b/.test(line));
+  const fl = added.filter(([f, line]) => (f === FLAG_FILE && FLAG_LINE_RE.test(line)) || /_PUBLIC_RELEASE\w*\s*=\s*true\b/.test(line)
+    // 新モンスター・特別編などの公開の印(FLORIEL_OPEN・XMAS_SPECIAL_OPEN の形)も、真にする行は本番に出す変更(2026-12-19 見落としていた)
+    || /^\s*(const|let|var)\s+[A-Z][A-Z0-9_]*_OPEN\s*=\s*true\b/.test(line));
   if (fl.length) { feature.push(`公開の印を真にしている: ${cut(fl[0][1].trim(), 60)}`); final = true; }
 
   // Edge Function は、マージしても本番は変わらない(本番は配ったときの固定の版を読む)。確かめるのは配り直しのとき
