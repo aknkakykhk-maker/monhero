@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0bb5ff319b0b5092
+// source-sha256: 764ea4c02a3ae3eb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -16194,6 +16194,20 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
     key: ready ? [baseId, src, ...layers.map(l => l ? `${l.url}#${l.alpha}` : '-')].join('|') : ''
   };
 };
+const MONSTER_BATTLE_ART_SCALE = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? {
+    Floriel: Object.freeze({
+      scale: 1.45,
+      tx: 0,
+      ty: 0.05
+    })
+  } : {})
+});
+const monsterBattleArtScaleOf = (baseId, src) => {
+  const def = baseId && Object.prototype.hasOwnProperty.call(MONSTER_BATTLE_ART_SCALE, baseId) ? MONSTER_BATTLE_ART_SCALE[baseId] : null;
+  const base = def && typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
+};
 const monsterBattleArtUrl = (baseId, src) => {
   const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
@@ -16211,9 +16225,10 @@ const DyedMonsterImage = ({
   battleArt = false
 }) => {
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
-  const rawStyle = artScale ? {
+  const shownScale = !debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src) || artScale;
+  const rawStyle = shownScale ? {
     ...(givenStyle || {}),
-    transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform)
+    transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform)
   } : givenStyle;
   const style = monsterArtFitStyle(baseId, rawStyle);
   const maskSize = monsterArtMaskSize(className, style);

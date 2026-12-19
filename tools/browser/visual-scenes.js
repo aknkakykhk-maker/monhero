@@ -215,34 +215,48 @@ const giveUp = async (s) => {
   return ok;
 };
 // タクティクスプロの編成(上の枠へ入れる → 勇者モンを選ぶ → 置き場所・アシストカード)を、playbot の tactics.js と同じ順で押して対戦まで進む
-const startTactics = async (s) => {
+// prefer … 先に枠へ入れたい子の名前(「フロリエル」など。写真の道具が使う。無ければ今までどおり上から)
+const startTactics = async (s, { prefer = [] } = {}) => {
   if (!(await battleSystem('systemTactics')(s)) || !(await pickMode('tacticsPro')(s)) || !(await pickDifficulty(s))) return false;
   for (let i = 0; i < 40; i++) {
     if (await s.page.evaluate(() => /WAVE 1\/\d+/.test(document.body.innerText) && !!document.querySelector('[data-battle-action]'))) return true;
     await s.dismissOverlays(4);
-    const step = await s.page.evaluate(() => {
+    const step = await s.page.evaluate((prefer) => {
       const live = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled);
       const pick = (re) => live.find((x) => re.test(x.textContent.trim()));
       if (document.querySelector('[data-pro-party]')) {
+        if (prefer.length && !window.__mhShotPickLog) window.__mhShotPickLog = [...document.querySelectorAll('[data-pro-pick-scroll] button[aria-label]')].map((x) => x.getAttribute('aria-label') + (x.disabled ? '(押せない)' : ''));
         const done = document.querySelector('[data-pro-party-done]');
         if (done) {
           if (!done.disabled) { done.click(); return 'done'; }
           const h = document.querySelector('[data-pro-party-slot][aria-label$="を勇者モンにする"]');
           if (h) { h.click(); return 'hero'; }
         }
+        // 先に入れたい子(prefer)がまだ枠に無ければ、その子を見てから枠へ入れる(初めに選ばれている子を先に入れない)
+        if (prefer.length) {
+          const inSlot = new Set([...document.querySelectorAll('[data-pro-party-slot][aria-label$="を枠から外す"]')].map((x) => x.getAttribute('aria-label').replace(/を枠から外す$/, '')));
+          const want = [...document.querySelectorAll('[data-pro-pick-scroll] button[aria-label$="を見る"]')].find((x) => !x.disabled && prefer.includes(x.getAttribute('aria-label').replace(/を見る$/, '')) && !inSlot.has(x.getAttribute('aria-label').replace(/を見る$/, '')));
+          if (want) {
+            const name = want.getAttribute('aria-label').replace(/を見る$/, '');
+            if (window.__mhShotFocus !== name) { window.__mhShotFocus = name; want.click(); return 'focus'; }
+            const put = live.find((x) => x.getAttribute('aria-label') === `${name}を枠に入れる`) || live.find((x) => /を枠に入れる$/.test(x.getAttribute('aria-label') || ''));
+            if (put) { put.click(); window.__mhShotFocus = null; return 'put'; }
+          }
+        }
         const next = document.querySelector('[data-pro-party-next]');
         if (next && !next.disabled) { next.click(); return 'next'; }
         const put = live.find((x) => /を枠に入れる$/.test(x.getAttribute('aria-label') || ''));
         if (put) { put.click(); return 'put'; }
         const chosen = new Set([...document.querySelectorAll('[data-pro-party-slot][aria-label$="を枠から外す"]')].map((x) => x.getAttribute('aria-label').replace(/を枠から外す$/, '')));
-        const t = [...document.querySelectorAll('[data-pro-pick-scroll] button[aria-label$="を見る"]')].find((x) => !x.disabled && !chosen.has(x.getAttribute('aria-label').replace(/を見る$/, '')));
+        const cands = [...document.querySelectorAll('[data-pro-pick-scroll] button[aria-label$="を見る"]')].filter((x) => !x.disabled && !chosen.has(x.getAttribute('aria-label').replace(/を見る$/, '')));
+        const t = cands.find((x) => prefer.includes(x.getAttribute('aria-label').replace(/を見る$/, ''))) || cands[0];
         if (t) { t.click(); return 'focus'; }
       }
       const go = pick(/出撃|バトル開始|この編成で|この子で挑む|供モン\d*にする|(?:始|はじ)める|^決定$|^確定$/); if (go) { go.click(); return 'go'; }
       const c = pick(/^(習得する|強化する)$/) || pick(/新規習得|強化後/) || pick(/^(零|近|中|遠)距離/); if (c) { c.click(); return 'c'; }
       const m = live.find((x) => /総合力/.test(x.textContent) && !/DEBUG/.test(x.textContent)); if (m) { m.click(); return 'mon'; }
       return null;
-    }).catch(() => null);
+    }, prefer).catch(() => null);
     if (!step) break;
     await s.wait(900);
   }
@@ -634,4 +648,4 @@ const MONSUC_DEEP = [
   { tool: 'tools/success/success-arc-shoot.js', env: { SHOT_SIZES: 'base,land,s568' }, note: 'みゅあ編 16場面' },
 ];
 
-module.exports = { SCENES, SIZES, MONSUC_DEEP, tapAny };
+module.exports = { SCENES, SIZES, MONSUC_DEEP, tapAny, startTactics };

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2fbc5a056973c046
+// generated-sha256: 77c0b542f2677952
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -10775,6 +10775,18 @@ const _dyedBakeOf = (baseId, src, colors, masks, recolored) => {
 // battleArt: 戦いの盤面(画面で 85px 以下)に出すとき。染めていない元の立ち絵なら、出す絵だけを戦い用に縮めた版(MONSTER_BATTLE_ART)にする
 //   (2026-12-10 r1210-002 いちかの端末でグランドスラム2戦で絵の置き場が 47→122MB に増えて落ちた)。
 //   大きさの倍率・体の中心・型などの表は元の絵のパス(src)で引くので、見た目の決め方は変わらない。染める絵は元のまま
+// 戦いの盤面の札(battleArt)だけに掛ける表示の倍率(2026-12-19 社長「フロリエルなんか小さくない？」・公開の印の内側)。
+//   フロリエルの変身後は、翼・光の輪・長い裾が絵の上下左右いっぱいに広がり、体は細い。同じ血統の大きさそろえ(monsterArtScaleTable)は
+//   血統でいちばん背の高い子を基準にするので、フロリエル自身には倍率が掛からず、札の中で体が小さく見えていた。
+//   絵は描き直さない(表示の倍率だけ)。図鑑の大きな立ち絵・一覧・マーケットなどには効かない(battleArt を付けた所だけ)
+const MONSTER_BATTLE_ART_SCALE = Object.freeze({
+  ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze({ scale: 1.45, tx: 0, ty: 0.05 }) } : {}),
+});
+const monsterBattleArtScaleOf = (baseId, src) => {
+  const def = baseId && Object.prototype.hasOwnProperty.call(MONSTER_BATTLE_ART_SCALE, baseId) ? MONSTER_BATTLE_ART_SCALE[baseId] : null;
+  const base = def && typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
+  return def && base && src && String(src).split('?')[0] === String(base.imgUrl || '').split('?')[0] ? def : null;
+};
 const monsterBattleArtUrl = (baseId, src) => {
   const art = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? MONSTER_BATTLE_ART[baseId] : null;
   const base = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[baseId] : null;
@@ -10783,7 +10795,9 @@ const monsterBattleArtUrl = (baseId, src) => {
 const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: givenStyle, draggable, debugMaskPlacement = null, battleArt = false }) => {
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
-  const rawStyle = artScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(artScale, givenStyle && givenStyle.transform) } : givenStyle;
+  // 戦いの盤面の札(battleArt)だけの倍率(MONSTER_BATTLE_ART_SCALE)があれば、そちらを使う
+  const shownScale = (!debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src)) || artScale;
+  const rawStyle = shownScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform) } : givenStyle;
   const style = monsterArtFitStyle(baseId, rawStyle);
   const maskSize = monsterArtMaskSize(className, style);
   const hues = MASU_COLOR_REGION_HUES[baseId];
