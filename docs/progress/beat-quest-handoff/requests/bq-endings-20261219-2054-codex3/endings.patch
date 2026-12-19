@@ -1,0 +1,22 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -16036,7 +16036,7 @@
+         { who:"mua", e:"happy", t:"うん。帰る方から聞こえたと思ったら、あったかいね♪" },
+         { bg:"<forest_exit・仮>", who:"takt", e:"normal", t:"森の向こうに、広い砂の道が見えます。" },
+         { who:"takt", e:"normal", t:"砂の道なら、通った足あとからも方角が分かります。" },
+-        { band:true, fxText:"ここから先は、砂の楽市。", holdMs:2500 },
++        { band:true, fxText:"「いらっしゃ……」呼び声が途切れる。ここから先は、砂の楽市。", holdMs:2500 },
+       ],
+     },
+   ],
+@@ -17970,8 +17970,8 @@
+     { who:"dra", e:"normal", t:"おで、今度は誰かを置いていかないぞ。" },
+     { who:"atsu", e:"happy", t:"宿があったら、歌は俺に任せてよ笑" },
+     { who:"momosuke", e:"happy", t:"じゃあ、ももはお客さん。途中で外れたら拍手で知らせるね。" },
++    { who:"mua", e:"happy", t:"なにそれ、最後まで歌わせてあげてｗ" },
+     { who:"mua", e:"normal", t:"{name}、白い方も取っておいて。開けたら、見えなくなりそうだから。" },
+-    { who:"mua", e:"happy", t:"なにそれ、最後まで歌わせてあげてｗ" },
+     { frame:"game", band:true, bandBig:true, fxText:"第11章 黒い楽団の本拠\n第1話 登る五線", holdMs:1500, bg:"<tower_ladder・仮>", frameLabel:"ビートクエスト" },
+   ],
+   episodes: [
