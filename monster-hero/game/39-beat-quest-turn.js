@@ -1178,6 +1178,12 @@ const BEAT_QUEST_EXTRA_MONS = Object.freeze({
     faceIconUrl: typeof MF_PHOENIX_FACE_ICON === 'string' ? MF_PHOENIX_FACE_ICON : 'images/monster-icons/face/phoenix.png',
     baseGuts: 100
   }),
+  BqSandShelfCrab: Object.freeze({
+    id: 'BqSandShelfCrab',
+    name: '砂棚の小ガニ',
+    imgUrl: typeof BQ6_SAND_SHELF_CRAB_IMG === 'string' ? BQ6_SAND_SHELF_CRAB_IMG : 'images/monsters/bq6-sand-shelf-crab.png',
+    baseGuts: 100
+  }),
   BqSandCrab: Object.freeze({
     id: 'BqSandCrab',
     name: '砂かきの大ガニ',
