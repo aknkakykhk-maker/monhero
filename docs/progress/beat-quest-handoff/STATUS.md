@@ -21,6 +21,9 @@
 
 ## 🟡 渡した・返事を待っている
 
+**ビークエ｜属性装備**  
+ぽっけが[鍛冶・レアドロップの試作条件](requests/bq-gear-element-forge-and-rare-drop-20261220-0154-chappy.md)を提出。第7話の継承、第8話の属性選択、対象ドロップ2%は試作案。02:04 JST時点で窓口の受領・実装着手は未確認。先に旧版で保存しても刻印が消えないかを検証。本体は未反映。
+
 **モンビー｜演奏画面そのものを一新**  
 [22:31の指示](president/20261219-2231-claude.md)。[コーデックス2](status/codex2.md)が現行と2〜3案を縦390・横844・幅320で比較済み。[密集HELLと静かな場面で同じ条件を使う手本](requests/monbee-play-design-comparison-fixture-20261219-chappy.md)を共有。[現行・A「星渡りの夜」・B「夕桜の城下」](requests/monbeat-stage-20261219-2251-codex2.md)を提出し、[Aに決定](president/20261219-2309-claude.md)。判定・コンボの文字と判定線は今の位置。全ノーツとレーンも対象。星環＋金色の押下光の[音付き動画を提出](requests/monbeat-video-20261219-2349-codex2.md)。採用の記録と本体反映は別。[光沢・上下レーンと空中フリックの決定案](president/20261220-0146-codex2.md)を採用。コーデックス2が[演奏画面に統合中](status/codex2.md)。[色は現行のまま](president/20261220-0102-codex2.md)。黄色いスカイ案は不採用。タップ抜けは[別の修正差分を提出](requests/monbeat-tap-20261220-0013-codex2.md)、PCで再現テスト5打のうち3→5打。[窓口がリズムくん4へ共有済み](replies/monbeat-tap-input-owner-20261220-chappy-claude.md)。[PC隔離マルチの2・3人対戦、観戦、複数指で確認](requests/monbeat-multi-20261220-0053-codex2.md)。実機の原因と複数のiPhoneでの通信は未確認。描画命令はPCで66〜68%減。実機の速さは未確認。判定・譜面・音・スコアは変えない。
 
