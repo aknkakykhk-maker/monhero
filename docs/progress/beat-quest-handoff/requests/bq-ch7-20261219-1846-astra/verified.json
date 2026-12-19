@@ -1,0 +1,332 @@
+{
+  "chapter": 7,
+  "record": {
+    "clearedAtStart": 60,
+    "clearedAtEnd": 70,
+    "startExp": [
+      54810,
+      54810,
+      54810
+    ],
+    "afterStoryExp": [
+      78193,
+      78193,
+      78193
+    ],
+    "afterTrainingExp": 87476
+  },
+  "storyIds": [
+    "bq_ch7_ep1_start",
+    "bq_ch7_ep1_end",
+    "bq_ch7_ep2_start",
+    "bq_ch7_ep2_end",
+    "bq_ch7_ep3_start",
+    "bq_ch7_ep3_end",
+    "bq_ch7_ep4_start",
+    "bq_ch7_ep4_end",
+    "bq_ch7_ep5_start",
+    "bq_ch7_ep5_end",
+    "bq_ch7_ep6_start",
+    "bq_ch7_ep6_end",
+    "bq_ch7_ep7_start",
+    "bq_ch7_ep7_end",
+    "bq_ch7_ep8_start",
+    "bq_ch7_ep8_end",
+    "bq_ch7_ep9_start",
+    "bq_ch7_ep9_end",
+    "bq_ch7_ep10_start",
+    "bq_ch7_ep10_end"
+  ],
+  "episodes": [
+    {
+      "ep": 61,
+      "before": [
+        54810,
+        54810,
+        54810
+      ],
+      "after": [
+        56990,
+        56990,
+        56990
+      ],
+      "unlocked": 1,
+      "id": "bq_ch7_ep1"
+    },
+    {
+      "ep": 62,
+      "before": [
+        56990,
+        56990,
+        56990
+      ],
+      "after": [
+        59205,
+        59205,
+        59205
+      ],
+      "unlocked": 1,
+      "id": "bq_ch7_ep2"
+    },
+    {
+      "ep": 63,
+      "before": [
+        59205,
+        59205,
+        59205
+      ],
+      "after": [
+        61455,
+        61455,
+        61455
+      ],
+      "unlocked": 2,
+      "id": "bq_ch7_ep3"
+    },
+    {
+      "ep": 64,
+      "before": [
+        61455,
+        61455,
+        61455
+      ],
+      "after": [
+        63741,
+        63741,
+        63741
+      ],
+      "unlocked": 2,
+      "id": "bq_ch7_ep4"
+    },
+    {
+      "ep": 65,
+      "before": [
+        63741,
+        63741,
+        63741
+      ],
+      "after": [
+        66062,
+        66062,
+        66062
+      ],
+      "unlocked": 3,
+      "id": "bq_ch7_ep5"
+    },
+    {
+      "ep": 66,
+      "before": [
+        66062,
+        66062,
+        66062
+      ],
+      "after": [
+        68418,
+        68418,
+        68418
+      ],
+      "unlocked": 3,
+      "id": "bq_ch7_ep6"
+    },
+    {
+      "ep": 67,
+      "before": [
+        68418,
+        68418,
+        68418
+      ],
+      "after": [
+        70809,
+        70809,
+        70809
+      ],
+      "unlocked": 4,
+      "id": "bq_ch7_ep7"
+    },
+    {
+      "ep": 68,
+      "before": [
+        70809,
+        70809,
+        70809
+      ],
+      "after": [
+        73235,
+        73235,
+        73235
+      ],
+      "unlocked": 4,
+      "id": "bq_ch7_ep8"
+    },
+    {
+      "ep": 69,
+      "before": [
+        73235,
+        73235,
+        73235
+      ],
+      "after": [
+        75696,
+        75696,
+        75696
+      ],
+      "unlocked": 4,
+      "id": "bq_ch7_ep9"
+    },
+    {
+      "ep": 70,
+      "before": [
+        75696,
+        75696,
+        75696
+      ],
+      "after": [
+        78193,
+        78193,
+        78193
+      ],
+      "unlocked": 4,
+      "id": "bq_ch7_ep10"
+    }
+  ],
+  "spots": [
+    {
+      "spot": "c7_turn",
+      "song": "曲：Dr.WILY STAGE 1",
+      "target": "weapon",
+      "left": 4,
+      "exp": 80408
+    },
+    {
+      "spot": "c7_stones",
+      "song": "曲：全部必殺技でつ( `･ω･)",
+      "target": "armor",
+      "left": 3,
+      "exp": 82694
+    },
+    {
+      "spot": "c7_gorge",
+      "song": "曲：Rising Hope",
+      "target": "accessory",
+      "left": 2,
+      "exp": 85050
+    },
+    {
+      "spot": "c7_ridge",
+      "song": "曲：ネジは1本",
+      "target": "blade",
+      "left": 1,
+      "exp": 87476
+    }
+  ],
+  "reloads": [
+    {
+      "id": "after-ep65",
+      "count": 65,
+      "exp": 66062,
+      "left": 5
+    },
+    {
+      "id": "in-ep66",
+      "count": 65,
+      "exp": 66062,
+      "left": 5
+    },
+    {
+      "id": "after-training",
+      "count": 70,
+      "exp": 87476,
+      "left": 1
+    }
+  ],
+  "retry": {
+    "count": 1,
+    "foe": "ライガー",
+    "story": 70
+  },
+  "judgments": 49,
+  "storyJudgments": 41,
+  "storyDrops": 31,
+  "storyWeaponChoices": {
+    "t9": 7,
+    "t8": 4,
+    "t10": 1
+  },
+  "jsErrors": [],
+  "missingAssets": [],
+  "rankingChanged": false,
+  "layouts": [
+    {
+      "name": "start-map",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "completed",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-1",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-2",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-3",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    },
+    {
+      "name": "training-4",
+      "w": 390,
+      "h": 844,
+      "nodes": 14,
+      "cut": [],
+      "overlap": [],
+      "unreachable": [],
+      "badControls": [],
+      "activeVisible": true,
+      "pageOverflow": false
+    }
+  ]
+}

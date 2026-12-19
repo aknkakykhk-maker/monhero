@@ -1,0 +1,198 @@
+diff --git a/monster-hero/data/assistants.js b/monster-hero/data/assistants.js
+index b637cb3..dab134c 100644
+--- a/monster-hero/data/assistants.js
++++ b/monster-hero/data/assistants.js
+@@ -16040,2 +16040,185 @@ const BEAT_QUEST_STORY_CH5 = Object.freeze({
+ // </beat-quest-story-ch5>
++// 隔離試験用。第51〜59話は通し番号の枠だけ、第60話はボス前と終幕の抜粋。正式な第6章には含めない。
++const BEAT_QUEST_STORY_CH6 = Object.freeze({
++  "chapter": 6,
++  "title": "砂の楽市",
++  "out0": [],
++  "episodes": [
++    {
++      "no": 1,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 2,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 3,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 4,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 5,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 6,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 7,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 8,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 9,
++      "title": "検査用",
++      "start": [],
++      "boss": [],
++      "end": []
++    },
++    {
++      "no": 10,
++      "title": "砂の低音",
++      "start": [],
++      "boss": [
++        {
++          "who": "takt",
++          "e": "normal",
++          "t": "足もとを見るより、後ろの仲間の呼吸を聞いてください。",
++          "bg": "bq_whisper_cave"
++        }
++      ],
++      "end": [
++        {
++          "band": true,
++          "fxText": "ワームは身を伏せ、抱えた低音を地面へそっと返す。足もとから聞こえた音に、屋台の声がひとつずつ重なった。",
++          "holdMs": 2500,
++          "bg": "bq_whisper_cave"
++        },
++        {
++          "who": "mua",
++          "e": "excited",
++          "t": "「いらっしゃい」だ！ ……ねえ、ワームにも聞こえた？"
++        },
++        {
++          "who": "npc_mia",
++          "e": "normal",
++          "t": "ふふっ。今の、もう一度聞きたくて、地面に耳をつけたのね。"
++        },
++        {
++          "band": true,
++          "fxText": "歌のかけら「砂の低音」が {name} の手に戻る。ワームは顔をうずめ、砂に広いトンネルを掘り始める。",
++          "holdMs": 2500
++        },
++        {
++          "who": "erubin",
++          "e": "happy",
++          "t": "ありがとう。向こうにも、帰り道ができるね。"
++        },
++        {
++          "band": true,
++          "fxText": "出た先に、雲のすぐ下まで続く坂。雷の峠から、一度大きな音がした。",
++          "holdMs": 2500
++        },
++        {
++          "who": "mua",
++          "e": "surprise",
++          "t": "わっ！ ……今度は足の下ぢゃない。空のほうだ！"
++        }
++      ],
++      "card": [
++        {
++          "band": true,
++          "bandBig": true,
++          "bg": "bq_whisper_cave",
++          "frame": "game",
++          "frameLabel": "ビートクエスト",
++          "fxText": "第6章 砂の楽市\n第10話 砂の低音",
++          "holdMs": 1500
++        }
++      ]
++    }
++  ],
++  "outEnd": [
++    {
++      "band": true,
++      "fxText": "画面の前にお茶が並ぶ。誰の前にもひとつずつ。",
++      "holdMs": 2500,
++      "bg": "monhero_plaza",
++      "bgm": "default",
++      "frame": "none"
++    },
++    {
++      "who": "dra",
++      "e": "happy",
++      "t": "あの棒、ほんとにいい買い物だったな！"
++    },
++    {
++      "who": "momosuke",
++      "e": "troubled",
++      "t": "値段の相談はまだしてないけどね！ w"
++    },
++    {
++      "who": "dra",
++      "e": "happy",
++      "t": "おで、今度はちゃんと値切るぞ。……まだか？"
++    },
++    {
++      "who": "momosuke",
++      "e": "surprise",
++      "t": "もうお店閉まってるってば！ w"
++    },
++    {
++      "who": "erubin",
++      "e": "happy",
++      "t": "でも人の荷物が落ちなかったなら、無駄じゃなかったね。"
++    },
++    {
++      "who": "mua",
++      "e": "happy",
++      "t": "あっ、るびちんの前にもちゃんとある！ 今度は一杯まるごとだね♪"
++    },
++    {
++      "who": "mua",
++      "e": "happy",
++      "t": "お茶飲んだら、次の道いこ。{name}、こっち甘いよ。"
++    },
++    {
++      "band": true,
++      "fxText": "ソフトの箱の裏に「第7章 雷の峠」。",
++      "holdMs": 2500
++    }
++  ]
++});
+ // <beat-quest-story-ch7>
+diff --git a/monster-hero/src/parts/80-screen-rhythm-quest.jsx b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+index eba47d9..7b920f1 100644
+--- a/monster-hero/src/parts/80-screen-rhythm-quest.jsx
++++ b/monster-hero/src/parts/80-screen-rhythm-quest.jsx
+@@ -1477,2 +1477,3 @@ const BEAT_QUEST_MAPS = Object.freeze({
+   5: Object.freeze({ pic: 'images/story-bg/forest_deep.jpg', nodes: BEAT_QUEST_MAP_CH5 }),
++  6: Object.freeze({ pic: 'images/story-bg/desert_oilfield.jpg', nodes: BEAT_QUEST_MAP_CH5.map(n => n.ep && ({ ...n, ep:n.ep+10 })).filter(Boolean) }),
+   7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.jpg', nodes: BEAT_QUEST_MAP_CH7 }),
