@@ -2698,11 +2698,68 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
-  ...n,
-  ep: n.ep + 10
-})));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([Object.freeze({
+  ep: 21,
+  x: 31,
+  y: 62,
+  wx: 36,
+  wy: 74
+}), Object.freeze({
+  ep: 22,
+  x: 21,
+  y: 52,
+  wx: 28,
+  wy: 54
+}), Object.freeze({
+  ep: 23,
+  x: 31,
+  y: 40,
+  wx: 36,
+  wy: 30
+}), Object.freeze({
+  ep: 24,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 24
+}), Object.freeze({
+  ep: 25,
+  x: 66,
+  y: 38,
+  wx: 62,
+  wy: 26
+}), Object.freeze({
+  ep: 26,
+  x: 66,
+  y: 52,
+  wx: 62,
+  wy: 54
+}), Object.freeze({
+  ep: 27,
+  x: 77,
+  y: 48,
+  wx: 70,
+  wy: 46
+}), Object.freeze({
+  ep: 28,
+  x: 77,
+  y: 57,
+  wx: 70,
+  wy: 64
+}), Object.freeze({
+  ep: 29,
+  x: 61,
+  y: 63,
+  wx: 58,
+  wy: 76
+}), Object.freeze({
+  ep: 30,
+  x: 81,
+  y: 65,
+  wx: 73,
+  wy: 80
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -2714,7 +2771,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH2
   }),
   3: Object.freeze({
-    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    pic: 'images/story-bg/bq3_map_island.jpg',
     nodes: BEAT_QUEST_MAP_CH3
   })
 });

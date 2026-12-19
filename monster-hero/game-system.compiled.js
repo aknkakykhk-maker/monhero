@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 80e62be4b1542920
+// source-sha256: a7957cac728f71c5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -34,6 +34,7 @@ const MH_SMALL_ART = Object.freeze({
   'images/story-bg/bq2_spot_pier_back.jpg': 'images/small-art/story-bg/bq2_spot_pier_back.jpg',
   'images/story-bg/bq2_spot_night_reef.jpg': 'images/small-art/story-bg/bq2_spot_night_reef.jpg',
   'images/story-bg/bq2_spot_undersea_cave.jpg': 'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
+  'images/story-bg/bq3_map_island.jpg': 'images/small-art/story-bg/bq3_map_island.jpg',
   'images/home/market-scene.webp': 'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp': 'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp': 'images/small-art/home/management-scene.webp',
@@ -148926,11 +148927,68 @@ const BEAT_QUEST_MAP_CH2 = Object.freeze([Object.freeze({
   wx: 49,
   wy: 85
 })]);
-const BEAT_QUEST_MAP_CH3 = Object.freeze(BEAT_QUEST_MAP_CH2.filter(n => n.ep).map(n => Object.freeze({
-  ...n,
-  ep: n.ep + 10
-})));
-const BEAT_QUEST_MAP_STANDIN = Object.freeze([3]);
+const BEAT_QUEST_MAP_CH3 = Object.freeze([Object.freeze({
+  ep: 21,
+  x: 31,
+  y: 62,
+  wx: 36,
+  wy: 74
+}), Object.freeze({
+  ep: 22,
+  x: 21,
+  y: 52,
+  wx: 28,
+  wy: 54
+}), Object.freeze({
+  ep: 23,
+  x: 31,
+  y: 40,
+  wx: 36,
+  wy: 30
+}), Object.freeze({
+  ep: 24,
+  x: 50,
+  y: 37,
+  wx: 50,
+  wy: 24
+}), Object.freeze({
+  ep: 25,
+  x: 66,
+  y: 38,
+  wx: 62,
+  wy: 26
+}), Object.freeze({
+  ep: 26,
+  x: 66,
+  y: 52,
+  wx: 62,
+  wy: 54
+}), Object.freeze({
+  ep: 27,
+  x: 77,
+  y: 48,
+  wx: 70,
+  wy: 46
+}), Object.freeze({
+  ep: 28,
+  x: 77,
+  y: 57,
+  wx: 70,
+  wy: 64
+}), Object.freeze({
+  ep: 29,
+  x: 61,
+  y: 63,
+  wx: 58,
+  wy: 76
+}), Object.freeze({
+  ep: 30,
+  x: 81,
+  y: 65,
+  wx: 73,
+  wy: 80
+})]);
+const BEAT_QUEST_MAP_STANDIN = Object.freeze([]);
 const BEAT_QUEST_MAPS = Object.freeze({
   1: Object.freeze({
     pic: BEAT_QUEST_MAP_PIC,
@@ -148942,7 +149000,7 @@ const BEAT_QUEST_MAPS = Object.freeze({
     nodes: BEAT_QUEST_MAP_CH2
   }),
   3: Object.freeze({
-    pic: 'images/story-bg/bq2_map_harbor.jpg',
+    pic: 'images/story-bg/bq3_map_island.jpg',
     nodes: BEAT_QUEST_MAP_CH3
   })
 });
