@@ -1,0 +1,9 @@
+ally panel renders 3 simulations 12 -> 4 serialized B 11778 -> 3926
+enemy panel renders 3 simulations 12 -> 2 serialized B 11772 -> 1962
+ally playback renders 3 simulations 12 -> 4 serialized B 11778 -> 3926
+enemy playback renders 3 simulations 12 -> 2 serialized B 11772 -> 1962
+real turn sequence renders 4 simulations 16 -> 8 serialized B 17544 -> 8772
+OK: 3 bosses x 5 tiers, 622 synthetic renders. Same predictions, targets and input state.
+OK: beat-quest-turn-button-check
+OK: beat-quest-critical-check
+OK: beat-quest-tech-choice-check

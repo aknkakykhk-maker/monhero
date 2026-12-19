@@ -1,0 +1,56 @@
+--- a/monster-hero/src/parts/39-beat-quest-battle.jsx
++++ b/monster-hero/src/parts/39-beat-quest-battle.jsx
+@@ -1448,9 +1448,8 @@
+
+ // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
+-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false }) => {
++const BeatQuestBattleView = ({ b, pred, fp, live, showLog = true, panel = null, cuePaused = false }) => {
+   const wide = useBeatQuestWideView();
+   const now = beatQuestTurnNow(b);
+   const last = b.log.length ? b.log[b.log.length - 1] : null;
+-  const fp = beatQuestPredictFoe(b);
+   const foeEl = beatQuestElOf(b.foe.sp);
+   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
+@@ -1511,9 +1510,12 @@
+   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
+   const b = st && st.battle;
+-  if (!b) return null;
+-  const now = beatQuestTurnNow(b) || { i: 0 };
+-  const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null;
+   const wide = useBeatQuestWideView();
+-  const fp = quest.foe ? beatQuestPredictFoe(b) : null;
++  // 絵の奥の予告と攻撃相手は同じ試算を使う。手番を進めるたびに b は別のオブジェクトになる。
++  const now = beatQuestTurnNow(b) || { i: 0 };
++  const pred = React.useMemo(() => b && !quest.foe && quest.techId && b.members[now.i]
++    ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null,
++    [b, now.i, quest.foe, quest.techId]);
++  const fp = React.useMemo(() => beatQuestPredictFoe(b), [b]);
++  if (!b) return null;
+   const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0);
+   return (
+@@ -1523,5 +1525,5 @@
+       <div className="bqv-faint">
+         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>{/* 演奏の奥に薄く敷く飾り(押せない)。横向きボタンはポーズの窓に置く */}
+-        <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
++        <BeatQuestBattleView b={b} pred={pred} fp={fp} live showLog={false} />
+       </div>
+       <i className="bqv-dim" />
+@@ -2386,7 +2388,9 @@
+   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
+   const restK = techs.length, resting = !!mem && pick === restK, picked = mem && !resting ? techs[pick] || null : null;
+-  const pred = mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null;
++  // 札の開閉・フィニッシュの切り替えで、同じ手番の予告を計算し直さない。
++  const pred = React.useMemo(() => mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null, [b, mem, now, picked]);
+   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
+-  const fp = foeTech ? beatQuestPredictFoe(b) : null;
++  const nextFoe = React.useMemo(() => beatQuestPredictFoe(b), [b]);
++  const fp = foeTech ? nextFoe : null;
+   // 防ぐ番に選べる支援・回復のわざ(社長 12/14)。選んだ物が使えなくなっていたら防御に戻す
+   const gActs = foeTech ? beatQuestGuardActs(b) : [];
+@@ -2519,5 +2523,5 @@
+       <div className="bqv-battle-lock" ref={boardRef}>
+         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
+-        <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
++        <BeatQuestBattleView b={b} pred={pred} fp={nextFoe} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+       </div>
+       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}

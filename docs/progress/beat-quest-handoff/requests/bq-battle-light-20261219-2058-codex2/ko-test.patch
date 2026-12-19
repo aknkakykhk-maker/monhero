@@ -1,0 +1,9 @@
+--- a/monster-hero/src/parts/39-beat-quest-battle.jsx
++++ b/monster-hero/src/parts/39-beat-quest-battle.jsx
+@@ -362,4 +362,6 @@
+ .mhqs-ally .shake,.mhqs-ally.ko .shake{animation:none}
+ .mhqs.ko .foe img.art.hit{animation:mhqsKnock .6s 1.35s ease-out,mhqsKo .8s 1.95s ease-in forwards}
++/* 撃破時の明滅を外して挙動を切り分ける試験用 */
++.mhqs.ko .foe img.art.hit{filter:none!important}
+ .mhqs.ko .foe .hp{animation:mhqsFade .3s 2.2s ease-out forwards}
+ .mhqs .ko-stamp{position:absolute;left:73%;top:30%;z-index:5;font-size:clamp(40px,12vw,52px);font-weight:900;line-height:1;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:4px #7c2d12;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(1.30) rotate(-8deg);animation:mhqsStamp .45s 2.6s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none}

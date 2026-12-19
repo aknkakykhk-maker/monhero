@@ -1,0 +1,419 @@
+{
+  "engine": "webkit",
+  "variant": "base",
+  "guard": true,
+  "phases": {
+    "battle": {
+      "n": 108,
+      "first": 347,
+      "p95": 86,
+      "max": 460,
+      "over34": 9,
+      "bytes": 4635943,
+      "paths": [
+        "monster-hero/images/monsters/bq-noise.png",
+        "monster-hero/images/monster-icons/face/undine.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-bg.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-turn-order.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-gauge-frame.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-gauge-enemy.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-prediction.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-threat.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-gauge-hp.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-gauge-guts.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-command-desk.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-btn-selected.png",
+        "monster-hero/images/ui/beat-quest-battle/battle-btn-disabled.png",
+        "monster-hero/images/ui/beat-quest-fx/painted-strike.webp",
+        "monster-hero/audio/bgm-senjou-no-shippuu.mp3",
+        "monster-hero/images/assistant/fullbody-view/kyuko__happy.webp"
+      ]
+    },
+    "play": {
+      "n": 127,
+      "first": 1029,
+      "p95": 141,
+      "max": 1029,
+      "over34": 108,
+      "bytes": 2038589,
+      "paths": [
+        "monster-hero/audio/bgm-evans.mp3",
+        "monster-hero/images/assistant/fullbody-view/sorashido__happy.webp",
+        "monster-hero/images/assistant/fullbody-view/erubin__happy.webp",
+        "monster-hero/images/song-art/evans.jpg"
+      ]
+    },
+    "scene": {
+      "n": 136,
+      "first": 236,
+      "p95": 70,
+      "max": 236,
+      "over34": 30,
+      "bytes": 84584,
+      "paths": [
+        "monster-hero/images/fx/battle/slash-cyan.webp",
+        "monster-hero/images/fx/battle/sparkle-cyan.webp"
+      ]
+    },
+    "total": {
+      "n": 76,
+      "first": 43,
+      "p95": 71,
+      "max": 145,
+      "over34": 5,
+      "bytes": 0,
+      "paths": []
+    },
+    "result": {
+      "n": 258,
+      "first": 17,
+      "p95": 17,
+      "max": 61,
+      "over34": 3,
+      "bytes": 0,
+      "paths": []
+    }
+  },
+  "errors": 0,
+  "version": "26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "fixture": {
+    "song": "evans",
+    "foe": "BqNoise",
+    "who": {
+      "who": "ally",
+      "i": 2
+    },
+    "party": [
+      "Mocchi",
+      "Tiger",
+      "Pixie"
+    ]
+  },
+  "tap": 3215,
+  "marks": [
+    [
+      "battle",
+      347
+    ],
+    [
+      "play",
+      4241
+    ],
+    [
+      "entry",
+      13021
+    ],
+    [
+      "scene",
+      13823
+    ],
+    [
+      "total",
+      17545
+    ],
+    [
+      "result",
+      19163
+    ]
+  ],
+  "held": {
+    "battle": {
+      "t": 1763,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 6.9,
+        "音・区切る曲の中身": 5.6,
+        "握る絵": 57.6,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 0
+      },
+      "total": 70.1,
+      "audio": 7,
+      "names": {},
+      "finished": 0,
+      "nodes": 364,
+      "opacity": [],
+      "rect": []
+    },
+    "play": {
+      "t": 5246,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 6.9,
+        "音・区切る曲の中身": 7.3,
+        "握る絵": 57.6,
+        "演奏の光の絵": 0,
+        "演奏の字の取り置き": 8.3
+      },
+      "total": 80.1,
+      "audio": 7,
+      "names": {
+        "bqvFaint": 1,
+        "bqvGone": 28,
+        "bqvInL": 1,
+        "bqvInR": 1,
+        "bqvLaneRise": 1
+      },
+      "finished": 32,
+      "nodes": 682,
+      "opacity": [
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "rect": [
+        [
+          0,
+          0
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          234,
+          108
+        ],
+        [
+          348,
+          76
+        ],
+        [
+          366,
+          36
+        ],
+        [
+          52,
+          17
+        ],
+        [
+          52,
+          16
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          24
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          20
+        ],
+        [
+          104,
+          27
+        ],
+        [
+          52,
+          17
+        ],
+        [
+          52,
+          16
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          24
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          20
+        ],
+        [
+          104,
+          27
+        ],
+        [
+          52,
+          17
+        ],
+        [
+          52,
+          16
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          24
+        ],
+        [
+          104,
+          17
+        ],
+        [
+          104,
+          20
+        ],
+        [
+          104,
+          27
+        ]
+      ]
+    },
+    "scene": {
+      "t": 14823,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 34.8,
+        "音・区切る曲の中身": 7.3,
+        "握る絵": 59.8,
+        "演奏の光の絵": 6.3,
+        "演奏の字の取り置き": 8.3
+      },
+      "total": 116.5,
+      "audio": 35,
+      "names": {
+        "mhqsOut": 1,
+        "mhqsKnock": 1,
+        "mhqsKo": 1,
+        "mhqsEnter": 1,
+        "mhqsDash": 1,
+        "mhqsPaint": 1,
+        "mhqsFade": 1,
+        "mhqsCut": 2,
+        "mhqsStamp": 1
+      },
+      "finished": 1,
+      "nodes": 304,
+      "opacity": [],
+      "rect": []
+    },
+    "sceneAfter": {
+      "t": 16035,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 34.8,
+        "音・区切る曲の中身": 7.3,
+        "握る絵": 59.8,
+        "演奏の光の絵": 6.3,
+        "演奏の字の取り置き": 8.3
+      },
+      "total": 116.5,
+      "audio": 35,
+      "names": {
+        "mhqsOut": 1,
+        "mhqsKo": 1,
+        "mhqsEnter": 1,
+        "mhqsPaint": 1,
+        "mhqsFade": 1,
+        "mhqsCut": 2,
+        "mhqsStamp": 1
+      },
+      "finished": 4,
+      "nodes": 304,
+      "opacity": [],
+      "rect": []
+    },
+    "total": {
+      "t": 18546,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 34.8,
+        "音・区切る曲の中身": 7.3,
+        "握る絵": 59.8,
+        "演奏の光の絵": 6.3,
+        "演奏の字の取り置き": 8.3
+      },
+      "total": 116.5,
+      "audio": 35,
+      "names": {},
+      "finished": 0,
+      "nodes": 300,
+      "opacity": [],
+      "rect": []
+    },
+    "result": {
+      "t": 20177,
+      "held": {
+        "音・曲": 0,
+        "音・効果音": 0,
+        "音・そのほか": 0,
+        "音・区切りの音": 34.8,
+        "音・区切る曲の中身": 7.3,
+        "握る絵": 59.8,
+        "演奏の光の絵": 6.3,
+        "演奏の字の取り置き": 8.3
+      },
+      "total": 116.5,
+      "audio": 35,
+      "names": {},
+      "finished": 0,
+      "nodes": 285,
+      "opacity": [],
+      "rect": []
+    }
+  },
+  "over": "音を食べる影 撃破!",
+  "missing": []
+}
