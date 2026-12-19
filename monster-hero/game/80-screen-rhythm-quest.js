@@ -5317,6 +5317,7 @@ const BeatQuestResultDropDetail = ({
   busy,
   blocked,
   failed,
+  adventureLootGuide,
   onClose,
   onTake
 }) => {
@@ -5426,7 +5427,7 @@ const BeatQuestResultDropDetail = ({
       "data-beat-quest-drop-back": true,
       "aria-disabled": busy || undefined,
       onClick: onClose
-    }, "閉じる"), React.createElement(ModalSheetButton, {
+    }, adventureLootGuide && (blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。') ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-drop-confirm": true,
       disabled: !!blocked || busy,
@@ -5578,6 +5579,10 @@ const BeatQuestRunResult = ({
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
+  const hasGearDrop = pending.some(id => !beatQuestIsWeaponDrop(id));
+  const adventureLootGuide = kind === 'story' || kind === 'train';
+  const capacityGuide = adventureLootGuide && (full && hasGearDrop || st.wok && wFull && hasWeaponDrop) ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
   const resultRef = React.useRef(null),
     focusAfterDrop = React.useRef(null),
     takeInFlight = React.useRef(false);
@@ -5741,13 +5746,14 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-best": true
   }, "今週の最大を更新") : null, got.length || pending.length ? React.createElement("div", {
     className: "drops",
-    "data-beat-quest-result-drops": true
+    "data-beat-quest-result-drops": true,
+    "data-bq-drop-capacity-coach": capacityGuide?.[1]
   }, armorBroken ? React.createElement("p", {
     className: "h",
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -5797,7 +5803,9 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-next": true
   }, lossHint) : null)), React.createElement("div", {
     className: "mhbq-ft"
-  }, pending.length ? React.createElement(PlateButton, {
+  }, pending.length && (kind === 'story' || kind === 'train') ? React.createElement("p", {
+    "data-beat-quest-result-reload-note": true
+  }, "ページを再読み込みすると、受け取っていない戦利品は消えます。") : null, pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-skip": true,
     onClick: () => {
@@ -5846,6 +5854,7 @@ const BeatQuestRunResult = ({
     busy: dropBusy,
     blocked: dropBlocked,
     failed: dropFailure,
+    adventureLootGuide: adventureLootGuide,
     onClose: closeDrop,
     onTake: takeDrop
   }) : null);
@@ -5929,6 +5938,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate,.mhbq-swap button{min-width:44px;min-height:44px;padding:4px 8px;border:0 solid transparent;border-radius:0;background:#53402c;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;color:#fff2d3;font-size:13px;font-weight:900;box-shadow:none;text-shadow:none;touch-action:manipulation}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::before,.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::after{display:none}
+.mhbq-result .mhbq-ft:has(>[data-beat-quest-result-reload-note]){flex-wrap:wrap;row-gap:3px}
+.mhbq-result .mhbq-ft>[data-beat-quest-result-reload-note]{flex:0 0 100%;margin:0;padding:1px 3px;text-align:center;font-size:12px;line-height:1.35;font-weight:700;color:#f0dcbf;overflow-wrap:anywhere}
 .mhbq-result .mhbq-ft [data-beat-quest-close]{background:#6e512d;border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png')}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate:active,.mhbq-swap button:active{transform:translateY(2px)}
 .mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -6544,6 +6555,7 @@ const BeatQuestCoach = () => {
   }, React.createElement("div", {
     className: "mhbq-coach-bubble"
   }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
+  const line = step.id === 'drops' ? document.querySelector(step.sel)?.getAttribute('data-bq-drop-capacity-coach') || step.t : step.t;
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
@@ -6596,7 +6608,7 @@ const BeatQuestCoach = () => {
       fontSize: 12,
       lineHeight: '15px'
     } : undefined
-  }, step.t)));
+  }, line)));
   return (r.dlg || seat?.turned) && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `

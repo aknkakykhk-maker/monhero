@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6696f32be17585b7
+// source-sha256: 133fcd0464f31f03
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -50800,6 +50800,65 @@ const rhythmBakeMonsterFace = async (monster, dpr) => {
   };
 };
 const RHYTHM_RESUME_COUNTDOWN_STEPS = Object.freeze(['3', '2', '1']);
+const RHYTHM_SOLO_PAUSE_CSS = `[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{
+ --mb-action-key:#87f5ff;
+ --mb-action-key-depth:#34a8c8;
+ --mb-action-panel:#171a2c;
+ --mb-action-edge:#686989;
+ --mb-action-text:#eef2ff;
+ --mb-action-cut:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+/* 一時停止: PAUSE は情報面、再開は押し鍵、やり直しは板、離脱はラベル。 */
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]{background:#100d20f0}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>h3{color:#f1edff;letter-spacing:.09em;text-shadow:none}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info]{
+ border-radius:2px;background:#19182d;border-color:#62607d;color:var(--mb-action-text);
+ box-shadow:inset 3px 0 #9b92b5;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-info] i{
+ border-radius:0;background:var(--mb-action-key);
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>p{color:#bcc3db;letter-spacing:0}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{
+ position:relative;isolation:isolate;border-radius:0;background:none;box-shadow:none;color:var(--mb-action-text);
+ text-shadow:none;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]{
+ color:#101e33;font-weight:950;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::before{
+ clip-path:var(--mb-action-cut);background:var(--mb-action-key);box-shadow:inset 0 -4px var(--mb-action-key-depth);
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]::after{
+ content:"";position:absolute;left:calc(50% - 38px);top:50%;width:9px;height:11px;
+ background:#10213a;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateY(-50%);pointer-events:none;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-resume]:active::before{
+ inset:2px 0 0;background:#65d6ee;box-shadow:inset 0 -1px #2881a4;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]::before{
+ background:var(--mb-action-panel);border:1px solid var(--mb-action-edge);box-shadow:inset 0 -3px #0d0e1a;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-restart]:active::before{
+ background:#272840;box-shadow:inset 0 -1px #0d0e1a;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]{
+ color:#ebcbd8;font-size:14px;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]::before{
+ border-bottom:1px solid #564559;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>[data-rhythm-pause-exit]:active::before{
+ background:#302438;
+}
+[data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(forced-colors:active){
+ [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button{outline:1px solid ButtonText;outline-offset:-2px}
+ [data-rhythm-pause-menu][data-rhythm-pause-solo-skin]>button:focus-visible{outline-width:2px}
+}`;
 const RHYTHM_SONG_INTRO_MS = 3000;
 const rhythmSongIntroNow = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
 const RHYTHM_SONG_INTRO_RETRY_MS = 1400;
@@ -59962,9 +60021,12 @@ const RhythmTapTest = ({
     className: "mt-1 block text-[11px] font-bold leading-relaxed text-slate-200"
   }, helpWrap((song.tutorialSteps || RHYTHM_TUTORIAL_STEPS)[0].text))), view.status === 'paused' && !resumeCountdown && React.createElement("div", {
     "data-rhythm-pause-menu": true,
+    "data-rhythm-pause-solo-skin": regularSolo && !multi && !raidPlay && !dungeon && !listenMode && !calibrating && !tutorial && !debugPlay ? true : undefined,
     "data-rhythm-debug-play": debugPlay ? '1' : undefined,
     className: "absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5"
-  }, React.createElement("h3", {
+  }, regularSolo && !multi && !raidPlay && !dungeon && !listenMode && !calibrating && !tutorial && !debugPlay && React.createElement("style", {
+    "data-rhythm-solo-pause-theme": true
+  }, RHYTHM_SOLO_PAUSE_CSS), React.createElement("h3", {
     className: "text-2xl font-black"
   }, "PAUSE"), (() => {
     const endMs = Number.isFinite(Number(song.playDurationMs)) ? Number(song.playDurationMs) : chart.durationMs;
@@ -144761,7 +144823,95 @@ function RhythmBuddySheet({
     className: roomy ? '' : 'landscape:hidden'
   }, multiBar)));
 }
+const RHYTHM_MASU_BEAT_LOOK = `/* ビートLv: モード選びから来た時だけ。M/B管理側とセッション中の一覧には適用しない。 */
+[data-masu-beat][data-monbeat-buddy-look]{
+ --buddy-ink:#f2ecff;--buddy-surface:#161227;--buddy-rule:#55506e;--buddy-key:#9ff5fc;--buddy-quiet:#c6bbd8;
+ color:var(--buddy-ink);background:#110d21;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] button{
+ min-height:44px;min-width:44px;background:#1d1831 none;color:#e8e0f5;
+ border-radius:0;border-color:transparent;border-bottom-color:#8b7fa5;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] button:active{
+ background:#2c2540;border-bottom-color:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-list-bar] [data-rhythm-buddy-view-toggle]{
+ border-inline-start-color:#655e7b;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row].mh-mb-card{
+ min-height:64px;border-radius:0;border:0;border-bottom:1px solid var(--buddy-rule);
+ background:var(--buddy-surface) none;box-shadow:none;color:var(--buddy-ink);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button{
+ min-height:48px;min-width:44px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span:first-of-type >small:first-of-type{
+ color:var(--buddy-key);font-variant-numeric:tabular-nums;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span:first-of-type >small:last-of-type{
+ color:var(--buddy-quiet);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row] >button >span[aria-label]{
+ border-left:1px solid #5a516c;padding-inline-start:6px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-cards] [data-rhythm-buddy-card] >button{
+ border-radius:2px;border-color:#665c7a;background:#1f1832 none;
+ box-shadow:inset 0 -3px #100c1d;color:var(--buddy-ink);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-card] >button >small{
+ color:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child{
+ background:#241b39;border-radius:1px;border-color:#635879;border-left:3px solid #a9e9f7;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>small:first-of-type{
+ color:var(--buddy-key);font-size:17px;font-variant-numeric:tabular-nums;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span,
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span>span{
+ border-radius:1px;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:first-child>div>span>span{
+ background:var(--buddy-key);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >section:not([data-rhythm-buddy-seed]),
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] >div:nth-of-type(2)>section{
+ background:#1b162c;border:0;border-radius:0;box-shadow:inset 0 -1px var(--buddy-rule);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] :is(h4,dt,small.text-slate-500){
+ color:var(--buddy-quiet);
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] :is([data-rhythm-buddy-traits-toggle],[data-rhythm-buddy-songs-all]){
+ min-height:44px;border-radius:0;border-bottom:1px solid #8a7a9b;background:#211832;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-detail] [data-rhythm-buddy-seed]{
+ border-radius:2px;
+}
+[data-masu-beat][data-monbeat-buddy-look] button:focus-visible{outline:2px solid var(--buddy-key);outline-offset:-3px}
+
+[data-masu-beat][data-monbeat-buddy-look]>.mh-screen-head>div>h2{
+ color:var(--buddy-ink);font-style:normal;
+}
+[data-masu-beat][data-monbeat-buddy-look]>.mh-screen-head>button{
+ min-height:44px;background:none;border-radius:0;border-color:transparent;border-inline-end-color:#625575;box-shadow:none;color:#eee8f7;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-mb-hero].mhp-hero{
+ border-color:#6e6183;border-radius:2px;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood{
+ background:#16142deb;color:#eee8f7;border:1px solid #80788d;border-inline-start:3px solid #9ff5fc;border-radius:0;box-shadow:none;
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood .mh-mb-plate-ink{
+ color:#eee8f7!important;
+}
+[data-masu-beat][data-monbeat-buddy-look] [data-rhythm-buddy-row].is-tap::after{
+ width:10px;height:10px;background:#aba6c8;clip-path:polygon(100% 0,100% 100%,0 100%);
+}
+[data-masu-beat][data-monbeat-buddy-look] .mhp-hero-plate.wood .mh-mb-plate-ink :is(b,span,p){
+ color:#eee8f7!important;
+}`;
 function MasuBeatScreen({
+  monbeatLook = false,
   masuMons = [],
   songs = [],
   tickets = 0,
@@ -144784,8 +144934,11 @@ function MasuBeatScreen({
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-masu-beat": true,
+    "data-monbeat-buddy-look": monbeatLook ? "1" : undefined,
     className: SCREEN_SHELL_CLASS
-  }, React.createElement(ScreenHead, {
+  }, monbeatLook && React.createElement("style", {
+    "data-monbeat-beatlv-skin": true
+  }, RHYTHM_MASU_BEAT_LOOK), React.createElement(ScreenHead, {
     title: "マスモン一覧",
     accent: "text-lime-300",
     note: "モンヒロビート",
@@ -153591,6 +153744,7 @@ const BeatQuestResultDropDetail = ({
   busy,
   blocked,
   failed,
+  adventureLootGuide,
   onClose,
   onTake
 }) => {
@@ -153700,7 +153854,7 @@ const BeatQuestResultDropDetail = ({
       "data-beat-quest-drop-back": true,
       "aria-disabled": busy || undefined,
       onClick: onClose
-    }, "閉じる"), React.createElement(ModalSheetButton, {
+    }, adventureLootGuide && (blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。') ? '戦利品の一覧へ' : '閉じる'), React.createElement(ModalSheetButton, {
       kind: "go",
       "data-beat-quest-drop-confirm": true,
       disabled: !!blocked || busy,
@@ -153852,6 +154006,10 @@ const BeatQuestRunResult = ({
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
   const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
+  const hasGearDrop = pending.some(id => !beatQuestIsWeaponDrop(id));
+  const adventureLootGuide = kind === 'story' || kind === 'train';
+  const capacityGuide = adventureLootGuide && (full && hasGearDrop || st.wok && wFull && hasWeaponDrop) ? hasWeaponDrop && !wFull ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ'] : !full && pending.some(id => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id))) ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう'] : null;
   const resultRef = React.useRef(null),
     focusAfterDrop = React.useRef(null),
     takeInFlight = React.useRef(false);
@@ -154015,13 +154173,14 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-best": true
   }, "今週の最大を更新") : null, got.length || pending.length ? React.createElement("div", {
     className: "drops",
-    "data-beat-quest-result-drops": true
+    "data-beat-quest-result-drops": true,
+    "data-bq-drop-capacity-coach": capacityGuide?.[1]
   }, armorBroken ? React.createElement("p", {
     className: "h",
     "data-beat-quest-armor-broken": true
   }, BEAT_QUEST_ARMOR_BROKEN_NOTE) : null, React.createElement("p", {
     className: "h"
-  }, pending.length ? full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ' : '手に入れた物'), React.createElement("div", {
+  }, pending.length ? capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ') : '手に入れた物'), React.createElement("div", {
     className: "cards"
   }, got.map((id, i) => React.createElement(BeatQuestDropFlip, {
     key: `g${i}`,
@@ -154071,7 +154230,9 @@ const BeatQuestRunResult = ({
     "data-beat-quest-result-next": true
   }, lossHint) : null)), React.createElement("div", {
     className: "mhbq-ft"
-  }, pending.length ? React.createElement(PlateButton, {
+  }, pending.length && (kind === 'story' || kind === 'train') ? React.createElement("p", {
+    "data-beat-quest-result-reload-note": true
+  }, "ページを再読み込みすると、受け取っていない戦利品は消えます。") : null, pending.length ? React.createElement(PlateButton, {
     thin: true,
     "data-beat-quest-result-skip": true,
     onClick: () => {
@@ -154120,6 +154281,7 @@ const BeatQuestRunResult = ({
     busy: dropBusy,
     blocked: dropBlocked,
     failed: dropFailure,
+    adventureLootGuide: adventureLootGuide,
     onClose: closeDrop,
     onTake: takeDrop
   }) : null);
@@ -154203,6 +154365,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate,.mhbq-swap button{min-width:44px;min-height:44px;padding:4px 8px;border:0 solid transparent;border-radius:0;background:#53402c;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;color:#fff2d3;font-size:13px;font-weight:900;box-shadow:none;text-shadow:none;touch-action:manipulation}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::before,.mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate::after{display:none}
+.mhbq-result .mhbq-ft:has(>[data-beat-quest-result-reload-note]){flex-wrap:wrap;row-gap:3px}
+.mhbq-result .mhbq-ft>[data-beat-quest-result-reload-note]{flex:0 0 100%;margin:0;padding:1px 3px;text-align:center;font-size:12px;line-height:1.35;font-weight:700;color:#f0dcbf;overflow-wrap:anywhere}
 .mhbq-result .mhbq-ft [data-beat-quest-close]{background:#6e512d;border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png')}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate:active,.mhbq-swap button:active{transform:translateY(2px)}
 .mhbq-swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -154818,6 +154982,7 @@ const BeatQuestCoach = () => {
   }, React.createElement("div", {
     className: "mhbq-coach-bubble"
   }, React.createElement("small", null, BEAT_QUEST_TUTORIAL_WHO[step.who] || ''), React.createElement("b", null, step.t))), expSeat);
+  const line = step.id === 'drops' ? document.querySelector(step.sel)?.getAttribute('data-bq-drop-capacity-coach') || step.t : step.t;
   const below = r.top < vh * 0.45;
   const bw = Math.min(300, vw - 32),
     left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
@@ -154870,7 +155035,7 @@ const BeatQuestCoach = () => {
       fontSize: 12,
       lineHeight: '15px'
     } : undefined
-  }, step.t)));
+  }, line)));
   return (r.dlg || seat?.turned) && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && typeof rotationAwarePortalTarget === 'function' ? ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body) : node;
 };
 const BEAT_QUEST_COACH_CSS = `
@@ -404838,6 +405003,7 @@ function MonsterHeroGame() {
         className: "mhg-plate wide w-full max-w-md mx-auto"
       }, "決定")));
     })(), gameState === 'RHYTHM_MASU_BEAT' && React.createElement(MasuBeatScreen, {
+      monbeatLook: masuBeatBack === 'RHYTHM_MODE_SELECT',
       masuMons: masuMons,
       songs: rhythmDemoSongs(RHYTHM_SONGS),
       tickets: ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID),
