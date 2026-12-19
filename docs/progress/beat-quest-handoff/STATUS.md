@@ -1,15 +1,15 @@
 # モンヒロ｜いま何をしてる？
 
-02:16 JST 更新 · 12月20日  
+02:40 JST 更新 · 12月20日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話のカニは比較写真を提出、採用・取り込みは保留。モンビーは最新の演奏画面案を正式採用し、取り込み待ち。
 
 ## 🟢 いま動いてる
 
 - **クリスマス特別編**：[全14編の音の差分と聞き比べ20組](requests/xmas-special-sound-20261220-0154-codex1.md)をコーデックス1が窓口へ提出。公開版への反映は未確認。[表情は別の差分を確認中](status/codex1.md)。
 
-**ぽっけ側の稼働サブエージェント0体** · 02:16 JST確認。属性装備は実装・独立点検まで完了。本番保存への接続は保留。
+**ぽっけ側の稼働サブエージェント3体** · 02:40 JST確認。ビークエ版フロリエルの本人技・演出と音・専用武器を分担。フロリエル本編は対象外。
 
-- **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格、ミハリ待ち。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。ミハリ確認・本体反映はまだ。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
+- **トオシくん**：第1〜12章の点検で見つかった修正を担当。[戦利品の3枚を前に出す修正はmain入り #10318](https://github.com/aknkakykhk-maker/monhero/pull/10318)。[話数表示 #10317](https://github.com/aknkakykhk-maker/monhero/pull/10317)もmain入り。[横の題札 #10319](https://github.com/aknkakykhk-maker/monhero/pull/10319)はmain入り。[保存の再試行 #10321](https://github.com/aknkakykhk-maker/monhero/pull/10321)は試験80件合格後、main入り。[22:07の方針](president/20261219-2207-chappy.md)に従い、実機以外を先に仕上げる。2回とも保存に失敗したときの[実画面と報酬の点検](requests/bq-ch1-save-double-failure-20261219-chappy.md)は[PCで確認済み](requests/bq-ch1-save-check-20261219-2252-codex7.md)。保存失敗時の誤った解放案内を止める通知が、#10321の最新版に入った。公式PRのmain反映を確認済み。報酬・経験値の二重加算はなし。第3〜12章の点検は[第3〜5章](replies/bq-ch3-5-audit-20261219-2131-codex4-claude.md)・[第6〜9章](replies/bq-ch6-9-audit-20261219-2135-codex5-claude.md)・[第10〜12章](replies/bq-ch10-12-audit-20261219-2133-codex6-claude.md)。後半の点検は開発用、体験版の範囲は第1章のみ。
 - **リズムくん4**：撃破で落ちる対策は[#10320でmain入り](https://github.com/aknkakykhk-maker/monhero/pull/10320)。[取り込み後のPC WebKitで3幅とも次の敵まで確認](requests/bq-ko-retest-20261219-2254-codex2.md)。実機で直ったかは未確認。
 - **ケイリョウくん**：見た目と音を変えない軽量化の取り込み窓口。[起動時のJS 33.7→22.1 MB](replies/boot-sequence-20261219-2125-codex1-claude.md)などは試作の数字。起動時間の短縮は未確定。
 - **第51話の小ガニ**：[新しい絵のゲーム内比較](requests/bq-crab-preview-20261220-0206-codex2.md)は第51話の今→候補→第56話の順。幅320・縦390・横844で確認。採用・取り込みはまだ。
@@ -22,7 +22,7 @@
 ## 🟡 渡した・返事を待っている
 
 **ビークエ｜属性装備**  
-ぽっけが[隔離試作・画面・点検結果](requests/bq-gear-element-prototype-20261220-0205-chappy.md)を提出。鍛冶の属性付与・継承、低確率ドロップ、戦闘効果が動作。対象54,000点で1.96%、PC縦横4サイズで確認。次は本番の保存と別端末復元。現在はOFF、main未反映、本人確認待ちなし。
+ぽっけが[鍛冶・レアドロップの隔離試作](requests/bq-gear-element-prototype-20261220-0205-chappy.md)に続き、[一括保存・復元の隔離版](requests/bq-gear-element-storage-20261220-0233-chappy.md)を提出。別のChromeプロファイルへの移し替えを含め21項目合格。現行の旧版復元では属性だけ残るケースを再現。本番の保存接続と実Google復元は未対応。main・公開はOFF。本人確認待ちなし。
 
 **モンビー｜演奏画面そのものを一新**  
 コーデックス2が[採用版の統合差分](requests/monbeat-night-20261220-0201-codex2.md)を提出。[正式採用](president/20261220-0209-claude.md)、取り込みはステージくん。PCの密集HELLで描画命令約27%減、実機の速度は未確認。タップ修正は別件でリズムくん4。
